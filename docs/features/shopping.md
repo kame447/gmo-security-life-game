@@ -27,7 +27,7 @@
 
 画面は承認済み。商品・価格は暫定で、実機での検証は未実施。残る実装上の制約: カメラ・拡大率・主人公の位置は、検証用の `window.__slg` を読み取り専用で使って得ている（`main.ts` からレンダラーを渡す形にはしていない）。左右の判定は主人公の位置だけで、店員の位置は見ていない。
 
-接続は `data/stores.ts` の店内エリアID・店員イベントキーを使う。この枝では既存コンビニ1件を対象とし、屋外の店先・自動販売機・棚・別室からは購入画面を開かない。他店の室内・店員・入口は #33 の範囲であり、この画面では配置データを変更しない。
+コンビニ・八百屋・本屋・駄菓子屋・パン屋・喫茶店・薬局の7店で、店内の店員に話しかけると購入画面を開く。`data/stores.ts` の店内エリアIDと店員イベントキーで対象を判定し、店舗に対応する商品一覧を表示する。店内客、屋外の店先、自動販売機、棚からは購入画面を開かない。
 
 ## 入力と取引
 
@@ -52,7 +52,7 @@
 http://127.0.0.1:5173/?review=1&shopReview=1
 ```
 
-`?shop=`での候補切替は廃止する。`review=1&shopReview=1`では既存セーブを読まず、共通の一時資産で、既存コンビニ内の到達できる店員の隣から買い物画面を開く。`review=1`だけの場合はmain既存のスマホ用レビューを維持し、買い物画面を自動では開かない。マップやNPCの配置は変えない。
+`review=1&shopReview=1` はコンビニを開く。`shopReview` に `konbini`、`greengrocer`、`bookstore`、`candy`、`bakery`、`cafe`、`pharmacy` を指定すると、その店の到達できる店員の隣から買い物画面を開く。レビューでは既存セーブを読まず、共通の一時資産を使う。`review=1` だけの場合や、店舗指定が空または無効な場合は、買い物画面を自動で開かない。
 
 購入・定期保存・リセット・みための決定・離脱を含め、通常セーブへの保存を止める。レビュー中の購入は再読込時に初期状態へ戻る。`review=1`がない通常起動は、探索からの入店と既存の保存・復帰を使う。
 
@@ -70,6 +70,7 @@ npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 ```sh
 SLG_URL=http://127.0.0.1:5173 node scripts/e2e-shop.mjs
+SLG_URL=http://127.0.0.1:5173 SLG_SHOTS=/private/tmp/slg-all-store-purchase node scripts/e2e-all-stores-commerce.mjs
 SLG_URL=http://127.0.0.1:5173 node scripts/e2e.mjs
 SLG_URL=http://127.0.0.1:5173 SLG_SHOTS=/private/tmp/slg-audit/ui-review/shop-ui/HEAD node scripts/shots-shop.mjs
 SLG_URL=http://127.0.0.1:5173 SLG_VIDEOS=/private/tmp/slg-audit/ui-review/shop-ui/video node scripts/video-shop.mjs
@@ -79,4 +80,4 @@ SLG_URL=http://127.0.0.1:5173 SLG_VIDEOS=/private/tmp/slg-audit/ui-review/shop-u
 
 撮影は3サイズで開いた直後・カーソル移動・確認・取消後・不足・購入結果の18枚。録画は3サイズで、店員への1操作からカーソル移動・不足・確定・同じ店内への復帰までを残す。書き込みは指定の出力ディレクトリのみとする。
 
-PR #54のバッグはこの変更に含めない。同じアイコンとレビュー用資産データは同一の内容を共有し、共有する起動処理と文書は先にマージされた側へ追従する。#33を統合する際は店舗データの7件を正本にし、他店舗のカタログを接続する。
+全7店舗の検証では、`tests/all-stores-commerce.test.ts` が実ワールドでの店員の役割、全商品の購入・保存・再読込、残高不足と個数上限を確認する。`scripts/e2e-all-stores-commerce.mjs` はPC（1280×800）とモバイル縦（390×844）で全店の購入画面、支払額と所持品、レビュー前に用意したテスト用セーブの保持、通常購入の保存・復帰、外部への通信がないことを確認する。`SLG_SHOTS` を指定した場合は各店舗の商品一覧も撮影する。
