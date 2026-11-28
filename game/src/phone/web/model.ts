@@ -93,10 +93,23 @@ export class WebModel {
 
   /** Follows a result or link. An unknown but well-formed address opens a "not found" page; anything else is refused. */
   open(href: string): boolean {
-    const address = cleanMailHref(href);
-    if (!address) return false;
-    this.push({ kind: 'page', address, page: this.pages.find(page => page.address === address) ?? null });
+    const view = this.pageView(href);
+    if (!view) return false;
+    this.push(view);
     return true;
+  }
+
+  /** A visit from another phone app starts at the linked page. */
+  openFromLink(href: string): boolean {
+    const view = this.pageView(href);
+    if (!view) return false;
+    this.stack = [view];
+    return true;
+  }
+
+  private pageView(href: string): WebView | null {
+    const address = cleanMailHref(href);
+    return address ? { kind: 'page', address, page: this.pages.find(page => page.address === address) ?? null } : null;
   }
 
   back(): boolean {
@@ -109,7 +122,7 @@ export class WebModel {
 
   private push(view: WebView): void {
     this.stack.push(view);
-    // Keep home at the bottom so back always ends at the search box.
+    // Preserve the start of the visit: the search box or the page linked from another app.
     if (this.stack.length > WEB_LIMITS.history) this.stack.splice(1, this.stack.length - WEB_LIMITS.history);
   }
 }

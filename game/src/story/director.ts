@@ -11,6 +11,7 @@
  */
 import type { MapEvent, MapEventSink, PortalDef, SpawnPoint } from '../core/types';
 import type { DialogState } from '../events/dialog';
+import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { shopCatalog } from '../data/shop-catalogs';
 import type { LifeEventDirector, LifeEventOutcome } from '../events/director';
 import {
@@ -38,6 +39,8 @@ export interface StoryHost {
   notice(text: string): void;
   /** スマホの受信トレイに知らせを届ける。同じ id は二度届かない（受信トレイ側で弾く）。 */
   deliverMail(id: string, mail: StoryNotice): void;
+  /** Web通販に接続しているホストは、母親からの候補をスマホのメッセージに届ける。 */
+  deliverBicycleCandidates?(): void;
 }
 
 /** ミニマップの目的地の印（施設 id）。 */
@@ -88,6 +91,7 @@ export class StoryDirector implements MapEventSink {
   attach(host: StoryHost): void {
     this.host = host;
     host.setPhoneOwned(phoneGiven(this.state));
+    if (this.canOrderBicycle) host.deliverBicycleCandidates?.();
   }
 
   get phase(): StorySave['phase'] { return this.state.phase; }
@@ -95,6 +99,10 @@ export class StoryDirector implements MapEventSink {
   /** 新しく始めたとき・「さいしょから」の位置。 */
   get startPoint(): Readonly<SpawnPoint> { return STORY_BEDROOM; }
   get canRide(): boolean { return bikeOwned(this.state); }
+  get bicycleOrdered(): boolean { return !!this.state.bikeChoice; }
+  get canOrderBicycle(): boolean {
+    return this.state.phase === 'return-home' && this.state.bikeOrderReady === true && !this.bicycleOrdered;
+  }
   get errandsDone(): readonly string[] { return this.state.errandsDone; }
   /** 最初の説明中だけ、すでに台詞に出た用事を返す。通常の再開時は全件を案内する。 */
   get errandsRevealed(): readonly string[] | undefined {
@@ -160,7 +168,9 @@ export class StoryDirector implements MapEventSink {
         const left = STORY_ERRANDS.filter(e => !s.errandsDone.includes(e.id));
         return { title: `お使い ${s.errandsDone.length}/${STORY_ERRANDS.length}`, detail: `次：${left.map(e => e.place).join('・')}` };
       }
-      case 'return-home': return { title: 'お使い完了', detail: '家に帰ってお母さんに話しかけよう' };
+      case 'return-home': return { title: 'お使い完了', detail: this.bicycleOrdered
+        ? '自転車を注文したよ' : s.bikeOrderReady
+          ? 'お母さんのメッセージに届いた3つの候補を見てみよう' : '家に帰ってお母さんに話しかけよう' };
       case 'stage': {
         const step = this.currentStep;
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう` : '自由に過ごそう（そのうち連絡が来る）';
@@ -237,9 +247,31 @@ export class StoryDirector implements MapEventSink {
       return { speaker: STORY_MOTHER_NAME, lines: [`あとは ${left.join('、')} だよ。いってらっしゃい！`] };
     }
     if (s.phase === 'return-home' && !s.bikeChoice) {
+      if (this.host?.deliverBicycleCandidates) {
+        s.bikeOrderReady = true;
+        this.host.deliverBicycleCandidates();
+        return { speaker: STORY_MOTHER_NAME, lines: [
+          'お使いありがとう！ 通学用の自転車も、スマホで選んでみよう。',
+          `購入予算は${STORY_BIKE.budgetYen.toLocaleString('ja-JP')}円。スマホのメッセージに候補のURLを3つ送っておくね。`,
+          'メッセージのリンクからお店を見て、通学に使いやすそうなものを選んでみて。',
+        ] };
+      }
       const begun = this.lifeEvents.begin(STORY_BIKE.eventId, { areaId });
       if (begun) return { speaker: begun.speaker, lines: begun.lines };
     }
+  }
+
+  /** Web注文では予算を精算し、既存の到着演出へ進む。 */
+  purchaseBicycle(address: string): typeof BICYCLE_WEB_OFFERS[number] | null {
+    const host = this.host;
+    const offer = BICYCLE_WEB_OFFERS.find(item => item.address === address);
+    if (!host?.deliverBicycleCandidates || !this.canOrderBicycle || !offer ||
+        offer.priceYen > STORY_BIKE.budgetYen || this.lifeEvents.pending) return null;
+    const change = STORY_BIKE.budgetYen - offer.priceYen;
+    if (change > 0 && !host.changeMoney(change)) return null;
+    this.state.bikeChoice = offer.choiceId;
+    this.queue.push(this.bikeArrival());
+    return offer;
   }
 
   /** 人生イベントの選択が確定したとき（LifeEventPanel の onResolved から呼ぶ）。 */
