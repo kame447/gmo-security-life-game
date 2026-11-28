@@ -264,8 +264,9 @@ try {
         check(row, !(await snapshot(page)).shop, 'flow', 'shop control closes normally without purchase');
       }
       row.after = await measure(page);
-      if (vp.touch) check(row, row.after.buttons.filter(b => b.id !== 'accelerate').every(b => b.visible && b.centerHit)
-        && row.after.buttons.some(b => b.id === 'accelerate' && !b.visible), 'flow', 'walking controls return; boost stays hidden until mounted');
+      if (vp.touch) check(row, row.after.buttons.every(b => b.visible && b.centerHit)
+        && !row.after.buttons.some(b => b.id === 'accelerate'), 'flow',
+        'walking controls return; the removed acceleration button is not shown');
       const beforeWalk = (await snapshot(page)).player;
       if (vp.touch) {
         const point = await page.evaluate(dir => { const r = document.querySelector(`#touch [data-dir="${dir}"]`).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, scene.walk.dir);
