@@ -15,6 +15,7 @@ export type UiMode = PanelUiMode | 'map' | 'travel';
 
 const TOUCH_LABELS: Record<Facing, string> = { up: 'うえ', down: 'した', left: 'ひだり', right: 'みぎ' };
 const NO_INPUT: InputState = { dir: null, run: false };
+const BICYCLE_TOUCH_HOLD_MS = 300;
 
 export class UiController implements ModalPanelHost {
   private readonly touch = $<HTMLElement>('#touch');
@@ -23,8 +24,8 @@ export class UiController implements ModalPanelHost {
   private readonly menu = $<HTMLElement>('#menu');
   private readonly panels: ModalPanels;
   private previousPanel?: ModalPanelId;
-  private accelerationButton?: HTMLButtonElement;
-  private readonly accelerationPointers = new Set<number>();
+  private readonly bicyclePointers = new Map<number, Facing>();
+  private bicycleHold?: { direction: Facing; since: number };
 
   constructor(
     private readonly game: Game,
@@ -33,7 +34,7 @@ export class UiController implements ModalPanelHost {
     private readonly minimap?: Minimap,
     private readonly travel?: () => Pick<TrainTravelPanel, 'isOpen' | 'handleKey'> | undefined,
   ) {
-    this.panels = new ModalPanels(() => !!this.game.dialog, () => this.controls.clear());
+    this.panels = new ModalPanels(() => !!this.game.dialog, () => this.clearInput());
   }
 
   get mode(): UiMode { return this.minimap?.isOpen ? 'map' : this.travel?.()?.isOpen ? 'travel' : this.panels.mode; }
@@ -74,13 +75,18 @@ export class UiController implements ModalPanelHost {
       this.focusMap();
     }
     this.previousPanel = active?.id;
-    this.updateAcceleration();
+    if (this.bicyclePointers.size && !this.canHoldBicycleDirection()) this.clearBicycleHold();
   }
 
   /** Movement input for this frame. Held keys survive a dialog; the session itself pauses movement then. */
   movementInput(): InputState {
-    this.updateAcceleration();
-    return this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen ? NO_INPUT : this.controls.state();
+    const blocked = this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen;
+    const input = blocked ? NO_INPUT : this.controls.state();
+    if (!this.bicyclePointers.size) return input;
+    const now = performance.now();
+    this.syncBicycleHold(input.dir, now);
+    return this.bicycleHold && now - this.bicycleHold.since >= BICYCLE_TOUCH_HOLD_MS
+      ? { ...input, run: true } : input;
   }
 
   /** Decide / talk / advance: shared by keys, the dialog box and the touch A button. */
@@ -93,19 +99,19 @@ export class UiController implements ModalPanelHost {
 
   bind(handlers: { onReset: () => void }): void {
     window.addEventListener('keydown', event => this.onKeyDown(event));
-    window.addEventListener('keyup', event => this.controls.release(event.code));
-    window.addEventListener('blur', () => { this.controls.clear(); this.clearAcceleration(); });
-    window.addEventListener('pointerup', event => this.releasePointer(event.pointerId), true);
-    window.addEventListener('pointercancel', event => this.releasePointer(event.pointerId), true);
-    document.addEventListener('visibilitychange', () => { this.controls.clear(); this.clearAcceleration(); });
-    document.addEventListener('focusin', event => {
-      if (event.target !== this.canvas) { this.controls.clear(); this.clearAcceleration(); }
+    window.addEventListener('keyup', event => {
+      this.controls.release(event.code);
+      if (DIRECTION_KEYS[event.code]) this.syncBicycleHold();
     });
+    window.addEventListener('blur', () => this.clearInput());
+    window.addEventListener('pagehide', () => this.clearBicycleHold());
+    document.addEventListener('visibilitychange', () => this.clearBicycleHold());
+    document.addEventListener('focusin', event => { if (event.target !== this.canvas) this.clearInput(); });
     this.canvas.addEventListener('pointerdown', () => this.focusMap());
 
     $<HTMLButtonElement>('#btn-reset').addEventListener('click', () => {
       if (this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen) return;
-      this.controls.clear();
+      this.clearInput();
       handlers.onReset();
       this.focusMap();
     });
@@ -139,7 +145,10 @@ export class UiController implements ModalPanelHost {
     const dir = DIRECTION_KEYS[event.code];
     if (dir) {
       event.preventDefault();
-      if (!event.repeat) this.controls.press(event.code, dir);
+      if (!event.repeat) {
+        this.controls.press(event.code, dir);
+        this.syncBicycleHold();
+      }
     } else if (RUN_KEYS.has(event.code)) {
       this.controls.pressRun(event.code);
     } else if (ACTION_KEYS.has(event.code)) {
@@ -147,42 +156,43 @@ export class UiController implements ModalPanelHost {
       if (!event.repeat) this.primaryAction();
     } else if (BICYCLE_KEYS.has(event.code)) {
       event.preventDefault();
-      if (!event.repeat) { this.game.toggleBicycle(); this.update(); }
+      if (!event.repeat) {
+        this.game.toggleBicycle();
+        this.update();
+      }
     }
   }
 
   private setTouch(enabled: boolean): void {
-    this.controls.clear();
+    this.clearInput();
     this.touch.classList.toggle('on', enabled);
     this.touch.setAttribute('aria-hidden', String(!enabled));
     this.touchToggle.setAttribute('aria-pressed', String(enabled));
-    this.clearAcceleration();
   }
 
-  private canAccelerate(): boolean {
-    return this.game.riding && this.mode === 'explore' && this.touch.classList.contains('on') && !document.hidden;
+  private clearInput(): void {
+    this.controls.clear();
+    this.clearBicycleHold();
   }
 
-  private clearAcceleration(): void {
-    for (const id of this.accelerationPointers) this.controls.release(`pointer-${id}`);
-    this.accelerationPointers.clear();
-    this.accelerationButton?.setAttribute('aria-pressed', 'false');
+  private clearBicycleHold(): void {
+    this.bicyclePointers.clear();
+    this.bicycleHold = undefined;
   }
 
-  private updateAcceleration(): void {
-    const enabled = this.canAccelerate();
-    if (!enabled || !this.controls.state().run) this.clearAcceleration();
-    if (this.accelerationButton) {
-      this.accelerationButton.hidden = !this.game.riding;
-      this.accelerationButton.disabled = !enabled;
-      this.accelerationButton.setAttribute('aria-pressed', String(this.accelerationPointers.size > 0));
+  private canHoldBicycleDirection(): boolean {
+    return this.game.riding && this.touch.classList.contains('on') && !document.hidden && this.mode === 'explore';
+  }
+
+  private syncBicycleHold(direction = this.controls.state().dir, now = performance.now()): void {
+    if (!this.canHoldBicycleDirection() || !direction) {
+      this.clearBicycleHold();
+      return;
     }
-  }
-
-  private releasePointer(id: number): void {
-    this.controls.release(`pointer-${id}`);
-    this.accelerationPointers.delete(id);
-    this.updateAcceleration();
+    // Controls picks the most recent direction across keyboard and touch. Only a held arrow can start the touch boost.
+    const touchDirection = [...this.bicyclePointers.values()].at(-1);
+    if (direction !== touchDirection) this.bicycleHold = undefined;
+    else if (this.bicycleHold?.direction !== direction) this.bicycleHold = { direction, since: now };
   }
 
   private bindTouch(): void {
@@ -195,26 +205,27 @@ export class UiController implements ModalPanelHost {
     for (const button of this.touch.querySelectorAll<HTMLButtonElement>('button')) {
       const direction = button.dataset.dir as Facing | undefined;
       const bicycle = button.dataset.bike !== undefined;
-      const accelerate = button.dataset.accelerate !== undefined;
-      if (accelerate) this.accelerationButton = button;
-      button.setAttribute('aria-label', direction ? TOUCH_LABELS[direction] : bicycle ? 'じてんしゃに のる・おりる'
-        : accelerate ? '押している間、自転車を加速' : 'しらべる・はなす');
+      button.setAttribute('aria-label', direction ? TOUCH_LABELS[direction] : bicycle ? 'じてんしゃに のる・おりる' : 'しらべる・はなす');
       button.addEventListener('pointerdown', event => {
-        if (this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen ||
-            (accelerate && !this.canAccelerate())) return;
+        if (this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen) return;
         event.preventDefault();
         this.focusMap();
         button.setPointerCapture(event.pointerId);
-        if (direction) this.controls.press(`pointer-${event.pointerId}`, direction);
-        else if (accelerate) {
-          this.accelerationPointers.add(event.pointerId);
-          this.controls.pressRun(`pointer-${event.pointerId}`);
-        }
-        else if (bicycle) this.game.toggleBicycle();
-        else this.primaryAction();
-        this.update();
+        if (direction) {
+          this.controls.press(`pointer-${event.pointerId}`, direction);
+          if (this.canHoldBicycleDirection()) this.bicyclePointers.set(event.pointerId, direction);
+          this.syncBicycleHold();
+        } else if (bicycle) {
+          this.game.toggleBicycle();
+          this.update();
+        } else this.primaryAction();
       });
-      const release = (event: PointerEvent) => this.releasePointer(event.pointerId);
+      const release = (event: PointerEvent) => {
+        this.controls.release(`pointer-${event.pointerId}`);
+        if (!this.bicyclePointers.delete(event.pointerId)) return;
+        if (event.type !== 'pointerup') this.bicycleHold = undefined;
+        this.syncBicycleHold();
+      };
       button.addEventListener('pointerup', release);
       button.addEventListener('pointercancel', release);
       button.addEventListener('lostpointercapture', release);
