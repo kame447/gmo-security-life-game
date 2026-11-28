@@ -435,8 +435,8 @@ try {
   // Verify N2 & N3.3 roles across real examples in UI
   await openArea(s, 'shop-bakery-interior');
   await selectFromList(s, 'bakery-indoor-clerk');
-  assert.equal(await s.page.locator('#npc-role').getAttribute('data-role'), 'clerk-no-catalog');
-  assert.match(await s.page.locator('#npc-event-note').innerText(), /通常の会話枠/);
+  assert.equal(await s.page.locator('#npc-role').getAttribute('data-role'), 'shop-clerk');
+  assert.match(await s.page.locator('#npc-event-note').innerText(), /買い物の画面/);
   await openArea(s, 'town-main');
   const candyBadges = await s.page.evaluate(() =>
     Array.from(document.querySelectorAll('[data-npc-list-id="candy-shopkeeper"] .npc-badge')).map(e => e.textContent),

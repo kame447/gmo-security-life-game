@@ -44,7 +44,6 @@ let train: TrainTravelPanel | undefined;
 // 人生イベントは試作段階。まだ永続保存には対応していない。
 const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]);
 const review = bagReviewOptions(window.location.search);
-const shopReview = review.temporary && new URLSearchParams(window.location.search).get('shopReview') === '1';
 const bicycleReview = review.temporary && new URLSearchParams(window.location.search).get('bicycleReview') === '1';
 let shopEvents: MapEventSink | undefined;
 const phoneOptions = { initialPhoneOwned: PHONE_INITIAL_OWNED, phoneDataConfig: PHONE_BUDGET_PROTOTYPE };
@@ -63,7 +62,7 @@ const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? und
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
 if (review.temporary) applyBagReviewFixture(game.assets);
-if (shopReview) prepareShopReview(game);
+const shopReview = review.temporary && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
 game.phone.setVisible(!document.hidden);
 const canvas = $<HTMLCanvasElement>('#view');
 const renderer = new Renderer(canvas);
