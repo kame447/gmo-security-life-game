@@ -17,6 +17,8 @@ describe('in-game web search', () => {
     expect(titles('としょかん')).toContain('まちの図書館');
     expect(titles('トショカン')).toEqual(titles('としょかん'));
     expect(titles('Library')).toContain('まちの図書館');
+    expect(titles('ほんや')).toContain('えきまえ商店街');
+    expect(titles('くもり かさ')).toContain('まちのてんき');
   });
 
   it('requires every word, ranks title hits first and keeps data order on ties', () => {
@@ -75,9 +77,16 @@ describe('in-game web search', () => {
     const results = model.view;
     expect(results).toMatchObject({ kind: 'results', query: 'しょうてんがい' });
     expect(model.open('https://ekimae-street.example/')).toBe(true);
+    const street = model.view;
+    expect(street).toMatchObject({ kind: 'page', page: { title: 'えきまえ商店街',
+      links: expect.arrayContaining([{ label: 'お店の地図', href: 'https://ekimae-street.example/map' }]) } });
+    expect(model.open('https://ekimae-street.example/map')).toBe(true);
+    const directory = model.view;
+    expect(directory).toMatchObject({ kind: 'page', page: { title: 'お店の地図' } });
     expect(model.open('https://ekimae-street.example/not-published')).toBe(true);
     expect(model.view).toEqual({ kind: 'page', address: 'https://ekimae-street.example/not-published', page: null });
-    expect(model.back()).toBe(true); expect(model.view).toMatchObject({ kind: 'page', page: { title: 'えきまえ商店街' } });
+    expect(model.back()).toBe(true); expect(model.view).toEqual(directory);
+    expect(model.back()).toBe(true); expect(model.view).toEqual(street);
     expect(model.back()).toBe(true); expect(model.view).toEqual(results);
     expect(model.back()).toBe(true); expect(model.view).toEqual({ kind: 'home' });
     expect(model.back()).toBe(false);
@@ -92,6 +101,35 @@ describe('in-game web search', () => {
 });
 
 describe('web in the phone', () => {
+  it('opens the original library address after v1 save restoration without persisting web history', () => {
+    let now = 0;
+    const clocks = { clock: () => now, epochClock: () => 1 };
+    const legacy = { v: 1, owned: true, dataBudget: { v: 1, capacityMb: 5000, remainingMb: 120 } };
+    const phone = new PhoneModel(PHONE_CONTENT, { ...clocks, initialOwned: false, saved: legacy });
+    expect(phone.save()).toEqual(legacy);
+    expect(phone.mails.map(mail => mail.id)).toEqual(['welcome']);
+    now = 30_000;
+    expect(phone.open()).toBe(true);
+    const restored = new PhoneModel(PHONE_CONTENT, { ...clocks, initialOwned: false, saved: phone.save() });
+    const eventAddress = 'https://town-library.example/events';
+    const visitAddress = 'https://town-library.example/visit';
+    restored.open(); restored.launch('mail');
+    expect(restored.openMail('library-1')).toBe(true);
+    expect(restored.currentMail?.links).toEqual([{ label: 'おはなし会のくわしい案内', href: eventAddress }]);
+    const saved = restored.save();
+    expect(restored.openMailLink(visitAddress)).toBe(false);
+    expect(restored.openMailLink(eventAddress)).toBe(true);
+    expect(restored.webView).toMatchObject({ kind: 'page', address: eventAddress, page: { title: 'おはなし会のくわしい案内' } });
+    expect(restored.webOpen(visitAddress)).toBe(true);
+    expect(restored.save()).toEqual(saved);
+    restored.back();
+    expect(restored.webView).toMatchObject({ kind: 'page', address: eventAddress });
+    restored.back();
+    expect(restored.currentMail).toMatchObject({ id: 'library-1', read: true });
+    expect(restored.webView).toEqual({ kind: 'home' });
+    expect(restored.save()).toEqual(saved);
+  });
+
   it('searches and opens pages only inside the open web app, and resets when the app is left', () => {
     const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
     expect(phone.webSearch('としょかん')).toBe(false);
