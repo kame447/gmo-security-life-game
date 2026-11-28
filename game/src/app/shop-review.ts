@@ -6,8 +6,9 @@ import type { Game } from '../session/game';
 import { findPath } from '../world';
 
 /** URL review=1だけの一時fixture。既存の室内/店員を読み取り、配置は変更しない。 */
-export function prepareShopReview(game: Game, catalogId = 'konbini'): boolean {
-  const store = STORE_CONTACTS.find(item => item.catalogId === catalogId);
+export function prepareShopReview(game: Game, selection: string | null = '1'): boolean {
+  const catalogId = selection === '1' ? 'konbini' : selection;
+  const store = STORE_CONTACTS.find(contact => contact.catalogId === catalogId);
   if (!store) return false;
   const area = game.world.areas.get(store.interiorAreaId);
   const clerk = area?.interactions.find(item => item.kind === 'npc' && item.eventKey === store.clerkEventKey);

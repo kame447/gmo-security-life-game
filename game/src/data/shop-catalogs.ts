@@ -1,4 +1,4 @@
-/** 候補比較用の暫定品ぞろえ・価格。シナリオやまとめ買いの採用を決めるものではない。 */
+/** ローカル購入用の暫定品ぞろえ・価格。正式な経済設計は未決定。 */
 import type { ShopOffer } from '../shop/purchase';
 
 export interface ShopCatalog { readonly id: string; readonly name: string; readonly offers: readonly ShopOffer[] }
