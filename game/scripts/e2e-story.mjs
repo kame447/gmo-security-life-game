@@ -1,5 +1,5 @@
 // ストーリーの流れ（docs/features/story.md）を実ブラウザで確認する：2階で目覚める → 階段 → 玄関で呼び止め →
-// 母親からスマホ → お使い → 自転車の購入（偽サイトを選ぶ）→ 中学のステージ開始 → 再読み込みで再開。
+// 母親からスマホ → お使い → 自転車の購入（母のURLから商品ページを比較して注文）→ 中学のステージ開始 → 再読み込みで再開。
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -127,14 +127,26 @@ try {
     await shot(page, '05-errands-done');
   });
 
-  await check('buying the bicycle shows three sites; the fake one is explained and the bicycle still arrives', async () => {
+  await check('the mothers three URL messages open bicycle shops and a genuine order starts the next stage', async () => {
     await face(page, 'home.mother');
     await page.keyboard.press('KeyZ');
     await readAll(page);
-    await page.waitForSelector('#life-choice:not([hidden])');
-    assert.equal(await page.locator('.life-choice-option').count(), 3);
+    assert.equal(await page.evaluate(() => window.__slgStory.canOrderBicycle), true);
+    await page.locator('#btn-phone').click();
+    await page.locator('[data-app="messages"]').click();
+    await page.locator('[data-chat-thread="mother"]').click();
+    await page.locator('[data-chat-conversation="mother"]').waitFor();
+    assert.equal(await page.locator('.phone-chat-web-link').count(), 3);
     await shot(page, '06-bike-sites');
-    await page.keyboard.press('Digit3');
+    await page.locator('[data-chat-href="https://hayate-cycle.example/bicycle"]').click();
+    await page.locator('.phone-web-order-start').waitFor();
+    await page.locator('.phone-web-order-start').click();
+    await page.locator('.phone-web-order-confirm').click();
+    await page.locator('.phone-web-order-complete').waitFor();
+    const ordered = await page.evaluate(() => window.__slgStory.save());
+    assert.equal(ordered.bikeChoice, 'site-a');
+    assert.equal(ordered.choices['SEC-002'], undefined, 'Web ordering must not finalize the still-unapproved security event');
+    await page.locator('#phone-close').click();
     await readAll(page);
     await page.waitForFunction(() => window.__slgStory.phase === 'stage', null, { timeout: 5000 });
     await readAll(page);
@@ -152,15 +164,15 @@ try {
     assert.ok(mails.includes('入学式のお知らせ'), mails.join());
   });
 
-  await check('the dialog log re-reads the errands and the bicycle choice', async () => {
+  await check('the dialog log re-reads errands and the actual bicycle order', async () => {
     await readAll(page);
     await page.locator('#btn-log').click();
     await page.waitForSelector('#dialog-log:not([hidden])');
     const text = await page.locator('#dialog-log').textContent();
     assert.match(text, /お使いを頼める/);
     assert.match(text, /・中学校の先生/);
-    assert.match(text, /▶ C：スーパー激安セール/);
-    assert.match(text, /偽の通販サイト/);
+    assert.match(text, /はやてサイクルで自転車を注文/);
+    assert.doesNotMatch(text, /▶ C：スーパー激安セール/);
     await shot(page, '08-dialog-log');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#dialog-log', { state: 'hidden' });
