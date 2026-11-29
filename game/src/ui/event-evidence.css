@@ -15,4 +15,8 @@
 .evidence-clues { margin: 6px 0 2px; padding-left: 18px; font-size: 11px; }
 .evidence-clues strong { color: #a8381a; }
 .evidence-note { margin: 4px 0 0; font-size: 10px; color: #7a869e; }
-@media (max-width: 620px) { .evidence { max-height: 40vh; } }
+/* スマホ縦: 左上の進行表示と右上のミニマップ（約275px）の下に収め、写真を小さくして手がかり一覧はパネル内で読めるようにする。 */
+@media (max-width: 620px) {
+  .evidence { max-height: max(150px, calc(100dvh - 575px)); }
+  .evidence-photo { width: 62%; margin: 0 auto; }
+}
