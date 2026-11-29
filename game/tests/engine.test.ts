@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { feetAtTile, TILE, type Facing } from '../src/core/coords';
 import { DEFAULT_APPEARANCE, type PlayerAppearance } from '../src/core/appearance';
 import type { AreaDef, InteractionDef, MapEvent, PortalDef } from '../src/core/types';
-import { canStand, HITBOX, positionAt, RUN_SPEED, WALK_SPEED } from '../src/map/explorer';
+import { canStand, HITBOX, MapExplorer, positionAt, RUN_SPEED, WALK_SPEED } from '../src/map/explorer';
 import { PLAYER_H } from '../src/render/player-sprite';
+import { createClassroom, createHome } from '../src/world/interiors';
 import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
+import { createNeighborStation, createNeighborTown } from '../src/world/towns/neighbor';
 import { Game } from '../src/session/game';
 import { parseSave, type SaveData } from '../src/state/save';
 import type { AreaRuntime, World } from '../src/world';
@@ -100,23 +102,38 @@ describe('Phase 4-D1 feet-only indoor prototype', () => {
 });
 
 describe('Phase 4-D2 indoor rendering', () => {
-  // Record the actual wall composition and final draw order. Pixel-level
-  // silhouette/occlusion checks also run in Chrome (temporary D2 audit).
+  class DrawPath {
+    readonly rectangles: [number, number, number, number][] = [];
+    rect(x: number, y: number, w: number, h: number) { this.rectangles.push([x, y, w, h]); }
+    hits(x: number, y: number) {
+      return this.rectangles.filter(([left, top, w, h]) => x >= left && x < left + w && y >= top && y < top + h).length;
+    }
+  }
   class Canvas {
     width = 844; height = 390; clientWidth = 844; clientHeight = 390;
     style: Record<string, string> = {};
-    images: Canvas[] = [];
+    clips: { path: DrawPath; rule?: CanvasFillRule }[] = [];
+    stack: Canvas['clips'][] = [];
+    draws: { image: Canvas; clips: Canvas['clips']; x: number; y: number }[] = [];
     context = {
       fillStyle: '', imageSmoothingEnabled: false,
-      save() {}, restore() {}, translate() {}, scale() {}, setTransform() {},
-      beginPath() {}, rect() {}, clip() {}, fillRect() {},
-      drawImage: (image: Canvas) => { this.images.push(image); },
+      save: () => this.stack.push(this.clips.slice()),
+      restore: () => { this.clips = this.stack.pop()!; },
+      translate() {}, scale() {}, setTransform() {},
+      beginPath() {}, rect() {}, fillRect() {}, fillText() {},
+      clip: (path?: DrawPath, rule?: CanvasFillRule) => { if (path) this.clips.push({ path, rule }); },
+      drawImage: (image: Canvas, x: number, y: number) => { this.draws.push({ image, x, y, clips: this.clips.slice() }); },
     };
     getContext() { return this.context; }
+    visible(image: Canvas, x: number, y: number) {
+      const draw = [...this.draws].reverse().find(draw => draw.image === image);
+      expect(draw).toBeDefined();
+      return draw!.clips.every(({ path, rule }) => rule === 'evenodd' ? path.hits(x, y) % 2 === 1 : path.hits(x, y) > 0);
+    }
   }
   async function fixture() {
     vi.stubGlobal('document', { createElement: () => new Canvas() });
-    vi.stubGlobal('Path2D', class { rect() {} });
+    vi.stubGlobal('Path2D', DrawPath);
     const { Renderer } = await import('../src/render/renderer');
     const { objectSprite, playerSprite, characterSprite } = await import('../src/render/sprites');
     const width = 10, height = 16, ground = new Uint8Array(width * height).fill(T.FLOOR_WOOD);
@@ -132,24 +149,104 @@ describe('Phase 4-D2 indoor rendering', () => {
     const canvas = new Canvas(), renderer = new Renderer(canvas as unknown as HTMLCanvasElement);
     const view = { area, player: { x: 75, y: 62, facing: 'up' as const }, appearance: DEFAULT_APPEARANCE,
       moving: false, walkTime: 0, dialog: {}, instant: true };
-    return { canvas, renderer, view, windowSprite: objectSprite(window).canvas as unknown as Canvas,
+    return { canvas, renderer, view, objectSprite, windowSprite: objectSprite(window).canvas as unknown as Canvas,
       playerCanvas: playerSprite(DEFAULT_APPEARANCE, 'up', 0).canvas as unknown as Canvas,
       npcCanvas: characterSprite('friend', 'up', 0).canvas as unknown as Canvas };
   }
 
-  it('keeps the partition window on its wall and orders player/NPC behind or in front of it', async () => {
+  it('draws one live window across both columns, with NPC and player legs clear of the partition', async () => {
     try {
       const f = await fixture();
       f.renderer.draw(f.view, 1);
-      const walls = f.canvas.images.filter(image => image.images.includes(f.windowSprite));
-      expect(walls).toHaveLength(2); // Window spans both supporting wall columns.
-      for (const wall of walls) {
-        expect(f.canvas.images.indexOf(wall)).toBeGreaterThan(f.canvas.images.indexOf(f.playerCanvas));
-        expect(f.canvas.images.indexOf(wall)).toBeGreaterThan(f.canvas.images.indexOf(f.npcCanvas));
-      }
-      f.canvas.images.length = 0;
+      expect(f.canvas.draws.filter(draw => draw.image === f.windowSprite)).toMatchObject([{ x: 80, y: 64 }]);
+      expect(f.canvas.visible(f.playerCanvas, 81, 49)).toBe(true);
+      expect(f.canvas.visible(f.npcCanvas, 80, 49)).toBe(true);
+      expect(f.canvas.visible(f.playerCanvas, 80, 60)).toBe(false);
+      expect(f.canvas.visible(f.playerCanvas, 79, 60)).toBe(true);
+      f.canvas.draws.length = 0;
       f.renderer.draw({ ...f.view, player: { ...f.view.player, x: 88, y: 88 } }, 1);
-      for (const wall of walls) expect(f.canvas.images.indexOf(wall)).toBeLessThan(f.canvas.images.indexOf(f.playerCanvas));
+      expect(f.canvas.visible(f.playerCanvas, 88, 68)).toBe(true);
+      expect(f.canvas.visible(f.playerCanvas, 88, 87)).toBe(true);
+      expect(f.renderer.stats.chunksBakedThisFrame).toBe(0);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('clips both outer WALL sides of the neighboring station and keeps the exit mat open', async () => {
+    try {
+      const f = await fixture(), area = toRuntime(createNeighborStation());
+      const view = { ...f.view, area };
+      const right = (area.width - 1) * TILE;
+      for (const { x, blockedX, floorX } of [{ x: TILE + HITBOX.halfW, blockedX: TILE - 1, floorX: TILE },
+        { x: right - HITBOX.halfW, blockedX: right, floorX: right - 1 }]) {
+        const y = (area.height - 2) * TILE + 14;
+        f.renderer.draw({ ...view, player: { ...view.player, x, y } }, 1);
+        expect(canStand(area, x, y)).toBe(true);
+        expect(f.canvas.visible(f.playerCanvas, blockedX, y - 10)).toBe(false);
+        expect(f.canvas.visible(f.playerCanvas, floorX, y - 10)).toBe(true);
+      }
+      const exit = area.def.portals[0].from;
+      const x = exit.x * TILE + HITBOX.halfW, south = exit.y * TILE, y = south + 14;
+      f.renderer.draw({ ...view, player: { ...view.player, x, y } }, 1);
+      expect(canStand(area, x, y)).toBe(true);
+      expect(canStand(area, x - 1, y)).toBe(false);
+      expect(f.canvas.visible(f.playerCanvas, exit.x * TILE - 1, south + 2)).toBe(false);
+      expect(f.canvas.visible(f.playerCanvas, exit.x * TILE, south + 2)).toBe(true);
+      expect(f.canvas.visible(f.playerCanvas, exit.x * TILE - 1, south - 1)).toBe(true);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('excludes the NW/NE corner columns above and below the north edge and keeps the adjacent head and feet', async () => {
+    try {
+      const f = await fixture(), area = toRuntime(createClassroom());
+      const east = (area.width - 1) * TILE, y = TILE + HITBOX.h;
+      for (const { x, blockedX, floorX } of [
+        { x: TILE + HITBOX.halfW, blockedX: TILE - 1, floorX: TILE },
+        { x: east - HITBOX.halfW, blockedX: east, floorX: east - 1 },
+      ]) {
+        expect(canStand(area, x, y)).toBe(true);
+        f.renderer.draw({ ...f.view, area, player: { ...f.view.player, x, y } }, 1);
+        for (const row of [y - PLAYER_H, 0, TILE - 1, y - 1]) {
+          expect(f.canvas.visible(f.playerCanvas, blockedX, row)).toBe(false);
+          expect(f.canvas.visible(f.playerCanvas, floorX, row)).toBe(true);
+        }
+      }
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('derives inset outer walls from connected void while keeping a partition beside an enclosed void', async () => {
+    try {
+      const f = await fixture(), width = 9, height = 7, ground = new Uint8Array(width * height);
+      for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
+        ground[y * width + x] = x === 1 || x === width - 2 || y === 1 || y === height - 2 ? T.WALL : T.FLOOR_WOOD;
+      }
+      ground[3 * width + 4] = T.WALL_TOP;
+      ground[3 * width + 5] = T.VOID;
+      const area = toRuntime({ ...f.view.area.def, width, height, ground, objects: [], interactions: [] });
+      f.renderer.draw({ ...f.view, area, player: { ...f.view.player, x: 59, y: 63 } }, 1);
+      const outline = f.canvas.draws.find(draw => draw.image === f.playerCanvas)!.clips[0].path;
+      expect(outline.hits(24, 50)).toBe(0);
+      expect(outline.hits(48, 24)).toBe(1);
+      expect(outline.hits(80, 50)).toBe(0);
+      expect(f.canvas.visible(f.playerCanvas, 64, 50)).toBe(true);
+      expect(f.canvas.visible(f.playerCanvas, 64, 62)).toBe(false);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('uses the live school blackboard on the north wall and when mounted on a partition', async () => {
+    try {
+      const f = await fixture(), def = createClassroom();
+      const board = def.objects.find(o => o.kind === 'blackboard')!;
+      const live = f.objectSprite(board).canvas as unknown as Canvas;
+      const area = toRuntime(def);
+      f.renderer.draw({ ...f.view, area }, 1);
+      expect(f.canvas.draws.filter(draw => draw.image === live)).toMatchObject([{ x: board.x * TILE, y: 0 }]);
+      const placed = { ...board, y: 5 }, ground = def.ground.slice();
+      ground.fill(T.WALL, placed.y * area.width + placed.x, placed.y * area.width + placed.x + placed.w);
+      const changed = toRuntime({ ...def, ground, objects: [placed] });
+      f.canvas.draws.length = 0;
+      f.renderer.draw({ ...f.view, area: changed }, 1);
+      expect(f.canvas.draws.filter(draw => draw.image === live)).toMatchObject([{ x: board.x * TILE, y: placed.y * TILE }]);
+      expect(f.canvas.draws.filter(draw => draw.image.draws.some(copy => copy.image === live))).toHaveLength(0);
     } finally { vi.unstubAllGlobals(); }
   });
 
@@ -167,9 +264,42 @@ describe('Phase 4-D2 indoor rendering', () => {
       expect(f.renderer.stats.camY).toBe(0);
     } finally { vi.unstubAllGlobals(); }
   });
+
+  it('centers a 192px room consistently in a 195px view as the feet move off the north wall', async () => {
+    try {
+      const f = await fixture(), area = toRuntime(createHome());
+      f.renderer.resize(844, 390, 2);
+      for (const y of [24, 25, 26, 100, 140]) {
+        f.renderer.draw({ ...f.view, area, player: { ...f.view.player, x: 56, y } }, 1);
+        expect(f.renderer.stats).toMatchObject({ viewH: 195, camY: -2 });
+      }
+      // Exactly one map high: scrolling over the two extra pixels keeps both edges reachable.
+      f.renderer.resize(600, 192, 1);
+      f.renderer.draw({ ...f.view, area, player: { ...f.view.player, x: 56, y: 24 } }, 1);
+      expect(f.renderer.stats.camY).toBe(-2);
+      f.renderer.draw({ ...f.view, area, player: { ...f.view.player, x: 120, y: 190 } }, 1);
+      expect(f.renderer.stats.camY).toBe(0);
+    } finally { vi.unstubAllGlobals(); }
+  });
 });
 
 describe('indoor feet collision and placement regressions', () => {
+  it('walks over the neighboring station mat and returns through the authored portal', () => {
+    const world = smallWorld(), indoor = toRuntime(createNeighborStation()), outdoor = toRuntime(createNeighborTown());
+    for (const area of [indoor, outdoor]) world.areas.set(area.def.id, area);
+    const exit = indoor.def.portals[0], events: MapEvent[] = [];
+    const start = positionAt({ areaId: indoor.def.id, x: exit.from.x, y: exit.from.y - 1, facing: 'down' });
+    const explorer = new MapExplorer(world, start, event => events.push(event));
+    const move = (dir: Facing) => {
+      explorer.update(1 / RUN_SPEED, { dir, run: true });
+      expect(canStand(explorer.area, explorer.player.x, explorer.player.y)).toBe(true);
+    };
+    for (let i = 0; i < TILE && explorer.area === indoor; i++) move('down');
+    expect(explorer.player).toEqual(positionAt(exit.to));
+    for (let i = 0; i < 2 * TILE && explorer.area === outdoor; i++) move('up');
+    expect(explorer.player).toEqual(positionAt(outdoor.def.portals[0].to));
+    expect(events.map(event => event.type)).toEqual(['portal', 'area-enter', 'portal', 'area-enter']);
+  });
   it('checks corner correction with the feet hitbox at every movement step', () => {
     const world = indoorWorld(), area = world.areas.get('test')!;
     area.ground[2 * area.width + 3] = T.WALL;
