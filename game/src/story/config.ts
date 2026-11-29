@@ -97,6 +97,11 @@ export const STORY_PLACES = {
   bookstore: { name: '本屋', areaIds: ['shop-bookstore-interior'], facilityId: 'shop-bookstore' },
   konbini: { name: 'コンビニ', areaIds: ['shop-konbini-interior'], facilityId: 'shop-konbini' },
   cafe: { name: '喫茶店', areaIds: ['shop-cafe-interior'], facilityId: 'shop-cafe' },
+  neighborHome: { name: '隣町のアパート', areaIds: ['neighbor-home-interior'], facilityId: 'neighbor-home' },
+  neighborCafe: { name: '隣町の喫茶店', areaIds: ['neighbor-shop-cafe-interior'], facilityId: 'neighbor-shop-cafe' },
+  neighborBookstore: { name: '隣町の本屋', areaIds: ['neighbor-shop-bookstore-interior'], facilityId: 'neighbor-shop-bookstore' },
+  neighborKonbini: { name: '隣町のコンビニ', areaIds: ['neighbor-shop-konbini-interior'], facilityId: 'neighbor-shop-konbini' },
+  neighborStation: { name: '隣町の駅', areaIds: ['station-neighbor-interior'], facilityId: 'station-neighbor' },
 } as const satisfies Record<string, StoryPlace>;
 
 /** 受信トレイに届ける知らせ（docs/features/phone.md のメール）。アドレスは架空の .example に限る。 */
@@ -178,7 +183,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.jh.exam', trigger: place(STORY_PLACES.highSchool),
         notice: school('担任の先生', '入試の日程', '高校入試の当日です。\n電車で隣町の高校へ向かってください。受験票を忘れずに。') },
     ],
-    unlocked: ['合格発表の日。自分の番号があった！', ...UNLOCKED],
+    unlocked: ['合格発表の日。自分の番号があった！', '高校の先生と話すか、自室のベッドで休めば次の時期へ進める。'],
     milestone: ['……そして卒業式の日。', '中学校を卒業した。春からは高校生だ。'],
   },
   {
@@ -191,10 +196,10 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.hs.phone-hijack', when: chose('story.jh.os-update', 'later'), trigger: after(15) },
       { eventId: 'story.hs.club-sports', when: chose('story.jh.club', 'sports'), trigger: place(STORY_PLACES.highSchool) },
       { eventId: 'story.hs.club-culture', when: chose('story.jh.club', 'culture'), trigger: place(STORY_PLACES.highSchool) },
-      { eventId: 'story.hs.part-time', when: chose('story.jh.club', 'none'), trigger: place(STORY_PLACES.konbini) },
+      { eventId: 'story.hs.part-time', when: chose('story.jh.club', 'none'), trigger: place(STORY_PLACES.neighborKonbini) },
       { eventId: 'story.hs.sns-profile', trigger: after(20) },            // SEC-010
-      { eventId: 'story.hs.trip', trigger: place(STORY_PLACES.station),
-        notice: school('担任の先生', '修学旅行のお知らせ', '修学旅行に出発します。\n当日の朝、町の駅に集合してください。') },
+      { eventId: 'story.hs.trip', trigger: place(STORY_PLACES.neighborStation),
+        notice: school('担任の先生', '修学旅行のお知らせ', '修学旅行に出発します。\n当日の朝、隣町の駅に集合してください。') },
       { eventId: 'story.hs.trip-photo', trigger: after(15) },             // SEC-003
       { eventId: 'story.hs.leak-notice', trigger: after(20),              // SEC-001
         notice: { from: 'ゲームステーション運営', fromAddress: 'no-reply@gamestation.example', subject: '【重要】不正アクセスによるパスワード流出のお知らせ',
@@ -202,7 +207,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.hs.festival', trigger: place(STORY_PLACES.highSchool) },
       { eventId: 'story.hs.photo', trigger: after(15) },                  // SEC-012
       { eventId: 'story.hs.photo-followup', when: chose('story.hs.photo', 'public'), trigger: after(15) },
-      { eventId: 'story.hs.study', trigger: place(STORY_PLACES.bookstore) },
+      { eventId: 'story.hs.study', trigger: place(STORY_PLACES.neighborBookstore) },
       { eventId: 'story.hs.career', trigger: place(STORY_PLACES.highSchool),
         notice: school('担任の先生', '進路希望調査', '大学で何を学ぶか決める時期です。\n放課後、教室で面談をします。') },
     ],
@@ -213,13 +218,13 @@ export const STORY_STAGES: readonly StoryStage[] = [
     id: 'university', name: '大学生',
     intro: ['大学生活が始まった。自分で決めることが、ぐっと増えた。'],
     steps: [
+      { eventId: 'story.univ.living', trigger: place(STORY_PLACES.home) },
       { eventId: 'story.univ.entrance', trigger: place(STORY_PLACES.university),
         notice: school('大学', '入学ガイダンスのお知らせ', '入学おめでとうございます。\n隣町の大学でガイダンスを行います。') },
       { eventId: 'story.univ.secret-question', when: chose('story.hs.sns-profile', 'all'), trigger: after(15) },
-      { eventId: 'story.univ.living', trigger: place(STORY_PLACES.home) },
       { eventId: 'story.univ.shared-pc', trigger: place(STORY_PLACES.university) },   // SEC-006
       { eventId: 'story.univ.shared-pc-aftermath', when: chose('story.univ.shared-pc', 'leave'), trigger: after(15) },
-      { eventId: 'story.univ.part-time', trigger: place(STORY_PLACES.cafe) },
+      { eventId: 'story.univ.part-time', trigger: place(STORY_PLACES.neighborCafe) },
       { eventId: 'story.univ.free-wifi', trigger: after(10) },             // SEC-004
       { eventId: 'story.univ.captcha', trigger: after(20) },               // SEC-005
       { eventId: 'story.univ.pc-infected', when: chose('story.univ.captcha', 'follow'), trigger: after(15) },
@@ -231,7 +236,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
         notice: { from: 'カード会社', fromAddress: 'info@card.example', subject: 'ご利用明細のお知らせ', body: '今月のご利用明細ができました。\nカード会社の公式アプリから確認してください。' } },
       { eventId: 'story.univ.footprint', when: chose('story.hs.trip-photo', 'leave'), trigger: place(STORY_PLACES.university) },
       { eventId: 'story.univ.job-hunt', trigger: place(STORY_PLACES.university) },
-      { eventId: 'story.univ.thesis', trigger: place(STORY_PLACES.bookstore) },
+      { eventId: 'story.univ.thesis', trigger: place(STORY_PLACES.neighborBookstore) },
     ],
     unlocked: ['卒業論文を出し終えた。', ...UNLOCKED],
     milestone: ['……そして卒業式の日。', '大学を卒業した。春からは社会人だ。'],
@@ -244,13 +249,13 @@ export const STORY_STAGES: readonly StoryStage[] = [
         notice: office('総務部', '初出社のご案内', '入社おめでとうございます。\n初日は隣町の本社に来てください。') },
       { eventId: 'story.work.account-sale', trigger: after(15) },          // SEC-013
       { eventId: 'story.work.account-frozen', when: chose('story.work.account-sale', 'send'), trigger: after(15) },
-      { eventId: 'story.work.welcome', trigger: place(STORY_PLACES.cafe) },
+      { eventId: 'story.work.welcome', trigger: place(STORY_PLACES.neighborCafe) },
       { eventId: 'story.work.account-takeover', trigger: after(15),        // SEC-014（中学の使い回し × 高校の流出通知を放置）
         when: { all: [chose('story.jh.first-account', 'reuse'), chose('story.hs.leak-notice', 'ignore')] } },
       { eventId: 'story.work.bank-fraud', when: chose('story.univ.free-wifi', 'login'), trigger: after(15) },
       { eventId: 'story.work.mistake', trigger: place(STORY_PLACES.office) },
       { eventId: 'story.work.usb', trigger: place(STORY_PLACES.office) },  // SEC-007
-      { eventId: 'story.work.partner', trigger: place(STORY_PLACES.cafe) },
+      { eventId: 'story.work.partner', trigger: place(STORY_PLACES.neighborCafe) },
       { eventId: 'story.work.invoice', trigger: place(STORY_PLACES.office),
         notice: office('後輩', '振込先の件で相談です', '取引先から「振込先の口座が変わった」とメールが来ました。\n今日中に振り込んでほしいそうです。会社で相談させてください。') },
       { eventId: 'story.work.invoice-aftermath', when: chose('story.work.invoice', 'pay'), trigger: place(STORY_PLACES.office) },
@@ -273,7 +278,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.later.retire', trigger: place(STORY_PLACES.office) },
       { eventId: 'story.later.refund-call', trigger: after(20) },
       { eventId: 'story.later.refund-aftermath', when: chose('story.later.refund-call', 'atm'), trigger: after(15) },
-      { eventId: 'story.later.reunion', trigger: place(STORY_PLACES.cafe) },
+      { eventId: 'story.later.reunion', trigger: place(STORY_PLACES.neighborCafe) },
       { eventId: 'story.later.grandchild', trigger: place(STORY_PLACES.home) },
     ],
     unlocked: ['やりたかったことは、ひととおりできた。', '自室のベッドで休むと、これまでの人生を振り返る。'],

@@ -50,10 +50,10 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: STORY_ADVANCE_EVENT, title: '次の時期へ進む', category: 'daily', once: false, speaker: STORY_SELF_NAME,
-    intro: ['ベッドに横になった。'],
+    intro: ['次の時期へ進む準備ができた。'],
     prompt: '次の時期へ進む？（戻ってこられません）',
     choices: [
-      { id: STORY_ADVANCE_GO, label: '次へ進む', result: ['目を閉じた。'] },
+      { id: STORY_ADVANCE_GO, label: '次へ進む', result: ['次の季節へ進もう。'] },
       { id: 'stay', label: 'まだ町で過ごす', result: ['もう少しだけ、今の毎日を楽しもう。'] },
     ],
   }),
@@ -116,7 +116,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     id: 'story.jh.os-update', title: 'スマホのアップデート', category: 'security', speaker: STORY_SELF_NAME, // SEC-009
     intro: [
       'スマホの設定に更新の案内が届いた。「修正内容：端末の保護機能」「所要時間：約30分」とある。',
-      '20時から友達とゲームの約束がある。画面には今すぐ更新するほか、夜間に実行する設定も出ている。',
+      '今夜は友達とゲームの約束がある。画面には今すぐ更新するほか、夜間に実行する設定も出ている。',
     ],
     prompt: 'どうする？',
     choices: [

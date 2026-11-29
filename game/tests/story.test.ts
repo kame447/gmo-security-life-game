@@ -8,7 +8,7 @@ import { Game } from '../src/session/game';
 import { STORY_ADVANCE_EVENT, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS, STORY_STAGES, type StoryErrand } from '../src/story/config';
 import { errandPrice, meetsCondition, StoryDirector } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
-import { parseStorySave } from '../src/story/state';
+import { newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 
@@ -323,5 +323,40 @@ describe('story flow', () => {
     expect(parseStorySave({ v: 1, phase: 'stage-ending', errandsDone: ['nope', 'school'], bikeChoice: 'site-a', stageIndex: 99, stageElapsed: 50, forcedDone: ['x'] }))
       .toMatchObject({ v: 2, phase: 'stage', errandsDone: ['school'], stageIndex: STORY_STAGES.length - 1, stepsDone: [], choices: {} });
     expect(parseStorySave({ v: 3 })).toBeNull();
+  });
+});
+
+describe('reduced travel and independent living', () => {
+  it('starts high school at the school after the exam without a round trip', () => {
+    const t = setup({ ...newStoryState(), phase: 'milestone' });
+    expect(t.story.mapGoals()?.pending).toEqual(['high-school']);
+    t.talk('school.high.teacher');
+    t.choose('go');
+    t.settle();
+    expect(t.story.stage.id).toBe('high-school');
+    expect(t.game.player.areaId).toBe('high-school-interior');
+  });
+
+  it.each(['alone', 'home'] as const)('respects the university housing choice: %s', choice => {
+    const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: 2 });
+    const door = t.game.world.areas.get('town-neighbor')!.def.portals.find(p => p.id === 'neighbor-home-enter')!;
+    expect(t.story.canUsePortal(door)).toBe(false);
+    t.goTo('home-family-interior');
+    t.tick(0);
+    expect(t.life.pending?.event.id).toBe('story.univ.living');
+    t.choose(choice);
+    expect(t.game.player.areaId).toBe(choice === 'alone' ? 'neighbor-home-interior' : 'home-family-interior');
+    expect(t.story.canUsePortal(door)).toBe(choice === 'alone');
+    expect(t.story.currentStep?.eventId).toBe('story.univ.entrance');
+    const resumed = setup({ ...t.story.save(), phase: 'milestone' }, t.game.serialize());
+    expect(resumed.story.mapGoals()?.pending).toEqual([choice === 'alone' ? 'neighbor-home' : 'home-family']);
+    expect(resumed.story.canUsePortal(door)).toBe(choice === 'alone');
+    if (choice === 'alone') {
+      resumed.talk('neighbor.home.bed');
+      resumed.choose('go');
+      resumed.settle();
+      expect(resumed.story.stage.id).toBe('work');
+      expect(resumed.game.player.areaId).toBe('neighbor-home-interior');
+    }
   });
 });

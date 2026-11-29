@@ -4,6 +4,7 @@ import { applyRailSwitches, townRailLayout } from '../rail-layout';
 import { applyRailProtection } from '../rail-protection';
 import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, NEIGHBOR_FLOW_PLATFORMS } from '../station-flow';
 import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
+import { NEIGHBOR_LIVING_BUILDINGS, NEIGHBOR_LIVING_ENTRANCES } from '../neighbor-living';
 
 /** Provisional geometry, shared by the outdoor station, entrance and tests. */
 export const NEIGHBOR_STATION_LAYOUT = {
@@ -66,7 +67,8 @@ export function createNeighborTown(): AreaDef {
   rect(26, 29, 10, 2, T.SIDEWALK);
   const station = NEIGHBOR_STATION_LAYOUT.building;
   object('neighbor-station-building', 'station', station.x, station.y, station.w, station.h, true, undefined, NEIGHBOR_STATION_ACCESS.stationId);
-  objects.push(...CAMPUS_BUILDINGS.map(building => ({ ...building })));
+  objects.push(...CAMPUS_BUILDINGS.map(building => ({ ...building })), ...NEIGHBOR_LIVING_BUILDINGS.map(building => ({ ...building })));
+  for (const building of NEIGHBOR_LIVING_BUILDINGS) rect(building.x, building.y + building.h, building.w, 1, T.SIDEWALK);
   for (const sign of CAMPUS_SIGNS) object(`${sign.id}-board`, 'board', sign.x, sign.y, 1, 1);
   object('neighbor-house', 'house', 14, 22, 7, 5, true, '1');
   object('neighbor-board-object', 'board', 10, 15, 1, 1);
@@ -84,7 +86,7 @@ export function createNeighborTown(): AreaDef {
       { id: 'neighbor-east-district', name: '橋の向こう', x: 37, y: NEIGHBOR_STATION_LAYOUT.trackY, w: 11, h: height - NEIGHBOR_STATION_LAYOUT.trackY },
     ],
     portals: [{ id: 'neighbor-station-enter', from: { ...NEIGHBOR_STATION_LAYOUT.entrance }, to: { ...NEIGHBOR_STATION_ACCESS.entrance }, facilityId: NEIGHBOR_STATION_ACCESS.stationId },
-      ...CAMPUS_ENTRANCES.map(entrance => ({ ...entrance, from: { ...entrance.from }, to: { ...entrance.to } }))],
+      ...[...CAMPUS_ENTRANCES, ...NEIGHBOR_LIVING_ENTRANCES].map(entrance => ({ ...entrance, from: { ...entrance.from }, to: { ...entrance.to } }))],
     interactions: [
       ...CAMPUS_SIGNS.map(sign => ({ ...sign, lines: [...sign.lines] })),
       { id: 'neighbor-town-board', kind: 'sign', name: '町の掲示板', x: 10, y: 15, solid: true,

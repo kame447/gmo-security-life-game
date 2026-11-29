@@ -5,6 +5,7 @@ import { buildAreaMap } from '../src/minimap/model';
 import { findPath } from '../src/world/path';
 import { isSolidTile, toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
+import { NEIGHBOR_LIVING_AREA_FACTORIES } from '../src/world/neighbor-living';
 import { createNeighborStation, createNeighborTown, NEIGHBOR_FACILITIES, NEIGHBOR_STATION_ACCESS as stop, NEIGHBOR_STATION_LAYOUT as layout } from '../src/world/towns/neighbor';
 
 describe('provisional neighboring town', () => {
@@ -25,7 +26,7 @@ describe('provisional neighboring town', () => {
   });
 
   it('does not introduce a shop exterior without an interior, return route and clerk', () => {
-    const town = createNeighborTown(), areas = new Map([town, createNeighborStation()].map(area => [area.id, area]));
+    const town = createNeighborTown(), areas = new Map([town, createNeighborStation(), ...NEIGHBOR_LIVING_AREA_FACTORIES.map(create => create())].map(area => [area.id, area]));
     expect(town.objects.some(object => object.kind === 'house')).toBe(true);
     for (const shop of town.objects.filter(object => object.kind === 'shop')) {
       expect(shop.facilityId, shop.id).toBeTruthy();

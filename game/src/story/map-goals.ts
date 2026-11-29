@@ -1,5 +1,5 @@
 import type { MinimapGoals, MinimapTarget } from '../minimap/goals';
-import { STORY_BED_KEY, STORY_ERRANDS, STORY_HOME_FACILITY, STORY_MOTHER_KEY } from './config';
+import { STORY_ERRANDS, STORY_HOME_FACILITY, STORY_MOTHER_KEY } from './config';
 import type { StoryDirector } from './director';
 
 /** 進行側の施設IDを保ち、地図に表示する相手・場所の情報だけを補う。 */
@@ -20,7 +20,7 @@ export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | 
   if (story.phase === 'return-home') {
     return { ...goals, targets: [{ id: STORY_HOME_FACILITY, eventKey: STORY_MOTHER_KEY }, ...errands] };
   }
-  if (story.phase === 'milestone') return { ...goals, targets: [{ id: STORY_HOME_FACILITY, eventKey: STORY_BED_KEY }] };
+  if (story.phase === 'milestone') return { ...goals, targets: [story.milestoneTarget] };
   const step = story.currentStep;
   if (step?.trigger.kind === 'place' && step.trigger.place.facilityId) {
     return { ...goals, targets: [{ id: step.trigger.place.facilityId, areaIds: step.trigger.place.areaIds }] };

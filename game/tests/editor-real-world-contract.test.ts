@@ -127,10 +127,10 @@ describe('trusted real-world editor contract', () => {
     expect(validateDocument(document).length).toBeGreaterThan(0);
     expect(validateDocument(document, context)).toEqual([]);
     const loaded = loadDocument(serializeDocument(document, context), context);
-    // Neighboring town: one numbered house and an office use existing building styles.
-    expect(loaded.objects.filter(o => /^\d+$/.test(o.style ?? '')).length).toBe(64);
-    // 12 original facilities, the neighboring station, high school and university.
-    expect(loaded.facilities.filter(f => f.kind).length).toBe(15);
+    // The neighboring apartment adds one numbered building style.
+    expect(loaded.objects.filter(o => /^\d+$/.test(o.style ?? '')).length).toBe(65);
+    // Original facilities, neighboring station, schools and four new living facilities.
+    expect(loaded.facilities.filter(f => f.kind).length).toBe(19);
     const rebuilt = assembleEditorWorld(loaded);
     expect(rebuilt.variant).toEqual(world.variant);
     for (const [id, area] of world.areas) {

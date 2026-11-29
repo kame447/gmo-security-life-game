@@ -17,8 +17,8 @@ export interface PhoneBudgetConfig {
 export const PHONE_BUDGET_PROTOTYPE: Readonly<PhoneBudgetConfig> = Object.freeze({
   capacityMb: 5000,
   consumptionMbPerSecond: 0.1,
-  homeAreaIds: Object.freeze(['home-family-interior']),
-  homeFacilityIds: Object.freeze(['home-family']),
+  homeAreaIds: Object.freeze(['home-family-interior', 'neighbor-home-interior']),
+  homeFacilityIds: Object.freeze(['home-family', 'neighbor-home']),
   pausedUsage: 'ignore',
   hiddenUsage: 'ignore',
   offlineUsage: 'ignore',

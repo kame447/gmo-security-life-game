@@ -83,7 +83,7 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
 ];
 
 export function availableOptionalEvent(stageId: string, areaId: string, eventKey: string, choices: Readonly<Record<string, string>>): OptionalStoryEvent | undefined {
-  return OPTIONAL_STORY_EVENTS.find(item => item.stageIds.includes(stageId) && item.areaId === areaId && item.eventKey === eventKey &&
+  return OPTIONAL_STORY_EVENTS.find(item => item.stageIds.includes(stageId) && (item.areaId === areaId || `neighbor-${item.areaId}` === areaId) && item.eventKey === eventKey &&
     !Object.hasOwn(choices, item.event.id));
 }
 

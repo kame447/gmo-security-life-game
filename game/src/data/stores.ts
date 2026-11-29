@@ -23,6 +23,13 @@ export const STORE_CONTACTS: readonly StoreContact[] = [
   })),
 ];
 
+/** Keep the seven original store contacts stable; the neighboring branches share catalogs. */
+export const NEIGHBOR_STORE_CONTACTS: readonly StoreContact[] = ['cafe', 'bookstore', 'konbini'].map(id => ({
+  storeId: `neighbor-shop-${id}`, interiorAreaId: `neighbor-shop-${id}-interior`, entrancePortalId: `neighbor-shop-${id}-enter`,
+  clerkEventKey: `shopping.${id}.clerk`, catalogId: id,
+}));
+export const ALL_STORE_CONTACTS: readonly StoreContact[] = [...STORE_CONTACTS, ...NEIGHBOR_STORE_CONTACTS];
+
 export function storeForClerk(areaId: string, eventKey: string): StoreContact | undefined {
-  return STORE_CONTACTS.find(store => store.interiorAreaId === areaId && store.clerkEventKey === eventKey);
+  return ALL_STORE_CONTACTS.find(store => store.interiorAreaId === areaId && store.clerkEventKey === eventKey);
 }
