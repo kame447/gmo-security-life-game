@@ -134,9 +134,16 @@ try {
     await page.locator('#btn-phone').click();
     await page.locator('[data-app="messages"]').click();
     await page.locator('[data-chat-thread="mother"]').click();
-    assert.equal(await page.locator('.phone-chat-web-link').count(), 3);
+    assert.equal(await page.locator('.phone-chat-web-link').count(), 0);
+    assert.match(await page.locator('[data-chat-conversation="mother"]').innerText(), /「自転車」と検索/);
+    await page.locator('#phone-home').click();
+    await page.locator('[data-app="web"]').click();
+    await page.locator('.phone-web-input').fill('自転車');
+    await page.locator('.phone-web-input').press('Enter');
+    await page.locator('[data-web-result]').first().waitFor();
+    assert.equal(await page.locator('[data-web-result]').count(), 3);
     await shot(page, '06-bike-sites');
-    await page.locator('[data-chat-href="https://super-cycle-sale.example/bicycle"]').click();
+    await page.locator('[data-web-result="https://super-cycle-sale.example/bicycle"]').click();
     await page.locator('.phone-web-order-start').click();
     await page.locator('.phone-web-order-confirm').click();
     await page.locator('#phone-close').click();
