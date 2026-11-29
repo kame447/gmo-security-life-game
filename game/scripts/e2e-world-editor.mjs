@@ -136,7 +136,7 @@ try{
  // Edit school-classroom-interior: place & 4-dir rotate chair-wood, check wall item lock reason, rotate legacy sdesk & tdesk, paint floor.
  await rp.locator('#area-select').selectOption('school-classroom-interior');
  await rp.waitForFunction(()=>window.__worldEditor.activeArea==='school-classroom-interior');
- assert.equal(await rp.locator('#location').innerText(),'きょうしつ');
+ assert.equal(await rp.locator('#location').innerText(),'中学校 1年1組');
  const classDesk='school-classroom-interior-sdesk-2-8',classTdesk='school-classroom-interior-tdesk-8-2';
  await select(rp,'school-classroom-interior-blackboard-5-0');
  assert.equal(await rp.locator('#rotate').isDisabled(),true);
