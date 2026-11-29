@@ -224,7 +224,7 @@ async function renderInvariants() {
       const result = { checked: 0, wrong: 0, contrastsBackground: 0 };
       for (let sy = 0; sy < ink.height; sy++) for (let sx = 0; sx < ink.width; sx++) {
         const source = (sy * ink.width + sx) * 4;
-        if (ink.data[source + 3] !== 255 || !include(x + sprite.ox + sx, y + sprite.oy + sy)) continue;
+        if (ink.data[source + 3] !== 255 || !include(x + art.ox + sx, y + art.oy + sy)) continue;
         result.checked++;
         const pixel = (sy * zoom * actual.width + sx * zoom) * 4;
         const expected = background ? background.data : ink.data, offset = background ? pixel : source;
@@ -293,9 +293,15 @@ async function renderInvariants() {
       expectedEntry: positionAt(outdoors.def.portals[0].to), events };
 
     const facing = 'down';
-    const npcArt = characterSprite('friend', facing, 0);
+    // A test-only sprite extends one opaque pixel beyond the tile-center
+    // silhouette, so a foreground-wall test cannot pass with zero overlap.
+    const probeSprite = 'wall-probe-test';
+    const npcArt = characterSprite(probeSprite, facing, 0);
+    const probeContext = npcArt.canvas.getContext('2d');
+    probeContext.fillStyle = '#ff00ff';
+    probeContext.fillRect(0, 13, 1, 1);
     const npcArea = toRuntime({ ...station.def, ground: station.ground.slice(),
-      interactions: [{ id: 'wall-probe', kind: 'npc', name: 'NPC', x: 1, y: station.height - 2, facing, sprite: 'friend', lines: [] }] });
+      interactions: [{ id: 'wall-probe', kind: 'npc', name: 'NPC', x: 1, y: station.height - 2, facing, sprite: probeSprite, lines: [] }] });
     const npcFeet = feetAtTile(1, station.height - 2);
     const npcView = view(near, npcFeet.y, true, station);
     renderer.draw(npcView, 6);
@@ -358,6 +364,8 @@ async function renderInvariants() {
     assert.equal(entry.hidden.wrong, 0, `${entry.name}: foreground wall pixels match the empty frame`);
   }
   visible(result.npc.visible, 'NPC beside wall');
+  assert.ok(result.npc.hidden.checked > 0 && result.npc.hidden.contrastsBackground > 0,
+    'NPC reference includes opaque, contrasting ink behind the foreground wall');
   assert.equal(result.npc.hidden.wrong, 0, 'NPC uses the same wall clip');
   assert.deepEqual(result.portal.exitPosition, result.portal.expectedExit);
   assert.deepEqual(result.portal.entryPosition, result.portal.expectedEntry);
