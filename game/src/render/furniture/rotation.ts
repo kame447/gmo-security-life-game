@@ -78,6 +78,9 @@ export const LEGACY_ROTATION_RULES: ReadonlyMap<string, RotationRule> = new Map<
   ['blackboard', WALL_RULE],
   ['window', WALL_RULE],
   ['window-wall', WALL_RULE],
+  ['school-label', WALL_RULE],
+  ['school-door', WALL_RULE],
+  ['school-bulletin', WALL_RULE],
   ['stairs', STAIRS_RULE],
 ]);
 

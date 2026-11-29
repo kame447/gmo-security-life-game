@@ -49,6 +49,12 @@ async function walkTo(target) {
     }
   } finally { await page.keyboard.up('Shift'); }
 }
+async function portalTo(destination) {
+  const from = await page.evaluate(areaId => window.__slg.game.area.def.portals.find(p => p.to.areaId === areaId).from, destination);
+  await walkTo(from);
+  assert.equal((await state()).areaId, destination);
+  await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
+}
 async function hold(key, ms) {
   await page.keyboard.down(key);
   await page.waitForTimeout(ms);
@@ -77,16 +83,17 @@ async function blackOutside() {
   for (const p of points) assert.deepEqual(p.rgba, [0, 0, 0, 255], `Black indoor exterior at ${p.x},${p.y}`);
   console.log('PASS indoor outside is black', JSON.stringify({ area: (await state()).areaId, points }));
 }
-async function talk() {
-  const interaction = await page.evaluate(async () => {
+async function talk(eventKey) {
+  const interaction = await page.evaluate(async eventKey => {
     const { findPath } = await import('/src/world/index.ts');
     const game = window.__slg.game;
     const from = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
-    for (const item of game.area.interactions) for (const [dx, dy, key] of [[0, 1, 'ArrowUp'], [0, -1, 'ArrowDown'], [1, 0, 'ArrowLeft'], [-1, 0, 'ArrowRight']]) {
+    const targets = game.area.interactions.filter(item => !eventKey || item.eventKey === eventKey);
+    for (const item of targets) for (const [dx, dy, key] of [[0, 1, 'ArrowUp'], [0, -1, 'ArrowDown'], [1, 0, 'ArrowLeft'], [-1, 0, 'ArrowRight']]) {
       const tile = { x: item.x + dx, y: item.y + dy };
       if (findPath(game.area, from, tile)) return { ...tile, key, id: item.id, eventKey: item.eventKey };
     }
-  });
+  }, eventKey);
   assert.ok(interaction);
   await walkTo(interaction);
   await untilKey(interaction.key, key => {
@@ -310,19 +317,19 @@ try {
   await walkTo(landmarks.schoolDoorFront);
   await shot('school');
   console.log('PASS walk to school', JSON.stringify(await state()));
-  await enter('ArrowUp', 'school-classroom-interior');
+  await enter('ArrowUp', 'school-corridor-1f');
+  await portalTo('school-classroom-interior');
   await blackOutside();
   await shot('classroom-interior');
   console.log('PASS enter classroom', JSON.stringify(await state()));
-  await talk();
-  const classroomExit = await page.evaluate(() => window.__slg.game.area.def.portals.find(p => p.id === 'school-exit').from);
-  await walkTo({ x: classroomExit.x, y: classroomExit.y - 1 });
-  await enter('ArrowDown', 'town-main');
+  await talk('school.teacher');
+  await portalTo('school-corridor-1f');
+  await portalTo('town-main');
   const schoolReturned = await state();
   assert.equal(schoolReturned.facing, 'down');
   assert.ok(Math.abs(schoolReturned.x - (landmarks.schoolDoorFront.x * 16 + 8)) < 3);
   assert.ok(Math.abs(schoolReturned.y - (landmarks.schoolDoorFront.y * 16 + 14)) < 10);
-  console.log('PASS classroom exit restores school front', JSON.stringify(schoolReturned));
+  console.log('PASS school exit restores school front', JSON.stringify(schoolReturned));
 
   await walkTo(landmarks.shoppingStreet);
   await shot('shopping');

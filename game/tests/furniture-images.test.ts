@@ -34,7 +34,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('furniture asset catalog', () => {
   it('binds all 21 supplied school PNG props; rebuilt konbini furnishings remain procedural', () => {
-    const school = createClassroom().objects;
+    const school = createClassroom().objects.filter(object => object.kind !== 'school-bulletin');
     const konbini = createKonbini().objects;
     expect(Object.keys(FURNITURE_BINDINGS)).toHaveLength(21);
     expect(FURNITURE_ASSETS).toHaveLength(5);

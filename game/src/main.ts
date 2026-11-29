@@ -3,6 +3,7 @@ import { exposeDebug, FrameRecorder } from './app/debug';
 import { startLoop } from './app/loop';
 import { bagReviewOptions } from './app/bag-review';
 import { clerkEvents } from './app/clerk-events';
+import { schoolReviewOptions } from './app/school-review';
 import { prepareShopReview } from './app/shop-review';
 import type { MapEventSink } from './core/types';
 import { loadSave, writeSave } from './app/save-store';
@@ -37,29 +38,32 @@ import { STORY_EVENTS } from './story/events';
 import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
 
-const world = buildWorld();
+const review = bagReviewOptions(window.location.search);
+const params = new URLSearchParams(window.location.search);
+const schoolReview = review.temporary ? schoolReviewOptions(params.get('schoolReview')) : undefined;
+const world = buildWorld(undefined, schoolReview);
 let train: TrainTravelPanel | undefined;
 // 人生イベントは試作段階。まだ永続保存には対応していない。
 const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]);
-const review = bagReviewOptions(window.location.search);
 let shopEvents: MapEventSink | undefined;
 const phoneOptions = { initialPhoneOwned: PHONE_INITIAL_OWNED, phoneDataConfig: PHONE_BUDGET_PROTOTYPE };
 const saved = review.temporary ? undefined : loadSave(world, phoneOptions);
 // Story (docs/features/story.md): resumes from a story save. Otherwise the title screen's 「はじめから」 (which clears the save
 // first) or `?story=1` starts a new one in place of a free-play save.
 const storySaved = parseStorySave(saved?.story);
-const startNewStory = !review.temporary && (newGameRequested() || new URLSearchParams(window.location.search).get('story') === '1');
+const startNewStory = !review.temporary && (newGameRequested() || params.get('story') === '1');
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
+  start: schoolReview?.start,
   ...(story ? { initialPhoneOwned: false, start: story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
   // clerk-event-routing.test.ts evaluates this expression with only shopEvents and lifeEvents bound.
   onMapEvent: event => (typeof story !== 'undefined' ? story?.onMapEvent(event) : undefined) ?? lifeEvents.onMapEvent(event) ?? shopEvents?.onMapEvent(event)
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
-if (review.temporary) applyBagReviewFixture(game.assets);
-const shopReview = review.temporary && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
+if (review.temporary && !schoolReview) applyBagReviewFixture(game.assets);
+const shopReview = review.temporary && !schoolReview && prepareShopReview(game, params.get('shopReview'));
 game.phone.setVisible(!document.hidden);
 const canvas = $<HTMLCanvasElement>('#view');
 const renderer = new Renderer(canvas);

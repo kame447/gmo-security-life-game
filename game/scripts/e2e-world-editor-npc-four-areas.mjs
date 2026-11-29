@@ -615,9 +615,10 @@ try {
   await gameEnterPortal(g.page, 'konbini-exit', 'town-main');
   pass('N5.3-walk', { shopSpeaker: shopRecord.original.name, shopGreeting: shopRecord.original.lines[0] });
 
-  // 4) Classroom (school-enter -> moved school-teacher -> dialog -> school-exit)
+  // 4) Classroom via the entrance corridor, then back outside.
   const classRecord = editedRecords.find(r => r.areaId === 'school-classroom-interior');
-  await gameEnterPortal(g.page, 'school-enter', 'school-classroom-interior');
+  await gameEnterPortal(g.page, 'school-enter', 'school-corridor-1f');
+  await gameEnterPortal(g.page, 'school-corridor-1f-class-1', 'school-classroom-interior');
   await gameTalkToNpc(g.page, classRecord.original.id);
   await g.page.locator('#dialog').waitFor({ state: 'visible' });
   assert.equal(await g.page.locator('#dialog .who').innerText(), classRecord.original.name);
@@ -626,6 +627,7 @@ try {
   await g.page.keyboard.press('KeyZ');
   await g.page.keyboard.press('KeyZ');
   await g.page.locator('#dialog').waitFor({ state: 'hidden' });
+  await gameEnterPortal(g.page, 'school-classroom-interior-door', 'school-corridor-1f');
   await gameEnterPortal(g.page, 'school-exit', 'town-main');
 
   await closeSession(g);

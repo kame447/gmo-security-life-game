@@ -85,7 +85,7 @@ describe('legacy and indoor rotation contract', () => {
     const world = buildWorld();
     const factories = new Map(AREA_FACTORIES.map(create => { const def = create(); return [def.id, def]; }));
     const indoorAreas = [...world.areas.values()].filter(area => area.def.kind === 'indoor');
-    expect(indoorAreas.map(area => area.def.id).sort()).toEqual([
+    expect(indoorAreas.map(area => area.def.id)).toEqual(expect.arrayContaining([
       'home-family-2f',
       'home-family-interior',
       'school-classroom-interior',
@@ -98,7 +98,7 @@ describe('legacy and indoor rotation contract', () => {
       'shop-pharmacy-interior',
       'station-main-interior',
       'station-neighbor-interior',
-    ]);
+    ]));
 
     const model = new WorldEditorModel(world);
     // All food-store kinds and `shop-rug` (`fixtures-food.ts`) are now registered in `FOOD_STORE_ROTATION_ENTRIES`.

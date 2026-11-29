@@ -49,7 +49,6 @@ describe('goal locations from the active world', () => {
   });
 
   it.each([
-    ['school', 'school.teacher', 'school-classroom-interior'],
     ['shop-konbini', 'shopping.konbini.clerk', 'shop-konbini-interior'],
   ])('guides through the %s entrance and then to its person', (id, key, insideId) => {
     const world = buildWorld(), town = world.areas.get('town-main')!;
@@ -60,6 +59,15 @@ describe('goal locations from the active world', () => {
     const inside = world.areas.get(insideId)!, person = inside.interactions.find(item => item.eventKey === key)!;
     expect(buildAreaMap(inside).markers).toEqual([]);
     expect(locations(world, insideId, goal(id, key))).toEqual([{ id, x: person.x + .5, y: person.y + .5 }]);
+  });
+
+  it('guides to the teacher via the school entrance and the first classroom door', () => {
+    const world = buildWorld(), goals = goal('school', 'school.teacher');
+    const room = world.areas.get('school-classroom-interior')!;
+    const teacher = room.interactions.find(item => item.eventKey === 'school.teacher')!;
+    expect(locations(world, 'town-main', goals)).toEqual([{ id: 'school', x: 104, y: 19.5 }]);
+    expect(locations(world, 'school-corridor-1f', goals)).toEqual([{ id: 'school', x: 6, y: 1.5 }]);
+    expect(locations(world, room.def.id, goals)).toEqual([{ id: 'school', x: teacher.x + .5, y: teacher.y + .5 }]);
   });
 
   it('guides from upstairs to the mother and from downstairs to the bed', () => {
@@ -149,7 +157,7 @@ describe('story map presentation adapter', () => {
 
   it('guides a stage place through its real entrance and removes goals after completion', () => {
     const current = story('stage'), world = buildWorld(), town = world.areas.get('town-main')!;
-    const entrance = town.def.portals.find(item => item.to.areaId === 'school-classroom-interior')!;
+    const entrance = town.def.portals.find(item => item.id === 'school-enter')!;
     expect(locations(world, 'town-main', storyMapGoals(current)))
       .toEqual([{ id: 'school', x: entrance.from.x + (entrance.from.w ?? 1) / 2, y: entrance.from.y + .5 }]);
     expect(storyMapGoals(story('finished'))).toBeUndefined();

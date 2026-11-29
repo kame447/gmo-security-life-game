@@ -8,7 +8,12 @@ describe('read-only inventory and fidelity measurements', () => {
   it('inventories all current areas with explicit IDs and separately derived collision cells', () => {
     const world = buildWorld(), before = structuredClone(world), report = inventoryMap(world);
     expect(report.areas.map(a => [a.areaId, a.objects.sourceId, a.objects.auxiliary, a.portals.sourceId])).toEqual([
-      ['home-family-2f', 7, 0, 1], ['home-family-interior', 14, 0, 2], ['school-classroom-interior', 21, 0, 1],
+      ['home-family-2f', 7, 0, 1], ['home-family-interior', 14, 0, 2],
+      ['school-classroom-1-2', 22, 0, 1], ['school-classroom-1-3', 22, 0, 1],
+      ['school-classroom-2-1', 22, 0, 1], ['school-classroom-2-2', 22, 0, 1], ['school-classroom-2-3', 22, 0, 1],
+      ['school-classroom-3-1', 21, 0, 1], ['school-classroom-3-2', 21, 0, 1], ['school-classroom-3-3', 21, 0, 1],
+      ['school-classroom-interior', 22, 0, 1],
+      ['school-corridor-1f', 14, 0, 5], ['school-corridor-2f', 15, 0, 5], ['school-corridor-3f', 13, 0, 4],
       ['shop-bakery-interior', 10, 0, 1], ['shop-bookstore-interior', 10, 0, 1],
       ['shop-cafe-interior', 23, 0, 1], ['shop-candy-interior', 6, 0, 1],
       ['shop-greengrocer-interior', 9, 0, 1], ['shop-konbini-interior', 12, 0, 1],
@@ -18,12 +23,12 @@ describe('read-only inventory and fidelity measurements', () => {
     ]);
     expect(report.areas.reduce((n, a) => n + a.facilities.sourceId, 0)).toBe(13);
     // Two cafe chairs occupied by seated visitors are now authored as decals.
-    expect(report.areas.reduce((n, a) => n + a.decals.sourceId, 0)).toBe(27);
+    expect(report.areas.reduce((n, a) => n + a.decals.sourceId, 0)).toBe(96);
     // F5 preserves town-shop-60-59 while changing its kind to apartment.
-    expect(report.areas.reduce((n, a) => n + a.coordinatePatternObjectIds, 0)).toBe(321);
-    expect(report.areas.reduce((n, a) => n + a.groundSolidCells.auxiliary, 0)).toBe(3078);
+    expect(report.areas.reduce((n, a) => n + a.coordinatePatternObjectIds, 0)).toBe(537);
+    expect(report.areas.reduce((n, a) => n + a.groundSolidCells.auxiliary, 0)).toBe(3737);
     // Six additional shop visitors occupy previously walkable cells; the seated ones are on already-solid chairs.
-    expect(report.areas.reduce((n, a) => n + a.runtimeSolidCells.auxiliary, 0)).toBe(5642);
+    expect(report.areas.reduce((n, a) => n + a.runtimeSolidCells.auxiliary, 0)).toBe(6486);
     expect(report.duplicateSourceIds).toEqual([]);
     expect(world).toEqual(before);
   });
@@ -50,7 +55,7 @@ describe('read-only inventory and fidelity measurements', () => {
     expect(report.facilitiesEqual).toBe(true);
     expect(report.areaIterationOrderChanged).toBe(true);
     expect(report.facilityIterationOrderChanged).toBe(true);
-    expect(report.normalizedOrderChanges).toHaveLength(26);
+    expect(report.normalizedOrderChanges).toHaveLength(37);
     expect(report.backendAccepted).toBe(false);
     // Shape validation now accepts numeric styles; raw, unlinked data is still rejected for overlaps.
     expect(report.backendIssues).toHaveLength(241);
