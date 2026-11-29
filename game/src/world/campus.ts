@@ -1,3 +1,4 @@
+import type { Facing } from '../core/coords';
 import type { AreaDef, FacilityDef, InteractionDef, ObjectDef, PortalDef } from '../core/types';
 import { T } from './tiles';
 
@@ -57,8 +58,8 @@ function campusRoom(place: typeof CAMPUS_PLACES[number]): AreaDef {
   };
 }
 
-function furnish(area: AreaDef, kind: string, x: number, y: number, w = 1, h = 1, solid = true): void {
-  area.objects.push({ id: `${area.id}-${kind}-${x}-${y}`, kind, x, y, w, h, solid, layer: solid ? 'sorted' : 'decal' });
+function furnish(area: AreaDef, kind: string, x: number, y: number, w = 1, h = 1, solid = true, facing?: Facing): void {
+  area.objects.push({ id: `${area.id}-${kind}-${x}-${y}`, kind, x, y, w, h, solid, layer: solid ? 'sorted' : 'decal', ...(facing ? { facing } : {}) });
 }
 
 function person(area: AreaDef, id: string, name: string, x: number, y: number, sprite: string, eventKey: string, lines: string[]): void {
@@ -77,28 +78,36 @@ export function createHighSchool(): AreaDef {
   return area;
 }
 
+/** 大学：左は前にスクリーンと黒板、教壇と座席付きの長机の講義室。右は掲示板とソファのある学生の交流スペース。 */
 export function createUniversity(): AreaDef {
   const area = campusRoom(CAMPUS_PLACES[1]);
-  furnish(area, 'blackboard', 3, 0, 10, 1, false); furnish(area, 'tdesk', 7, 2, 2);
-  for (const x of [3, 7, 11]) for (const y of [5, 8]) furnish(area, 'table', x, y, 2);
-  furnish(area, 'bookshelf', 16, 1, 5); furnish(area, 'table', 17, 5, 3, 2);
+  furnish(area, 'screen', 2, 0, 6, 1, false); furnish(area, 'blackboard', 8, 0, 5, 1, false);
+  furnish(area, 'noticeboard', 16, 0, 4, 1, false); furnish(area, 'window', 20, 0, 2, 1, false);
+  furnish(area, 'tdesk', 6, 2, 2);
+  for (const y of [5, 7, 9]) { furnish(area, 'lecture-desk', 2, y, 4); furnish(area, 'lecture-desk', 7, y, 4); }
+  furnish(area, 'table', 16, 4, 3, 2); furnish(area, 'bookshelf', 21, 3, 1, 3, true, 'left');
   furnish(area, 'sofa', 17, 10, 3); furnish(area, 'lowtable', 17, 12, 2);
-  furnish(area, 'plant', 21, 11); furnish(area, 'window', 3, 0, 2, 1, false);
-  person(area, 'university-professor', 'ゼミの先生', 10, 2, 'teacher', 'school.university.teacher', ['気になったことを、自分の問いにしてみよう。']);
+  furnish(area, 'plant', 22, 1); furnish(area, 'plant', 15, 12);
+  person(area, 'university-professor', 'ゼミの先生', 9, 2, 'teacher', 'school.university.teacher', ['気になったことを、自分の問いにしてみよう。']);
   person(area, 'university-classmate', 'ゼミの友達', 16, 6, 'classmate', 'school.university.friend', ['共同発表のテーマを相談しているんだ。一緒に考えてくれる？']);
   person(area, 'university-circlemate', 'サークルの友達', 20, 11, 'friend', 'school.university.circle', ['空き時間には、ここでサークルの相談をしているよ。']);
   return area;
 }
 
+/** 会社：向かい合わせのパソコン付きの机の島が2列。右奥はホワイトボードのある打ち合わせ机、手前はコピー機と休憩スペース。 */
 export function createOffice(): AreaDef {
   const area = campusRoom(CAMPUS_PLACES[2]);
-  for (const x of [3, 7, 11]) for (const y of [3, 6]) furnish(area, 'desk', x, y, 2);
-  furnish(area, 'bookshelf', 2, 1, 4); furnish(area, 'bookshelf', 15, 1, 4);
-  furnish(area, 'table', 15, 6, 4, 2); furnish(area, 'sofa', 2, 10, 3);
-  furnish(area, 'lowtable', 6, 10, 2); furnish(area, 'plant', 19, 11);
-  furnish(area, 'window', 8, 0, 4, 1, false);
-  person(area, 'office-colleague', '同僚', 10, 5, 'friend', 'office.colleague', ['少し休憩しよう。困ったことは一人で抱え込まなくていいよ。']);
-  person(area, 'office-mentor', '先輩', 16, 9, 'teacher', 'office.mentor', ['仕事の進め方、一緒に振り返ってみようか。']);
+  furnish(area, 'window', 2, 0, 3, 1, false); furnish(area, 'window', 7, 0, 3, 1, false);
+  furnish(area, 'whiteboard', 14, 0, 5, 1, false);
+  for (const y of [3, 7]) for (const x of [2, 4, 7, 9]) {
+    furnish(area, 'office-desk', x, y, 2, 1, true); furnish(area, 'office-desk', x, y + 1, 2, 1, true, 'up');
+  }
+  furnish(area, 'table', 14, 3, 4, 2); furnish(area, 'bookshelf', 20, 1, 1, 3, true, 'left');
+  furnish(area, 'copier', 19, 6); furnish(area, 'copier', 20, 6);
+  furnish(area, 'sofa', 15, 10, 3); furnish(area, 'lowtable', 15, 12, 2);
+  furnish(area, 'plant', 1, 12); furnish(area, 'plant', 20, 12);
+  person(area, 'office-colleague', '同僚', 6, 5, 'friend', 'office.colleague', ['少し休憩しよう。困ったことは一人で抱え込まなくていいよ。']);
+  person(area, 'office-mentor', '先輩', 16, 6, 'teacher', 'office.mentor', ['仕事の進め方、一緒に振り返ってみようか。']);
   return area;
 }
 

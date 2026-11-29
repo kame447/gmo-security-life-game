@@ -9,23 +9,23 @@ describe('read-only inventory and fidelity measurements', () => {
     const world = buildWorld(), before = structuredClone(world), report = inventoryMap(world);
     expect(report.areas.map(a => [a.areaId, a.objects.sourceId, a.objects.auxiliary, a.portals.sourceId])).toEqual([
       ['high-school-interior', 16, 0, 1], ['home-family-2f', 7, 0, 1], ['home-family-interior', 14, 0, 2],
-      ['office-interior', 13, 0, 1], ['school-classroom-interior', 21, 0, 1],
+      ['office-interior', 27, 0, 1], ['school-classroom-interior', 21, 0, 1],
       ['shop-bakery-interior', 10, 0, 1], ['shop-bookstore-interior', 10, 0, 1],
       ['shop-cafe-interior', 23, 0, 1], ['shop-candy-interior', 6, 0, 1],
       ['shop-greengrocer-interior', 9, 0, 1], ['shop-konbini-interior', 12, 0, 1],
       ['shop-pharmacy-interior', 10, 0, 1], ['station-main-interior', 2, 0, 1],
       ['station-neighbor-interior', 2, 0, 1], ['town-main', 270, 0, 10],
       // town-neighbor: the high school, university and office buildings and signs replace a house (Issue #86).
-      ['town-neighbor', 16, 0, 4], ['university-interior', 14, 0, 1],
+      ['town-neighbor', 16, 0, 4], ['university-interior', 17, 0, 1],
     ]);
     expect(report.areas.reduce((n, a) => n + a.facilities.sourceId, 0)).toBe(16);
-    // Two cafe chairs occupied by seated visitors are now authored as decals; the campus rooms add blackboards and windows.
-    expect(report.areas.reduce((n, a) => n + a.decals.sourceId, 0)).toBe(33);
+    // Two cafe chairs occupied by seated visitors are now authored as decals; the campus rooms add boards, a screen and windows.
+    expect(report.areas.reduce((n, a) => n + a.decals.sourceId, 0)).toBe(37);
     // F5 preserves town-shop-60-59 while changing its kind to apartment. Campus furniture IDs carry coordinates.
-    expect(report.areas.reduce((n, a) => n + a.coordinatePatternObjectIds, 0)).toBe(364);
+    expect(report.areas.reduce((n, a) => n + a.coordinatePatternObjectIds, 0)).toBe(381);
     expect(report.areas.reduce((n, a) => n + a.groundSolidCells.auxiliary, 0)).toBe(3280);
     // Six additional shop visitors occupy previously walkable cells; the seated ones are on already-solid chairs.
-    expect(report.areas.reduce((n, a) => n + a.runtimeSolidCells.auxiliary, 0)).toBe(6108);
+    expect(report.areas.reduce((n, a) => n + a.runtimeSolidCells.auxiliary, 0)).toBe(6137);
     expect(report.duplicateSourceIds).toEqual([]);
     expect(world).toEqual(before);
   });
