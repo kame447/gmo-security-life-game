@@ -1,5 +1,5 @@
 // ストーリーの流れ（docs/features/story.md）を実ブラウザで確認する：2階で目覚める → 階段 → 玄関で呼び止め →
-// 母親からスマホ → お使い → 自転車の購入（母のURLから商品ページを比較して注文）→ 中学のステージ開始 → 再読み込みで再開。
+// 母親からスマホ → お使い → 自転車の購入（母に勧められた検索で3店を見つけ、商品ページを比較して注文）→ 中学のステージ開始 → 再読み込みで再開。
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -127,7 +127,7 @@ try {
     await shot(page, '05-errands-done');
   });
 
-  await check('the mothers three URL messages open bicycle shops and a genuine order starts the next stage', async () => {
+  await check('the mother recommends searching, and the found bicycle shops and a genuine order starts the next stage', async () => {
     await face(page, 'home.mother');
     await page.keyboard.press('KeyZ');
     await readAll(page);
@@ -136,9 +136,16 @@ try {
     await page.locator('[data-app="messages"]').click();
     await page.locator('[data-chat-thread="mother"]').click();
     await page.locator('[data-chat-conversation="mother"]').waitFor();
-    assert.equal(await page.locator('.phone-chat-web-link').count(), 3);
+    assert.equal(await page.locator('.phone-chat-web-link').count(), 0);
+    assert.match(await page.locator('[data-chat-conversation="mother"]').innerText(), /「自転車」と検索/);
+    await page.locator('#phone-home').click();
+    await page.locator('[data-app="web"]').click();
+    await page.locator('.phone-web-input').fill('自転車');
+    await page.locator('.phone-web-input').press('Enter');
+    await page.locator('[data-web-result]').first().waitFor();
+    assert.equal(await page.locator('[data-web-result]').count(), 3);
     await shot(page, '06-bike-sites');
-    await page.locator('[data-chat-href="https://hayate-cycle.example/bicycle"]').click();
+    await page.locator('[data-web-result="https://hayate-cycle.example/bicycle"]').click();
     await page.locator('.phone-web-order-start').waitFor();
     await page.locator('.phone-web-order-start').click();
     await page.locator('.phone-web-order-confirm').click();

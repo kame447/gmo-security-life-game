@@ -11,7 +11,7 @@
  */
 import type { MapEvent, MapEventSink, PortalDef, SpawnPoint } from '../core/types';
 import type { DialogState } from '../events/dialog';
-import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
+import { BICYCLE_SEARCH_HINT, BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { shopCatalog } from '../data/shop-catalogs';
 import type { LifeEventDirector, LifeEventOutcome } from '../events/director';
 import {
@@ -252,8 +252,8 @@ export class StoryDirector implements MapEventSink {
         this.host.deliverBicycleCandidates();
         return { speaker: STORY_MOTHER_NAME, lines: [
           'お使いありがとう！ 通学用の自転車も、スマホで選んでみよう。',
-          `購入予算は${STORY_BIKE.budgetYen.toLocaleString('ja-JP')}円。スマホのメッセージに候補のURLを3つ送っておくね。`,
-          'メッセージのリンクからお店を見て、通学に使いやすそうなものを選んでみて。',
+          `購入予算は${STORY_BIKE.budgetYen.toLocaleString('ja-JP')}円。スマホのウェブで「${BICYCLE_SEARCH_HINT}」と検索して、いくつかのお店を見比べてみたら？`,
+          'お店の情報をよく読んで、通学に使いやすそうなものを選んでみて。この言葉はメッセージにも書いておくね。',
         ] };
       }
       const begun = this.lifeEvents.begin(STORY_BIKE.eventId, { areaId });

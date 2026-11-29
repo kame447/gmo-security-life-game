@@ -79,10 +79,30 @@ try {
     const { name, offer, ...options } = device;
     const { context, page, requests } = await visit(options, 'bicycleReview');
     const click = selector => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
-    const pickStore = host => click(`[data-chat-href="https://${host}.example/bicycle"]`);
+    const pickStore = host => click(`[data-web-result="https://${host}.example/bicycle"]`);
     await page.locator('[data-chat-conversation="mother"]').waitFor();
-    assert.equal(await page.locator('.phone-chat-web-link').count(), 3);
+    const mother = await page.locator('.phone-chat-bubble').allInnerTexts();
+    assert.equal(await page.locator('.phone-chat-web-link').count(), 0);
+    assert.match(mother.join('\n'), /「自転車」と検索/);
+    assert.doesNotMatch(mother.join('\n'), /https?:|\.example|はやて|まちかど|CYCLE/);
     assert.equal(await page.evaluate(() => window.__slg.game.canRide), false);
+    pass(`${name}: mother names the search word and sends no URL or shop name`);
+    await shot(page, `${name}-bicycle-mother-chat`);
+    await click('#phone-home');
+    await click('[data-app="web"]');
+    const search = async word => {
+      await page.locator('.phone-web-input').fill(word);
+      await page.locator('.phone-web-input').press('Enter');
+    };
+    await search('ざっし');
+    await page.locator('.phone-web-empty').waitFor();
+    assert.equal(await page.locator('[data-web-result]').count(), 0);
+    await shot(page, `${name}-bicycle-no-result`);
+    await click('#phone-back');
+    await search('自転車');
+    await page.locator('[data-web-result]').first().waitFor();
+    assert.equal(await page.locator('[data-web-result]').count(), 3);
+    pass(`${name}: an unregistered word shows no result and the mother's word finds the three shops`);
     await shot(page, `${name}-bicycle-results`);
     await pickStore('machikado-bike');
     assert.equal(await page.locator('.phone-web-order-start').isDisabled(), true);
@@ -100,7 +120,7 @@ try {
       await click('#phone-back');
       assert.equal(await page.locator('.phone-web-address').textContent(), `https://${host}.example/bicycle`);
       await click('#phone-back');
-      assert.equal(await page.locator('[data-chat-conversation="mother"]').count(), 1);
+      assert.equal(await page.locator('[data-web-result]').count(), 3);
     }
     await pickStore(offer.host);
     await click('.bicycle-store-gallery-button[data-bicycle-view="basket"]');
