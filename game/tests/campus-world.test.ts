@@ -30,7 +30,7 @@ describe('high school, university and office in the neighboring town (Issue #86)
     expect(world.areas.get('high-school-interior')!.def.surfaces).toBeUndefined();
     for (const areaId of ['university-interior', 'office-interior']) {
       const area = world.areas.get(areaId)!.def, surfaces = area.surfaces!;
-      expect(surfaces.palette, areaId).toEqual(['floor-shop-white', 'wall-shop-white']);
+      expect(surfaces.palette, areaId).toEqual(['floor-office-white', 'wall-shop-white']);
       expect(surfaces.cells, areaId).toHaveLength(area.width * area.height);
       area.ground.forEach((tile, i) => expect(surfaces.cells[i], `${areaId} ${i}`).toBe(tile === T.FLOOR_CLASS ? 1 : tile === T.WALL ? 2 : 0));
     }

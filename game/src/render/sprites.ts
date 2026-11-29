@@ -101,7 +101,7 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
     return;
   }
   if (o.kind === 'school' && o.style === 'university') {
-    // 大学：れんがの棟と、柱と三角の屋根のある石造りの正面玄関。時計のある高校の校舎と見分けられるようにする。
+    // 大学：れんがの棟と、柱と三角の屋根のある石造りの正面玄関。時計のある高校の校舎と見分けられるようにする（文字の看板は付けない）。
     const cx = w / 2;
     box(c, 3, 12, w - 6, h - 12, '#b4664f');
     for (let y = 16; y < h - 4; y += 4) {
@@ -120,7 +120,7 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
       R(c, ink, cx - half - 1, 6 + row, 1, 1); R(c, ink, cx + half, 6 + row, 1, 1);
     }
     R(c, ink, cx - 41, 20, 82, 2); R(c, '#f7f1e2', cx - 40, 22, 80, 9); R(c, '#d6ccb4', cx - 40, 30, 80, 1);
-    label(c, '大学', cx, 22);
+    for (let x = cx - 36; x < cx + 36; x += 8) R(c, '#ddd3bd', x, 25, 4, 3);
     for (const x of [cx - 33, cx - 24, cx + 19, cx + 28]) {
       R(c, ink, x - 1, 31, 7, h - 37); R(c, '#fbf6e8', x, 31, 5, h - 38); R(c, '#d9cfb8', x + 3, 31, 2, h - 38);
     }

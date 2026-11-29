@@ -44,9 +44,9 @@ function campusRoom(place: typeof CAMPUS_PLACES[number]): AreaDef {
     if (y === 0) ground[y * width + x] = T.WALL;
   }
   for (let x = place.entry.x; x <= place.entry.x + 1; x++) ground[(height - 1) * width + x] = T.MAT;
-  // 1 = 白い床、2 = 白い壁（render/surfaces.ts）。玄関マットと壁の上端はそのまま。
+  // 1 = オフィスの白い床、2 = 白い壁（render/surfaces.ts）。玄関マットと壁の上端はそのまま。
   const surfaces = 'white' in place ? {
-    palette: ['floor-shop-white', 'wall-shop-white'],
+    palette: ['floor-office-white', 'wall-shop-white'],
     cells: ground.map(tile => tile === T.FLOOR_CLASS ? 1 : tile === T.WALL ? 2 : 0),
   } : undefined;
   return {
