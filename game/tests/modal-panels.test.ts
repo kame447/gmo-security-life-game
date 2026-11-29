@@ -36,6 +36,22 @@ describe('modal panel registry', () => {
     expect(panels.open('avatar')).toBe(true);
   });
 
+  it('allows read-only history over an ongoing dialog without opening other panels', () => {
+    let dialog = true;
+    const panels = new ModalPanels(() => dialog, vi.fn());
+    const log = fakePanel(), inventory = fakePanel();
+    panels.register({ id: 'log', panel: log.panel, open: log.open, allowDuringDialog: true });
+    panels.register({ id: 'inventory', panel: inventory.panel, open: inventory.open });
+    expect(panels.canOpen('log')).toBe(true);
+    expect(panels.open('inventory')).toBe(false);
+    expect(panels.open('log')).toBe(true);
+    expect(panels.mode).toBe('log');
+    expect(panels.open('inventory')).toBe(false);
+    log.close();
+    expect(panels.mode).toBe('dialog');
+    expect(dialog).toBe(true);
+  });
+
   it('accepts contextual opening and respects panel availability', () => {
     let available = false;
     const panels = new ModalPanels(() => false, vi.fn());

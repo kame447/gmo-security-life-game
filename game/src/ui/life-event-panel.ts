@@ -13,7 +13,7 @@ const UP_KEYS = new Set(['ArrowUp', 'KeyW']);
 const DOWN_KEYS = new Set(['ArrowDown', 'KeyS']);
 const CONFIRM_KEYS = new Set(['Enter', 'NumpadEnter', 'Space', 'KeyZ']);
 /** 選択中も使える画面上のボタン（やり直し・タッチ操作の切替）。 */
-const ALLOWED_OUTSIDE = '#btn-reset, #btn-touch';
+const ALLOWED_OUTSIDE = '#btn-reset, #btn-touch, #btn-log';
 
 /** Wrap-around cursor movement over a list of the given length. */
 export function stepSelection(index: number, delta: number, length: number): number {
@@ -34,6 +34,7 @@ export class LifeEventPanel {
     private readonly game: Game,
     private readonly director: LifeEventDirector,
     private readonly onResolved?: (outcome: LifeEventOutcome) => void,
+    private readonly isHistoryOpen: () => boolean = () => false,
   ) {
     this.root.id = 'life-choice';
     this.root.className = 'panel';
@@ -113,7 +114,7 @@ export class LifeEventPanel {
   }
 
   private onKeyDown(event: KeyboardEvent): void {
-    if (!this.active) return;
+    if (!this.active || this.isHistoryOpen() || event.code === 'KeyL') return;
     if (event.target instanceof Element && event.target.closest('#local-event-review')) return;
     if (event.code === 'Tab') return; // keep keyboard focus moving between the options
     event.preventDefault();
@@ -136,6 +137,10 @@ export class LifeEventPanel {
   private guardPointer(event: Event): void {
     if (!this.active || !(event.target instanceof Element)) return;
     const target = event.target;
+    if (this.isHistoryOpen()) {
+      if (!target.closest('#dialog-log')) { event.preventDefault(); event.stopPropagation(); }
+      return;
+    }
     if (target.closest('#life-choice') || target.closest(ALLOWED_OUTSIDE)) return;
     event.preventDefault();
     event.stopPropagation();

@@ -127,7 +127,7 @@ const hud = new Hud(game, () => ui.primaryAction());
 installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
 const dialogLog = new DialogLog();
 const dialogLogPanel = new DialogLogPanel(dialogLog, $<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
-ui.registerPanel({ id: 'log', panel: dialogLogPanel, open: () => dialogLogPanel.open(), button: dialogLogPanel.button, shortcut: 'KeyL' });
+ui.registerPanel({ id: 'log', panel: dialogLogPanel, open: () => { dialogLog.observe(game.dialog); dialogLogPanel.open(); }, button: dialogLogPanel.button, shortcut: 'KeyL', allowDuringDialog: true });
 const savePanel = new SavePanel(saveStore, world, {
   save,
   leave: () => {
@@ -150,7 +150,7 @@ ui.registerPanel({ id: 'save', panel: savePanel, open: () => { savePanel.open();
 const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   dialogLog.choice(outcome.choice.label);
   controls.clear(); story?.onLifeOutcome(outcome); save();
-});
+}, () => dialogLogPanel.isOpen);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }) : undefined;
