@@ -7,6 +7,7 @@
 import type { LifeEventDirector, LifeEventOutcome, PendingLifeChoice } from '../events/director';
 import type { Game } from '../session/game';
 import { $ } from './dom';
+import { renderEventEvidence } from './event-evidence-view';
 import './life-event.css';
 
 const UP_KEYS = new Set(['ArrowUp', 'KeyW']);
@@ -29,6 +30,7 @@ export class LifeEventPanel {
   private selected = 0;
   private active: PendingLifeChoice | null = null;
   private speaker = '';
+  private evidence: HTMLElement | null = null;
 
   constructor(
     private readonly game: Game,
@@ -83,6 +85,8 @@ export class LifeEventPanel {
       return button;
     });
     this.list.replaceChildren(...this.buttons);
+    this.evidence = renderEventEvidence(event.id);
+    if (this.evidence) this.root.prepend(this.evidence);
     this.root.hidden = false;
     this.stage.classList.add('life-choosing');
     this.select(0);
@@ -92,6 +96,7 @@ export class LifeEventPanel {
     this.active = null;
     this.buttons = [];
     this.list.replaceChildren();
+    this.evidence?.remove(); this.evidence = null;
     this.root.hidden = true;
     this.stage.classList.remove('life-choosing');
   }

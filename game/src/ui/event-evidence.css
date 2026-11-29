@@ -1,0 +1,18 @@
+/* 選択肢の前に出す、見た目だけの簡易SNS画面（試作）。#life-choice の中に置く。 */
+.evidence {
+  background: #f4f1e6; color: #243050; border-radius: 6px; padding: 8px; font-size: 12px; line-height: 1.45;
+  max-height: 46vh; overflow-y: auto;
+}
+.evidence-heading { font-weight: 700; font-size: 12px; }
+.evidence-author { font-size: 11px; color: #5a6680; margin-bottom: 4px; }
+.evidence-photo { position: relative; line-height: 0; border: 1px solid #b8bfd0; }
+.evidence-photo canvas { width: 100%; height: auto; aspect-ratio: 8 / 5; image-rendering: pixelated; display: block; }
+.evidence-mark { position: absolute; border: 2px dashed #e0541e; box-sizing: border-box; pointer-events: none; }
+.evidence-mark b { position: absolute; left: -2px; top: -14px; background: #e0541e; color: #fff; font-size: 10px; line-height: 12px; padding: 0 4px; border-radius: 3px; }
+.evidence-caption { margin: 6px 0 2px; }
+.evidence-meta { margin: 0; padding: 0; list-style: none; font-size: 11px; color: #4a5875; }
+.evidence-visibility { font-weight: 700; color: #a8381a; }
+.evidence-clues { margin: 6px 0 2px; padding-left: 18px; font-size: 11px; }
+.evidence-clues strong { color: #a8381a; }
+.evidence-note { margin: 4px 0 0; font-size: 10px; color: #7a869e; }
+@media (max-width: 620px) { .evidence { max-height: 40vh; } }
