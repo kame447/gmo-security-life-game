@@ -1,0 +1,205 @@
+import { TILE } from '../core/coords';
+import type { AreaRuntime, Point } from './runtime';
+import { T } from './tiles';
+
+// The avenue at the south edge of the residential blocks. The two lanes
+// continue off both map edges, using the existing road bridge at the river.
+export const CAR_WIDTH = 28;
+export const CAR_HEIGHT = 12;
+export const DOG_LEAD = 16;
+const CAR_HALF = CAR_WIDTH / 2;
+const LINE_SETBACK = 4;
+const BUMPER_GAP = 2;
+const STEPS_PER_SECOND = 60;
+const CAR_SPEED = 66;
+const ACCELERATION = 48;
+const BRAKING = 96;
+
+export const ROAD_SCENE = {
+  leftTile: 0,
+  rightTile: 127,
+  crossingWest: 43,
+  crossingEast: 46,
+  lanes: [
+    { direction: 1, row: 38, insetY: 3, signal: { tileX: 42, tileY: 37 } },
+    { direction: -1, row: 40, insetY: 0, signal: { tileX: 47, tileY: 41 } },
+  ],
+} as const;
+
+export const WALK_ROUTES = [
+  { sprite: 'teacher', row: 37, start: 30, end: 40, speed: 22, offset: 1.6, dog: false },
+  { sprite: 'classmate', row: 41, start: 30, end: 42, speed: 26, offset: 4.7, dog: false },
+  { sprite: 'clerk', row: 37, start: 48, end: 59, speed: 19, offset: 0.6, dog: true },
+] as const;
+
+export type SignalPhase = 'green' | 'amber' | 'red';
+type Lane = (typeof ROAD_SCENE.lanes)[number];
+type WalkRoute = (typeof WALK_ROUTES)[number];
+type TileTest = (tile: number) => boolean;
+
+const road = (tile: number) => tile === T.ASPHALT || tile === T.ZEBRA_H || tile === T.BRIDGE;
+const sidewalk = (tile: number) => tile === T.SIDEWALK;
+const zebra = (tile: number) => tile === T.ZEBRA_H;
+const asphalt = (tile: number) => tile === T.ASPHALT;
+const bridgeDeck = (tile: number) => tile === T.BRIDGE;
+const center = (tile: number) => tile * TILE + TILE / 2;
+
+/** Validate the swept footprint against the live map, including non-solid props and NPCs. */
+function clearTiles(area: AreaRuntime, left: number, top: number, right: number, bottom: number, allow: TileTest): boolean {
+  if (left < 0 || top < 0 || right >= area.width || bottom >= area.height) return false;
+  for (let y = top; y <= bottom; y++) for (let x = left; x <= right; x++) {
+    const index = y * area.width + x;
+    if (!allow(area.ground[index]) || area.solid[index] || area.portalAt.has(index) || area.interactionAt.has(index)) return false;
+  }
+  return !area.objects.some(o => o.x <= right && o.x + o.w > left && o.y <= bottom && o.y + o.h > top);
+}
+
+export function validRoadScene(area: AreaRuntime): boolean {
+  const { leftTile, rightTile, crossingWest, crossingEast, lanes } = ROAD_SCENE;
+  const north = lanes[0].row, south = lanes[1].row;
+  // A bridge must carry both lanes and the centre of this avenue.
+  if (leftTile !== 0 || rightTile !== area.width - 1 ||
+      !clearTiles(area, crossingWest, north, crossingWest, south, zebra) ||
+      !clearTiles(area, crossingEast, north, crossingEast, south, zebra)) return false;
+  for (let x = leftTile; x <= rightTile; x++) {
+    const bridge = area.ground[north * area.width + x] === T.BRIDGE ||
+      area.ground[south * area.width + x] === T.BRIDGE;
+    if (bridge && !clearTiles(area, x, north, x, south, bridgeDeck)) return false;
+  }
+  return lanes.every(lane => {
+    const { tileX, tileY } = lane.signal;
+    const lineTile = Math.floor(stopLine(lane) / TILE);
+    return lane.insetY + CAR_HEIGHT <= TILE &&
+      clearTiles(area, leftTile, lane.row, rightTile, lane.row, road) &&
+      clearTiles(area, lineTile, lane.row, lineTile, lane.row, asphalt) &&
+      clearTiles(area, tileX, tileY, tileX, tileY, sidewalk);
+  });
+}
+
+export function validWalkRoute(area: AreaRuntime, route: WalkRoute): boolean {
+  const left = Math.floor((center(route.start) - 9) / TILE);
+  const right = Math.floor((center(route.end) + (route.dog ? DOG_LEAD + 7 : 8)) / TILE);
+  return clearTiles(area, left, route.row, right, route.row, sidewalk);
+}
+
+export function stopLine(lane: Lane): number {
+  return lane.direction === 1 ? ROAD_SCENE.crossingWest * TILE - LINE_SETBACK
+    : (ROAD_SCENE.crossingEast + 1) * TILE + LINE_SETBACK;
+}
+
+export function carTop(lane: Lane): number { return lane.row * TILE + lane.insetY; }
+
+function signalAt(seconds: number): SignalPhase {
+  const cycle = seconds % 16;
+  return cycle < 7 ? 'green' : cycle < 9.5 ? 'amber' : 'red';
+}
+
+export interface Walker {
+  readonly route: WalkRoute;
+  readonly y: number;
+  x: number;
+  direction: 1 | -1;
+  frame: 0 | 1 | 2;
+}
+
+function walkAt(walker: Walker, seconds: number): void {
+  const { route } = walker;
+  const distance = center(route.end) - center(route.start);
+  const travel = distance / route.speed, leg = travel + 0.8;
+  const cycle = (seconds + route.offset) % (leg * 2);
+  const elapsed = cycle % leg;
+  const progress = Math.min(elapsed, travel) * route.speed;
+  walker.direction = cycle < leg ? 1 : -1;
+  walker.x = center(route.start) + (walker.direction === 1 ? progress : distance - progress);
+  walker.frame = elapsed >= travel ? 0 : Math.floor(elapsed / 0.16) % 2 === 0 ? 1 : 2;
+}
+
+export interface Car {
+  readonly lane: Lane;
+  x: number;
+  speed: number;
+  braking: boolean;
+}
+
+function stopCenter(lane: Lane): number {
+  return stopLine(lane) - lane.direction * (CAR_HALF + BUMPER_GAP);
+}
+
+function playerNearLane(car: Car, player: Point): boolean {
+  const top = carTop(car.lane);
+  return player.y >= top - 3 && player.y <= top + CAR_HEIGHT + 11;
+}
+
+/** If the player walks into a yielding car, fade it before the footprints meet. */
+export function carOpacity(car: Car, player: Point): number {
+  const top = carTop(car.lane);
+  const gap = Math.max(Math.abs(player.x - car.x) - CAR_HALF - 8,
+    2 * (top - player.y), 2 * (player.y - 8 - top - CAR_HEIGHT));
+  return Math.max(0, Math.min(1, (gap - 1) / 7));
+}
+
+function drive(car: Car, player: Point, phase: SignalPhase): void {
+  const { lane } = car;
+  const sign = lane.direction;
+  const signalDistance = (stopCenter(lane) - car.x) * sign;
+  const toPlayer = (player.x - car.x) * sign;
+  let distance = phase !== 'green' && signalDistance >= 0 ? signalDistance : Infinity;
+  // After yielding near the line, a car may be past its regular stop point
+  // while still outside the zebra. Hold there on red until the next green.
+  if (phase === 'red' && signalDistance < 0 && signalDistance >= -(LINE_SETBACK + BUMPER_GAP)) distance = 0;
+  if (playerNearLane(car, player) && toPlayer >= -CAR_HALF) {
+    distance = Math.min(distance, Math.max(0, toPlayer - CAR_HALF - 22));
+  }
+  const desired = Math.min(CAR_SPEED, Math.sqrt(2 * BRAKING * distance));
+  car.braking = desired < car.speed || desired === 0;
+  car.speed = car.braking
+    ? Math.max(desired, car.speed - BRAKING / STEPS_PER_SECOND)
+    : Math.min(desired, car.speed + ACCELERATION / STEPS_PER_SECOND);
+  const advance = Math.min(distance, car.speed / STEPS_PER_SECOND);
+  // Snap an exact stop to the line to keep floating point rounding on the approach side.
+  if (advance === signalDistance && phase !== 'green') car.x = stopCenter(lane);
+  else car.x += sign * advance;
+  if (advance === distance) { car.speed = 0; car.braking = true; }
+
+  const right = (ROAD_SCENE.rightTile + 1) * TILE;
+  if (sign === 1 ? car.x - CAR_HALF >= right : car.x + CAR_HALF <= 0) {
+    car.x = sign === 1 ? -CAR_HALF : right + CAR_HALF;
+  }
+}
+
+/** Fixed-tick, display-only motion. A suspended tab never fast-forwards through a crossing. */
+export class AmbientLife {
+  readonly cars: Car[] = [];
+  readonly walkers: Walker[] = [];
+  private lastFrame?: number;
+  private tick = Math.round(10 * STEPS_PER_SECOND);
+  private remainder = 0;
+
+  constructor(area: AreaRuntime) {
+    if (area.def.id !== 'town-main' || area.def.kind !== 'outdoor') return;
+    if (validRoadScene(area)) for (const lane of ROAD_SCENE.lanes) {
+      this.cars.push({ lane, x: stopCenter(lane) - lane.direction * 76, speed: CAR_SPEED, braking: false });
+    }
+    for (const route of WALK_ROUTES) if (validWalkRoute(area, route)) {
+      this.walkers.push({ route, y: (route.row + 1) * TILE - 2, x: center(route.start), direction: 1, frame: 0 });
+    }
+  }
+
+  get phase(): SignalPhase { return signalAt(this.tick / STEPS_PER_SECOND); }
+
+  advance(timeSec: number, player: Point): void {
+    const elapsed = this.lastFrame === undefined ? 0 : Math.max(0, timeSec - this.lastFrame);
+    this.lastFrame = timeSec;
+    this.remainder += Math.min(elapsed, 0.1) * STEPS_PER_SECOND;
+    const steps = Math.floor(this.remainder + 1e-8);
+    this.remainder -= steps;
+    for (let step = 0; step < steps; step++) {
+      this.tick++;
+      const phase = this.phase;
+      for (const car of this.cars) drive(car, player, phase);
+    }
+    // Different walk lengths and offsets keep the neighbours from turning in unison.
+    const walkTime = this.tick / STEPS_PER_SECOND - 10;
+    for (const walker of this.walkers) walkAt(walker, walkTime);
+  }
+}

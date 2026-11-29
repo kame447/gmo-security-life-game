@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import { TILE } from '../src/core/coords';
+import { canStand, HITBOX } from '../src/map/explorer';
+import { buildWorld } from '../src/world';
+import {
+  AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, ROAD_SCENE, WALK_ROUTES, carOpacity,
+  carTop, stopLine, validRoadScene, validWalkRoute,
+} from '../src/world/ambient-life';
+import { toRuntime } from '../src/world/runtime';
+import { T } from '../src/world/tiles';
+
+const world = buildWorld();
+const town = world.areas.get('town-main')!;
+const away = { x: 0, y: 0 };
+const frame = (life: AmbientLife, begin: number, end: number, player = away) => {
+  for (let tick = begin; tick <= end; tick++) life.advance(tick / 60, player);
+};
+
+describe('ambient life in the residential avenue', () => {
+  it('checks every lane and path, plus both zebra strips and signal footings, in the live town', () => {
+    const life = new AmbientLife(town);
+    expect(validRoadScene(town)).toBe(true);
+    expect(WALK_ROUTES.map(route => validWalkRoute(town, route))).toEqual([true, true, true]);
+    expect(life.cars).toHaveLength(2);
+    expect(life.walkers.map(walker => walker.route.dog)).toEqual([false, false, true]);
+    expect(new AmbientLife(world.areas.get('town-neighbor')!).cars).toHaveLength(0);
+    for (const area of world.areas.values()) if (area.def.kind === 'indoor') {
+      const indoors = new AmbientLife(area);
+      expect(indoors.cars).toHaveLength(0);
+      expect(indoors.walkers).toHaveLength(0);
+    }
+  });
+
+  it('disables invalid traffic or an invalid walk without changing the terrain', () => {
+    for (const [x, y, tile] of [[12, 38, T.CROSSING], [86, 39, T.WATER], [43, 39, T.ASPHALT], [42, 37, T.GRASS]]) {
+      const ground = town.ground.slice();
+      ground[y * town.width + x] = tile;
+      const life = new AmbientLife(toRuntime({ ...town.def, ground }));
+      expect(life.cars, `invalid tile at ${x},${y}`).toHaveLength(0);
+      expect(life.walkers).toHaveLength(3);
+    }
+    const objects = [...town.objects, { id: 'on-route', kind: 'tree', x: 49, y: 37, w: 1, h: 1, solid: false }];
+    expect(new AmbientLife(toRuntime({ ...town.def, objects })).walkers.map(walker => walker.route.dog)).toEqual([false, false]);
+    const npc = { ...town.interactions[0], x: 70, y: 40, solid: false };
+    expect(new AmbientLife(toRuntime({ ...town.def, interactions: [...town.interactions, npc] })).cars).toHaveLength(0);
+  });
+
+  it('brakes before both zebras on red, then accelerates in the correct lanes on green', () => {
+    const life = new AmbientLife(town);
+    frame(life, 0, 180);
+    expect(life.phase).toBe('red');
+    for (const car of life.cars) {
+      expect(car.speed).toBe(0);
+      expect(car.braking).toBe(true);
+      expect(car.x + car.lane.direction * CAR_WIDTH / 2).toBe(stopLine(car.lane) - car.lane.direction * 2);
+    }
+    const stops = life.cars.map(car => car.x);
+    frame(life, 181, 410);
+    expect(life.phase).toBe('green');
+    for (const [index, car] of life.cars.entries()) {
+      expect((car.x - stops[index]) * car.lane.direction).toBeGreaterThan(10);
+      expect(car.speed).toBeGreaterThan(0);
+    }
+  });
+
+  it('never enters a red zebra across repeated traversals and wraps only outside the map', () => {
+    const life = new AmbientLife(town);
+    const width = town.width * TILE;
+    let wraps = 0;
+    let redEntries = 0;
+    let badWraps = 0;
+    const half = CAR_WIDTH / 2;
+    const entry = [ROAD_SCENE.crossingWest * TILE, (ROAD_SCENE.crossingEast + 1) * TILE];
+    for (let tick = 0; tick < 60 * 120; tick++) {
+      const before = life.cars.map(car => car.x);
+      life.advance(tick / 60, away);
+      for (const [index, car] of life.cars.entries()) {
+        const { direction } = car.lane;
+        const edge = entry[index] - direction * half;
+        if ((before[index] - edge) * direction <= 0 && (car.x - edge) * direction > 0 && life.phase === 'red') redEntries++;
+        if ((car.x - before[index]) * direction >= 0) continue;
+        wraps++;
+        if (direction === 1 ? before[index] < width + half - 2 || car.x !== -half
+          : before[index] > -half + 2 || car.x !== width + half) badWraps++;
+      }
+    }
+    expect(wraps).toBeGreaterThan(4);
+    expect(badWraps).toBe(0);
+    expect(redEntries).toBe(0);
+  });
+
+  it('yields before reaching a player in either lane and fades only around an approaching player', () => {
+    for (const [index, lane] of ROAD_SCENE.lanes.entries()) {
+      const life = new AmbientLife(town);
+      const car = life.cars[index];
+      const player = { x: car.x + 58 * lane.direction, y: carTop(lane) + CAR_HEIGHT };
+      frame(life, 0, 410, player);
+      expect(life.phase).toBe('green');
+      expect(car.speed).toBe(0);
+      expect((player.x - car.x) * lane.direction - CAR_WIDTH / 2).toBeCloseTo(22);
+      const stopped = car.x;
+      expect(carOpacity(car, { x: player.x + 15 * lane.direction, y: player.y })).toBe(1);
+      expect(carOpacity(car, { x: car.x, y: player.y })).toBe(0);
+      expect(carOpacity(car, { x: car.x, y: carTop(lane) - 8 })).toBe(1);
+      frame(life, 411, 480);
+      expect((car.x - stopped) * lane.direction).toBeGreaterThan(10);
+    }
+  });
+
+  it('keeps the road walkable and hides any car the player steps into during a crossing', () => {
+    const life = new AmbientLife(town);
+    frame(life, 0, 180);
+    const car = life.cars[0];
+    const x = car.x;
+    const y = carTop(car.lane);
+    const groundBefore = town.ground.slice(), collisionBefore = town.solid.slice();
+    for (let step = 0; step < 64; step++) {
+      const player = { x, y: y - 5 + step };
+      life.advance((181 + step) / 60, player);
+      expect(canStand(town, player.x, player.y)).toBe(true);
+      if (player.y > y && player.y - HITBOX.h < y + CAR_HEIGHT) expect(carOpacity(car, player)).toBe(0);
+    }
+    expect(town.ground).toEqual(groundBefore);
+    expect(town.solid).toEqual(collisionBefore);
+  });
+
+  it('keeps the handler and dog on the same sidewalk through both turnarounds', () => {
+    const life = new AmbientLife(town);
+    const pair = life.walkers.find(walker => walker.route.dog)!;
+    const headings = new Set<number>();
+    let offSidewalk = 0;
+    let jumps = 0;
+    for (let tick = 0; tick < 60 * 22; tick++) {
+      const dogX = pair.x + DOG_LEAD;
+      life.advance(tick / 60, away);
+      headings.add(pair.direction);
+      if (tick > 0 && Math.abs(pair.x + DOG_LEAD - dogX) > pair.route.speed / 60 + 1e-6) jumps++;
+      for (const walker of life.walkers) {
+        const row = Math.floor(walker.y / TILE);
+        const left = Math.floor((walker.x - 9) / TILE);
+        const right = Math.floor((walker.x + (walker.route.dog ? DOG_LEAD + 7 : 8)) / TILE);
+        for (let x = left; x <= right; x++) if (town.ground[row * town.width + x] !== T.SIDEWALK) offSidewalk++;
+      }
+    }
+    expect(headings).toEqual(new Set([1, -1]));
+    expect(offSidewalk).toBe(0);
+    expect(jumps).toBe(0);
+  });
+
+  it('gives the same positions at different frame rates and avoids catch-up after a suspended tab', () => {
+    const first = new AmbientLife(town), second = new AmbientLife(town);
+    frame(first, 0, 560);
+    for (let tick = 0; tick <= 560; tick += 2) second.advance(tick / 60, away);
+    expect(first.cars).toEqual(second.cars);
+    expect(first.walkers).toEqual(second.walkers);
+    expect(first.phase).toBe(second.phase);
+    const positions = first.cars.map(car => car.x);
+    first.advance(120, away);
+    expect(first.phase).toBe(second.phase);
+    for (const [index, car] of first.cars.entries()) expect(Math.abs(car.x - positions[index])).toBeLessThan(7);
+  });
+});

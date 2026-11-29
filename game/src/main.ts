@@ -13,6 +13,7 @@ import { CHILDHOOD_SAMPLE_EVENTS } from './events/samples/childhood';
 import { applyBagReviewFixture } from './data/bag-review-fixture';
 import { Controls } from './input/controls';
 import { Minimap } from './minimap/view';
+import { AmbientTraffic } from './render/ambient-traffic';
 import { Renderer } from './render/renderer';
 import { PHONE_INITIAL_OWNED } from './phone/config';
 import { PHONE_BUDGET_PROTOTYPE } from './phone/budget-config';
@@ -63,6 +64,7 @@ const shopReview = review.temporary && prepareShopReview(game, new URLSearchPara
 game.phone.setVisible(!document.hidden);
 const canvas = $<HTMLCanvasElement>('#view');
 const renderer = new Renderer(canvas);
+const ambientTraffic = new AmbientTraffic(canvas);
 const controls = new Controls();
 const frames = new FrameRecorder();
 
@@ -155,7 +157,11 @@ const loop = startLoop({
     if (!minimap.isOpen) game.update(dt, input);
     story?.tick(dt, ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
   },
-  draw: now => renderer.draw(game, now / 1000),
+  draw: now => {
+    const seconds = now / 1000;
+    renderer.draw(game, seconds);
+    ambientTraffic.draw(game, seconds, renderer.stats);
+  },
   measuring: () => frames.recording,
   afterFrame: (now, frame, input) => {
     game.updatePhoneLocation();
