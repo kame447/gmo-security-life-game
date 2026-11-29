@@ -22,4 +22,4 @@
 
 ## インフラ
 
-PoC 用の AWS インフラの構成は [infra/README.md](../infra/README.md)、判断の経緯は [0001](decisions/0001-aws-infra-terraform.md) と [0002](decisions/0002-infra-operations.md) に記載する。
+PoC 用の AWS インフラの構成は [infra/README.md](../infra/README.md)、判断の経緯は [0001](decisions/0001-aws-infra-terraform.md)・[0002](decisions/0002-infra-operations.md)・[0017](decisions/0017-serverless-free-tier-infra.md) に記載する。
