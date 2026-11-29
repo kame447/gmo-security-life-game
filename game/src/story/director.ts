@@ -189,7 +189,7 @@ export class StoryDirector implements MapEventSink {
         return { title: `お使い ${s.errandsDone.length}/${STORY_ERRANDS.length}`, detail: `次：${left.map(e => e.place).join('・')}` };
       }
       case 'return-home': return { title: 'お使い完了', detail: s.bikeOrderReady
-        ? 'お母さんのメッセージに届いた3つの候補を見てみよう' : '家に帰ってお母さんに話しかけよう' };
+        ? 'スマホのウェブで「自転車」を検索してみよう' : '家に帰ってお母さんに話しかけよう' };
       case 'stage': {
         const step = this.currentStep;
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう` : '自由に過ごそう（そのうち連絡が来る）';
@@ -285,8 +285,8 @@ export class StoryDirector implements MapEventSink {
         this.host.deliverBicycleCandidates?.();
         return { speaker: STORY_MOTHER_NAME, lines: [
           'お使いありがとう！ 通学用の自転車も、スマホで選んでみよう。',
-          `購入予算は${STORY_BIKE.budgetYen.toLocaleString('ja-JP')}円。スマホのメッセージに候補のURLを3つ送っておくね。`,
-          'メッセージのリンクからお店を見て、通学に使いやすそうなものを選んでみて。',
+          `購入予算は${STORY_BIKE.budgetYen.toLocaleString('ja-JP')}円。スマホのウェブで「自転車」と検索して、いくつかのお店を見比べてみたら？`,
+          'お店の情報をよく読んで、通学に使いやすそうなものを選んでみて。この言葉はメッセージにも書いておくね。',
         ] };
       }
       const begun = this.lifeEvents.begin(STORY_BIKE.eventId, { areaId });

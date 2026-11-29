@@ -10,6 +10,8 @@ export function normalizeSearchText(text: string): string {
   return text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
 }
 
+function collapse(text: string): string { return normalizeSearchText(text).split(/\s+/).filter(Boolean).join(' '); }
+
 /** Where each query word appears in text, as [start, end) offsets into the original text, merged and sorted. For bolding snippets. */
 export function matchRanges(text: string, query: string): [number, number][] {
   const terms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
@@ -41,7 +43,12 @@ export function searchPages(pages: readonly WebPage[], query: string): WebPage[]
   const terms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
   const scored: { page: WebPage; score: number; index: number }[] = [];
+  const whole = terms.join(' ');
   pages.forEach((page, index) => {
+    if (page.exactQueries) {
+      if (page.exactQueries.some(accepted => collapse(accepted) === whole)) scored.push({ page, score: 9, index });
+      return;
+    }
     const title = normalizeSearchText(page.title);
     const keywords = normalizeSearchText(page.keywords.join(' '));
     const rest = normalizeSearchText([page.summary, page.address, ...page.paragraphs].join(' '));
@@ -69,6 +76,7 @@ function cleanPages(content: WebContent): WebPage[] {
     });
     const site = cleanChatText(page.site ?? '', 30).trim() || new URL(address).hostname;
     pages.push({ address, title, site, summary: cleanChatText(page.summary, 80).trim(), keywords: page.keywords.map(word => cleanChatText(word, 40)),
+      ...(page.exactQueries && { exactQueries: page.exactQueries.map(word => cleanChatText(word, 40)) }),
       paragraphs: page.paragraphs.map(text => cleanChatText(text, 400)), links });
     seen.add(address);
   }
