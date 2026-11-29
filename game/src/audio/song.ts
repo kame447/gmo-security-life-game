@@ -1,7 +1,7 @@
 /** BGM の曲データ。音の高さと長さだけを持ち、音色は synth.ts が決める。 */
 
 export type Voice = 'lead' | 'harmony' | 'bass' | 'drums';
-export type Drum = 'kick' | 'snare' | 'hat';
+export type Drum = 'kick' | 'snare' | 'hat' | 'boom';
 
 /** One note or drum hit. `step` and `length` are in eighth notes from the start of the loop. */
 export interface NoteEvent {
@@ -21,6 +21,8 @@ export interface Song {
   leadDuty: number;
   stepsPerBar: number;
   bars: number;
+  /** Bars before this one play once as an intro; playback then repeats from here to the end. Defaults to 0. */
+  loopFromBar?: number;
   events: NoteEvent[];
 }
 
@@ -100,7 +102,20 @@ function chordLine(pattern: string, chords: Chord[], voice: Voice, low: number, 
   });
 }
 
-const DRUM_CODE: Readonly<Record<string, Drum>> = { k: 'kick', s: 'snare', h: 'hat' };
+const DRUM_CODE: Readonly<Record<string, Drum>> = { k: 'kick', s: 'snare', h: 'hat', b: 'boom' };
+
+/** Drum text: bars separated by "|", one character per step ("k", "s", "h", "b", "." for silence). */
+export function parseDrums(text: string, stepsPerBar: number): NoteEvent[] {
+  return text.split('|').flatMap((bar, index) => {
+    const steps = bar.replace(/\s+/g, '');
+    if (steps.length !== stepsPerBar) throw new Error(`drum bar ${index + 1} has ${steps.length} steps`);
+    return [...steps].flatMap((code, i) => {
+      if (code === '.') return [];
+      if (!(code in DRUM_CODE)) throw new Error(`invalid drum: ${code}`);
+      return [{ voice: 'drums' as const, step: index * stepsPerBar + i, length: 1, drum: DRUM_CODE[code] }];
+    });
+  });
+}
 
 /** Drum pattern: one character per step ("k", "s", "h", "." for silence), `fill` replaces every eighth bar. */
 function drumLine(groove: string, fill: string, bars: number, stepsPerBar: number): NoteEvent[] {
@@ -187,6 +202,39 @@ export const STREET_THEME: Song = buildSong({
 
 /** マップ探索中に本編で流す曲。 */
 export const TOWN_THEME: Song = STREET_THEME;
+
+/**
+ * オープニング（C案）の曲。ト長調・4拍子。Claude による作曲で、外部の素材は使っていない。
+ * 1小節が1.6秒で、演出の時刻に合わせてある：0秒で穴の底の爆発、3.2秒から上昇、4.8秒で地上へ抜け、
+ * 6.4秒で「回避！」のはんこ、8秒でタイトル。前奏の6小節は一度だけ鳴らし、タイトル画面の間は後半の8小節をくり返す。
+ */
+export const OPENING_THEME: Song = (() => {
+  const stepsPerBar = 8;
+  const bars = (text: string) => text.trim().split('|').length;
+  const lead = `
+    R:8 | R:8 | G4:1 A4:1 B4:1 D5:1 E5:1 G5:1 A5:1 B5:1 | D6:3 B5:1 G5:2 B5:2 | E6:1 E6:1 E6:1 R:1 D6:2 A5:2 | B5:6 R:2 |
+    G5:3 D5:1 B4:2 D5:2 | E5:3 D5:1 C5:2 E5:2 | D5:3 B4:1 A4:2 B4:2 | A4:6 R:2 |
+    G5:3 D5:1 B4:2 D5:2 | E5:2 G5:2 C6:2 E5:2 | D5:2 F#5:2 A5:2 C6:2 | B5:6 R:2`;
+  const harmony = `
+    R:8 | R:8 | D4:4 F#4:4 | B4:4 G4:4 | E4:3 R:1 F#4:4 | G4:6 R:2 |
+    B3:4 D4:4 | C4:4 E4:4 | B3:4 D4:4 | A3:4 C4:4 |
+    B3:4 D4:4 | C4:4 E4:4 | A3:4 C4:4 | B3:4 D4:4`;
+  const bass = `
+    R:8 | G2:2 G2:2 G2:2 A2:2 | G2:2 A2:2 B2:2 C#3:2 | G2:1 G3:1 G2:1 G3:1 G2:1 G3:1 G2:1 G3:1 | C3:1 C3:1 C3:1 R:1 D3:4 | G2:6 R:2 |
+    G2:2 D3:2 G2:2 D3:2 | C3:2 G3:2 C3:2 G3:2 | G2:2 D3:2 E3:2 B2:2 | D3:2 A3:2 D3:2 A3:2 |
+    G2:2 D3:2 G2:2 D3:2 | C3:2 G3:2 C3:2 G3:2 | D3:2 A3:2 D3:2 F#3:2 | G2:2 D3:2 G2:4`;
+  const drums = `
+    b....... | h.h.h.h. | s.s.ssss | k.hsk.hs | kkk.h.s. | k...h.h. |
+    k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.ss`;
+  return {
+    id: 'opening', title: '落とし穴からの脱出', mood: '爆発→上昇→タイトル', bpm: 150, stepsPerBar, leadDuty: 0.25,
+    bars: bars(lead), loopFromBar: 6,
+    events: [
+      ...parseMelody(lead, 'lead', stepsPerBar), ...parseMelody(harmony, 'harmony', stepsPerBar),
+      ...parseMelody(bass, 'bass', stepsPerBar), ...parseDrums(drums, stepsPerBar),
+    ],
+  };
+})();
 
 /** 試聴ページで聴ける全候補。 */
 export const SONGS: readonly Song[] = [BRIGHT_THEME, WALTZ_THEME, STREET_THEME];
