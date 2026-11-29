@@ -1,5 +1,6 @@
 import { hash2, TILE } from '../core/coords';
 import { isRailGround, isRoad, isSwitchGround, T } from '../world/tiles';
+import { drawBoardingSign } from './boarding-sign';
 import { R, type C2D } from './draw';
 
 /** World coordinates seed every mark, so baking a different chunk cannot change it. */
@@ -237,9 +238,7 @@ export function drawGroundTile(c: C2D, t: number, px: number, py: number, tx: nu
       break;
     case T.BOARDING_SIGN:
       stone('#c7c7b7', '#e0dfc9', '#b0b4a7', 8);
-      r('#496a79', 1, 1, 14, 11); r('#d6e6d6', 2, 2, 12, 8); r('#486875', 7, 12, 2, 4);
-      c.save(); c.fillStyle = '#294754'; c.font = 'bold 6px sans-serif'; c.textAlign = 'center';
-      c.fillText('のりば', px + 8, py + 8); c.restore();
+      drawBoardingSign(r);
       break;
     case T.FENCE: {
       grass();
