@@ -1,28 +1,29 @@
 /**
- * ホームの「のりば」看板。16px の tile に収まらない文字を canvas の文字で描くと、はみ出して潰れて読めない。
- * そこで 5px 四方のドット絵の文字を矩形で描く（「のり」の1行目と「ば」の2行目）。#111 の試作・暫定の見た目。
+ * ホームの「のりば」看板。文字は建物の看板と同じドット文字（sign-font.ts, 10×10）で、1 tile（16px）には入らない。
+ * そこで横3 tile 分の板を、中央が T.BOARDING_SIGN、両隣が通常の床の tile に分けて描く。
+ * 両隣の tile は歩ける床のまま（当たり判定は変えない）。#111 の試作・暫定の見た目。
  */
-type Rect = (color: string, x: number, y: number, w?: number, h?: number) => void;
+import { R, type C2D } from './draw';
+import { drawSignText } from './sign-font';
 
-/** 看板の板（枠込み）と、文字を置ける内側の面。tile 内の座標。 */
-export const BOARDING_SIGN_BOARD = { x: 0, y: 0, w: 16, h: 14 } as const;
-export const BOARDING_SIGN_FACE = { x: 1, y: 1, w: 14, h: 12 } as const;
+const TILE = 16;
+export const BOARDING_SIGN_TEXT = 'のりば';
+/** 3 tile 分の板（枠込み）と、文字を置ける内側の面。板の左端を x=0 とした座標。 */
+export const BOARDING_SIGN_BOARD = { x: 0, y: 0, w: TILE * 3, h: 14 } as const;
+export const BOARDING_SIGN_FACE = { x: 1, y: 1, w: TILE * 3 - 2, h: 12 } as const;
+const FRAME = '#496a79';
 
-const GLYPHS: readonly { readonly rows: readonly string[]; readonly x: number; readonly y: number }[] = [
-  { rows: ['.###.', '#.#.#', '#.##.', '#...#', '.###.'], x: 3, y: 2 }, // の
-  { rows: ['#..#.', '#..#.', '#..#.', '...#.', '.##..'], x: 9, y: 2 }, // り
-  { rows: ['#.#..#.#', '###..#.#', '#.###...', '#.#.#...', '#.###...'], x: 4, y: 8 }, // ば
-];
-
-export function drawBoardingSign(r: Rect): void {
+/** slice 0・1・2 は板の左・中央・右の tile。(px, py) はその tile の左上。 */
+export function drawBoardingSign(c: C2D, px: number, py: number, slice: 0 | 1 | 2): void {
+  const left = px - slice * TILE;
+  c.save();
+  c.beginPath(); c.rect(px, py, TILE, TILE); c.clip();
   const { x, y, w, h } = BOARDING_SIGN_BOARD;
-  r('#496a79', x, y, w, h);
+  R(c, FRAME, left + x, py + y, w, h);
   const face = BOARDING_SIGN_FACE;
-  r('#d6e6d6', face.x, face.y, face.w, face.h);
-  r('#486875', 7, 14, 2, 2);
-  for (const glyph of GLYPHS) {
-    glyph.rows.forEach((row, dy) => {
-      for (let dx = 0; dx < row.length; dx++) if (row[dx] === '#') r('#294754', glyph.x + dx, glyph.y + dy);
-    });
-  }
+  R(c, '#d6e6d6', left + face.x, py + face.y, face.w, face.h);
+  if (slice === 1) R(c, '#486875', px + 7, py + 14, 2, 2);
+  // 文字の上の濁点が板の内側に入るよう、10 ドットの文字の上端を y=3 に置く。
+  drawSignText(c, BOARDING_SIGN_TEXT, left + (x + w) / 2, py + 3, FRAME);
+  c.restore();
 }

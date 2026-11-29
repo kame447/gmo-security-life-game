@@ -198,6 +198,9 @@ export function drawGroundTile(c: C2D, t: number, px: number, py: number, tx: nu
         r('#f2cf65', 0, 2, 16, 4);
         for (let x = 1; x < 16; x += 3) { r('#ffe29a', x, 3); r('#c7a24a', x, 5); }
       }
+      // のりばの看板は横3 tile。両隣の床の tile が板の左右の端を描く。
+      if (nb(1, 0) === T.BOARDING_SIGN) drawBoardingSign(c, px, py, 0);
+      if (nb(-1, 0) === T.BOARDING_SIGN) drawBoardingSign(c, px, py, 2);
       break;
     case T.PLATFORM_EDGE:
       stone('#c7c7b7', '#e0dfc9', '#b0b4a7', 8);
@@ -238,7 +241,7 @@ export function drawGroundTile(c: C2D, t: number, px: number, py: number, tx: nu
       break;
     case T.BOARDING_SIGN:
       stone('#c7c7b7', '#e0dfc9', '#b0b4a7', 8);
-      drawBoardingSign(r);
+      drawBoardingSign(c, px, py, 1);
       break;
     case T.FENCE: {
       grass();
