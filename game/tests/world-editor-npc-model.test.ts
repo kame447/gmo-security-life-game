@@ -208,7 +208,9 @@ describe('人物一覧とバッジの派生ロジック（N3）', () => {
       model.document.interactions.filter(item => item.areaId === areaId && item.kind === 'npc').map(npc => npc.id);
     expect(areaNpcs(model.document, HOME_AREA).map(npc => npc.id)).toEqual(docNpcIds(HOME_AREA));
     expect(areaNpcs(model.document, 'town-main').map(npc => npc.id)).toEqual(docNpcIds('town-main'));
-    expect(areaNpcs(model.document, 'town-main')).toHaveLength(6);
+    expect(areaNpcs(model.document, 'town-main')).toHaveLength(5);
+    expect(areaNpcs(model.document, 'town-main').some(npc => npc.id === 'station-staff')).toBe(false);
+    expect(areaNpcs(model.document, 'station-main-interior').map(npc => npc.id)).toContain('station-staff');
     expect(areaNpcs(model.document, 'shop-konbini-interior').map(npc => npc.id)).toEqual(docNpcIds('shop-konbini-interior'));
 
     const placed = { ...model.createNpc('friend', HOME_AREA), x: 4, y: 7, name: '新しい人', lines: ['こんにちは'] };
