@@ -158,9 +158,12 @@ describe('provisional facility display priority', () => {
   it('uses the full-map margin on portrait screens and keeps the legacy small-canvas fallback', () => {
     const world = buildWorld(), area = world.areas.get('town-main')!;
     const map = buildAreaMap(area, world.facilities.values());
+    // 余白利用を再現する固定5文字（77px）のテスト名。ゲーム内の正式名称ではない。
+    // マーカーを複製し、実名称の変更や他のテストへ影響させず従来の幅を保つ。
+    const marginMarkers = map.markers.map(marker => ({ ...marker, name: marker.id === 'shop-cafe' ? '幅広カフェ' : marker.name }));
     const projection = fitProjection(map.width, map.height, 338, 470, 18);
     const player = projectPoint(projection, LANDMARKS.shoppingStreet);
-    const labels = layoutFacilityLabels(map.markers, projection, 338, 470, text => text.length * 13, player,
+    const labels = layoutFacilityLabels(marginMarkers, projection, 338, 470, text => text.length * 13, player,
       { mapWidth: map.width, mapHeight: map.height, iconPixel: 1, playerRadius: 8 });
     const mapRect = { x: projection.left, y: projection.top, width: map.width * projection.scale, height: map.height * projection.scale };
     expect(labels).toHaveLength(12);

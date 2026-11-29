@@ -97,7 +97,7 @@ export const STORY_PLACES = {
   station: { name: '駅', areaIds: ['station-main-interior'], facilityId: 'station' },
   bookstore: { name: '本屋', areaIds: ['shop-bookstore-interior'], facilityId: 'shop-bookstore' },
   konbini: { name: 'コンビニ', areaIds: ['shop-konbini-interior'], facilityId: 'shop-konbini' },
-  cafe: { name: '喫茶店', areaIds: ['shop-cafe-interior'], facilityId: 'shop-cafe' },
+  cafe: { name: 'カフェ', areaIds: ['shop-cafe-interior'], facilityId: 'shop-cafe' },
 } as const satisfies Record<string, StoryPlace>;
 
 /** 受信トレイに届ける知らせ（docs/features/phone.md のメール）。アドレスは架空の .example に限る。 */
