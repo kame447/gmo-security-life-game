@@ -121,6 +121,7 @@ describe('evaluation-only persistence gates', () => {
       schemaVersion: 1, sourceFingerprint: await sourceFingerprint(world), operations: [],
     }, { areaIds: ['town-main'], targets: [] }, 'map');
     expect(result.status).toBe('rejected'); expect(result.checks.backend).toBe('failed');
-    expect(result.issues).toHaveLength(241); expect(result.candidate).toBeUndefined(); expect(world).toEqual(before);
+    // The three campus signs in town-neighbor stand on their board objects, like the existing town board.
+    expect(result.issues).toHaveLength(244); expect(result.candidate).toBeUndefined(); expect(world).toEqual(before);
   });
 });

@@ -86,14 +86,13 @@ export interface StoryPlace {
   provisional?: string;
 }
 
-/** ストーリーで使う場所。仮置きのものは、専用のマップができたら areaIds を差し替える。 */
-/** ストーリーで使う場所。仮置きのものは、専用のマップができたら areaIds を差し替える（Issue #86）。 */
+/** ストーリーで使う場所。高校・大学・会社は、隣町の専用屋内に入ってから出来事が始まる（Issue #86）。 */
 export const STORY_PLACES = {
   home: { name: '自宅', areaIds: ['home-family-interior', 'home-family-2f'], facilityId: 'home-family' },
   juniorHigh: { name: '中学校の教室', areaIds: ['school-classroom-interior'], facilityId: 'school' },
-  highSchool: { name: '隣町の高校', areaIds: ['town-neighbor'], facilityId: 'station', provisional: '高校の校舎がないため、隣町に着いたら始める' },
-  university: { name: '隣町の大学', areaIds: ['town-neighbor'], facilityId: 'station', provisional: '大学がないため、隣町に着いたら始める' },
-  office: { name: '隣町の会社', areaIds: ['town-neighbor'], facilityId: 'station', provisional: '会社がないため、隣町に着いたら始める' },
+  highSchool: { name: '隣町の高校', areaIds: ['high-school-interior'], facilityId: 'high-school' },
+  university: { name: '隣町の大学', areaIds: ['university-interior'], facilityId: 'university' },
+  office: { name: '隣町の会社', areaIds: ['office-interior'], facilityId: 'office' },
   station: { name: '駅', areaIds: ['station-main-interior'], facilityId: 'station' },
   bookstore: { name: '本屋', areaIds: ['shop-bookstore-interior'], facilityId: 'shop-bookstore' },
   konbini: { name: 'コンビニ', areaIds: ['shop-konbini-interior'], facilityId: 'shop-konbini' },
