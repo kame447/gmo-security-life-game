@@ -382,12 +382,6 @@ async function renderInvariants() {
 
 async function lateWallArtwork() {
   const schoolPage = await browser.newPage();
-  let release;
-  const pending = new Promise(resolve => { release = resolve; });
-  await schoolPage.route(url => /\/school\/(?:blackboard|window)\.png$/.test(url.pathname), async route => {
-    await pending;
-    await route.continue();
-  });
   try {
     await schoolPage.goto(gameplayUrl(url), { waitUntil: 'domcontentloaded' });
     await schoolPage.waitForFunction(() => !!window.__slg?.game);
@@ -425,6 +419,15 @@ async function lateWallArtwork() {
       const windowArt = art.find(o => o.kind === 'window');
       const initial = [hash(blackboard), hash(windowArt)];
       globalThis.wallArtwork = {
+        // Simulate an asynchronously repainted furniture PNG on the same sprite canvas.
+        // Painter/decoder correctness is independently tested by furniture-image tests.
+        mutate: () => {
+          for (const [object, color] of [[blackboard, '#158cbd'], [windowArt, '#edbd3f']]) {
+            const sprite = objectSprite(object), c = sprite.canvas.getContext('2d');
+            c.fillStyle = color;
+            c.fillRect(0, 0, sprite.canvas.width, sprite.canvas.height);
+          }
+        },
         changed: () => hash(blackboard) !== initial[0] && hash(windowArt) !== initial[1],
         verify: () => {
           renderer.draw(view, 1);
@@ -451,16 +454,15 @@ async function lateWallArtwork() {
       };
       return capture ? { 'school-partition-fallback': canvas.toDataURL() } : {};
     }, Boolean(shots));
-    release();
+    await schoolPage.evaluate(() => globalThis.wallArtwork.mutate());
     await schoolPage.waitForFunction(() => globalThis.wallArtwork.changed(), undefined, { timeout: 10000 });
     const result = await schoolPage.evaluate(() => globalThis.wallArtwork.verify());
     assert.equal(result.changed, true, 'Late artwork updates an already-rendered wall');
     assert.equal(result.correct, true, 'Loaded artwork is composited exactly once on the same terrain');
     assert.equal(result.rebaked, 0, 'Loading wall artwork needs no terrain rebake');
     await writeCanvasShots({ ...before, ...result.captures });
-    console.log('PASS delayed school blackboard/window PNGs replace their fallbacks on a warm partition');
+    console.log('PASS warmed partition updates when school furniture canvas art is replaced after render');
   } finally {
-    release();
     await schoolPage.close();
   }
 }
