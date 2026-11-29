@@ -47,6 +47,7 @@ async function enter(page, input, destination) {
     return { route: findPath({ ...area, solid }, start, portal.from), fromArea: area.def.id };
   }, destination);
   assert.ok(route?.length > 1, `No walking route from ${fromArea} to ${destination}`);
+  if (process.env.SLG_SCHOOL_TRACE === '1') console.log('ROUTE', fromArea, '->', destination, route.map(c => c.x + ',' + c.y).join(' '));
   // Hold through each straight segment. Changes in position always come from the UI.
   for (let i = 1; i < route.length; i++) {
     const previous = route[i - 1];
@@ -56,12 +57,23 @@ async function enter(page, input, destination) {
     const goal = route[i][axis] * 16 + (axis === 'x' ? 8 : 14);
     const direction = axis === 'x' ? (sign > 0 ? 'right' : 'left') : (sign > 0 ? 'down' : 'up');
     const final = i === route.length - 1;
-    await input(direction, () => page.waitForFunction(({ axis, sign, goal, fromArea, final }) => {
-      const p = window.__slg.game.player;
-      return p.areaId !== fromArea || (!final && (p[axis] - goal) * sign >= -1);
-    }, { axis, sign, goal, fromArea, final }, { timeout: 8000 }));
+    try {
+      await input(direction, () => page.waitForFunction(({ axis, sign, goal, fromArea, final }) => {
+        const p = window.__slg.game.player;
+        return p.areaId !== fromArea || (!final && (p[axis] - goal) * sign >= -1);
+      }, { axis, sign, goal, fromArea, final }, { timeout: 8000 }));
+    } catch (error) {
+      console.error('STUCK', fromArea, '->', destination, 'segment', i, direction,
+        'player=', await position(page), 'route=', JSON.stringify(route));
+      throw error;
+    }
+    const current = await position(page);
+    if (current.areaId !== fromArea) {
+      assert.equal(current.areaId, destination, 'Only the selected doorway may trigger on the walking route');
+      await ready(page, destination);
+      return;
+    }
     if (final) await ready(page, destination);
-    else assert.equal((await position(page)).areaId, fromArea);
   }
 }
 
@@ -106,8 +118,8 @@ async function visit({ highSchool, touch = false }) {
 }
 
 try {
-  await visit({ highSchool: false });
+  if (process.env.SLG_SCHOOL_ONLY_HIGH !== '1') await visit({ highSchool: false });
   await visit({ highSchool: true });
-  await visit({ highSchool: true, touch: true });
+  if (process.env.SLG_SCHOOL_ONLY_HIGH !== '1') await visit({ highSchool: true, touch: true });
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }

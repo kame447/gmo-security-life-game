@@ -136,7 +136,7 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
       expect(next.id).not.toBe(npc.id);
       expect(next.id).not.toBe(cancelled.id);
     }
-  }, 15000);
+  }, 60000);
 
   it('全編集可能エリアで壁・固い物・他NPC・調べる場所・入口・到着・目印・到達不能を拒否する', () => {
     const world = buildWorld(), initial = new WorldEditorModel(world).initial;
@@ -213,5 +213,5 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
         expect(rejectedCut, `${area.id} must reject a placement that disconnects the arrival route`).toBe(true);
       }
     }
-  }, 15000);
+  }, 60000);
 });

@@ -31,7 +31,7 @@
 | --- | --- |
 | ![2階の教室3室への入口と、右端の上り下りの階段](high-school-2f-map.png) | ![3年3組の机の後列、掲示板、収納と生徒](high-school-class-3-3-map.png) |
 
-ブラウザーの画面採取は実行環境のポート・Chromium 起動権限により未実施。起動できる環境では、`game/` で開発サーバーを起動後、次でPC・スマホ幅の操作テストと画面採取を行える。
+2026-11-29、Macの実Chromiumで中学の全9教室・高校の全9教室・各校の階段往復を確認し、PC版2校とスマホ縦版の高校で3シナリオが成功しました。画像は screenshots/ に保存済みです。再実行する場合は、`game/` で開発サーバーを起動後、次でPC・スマホ幅の操作テストと画面採取を行える。
 
 ```sh
 SLG_OUTPUT=../docs/review/school-campus-20261129/screenshots node scripts/e2e-school-campus.mjs
@@ -44,3 +44,16 @@ SLG_OUTPUT=../docs/review/school-campus-20261129/screenshots node scripts/e2e-sc
 - 序章の開始地点は自宅2階。先生のお使いは `school.teacher` で達成する。場所で始まる既存の中学イベントは1年1組に到着してから発生する。学年ごとの本編イベント配置は今後の検討。
 - 高校は `school-preview-high-school-*` の12エリア。既定の `buildWorld()` は25エリアで、高校プレビューを追加すると37エリア。高校プレビューの玄関は屋内の開始点として使う。
 - 高校の外観・町や駅への接続・正式ID・ストーリーの仮置き解除は i2rin 担当の [Issue #86](https://github.com/kame447/gmo-security-life-game/issues/86) と調整後に扱う。
+
+
+## 2026-11-29 の実ゲーム画面
+
+![中学校の玄関と1階の廊下](screenshots/junior-high-desktop-1f.png)
+![中学1年1組で先生と生徒のいる教室](screenshots/junior-high-desktop-class-1-1.png)
+![高校1階の廊下](screenshots/high-school-desktop-1f.png)
+![高校2階の廊下](screenshots/high-school-desktop-2f.png)
+![高校3年3組の教室](screenshots/high-school-desktop-class-3-3.png)
+![スマホ縦で高校1階の廊下](screenshots/high-school-mobile-1f.png)
+![スマホ縦で高校2階の廊下](screenshots/high-school-mobile-2f.png)
+
+高校の校門や街からの正式な出入口は Issue #86 に従って後から統合します。内装だけを先行して正式採用したものではありません。
