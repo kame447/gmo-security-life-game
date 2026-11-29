@@ -151,28 +151,38 @@ export class BgmPlayer {
     const env = ctx.createGain();
     env.connect(out);
     if (drum === 'boom') {
-      // 爆発：低く沈む唸りと、こもっていく土けむりの雑音を重ねる。
-      const osc = ctx.createOscillator();
-      osc.frequency.setValueAtTime(90, time);
-      osc.frequency.exponentialRampToValueAtTime(28, time + 1.2);
-      const body = ctx.createGain();
-      body.gain.setValueAtTime(2, time);
-      body.gain.exponentialRampToValueAtTime(0.001, time + 1.4);
-      osc.connect(body).connect(out);
-      osc.start(time);
-      osc.stop(time + 1.45);
-      const src = ctx.createBufferSource();
-      src.buffer = this.noise;
-      src.loop = true;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(3000, time);
-      filter.frequency.exponentialRampToValueAtTime(120, time + 1.3);
-      env.gain.setValueAtTime(1.6, time);
-      env.gain.exponentialRampToValueAtTime(0.001, time + 1.6);
-      src.connect(filter).connect(env);
-      src.start(time);
-      src.stop(time + 1.65);
+      // 大爆発：はじける破裂音、沈んでいく地響き、長く尾を引く土けむり、少し遅れた二度目の爆発を重ねる。
+      const noise = (at: number, from: number, to: number, gain: number, decay: number, type: BiquadFilterType = 'lowpass') => {
+        const src = ctx.createBufferSource();
+        src.buffer = this.noise;
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = type;
+        filter.frequency.setValueAtTime(from, at);
+        filter.frequency.exponentialRampToValueAtTime(to, at + decay * 0.8);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(gain, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + decay);
+        src.connect(filter).connect(g).connect(out);
+        src.start(at);
+        src.stop(at + decay + 0.05);
+      };
+      const rumble = (at: number, from: number, gain: number, decay: number) => {
+        const osc = ctx.createOscillator();
+        osc.frequency.setValueAtTime(from, at);
+        osc.frequency.exponentialRampToValueAtTime(22, at + decay * 0.85);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(gain, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + decay);
+        osc.connect(g).connect(out);
+        osc.start(at);
+        osc.stop(at + decay + 0.05);
+      };
+      noise(time, 9000, 2500, 2.4, 0.25, 'highpass');
+      rumble(time, 120, 3.2, 2.4);
+      noise(time, 4000, 90, 2.6, 2.8);
+      rumble(time + 0.35, 80, 2, 1.6);
+      noise(time + 0.35, 2500, 80, 1.6, 1.8);
       return;
     }
     if (drum === 'kick') {

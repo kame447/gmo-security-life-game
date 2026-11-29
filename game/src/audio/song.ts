@@ -206,28 +206,29 @@ export const TOWN_THEME: Song = STREET_THEME;
 /**
  * オープニング（C案）の曲。ト長調・4拍子。Claude による作曲で、外部の素材は使っていない。
  * 1小節が1.6秒で、演出の時刻に合わせてある：0秒で穴の底の爆発、3.2秒から上昇、4.8秒で地上へ抜け、
- * 6.4秒で「回避！」のはんこ、8秒でタイトル。前奏の6小節は一度だけ鳴らし、タイトル画面の間は後半の8小節をくり返す。
+ * 6.4秒で「回避！」のはんこ、8秒でタイトル。前奏の6小節は一度だけ鳴らし、タイトル画面の間は長い音で組んだ
+ * ゆったりした後半の8小節をくり返す。
  */
 export const OPENING_THEME: Song = (() => {
   const stepsPerBar = 8;
   const bars = (text: string) => text.trim().split('|').length;
   const lead = `
     R:8 | R:8 | G4:1 A4:1 B4:1 D5:1 E5:1 G5:1 A5:1 B5:1 | D6:3 B5:1 G5:2 B5:2 | E6:1 E6:1 E6:1 R:1 D6:2 A5:2 | B5:6 R:2 |
-    G5:3 D5:1 B4:2 D5:2 | E5:3 D5:1 C5:2 E5:2 | D5:3 B4:1 A4:2 B4:2 | A4:6 R:2 |
-    G5:3 D5:1 B4:2 D5:2 | E5:2 G5:2 C6:2 E5:2 | D5:2 F#5:2 A5:2 C6:2 | B5:6 R:2`;
+    B4:6 D5:2 | G5:8 | E5:6 G5:2 | D5:8 |
+    B4:4 E5:4 | G5:4 E5:4 | F#5:4 A5:4 | G5:8`;
   const harmony = `
     R:8 | R:8 | D4:4 F#4:4 | B4:4 G4:4 | E4:3 R:1 F#4:4 | G4:6 R:2 |
-    B3:4 D4:4 | C4:4 E4:4 | B3:4 D4:4 | A3:4 C4:4 |
-    B3:4 D4:4 | C4:4 E4:4 | A3:4 C4:4 | B3:4 D4:4`;
+    D4:8 | B3:8 | E4:8 | B3:8 |
+    G3:8 | E4:8 | F#4:8 | D4:8`;
   const bass = `
     R:8 | G2:2 G2:2 G2:2 A2:2 | G2:2 A2:2 B2:2 C#3:2 | G2:1 G3:1 G2:1 G3:1 G2:1 G3:1 G2:1 G3:1 | C3:1 C3:1 C3:1 R:1 D3:4 | G2:6 R:2 |
-    G2:2 D3:2 G2:2 D3:2 | C3:2 G3:2 C3:2 G3:2 | G2:2 D3:2 E3:2 B2:2 | D3:2 A3:2 D3:2 A3:2 |
-    G2:2 D3:2 G2:2 D3:2 | C3:2 G3:2 C3:2 G3:2 | D3:2 A3:2 D3:2 F#3:2 | G2:2 D3:2 G2:4`;
+    G2:8 | G2:4 D3:4 | C3:8 | G2:4 B2:4 |
+    E2:8 | C3:8 | D3:4 A2:4 | G2:8`;
   const drums = `
     b....... | h.h.h.h. | s.s.ssss | k.hsk.hs | kkk.h.s. | k...h.h. |
-    k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.h. | k.h.s.ss`;
+    k...h... | k...h... | k...h... | k...h... | k...h... | k...h... | k...h... | k...h.h.`;
   return {
-    id: 'opening', title: '落とし穴からの脱出', mood: '爆発→上昇→タイトル', bpm: 150, stepsPerBar, leadDuty: 0.25,
+    id: 'opening', title: '落とし穴からの脱出', mood: '大爆発→上昇→タイトル（くり返しはゆったり）', bpm: 150, stepsPerBar, leadDuty: 0.25,
     bars: bars(lead), loopFromBar: 6,
     events: [
       ...parseMelody(lead, 'lead', stepsPerBar), ...parseMelody(harmony, 'harmony', stepsPerBar),
