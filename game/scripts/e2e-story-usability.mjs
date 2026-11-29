@@ -89,6 +89,25 @@ async function position(page, areaId, x, y, facing = 'down') {
   await page.evaluate(p => { window.__slg.game.player = p; }, { areaId, x: x * 16 + 8, y: y * 16 + 15, facing });
   await settle(page);
 }
+async function walkUntil(page, key, reached, target) {
+  await page.locator('#view').focus();
+  await page.keyboard.down(key);
+  try {
+    await page.waitForFunction(reached, target);
+  } finally {
+    await page.keyboard.up(key);
+  }
+}
+async function alignColumn(page, tileX) {
+  const pixel = tileX * 16 + 8;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const delta = pixel - await page.evaluate(() => window.__slg.game.player.x);
+    if (Math.abs(delta) <= 4) return;
+    await walkUntil(page, delta > 0 ? 'ArrowRight' : 'ArrowLeft', ({ pixel, sign }) =>
+      (window.__slg.game.player.x - pixel) * sign >= -3, { pixel, sign: Math.sign(delta) });
+  }
+  assert.fail('could not align with station column ' + tileX);
+}
 async function settle(page) {
   await page.waitForFunction(() => window.__slg.renderer.stats.indoor === (window.__slg.game.area.def.kind === 'indoor') &&
     document.querySelector('#minimap-button')?.dataset.areaId === window.__slg.game.player.areaId);
@@ -180,7 +199,7 @@ try {
         await position(page, 'town-main', 30, 30);
         await checklistLayout(page, width, height);
         assert.equal(await page.locator('#story-hud .is-done').count(), 0);
-        await goalAt(page, 'station', { eventKey: 'station.staff' });
+        await goalAt(page, 'station', { areaId: 'station-main-interior' });
         await goalAt(page, 'park', { eventKey: 'park.friend' });
         await goalAt(page, 'school', { areaId: 'school-classroom-interior' });
         await goalAt(page, 'shop-konbini', { areaId: 'shop-konbini-interior' });
@@ -236,6 +255,32 @@ try {
         assert.deepEqual(await page.evaluate(() => window.__slgStory.errandsDone), ['school']);
         assert.equal(await page.evaluate(() => window.__slgStory.phase), 'errands');
         if (!milestoneFixture) milestoneFixture = await page.evaluate(() => ({ ...window.__slg.game.serialize(), story: window.__slgStory.save() }));
+      });
+      await check(label + ' walks to the indoor station goal, completes the errand and exits', async () => {
+        const { entry, staff, exit } = await page.evaluate(() => {
+          const { areas } = window.__slg.game.world;
+          const entry = areas.get('town-main').def.portals.find(portal => portal.id === 'station-enter');
+          const station = areas.get(entry.to.areaId);
+          return { entry, staff: station.interactions.find(item => item.eventKey === 'station.staff'),
+            exit: station.def.portals.find(portal => portal.id === 'station-exit') };
+        });
+        await position(page, exit.to.areaId, exit.to.x, exit.to.y, 'up');
+        await walkUntil(page, 'ArrowUp', areaId => window.__slg.game.player.areaId === areaId, entry.to.areaId);
+        await settle(page);
+        await goalAt(page, 'station', { eventKey: 'station.staff' });
+        await alignColumn(page, staff.x);
+        await walkUntil(page, 'ArrowUp', () => window.__slg.game.facingInteraction()?.eventKey === 'station.staff');
+        await shot(page, label + '-station-staff-goal');
+        await action(page, touch);
+        await page.waitForFunction(() => window.__slg.game.dialog?.speaker === '駅員');
+        assert.match(await page.evaluate(() => window.__slg.game.dialog.lines[0]), /時刻表/);
+        await shot(page, label + '-station-staff-dialog');
+        await readAll(page, touch);
+        await page.waitForSelector('#story-hud li[data-errand="station"].is-done');
+        await goalAt(page, 'station', { eventKey: 'station.staff' });
+        assert.ok((await page.locator('#minimap-button canvas').getAttribute('data-goal-done')).split(' ').includes('station'));
+        await alignColumn(page, exit.from.x);
+        await walkUntil(page, 'ArrowDown', areaId => window.__slg.game.player.areaId === areaId, exit.to.areaId);
       });
     } catch (error) {
       await shot(page, label + '-failure');
