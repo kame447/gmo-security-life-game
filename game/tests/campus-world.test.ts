@@ -4,6 +4,7 @@ import { resolveGoalLocations } from '../src/minimap/targets';
 import { TRAIN_NETWORK } from '../src/travel/network';
 import { buildWorld, findPath, validateWorld } from '../src/world';
 import { CAMPUS_PLACES } from '../src/world/campus';
+import { T } from '../src/world/tiles';
 
 describe('high school, university and office in the neighboring town (Issue #86)', () => {
   it('connects all rooms and people through the live world and railway network', () => {
@@ -18,6 +19,21 @@ describe('high school, university and office in the neighboring town (Issue #86)
     expect(findPath(room, entrance.to, exit.from)).not.toBeNull();
     expect(exit.to).toMatchObject({ areaId: town.def.id, x: entrance.from.x, y: entrance.from.y + 1 });
     expect(room.interactions.filter(person => person.kind === 'npc').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('gives the university its own building and the university and office white rooms, keeping the high school as is', () => {
+    const world = buildWorld(), town = world.areas.get('town-neighbor')!;
+    const building = (id: string) => town.def.objects.find(object => object.facilityId === id && object.solid)!;
+    expect(building('high-school')).toMatchObject({ kind: 'school' });
+    expect(building('high-school').style).toBeUndefined();
+    expect(building('university')).toMatchObject({ kind: 'school', style: 'university' });
+    expect(world.areas.get('high-school-interior')!.def.surfaces).toBeUndefined();
+    for (const areaId of ['university-interior', 'office-interior']) {
+      const area = world.areas.get(areaId)!.def, surfaces = area.surfaces!;
+      expect(surfaces.palette, areaId).toEqual(['floor-shop-white', 'wall-shop-white']);
+      expect(surfaces.cells, areaId).toHaveLength(area.width * area.height);
+      area.ground.forEach((tile, i) => expect(surfaces.cells[i], `${areaId} ${i}`).toBe(tile === T.FLOOR_CLASS ? 1 : tile === T.WALL ? 2 : 0));
+    }
   });
 
   it.each(CAMPUS_PLACES)('keeps the route to $name visible before and after the train ride', place => {

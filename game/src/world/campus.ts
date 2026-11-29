@@ -1,13 +1,16 @@
 import type { AreaDef, FacilityDef, InteractionDef, ObjectDef, PortalDef } from '../core/types';
 import { T } from './tiles';
 
-/** 隣町の学校と職場。外観・出入口・屋内の名前を同じデータから組み立てる。 */
+/**
+ * 隣町の学校と職場。外観・出入口・屋内の名前を同じデータから組み立てる。
+ * 大学と会社は、建物の見た目を高校と分け、屋内を白い床と壁にする（surfaces、当たり判定は変えない）。
+ */
 export const CAMPUS_PLACES = [
   { id: 'high-school', name: '隣町高校', areaId: 'high-school-interior', kind: 'school',
     building: { x: 3, y: 18, w: 10, h: 7 }, door: { x: 7, y: 24, w: 2 }, entry: { x: 9, y: 12 }, width: 20, height: 14 },
-  { id: 'university', name: '隣町大学', areaId: 'university-interior', kind: 'school',
+  { id: 'university', name: '隣町大学', areaId: 'university-interior', kind: 'school', style: 'university', white: true,
     building: { x: 3, y: 2, w: 12, h: 7 }, door: { x: 8, y: 8, w: 2 }, entry: { x: 11, y: 14 }, width: 24, height: 16 },
-  { id: 'office', name: '会社', areaId: 'office-interior', kind: 'apartment',
+  { id: 'office', name: '会社', areaId: 'office-interior', kind: 'apartment', style: '1', white: true,
     building: { x: 27, y: 22, w: 8, h: 7 }, door: { x: 31, y: 28 }, entry: { x: 10, y: 12 }, width: 22, height: 14 },
 ] as const;
 
@@ -18,7 +21,7 @@ export const CAMPUS_FACILITIES: readonly FacilityDef[] = CAMPUS_PLACES.map(place
 
 export const CAMPUS_BUILDINGS: readonly ObjectDef[] = CAMPUS_PLACES.map(place => ({
   id: `${place.id}-building`, kind: place.kind, ...place.building, solid: true,
-  facilityId: place.id, ...(place.id === 'office' ? { style: '1' } : {}),
+  facilityId: place.id, ...('style' in place ? { style: place.style } : {}),
 }));
 
 export const CAMPUS_ENTRANCES: readonly PortalDef[] = CAMPUS_PLACES.map(place => ({
@@ -41,9 +44,14 @@ function campusRoom(place: typeof CAMPUS_PLACES[number]): AreaDef {
     if (y === 0) ground[y * width + x] = T.WALL;
   }
   for (let x = place.entry.x; x <= place.entry.x + 1; x++) ground[(height - 1) * width + x] = T.MAT;
+  // 1 = 白い床、2 = 白い壁（render/surfaces.ts）。玄関マットと壁の上端はそのまま。
+  const surfaces = 'white' in place ? {
+    palette: ['floor-shop-white', 'wall-shop-white'],
+    cells: ground.map(tile => tile === T.FLOOR_CLASS ? 1 : tile === T.WALL ? 2 : 0),
+  } : undefined;
   return {
     id: place.areaId, name: place.id === 'high-school' ? `${place.name}の教室` : place.id === 'university' ? `${place.name}の講義室・交流室` : '会社のオフィス',
-    kind: 'indoor', width, height, ground, objects: [], interactions: [],
+    kind: 'indoor', width, height, ground, objects: [], interactions: [], ...(surfaces ? { surfaces } : {}),
     portals: [{ id: `${place.id}-exit`, facilityId: place.id, from: { x: place.entry.x, y: height - 1, w: 2 },
       to: { areaId: 'town-neighbor', x: place.door.x, y: place.door.y + 1, facing: 'down' } }],
   };

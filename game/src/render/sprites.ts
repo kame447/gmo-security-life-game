@@ -100,6 +100,34 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
     drawShopExterior(c, o, w, h, { topColor, wall, label, glass, door, roof });
     return;
   }
+  if (o.kind === 'school' && o.style === 'university') {
+    // 大学：れんがの棟と、柱と三角の屋根のある石造りの正面玄関。時計のある高校の校舎と見分けられるようにする。
+    const cx = w / 2;
+    box(c, 3, 12, w - 6, h - 12, '#b4664f');
+    for (let y = 16; y < h - 4; y += 4) {
+      R(c, '#9b5543', 4, y, w - 8, 1);
+      for (let x = 4 + (y / 4 % 2) * 4; x < w - 4; x += 8) R(c, '#9b5543', x, y + 1, 1, 3);
+    }
+    box(c, 1, 4, w - 2, 10, topColor); R(c, '#e9e2d0', 2, 11, w - 4, 2);
+    for (const y of [22, 50]) for (let x = 10; x < w - 18; x += 18) {
+      if (Math.abs(x + 6 - cx) < 44) continue;
+      glass(c, x, y, 12, 18);
+    }
+    box(c, cx - 38, 18, 76, h - 18, '#efe8d6');
+    for (let row = 0; row < 14; row++) {
+      const half = 4 + Math.round(row * 2.9);
+      R(c, row === 13 ? ink : '#e3dac4', cx - half, 6 + row, half * 2, 1);
+      R(c, ink, cx - half - 1, 6 + row, 1, 1); R(c, ink, cx + half, 6 + row, 1, 1);
+    }
+    R(c, ink, cx - 41, 20, 82, 2); R(c, '#f7f1e2', cx - 40, 22, 80, 9); R(c, '#d6ccb4', cx - 40, 30, 80, 1);
+    label(c, '大学', cx, 22);
+    for (const x of [cx - 33, cx - 24, cx + 19, cx + 28]) {
+      R(c, ink, x - 1, 31, 7, h - 37); R(c, '#fbf6e8', x, 31, 5, h - 38); R(c, '#d9cfb8', x + 3, 31, 2, h - 38);
+    }
+    door(c, cx, h - 4, true);
+    R(c, '#d8d0bd', cx - 40, h - 5, 80, 2); R(c, '#c6bda8', cx - 44, h - 3, 88, 3); R(c, ink, cx - 44, h - 1, 88, 1);
+    return;
+  }
   if (o.kind === 'school') {
     box(c, 1, 13, w - 2, 15, topColor);
     for (let y = 36; y < h - 23; y += 25) {
