@@ -8,6 +8,7 @@ import { TrainTravelSession } from '../src/travel/session';
 import { outsideOf } from '../src/travel/stations';
 import { buildWorld, getStationFlow, STATION_ACCESS } from '../src/world';
 import { NEIGHBOR_STATION_ACCESS } from '../src/world/towns/neighbor';
+import { giveStationTicket } from './station-ticket-test-helpers';
 
 describe('train area-change integration', () => {
   it('changes position and emits one normal area-enter event while preserving appearance', () => {
@@ -34,7 +35,7 @@ describe('train area-change integration', () => {
     expect(events).toEqual([]);
   });
 
-  it('routes actual boarding through selection and confirmation, saving exactly at the area notification', () => {
+  it('routes actual boarding through ticket confirmation, saving exactly at the area notification', () => {
     const world = buildWorld(), initial = new Game(world).serialize(), stage = world.variant.stage;
     let travel: TrainTravelSession;
     const game = new Game(world, {
@@ -43,32 +44,35 @@ describe('train area-change integration', () => {
     });
     travel = new TrainTravelSession(game, TRAIN_NETWORK, destination => game.arriveByTrain(destination));
     game.setAppearance({ ...game.appearance, hairColor: 'black' });
+    const withoutTicket = game.serialize();
+    giveStationTicket(game, STATION_ACCESS.stationId, NEIGHBOR_STATION_ACCESS.stationId);
     const before = game.serialize(), events: MapEvent[] = [];
     let arrivalSave: SaveData | undefined;
     game.on(event => {
       if (event.type === 'area-enter') { events.push(event); arrivalSave = game.serialize(); }
     });
 
-    // 改札で一覧を開いて取り消しても、位置と保存内容は変わらない。
+    // 改札で乗車確認を取り消しても、切符と位置は変わらない。
     game.action();
     expect(game.dialog).toBeNull();
-    expect(travel.state.step).toBe('destinations');
-    travel.back();
+    expect(travel.state).toMatchObject({ step: 'confirm', kind: 'ride' });
+    expect(travel.back()).toBe(true);
     expect(travel.isOpen).toBe(false);
     expect(game.serialize()).toEqual(before);
     expect(events).toEqual([]);
 
-    // 決定は1回。決めた時点では何も変わらず、位置が変わるのは到着の1回だけ。
+    // 確認で切符を1枚使い、位置は到着時に1回だけ変わる。
     game.action();
-    expect(travel.choose(NEIGHBOR_STATION_ACCESS.stationId)).not.toBeNull();
-    expect(travel.choose(NEIGHBOR_STATION_ACCESS.stationId)).toBeNull();
-    expect(game.serialize()).toEqual(before);
+    expect(travel.confirm()).toMatchObject({ kind: 'ride', ride: { destinationId: NEIGHBOR_STATION_ACCESS.stationId } });
+    expect(travel.confirm()).toBeNull();
+    expect(game.serialize()).toEqual(withoutTicket);
     expect(events).toEqual([]);
     expect(travel.commitArrival()).toMatchObject({ ok: true });
     expect(travel.commitArrival()).toEqual({ ok: false, reason: 'not-riding' });
     expect(game.player).toEqual(positionAt(outsideOf(getStationFlow(NEIGHBOR_STATION_ACCESS.stationId))));
     expect(events).toEqual([{ type: 'area-enter', areaId: NEIGHBOR_STATION_ACCESS.arrival.areaId }]);
     expect(new Game(world, { save: arrivalSave }).serialize()).toEqual(game.serialize());
+    expect(arrivalSave?.assets).toEqual(withoutTicket.assets);
     expect(arrivalSave?.appearance).toEqual(before.appearance);
     expect(world.variant.stage).toBe(stage);
   });

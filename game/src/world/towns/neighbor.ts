@@ -103,12 +103,13 @@ export function createNeighborStation(): AreaDef {
   for (const x of f.gateXs) ground[f.gateY * width + x] = T.TICKET_GATE;
   for (const p of NEIGHBOR_FLOW_PLATFORMS.slice(0, 1)) ground[p.sign.y * width + p.sign.x] = T.BOARDING_SIGN;
   ground[(height - 1) * width + f.gateXs[0]] = T.MAT;
-  const gate = getStationFlow('station-neighbor').gate;
+  const { gate, machine } = getStationFlow('station-neighbor');
   return {
     id: f.areaId, name: 'となりまちのえき', kind: 'indoor', width, height, ground,
-    objects: [{ id: 'neighbor-station-bench', kind: 'bench', x: 2, y: 5, w: 2, h: 1, solid: true }, { id: 'neighbor-station-bench-2', kind: 'bench', x: 24, y: 5, w: 2, h: 1, solid: true }],
+    objects: [{ id: 'neighbor-station-bench', kind: 'bench', x: 2, y: 5, w: 2, h: 1, solid: true }, { id: 'neighbor-station-bench-2', kind: 'bench', x: 24, y: 5, w: 2, h: 1, solid: true }, { ...machine.object }],
     portals: [{ id: 'neighbor-station-exit', from: { x: f.gateXs[0], y: height - 1 }, to: { ...NEIGHBOR_STATION_ACCESS.townFront }, facilityId: NEIGHBOR_STATION_ACCESS.stationId }],
     interactions: [
+      { ...machine.interaction },
       { id: gate.interactionId, kind: 'object', name: 'かいさつ', x: gate.tile.x, y: gate.tile.y, w: 2, solid: true, eventKey: gate.eventKey,
         lines: ['きっぷを とおすところだ。'] },
       ...NEIGHBOR_FLOW_PLATFORMS.slice(0, 1).map(p => ({ id: p.sign.interactionId, kind: 'sign' as const, name: 'でんしゃのあんない', x: p.sign.x, y: p.sign.y,

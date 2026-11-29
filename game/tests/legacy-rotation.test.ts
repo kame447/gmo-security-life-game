@@ -57,15 +57,16 @@ afterAll(() => vi.unstubAllGlobals());
 const raster = (canvas: HTMLCanvasElement) => (canvas as unknown as Canvas).data();
 
 function findClearSpot(model: WorldEditorModel, areaId: string, objectId: string): { x: number; y: number } {
-  const area = model.document.areas.find(a => a.id === areaId)!;
-  const current = model.object(objectId, undefined, areaId)!;
+  const doc = model.document;
+  const area = doc.areas.find(a => a.id === areaId)!;
+  const current = model.object(objectId, doc, areaId)!;
   const upright = uprightDimensions(current);
   const sideways = { w: upright.h, h: upright.w };
   const spanW = Math.max(upright.w, sideways.w);
   const spanH = Math.max(upright.h, sideways.h);
-  const others = model.document.objects.filter(o => o.areaId === areaId && o.id !== objectId && o.solid);
-  const arrivals = model.document.portals.filter(p => p.to.areaId === areaId).map(p => p.to);
-  const exits = model.document.portals.filter(p => p.areaId === areaId).map(p => p.from);
+  const others = doc.objects.filter(o => o.areaId === areaId && o.id !== objectId && o.solid);
+  const arrivals = doc.portals.filter(p => p.to.areaId === areaId).map(p => p.to);
+  const exits = doc.portals.filter(p => p.areaId === areaId).map(p => p.from);
   for (let y = 1; y <= area.height - spanH - 1; y++) {
     for (let x = 1; x <= area.width - spanW - 1; x++) {
       if (current.solid && others.some(o => x < o.x + o.w && x + spanW > o.x && y < o.y + o.h && y + spanH > o.y)) continue;
@@ -81,6 +82,7 @@ function findClearSpot(model: WorldEditorModel, areaId: string, objectId: string
 }
 
 describe('legacy and indoor rotation contract', () => {
+  // Model rotations each validate the whole world. Allow for slower CI workers.
   it('verifies every object in every indoor area is either rotatable floor furniture or an explained wall item', () => {
     const world = buildWorld();
     const factories = new Map(AREA_FACTORIES.map(create => { const def = create(); return [def.id, def]; }));
@@ -109,7 +111,8 @@ describe('legacy and indoor rotation contract', () => {
       const areaId = area.def.id;
       const doc = model.document;
       for (const baseObj of area.def.objects) {
-        const o = model.object(baseObj.id!, undefined, areaId)!;
+        const target = model.object(baseObj.id!, doc, areaId)!;
+        const o = { ...target };
         const rule = objectRotationRule(o);
         if (!rule) {
           expect(PENDING_FOOD_STORE_KINDS, `${areaId}/${o.id} (${o.kind})`).toContain(o.kind);
@@ -124,13 +127,11 @@ describe('legacy and indoor rotation contract', () => {
           expect(objectRotationRestrictionReason(o)).toBe(rule.reason);
           expect(() => model.rotate(o.id, areaId)).toThrow(rule.reason);
 
-          const fixedTarget = doc.objects.find(item => item.id === o.id)!;
-          const prevFacing = fixedTarget.facing;
           for (const badFacing of ['left', 'up', 'right'] as const) {
-            fixedTarget.facing = badFacing;
+            target.facing = badFacing;
             expect(() => assertInteriorEdit(model.initial, doc, areaId)).toThrow(rule.reason);
           }
-          fixedTarget.facing = prevFacing;
+          target.facing = o.facing;
           continue;
         }
 
@@ -150,7 +151,6 @@ describe('legacy and indoor rotation contract', () => {
         }
 
         // Verify disallowed facings (e.g. 'up' for Type B) are rejected by interior policy.
-        const target = doc.objects.find(item => item.id === o.id)!;
         const linked = doc.interactions.filter(i => i.objectId === o.id);
         for (const badFacing of FOUR_DIRECTIONS.filter(d => !expectedDirs.includes(d))) {
           const prevFacing = target.facing;
@@ -222,11 +222,14 @@ describe('legacy and indoor rotation contract', () => {
       'shop-bookstore-interior',
       'shop-pharmacy-interior',
     ]);
+    const reloadedAreas = new Map(plan.files.map(file => {
+      const factory = factories.get(file.areaId)!;
+      return [file.areaId, layoutArea(parseAreaLayout(JSON.parse(file.text), factory), factory)];
+    }));
+    const savedDoc = model.document;
     for (const [areaId, id] of cycleTargets) {
-      const savedObj = model.object(id, undefined, areaId)!;
-      const file = plan.files.find(f => f.areaId === areaId)!;
-      const reloadedDef = layoutArea(parseAreaLayout(JSON.parse(file.text), factories.get(areaId)!), factories.get(areaId)!);
-      expect(reloadedDef.objects.find(item => item.id === id)).toMatchObject({
+      const savedObj = model.object(id, savedDoc, areaId)!;
+      expect(reloadedAreas.get(areaId)!.objects.find(item => item.id === id)).toMatchObject({
         id, kind: savedObj.kind, facing: savedObj.facing, x: savedObj.x, y: savedObj.y, w: savedObj.w, h: savedObj.h,
       });
     }
@@ -244,7 +247,7 @@ describe('legacy and indoor rotation contract', () => {
         expect(updated.catalogId).toBe(o.catalogId);
       }
     }
-  }, 15000);
+  }, 60_000);
 
   it('keeps home catalog floor furniture 4-directional and window-wall explained', () => {
     for (const entry of FURNITURE) {

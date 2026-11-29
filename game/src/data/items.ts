@@ -1,3 +1,5 @@
+import { STATION_FARES, TICKET_STATION_NAMES } from '../travel/fares';
+
 export type ItemCategory = 'normal' | 'important';
 
 export interface ItemDefinition {
@@ -29,6 +31,10 @@ export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
   { id: 'tea-drink', name: '紅茶', description: '香りのよい、持ち帰り用の紅茶。', category: 'normal', maxQuantity: 20 },
   { id: 'bandage', name: '絆創膏', description: '小さなけがのために持ち歩く絆創膏。', category: 'normal', maxQuantity: 20 },
   { id: 'mask', name: 'マスク', description: '個包装の使い捨てマスク。', category: 'normal', maxQuantity: 20 },
+  ...STATION_FARES.map(({ itemId, originId, destinationId }): ItemDefinition => ({
+    id: itemId, name: '切符', description: `${TICKET_STATION_NAMES[originId]}から${TICKET_STATION_NAMES[destinationId]}への片道切符。`,
+    category: 'important', maxQuantity: 1,
+  })),
 ];
 
 export function getItemDefinition(id: string): ItemDefinition | undefined {

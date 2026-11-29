@@ -49,7 +49,13 @@ describe('map persistence evaluation CLI', () => {
   it('emits reproducible inventory JSON and an area table without writing a destination', () => {
     const json = run('inventory'); assert.equal(json.status, 0, json.stderr);
     const data = JSON.parse(json.stdout); assert.equal(data.sourceFingerprint, fingerprint);
-    assert.equal(data.areas.reduce((n, a) => n + a.objects.total, 0), 407); // home-family-2f (7) と 1階の家具の移動・階段を含む
+    assert.equal(data.areas.reduce((n, a) => n + a.objects.total, 0), 409); // 券売機が各駅に1台ずつ増えた。
+    for (const id of ['station-main-interior', 'station-neighbor-interior']) {
+      const area = data.areas.find(a => a.areaId === id);
+      assert.equal(area.objects.sourceId, 3, id);
+      assert.equal(area.nonSolidObjects.sourceId, 1, id);
+      assert.equal(area.solidInteractions.sourceId, 3, id);
+    }
     const second = run('inventory'); assert.equal(second.stdout, json.stdout);
     const table = run('inventory', '--markdown'); assert.equal(table.status, 0, table.stderr);
     assert.match(table.stdout, /town-main \| 12\/0 \| 270\/0/);
@@ -58,7 +64,8 @@ describe('map persistence evaluation CLI', () => {
     const result = run('roundtrip'); assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(result.stdout);
     assert.equal(report.measurementOnly, true); assert.equal(report.backendAccepted, false);
-    assert.equal(report.backendIssues.length, 241); // Two cafe chairs are rendered as seated-person decals. assert.equal(report.variantEqual, false);
+    assert.equal(report.backendIssues.length, 241); // Two cafe chairs are rendered as seated-person decals.
+    assert.equal(report.variantEqual, false);
     assert.equal(report.areas.find(a => a.areaId === 'town-main').lostDistricts, 4);
   });
   it('refuses actual source incompatibilities with exit 2 and no candidate', () => {

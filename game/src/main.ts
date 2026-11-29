@@ -67,7 +67,8 @@ const controls = new Controls();
 const frames = new FrameRecorder();
 
 function save() {
-  if (review.temporary) return;
+  // The last save at the departure gate still owns the ticket until arrival and its save commit together.
+  if (review.temporary || train?.isDeparting) return;
   const data = game.serialize();
   if (story) data.story = story.save();
   // A draft is visible immediately, but autosave must preserve the last confirmed appearance.
@@ -96,7 +97,8 @@ ui.registerPanel({ id: 'phone', panel: phone, open: () => phone.open(), button: 
 game.phone.onChange(() => { save(); ui.update(); });
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
-  onOpen: () => { controls.clear(); ui.update(); },
+  onOpen: () => { controls.clear(); save(); ui.update(); },
+  onPurchase: save,
   onClose: () => { controls.clear(); save(); ui.update(); ui.focusMap(); },
   arrive: destination => game.arriveByTrain(destination),
 });
