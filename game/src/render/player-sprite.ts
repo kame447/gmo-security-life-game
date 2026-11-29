@@ -9,6 +9,7 @@
 import type { Facing } from '../core/coords';
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from './draw';
+import { STAGE_COLORS, STAGE_OUTFIT_FRONT, isLongPants } from './appearance/outfits';
 
 export const PLAYER_W = 18;
 export const PLAYER_H = 26;
@@ -274,6 +275,13 @@ export const BODIES: Record<View, Record<string, Grid>> = {
   },
 };
 
+/** 段階の服（制服・スーツ）。正面だけ専用、背面・横向きは既存の上着・シャツを使う（appearance/outfits.ts）。 */
+for (const [id, front] of Object.entries(STAGE_OUTFIT_FRONT)) {
+  BODIES.front[id] = front;
+  BODIES.back[id] = BODIES.back.jacket;
+  BODIES.side[id] = BODIES.side.shirt;
+}
+
 export interface Palette { [token: string]: string }
 
 const HAIR: Record<string, string> = {
@@ -292,8 +300,9 @@ function shade(hex: string, factor: number): string {
 
 export function palette(a: PlayerAppearance): Palette {
   const hair = HAIR[a.hairColor] ?? HAIR.brown;
-  const coat = OUTFIT[a.outfitColor] ?? OUTFIT.blue;
-  const pants = a.outfit === 'overalls' ? coat : '#c9a062';
+  const stage = STAGE_COLORS[a.outfitColor];
+  const coat = stage?.coat ?? OUTFIT[a.outfitColor] ?? OUTFIT.blue;
+  const pants = stage?.pants ?? (a.outfit === 'overalls' ? coat : '#c9a062');
   return {
     o: '#3b2318',
     h: hair, H: shade(hair, 0.28), d: shade(hair, -0.3),
@@ -306,6 +315,7 @@ export function palette(a: PlayerAppearance): Palette {
     p: pants, P: shade(pants, -0.22),
     r: '#e2566a', R: '#b33a4c',
     x: '#f6f4ee', k: shade(coat, -0.1), K: '#f2f2ee',
+    j: stage?.tie ?? '#2c3f6e',
   };
 }
 
@@ -358,7 +368,7 @@ export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0
   const colors = palette(a);
   const step = frame === 1 ? -1 : frame === 2 ? 1 : 0;
   if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
-  legs(c, view, step, colors, a.outfit !== 'overalls');
+  legs(c, view, step, colors, a.outfit !== 'overalls' && !isLongPants(a.outfit));
   const body = BODIES[view][a.outfit] ?? BODIES[view].jacket;
   paint(c, a.silhouette === 'type-b' && view !== 'side' ? slim(body) : body, colors, 0, BODY_Y);
   paint(c, HEADS[view][a.hairStyle] ?? HEADS[view].short, colors, HEAD_X, 0);

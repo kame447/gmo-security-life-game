@@ -7,6 +7,7 @@
  */
 import type { Facing } from '../core/coords';
 import type { C2D } from './draw';
+import { agedHairColors } from './appearance/stage';
 import { BODIES, HEADS, PLAYER_H, PLAYER_W, paint, viewOf, type Grid, type Palette, type View } from './player-sprite';
 
 export const NPC_W = PLAYER_W;
@@ -695,8 +696,11 @@ export const SEATED_NPC_SPRITES: Readonly<Record<string, { base: string; reading
 export const NPC_IDS: readonly string[] = [...Object.keys(RECIPES), 'cat', ...Object.keys(SEATED_NPC_SPRITES)];
 
 function recipeFor(name: string): Recipe {
-  const base = Object.hasOwn(SEATED_NPC_SPRITES, name) ? SEATED_NPC_SPRITES[name].base : name;
-  return Object.hasOwn(RECIPES, base) ? RECIPES[base] : FALLBACK;
+  // `mother@gray2` のように `@` 以降は年代による髪の白さ（appearance/stage.ts）。
+  const [id, tone] = name.split('@');
+  const base = Object.hasOwn(SEATED_NPC_SPRITES, id) ? SEATED_NPC_SPRITES[id].base : id;
+  const recipe = Object.hasOwn(RECIPES, base) ? RECIPES[base] : FALLBACK;
+  return tone ? { ...recipe, colors: agedHairColors(recipe.colors, tone) } : recipe;
 }
 
 /** NPC の色と図案。テストで記号の定義漏れや主人公との重なりを確かめるために使う。 */
