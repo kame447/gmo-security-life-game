@@ -8,6 +8,15 @@ export const BICYCLE_WEB_OFFERS = [
   { choiceId: 'site-c', address: 'https://super-cycle-sale.example/bicycle', seller: 'CYCLE SELECT', priceYen: 12_800 },
 ] as const;
 
+/**
+ * Words that find the three bicycle shops in the in-game phone search (review proposal, not final).
+ * The mother tells the player to search "自転車". The whole query must match one of these; katakana,
+ * full-width characters, letter case and spacing are normalized by the search itself.
+ */
+export const BICYCLE_SEARCH_QUERIES: readonly string[] = ['自転車', 'じてんしゃ', '自転車 通販', '自転車通販', 'じてんしゃ 通販'];
+/** The word the mother's lines and chat message name. Must be one of BICYCLE_SEARCH_QUERIES. */
+export const BICYCLE_SEARCH_HINT = BICYCLE_SEARCH_QUERIES[0];
+
 export interface BicycleStorefront {
   theme: 'hayate' | 'machikado' | 'select';
   brand: string;
@@ -75,14 +84,14 @@ export const BICYCLE_WEB_PAGES: WebPage[] = BICYCLE_WEB_OFFERS.flatMap((offer, i
   const profile = BICYCLE_STOREFRONTS[index], companyAddress = new URL('/company', offer.address).href, deliveryAddress = new URL('/delivery', offer.address).href;
   return [
     { address: offer.address, title: `通学用自転車 ${offer.priceYen.toLocaleString('ja-JP')}円｜${offer.seller}`, site: offer.seller,
-      summary: `${profile.productName}。${profile.deliverySummary}`, keywords: ['自転車', 'じてんしゃ', '通販', '通学', 'サイクル', 'bicycle'],
+      summary: `${profile.productName}。${profile.deliverySummary}`, keywords: [], exactQueries: BICYCLE_SEARCH_QUERIES,
       paragraphs: [profile.catchline, profile.description],
       links: [{ label: '会社案内・特定商取引法に基づく表記', href: companyAddress }, { label: 'お届け・お支払い・返品', href: deliveryAddress }] },
     { address: companyAddress, title: `会社案内｜${offer.seller}`, site: offer.seller, summary: `${offer.seller}の販売者情報と連絡窓口。`,
-      keywords: ['会社案内', '連絡先'], paragraphs: profile.company.map(([label, value]) => `${label}：${value}`),
+      keywords: [], exactQueries: [], paragraphs: profile.company.map(([label, value]) => `${label}：${value}`),
       links: [{ label: '商品ページへ戻る', href: offer.address }, { label: 'お届け・お支払い・返品', href: deliveryAddress }] },
     { address: deliveryAddress, title: `ご利用ガイド｜${offer.seller}`, site: offer.seller, summary: 'お支払いから受け取りまでの流れと返品について。',
-      keywords: ['配送', '送料', '返品', '支払い'], paragraphs: profile.delivery.map(([label, value]) => `${label}：${value}`),
+      keywords: [], exactQueries: [], paragraphs: profile.delivery.map(([label, value]) => `${label}：${value}`),
       links: [{ label: '商品ページへ戻る', href: offer.address }, { label: '会社案内', href: companyAddress }] },
   ];
 });

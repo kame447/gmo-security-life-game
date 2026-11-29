@@ -15,6 +15,8 @@ export interface WebPage {
   summary: string;
   /** Extra words a search should find this page by. Not shown. */
   keywords: string[];
+  /** When set, the page is found only if the whole query equals one of these (after normalizing); other words never match it. [] = never found by search. */
+  exactQueries?: readonly string[];
   paragraphs: string[];
   links: WebLink[];
 }
