@@ -309,6 +309,40 @@ export function palette(a: PlayerAppearance): Palette {
   };
 }
 
+function mix(hex: string, target: string, t: number): string {
+  const a = Number.parseInt(hex.slice(1), 16), b = Number.parseInt(target.slice(1), 16);
+  const ch = (shift: number) => Math.round(((a >> shift) & 255) * (1 - t) + ((b >> shift) & 255) * t);
+  return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
+}
+
+/** 年を取った見た目にする人生の段階（story/config.ts の STORY_STAGES の id）。 */
+const AGED_STAGES: ReadonlySet<string> = new Set(['later']);
+
+export function isAgedStage(stageId?: string): boolean {
+  return !!stageId && AGED_STAGES.has(stageId);
+}
+
+/** 白髪。髪の色（h・H・d）を灰色へ寄せ、元の色を少し残して髪の色の設定が分かるようにする。 */
+export function agedPalette(colors: Palette): Palette {
+  return { ...colors, h: mix(colors.h, '#c4c2bb', 0.8), H: mix(colors.H, '#e8e6df', 0.8), d: mix(colors.d, '#94928a', 0.8) };
+}
+
+/** しわ。頬の下を、頭の図案の座標で持つ。肌の点だけを影の色にし、背面は顔がないので描かない。 */
+const WRINKLES: Record<View, readonly (readonly [number, number])[]> = {
+  front: [[4, 10], [11, 10]],
+  side: [[9, 9], [10, 10]],
+  back: [],
+};
+
+/** 頭の図案。aged のときは、どの髪型でも同じ位置の顔の肌にしわを足す。 */
+export function head(view: View, hairStyle: string, aged = false): Grid {
+  const grid = HEADS[view][hairStyle] ?? HEADS[view].short;
+  if (!aged) return grid;
+  const rows = grid.map(row => [...row]);
+  for (const [x, y] of WRINKLES[view]) if (rows[y][x] === 's') rows[y][x] = 'S';
+  return rows.map(row => row.join(''));
+}
+
 export function viewOf(facing: Facing): View {
   return facing === 'up' ? 'back' : facing === 'down' ? 'front' : 'side';
 }
@@ -353,13 +387,14 @@ function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boole
   }
 }
 
-export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2): void {
+/** aged は年を取った見た目（白髪としわ）。服とかたちは変えない。 */
+export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, aged = false): void {
   const view = viewOf(facing);
-  const colors = palette(a);
+  const colors = aged ? agedPalette(palette(a)) : palette(a);
   const step = frame === 1 ? -1 : frame === 2 ? 1 : 0;
   if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
   legs(c, view, step, colors, a.outfit !== 'overalls');
   const body = BODIES[view][a.outfit] ?? BODIES[view].jacket;
   paint(c, a.silhouette === 'type-b' && view !== 'side' ? slim(body) : body, colors, 0, BODY_Y);
-  paint(c, HEADS[view][a.hairStyle] ?? HEADS[view].short, colors, HEAD_X, 0);
+  paint(c, head(view, a.hairStyle, aged), colors, HEAD_X, 0);
 }

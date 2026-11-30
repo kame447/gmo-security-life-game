@@ -5,7 +5,7 @@ import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppe
 import { makeCanvas, R, type C2D } from './draw';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
-import { drawPlayer, PLAYER_H, PLAYER_W } from './player-sprite';
+import { drawPlayer, isAgedStage, PLAYER_H, PLAYER_W } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
 import { drawCar } from './car-sprite';
 import { furnitureAsset, FURNITURE_URLS } from './furniture-images/catalog';
@@ -341,8 +341,10 @@ function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
   return { canvas, ox: -NPC_W / 2, oy: -NPC_H };
 }
 
-export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false): Sprite {
-  const normalized = normalizeAppearance(a), key = appearanceKey(normalized);
+/** stage は人生の段階 id。年を取る段階（player-sprite.ts の isAgedStage）では白髪としわを足す。 */
+export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false, stage?: string): Sprite {
+  const normalized = normalizeAppearance(a), aged = isAgedStage(stage);
+  const key = `${appearanceKey(normalized)}${aged ? '|aged' : ''}`;
   let frames = avatars.get(key);
   if (frames) avatars.delete(key);
   else frames = new Map<string, Sprite>();
@@ -353,7 +355,7 @@ export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 |
   if (!sprite) {
     const [w, h] = riding ? [RIDER_W, RIDER_H] : [PLAYER_W, PLAYER_H];
     const [canvas, c] = makeCanvas(w, h);
-    (riding ? drawRider : drawPlayer)(c, normalized, facing, frame);
+    (riding ? drawRider : drawPlayer)(c, normalized, facing, frame, aged);
     sprite = { canvas, ox: -w / 2, oy: -h };
     frames.set(frameKey, sprite);
   }
