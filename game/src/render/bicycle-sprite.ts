@@ -6,7 +6,7 @@
 import type { Facing } from '../core/coords';
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from './draw';
-import { bareLegs, BODIES, head, lookPalette, paint, palette, slim, viewOf, YOUNG_LOOK, type Palette, type StageLook } from './player-sprite';
+import { bareLegs, bodyGrid, head, lookPalette, paint, palette, slim, viewOf, YOUNG_LOOK, type Palette, type StageLook } from './player-sprite';
 
 export const RIDER_W = 26;
 export const RIDER_H = 30;
@@ -73,7 +73,7 @@ function drawSide(c: C2D, a: PlayerAppearance, colors: Palette, frame: number, l
   dot(c, BIKE.tire, 17, 18, 3, 1);      // handlebar
   dot(c, BIKE.seat, 7, 20, 4, 1);       // saddle
   dot(c, BIKE.dark, 11, 25);            // crank
-  paint(c, BODIES.side[a.outfit] ?? BODIES.side.jacket, colors, 1, 13);
+  paint(c, bodyGrid('side', a, look), colors, 1, 13);
   paint(c, head('side', a.hairStyle, look.aged), colors, 2, 0);
   line(c, colors.C, 13, 16, 16, 18);    // arm on the handlebar
   dot(c, colors.s, 17, 18);
@@ -95,7 +95,7 @@ function drawFrontBack(c: C2D, a: PlayerAppearance, colors: Palette, front: bool
   }
   dot(c, BIKE.tire, 12, 22, 2, 8);
   dot(c, BIKE.spoke, 12, 26, 2, 1);
-  paintBody(c, a, colors, view, look.aged);
+  paintBody(c, a, colors, view, look);
   dot(c, BIKE.frame, 11, 22, 4, 1);     // mudguard
   if (front) {
     dot(c, BIKE.dark, 12, 20, 2, 2);    // stem
@@ -106,13 +106,13 @@ function drawFrontBack(c: C2D, a: PlayerAppearance, colors: Palette, front: bool
   else dot(c, BIKE.reflector, 12, 23, 2, 1);
 }
 
-function paintBody(c: C2D, a: PlayerAppearance, colors: Palette, view: 'front' | 'back', aged: boolean): void {
-  const body = BODIES[view][a.outfit] ?? BODIES[view].jacket;
+function paintBody(c: C2D, a: PlayerAppearance, colors: Palette, view: 'front' | 'back', look: StageLook): void {
+  const body = bodyGrid(view, a, look);
   paint(c, a.silhouette === 'type-b' ? slim(body) : body, colors, 4, 13);
-  paint(c, head(view, a.hairStyle, aged), colors, 5, 0);
+  paint(c, head(view, a.hairStyle, look.aged), colors, 5, 0);
 }
 
-/** look は人生の段階の見た目（player-sprite.ts の stageLook）。座っているので背は変えず、色・長ズボン・白髪としわを使う。 */
+/** look は人生の段階の見た目（player-sprite.ts の stageLook）。座っているので背は変えず、持ち物も持たない。服・長ズボン・白髪としわは使う。 */
 export function drawRider(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, look = YOUNG_LOOK): void {
   const colors = lookPalette(palette(a), look);
   const view = viewOf(facing);

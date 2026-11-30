@@ -9,6 +9,7 @@
 import type { Facing } from '../core/coords';
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from './draw';
+import { drawStageProp, STAGE_OUTFIT_FRONT, stageOutfitColors, type StageOutfit } from './stage-outfits';
 
 export const PLAYER_W = 18;
 export const PLAYER_H = 26;
@@ -315,7 +316,7 @@ function mix(hex: string, target: string, t: number): string {
   return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
 }
 
-/** 人生の段階ごとの見た目。服とかたち（タイプ）は変えず、背・頬の赤み・白髪としわだけを変える。 */
+/** 人生の段階ごとの見た目。髪型・かたち（タイプ）は変えず、背・頬の赤み・服・白髪としわを変える。 */
 export interface StageLook {
   /** 脚を伸ばすドット数。歩きの絵の高さは PLAYER_H + tall になる（自転車は座っているので変えない）。 */
   readonly tall: number;
@@ -323,25 +324,31 @@ export interface StageLook {
   readonly blush: number;
   /** 半ズボンをやめて長ズボンにする（上下つなぎの服は、もとから長い）。 */
   readonly longPants: boolean;
-  /** 学生の持ち物と柄をやめる。通学のリュックの肩の帯（g・G）を上着の色に、Tシャツの黄色い柄（y）を白にする。 */
-  readonly plain: boolean;
+  /** 段階で着替える服（stage-outfits.ts）。ないときは利用者の選んだ服のまま。 */
+  readonly outfit?: StageOutfit;
   /** 白髪としわ。 */
   readonly aged: boolean;
 }
 
 /** 中学生の見た目。段階がないとき（ストーリーを使わない遊び方・「みため」の見本）もこれ。 */
-export const YOUNG_LOOK: StageLook = { tall: 0, blush: 1, longPants: false, plain: false, aged: false };
+export const YOUNG_LOOK: StageLook = { tall: 0, blush: 1, longPants: false, aged: false };
 
 /**
- * story/config.ts の STORY_STAGES の id ごとの見た目。高校で背が伸び始め、大学からは大人の背で長ズボン、
- * 社会人からはリュックを下ろして無地の服、中年・老後で白髪としわが入る。
+ * story/config.ts の STORY_STAGES の id ごとの見た目（assets/images/characters/player/age-variants/ の立ち絵が参考）。
+ * 高校で背が伸び始め、大学からは大人の背で長ズボン、社会人はスーツ、中年・老後はカーディガンと杖、白髪としわ。
  */
 const STAGE_LOOKS: Readonly<Record<string, StageLook>> = {
-  'high-school': { tall: 1, blush: 0.5, longPants: false, plain: false, aged: false },
-  university: { tall: 2, blush: 0, longPants: true, plain: false, aged: false },
-  work: { tall: 2, blush: 0, longPants: true, plain: true, aged: false },
-  later: { tall: 2, blush: 0.5, longPants: true, plain: true, aged: true },
+  'high-school': { tall: 1, blush: 0.5, longPants: false, aged: false },
+  university: { tall: 2, blush: 0, longPants: true, aged: false },
+  work: { tall: 2, blush: 0, longPants: true, outfit: 'suit', aged: false },
+  later: { tall: 2, blush: 0.5, longPants: true, outfit: 'cardigan', aged: true },
 };
+
+/** 胴の図案（細くする前）。着替えた服は正面だけ専用で、背面・横向きは無地のシャツを服の色で塗る。 */
+export function bodyGrid(view: View, a: PlayerAppearance, look: StageLook): Grid {
+  if (look.outfit) return view === 'front' ? STAGE_OUTFIT_FRONT[look.outfit] : BODIES[view].shirt;
+  return BODIES[view][a.outfit] ?? BODIES[view].jacket;
+}
 
 /** 脚を肌のまま描くか（半ズボン）。上下つなぎの服と、長ズボンの段階はズボンの色で描く。 */
 export function bareLegs(a: PlayerAppearance, look: StageLook): boolean {
@@ -353,12 +360,12 @@ export function stageLook(stageId?: string): StageLook {
 }
 
 /**
- * 段階の見た目に合わせた色。頬の赤み（b）を肌の色へ寄せ、無地の服は帯と柄を塗り替え、白髪は髪の色（h・H・d）を灰色へ寄せる。
+ * 段階の見た目に合わせた色。頬の赤み（b）を肌の色へ寄せ、着替えた服の色を重ね、白髪は髪の色（h・H・d）を灰色へ寄せる。
  * 白髪は元の色を少し残して、髪の色の設定が分かるようにする。
  */
 export function lookPalette(colors: Palette, look: StageLook): Palette {
   const out = { ...colors, b: mix(colors.b, colors.s, 1 - look.blush) };
-  if (look.plain) Object.assign(out, { g: colors.c, G: colors.C, y: colors.t });
+  if (look.outfit) Object.assign(out, stageOutfitColors(look.outfit, colors));
   if (!look.aged) return out;
   return { ...out, h: mix(colors.h, '#c4c2bb', 0.8), H: mix(colors.H, '#e8e6df', 0.8), d: mix(colors.d, '#94928a', 0.8) };
 }
@@ -428,7 +435,9 @@ export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0
   const step = frame === 1 ? -1 : frame === 2 ? 1 : 0;
   if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
   legs(c, view, step, colors, bareLegs(a, look), look.tall);
-  const body = BODIES[view][a.outfit] ?? BODIES[view].jacket;
-  paint(c, a.silhouette === 'type-b' && view !== 'side' ? slim(body) : body, colors, 0, BODY_Y);
+  const thin = a.silhouette === 'type-b' && view !== 'side', body = bodyGrid(view, a, look);
+  paint(c, thin ? slim(body) : body, colors, 0, BODY_Y);
   paint(c, head(view, a.hairStyle, look.aged), colors, HEAD_X, 0);
+  // 手は胴の 7 行目の両端。細いかたちは中央を詰めるので、右の手が 1 ドット内側になる。
+  if (look.outfit) drawStageProp((grid, x, y) => paint(c, grid, colors, x, y), look.outfit, view, thin ? [4, 13] : [3, 14], PLAYER_H + look.tall - 1);
 }
