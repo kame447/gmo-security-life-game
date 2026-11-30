@@ -1,5 +1,5 @@
 // 拡張子のないパス（/ や /play など）はフロントエンドのエントリポイントを返す。
-// SPA を前提にした仮置き。/api/* には付けていない。
+// SPA を前提にした仮置き。
 function handler(event) {
   var request = event.request;
   var last = request.uri.split('/').pop();
