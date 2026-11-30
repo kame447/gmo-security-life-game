@@ -21,6 +21,7 @@ describe('player look by life stage', () => {
     expect(STORY_STAGES.map(stage => stage.id)).toEqual(['junior-high', 'high-school', 'university', 'work', 'later']);
     expect(looks[0]).toBe(YOUNG_LOOK);
     expect(looks.map(look => look.tall)).toEqual([0, 1, 2, 2, 2]);
+    expect(looks.map(look => look.face)).toEqual([0, 1, 2, 2, 2]);
     expect(looks.map(look => look.longPants)).toEqual([false, true, true, true, true]);
     expect(looks.map(look => look.outfit)).toEqual([undefined, 'blazer', 'casual', 'suit', 'cardigan']);
     expect(looks.map(look => look.aged)).toEqual([false, false, false, false, true]);
@@ -83,7 +84,7 @@ describe('player look by life stage', () => {
 
   it('adds wrinkles by shading skin dots on the face, the same for every hair style', () => {
     for (const view of views) for (const { id } of APPEARANCE_OPTIONS.hairStyle) {
-      const young = HEADS[view][id], old = head(view, id, true);
+      const young = HEADS[view][id], old = head(view, id, { face: 0, aged: true });
       expect(head(view, id), `${view}/${id}`).toBe(young);
       const changed: [number, number][] = [];
       old.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== young[y][x]) changed.push([x, y]); }));
@@ -93,5 +94,25 @@ describe('player look by life stage', () => {
       }
       expect(changed.length, `${view}/${id}`).toBe(view === 'back' ? 0 : 2);
     }
+  });
+
+  it('loses the round eyes and the eye shine as the face grows up, and closes the mouth', () => {
+    const count = (grid: readonly string[], token: string) => grid.join('').split(token).length - 1;
+    for (const view of ['front', 'side'] as const) for (const { id } of APPEARANCE_OPTIONS.hairStyle) {
+      const label = `${view}/${id}`, young = HEADS[view][id];
+      const teen = head(view, id, { face: 1, aged: false }), adult = head(view, id, { face: 2, aged: false });
+      const eyes = view === 'front' ? 8 : 4;
+      expect(count(young, 'w'), label).toBeGreaterThan(0);
+      expect([count(teen, 'w'), count(adult, 'w')], label).toEqual([0, 0]);
+      expect(count(young, 'e') + count(young, 'w'), label).toBe(eyes);
+      expect(count(teen, 'e'), label).toBe(eyes);
+      expect(count(adult, 'e'), label).toBe(view === 'front' ? 4 : 2);
+      // Only the eyes change; hair, outline and the rest of the face stay.
+      adult.forEach((row, y) => [...row].forEach((ch, x) => {
+        if (ch !== young[y][x]) expect(`${young[y][x]}>${ch}`, `${label} (${x},${y})`).toMatch(/^[ew]>[se]$/);
+      }));
+    }
+    const colors = palette(DEFAULT_APPEARANCE);
+    expect(lookPalette(colors, stageLook('work')).m).not.toBe(colors.m);
   });
 });

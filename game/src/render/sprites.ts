@@ -344,7 +344,7 @@ function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
 /** stage は人生の段階 id。段階ごとの背・頬の赤み・白髪としわ（player-sprite.ts の stageLook）を反映する。 */
 export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false, stage?: string): Sprite {
   const normalized = normalizeAppearance(a), look = stageLook(stage);
-  const key = `${appearanceKey(normalized)}|${look.tall}:${look.blush}:${look.longPants}:${look.outfit ?? ''}:${look.aged}`;
+  const key = `${appearanceKey(normalized)}|${look.tall}:${look.face}:${look.blush}:${look.longPants}:${look.outfit ?? ''}:${look.aged}`;
   let frames = avatars.get(key);
   if (frames) avatars.delete(key);
   else frames = new Map<string, Sprite>();

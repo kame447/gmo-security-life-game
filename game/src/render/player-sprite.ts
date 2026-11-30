@@ -316,10 +316,15 @@ function mix(hex: string, target: string, t: number): string {
   return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
 }
 
-/** 人生の段階ごとの見た目。髪型・かたち（タイプ）は変えず、背・頬の赤み・服・白髪としわを変える。 */
+/** 人生の段階ごとの見た目。髪型・かたち（タイプ）は変えず、背・顔つき・頬の赤み・服・白髪としわを変える。 */
 export interface StageLook {
   /** 脚を伸ばすドット数。歩きの絵の高さは PLAYER_H + tall になる（自転車は座っているので変えない）。 */
   readonly tall: number;
+  /**
+   * 顔つき。0 は子どもの丸い目（2×2 に白い光）と赤く開いた口。
+   * 1 は目の白い光を消して口を閉じかける。2 は目を縦長の 1 列にして、口を閉じる。
+   */
+  readonly face: 0 | 1 | 2;
   /** 頬の赤みの濃さ。1 で子どものまま、0 で肌の色。 */
   readonly blush: number;
   /** 半ズボンをやめて長ズボンにする（上下つなぎの服は、もとから長い）。 */
@@ -331,7 +336,7 @@ export interface StageLook {
 }
 
 /** 中学生の見た目。段階がないとき（ストーリーを使わない遊び方・「みため」の見本）もこれ。 */
-export const YOUNG_LOOK: StageLook = { tall: 0, blush: 1, longPants: false, aged: false };
+export const YOUNG_LOOK: StageLook = { tall: 0, face: 0, blush: 1, longPants: false, aged: false };
 
 /**
  * story/config.ts の STORY_STAGES の id ごとの見た目（assets/images/characters/player/age-variants/ の立ち絵が参考）。
@@ -339,10 +344,10 @@ export const YOUNG_LOOK: StageLook = { tall: 0, blush: 1, longPants: false, aged
  * 中年・老後はカーディガンと杖、白髪としわ。中学生だけは利用者の選んだ服のまま。
  */
 const STAGE_LOOKS: Readonly<Record<string, StageLook>> = {
-  'high-school': { tall: 1, blush: 0.5, longPants: true, outfit: 'blazer', aged: false },
-  university: { tall: 2, blush: 0, longPants: true, outfit: 'casual', aged: false },
-  work: { tall: 2, blush: 0, longPants: true, outfit: 'suit', aged: false },
-  later: { tall: 2, blush: 0.5, longPants: true, outfit: 'cardigan', aged: true },
+  'high-school': { tall: 1, face: 1, blush: 0.5, longPants: true, outfit: 'blazer', aged: false },
+  university: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'casual', aged: false },
+  work: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'suit', aged: false },
+  later: { tall: 2, face: 2, blush: 0.5, longPants: true, outfit: 'cardigan', aged: true },
 };
 
 /** 胴の図案（細くする前）。着替えた服は正面だけ専用で、背面・横向きは無地のシャツを服の色で塗る。 */
@@ -361,11 +366,12 @@ export function stageLook(stageId?: string): StageLook {
 }
 
 /**
- * 段階の見た目に合わせた色。頬の赤み（b）を肌の色へ寄せ、着替えた服の色を重ね、白髪は髪の色（h・H・d）を灰色へ寄せる。
+ * 段階の見た目に合わせた色。頬の赤み（b）を肌の色へ、口（m）を顔つきに合わせて肌の影の色へ寄せ、
+ * 着替えた服の色を重ね、白髪は髪の色（h・H・d）を灰色へ寄せる。
  * 白髪は元の色を少し残して、髪の色の設定が分かるようにする。
  */
 export function lookPalette(colors: Palette, look: StageLook): Palette {
-  const out = { ...colors, b: mix(colors.b, colors.s, 1 - look.blush) };
+  const out = { ...colors, b: mix(colors.b, colors.s, 1 - look.blush), m: mix(colors.m, colors.S, look.face * 0.3) };
   if (look.outfit) Object.assign(out, stageOutfitColors(look.outfit, colors));
   if (!look.aged) return out;
   return { ...out, h: mix(colors.h, '#c4c2bb', 0.8), H: mix(colors.H, '#e8e6df', 0.8), d: mix(colors.d, '#94928a', 0.8) };
@@ -378,12 +384,27 @@ const WRINKLES: Record<View, readonly (readonly [number, number])[]> = {
   back: [],
 };
 
-/** 頭の図案。aged のときは、どの髪型でも同じ位置の顔の肌にしわを足す。 */
-export function head(view: View, hairStyle: string, aged = false): Grid {
+/**
+ * 大人びた顔つきで肌に戻す目の点（頭の図案の座標）。目はどの髪型でも同じ位置
+ * （正面は 8・9 行の 5・6 列と 9・10 列、横向きは 8・9 行の 11・12 列）。
+ */
+const FACE: Record<View, Record<1 | 2, readonly (readonly [number, number])[]>> = {
+  front: { 1: [], 2: [[6, 8], [6, 9], [9, 8], [9, 9]] },
+  side: { 1: [], 2: [[12, 8], [12, 9]] },
+  back: { 1: [], 2: [] },
+};
+
+/** 頭の図案。顔つき（face）に合わせて目を描き直し、aged のときは、どの髪型でも同じ位置の顔の肌にしわを足す。 */
+export function head(view: View, hairStyle: string, look: Pick<StageLook, 'face' | 'aged'> = YOUNG_LOOK): Grid {
   const grid = HEADS[view][hairStyle] ?? HEADS[view].short;
-  if (!aged) return grid;
+  if (!look.aged && look.face === 0) return grid;
   const rows = grid.map(row => [...row]);
-  for (const [x, y] of WRINKLES[view]) if (rows[y][x] === 's') rows[y][x] = 'S';
+  if (look.face !== 0) {
+    for (const [x, y] of FACE[view][look.face]) if (rows[y][x] === 'e' || rows[y][x] === 'w') rows[y][x] = 's';
+    // 目の光（w）は子どもらしさの一番の印なので、顔つき 1 から黒目にする（頭の図案の w は目の光だけ）。
+    rows[8] = rows[8].map(ch => (ch === 'w' ? 'e' : ch));
+  }
+  if (look.aged) for (const [x, y] of WRINKLES[view]) if (rows[y][x] === 's') rows[y][x] = 'S';
   return rows.map(row => row.join(''));
 }
 
@@ -438,7 +459,7 @@ export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0
   legs(c, view, step, colors, bareLegs(a, look), look.tall);
   const thin = a.silhouette === 'type-b' && view !== 'side', body = bodyGrid(view, a, look);
   paint(c, thin ? slim(body) : body, colors, 0, BODY_Y);
-  paint(c, head(view, a.hairStyle, look.aged), colors, HEAD_X, 0);
+  paint(c, head(view, a.hairStyle, look), colors, HEAD_X, 0);
   // 手は胴の 7 行目の両端。細いかたちは中央を詰めるので、右の手が 1 ドット内側になる。
   if (look.outfit) drawStageProp((grid, x, y) => paint(c, grid, colors, x, y), look.outfit, view, thin ? [4, 13] : [3, 14], PLAYER_H + look.tall - 1);
 }
