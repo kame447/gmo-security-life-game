@@ -39,7 +39,7 @@ const T_NAMES = new Map([
   [31, 'PLATFORM_EDGE'], [32, 'BOARDING_SIGN'], [33, 'CROSSING_SIGNAL'],
   [34, 'SWITCH_WS_A'], [35, 'SWITCH_WS_B'], [36, 'SWITCH_WN_C'], [37, 'SWITCH_WN_D'],
   [38, 'SWITCH_EN_D'], [39, 'SWITCH_EN_C'], [40, 'SWITCH_ES_B'], [41, 'SWITCH_ES_A'],
-  [42, 'RAIL_GUARD'],
+  [42, 'RAIL_GUARD'], [43, 'ALIGHTING_SIGN'],
 ]);
 
 const ROAD_TILES = new Set([2, 3, 4, 5, 6]); // ASPHALT, LANE_H, LANE_V, ZEBRA_H, ZEBRA_V
