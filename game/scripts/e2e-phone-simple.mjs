@@ -93,7 +93,7 @@ try {
   await page.reload(); await page.waitForFunction(() => !!window.__slg?.game);
   assert.equal(await page.evaluate(() => window.__slg.game.phone.isOwned), false);
   assert.equal(await page.evaluate(() => window.__slg.game.phone.remainingDataMb), savedBalance);
-  assert.equal(await page.locator('#btn-phone').isDisabled(), true);
+  assert.equal(await page.locator('#btn-phone').isHidden(), true, 'the launcher is hidden until the phone is owned');
   await page.evaluate(() => {
     const game = window.__slg.game;
     game.phone.setOwned(true);
