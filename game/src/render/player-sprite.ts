@@ -322,7 +322,7 @@ export interface StageLook {
   readonly tall: number;
   /**
    * 顔つき。0 は子どもの丸い目（2×2 に白い光）と赤く開いた口。
-   * 1 は目の白い光を消して口を閉じかける。2 は目を縦長の 1 列にして、口を閉じる。
+   * 1 は白い光を残したまま目の下の 1 ドットを削って一回り小さくし、口を閉じかける。2 は光を消して目を縦長の 1 列にし、口を閉じる。
    */
   readonly face: 0 | 1 | 2;
   /** 頬の赤みの濃さ。1 で子どものまま、0 で肌の色。 */
@@ -389,8 +389,8 @@ const WRINKLES: Record<View, readonly (readonly [number, number])[]> = {
  * （正面は 8・9 行の 5・6 列と 9・10 列、横向きは 8・9 行の 11・12 列）。
  */
 const FACE: Record<View, Record<1 | 2, readonly (readonly [number, number])[]>> = {
-  front: { 1: [], 2: [[6, 8], [6, 9], [9, 8], [9, 9]] },
-  side: { 1: [], 2: [[12, 8], [12, 9]] },
+  front: { 1: [[6, 9], [10, 9]], 2: [[6, 8], [6, 9], [9, 8], [9, 9]] },
+  side: { 1: [[12, 9]], 2: [[12, 8], [12, 9]] },
   back: { 1: [], 2: [] },
 };
 
@@ -401,8 +401,8 @@ export function head(view: View, hairStyle: string, look: Pick<StageLook, 'face'
   const rows = grid.map(row => [...row]);
   if (look.face !== 0) {
     for (const [x, y] of FACE[view][look.face]) if (rows[y][x] === 'e' || rows[y][x] === 'w') rows[y][x] = 's';
-    // 目の光（w）は子どもらしさの一番の印なので、顔つき 1 から黒目にする（頭の図案の w は目の光だけ）。
-    rows[8] = rows[8].map(ch => (ch === 'w' ? 'e' : ch));
+    // 大人の目は光（w）を消して黒目にする（頭の図案の w は目の光だけ）。高校生は光を残して怖く見えないようにする。
+    if (look.face === 2) rows[8] = rows[8].map(ch => (ch === 'w' ? 'e' : ch));
   }
   if (look.aged) for (const [x, y] of WRINKLES[view]) if (rows[y][x] === 's') rows[y][x] = 'S';
   return rows.map(row => row.join(''));

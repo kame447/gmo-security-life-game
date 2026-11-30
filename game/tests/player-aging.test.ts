@@ -96,16 +96,16 @@ describe('player look by life stage', () => {
     }
   });
 
-  it('loses the round eyes and the eye shine as the face grows up, and closes the mouth', () => {
+  it('makes the eyes smaller in high school and narrow without the shine as a grown-up, and closes the mouth', () => {
     const count = (grid: readonly string[], token: string) => grid.join('').split(token).length - 1;
     for (const view of ['front', 'side'] as const) for (const { id } of APPEARANCE_OPTIONS.hairStyle) {
       const label = `${view}/${id}`, young = HEADS[view][id];
       const teen = head(view, id, { face: 1, aged: false }), adult = head(view, id, { face: 2, aged: false });
       const eyes = view === 'front' ? 8 : 4;
       expect(count(young, 'w'), label).toBeGreaterThan(0);
-      expect([count(teen, 'w'), count(adult, 'w')], label).toEqual([0, 0]);
+      expect([count(teen, 'w'), count(adult, 'w')], label).toEqual([count(young, 'w'), 0]);
       expect(count(young, 'e') + count(young, 'w'), label).toBe(eyes);
-      expect(count(teen, 'e'), label).toBe(eyes);
+      expect(count(teen, 'e') + count(teen, 'w'), label).toBe(view === 'front' ? 6 : 3);
       expect(count(adult, 'e'), label).toBe(view === 'front' ? 4 : 2);
       // Only the eyes change; hair, outline and the rest of the face stay.
       adult.forEach((row, y) => [...row].forEach((ch, x) => {
