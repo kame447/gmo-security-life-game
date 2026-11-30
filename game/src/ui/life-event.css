@@ -25,3 +25,6 @@
   .life-choice-option { padding-top: 9px; padding-bottom: 9px; }
   .life-choice-help { display: none; }
 }
+
+.life-choice-wallet { font-size: 14px; color: #ffe08a; padding: 0 4px 2px; text-align: right; }
+.life-choice-wallet[hidden] { display: none; }

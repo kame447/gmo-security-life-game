@@ -26,6 +26,7 @@ export class LifeEventPanel {
   private readonly canvas = $<HTMLCanvasElement>('#view');
   private readonly root = document.createElement('div');
   private readonly list = document.createElement('div');
+  private readonly wallet = document.createElement('div');
   private buttons: HTMLButtonElement[] = [];
   private selected = 0;
   private active: PendingLifeChoice | null = null;
@@ -45,7 +46,9 @@ export class LifeEventPanel {
     const help = document.createElement('div');
     help.className = 'life-choice-help';
     help.textContent = '↑↓：えらぶ　Z / Space / Enter：けってい';
-    this.root.append(this.list, help);
+    this.wallet.className = 'life-choice-wallet';
+    this.wallet.hidden = true;
+    this.root.append(this.wallet, this.list, help);
     this.stage.append(this.root);
 
     // Capture phase: runs before UiController / Hud / Minimap listeners so they cannot advance or close the dialog.
@@ -85,6 +88,8 @@ export class LifeEventPanel {
       return button;
     });
     this.list.replaceChildren(...this.buttons);
+    this.wallet.hidden = !event.showWallet;
+    this.wallet.textContent = event.showWallet ? `所持金 ${this.game.assets.moneyYen.toLocaleString('ja-JP')}円` : '';
     this.evidence = renderEventEvidence(event.id);
     if (this.evidence) this.root.prepend(this.evidence);
     this.root.hidden = false;
@@ -97,6 +102,7 @@ export class LifeEventPanel {
     this.buttons = [];
     this.list.replaceChildren();
     this.evidence?.remove(); this.evidence = null;
+    this.wallet.hidden = true; this.wallet.textContent = "";
     this.root.hidden = true;
     this.stage.classList.remove('life-choosing');
   }

@@ -217,7 +217,10 @@ export class StoryDirector implements MapEventSink {
       if (begun) { this.inProgress = STORY_ADVANCE_EVENT; return { speaker: begun.speaker, lines: begun.lines }; }
       return;
     }
-    if (e.eventKey === STORY_MOTHER_KEY) return this.talkToMother(e.areaId);
+    if (e.eventKey === STORY_MOTHER_KEY) {
+      const talk = this.talkToMother(e.areaId);
+      if (talk) return talk;
+    }
     if ((s.phase === 'stage' || s.phase === 'milestone') && !this.inProgress) {
       const optional = availableOptionalEvent(this.stage.id, e.areaId, e.eventKey, s.choices);
       if (optional) {
