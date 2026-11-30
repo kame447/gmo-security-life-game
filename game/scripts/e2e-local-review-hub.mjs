@@ -39,11 +39,13 @@ try {
     page.setDefaultTimeout(12000);
     page.on('pageerror', error => errors.push(`${label}: ${error.message}`));
     await page.goto(url + '/review.html', { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => document.querySelectorAll('#optional-events .event-card').length === 12);
+    const scenes = await page.evaluate(async () => (await import('/src/app/local-event-review-catalog.ts')).LOCAL_EVENT_REVIEW_SCENES);
+    const optionalCount = await page.evaluate(async () => (await import('/src/story/optional.ts')).OPTIONAL_STORY_EVENTS.length);
+    assert.equal(scenes.filter(scene => scene.group === 'optional').length, optionalCount);
+    await page.waitForFunction(count => document.querySelectorAll('#optional-events .event-card').length === count, optionalCount);
     assert.match(await page.title(), /追加機能の確認/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    const scenes = await page.evaluate(async () => (await import('/src/app/local-event-review-catalog.ts')).LOCAL_EVENT_REVIEW_SCENES);
-    assert.equal(scenes.filter(scene => scene.group === 'optional').length, 12);
+    assert.ok(scenes.some(scene => scene.eventId === 'story.optional.hs.chores'), 'new chore scene is in the hub');
     assert.equal(await page.locator('#security-events .event-card').count(), scenes.filter(scene => scene.group === 'security').length);
     const hrefs = await page.locator('main a[href]').evaluateAll(links => links.map(a => a.getAttribute('href')));
     assert.ok(hrefs.every(href => href.startsWith('/') || href.startsWith('#')));
@@ -55,7 +57,7 @@ try {
     await page.locator('#event-search').fill('');
     await shot(page, `revision-review-hub-${label}`, true);
     await page.evaluate(key => localStorage.setItem(key, 'ordinary-save-sentinel'), normalKey);
-    console.log(`PASS review hub ${label}: correct scope, 12 optional scenes, search and layout`);
+    console.log(`PASS review hub ${label}: correct scope, ${optionalCount} optional scenes, search and layout`);
 
     if (sceneFilter) for (const id of sceneFilter) assert.ok(scenes.some(scene => scene.id === id), `Unknown scene: ${id}`);
     const selectedScenes = scenes.filter(scene => (!groupFilter || scene.group === groupFilter) && (!sceneFilter || sceneFilter.includes(scene.id)));
