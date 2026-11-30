@@ -315,16 +315,52 @@ function mix(hex: string, target: string, t: number): string {
   return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
 }
 
-/** 年を取った見た目にする人生の段階（story/config.ts の STORY_STAGES の id）。 */
-const AGED_STAGES: ReadonlySet<string> = new Set(['later']);
-
-export function isAgedStage(stageId?: string): boolean {
-  return !!stageId && AGED_STAGES.has(stageId);
+/** 人生の段階ごとの見た目。服とかたち（タイプ）は変えず、背・頬の赤み・白髪としわだけを変える。 */
+export interface StageLook {
+  /** 脚を伸ばすドット数。歩きの絵の高さは PLAYER_H + tall になる（自転車は座っているので変えない）。 */
+  readonly tall: number;
+  /** 頬の赤みの濃さ。1 で子どものまま、0 で肌の色。 */
+  readonly blush: number;
+  /** 半ズボンをやめて長ズボンにする（上下つなぎの服は、もとから長い）。 */
+  readonly longPants: boolean;
+  /** 学生の持ち物と柄をやめる。通学のリュックの肩の帯（g・G）を上着の色に、Tシャツの黄色い柄（y）を白にする。 */
+  readonly plain: boolean;
+  /** 白髪としわ。 */
+  readonly aged: boolean;
 }
 
-/** 白髪。髪の色（h・H・d）を灰色へ寄せ、元の色を少し残して髪の色の設定が分かるようにする。 */
-export function agedPalette(colors: Palette): Palette {
-  return { ...colors, h: mix(colors.h, '#c4c2bb', 0.8), H: mix(colors.H, '#e8e6df', 0.8), d: mix(colors.d, '#94928a', 0.8) };
+/** 中学生の見た目。段階がないとき（ストーリーを使わない遊び方・「みため」の見本）もこれ。 */
+export const YOUNG_LOOK: StageLook = { tall: 0, blush: 1, longPants: false, plain: false, aged: false };
+
+/**
+ * story/config.ts の STORY_STAGES の id ごとの見た目。高校で背が伸び始め、大学からは大人の背で長ズボン、
+ * 社会人からはリュックを下ろして無地の服、中年・老後で白髪としわが入る。
+ */
+const STAGE_LOOKS: Readonly<Record<string, StageLook>> = {
+  'high-school': { tall: 1, blush: 0.5, longPants: false, plain: false, aged: false },
+  university: { tall: 2, blush: 0, longPants: true, plain: false, aged: false },
+  work: { tall: 2, blush: 0, longPants: true, plain: true, aged: false },
+  later: { tall: 2, blush: 0.5, longPants: true, plain: true, aged: true },
+};
+
+/** 脚を肌のまま描くか（半ズボン）。上下つなぎの服と、長ズボンの段階はズボンの色で描く。 */
+export function bareLegs(a: PlayerAppearance, look: StageLook): boolean {
+  return a.outfit !== 'overalls' && !look.longPants;
+}
+
+export function stageLook(stageId?: string): StageLook {
+  return (stageId !== undefined && STAGE_LOOKS[stageId]) || YOUNG_LOOK;
+}
+
+/**
+ * 段階の見た目に合わせた色。頬の赤み（b）を肌の色へ寄せ、無地の服は帯と柄を塗り替え、白髪は髪の色（h・H・d）を灰色へ寄せる。
+ * 白髪は元の色を少し残して、髪の色の設定が分かるようにする。
+ */
+export function lookPalette(colors: Palette, look: StageLook): Palette {
+  const out = { ...colors, b: mix(colors.b, colors.s, 1 - look.blush) };
+  if (look.plain) Object.assign(out, { g: colors.c, G: colors.C, y: colors.t });
+  if (!look.aged) return out;
+  return { ...out, h: mix(colors.h, '#c4c2bb', 0.8), H: mix(colors.H, '#e8e6df', 0.8), d: mix(colors.d, '#94928a', 0.8) };
 }
 
 /** しわ。頬の下を、頭の図案の座標で持つ。肌の点だけを影の色にし、背面は顔がないので描かない。 */
@@ -365,17 +401,15 @@ export function paint(c: C2D, grid: Grid, colors: Palette, x0: number, y0: numbe
 
 /**
  * 脚。step は歩行の位相（-1・0・1）。上がった足は 1 ドット短く描く。
- * 正面・背面は左右の脚、横向きは前後の脚として並べる。
+ * 正面・背面は左右の脚、横向きは前後の脚として並べる。tall の分だけ脚（肌かズボン）の行を足す。
  */
-function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boolean): void {
+function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boolean, tall: number): void {
   const skin = bareLegs ? 's' : 'p';
   const leg = (x: number, lift: number, w = 4) => {
-    const top = LEGS_Y + lift;
-    const inner = skin.repeat(w - 2), sock = 'x'.repeat(w - 2);
-    const rows = lift > 0
-      ? [`o${sock}o`, `o${'k'.repeat(w - 1)}o`.slice(0, w + 1), 'o'.repeat(w + 1)]
-      : [`o${inner}o`, `o${sock}o`, `o${'k'.repeat(w - 1)}o`.slice(0, w + 1), 'o'.repeat(w + 1)];
-    paint(c, rows.slice(0, PLAYER_H - top), colors, x, lift > 0 ? LEGS_Y : top);
+    const inner = `o${skin.repeat(w - 2)}o`, sock = 'x'.repeat(w - 2);
+    const rows = [...Array<string>(tall + (lift > 0 ? 0 : 1)).fill(inner),
+      `o${sock}o`, `o${'k'.repeat(w - 1)}o`.slice(0, w + 1), 'o'.repeat(w + 1)];
+    paint(c, rows, colors, x, LEGS_Y);
   };
   if (view === 'side') {
     const back = step === 0 ? 7 : 6 - step, front = step === 0 ? 9 : 9 + step;
@@ -387,14 +421,14 @@ function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boole
   }
 }
 
-/** aged は年を取った見た目（白髪としわ）。服とかたちは変えない。 */
-export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, aged = false): void {
+/** look は人生の段階の見た目（stageLook）。キャンバスの高さは PLAYER_H + look.tall にする。 */
+export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, look = YOUNG_LOOK): void {
   const view = viewOf(facing);
-  const colors = aged ? agedPalette(palette(a)) : palette(a);
+  const colors = lookPalette(palette(a), look);
   const step = frame === 1 ? -1 : frame === 2 ? 1 : 0;
   if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
-  legs(c, view, step, colors, a.outfit !== 'overalls');
+  legs(c, view, step, colors, bareLegs(a, look), look.tall);
   const body = BODIES[view][a.outfit] ?? BODIES[view].jacket;
   paint(c, a.silhouette === 'type-b' && view !== 'side' ? slim(body) : body, colors, 0, BODY_Y);
-  paint(c, head(view, a.hairStyle, aged), colors, HEAD_X, 0);
+  paint(c, head(view, a.hairStyle, look.aged), colors, HEAD_X, 0);
 }
