@@ -16,13 +16,13 @@ function paintedDots(look: StageLook, facing: 'down' | 'up' | 'right', frame: 0 
 }
 
 describe('player look by life stage', () => {
-  it('grows taller through high school, is grown up in long trousers from university, wears a suit at work and a cardigan and grey hair in the last stage', () => {
+  it('grows taller through high school in a blazer, is grown up in casual clothes at university, wears a suit at work and a cardigan and grey hair in the last stage', () => {
     const looks = STORY_STAGES.map(stage => stageLook(stage.id));
     expect(STORY_STAGES.map(stage => stage.id)).toEqual(['junior-high', 'high-school', 'university', 'work', 'later']);
     expect(looks[0]).toBe(YOUNG_LOOK);
     expect(looks.map(look => look.tall)).toEqual([0, 1, 2, 2, 2]);
-    expect(looks.map(look => look.longPants)).toEqual([false, false, true, true, true]);
-    expect(looks.map(look => look.outfit)).toEqual([undefined, undefined, undefined, 'suit', 'cardigan']);
+    expect(looks.map(look => look.longPants)).toEqual([false, true, true, true, true]);
+    expect(looks.map(look => look.outfit)).toEqual([undefined, 'blazer', 'casual', 'suit', 'cardigan']);
     expect(looks.map(look => look.aged)).toEqual([false, false, false, false, true]);
     expect(looks[1].blush).toBeLessThan(looks[0].blush);
     expect(looks[2].blush).toBe(0);
@@ -30,12 +30,12 @@ describe('player look by life stage', () => {
     expect(stageLook('unknown')).toBe(YOUNG_LOOK);
   });
 
-  it('wears shorts only before university, and overalls are always long', () => {
-    expect(STORY_STAGES.map(stage => bareLegs(DEFAULT_APPEARANCE, stageLook(stage.id)))).toEqual([true, true, false, false, false]);
+  it('wears shorts only in junior high, and overalls are always long', () => {
+    expect(STORY_STAGES.map(stage => bareLegs(DEFAULT_APPEARANCE, stageLook(stage.id)))).toEqual([true, false, false, false, false]);
     for (const stage of STORY_STAGES) expect(bareLegs({ ...DEFAULT_APPEARANCE, outfit: 'overalls' }, stageLook(stage.id)), stage.id).toBe(false);
   });
 
-  it('fills the taller canvas down to its bottom row and keeps the briefcase and cane inside it', () => {
+  it('fills the taller canvas down to its bottom row and keeps the bags and cane inside it', () => {
     for (const stage of STORY_STAGES) {
       const look = stageLook(stage.id);
       for (const silhouette of ['type-a', 'type-b'] as const) for (const facing of ['down', 'up', 'right'] as const) for (const frame of [0, 1, 2] as const) {
@@ -49,7 +49,7 @@ describe('player look by life stage', () => {
   });
 
   it('dresses in the stage outfit from the front, and in a plain shirt of the same colours from the back and side', () => {
-    for (const outfit of ['suit', 'cardigan'] as const) {
+    for (const outfit of ['blazer', 'casual', 'suit', 'cardigan'] as const) {
       const look = { ...stageLook('work'), outfit };
       expect(bodyGrid('front', DEFAULT_APPEARANCE, look)).toBe(STAGE_OUTFIT_FRONT[outfit]);
       expect(STAGE_OUTFIT_FRONT[outfit]).toHaveLength(9);
@@ -61,15 +61,17 @@ describe('player look by life stage', () => {
       }
     }
     // The slim silhouette closes the middle two columns, so the tie gives way to a white blouse collar.
-    expect(slim(STAGE_OUTFIT_FRONT.suit).join('')).not.toContain('n');
+    for (const outfit of ['blazer', 'suit'] as const) expect(slim(STAGE_OUTFIT_FRONT[outfit]).join(''), outfit).not.toMatch(/[nN]/);
   });
 
-  it('fades the blush, keeps the chosen colours until the suit, and turns the hair grey only in the last stage', () => {
+  it('fades the blush, keeps the chosen jacket colour at university, and turns the hair grey only in the last stage', () => {
     for (const { id } of APPEARANCE_OPTIONS.hairColor) {
       const young = palette({ ...DEFAULT_APPEARANCE, hairColor: id });
       expect(lookPalette(young, YOUNG_LOOK), id).toEqual(young);
       const university = lookPalette(young, stageLook('university'));
-      expect(university, id).toEqual({ ...young, b: young.s });
+      expect([university.c, university.C, university.L, university.b], id).toEqual([young.c, young.C, young.L, young.s]);
+      expect([university.h, university.H, university.d], id).toEqual([young.h, young.H, young.d]);
+      expect(lookPalette(young, stageLook('high-school')).c, id).not.toBe(young.c);
       const work = lookPalette(young, stageLook('work'));
       expect([work.h, work.H, work.d], id).toEqual([young.h, young.H, young.d]);
       expect(work.c, id).not.toBe(young.c);

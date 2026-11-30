@@ -335,11 +335,12 @@ export const YOUNG_LOOK: StageLook = { tall: 0, blush: 1, longPants: false, aged
 
 /**
  * story/config.ts の STORY_STAGES の id ごとの見た目（assets/images/characters/player/age-variants/ の立ち絵が参考）。
- * 高校で背が伸び始め、大学からは大人の背で長ズボン、社会人はスーツ、中年・老後はカーディガンと杖、白髪としわ。
+ * 高校で背が伸び始めてブレザーの制服、大学からは大人の背で私服と肩かけかばん、社会人はスーツ、
+ * 中年・老後はカーディガンと杖、白髪としわ。中学生だけは利用者の選んだ服のまま。
  */
 const STAGE_LOOKS: Readonly<Record<string, StageLook>> = {
-  'high-school': { tall: 1, blush: 0.5, longPants: false, aged: false },
-  university: { tall: 2, blush: 0, longPants: true, aged: false },
+  'high-school': { tall: 1, blush: 0.5, longPants: true, outfit: 'blazer', aged: false },
+  university: { tall: 2, blush: 0, longPants: true, outfit: 'casual', aged: false },
   work: { tall: 2, blush: 0, longPants: true, outfit: 'suit', aged: false },
   later: { tall: 2, blush: 0.5, longPants: true, outfit: 'cardigan', aged: true },
 };
