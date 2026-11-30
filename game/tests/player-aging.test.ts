@@ -25,8 +25,7 @@ describe('player look by life stage', () => {
     expect(looks.map(look => look.longPants)).toEqual([false, true, true, true, true]);
     expect(looks.map(look => look.outfit)).toEqual([undefined, 'blazer', 'casual', 'suit', 'cardigan']);
     expect(looks.map(look => look.aged)).toEqual([false, false, false, false, true]);
-    expect(looks[1].blush).toBeLessThan(looks[0].blush);
-    expect(looks[2].blush).toBe(0);
+    expect(looks.map(look => look.blush)).toEqual([1, 0, 0, 0, 0.5]);
     expect(stageLook(undefined)).toBe(YOUNG_LOOK);
     expect(stageLook('unknown')).toBe(YOUNG_LOOK);
   });
