@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BICYCLE_CHAT_CONTACT, BICYCLE_CHAT_THREAD, deliverBicycleCandidates } from '../src/app/bicycle-messages';
-import { BICYCLE_SEARCH_HINT, BICYCLE_SEARCH_QUERIES, BICYCLE_WEB_OFFERS } from '../src/data/bicycle-web';
+import { BICYCLE_SEARCH_HINT, BICYCLE_SEARCH_QUERIES, BICYCLE_WEB_OFFERS, bicycleSellerNames } from '../src/data/bicycle-web';
 import { CHAT_PROTOTYPE } from '../src/data/chat-prototype';
 import { ChatModel } from '../src/phone/chat/model';
 import { chatWebLinks } from '../src/phone/chat/links';
@@ -17,29 +16,17 @@ const searchResults = (model: PhoneModel, query: string) => {
   return view.kind === 'results' ? view.results.map(page => page.address) : [];
 };
 
-describe('mother recommends searching instead of sending URLs', () => {
-  it('adds one named conversation with the search word and no URL, without replacing earlier history', () => {
-    const model = phone();
-    const before = model.chatMessages('friend');
-    deliverBicycleCandidates(model, 1000);
-    expect(model.chatThreads.find(item => item.id === BICYCLE_CHAT_THREAD)?.contact.name).toBe('お母さん');
-    const messages = model.chatMessages(BICYCLE_CHAT_THREAD);
-    expect(messages).toHaveLength(1);
-    expect(messages[0].text).toContain(`「${BICYCLE_SEARCH_HINT}」`);
-    expect(messages[0].text).not.toMatch(/https?:|\.example|はやて|まちかど|CYCLE/);
-    expect(messages.flatMap(chatWebLinks)).toEqual([]);
-    expect(messages.every(message => message.from === BICYCLE_CHAT_CONTACT)).toBe(true);
-    expect(model.chatMessages('friend')).toEqual(before);
-    expect(model.mails.some(mail => mail.id === 'story.bike-shopping')).toBe(false);
-  });
-
-  it('keeps the message and read state after save/reload without duplicate delivery', () => {
-    const first = phone(); deliverBicycleCandidates(first, 1000);
-    first.open(); first.launch('messages'); first.openChatThread(BICYCLE_CHAT_THREAD);
-    const saved = first.save();
-    const next = phone(JSON.parse(JSON.stringify(saved))); deliverBicycleCandidates(next, 2000);
+describe('searching without sending the mother a chat message', () => {
+  it('preserves an existing mother chat and other conversations after save/reload', () => {
+    const first = phone(), before = first.chatMessages('friend');
+    expect(first.ensureChatThread('mother', { id: 'story-mother', name: 'お母さん', icon: 'family' })).toBe(true);
+    first.deliverChatMessage('mother', { id: 'story-bike-introduction', from: 'story-mother', atMs: 1000, text: '自転車を探してみてね。' });
+    first.open(); first.launch('messages'); first.openChatThread('mother');
+    const saved = first.save(), next = phone(JSON.parse(JSON.stringify(saved)));
     expect(next.save()).toEqual(saved);
-    expect(next.chatMessages(BICYCLE_CHAT_THREAD)).toHaveLength(1);
+    expect(next.chatMessages('mother')).toHaveLength(1);
+    expect(next.chatMessages('mother').flatMap(chatWebLinks)).toEqual([]);
+    expect(next.chatMessages('friend')).toEqual(before);
   });
 
   it('names a search word that is one of the accepted words', () => {
@@ -49,7 +36,7 @@ describe('mother recommends searching instead of sending URLs', () => {
 });
 
 describe('searching for bicycle shops in the in-game web', () => {
-  it.each(BICYCLE_SEARCH_QUERIES)('finds exactly the three shop product pages for 「%s」', query => {
+  it.each(BICYCLE_SEARCH_QUERIES)('finds exactly the eight shop product pages for 「%s」', query => {
     expect(searchResults(phone(), query)).toEqual(BIKE_ADDRESSES);
   });
 
@@ -58,12 +45,27 @@ describe('searching for bicycle shops in the in-game web', () => {
       expect(searchResults(phone(), query)).toEqual(BIKE_ADDRESSES);
     });
 
-  it.each(['通学', '通販', 'バイク', 'bicycle', 'サイクル', '会社案内', '返品', '自転車 激安', 'hayate', 'はやてサイクル', '自転'])(
+  it.each(['通学', '通販', 'バイク', 'bicycle', 'サイクル', '会社案内', '返品', '自転車 激安', '自転'])(
     'shows no result for the unregistered word 「%s」', query => {
       const model = phone();
       expect(searchResults(model, query)).toEqual([]);
       expect(model.webView).toMatchObject({ kind: 'results', results: [] });
     });
+
+  it.each(BICYCLE_WEB_OFFERS)('finds the official store and both reputation sites by $seller and its aliases', offer => {
+    const expected = [
+      'https://kuchikomi-note.example/shops/' + offer.choiceId,
+      'https://ride-report.example/shops/' + offer.choiceId,
+    ];
+    for (const name of bicycleSellerNames(offer)) {
+      const found = searchResults(phone(), name);
+      expect(found).toContain(offer.address);
+      for (const address of expected) expect(found).toContain(address);
+      for (const query of [name + ' 口コミ', name + '評判', name + ' レビュー']) {
+        expect(searchResults(phone(), query)).toEqual(expected);
+      }
+    }
+  });
 
   it('keeps the other sample pages searchable', () => {
     expect(searchResults(phone(), '図書館')).toContain('https://town-library.example/');

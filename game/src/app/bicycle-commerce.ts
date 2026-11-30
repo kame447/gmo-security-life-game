@@ -1,6 +1,7 @@
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import type { WebCommercePort } from '../phone/web/commerce';
-import { STORY_BIKE } from '../story/config';
+import { STORY_BIKE, STORY_ERRANDS } from '../story/config';
+import type { SpawnPoint } from '../core/types';
 import type { StoryDirector } from '../story/director';
 import { newStoryState, type StorySave } from '../story/state';
 
@@ -31,6 +32,9 @@ export function bicycleCommerce(story: StoryDirector | undefined, onOrdered: (la
 
 /** review=1 の一時セッション用。通常セーブを読み書きしない。 */
 export function bicycleReviewState(): StorySave {
-  return { ...newStoryState(), phase: 'return-home', bikeOrderReady: true,
-    errandsDone: ['school', 'konbini', 'park', 'station'] };
+  return { ...newStoryState(), phase: 'return-home',
+    errandsDone: STORY_ERRANDS.map(errand => errand.id) };
 }
+
+/** The review starts before the real face-to-face report, not with an opened phone. */
+export const BICYCLE_REVIEW_START: Readonly<SpawnPoint> = { areaId: 'home-family-interior', x: 12, y: 4, facing: 'right' };

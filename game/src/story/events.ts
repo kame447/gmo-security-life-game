@@ -8,7 +8,8 @@
  * 中身・金額は試作。
  */
 import { STORY_ADVANCE_EVENT, STORY_ADVANCE_GO, STORY_BIKE, STORY_MOTHER_NAME, STORY_SELF_NAME } from './config';
-import type { StoryEventDef } from './score';
+import type { StoryEventDef, StoryChoiceDef } from './score';
+import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
 
 const yen = (value: number) => `${value.toLocaleString('ja-JP')}円`;
@@ -29,8 +30,8 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     id: STORY_BIKE.eventId, title: 'スマホで自転車を買う', category: 'security', speaker: STORY_MOTHER_NAME, // SEC-002
     intro: [
       'お使いありがとう！ これで町のことはだいたい分かったね。',
-      `通学に使う自転車の候補を、メッセージで3つ送ったよ。予算は${yen(STORY_BIKE.budgetYen)}。どれが合いそうか、ページを見て考えてね。`,
-      '商品の大きさや装備、受け取り方、購入後の問い合わせ先を見比べた。',
+      `通学に使う自転車を、スマホで検索して探してみよう。予算は${yen(STORY_BIKE.budgetYen)}。どれが合いそうか、ページを見て考えてね。`,
+      '商品の大きさや装備、受け取り方、購入後の問い合わせ先を見比べた。お店の名前でも検索して、口コミや評判を調べた。',
       `はやてサイクル：デイパス26は${yen(STORY_BIKE.fairPriceYen)}。送料込みで代金引換、駅前の店舗で点検も受けられる。`,
       'まちかどバイク：ノート26は24,800円。オートライト付きで、店舗受け取りと初回点検が含まれる。',
       `CYCLE SELECT：アーバンデイ26は${yen(STORY_BIKE.fakePriceYen)}。銀行振込で、注文後のメールに個人名義の口座が案内される。所在地は掲載調整中、返品・返金は受け付けないと書かれている。`,
@@ -46,6 +47,16 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
       { id: STORY_BIKE.fakeChoiceId, label: `C：CYCLE SELECT（${yen(STORY_BIKE.fakePriceYen)}）`,
         result: ['安い！ すぐに注文して、代金を振り込んだ。', '……何日たっても、自転車は届かない。メールを送っても返事が来ない。'],
         score: { judgment: 'risky', damage: true, response: true }, memory: '初めての通販で偽サイトにだまされた。すぐ母に相談して、見分け方を教わった。' },
+      ...BICYCLE_WEB_OFFERS.slice(3).map((offer): StoryChoiceDef => ({
+        id: offer.choiceId, label: offer.seller + '（' + yen(offer.priceYen) + '）',
+        result: offer.fulfillment === 'missing'
+          ? [offer.seller + 'で注文し、代金を振り込んだ。', '配送予定日を過ぎても自転車は届かず、問い合わせにも返事がない。']
+          : offer.priceYen > STORY_BIKE.budgetYen
+            ? ['予算が足りなかったので、別のお店で注文した。']
+            : [offer.seller + 'で注文した。数日後、自転車を受け取った。', 'おつりは' + yen(STORY_BIKE.budgetYen - offer.priceYen) + '。'],
+        score: offer.fulfillment === 'missing' ? { judgment: 'risky', damage: true, response: true } : { judgment: 'safe' },
+        memory: offer.fulfillment === 'missing' ? '高評価の多い通販で商品が届かず、母に相談した。口コミの内容や低評価も調べる大切さを知った。' : '初めての通販で、' + offer.seller + 'の自転車を選んだ。',
+      })),
     ],
   }),
   event({

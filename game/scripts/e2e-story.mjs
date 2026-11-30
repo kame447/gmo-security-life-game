@@ -127,21 +127,18 @@ try {
     await shot(page, '05-errands-done');
   });
 
-  await check('buying the bicycle shows three sites; the fake one is explained and the bicycle still arrives', async () => {
+  await check('buying the bicycle shows eight sites; the fake one is explained and the bicycle still arrives', async () => {
     await face(page, 'home.mother');
     await page.keyboard.press('KeyZ');
+    await page.waitForFunction(() => window.__slg.game.dialog?.lines.some(line => line.includes('口コミや評判')));
+    assert.equal(await page.evaluate(() => window.__slg.game.phone.chatThreads.some(t => t.id === 'mother')), false);
     await readAll(page);
     await page.locator('#btn-phone').click();
-    await page.locator('[data-app="messages"]').click();
-    await page.locator('[data-chat-thread="mother"]').click();
-    assert.equal(await page.locator('.phone-chat-web-link').count(), 0);
-    assert.match(await page.locator('[data-chat-conversation="mother"]').innerText(), /「自転車」と検索/);
-    await page.locator('#phone-home').click();
     await page.locator('[data-app="web"]').click();
     await page.locator('.phone-web-input').fill('自転車');
     await page.locator('.phone-web-input').press('Enter');
     await page.locator('[data-web-result]').first().waitFor();
-    assert.equal(await page.locator('[data-web-result]').count(), 3);
+    assert.equal(await page.locator('[data-web-result]').count(), 8);
     await shot(page, '06-bike-sites');
     await page.locator('[data-web-result="https://super-cycle-sale.example/bicycle"]').click();
     await page.locator('.phone-web-order-start').click();

@@ -29,7 +29,6 @@ import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START } from '..
 export interface StoryHost {
   /** 実際のスマホWebから自転車を注文する接続。旧ホストは従来の選択画面を使える。 */
   useWebShopping?: boolean;
-  deliverBicycleCandidates?(): void;
   say(speaker: string, lines: readonly string[]): boolean;
   warp(spawn: Readonly<SpawnPoint>): boolean;
   areaId(): string;
@@ -96,7 +95,6 @@ export class StoryDirector implements MapEventSink {
   attach(host: StoryHost): void {
     this.host = host;
     host.setPhoneOwned(phoneGiven(this.state));
-    if (this.canOrderBicycle) host.deliverBicycleCandidates?.();
   }
 
   get phase(): StorySave['phase'] { return this.state.phase; }
@@ -285,11 +283,11 @@ export class StoryDirector implements MapEventSink {
     if (s.phase === 'return-home' && !s.bikeChoice) {
       if (this.host?.useWebShopping) {
         s.bikeOrderReady = true;
-        this.host.deliverBicycleCandidates?.();
         return { speaker: STORY_MOTHER_NAME, lines: [
           'お使いありがとう！ 通学用の自転車も、スマホで選んでみよう。',
           `購入予算は${STORY_BIKE.budgetYen.toLocaleString('ja-JP')}円。スマホのウェブで「自転車」と検索して、いくつかのお店を見比べてみたら？`,
-          'お店の情報をよく読んで、通学に使いやすそうなものを選んでみて。この言葉はメッセージにも書いておくね。',
+          '安いからってすぐに決めずに、お店の名前でも検索して、口コミや評判もよく調べてから買ってね。',
+          '「自転車 価格比較」でも調べられるよ。平均の点数だけでなく、実際に何が書かれているかも読んで、自分に合うものを選んでね。',
         ] };
       }
       const begun = this.lifeEvents.begin(STORY_BIKE.eventId, { areaId });
@@ -301,7 +299,7 @@ export class StoryDirector implements MapEventSink {
   purchaseBicycle(choiceId: string): boolean {
     const offer = BICYCLE_WEB_OFFERS.find(item => item.choiceId === choiceId);
     if (!this.host || !this.canOrderBicycle || !offer || offer.priceYen > STORY_BIKE.budgetYen || this.lifeEvents.pending) return false;
-    const change = choiceId === STORY_BIKE.fakeChoiceId ? 0 : STORY_BIKE.budgetYen - offer.priceYen;
+    const change = offer.fulfillment === 'missing' ? 0 : STORY_BIKE.budgetYen - offer.priceYen;
     if (!Number.isSafeInteger(this.host.money() + change)) return false;
     if (!this.lifeEvents.begin(STORY_BIKE.eventId, { areaId: this.host.areaId() })) return false;
     const outcome = this.lifeEvents.choose(choiceId);
@@ -318,15 +316,20 @@ export class StoryDirector implements MapEventSink {
     if (id === STORY_BIKE.eventId && s.phase === 'return-home' && !s.bikeChoice) {
       s.bikeChoice = outcome.choice.id;
       s.choices[id] = outcome.choice.id;
-      const fake = outcome.choice.id === STORY_BIKE.fakeChoiceId;
-      // Budget in, price out. On the fake site the rest of the budget goes to the real shop, so nothing is left.
-      this.host?.changeMoney(fake ? 0 : STORY_BIKE.budgetYen - STORY_BIKE.fairPriceYen);
+      const offer = BICYCLE_WEB_OFFERS.find(item => item.choiceId === outcome.choice.id);
+      const fake = offer?.fulfillment === 'missing';
+      // Budget in, price out. After non-delivery, the family uses the remaining budget for a replacement.
+      // The old non-web fallback for over-budget choices still buys the original fair model.
+      const paid = offer && offer.priceYen <= STORY_BIKE.budgetYen ? offer.priceYen : STORY_BIKE.fairPriceYen;
+      this.host?.changeMoney(fake ? 0 : STORY_BIKE.budgetYen - paid);
       if (fake) this.queue.push({ speaker: STORY_MOTHER_NAME, lines: [
         'えっ、自転車が届かない？ そのサイト、見せて。',
-        '会社案内を読むと、所在地は掲載調整中、電話窓口もなくて、振込先は個人名義だったんだね。',
+        ...(outcome.choice.id === STORY_BIKE.fakeChoiceId
+          ? ['会社案内を読むと、所在地は掲載調整中、電話窓口もなくて、振込先は個人名義だったんだね。']
+          : ['星5つの投稿がたくさんあったけど、低評価を読むと、商品が届かない、返金にも応じてもらえないという話があったね。', '高評価が本当の購入者のものかは分からないよ。サクラの投稿が混じることもあるから、平均点だけで決めないようにしよう。']),
         '安いことだけで決まるわけじゃないけど、連絡先や支払い先を確かめられないまま振り込むのは心配だね。',
-        '偽の通販サイトによる被害かもしれない。振込の記録を残して相談しよう。次は所在地や連絡先、支払い・返品の条件も一緒に比べよう。',
-        '自転車は、残りのお金で一緒に町の自転車屋さんで買おう。',
+        '偽の通販サイトによる被害かもしれない。振込の記録を残して相談しよう。次はお店の評判や所在地、支払い・返品の条件も一緒に比べよう。',
+        '残った予算だけでは足りない分はお母さんが出すから、今度は一緒に町のお店で自転車を買おう。',
       ] });
       this.queue.push(this.bikeArrival());
       return;

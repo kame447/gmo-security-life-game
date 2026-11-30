@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { beginBicycleReview } from '../../../game/scripts/lib/bicycle-review.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(resolve(here, '../../../game/package.json'))('playwright');
@@ -45,9 +46,7 @@ const steps = {
   async bicycle(page, shot, touch) {
     await page.waitForFunction(() => !!window.__slg?.game);
     const click = sel => touch ? page.locator(sel).tap() : page.locator(sel).click();
-    await page.locator('[data-chat-conversation="mother"]').waitFor();
-    await shot('1-mother-chat');
-    await click('#phone-home'); await click('[data-app="web"]');
+    await beginBicycleReview(page, () => shot('1-mother-dialog'));
     const search = async word => { await page.locator('.phone-web-input').fill(word); await page.locator('.phone-web-input').press('Enter'); };
     await search('ざっし');
     await page.locator('.phone-web-empty').waitFor();
@@ -56,7 +55,7 @@ const steps = {
     await search('自転車');
     await page.locator('[data-web-result]').first().waitFor();
     const count = await page.locator('[data-web-result]').count();
-    if (count !== 3) throw new Error(`bicycle search returned ${count} results`);
+    if (count !== 8) throw new Error(`bicycle search returned ${count} results`);
     await page.waitForTimeout(200);
   },
 };

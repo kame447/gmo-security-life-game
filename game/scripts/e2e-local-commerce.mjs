@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { beginBicycleReview } from './lib/bicycle-review.mjs';
 
 const base = process.env.SLG_URL || 'http://127.0.0.1:5494';
 const shots = process.env.SLG_SHOTS;
@@ -60,14 +61,11 @@ try {
     const { name, ...options } = device;
     const { context, page, requests } = await visit(options, 'bicycleReview=1');
     const click = selector => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
-    await page.locator('[data-chat-conversation="mother"]').waitFor();
-    assert.equal(await page.locator('.phone-chat-web-link').count(), 0);
-    await click('#phone-home');
-    await click('[data-app="web"]');
+    await beginBicycleReview(page);
     await page.locator('.phone-web-input').fill('自転車');
     await page.locator('.phone-web-input').press('Enter');
     await page.locator('[data-web-result]').first().waitFor();
-    assert.equal(await page.locator('[data-web-result]').count(), 3);
+    assert.equal(await page.locator('[data-web-result]').count(), 8);
     await shot(page, `${name}-bicycle-results`);
     await click('[data-web-result="https://machikado-bike.example/bicycle"]');
     assert.equal(await page.locator('.phone-web-order-start').isDisabled(), true);

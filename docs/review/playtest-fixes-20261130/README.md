@@ -1,5 +1,7 @@
 # 統合版 #117 の実画面の一括確認（PC・スマホ縦）
 
+注：以下は11月30日早朝の旧版の撮影記録。自転車は[新しい対面会話・8店舗・口コミ比較の確認記録](../bicycle-reputation-20261130/README.md)を参照。現在の試遊版は新仕様。
+
 対象: poc/playtest-fixes-review-20261130 の HEAD 3eac7a2（#113 の移植・#115・#119・story-usability 期待値修正）。Vite ポート 5331 で撮影（利用者が開く URL は親の統合版 5300 に読み替え）。
 
 再撮影: `cd game && npx vite --port 5331 --strictPort --host 127.0.0.1` を起動し、`SLG_URL=http://127.0.0.1:5331 node ../docs/review/playtest-fixes-20261130/capture.mjs`。試作が増えたら capture.mjs の SCENES に1行足す。

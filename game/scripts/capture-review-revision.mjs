@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile, copyFile, access } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { beginBicycleReview } from './lib/bicycle-review.mjs';
 
 const gameRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(gameRoot, '..');
@@ -40,15 +41,11 @@ try {
       await page.locator('#phone-device').screenshot({ path: resolve(shots, `${label}-${name}.png`) });
     };
     await page.goto(`${base}/?skipOpening=1&review=1&bicycleReview=1`, { waitUntil: 'networkidle' });
-    await page.locator('[data-chat-conversation="mother"]').waitFor();
-    assert.equal(await page.locator('.phone-chat-web-link').count(), 0);
-    await capturePhone('mother');
-    await click('#phone-home');
-    await click('[data-app="web"]');
+    await beginBicycleReview(page, () => page.screenshot({ path: resolve(shots, label + '-mother.png') }));
     await page.locator('.phone-web-input').fill('自転車');
     await page.locator('.phone-web-input').press('Enter');
     await page.locator('[data-web-result]').first().waitFor();
-    assert.equal(await page.locator('[data-web-result]').count(), 3);
+    assert.equal(await page.locator('[data-web-result]').count(), 8);
     await capturePhone('search-results');
     for (const shop of shops) {
       await click(`[data-web-result="https://${shop.host}/bicycle"]`);
@@ -93,7 +90,7 @@ async function picture(path, caption, className = '') {
   return `<figure class="${className}"><img src="data:image/png;base64,${bytes.toString('base64')}" alt="${escape(caption)}" loading="lazy"><figcaption>${escape(caption)}</figcaption></figure>`;
 }
 const prefix = 'screens/revision-20261128/';
-const mother = await picture(prefix + 'presentation/portrait-mother.png', 'お母さんのトーク。URLは送らず、「自転車」と検索するよう勧める', 'phone');
+const mother = await picture(prefix + 'presentation/portrait-mother.png', 'お母さんと直接話し、店名や口コミを調べるよう勧められる', 'phone');
 const products = await Promise.all(shops.map(shop => picture(prefix + `presentation/portrait-${shop.theme}-top.png`, `${shop.name}の商品ページ`, 'phone')));
 const library = await picture(prefix + 'presentation/portrait-library-top.png', 'メールから開いた、まちの図書館のおはなし会', 'phone');
 const libraryDetails = await picture(prefix + 'presentation/portrait-library-details.png', '会の内容・参加方法・会場の案内', 'phone');
@@ -104,12 +101,12 @@ const security = await picture(securityPath, 'カード会社からのメール�
 const timestamp = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date());
 const html = `<!doctype html><html lang="ja" data-review-revision="20261128"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>今回の修正と実画面 — ローカル確認</title><style>
 :root{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;background:#f3f1e9;color:#203b32;line-height:1.8}*{box-sizing:border-box}body{margin:0}a{color:#215d49}a:focus-visible{outline:3px solid #b97d2c;outline-offset:5px}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}header{background:#193e33;color:#f5f5e9;padding:40px 0}header p{max-width:760px;color:#dde6d9}h1{font-size:clamp(28px,4vw,44px);line-height:1.35;margin:12px 0 20px}h2{font-size:clamp(22px,3vw,29px);line-height:1.5;margin:0 0 13px}h3{font-size:19px}.tag{font-size:12px;letter-spacing:.08em}.action{display:inline-flex;align-items:center;min-height:46px;border:1px solid #2d5c46;border-radius:6px;padding:9px 17px;background:#214e3d;color:white;text-decoration:none;font-size:14px}header .action{background:#ebd298;color:#193e33;border-color:#ebd298}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}main{padding:38px 0 50px}section{margin:0 0 38px;padding:27px;border:1px solid #cdd7c7;background:white;border-radius:12px;scroll-margin-top:20px}.intro{max-width:840px;font-size:15px}.note{font-size:13px;color:#627368}p{margin:0 0 15px}.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:21px;margin-top:24px}.photos.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin-left:auto;margin-right:auto}.with-phone{display:grid;grid-template-columns:1fr 270px;align-items:center;gap:32px}figure{margin:0}figure img{display:block;max-width:100%;height:auto;margin:auto}.phone img{width:auto;max-height:690px}.wide img{width:100%;border:1px solid #d2d9cd;border-radius:6px}figcaption{font-size:12px;line-height:1.6;color:#5c6e62;margin-top:12px;text-align:center}.wide{margin-top:23px}.evidence{background:#e9eee2}.sources a{overflow-wrap:anywhere}footer{padding:23px 0;background:#e1e7da;color:#506757;font-size:12px}@media(max-width:700px){.wrap{width:calc(100% - 28px)}header{padding:30px 0}section{padding:21px}.photos,.photos.two,.with-phone{grid-template-columns:1fr}.with-phone{gap:22px}.phone img{max-width:100%}.photos{gap:30px}main{padding-top:24px}}
-</style></head><body><header><div class="wrap"><div class="tag">2026年11月28日 修正版 · 実際のゲーム画面</div><h1>今回の修正を、<br>見たい場面から確認。</h1><p>通販の作り込み、お母さんのメッセージ、店内の人、イベントの直接確認。指摘を受けた箇所を修正し、確認する入口をまとめ直しました。</p><div class="actions"><a class="action" href="/review.html">確認ページを開く</a></div><p class="tag">画像の最終取得：${escape(timestamp)}（日本時間）</p></div></header><main class="wrap">
-<section><div class="with-phone"><div><h2>検索で見つけた3つのお店を比べる</h2><p class="intro">メッセージの「お母さん」は、URLを送らず「ウェブで『自転車』と検索して、いくつかのお店を見比べてみたら？」と勧めます。ゲーム内のウェブで検索すると3店が出て、結果を押すと商品ページへ移り、戻る操作で検索結果へ戻れます。通常の進行でも、お使いを報告した後に同じメッセージが届きます。</p><p class="intro">商品画像とカラー見本、装備・サイズ、価格、配送、支払い、会社案内、返品条件を用意しました。3店とも同じ密度で作り、見た目の粗さで判断できないようにしています。</p><div class="actions"><a class="action" href="/?review=1&amp;bicycleReview=1" target="gmo-local-review-game">母のメッセージから試す</a></div><p class="note">カラーは見本表示です。ゲーム内の商品と店舗は架空のものです。</p></div>${mother}</div><div class="photos">${products.join('')}</div></section>
+</style></head><body><header><div class="wrap"><div class="tag">2026年11月28日 修正版 · 実際のゲーム画面</div><h1>今回の修正を、<br>見たい場面から確認。</h1><p>通販の作り込み、お母さんとの会話、店内の人、イベントの直接確認。指摘を受けた箇所を修正し、確認する入口をまとめ直しました。</p><div class="actions"><a class="action" href="/review.html">確認ページを開く</a></div><p class="tag">画像の最終取得：${escape(timestamp)}（日本時間）</p></div></header><main class="wrap">
+<section><div class="with-phone"><div><h2>検索で見つけた8つのお店を比べる</h2><p class="intro">お使いの報告時に、お母さんから直接、スマホで自転車を検索し店の評判を調べるよう勧められます。8店の商品が見つかり、店名で再検索すると口コミや比較記事も読めます。</p><p class="intro">商品画像とカラー見本、装備・サイズ、価格、配送、支払い、会社案内、返品条件を用意しました。掲載する代表3店は同じ密度で作り、見た目の粗さで判断できないようにしています。</p><div class="actions"><a class="action" href="/?review=1&amp;bicycleReview=1" target="gmo-local-review-game">お母さんと話すところから試す</a></div><p class="note">カラーは見本表示です。ゲーム内の商品と店舗は架空のものです。</p></div>${mother}</div><div class="photos">${products.join('')}</div></section>
 <section><h2>メールのリンク先も、読んで確かめられるページへ</h2><p class="intro">図書館のおはなし会に、内容・参加方法・日時・会場の案内を追加しました。開館案内へ進んだ後でも、元のメールまで戻れます。</p><div class="actions"><a class="action" href="/?skipOpening=1&amp;localReview=mail" target="gmo-local-review-game">案内メールから試す</a></div><div class="photos two">${library}${libraryDetails}</div></section>
 <section><h2>カフェの客は着席し、ほかの店では商品を見る</h2><p class="intro">カフェの読書中の客と友達に、膝を曲げて椅子に座る姿勢を追加しました。他の6店舗は棚や商品を見る位置・向きに直しています。今回は購入操作より、店内での過ごし方を確認してください。</p><div class="actions"><a class="action" href="/?review=1&amp;shopReview=cafe&amp;shopScene=1" target="gmo-local-review-game">カフェを直接開く</a><a class="action" href="/review.html#stores">7店舗から選ぶ</a></div>${cafe}</section>
-<section><h2>追加イベント12件を、待たずに1件ずつ確認</h2><p class="intro">一覧の「導入から見る」で、相手との最初の会話から始まります。学校や会社まで移動したり、発生するまで待ったりする必要はありません。上部の「この場面をやり直す」で別の選択も試せます。</p><p class="intro">既存のセキュリティイベント32件は、文章を見直した確認枠に分けています。行動の意味は会話で明らかにし、選択肢の言葉や並びだけで答えが分かりすぎないよう整えました。自転車の通販は母のメッセージから確認できます。</p><div class="actions"><a class="action" href="/review.html#events">追加イベント12件を見る</a><a class="action" href="/review.html#choices">選択肢の修正を見る</a></div><div class="photos two">${optional}${security}</div></section>
-<section class="evidence"><h2>確認した範囲</h2><p class="intro">PC幅とスマホ幅のChromiumで、通販3店、メールの往復、全7店舗の客、44場面の導入・選択・結果を操作しました。通常の保存先が変わらないこと、店員と出口への通路が残ることも確認しています。画像はそのゲームを実際に表示して撮影したものです。</p><p class="intro">今回の確認入口には、新しくローカル追加した体験と今回指摘された修正を載せています。通常の自転車・電車、セーブ・タイトル画面は今回の確認項目から外しました。</p><p class="note">スマホの確認は390×844のタッチ対応ブラウザです。実機のSafariなどでの確認とは区別しています。価格・配点は従来の仮値を維持し、ここで仕様を確定していません。</p></section>
+<section><h2>追加イベント12件を、待たずに1件ずつ確認</h2><p class="intro">一覧の「導入から見る」で、相手との最初の会話から始まります。学校や会社まで移動したり、発生するまで待ったりする必要はありません。上部の「この場面をやり直す」で別の選択も試せます。</p><p class="intro">既存のセキュリティイベント32件は、文章を見直した確認枠に分けています。行動の意味は会話で明らかにし、選択肢の言葉や並びだけで答えが分かりすぎないよう整えました。自転車の通販は母親との対面会話から確認できます。</p><div class="actions"><a class="action" href="/review.html#events">追加イベント12件を見る</a><a class="action" href="/review.html#choices">選択肢の修正を見る</a></div><div class="photos two">${optional}${security}</div></section>
+<section class="evidence"><h2>確認した範囲</h2><p class="intro">PC幅とスマホ幅のChromiumで、代表の通販3店、メールの往復、全7店舗の客、44場面の導入・選択・結果を操作しました。通常の保存先が変わらないこと、店員と出口への通路が残ることも確認しています。画像はそのゲームを実際に表示して撮影したものです。</p><p class="intro">今回の確認入口には、新しくローカル追加した体験と今回指摘された修正を載せています。通常の自転車・電車、セーブ・タイトル画面は今回の確認項目から外しました。</p><p class="note">スマホの確認は390×844のタッチ対応ブラウザです。実機のSafariなどでの確認とは区別しています。価格・配点は従来の仮値を維持し、ここで仕様を確定していません。</p></section>
 <section class="sources"><h2>通販ページで参考にした構成</h2><p class="intro"><a href="https://cyclemarket.jp/" target="_blank" rel="noopener">cyma</a>、<a href="https://www.aeonbike.jp/products/1001-0000-4977716143931" target="_blank" rel="noopener">イオンバイク</a>、<a href="https://store.shopping.yahoo.co.jp/cyclemall/54960.html" target="_blank" rel="noopener">サイクルベースあさひ公式Yahoo!店</a>の商品ページを調べ、商品画像、仕様、受け取り、会社情報、返品案内の構成を参考にしました。画像・ロゴ・文章の転載はせず、自転車の図と店のデザインは今回作成しています。</p></section>
 </main><footer><div class="wrap">確認用入口：<a href="/review.html">review.html</a> · このMacのローカル版</div></footer></body></html>`;
 

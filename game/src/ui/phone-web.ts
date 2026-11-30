@@ -1,8 +1,11 @@
-import { matchRanges } from '../phone/web/model';
+import { matchRanges, normalizeSearchText } from '../phone/web/model';
 import type { WebPage, WebView } from '../phone/web/types';
 import type { WebOrderQuote, WebOrderResult } from '../phone/web/commerce';
 import { renderWebOrder } from './phone-web-order';
 import { renderBicycleStorefront } from './phone-web-storefront';
+import { BICYCLE_SEARCH_QUERIES, BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
+import { BICYCLE_COMPARISON_QUERY } from '../data/bicycle-reputation';
+import { renderBicycleReputation } from './phone-web-reputation';
 import { renderTownWebsite } from './phone-web-town';
 
 export interface WebHandlers {
@@ -146,13 +149,19 @@ export function renderWeb(view: WebView, handlers: WebHandlers,
     const list = make('div', 'phone-web-results');
     for (const page of view.results) list.append(resultRow(page, view.query, handlers));
     list.firstElementChild?.setAttribute('data-focus-first', '');
-    root.append(header, status, view.results.length ? list : noResults());
+    root.append(header, status);
+    const normalized = (text: string) => normalizeSearchText(text).trim().replace(/\s+/g, ' ');
+    if (view.results.length === BICYCLE_WEB_OFFERS.length && BICYCLE_SEARCH_QUERIES.some(query => normalized(query) === normalized(view.query))) {
+      const related = make('button', 'phone-web-related-search', '関連検索：自転車 価格比較');
+      related.type = 'button'; related.addEventListener('click', () => handlers.search(BICYCLE_COMPARISON_QUERY)); root.append(related);
+    }
+    root.append(view.results.length ? list : noResults());
     return root;
   }
   const address = make('p', 'phone-web-address', view.address); address.setAttribute('aria-label', `アドレス ${view.address}`);
   root.append(address);
   if (view.page) {
-    const site = renderBicycleStorefront(view.page, handlers.open, commerce) ?? renderTownWebsite(view.page, handlers.open);
+    const site = renderBicycleStorefront(view.page, handlers.open, commerce) ?? renderBicycleReputation(view.page, handlers.open) ?? renderTownWebsite(view.page, handlers.open);
     if (site) { root.classList.add('phone-web-designed-page'); root.append(site); return root; }
   }
   const article = make('article', 'phone-web-page');

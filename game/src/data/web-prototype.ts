@@ -1,10 +1,12 @@
 import type { WebContent } from '../phone/web/types';
 import { BICYCLE_WEB_PAGES } from './bicycle-web';
+import { BICYCLE_REPUTATION_PAGES } from './bicycle-reputation';
 
 /** Game-only search samples and local storefront previews, all on reserved hostnames. */
 export const WEB_PROTOTYPE: WebContent = {
   pages: [
     ...BICYCLE_WEB_PAGES,
+    ...BICYCLE_REPUTATION_PAGES,
     { address: 'https://town-library.example/', title: 'まちの図書館', site: 'まちの図書館', summary: '開館時間と、今月のおはなし会のおしらせ。',
       keywords: ['としょかん', '本', 'ほん', 'library'],
       paragraphs: ['本を開くと、町が少し広くなる。', '開館時間は午前9時から午後5時まで。月曜日は休館です。', '絵本から小説、暮らしの本まで。ふらりと立ち寄って、自分のペースでお過ごしください。'],
