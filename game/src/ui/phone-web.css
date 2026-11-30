@@ -306,3 +306,8 @@
 .bike-comparison-price { display:block; font-size:18px; font-variant-numeric:tabular-nums; margin:4px 0; color:#263b4c; }
 .bike-comparison-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
 .bike-comparison-actions .phone-web-link { font-size:10px; margin:0; min-height:32px; padding:5px 7px; border:1px solid #c6d3df; border-radius:4px; text-decoration:none; color:#285f91; }
+
+.bike-comparison-domain,.bike-reputation-listing { font-size:11px; color:#536575; overflow-wrap:anywhere; }
+.bike-comparison-row .bike-comparison-conditions { font-size:10px; color:#596a79; line-height:1.6; margin:3px 0; }
+.phone-web-order-method,.phone-web-order-simulation { flex-basis:100%; font-size:11px; line-height:1.65; }
+.phone-web-order-simulation { color:#62717e; }

@@ -3,6 +3,7 @@ export interface WebOrderQuote {
   seller: string;
   priceYen: number;
   budgetYen: number;
+  paymentMethod?: string;
   available: boolean;
   message: string;
 }

@@ -1,12 +1,12 @@
 import type { WebPage } from '../phone/web/types';
-import { BICYCLE_WEB_OFFERS, BICYCLE_STOREFRONTS, bicycleSellerQueries, type BicycleOffer } from './bicycle-web';
+import { BICYCLE_WEB_OFFERS, BICYCLE_STOREFRONTS, bicycleCheckout, bicycleSellerQueries, type BicycleOffer } from './bicycle-web';
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 export interface ReputationEntry { author: string; date: string; rating: Rating; text: string }
 const entry = (rating: Rating, author: string, date: string, text: string): ReputationEntry => ({ author, date: '2026-' + date, rating, text });
 
 /** All authors, dates and experiences are fictional. The game does not post reviews or contact an external service. */
-const REVIEWS: Record<BicycleOffer['choiceId'], readonly ReputationEntry[]> = {
+const REVIEWS: Record<Exclude<BicycleOffer['choiceId'], 'site-i'>, readonly ReputationEntry[]> = {
   'site-a': [
     entry(5, 'まちの通学生', '11-12', '注文から4日で届きました。箱から出してすぐ乗れました。'),
     entry(4, 'こはる', '11-08', '配送時間の連絡が少し遅かったですが、問い合わせたら返事が来ました。'),
@@ -14,6 +14,7 @@ const REVIEWS: Record<BicycleOffer['choiceId'], readonly ReputationEntry[]> = {
     entry(4, 'あき', '10-26', 'かごが大きく、通学バッグが入ります。配送は予定どおりでした。'),
     entry(3, 'nori', '10-15', '自転車は届きましたが、選べる時間帯が少なかったです。'),
     entry(5, 'ゆず', '10-05', '受け取り時に支払えて助かりました。'),
+    entry(2, 'まる', '10-02', '配送予定を変更されて困りました。店には連絡がつき、別の日に受け取れました。'),
   ],
   'site-b': [
     entry(5, 'ひなた', '11-12', '受け取るときにサドルの高さを合わせてもらえた。'),
@@ -30,60 +31,58 @@ const REVIEWS: Record<BicycleOffer['choiceId'], readonly ReputationEntry[]> = {
     entry(3, 'bike_fan', '10-29', '値段は安いし写真もきれい。まだ注文していないので配送は分かりません。'),
     entry(1, 'ゆう', '10-23', '発送予定を聞いても返信がなく、家族に相談しました。'),
   ],
-  'site-d': [
-    entry(5, 'あお', '11-13', 'お店で試しにまたがってから受け取れました。'),
-    entry(4, 'まる', '11-09', '予定より1日遅れたけど連絡が来ました。'),
-    entry(3, 'りく', '11-06', '色の在庫が少なくて選べなかったです。'),
-    entry(5, 'あんず', '10-22', '店頭でブレーキの使い方も説明してくれました。'),
-    entry(4, 'けやき', '10-14', '予定日に受け取り、近所で快適に使っています。'),
+
+
+
+  'site-j': [
+    entry(5, "ミルクティー", "11-29", "通学用に注文しました。デザインが気に入りました。"),
+    entry(4, "nao_26", "11-29", "選べる色は少なめでした。"),
+    entry(5, "kiki", "11-28", "前かごが大きそうなので選びました。"),
+    entry(5, "朝の道", "11-28", "色の選択肢が見やすかったです。"),
+    entry(4, "suzu", "11-27", "商品ページにサイズが載っていたので選びやすかったです。"),
+    entry(5, "しろ", "11-27", "注文画面は分かりやすかったです。"),
+    entry(4, "りん", "11-26", "注文時の案内は分かりやすいです。"),
+    entry(5, "haru", "11-26", "届くのが楽しみです。"),
+    entry(5, "ひかり", "11-25", "写真の色合いが好みです。"),
+    entry(4, "みつば", "11-25", "配送日を選べるともっと良いです。"),
+    entry(5, "yu", "11-24", "近所で使うにはちょうど良さそうです。"),
+    entry(5, "ココア", "11-24", "手続きがすぐ終わりました。"),
+    entry(4, "ゆき", "11-23", "通学用として検討しています。"),
+    entry(5, "hina", "11-23", "価格と外観で選びました。"),
+    entry(5, "natsu", "11-22", "探していた形の自転車です。"),
+    entry(4, "miki", "11-22", "希望の色がなかったので別の色にしました。"),
+    entry(5, "さと", "11-21", "説明が読みやすかったです。"),
+    entry(5, "ちい", "11-21", "注文確認の案内は来ました。"),
+    entry(4, "kei", "11-20", "少し説明が多いですが、商品を探しやすかったです。"),
+    entry(5, "そよかぜ", "11-20", "入学準備に間に合うといいです。"),
+    entry(5, "かなた", "11-19", "かご付きのモデルを探していました。"),
+    entry(4, "たま", "11-19", "届くまで待っています。"),
+    entry(5, "yui", "11-18", "家族と相談して色を決めました。"),
+    entry(5, "くるみ", "11-18", "比較してこの商品を選びました。"),
+    entry(4, "青い空", "11-17", "問い合わせフォームは見つかりました。"),
+    entry(5, "しずく", "11-17", "商品一覧が見やすいと思います。"),
+    entry(5, "れん", "11-16", "送料込みの表示は助かります。"),
+    entry(4, "あおい", "11-16", "値段は予算内です。"),
+    entry(5, "momo", "11-15", "注文は問題なくできました。"),
+    entry(5, "あき", "11-15", "日常用のデザインがいいですね。"),
+    entry(5, "さくら", "11-14", "期待しています。"),
+    entry(5, "つばさ", "11-14", "価格が予算内でした。"),
+    entry(5, "なな", "11-13", "購入手続きは簡単でした。"),
+    entry(5, "きいろ", "11-13", "見た目が気に入っています。"),
+    entry(3, "サイクル好き", "11-09", "到着まで時間がかかった。乗れる状態ではあるが、ライトは説明と違っていた。"),
+    entry(3, "通学中", "11-06", "写真より色が暗かった。"),
+    entry(3, "すみれ", "11-03", "購入後に細かい仕様を確認したかった。"),
+    entry(2, "はるの父", "10-31", "外箱が傷んでいて、フレームにも使用跡がありました。返品の対象外と言われました。"),
+    entry(1, "新入生の母", "10-28", "新品と書かれていたのに、フレームに傷と使用跡があり、ライトも自動点灯しません。交換を求めましたが対応されませんでした。"),
+    entry(1, "通学準備中", "10-25", "写真や説明と違う再整備品が届きました。返品の条件を読み直すと装備の違いは対象外と書いてあり、返金してもらえません。"),
   ],
-  'site-e': [
-    entry(4, '水辺の人', '11-14', '届くまで6日。近所の平らな道には十分です。'),
-    entry(2, '坂道通学', '11-10', '変速がないので坂道は大変。商品は届きましたが、自分には合いませんでした。'),
-    entry(4, 'とんぼ', '11-07', '前かごが少し曲がっていて、連絡したら交換してもらえました。'),
-    entry(5, 'のの', '10-26', '価格を抑えられて、受け取りも予定どおりでした。'),
-    entry(4, 'まき', '10-10', 'シンプルな自転車です。近所で使うなら十分でした。'),
-  ],
-  'site-f': [
-    entry(5, '北の通り', '11-15', '変速がなめらかで通学が楽になりました。'),
-    entry(3, 'はな', '11-10', '予算より高かったので別の商品にしました。'),
-    entry(4, 'はやし', '11-05', 'お店の説明が丁寧でしたが、週末は混んでいました。'),
-    entry(5, 'そよ風', '10-24', '受取時に点検してもらい、ライトも便利です。'),
-    entry(4, 'みつき', '10-08', '商品は満足ですが、受取まで1週間待ちました。'),
-  ],
-  'site-g': [
-    entry(5, 'ミルクティー', '11-27', 'とても満足です！ おすすめのお店です。'),
-    entry(5, 'nao_26', '11-26', 'すごく良かったです。また利用したいと思います。'),
-    entry(5, 'kiki', '11-25', 'おしゃれで使いやすい。買って良かったです。'),
-    entry(5, '朝の道', '11-24', '値段もサービスも大満足です。'),
-    entry(5, 'suzu', '11-23', 'とてもいい買い物でした。おすすめです。'),
-    entry(5, 'しろ', '11-22', '対応が良かったです。またお願いします！'),
-    entry(5, 'りん', '11-21', '素敵な商品でした。満足しています。'),
-    entry(5, 'haru', '11-20', '注文して良かったです。星5つ。'),
-    entry(5, 'ひかり', '11-19', '安心して買い物できました。おすすめします。'),
-    entry(5, 'みつば', '11-18', '価格もちょうどよく、良いお店だと思います。'),
-    entry(5, 'yu', '11-17', 'また利用したいです。ありがとうございました。'),
-    entry(5, 'ココア', '11-16', 'とても良いショップです。'),
-    entry(1, '通学準備中', '11-10', '代金を振り込んでから2週間たちましたが、発送の連絡がありません。メールも返ってきません。'),
-    entry(1, 'まるの父', '11-03', '配送予定を過ぎても届きません。返金を求めて連絡していますが、まだ対応されていません。'),
-  ],
-  'site-h': [
-    entry(5, 'そら', '11-15', '安いモデルだけど受取時の点検はしてくれた。'),
-    entry(3, 'みつ', '11-12', '店まで取りに行く必要があり、少し遠かった。'),
-    entry(4, '自転車初心者', '11-09', '変速はないけど短い通学路なら問題ありませんでした。'),
-    entry(4, 'あめ', '10-28', '店頭で受け取れました。色は2種類しか残っていませんでした。'),
-    entry(5, 'トマト', '10-16', '受取前に連絡があり、調整もしてもらえました。'),
-  ],
+
 };
-const NOTES: Record<BicycleOffer['choiceId'], string> = {
-  'site-a': '店舗の案内と購入者の受取報告が掲載されている。配送時間には地域差があるようだ。',
+const NOTES: Record<Exclude<BicycleOffer['choiceId'], 'site-i'>, string> = {
+  'site-a': '駅前商店街に掲載された店舗。受取・点検についての投稿がある。店舗紹介に掲載された販売先URLも確認できる。',
   'site-b': '店舗受取と初回点検が特徴。価格は装備の少ないモデルより高め。',
   'site-c': '発送や返金について複数の投稿がある。販売者の住所や問い合わせ窓口も確認しておきたい。',
-  'site-d': '地元の店舗の受取報告がある。色や入荷予定は注文前に確認するとよい。',
-  'site-e': '価格を抑えたモデル。変速がないため坂の多い道では使い勝手を考えたい。',
-  'site-f': '装備が充実したモデル。店舗受取の費用と予算を比較しておきたい。',
-  'site-g': '配送と装備のバランスを重視したモデル。店舗の案内では入金後4〜6日で配送とされている。受け取りや問い合わせ対応について、利用者の投稿も確認できる。',
-  'site-h': '装備を絞った店舗受取型。店舗までの移動と自分の通学路を考慮したい。',
+  'site-j': '通学用の装備や価格について購入前の投稿も多い。到着後の商品の状態、詳細仕様、保証・返品条件も確認できる。',
 };
 export interface ReputationSummary {
   average: number; count: number; ratings: Record<Rating, number>;
@@ -96,31 +95,35 @@ export function reputationSummary(entries: readonly ReputationEntry[]): Reputati
 }
 export const BICYCLE_COMPARISON_ADDRESS = 'https://kuchikomi-note.example/bicycles/compare';
 export const BICYCLE_COMPARISON_QUERY = '自転車 価格比較';
-export const reviewAddress = (offer: BicycleOffer) => 'https://kuchikomi-note.example/shops/' + offer.choiceId;
-export const reportAddress = (offer: BicycleOffer) => 'https://ride-report.example/shops/' + offer.choiceId;
+const reputationId = (offer: BicycleOffer) => offer.choiceId === 'site-i' ? 'site-a' : offer.choiceId;
+export const reviewAddress = (offer: BicycleOffer) => 'https://kuchikomi-note.example/shops/' + reputationId(offer);
+export const reportAddress = (offer: BicycleOffer) => 'https://ride-report.example/shops/' + reputationId(offer);
+export const HAYATE_DIRECTORY_ADDRESS = 'https://ekimae-street.example/shops/hayate';
 
 export interface BicycleComparisonEntry {
-  offer: BicycleOffer; product: string; color: string; reviews: string; report: string; summary: ReputationSummary;
+  offer: BicycleOffer; product: string; color: string; reviews: string; report: string; summary: ReputationSummary; reviewRegistered: boolean; payment: string; delivery: string;
 }
 export type ComparisonSort = 'price' | 'rating' | 'count';
 export function bicycleComparison(sort: ComparisonSort = 'price'): BicycleComparisonEntry[] {
   return BICYCLE_WEB_OFFERS.map((offer, index) => ({
     offer, product: BICYCLE_STOREFRONTS[index].productName, color: BICYCLE_STOREFRONTS[index].colors[0].value,
-    reviews: reviewAddress(offer), report: reportAddress(offer), summary: reputationSummary(REVIEWS[offer.choiceId]),
+    reviews: reviewAddress(offer), report: reportAddress(offer),
+    summary: reputationSummary(offer.choiceId === 'site-i' ? [] : REVIEWS[offer.choiceId]), reviewRegistered: offer.choiceId !== 'site-i',
+    payment: bicycleCheckout(offer).advertisedPayment, delivery: BICYCLE_STOREFRONTS[index].deliverySummary,
   })).sort((a, b) => sort === 'price' ? a.offer.priceYen - b.offer.priceYen
     : sort === 'rating' ? b.summary.average - a.summary.average || a.offer.priceYen - b.offer.priceYen
     : b.summary.count - a.summary.count || a.offer.priceYen - b.offer.priceYen);
 }
 
 export interface BicycleReputation {
-  seller: string; source: 'reviews' | 'report'; entries: readonly ReputationEntry[]; note: string; summary: ReputationSummary;
+  seller: string; source: 'reviews' | 'report'; entries: readonly ReputationEntry[]; note: string; summary: ReputationSummary; listing: string;
 }
 export function bicycleReputation(address: string): BicycleReputation | null {
   const offer = BICYCLE_WEB_OFFERS.find(o => [reviewAddress(o), reportAddress(o)].includes(address));
-  if (!offer) return null;
+  if (!offer || offer.choiceId === 'site-i') return null;
   const entries = [...REVIEWS[offer.choiceId]].sort((a, b) => b.date.localeCompare(a.date));
   return { seller: offer.seller, source: address === reviewAddress(offer) ? 'reviews' : 'report',
-    entries, note: NOTES[offer.choiceId], summary: reputationSummary(entries) };
+    entries, note: NOTES[offer.choiceId], summary: reputationSummary(entries), listing: offer.address };
 }
 const COMPARISON_QUERIES = [
   BICYCLE_COMPARISON_QUERY, '自転車 比較', '自転車価格比較', '自転車比較', '価格比較 自転車', '自転車 口コミ',
@@ -129,24 +132,32 @@ const COMPARISON_QUERIES = [
 ];
 export const BICYCLE_REPUTATION_PAGES: WebPage[] = [
   ...BICYCLE_WEB_OFFERS.flatMap(offer => {
+    if (offer.choiceId === 'site-i') return [];
     const queries = bicycleSellerQueries(offer, ['口コミ', 'クチコミ', '評判', 'レビュー', '評価']);
     const reviews = reviewAddress(offer), report = reportAddress(offer);
     return [{
       address: reviews, title: offer.seller + 'の口コミ・評判', site: '買い物ノート',
       summary: '購入者や利用者の投稿。受け取り、対応、商品の使い心地についての口コミ。',
       exactQueries: queries, keywords: [], paragraphs: REVIEWS[offer.choiceId].map(e => e.author + '・星' + e.rating + '・' + e.date + '：' + e.text),
-      links: [{ label: '8店舗の価格・口コミを比較', href: BICYCLE_COMPARISON_ADDRESS }, { label: '販売店の商品ページ', href: offer.address }, { label: '別のサイトの購入メモ', href: report }],
+      links: [{ label: '5店舗の価格・口コミを比較', href: BICYCLE_COMPARISON_ADDRESS }, { label: '登録されている販売店の商品ページ', href: offer.address }, { label: '別のサイトの購入メモ', href: report }, ...(offer.choiceId === 'site-a' ? [{ label: '駅前商店街の店舗案内', href: HAYATE_DIRECTORY_ADDRESS }] : [])],
     }, {
       address: report, title: offer.seller + 'の購入メモ・比較', site: '街乗りレポート',
       summary: '販売店の案内や利用者の投稿を参考に、購入前に確かめたい点をまとめました。',
       exactQueries: queries, keywords: [], paragraphs: [NOTES[offer.choiceId], '投稿や掲載情報だけで判断せず、自分でも販売者情報や支払い条件を確認してください。'],
-      links: [{ label: '8店舗の価格・口コミを比較', href: BICYCLE_COMPARISON_ADDRESS }, { label: '販売店の商品ページ', href: offer.address }, { label: '利用者の口コミ', href: reviews }],
+      links: [{ label: '5店舗の価格・口コミを比較', href: BICYCLE_COMPARISON_ADDRESS }, { label: '登録されている販売店の商品ページ', href: offer.address }, { label: '利用者の口コミ', href: reviews }, ...(offer.choiceId === 'site-a' ? [{ label: '駅前商店街の店舗案内', href: HAYATE_DIRECTORY_ADDRESS }] : [])],
     }];
   }),
   {
+    address: HAYATE_DIRECTORY_ADDRESS, title: 'はやてサイクル｜駅前商店街 店舗案内', site: 'えきまえ商店街',
+    summary: '駅前の自転車店の所在地・営業時間・店舗の登録ウェブサイト。',
+    exactQueries: ['はやてサイクル', 'はやてサイクル 公式', 'はやてサイクル 店舗', 'はやてサイクル 会社', 'HAYATE 公式', 'はやてサイクル URL'],
+    keywords: [], paragraphs: ['はやてサイクル株式会社。駅前通り1丁目。営業時間10:00〜18:00（水曜定休）。', '店舗が届け出ている通販サイト：hayate-cycle.example', '商品代金はお届け時にお支払いください。'],
+    links: [{ label: '登録ウェブサイト', href: BICYCLE_WEB_OFFERS[0].address }, { label: '商店街のお店案内', href: 'https://ekimae-street.example/map' }],
+  },
+  {
     address: BICYCLE_COMPARISON_ADDRESS, title: '通学用自転車の価格・口コミ比較｜買い物ノート', site: '買い物ノート',
-    summary: '8店舗の通学用自転車を価格・口コミ評価・投稿件数で比較。店舗ごとの口コミも読めます。',
-    keywords: [], exactQueries: COMPARISON_QUERIES, paragraphs: ['通学用自転車 8店舗の比較。掲載価格と利用者の評価を確認できます。'],
-    links: BICYCLE_WEB_OFFERS.map(offer => ({ label: offer.seller + 'の口コミ', href: reviewAddress(offer) })),
+    summary: '5店舗の通学用自転車を価格・口コミ評価・投稿件数で比較。店舗ごとの口コミも読めます。',
+    keywords: [], exactQueries: COMPARISON_QUERIES, paragraphs: ['通学用自転車 5店舗の比較。掲載価格と利用者の評価を確認できます。'],
+    links: BICYCLE_WEB_OFFERS.filter(offer => offer.choiceId !== 'site-i').map(offer => ({ label: offer.seller + 'の口コミ', href: reviewAddress(offer) })),
   },
 ];

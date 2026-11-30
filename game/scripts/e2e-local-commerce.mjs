@@ -65,7 +65,7 @@ try {
     await page.locator('.phone-web-input').fill('自転車');
     await page.locator('.phone-web-input').press('Enter');
     await page.locator('[data-web-result]').first().waitFor();
-    assert.equal(await page.locator('[data-web-result]').count(), 8);
+    assert.equal(await page.locator('[data-web-result]').count(), 5);
     await shot(page, `${name}-bicycle-results`);
     await click('[data-web-result="https://machikado-bike.example/bicycle"]');
     assert.equal(await page.locator('.phone-web-order-start').isDisabled(), true);

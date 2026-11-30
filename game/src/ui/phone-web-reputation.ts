@@ -33,7 +33,7 @@ function comparison(open: (href: string) => void): HTMLElement {
   const controls = el('div', 'bike-comparison-sort');
   controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', '並び替え');
   const list = el('div', 'bike-comparison-list');
-  const count = el('p', 'bike-comparison-count', '8店舗の商品');
+  const count = el('p', 'bike-comparison-count', '5サイトの商品');
   let sort: ComparisonSort = 'price';
   function render() {
     controls.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.sort === sort)));
@@ -44,9 +44,13 @@ function comparison(open: (href: string) => void): HTMLElement {
       const image = el('div', 'bike-comparison-image'); image.append(bicycleProductArt(row.color, 'side'));
       const details = el('div', 'bike-comparison-details');
       details.append(el('h2', 'bike-comparison-product', row.product), el('p', 'bike-comparison-seller', row.offer.seller),
-        el('strong', 'bike-comparison-price', yen(row.offer.priceYen)), score(row.summary));
+        el('p', 'bike-comparison-domain', new URL(row.offer.address).hostname),
+        el('strong', 'bike-comparison-price', yen(row.offer.priceYen)),
+        row.reviewRegistered ? score(row.summary) : el('span', 'bike-rating-count', 'このURLの口コミ：未掲載'),
+        el('p', 'bike-comparison-conditions', row.payment),
+        el('p', 'bike-comparison-conditions', row.delivery));
       const actions = el('div', 'bike-comparison-actions');
-      actions.append(link('口コミを見る', row.reviews, open), link('販売店へ', row.offer.address, open));
+      actions.append(link(row.reviewRegistered ? '口コミを見る' : '店名の口コミを調べる', row.reviews, open), link('販売店へ', row.offer.address, open));
       details.append(actions);
       card.append(image, details); list.append(card);
     }
@@ -68,6 +72,7 @@ export function renderBicycleReputation(page: WebPage, open: (href: string) => v
   root.append(header(data.source === 'reviews' ? '買い物ノート' : '街乗りレポート', data.source === 'reviews' ? 'みんなの購入体験' : '暮らしの買い物メモ'),
     link('‹ 価格・口コミ比較 一覧へ', BICYCLE_COMPARISON_ADDRESS, open, 'bike-comparison-back'),
     el('h1', 'phone-web-title', page.title),
+    el('p', 'bike-reputation-listing', '登録販売先：' + new URL(data.listing).hostname),
     el('p', 'bike-reputation-disclaimer', data.source === 'reviews' ? '利用者の投稿です。内容は個人の感想であり、事実を保証するものではありません。' : '掲載情報をもとにした比較メモ。購入前には最新の案内をご確認ください。'));
   if (data.source === 'reviews') {
     const overview = el('section', 'bike-rating-overview');

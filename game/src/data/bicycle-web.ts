@@ -6,23 +6,17 @@ export const BICYCLE_WEB_OFFERS = [
   { choiceId: 'site-a', address: 'https://hayate-cycle.example/bicycle', seller: 'はやてサイクル', priceYen: STORY_BIKE.fairPriceYen, fulfillment: 'delivered' },
   { choiceId: 'site-b', address: 'https://machikado-bike.example/bicycle', seller: 'まちかどバイク', priceYen: 24_800, fulfillment: 'delivered' },
   { choiceId: STORY_BIKE.fakeChoiceId, address: 'https://super-cycle-sale.example/bicycle', seller: 'CYCLE SELECT', priceYen: STORY_BIKE.fakePriceYen, fulfillment: 'missing' },
-  { choiceId: 'site-d', address: 'https://midori-wheel.example/bicycle', seller: 'みどり輪店', priceYen: 18_800, fulfillment: 'delivered' },
-  { choiceId: 'site-e', address: 'https://riverside-cycle.example/bicycle', seller: 'リバーサイド自転車', priceYen: 16_900, fulfillment: 'delivered' },
-  { choiceId: 'site-f', address: 'https://north-pedal.example/bicycle', seller: 'NORTH PEDAL', priceYen: 21_800, fulfillment: 'delivered' },
-  { choiceId: 'site-g', address: 'https://mainichi-cycle.example/bicycle', seller: 'まいにちサイクル', priceYen: 19_500, fulfillment: 'missing' },
-  { choiceId: 'site-h', address: 'https://sora-bike.example/bicycle', seller: 'SORA BIKE', priceYen: 15_800, fulfillment: 'delivered' },
+  { choiceId: 'site-j', address: 'https://mainichi-cycle.example/bicycle', seller: 'まいにちサイクル', priceYen: 19_900, fulfillment: 'misdescribed' },
+  { choiceId: 'site-i', address: 'https://hayate-outlet.example/bicycle', seller: 'はやてサイクル', priceYen: 16_900, fulfillment: 'impersonation' },
 ] as const;
 
 export type BicycleOffer = typeof BICYCLE_WEB_OFFERS[number];
 const SELLER_ALIASES: Record<BicycleOffer['choiceId'], readonly string[]> = {
-  'site-a': ['HAYATE', 'はやて', 'ハヤテサイクル'],
+  'site-a': ['HAYATE', 'はやて', 'ハヤテサイクル', 'hayate-cycle.example'],
   'site-b': ['まちかど', '街角バイク'],
   'site-c': ['CYCLESELECT', 'サイクルセレクト', 'セレクトコマース'],
-  'site-d': ['MIDORI RIDE', 'みどり輪店', 'みどり'],
-  'site-e': ['RIVERSIDE', 'リバーサイド', 'リバーサイドサイクル'],
-  'site-f': ['NORTHPEDAL', 'ノースペダル'],
-  'site-g': ['MAINICHI', 'まいにち', '毎日サイクル'],
-  'site-h': ['SORABIKE', 'ソラバイク', 'そらバイク'],
+  'site-j': ['MAINICHI', 'まいにち', '毎日サイクル'],
+  'site-i': ['HAYATE', 'はやて', 'ハヤテサイクル', 'hayate-outlet.example'],
 };
 export function bicycleSellerNames(offer: BicycleOffer): string[] {
   return [...new Set([offer.seller, offer.seller.replaceAll(' ', ''), ...SELLER_ALIASES[offer.choiceId]])];
@@ -34,7 +28,7 @@ export function bicycleSellerQueries(offer: BicycleOffer, words: readonly string
 }
 
 /**
- * Words that find the eight bicycle shops in the in-game phone search (review proposal, not final).
+ * Words that find the five bicycle shops in the in-game phone search (review proposal, not final).
  * The mother tells the player to search "自転車". The whole query must match one of these; katakana,
  * full-width characters, letter case and spacing are normalized by the search itself.
  */
@@ -43,7 +37,7 @@ export const BICYCLE_SEARCH_QUERIES: readonly string[] = ['自転車', 'じて�
 export const BICYCLE_SEARCH_HINT = BICYCLE_SEARCH_QUERIES[0];
 
 export interface BicycleStorefront {
-  theme: 'hayate' | 'machikado' | 'select' | 'midori' | 'riverside' | 'north' | 'mainichi' | 'sora';
+  theme: 'hayate' | 'machikado' | 'select' | 'mainichi';
   brand: string;
   brandCaption: string;
   mark?: string;
@@ -61,28 +55,10 @@ export interface BicycleStorefront {
   delivery: readonly (readonly [string, string])[];
 }
 
-type ExtraStore = {
-  theme: BicycleStorefront['theme']; brand: string; mark: string; product: string; catchline: string;
-  description: string; color: string; address: string; seller: string; payment: string;
-  arrival: string; returns: string; light: string; gears: string; pickup?: boolean; host: string;
-};
-function extraStore(d: ExtraStore): BicycleStorefront {
-  return {
-    theme: d.theme, brand: d.brand, mark: d.mark, pickup: d.pickup,
-    brandCaption: 'CITY CYCLE & DAILY LIFE', campaign: d.pickup ? '店頭で試着・受け取りできます。' : '通学用モデルを全国へお届け。',
-    collection: 'CITY BIKE / 26 INCH', productName: d.product, catchline: d.catchline,
-    description: d.description, colors: [{ name: '標準カラー', value: d.color }, { name: 'アイボリー', value: '#e1d9c6' }, { name: 'ネイビー', value: '#394b64' }],
-    benefits: [d.pickup ? '店舗受け取り' : '送料込み', d.light, d.gears],
-    deliverySummary: d.arrival,
-    specs: [['タイヤサイズ', '26インチ'], ['目安の身長', '145cm〜'], ['変速', d.gears], ['ライト', d.light], ['重量', '約18kg'], ['付属品', '前かご・リング錠・泥よけ']],
-    company: [['販売事業者', d.seller], ['運営責任者', '店舗運営担当'], ['所在地', d.address], ['お問い合わせ', '店舗窓口・support@' + d.host], ['受付時間', '10:00〜18:00'], ['販売価格', '商品ページの税込価格']],
-    delivery: [['お支払い', d.payment], ['送料・手数料', d.pickup ? '店頭受取は無料。' : '送料込み。'], ['発送・受取の目安', d.arrival], ['お届けの状態', '点検・整備済み。'], ['返品・交換', d.returns], ['お問い合わせ', '販売店へご相談ください。']],
-  };
-}
-export const BICYCLE_STOREFRONTS: readonly BicycleStorefront[] = [
+const STOREFRONTS: readonly BicycleStorefront[] = [
   {
     theme: 'hayate', brand: 'HAYATE', brandCaption: 'CYCLE & EVERYDAY',
-    campaign: '組立・点検を済ませて、ご自宅まで。', collection: 'DAILY CITY / 26 INCH',
+    campaign: '通学応援セール・通常21,800円 → 19,800円', collection: 'DAILY CITY / 26 INCH',
     productName: 'デイパス 26', catchline: '毎日の道が、少し楽しみになる。',
     description: '教科書を入れたバッグも、帰り道の買い物も。大きめの前かごと、またぎやすいフレームを備えた街乗りの一台。',
     colors: [{ name: 'フォレストグリーン', value: '#386a60' }, { name: 'アイボリー', value: '#d9cdb6' }, { name: 'チャコール', value: '#4b5359' }],
@@ -116,22 +92,38 @@ export const BICYCLE_STOREFRONTS: readonly BicycleStorefront[] = [
     company: [['販売事業者', 'セレクトコマース'], ['運営責任者', 'オンライン販売センター'], ['所在地', '倉庫移転中につき掲載を調整しています。'], ['お問い合わせ', 'support@super-cycle-sale.example'], ['電話窓口', '現在メールのみで受け付けています。'], ['振込先の名義', '個人名義の口座をご注文後にメールでご案内します。']],
     delivery: [['お支払い', '銀行振込。注文後のメールに記載する口座へお支払いください。'], ['送料・手数料', '送料込み。振込手数料はお客様のご負担となります。'], ['発送の目安', '入金確認後に順次発送。配送日の指定はできません。'], ['お届けの状態', '組立済みでお届けする予定です。'], ['返品・交換', '特別価格のため、理由を問わず返品・返金を承っておりません。'], ['お問い合わせ', 'メールにて順次回答します。返信日数は指定できません。']],
   },
-  extraStore({ theme: 'midori', host: 'midori-wheel.example', brand: 'MIDORI RIDE', mark: '緑', product: 'グリーンロード 26', catchline: '毎日の通学に、ちょうどいい。',
-    description: '大きめのかごとシンプルなフレーム。お店で受け取り、サドルの高さを調整できます。', color: '#568049',
-    seller: 'みどり輪店', address: '本町 緑通り3丁目（ゲーム内）', payment: '店頭で受取時に現金払い。', arrival: '在庫確認後、3〜4日で店頭受取。', returns: '初期不良は受取後7日以内。', light: 'LEDライト', gears: '外装6段', pickup: true }),
-  extraStore({ theme: 'riverside', host: 'riverside-cycle.example', brand: 'RIVERSIDE', mark: 'R', product: 'リバー 26', catchline: '川沿いの道も、軽やかに。',
-    description: '平坦な街の通学に向いた、変速なしのシンプルな自転車。', color: '#507eaa',
-    seller: 'リバーサイド自転車', address: '隣町 川岸通り2丁目（ゲーム内）', payment: '代金引換。受取時に支払い。', arrival: '5〜7日でご自宅へ配送。', returns: '初期不良は到着後7日以内に連絡。', light: 'ダイナモライト', gears: '変速なし' }),
-  extraStore({ theme: 'north', host: 'north-pedal.example', brand: 'NORTH PEDAL', mark: 'NP', product: 'ノースシティ 26', catchline: '長く乗れる、安心の装備。',
-    description: '内装3段変速とオートライトを装備。通学と休日のサイクリングに。', color: '#344f72',
-    seller: 'ノースペダル販売', address: '隣町 北通り5丁目（ゲーム内）', payment: '店頭で受取時に支払い。', arrival: '1週間以内に店頭で受け取り。', returns: '初期不良は受取後14日以内。', light: 'LEDオートライト', gears: '内装3段', pickup: true }),
-  extraStore({ theme: 'mainichi', host: 'mainichi-cycle.example', brand: 'まいにち', mark: '毎', product: 'デイリー 26', catchline: '暮らしに馴染む、一台。',
-    description: '低床フレームで乗り降りしやすく、通学バッグが入る前かご付き。', color: '#bd8c70',
-    seller: 'まいにちサイクル', address: '本町 南商店街4丁目（ゲーム内）', payment: '銀行振込。注文確認後に案内する販売事業者名義の口座へお支払いください。', arrival: '入金確認・点検後、4〜6日でお届け。', returns: '初期不良は到着後7日以内。', light: 'LEDライト', gears: '外装6段' }),
-  extraStore({ theme: 'sora', host: 'sora-bike.example', brand: 'SORA BIKE', mark: 'S', product: 'そらシティ 26', catchline: '身近な移動を、気軽に。',
-    description: '装備を絞った入門モデル。変速機はありませんが、普段の通学に使えます。', color: '#95a7bd',
-    seller: 'ソラバイク販売', address: '隣町 東通り1丁目（ゲーム内）', payment: '店頭で受取時に現金払い。', arrival: '2〜5日で店頭受取。', returns: '初期不良は受取後7日以内。', light: 'ダイナモライト', gears: '変速なし', pickup: true }),
+  {
+    theme: 'mainichi', brand: 'まいにち', brandCaption: 'CITY CYCLE & DAILY LIFE', mark: '毎',
+    campaign: '通学応援・送料込みのおすすめモデル', collection: 'DAILY CITY / 26 INCH',
+    productName: 'デイリー 26', catchline: '暮らしに馴染む、一台。',
+    description: '新品の通学用シティサイクル。オートライトと外装6段変速を備え、毎日の通学に。低床フレームで乗り降りも快適です。',
+    colors: [{ name: 'テラコッタ', value: '#bd8c70' }, { name: 'アイボリー', value: '#e1d9c6' }, { name: 'ネイビー', value: '#394b64' }],
+    benefits: ['新品', '送料込み', 'LEDオートライト'],
+    deliverySummary: '点検後、4〜6日でお届け。',
+    specs: [['タイヤサイズ', '26インチ'], ['目安の身長', '145cm〜'], ['変速', '外装6段'], ['ライト', 'ライトの方式は入荷時期により異なります'], ['重量', '約18kg'], ['付属品', '前かご・リング錠・泥よけ'], ['商品状態', '再整備済みの車体を含む場合があります']],
+    company: [['販売事業者', 'まいにちサイクル'], ['運営責任者', '店舗運営担当'], ['所在地', '本町 南商店街4丁目（ゲーム内）'], ['お問い合わせ', 'support@mainichi-cycle.example'], ['受付時間', '10:00〜18:00'], ['販売価格', '商品ページの税込価格']],
+    delivery: [['お支払い', '代金引換。'], ['送料・手数料', '送料込み。'], ['発送の目安', '点検後、4〜6日でお届け。'], ['お届けの状態', '整備済み。個体により外観・装備が異なる場合があります。'], ['返品・交換', 'お届け後7日以内。外観の使用跡・装備の違いは交換対象外。'], ['保証', '商品状態と装備の違いは保証対象外。']],
+  },
 ];
+
+export const BICYCLE_STOREFRONTS: readonly BicycleStorefront[] = [
+  ...STOREFRONTS,
+  {
+    ...STOREFRONTS[0],
+    campaign: 'アウトレット対象モデル・送料込み',
+    company: [...STOREFRONTS[0].company.filter(([label]) => label !== 'お問い合わせ'), ['お問い合わせ', 'オンライン窓口（ゲーム内）']],
+    delivery: STOREFRONTS[0].delivery,
+  },
+];
+
+/** Informational simulation only. No collection of personal information or actual payment. */
+export function bicycleCheckout(offer: BicycleOffer): { advertisedPayment: string; payment: string } {
+  const advertisedPayment = BICYCLE_STOREFRONTS[BICYCLE_WEB_OFFERS.indexOf(offer)].delivery.find(([label]) => label === 'お支払い')?.[1] ?? '';
+  const payment = offer.fulfillment === 'impersonation'
+    ? '前払い（注文確定後の案内を確認）'
+    : advertisedPayment;
+  return { advertisedPayment, payment };
+}
 
 export function bicycleStorefront(address: string): { offer: typeof BICYCLE_WEB_OFFERS[number]; profile: BicycleStorefront; section: 'product' | 'company' | 'delivery' } | null {
   const index = BICYCLE_WEB_OFFERS.findIndex(offer => [offer.address, new URL('/company', offer.address).href, new URL('/delivery', offer.address).href].includes(address));

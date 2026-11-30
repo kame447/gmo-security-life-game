@@ -1,4 +1,4 @@
-import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
+import { BICYCLE_WEB_OFFERS, bicycleCheckout } from '../data/bicycle-web';
 import type { WebCommercePort } from '../phone/web/commerce';
 import { STORY_BIKE, STORY_ERRANDS } from '../story/config';
 import type { SpawnPoint } from '../core/types';
@@ -13,7 +13,7 @@ export function bicycleCommerce(story: StoryDirector | undefined, onOrdered: (la
       const ready = story?.canOrderBicycle ?? false;
       const withinBudget = offer.priceYen <= STORY_BIKE.budgetYen;
       return { product: '通学用シティサイクル', seller: offer.seller, priceYen: offer.priceYen,
-        budgetYen: STORY_BIKE.budgetYen, available: ready && withinBudget,
+        budgetYen: STORY_BIKE.budgetYen, paymentMethod: bicycleCheckout(offer).payment, available: ready && withinBudget,
         message: story?.save().bikeChoice ? '自転車は注文済みです。スマホを閉じて続きを進めよう。'
           : !ready ? 'お使いを終えたら、家のお母さんに相談しよう。'
             : !withinBudget ? 'お母さんからの予算を超えています。ほかのお店も確かめよう。'

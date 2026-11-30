@@ -39,7 +39,9 @@ export function renderWebOrder(quote: WebOrderQuote, purchase: () => WebOrderRes
         else { showStart(); panel.querySelector('button')?.focus(); }
       });
       cancel.addEventListener('click', () => { showStart(); panel.querySelector('button')?.focus(); });
-      panel.replaceChildren(description, confirm, cancel);
+      const method = make('p', 'phone-web-order-method', quote.paymentMethod ? 'お支払い方法：' + quote.paymentMethod : '');
+      const simulation = make('p', 'phone-web-order-simulation', 'ゲーム内の注文です。実際の個人情報や支払い情報は送信しません。');
+      panel.replaceChildren(description, ...(quote.paymentMethod ? [method] : []), simulation, confirm, cancel);
       cancel.focus({ preventScroll: true });
     });
     panel.replaceChildren(order);

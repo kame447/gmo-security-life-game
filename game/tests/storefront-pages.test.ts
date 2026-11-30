@@ -4,11 +4,11 @@ import { WEB_PROTOTYPE } from '../src/data/web-prototype';
 import { WebModel, searchPages } from '../src/phone/web/model';
 
 describe('local storefront navigation and purchase information', () => {
-  it('keeps the three existing identities and adds five offers, with no purchase route on an information page', () => {
+  it('keeps the three existing identities and adds two offers, with no purchase route on an information page', () => {
     expect(BICYCLE_WEB_OFFERS.slice(0, 3).map(offer => offer.priceYen)).toEqual([19800, 24800, 12800]);
     expect(BICYCLE_WEB_OFFERS.slice(0, 3).map(offer => offer.choiceId)).toEqual(['site-a', 'site-b', 'site-c']);
-    expect(BICYCLE_WEB_OFFERS).toHaveLength(8);
-    expect(new Set(BICYCLE_WEB_OFFERS.map(offer => offer.choiceId)).size).toBe(8);
+    expect(BICYCLE_WEB_OFFERS).toHaveLength(5);
+    expect(new Set(BICYCLE_WEB_OFFERS.map(offer => offer.choiceId)).size).toBe(5);
     for (const offer of BICYCLE_WEB_OFFERS) {
       expect(bicycleStorefront(offer.address)?.section).toBe('product');
       expect(bicycleStorefront(new URL('/company', offer.address).href)?.section).toBe('company');
@@ -20,8 +20,8 @@ describe('local storefront navigation and purchase information', () => {
   });
 
   it('exposes readable seller, payment, delivery and returns information for every candidate', () => {
-    expect(BICYCLE_STOREFRONTS).toHaveLength(8);
-    expect(new Set(BICYCLE_STOREFRONTS.map(profile => profile.theme)).size).toBe(8);
+    expect(BICYCLE_STOREFRONTS).toHaveLength(5);
+    expect(new Set(BICYCLE_STOREFRONTS.map(profile => profile.theme)).size).toBe(4);
     for (const profile of BICYCLE_STOREFRONTS) {
       expect(profile.company.map(row => row[0])).toContain('販売事業者');
       expect(profile.company.map(row => row[0])).toContain('所在地');
@@ -38,7 +38,7 @@ describe('local storefront navigation and purchase information', () => {
     expect(productText).not.toMatch(/偽サイト|詐欺サイト|正解|安全なサイト|危険なサイト/);
   });
 
-  it('keeps search focused on the eight candidate products and every internal link reachable', () => {
+  it('keeps search focused on the five candidate products and every internal link reachable', () => {
     expect(searchPages(WEB_PROTOTYPE.pages, '自転車').map(page => page.address)).toEqual(BICYCLE_WEB_OFFERS.map(offer => offer.address));
     const pages = new Set(WEB_PROTOTYPE.pages.map(page => page.address));
     for (const page of WEB_PROTOTYPE.pages) for (const item of page.links) {

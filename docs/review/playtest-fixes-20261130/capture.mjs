@@ -55,7 +55,7 @@ const steps = {
     await search('自転車');
     await page.locator('[data-web-result]').first().waitFor();
     const count = await page.locator('[data-web-result]').count();
-    if (count !== 8) throw new Error(`bicycle search returned ${count} results`);
+    if (count !== 5) throw new Error(`bicycle search returned ${count} results`);
     await page.waitForTimeout(200);
   },
 };

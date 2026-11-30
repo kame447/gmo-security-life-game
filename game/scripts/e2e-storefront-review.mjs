@@ -44,8 +44,8 @@ try {
     await page.locator('.phone-web-input').fill('自転車');
     await page.locator('.phone-web-input').press('Enter');
     await page.locator('[data-web-result]').first().waitFor();
-    assert.equal(await page.locator('[data-web-result]').count(), 8);
-    pass(`${name}: the mother's search word finds the eight shops`);
+    assert.equal(await page.locator('[data-web-result]').count(), 5);
+    pass(`${name}: the mother's search word finds the five sites`);
     for (const shop of shops) {
       const address = `https://${shop.host}/bicycle`, company = `https://${shop.host}/company`, delivery = `https://${shop.host}/delivery`;
       await click(`[data-web-result="${address}"]`);
@@ -95,7 +95,7 @@ try {
       assert.deepEqual(await page.evaluate(() => window.__slg.game.assets.snapshot()), assets);
       assert.equal(await page.evaluate(() => window.__slgStory.save().bikeChoice), null);
       await click('#phone-back');
-      assert.equal(await page.locator('[data-web-result]').count(), 8);
+      assert.equal(await page.locator('[data-web-result]').count(), 5);
       pass(`${name}/${shop.theme}: guides, seller, cancellation and return to the results keep the order unchanged`);
     }
     await click('#phone-home');

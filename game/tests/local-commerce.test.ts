@@ -109,11 +109,11 @@ describe('bicycle orders in the phone', () => {
     const t = setup(), expected = offer.priceYen <= STORY_BIKE.budgetYen;
     expect(t.commerce.quote(offer.address)?.available).toBe(expected);
     expect(t.commerce.purchase(offer.address).ok).toBe(expected);
-    expect(t.assets.moneyYen).toBe(40 + (expected && offer.fulfillment !== 'missing' ? STORY_BIKE.budgetYen - offer.priceYen : 0));
+    expect(t.assets.moneyYen).toBe(40 + (expected && offer.fulfillment === 'delivered' ? STORY_BIKE.budgetYen - offer.priceYen : 0));
     expect(t.story.save().bikeChoice).toBe(expected ? offer.choiceId : null);
     if (expected) {
       expect(t.commerce.purchase(offer.address).ok).toBe(false);
-      expect(t.story.evaluate().judgments[offer.fulfillment === 'missing' ? 'risky' : 'safe']).toBe(1);
+      expect(t.story.evaluate().judgments[offer.fulfillment !== 'delivered' ? 'risky' : 'safe']).toBe(1);
       for (let n = 0; n < 10; n++) t.story.tick(0, true);
       expect(t.story.canRide).toBe(true);
     }

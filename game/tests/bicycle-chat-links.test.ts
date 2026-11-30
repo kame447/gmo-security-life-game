@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BICYCLE_SEARCH_HINT, BICYCLE_SEARCH_QUERIES, BICYCLE_WEB_OFFERS, bicycleSellerNames } from '../src/data/bicycle-web';
+import { reviewAddress, reportAddress, HAYATE_DIRECTORY_ADDRESS } from '../src/data/bicycle-reputation';
 import { CHAT_PROTOTYPE } from '../src/data/chat-prototype';
 import { ChatModel } from '../src/phone/chat/model';
 import { chatWebLinks } from '../src/phone/chat/links';
@@ -36,7 +37,7 @@ describe('searching without sending the mother a chat message', () => {
 });
 
 describe('searching for bicycle shops in the in-game web', () => {
-  it.each(BICYCLE_SEARCH_QUERIES)('finds exactly the eight shop product pages for 「%s」', query => {
+  it.each(BICYCLE_SEARCH_QUERIES)('finds exactly the five site product pages for 「%s」', query => {
     expect(searchResults(phone(), query)).toEqual(BIKE_ADDRESSES);
   });
 
@@ -52,19 +53,24 @@ describe('searching for bicycle shops in the in-game web', () => {
       expect(model.webView).toMatchObject({ kind: 'results', results: [] });
     });
 
-  it.each(BICYCLE_WEB_OFFERS)('finds the official store and both reputation sites by $seller and its aliases', offer => {
-    const expected = [
-      'https://kuchikomi-note.example/shops/' + offer.choiceId,
-      'https://ride-report.example/shops/' + offer.choiceId,
-    ];
-    for (const name of bicycleSellerNames(offer)) {
-      const found = searchResults(phone(), name);
-      expect(found).toContain(offer.address);
-      for (const address of expected) expect(found).toContain(address);
-      for (const query of [name + ' 口コミ', name + '評判', name + ' レビュー']) {
-        expect(searchResults(phone(), query)).toEqual(expected);
-      }
+  it.each(BICYCLE_WEB_OFFERS)('finds the listing and relevant reputation records by $seller', offer => {
+    const found = searchResults(phone(), offer.seller);
+    expect(found).toContain(offer.address);
+    expect(found).toContain(reviewAddress(offer));
+    expect(found).toContain(reportAddress(offer));
+    for (const query of [offer.seller + ' 口コミ', offer.seller + '評判', offer.seller + ' レビュー']) {
+      expect(searchResults(phone(), query)).toEqual([reviewAddress(offer), reportAddress(offer)]);
     }
+    for (const alias of bicycleSellerNames(offer)) expect(searchResults(phone(), alias)).toContain(offer.address);
+  });
+
+  it('lets the player find the two same-name pages and the independently registered address', () => {
+    const found = searchResults(phone(), 'はやてサイクル');
+    expect(found).toContain('https://hayate-cycle.example/bicycle');
+    expect(found).toContain('https://hayate-outlet.example/bicycle');
+    expect(found).toContain(HAYATE_DIRECTORY_ADDRESS);
+    expect(searchResults(phone(), 'はやてサイクル 公式')).toContain(HAYATE_DIRECTORY_ADDRESS);
+    expect(searchResults(phone(), 'hayate-outlet.example')).not.toContain(reviewAddress(BICYCLE_WEB_OFFERS[0]));
   });
 
   it('keeps the other sample pages searchable', () => {
