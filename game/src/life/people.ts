@@ -3,6 +3,7 @@ import type { LifePerson, PersonId } from './types';
 /** The same ID follows a person across different maps and stages. */
 export const LIFE_PEOPLE: readonly LifePerson[] = [
   { id: 'family.mother', name: '母' },
+  { id: 'family.father', name: '父' },
   { id: 'school.junior-high.teacher', name: '中学の担任' },
   { id: 'school.junior-high.classmate', name: 'アオイ' },
   { id: 'town.park.friend', name: 'ハル' },
