@@ -1,4 +1,5 @@
 import type { LifeEffect } from '../events/life-events';
+import type { PersonalityId } from './personality';
 
 export const ABILITY_LABELS = {
   study: '学力',
@@ -39,7 +40,9 @@ export type LifeGrowthCondition =
   | { kind: 'check-route'; checkId: string; attempt?: number; routeId: string; succeeded?: boolean };
 
 export type LifeChange =
-  | { kind: 'ability'; ability: AbilityId; delta: number; reason: string }
+  | { kind: 'ability'; ability: AbilityId; delta: number; reason: string;
+      /** Actual signed difference from neutral growth, after rounding and the ability cap. */
+      personality?: { id: PersonalityId; delta: number } }
   | { kind: 'relationship'; personId: PersonId; previousLevel: RelationshipLevel; level: RelationshipLevel;
       memory?: SharedMemory; reason: string };
 
