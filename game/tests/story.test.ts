@@ -13,6 +13,7 @@ import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
+import { UNIV_FATHER } from '../src/story/experience/univ-father';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
@@ -115,29 +116,34 @@ const securityEpisode = new Map<string, string>([
   ...Object.entries(INCIDENT_PARENT),
   ...UNIV_RESPONSE_EPISODES.map(([incident, response]) => [response, incident] as const),
 ]);
+const dailyEpisode = new Map<string, string>([[UNIV_FATHER.notebook, UNIV_FATHER.firstDay]]);
+const sampledDailyExperiences = new Set<string>([UNIV_FATHER.notebook, UNIV_FATHER.firstDay]);
 
 function eventRatioRow(route: string, era: string, events: ReadonlySet<string>) {
   let daily = 0;
   let security = 0;
-  const episodes = new Set<string>();
+  const dailyEpisodes = new Set<string>();
+  const securityEpisodes = new Set<string>();
   for (const eventId of events) {
     const category = eventCategories.get(eventId);
     if (!category) throw new Error('集計対象のイベント定義が見つかりません: ' + eventId);
-    if (category === 'daily') daily++;
-    else {
+    if (category === 'daily') {
+      daily++;
+      dailyEpisodes.add(dailyEpisode.get(eventId) ?? eventId);
+    } else {
       security++;
-      episodes.add(securityEpisode.get(eventId) ?? eventId);
+      securityEpisodes.add(securityEpisode.get(eventId) ?? eventId);
     }
   }
-  const share = (securityCount: number) => daily + securityCount === 0
-    ? '—' : (100 * daily / (daily + securityCount)).toFixed(1) + '%';
+  const share = (dailyCount: number, securityCount: number) => dailyCount + securityCount === 0
+    ? '—' : (100 * dailyCount / (dailyCount + securityCount)).toFixed(1) + '%';
   return {
     集計: route,
     年代: era,
     '出来事（日常:SEC）': daily + ':' + security,
-    '話数（日常:SEC）': daily + ':' + episodes.size,
-    '日常の割合（出来事）': share(security),
-    '日常の割合（話数）': share(episodes.size),
+    '話数（日常:SEC）': dailyEpisodes.size + ':' + securityEpisodes.size,
+    '日常の割合（出来事）': share(daily, security),
+    '日常の割合（話数）': share(dailyEpisodes.size, securityEpisodes.size),
   };
 }
 
@@ -193,8 +199,9 @@ describe('story flow', () => {
       }
       const scenes = STORY_EXPERIENCES.scenes.filter(entry => experienceWindowOpen(entry.at, position, t.life.state) &&
         t.life.meetsConditions(entry.scene.event.id) && !t.life.state.experienced(entry.scene.event.id));
-      // Play required preparation and visit the coffee shop for the optional Wi-Fi decision.
-      const scene = scenes.find(entry => entry.scene.event.id === 'story.univ.free-wifi') ??
+      // Sample the optional family activities and Wi-Fi as well as the required story.
+      const scene = scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
+        scenes.find(entry => entry.scene.event.id === 'story.univ.free-wifi') ??
         scenes.find(entry => entry.mode === 'required') ?? scenes.find(entry => entry.mode === 'preparation');
       passed.add(step.eventId);
       if (scene) {
@@ -209,6 +216,7 @@ describe('story flow', () => {
     uninstall?.();
     expect(t.story.phase, `${t.story.currentStep?.eventId ?? t.story.stage.id}: ${[...passed].join(', ')}`).toBe('finished');
     expect(seen.get('junior-high')).toContain('story.jh.admissions.ticket');
+    expect(seen.get('university')).toContain(UNIV_FATHER.firstDay);
     expect(seen.get('work')).toContain('story.work.usb');
     expect(seen.get('later')).toContain('story.later.reunion');
     expect(seen.get('work')?.has('story.work.invoice-aftermath')).toBe(route === 'risky');
