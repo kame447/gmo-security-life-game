@@ -17,8 +17,8 @@ function put(model:WorldEditorModel,areaId:string,sprite='friend',x=4,y=7){
   const npc={...model.createNpc(sprite,areaId),x,y};model.commit(model.npcCandidate(npc,true));return npc;
 }
 describe('実ワールドに置く人物と保存の境界',()=>{
-  it('通常10種と着席2種を読込時に宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
-    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(12);
+  it('通常11種と着席2種を読込時に宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
+    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(13);
     for(const person of EDITABLE_PEOPLE)expect(model.document.catalogs.sprites).toContain(person.id);
     expect(EDITABLE_PEOPLE.some(person=>person.id==='player')).toBe(false);
     for(const sprite of ['player','unknown-person']){

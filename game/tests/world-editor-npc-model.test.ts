@@ -216,16 +216,16 @@ describe('人物一覧とバッジの派生ロジック（N3）', () => {
     model.commit(model.npcCandidate(placed, true));
     expect(areaNpcs(model.document, HOME_AREA).map(npc => npc.id)).toEqual(docNpcIds(HOME_AREA));
     expect(areaNpcs(model.document, HOME_AREA).map(npc => npc.id)).toContain(placed.id);
-    expect(areaNpcs(model.document, HOME_AREA)).toHaveLength(2);
+    expect(areaNpcs(model.document, HOME_AREA)).toHaveLength(3);
 
     model.removeNpc(placed.id, HOME_AREA);
-    expect(areaNpcs(model.document, HOME_AREA).map(npc => npc.id)).toEqual(['home-mother']);
+    expect(areaNpcs(model.document, HOME_AREA).map(npc => npc.id)).toEqual(['home-father', 'home-mother']);
 
     model.session.undo();
     expect(areaNpcs(model.document, HOME_AREA).map(npc => npc.id)).toEqual(docNpcIds(HOME_AREA));
     expect(areaNpcs(model.document, HOME_AREA).map(npc => npc.id)).toContain(placed.id);
     model.session.redo();
-    expect(areaNpcs(model.document, HOME_AREA).map(npc => npc.id)).toEqual(['home-mother']);
+    expect(areaNpcs(model.document, HOME_AREA).map(npc => npc.id)).toEqual(['home-father', 'home-mother']);
   });
 
   it('もとからいる人・置いた人・店員・イベントありのバッジを返す', () => {
