@@ -1,16 +1,30 @@
+import type { LifeState } from '../../events/life-state';
+import type { LifeCheckDef, LifeCheckResult } from '../../life';
+
 export const JH_ADMISSIONS = {
   orientation: 'story.jh.admissions.orientation',
   application: 'story.jh.admissions.application',
   ticket: 'story.jh.admissions.ticket',
   reception: 'story.jh.admissions.reception',
-  exam: 'story.jh.exam',
+  exam: 'story.jh.admissions.exam',
   schoolChoice: 'story.jh.admissions.enroll',
-  // Keep the exam and new progress markers distinct from the old, dialogue-only career choice.
+  nextOpportunity: 'story.jh.admissions.next-opportunity',
+  retryPractice: 'story.jh.admissions.retry-practice',
+  retryApplication: 'story.jh.admissions.retry-application',
+  retryExam: 'story.jh.admissions.retry-exam',
+  // The old dialogue choices are still evaluated with their original catalogue definitions.
   legacyCareer: 'story.jh.career',
+  legacyExam: 'story.jh.exam',
 } as const;
 
 export const JH_COURSE_GUIDE_ADDRESS = 'https://tonarimachi-hs.example/courses';
+export const JH_APPLICATION_ADDRESS = 'https://tonarimachi-hs.example/admissions';
 export const JH_COURSE_SEARCH = '隣町 高校';
+export const JH_CHECK_ID = 'story.jh.admissions.check';
+export const JH_GUIDE_READ_FLAG = 'jh.admissions.guide-read';
+export const JH_RETRY_PRACTICE_FLAG = 'jh.admissions.retry-practice';
+export const JH_HIGH_SCHOOL_TEACHER_ID = 'school.high-school.teacher';
+
 
 export const JH_ADMISSIONS_NOTICE = {
   from: '中学校 進路指導室', fromAddress: 'career@school.example',
@@ -19,14 +33,7 @@ export const JH_ADMISSIONS_NOTICE = {
   links: [{ label: '隣町高校のコース案内', href: JH_COURSE_GUIDE_ADDRESS }],
 } as const;
 
-export const JH_ADMISSIONS_RESULT_COPY = {
-  admitted: '受験番号があった。入学の案内を開いて、最初の登校日を確かめよう。',
-  secondRound: '結果の欄には番号がなかった。進路指導室から、隣町高校の二次募集で選べるコースの案内が届いた。',
-} as const;
-
 export type JhCourseId = 'academic' | 'technical' | 'applied';
-// IDs match the proposed shared contract in #128.
-export type JhPreparationAbility = 'study' | 'fitness' | 'creativity' | 'communication' | 'living';
 
 export interface JhCourse {
   id: JhCourseId;
@@ -38,9 +45,10 @@ export interface JhCourse {
   commute: string;
   paths: string;
   examFocus: string;
-  abilities: readonly { ability: JhPreparationAbility; weight: 'main' | 'supporting' }[];
+  abilities: NonNullable<LifeCheckDef['abilities']>;
   voices: readonly { name: string; comment: string }[];
   firstDay: {
+    meeting: { x: number; y: number; label: string };
     teacher: string;
     teacherLine: string;
     classmate: string;
@@ -57,7 +65,7 @@ export const JH_COURSES: readonly JhCourse[] = [
     lessons: '国語・数学・理科などを幅広く学び、少人数で一つの題材を調べて発表します。',
     clubs: '文芸部は短編の冊子を制作。吹奏楽部では初心者と経験者が一緒に練習します。',
     event: '探究発表会では、同じ資料を読んだ人たちの結論が違う理由を話し合います。',
-    commute: '本町駅から隣町駅へ。改札を出たら駅前で待ち合わせ、歩道を西へ約7分。',
+    commute: '本町駅から隣町駅へ。西の踏切を渡り、歩道を通って学校まで約7分。',
     paths: '大学で教育や理学を学ぶ、専門学校で編集を学ぶ、事務や販売の仕事に就くなど。',
     examFocus: '文章や資料から根拠を見つけ、自分の考えを説明する力。',
     abilities: [{ ability: 'study', weight: 'main' }, { ability: 'communication', weight: 'supporting' }],
@@ -66,9 +74,10 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '奏・2年', comment: '部活が終わる時間はパートで違うので、帰りは駅で待ち合わせています。' },
     ],
     firstDay: {
+      meeting: { x: 12, y: 36, label: '西の踏切' },
       teacher: '森先生', teacherLine: '普通科の森です。最初の授業では同じ短い記事を読み、どこが気になったか聞き合いましょう。',
-      classmate: '栞', classmateLine: '駅前で会ったよね。昼休みに図書室を見に行かない？ おすすめの棚があるんだ。',
-      clubLine: '文芸部です。文化祭に置く短編集、一人一ページから参加できます。',
+      classmate: '栞', classmateLine: 'おはよう！ 昼休みに図書室を見に行かない？ おすすめの棚があるんだ。',
+      clubLine: '放課後は文芸部が文化祭の短編集を作っています。一人一ページから参加できますよ。',
     },
   },
   {
@@ -77,18 +86,19 @@ export const JH_COURSES: readonly JhCourse[] = [
     lessons: 'プログラミングとデザインを学び、班で町の案内図や小さなアプリを作ります。',
     clubs: 'ものづくり部は小型ロボットを制作。写真部は他のコースの生徒と合同です。',
     event: '試作品の公開日には来場者に操作してもらい、次に直すところを記録します。',
-    commute: '本町駅から隣町駅へ。駅前の歩道を通り、学校前の案内板を目印に約8分。',
+    commute: '本町駅から隣町駅へ。東の踏切を渡り、学校前の案内板を目印に約8分。',
     paths: '大学で情報やデザインを学ぶ、専門学校で映像制作を学ぶ、制作や設備の仕事に就くなど。',
     examFocus: '仕組みを順に考え、思いついた案を図や手順にして伝える力。',
-    abilities: [{ ability: 'creativity', weight: 'main' }, { ability: 'study', weight: 'main' }, { ability: 'living', weight: 'supporting' }],
+    abilities: [{ ability: 'creativity', weight: 'main' }, { ability: 'study', weight: 'supporting' }, { ability: 'living', weight: 'supporting' }],
     voices: [
       { name: '凪・1年', comment: '教わる前はコードを書いたことがありませんでした。案内図の字が小さいと指摘されて、班で地図から直しました。' },
       { name: '郁・2年', comment: '公開日の前は試作品の修正で少し残ることも。部活の日とは分けて予定を立てています。' },
     ],
     firstDay: {
+      meeting: { x: 34, y: 36, label: '東の踏切' },
       teacher: '佐伯先生', teacherLine: '情報技術科の佐伯です。最初は、駅からここまでの道を初めて来る人にどう案内するか考えてみましょう。',
-      classmate: '凪', classmateLine: '案内板の場所、地図で見たより分かりやすかったね。次の授業、同じ班になったらよろしく。',
-      clubLine: 'ものづくり部です。今は段ボールのコースを走る車を作っています。放課後に見に来てね。',
+      classmate: '凪', classmateLine: 'こっちの踏切なら朝は空いてるよ。最初の授業、同じ班になったらよろしく。',
+      clubLine: 'ものづくり部では段ボールのコースを走る車を作っています。気になった人は放課後に見に行ってみましょう。',
     },
   },
   {
@@ -97,7 +107,7 @@ export const JH_COURSES: readonly JhCourse[] = [
     lessons: '地域の施設を見学し、スポーツ体験会や商店街の催しの準備を班で進めます。',
     clubs: '地域活動部は駅前の催しを手伝い、陸上部は種目ごとに練習します。',
     event: '駅前の交流会では、受付、道案内、用具の貸し出しを交代で担当します。',
-    commute: '本町駅から隣町駅へ。駅前広場で班の仲間と合流し、学校まで約9分。',
+    commute: '本町駅から隣町駅へ。駅前広場で班の仲間と合流し、西の踏切から学校まで約9分。',
     paths: '大学で地域政策や健康を学ぶ、専門学校で福祉を学ぶ、サービスや運営の仕事に就くなど。',
     examFocus: '相手の話を聞いて役割を決め、段取りを組んで動く力。',
     abilities: [{ ability: 'fitness', weight: 'main' }, { ability: 'communication', weight: 'main' }, { ability: 'living', weight: 'supporting' }],
@@ -106,13 +116,64 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '陸・2年', comment: '催しのある日は早めの電車です。朝が苦手なので、駅前広場で班の人と待ち合わせています。' },
     ],
     firstDay: {
+      meeting: { x: 20, y: 46, label: '駅前広場' },
       teacher: '高瀬先生', teacherLine: '総合実務科の高瀬です。駅前の交流会では係を交代します。今日は班で最初に担当したい仕事を話しましょう。',
       classmate: '澪', classmateLine: '広場で待っててくれてありがとう。私は受付をやってみたいけど、道案内の係も気になるな。',
-      clubLine: '地域活動部です。今度の駅前の催し、来場者に配る地図を一緒に折りませんか？',
+      clubLine: '地域活動部は駅前の催しで地図を配ります。放課後、一緒に準備する人を募集していますよ。',
     },
   },
 ];
 
+/** Both friends can cross paths at the shared campus, whatever course the player enters. */
+export const JH_FIRST_DAY_FRIENDS = [
+  {
+    personId: 'school.junior-high.classmate', name: 'アオイ', eventKey: 'school.high.friend',
+    lines: ['おはよう。高校でも同じ校舎だね。図書室をのぞくときは声をかけて。'],
+    sharedMemory: { id: 'jh.exam.study-together', lines: ['試験の前に描いた速さの図、今もノートに残してあるよ。また分からないところを教え合おう。'] },
+  },
+  {
+    personId: 'town.park.friend', name: 'ハル', eventKey: 'school.high.club',
+    lines: ['来たね！ 帰りの電車が同じだったら、部活の見学どうだったか話そうよ。'],
+    sharedMemory: { id: 'jh.exam.friend', lines: ['公園で話した部活、今日見学に行ってくる。帰りの電車で、どんなところだったか教えるね。'] },
+  },
+] as const;
+
 export function jhCourseAddress(id: JhCourseId): string {
   return `${JH_COURSE_GUIDE_ADDRESS}/${id}`;
+}
+
+export function jhAlternativeEnrollmentId(rejected: JhCourseId, attempt: 1 | 2 = 1): string {
+  return `${JH_ADMISSIONS.schoolChoice}.alternate.${attempt}.${rejected}`;
+}
+
+export function jhEnrollmentFlag(courseId: JhCourseId): string {
+  return `jh.admissions.enrolled.${courseId}`;
+}
+
+/** An application commits the result, but it is read only after its exam is complete. */
+export function jhRevealedAdmission(state: Pick<LifeState, 'experienced' | 'checkResult'>): LifeCheckResult | undefined {
+  if (state.experienced(JH_ADMISSIONS.retryExam)) return state.checkResult(JH_CHECK_ID, 2);
+  if (state.experienced(JH_ADMISSIONS.exam)) return state.checkResult(JH_CHECK_ID, 1);
+}
+
+export function jhEnrolledCourse(state: Pick<LifeState, 'experienced' | 'checkResult'>,
+  choices: Readonly<Record<string, string>>): JhCourse | undefined {
+  const result = jhRevealedAdmission(state);
+  const alternate = JH_COURSES.map(course => choices[jhAlternativeEnrollmentId(course.id, result?.attempt === 2 ? 2 : 1)]).find(Boolean);
+  return JH_COURSES.find(course => course.id === (alternate ?? (result?.succeeded ? result.routeId : undefined)));
+}
+
+export function jhAdmissionResultNotice({ attempt, succeeded, choiceId }: Pick<LifeCheckResult, 'attempt' | 'succeeded' | 'choiceId'>) {
+  const course = succeeded ? JH_COURSES.find(candidate => candidate.id === choiceId) : undefined;
+  const round = attempt === 1 ? '高校入試' : '二次募集';
+  const body = course
+    ? `${course.name}に合格しました。受付で入学の手続きを案内します。`
+    : attempt === 1
+      ? '今回の出願は不合格でした。受付で、別のコースへ進む手続きか、準備をして二次募集に出願する手続きを選べます。'
+      : '今回の出願は不合格でした。受付で、入学を受け付けている別のコースを選べます。';
+  return {
+    id: `${JH_CHECK_ID}.result.${attempt}.${course?.id ?? 'second-round'}`,
+    from: '隣町高校 入試係', fromAddress: 'admissions@tonarimachi-hs.example',
+    subject: `${round}の結果`, body,
+  };
 }
