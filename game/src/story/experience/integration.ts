@@ -12,6 +12,7 @@ import { UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, univStage } from './univ-
 import { UNIV_FATHER_EXPERIENCE } from './univ-father';
 import { WORK_REGISTRATION } from './work-registration';
 import { LATER_REGISTRATION } from './later-registration';
+import { LATER_FATHER_EXPERIENCE, LATER_FATHER_LEGACY_INSERTIONS } from './later-father';
 import type { ExperienceRegistration } from './registry';
 
 const OLD_CAREER = 'story.jh.career';
@@ -28,7 +29,8 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
   const junior = jhAdmissionsRegistration(places);
   const gift = juniorHighGiftRegistration(places.bookstore);
   const registrations: readonly ExperienceRegistration[] = [
-    junior, gift, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION, LATER_REGISTRATION,
+    junior, gift, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
+    LATER_REGISTRATION, LATER_FATHER_EXPERIENCE,
   ];
   const seniorSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
   const stages = legacyStages.map(stage => {
@@ -51,7 +53,8 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
         milestone: ['高校を卒業した。春から新しい生活が始まる。'] };
       case 'university': return univStage(stage, 'university');
       case 'work': return { ...stage, steps: replaceSteps(stage.steps, WORK_REGISTRATION) };
-      case 'later': return { ...stage, steps: replaceSteps(stage.steps, LATER_REGISTRATION) };
+      case 'later': return { ...stage, steps: replaceSteps(stage.steps, LATER_REGISTRATION).flatMap(step =>
+        step.eventId === 'story.later.parents' ? [...LATER_FATHER_EXPERIENCE.steps, step] : [step]) };
       default: return stage;
     }
   });
@@ -60,6 +63,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     { stageId: HS_STAGE, beforeEventId: junior.firstCommute.legacyStepId, stepIds: junior.firstCommute.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: 'story.hs.photo', stepIds: ['story.hs.festival-materials'] },
     ...UNIV_LEGACY_STEP_INSERTIONS,
+    ...LATER_FATHER_LEGACY_INSERTIONS.map(insertion => ({ ...insertion, sinceRevision: 3 })),
     { stageId: JH_STAGE, beforeEventId: JH_GIFT_ID, stepIds: [JH_GIFT_PREPARE_ID], sinceRevision: 2 },
   ] };
   const postSchool = legacyStages.find(stage => stage.id === 'university')!;

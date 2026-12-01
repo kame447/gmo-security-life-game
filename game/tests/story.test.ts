@@ -14,10 +14,11 @@ import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experie
 import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
+import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
 import { UNIV_FATHER } from '../src/story/experience/univ-father';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
-import { newStoryState, parseStorySave } from '../src/story/state';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 
@@ -121,6 +122,7 @@ const securityEpisode = new Map<string, string>([
 const dailyEpisode = new Map<string, string>([
   [JH_GIFT_PREPARE_ID, JH_GIFT_ID],
   [UNIV_FATHER.notebook, UNIV_FATHER.firstDay],
+  ...LATER_FATHER_EXPERIENCE.events.map(event => [event.id, LATER_FATHER_EXPERIENCE.steps[0].eventId] as const),
 ]);
 const sampledDailyExperiences = new Set<string>([HS_FATHER_FESTIVAL_ID, HS_FATHER_CAREER_ID, UNIV_FATHER.notebook, UNIV_FATHER.firstDay]);
 
@@ -161,6 +163,18 @@ function eventRatioRows(route: string, eventsByEra: ReadonlyMap<string, Readonly
 }
 
 describe('story flow', () => {
+  it('resumes a revision 2 save after the parents scene without replaying the new repair-day activity', () => {
+    const previous = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepRevision: 2, stageIndex: 4,
+      stepsDone: ['story.later.promotion', 'story.later.child-game', 'story.later.home', 'story.later.parents'],
+      choices: { 'story.later.parents': 'service', 'story.work.usb': 'report', 'story.work.account-sale': 'check' } };
+    const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;
+    const t = setup(resumed, undefined, false, 6);
+    expect(t.story.currentStep?.eventId).toBe('story.later.retire');
+    expect(resumed.stepRevision).toBe(3);
+    expect(resumed.choices).toEqual(previous.choices);
+    expect(t.life.state.experienced(LATER_FATHER_EXPERIENCE.steps[0].eventId)).toBe(false);
+  });
+
   it.each(['safe', 'risky'] as const)('plays the registered %s route from the prologue to the ending', route => {
     const t = setup(undefined, undefined, true, route === 'safe' ? 15 : 6);
     finishPrologue(t, route === 'safe' ? 'site-a' : STORY_BIKE.fakeChoiceId);
@@ -228,6 +242,7 @@ describe('story flow', () => {
     expect(seen.get('university')).toContain(UNIV_FATHER.firstDay);
     expect(seen.get('work')).toContain('story.work.usb');
     expect(seen.get('later')).toContain('story.later.reunion');
+    expect(seen.get('later')).toContain(LATER_FATHER_EXPERIENCE.steps[0].eventId);
     expect(seen.get('work')?.has('story.work.invoice-aftermath')).toBe(route === 'risky');
     if (route === 'safe') {
       const definitions = new Map<string, Set<string>>([['序章', new Set([PROLOGUE_ERRAND_EVENT, STORY_BIKE.eventId])]]);
