@@ -1,3 +1,22 @@
+#stage .life-profile-status {
+  position: absolute; left: 10px; top: 10px; z-index: 1;
+  display: flex; align-items: center; gap: 5px; max-width: calc(100% - 540px);
+}
+#stage .life-profile-status #hud {
+  position: static; margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#btn-life-profile {
+  flex: none; min-height: 27px; padding: 3px 7px; color: #ffe08a;
+  font: inherit; font-size: 12px; cursor: pointer; touch-action: manipulation;
+}
+#btn-life-profile:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+#stage.map-open .life-profile-status, #stage.dialog-open #btn-life-profile { visibility: hidden; }
+@media (max-width: 640px) {
+  #stage .life-profile-status {
+    position: relative; left: auto; top: auto; margin: 10px 10px 0; max-width: calc(100% - 20px);
+  }
+  #btn-life-profile { min-height: 24px; font-size: 11px; }
+}
 body.life-profile-open { touch-action: pan-y; }
 #life-profile {
   position: absolute; z-index: 14; inset: 0; display: grid; place-items: center;

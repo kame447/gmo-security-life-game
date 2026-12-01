@@ -55,6 +55,7 @@ const saveStore = new LocalSaveStore(activeSaveKey());
 const initialSave = review.temporary ? undefined : saveStore.inspect(world, phoneOptions);
 const migratedLife = initialSave?.kind === 'valid' ? saveStore.migrateLife(initialSave) : undefined;
 const saved = migratedLife?.data;
+let pendingLifeMigration = migratedLife?.failure && initialSave?.kind === 'valid' ? initialSave : undefined;
 // Story (docs/features/story.md): resumes from a story save. Otherwise the title screen's 「はじめから」 (which clears the save
 // first) or `?story=1` starts a new one in place of a free-play save.
 const storySaved = bicycleReview ? bicycleReviewState() : parseStorySave(saved?.story);
@@ -92,8 +93,10 @@ function currentSave() {
 
 function save(checkpoint = false): SaveResult {
   if (review.temporary || savingSuspended) return { ok: true };
-  const result = migratedLife?.failure
-    ? { ok: false, reason: migratedLife.failure } as const
+  const migration = pendingLifeMigration && saveStore.migrateLife(pendingLifeMigration);
+  if (migration && !migration.failure) pendingLifeMigration = undefined;
+  const result = migration?.failure
+    ? { ok: false, reason: migration.failure } as const
     : saveStore.save(currentSave(), checkpoint);
   if (!result.ok && result.reason !== lastSaveFailure) hud.showToast(saveFailureMessage(result.reason));
   lastSaveFailure = result.ok ? undefined : result.reason;
@@ -152,10 +155,6 @@ const cloudReview = new URLSearchParams(location.search).get('localReview') === 
 if (cloudReview) savePanel.cloudHost.append(cloudReview.root);
 ui.registerPanel({ id: 'save', panel: savePanel, open: () => { savePanel.open(); cloudReview?.refresh(); }, button: savePanel.button,
   shortcut: 'KeyO', canOpen: () => !review.temporary });
-const lifeProfile = new LifeProfilePanel($<HTMLElement>('#stage'), $<HTMLElement>('#menu'), lifeState, () => {
-  controls.clear(); ui.update(); ui.focusMap();
-});
-ui.registerPanel({ id: 'life-profile', panel: lifeProfile, open: () => lifeProfile.open(), button: lifeProfile.button, shortcut: 'KeyG' });
 const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   controls.clear();
   if (outcome.deferred) return;
@@ -190,6 +189,12 @@ story?.attach({
 const localEventReview = installLocalEventReview(game, story);
 game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }));
 const storyHud = story && new StoryHud(story, !storySaved);
+const lifeProfile = new LifeProfilePanel($<HTMLElement>('#stage'), $<HTMLElement>('#hud'), lifeState, () => {
+  controls.clear(); ui.update(); ui.focusMap();
+});
+ui.registerPanel({ id: 'life-profile', panel: lifeProfile, open: () => lifeProfile.open(), shortcut: 'KeyG' });
+lifeProfile.button.addEventListener('click', () => { ui.openPanel('life-profile'); });
+
 if (storyResult) {
   $<HTMLElement>('#story-hud').append(storyResult.button);
   storyResult.button.addEventListener('click', () => { ui.openPanel('result'); });
@@ -246,6 +251,7 @@ const loop = startLoop({
       storyResult.button.disabled = ui.mode !== 'explore';
     }
     hud.update(now);
+    lifeProfile.button.disabled = ui.mode !== 'explore';
     ui.update();
     bag.update(ui.mode === 'explore');
     minimap.update();
