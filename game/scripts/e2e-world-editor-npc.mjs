@@ -124,7 +124,8 @@ try{
  const listOrder=async(page,area=areaId)=>page.evaluate(area=>Array.from(document.querySelectorAll('[data-npc-list-id]')).map(b=>b.dataset.npcListId),area);
  const docNpcOrder=async(page,area)=>page.evaluate(area=>window.__worldEditor.model.document.interactions.filter(i=>i.areaId===area&&i.kind==='npc').map(i=>i.id),area);
  const rowBadges=async(page,id)=>page.evaluate(id=>Array.from(document.querySelectorAll(`[data-npc-list-id="${id}"] .npc-badge`)).map(el=>el.textContent),id);
- assert.deepEqual(await listOrder(s.page),await docNpcOrder(s.page,areaId));
+ const originalHomeOrder=await docNpcOrder(s.page,areaId);
+ assert.deepEqual(await listOrder(s.page),originalHomeOrder);
  assert.deepEqual(await rowBadges(s.page,motherId),['もとからいる人','イベントあり']);
  await s.page.locator('#area-select').selectOption('town-main');await frames(s.page);
  assert.deepEqual(await listOrder(s.page),await docNpcOrder(s.page,'town-main'));
@@ -194,9 +195,9 @@ try{
  assert.equal((await npcOf(s.page,placed.id)).eventKey,`npc.${placed.id}`);await edit(s,{name:'新しく置いた人',lines:['追加した人の会話です。'],sprite:'grandma'});
  assert.deepEqual(await listOrder(s.page),await docNpcOrder(s.page,areaId));assert.deepEqual(await rowBadges(s.page,placed.id),['置いた人']);
  pass('new person receives a unique ID own event key and editable appearance/name/dialogue');
- await s.click('#delete');assert.equal(await npcOf(s.page,placed.id),undefined);assert.deepEqual(await listOrder(s.page),[motherId]);
+ await s.click('#delete');assert.equal(await npcOf(s.page,placed.id),undefined);assert.deepEqual(await listOrder(s.page),originalHomeOrder);
  await s.click('#undo');assert.equal((await npcOf(s.page,placed.id)).eventKey,`npc.${placed.id}`);assert.deepEqual(await listOrder(s.page),await docNpcOrder(s.page,areaId));
- await s.click('#redo');assert.equal(await npcOf(s.page,placed.id),undefined);assert.deepEqual(await listOrder(s.page),[motherId]);pass('new person deletion undo and redo preserve the same ID and key');
+ await s.click('#redo');assert.equal(await npcOf(s.page,placed.id),undefined);assert.deepEqual(await listOrder(s.page),originalHomeOrder);pass('new person deletion undo and redo preserve the same ID and key');
  const retained=await place(s,'cat',4,7);assert.notEqual(retained.id,placed.id);assert.notEqual(retained.id,cancelled);await edit(s,{name:'保存して開き直す人',lines:['追加して保存した会話です。']});
  const beforeInvalid=await documentOf(s.page),invalid=await place(s,'friend',7,10);assert.equal(await npcOf(s.page,invalid.id),undefined);assert.deepEqual(await documentOf(s.page),beforeInvalid);pass('deleted IDs are not reused and an arrival-blocking placement is refused');
  await select(s,retained.id);await s.page.screenshot({path:path.join(output,'desktop-new-person.png')});const expectedAdded=await documentOf(s.page);await save(s);s=await restart(s,expectedAdded);
