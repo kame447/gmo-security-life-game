@@ -8,6 +8,7 @@ import { newStoryState, type StorySave } from '../story/state';
 import type { World } from '../world';
 import { LocalSaveStore, SAVE_KEY, type SaveStorage } from './local-save';
 import { localEventReviewScene, type LocalEventReviewId, type LocalEventReviewScene } from './local-event-review-catalog';
+import { createJhAdmissionsReviewSave, isJhAdmissionsReview, type JhAdmissionsReviewId } from './jh-admissions-review';
 
 export const REVIEW_SCENES = {
   'junior-high': { title: '中学校の昼休み', areaId: 'school-classroom-interior', x: 8, y: 10, stageIndex: 0 },
@@ -19,9 +20,10 @@ export const REVIEW_SCENES = {
   mail: { title: 'メールとWebの往復', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
   save: { title: '保存と復元', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
 } as const;
-export type ReviewSceneId = keyof typeof REVIEW_SCENES | LocalEventReviewId;
+export type ReviewSceneId = keyof typeof REVIEW_SCENES | LocalEventReviewId | JhAdmissionsReviewId;
 
-export const isReviewScene = (id: string): id is ReviewSceneId => Object.hasOwn(REVIEW_SCENES, id) || !!localEventReviewScene(id);
+export const isReviewScene = (id: string): id is ReviewSceneId =>
+  Object.hasOwn(REVIEW_SCENES, id) || !!localEventReviewScene(id) || isJhAdmissionsReview(id);
 
 export function reviewSaveKey(id: ReviewSceneId | 'intro'): string { return `${SAVE_KEY}.review.${id}`; }
 
@@ -38,6 +40,7 @@ function endingChoices(): Record<string, string> {
 }
 
 export function createReviewSave(world: World, id: ReviewSceneId): SaveData {
+  if (isJhAdmissionsReview(id)) return createJhAdmissionsReviewSave(world, id);
   const eventScene = localEventReviewScene(id);
   if (eventScene) return createEventReviewSave(world, eventScene);
   const scene = REVIEW_SCENES[id as keyof typeof REVIEW_SCENES];
