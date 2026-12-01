@@ -51,7 +51,7 @@ export interface ChatApi {
   listThreads(): ChatThreadSummary[];
   messages(threadId: string): ChatMessage[];
   /** Appends immediately; the caller guards networkAllowed before calling. */
-  sendMessage(threadId: string, text: string, atMs: number): ChatResult;
+  sendMessage(threadId: string, text: string, atMs: number, defaultReply?: boolean): ChatResult;
   /** Event/NPC entry point. Duplicate IDs within retained history are rejected. */
   deliverMessage(threadId: string, message: IncomingMessage): ChatResult;
   /** Deliver pending replies after active play time; call with 0 while paused/hidden. */
