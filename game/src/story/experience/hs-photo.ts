@@ -1,6 +1,7 @@
 import type { PhoneModel } from '../../phone/model';
+import type { LifeState } from '../../events/life-state';
 import { HS_TRIP_ANSWERS, HS_TRIP_CONTACT, HS_TRIP_MESSAGE, HS_TRIP_THREAD, type HighSchoolTripChoice } from '../../data/hs-phone';
-import type { StoryEventDef } from '../score';
+import type { StoryChoiceDef, StoryEventDef } from '../score';
 
 export const HS_FESTIVAL_PHOTO_ID = 'story.hs.photo';
 export const HS_TRIP_PHOTO_ID = 'story.hs.trip-photo';
@@ -76,19 +77,54 @@ export const HS_SNS_PROFILE: StoryEventDef = {
   ],
 };
 
+const FIRST_ACCOUNT = 'story.jh.first-account';
+const LEAK_IGNORE: StoryChoiceDef = {
+  id: 'ignore', label: '今のまま、続報を待つ', result: ['ゲームにはログインできたので、パスワードはそのままにした。'],
+  score: { judgment: 'risky' }, memory: 'パスワード流出のお知らせを読んでも、パスワードを変えなかった。',
+};
+export const HS_LEAK_CHANGE_SHARED: StoryChoiceDef = {
+  id: 'change', label: '公式アプリの設定を開いて、同じパスワードを使った先も変更する',
+  result: ['公式アプリの設定からゲームのパスワードを変えた。同じものを使ったサービスも、それぞれ別々のパスワードに設定し直した。'],
+  score: { judgment: 'safe', growth: 1 }, memory: 'パスワード流出のお知らせが来て、すぐ全部のパスワードを変えた。',
+};
+const LEAK_CHANGE_AFFECTED: StoryChoiceDef = {
+  id: 'change-affected', label: '公式アプリの設定からゲームのパスワードを変える',
+  result: ['ゲーム用のパスワードを変え、ほかのサービスで同じものを使っていないか確認した。'],
+  score: { judgment: 'safe', growth: 1 }, memory: 'ゲームの流出通知を確認し、ゲーム用のパスワードを変えた。',
+};
+
 export const HS_LEAK_NOTICE: StoryEventDef = {
   id: HS_LEAK_NOTICE_ID, title: 'ゲームステーションからのお知らせ', category: 'security',
   trigger: { eventKey: HS_LEAK_NOTICE_ID }, speaker: '自分',
-  intro: ['いつも遊ぶゲームから連絡が来た。前に通販とSNSにも同じパスワードを使ったのを思い出した。'],
+  intro: ['いつも遊ぶゲームから連絡が来た。登録したときは、どんなパスワードを使ったかな。'],
   prompt: 'アカウントをどうする？',
-  choices: [
-    { id: 'ignore', label: '今のまま、続報を待つ', result: ['ログインはできたので、同じパスワードを使った先もそのままにした。'],
-      score: { judgment: 'risky' }, memory: 'パスワード流出のお知らせを読んでも、パスワードを変えなかった。' },
-    { id: 'change', label: '公式アプリの設定を開いて、同じパスワードを使った先も変更する',
-      result: ['公式アプリの設定からパスワードを変えた。他のサービスも、別々のパスワードに設定し直した。'],
-      score: { judgment: 'safe', growth: 1 }, memory: 'パスワード流出のお知らせが来て、すぐ全部のパスワードを変えた。' },
-  ],
+  choices: [LEAK_IGNORE, LEAK_CHANGE_AFFECTED],
 };
+
+/** Read the middle-school history when the event starts, including choices made during this session. */
+export function highSchoolLeakNoticeFor(life: Pick<LifeState, 'chose'>): StoryEventDef {
+  return {
+    ...HS_LEAK_NOTICE,
+    get intro() {
+      if (life.chose(FIRST_ACCOUNT, 'reuse')) return ['いつも遊ぶゲームから連絡が来た。このゲームには、通販で使っていたパスワードで登録した。'];
+      if (life.chose(FIRST_ACCOUNT, 'unique')) return ['いつも遊ぶゲームから連絡が来た。このゲームを始めたときは、専用のパスワードを作って保存した。'];
+      return HS_LEAK_NOTICE.intro;
+    },
+    get choices() {
+      if (life.chose(FIRST_ACCOUNT, 'reuse')) {
+        return [
+          { ...LEAK_IGNORE, result: ['ゲームにはログインできたので、同じパスワードを使った先もそのままにした。'] },
+          HS_LEAK_CHANGE_SHARED,
+        ];
+      }
+      if (life.chose(FIRST_ACCOUNT, 'unique')) {
+        return [LEAK_IGNORE, { ...LEAK_CHANGE_AFFECTED,
+          result: ['公式アプリの設定からゲーム用のパスワードを変えた。別のパスワードを使っていたサービスはそのままにした。'] }];
+      }
+      return HS_LEAK_NOTICE.choices;
+    },
+  };
+}
 
 type TripPhone = Pick<PhoneModel, 'ensureChatThread' | 'deliverChatMessage'>;
 

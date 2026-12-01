@@ -38,7 +38,7 @@ async function installHighSchoolFixture(page) {
     const rollSeed = Array.from({ length: 2_000 }, (_, i) => i).find(seed =>
       deterministicPercent(seed, career.HS_CAREER_CHECK) > 85 && deterministicPercent(seed, career.HS_CAREER_CHECK, 2) < 40);
     const life = new LifeState({ rollSeed });
-    const director = new LifeEventDirector(registration.HS_REGISTRATION.events, life);
+    const director = new LifeEventDirector(registration.bindHighSchoolHistory(registration.HS_REGISTRATION.events, life), life);
     const choices = [];
     let stepId;
     const position = () => ({ stageId: 'high-school', stepId });
@@ -199,14 +199,30 @@ async function playProfile(page, tap, name) {
   await visitScene(page, 'story.hs.sns-profile');
   const question = page.getByText('パスワードの再設定の質問：ペットの名前は？');
   assert.equal(await question.isVisible(), false);
-  await page.getByLabel('ニックネーム').fill('なつ');
+  const nickname = page.getByLabel('ニックネーム');
+  await nickname.fill('');
+  if (name === 'phone') {
+    await nickname.blur();
+    await tap(nickname);
+    assert.equal(await nickname.evaluate(field => field === document.activeElement), true);
+    await page.keyboard.insertText('なつ');
+    assert.equal(await nickname.inputValue(), 'なつ');
+  } else {
+    const before = await page.evaluate(() => ({ ...window.__slg.game.player }));
+    await nickname.pressSequentially('alice wasdzp');
+    assert.equal(await nickname.inputValue(), 'alice wasdzp');
+    assert.equal(await page.locator('#dialog-log').isVisible(), false);
+    assert.equal(await page.locator('#phone-overlay').isVisible(), false);
+    assert.equal(await nickname.evaluate(field => field === document.activeElement), true);
+    assert.deepEqual(await page.evaluate(() => ({ ...window.__slg.game.player })), before);
+  }
   await tap(page.getByRole('button', { name: 'アカウント設定を見る' }));
   await question.waitFor({ state: 'visible' });
   await tap(page.getByLabel('ペットの名前（コムギ）'));
   await page.getByLabel('公開範囲').selectOption('public');
   await tap(page.getByRole('button', { name: 'プロフィールを保存' }));
   assert.deepEqual(await page.evaluate(() => window.__hs.choices.at(-1)), ['story.hs.sns-profile', 'public-pet']);
-  console.log(`PASS ${name}: profile input, account setting and audience`);
+  console.log(`PASS ${name}: profile ${name === 'phone' ? 'tap and text entry' : 'physical keyboard and shortcut isolation'}, account setting and audience`);
 }
 
 try {

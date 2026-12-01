@@ -10,11 +10,13 @@ import type { ChatScene } from '../../ui/phone-chat';
 import type { StoryPlace, StoryStep } from '../config';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { HS_CAREER, HS_CAREER_CHECK, HS_CAREER_RECOVERY, HS_CAREER_RETRY, HS_PREPARATION } from './hs-career';
-import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_PRACTICE, HS_PRACTICE_ID, HS_SCHOOL_AREA, HS_STUDY, HS_STUDY_ID } from './hs-career-scenes';
+import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_SCHOOL_AREA,
+  HS_STUDY, HS_STUDY_ID } from './hs-career-scenes';
 import { HS_CHORES_ID, HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_DAILY_EVENTS, HS_FESTIVAL_ID, HS_FESTIVAL_MATERIALS_ID,
   HS_PART_TIME_ID, HS_TRIP_ID } from './hs-daily';
-import { deliverHighSchoolTripPhoto, highSchoolTripChoice, HS_FESTIVAL_PHOTO, HS_FESTIVAL_PHOTO_ID, HS_LEAK_NOTICE,
-  HS_LEAK_NOTICE_ID, HS_PHOTO_FOLLOWUP, HS_PHOTO_FOLLOWUP_ID, HS_SNS_PROFILE, HS_SNS_PROFILE_ID, HS_TRIP_PHOTO, HS_TRIP_PHOTO_ID } from './hs-photo';
+import { deliverHighSchoolTripPhoto, highSchoolLeakNoticeFor, highSchoolTripChoice, HS_FESTIVAL_PHOTO, HS_FESTIVAL_PHOTO_ID,
+  HS_LEAK_CHANGE_SHARED, HS_LEAK_NOTICE, HS_LEAK_NOTICE_ID, HS_PHOTO_FOLLOWUP, HS_PHOTO_FOLLOWUP_ID, HS_SNS_PROFILE,
+  HS_SNS_PROFILE_ID, HS_TRIP_PHOTO, HS_TRIP_PHOTO_ID } from './hs-photo';
 import type { ExperiencePosition, ExperienceRegistration, RegisteredExperienceScene } from './registry';
 import type { ExperienceScene, ExperienceTrigger } from './scene';
 
@@ -84,9 +86,14 @@ export const HS_REGISTRATION = {
   ],
 } satisfies ExperienceRegistration;
 
+/** Apply to the definitions passed to LifeEventDirector after the run's LifeState is available. */
+export function bindHighSchoolHistory(events: readonly StoryEventDef[], life: Pick<LifeState, 'chose'>): StoryEventDef[] {
+  return events.map(event => event.id === HS_LEAK_NOTICE_ID ? highSchoolLeakNoticeFor(life) : event);
+}
+
 /** Use beside the precedent for retired bicycle offers in STORY_EVALUATION_EVENTS. */
 export function highSchoolEvaluationEvents(events: readonly StoryEventDef[]): StoryEventDef[] {
-  const retired: Readonly<Record<string, readonly StoryChoiceDef[]>> = {
+  const historicalChoices: Readonly<Record<string, readonly StoryChoiceDef[]>> = {
     [HS_STUDY_ID]: [
       { id: 'book', label: '参考書を買って一人で進める（2,000円）',
         result: ['毎日少しずつ進めた。分からないところは先生に聞いた。'], score: { growth: 2, moneyYen: -2_000 } },
@@ -96,9 +103,18 @@ export function highSchoolEvaluationEvents(events: readonly StoryEventDef[]): St
       { id: 'econ', label: '経済学部', result: ['お金や社会の仕組みを学びたい。'], score: { growth: 1 }, memory: '大学では経済を学んだ。' },
       { id: 'edu', label: '教育学部', result: ['人に教える仕事に興味がある。'], score: { ties: 1 }, memory: '大学では教育を学んだ。' },
     ],
+    [HS_CONSULTATION_ID]: [
+      { id: 'plan', label: '苦手な単元を小分けにして復習する',
+        result: ['無理のない計画にすると、昨日できなかった問題も解けるようになった。'],
+        score: { growth: 1 }, memory: '高校で、苦手なことを小さく分けて取り組んだ。' },
+      { id: 'group', label: '友達と問題を出し合う',
+        result: ['人に説明すると、自分の理解が曖昧だったところにも気づけた。'],
+        score: { growth: 1, ties: 1 }, memory: '高校の試験前、友達と教え合って勉強した。' },
+    ],
+    [HS_LEAK_NOTICE_ID]: [HS_LEAK_CHANGE_SHARED],
   };
-  return events.map(event => retired[event.id]
-    ? { ...event, choices: [...(event.choices ?? []), ...retired[event.id].filter(choice => !event.choices?.some(existing => existing.id === choice.id))] }
+  return events.map(event => historicalChoices[event.id]
+    ? { ...event, choices: [...(event.choices ?? []), ...historicalChoices[event.id].filter(choice => !event.choices?.some(existing => existing.id === choice.id))] }
     : event);
 }
 

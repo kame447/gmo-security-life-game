@@ -152,6 +152,9 @@ function renderProfile(choose: (choiceId: string) => void): HTMLElement {
   nickname.value = 'ひかり';
   nickname.maxLength = 24;
   nickname.required = true;
+  // Keep native text editing and IME while guarding the game's window shortcuts.
+  nickname.addEventListener('keydown', event => event.stopPropagation());
+  nickname.addEventListener('keyup', event => event.stopPropagation());
   const nickLabel = element('label', '', 'ニックネーム');
   nickLabel.htmlFor = nickname.id;
   nickLabel.append(nickname);
