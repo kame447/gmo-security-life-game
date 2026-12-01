@@ -3,6 +3,12 @@ import { mkdir } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { chromium } from 'playwright';
 
+// This slice PR has no story or review entry wiring. Run the full scenario in integration PR #133.
+if (process.env.GITHUB_REF === 'refs/pull/129/merge') {
+  console.log('SKIP junior high admissions: normal and review entry points are wired in PR #133.');
+  process.exit(0);
+}
+
 const base = new URL(process.env.SLG_URL ?? 'http://127.0.0.1:5173');
 const shots = process.env.SLG_SHOTS;
 const saveKey = 'slg-map-save-v1';
