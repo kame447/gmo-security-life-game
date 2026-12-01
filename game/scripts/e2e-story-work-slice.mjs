@@ -15,6 +15,7 @@ import { WORK_REGISTRATION, WORK_PARTNER_CHAT } from '/src/story/experience/work
 import { LATER_REGISTRATION, LATER_REUNION_CHAT, LATER_REUNION_CONFIRMATION } from '/src/story/experience/later-registration.ts';
 import { workPartnerGreeting } from '/src/story/experience/work-partner.ts';
 import { markWorkInvoiceEvidence, workInvoiceReviewed } from '/src/story/experience/work-invoice.ts';
+import { finishWorkUsbHandoff, WORK_USB, WORK_USB_PICKUP, workUsbHeld } from '/src/story/experience/work-followups.ts';
 import { laterHaruGreeting } from '/src/story/experience/later-reunion.ts';
 import { experiencePhoneSignal } from '/src/story/experience/scene.ts';
 import { activeExperiencePlacements, beginExperienceScene, experienceEventDefinitions, experienceWindowOpen, findExperienceScene, installExperiencePlacements } from '/src/story/experience/registry.ts';
@@ -34,12 +35,20 @@ const sendReviewChat = ({ threadId, id, text }) => {
   const contact = game.phone.chatThreads.find(thread => thread.id === threadId)?.contact;
   if (contact) game.phone.deliverChatMessage(threadId, { id, from: contact.id, text, atMs: Date.now() });
 };
+const syncReviewPlacements = () => {
+  restorePlacements();
+  restorePlacements = installExperiencePlacements(world, activeExperiencePlacements(reviewPlacements, reviewPosition, lifeState));
+};
 const reviewInteract = signal => {
   if (!reviewPosition || signal.type !== 'interact') return;
   const entry = findExperienceScene(reviewScenes, reviewPosition, lifeState, signal);
   if (!entry) return;
+  if (entry.scene.event.id === WORK_USB.id && !workUsbHeld(game.assets)) {
+    return { speaker: '自分', lines: ['会議室のUSBメモリを先に拾おう。'] };
+  }
   const begun = beginExperienceScene(entry, reviewPosition, lifeEvents, game.assets, signal);
   if (begun.kind === 'unavailable') return;
+  if (begun.kind === 'started' && entry.scene.event.id === WORK_USB_PICKUP.event.id) syncReviewPlacements();
   const dialogue = begun.dialogue;
   if (entry.scene.event.id === 'story.work.partner.greeting') dialogue.lines.unshift(workPartnerGreeting(lifeState, reviewChoices));
   if (entry.scene.event.id === 'story.later.reunion.map') dialogue.lines.unshift(laterHaruGreeting(lifeState, reviewChoices));
@@ -52,13 +61,12 @@ game.phone.onChange(() => {
 });
 window.__workSliceReview = {
   start(stageId, stepId, choices) {
-    restorePlacements();
     reviewPosition = { stageId, stepId };
     reviewChoices = choices;
     lastChoice = undefined;
     game.phone.setOwned(true);
     if (stepId === 'story.work.partner') game.assets.changeMoney(420000 - game.assets.moneyYen);
-    restorePlacements = installExperiencePlacements(world, activeExperiencePlacements(reviewPlacements, reviewPosition, lifeState));
+    syncReviewPlacements();
     for (const mail of reviewModules.flatMap(module => module.mail ?? [])) {
       if (experienceWindowOpen(mail.at, reviewPosition, lifeState)) game.phone.deliverMail({ ...mail, atMs: Date.now() });
     }
@@ -82,6 +90,8 @@ async function openReview(page, errors) {
     replace('[...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]', 'experienceEventDefinitions([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS], reviewModules)');
     replace('onMapEvent: (event) =>', 'onMapEvent: (event) => reviewInteract(event) ??');
     replace('if (outcome.deferred) return;', `if (outcome.deferred) return;
+      const usb = finishWorkUsbHandoff(game.assets, outcome);
+      if (usb && !usb.ok) throw new Error('Could not transfer the USB: ' + usb.reason);
       lastChoice = outcome.choice.id;
       if (outcome.event.id === 'story.later.reunion' && lastChoice === 'phone') sendReviewChat(LATER_REUNION_CONFIRMATION);`);
     await route.fulfill({ response, body: imports + source + review });
@@ -209,6 +219,33 @@ try {
     assert.match(await read(), /口座は変わっていなかった/);
     console.log(`PASS ${name} 請求書〜台帳〜後輩への指示 ${((Date.now() - began) / 1000).toFixed(1)}秒`);
 
+    await start('work', 'story.work.usb');
+    await talk(office, 'story.work.usb-object');
+    await read();
+    const usb = page.locator('.bag-grid [data-item-id="work-found-usb"]');
+    const usbInBag = async quantity => {
+      await click('#btn-inventory');
+      await page.getByRole('heading', { name: 'もちもの' }).waitFor();
+      if (quantity) {
+        await usb.waitFor();
+        assert.equal(await usb.getAttribute('data-quantity'), String(quantity));
+      } else assert.equal(await usb.count(), 0);
+      await click('.bag-close');
+    };
+    await usbInBag(1);
+    const usbTarget = mobile ? 'story.work.usb-support' : 'story.work.usb-pc';
+    await talk(office, usbTarget);
+    await read();
+    await choose('back');
+    await read();
+    await usbInBag(1);
+    await talk(office, usbTarget);
+    await read();
+    await choose(mobile ? 'report' : 'plug');
+    await read();
+    await usbInBag(0);
+    console.log(`PASS ${name} USBの拾得、保留、決定と在庫`);
+
     began = Date.now();
     await start('later', 'story.later.reunion', { 'story.jh.club': mobile ? 'culture' : 'sports' });
     await talk(cafe, 'optional.cafe.friend');
@@ -232,7 +269,7 @@ try {
     await context.close();
   }
   assert.deepEqual(errors, []);
-  console.log('6 checks passed');
+  console.log('8 checks passed');
 } finally {
   await browser.close();
 }

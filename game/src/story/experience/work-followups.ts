@@ -1,6 +1,9 @@
 import type { InteractionDef } from '../../core/types';
+import { WORK_FOUND_USB } from '../../data/work-usb';
+import type { LifeEventOutcome } from '../../events/director';
 import type { LifeState } from '../../events/life-state';
-import type { StoryEventDef } from '../score';
+import type { AssetResult, PlayerAssets } from '../../state/assets';
+import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
 
 const office = 'office-interior';
@@ -70,6 +73,10 @@ export const WORK_USB_PICKUP = {
       '拾った場所と時刻を覚えておいて。自分の机は手前に、情報システムの受付は奥にあるよ。'],
   },
   trigger: { type: 'interact', eventKey: WORK_USB_OBJECT.eventKey, areaIds: [office] },
+  handoff: {
+    kind: 'receive', itemId: WORK_FOUND_USB.id,
+    unavailable: ['USBメモリはかばんに一つだけ入れられるよ。かばんの中を確かめてみて。'],
+  },
 } satisfies ExperienceScene;
 
 export const WORK_USB_PC = {
@@ -98,8 +105,21 @@ export const WORK_USB = {
       '会議室のテーブルの下で拾ったことを伝え、担当者に預けた。',
       '後日、担当者からUSBに仕掛けが見つかったと連絡があった。会社では落とし物として記録を残し、調査を進めた。',
     ], score: { judgment: 'safe' }, memory: '拾ったUSBメモリは開かずに届け、会社を守った。' },
+    { id: 'back', label: 'USBメモリを持ったまま、考え直す', defer: true,
+      result: ['USBメモリをかばんに戻した。'] },
   ],
 } satisfies StoryEventDef;
+
+export function workUsbHeld(assets: Pick<PlayerAssets, 'quantity'>): boolean {
+  return assets.quantity(WORK_FOUND_USB.id) === 1;
+}
+
+/** Run after choosing and before saving. Declining a choice keeps the USB in the bag. */
+export function finishWorkUsbHandoff(assets: Pick<PlayerAssets, 'removeItem'>,
+  outcome: Pick<LifeEventOutcome, 'event' | 'choice' | 'deferred' | 'replayed'>): AssetResult | undefined {
+  if (outcome.event.id !== WORK_USB_ID || outcome.deferred || outcome.replayed) return;
+  if (outcome.choice.id === 'plug' || outcome.choice.id === 'report') return assets.removeItem(WORK_FOUND_USB.id, 1);
+}
 
 export const WORK_ENCOUNTER_SENIOR = {
   id: 'work-career-senior', kind: 'npc', name: '進路の先輩', sprite: 'friend',
@@ -142,6 +162,29 @@ export const WORK_JOB_OFFER = {
   trigger: { type: 'interact', eventKey: WORK_ENCOUNTER_SENIOR.eventKey, areaIds: [cafe] },
 } satisfies ExperienceScene<StoryEventDef>;
 
+const holdBankFraud = {
+  id: 'leave', label: '取引の停止は待ち、家計の記録を先に照合する',
+  result: ['照合している間に、さらに20万円が送られていた。合計の被害は40万円になった。'],
+  score: { response: false, damage: true, moneyYen: -400_000 },
+  memory: '大学で無料Wi-Fiから銀行にログインした結果、不正送金され、対応が遅れた。',
+} satisfies StoryChoiceDef;
+
+const reportBankFraud = {
+  id: 'report', label: '取引の停止を依頼し、記録の確認も並行して進める',
+  result: ['口座を止める手続きと状況確認を依頼し、警察にも届け出た。', 'このケースでは、差し引きの被害は10万円となった。'],
+  score: { response: true, damage: true, moneyYen: -100_000 },
+  memory: '大学で無料Wi-Fiから銀行にログインした結果、不正送金されたが、すぐ連絡して一部が戻った。',
+} satisfies StoryChoiceDef;
+
+const bankFraudUniversityChoices = [holdBankFraud, reportBankFraud];
+const bankFraudPostSchoolChoices = [
+  { ...holdBankFraud, id: 'leave-post-school',
+    memory: '以前、喫茶店の無料Wi-Fiから銀行にログインしたあと、不正送金され、対応が遅れた。' },
+  { ...reportBankFraud, id: 'report-post-school',
+    memory: '以前、喫茶店の無料Wi-Fiから銀行にログインしたあと、不正送金されたが、すぐ連絡して一部が戻った。' },
+];
+
+/** This catalog retains every choice ID used by existing and new saves. */
 export const WORK_BANK_FRAUD = {
   id: 'story.work.bank-fraud', title: '口座からの不正送金', category: 'security', speaker: '銀行',
   trigger: { eventKey: 'story.work.bank-fraud' },
@@ -150,12 +193,11 @@ export const WORK_BANK_FRAUD = {
     '以前、喫茶店の無料 Wi-Fi で銀行の画面を開いたときから、認証情報を変えていない。',
   ],
   prompt: 'どうする？',
-  choices: [
-    { id: 'leave', label: '取引の停止は待ち、家計の記録を先に照合する',
-      result: ['照合している間に、さらに20万円が送られていた。合計の被害は40万円になった。'],
-      score: { response: false, damage: true, moneyYen: -400_000 }, memory: '大学で無料Wi-Fiから銀行にログインした結果、不正送金され、対応が遅れた。' },
-    { id: 'report', label: '取引の停止を依頼し、記録の確認も並行して進める',
-      result: ['口座を止める手続きと状況確認を依頼し、警察にも届け出た。', 'このケースでは、差し引きの被害は10万円となった。'],
-      score: { response: true, damage: true, moneyYen: -100_000 }, memory: '大学で無料Wi-Fiから銀行にログインした結果、不正送金されたが、すぐ連絡して一部が戻った。' },
-  ],
+  choices: [...bankFraudUniversityChoices, ...bankFraudPostSchoolChoices],
 } satisfies StoryEventDef;
+
+/** Pass highSchoolRoute(life). The legacy route uses the original labels, IDs and memories. */
+export function activeWorkExperienceEvent(id: string, route: 'university' | 'vocational' | 'employment'): StoryEventDef | undefined {
+  if (id !== WORK_BANK_FRAUD.id) return;
+  return { ...WORK_BANK_FRAUD, choices: route === 'university' ? bankFraudUniversityChoices : bankFraudPostSchoolChoices };
+}

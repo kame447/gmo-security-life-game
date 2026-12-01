@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { getItemDefinition } from '../src/data/items';
 import { WORK_INVOICE_DIRECTORY, WORK_INVOICE_MAIL_ID, WORK_INVOICE_MAILS, WORK_INVOICE_VENDOR, WORK_INVOICE_WEB_PAGES } from '../src/data/work-invoice';
+import { WORK_FOUND_USB } from '../src/data/work-usb';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_EVENTS } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
-import { WORK_USB, WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_SUPPORT } from '../src/story/experience/work-followups';
+import { activeWorkExperienceEvent, finishWorkUsbHandoff, WORK_BANK_FRAUD, WORK_USB, WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_SUPPORT,
+  workUsbHeld } from '../src/story/experience/work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING, markWorkInvoiceEvidence, workInvoiceReviewed } from '../src/story/experience/work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS, workPartnerGreeting } from '../src/story/experience/work-partner';
 import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
@@ -15,14 +18,14 @@ import { parseStorySave } from '../src/story/state';
 import { buildWorld, isSolidTile } from '../src/world';
 
 const definitions = experienceEventDefinitions(STORY_EVENTS, [WORK_REGISTRATION]);
-const assets = new PlayerAssets();
 const interaction = (areaId: string, eventKey: string) => ({ type: 'interact', areaId, eventKey, interactionId: eventKey } as const);
 
-function workInteraction(life: LifeEventDirector, stepId: string, areaId: string, eventKey: string) {
+function workInteraction(life: LifeEventDirector, stepId: string, areaId: string, eventKey: string, assets = new PlayerAssets()) {
   const position = { stageId: 'work', stepId };
   const signal = interaction(areaId, eventKey);
   const scene = findExperienceScene(WORK_REGISTRATION.scenes, position, life.state, signal);
   if (!scene) return null;
+  if (scene.scene.event.id === WORK_USB.id && !workUsbHeld(assets)) return null;
   return { id: scene.scene.event.id, result: beginExperienceScene(scene, position, life, assets, signal) };
 }
 
@@ -120,13 +123,68 @@ it('uses clear tiles in the existing café and office', () => {
 
 it.each([
   [WORK_USB_PC.eventKey, 'plug'], [WORK_USB_SUPPORT.eventKey, 'report'],
-])('can take the found USB to %s after picking it up', (target, choice) => {
-  const life = new LifeEventDirector(definitions);
-  const use = (key: string) => workInteraction(life, WORK_USB.id, 'office-interior', key);
+])('picks up, preserves and uses the real USB once at %s', (target, choice) => {
+  let life = new LifeEventDirector(definitions);
+  let assets = new PlayerAssets();
+  const use = (key: string) => workInteraction(life, WORK_USB.id, 'office-interior', key, assets);
+  expect(getItemDefinition(WORK_FOUND_USB.id)).toEqual(WORK_FOUND_USB);
+  expect(assets.quantity(WORK_FOUND_USB.id)).toBe(0);
   expect(use(target)).toBeNull();
   expect(use(WORK_USB_OBJECT.eventKey)?.result.kind).toBe('started');
+  expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
+  expect(use(WORK_USB_OBJECT.eventKey)).toBeNull();
+
+  const savedPickup = JSON.stringify({ assets: assets.snapshot(), life: life.state.toJSON() });
+  const saved = JSON.parse(savedPickup);
+  life = new LifeEventDirector(definitions, LifeState.from(saved.life));
+  assets = new PlayerAssets(saved.assets);
+  expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
+  expect(use(WORK_USB_OBJECT.eventKey)).toBeNull();
   expect(use(target)?.id).toBe(WORK_USB.id);
-  expect(life.choose(choice)?.choice.id).toBe(choice);
+  const back = life.choose('back')!;
+  expect(back.deferred).toBe(true);
+  expect(finishWorkUsbHandoff(assets, back)).toBeUndefined();
+  expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
+  expect(life.state.experienced(WORK_USB.id)).toBe(false);
+  expect(use(target)?.id).toBe(WORK_USB.id);
+  life.cancel();
+  expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
+
+  expect(use(target)?.id).toBe(WORK_USB.id);
+  const decided = life.choose(choice)!;
+  expect(decided.choice.id).toBe(choice);
+  expect(finishWorkUsbHandoff(assets, decided)).toEqual({ ok: true });
+  expect(assets.quantity(WORK_FOUND_USB.id)).toBe(0);
+  expect(use(target)).toBeNull();
+  const restoredAssets = new PlayerAssets(JSON.parse(JSON.stringify(assets.snapshot())));
+  expect(restoredAssets.quantity(WORK_FOUND_USB.id)).toBe(0);
+  expect(life.state.chose(WORK_USB.id, choice)).toBe(true);
+});
+
+it.each(['university', 'vocational', 'employment'] as const)('selects and re-evaluates both bank responses for %s', route => {
+  const active = activeWorkExperienceEvent(WORK_BANK_FRAUD.id, route)!;
+  const onUniversityRoute = route === 'university';
+  const suffix = onUniversityRoute ? '' : '-post-school';
+  expect(active.id).toBe(WORK_BANK_FRAUD.id);
+  expect(active.choices?.map(choice => choice.id)).toEqual(['leave' + suffix, 'report' + suffix]);
+  for (const legacyChoiceId of ['leave', 'report']) {
+    const life = new LifeEventDirector([active]);
+    expect(life.begin(active.id, { areaId: 'office-interior' })).not.toBeNull();
+    const id = life.choose(legacyChoiceId + suffix)?.choice.id;
+    expect(id).toBe(legacyChoiceId + suffix);
+    const resumed = parseStorySave({
+      v: 2, phase: 'stage', stageIndex: 3, stepsDone: [active.id], choices: { [active.id]: id },
+    })!;
+    expect(resumed.choices[active.id]).toBe(id);
+    const evaluation = evaluateLife(resumed.choices, 420_000, definitions);
+    const legacy = evaluateLife({ [active.id]: legacyChoiceId }, 420_000, STORY_EVENTS);
+    expect(evaluation.damages).toBe(legacy.damages);
+    expect(evaluation.responses).toBe(legacy.responses);
+    expect(active.choices?.find(choice => choice.id === id)?.score)
+      .toEqual(WORK_BANK_FRAUD.choices.find(choice => choice.id === legacyChoiceId)?.score);
+    expect(evaluation.securityMemories.join(' ')).toMatch(onUniversityRoute ? /大学で無料Wi-Fi/ : /以前、喫茶店の無料Wi-Fi/);
+    if (onUniversityRoute) expect(evaluation).toEqual(legacy);
+  }
 });
 
 it('keeps the preceding required choices on old and in-progress saves', () => {
