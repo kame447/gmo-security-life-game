@@ -55,6 +55,7 @@ const saveStore = new LocalSaveStore(activeSaveKey());
 const initialSave = review.temporary ? undefined : saveStore.inspect(world, phoneOptions);
 const migratedLife = initialSave?.kind === 'valid' ? saveStore.migrateLife(initialSave) : undefined;
 const saved = migratedLife?.data;
+let pendingLifeMigration = migratedLife?.failure && initialSave?.kind === 'valid' ? initialSave : undefined;
 // Story (docs/features/story.md): resumes from a story save. Otherwise the title screen's 「はじめから」 (which clears the save
 // first) or `?story=1` starts a new one in place of a free-play save.
 const storySaved = bicycleReview ? bicycleReviewState() : parseStorySave(saved?.story);
@@ -96,8 +97,10 @@ function currentSave() {
 
 function save(checkpoint = false): SaveResult {
   if (review.temporary || savingSuspended) return { ok: true };
-  const result = migratedLife?.failure
-    ? { ok: false, reason: migratedLife.failure } as const
+  const migration = pendingLifeMigration && saveStore.migrateLife(pendingLifeMigration);
+  if (migration && !migration.failure) pendingLifeMigration = undefined;
+  const result = migration?.failure
+    ? { ok: false, reason: migration.failure } as const
     : saveStore.save(currentSave(), checkpoint);
   if (!result.ok && result.reason !== lastSaveFailure) hud.showToast(saveFailureMessage(result.reason));
   lastSaveFailure = result.ok ? undefined : result.reason;
