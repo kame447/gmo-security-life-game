@@ -250,8 +250,10 @@ async function career({ page, by, click, press, interact, openApp, search, choos
   await click('#phone-close');
   await interact(campus, 'univ.career.application');
   assert.equal(await by('.life-check-total').count(), 3);
+  assert.equal(await by('#minimap-button').isVisible(), false, 'the minimap is hidden while choosing an application');
   assert.match(await by('[data-choice-id="apply-it"] .life-check-breakdown').textContent(), /複数の求人を比較\+5 pt/);
   await choose('prepare');
+  await by('#minimap-button').waitFor({ state: 'visible' });
   assert.equal(await page.evaluate(() => window.__univFixture.state.checkResult('univ.job-hunt.offer')), undefined);
   await interact(campus, 'univ.career.notes');
   assert.equal(await page.evaluate(() => window.__slg.game.assets.quantity('notebook')), 1);
@@ -369,8 +371,10 @@ try {
     await withPlaytest('living', device, async ({ by, interact, shot, choose }) => {
       await interact('home-family-interior', 'home.mother');
       assert.match(await by('.life-choice-wallet').textContent(), /所持金/);
+      assert.equal(await by('#minimap-button').isVisible(), false, 'the minimap is hidden during regular choices');
       await shot('living', 'budget');
       await choose('home');
+      await by('#minimap-button').waitFor({ state: 'visible' });
     });
     await withPlaytest('pc', device, computer);
     await withPlaytest('cafe', device, cafeShift);
