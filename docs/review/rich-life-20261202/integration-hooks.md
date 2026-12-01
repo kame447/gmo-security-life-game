@@ -23,8 +23,8 @@
 | 年代 | 通常進行で読み込む定義 |
 | --- | --- |
 | 中学 | `jhAdmissionsRegistration(STORY_PLACES)` の `steps` を旧進路・入試の区間に入れる。`firstCommute.steps` は高校入学の直前に入れ、コース確定のない旧セーブには既存の入学を使う。 |
-| 高校 | `HS_REGISTRATION` を同じ ID のステップと差し替える。進路の4段階は `nextHighSchoolCareerEvent(life)` が返したものだけ候補にし、進路が確定してから卒業する。店に `HS_REFERENCE_BOOK` と `HS_REFERENCE_OFFER`、スマホに `deliverHighSchoolChat` と `highSchoolChatScene` をつなぐ。 |
-| 高校卒業後 | `UNIV_EXPERIENCE` を登録し、`univStage(base, highSchoolRoute(life))` で場所と順序を選ぶ。`activeUnivExperienceEvent(id, route)` は開始時の文面と選択肢に使い、振り返りは静的定義を読む。会社比較は Web ページを表示した時点で `recordUnivWebVisit` に知らせる。フリー Wi-Fi は喫茶店の接客後の任意に登録する。 |
+| 高校 | `HS_REGISTRATION` を同じ ID のステップと差し替える。進路の4段階は `nextHighSchoolCareerEvent(life)` が返したものだけ候補にし、進路が確定してから卒業する。運用時に `bindHighSchoolHistory(events, lifeState)` を渡し、中学のパスワード選択履歴を流出通知の導入・対処に反映する。店に `HS_REFERENCE_BOOK` と `HS_REFERENCE_OFFER`、スマホに `deliverHighSchoolChat` と `highSchoolChatScene` をつなぐ。 |
+| 高校卒業後 | `UNIV_EXPERIENCE` を登録し、`univStage(base, highSchoolRoute(life))` で場所と順序を選ぶ。`activeUnivExperienceEvent(id, route)` は開始時の文面と選択肢に使い、振り返りは静的定義を読む。会社比較は Web ページを表示した時点で `recordUnivWebVisit` に知らせる。フリー Wi-Fi は喫茶店の接客後の任意に登録する。住まいは大学・専門・就職の転居選択を共通の判定に渡す。 |
 | 社会人・中年と老後 | `WORK_REGISTRATION`・`LATER_REGISTRATION` の既存 ID を差し替える。後日対応の段階は時間の経過が伝わる日常や連絡の後に開く。年代をまたぐ影響は既存の分岐を保つ。 |
 
 ## 必須ステップの追加と旧セーブ
