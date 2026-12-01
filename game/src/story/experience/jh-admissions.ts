@@ -48,6 +48,7 @@ export interface JhCourse {
   abilities: NonNullable<LifeCheckDef['abilities']>;
   voices: readonly { name: string; comment: string }[];
   firstDay: {
+    meeting: { x: number; y: number; label: string };
     teacher: string;
     teacherLine: string;
     classmate: string;
@@ -64,7 +65,7 @@ export const JH_COURSES: readonly JhCourse[] = [
     lessons: '国語・数学・理科などを幅広く学び、少人数で一つの題材を調べて発表します。',
     clubs: '文芸部は短編の冊子を制作。吹奏楽部では初心者と経験者が一緒に練習します。',
     event: '探究発表会では、同じ資料を読んだ人たちの結論が違う理由を話し合います。',
-    commute: '本町駅から隣町駅へ。改札を出たら駅前で待ち合わせ、歩道を西へ約7分。',
+    commute: '本町駅から隣町駅へ。西の踏切を渡り、歩道を通って学校まで約7分。',
     paths: '大学で教育や理学を学ぶ、専門学校で編集を学ぶ、事務や販売の仕事に就くなど。',
     examFocus: '文章や資料から根拠を見つけ、自分の考えを説明する力。',
     abilities: [{ ability: 'study', weight: 'main' }, { ability: 'communication', weight: 'supporting' }],
@@ -73,9 +74,10 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '奏・2年', comment: '部活が終わる時間はパートで違うので、帰りは駅で待ち合わせています。' },
     ],
     firstDay: {
+      meeting: { x: 12, y: 36, label: '西の踏切' },
       teacher: '森先生', teacherLine: '普通科の森です。最初の授業では同じ短い記事を読み、どこが気になったか聞き合いましょう。',
-      classmate: '栞', classmateLine: '駅前で会ったよね。昼休みに図書室を見に行かない？ おすすめの棚があるんだ。',
-      clubLine: '文芸部です。文化祭に置く短編集、一人一ページから参加できます。',
+      classmate: '栞', classmateLine: 'おはよう！ 昼休みに図書室を見に行かない？ おすすめの棚があるんだ。',
+      clubLine: '放課後は文芸部が文化祭の短編集を作っています。一人一ページから参加できますよ。',
     },
   },
   {
@@ -84,7 +86,7 @@ export const JH_COURSES: readonly JhCourse[] = [
     lessons: 'プログラミングとデザインを学び、班で町の案内図や小さなアプリを作ります。',
     clubs: 'ものづくり部は小型ロボットを制作。写真部は他のコースの生徒と合同です。',
     event: '試作品の公開日には来場者に操作してもらい、次に直すところを記録します。',
-    commute: '本町駅から隣町駅へ。駅前の歩道を通り、学校前の案内板を目印に約8分。',
+    commute: '本町駅から隣町駅へ。東の踏切を渡り、学校前の案内板を目印に約8分。',
     paths: '大学で情報やデザインを学ぶ、専門学校で映像制作を学ぶ、制作や設備の仕事に就くなど。',
     examFocus: '仕組みを順に考え、思いついた案を図や手順にして伝える力。',
     abilities: [{ ability: 'creativity', weight: 'main' }, { ability: 'study', weight: 'supporting' }, { ability: 'living', weight: 'supporting' }],
@@ -93,9 +95,10 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '郁・2年', comment: '公開日の前は試作品の修正で少し残ることも。部活の日とは分けて予定を立てています。' },
     ],
     firstDay: {
+      meeting: { x: 34, y: 36, label: '東の踏切' },
       teacher: '佐伯先生', teacherLine: '情報技術科の佐伯です。最初は、駅からここまでの道を初めて来る人にどう案内するか考えてみましょう。',
-      classmate: '凪', classmateLine: '案内板の場所、地図で見たより分かりやすかったね。次の授業、同じ班になったらよろしく。',
-      clubLine: 'ものづくり部です。今は段ボールのコースを走る車を作っています。放課後に見に来てね。',
+      classmate: '凪', classmateLine: 'こっちの踏切なら朝は空いてるよ。最初の授業、同じ班になったらよろしく。',
+      clubLine: 'ものづくり部では段ボールのコースを走る車を作っています。気になった人は放課後に見に行ってみましょう。',
     },
   },
   {
@@ -104,7 +107,7 @@ export const JH_COURSES: readonly JhCourse[] = [
     lessons: '地域の施設を見学し、スポーツ体験会や商店街の催しの準備を班で進めます。',
     clubs: '地域活動部は駅前の催しを手伝い、陸上部は種目ごとに練習します。',
     event: '駅前の交流会では、受付、道案内、用具の貸し出しを交代で担当します。',
-    commute: '本町駅から隣町駅へ。駅前広場で班の仲間と合流し、学校まで約9分。',
+    commute: '本町駅から隣町駅へ。駅前広場で班の仲間と合流し、西の踏切から学校まで約9分。',
     paths: '大学で地域政策や健康を学ぶ、専門学校で福祉を学ぶ、サービスや運営の仕事に就くなど。',
     examFocus: '相手の話を聞いて役割を決め、段取りを組んで動く力。',
     abilities: [{ ability: 'fitness', weight: 'main' }, { ability: 'communication', weight: 'main' }, { ability: 'living', weight: 'supporting' }],
@@ -113,9 +116,10 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '陸・2年', comment: '催しのある日は早めの電車です。朝が苦手なので、駅前広場で班の人と待ち合わせています。' },
     ],
     firstDay: {
+      meeting: { x: 20, y: 46, label: '駅前広場' },
       teacher: '高瀬先生', teacherLine: '総合実務科の高瀬です。駅前の交流会では係を交代します。今日は班で最初に担当したい仕事を話しましょう。',
       classmate: '澪', classmateLine: '広場で待っててくれてありがとう。私は受付をやってみたいけど、道案内の係も気になるな。',
-      clubLine: '地域活動部です。今度の駅前の催し、来場者に配る地図を一緒に折りませんか？',
+      clubLine: '地域活動部は駅前の催しで地図を配ります。放課後、一緒に準備する人を募集していますよ。',
     },
   },
 ];

@@ -25,7 +25,7 @@ import { STORY_PLACES } from '../src/story/config';
 import { STORY_EVENTS } from '../src/story/events';
 import { evaluateLife } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
-import { buildWorld } from '../src/world';
+import { buildWorld, findPath } from '../src/world';
 
 describe('shared experience scene actions', () => {
   it('matches an interaction only at the area allowed by its trigger', () => {
@@ -161,6 +161,20 @@ describe('junior-high admissions scene definitions', () => {
     expect(validateLifeEvents(registered)).toEqual([]);
     expect(evaluateLife(choices, 1000, registered)).toEqual(evaluateLife(choices, 1000, STORY_EVENTS));
     expect(evaluateLife(choices, 1000, registered).daily.growth).toBe(examChoice === 'skip' ? 5 : 0);
+  });
+
+  it('places each course meeting on a walkable route from the station to the same high school', () => {
+    const registration = jhAdmissionsRegistration(STORY_PLACES);
+    const { start } = registration.firstCommute;
+    const town = buildWorld().areas.get(start.areaId)!;
+    const schoolPortal = town.def.portals.find(portal => portal.facilityId === STORY_PLACES.highSchool.facilityId)!;
+    const entry = { x: schoolPortal.from.x, y: schoolPortal.from.y + 1 };
+    const meetings = registration.placements.filter(placement => placement.at.stageId === 'high-school');
+    expect(new Set(meetings.map(({ interaction }) => interaction.name)).size).toBe(3);
+    for (const { interaction } of meetings) {
+      expect(findPath(town, start, interaction)).not.toBeNull();
+      expect(findPath(town, interaction, entry)).not.toBeNull();
+    }
   });
 });
 
