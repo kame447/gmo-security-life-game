@@ -12,15 +12,17 @@ const mainFile = resolve(gameRoot, 'src/main.ts');
 
 const fixtureImports = `
 import { WEB_PROTOTYPE } from './data/web-prototype';
-import { activeExperiencePlacements, beginExperienceScene, experienceEventDefinitions, experienceWindowOpen,
-  findExperienceScene, installExperiencePlacements } from './story/experience/registry';
-import { experiencePhoneSignal } from './story/experience/scene';
-import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, univStage } from './story/experience/univ-registration';
+import { activeExperiencePlacements as fixturePlacements, beginExperienceScene, experienceEventDefinitions,
+  experienceWindowOpen as fixtureWindowOpen, findExperienceScene,
+  installExperiencePlacements as installFixturePlacements } from './story/experience/registry';
+import { experiencePhoneSignal as fixturePhoneSignal } from './story/experience/scene';
+import { activeUnivExperienceEvent, recordUnivWebVisit as recordFixtureWebVisit,
+  UNIV_EXPERIENCE, univStage } from './story/experience/univ-registration';
 import { nextUnivCareerEvent, UNIV_CAREER } from './story/experience/univ-career';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './story/experience/univ-daily';
 import { UNIV_FATHER_EXPERIENCE } from './story/experience/univ-father';
 import { UNIV_SECURITY } from './story/experience/univ-security';
-import { renderUnivChoiceContent } from './story/experience/univ-controls';
+import { renderUnivChoiceContent as renderFixtureChoice } from './story/experience/univ-controls';
 import { STORY_STAGES } from './story/config';
 import { meetsCondition } from './story/director';
 import { evaluateLife } from './story/score';
@@ -53,10 +55,10 @@ if (univMode) {
   let restorePlacements;
   function refresh() {
     restorePlacements?.();
-    const placements = activeExperiencePlacements(UNIV_EXPERIENCE.placements, position, lifeState);
-    restorePlacements = installExperiencePlacements(world, placements);
+    const placements = fixturePlacements(UNIV_EXPERIENCE.placements, position, lifeState);
+    restorePlacements = installFixturePlacements(world, placements);
     for (const { at, ...mail } of UNIV_EXPERIENCE.mail ?? []) {
-      if (experienceWindowOpen(at, position, lifeState)) game.phone.deliverMail({ ...mail, atMs: Date.now() });
+      if (fixtureWindowOpen(at, position, lifeState)) game.phone.deliverMail({ ...mail, atMs: Date.now() });
     }
   }
   function moveNext(stepId) { position.stepId = stepId; refresh(); }
@@ -116,8 +118,8 @@ if (univMode) {
   let phoneSignal;
   game.phone.onChange(() => {
     if (game.phone.isOpen) {
-      const signal = experiencePhoneSignal(game.phone);
-      if (signal?.type === 'web') recordUnivWebVisit(signal.target, position, lifeState);
+      const signal = fixturePhoneSignal(game.phone);
+      if (signal?.type === 'web') recordFixtureWebVisit(signal.target, position, lifeState);
       if (signal && findExperienceScene(univScenes, position, lifeState, signal)) phoneSignal = signal;
     } else if (phoneSignal) {
       const signal = phoneSignal;
@@ -136,16 +138,24 @@ if (univMode) {
 `;
 
 function patchMain(source) {
+  const panelRenderer = '}, () => dialogLogPanel.isOpen';
+  const hasGameRenderer = source.includes(`${panelRenderer}, `);
+  const rendererChange = hasGameRenderer
+    ? [`${panelRenderer}, `, `${panelRenderer}, univMode ? renderFixtureChoice : `]
+    : [`${panelRenderer});`, `${panelRenderer}, univMode ? renderFixtureChoice : undefined);`];
   const changes = [
     ['const world = buildWorld();', fixtureImports + '\nconst world = buildWorld();'],
-    ['const lifeState = saved', "const lifeState = univMode ? new LifeState({ rollSeed: Number(reviewParams.get('univSeed') || 1) }) : saved"],
-    ['...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS', `...CHILDHOOD_SAMPLE_EVENTS,
-      ...(univMode ? experienceEventDefinitions(STORY_EVENTS, univModules).map(event =>
-        activeUnivExperienceEvent(event.id, univRoute) ?? event) : STORY_EVENTS)`],
+    ['const lifeState = ', "const lifeState = univMode ? new LifeState({ rollSeed: Number(reviewParams.get('univSeed') || 1) }) : "],
+    ['const lifeEvents = new LifeEventDirector(', `const lifeEvents = univMode
+      ? new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
+        ...experienceEventDefinitions(STORY_EVENTS, univModules).map(event =>
+          activeUnivExperienceEvent(event.id, univRoute) ?? event)], lifeState)
+      : new LifeEventDirector(`],
     ['onMapEvent: event => (typeof story', "onMapEvent: event => (event.type === 'interact' ? univFixture?.start(event, event) : undefined) ?? (typeof story"],
     ['if (review.temporary) applyBagReviewFixture(game.assets);', 'if (review.temporary && !univMode) applyBagReviewFixture(game.assets);\n' + fixtureSetup],
-    ['if (outcome.deferred) return;', 'univFixture?.finish(outcome);\n  if (outcome.deferred) return;'],
-    ['}, () => dialogLogPanel.isOpen);', '}, () => dialogLogPanel.isOpen, univMode ? renderUnivChoiceContent : undefined);'],
+    ['const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {',
+      'const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {\n  univFixture?.finish(outcome);'],
+    rendererChange,
     ['lifeEventPanel.update();', 'univFixture?.tick();\n    lifeEventPanel.update();'],
   ];
   for (const [from, to] of changes) {
