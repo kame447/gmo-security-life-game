@@ -130,8 +130,15 @@ try {
     assert.deepEqual(resumed.life.profile, boy.life.profile);
     assert.deepEqual(resumed.life.progress.abilities, boy.life.progress.abilities);
     assert.deepEqual(await page.evaluate(() => window.__slg.game.appearance), boy.appearance);
+    await page.locator('#btn-avatar').click();
+    await page.locator('#avatar-panel [data-field="silhouette"] [data-step="1"]').click();
+    await page.locator('#avatar-ok').click();
+    const changedLook = await newSave(page, 'male');
+    assert.equal(changedLook.appearance.silhouette, 'type-b');
+    assert.deepEqual(changedLook.life.profile, boy.life.profile);
+    assert.deepEqual(changedLook.life.progress.abilities, boy.life.progress.abilities);
     assert.deepEqual(errors, []);
-    console.log('PASS continue restores profile, ability values, and appearance');
+    console.log('PASS continue restores the character and appearance can still be edited');
   } finally {
     await desktop.close();
   }
