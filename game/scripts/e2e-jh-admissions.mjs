@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { chromium } from 'playwright';
 
-// This slice PR has no story or review entry wiring. Run the full scenario in integration PR #133.
-if (process.env.GITHUB_REF === 'refs/pull/129/merge') {
+// Slice branches are tested before the story and review entry points have been integrated.
+if (process.env.GITHUB_ACTIONS === 'true' && !existsSync(new URL('../src/story/experience/integration.ts', import.meta.url))) {
   console.log('SKIP junior high admissions: normal and review entry points are wired in PR #133.');
   process.exit(0);
 }
