@@ -20,6 +20,7 @@ import { activeUnivExperienceEvent, recordUnivWebVisit as recordFixtureWebVisit,
   UNIV_EXPERIENCE, univStage } from './story/experience/univ-registration';
 import { nextUnivCareerEvent, UNIV_CAREER } from './story/experience/univ-career';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './story/experience/univ-daily';
+import { UNIV_FATHER_EXPERIENCE } from './story/experience/univ-father';
 import { UNIV_SECURITY } from './story/experience/univ-security';
 import { renderUnivChoiceContent as renderFixtureChoice } from './story/experience/univ-controls';
 import { STORY_STAGES } from './story/config';
@@ -29,6 +30,8 @@ import { NEIGHBOR_HOME_START } from './world/neighbor-living';
 const reviewParams = new URLSearchParams(location.search);
 const univMode = reviewParams.get('univSlice');
 const univRoute = reviewParams.get('univRoute') || 'university';
+const univModules = univMode === 'father' ? [UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE] : [UNIV_EXPERIENCE];
+const univScenes = univModules.flatMap(module => module.scenes ?? []);
 let univFixture;
 if (univMode) WEB_PROTOTYPE.pages.push(...UNIV_EXPERIENCE.webPages);
 `;
@@ -39,6 +42,7 @@ if (univMode) {
     career: UNIV_CAREER.briefing,
     phishing: UNIV_SECURITY.phishing,
     living: UNIV_DAILY.living,
+    father: UNIV_DAILY.living,
     pc: UNIV_SECURITY.sharedPc,
     cafe: UNIV_DAILY.cafeOrder,
   };
@@ -59,7 +63,7 @@ if (univMode) {
   }
   function moveNext(stepId) { position.stepId = stepId; refresh(); }
   function start(signal, origin) {
-    const entry = findExperienceScene(UNIV_EXPERIENCE.scenes, position, lifeState, signal);
+    const entry = findExperienceScene(univScenes, position, lifeState, signal);
     if (!entry) return;
     const started = beginExperienceScene(entry, position, lifeEvents, game.assets, origin);
     if (started.kind === 'unavailable') return;
@@ -105,7 +109,7 @@ if (univMode) {
     ];
     return nearby.some(tile => game.warp({ areaId, ...tile }) && game.facingInteraction()?.eventKey === key);
   }
-  const location = univMode === 'living' ? { areaId: 'home-family-interior', x: 6, y: 11 }
+  const location = univMode === 'living' || univMode === 'father' ? { areaId: 'home-family-interior', x: 6, y: 11 }
     : univMode === 'cafe' ? { areaId: 'neighbor-shop-cafe-interior', x: 8, y: 12 }
     : { areaId: 'university-interior', x: 11, y: 14 };
   game.warp({ ...location, facing: 'up' });
@@ -116,7 +120,7 @@ if (univMode) {
     if (game.phone.isOpen) {
       const signal = fixturePhoneSignal(game.phone);
       if (signal?.type === 'web') recordFixtureWebVisit(signal.target, position, lifeState);
-      if (signal && findExperienceScene(UNIV_EXPERIENCE.scenes, position, lifeState, signal)) phoneSignal = signal;
+      if (signal && findExperienceScene(univScenes, position, lifeState, signal)) phoneSignal = signal;
     } else if (phoneSignal) {
       const signal = phoneSignal;
       phoneSignal = undefined;
@@ -126,7 +130,7 @@ if (univMode) {
   });
   function evaluation() {
     const choices = Object.fromEntries(lifeState.history.flatMap(entry => entry.choiceId ? [[entry.eventId, entry.choiceId]] : []));
-    return evaluateLife(choices, game.assets.moneyYen, experienceEventDefinitions(STORY_EVENTS, [UNIV_EXPERIENCE]));
+    return evaluateLife(choices, game.assets.moneyYen, experienceEventDefinitions(STORY_EVENTS, univModules));
   }
   univFixture = { start, finish, tick, face, position, state: lifeState, evaluation };
   window.__univFixture = univFixture;
@@ -144,7 +148,7 @@ function patchMain(source) {
     ['const lifeState = ', "const lifeState = univMode ? new LifeState({ rollSeed: Number(reviewParams.get('univSeed') || 1) }) : "],
     ['const lifeEvents = new LifeEventDirector(', `const lifeEvents = univMode
       ? new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
-        ...experienceEventDefinitions(STORY_EVENTS, [UNIV_EXPERIENCE]).map(event =>
+        ...experienceEventDefinitions(STORY_EVENTS, univModules).map(event =>
           activeUnivExperienceEvent(event.id, univRoute) ?? event)], lifeState)
       : new LifeEventDirector(`],
     ['onMapEvent: event => (typeof story', "onMapEvent: event => (event.type === 'interact' ? univFixture?.start(event, event) : undefined) ?? (typeof story"],
@@ -374,7 +378,7 @@ async function cafeShift({ page, click, by, interact, finishDialogue, choose, sh
   assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.free-wifi', 'mobile')), true);
 }
 
-try {
+async function runBasePlaytest() {
   for (const device of Object.keys(sizes)) {
     await withPlaytest('career', device, career);
     await withPlaytest('phishing', device, phishing);
@@ -436,6 +440,37 @@ try {
     assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.card-fraud', 'call')), true);
     assert.equal(await page.evaluate(() => window.__slg.game.assets.moneyYen), Math.max(before - 50_000, 0) + 30_000);
   });
+}
+
+async function runFatherPlaytest() {
+  for (const [device, route, choice] of [
+    ['pc', 'employment', 'pack'],
+    ['phone', 'vocational', 'walk-through'],
+  ]) {
+    await withPlaytest('father', device, async ({ page, by, interact, choose, shot }) => {
+      const home = 'home-family-interior';
+      assert.equal(await page.evaluate(areaId => window.__slg.game.world.areas.get(areaId).interactions
+        .find(actor => actor.id === 'home-father')?.sprite, home), 'father', 'use the existing #134 father');
+      const before = await page.evaluate(() => window.__slg.game.assets.quantity('notebook'));
+      await interact(home, 'home.father');
+      assert.equal(await page.evaluate(() => window.__slg.game.assets.quantity('notebook')), before + 1);
+      await interact(home, 'home.father');
+      assert.equal(await by('#life-choice [data-choice-id]').count(), 2);
+      await shot('father', 'first-day-plan');
+      await choose(choice);
+      assert.deepEqual(await page.evaluate(() => window.__univFixture.state.relationship('family.father').memories.map(memory => memory.id)),
+        ['post-school.father-first-day']);
+      assert.equal(await page.evaluate(() => window.__univFixture.position.stepId), 'story.univ.living');
+      assert.equal(await page.evaluate(() => window.__slg.game.assets.quantity('notebook')), before + 1);
+      await interact(home, 'home.mother');
+      await choose('home');
+    }, { route });
+  }
+}
+
+try {
+  if (process.env.SLG_UNIV_FATHER_REVIEW === '1') await runFatherPlaytest();
+  else await runBasePlaytest();
   assert.deepEqual(external, []);
   assert.deepEqual(failures, []);
   console.log('SUMMARY university slice E2E PASS');
