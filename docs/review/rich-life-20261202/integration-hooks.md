@@ -29,8 +29,10 @@
 
 ## 必須ステップの追加と旧セーブ
 
-各年代は追加するステップ ID と、追加位置の直後にあった既存チェックポイントを知らせる。統合時に `LegacyStepInsertion`（`stageId`・`beforeEventId`・`stepIds`）へまとめる。`STORY_STAGES` の登録前の配列を `legacyStages` として保持し、登録後の `stages`・挿入表とともに通常起動の `parseStorySave` に渡す。開始時は `newStoryState(EXPERIENCE_STEP_LAYOUT)` で同じ版を記録する。
+各年代は追加するステップ ID と、追加位置の直後にあった既存チェックポイントを知らせる。統合時に `LegacyStepInsertion`（`stageId`・`beforeEventId`・`stepIds`）へまとめる。`STORY_STAGES` の登録前の配列を `legacyStages` として保持し、登録後の `stages`・挿入表とともに通常起動の `parseStorySave` に渡す。
 
 旧 v2 は保存された既存ステップを旧配列と照合し、通過したチェックポイントまでの追加分だけを完了扱いにする。例として旧入試を終えていれば受験票で止まらず、新版で出願・受取まで済ませた状態は受付から続く。履歴・判定・能力・持ち物は補完しない。旧中学の出願済み・未受験を旧入試へ戻す分岐と、新入試の不合格後の分岐は、登録時の既存 ID と条件で表現する。
+
+`experiences-v1` の後で必須ステップを足すときは、挿入表に現在の最大値より大きい `sinceRevision` を付け、チェックポイントを新しいステージにも残す。同じ版として出す挿入は同じ番号にする。新規開始と再開は登録表から保存の `stepRevision` を決める。番号のない `experiences-v1` は版1として扱い、保存の版より後で追加され、既存の進行記録が通過を示すステップだけを済ませる。
 
 高校の文化祭の仕上げは `story.hs.photo` の直前。旧 `career` 完了を理由に再応募を追加することはない。高校卒業後は `UNIV_LEGACY_STEP_INSERTIONS` を使い、注文と就職相談の前置きを既存の接客と就職活動の完了位置に対応させる。社会人以降に新しい必須ステップはない。

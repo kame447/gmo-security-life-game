@@ -91,4 +91,48 @@ describe('restoring story positions across step insertions', () => {
     expect(parseStorySave(old, layout)?.stepsDone).toEqual([oldEntrance, commute]);
     expect(parseStorySave({ ...old, phase: 'milestone' }, layout)?.phase).toBe('milestone');
   });
+
+  describe('after an experience layout is already in use', () => {
+    const gift = 'story.jh.gift';
+    const giftPrep = 'story.jh.gift.prepare';
+    const stage = withInsertedSteps(stages[0], gift, [giftPrep]);
+    const updated: StorySaveLayout = {
+      ...layout, stages: [stage, ...stages.slice(1)],
+      insertions: [...layout.insertions, { stageId: stage.id, beforeEventId: gift, stepIds: [giftPrep], sinceRevision: 2 }],
+    };
+    const beforeGift = legacyJH.steps.slice(0, legacyJH.steps.findIndex(step => step.eventId === gift)).map(step => step.eventId);
+
+    it.each([undefined, EXPERIENCE_STEP_LAYOUT] as const)('continues after a completed birthday for layout %s', stepLayout => {
+      const saved = { ...newStoryState(stepLayout), phase: 'stage', stepsDone: [...beforeGift, gift], choices: { [gift]: 'card' } };
+      const result = parseStorySave(saved, updated)!;
+      expect(result.stepRevision).toBe(2);
+      expect(result.stepsDone).toEqual([...saved.stepsDone, giftPrep]);
+      expect(nextInStage(stage, result.stepsDone)).toBe('story.jh.os-update');
+      expect(result.choices).toEqual(saved.choices);
+      expect(parseStorySave(JSON.parse(JSON.stringify(result)), updated)).toEqual(result);
+    });
+
+    it('keeps the current birthday step in a new save and leaves preparation open in an earlier save', () => {
+      const saved = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, updated), phase: 'stage', stepsDone: [...beforeGift, giftPrep],
+        choices: { [giftPrep]: 'handmade' }, stepElapsed: 7 };
+      const resumed = parseStorySave(saved, updated)!;
+      expect(resumed).toEqual(saved);
+      expect(nextInStage(stage, resumed.stepsDone)).toBe(gift);
+      const before = parseStorySave({ ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepsDone: beforeGift }, updated)!;
+      expect(nextInStage(stage, before.stepsDone)).toBe(giftPrep);
+    });
+
+    it('can migrate a subsequent rollout without reapplying the rules for earlier revisions', () => {
+      const newCheckpoint = 'story.jh.os-update';
+      const newStep = 'story.jh.os-update.prepare';
+      const revised: StorySaveLayout = {
+        ...updated, stages: [withInsertedSteps(stage, newCheckpoint, [newStep]), ...updated.stages.slice(1)],
+        insertions: [...updated.insertions, { stageId: stage.id, beforeEventId: newCheckpoint, stepIds: [newStep], sinceRevision: 3 }],
+      };
+      const saved = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, updated), phase: 'stage', stepsDone: [...beforeGift, gift, newCheckpoint] };
+      const resumed = parseStorySave(saved, revised)!;
+      expect(resumed.stepRevision).toBe(3);
+      expect(resumed.stepsDone).toEqual([...saved.stepsDone, newStep]);
+    });
+  });
 });

@@ -22,11 +22,12 @@ const PHASES: readonly StoryPhase[] = ['meet-mother', 'errands', 'return-home', 
 
 export const EXPERIENCE_STEP_LAYOUT = 'experiences-v1';
 
-/** Steps inserted before a checkpoint in the previous stage order. */
+/** Required steps added before an existing checkpoint. The first experience rollout is revision 1. */
 export interface LegacyStepInsertion {
   stageId: string;
   beforeEventId: string;
   stepIds: readonly string[];
+  sinceRevision?: number;
 }
 
 export interface StorySaveLayout {
@@ -39,6 +40,8 @@ export interface StorySave {
   v: 2;
   phase: StoryPhase;
   stepLayout?: typeof EXPERIENCE_STEP_LAYOUT;
+  /** 最新の必須ステップが保存時に属していた版。未設定の体験版は版1。 */
+  stepRevision?: number;
   /** 済ませたお使いの id。 */
   errandsDone: string[];
   /** 自転車の購入で選んだ選択肢（未購入なら null）。 */
@@ -54,8 +57,8 @@ export interface StorySave {
   choices: Record<string, string>;
 }
 
-export function newStoryState(stepLayout?: StorySave['stepLayout']): StorySave {
-  return { v: 2, phase: 'meet-mother', ...(stepLayout ? { stepLayout } : {}), errandsDone: [],
+export function newStoryState(stepLayout?: StorySave['stepLayout'], layout?: StorySaveLayout): StorySave {
+  return { v: 2, phase: 'meet-mother', ...(stepLayout ? experienceLayoutFields(layout) : {}), errandsDone: [],
     bikeChoice: null, stageIndex: 0, stepsDone: [], stepElapsed: 0, choices: {} };
 }
 
@@ -72,21 +75,39 @@ function choices(value: unknown): Record<string, string> {
   return Object.fromEntries(Object.entries(value).filter((e): e is [string, string] => typeof e[1] === 'string'));
 }
 
+function savedStepRevision(saved: Record<string, unknown>): number {
+  if (saved.stepLayout !== EXPERIENCE_STEP_LAYOUT) return 0;
+  const revision = saved.stepRevision;
+  return typeof revision === 'number' && Number.isSafeInteger(revision) && revision > 1 ? revision : 1;
+}
+
+function experienceLayoutFields(layout?: StorySaveLayout, savedRevision = 0): Pick<StorySave, 'stepLayout' | 'stepRevision'> {
+  const stepRevision = Math.max(1, savedRevision, ...(layout?.insertions.map(item => item.sinceRevision ?? 1) ?? []));
+  return { stepLayout: EXPERIENCE_STEP_LAYOUT, ...(stepRevision > 1 ? { stepRevision } : {}) };
+}
+
+function lastCompletedIndex(ids: readonly string[], completed: ReadonlySet<string>): number {
+  return ids.reduce((last, id, index) => completed.has(id) ? index : last, -1);
+}
+
 function restoreStepsDone(saved: Record<string, unknown>, stage: StoryStage, layout?: StorySaveLayout): string[] {
   if (saved.v === 1) return [];
   const currentIds = stage.steps.map(step => step.eventId);
   const legacyIds = layout?.legacyStages.find(item => item.id === stage.id)?.steps.map(step => step.eventId) ?? [];
   const done = strings(saved.stepsDone, [...currentIds, ...legacyIds]);
-  if (!layout || saved.phase !== 'stage' || saved.stepLayout === EXPERIENCE_STEP_LAYOUT ||
-      done.some(id => !legacyIds.includes(id))) return done;
+  if (!layout || saved.phase !== 'stage') return done;
 
-  // Check the previous order before filtering for the new catalog. Never create choices or apply effects here.
+  const revision = savedStepRevision(saved);
+  const original = new Set(done);
   const completed = new Set(done);
-  const reached = legacyIds.reduce((last, id, index) => completed.has(id) ? index : last, -1);
   for (const insertion of layout.insertions) {
-    if (insertion.stageId !== stage.id) continue;
-    const index = legacyIds.indexOf(insertion.beforeEventId);
-    if (index < 0 || index > reached) continue;
+    const since = insertion.sinceRevision ?? 1;
+    if (insertion.stageId !== stage.id || since <= revision) continue;
+    // The first rollout replaced parts of the legacy order. Later additions use a retained checkpoint.
+    if (since === 1 && done.some(id => !legacyIds.includes(id))) continue;
+    const order = since === 1 ? legacyIds : currentIds;
+    const index = order.indexOf(insertion.beforeEventId);
+    if (index < 0 || index > lastCompletedIndex(order, original)) continue;
     for (const id of insertion.stepIds) if (currentIds.includes(id)) completed.add(id);
   }
   return [...completed];
@@ -109,7 +130,7 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
   return {
     v: 2,
     phase: phase as StoryPhase,
-    ...(layout || s.stepLayout === EXPERIENCE_STEP_LAYOUT ? { stepLayout: EXPERIENCE_STEP_LAYOUT } : {}),
+    ...(layout || s.stepLayout === EXPERIENCE_STEP_LAYOUT ? experienceLayoutFields(layout, savedStepRevision(s)) : {}),
     errandsDone: strings(s.errandsDone, STORY_ERRANDS.map(e => e.id)),
     bikeChoice: typeof s.bikeChoice === 'string' ? s.bikeChoice : null,
     ...(s.bikeOrderReady === true ? { bikeOrderReady: true as const } : {}),

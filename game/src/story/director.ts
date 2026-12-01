@@ -98,7 +98,8 @@ export class StoryDirector implements MapEventSink {
 
   /** 「はじめから」：2階の自室で目覚めるところから始める。 */
   static newGame(lifeEvents: LifeEventDirector, experiences = false): StoryDirector {
-    return new StoryDirector(newStoryState(experiences ? EXPERIENCE_STEP_LAYOUT : undefined), lifeEvents, true);
+    return new StoryDirector(experiences ? newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout) : newStoryState(),
+      lifeEvents, true);
   }
 
   /** 「つづきから」：保存した進み具合から再開する。 */
