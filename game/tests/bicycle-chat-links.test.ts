@@ -74,6 +74,7 @@ describe('searching for bicycle shops in the in-game web', () => {
     expect(searchResults(phone(), 'はやてサイクル 公式')).toContain(HAYATE_DIRECTORY_ADDRESS);
     expect(searchResults(phone(), 'hayate-outlet.example')).not.toContain(reviewAddress(BICYCLE_WEB_OFFERS[0]));
     expect(searchResults(phone(), 'hayate-outlet.example 口コミ')).toEqual([]);
+    expect(searchResults(phone(), 'hayate-outlet.example 価格比較')).toEqual([]);
   });
 
   it('keeps the other sample pages searchable', () => {

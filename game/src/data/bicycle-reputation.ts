@@ -10,6 +10,7 @@ const REVIEWS: Record<Exclude<BicycleOffer['choiceId'], 'site-i'>, readonly Repu
   'site-a': [
     entry(5, 'まちの通学生', '11-12', '注文から4日で届きました。箱から出してすぐ乗れました。'),
     entry(4, 'こはる', '11-08', '配送時間の連絡が少し遅かったですが、問い合わせたら返事が来ました。'),
+    entry(4, '自転車通勤', '11-06', '検索したら同じ店名で安く売っているサイトも出てきたので、念のため駅前のお店に聞いたら、関係のない偽サイトだと言われました。こちらで注文した自転車は無事届きました。'),
     entry(5, 'さくら', '11-03', '駅前のお店でブレーキを見てもらえました。'),
     entry(4, 'あき', '10-26', 'かごが大きく、通学バッグが入ります。配送は予定どおりでした。'),
     entry(3, 'nori', '10-15', '自転車は届きましたが、選べる時間帯が少なかったです。'),
@@ -96,6 +97,8 @@ export function reputationSummary(entries: readonly ReputationEntry[]): Reputati
 export const BICYCLE_COMPARISON_ADDRESS = 'https://kuchikomi-note.example/bicycles/compare';
 export const BICYCLE_COMPARISON_QUERY = '自転車 価格比較';
 type ReviewedOffer = Exclude<BicycleOffer, { choiceId: 'site-i' }>;
+const REVIEWED_OFFERS = BICYCLE_WEB_OFFERS.filter(offer => offer.choiceId !== 'site-i');
+export const BICYCLE_COMPARISON_COUNT = REVIEWED_OFFERS.length;
 const REPUTATION_SLUGS: Record<ReviewedOffer['choiceId'], string> = {
   'site-a': 'hayate-cycle', 'site-b': 'machikado-bike', 'site-c': 'cycle-select', 'site-j': 'mainichi-cycle',
 };
@@ -112,16 +115,19 @@ export function reportAddress(offer: BicycleOffer): string | null {
 export const HAYATE_DIRECTORY_ADDRESS = 'https://ekimae-street.example/shops/hayate';
 
 export interface BicycleComparisonEntry {
-  offer: BicycleOffer; product: string; color: string; reviews: string | null; report: string | null; summary: ReputationSummary; payment: string; delivery: string;
+  offer: ReviewedOffer; product: string; color: string; reviews: string; report: string; summary: ReputationSummary; payment: string; delivery: string;
 }
 export type ComparisonSort = 'price' | 'rating' | 'count';
 export function bicycleComparison(sort: ComparisonSort = 'price'): BicycleComparisonEntry[] {
-  return BICYCLE_WEB_OFFERS.map((offer, index) => ({
-    offer, product: BICYCLE_STOREFRONTS[index].productName, color: BICYCLE_STOREFRONTS[index].colors[0].value,
-    reviews: reviewAddress(offer), report: reportAddress(offer),
-    summary: reputationSummary(offer.choiceId === 'site-i' ? [] : REVIEWS[offer.choiceId]),
-    payment: bicycleCheckout(offer).advertisedPayment, delivery: BICYCLE_STOREFRONTS[index].deliverySummary,
-  })).sort((a, b) => sort === 'price' ? a.offer.priceYen - b.offer.priceYen
+  return REVIEWED_OFFERS.map(offer => {
+    const storefront = BICYCLE_STOREFRONTS[BICYCLE_WEB_OFFERS.indexOf(offer)];
+    return {
+      offer, product: storefront.productName, color: storefront.colors[0].value,
+      reviews: reviewAddress(offer), report: reportAddress(offer),
+      summary: reputationSummary(REVIEWS[offer.choiceId]),
+      payment: bicycleCheckout(offer).advertisedPayment, delivery: storefront.deliverySummary,
+    };
+  }).sort((a, b) => sort === 'price' ? a.offer.priceYen - b.offer.priceYen
     : sort === 'rating' ? b.summary.average - a.summary.average || a.offer.priceYen - b.offer.priceYen
     : b.summary.count - a.summary.count || a.offer.priceYen - b.offer.priceYen);
 }
@@ -139,11 +145,10 @@ export function bicycleReputation(address: string): BicycleReputation | null {
 const COMPARISON_QUERIES = [
   BICYCLE_COMPARISON_QUERY, '自転車 比較', '自転車価格比較', '自転車比較', '価格比較 自転車', '自転車 口コミ',
   '自転車口コミ', '自転車 評判', '自転車 通販 比較', 'じてんしゃ 価格比較', 'じてんしゃ 比較', '買い物ノート', 'かいものノート',
-  ...BICYCLE_WEB_OFFERS.flatMap(offer => bicycleSellerQueries(offer, ['価格比較', '比較'])),
+  ...REVIEWED_OFFERS.flatMap(offer => bicycleSellerQueries(offer, ['価格比較', '比較'])),
 ];
 export const BICYCLE_REPUTATION_PAGES: WebPage[] = [
-  ...BICYCLE_WEB_OFFERS.flatMap(offer => {
-    if (offer.choiceId === 'site-i') return [];
+  ...REVIEWED_OFFERS.flatMap(offer => {
     const queries = bicycleSellerQueries(offer, ['口コミ', 'クチコミ', '評判', 'レビュー', '評価']);
     const reviews = reviewAddress(offer), report = reportAddress(offer);
     return [{
@@ -167,8 +172,8 @@ export const BICYCLE_REPUTATION_PAGES: WebPage[] = [
   },
   {
     address: BICYCLE_COMPARISON_ADDRESS, title: '通学用自転車の価格・口コミ比較｜買い物ノート', site: '買い物ノート',
-    summary: '5店舗の通学用自転車を価格・口コミ評価・投稿件数で比較。店舗ごとの口コミも読めます。',
-    keywords: [], exactQueries: COMPARISON_QUERIES, paragraphs: ['通学用自転車 5店舗の比較。掲載価格と利用者の評価を確認できます。'],
-    links: BICYCLE_WEB_OFFERS.filter(offer => offer.choiceId !== 'site-i').map(offer => ({ label: offer.seller + 'の口コミ', href: reviewAddress(offer) })),
+    summary: BICYCLE_COMPARISON_COUNT + '店舗の通学用自転車を価格・口コミ評価・投稿件数で比較。店舗ごとの口コミも読めます。',
+    keywords: [], exactQueries: COMPARISON_QUERIES, paragraphs: ['通学用自転車 ' + BICYCLE_COMPARISON_COUNT + '店舗の比較。掲載価格と利用者の評価を確認できます。'],
+    links: REVIEWED_OFFERS.map(offer => ({ label: offer.seller + 'の口コミ', href: reviewAddress(offer) })),
   },
 ];

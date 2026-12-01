@@ -8,17 +8,11 @@ import { STORY_BIKE } from '../src/story/config';
 import { evaluateLife } from '../src/story/score';
 
 describe('bicycle reputation and price comparison', () => {
-  it('has five active purchase sites, with consistent prices and ratings', () => {
+  it('compares four listed stores while all five purchase sites remain searchable', () => {
     const rows = bicycleComparison();
-    expect(rows).toHaveLength(5);
-    expect(rows.map(row => row.offer.priceYen)).toEqual([...BICYCLE_WEB_OFFERS].map(offer => offer.priceYen).sort((a,b) => a-b));
+    expect(rows).toHaveLength(4);
+    expect(rows.map(row => row.offer.priceYen)).toEqual(BICYCLE_WEB_OFFERS.filter(offer => offer.choiceId !== 'site-i').map(offer => offer.priceYen).sort((a,b) => a-b));
     for (const row of rows) {
-      if (!row.reviews) {
-        expect(row.summary.count).toBe(0);
-        expect(row.offer.choiceId).toBe('site-i');
-        expect(row.report).toBeNull();
-        continue;
-      }
       const data = bicycleReputation(row.reviews)!;
       expect(row.summary).toEqual(reputationSummary(data.entries));
       expect(Object.values(row.summary.ratings).reduce((a,b) => a+b,0)).toBe(row.summary.count);
@@ -64,7 +58,17 @@ describe('bicycle reputation and price comparison', () => {
     expect(real.address).not.toBe(other.address);
     expect(reviewAddress(other)).toBeNull();
     expect(bicycleReputation(reviewAddress(real)!)?.listing).toBe(real.address);
-    expect(bicycleComparison().find(row => row.offer.choiceId === 'site-i')).toMatchObject({ reviews: null, report: null, summary: { count: 0 } });
+    for (const sort of ['price', 'rating', 'count'] as const) {
+      expect(bicycleComparison(sort).map(row => row.offer.address)).not.toContain(other.address);
+      expect(bicycleComparison(sort).filter(row => row.offer.seller === real.seller)).toHaveLength(1);
+    }
+    const genuine = bicycleReputation(reviewAddress(real)!)!;
+    expect(genuine.summary.count).toBe(8);
+    expect(genuine.summary.average).toBe(4);
+    expect(genuine.entries.filter(entry => entry.text.includes('偽サイト'))).toHaveLength(1);
+    const comparisonPage = WEB_PROTOTYPE.pages.find(page => page.address === BICYCLE_COMPARISON_ADDRESS)!;
+    expect(comparisonPage.links).toHaveLength(4);
+    expect(comparisonPage.summary).toContain('4店舗');
     const directory = WEB_PROTOTYPE.pages.find(page=>page.address===HAYATE_DIRECTORY_ADDRESS)!;
     expect(directory.links.some(link=>link.href===real.address)).toBe(true);
     expect(directory.links.some(link=>link.href===other.address)).toBe(false);

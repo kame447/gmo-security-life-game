@@ -1,4 +1,4 @@
-import { bicycleComparison, bicycleReputation, BICYCLE_COMPARISON_ADDRESS, type ComparisonSort, type Rating, type ReputationSummary } from '../data/bicycle-reputation';
+import { bicycleComparison, bicycleReputation, BICYCLE_COMPARISON_ADDRESS, BICYCLE_COMPARISON_COUNT, type ComparisonSort, type Rating, type ReputationSummary } from '../data/bicycle-reputation';
 import type { WebPage } from '../phone/web/types';
 import { bicycleProductArt } from './phone-web-bicycle-art';
 import { webButton as button, webElement as el, webLink as link } from './phone-web-elements';
@@ -35,7 +35,7 @@ function comparison(open: (href: string) => void): HTMLElement {
   const controls = el('div', 'bike-comparison-sort');
   controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', '並び替え');
   const list = el('div', 'bike-comparison-list');
-  const count = el('p', 'bike-comparison-count', '5サイトの商品');
+  const count = el('p', 'bike-comparison-count', BICYCLE_COMPARISON_COUNT + '店舗の商品');
   let sort: ComparisonSort = 'price';
   function render() {
     controls.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.sort === sort)));
@@ -52,8 +52,7 @@ function comparison(open: (href: string) => void): HTMLElement {
         el('p', 'bike-comparison-conditions', row.payment),
         el('p', 'bike-comparison-conditions', row.delivery));
       const actions = el('div', 'bike-comparison-actions');
-      if (row.reviews) actions.append(link('口コミを見る', row.reviews, open));
-      actions.append(link('販売店へ', row.offer.address, open));
+      actions.append(link('口コミを見る', row.reviews, open), link('販売店へ', row.offer.address, open));
       details.append(actions);
       card.append(image, details); list.append(card);
     }
