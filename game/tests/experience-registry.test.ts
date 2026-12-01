@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { PlayerAssets } from '../src/state/assets';
-import { STORY_EVENTS } from '../src/story/events';
+import { STORY_EVALUATION_EVENTS, STORY_EVENTS } from '../src/story/events';
+import { highSchoolEvaluationEvents, HS_REGISTRATION } from '../src/story/experience/hs-registration';
 import {
-  activeExperiencePlacements, beginExperienceScene, experienceEventDefinitions, findExperienceScene,
+  activeExperiencePlacements, assertSavedStoryChoices, beginExperienceScene, experienceEventDefinitions, findExperienceScene,
   installExperiencePlacements, type ExperiencePlacement, type RegisteredExperienceScene,
 } from '../src/story/experience/registry';
 import { evaluateLife, type StoryEventDef } from '../src/story/score';
@@ -33,16 +34,27 @@ describe('experience registry', () => {
       { id: 'diagram', label: '図にして考える', result: ['図にした。'] },
     ] };
     const defs = experienceEventDefinitions([original], [{ events: [replacement] }]);
+    expect(() => assertSavedStoryChoices([original], defs)).not.toThrow();
     for (const choiceId of ['skip', 'stuck']) {
       const saved = { 'story.jh.exam': choiceId };
       expect(evaluateLife(saved, 1_000, defs)).toEqual(evaluateLife(saved, 1_000, [original]));
     }
     const changed = { ...replacement, choices: replacement.choices.map(choice =>
       choice.id === 'skip' ? { ...choice, score: {} } : choice) };
-    expect(() => experienceEventDefinitions([original], [{ events: [changed] }])).toThrow('story.jh.exam/skip');
+    expect(() => assertSavedStoryChoices([original], [changed])).toThrow('story.jh.exam/skip');
     const rewritten = { ...replacement, choices: replacement.choices.map(choice =>
       choice.id === 'stuck' ? { ...choice, memory: '図にして考えた。' } : choice) };
-    expect(() => experienceEventDefinitions([original], [{ events: [rewritten] }])).toThrow('story.jh.exam/stuck');
+    expect(() => assertSavedStoryChoices([original], [rewritten])).toThrow('story.jh.exam/stuck');
+  });
+
+  it('keeps a retired book choice for evaluation while buying through the shop', () => {
+    const runtime = experienceEventDefinitions(STORY_EVALUATION_EVENTS, [HS_REGISTRATION]);
+    const study = runtime.find(item => item.id === 'story.hs.study');
+    expect(study?.choices?.some(choice => choice.id === 'book')).toBe(false);
+    const evaluation = highSchoolEvaluationEvents(runtime);
+    expect(() => assertSavedStoryChoices(STORY_EVALUATION_EVENTS, evaluation)).not.toThrow();
+    const saved = { 'story.hs.study': 'book' };
+    expect(evaluateLife(saved, 3_000, evaluation)).toEqual(evaluateLife(saved, 3_000, STORY_EVALUATION_EVENTS));
   });
 
   it('checks the next step and LifeState for required and preparation actions', () => {

@@ -4,7 +4,7 @@
 
 | 欄 | 担当が渡すデータ |
 | --- | --- |
-| `events` | 追加と差し替えの `StoryEventDef[]`。既存の選択肢 ID と `score`・`memory` は旧セーブの評価に使うため保持する。意味の異なる選択肢に新しい ID を付ける。各 `scene.event` もここに含め、定義の `trigger.eventKey` はイベント ID など専用の値にする。 |
+| `events` | 実行時の追加と差し替えの `StoryEventDef[]`。意味の異なる選択肢に新しい ID を付ける。各 `scene.event` もここに含め、定義の `trigger.eventKey` はイベント ID など専用の値にする。以前の選択肢を画面から外す場合も、評価用の定義に元の ID・`score`・`memory` を保持する。 |
 | `steps` | 登録候補の `StoryStep[]`。差し替え・追加位置も宣言する。通常の入場は既存の `place`、操作で始める場面には下の `scenes` も渡す。 |
 | `scenes` | `{ scene, mode, at }`。`required` は `scene.event.id` が現在の必須ステップと一致したときに開く。`preparation` は `at.stepIds` に挙げた準備期間中に開く。`at` は `stageId`・`stepIds`・必要なら基盤の `LifeCondition[]` を持つ。 |
 | `webPages`・`mail` | Web は `WebPage[]`。メールは `MailTextInput` と固有の `id`、届く段階の `at`。結果通知は受験回ごとに ID を分ける。年度の文面・サイトは各担当のデータに置く。 |
@@ -14,7 +14,7 @@
 
 ## 判断待ちの接続差分案
 
-- `story/events.ts` の既存の配列に `experienceEventDefinitions(既存定義, 登録一覧)` を適用する。既存の順序を保って同じ ID を差し替え、別々のモジュールが同じ ID を登録したら検出する。
+- `story/events.ts` の既存の配列に `experienceEventDefinitions(既存定義, 登録一覧)` を適用する。既存の順序を保って同じ ID を差し替え、別々のモジュールが同じ ID を登録したら検出する。振り返りの配列は `highSchoolEvaluationEvents` などで廃止した選択肢を補い、`assertSavedStoryChoices(旧評価定義, 新評価定義)` に渡す。例えば参考書の代金を店で一度支払い、旧 `book` は振り返りで読み取れるようにする。
 - `story/config.ts` の該当ステージへ `steps` を指定位置で登録する。操作が必要なステップは、入場しただけで従来の `beginStep` に流さない。既存セーブの読込が `STORY_STAGES.steps` で完了 ID を検証するため、必須の追加は全件ここに登録する。既存のステージ順を維持する。
 - `story/director.ts` の現在ステップとマップ・スマホの信号を `findExperienceScene` に渡し、開始時に `beginExperienceScene` を呼ぶ。`started` だけを元の開始・完了の処理へ渡す。準備場面は現在の必須ステップを完了させない。`lifeEvents.state.meets(def.when)` は発火の直前にも読む。必須の発生条件を満たさない枝のスキップは `currentStep` の選び方で扱う。
 - スマホは本文・Webページ・トークを表示した結果を `experiencePhoneSignal` で拾う。選択肢を伴う場面は閉じたあとの探索に渡し、その時点でも同じステップと条件を確認する。添付を見る・返信を送るなど、表示だけで達成しない操作は担当の登録案で明示する。

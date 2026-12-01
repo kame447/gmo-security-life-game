@@ -49,14 +49,19 @@ type ExperienceState = Pick<LifeState, 'meets' | 'experienced'>;
 type HandoffAssets = Pick<PlayerAssets, 'addItem' | 'removeItem' | 'quantity'>;
 type SceneDialogue = { speaker?: string; lines: string[] };
 
-function checkSavedChoices(previous: StoryEventDef, replacement: StoryEventDef): void {
-  for (const choice of previous.choices ?? []) {
-    const next = replacement.choices?.find(item => item.id === choice.id);
-    const before = new Map(Object.entries(choice.score ?? {}).filter(([, value]) => value !== undefined));
-    const after = new Map(Object.entries(next?.score ?? {}).filter(([, value]) => value !== undefined));
-    if (!next || before.size !== after.size || [...before].some(([key, value]) => after.get(key) !== value) ||
-        next.memory !== choice.memory || (Boolean(choice.memory) && previous.category !== replacement.category)) {
-      throw new Error(`Experience changes a saved choice: ${previous.id}/${choice.id}`);
+/** The evaluation catalog also includes retired choices that must never be offered again. */
+export function assertSavedStoryChoices(base: readonly StoryEventDef[], evaluation: readonly StoryEventDef[]): void {
+  const byId = new Map(evaluation.map(event => [event.id, event]));
+  for (const previous of base) {
+    const replacement = byId.get(previous.id);
+    for (const choice of previous.choices ?? []) {
+      const next = replacement?.choices?.find(item => item.id === choice.id);
+      const before = new Map(Object.entries(choice.score ?? {}).filter(([, value]) => value !== undefined));
+      const after = new Map(Object.entries(next?.score ?? {}).filter(([, value]) => value !== undefined));
+      if (!next || before.size !== after.size || [...before].some(([key, value]) => after.get(key) !== value) ||
+          next.memory !== choice.memory || (Boolean(choice.memory) && previous.category !== replacement?.category)) {
+        throw new Error(`Experience changes a saved choice: ${previous.id}/${choice.id}`);
+      }
     }
   }
 }
@@ -70,8 +75,6 @@ export function experienceEventDefinitions(base: readonly StoryEventDef[],
     for (const def of module.events) {
       if (registered.has(def.id)) throw new Error(`Experience event registered twice: ${def.id}`);
       registered.add(def.id);
-      const previous = definitions.get(def.id);
-      if (previous) checkSavedChoices(previous, def);
       definitions.set(def.id, def);
     }
   }
