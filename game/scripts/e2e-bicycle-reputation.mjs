@@ -170,6 +170,12 @@ try {
       await click('#phone-back');
       await click('.bicycle-store-nav [data-web-link="https://'+host+'.example/delivery"]');
       assert.match(await page.locator('.bicycle-store-info').innerText(),/お支払い/);
+      if(id==='site-a'){
+        const info = await page.locator('.bicycle-store-info').innerText();
+        for(const label of ['代金引換','銀行振込','本町みらい銀行','中央支店','5830417','ハヤテサイクル（カ']) assert.ok(info.includes(label));
+        assert.doesNotMatch(info,/サワムラ ユウジ/);
+        await shot('hayate-transfer-guide');
+      }
       if(id==='site-c'){
         const info = await page.locator('.bicycle-store-info').innerText();
         for(const label of ['本町みらい銀行','駅前支店','普通','4720816','サワムラ ユウジ']) assert.ok(info.includes(label));
@@ -177,14 +183,30 @@ try {
         await shot('transfer-guide');
       }
       if(id==='site-j'){assert.match(await page.locator('.bicycle-store-info').innerText(),/保証対象外/);await shot('return-conditions');}
-      if(id==='site-i')assert.match(await page.locator('.bicycle-store-info').innerText(),/代金引換/);
+      if(id==='site-i'){
+        const info = await page.locator('.bicycle-store-info').innerText();
+        assert.match(info,/代金引換/);
+        assert.doesNotMatch(info,/ハヤテサイクル（カ|5830417/);
+      }
       await click('#phone-back');
       if(price<=20000){
         const before=await page.evaluate(()=>window.__slg.game.assets.moneyYen);
         await click('.phone-web-order-start');
         assert.equal(await page.locator('.phone-web-order-method').count(),1);
         assert.equal(await page.locator('.phone-web-order-actions input').count(),0);
-        if(id==='site-c'){
+        if(id==='site-a'){
+          assert.equal(await page.locator('.phone-web-payment-choice').count(),2);
+          assert.equal(await page.locator('.phone-web-order-transfer').isHidden(),true);
+          await click('[data-payment-option="1"]');
+          assert.match(await page.locator('.phone-web-order-method').innerText(),/銀行振込/);
+          const account = await page.locator('.phone-web-order-transfer').innerText();
+          for(const label of ['5830417','ハヤテサイクル（カ']) assert.ok(account.includes(label));
+          assert.doesNotMatch(account,/サワムラ ユウジ/);
+          await shot('hayate-transfer-checkout');
+          await click('[data-payment-option="0"]');
+          assert.equal(await page.locator('.phone-web-order-transfer').isHidden(),true);
+          assert.match(await page.locator('.phone-web-order-method').innerText(),/代金引換/);
+        } else if(id==='site-c'){
           const account = await page.locator('.phone-web-order-transfer').innerText();
           for(const label of ['本町みらい銀行','駅前支店','普通','4720816','サワムラ ユウジ']) assert.ok(account.includes(label));
           assert.doesNotMatch(account,/個人名義/);
@@ -203,7 +225,9 @@ try {
       await start();
       await click('[data-web-result="https://'+host+'.example/bicycle"]');
       const before=await page.evaluate(()=>window.__slg.game.assets.moneyYen);
-      await click('.phone-web-order-start');await click('.phone-web-order-confirm');
+      await click('.phone-web-order-start');
+      if(id==='site-a') await click('[data-payment-option="1"]');
+      await click('.phone-web-order-confirm');
       await page.locator('.phone-web-order-complete').waitFor();
       assert.equal(await page.evaluate(()=>window.__slgStory.save().bikeChoice),id);
       assert.equal(await page.evaluate(()=>window.__slg.game.assets.moneyYen),before+(id==='site-a'?20000-price:0));

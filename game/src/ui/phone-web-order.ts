@@ -1,4 +1,4 @@
-import type { WebOrderQuote, WebOrderResult } from '../phone/web/commerce';
+import type { WebOrderQuote, WebOrderResult, WebPaymentOption } from '../phone/web/commerce';
 import { webFacts } from './phone-web-elements';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text: string): HTMLElementTagNameMap[K] => {
@@ -42,11 +42,32 @@ export function renderWebOrder(quote: WebOrderQuote, purchase: () => WebOrderRes
       cancel.addEventListener('click', () => { showStart(); panel.querySelector('button')?.focus(); });
       const method = make('p', 'phone-web-order-method', quote.paymentMethod ? 'お支払い方法：' + quote.paymentMethod : '');
       const simulation = make('p', 'phone-web-order-simulation', 'ゲーム内の注文です。実際の個人情報や支払い情報は送信しません。');
-      const transfer = quote.transferDetails ? make('section', 'phone-web-order-transfer', '') : null;
-      if (transfer && quote.transferDetails) {
-        transfer.append(make('h3', '', 'お振込先'), webFacts(quote.transferDetails));
+      const transfer = make('section', 'phone-web-order-transfer', '');
+      const options = quote.paymentOptions ?? [];
+      const paymentChoices = make('div', 'phone-web-payment-options', '');
+      paymentChoices.setAttribute('role', 'group');
+      paymentChoices.setAttribute('aria-label', 'お支払い方法');
+      const applyPayment = (option: WebPaymentOption) => {
+        method.textContent = 'お支払い方法：' + option.method;
+        transfer.replaceChildren();
+        transfer.hidden = !option.transferDetails;
+        if (option.transferDetails) transfer.append(make('h3', '', 'お振込先'), webFacts(option.transferDetails));
+      };
+      for (const [index, option] of options.entries()) {
+        const choice = button(option.label, 'phone-web-payment-choice');
+        choice.dataset.paymentOption = String(index);
+        choice.setAttribute('aria-pressed', String(index === 0));
+        choice.addEventListener('click', () => {
+          for (const item of paymentChoices.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item === choice));
+          applyPayment(option);
+        });
+        paymentChoices.append(choice);
       }
-      panel.replaceChildren(description, ...(quote.paymentMethod ? [method] : []), ...(transfer ? [transfer] : []), simulation, confirm, cancel);
+      applyPayment(options[0] ?? { label: '', method: quote.paymentMethod ?? '', transferDetails: quote.transferDetails });
+      panel.replaceChildren(description, ...(options.length > 1 ? [paymentChoices] : []),
+        ...(quote.paymentMethod || options.length ? [method] : []),
+        ...(options.some(option => option.transferDetails) || quote.transferDetails ? [transfer] : []),
+        simulation, confirm, cancel);
       cancel.focus({ preventScroll: true });
     });
     panel.replaceChildren(order);

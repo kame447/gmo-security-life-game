@@ -167,7 +167,7 @@ export const BICYCLE_REPUTATION_PAGES: WebPage[] = [
     address: HAYATE_DIRECTORY_ADDRESS, title: 'はやてサイクル｜駅前商店街 店舗案内', site: 'えきまえ商店街',
     summary: '駅前の自転車店の所在地・営業時間・店舗の登録ウェブサイト。',
     exactQueries: ['はやてサイクル', 'はやてサイクル 公式', 'はやてサイクル 店舗', 'はやてサイクル 会社', 'HAYATE 公式', 'はやてサイクル URL'],
-    keywords: [], paragraphs: ['はやてサイクル株式会社。駅前通り1丁目。営業時間10:00〜18:00（水曜定休）。', '店舗が届け出ている通販サイト：hayate-cycle.example', '商品代金はお届け時にお支払いください。'],
+    keywords: [], paragraphs: ['はやてサイクル株式会社。駅前通り1丁目。営業時間10:00〜18:00（水曜定休）。', '店舗が届け出ている通販サイト：hayate-cycle.example', '通販のお支払いは代金引換または銀行振込からお選びいただけます。'],
     links: [{ label: '登録ウェブサイト', href: BICYCLE_WEB_OFFERS[0].address }, { label: '商店街のお店案内', href: 'https://ekimae-street.example/map' }],
   },
   {

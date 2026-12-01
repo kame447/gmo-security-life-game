@@ -1,4 +1,5 @@
 import type { WebPage } from '../phone/web/types';
+import type { WebPaymentOption } from '../phone/web/commerce';
 import { STORY_BIKE } from '../story/config';
 
 /** Names, specifications and prices are game-only review proposals. */
@@ -64,6 +65,19 @@ export const SELECT_TRANSFER_DETAILS = [
   ['口座名義', 'サワムラ ユウジ'],
 ] as const;
 
+export const HAYATE_TRANSFER_DETAILS = [
+  ['銀行名', '本町みらい銀行'],
+  ['支店名', '中央支店'],
+  ['預金種目', '普通'],
+  ['口座番号', '5830417'],
+  ['口座名義', 'ハヤテサイクル（カ'],
+] as const;
+const HAYATE_PAYMENTS: readonly WebPaymentOption[] = [
+  { label: '代金引換', method: '代金引換。商品のお届け時にお支払いください。' },
+  { label: '銀行振込', method: '銀行振込（前払い）。入金確認後に発送します。', transferDetails: HAYATE_TRANSFER_DETAILS },
+];
+const HAYATE_ADVERTISED_PAYMENT = '代金引換または銀行振込（前払い）。';
+
 const STOREFRONTS: readonly BicycleStorefront[] = [
   {
     theme: 'hayate', brand: 'HAYATE', brandCaption: 'CYCLE & EVERYDAY',
@@ -75,7 +89,7 @@ const STOREFRONTS: readonly BicycleStorefront[] = [
     deliverySummary: 'ご注文から3〜5日で、ご自宅へお届け。',
     specs: [['タイヤサイズ', '26インチ'], ['目安の身長', '145cm〜'], ['変速', '外装6段'], ['ライト', 'ダイナモライト'], ['重量', '約18.0kg'], ['付属品', '前かご・リング錠・泥よけ']],
     company: [['販売事業者', 'はやてサイクル株式会社'], ['運営責任者', '販売担当 田中'], ['所在地', '本町 駅前通り1丁目（ゲーム内）'], ['お問い合わせ', '駅前店舗の窓口 / support@hayate-cycle.example'], ['受付時間', '10:00〜18:00 水曜定休'], ['販売価格', '商品ページの税込価格に表示']],
-    delivery: [['お支払い', '代金引換。商品のお届け時にお支払いください。'], ['送料・手数料', '商品価格に含まれます。追加費用はありません。'], ['発送の目安', '点検を済ませて3〜5日でお届けします。'], ['お届けの状態', '組立・ブレーキ調整を完了した状態です。'], ['返品・交換', '初期不良は到着後7日以内に店舗へご連絡ください。'], ['修理の相談', '購入後も駅前店舗で点検・修理を受け付けます。']],
+    delivery: [['お支払い', HAYATE_ADVERTISED_PAYMENT], ...HAYATE_TRANSFER_DETAILS, ['送料・手数料', '送料・代引手数料は商品価格に含まれます。振込手数料は当店負担です。'], ['発送の目安', 'ご注文（銀行振込の場合は入金確認）から3〜5日でお届けします。'], ['お届けの状態', '組立・ブレーキ調整を完了した状態です。'], ['返品・交換', '初期不良は到着後7日以内に店舗へご連絡ください。'], ['修理の相談', '購入後も駅前店舗で点検・修理を受け付けます。']],
   },
   {
     theme: 'machikado', brand: 'まちかど', brandCaption: 'BICYCLE STORE',
@@ -121,16 +135,24 @@ export const BICYCLE_STOREFRONTS: readonly BicycleStorefront[] = [
     ...STOREFRONTS[0],
     campaign: 'アウトレット対象モデル・送料込み',
     company: [...STOREFRONTS[0].company.filter(([label]) => label !== 'お問い合わせ'), ['お問い合わせ', 'オンライン窓口（ゲーム内）']],
-    delivery: STOREFRONTS[0].delivery,
+    // The imitation advertises cash on delivery but changes the method at checkout.
+    delivery: STOREFRONTS[0].delivery.flatMap(([label, value]): (readonly [string, string])[] => {
+      if (HAYATE_TRANSFER_DETAILS.some(([accountLabel]) => accountLabel === label)) return [];
+      if (label === 'お支払い') return [[label, HAYATE_PAYMENTS[0].method]];
+      if (label === '送料・手数料') return [[label, '商品価格に含まれます。追加費用はありません。']];
+      if (label === '発送の目安') return [[label, '点検を済ませて3〜5日でお届けします。']];
+      return [[label, value]];
+    }),
   },
 ];
 
 /** Informational simulation only. No collection of personal information or actual payment. */
-export function bicycleCheckout(offer: BicycleOffer): { advertisedPayment: string; payment: string; transferDetails?: readonly (readonly [string, string])[] } {
+export function bicycleCheckout(offer: BicycleOffer): { advertisedPayment: string; payment: string; transferDetails?: readonly (readonly [string, string])[]; paymentOptions?: readonly WebPaymentOption[] } {
   const advertisedPayment = BICYCLE_STOREFRONTS[BICYCLE_WEB_OFFERS.indexOf(offer)].delivery.find(([label]) => label === 'お支払い')?.[1] ?? '';
   const payment = offer.fulfillment === 'impersonation'
     ? '前払い（注文確定後の案内を確認）'
     : advertisedPayment;
+  if (offer.choiceId === 'site-a') return { advertisedPayment, payment: HAYATE_PAYMENTS[0].method, paymentOptions: HAYATE_PAYMENTS };
   return { advertisedPayment, payment, ...(offer.choiceId === STORY_BIKE.fakeChoiceId ? { transferDetails: SELECT_TRANSFER_DETAILS } : {}) };
 }
 

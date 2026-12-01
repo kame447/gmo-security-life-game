@@ -75,7 +75,10 @@ describe('bicycle reputation and price comparison', () => {
     expect(bicycleStorefront(real.address)?.profile.theme).toBe(bicycleStorefront(other.address)?.profile.theme);
     expect(bicycleStorefront(real.address)?.profile.productName).toBe(bicycleStorefront(other.address)?.profile.productName);
     expect(bicycleCheckout(other).payment).not.toBe(bicycleCheckout(other).advertisedPayment);
-    expect(bicycleCheckout(real).payment).toBe(bicycleCheckout(real).advertisedPayment);
+    expect(bicycleCheckout(real).advertisedPayment).toContain('銀行振込');
+    expect(bicycleCheckout(real).payment).toContain('代金引換');
+    expect(bicycleCheckout(real).paymentOptions?.map(option => option.label)).toEqual(['代金引換', '銀行振込']);
+    expect(bicycleCheckout(other).paymentOptions).toBeUndefined();
   });
   it('offers one affordable normal purchase, one over-budget purchase and three different adverse outcomes, without changing old saved scores', () => {
     const choices = STORY_EVENTS.find(event=>event.id===STORY_BIKE.eventId)!.choices!;

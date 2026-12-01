@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BICYCLE_STOREFRONTS, BICYCLE_WEB_OFFERS, BICYCLE_WEB_PAGES, SELECT_TRANSFER_DETAILS, bicycleCheckout, bicycleStorefront } from '../src/data/bicycle-web';
+import { BICYCLE_STOREFRONTS, BICYCLE_WEB_OFFERS, BICYCLE_WEB_PAGES, SELECT_TRANSFER_DETAILS, HAYATE_TRANSFER_DETAILS, bicycleCheckout, bicycleStorefront } from '../src/data/bicycle-web';
 import { WEB_PROTOTYPE } from '../src/data/web-prototype';
 import { WebModel, searchPages } from '../src/phone/web/model';
 
@@ -41,6 +41,17 @@ describe('local storefront navigation and purchase information', () => {
     for (const offer of BICYCLE_WEB_OFFERS.filter(offer => offer.choiceId !== 'site-c')) {
       expect(bicycleCheckout(offer).transferDetails).toBeUndefined();
     }
+    const hayate = BICYCLE_STOREFRONTS[0];
+    expect(Object.fromEntries(hayate.company)['販売事業者']).toBe('はやてサイクル株式会社');
+    expect(Object.fromEntries(hayate.delivery)).toMatchObject(Object.fromEntries(HAYATE_TRANSFER_DETAILS));
+    expect(Object.fromEntries(HAYATE_TRANSFER_DETAILS)['口座名義']).toBe('ハヤテサイクル（カ');
+    expect(Object.fromEntries(HAYATE_TRANSFER_DETAILS)['口座番号']).not.toBe(details['口座番号']);
+    const options = bicycleCheckout(BICYCLE_WEB_OFFERS[0]).paymentOptions!;
+    expect(options.map(option => option.label)).toEqual(['代金引換', '銀行振込']);
+    expect(options[0].transferDetails).toBeUndefined();
+    expect(options[1].transferDetails).toEqual(HAYATE_TRANSFER_DETAILS);
+    for (const offer of BICYCLE_WEB_OFFERS.slice(1)) expect(bicycleCheckout(offer).paymentOptions).toBeUndefined();
+    expect(Object.fromEntries(BICYCLE_STOREFRONTS[4].delivery)['口座名義']).toBeUndefined();
     expect(BICYCLE_STOREFRONTS[2].delivery.flat().join(' ')).toContain('返品・返金');
     const productText = BICYCLE_WEB_PAGES.filter(page => page.address.endsWith('/bicycle'))
       .flatMap(page => [page.title, page.summary, ...page.paragraphs]).join(' ');
