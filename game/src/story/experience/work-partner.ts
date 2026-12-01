@@ -1,0 +1,86 @@
+import type { InteractionDef } from '../../core/types';
+import type { LifeEffect } from '../../events/life-events';
+import type { LifeState } from '../../events/life-state';
+import type { StoryEventDef } from '../score';
+import type { ExperienceScene } from './scene';
+
+const aoi = 'school.junior-high.classmate';
+const cafe = 'neighbor-shop-cafe-interior';
+export const WORK_PARTNER_ID = 'story.work.partner';
+const greetingId = WORK_PARTNER_ID + '.greeting';
+const plansId = WORK_PARTNER_ID + '.plans';
+
+export const WORK_PARTNER_ACTOR = {
+  id: 'work-partner-aoi', kind: 'npc', name: 'アオイ', sprite: 'classmate',
+  x: 6, y: 8, facing: 'left', solid: true, eventKey: 'story.work.aoi',
+  lines: ['テーブルに来て。予定を並べてみよう。'],
+} satisfies InteractionDef;
+
+export function workPartnerGreeting(life: Pick<LifeState, 'chose'>, savedChoices: Readonly<Record<string, string>>): string {
+  if (life.chose('story.jh.gift', 'book') || savedChoices['story.jh.gift'] === 'book') {
+    return '中学の誕生日にもらった本、去年読み返したんだ。今度は私のおすすめも持ってくるね。';
+  }
+  if (life.chose('story.jh.gift', 'card') || savedChoices['story.jh.gift'] === 'card') {
+    return '中学の誕生日にくれたカード、まだ机の引き出しにあるよ。開くとあの頃のことを思い出すんだ。';
+  }
+  return '中学の放課後、暗くなるまで話したこと、時々思い出すよ。今日はこれからの話もしたいな。';
+}
+
+export const WORK_PARTNER_GREETING = {
+  event: {
+    id: greetingId, title: 'アオイと待ち合わせ', category: 'daily', speaker: 'アオイ',
+    trigger: { eventKey: greetingId },
+    intro: ['紅茶の席が空いてたよ。仕事や休みの予定を持ってきたから、一緒に見てみない？'],
+  },
+  trigger: { type: 'interact', eventKey: WORK_PARTNER_ACTOR.eventKey, areaIds: [cafe] },
+} satisfies ExperienceScene;
+
+export const WORK_PARTNER_PLANS = {
+  event: {
+    id: plansId, title: '二人の予定を見比べる', category: 'daily', speaker: 'アオイ',
+    trigger: { eventKey: plansId },
+    when: [{ kind: 'experienced', eventId: greetingId }],
+    intro: ['仕事の予定と、町の読書会の案内を持ってきた。あなたが続けたいことも教えて。'],
+    prompt: 'テーブルに何を並べる？',
+    choices: [
+      { id: 'weekdays', label: 'お互いの一週間の予定を並べる', result: [
+        '帰りが遅い日は先に夕ごはんを済ませよう。忙しい週も、木曜なら一緒に帰れそう。',
+        '見比べてみると、相手に合わせなくても、空いた時間が重なる日を見つけられた。',
+      ] },
+      { id: 'weekend', label: '休みの日に続けたいことを書き出す', result: [
+        '私は日曜の読書会に通いたいな。あなたの一人で過ごしたい時間も大切にしよう。',
+        'お互いの予定を手帳に書き込み、読書会の帰りにこの店でお茶をすることにした。',
+      ] },
+    ],
+  },
+  trigger: { type: 'interact', eventKey: 'shopping.cafe.table-south-west', areaIds: [cafe] },
+} satisfies ExperienceScene;
+
+const agreed: LifeEffect[] = [
+  { kind: 'ability', ability: 'communication', gain: 'small', reason: 'アオイとお互いの予定や希望を伝え合った' },
+  { kind: 'relationship', personId: aoi, gain: 'medium', reason: 'アオイとこれからの暮らし方を相談した',
+    memory: { id: 'work.cafe-promise', label: '喫茶店でこれからのことを話した' } },
+];
+
+export const WORK_PARTNER = {
+  event: {
+    id: WORK_PARTNER_ID, title: '喫茶店での約束', category: 'daily', speaker: 'アオイ',
+    trigger: { eventKey: WORK_PARTNER_ID }, when: [{ kind: 'experienced', eventId: plansId }],
+    intro: [
+      '会える時間を先に決めておくと、お互いにやりたいことを続けやすそうだね。',
+      'この先、私はあなたとどう過ごすか、一緒に決めていきたい。今の気持ちを聞かせて。',
+    ],
+    prompt: 'これからの暮らしを、どう考えている？',
+    choices: [
+      { id: 'marry', label: '結婚して、二人の暮らしを考える（支度 30万円）', result: [
+        'うん。一緒に暮らしながら、それぞれの仕事や一人の時間も大事にしよう。',
+        '次に会う木曜は、夕ごはんを作りながらこれからの話をすることにした。',
+      ], effects: agreed, score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
+      { id: 'career', label: 'それぞれの暮らしと仕事を続ける', result: [
+        'うん。今の暮らしを続けながら、お互いの話を聞く時間も作っていこう。',
+        '次の木曜にこの席でまた会って、仕事や読書会の話をすることにした。',
+      ], effects: agreed, score: { growth: 1 }, memory: '仕事と自分の時間を大切に生きることにした。' },
+    ],
+  },
+  trigger: { type: 'interact', eventKey: WORK_PARTNER_ACTOR.eventKey, areaIds: [cafe] },
+} satisfies ExperienceScene<StoryEventDef>;
