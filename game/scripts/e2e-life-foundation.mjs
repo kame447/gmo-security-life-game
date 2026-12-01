@@ -11,6 +11,7 @@ const browser = await chromium.launch();
 const profiles = [
   { name: 'desktop', width: 1280, height: 800, hasTouch: false, fixture: 'story-v1', seed: 0, pauseMigrationWrite: true },
   { name: 'mobile', width: 390, height: 844, hasTouch: true, fixture: 'story-v2', seed: 1 },
+  { name: 'narrow', width: 320, height: 568, hasTouch: true, fixture: 'story-v2', seed: 4 },
 ];
 const readSaved = () => JSON.parse(localStorage.getItem('slg-map-save-v1'));
 const saved = page => page.evaluate(readSaved);
@@ -118,12 +119,20 @@ try {
       pass(profile.name, 'old story resumes with funds, phone, history and a reserved seed');
 
       await talkToFriend(page);
+      const minimap = page.locator('#minimap-button');
+      await minimap.waitFor({ state: 'hidden' });
+      if (hasTouch) {
+        await verifyViewport(page.locator('#life-choice'), profile);
+        if (shots) await page.screenshot({ path: join(shots, `foundation-normal-${profile.name}.png`) });
+        pass(profile.name, 'ordinary choices remain reachable without the minimap over them');
+      }
       const study = page.locator('.life-choice-option[data-choice-id="study"]');
       await (hasTouch ? study.tap() : study.click());
       const dialog = await page.evaluate(() => window.__slg.game.dialog.lines);
       assert.ok(dialog.includes('学力 +3（アオイと勉強会）'));
       await page.locator('#view').focus();
       await finishDialogue(page);
+      await minimap.waitFor({ state: 'visible' });
 
       if (recovering) {
         assert.equal((await saved(page)).life, undefined);
@@ -150,7 +159,7 @@ try {
       assert.match(details, /アオイ\s+気軽に話せる/);
       assert.match(details, /アオイと勉強会/);
       await verifyViewport(panel, profile);
-      if (shots) await page.screenshot({ path: join(shots, `foundation-profile-${profile.name}.png`) });
+      if (shots && profile.name !== 'narrow') await page.screenshot({ path: join(shots, `foundation-profile-${profile.name}.png`) });
       await panel.getByRole('button', { name: '閉じる' }).click();
       pass(profile.name, 'abilities, reasoned growth, relationship level and memory fit');
 
@@ -158,6 +167,12 @@ try {
       const choicePanel = page.locator('#life-choice');
       const options = choicePanel.locator('.life-choice-option');
       assert.equal(await options.count(), 3);
+      await minimap.waitFor({ state: 'hidden' });
+      const unobscured = await options.first().evaluate(button => {
+        const { right, top } = button.getBoundingClientRect();
+        return document.elementFromPoint(right - 10, top + 20)?.closest('button') === button;
+      });
+      assert.equal(unobscured, true, 'the first option is in front and clickable');
       const before = await saved(page);
       const view = await choicePanel.innerText();
       assert.match(view, /所持金/);
@@ -232,7 +247,7 @@ try {
       pass(profile.name, 'the daily reflection shows growth and relationships alongside the saved choices');
     } finally { await context.close(); }
   }
-  assert.notEqual(seeds[0], seeds[1]);
+  assert.equal(new Set(seeds).size, profiles.length);
   assert.deepEqual(errors, []);
   console.log(`${passed} checks passed; independent legacy browser profiles received distinct seeds`);
 } finally { await browser.close(); }
