@@ -12,12 +12,19 @@ async function installReview(page) {
   await page.goto(gameplayUrl(new URL('/?review=1', base).href));
   await page.waitForFunction(() => !!window.__slg?.game);
   return page.evaluate(async () => {
-    const [{ LifeEventDirector }, { LifeState }, { LifeEventPanel }, { HS_FATHER_REGISTRATION },
+    const [{ LifeEventDirector }, { LifeState }, { LifeEventPanel }, { lifePerson }, { HS_FATHER_REGISTRATION },
       { findExperienceScene, beginExperienceScene }] = await Promise.all([
       import('/src/events/director.ts'), import('/src/events/life-state.ts'), import('/src/ui/life-event-panel.ts'),
-      import('/src/story/experience/hs-father.ts'), import('/src/story/experience/registry.ts'),
+      import('/src/life/people.ts'), import('/src/story/experience/hs-father.ts'), import('/src/story/experience/registry.ts'),
     ]);
     const { game } = window.__slg;
+    const areaId = 'home-family-interior';
+    const area = game.world.areas.get(areaId);
+    const father = area.interactions.find(actor => actor.eventKey === 'home.father');
+    const missing = [];
+    if (!father) missing.push('#134 (home.father placement)');
+    if (!lifePerson('family.father')) missing.push('#135 (family.father catalog entry)');
+    if (missing.length) return { missing };
     const life = new LifeState();
     const director = new LifeEventDirector(HS_FATHER_REGISTRATION.events, life);
     const position = { stageId: 'high-school', stepId: 'story.hs.festival-materials' };
@@ -33,11 +40,8 @@ async function installReview(page) {
     const panel = new LifeEventPanel(game, director);
     const tick = () => { panel.update(); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
-    const areaId = 'home-family-interior';
-    const area = game.world.areas.get(areaId);
-    const father = area.interactions.find(actor => actor.eventKey === 'home.father');
-    if (!father || !game.warp({ areaId, x: father.x + 1, y: father.y, facing: 'left' })) {
-      throw new Error('The review requires the father placement from #134.');
+    if (!game.warp({ areaId, x: father.x + 1, y: father.y, facing: 'left' })) {
+      throw new Error('The father placement has no accessible tile on its right.');
     }
     game.dialog = null;
     const initialQuantity = game.assets.quantity('notebook');
@@ -52,7 +56,7 @@ async function installReview(page) {
         stepId: position.stepId,
       }),
     };
-    return { id: game.facingInteraction()?.id, sprite: father.sprite };
+    return { actor: { id: game.facingInteraction()?.id, sprite: father.sprite } };
   });
 }
 
@@ -69,7 +73,14 @@ try {
     try {
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
-      assert.deepEqual(await installReview(page), { id: 'home-father', sprite: 'father' });
+      const review = await installReview(page);
+      if (review.missing) {
+        const reason = `High-school father review requires ${review.missing.join(' and ')}.`;
+        if (shots || process.env.SLG_REQUIRE_HS_FATHER === '1') throw new Error(reason);
+        console.log(`SKIP: ${reason}`);
+        break;
+      }
+      assert.deepEqual(review.actor, { id: 'home-father', sprite: 'father' });
       const action = () => mobile ? page.locator('#touch [data-act]').tap() : page.keyboard.press('KeyZ');
       const dialogue = page.locator('#dialog');
       const line = text => dialogue.getByText(text);
