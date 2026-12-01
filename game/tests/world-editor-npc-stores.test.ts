@@ -77,7 +77,7 @@ describe('N1.5 店を含む全エリアの人物確認', () => {
 
     const counts = Object.fromEntries(editableAreas.map(area => [area.id, areaNpcs(initial, area.id).length]));
     expect(counts['town-main']).toBe(6);
-    expect(counts['home-family-interior']).toBe(1);
+    expect(counts['home-family-interior']).toBe(2);
     expect(counts['school-classroom-interior']).toBe(2);
     for (const store of STORE_CONTACTS) {
       expect(editableAreas.some(area => area.id === store.interiorAreaId)).toBe(true);

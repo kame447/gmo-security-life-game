@@ -46,7 +46,6 @@ export function createHome(): AreaDef {
   for (let y = 1; y <= 5; y++) for (let x = 1; x <= 6; x++) a.ground[y * a.width + x] = T.FLOOR_TATAMI;
   // A partial partition leaves an open passage between the tatami room and family spaces.
   for (let y = 1; y <= 3; y++) a.ground[y * a.width + 7] = T.WALL_TOP;
-  a.ground[4 * a.width + 7] = T.WALL;
   furnish(a, 'stairs', 1, 1, 1, 1, false);
   furnish(a, 'bookshelf', 6, 1, 1, 1); furnish(a, 'toybox', 1, 5, 1, 1);
   furnish(a, 'kitchen', 9, 1, 4, 1); furnish(a, 'fridge', 14, 1, 1, 1);
@@ -60,6 +59,9 @@ export function createHome(): AreaDef {
   ];
   a.interactions = [
     { id: 'home-mother', kind: 'npc', name: 'お母さん', x: 13, y: 4, sprite: 'mother', facing: 'left', solid: true, eventKey: 'home.mother', lines: ['おかえり！ 手を洗ったら、おやつにしよう。'] },
+    // Occupy the former partition-end tile so existing saves keep the same walkable floor.
+    { id: 'home-father', kind: 'npc', name: 'お父さん', x: 7, y: 4, sprite: 'father', facing: 'down', solid: true, eventKey: 'home.father',
+      lines: ['いすの脚がぐらついててね。いっしょに直すなら、どの脚が浮くか見てくれる？'] },
     { id: 'home-tablet', kind: 'object', name: '家族のタブレット', x: 5, y: 8, w: 2, solid: true, eventKey: 'home.tablet', lines: ['家族で使うタブレットだ。次は何を見ようかな。'] },
   ];
   return a;
