@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LocalSaveStore, SAVE_KEY } from '../src/app/local-save';
+import { createJhAdmissionsReviewSave, isJhAdmissionsReview } from '../src/app/jh-admissions-review';
 import { EXAM_TICKET_ITEM_ID } from '../src/data/items';
 import { JH_ADMISSIONS_WEB_PAGES } from '../src/data/jh-admissions-web';
 import { WEB_PROTOTYPE } from '../src/data/web-prototype';
@@ -11,6 +12,7 @@ import { PHONE_CONTENT } from '../src/phone/content';
 import { PhoneModel } from '../src/phone/model';
 import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
+import { Game } from '../src/session/game';
 import {
   JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, JH_HIGH_SCHOOL_TEACHER_ID,
   jhAdmissionResultNotice, jhCourseAddress, jhEnrolledCourse, jhRevealedAdmission,
@@ -26,6 +28,30 @@ import { STORY_EVENTS } from '../src/story/events';
 import { evaluateLife } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
 import { buildWorld, findPath } from '../src/world';
+
+describe('admissions review fixtures', () => {
+  it.each([['jh-admissions-pass', true], ['jh-admissions-retry', false]] as const)(
+    'opens %s before the application with a fixed roll seed', (id, expectedPass) => {
+      const world = buildWorld();
+      const save = createJhAdmissionsReviewSave(world, id);
+      const game = new Game(world, { save });
+      expect(game.facingInteraction()?.eventKey).toBe('school.classmate');
+      expect(game.phone.isOwned).toBe(true);
+      expect(game.assets.quantity(EXAM_TICKET_ITEM_ID)).toBe(0);
+      const story = parseStorySave(save.story);
+      expect(story).toMatchObject({ phase: 'stage', stageIndex: 0, choices: {} });
+      expect(story?.stepsDone).toContain('story.jh.os-update');
+      expect(story?.stepsDone).not.toContain(JH_ADMISSIONS.legacyCareer);
+      const life = LifeState.from(save.life);
+      expect(life.checkResult(JH_CHECK_ID)).toBeUndefined();
+      const primary = life.resolveCheck(JH_APPLICATION.choices![0].check!);
+      expect(primary.succeeded).toBe(expectedPass);
+      if (!expectedPass) expect(life.resolveCheck(JH_RETRY_APPLICATION.choices![0].check!).succeeded).toBe(true);
+      expect(isJhAdmissionsReview(id)).toBe(true);
+      expect(isJhAdmissionsReview('junior-high')).toBe(false);
+    },
+  );
+});
 
 describe('shared experience scene actions', () => {
   it('matches an interaction only at the area allowed by its trigger', () => {
