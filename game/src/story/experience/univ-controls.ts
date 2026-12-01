@@ -1,6 +1,6 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { renderWeb } from '../../ui/phone-web';
-import { UNIV_SECURITY } from './univ-security';
+import { UNIV_SECURITY, univSharedPcExitChoice } from './univ-security';
 
 const createText = (tag: 'p' | 'strong', text: string): HTMLElement => {
   const node = document.createElement(tag);
@@ -31,7 +31,7 @@ function renderSharedComputer(container: HTMLElement, choose: (choiceId: string)
   menu.setAttribute('role', 'group');
   menu.setAttribute('aria-label', 'サービスのメニュー');
   const toggles = services.map(service => action(`${service}のメニュー`, () => openMenu(service)));
-  const close = action('ブラウザを閉じて席を譲る', () => choose(signedIn.size ? 'leave' : 'logout'));
+  const close = action('ブラウザを閉じて席を譲る', () => choose(univSharedPcExitChoice(signedIn.has('メール'), signedIn.has('SNS'))));
 
   function openMenu(service: typeof services[number]): void {
     for (const tab of toggles) {

@@ -12,9 +12,9 @@ import { meetsCondition } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene, type ExperiencePosition } from '../src/story/experience/registry';
 import { UNIV_CAREER, UNIV_COMPARISON_EFFECT, nextUnivCareerEvent } from '../src/story/experience/univ-career';
-import { UNIV_DAILY } from '../src/story/experience/univ-daily';
+import { UNIV_DAILY, univLivingUsesNeighborHome } from '../src/story/experience/univ-daily';
 import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, UNIV_RESPONSE_EPISODES, univStage } from '../src/story/experience/univ-registration';
-import { UNIV_SECURITY } from '../src/story/experience/univ-security';
+import { UNIV_SECURITY, UNIV_SHARED_PC_EXIT, univSharedPcExitChoice } from '../src/story/experience/univ-security';
 import { evaluateLife } from '../src/story/score';
 
 const areaId = 'university-interior';
@@ -188,6 +188,49 @@ describe('post-school experience', () => {
   });
 
   it.each([
+    { mail: true, sns: true, id: UNIV_SHARED_PC_EXIT.bothLeft, judgment: 'risky' },
+    { mail: true, sns: false, id: UNIV_SHARED_PC_EXIT.mailLeft, judgment: 'risky' },
+    { mail: false, sns: true, id: UNIV_SHARED_PC_EXIT.snsLeft, judgment: 'risky' },
+    { mail: false, sns: false, id: UNIV_SHARED_PC_EXIT.bothSignedOut, judgment: 'safe' },
+  ])('records $id and only opens the SNS aftermath while SNS is signed in', ({ mail, sns, id, judgment }) => {
+    const choiceId = univSharedPcExitChoice(mail, sns);
+    expect(choiceId).toBe(id);
+    const stage = univStage(baseStage, 'employment');
+    const when = stage.steps.find(step => step.eventId === UNIV_SECURITY.sharedPcAftermath)?.when;
+    const history = { [UNIV_SECURITY.sharedPc]: choiceId };
+    expect(when && meetsCondition(when, history)).toBe(sns);
+    const active = activeUnivExperienceEvent(UNIV_SECURITY.sharedPc, 'employment');
+    expect(active?.choices?.map(choice => choice.id)).not.toContain('leave');
+    expect(active?.choices?.find(choice => choice.id === choiceId)?.score?.judgment).toBe(judgment);
+    const evaluation = evaluateLife(history, 0, defs);
+    expect(evaluation.securityMemories).toHaveLength(1);
+    expect(evaluation.securityMemories[0]).toContain('共用パソコン');
+    expect(evaluation.securityMemories[0]).not.toContain('大学');
+  });
+
+  it('preserves the SNS aftermath when resuming a legacy leave choice', () => {
+    const stage = univStage(baseStage, 'university');
+    const when = stage.steps.find(step => step.eventId === UNIV_SECURITY.sharedPcAftermath)?.when;
+    expect(when && meetsCondition(when, { [UNIV_SECURITY.sharedPc]: 'leave' })).toBe(true);
+    expect(when && meetsCondition(when, { [UNIV_SECURITY.sharedPc]: 'logout' })).toBe(false);
+  });
+
+  it.each([
+    ['university', 'alone', '大学で一人暮らしを始め、自分で暮らす大変さを知った。'],
+    ['vocational', 'move-for-school', '専門学校に通うため、隣町で一人暮らしを始めた。'],
+    ['employment', 'move-for-work', '就職を機に、隣町で一人暮らしを始めた。'],
+  ] as const)('records the %s housing choice and keeps it eligible for the apartment', (route, move, memory) => {
+    const active = activeUnivExperienceEvent(UNIV_DAILY.living, route);
+    expect(active?.choices?.map(choice => choice.id)).toEqual([move, 'home']);
+    const result = select(new LifeEventDirector(defs), UNIV_DAILY.living, move);
+    expect(result.choice).toMatchObject({ score: { growth: 2, moneyYen: -150_000 }, memory });
+    expect(evaluateLife({ [UNIV_DAILY.living]: move }, 0, defs).dailyMemories).toEqual([memory]);
+    expect(univLivingUsesNeighborHome(result.choice.id)).toBe(true);
+    expect(univLivingUsesNeighborHome('home')).toBe(false);
+    expect(univLivingUsesNeighborHome(undefined)).toBe(false);
+  });
+
+  it.each([
     { name: 'safe', atRisk: false, scenes: [7, 3], episodes: [5, 3] },
     { name: 'multiple incidents with three daily activities', atRisk: true, scenes: [10, 8], episodes: [8, 5] },
   ])('counts the played $name route and preserves each response in history', ({ atRisk, scenes, episodes }) => {
@@ -199,7 +242,8 @@ describe('post-school experience', () => {
     const action: Record<string, string> = {
       [UNIV_DAILY.living]: 'home', [UNIV_DAILY.entrance]: 'circle', [UNIV_DAILY.cafeOrder]: 'tea',
       [UNIV_DAILY.partTime]: 'few', [UNIV_DAILY.thesis]: 'deep',
-      [UNIV_SECURITY.sharedPc]: atRisk ? 'leave' : 'logout', [UNIV_SECURITY.sharedPcAftermath]: 'fix',
+      [UNIV_SECURITY.sharedPc]: atRisk ? UNIV_SHARED_PC_EXIT.bothLeft : UNIV_SHARED_PC_EXIT.bothSignedOut,
+      [UNIV_SECURITY.sharedPcAftermath]: 'fix',
       [UNIV_SECURITY.captcha]: atRisk ? 'follow' : 'close', [UNIV_SECURITY.pcInfected]: 'ask',
       [UNIV_SECURITY.phishing]: atRisk ? 'link' : 'official', [UNIV_SECURITY.cardFraud]: 'call',
       'story.univ.footprint': 'delete', 'story.univ.secret-question': 'recover',
