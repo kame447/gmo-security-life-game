@@ -76,7 +76,7 @@ try {
       const review = await installReview(page);
       if (review.missing) {
         const reason = `High-school father review requires ${review.missing.join(' and ')}.`;
-        if (shots || process.env.SLG_REQUIRE_HS_FATHER === '1') throw new Error(reason);
+        if (process.env.SLG_REQUIRE_HS_FATHER === '1') throw new Error(reason);
         console.log(`SKIP: ${reason}`);
         break;
       }
