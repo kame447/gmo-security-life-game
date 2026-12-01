@@ -56,10 +56,12 @@ describe('searching for bicycle shops in the in-game web', () => {
   it.each(BICYCLE_WEB_OFFERS)('finds the listing and relevant reputation records by $seller', offer => {
     const found = searchResults(phone(), offer.seller);
     expect(found).toContain(offer.address);
-    expect(found).toContain(reviewAddress(offer));
-    expect(found).toContain(reportAddress(offer));
+    // A store-name search can find the real store's records, but a fake listing has none of its own.
+    const namedStore = offer.choiceId === 'site-i' ? BICYCLE_WEB_OFFERS[0] : offer;
+    expect(found).toContain(reviewAddress(namedStore));
+    expect(found).toContain(reportAddress(namedStore));
     for (const query of [offer.seller + ' 口コミ', offer.seller + '評判', offer.seller + ' レビュー']) {
-      expect(searchResults(phone(), query)).toEqual([reviewAddress(offer), reportAddress(offer)]);
+      expect(searchResults(phone(), query)).toEqual([reviewAddress(namedStore), reportAddress(namedStore)]);
     }
     for (const alias of bicycleSellerNames(offer)) expect(searchResults(phone(), alias)).toContain(offer.address);
   });
@@ -71,6 +73,7 @@ describe('searching for bicycle shops in the in-game web', () => {
     expect(found).toContain(HAYATE_DIRECTORY_ADDRESS);
     expect(searchResults(phone(), 'はやてサイクル 公式')).toContain(HAYATE_DIRECTORY_ADDRESS);
     expect(searchResults(phone(), 'hayate-outlet.example')).not.toContain(reviewAddress(BICYCLE_WEB_OFFERS[0]));
+    expect(searchResults(phone(), 'hayate-outlet.example 口コミ')).toEqual([]);
   });
 
   it('keeps the other sample pages searchable', () => {

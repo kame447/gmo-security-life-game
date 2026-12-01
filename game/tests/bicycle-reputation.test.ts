@@ -13,9 +13,10 @@ describe('bicycle reputation and price comparison', () => {
     expect(rows).toHaveLength(5);
     expect(rows.map(row => row.offer.priceYen)).toEqual([...BICYCLE_WEB_OFFERS].map(offer => offer.priceYen).sort((a,b) => a-b));
     for (const row of rows) {
-      if (!row.reviewRegistered) {
+      if (!row.reviews) {
         expect(row.summary.count).toBe(0);
         expect(row.offer.choiceId).toBe('site-i');
+        expect(row.report).toBeNull();
         continue;
       }
       const data = bicycleReputation(row.reviews)!;
@@ -30,8 +31,12 @@ describe('bicycle reputation and price comparison', () => {
     expect(searchPages(WEB_PROTOTYPE.pages, '自転車')).toHaveLength(5);
   });
   it('uses store-name URL paths and keeps reviews and reports independent of guided links', () => {
-    const names = ['hayate-cycle', 'machikado-bike', 'cycle-select', 'mainichi-cycle', 'hayate-cycle'];
+    const names = ['hayate-cycle', 'machikado-bike', 'cycle-select', 'mainichi-cycle'];
     for (const [index, offer] of BICYCLE_WEB_OFFERS.entries()) {
+      if (offer.choiceId === 'site-i') {
+        expect(reviewAddress(offer)).toBeNull();
+        continue;
+      }
       const address = 'https://kuchikomi-note.example/shops/' + names[index];
       expect(reviewAddress(offer)).toBe(address);
       expect(WEB_PROTOTYPE.pages.find(page => page.address === address)?.links).toEqual([]);
@@ -39,7 +44,7 @@ describe('bicycle reputation and price comparison', () => {
     }
   });
   it('contains a full mixed rating distribution and distinguishes product complaints from misrepresentation', () => {
-    const data = (id: string) => bicycleReputation(reviewAddress(BICYCLE_WEB_OFFERS.find(offer => offer.choiceId===id)!))!;
+    const data = (id: string) => bicycleReputation(reviewAddress(BICYCLE_WEB_OFFERS.find(offer => offer.choiceId===id)!)!)!;
     const obvious = data('site-c'), hidden = data('site-j'), ordinary = data('site-a');
     expect(obvious.summary.average).toBeLessThan(2);
     expect(hidden.summary.count).toBe(40);
@@ -57,8 +62,9 @@ describe('bicycle reputation and price comparison', () => {
     const real = BICYCLE_WEB_OFFERS[0], other = BICYCLE_WEB_OFFERS[4];
     expect(real.seller).toBe(other.seller);
     expect(real.address).not.toBe(other.address);
-    expect(reviewAddress(real)).toBe(reviewAddress(other));
-    expect(bicycleReputation(reviewAddress(other))?.listing).toBe(real.address);
+    expect(reviewAddress(other)).toBeNull();
+    expect(bicycleReputation(reviewAddress(real)!)?.listing).toBe(real.address);
+    expect(bicycleComparison().find(row => row.offer.choiceId === 'site-i')).toMatchObject({ reviews: null, report: null, summary: { count: 0 } });
     const directory = WEB_PROTOTYPE.pages.find(page=>page.address===HAYATE_DIRECTORY_ADDRESS)!;
     expect(directory.links.some(link=>link.href===real.address)).toBe(true);
     expect(directory.links.some(link=>link.href===other.address)).toBe(false);

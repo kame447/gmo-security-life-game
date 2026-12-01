@@ -5,19 +5,21 @@ import { webButton as button, webElement as el, webLink as link } from './phone-
 
 const yen = (price: number) => '¥' + price.toLocaleString('ja-JP');
 const ratings = [5, 4, 3, 2, 1] as const;
-function stars(value: number): HTMLElement {
+function stars(value: number | null): HTMLElement {
   const root = el('span', 'bike-rating-stars');
-  root.setAttribute('aria-label', '5段階評価 ' + value.toFixed(1));
+  root.setAttribute('aria-label', value === null ? '評価なし' : '5段階評価 ' + value.toFixed(1));
   const back = el('span', 'bike-rating-stars-back', '★★★★★');
   const fill = el('span', 'bike-rating-stars-fill', '★★★★★');
-  fill.style.width = Math.max(0, Math.min(100, value / 5 * 100)) + '%';
+  fill.style.width = Math.max(0, Math.min(100, (value ?? 0) / 5 * 100)) + '%';
   back.setAttribute('aria-hidden', 'true'); fill.setAttribute('aria-hidden', 'true');
   root.append(back, fill);
   return root;
 }
 function score(summary: ReputationSummary): HTMLElement {
   const root = el('div', 'bike-rating-score');
-  root.append(stars(summary.average), el('strong', 'bike-rating-number', summary.average.toFixed(1)), el('span', 'bike-rating-count', '(' + summary.count + '件)'));
+  root.append(stars(summary.count ? summary.average : null),
+    summary.count ? el('strong', 'bike-rating-number', summary.average.toFixed(1)) : el('span', 'bike-rating-count', '評価なし'),
+    el('span', 'bike-rating-count', '(' + summary.count + '件)'));
   return root;
 }
 function header(name: string, subtitle: string): HTMLElement {
@@ -46,11 +48,12 @@ function comparison(open: (href: string) => void): HTMLElement {
       details.append(el('h2', 'bike-comparison-product', row.product), el('p', 'bike-comparison-seller', row.offer.seller),
         el('p', 'bike-comparison-domain', new URL(row.offer.address).hostname),
         el('strong', 'bike-comparison-price', yen(row.offer.priceYen)),
-        row.reviewRegistered ? score(row.summary) : el('span', 'bike-rating-count', 'このURLの口コミ：未掲載'),
+        score(row.summary),
         el('p', 'bike-comparison-conditions', row.payment),
         el('p', 'bike-comparison-conditions', row.delivery));
       const actions = el('div', 'bike-comparison-actions');
-      actions.append(link(row.reviewRegistered ? '口コミを見る' : '店名の口コミを調べる', row.reviews, open), link('販売店へ', row.offer.address, open));
+      if (row.reviews) actions.append(link('口コミを見る', row.reviews, open));
+      actions.append(link('販売店へ', row.offer.address, open));
       details.append(actions);
       card.append(image, details); list.append(card);
     }

@@ -95,23 +95,31 @@ export function reputationSummary(entries: readonly ReputationEntry[]): Reputati
 }
 export const BICYCLE_COMPARISON_ADDRESS = 'https://kuchikomi-note.example/bicycles/compare';
 export const BICYCLE_COMPARISON_QUERY = '自転車 価格比較';
-const REPUTATION_SLUGS: Record<BicycleOffer['choiceId'], string> = {
-  'site-a': 'hayate-cycle', 'site-b': 'machikado-bike', 'site-c': 'cycle-select',
-  'site-j': 'mainichi-cycle', 'site-i': 'hayate-cycle',
+type ReviewedOffer = Exclude<BicycleOffer, { choiceId: 'site-i' }>;
+const REPUTATION_SLUGS: Record<ReviewedOffer['choiceId'], string> = {
+  'site-a': 'hayate-cycle', 'site-b': 'machikado-bike', 'site-c': 'cycle-select', 'site-j': 'mainichi-cycle',
 };
-export const reviewAddress = (offer: BicycleOffer) => 'https://kuchikomi-note.example/shops/' + REPUTATION_SLUGS[offer.choiceId];
-export const reportAddress = (offer: BicycleOffer) => 'https://ride-report.example/shops/' + REPUTATION_SLUGS[offer.choiceId];
+export function reviewAddress(offer: ReviewedOffer): string;
+export function reviewAddress(offer: BicycleOffer): string | null;
+export function reviewAddress(offer: BicycleOffer): string | null {
+  return offer.choiceId === 'site-i' ? null : 'https://kuchikomi-note.example/shops/' + REPUTATION_SLUGS[offer.choiceId];
+}
+export function reportAddress(offer: ReviewedOffer): string;
+export function reportAddress(offer: BicycleOffer): string | null;
+export function reportAddress(offer: BicycleOffer): string | null {
+  return offer.choiceId === 'site-i' ? null : 'https://ride-report.example/shops/' + REPUTATION_SLUGS[offer.choiceId];
+}
 export const HAYATE_DIRECTORY_ADDRESS = 'https://ekimae-street.example/shops/hayate';
 
 export interface BicycleComparisonEntry {
-  offer: BicycleOffer; product: string; color: string; reviews: string; report: string; summary: ReputationSummary; reviewRegistered: boolean; payment: string; delivery: string;
+  offer: BicycleOffer; product: string; color: string; reviews: string | null; report: string | null; summary: ReputationSummary; payment: string; delivery: string;
 }
 export type ComparisonSort = 'price' | 'rating' | 'count';
 export function bicycleComparison(sort: ComparisonSort = 'price'): BicycleComparisonEntry[] {
   return BICYCLE_WEB_OFFERS.map((offer, index) => ({
     offer, product: BICYCLE_STOREFRONTS[index].productName, color: BICYCLE_STOREFRONTS[index].colors[0].value,
     reviews: reviewAddress(offer), report: reportAddress(offer),
-    summary: reputationSummary(offer.choiceId === 'site-i' ? [] : REVIEWS[offer.choiceId]), reviewRegistered: offer.choiceId !== 'site-i',
+    summary: reputationSummary(offer.choiceId === 'site-i' ? [] : REVIEWS[offer.choiceId]),
     payment: bicycleCheckout(offer).advertisedPayment, delivery: BICYCLE_STOREFRONTS[index].deliverySummary,
   })).sort((a, b) => sort === 'price' ? a.offer.priceYen - b.offer.priceYen
     : sort === 'rating' ? b.summary.average - a.summary.average || a.offer.priceYen - b.offer.priceYen

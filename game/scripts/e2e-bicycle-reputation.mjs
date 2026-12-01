@@ -69,6 +69,17 @@ try {
     await page.locator('[data-bike-reputation="comparison"]').waitFor();
     assert.equal(await page.locator('[data-comparison-seller]').count(),5);
     assert.equal(await page.locator('[data-comparison-seller]').first().getAttribute('data-comparison-seller'),'site-c');
+    assert.equal(await page.locator('[data-comparison-seller] .bike-rating-stars').count(), 5);
+    const genuine = page.locator('[data-comparison-seller="site-a"]');
+    const imitation = page.locator('[data-comparison-seller="site-i"]');
+    assert.equal(await genuine.locator('.bike-rating-number').innerText(), '4.0');
+    assert.equal(await genuine.locator('.bike-rating-count').innerText(), '(7件)');
+    assert.equal(await imitation.locator('.bike-rating-stars').getAttribute('aria-label'), '評価なし');
+    assert.equal(await imitation.locator('.bike-rating-stars-fill').evaluate(el => el.style.width), '0%');
+    assert.equal(await imitation.locator('.bike-rating-number').count(), 0);
+    assert.deepEqual(await imitation.locator('.bike-rating-count').allTextContents(), ['評価なし','(0件)']);
+    assert.equal(await imitation.locator('[data-web-link]').count(), 1);
+    assert.equal(await imitation.locator('[data-web-link]').getAttribute('data-web-link'), 'https://hayate-outlet.example/bicycle');
     await shot('price-comparison');
     await click('[data-sort="rating"]');
     assert.equal(await page.locator('[data-comparison-seller]').first().getAttribute('data-comparison-seller'),'site-j');
