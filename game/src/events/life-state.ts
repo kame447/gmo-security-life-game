@@ -4,6 +4,7 @@
  */
 import type { LifeCondition, LifeEffect } from './life-events';
 import { isLifeRollSeed, newLifeRollSeed, relationshipPoints } from '../life/checks';
+import { DEFAULT_LIFE_PROFILE, describePersonality, normalizeLifeProfile, type LifeProfile } from '../life/personality';
 import { LifeProgress, type LifeProgressData } from '../life/progress';
 import type { AbilityId, LifeChange, LifeCheckDef, LifeCheckPreview, LifeCheckResult, PersonId, RelationshipSnapshot } from '../life/types';
 
@@ -19,6 +20,8 @@ export interface LifeStateData {
   flags: Record<string, boolean>;
   history: LifeHistoryEntry[];
   progress?: LifeProgressData;
+  /** Older saves omit the profile and use neutral growth. */
+  profile?: LifeProfile;
 }
 
 export class LifeState {
@@ -27,8 +30,19 @@ export class LifeState {
   readonly history: LifeHistoryEntry[] = [];
   private readonly progress: LifeProgress;
 
-  constructor(progress?: unknown) {
+  constructor(progress?: unknown, private readonly savedProfile?: LifeProfile) {
     this.progress = new LifeProgress(progress);
+  }
+
+  /** Called on new-game confirmation. Loading via from() keeps the saved ability values. */
+  static create({ profile }: { profile: LifeProfile }): LifeState {
+    const selected = normalizeLifeProfile(profile);
+    const abilities = describePersonality(selected.personality).initialAbilities;
+    return new LifeState({ rollSeed: newLifeRollSeed(), abilities }, selected);
+  }
+
+  get profile(): LifeProfile {
+    return { ...(this.savedProfile ?? DEFAULT_LIFE_PROFILE) };
   }
 
   static fresh(): LifeState {
@@ -69,11 +83,12 @@ export class LifeState {
 
   apply(effects: readonly LifeEffect[] = []): LifeChange[] {
     const changes: LifeChange[] = [];
+    const { personality } = this.savedProfile ?? DEFAULT_LIFE_PROFILE;
     for (const e of effects) {
       if (e.kind === 'stat') this.stats.set(e.stat, this.stat(e.stat) + e.add);
       else if (e.kind === 'flag') this.flags.set(e.flag, e.value ?? true);
       else {
-        const change = this.progress.recordEffect(e);
+        const change = this.progress.recordEffect(e, personality);
         if (change) changes.push(change);
       }
     }
@@ -87,14 +102,15 @@ export class LifeState {
   toJSON(): LifeStateData {
     const progress = this.progress.save();
     return { v: 1, stats: Object.fromEntries(this.stats), flags: Object.fromEntries(this.flags),
-      history: this.history.map(h => ({ ...h })), ...(progress ? { progress } : {}) };
+      history: this.history.map(h => ({ ...h })), ...(progress ? { progress } : {}),
+      ...(this.savedProfile ? { profile: this.profile } : {}) };
   }
 
   /** 壊れた・形式違いのデータは空の状態として扱う（不正な値だけを捨てる）。 */
   static from(raw: unknown): LifeState {
     if (!isRecord(raw) || raw.v !== 1) return new LifeState();
     const data = raw as Partial<LifeStateData>;
-    const state = new LifeState(data.progress);
+    const state = new LifeState(data.progress, data.profile === undefined ? undefined : normalizeLifeProfile(data.profile));
     for (const [k, v] of Object.entries(isRecord(data.stats) ? data.stats : {})) {
       if (typeof v === 'number' && Number.isFinite(v)) state.stats.set(k, v);
     }
