@@ -11,19 +11,21 @@ const imageRoot = new URL('../../docs/review/', import.meta.url);
 
 const imports = `
 import { WEB_PROTOTYPE } from '/src/data/web-prototype.ts';
-import { WORK_REGISTRATION, WORK_PARTNER_CHAT } from '/src/story/experience/work-registration.ts';
-import { LATER_REGISTRATION, LATER_REUNION_CHAT, LATER_REUNION_CONFIRMATION } from '/src/story/experience/later-registration.ts';
+import { WORK_REGISTRATION, WORK_PARTNER_CHAT as reviewPartnerChat } from '/src/story/experience/work-registration.ts';
+import { LATER_REGISTRATION, LATER_REUNION_CHAT as reviewReunionChat,
+  LATER_REUNION_CONFIRMATION as reviewReunionConfirmation } from '/src/story/experience/later-registration.ts';
 import { workPartnerGreeting } from '/src/story/experience/work-partner.ts';
-import { markWorkInvoiceEvidence, workInvoiceReviewed } from '/src/story/experience/work-invoice.ts';
-import { finishWorkUsbHandoff, WORK_USB, WORK_USB_PICKUP, workUsbHeld } from '/src/story/experience/work-followups.ts';
+import { markWorkInvoiceEvidence as reviewInvoiceEvidence, workInvoiceReviewed } from '/src/story/experience/work-invoice.ts';
+import * as reviewWorkScenes from '/src/story/experience/work-followups.ts';
 import { laterHaruGreeting } from '/src/story/experience/later-reunion.ts';
-import { experiencePhoneSignal } from '/src/story/experience/scene.ts';
-import { activeExperiencePlacements, beginExperienceScene, experienceEventDefinitions, experienceWindowOpen, findExperienceScene, installExperiencePlacements } from '/src/story/experience/registry.ts';
+import { experiencePhoneSignal as reviewPhoneSignal } from '/src/story/experience/scene.ts';
+import * as reviewRegistry from '/src/story/experience/registry.ts';
 const reviewModules = [WORK_REGISTRATION, LATER_REGISTRATION];
 for (const module of reviewModules) WEB_PROTOTYPE.pages.push(...(module.webPages ?? []));
 `;
 
 const review = `
+{
 const reviewScenes = reviewModules.flatMap(module => module.scenes ?? []);
 const reviewPlacements = reviewModules.flatMap(module => module.placements ?? []);
 let reviewPosition;
@@ -37,18 +39,19 @@ const sendReviewChat = ({ threadId, id, text }) => {
 };
 const syncReviewPlacements = () => {
   restorePlacements();
-  restorePlacements = installExperiencePlacements(world, activeExperiencePlacements(reviewPlacements, reviewPosition, lifeState));
+  const active = reviewRegistry.activeExperiencePlacements(reviewPlacements, reviewPosition, lifeState);
+  restorePlacements = reviewRegistry.installExperiencePlacements(world, active);
 };
 const reviewInteract = signal => {
   if (!reviewPosition || signal.type !== 'interact') return;
-  const entry = findExperienceScene(reviewScenes, reviewPosition, lifeState, signal);
+  const entry = reviewRegistry.findExperienceScene(reviewScenes, reviewPosition, lifeState, signal);
   if (!entry) return;
-  if (entry.scene.event.id === WORK_USB.id && !workUsbHeld(game.assets)) {
+  if (entry.scene.event.id === reviewWorkScenes.WORK_USB.id && !reviewWorkScenes.workUsbHeld(game.assets)) {
     return { speaker: '自分', lines: ['会議室のUSBメモリを先に拾おう。'] };
   }
-  const begun = beginExperienceScene(entry, reviewPosition, lifeEvents, game.assets, signal);
+  const begun = reviewRegistry.beginExperienceScene(entry, reviewPosition, lifeEvents, game.assets, signal);
   if (begun.kind === 'unavailable') return;
-  if (begun.kind === 'started' && entry.scene.event.id === WORK_USB_PICKUP.event.id) syncReviewPlacements();
+  if (begun.kind === 'started' && entry.scene.event.id === reviewWorkScenes.WORK_USB_PICKUP.event.id) syncReviewPlacements();
   const dialogue = begun.dialogue;
   if (entry.scene.event.id === 'story.work.partner.greeting') dialogue.lines.unshift(workPartnerGreeting(lifeState, reviewChoices));
   if (entry.scene.event.id === 'story.later.reunion.map') dialogue.lines.unshift(laterHaruGreeting(lifeState, reviewChoices));
@@ -56,10 +59,17 @@ const reviewInteract = signal => {
 };
 game.phone.onChange(() => {
   if (reviewPosition?.stepId !== 'story.work.invoice') return;
-  const signal = experiencePhoneSignal(game.phone);
-  if (signal) markWorkInvoiceEvidence(lifeState, signal);
+  const signal = reviewPhoneSignal(game.phone);
+  if (signal) reviewInvoiceEvidence(lifeState, signal);
 });
 window.__workSliceReview = {
+  interact: reviewInteract,
+  resolve(outcome) {
+    const usb = reviewWorkScenes.finishWorkUsbHandoff(game.assets, outcome);
+    if (usb && !usb.ok) throw new Error('Could not transfer the USB: ' + usb.reason);
+    lastChoice = outcome.choice.id;
+    if (outcome.event.id === 'story.later.reunion' && lastChoice === 'phone') sendReviewChat(reviewReunionConfirmation);
+  },
   start(stageId, stepId, choices) {
     reviewPosition = { stageId, stepId };
     reviewChoices = choices;
@@ -68,15 +78,16 @@ window.__workSliceReview = {
     if (stepId === 'story.work.partner') game.assets.changeMoney(420000 - game.assets.moneyYen);
     syncReviewPlacements();
     for (const mail of reviewModules.flatMap(module => module.mail ?? [])) {
-      if (experienceWindowOpen(mail.at, reviewPosition, lifeState)) game.phone.deliverMail({ ...mail, atMs: Date.now() });
+      if (reviewRegistry.experienceWindowOpen(mail.at, reviewPosition, lifeState)) game.phone.deliverMail({ ...mail, atMs: Date.now() });
     }
-    for (const message of [WORK_PARTNER_CHAT, LATER_REUNION_CHAT]) {
-      if (experienceWindowOpen(message.at, reviewPosition, lifeState)) sendReviewChat(message);
+    for (const message of [reviewPartnerChat, reviewReunionChat]) {
+      if (reviewRegistry.experienceWindowOpen(message.at, reviewPosition, lifeState)) sendReviewChat(message);
     }
   },
   get lastChoice() { return lastChoice; },
   get reviewed() { return workInvoiceReviewed(lifeState); },
 };
+}
 `;
 
 async function openReview(page, errors) {
@@ -84,16 +95,15 @@ async function openReview(page, errors) {
     const response = await route.fetch();
     let source = await response.text();
     const replace = (before, after) => {
-      assert.ok(source.includes(before), 'The dev fixture must find the original game entry: ' + before);
+      assert.ok(before.test(source), 'The dev fixture must find the game entry hook: ' + before);
       source = source.replace(before, after);
     };
-    replace('[...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]', 'experienceEventDefinitions([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS], reviewModules)');
-    replace('onMapEvent: (event) =>', 'onMapEvent: (event) => reviewInteract(event) ??');
-    replace('if (outcome.deferred) return;', `if (outcome.deferred) return;
-      const usb = finishWorkUsbHandoff(game.assets, outcome);
-      if (usb && !usb.ok) throw new Error('Could not transfer the USB: ' + usb.reason);
-      lastChoice = outcome.choice.id;
-      if (outcome.event.id === 'story.later.reunion' && lastChoice === 'phone') sendReviewChat(LATER_REUNION_CONFIRMATION);`);
+    // The normal entry can choose a route-specific catalog. The isolated fixture always uses its own scene catalog.
+    replace(/\bconst lifeEvents\s*=\s*new LifeEventDirector\([\s\S]*?\);/,
+      'const lifeEvents = new LifeEventDirector(reviewRegistry.experienceEventDefinitions([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS], reviewModules), lifeState);');
+    replace(/\bonMapEvent:\s*\(?event\)?\s*=>/, 'onMapEvent: (event) => window.__workSliceReview?.interact(event) ??');
+    replace(/\bdialogLog\.choice\(outcome\.choice\.label\);/,
+      'window.__workSliceReview?.resolve(outcome); dialogLog.choice(outcome.choice.label);');
     await route.fulfill({ response, body: imports + source + review });
   });
   page.on('pageerror', error => errors.push(error.message));
