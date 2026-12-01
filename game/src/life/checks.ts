@@ -17,8 +17,15 @@ function hash(text: string): number {
   return value >>> 0;
 }
 
-export function legacyRollSeed(worldId = ''): number {
-  return hash(JSON.stringify(['slg-life-legacy-v1', worldId]));
+/** Fallback for standalone or unreadable state; normal game saves persist a random seed. */
+export function emptyRollSeed(): number { return hash('slg-life-empty-v1'); }
+
+export function newLifeRollSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0];
+}
+
+export function isLifeRollSeed(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 0xffff_ffff;
 }
 
 export function deterministicPercent(rollSeed: number, id: string, attempt = 1): number {
