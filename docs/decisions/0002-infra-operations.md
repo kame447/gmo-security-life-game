@@ -2,6 +2,8 @@
 
 決定日：2026-11-11
 
+> 2026-11-29：EC2・ALB・VPC エンドポイントの部分は [0017](0017-serverless-free-tier-infra.md) で置き換えた。
+
 関連：[0001](0001-aws-infra-terraform.md)（EC2 をプライベートサブネットに置き、NAT を持たない構成）
 
 ## 背景

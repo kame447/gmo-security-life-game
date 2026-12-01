@@ -1,5 +1,6 @@
 /* Review proposal: all artwork is CSS or inline SVG, with no external assets. */
 .smartphone-launcher { -webkit-tap-highlight-color: transparent; }
+.smartphone-launcher[hidden] { display: none; }
 .smartphone-overlay { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 12px; background: #111722b3; }
 .smartphone-overlay[hidden] { display: none; }
 .smartphone { width: min(340px, calc(100vw - 24px), calc((100dvh - 24px) * .493)); aspect-ratio: 340 / 690; box-sizing: border-box; padding: 7px; border: 2px solid #65717c; border-radius: 43px; background: #171b21; box-shadow: 0 0 0 2px #11151b, 0 18px 40px #0008, inset 0 0 0 1px #aab6be66; color: #fff; outline: 0; }

@@ -57,7 +57,7 @@ export class BgmPlayer {
   get isPlaying(): boolean { return this.timer !== null; }
   get isMuted(): boolean { return this.muted; }
   /** Current bar (0-based) of the loop, for display. */
-  get bar(): number { return Math.floor(this.step / this.song.stepsPerBar) % this.song.bars; }
+  get bar(): number { return Math.floor(this.index(this.step) / this.song.stepsPerBar); }
 
   play(): void {
     const ctx = this.ctx ?? this.setup();
@@ -109,10 +109,16 @@ export class BgmPlayer {
     // After the timer was throttled (background tab), skip ahead instead of firing a burst of late notes.
     if (this.nextTime < ctx.currentTime - 0.2) this.nextTime = ctx.currentTime + 0.05;
     while (this.nextTime < ctx.currentTime + LOOKAHEAD_S) {
-      for (const event of this.steps[this.step % this.steps.length]) this.playEvent(event, this.nextTime);
+      for (const event of this.steps[this.index(this.step)]) this.playEvent(event, this.nextTime);
       this.nextTime += this.stepSeconds;
       this.step++;
     }
+  }
+
+  /** Position in the song for a step count: the intro plays once, then the rest repeats. */
+  private index(step: number): number {
+    const loopStart = (this.song.loopFromBar ?? 0) * this.song.stepsPerBar;
+    return step < this.steps.length ? step : loopStart + (step - loopStart) % (this.steps.length - loopStart);
   }
 
   private playEvent(event: NoteEvent, time: number): void {
@@ -144,6 +150,41 @@ export class BgmPlayer {
     const out = this.voices.drums!;
     const env = ctx.createGain();
     env.connect(out);
+    if (drum === 'boom') {
+      // 大爆発：はじける破裂音、沈んでいく地響き、長く尾を引く土けむり、少し遅れた二度目の爆発を重ねる。
+      const noise = (at: number, from: number, to: number, gain: number, decay: number, type: BiquadFilterType = 'lowpass') => {
+        const src = ctx.createBufferSource();
+        src.buffer = this.noise;
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = type;
+        filter.frequency.setValueAtTime(from, at);
+        filter.frequency.exponentialRampToValueAtTime(to, at + decay * 0.8);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(gain, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + decay);
+        src.connect(filter).connect(g).connect(out);
+        src.start(at);
+        src.stop(at + decay + 0.05);
+      };
+      const rumble = (at: number, from: number, gain: number, decay: number) => {
+        const osc = ctx.createOscillator();
+        osc.frequency.setValueAtTime(from, at);
+        osc.frequency.exponentialRampToValueAtTime(22, at + decay * 0.85);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(gain, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + decay);
+        osc.connect(g).connect(out);
+        osc.start(at);
+        osc.stop(at + decay + 0.05);
+      };
+      noise(time, 9000, 2500, 2.4, 0.25, 'highpass');
+      rumble(time, 120, 3.2, 2.4);
+      noise(time, 4000, 90, 2.6, 2.8);
+      rumble(time + 0.35, 80, 2, 1.6);
+      noise(time + 0.35, 2500, 80, 1.6, 1.8);
+      return;
+    }
     if (drum === 'kick') {
       const osc = ctx.createOscillator();
       osc.frequency.setValueAtTime(150, time);
