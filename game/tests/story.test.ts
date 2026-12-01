@@ -8,11 +8,12 @@ import { Game } from '../src/session/game';
 import { STORY_ADVANCE_EVENT, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS, STORY_STAGES, type StoryErrand } from '../src/story/config';
 import { errandPrice, meetsCondition, StoryDirector } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
+import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 
-function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown) {
+function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false) {
   const life = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]);
   const story = saved ? StoryDirector.resume(saved, life) : StoryDirector.newGame(life);
   const notices: string[] = [];
@@ -21,6 +22,7 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown) {
     portalGuard: p => story.canUsePortal(p), canRide: () => story.canRide,
     sink: { onMapEvent: e => story.onMapEvent(e) ?? life.onMapEvent(e) } });
   story.attach({
+    useWebShopping,
     say: (s, l) => game.say(s, l), warp: sp => game.warp(sp), areaId: () => game.player.areaId,
     setPhoneOwned: o => game.phone.setOwned(o), changeMoney: d => game.assets.changeMoney(d).ok,
     addItem: id => game.assets.addItem(id, 1).ok, money: () => game.assets.moneyYen,
@@ -87,8 +89,57 @@ function finishPrologue(t: ReturnType<typeof setup>, site = 'site-a') {
   for (const errand of STORY_ERRANDS) t.errand(errand);
   t.settle();
   t.talk('home.mother');
-  t.choose(site);
+  if (t.story.canOrderBicycle) {
+    t.closeDialogs();
+    expect(t.story.purchaseBicycle(site)).toBe(true);
+  } else {
+    t.choose(site);
+  }
   t.settle();
+}
+
+const PROLOGUE_ERRAND_EVENT = 'prologue.errands';
+const eventCategories = new Map<string, 'daily' | 'security'>([
+  [PROLOGUE_ERRAND_EVENT, 'daily'],
+  ...STORY_EVENTS.map(event => [event.id, event.category] as const),
+]);
+const securityEpisode = new Map([
+  ['story.work.account-frozen', 'story.work.account-sale'],
+  ['story.work.invoice-aftermath', 'story.work.invoice'],
+  ['story.later.refund-aftermath', 'story.later.refund-call'],
+]);
+
+function eventRatioRow(route: string, era: string, events: ReadonlySet<string>) {
+  let daily = 0;
+  let security = 0;
+  const episodes = new Set<string>();
+  for (const eventId of events) {
+    const category = eventCategories.get(eventId);
+    if (!category) throw new Error('集計対象のイベント定義が見つかりません: ' + eventId);
+    if (category === 'daily') daily++;
+    else {
+      security++;
+      episodes.add(securityEpisode.get(eventId) ?? eventId);
+    }
+  }
+  const share = (securityCount: number) => daily + securityCount === 0
+    ? '—' : (100 * daily / (daily + securityCount)).toFixed(1) + '%';
+  return {
+    集計: route,
+    年代: era,
+    '出来事（日常:SEC）': daily + ':' + security,
+    '話数（日常:SEC）': daily + ':' + episodes.size,
+    '日常の割合（出来事）': share(security),
+    '日常の割合（話数）': share(episodes.size),
+  };
+}
+
+function eventRatioRows(route: string, eventsByEra: ReadonlyMap<string, ReadonlySet<string>>) {
+  const total = new Set([...eventsByEra.values()].flatMap(events => [...events]));
+  return [
+    ...Array.from(eventsByEra, ([era, events]) => eventRatioRow(route, era, events)),
+    eventRatioRow(route, '全体', total),
+  ];
 }
 
 describe('story flow', () => {
@@ -220,12 +271,35 @@ describe('story flow', () => {
   });
 
   it('plays every stage to the end without a timer, following earlier choices', () => {
+    const definitions = new Map<string, Set<string>>([
+      ['序章', new Set([PROLOGUE_ERRAND_EVENT, STORY_BIKE.eventId])],
+      ...STORY_STAGES.map(stage => [stage.id, new Set([
+        ...stage.steps.map(step => step.eventId),
+        ...OPTIONAL_STORY_EVENTS.filter(item => item.stageIds.includes(stage.id)).map(item => item.event.id),
+      ])] as const),
+    ]);
+    const report = eventRatioRows('定義（任意含む）', definitions);
     for (const route of ['risky', 'safe'] as const) {
-      const t = setup();
-      finishPrologue(t);
-      const seen: string[] = [];
+      const t = setup(undefined, undefined, true);
+      finishPrologue(t, route === 'safe' ? 'site-a' : STORY_BIKE.fakeChoiceId);
+      expect(t.story.errandsDone).toHaveLength(STORY_ERRANDS.length);
+      const seenByEra = new Map<string, Set<string>>([
+        ['序章', new Set([PROLOGUE_ERRAND_EVENT])],
+        ...STORY_STAGES.map(stage => [stage.id, new Set<string>()] as const),
+      ]);
+      let historyIndex = 0;
+      const collectHistory = (era: string) => {
+        const events = seenByEra.get(era)!;
+        for (const { eventId } of t.life.state.history.slice(historyIndex)) {
+          if (eventId !== STORY_ADVANCE_EVENT) events.add(eventId);
+        }
+        historyIndex = t.life.state.history.length;
+      };
+      collectHistory('序章');
+      expect(seenByEra.get('序章')).toContain(STORY_BIKE.eventId);
       const said: string[] = [];
       for (let i = 0; i < 2000 && t.story.phase !== 'finished'; i++) {
+        collectHistory(t.story.stage.id);
         const pending = t.life.pending;
         if (pending) {
           const choices = pending.event.choices!;
@@ -236,7 +310,6 @@ describe('story flow', () => {
             : undefined;
           const choice = pending.event.id === STORY_ADVANCE_EVENT ? 'go'
             : scored?.id ?? choices[route === 'risky' ? 0 : choices.length - 1].id;
-          seen.push(pending.event.id);
           t.choose(choice);
           continue;
         }
@@ -252,8 +325,10 @@ describe('story flow', () => {
         }
         t.tick(1);
       }
+      collectHistory(t.story.stage.id);
       expect(t.story.phase).toBe('finished');
       expect(t.story.stage.id).toBe(STORY_STAGES.at(-1)!.id);
+      expect(seenByEra.get('junior-high')).toContain('story.jh.entrance');
       expect(said.join()).toMatch(/【日常】幸福度 \d+点/);
       expect(said.join()).toMatch(/【セキュリティ】\d+点/);
       expect(t.mails.length).toBeGreaterThan(0);
@@ -263,9 +338,15 @@ describe('story flow', () => {
         'story.univ.shared-pc-aftermath', 'story.univ.pc-infected', 'story.univ.card-fraud', 'story.univ.footprint', 'story.work.account-frozen',
         'story.work.account-takeover', 'story.work.bank-fraud', 'story.work.invoice-aftermath', 'story.later.training',
         'story.later.home-loan-denied', 'story.later.refund-aftermath'];
+      const seen = [...seenByEra.values()].flatMap(events => [...events]);
       if (route === 'risky') expect(seen).toEqual(expect.arrayContaining(consequences));
       else for (const id of consequences) expect(seen, id).not.toContain(id);
+      report.push(...eventRatioRows(route === 'safe' ? '安全経路' : '被害連鎖経路', seenByEra));
     }
+    const optionalCount = new Set(OPTIONAL_STORY_EVENTS.map(item => item.event.id)).size;
+    console.log('任意イベントは全体で ' + optionalCount + ' 件。定義は年代ごとに数え、全体は重複を除きます。実走は必須のみです。');
+    console.log('序章のお使いは日常1件です。話数は指定した同じ年代内のきっかけと被害を1話と数えます。');
+    console.table(report);
   });
 
   it('leaks company data only when the reused password was also left unchanged after the leak notice', () => {
