@@ -57,6 +57,7 @@ window.__workSliceReview = {
     reviewChoices = choices;
     lastChoice = undefined;
     game.phone.setOwned(true);
+    if (stepId === 'story.work.partner') game.assets.changeMoney(420000 - game.assets.moneyYen);
     restorePlacements = installExperiencePlacements(world, activeExperiencePlacements(reviewPlacements, reviewPosition, lifeState));
     for (const mail of reviewModules.flatMap(module => module.mail ?? [])) {
       if (experienceWindowOpen(mail.at, reviewPosition, lifeState)) game.phone.deliverMail({ ...mail, atMs: Date.now() });
@@ -112,14 +113,15 @@ async function face(page, areaId, eventKey) {
   await page.locator('#view').focus();
 }
 
-async function readDialogue(page) {
+async function readDialogue(page, mobile) {
   const lines = await page.evaluate(() => window.__slg.game.dialog?.lines ?? []);
   for (const line of lines) {
     await page.waitForFunction(expected => {
       const dialog = window.__slg.game.dialog;
       return dialog?.lines[dialog.index] === expected;
     }, line);
-    await page.keyboard.press('KeyZ');
+    if (mobile) await page.locator('#dialog').tap();
+    else await page.keyboard.press('KeyZ');
   }
   return lines.join(' ');
 }
@@ -145,34 +147,41 @@ try {
     const click = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
     const start = (stageId, stepId, choices = {}) => page.evaluate(args => window.__workSliceReview.start(...args), [stageId, stepId, choices]);
     const choose = id => click(`#life-choice [data-choice-id="${id}"]`);
+    const read = () => readDialogue(page, mobile);
     const talk = async (areaId, eventKey) => {
       await face(page, areaId, eventKey);
-      await page.keyboard.press('KeyZ');
+      if (mobile) await click('#touch [data-act]');
+      else await page.keyboard.press('KeyZ');
       await page.waitForFunction(() => !!window.__slg.game.dialog);
     };
     await openReview(page, errors);
 
     let began = Date.now();
     await start('work', 'story.work.partner', { 'story.jh.gift': mobile ? 'card' : 'book' });
+    await click('#btn-phone');
+    await click('[data-app="messages"]');
+    await click('[data-chat-thread="aoi"]');
+    await page.getByText(/隣町の喫茶店で会わない/).waitFor();
+    await click('#phone-close');
     await talk(cafe, 'story.work.aoi');
-    assert.match(await readDialogue(page), mobile ? /カード/ : /本/);
+    assert.match(await read(), mobile ? /カード/ : /本/);
     await talk(cafe, 'shopping.cafe.table-south-west');
-    await readDialogue(page);
+    await read();
     await choose(mobile ? 'weekend' : 'weekdays');
-    await readDialogue(page);
+    await read();
     await talk(cafe, 'story.work.aoi');
-    await readDialogue(page);
+    await read();
     await page.locator('#life-choice').waitFor({ state: 'visible' });
     await screenshot(page, 'work-partner', name);
     await choose(partnerChoice);
     assert.equal(await page.evaluate(() => window.__workSliceReview.lastChoice), partnerChoice);
-    await readDialogue(page);
+    await read();
     console.log(`PASS ${name} アオイとの相談〜決定 ${((Date.now() - began) / 1000).toFixed(1)}秒`);
 
     began = Date.now();
     await start('work', 'story.work.invoice');
     await talk(office, 'story.work.junior');
-    assert.doesNotMatch(await readDialogue(page), /torihlki|torihiki|港支店/);
+    assert.doesNotMatch(await read(), /torihlki|torihiki|港支店/);
     await click('#btn-phone');
     await click('[data-app="mail"]');
     assert.deepEqual(await page.locator('.phone-mail-row').evaluateAll(rows => rows.slice(0, 3).map(row => row.dataset.mail)).then(ids => ids.sort()),
@@ -195,25 +204,29 @@ try {
     await screenshot(page, 'work-invoice', name);
     await click('#phone-close');
     await talk(office, 'story.work.junior');
-    await readDialogue(page);
+    await read();
     await choose('call');
-    assert.match(await readDialogue(page), /口座は変わっていなかった/);
+    assert.match(await read(), /口座は変わっていなかった/);
     console.log(`PASS ${name} 請求書〜台帳〜後輩への指示 ${((Date.now() - began) / 1000).toFixed(1)}秒`);
 
     began = Date.now();
     await start('later', 'story.later.reunion', { 'story.jh.club': mobile ? 'culture' : 'sports' });
     await talk(cafe, 'optional.cafe.friend');
-    assert.match(await readDialogue(page), mobile ? /文化部/ : /部活帰り/);
+    assert.match(await read(), mobile ? /文化部/ : /部活帰り/);
     await choose(mobile ? 'bench' : 'river');
-    await readDialogue(page);
+    await read();
     await talk(cafe, 'optional.cafe.friend');
-    await readDialogue(page);
+    await read();
     await page.locator('#life-choice').waitFor({ state: 'visible' });
     await screenshot(page, 'later-reunion', name);
     await choose(mobile ? 'phone' : 'talk');
-    await readDialogue(page);
+    await read();
     if (mobile) {
-      assert.ok(await page.evaluate(() => window.__slg.game.phone.chatMessages('friend').some(message => message.id === 'later-reunion-confirmation')));
+      await click('#btn-phone');
+      await click('[data-app="messages"]');
+      await click('[data-chat-thread="friend"]');
+      await page.locator('[data-chat-message="later-reunion-confirmation"]').getByText(/土曜のお昼/).waitFor();
+      await click('#phone-close');
     }
     console.log(`PASS ${name} ハルとの再会〜地図〜約束 ${((Date.now() - began) / 1000).toFixed(1)}秒`);
     await context.close();

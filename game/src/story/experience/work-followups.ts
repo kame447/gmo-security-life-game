@@ -113,6 +113,16 @@ export function workCareerGreeting(life: Pick<LifeState, 'relationship'>): strin
     : '前にこの町で仕事の話をしたよね。続けたい仕事や、今だからできそうなことを聞かせて。';
 }
 
+export const WORK_JOB_FATHER = {
+  event: {
+    id: WORK_JOB_OFFER_ID + '.father', title: '父と仕事の条件を並べる', category: 'daily', speaker: '父',
+    trigger: { eventKey: WORK_JOB_OFFER_ID + '.father' },
+    intro: ['転職の話か。私も定年の前に考えたよ。通勤、続けたい仕事、一緒に働く人。条件を並べると、自分が大事にしたいことが見えた。',
+      '先輩に会ったら、忙しい日の仕事がどう進むかも聞いてみるといい。'],
+  },
+  trigger: { type: 'interact', eventKey: 'home.father', areaIds: ['home-family-interior'] },
+} satisfies ExperienceScene;
+
 export const WORK_JOB_OFFER = {
   event: {
     id: WORK_JOB_OFFER_ID, title: '転職の誘い', category: 'daily', speaker: '進路の先輩',

@@ -55,6 +55,7 @@ export const WORK_INVOICE = {
         'それから一週間が過ぎた。',
       ], score: { judgment: 'risky', damage: true }, memory: '振込先の変更メールを信じて、会社のお金をだまし取られた。' },
       { id: 'call', label: '支払いは保留し、台帳の窓口から変更を確認する', result: [
+        '後輩と資料をつき合わせた。発注番号と金額は同じだが、差出人の綴り、支店、口座名義には違いがあった。',
         '後輩と支払いを止め、総務を通して、登録済みの青葉什器の窓口に連絡した。',
         '口座は変わっていなかった。先方から再発行された請求書を受け取り、登録先と突き合わせた。',
         '「次の変更依頼も、届いたメールとは別の経路で確かめます」と後輩が手順をメモした。',
@@ -64,5 +65,3 @@ export const WORK_INVOICE = {
   },
   trigger: juniorTrigger,
 } satisfies ExperienceScene<StoryEventDef>;
-
-export const WORK_INVOICE_REVIEWED_LINE = '請求の金額と発注番号は一致していました。支店と名義、差出人の綴りは台帳と違いましたね。';

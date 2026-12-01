@@ -2,7 +2,7 @@ import { WORK_INVOICE_MAILS, WORK_INVOICE_WEB_PAGES } from '../../data/work-invo
 import { WORK_PARTNER_INVITATION } from '../../data/work-partner';
 import type { StoryEventDef } from '../score';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
-import { WORK_BANK_FRAUD, WORK_ENCOUNTER_SENIOR, WORK_FIRST_DAY, WORK_JOB_OFFER, WORK_MISTAKE, WORK_USB,
+import { WORK_BANK_FRAUD, WORK_ENCOUNTER_SENIOR, WORK_FIRST_DAY, WORK_JOB_FATHER, WORK_JOB_OFFER, WORK_MISTAKE, WORK_USB,
   WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_PICKUP, WORK_USB_SUPPORT } from './work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING } from './work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS } from './work-partner';
@@ -68,7 +68,7 @@ const invoiceAftermathMail = {
 
 export const WORK_REGISTRATION = {
   events: [
-    WORK_FIRST_DAY, WORK_MISTAKE.event, WORK_USB_PICKUP.event, WORK_USB, WORK_BANK_FRAUD, WORK_JOB_OFFER.event,
+    WORK_FIRST_DAY, WORK_MISTAKE.event, WORK_USB_PICKUP.event, WORK_USB, WORK_BANK_FRAUD, WORK_JOB_FATHER.event, WORK_JOB_OFFER.event,
     WORK_PARTNER_GREETING.event, WORK_PARTNER_PLANS.event, WORK_PARTNER.event,
     WORK_INVOICE_BRIEFING.event, WORK_INVOICE.event, accountFrozen, invoiceAftermath,
   ],
@@ -90,6 +90,7 @@ export const WORK_REGISTRATION = {
       scene: { event: WORK_USB, trigger: { type: 'interact' as const, areaIds: office.areaIds, eventKey: actor.eventKey } },
       mode: 'required' as const, at: usb,
     })),
+    { scene: WORK_JOB_FATHER, mode: 'preparation', at: job },
     { scene: WORK_JOB_OFFER, mode: 'required', at: job },
     { scene: WORK_PARTNER_GREETING, mode: 'preparation', at: partner },
     { scene: WORK_PARTNER_PLANS, mode: 'preparation', at: partner },

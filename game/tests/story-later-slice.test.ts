@@ -2,12 +2,17 @@ import { expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { PlayerAssets } from '../src/state/assets';
+import { LATER_CITY_CONTACT, LATER_REFUND_WEB_PAGES } from '../src/data/later-refund-call';
+import { WebModel } from '../src/phone/web/model';
+import { STORY_STAGES } from '../src/story/config';
+import { meetsCondition } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
 import { LATER_PARENTS, LATER_PARENTS_GIFTS, LATER_PARENTS_GREETING } from '../src/story/experience/later-parents';
 import { INCIDENT_PARENT, LATER_REGISTRATION } from '../src/story/experience/later-registration';
 import { laterHaruGreeting, LATER_REUNION } from '../src/story/experience/later-reunion';
+import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
-import { evaluateLife } from '../src/story/score';
+import { evaluateLife, type StoryEventDef } from '../src/story/score';
 import { buildWorld, isSolidTile } from '../src/world';
 
 const definitions = experienceEventDefinitions(STORY_EVENTS, [LATER_REGISTRATION]);
@@ -52,7 +57,8 @@ it('keeps separately saved results and counts the three two-stage incidents once
     'story.later.refund-aftermath': 'police',
     'story.later.nephew-game': 'settings',
   };
-  for (const replacement of LATER_REGISTRATION.events) {
+  const replacements: readonly StoryEventDef[] = LATER_REGISTRATION.events;
+  for (const replacement of replacements) {
     const previous = STORY_EVENTS.find(event => event.id === replacement.id);
     for (const choice of previous?.choices ?? []) {
       expect(replacement.choices?.find(item => item.id === choice.id)?.score).toEqual(choice.score);
@@ -88,4 +94,63 @@ it('uses clear tiles for later actors and handoffs', () => {
   for (const { areaId, interaction: actor } of LATER_REGISTRATION.placements) {
     expect(isSolidTile(world.areas.get(areaId)!, actor.x, actor.y), actor.id).toBe(false);
   }
+});
+
+it('locates the official city record independently of the call', () => {
+  const web = new WebModel({ pages: LATER_REFUND_WEB_PAGES });
+  expect(web.search('市役所 代表番号')).toBe(true);
+  expect(web.view).toMatchObject({ kind: 'results', results: [{ address: LATER_CITY_CONTACT }] });
+  expect(web.open(LATER_CITY_CONTACT)).toBe(true);
+  expect(web.view).toMatchObject({ kind: 'page', page: { paragraphs: expect.arrayContaining(['代表番号　ゲーム内受付 101']) } });
+});
+
+it('counts both USB choices as eligible for daily mentoring and training only after connection', () => {
+  const stage = STORY_STAGES.find(stage => stage.id === 'later')!;
+  const promotion = LATER_REGISTRATION.steps.find(step => step.eventId === 'story.later.promotion');
+  const training = stage.steps.find(step => step.eventId === 'story.later.training')!;
+  expect(promotion).toBeDefined();
+  expect(promotion && 'when' in promotion).toBe(false);
+  expect(meetsCondition(training.when!, { 'story.work.usb': 'plug' })).toBe(true);
+  expect(meetsCondition(training.when!, { 'story.work.usb': 'report' })).toBe(false);
+});
+
+it.each([
+  ['safe', [11, 5], [11, 5]], ['damage', [10, 12], [10, 9]],
+] as const)('counts the selected required events in a representative %s route', (route, separate, grouped) => {
+  const bad = route === 'damage';
+  const choices: Record<string, string> = {
+    'story.jh.first-account': bad ? 'reuse' : 'unique',
+    'story.hs.leak-notice': bad ? 'ignore' : 'change',
+    'story.univ.free-wifi': bad ? 'login' : 'leave',
+  };
+  const selected: Record<string, string> = {
+    'story.work.account-sale': bad ? 'send' : 'check',
+    'story.work.usb': bad ? 'plug' : 'report',
+    'story.work.partner': bad ? 'career' : 'marry',
+    'story.work.invoice': bad ? 'pay' : 'call',
+    'story.later.refund-call': bad ? 'atm' : 'family',
+  };
+  const all = experienceEventDefinitions(STORY_EVENTS, [WORK_REGISTRATION, LATER_REGISTRATION]);
+  const life = new LifeEventDirector(all);
+  const overrides = [...WORK_REGISTRATION.steps, ...LATER_REGISTRATION.steps];
+  const events: StoryEventDef[] = [];
+  for (const stage of STORY_STAGES.filter(entry => entry.id === 'work' || entry.id === 'later')) {
+    for (const original of stage.steps) {
+      const step = overrides.find(candidate => candidate.eventId === original.eventId) ?? original;
+      if ('when' in step && step.when && !meetsCondition(step.when, choices)) continue;
+      const event = all.find(candidate => candidate.id === step.eventId)!;
+      const choice = selected[event.id] ?? event.choices?.[0]?.id;
+      expect(life.begin(event.id, { areaId })).not.toBeNull();
+      if (choice) {
+        expect(life.choose(choice)?.choice.id).toBe(choice);
+        choices[event.id] = choice;
+      }
+      events.push(event);
+    }
+  }
+  const daily = events.filter(event => event.category === 'daily').length;
+  expect([daily, events.length - daily]).toEqual(separate);
+  const incidents = new Set(events.filter(event => event.category === 'security')
+    .map(event => (INCIDENT_PARENT as Readonly<Record<string, string>>)[event.id] ?? event.id));
+  expect([daily, incidents.size]).toEqual(grouped);
 });

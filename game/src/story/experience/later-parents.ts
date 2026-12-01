@@ -20,6 +20,16 @@ export const LATER_PARENTS_GREETING = {
   trigger: motherTrigger,
 } satisfies ExperienceScene;
 
+export const LATER_PARENTS_FATHER = {
+  event: {
+    id: LATER_PARENTS_ID + '.father', title: '父と手分けを考える', category: 'daily', speaker: '父',
+    trigger: { eventKey: LATER_PARENTS_ID + '.father' },
+    intro: ['買い物は私もできる。仕事を辞めてから時間が増えたしな。',
+      '重い荷物は分けて届けよう。お母さんが続けたいことも、先に聞いておこうか。'],
+  },
+  trigger: { type: 'interact', eventKey: 'home.father', areaIds: [home] },
+} satisfies ExperienceScene;
+
 type Gift = { itemId: string; label: string; x: number; y: number; thanks: string };
 const gifts: readonly Gift[] = [
   { itemId: 'apple', label: '母にりんごを渡す', x: 12, y: 5, thanks: 'りんご、ありがとう。小さい頃は、私が切ったのを一緒に食べていたね。' },

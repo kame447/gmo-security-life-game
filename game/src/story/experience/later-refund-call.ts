@@ -18,6 +18,15 @@ export const LATER_REFUND_FAMILY = {
   trigger: { type: 'interact', eventKey: 'home.mother', areaIds: ['home-family-interior'] },
 } satisfies ExperienceScene;
 
+export const LATER_REFUND_FATHER = {
+  event: {
+    id: LATER_REFUND_CALL_ID + '.father', title: '父と着信を確かめる', category: 'security', speaker: '父',
+    trigger: { eventKey: LATER_REFUND_CALL_ID + '.father' },
+    intro: ['前にも市から封筒が届いたな。棚に取ってある。私は通知書を出すから、市役所の代表を探してくれるか。'],
+  },
+  trigger: { type: 'interact', eventKey: 'home.father', areaIds: ['home-family-interior'] },
+} satisfies ExperienceScene;
+
 export const LATER_REFUND_CALL = {
   event: {
     id: LATER_REFUND_CALL_ID, title: '還付金の電話', category: 'security', speaker: '着信メモ',

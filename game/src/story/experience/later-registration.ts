@@ -3,8 +3,8 @@ import { LATER_REFUND_CALL_MAIL, LATER_REFUND_WEB_PAGES } from '../../data/later
 import type { StoryEventDef } from '../score';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
 import { LATER_CHILD_GAME, LATER_GAME_LOCATIONS, LATER_NEPHEW_GAME, laterGameActor } from './later-game';
-import { LATER_PARENTS, LATER_PARENTS_GIFTS, LATER_PARENTS_GREETING } from './later-parents';
-import { LATER_REFUND_AFTERMATH, LATER_REFUND_CALL, LATER_REFUND_FAMILY } from './later-refund-call';
+import { LATER_PARENTS, LATER_PARENTS_FATHER, LATER_PARENTS_GIFTS, LATER_PARENTS_GREETING } from './later-parents';
+import { LATER_REFUND_AFTERMATH, LATER_REFUND_CALL, LATER_REFUND_FAMILY, LATER_REFUND_FATHER } from './later-refund-call';
 import { LATER_REUNION, LATER_REUNION_CONFIRMATION, LATER_REUNION_MAP, LATER_REUNION_MESSAGE } from './later-reunion';
 import { WORK_INVOICE_ACTOR } from './work-invoice';
 
@@ -48,8 +48,8 @@ const games = [LATER_CHILD_GAME, LATER_NEPHEW_GAME] as const;
 export const LATER_REGISTRATION = {
   events: [
     promotion, ...games.map(game => game.event),
-    LATER_PARENTS_GREETING.event, ...LATER_PARENTS_GIFTS.map(gift => gift.scene.event), LATER_PARENTS.event,
-    LATER_REFUND_FAMILY.event, LATER_REFUND_CALL.event, LATER_REFUND_AFTERMATH,
+    LATER_PARENTS_GREETING.event, LATER_PARENTS_FATHER.event, ...LATER_PARENTS_GIFTS.map(gift => gift.scene.event), LATER_PARENTS.event,
+    LATER_REFUND_FAMILY.event, LATER_REFUND_FATHER.event, LATER_REFUND_CALL.event, LATER_REFUND_AFTERMATH,
     LATER_REUNION_MAP.event, LATER_REUNION,
   ],
   steps: [
@@ -63,9 +63,11 @@ export const LATER_REGISTRATION = {
       mode: 'required', at: at(promotion.id) },
     ...games.map(scene => ({ scene, mode: 'required' as const, at: at(scene.event.id) })),
     { scene: LATER_PARENTS_GREETING, mode: 'preparation', at: parents },
+    { scene: LATER_PARENTS_FATHER, mode: 'preparation', at: parents },
     ...LATER_PARENTS_GIFTS.map(gift => ({ scene: gift.scene, mode: 'preparation' as const, at: parents })),
     { scene: LATER_PARENTS, mode: 'required', at: parents },
     { scene: LATER_REFUND_FAMILY, mode: 'preparation', at: refundCall },
+    { scene: LATER_REFUND_FATHER, mode: 'preparation', at: refundCall },
     { scene: LATER_REFUND_CALL, mode: 'required', at: refundCall },
     { scene: { event: LATER_REFUND_AFTERMATH, trigger: { type: 'mail', target: refundAftermathMail.id } },
       mode: 'required', at: refundAftermath },

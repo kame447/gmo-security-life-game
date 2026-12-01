@@ -6,10 +6,12 @@ import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_EVENTS } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
+import { WORK_USB, WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_SUPPORT } from '../src/story/experience/work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING, markWorkInvoiceEvidence, workInvoiceReviewed } from '../src/story/experience/work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS, workPartnerGreeting } from '../src/story/experience/work-partner';
 import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
-import { evaluateLife } from '../src/story/score';
+import { evaluateLife, type StoryEventDef } from '../src/story/score';
+import { parseStorySave } from '../src/story/state';
 import { buildWorld, isSolidTile } from '../src/world';
 
 const definitions = experienceEventDefinitions(STORY_EVENTS, [WORK_REGISTRATION]);
@@ -28,7 +30,7 @@ describe('the café promise', () => {
   it.each(['book', 'card', undefined])('recalls the gift in new and older saves (%s)', gift => {
     const life = new LifeState();
     const name = gift === 'book' ? '本' : gift === 'card' ? 'カード' : '放課後';
-    const choices = gift ? { 'story.jh.gift': gift } : {};
+    const choices: Record<string, string> = gift ? { 'story.jh.gift': gift } : {};
     expect(workPartnerGreeting(life, choices)).toContain(name);
     if (gift) life.record('story.jh.gift', gift);
     expect(workPartnerGreeting(life, {})).toContain(name);
@@ -94,7 +96,8 @@ describe('invoice review', () => {
 });
 
 it('keeps pre-slice money deltas and re-evaluates existing choices without changing their memories', () => {
-  for (const replacement of WORK_REGISTRATION.events) {
+  const replacements: readonly StoryEventDef[] = WORK_REGISTRATION.events;
+  for (const replacement of replacements) {
     const previous = STORY_EVENTS.find(event => event.id === replacement.id);
     for (const choice of previous?.choices ?? []) {
       const next = replacement.choices?.find(candidate => candidate.id === choice.id);
@@ -113,4 +116,37 @@ it('uses clear tiles in the existing café and office', () => {
   for (const { areaId, interaction: actor } of WORK_REGISTRATION.placements) {
     expect(isSolidTile(world.areas.get(areaId)!, actor.x, actor.y), actor.id).toBe(false);
   }
+});
+
+it.each([
+  [WORK_USB_PC.eventKey, 'plug'], [WORK_USB_SUPPORT.eventKey, 'report'],
+])('can take the found USB to %s after picking it up', (target, choice) => {
+  const life = new LifeEventDirector(definitions);
+  const use = (key: string) => workInteraction(life, WORK_USB.id, 'office-interior', key);
+  expect(use(target)).toBeNull();
+  expect(use(WORK_USB_OBJECT.eventKey)?.result.kind).toBe('started');
+  expect(use(target)?.id).toBe(WORK_USB.id);
+  expect(life.choose(choice)?.choice.id).toBe(choice);
+});
+
+it('keeps the preceding required choices on old and in-progress saves', () => {
+  const raw = {
+    v: 2, phase: 'stage', stageIndex: 3,
+    stepsDone: ['story.work.first-day', 'story.work.account-sale', 'story.work.welcome', 'story.work.mistake', 'story.work.usb'],
+    choices: { 'story.work.usb': 'report' },
+  };
+  const old = parseStorySave({ ...raw,
+    stepsDone: [...raw.stepsDone, WORK_PARTNER.event.id],
+    choices: { ...raw.choices, [WORK_PARTNER.event.id]: 'career' },
+  });
+  expect(old?.stepsDone.at(-1)).toBe(WORK_PARTNER.event.id);
+  expect(old?.choices[WORK_PARTNER.event.id]).toBe('career');
+  const life = new LifeEventDirector(definitions);
+  life.begin(WORK_PARTNER_GREETING.event.id, { areaId: 'neighbor-shop-cafe-interior' });
+  life.begin(WORK_PARTNER_PLANS.event.id, { areaId: 'neighbor-shop-cafe-interior' });
+  life.choose('weekend');
+  const restored = new LifeEventDirector(definitions, LifeState.from(life.state.toJSON()));
+  expect(parseStorySave(raw)?.stepsDone).not.toContain(WORK_PARTNER.event.id);
+  expect(workInteraction(restored, WORK_PARTNER.event.id, 'neighbor-shop-cafe-interior', WORK_PARTNER_ACTOR.eventKey)?.id)
+    .toBe(WORK_PARTNER.event.id);
 });
