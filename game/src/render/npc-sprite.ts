@@ -623,6 +623,10 @@ const RECIPES: Record<string, Recipe> = {
     adult: true, head: ADULT_HEADS.long, body: ADULT_BODIES.skirt, hem: LONG_HEM, legs: 's',
     colors: { h: '#5d4438', H: '#86685a', d: '#3f2d25', c: '#e59a8c', C: '#c27466', z: '#6c7f91', Z: '#55667a' },
   },
+  father: {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.coat, legs: 'p',
+    colors: { h: '#333644', H: '#535568', d: '#242632', c: '#bd8051', C: '#925934', p: '#4f5c64', P: '#38454f' },
+  },
   grandma: {
     adult: true, head: ADULT_HEADS.bun, body: ADULT_BODIES['cardigan-skirt'], legs: 'q',
     colors: { h: '#b9b7aa', H: '#dddbd0', d: '#8e8c80', c: '#9986a2', C: '#776683', z: '#6b697b', Z: '#55536a', q: '#8a7f78' },
