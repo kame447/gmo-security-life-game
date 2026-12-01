@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { InteractionDef } from '../src/core/types';
 import { SHOP_CATALOGS } from '../src/data/shop-catalogs';
-import { STORE_CONTACTS } from '../src/data/stores';
+import { ALL_STORE_CONTACTS, STORE_CONTACTS } from '../src/data/stores';
 import { clerkVisit } from '../src/shop/clerk-visit';
 import { buildWorld } from '../src/world';
 
@@ -17,7 +17,7 @@ describe('store and clerk event contract', () => {
   it('does not open shopping for a shelf, an outdoor service, a wrong room or an unknown key', () => {
     const world = buildWorld();
     for (const area of world.areas.values()) for (const item of area.interactions) {
-      const contact = STORE_CONTACTS.find(store => store.interiorAreaId === area.def.id && store.clerkEventKey === item.eventKey);
+      const contact = ALL_STORE_CONTACTS.find(store => store.interiorAreaId === area.def.id && store.clerkEventKey === item.eventKey);
       if (contact && item.kind === 'npc') expect(clerkVisit(area.def, item)?.store).toEqual(contact);
       else expect(clerkVisit(area.def, item)).toBeUndefined();
     }

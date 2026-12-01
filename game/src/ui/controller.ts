@@ -132,6 +132,13 @@ export class UiController implements ModalPanelHost {
       finally { this.update(); }
       return;
     }
+    // History must also be reachable when a life choice currently has keyboard focus.
+    const historyShortcut = this.panels.byShortcut(event.code);
+    if (historyShortcut?.id === 'log' && this.game.dialog && this.panels.canOpen('log')) {
+      event.preventDefault();
+      if (!event.repeat) this.openPanel('log');
+      return;
+    }
     // Let buttons retain their ordinary Enter/Space behavior.
     if (event.target instanceof HTMLElement && event.target.closest('button, input, textarea, select')) return;
     const shortcut = this.panels.byShortcut(event.code);

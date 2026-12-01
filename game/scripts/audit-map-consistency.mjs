@@ -558,6 +558,9 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
         // Non-solid floor decals have no collision; the actor and the merchandise may stand on them.
         // Keep genuine solid-object and trigger overlaps subject to the usual audit.
         if (o.solid === false && o.layer === 'decal' && o.kind === 'shop-floor') continue;
+        // Seated cafe customers intentionally occupy the corresponding chair, not an arbitrary solid object.
+        if (o.kind === 'cafe-chair' && o.layer === 'decal' && inter.kind === 'npc' &&
+            /-seated$/.test(inter.sprite ?? '') && sameRect(o, inter) && o.facing === inter.facing) continue;
         if (inter.kind !== 'npc' && (sameRect(o, inter) || (!o.solid && o.kind === 'rug'))) continue;
         addFinding({
           id: `${areaId}:obj-inter-overlap:${o.id ?? o.kind}+${inter.id}@${inter.x},${inter.y}`,

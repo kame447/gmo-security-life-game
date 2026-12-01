@@ -64,16 +64,38 @@ try {
   await page.locator('[data-web-view="results"]').waitFor();
   await page.locator('.phone-web-result').first().click();
   await page.locator('.phone-web-link', { hasText: 'お店の地図' }).click();
+  await page.locator('.phone-web-title', { hasText: 'お店の地図' }).waitFor();
+  assert.equal(await page.locator('.phone-web-address').textContent(), 'https://ekimae-street.example/map', 'shop directory is a complete local page');
+  await page.locator('#phone-back').click();
+  assert.equal(await page.locator('.phone-web-address').textContent(), 'https://ekimae-street.example/');
+  console.log('PASS Enter submits and the local directory links back through history');
+
+  // A received URL can lead to a missing page even though the bundled sites have complete links.
+  await page.locator('#phone-home').click(); await page.locator('[data-app="mail"]').click();
+  const missingAddress = 'https://ekimae-street.example/not-published';
+  const delivery = await page.evaluate(href => window.__slg.game.phone.deliverMail({
+    id: 'web-e2e-missing', from: 'Web test', subject: 'Page link', body: 'Open the page.', atMs: 1,
+    links: [{ label: 'ページを見る', href }],
+  }), missingAddress);
+  assert.equal(delivery.ok, true);
+  await page.locator('[data-mail="web-e2e-missing"]').click();
+  await page.locator('.phone-mail-link', { hasText: 'ページを見る' }).click();
+  assert.equal(await page.locator('.phone-mail-link-href-url').textContent(), missingAddress);
+  await page.locator('.phone-mail-open-web').click();
   await page.locator('.phone-web-title', { hasText: 'ページが見つかりません' }).waitFor();
-  assert.equal(await page.locator('.phone-web-address').textContent(), 'https://ekimae-street.example/map', 'missing page still shows its address');
-  console.log('PASS Enter submits and a missing page shows its real address');
+  assert.equal(await page.locator('.phone-web-address').textContent(), missingAddress, 'unknown page still shows its address');
+  assert.equal(page.url(), before, 'a missing in-game page never navigates the real page');
+  await page.locator('#phone-back').click();
+  await page.locator('[data-mail-detail="web-e2e-missing"]').waitFor();
+  console.log('PASS a received link opens an in-game missing page and Back returns to the same mail');
 
   // The lucky button skips the result list; back then shows the list it skipped.
   await page.locator('#phone-home').click(); await openWeb(page);
   assert.equal(await page.locator('.phone-web-lucky').isDisabled(), true, 'empty lucky search cannot be sent');
   await page.locator('.phone-web-input').fill('おはなし会');
   await page.locator('.phone-web-lucky').click();
-  await page.locator('.phone-web-title', { hasText: 'おはなし会のくわしい案内' }).waitFor();
+  await page.getByRole('heading', { name: 'おはなし会', exact: true }).waitFor();
+  assert.equal(await page.locator('.phone-web-address').textContent(), 'https://town-library.example/events');
   await page.locator('#phone-back').click(); assert.equal(await view(page), 'results');
   assert.equal(await page.locator('.phone-web-result-summary b').first().textContent(), 'おはなし会', 'query words are bold in snippets');
   await page.locator('.phone-web-clear').click();
@@ -87,6 +109,8 @@ try {
   await input.focus(); await page.keyboard.type('zh<img src=x onerror=alert(1)>');
   await page.keyboard.press('Backspace');
   assert.equal(await input.inputValue(), 'zh<img src=x onerror=alert(1)', 'letters and Backspace edit the text');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await input.evaluate(node => node.selectionStart), 'zh<img src=x onerror=alert(1'.length);
   assert.equal(await view(page), 'home');
   await page.keyboard.press('Enter');
   await page.locator('.phone-web-count', { hasText: '見つかりませんでした' }).waitFor();

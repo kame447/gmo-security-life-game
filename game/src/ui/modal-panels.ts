@@ -1,5 +1,5 @@
 /** Shared input contract for the existing appearance panel and future modal panels. */
-export type ModalPanelId = 'avatar' | 'inventory' | 'shop' | 'phone' | 'log';
+export type ModalPanelId = 'avatar' | 'inventory' | 'shop' | 'phone' | 'log' | 'result' | 'save';
 export type UiMode = 'explore' | 'dialog' | ModalPanelId;
 
 export interface ModalPanel {
@@ -18,12 +18,14 @@ export interface ModalPanelRegistration {
   shortcut?: string;
   /** Additional availability, such as whether the player owns a phone. */
   canOpen?: () => boolean;
+  /** Only read-only panels may explicitly open over an ongoing dialog. */
+  allowDuringDialog?: boolean;
 }
 
 export interface ModalPanelHost {
   /** Duplicate IDs and shortcuts are rejected. */
   registerPanel(registration: ModalPanelRegistration): void;
-  /** Returns true only if the panel opened; blocks while a dialog or another panel is open. */
+  /** Returns true only if the panel opened; blocks while another panel is open; dialogue is blocked unless explicitly allowed. */
   openPanel(id: ModalPanelId, openOverride?: () => void): boolean;
   /** Synchronize buttons and visibility after state changes; called once per frame by main. */
   update(): void;
@@ -54,7 +56,7 @@ export class ModalPanels {
 
   canOpen(id: ModalPanelId): boolean {
     const entry = this.panels.get(id);
-    return !!entry && !this.opening && !this.active && !this.hasDialog() && (entry.canOpen?.() ?? true);
+    return !!entry && !this.opening && !this.active && (!this.hasDialog() || entry.allowDuringDialog === true) && (entry.canOpen?.() ?? true);
   }
 
   open(id: ModalPanelId, openOverride?: () => void): boolean {

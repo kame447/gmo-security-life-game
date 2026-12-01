@@ -8,7 +8,7 @@ import { Game } from '../src/session/game';
 import { STORY_ADVANCE_EVENT, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS, STORY_STAGES, type StoryErrand } from '../src/story/config';
 import { errandPrice, meetsCondition, StoryDirector } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
-import { parseStorySave } from '../src/story/state';
+import { newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 
@@ -105,7 +105,7 @@ describe('story flow', () => {
     expect(resumed.game.appearance).toEqual(t.game.appearance);
     expect(resumed.game.phone.isOwned).toBe(t.game.phone.isOwned);
     resumed.talk('home.mother');
-    expect(resumed.game.dialog?.speaker).toBe('おかあさん');
+    expect(resumed.game.dialog?.speaker).toBe('お母さん');
   });
   it('defines valid story events', () => {
     expect(validateLifeEvents([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS])).toEqual([]);
@@ -220,7 +220,7 @@ describe('story flow', () => {
   });
 
   it('plays every stage to the end without a timer, following earlier choices', () => {
-    for (const pick of ['first', 'last'] as const) {
+    for (const route of ['risky', 'safe'] as const) {
       const t = setup();
       finishPrologue(t);
       const seen: string[] = [];
@@ -229,7 +229,13 @@ describe('story flow', () => {
         const pending = t.life.pending;
         if (pending) {
           const choices = pending.event.choices!;
-          const choice = pending.event.id === STORY_ADVANCE_EVENT ? 'go' : choices[pick === 'first' ? 0 : choices.length - 1].id;
+          const storyChoices = STORY_EVENTS.find(event => event.id === pending.event.id)?.choices ?? [];
+          const scored = pending.event.category === 'security'
+            ? storyChoices.find(choice => choice.score?.judgment === route) ??
+              storyChoices.find(choice => choice.score?.response === (route === 'safe'))
+            : undefined;
+          const choice = pending.event.id === STORY_ADVANCE_EVENT ? 'go'
+            : scored?.id ?? choices[route === 'risky' ? 0 : choices.length - 1].id;
           seen.push(pending.event.id);
           t.choose(choice);
           continue;
@@ -251,13 +257,13 @@ describe('story flow', () => {
       expect(said.join()).toMatch(/【日常】幸福度 \d+点/);
       expect(said.join()).toMatch(/【セキュリティ】\d+点/);
       expect(t.mails.length).toBeGreaterThan(0);
-      // The career choice in high school decides the next stage's events.
-      // Risky security choices come first, so the first pass meets every later consequence; the safe pass meets none.
+      // The route is selected by its meaning, independent of the displayed choice order.
+      // Earlier security decisions still lead to the same later consequences.
       const consequences = ['story.hs.contact-spam', 'story.hs.phone-hijack', 'story.hs.photo-followup', 'story.univ.secret-question',
         'story.univ.shared-pc-aftermath', 'story.univ.pc-infected', 'story.univ.card-fraud', 'story.univ.footprint', 'story.work.account-frozen',
         'story.work.account-takeover', 'story.work.bank-fraud', 'story.work.invoice-aftermath', 'story.later.training',
         'story.later.home-loan-denied', 'story.later.refund-aftermath'];
-      if (pick === 'first') expect(seen).toEqual(expect.arrayContaining(consequences));
+      if (route === 'risky') expect(seen).toEqual(expect.arrayContaining(consequences));
       else for (const id of consequences) expect(seen, id).not.toContain(id);
     }
   });
@@ -317,5 +323,40 @@ describe('story flow', () => {
     expect(parseStorySave({ v: 1, phase: 'stage-ending', errandsDone: ['nope', 'school'], bikeChoice: 'site-a', stageIndex: 99, stageElapsed: 50, forcedDone: ['x'] }))
       .toMatchObject({ v: 2, phase: 'stage', errandsDone: ['school'], stageIndex: STORY_STAGES.length - 1, stepsDone: [], choices: {} });
     expect(parseStorySave({ v: 3 })).toBeNull();
+  });
+});
+
+describe('reduced travel and independent living', () => {
+  it('starts high school at the school after the exam without a round trip', () => {
+    const t = setup({ ...newStoryState(), phase: 'milestone' });
+    expect(t.story.mapGoals()?.pending).toEqual(['high-school']);
+    t.talk('school.high.teacher');
+    t.choose('go');
+    t.settle();
+    expect(t.story.stage.id).toBe('high-school');
+    expect(t.game.player.areaId).toBe('high-school-interior');
+  });
+
+  it.each(['alone', 'home'] as const)('respects the university housing choice: %s', choice => {
+    const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: 2 });
+    const door = t.game.world.areas.get('town-neighbor')!.def.portals.find(p => p.id === 'neighbor-home-enter')!;
+    expect(t.story.canUsePortal(door)).toBe(false);
+    t.goTo('home-family-interior');
+    t.tick(0);
+    expect(t.life.pending?.event.id).toBe('story.univ.living');
+    t.choose(choice);
+    expect(t.game.player.areaId).toBe(choice === 'alone' ? 'neighbor-home-interior' : 'home-family-interior');
+    expect(t.story.canUsePortal(door)).toBe(choice === 'alone');
+    expect(t.story.currentStep?.eventId).toBe('story.univ.entrance');
+    const resumed = setup({ ...t.story.save(), phase: 'milestone' }, t.game.serialize());
+    expect(resumed.story.mapGoals()?.pending).toEqual([choice === 'alone' ? 'neighbor-home' : 'home-family']);
+    expect(resumed.story.canUsePortal(door)).toBe(choice === 'alone');
+    if (choice === 'alone') {
+      resumed.talk('neighbor.home.bed');
+      resumed.choose('go');
+      resumed.settle();
+      expect(resumed.story.stage.id).toBe('work');
+      expect(resumed.game.player.areaId).toBe('neighbor-home-interior');
+    }
   });
 });
