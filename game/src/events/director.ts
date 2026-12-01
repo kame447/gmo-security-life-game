@@ -4,6 +4,7 @@
  * 表示は ui/life-event-panel.ts が担当する（ここは DOM に依存しない）。
  */
 import type { MapEvent, MapEventSink } from '../core/types';
+import { lifeChangeText } from '../life/progress';
 import type { LifeChange, LifeCheckResult } from '../life/types';
 import { validateLifeEvents, type LifeChoiceDef, type LifeEventDef } from './life-events';
 import { LifeState } from './life-state';
@@ -23,6 +24,8 @@ export interface LifeEventOutcome {
   lines: string[];
   check?: LifeCheckResult;
   changes?: LifeChange[];
+  replayed?: true;
+  deferred?: true;
 }
 
 export class LifeEventDirector implements MapEventSink {
@@ -45,32 +48,40 @@ export class LifeEventDirector implements MapEventSink {
       this.state.meets(def.when));
   }
 
+  /** Story steps can skip a branch before calling begin(), which also supports forced events. */
+  meetsConditions(eventId: string): boolean {
+    const def = this.defs.find(event => event.id === eventId);
+    return def !== undefined && this.state.meets(def.when);
+  }
+
   onMapEvent(e: MapEvent): { speaker?: string; lines: string[] } | void {
     if (e.type !== 'interact' || this.current) return;
     const event = this.available(e.eventKey);
     if (!event) return;
     if (!event.choices?.length) {
-      this.state.apply(event.effects);
+      const changes = this.state.apply(event.effects);
       this.state.record(event.id, null);
-      return { speaker: event.speaker, lines: [...event.intro] };
+      return { speaker: event.speaker, lines: [...event.intro, ...changes.map(lifeChangeText)] };
     }
     this.current = { event, areaId: e.areaId, interactionId: e.interactionId };
     return { speaker: event.speaker, lines: event.intro.length ? [...event.intro] : [event.prompt ?? ''] };
   }
 
   /**
-   * 話しかけずに始めるイベント（ストーリーの強制イベントなど）。条件・発生回数はここでは見ない（呼び出し側が判断する）。
+   * 話しかけずに始めるイベント。呼び出し側が条件と発生回数を確認する。再挑戦の条件はここでも確認する。
    * 選択肢があれば選択待ちにし、導入の台詞を返す。選択待ちの間や未定義の id なら null。
    */
   begin(eventId: string, origin: { areaId: string; interactionId?: string; speaker?: string }): { speaker?: string; lines: string[] } | null {
     if (this.current) return null;
     const event = this.defs.find(def => def.id === eventId);
     if (!event) return null;
+    // Retries are recognized only at their authored opportunity, after its conditions are met.
+    if (event.choices?.some(choice => (choice.check?.attempt ?? 1) > 1) && !this.state.meets(event.when)) return null;
     const speaker = origin.speaker ?? event.speaker;
     if (!event.choices?.length) {
-      this.state.apply(event.effects);
+      const changes = this.state.apply(event.effects);
       this.state.record(event.id, null);
-      return { speaker, lines: [...event.intro] };
+      return { speaker, lines: [...event.intro, ...changes.map(lifeChangeText)] };
     }
     this.current = { event, areaId: origin.areaId, interactionId: origin.interactionId ?? '', speaker: origin.speaker };
     return { speaker, lines: event.intro.length ? [...event.intro] : [event.prompt ?? ''] };
@@ -82,7 +93,9 @@ export class LifeEventDirector implements MapEventSink {
     let choice = event?.choices?.find(c => c.id === choiceId);
     if (!event || !choice) return null;
     this.current = null;
-    const previous = choice.check && this.state.checkResult(choice.check.id, choice.check.attempt);
+    if (choice.defer) return { event, choice, lines: [...choice.result], deferred: true };
+    const previous = event.choices?.flatMap(item => item.check ? [this.state.checkResult(item.check.id, item.check.attempt)] : [])
+      .find(result => result !== undefined);
     if (previous?.choiceId) choice = event.choices?.find(item => item.id === previous.choiceId) ?? choice;
     const def = choice.check;
     const check = def && (previous ?? this.state.resolveCheck(def, choice.id));
@@ -90,7 +103,8 @@ export class LifeEventDirector implements MapEventSink {
     const changes = previous ? [] : this.state.apply([...(choice.effects ?? []), ...(route?.effects ?? [])]);
     if (!previous) this.state.record(event.id, choice.id);
     const lines = def?.reveal === 'later' || !route ? choice.result : route.result;
-    return { event, choice, lines: [...lines], ...(check ? { check } : {}), ...(changes.length ? { changes } : {}) };
+    return { event, choice, lines: [...lines], ...(check ? { check } : {}), ...(changes.length ? { changes } : {}),
+      ...(previous ? { replayed: true } : {}) };
   }
 
   /** 選ばずに中断した（やり直し等）。経験として記録しないので、次に話しかけたとき再発生する。 */
