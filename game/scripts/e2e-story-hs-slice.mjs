@@ -57,11 +57,12 @@ async function installHighSchoolFixture(page) {
       (container, pending, choose) => registration.renderHighSchoolChoice(container, pending, choose, game.assets, life));
     const tick = () => { panel.update(); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
-    const originalOpen = Smartphone.prototype.open;
-    Smartphone.prototype.open = function () {
-      this.setChatScenes(threadId => registration.highSchoolChatScene(threadId, position(), life, commitTrip));
-      originalOpen.call(this);
-    };
+    document.querySelector('#phone-overlay').remove();
+    document.querySelector('#btn-phone').remove();
+    const phone = new Smartphone(game.phone, document.querySelector('#stage'), () => {},
+      () => ({ remainingMb: game.phone.remainingDataMb, capacityMb: game.phone.dataCapacityMb }));
+    phone.setChatScenes(threadId => registration.highSchoolChatScene(threadId, position(), life, commitTrip));
+    phone.button.addEventListener('click', () => phone.open());
     game.phone.setOwned(true);
     game.dialog = null;
     window.__hs = {
