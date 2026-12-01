@@ -169,8 +169,8 @@ try {
     assert.match(text, /お使いを頼める/);
     assert.match(text, /・中学校の先生/);
     assert.match(text, /▶ CYCLE SELECTで自転車を注文/);
-    assert.match(text, /個人名義/);
-    assert.match(text, /所在地/);
+    assert.match(text, /所在地や連絡先、支払い方法/);
+    assert.match(text, /未配送や連絡不能/);
     await shot(page, '08-dialog-log');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#dialog-log', { state: 'hidden' });
