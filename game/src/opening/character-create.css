@@ -1,0 +1,134 @@
+.character-create {
+  box-sizing: border-box;
+  width: min(680px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 2px solid #e3cea2;
+  border-radius: 14px;
+  background: #1d1b28;
+  color: #f9eed9;
+  box-shadow: 0 20px 60px #08060cb3;
+  font: 15px/1.5 system-ui, sans-serif;
+}
+
+.character-create[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.character-create::backdrop { background: #0b0920a6; }
+.character-create header { padding: 18px 20px 12px; }
+.character-create h1 { margin: 0; font-size: clamp(20px, 3vw, 27px); }
+.character-create h1:focus { outline: none; }
+
+.character-create__body {
+  display: grid;
+  grid-template-columns: 146px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  padding: 0 20px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.character-create__preview {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 8px 8px;
+  border: 1px solid #8f8b9a;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #30364a, #474158 78%, #383344 78%);
+  color: #f6e9d4;
+}
+
+.character-create__preview canvas {
+  width: 72px;
+  height: 104px;
+  image-rendering: pixelated;
+}
+
+.character-create__preview figcaption { font-size: 12px; }
+
+.character-create__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+.character-create__options label,
+.character-create__footer button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 9px;
+  border: 1px solid #817a8d;
+  border-radius: 7px;
+  background: #292636;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.character-create__options label { gap: 5px; }
+.character-create__options label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.character-create__options input { flex: none; margin: 0; accent-color: #ffe08a; }
+.character-create__options label:has(input:checked) { border-color: #ffe08a; background: #443a41; }
+.character-create__options label:has(input:focus-visible),
+.character-create button:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+
+.character-create table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.character-create th,
+.character-create td { padding: 4px 6px; border-bottom: 1px solid #555163; }
+.character-create th { text-align: left; }
+.character-create thead { background: #323042; }
+.character-create thead th + th,
+.character-create td { text-align: right; white-space: nowrap; }
+.character-create__note { margin: 7px 0 0; font-size: 12px; color: #ded1bd; }
+.character-create__summary { margin: 0 0 10px; font-weight: 700; }
+
+.character-create__footer {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 10px 20px 14px;
+  border-top: 1px solid #555163;
+}
+
+.character-create__footer .character-create__primary {
+  justify-content: center;
+  flex: 1 0 auto;
+  max-width: 215px;
+  border-color: #ffe08a;
+  background: #ffe08a;
+  color: #271e24;
+  font-weight: 700;
+}
+
+@media (max-width: 530px) {
+  .character-create header { padding: 12px 12px 8px; }
+  .character-create__body { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 12px 10px; }
+  .character-create__preview { grid-template-columns: 1fr 54px 1fr; align-items: center; padding: 5px 4px; }
+  .character-create__preview canvas { grid-column: 2; width: 54px; height: 78px; }
+  .character-create__footer { padding: 8px 12px 10px; gap: 5px; font-size: 13px; }
+  .character-create th,
+  .character-create td { padding: 3px 5px; }
+}
+
+@media (max-width: 350px) {
+  .character-create { width: calc(100% - 16px); font-size: 13px; }
+  .character-create__preview { grid-template-columns: 1fr 36px 1fr; }
+  .character-create__preview canvas { width: 36px; height: 52px; }
+  .character-create__footer .character-create__primary { max-width: none; }
+}

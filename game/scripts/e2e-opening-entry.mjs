@@ -21,6 +21,10 @@ try {
   await page.locator('#opening-skip').click();
   assert.equal(await page.locator('#opening-menu [data-id="continue"]').isDisabled(), true);
   await page.locator('#opening-menu [data-id="new"]').click();
+  const creation = page.locator('#character-create');
+  await creation.getByRole('button', { name: 'つぎへ' }).click();
+  await creation.getByRole('button', { name: 'つぎへ' }).click();
+  await creation.getByRole('button', { name: 'この主人公ではじめる' }).click();
   await page.waitForFunction(() => !!window.__slg?.game);
   assert.equal(await page.locator('#opening').isHidden(), true);
   // 「はじめから」は序章を新しく始め、2階の自室から目覚める（docs/features/story.md）。
@@ -34,6 +38,7 @@ try {
   assert.equal(await page.locator('#opening-menu [data-id="continue"]').isEnabled(), true);
   await page.locator('#opening-menu [data-id="continue"]').click();
   await page.waitForFunction(() => !!window.__slg?.game);
+  assert.equal(await creation.isHidden(), true);
   assert.equal(await page.locator('#opening').isHidden(), true);
   // 「つづきから」は保存した序章に戻る。
   assert.equal(await page.evaluate(() => window.__slg.game.player.areaId), 'home-family-2f');
