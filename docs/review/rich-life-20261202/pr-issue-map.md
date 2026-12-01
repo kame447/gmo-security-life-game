@@ -168,6 +168,8 @@ OPEN 21件と CLOSED 9件の計30件から、目的・受け入れ条件と親�
 
 中学は [#129] が宣言済みのパスを使う。残りの年代のパスは提案。基準では年代の定義が共有の `story/config.ts`・`story/events.ts` にある。各担当は受入条件ごとの小さい差分を用意し、既存の `story.*` イベントID・選択肢ID・ステージ順を維持する。場所や人物の同一性には表示名から独立した既存IDを使い、再会する人物のIDを両担当で合意する。施設拡張は #86、店舗・地図の担当と調整する。
 
+通期の人物IDは、母が `family.mother`、中学の先生が `school.junior-high.teacher`、クラスメイトのアオイが `school.junior-high.classmate`、公園の友達のハルが `town.park.friend`。各年代からこのIDを参照し、既存のマップ上のイベントキー（例 `home.mother`、`school.teacher`）は進行のきっかけとして扱う。
+
 | 年代 | 担当パス（提案） | 体験の候補と既存の入口 |
 | --- | --- | --- |
 | 中学 | `game/src/story/experience/jh-admissions*.ts`、担当 slice-jh-exam | `story.jh.career` → `story.jh.exam`。中学校で担任・友人と相談、既存メールと校舎への移動、隣町の `high-school-interior` で受付・判定、別の進路や再挑戦。 [#116] の設計案を参照。 |
