@@ -7,6 +7,7 @@ import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
 import { drawPlayer, PLAYER_H, PLAYER_W } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
+import { agedNpcId, wornAppearance } from './appearance/stage';
 import { drawCar } from './car-sprite';
 import { furnitureAsset, FURNITURE_URLS } from './furniture-images/catalog';
 import { FurnitureImageLoader } from './furniture-images/loader';
@@ -341,8 +342,10 @@ function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
   return { canvas, ox: -NPC_W / 2, oy: -NPC_H };
 }
 
-export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false): Sprite {
-  const normalized = normalizeAppearance(a), key = appearanceKey(normalized);
+/** stage は人生の段階 id（appearance/stage.ts）。制服・スーツなど段階の服だけを重ねる。 */
+export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false, stage?: string): Sprite {
+  const base = normalizeAppearance(a), normalized = wornAppearance(base, stage);
+  const key = `${appearanceKey(base)}|${normalized.outfit}:${normalized.outfitColor}`;
   let frames = avatars.get(key);
   if (frames) avatars.delete(key);
   else frames = new Map<string, Sprite>();
@@ -360,8 +363,9 @@ export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 |
   return sprite;
 }
 
-export function characterSprite(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
-  if (name === 'player') return playerSprite(DEFAULT_APPEARANCE, facing, frame);
+export function characterSprite(npcName: string, facing: Facing, frame: 0 | 1 | 2, stage?: string): Sprite {
+  if (npcName === 'player') return playerSprite(DEFAULT_APPEARANCE, facing, frame);
+  const name = agedNpcId(npcName, stage);
   const key = JSON.stringify([name, facing, frame]);
   let sprite = people.get(key);
   if (!sprite) { sprite = drawCharacter(name, facing, frame); people.set(key, sprite); }

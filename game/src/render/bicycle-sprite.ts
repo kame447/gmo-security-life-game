@@ -6,6 +6,7 @@
 import type { Facing } from '../core/coords';
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from './draw';
+import { isLongPants } from './appearance/outfits';
 import { BODIES, HEADS, paint, palette, slim, viewOf, type Palette } from './player-sprite';
 
 export const RIDER_W = 26;
@@ -52,7 +53,7 @@ const PEDALS: Record<number, { near: Leg; far: Leg }> = {
 };
 
 function drawSide(c: C2D, a: PlayerAppearance, colors: Palette, frame: number): void {
-  const bare = a.outfit !== 'overalls';
+  const bare = a.outfit !== 'overalls' && !isLongPants(a.outfit);
   const pedals = PEDALS[frame];
   // Thigh from the saddle to the knee, then the shin down to the pedal, two dots thick.
   const leg = ({ knee, pedal }: Leg, skin: string) => {
@@ -86,7 +87,7 @@ function drawSide(c: C2D, a: PlayerAppearance, colors: Palette, frame: number): 
  */
 function drawFrontBack(c: C2D, a: PlayerAppearance, colors: Palette, front: boolean, frame: number): void {
   const view = front ? 'front' : 'back';
-  const skin = a.outfit !== 'overalls' ? colors.s : colors.p;
+  const skin = a.outfit !== 'overalls' && !isLongPants(a.outfit) ? colors.s : colors.p;
   const [left, right] = frame === 1 ? [26, 28] : frame === 2 ? [28, 26] : [27, 27];
   for (const [x, bottom] of [[9, left], [15, right]] as const) {
     dot(c, colors.o, x - 1, 22, 4, bottom - 21);

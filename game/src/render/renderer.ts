@@ -51,6 +51,8 @@ export class Renderer {
   private readonly indices = new WeakMap<AreaRuntime, AreaIndex>();
   private activeArea?: AreaRuntime;
   private fadeStartedAt: number | null = null;
+  /** 人生の段階 id。主人公の服と家族NPCの白髪の切り替えに使う（render/appearance/stage.ts）。 */
+  lifeStage?: string;
   private tick = 0;
   private zoom = 1;
   private viewW = 1;
@@ -178,7 +180,7 @@ export class Renderer {
     for (const npc of area.interactions) {
       if (npc.kind !== 'npc') continue;
       const feet = feetAtTile(npc.x, npc.y);
-      insert(characterSprite(npc.sprite ?? 'friend', npc.facing ?? 'down', 0), feet.x, feet.y, feet.y, false, true);
+      insert(characterSprite(npc.sprite ?? 'friend', npc.facing ?? 'down', 0, this.lifeStage), feet.x, feet.y, feet.y, false, true);
     }
     const markers = area.interactions.map(interaction => {
       const feet = feetAtTile(interaction.x, interaction.y);
@@ -397,7 +399,7 @@ export class Renderer {
     if (profiling) { const now = performance.now(); timing.sortMs = now - mark; mark = now; }
     const moving = actor ? actor.walking : game.moving;
     const frame = moving ? (Math.floor((actor ? timeSec : game.walkTime) / 0.15) % 2 + 1) as 1 | 2 : 0;
-    const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding);
+    const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding, this.lifeStage);
     const hidden = actor ? !actor.visible : false;
     let playerDrawn = false;
     const drawPlayer = () => {
