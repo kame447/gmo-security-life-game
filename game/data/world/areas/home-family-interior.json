@@ -72,7 +72,7 @@
       20,
       20,
       20,
-      22,
+      19,
       19,
       19,
       19,
@@ -213,6 +213,20 @@
       "solid": true,
       "sprite": "mother",
       "x": 13,
+      "y": 4
+    },
+    {
+      "eventKey": "home.father",
+      "facing": "down",
+      "id": "home-father",
+      "kind": "npc",
+      "lines": [
+        "いすの脚がぐらついててね。いっしょに直すなら、どの脚が浮くか見てくれる？"
+      ],
+      "name": "お父さん",
+      "solid": true,
+      "sprite": "father",
+      "x": 7,
       "y": 4
     },
     {
@@ -430,7 +444,7 @@
   ],
   "schemaVersion": 1,
   "source": {
-    "fingerprint": "sha256:19afb16cf2f7493445edac730c0620ec8f9ca31cb58698f777966879ed8d6dfb",
+    "fingerprint": "sha256:e77e352372f6191dcedc85045655de8310e2563886beeed9e9566c21de5ad8a6",
     "generator": "createHome"
   }
 }
