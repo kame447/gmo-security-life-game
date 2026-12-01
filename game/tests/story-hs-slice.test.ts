@@ -10,9 +10,11 @@ import { ITEM_DEFINITIONS, type ItemDefinition } from '../src/data/items';
 import { HS_TRIP_ANSWERS, type HighSchoolTripChoice } from '../src/data/hs-phone';
 import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAIN, HS_CAREER_REVIEW, HS_CAREER_RETRY,
   HS_PREPARATION, highSchoolRoute, nextHighSchoolCareerEvent } from '../src/story/experience/hs-career';
-import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER, HS_STUDY_ID } from '../src/story/experience/hs-career-scenes';
-import { HS_FESTIVAL_PHOTO_ID, HS_TRIP_PHOTO_ID, deliverHighSchoolTripReply } from '../src/story/experience/hs-photo';
-import { deliverHighSchoolChat, highSchoolChatScene, highSchoolEvaluationEvents, HS_REGISTRATION } from '../src/story/experience/hs-registration';
+import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER,
+  HS_STUDY_ID } from '../src/story/experience/hs-career-scenes';
+import { HS_FESTIVAL_PHOTO_ID, HS_LEAK_NOTICE_ID, HS_TRIP_PHOTO_ID, deliverHighSchoolTripReply } from '../src/story/experience/hs-photo';
+import { bindHighSchoolHistory, deliverHighSchoolChat, highSchoolChatScene, highSchoolEvaluationEvents,
+  HS_REGISTRATION } from '../src/story/experience/hs-registration';
 import { experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
 import { STORY_EVALUATION_EVENTS } from '../src/story/events';
 import { STORY_STAGES } from '../src/story/config';
@@ -30,7 +32,7 @@ function seedWhere(matches: (first: number, retry: number) => boolean): number {
   return seed;
 }
 function start(state: LifeState): LifeEventDirector {
-  return new LifeEventDirector(HS_REGISTRATION.events, state);
+  return new LifeEventDirector(bindHighSchoolHistory(HS_REGISTRATION.events, state), state);
 }
 function choose(director: LifeEventDirector, eventId: string, choice: string) {
   expect(director.meetsConditions(eventId)).toBe(true);
@@ -64,7 +66,7 @@ describe('high school career', () => {
     expect(choose(director, HS_CAREER_CHECK, 'prepare-later').deferred).toBe(true);
     expect(life.checkResult(HS_CAREER_CHECK)).toBeUndefined();
     expect(life.experienced(HS_CAREER_CHECK)).toBe(false);
-    choose(director, HS_CONSULTATION.event.id, 'plan');
+    choose(director, HS_CONSULTATION.event.id, 'compare-routines');
     choose(director, HS_STUDY_ID, 'group');
     const prepared = life.previewCheck(check);
     expect(prepared.probability).toBeGreaterThan(initial.probability);
@@ -135,6 +137,31 @@ describe('high school career', () => {
 });
 
 describe('high school photo and history compatibility', () => {
+  it.each([
+    { past: 'reuse', intro: '通販で使っていたパスワード', choiceId: 'change', result: '同じものを使ったサービスも' },
+    { past: 'unique', intro: '専用のパスワードを作って保存した', choiceId: 'change-affected', result: '別のパスワードを使っていたサービスはそのままにした' },
+    { past: undefined, intro: 'どんなパスワードを使ったかな', choiceId: 'change-affected', result: 'ほかのサービスで同じものを使っていないか確認した' },
+  ])('uses the saved password practice in the leak notice ($past)', ({ past, intro, choiceId, result }) => {
+    const life = new LifeState();
+    const director = start(life);
+    if (past) life.record('story.jh.first-account', past);
+    const initial = director.begin(HS_LEAK_NOTICE_ID, SCHOOL);
+    expect(initial?.lines.join('')).toContain(intro);
+    expect(director.pending?.event.choices?.map(choice => choice.id)).toEqual(['ignore', choiceId]);
+    expect(director.choose(choiceId)?.lines.join('')).toContain(result);
+    expect(life.chose(HS_LEAK_NOTICE_ID, choiceId)).toBe(true);
+  });
+
+  it.each([
+    { choiceId: 'compare-routines', result: '時間割を並べた', memory: '高校で、大学・専門学校・就職の一日を担任と比べた。' },
+    { choiceId: 'bring-questions', result: '質問を一緒に書き足した', memory: 'アオイと考えた進路の質問を持って、担任と話した。' },
+  ])('reflects the consultation the player actually chose ($choiceId)', ({ choiceId, result, memory }) => {
+    const life = new LifeState();
+    expect(choose(start(life), HS_CONSULTATION_ID, choiceId).lines.join('')).toContain(result);
+    const choices = Object.fromEntries(life.history.map(entry => [entry.eventId, entry.choiceId!]));
+    expect(evaluateLife(choices, 0, highSchoolEvaluationEvents(HS_REGISTRATION.events)).dailyMemories).toEqual([memory]);
+  });
+
   it('records the visible regions and the audience independently', () => {
     const none = new Set<FestivalPhotoRegion>();
     const some = new Set<FestivalPhotoRegion>(['name-tag']);
@@ -211,7 +238,7 @@ describe('high school event balance', () => {
     const base = [...STORY_EVALUATION_EVENTS, ...OPTIONAL_STORY_EVENTS.map(item => item.event)];
     const events = experienceEventDefinitions(base, [HS_REGISTRATION]);
     const life = new LifeState({ rollSeed: seedWhere(first => risky ? first > 85 : first < 45) });
-    const director = new LifeEventDirector(events, life);
+    const director = new LifeEventDirector(bindHighSchoolHistory(events, life), life);
     const choices: Record<string, string> = { 'story.jh.club': 'sports',
       'story.jh.app-permission': risky ? 'allow' : 'deny', 'story.jh.os-update': risky ? 'later' : 'now' };
     const stage = STORY_STAGES.find(item => item.id === 'high-school')!;
@@ -221,7 +248,7 @@ describe('high school event balance', () => {
         ? [updatedSteps.get(step.eventId) ?? step, updatedSteps.get('story.hs.festival-materials')!]
         : [updatedSteps.get(step.eventId) ?? step]);
 
-    choose(director, optional[0], 'plan');
+    choose(director, optional[0], 'compare-routines');
     choose(director, optional[1], 'help');
     for (const step of steps) {
       if (step.when && !meetsCondition(step.when, choices)) continue;
@@ -233,7 +260,7 @@ describe('high school event balance', () => {
       const id = ({
         'story.hs.sns-profile': risky ? 'all' : 'minimal',
         'story.hs.trip-photo': risky ? 'leave' : 'ask',
-        'story.hs.leak-notice': risky ? 'ignore' : 'change',
+        'story.hs.leak-notice': risky ? 'ignore' : 'change-affected',
         'story.hs.photo': risky ? 'public' : 'friends',
         'story.hs.study': 'group',
         'story.hs.career': 'employment',
