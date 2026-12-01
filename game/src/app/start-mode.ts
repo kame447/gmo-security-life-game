@@ -1,17 +1,20 @@
-/**
- * タイトル画面で選んだ始め方を本編（main.ts）へ渡す。
- * 「はじめから」は序章（docs/features/story.md）を新しく始める。「つづきから」と `?skipOpening=1` は保存から再開する。
- */
-export type StartMode = 'new' | 'continue';
+import type { PlayerAppearance } from '../core/appearance';
+import type { LifeProfile } from '../life';
 
-let requested: StartMode | undefined;
-
-/** タイトル画面が本編を読み込む前に呼ぶ。 */
-export function requestStart(mode: StartMode): void {
-  requested = mode;
+export interface CharacterCreation {
+  profile: LifeProfile;
+  appearance: PlayerAppearance;
 }
 
-/** タイトル画面で「はじめから」が選ばれたか。 */
-export function newGameRequested(): boolean {
-  return requested === 'new';
+export type StartRequest = { mode: 'new'; character: CharacterCreation } | { mode: 'continue' };
+
+let requested: StartRequest | undefined;
+
+/** 保存の確認を終えたタイトル画面から、本編の初期化へ渡す。 */
+export function requestStart(request: StartRequest): void {
+  requested = request;
+}
+
+export function startRequest(): StartRequest | undefined {
+  return requested;
 }
