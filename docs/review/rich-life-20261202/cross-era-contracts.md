@@ -28,5 +28,5 @@
 
 - [中学 #129](https://github.com/kame447/gmo-security-life-game/pull/129)の受験準備は `jh.exam.teacher`（担任）、`jh.exam.study-together`（アオイ）、`jh.exam.family`（母）、`jh.exam.friend`（ハル）。保持する人物と体験を対にする。
 - `story.jh.gift` の相手はアオイ。新しい手渡し `give-paperback`／`give-handmade-card` は `jh.gift.book`／`jh.gift.card` を記録する。旧 `book`／`card` の得点と思い出は評価用定義に保持する。`juniorHighGiftKind` は新旧の選択 ID を受け取り、社会人の `story.work.partner` の会話へ贈り物を引き継ぐ。
-- 父との思い出 ID は、高校で `hs.father.festival-board`・`hs.father.career-planning`、高校卒業後に `post-school.father-first-day`、中年・老後に `later.father-repair-tools`。
+- 父との思い出 ID は、中学で `jh.father.bike-tires`・`jh.father.bike-light`、高校で `hs.father.festival-board`・`hs.father.career-planning`、高校卒業後に `post-school.father-first-day`、中年・老後に `later.father-repair-tools`。
 - `story.hs.trip-photo` の公開を放置した `leave` と相談した `ask` の意味を保つ。公開の後日談 `story.univ.footprint` は年代を越える分岐として残す。人物関係や進路でセキュリティの判断・被害・相談・対処の可否は変えない。

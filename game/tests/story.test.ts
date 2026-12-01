@@ -12,6 +12,7 @@ import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
 import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
+import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-father';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
@@ -180,6 +181,7 @@ describe('story flow', () => {
     finishPrologue(t, route === 'safe' ? 'site-a' : STORY_BIKE.fakeChoiceId);
     const seen = new Map<string, Set<string>>([['序章', new Set([PROLOGUE_ERRAND_EVENT, STORY_BIKE.eventId])]]);
     let historyIndex = t.life.state.history.length;
+    t.talk(JH_FATHER_BIKE.eventKey, [JH_FATHER_BIKE.areaId]);
     let uninstall: (() => void) | undefined;
     let installed: ReturnType<typeof activeExperiencePlacements> = [];
     const passed = new Set<string>();
@@ -236,6 +238,7 @@ describe('story flow', () => {
     expect(t.story.phase, `${t.story.currentStep?.eventId ?? t.story.stage.id}: ${[...passed].join(', ')}`).toBe('finished');
     expect(seen.get('junior-high')).toContain('story.jh.admissions.ticket');
     expect(seen.get('junior-high')).toContain(JH_GIFT_PREPARE_ID);
+    expect(seen.get('junior-high')).toContain(JH_FATHER_BIKE_ID);
     expect(t.story.choices[JH_GIFT_ID]).toBe('give-handmade-card');
     expect(seen.get('high-school')).toContain(HS_FATHER_FESTIVAL_ID);
     expect(seen.get('high-school')).toContain(HS_FATHER_CAREER_ID);
