@@ -32,11 +32,11 @@ export function installLocalEventReview(game: Game, story: StoryDirector | undef
   const heading = document.createElement('div');
   heading.className = 'review-event-heading';
   const label = document.createElement('span');
-  label.textContent = `${STORY_STAGES[scene.stageIndex].name} · ${scene.group === 'optional' ? '追加イベント' : '選択肢の改善確認'}`;
+  label.textContent = `${STORY_STAGES[scene.stageIndex].name} · ${scene.group === 'optional' ? '追加イベント' : scene.group === 'daily' ? '日常の選択' : '選択肢の改善確認'}`;
   const title = document.createElement('strong'); title.textContent = scene.title;
   heading.append(label, title);
   const actions = document.createElement('nav');
-  const back = document.createElement('a'); back.href = `/review.html#${scene.group === 'optional' ? 'events' : 'choices'}`; back.textContent = '一覧へ';
+  const back = document.createElement('a'); back.href = `/review.html#${scene.group === 'optional' ? 'events' : scene.group === 'daily' ? 'latest' : 'choices'}`; back.textContent = '一覧へ';
   const restart = document.createElement('button'); restart.type = 'button'; restart.dataset.reviewRestart = scene.id; restart.textContent = 'この場面をやり直す';
   const sameGroup = LOCAL_EVENT_REVIEW_SCENES.filter(item => item.group === scene.group);
   const nextScene = sameGroup[(sameGroup.findIndex(item => item.id === scene.id) + 1) % sameGroup.length];

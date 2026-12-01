@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STORY_BIKE, STORY_STAGES } from '../src/story/config';
+import { BICYCLE_WEB_OFFERS } from '../src/data/bicycle-web';
 import { STORY_EVENTS } from '../src/story/events';
 import { validateLifeEvents } from '../src/events/life-events';
 
@@ -12,7 +13,7 @@ describe('story choices without answer labels', () => {
       expect(STORY_EVENTS.some(event => event.id === step.eventId), step.eventId).toBe(true);
     }
     expect(STORY_EVENTS.find(event => event.id === STORY_BIKE.eventId)?.choices?.map(choice => choice.id))
-      .toEqual(['site-a', 'site-b', 'site-c']);
+      .toEqual(BICYCLE_WEB_OFFERS.map(offer => offer.choiceId));
   });
 
   it('does not put every safe choice in the same position', () => {

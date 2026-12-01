@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { bicycleCommerce, bicycleReviewState } from '../src/app/bicycle-commerce';
-import { BICYCLE_WEB_OFFERS } from '../src/data/bicycle-web';
+import { BICYCLE_WEB_OFFERS, SELECT_TRANSFER_DETAILS, HAYATE_TRANSFER_DETAILS } from '../src/data/bicycle-web';
 import { getItemDefinition } from '../src/data/items';
 import { SHOP_CATALOGS } from '../src/data/shop-catalogs';
 import { STORE_CONTACTS } from '../src/data/stores';
@@ -21,10 +21,10 @@ function setup(ready = true) {
   const assets = new PlayerAssets({ moneyYen: 40, items: [] });
   const life = new LifeEventDirector(STORY_EVENTS);
   const state = bicycleReviewState();
-  if (!ready) delete state.bikeOrderReady;
+  if (ready) state.bikeOrderReady = true;
   const story = StoryDirector.resume(state, life);
-  const mail = vi.fn(), candidates = vi.fn();
-  story.attach({ useWebShopping: true, deliverBicycleCandidates: candidates, say: () => false, warp: () => true, areaId: () => 'home-family-interior',
+  const mail = vi.fn();
+  story.attach({ useWebShopping: true, say: () => false, warp: () => true, areaId: () => 'home-family-interior',
     setPhoneOwned: () => {}, changeMoney: amount => assets.changeMoney(amount).ok,
     addItem: id => assets.addItem(id, 1).ok, money: () => assets.moneyYen, itemCount: id => assets.quantity(id),
     notice: () => {}, deliverMail: mail });
@@ -32,7 +32,7 @@ function setup(ready = true) {
   const commerce = bicycleCommerce(story, ordered);
   const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true, clock: () => 0, epochClock: () => 1 });
   phone.setWebCommerce(commerce);
-  return { assets, life, story, commerce, ordered, mail, candidates, phone };
+  return { assets, life, story, commerce, ordered, mail, phone };
 }
 
 describe('all seven stores', () => {
@@ -61,10 +61,11 @@ describe('bicycle orders in the phone', () => {
   it('requires reporting back to the mother, and preserves the unlocked order after reload', () => {
     const t = setup(false);
     expect(t.commerce.purchase(BICYCLE_WEB_OFFERS[0].address).ok).toBe(false);
-    t.story.onMapEvent({ type: 'interact', areaId: 'home-family-interior', interactionId: 'mother', eventKey: 'home.mother' });
+    const talk = t.story.onMapEvent({ type: 'interact', areaId: 'home-family-interior', interactionId: 'mother', eventKey: 'home.mother' });
+    expect(talk?.lines.join(' ')).toMatch(/店の名前でも検索.*口コミや評判/);
+    expect(talk?.lines.join(' ')).not.toMatch(/メッセージにも|https?:/);
     expect(t.story.canOrderBicycle).toBe(true);
     expect(t.life.pending).toBeNull();
-    expect(t.candidates).toHaveBeenCalledTimes(1);
     expect(t.mail).not.toHaveBeenCalled();
     const saved = parseStorySave(JSON.parse(JSON.stringify(t.story.save())))!;
     expect(StoryDirector.resume(saved, t.life).canOrderBicycle).toBe(true);
@@ -94,6 +95,20 @@ describe('bicycle orders in the phone', () => {
     expect(t.story.canRide).toBe(true);
   });
 
+  it('provides separate fictional transfer accounts for CYCLE SELECT and the real Hayate', () => {
+    const t = setup();
+    for (const offer of BICYCLE_WEB_OFFERS) {
+      const quote = t.commerce.quote(offer.address);
+      expect(quote?.transferDetails).toEqual(offer.choiceId === 'site-c' ? SELECT_TRANSFER_DETAILS : undefined);
+      if (offer.choiceId === 'site-a') {
+        expect(quote?.paymentOptions?.map(option => option.label)).toEqual(['代金引換', '銀行振込']);
+        expect(quote?.paymentOptions?.[1].transferDetails).toEqual(HAYATE_TRANSFER_DETAILS);
+      } else expect(quote?.paymentOptions).toBeUndefined();
+    }
+    expect(t.story.save().bikeChoice).toBeNull();
+    expect(t.assets.moneyYen).toBe(40);
+  });
+
   it('records the fake site and still reaches the bicycle arrival and safe follow-up', () => {
     const t = setup();
     expect(t.commerce.purchase(BICYCLE_WEB_OFFERS[2].address).ok).toBe(true);
@@ -102,6 +117,20 @@ describe('bicycle orders in the phone', () => {
     expect(t.story.save().choices[STORY_BIKE.eventId]).toBe('site-c');
     for (let n = 0; n < 10; n++) t.story.tick(0, true);
     expect(t.story.canRide).toBe(true);
+  });
+
+  it.each(BICYCLE_WEB_OFFERS)('applies the real price and choice for $seller', offer => {
+    const t = setup(), expected = offer.priceYen <= STORY_BIKE.budgetYen;
+    expect(t.commerce.quote(offer.address)?.available).toBe(expected);
+    expect(t.commerce.purchase(offer.address).ok).toBe(expected);
+    expect(t.assets.moneyYen).toBe(40 + (expected && offer.fulfillment === 'delivered' ? STORY_BIKE.budgetYen - offer.priceYen : 0));
+    expect(t.story.save().bikeChoice).toBe(expected ? offer.choiceId : null);
+    if (expected) {
+      expect(t.commerce.purchase(offer.address).ok).toBe(false);
+      expect(t.story.evaluate().judgments[offer.fulfillment !== 'delivered' ? 'risky' : 'safe']).toBe(1);
+      for (let n = 0; n < 10; n++) t.story.tick(0, true);
+      expect(t.story.canRide).toBe(true);
+    }
   });
 
   it('refuses checkout when network allowance runs out after opening the product', () => {

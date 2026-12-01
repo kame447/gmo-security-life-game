@@ -2,7 +2,7 @@ import type { AreaDef, FacilityDef, ObjectDef } from '../../core/types';
 import { isRoad, T } from '../tiles';
 import { applyRailSwitches, townRailLayout } from '../rail-layout';
 import { applyRailProtection } from '../rail-protection';
-import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, NEIGHBOR_FLOW_PLATFORMS } from '../station-flow';
+import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, NEIGHBOR_FLOW_PLATFORMS, stationAlightingSign } from '../station-flow';
 import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
 import { NEIGHBOR_LIVING_BUILDINGS, NEIGHBOR_LIVING_ENTRANCES } from '../neighbor-living';
 
@@ -110,6 +110,8 @@ export function createNeighborStation(): AreaDef {
   }
   for (const x of f.gateXs) ground[f.gateY * width + x] = T.TICKET_GATE;
   for (const p of NEIGHBOR_FLOW_PLATFORMS.slice(0, 1)) ground[p.sign.y * width + p.sign.x] = T.BOARDING_SIGN;
+  const alighting = stationAlightingSign(f);
+  ground[alighting.y * width + alighting.x] = T.ALIGHTING_SIGN;
   ground[(height - 1) * width + f.gateXs[0]] = T.MAT;
   const gate = getStationFlow('station-neighbor').gate;
   return {
@@ -119,6 +121,7 @@ export function createNeighborStation(): AreaDef {
     interactions: [
       { id: gate.interactionId, kind: 'object', name: '改札', x: gate.tile.x, y: gate.tile.y, w: 2, solid: true, eventKey: gate.eventKey,
         lines: ['切符を通すところだ。'] },
+      { id: 'neighbor-station-alighting', eventKey: 'neighbor-station.alighting-guide', kind: 'sign', name: 'おりば', ...alighting, solid: true, lines: ['電車を降りたら、改札へ進もう。'] },
       ...NEIGHBOR_FLOW_PLATFORMS.slice(0, 1).map(p => ({ id: p.sign.interactionId, kind: 'sign' as const, name: '電車の案内', x: p.sign.x, y: p.sign.y,
         solid: true, eventKey: p.sign.eventKey, lines: ['ここから電車に乗れるよ。'] })),
     ],
