@@ -1,5 +1,5 @@
 import { UNIV_CARD_REVIEW_MAIL_ID, UNIV_CARD_SEARCH, UNIV_CARD_STATUS } from '../../data/univ-card-mail';
-import type { StoryEventDef } from '../score';
+import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
 
 export const UNIV_SECURITY = {
@@ -76,25 +76,71 @@ export const UNIV_CARD_FRAUD = event({
   ],
 });
 
+export const UNIV_SHARED_PC_EXIT = {
+  bothLeft: 'leave-both',
+  mailLeft: 'leave-mail',
+  snsLeft: 'leave-sns',
+  bothSignedOut: 'sign-out-both',
+} as const;
+
+// Old saves used 'leave' when both sessions were kept open.
+export const UNIV_SHARED_PC_SNS_EXPOSURE_CHOICES = [
+  'leave', UNIV_SHARED_PC_EXIT.bothLeft, UNIV_SHARED_PC_EXIT.snsLeft,
+] as const;
+
+export function univSharedPcExitChoice(mailSignedIn: boolean, snsSignedIn: boolean) {
+  if (mailSignedIn) return snsSignedIn ? UNIV_SHARED_PC_EXIT.bothLeft : UNIV_SHARED_PC_EXIT.mailLeft;
+  return snsSignedIn ? UNIV_SHARED_PC_EXIT.snsLeft : UNIV_SHARED_PC_EXIT.bothSignedOut;
+}
+
 export const UNIV_SHARED_PC = event({
   id: UNIV_SECURITY.sharedPc, title: '共用のパソコン', speaker: '自分',
   intro: ['共用のパソコンで、メールとSNSを使ってから資料を印刷した。次に使う人が待っている。'],
   prompt: 'どうやって席を譲る？',
   choices: [
     {
-      id: 'leave', label: 'ブラウザを閉じて席を譲る',
-      result: ['ブラウザを閉じて席を譲った。端末にログイン状態が残り、同じサービスを開くと自分のアカウントが表示された。'],
+      id: UNIV_SHARED_PC_EXIT.bothLeft, label: 'メールとSNSのログイン状態を残して席を譲る',
+      result: ['ブラウザを閉じて席を譲った。メールとSNSの両方でログイン状態が端末に残っていた。'],
       score: { judgment: 'risky' },
-      memory: '大学の共用パソコンでブラウザを閉じて席を譲ったが、保存されたログイン状態は残っていた。',
+      memory: '共用パソコンにメールとSNSのログイン状態を残したまま席を譲った。',
     },
     {
-      id: 'logout', label: 'メールとSNSをログアウトして席を譲る',
-      result: ['メールとSNSの両方でログアウトし、ブラウザを閉じた。次に開いても自分のアカウントは表示されない。'],
+      id: UNIV_SHARED_PC_EXIT.mailLeft, label: 'SNSからログアウトして席を譲る',
+      result: ['SNSのログイン状態は終了した。ブラウザを閉じた後も、メールにはログインしたままだった。'],
+      score: { judgment: 'risky' },
+      memory: '共用パソコンでSNSからログアウトしたが、メールのログイン状態が残った。',
+    },
+    {
+      id: UNIV_SHARED_PC_EXIT.snsLeft, label: 'メールからログアウトして席を譲る',
+      result: ['メールのログイン状態は終了した。ブラウザを閉じた後も、SNSにはログインしたままだった。'],
+      score: { judgment: 'risky' },
+      memory: '共用パソコンでメールからログアウトしたが、SNSのログイン状態が残った。',
+    },
+    {
+      id: UNIV_SHARED_PC_EXIT.bothSignedOut, label: 'メールとSNSからログアウトして席を譲る',
+      result: ['メールとSNSの両方からログアウトし、ブラウザを閉じた。この端末から両方のログイン状態が消えた。'],
       score: { judgment: 'safe' },
-      memory: '大学の共用パソコンでは、メールとSNSをログアウトしてから席を譲った。',
+      memory: '共用パソコンでメールとSNSの両方からログアウトして席を譲った。',
     },
   ],
 });
+
+export const UNIV_LEGACY_SHARED_PC_CHOICES: readonly StoryChoiceDef[] = [
+  {
+    id: 'leave', label: 'ブラウザを閉じて、次の学生へ席を譲る',
+    result: ['ブラウザを閉じて席を譲り、印刷物を持って教室へ向かった。',
+      'この端末ではログイン状態を保存していたため、次に同じサイトを開くと自分のアカウントが表示された。'],
+    score: { judgment: 'risky' },
+    memory: '大学の共用パソコンでブラウザを閉じて席を譲ったが、保存されたログイン状態は残っていた。',
+  },
+  {
+    id: 'logout', label: 'メールとSNSをログアウトして、席を譲る',
+    result: ['メールとSNSをそれぞれログアウトし、ブラウザも閉じた。少し遅れて教室へ向かった。',
+      '画面を閉じることと、サービス側でログインを終えることは別だった。'],
+    score: { judgment: 'safe' },
+    memory: '大学の共用パソコンでは、メールとSNSをログアウトしてから席を譲った。',
+  },
+];
 
 export const UNIV_SHARED_PC_AFTERMATH = event({
   id: UNIV_SECURITY.sharedPcAftermath, title: '勝手な投稿', speaker: 'ハル',

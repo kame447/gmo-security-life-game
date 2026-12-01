@@ -15,11 +15,15 @@ import { WEB_PROTOTYPE } from './data/web-prototype';
 import { activeExperiencePlacements, beginExperienceScene, experienceEventDefinitions, experienceWindowOpen,
   findExperienceScene, installExperiencePlacements } from './story/experience/registry';
 import { experiencePhoneSignal } from './story/experience/scene';
-import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE } from './story/experience/univ-registration';
+import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, univStage } from './story/experience/univ-registration';
 import { nextUnivCareerEvent, UNIV_CAREER } from './story/experience/univ-career';
-import { UNIV_DAILY } from './story/experience/univ-daily';
+import { UNIV_DAILY, univLivingUsesNeighborHome } from './story/experience/univ-daily';
 import { UNIV_SECURITY } from './story/experience/univ-security';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
+import { STORY_STAGES } from './story/config';
+import { meetsCondition } from './story/director';
+import { evaluateLife } from './story/score';
+import { NEIGHBOR_HOME_START } from './world/neighbor-living';
 const reviewParams = new URLSearchParams(location.search);
 const univMode = reviewParams.get('univSlice');
 const univRoute = reviewParams.get('univRoute') || 'university';
@@ -37,6 +41,11 @@ if (univMode) {
     cafe: UNIV_DAILY.cafeOrder,
   };
   const position = { stageId: 'university', stepId: positions[univMode] };
+  const stage = univStage(STORY_STAGES.find(item => item.id === position.stageId), univRoute);
+  const followUps = {
+    [UNIV_SECURITY.sharedPc]: stage.steps.find(step => step.eventId === UNIV_SECURITY.sharedPcAftermath),
+    [UNIV_SECURITY.phishing]: stage.steps.find(step => step.eventId === UNIV_SECURITY.cardFraud),
+  };
   let restorePlacements;
   function refresh() {
     restorePlacements?.();
@@ -61,18 +70,26 @@ if (univMode) {
     if (outcome.deferred || outcome.replayed) return;
     const money = outcome.choice.score?.moneyYen;
     if (money) game.assets.changeMoney(Math.max(money, -game.assets.moneyYen));
+    const followUp = followUps[outcome.event.id];
+    if (followUp) {
+      const history = { [outcome.event.id]: outcome.choice.id };
+      moveNext(meetsCondition(followUp.when, history) ? followUp.eventId : undefined);
+      return;
+    }
+    if (outcome.event.id === UNIV_DAILY.living && univLivingUsesNeighborHome(outcome.choice.id)) {
+      game.warp(NEIGHBOR_HOME_START);
+    }
     if (outcome.event.id === UNIV_DAILY.cafeOrder) moveNext(UNIV_DAILY.partTime);
     else if (outcome.event.id === UNIV_DAILY.partTime) moveNext(UNIV_SECURITY.captcha);
     else if (outcome.event.id === UNIV_CAREER.apply || outcome.event.id === UNIV_CAREER.review ||
         outcome.event.id === UNIV_CAREER.retry || outcome.event.id === UNIV_CAREER.alternative) {
       moveNext(nextUnivCareerEvent(lifeState));
-    } else if (outcome.event.id === UNIV_SECURITY.phishing) {
-      moveNext(outcome.choice.id === 'link' ? UNIV_SECURITY.cardFraud : undefined);
     } else if (outcome.event.id === position.stepId) moveNext(undefined);
   }
   function tick() {
-    if (position.stepId !== UNIV_SECURITY.cardFraud || game.dialog || game.phone.isOpen || lifeEvents.pending) return;
-    const dialogue = lifeEvents.begin(UNIV_SECURITY.cardFraud, { areaId: game.player.areaId });
+    if (!Object.values(followUps).some(step => step.eventId === position.stepId) ||
+        game.dialog || game.phone.isOpen || lifeEvents.pending) return;
+    const dialogue = lifeEvents.begin(position.stepId, { areaId: game.player.areaId });
     if (dialogue) game.say(dialogue.speaker ?? '', dialogue.lines);
   }
   function face({ areaId, key }) {
@@ -105,7 +122,11 @@ if (univMode) {
       if (dialogue) game.say(dialogue.speaker ?? '', dialogue.lines);
     }
   });
-  univFixture = { start, finish, tick, face, position, state: lifeState };
+  function evaluation() {
+    const choices = Object.fromEntries(lifeState.history.flatMap(entry => entry.choiceId ? [[entry.eventId, entry.choiceId]] : []));
+    return evaluateLife(choices, game.assets.moneyYen, experienceEventDefinitions(STORY_EVENTS, [UNIV_EXPERIENCE]));
+  }
+  univFixture = { start, finish, tick, face, position, state: lifeState, evaluation };
   window.__univFixture = univFixture;
 }
 `;
@@ -211,6 +232,7 @@ async function withPlaytest(mode, device, run, { route = 'university', seed = '1
 }
 
 const campus = 'university-interior';
+const office = 'office-interior';
 const cafe = 'neighbor-shop-cafe-interior';
 
 async function career({ page, by, click, press, interact, openApp, search, choose, shot }) {
@@ -287,7 +309,32 @@ async function computer({ page, by, click, interact, finishDialogue, shot }) {
   await click('button:text-is("SNSからログアウト")');
   await click('button:text-is("ブラウザを閉じて席を譲る")');
   await finishDialogue();
-  assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.shared-pc', 'logout')), true);
+  assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.shared-pc', 'sign-out-both')), true);
+}
+
+async function partialOfficeLogout({ page, by, click, interact, finishDialogue, choose }, service) {
+  const other = service === 'SNS' ? 'メール' : 'SNS';
+  await interact(office, 'univ.shared-pc.terminal');
+  await click(`button:text-is("${service}のメニュー")`);
+  await click(`button:text-is("${service}からログアウト")`);
+  assert.equal(await by('#life-choice [role="status"]').textContent(), `共用PC：${other}にログイン中`);
+  await click('button:text-is("ブラウザを閉じて席を譲る")');
+  await finishDialogue();
+  const choiceId = service === 'SNS' ? 'leave-mail' : 'leave-sns';
+  assert.equal(await page.evaluate(id => window.__univFixture.state.chose('story.univ.shared-pc', id), choiceId), true);
+  assert.deepEqual(await page.evaluate(() => window.__univFixture.evaluation().securityMemories), [
+    `共用パソコンで${service}からログアウトしたが、${other}のログイン状態が残った。`,
+  ]);
+  if (service === 'メール') {
+    await by('#dialog').waitFor({ state: 'visible' });
+    await finishDialogue();
+    await choose('fix');
+    assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.shared-pc-aftermath', 'fix')), true);
+  } else {
+    await page.waitForFunction(() => !window.__slg.game.dialog && window.__univFixture.position.stepId === undefined);
+    assert.equal(await page.evaluate(() => window.__univFixture.state.experienced('story.univ.shared-pc-aftermath')), false);
+    assert.equal(await page.evaluate(() => window.__univFixture.evaluation().damages), 0);
+  }
 }
 
 async function cafeShift({ page, click, by, interact, finishDialogue, choose, shot }) {
@@ -327,6 +374,19 @@ try {
     });
     await withPlaytest('pc', device, computer);
     await withPlaytest('cafe', device, cafeShift);
+  }
+  await withPlaytest('pc', 'phone', play => partialOfficeLogout(play, 'SNS'), { route: 'employment' });
+  await withPlaytest('pc', 'pc', play => partialOfficeLogout(play, 'メール'), { route: 'employment' });
+  for (const [route, device, move, memory] of [
+    ['employment', 'phone', 'move-for-work', '就職を機に、隣町で一人暮らしを始めた。'],
+    ['vocational', 'pc', 'move-for-school', '専門学校に通うため、隣町で一人暮らしを始めた。'],
+  ]) {
+    await withPlaytest('living', device, async ({ page, interact, choose }) => {
+      await interact('home-family-interior', 'home.mother');
+      await choose(move);
+      assert.equal(await page.evaluate(() => window.__slg.game.player.areaId), 'neighbor-home-interior');
+      assert.deepEqual(await page.evaluate(() => window.__univFixture.evaluation().dailyMemories), [memory]);
+    }, { route });
   }
   await withPlaytest('career', 'pc', async ({ page, interact, choose }) => {
     await interact(campus, 'univ.career.senior');

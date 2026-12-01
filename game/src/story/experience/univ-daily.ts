@@ -20,6 +20,12 @@ function event(def: Omit<StoryEventDef, 'trigger' | 'category'>): StoryEventDef 
   return { ...def, trigger: { eventKey: def.id }, category: 'daily' };
 }
 
+const movingByRoute: Record<PostSchoolRoute, { id: string; memory: string }> = {
+  university: { id: 'alone', memory: '大学で一人暮らしを始め、自分で暮らす大変さを知った。' },
+  vocational: { id: 'move-for-school', memory: '専門学校に通うため、隣町で一人暮らしを始めた。' },
+  employment: { id: 'move-for-work', memory: '就職を機に、隣町で一人暮らしを始めた。' },
+};
+
 export const UNIV_LIVING: ExperienceScene = {
   trigger: { type: 'interact', eventKey: 'home.mother', areaIds: ['home-family-interior'] },
   event: event({
@@ -32,14 +38,13 @@ export const UNIV_LIVING: ExperienceScene = {
     prompt: 'どこから通う？',
     choices: [
       {
-        id: 'alone', label: '隣町に住む（手持ちから最大150,000円）',
+        ...movingByRoute.university, label: '隣町に住む（手持ちから最大150,000円）',
         result: ['隣町の部屋を借りた。初期費用は出せる分を自分で払い、足りない分を母が払った。', '母と月の支出を書き出して、家賃の支払日をカレンダーに入れた。'],
         score: { growth: 2, moneyYen: -150_000 },
         effects: [
           { kind: 'ability', ability: 'living', gain: 'medium', reason: '初期費用と月々の支出を分けて見積もった' },
           { kind: 'relationship', personId: home, gain: 'small', reason: '引っ越しの費用を母と相談した' },
         ],
-        memory: '大学で一人暮らしを始め、自分で暮らす大変さを知った。',
       },
       {
         id: 'home', label: '実家から通う（切替時の支払い0円）',
@@ -53,6 +58,18 @@ export const UNIV_LIVING: ExperienceScene = {
     ],
   }),
 };
+
+export function univLivingUsesNeighborHome(choiceId: string | undefined): boolean {
+  return Object.values(movingByRoute).some(choice => choice.id === choiceId);
+}
+
+export function univLivingEvent(route: PostSchoolRoute): StoryEventDef {
+  const living = UNIV_LIVING.event;
+  return {
+    ...living,
+    choices: living.choices?.map(choice => choice.id === movingByRoute.university.id ? { ...choice, ...movingByRoute[route] } : choice),
+  };
+}
 
 type EventCopy = Pick<StoryEventDef, 'title' | 'speaker' | 'intro' | 'prompt' | 'choices'>;
 

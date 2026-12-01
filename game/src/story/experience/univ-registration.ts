@@ -13,11 +13,11 @@ import {
 import { UNIV_CAFE_WEB_PAGES } from './univ-controls';
 import {
   UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY, UNIV_CAFE_ORDER, UNIV_DAILY, UNIV_LIVING, univCafeShift, univEntrance,
-  univFinalProject,
+  univFinalProject, univLivingEvent,
 } from './univ-daily';
 import {
-  UNIV_CARD_FRAUD, UNIV_CARD_OFFICIAL_TRIGGER, UNIV_CARD_PHISHING, UNIV_PC_INFECTED, UNIV_SECURITY, UNIV_SHARED_PC,
-  UNIV_SHARED_PC_AFTERMATH, UNIV_WIFI,
+  UNIV_CARD_FRAUD, UNIV_CARD_OFFICIAL_TRIGGER, UNIV_CARD_PHISHING, UNIV_LEGACY_SHARED_PC_CHOICES,
+  UNIV_PC_INFECTED, UNIV_SECURITY, UNIV_SHARED_PC, UNIV_SHARED_PC_AFTERMATH, UNIV_SHARED_PC_SNS_EXPOSURE_CHOICES, UNIV_WIFI,
 } from './univ-security';
 
 const stageId = 'university';
@@ -38,13 +38,14 @@ const sharedComputerKey = 'univ.shared-pc.terminal';
 const here = (eventId: string, place: StoryPlace): StoryStep => ({ eventId, trigger: { kind: 'place', place } });
 const next = (eventId: string, when?: StoryStep['when']): StoryStep =>
   ({ eventId, trigger: { kind: 'anywhere', afterSeconds: 0 }, ...(when ? { when } : {}) });
-const afterChoice = (eventId: string, choiceId: string): NonNullable<StoryStep['when']> => ({ eventId, choiceIds: [choiceId] });
+const afterChoice = (eventId: string, ...choiceIds: string[]): NonNullable<StoryStep['when']> => ({ eventId, choiceIds });
 
 const univRequired = {
   living: here(UNIV_DAILY.living, home),
   firstMeeting: here(UNIV_DAILY.entrance, campus),
   sharedPc: here(UNIV_SECURITY.sharedPc, campus),
-  sharedPcAftermath: next(UNIV_SECURITY.sharedPcAftermath, afterChoice(UNIV_SECURITY.sharedPc, 'leave')),
+  sharedPcAftermath: next(UNIV_SECURITY.sharedPcAftermath,
+    afterChoice(UNIV_SECURITY.sharedPc, ...UNIV_SHARED_PC_SNS_EXPOSURE_CHOICES)),
   order: here(UNIV_DAILY.cafeOrder, cafe),
   partTime: here(UNIV_DAILY.partTime, cafe),
   phishing: next(UNIV_SECURITY.phishing),
@@ -70,7 +71,9 @@ const pcScene: ExperienceScene = {
 };
 
 const routeEvents = (route: PostSchoolRoute): StoryEventDef[] => [
+  univLivingEvent(route),
   univEntrance(route),
+  UNIV_SHARED_PC,
   univCafeShift(route).event,
   univFinalProject(route),
   univCareerBriefing(route).event,
@@ -94,13 +97,15 @@ const legacyApplicationChoices: readonly StoryChoiceDef[] = [
     score: { ties: 1 }, memory: '地元の会社に就職した。',
   },
 ];
+const legacyChoicesByEvent: Readonly<Partial<Record<string, readonly StoryChoiceDef[]>>> = {
+  [UNIV_CAREER.apply]: legacyApplicationChoices,
+  [UNIV_SECURITY.sharedPc]: UNIV_LEGACY_SHARED_PC_CHOICES,
+};
 
 function registeredRouteEvents(): StoryEventDef[] {
   return [...variants.university.values()].map(event => {
     const choices = new Map<string, StoryChoiceDef>();
-    if (event.id === UNIV_CAREER.apply) {
-      for (const choice of legacyApplicationChoices) choices.set(choice.id, choice);
-    }
+    for (const choice of legacyChoicesByEvent[event.id] ?? []) choices.set(choice.id, choice);
     for (const variant of Object.values(variants)) {
       for (const choice of variant.get(event.id)?.choices ?? []) {
         if (!choices.has(choice.id)) choices.set(choice.id, choice);
@@ -198,9 +203,9 @@ export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
 
 export const UNIV_EXPERIENCE: ExperienceRegistration = {
   events: [
-    ...registeredRouteEvents(), UNIV_LIVING.event, UNIV_CAFE_ORDER.event,
+    ...registeredRouteEvents(), UNIV_CAFE_ORDER.event,
     UNIV_CAREER_NOTES.event, UNIV_CAREER_CONSULTATION.event, UNIV_CAREER_REHEARSAL.event, UNIV_CAREER_RETRY.event,
-    UNIV_CARD_PHISHING.event, UNIV_CARD_FRAUD, UNIV_SHARED_PC, UNIV_SHARED_PC_AFTERMATH, UNIV_PC_INFECTED, UNIV_WIFI,
+    UNIV_CARD_PHISHING.event, UNIV_CARD_FRAUD, UNIV_SHARED_PC_AFTERMATH, UNIV_PC_INFECTED, UNIV_WIFI,
   ],
   steps: Object.values(univRequired),
   scenes: [
