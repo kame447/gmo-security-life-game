@@ -239,6 +239,44 @@ describe('game save migration and recovery', () => {
     expect(makeSeed).toHaveBeenCalledTimes(1);
   });
 
+  it.each([SAVE_KEY, `${SAVE_KEY}.recovery-v1`])('retries a failed %s write in the same session with the same seed', failKey => {
+    const makeSeed = vi.fn(() => 647);
+    const { storage, newStore } = seedStorage(storyV2, makeSeed);
+    const store = newStore();
+    const firstBytes = storage.getItem(SAVE_KEY);
+    storage.failKey = failKey;
+    const first = migrate(store);
+    expect(first.failure).toBe(failKey === SAVE_KEY ? 'storage' : 'backup');
+    expect(readLifeRollSeed(first.data.life)).toBe(647);
+    expect(storage.getItem(SAVE_KEY)).toBe(firstBytes);
+
+    const played = LifeState.from(first.data.life);
+    played.apply([{ kind: 'ability', ability: 'fitness', gain: 'small', reason: '公園で鬼ごっこ' }]);
+    played.record('sample.park-play', 'tag');
+    storage.failKey = '';
+    const migrated = migrate(store);
+    expect(migrated.failure).toBeUndefined();
+    expect(readLifeRollSeed(migrated.data.life)).toBe(647);
+    expect(store.save({ ...migrated.data, life: played.toJSON() }, true).ok).toBe(true);
+    const reloaded = migrate(newStore()).data;
+    expect(LifeState.from(reloaded.life).toJSON()).toEqual(played.toJSON());
+    expect(makeSeed).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a replacement in another tab after a migration write failure', () => {
+    const { storage, newStore } = seedStorage(storyV2, () => 29);
+    const store = newStore();
+    const inspected = store.inspect(world);
+    if (inspected.kind !== 'valid') throw new Error('The original save must be readable');
+    storage.failKey = SAVE_KEY;
+    expect(store.migrateLife(inspected).failure).toBe('storage');
+    storage.failKey = '';
+    const other = JSON.stringify({ ...storyV1, life: { v: 99 } });
+    storage.setItem(SAVE_KEY, other);
+    expect(store.migrateLife(inspected).failure).toBe('changed');
+    expect(storage.getItem(SAVE_KEY)).toBe(other);
+  });
+
   it('blocks a newer life version and leaves the original assets, phone and story bytes in place', () => {
     const future = { ...storyV2, life: { v: 99, progress: { rollSeed: 99 } } };
     const { storage, newStore } = seedStorage(future, () => 1);
