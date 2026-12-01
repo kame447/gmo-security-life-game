@@ -1,3 +1,5 @@
+import { lifeChangeText } from '../life/progress';
+import type { LifeChange } from '../life';
 import type { LifeEvaluation } from '../story/score';
 import type { ModalPanel } from './modal-panels';
 import './story-result.css';
@@ -22,6 +24,7 @@ export class StoryResultPanel implements ModalPanel {
   private readonly closeButton = document.createElement('button');
   private readonly tabs: Record<ResultAxis, HTMLButtonElement>;
   private evaluation?: LifeEvaluation;
+  private progress: readonly LifeChange[] = [];
   private axis: ResultAxis = 'daily';
   private opened = false;
 
@@ -72,9 +75,10 @@ export class StoryResultPanel implements ModalPanel {
 
   get isOpen(): boolean { return this.opened; }
 
-  open(evaluation: LifeEvaluation): void {
+  open(evaluation: LifeEvaluation, progress: readonly LifeChange[] = []): void {
     if (this.opened) return;
     this.evaluation = evaluation;
+    this.progress = progress;
     this.opened = true;
     this.root.hidden = false;
     document.body.classList.add('story-result-open');
@@ -174,6 +178,11 @@ export class StoryResultPanel implements ModalPanel {
     if (!daily) nodes.push(element('p', 'story-result-judgments',
       `安全な判断 ${e.judgments.safe}回・ふつう ${e.judgments.normal}回・危ない判断 ${e.judgments.risky}回`));
     nodes.push(heading, memories.length ? history : element('p', 'story-result-empty', '振り返る出来事はまだありません。'));
+    if (daily && this.progress.length) {
+      const growth = element('ul', 'story-result-history');
+      for (const change of this.progress) growth.append(element('li', '', lifeChangeText(change)));
+      nodes.push(element('h2', 'story-result-history-title', '能力と人間関係の変化'), growth);
+    }
     this.content.replaceChildren(...nodes);
   }
 }
