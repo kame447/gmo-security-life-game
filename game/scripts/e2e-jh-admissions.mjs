@@ -37,8 +37,10 @@ async function ready(page, touch) {
 }
 
 async function continueGame(page, touch) {
-  await select(page.locator('#opening-skip'), touch);
   const resume = page.locator('#opening-menu [data-id="continue"]');
+  await resume.waitFor({ state: 'attached' });
+  // Reduced motion can open the menu immediately. Escape skips only while the animation is playing.
+  if (!await resume.isVisible()) await page.keyboard.press('Escape');
   await select(resume, touch);
   await ready(page, touch);
 }
@@ -121,13 +123,14 @@ async function compareFromNotice(page, touch, capture) {
   assert.doesNotMatch(await page.locator('#dialog').textContent(), /授業や放課後の過ごし方を比べてから/);
   await select(page.locator('.phone-mail-link'), touch);
   await select(page.locator('.phone-mail-open-web'), touch);
-  const body = await page.locator('.phone-web-page').innerText();
+  const article = page.locator('article.phone-web-page');
+  const body = await article.innerText();
   for (const course of ['普通科', '情報技術科', '総合実務科']) assert.ok(body.includes(course));
   if (capture && shots) await page.screenshot({ path: `${shots}/desktop.png` });
   await select(webLink(page, guide + '/technical'), touch);
-  assert.match(await page.locator('.phone-web-page').innerText(), /プログラミング/);
+  assert.match(await article.innerText(), /プログラミング/);
   await select(webLink(page, 'https://school-voices.example/tonarimachi/technical'), touch);
-  assert.match(await page.locator('.phone-web-page').innerText(), /凪・1年/);
+  assert.match(await article.innerText(), /凪・1年/);
   await closePhone(page, touch);
 }
 
