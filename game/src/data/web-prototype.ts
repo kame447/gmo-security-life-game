@@ -1,10 +1,12 @@
 import type { WebContent } from '../phone/web/types';
 import { BICYCLE_WEB_PAGES } from './bicycle-web';
+import { BICYCLE_REPUTATION_PAGES, HAYATE_DIRECTORY_ADDRESS } from './bicycle-reputation';
 
 /** Game-only search samples and local storefront previews, all on reserved hostnames. */
 export const WEB_PROTOTYPE: WebContent = {
   pages: [
     ...BICYCLE_WEB_PAGES,
+    ...BICYCLE_REPUTATION_PAGES,
     { address: 'https://town-library.example/', title: 'まちの図書館', site: 'まちの図書館', summary: '開館時間と、今月のおはなし会のおしらせ。',
       keywords: ['としょかん', '本', 'ほん', 'library'],
       paragraphs: ['本を開くと、町が少し広くなる。', '開館時間は午前9時から午後5時まで。月曜日は休館です。', '絵本から小説、暮らしの本まで。ふらりと立ち寄って、自分のペースでお過ごしください。'],
@@ -28,7 +30,7 @@ export const WEB_PROTOTYPE: WebContent = {
     { address: 'https://ekimae-street.example/map', title: 'お店の地図', site: 'えきまえ商店街', summary: '駅前から続く商店街のお店をご案内します。',
       keywords: ['地図', 'マップ', '店舗'],
       paragraphs: ['駅の南口を出て、商店街の通りへ。', '八百屋では季節の青果、パン屋では焼きたてのパン、本屋では雑誌や文庫本を扱っています。'],
-      links: [{ label: '商店街のトップへ', href: 'https://ekimae-street.example/' }, { label: '週末の花かざり', href: 'https://ekimae-street.example/weekend' }] },
+      links: [{ label: '商店街のトップへ', href: 'https://ekimae-street.example/' }, { label: '週末の花かざり', href: 'https://ekimae-street.example/weekend' }, { label: 'はやてサイクルの店舗案内', href: HAYATE_DIRECTORY_ADDRESS }] },
     { address: 'https://town-weather.example/', title: 'まちのてんき', site: 'まちのてんき', summary: '今日と明日の天気。',
       keywords: ['てんき', 'あめ', 'はれ', 'weather', 'くもり', 'かさ'],
       paragraphs: ['今日は、晴れのち曇り。', '明日は、ところにより雨。折り畳み傘があると安心です。'],

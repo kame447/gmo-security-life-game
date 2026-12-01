@@ -1,8 +1,17 @@
+export interface WebPaymentOption {
+  label: string;
+  method: string;
+  transferDetails?: readonly (readonly [string, string])[];
+}
+
 export interface WebOrderQuote {
   product: string;
   seller: string;
   priceYen: number;
   budgetYen: number;
+  paymentMethod?: string;
+  paymentOptions?: readonly WebPaymentOption[];
+  transferDetails?: readonly (readonly [string, string])[];
   available: boolean;
   message: string;
 }

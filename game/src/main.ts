@@ -4,8 +4,7 @@ import { startLoop } from './app/loop';
 import { bagReviewOptions } from './app/bag-review';
 import { clerkEvents } from './app/clerk-events';
 import { prepareShopReview } from './app/shop-review';
-import { bicycleCommerce, bicycleReviewState } from './app/bicycle-commerce';
-import { BICYCLE_CHAT_THREAD, deliverBicycleCandidates } from './app/bicycle-messages';
+import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
 import type { MapEventSink } from './core/types';
 import { LocalSaveStore, saveFailureMessage, type SaveFailure, type SaveResult } from './app/local-save';
 import { activeSaveKey } from './app/save-slot';
@@ -62,7 +61,7 @@ const startNewStory = !review.temporary && (newGameRequested() || new URLSearchP
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
-  ...(story ? { initialPhoneOwned: false, start: story.startPoint,
+  ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
   // clerk-event-routing.test.ts evaluates this expression with only shopEvents and lifeEvents bound.
   onMapEvent: event => (typeof story !== 'undefined' ? story?.onMapEvent(event) : undefined) ?? lifeEvents.onMapEvent(event) ?? shopEvents?.onMapEvent(event)
@@ -160,7 +159,6 @@ if (storyResult && story) {
 }
 story?.attach({
   useWebShopping: true,
-  deliverBicycleCandidates: () => deliverBicycleCandidates(game.phone),
   say: (speaker, lines) => game.say(speaker, lines),
   warp: spawn => game.warp(spawn),
   areaId: () => game.player.areaId,
@@ -189,7 +187,6 @@ exposeDebug(game, renderer, frames);
 // Verification hook for scripts/e2e-story.mjs (read-only use; does not change the game).
 if (story) (window as unknown as { __slgStory?: StoryDirector }).__slgStory = story;
 if (shopReview && new URLSearchParams(location.search).get('shopScene') !== '1') game.action();
-if (bicycleReview) { game.phone.open(); game.phone.launch('messages'); game.phone.openChatThread(BICYCLE_CHAT_THREAD); }
 if (new URLSearchParams(location.search).get('localReview') === 'mail') {
   game.phone.open(); game.phone.launch('mail'); game.phone.openMail('local-review-library');
 }

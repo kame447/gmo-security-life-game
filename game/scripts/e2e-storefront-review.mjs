@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { beginBicycleReview } from './lib/bicycle-review.mjs';
 
 const base = process.env.SLG_URL || 'http://127.0.0.1:5494';
 const shots = process.env.SLG_SHOTS;
@@ -34,19 +35,20 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(gameplayUrl(`${base}/?review=1&bicycleReview=1`));
     await page.waitForFunction(() => !!window.__slg?.game);
-    await page.locator('.phone-chat-web-link').first().waitFor();
-    assert.equal(await page.locator('.phone-chat-web-link').count(), 3);
-    const originalThread = await page.locator('[data-chat-conversation]').getAttribute('data-chat-conversation');
     const assets = await page.evaluate(() => window.__slg.game.assets.snapshot());
     const click = async selector => {
       const target = typeof selector === 'string' ? page.locator(selector) : selector;
       if (options.hasTouch) await target.tap(); else await target.click();
     };
-    await shot(page, `${name}-mother-bicycle-links`);
-    pass(`${name}: three candidate URLs arrive in the mother conversation`);
+    await beginBicycleReview(page);
+    await page.locator('.phone-web-input').fill('自転車');
+    await page.locator('.phone-web-input').press('Enter');
+    await page.locator('[data-web-result]').first().waitFor();
+    assert.equal(await page.locator('[data-web-result]').count(), 5);
+    pass(`${name}: the mother's search word finds the five sites`);
     for (const shop of shops) {
       const address = `https://${shop.host}/bicycle`, company = `https://${shop.host}/company`, delivery = `https://${shop.host}/delivery`;
-      await click(`[data-chat-href="${address}"]`);
+      await click(`[data-web-result="${address}"]`);
       await page.locator(`[data-storefront="${shop.theme}"]`).waitFor();
       assert.match(await page.locator('.bicycle-store-price').innerText(), new RegExp(shop.price));
       assert.equal(await page.locator('.bicycle-product-art').count(), 1);
@@ -93,10 +95,8 @@ try {
       assert.deepEqual(await page.evaluate(() => window.__slg.game.assets.snapshot()), assets);
       assert.equal(await page.evaluate(() => window.__slgStory.save().bikeChoice), null);
       await click('#phone-back');
-      await page.locator('[data-chat-conversation]').waitFor();
-      assert.equal(await page.locator('[data-chat-conversation]').getAttribute('data-chat-conversation'), originalThread);
-      assert.equal(await page.locator('.phone-chat-web-link').count(), 3);
-      pass(`${name}/${shop.theme}: guides, seller, cancellation and return to mother keep the order unchanged`);
+      assert.equal(await page.locator('[data-web-result]').count(), 5);
+      pass(`${name}/${shop.theme}: guides, seller, cancellation and return to the results keep the order unchanged`);
     }
     await click('#phone-home');
     await page.evaluate(() => window.__slg.game.phone.deliverMail({ id: 'storefront-library', from: 'まちの図書館',
