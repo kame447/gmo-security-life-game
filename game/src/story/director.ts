@@ -27,6 +27,7 @@ import { availableOptionalEvent, isOptionalEvent } from './optional';
 import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
 import { JH_COURSES, jhEnrollmentFlag } from './experience/jh-admissions';
+import { JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
 import { highSchoolRoute } from './experience/hs-career';
 import { univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
@@ -476,7 +477,12 @@ export class StoryDirector implements MapEventSink {
       } else if (entry.mode === 'required') this.finishStep(entry.scene.event.id);
       const life = this.lifeEvents.state;
       const id = entry.scene.event.id;
-      if (id === WORK_PARTNER_GREETING.event.id) result.dialogue.lines.unshift(workPartnerGreeting(life, this.choices));
+      if (id === WORK_PARTNER_GREETING.event.id) {
+        const choice = this.choices[JH_GIFT_ID] ?? life.history.find(entry => entry.eventId === JH_GIFT_ID)?.choiceId ?? undefined;
+        const gift = juniorHighGiftKind(choice);
+        const choices = gift ? { ...this.choices, [JH_GIFT_ID]: gift } : this.choices;
+        result.dialogue.lines.unshift(workPartnerGreeting(life, choices));
+      }
       if (id === LATER_REUNION_MAP.event.id) result.dialogue.lines.unshift(laterHaruGreeting(life, this.choices));
     }
     return result.dialogue;

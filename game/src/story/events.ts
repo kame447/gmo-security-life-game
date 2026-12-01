@@ -11,6 +11,7 @@ import { STORY_ADVANCE_EVENT, STORY_ADVANCE_GO, STORY_BIKE, STORY_MOTHER_NAME, S
 import type { StoryEventDef, StoryChoiceDef } from './score';
 import type { LifeState } from '../events/life-state';
 import { STORY_EXPERIENCES } from './experience/integration';
+import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
 import { highSchoolRoute } from './experience/hs-career';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
@@ -808,15 +809,15 @@ const retiredBicycleChoices: StoryChoiceDef[] = [
 export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event =>
   event.id === STORY_BIKE.eventId ? { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] } : event);
 
-export const STORY_EXPERIENCE_EVALUATION = highSchoolEvaluationEvents(
-  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations));
+export const STORY_EXPERIENCE_EVALUATION = juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
+  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS);
 assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
 
-export function storyExperienceEvents(life: LifeState): readonly StoryEventDef[] {
+export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0): readonly StoryEventDef[] {
   const definitions = experienceEventDefinitions(STORY_EVENTS, STORY_EXPERIENCES.registrations);
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
     activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
-  return bindHighSchoolHistory(definitions, life).map(event => {
+  return bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get intro() { return current().intro; }, get choices() { return current().choices; },

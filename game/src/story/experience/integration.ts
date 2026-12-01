@@ -3,6 +3,7 @@ import { STORY_PLACES, STORY_STAGES, type StoryPlace, type StoryStage, type Stor
 import type { StorySave, StorySaveLayout } from '../state';
 import { JH_COURSES, jhEnrollmentFlag } from './jh-admissions';
 import { jhAdmissionsRegistration } from './jh-registration';
+import { JH_GIFT_ID, JH_GIFT_PREPARE_ID, juniorHighGiftRegistration } from './jh-gift';
 import { HS_CAREER_RECOVERY, nextHighSchoolCareerEvent } from './hs-career';
 import { HS_FATHER_REGISTRATION } from './hs-father';
 import { HS_REGISTRATION, HS_STEP_INSERTIONS } from './hs-registration';
@@ -23,17 +24,21 @@ function replaceSteps(base: readonly StoryStep[], registration: ExperienceRegist
   return base.map(step => replacements.get(step.eventId) ?? step);
 }
 
-export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: StoryPlace }, legacyStages: readonly StoryStage[]) {
+export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: StoryPlace; bookstore: StoryPlace }, legacyStages: readonly StoryStage[]) {
   const junior = jhAdmissionsRegistration(places);
+  const gift = juniorHighGiftRegistration(places.bookstore);
   const registrations: readonly ExperienceRegistration[] = [
-    junior, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION, LATER_REGISTRATION,
+    junior, gift, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION, LATER_REGISTRATION,
   ];
   const seniorSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
   const stages = legacyStages.map(stage => {
     switch (stage.id) {
       case JH_STAGE:
-        return { ...stage, steps: stage.steps.flatMap(step => step.eventId === OLD_CAREER ? junior.steps
-          : [step]), unlocked: ['中学校での用事を終えた。高校の先生か、自室のベッドに向かおう。'] };
+        return { ...stage, steps: stage.steps.flatMap(step => {
+          if (step.eventId === OLD_CAREER) return junior.steps;
+          if (step.eventId === JH_GIFT_ID) return gift.steps;
+          return [step];
+        }), unlocked: ['中学校での用事を終えた。高校の先生か、自室のベッドに向かおう。'] };
       case HS_STAGE:
         return { ...stage, steps: replaceSteps(stage.steps, HS_REGISTRATION).flatMap(step => [
           ...(step.eventId === junior.firstCommute.legacyStepId ? junior.firstCommute.steps : []),
@@ -55,6 +60,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     { stageId: HS_STAGE, beforeEventId: junior.firstCommute.legacyStepId, stepIds: junior.firstCommute.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: 'story.hs.photo', stepIds: ['story.hs.festival-materials'] },
     ...UNIV_LEGACY_STEP_INSERTIONS,
+    { stageId: JH_STAGE, beforeEventId: JH_GIFT_ID, stepIds: [JH_GIFT_PREPARE_ID], sinceRevision: 2 },
   ] };
   const postSchool = legacyStages.find(stage => stage.id === 'university')!;
   return {

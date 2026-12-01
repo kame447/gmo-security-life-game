@@ -43,6 +43,7 @@ import { StoryDirector } from './story/director';
 import { storyMapGoals } from './story/map-goals';
 import { STORY_EVENTS, storyExperienceEvents } from './story/events';
 import { STORY_EXPERIENCES } from './story/experience/integration';
+import { JH_GIFT_BOOK_ITEM, deliverJuniorHighGiftThanks, finishJuniorHighGift } from './story/experience/jh-gift';
 import { localEventReviewScene } from './app/local-event-review-catalog';
 import { experiencePhoneSignal } from './story/experience/scene';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements, type ExperiencePlacement } from './story/experience/registry';
@@ -80,7 +81,9 @@ const character = startNewStory && !storySaved && requestedStart?.mode === 'new'
 const lifeState = character ? LifeState.create({ profile: character.profile })
   : saved && (storySaved || !startNewStory) ? LifeState.from(saved.life) : LifeState.fresh();
 const useExperiences = !bicycleReview && !legacyEventReview && (storySaved !== null || startNewStory);
-const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...(useExperiences ? storyExperienceEvents(lifeState) : STORY_EVENTS)], lifeState);
+let giftBookQuantity = () => 0;
+const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
+  ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
@@ -91,6 +94,7 @@ const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? und
   onMapEvent: event => (typeof story !== 'undefined' ? story?.onMapEvent(event) : undefined) ?? lifeEvents.onMapEvent(event) ?? shopEvents?.onMapEvent(event)
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
+giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
 if (character) game.setAppearance(character.appearance);
 if (review.temporary) applyBagReviewFixture(game.assets);
 const shopReview = review.temporary && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
@@ -199,7 +203,9 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   controls.clear();
   if (outcome.deferred) { story?.onLifeOutcome(outcome); return; }
   dialogLog.choice(outcome.choice.label);
+  const gift = useExperiences ? finishJuniorHighGift(game.assets, outcome) : undefined;
   story?.onLifeOutcome(outcome);
+  if (gift) deliverJuniorHighGiftThanks(game.phone, gift, Date.now());
   if (useExperiences && outcome.event.id === LATER_REUNION.id && outcome.choice.id === 'phone') {
     deliverStoryChat(LATER_REUNION_CONFIRMATION);
   }
