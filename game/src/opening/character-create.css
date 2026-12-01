@@ -128,7 +128,10 @@
 
 @media (max-width: 350px) {
   .character-create { width: calc(100% - 16px); font-size: 13px; }
+  .character-create__body { gap: 6px; }
   .character-create__preview { grid-template-columns: 1fr 36px 1fr; }
   .character-create__preview canvas { width: 36px; height: 52px; }
+  .character-create th,
+  .character-create td { padding-block: 2px; }
   .character-create__footer .character-create__primary { max-width: none; }
 }
