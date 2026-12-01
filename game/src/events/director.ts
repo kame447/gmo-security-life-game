@@ -4,6 +4,7 @@
  * 表示は ui/life-event-panel.ts が担当する（ここは DOM に依存しない）。
  */
 import type { MapEvent, MapEventSink } from '../core/types';
+import type { LifeChange, LifeCheckResult } from '../life/types';
 import { validateLifeEvents, type LifeChoiceDef, type LifeEventDef } from './life-events';
 import { LifeState } from './life-state';
 
@@ -20,6 +21,8 @@ export interface LifeEventOutcome {
   event: LifeEventDef;
   choice: LifeChoiceDef;
   lines: string[];
+  check?: LifeCheckResult;
+  changes?: LifeChange[];
 }
 
 export class LifeEventDirector implements MapEventSink {
@@ -76,12 +79,18 @@ export class LifeEventDirector implements MapEventSink {
   /** 選択を確定し、影響と履歴を反映して結果の台詞を返す。選択待ちでない・不明な選択肢なら null。 */
   choose(choiceId: string): LifeEventOutcome | null {
     const event = this.current?.event;
-    const choice = event?.choices?.find(c => c.id === choiceId);
+    let choice = event?.choices?.find(c => c.id === choiceId);
     if (!event || !choice) return null;
     this.current = null;
-    this.state.apply(choice.effects);
-    this.state.record(event.id, choice.id);
-    return { event, choice, lines: [...choice.result] };
+    const previous = choice.check && this.state.checkResult(choice.check.id, choice.check.attempt);
+    if (previous?.choiceId) choice = event.choices?.find(item => item.id === previous.choiceId) ?? choice;
+    const def = choice.check;
+    const check = def && (previous ?? this.state.resolveCheck(def, choice.id));
+    const route = check && def && (check.succeeded ? def.success : def.failure);
+    const changes = previous ? [] : this.state.apply([...(choice.effects ?? []), ...(route?.effects ?? [])]);
+    if (!previous) this.state.record(event.id, choice.id);
+    const lines = def?.reveal === 'later' || !route ? choice.result : route.result;
+    return { event, choice, lines: [...lines], ...(check ? { check } : {}), ...(changes.length ? { changes } : {}) };
   }
 
   /** 選ばずに中断した（やり直し等）。経験として記録しないので、次に話しかけたとき再発生する。 */

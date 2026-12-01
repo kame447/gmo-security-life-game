@@ -4,19 +4,23 @@
  * 共通仕様：docs/features/events.md、実装の範囲：docs/features/life-events.md。
  */
 
+import type { LifeCheckDef, LifeGrowthCondition, LifeGrowthEffect } from '../life/types';
+
 /** 日常イベントとセキュリティイベントの区別。配分（7:3〜6:4 目安）の集計に使う。 */
 export type LifeEventCategory = 'daily' | 'security';
 
 /** 状態への影響。数値の意味・範囲は未決定のため、加算と目印（フラグ）だけを扱う。 */
 export type LifeEffect =
   | { kind: 'stat'; stat: string; add: number }
-  | { kind: 'flag'; flag: string; value?: boolean };
+  | { kind: 'flag'; flag: string; value?: boolean }
+  | LifeGrowthEffect;
 
 /** 発生条件。すべて満たしたときだけ発生する。過去の選択を後のイベントの条件にできる。 */
 export type LifeCondition =
   | { kind: 'flag'; flag: string; value?: boolean }
   | { kind: 'experienced'; eventId: string; value?: boolean }
-  | { kind: 'chose'; eventId: string; choiceId: string };
+  | { kind: 'chose'; eventId: string; choiceId: string }
+  | LifeGrowthCondition;
 
 export interface LifeChoiceDef {
   id: string;
@@ -25,6 +29,7 @@ export interface LifeChoiceDef {
   /** 選んだ後に会話欄で順に表示する結果。 */
   result: string[];
   effects?: LifeEffect[];
+  check?: LifeCheckDef;
 }
 
 export interface LifeEventDef {
@@ -76,7 +81,7 @@ export function validateLifeEvents(defs: readonly LifeEventDef[]): string[] {
   // Conditions may refer to events defined later, so check references after collecting ids.
   for (const def of defs) {
     for (const c of def.when ?? []) {
-      if (c.kind === 'flag') continue;
+      if (c.kind !== 'experienced' && c.kind !== 'chose') continue;
       const target = defs.find(d => d.id === c.eventId);
       if (!target) { errors.push(`イベント ${def.id}: 条件が存在しないイベント ${c.eventId} を参照しています`); continue; }
       if (c.kind === 'chose' && !(target.choices ?? []).some(ch => ch.id === c.choiceId)) {
@@ -93,5 +98,5 @@ function effectErrors(e: LifeEffect, at: string): string[] {
     if (!Number.isFinite(e.add)) return [`${at}: stat ${e.stat} の add が数値ではありません`];
     return [];
   }
-  return e.flag ? [] : [`${at}: flag の名前が空です`];
+  return e.kind !== 'flag' || e.flag ? [] : [`${at}: flag の名前が空です`];
 }

@@ -1,0 +1,155 @@
+import { deterministicPercent, legacyRollSeed, previewLifeCheck, relationshipPoints, type LifeCheckInputs } from './checks';
+import { LIFE_TUNING } from './tuning';
+import { ABILITY_LABELS, RELATIONSHIP_LABELS, type AbilityId, type LifeChange, type LifeCheckDef, type LifeCheckPreview,
+  type LifeCheckResult, type LifeGrowthEffect, type PersonId, type RelationshipLevel, type RelationshipSnapshot,
+  type SharedMemory } from './types';
+
+interface RelationshipData { points: number; memories: SharedMemory[] }
+
+export interface LifeProgressData {
+  rollSeed: number;
+  abilities: Partial<Record<AbilityId, number>>;
+  relationships: Record<PersonId, RelationshipData>;
+  checks: LifeCheckResult[];
+  changes: LifeChange[];
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+const entries = (value: unknown) => Object.entries(isRecord(value) ? value : {});
+const items = (value: unknown): readonly unknown[] => Array.isArray(value) ? value : [];
+export const isLifeId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(value);
+const isText = (value: unknown): value is string => typeof value === 'string' && !!value.trim();
+const isAbility = (value: unknown): value is AbilityId => typeof value === 'string' && Object.hasOwn(ABILITY_LABELS, value);
+const isLevel = (value: unknown): value is RelationshipLevel => typeof value === 'string' && Object.hasOwn(RELATIONSHIP_LABELS, value);
+const isIntegerIn = (value: unknown, min: number, max: number): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max;
+const levelFor = (points: number): RelationshipLevel =>
+  (Object.keys(RELATIONSHIP_LABELS) as RelationshipLevel[]).reverse().find(level => points >= relationshipPoints(level)) ?? 'unmet';
+
+function parseMemory(value: unknown): SharedMemory | undefined {
+  return isRecord(value) && isLifeId(value.id) && isText(value.label) ? { id: value.id, label: value.label } : undefined;
+}
+
+function parseCheck(value: unknown): LifeCheckResult | undefined {
+  if (!isRecord(value) || !isLifeId(value.id) || !isIntegerIn(value.attempt, 1, Number.MAX_SAFE_INTEGER) ||
+      !isIntegerIn(value.probability, 0, 100) || !isIntegerIn(value.threshold, 0, 99) ||
+      typeof value.succeeded !== 'boolean' || !isLifeId(value.routeId) ||
+      value.succeeded !== (value.threshold < value.probability)) return;
+  return { id: value.id, attempt: value.attempt, probability: value.probability, threshold: value.threshold,
+    succeeded: value.succeeded, routeId: value.routeId, ...(isLifeId(value.choiceId) ? { choiceId: value.choiceId } : {}) };
+}
+
+function parseChange(value: unknown): LifeChange | undefined {
+  if (!isRecord(value) || !isText(value.reason)) return;
+  if (value.kind === 'ability' && isAbility(value.ability) && isIntegerIn(value.delta, 1, LIFE_TUNING.ability.maximum)) {
+    return { kind: 'ability', ability: value.ability, delta: value.delta, reason: value.reason };
+  }
+  if (value.kind === 'relationship' && isLifeId(value.personId) && isLevel(value.previousLevel) && isLevel(value.level)) {
+    const memory = parseMemory(value.memory);
+    return { kind: 'relationship', personId: value.personId, previousLevel: value.previousLevel, level: value.level,
+      reason: value.reason, ...(memory ? { memory } : {}) };
+  }
+}
+
+export class LifeProgress {
+  private readonly abilities = new Map<AbilityId, number>();
+  private readonly relationships = new Map<PersonId, RelationshipData>();
+  private readonly checks: LifeCheckResult[] = [];
+  private readonly changes: LifeChange[] = [];
+  private readonly rollSeed: number;
+  private readonly initialized: boolean;
+
+  constructor(raw: unknown, legacySeed = legacyRollSeed()) {
+    const data = isRecord(raw) ? raw : {};
+    this.rollSeed = isIntegerIn(data.rollSeed, 0, 0xffff_ffff) ? data.rollSeed : legacySeed;
+    this.initialized = raw !== undefined || legacySeed !== legacyRollSeed();
+    for (const [id, value] of entries(data.abilities)) {
+      if (isAbility(id) && isIntegerIn(value, 0, Number.MAX_SAFE_INTEGER)) {
+        this.abilities.set(id, Math.min(value, LIFE_TUNING.ability.maximum));
+      }
+    }
+    for (const [id, value] of entries(data.relationships)) {
+      if (!isLifeId(id) || !isRecord(value)) continue;
+      const points = isIntegerIn(value.points, 0, Number.MAX_SAFE_INTEGER)
+        ? Math.min(value.points, LIFE_TUNING.relationship.trusted) : 0;
+      const memories = new Map<string, SharedMemory>();
+      for (const item of items(value.memories)) {
+        const memory = parseMemory(item);
+        if (memory && !memories.has(memory.id)) memories.set(memory.id, memory);
+      }
+      if (points || memories.size) this.relationships.set(id, { points, memories: [...memories.values()] });
+    }
+    for (const item of items(data.checks)) {
+      const check = parseCheck(item);
+      if (check && !this.checkResult(check.id, check.attempt)) this.checks.push(check);
+    }
+    for (const item of items(data.changes)) {
+      const change = parseChange(item);
+      if (change) this.changes.push(change);
+    }
+  }
+
+  ability(id: AbilityId): number { return this.abilities.get(id) ?? LIFE_TUNING.ability.initial; }
+
+  relationship(id: PersonId): RelationshipSnapshot {
+    const saved = this.relationships.get(id);
+    return { points: saved?.points ?? 0, level: levelFor(saved?.points ?? 0),
+      memories: saved?.memories.map(memory => ({ ...memory })) ?? [] };
+  }
+
+  recordEffect(effect: LifeGrowthEffect): LifeChange | undefined {
+    const change = effect.kind === 'ability' ? this.increaseAbility(effect) : this.increaseRelationship(effect);
+    if (change) this.changes.push(change);
+    return change ? structuredClone(change) : undefined;
+  }
+
+  private increaseAbility(effect: Extract<LifeGrowthEffect, { kind: 'ability' }>): LifeChange | undefined {
+    const before = this.ability(effect.ability);
+    const after = Math.min(LIFE_TUNING.ability.maximum, before + LIFE_TUNING.growth[effect.gain]);
+    if (after <= before) return;
+    this.abilities.set(effect.ability, after);
+    return { kind: 'ability', ability: effect.ability, delta: after - before, reason: effect.reason };
+  }
+
+  private increaseRelationship(effect: Extract<LifeGrowthEffect, { kind: 'relationship' }>): LifeChange | undefined {
+    const previous = this.relationship(effect.personId);
+    const points = Math.min(LIFE_TUNING.relationship.trusted, previous.points + (effect.gain ? LIFE_TUNING.growth[effect.gain] : 0));
+    const memory = effect.memory && !previous.memories.some(item => item.id === effect.memory?.id) ? { ...effect.memory } : undefined;
+    if (points === previous.points && !memory) return;
+    this.relationships.set(effect.personId, { points, memories: [...previous.memories, ...(memory ? [memory] : [])] });
+    return { kind: 'relationship', personId: effect.personId, previousLevel: previous.level, level: levelFor(points),
+      reason: effect.reason, ...(memory ? { memory } : {}) };
+  }
+
+  checkResult(id: string, attempt = 1): LifeCheckResult | undefined {
+    const result = this.checks.find(check => check.id === id && check.attempt === attempt);
+    return result ? { ...result } : undefined;
+  }
+
+  previewCheck(def: LifeCheckDef, inputs: LifeCheckInputs): LifeCheckPreview {
+    return previewLifeCheck(def, inputs);
+  }
+
+  resolveCheck(def: LifeCheckDef, inputs: LifeCheckInputs, choiceId?: string): LifeCheckResult {
+    const attempt = def.attempt ?? 1;
+    const previous = this.checkResult(def.id, attempt);
+    if (previous) return previous;
+    const { probability } = this.previewCheck(def, inputs);
+    const threshold = deterministicPercent(this.rollSeed, def.id, attempt);
+    const succeeded = threshold < probability;
+    const result = { id: def.id, attempt, probability, threshold, succeeded,
+      routeId: (succeeded ? def.success : def.failure).id, ...(choiceId ? { choiceId } : {}) };
+    this.checks.push(result);
+    return { ...result };
+  }
+
+  changeHistory(): readonly LifeChange[] { return structuredClone(this.changes); }
+
+  save(): LifeProgressData | undefined {
+    if (!this.initialized && !this.abilities.size && !this.relationships.size && !this.checks.length) return;
+    return structuredClone({ rollSeed: this.rollSeed, abilities: Object.fromEntries(this.abilities),
+      relationships: Object.fromEntries(this.relationships), checks: this.checks, changes: this.changes });
+  }
+}
