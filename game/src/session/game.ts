@@ -11,6 +11,7 @@ import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from '../phone/budget-
 import type { PhoneUsageContext } from '../phone/budget';
 import { PHONE_CONTENT } from '../phone/content';
 import { PhoneModel } from '../phone/model';
+import type { WebPage } from '../phone/web/types';
 import { createSave, parseSave, type SaveData } from '../state/save';
 import type { AreaRuntime, World } from '../world';
 import { PlayerAssets } from '../state/assets';
@@ -33,6 +34,7 @@ export class Game {
 
   constructor(world: World, opts?: { save?: unknown; sink?: MapEventSink; initialPhoneOwned?: boolean;
     phoneClock?: () => number; phoneEpochClock?: () => number; phoneDataConfig?: Readonly<PhoneBudgetConfig>;
+    storyWebPages?: readonly WebPage[];
     start?: Readonly<SpawnPoint>; portalGuard?: (portal: PortalDef) => boolean; canRide?: () => boolean }) {
     this.world = world;
     this.sink = opts?.sink;
@@ -50,7 +52,7 @@ export class Game {
     this.explorer.portalGuard = opts?.portalGuard;
     this.phone = new PhoneModel(PHONE_CONTENT, { initialOwned, saved: saved?.phone,
       environment: { ...this.phoneLocation(start.areaId), paused: false, visible: true },
-      clock: opts?.phoneClock, epochClock: opts?.phoneEpochClock, budgetConfig: this.phoneDataConfig });
+      clock: opts?.phoneClock, epochClock: opts?.phoneEpochClock, budgetConfig: this.phoneDataConfig, webPages: opts?.storyWebPages });
   }
 
   get player(): PlayerPosition { return this.explorer.player; }

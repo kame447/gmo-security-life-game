@@ -41,7 +41,16 @@ import { LocalCloudReviewPanel } from './ui/local-cloud-review-panel';
 import { DialogLog } from './events/dialog-log';
 import { StoryDirector } from './story/director';
 import { storyMapGoals } from './story/map-goals';
-import { STORY_EVENTS } from './story/events';
+import { STORY_EVENTS, storyExperienceEvents } from './story/events';
+import { STORY_EXPERIENCES } from './story/experience/integration';
+import { localEventReviewScene } from './app/local-event-review-catalog';
+import { experiencePhoneSignal } from './story/experience/scene';
+import { activeExperiencePlacements, installExperiencePlacements, type ExperiencePlacement } from './story/experience/registry';
+import { deliverHighSchoolChat, highSchoolChatScene, renderHighSchoolChoice } from './story/experience/hs-registration';
+import { HS_REFERENCE_OFFER } from './story/experience/hs-career-scenes';
+import { deliverHighSchoolTripReply } from './story/experience/hs-photo';
+import { renderUnivChoiceContent } from './story/experience/univ-controls';
+import { recordUnivWebVisit } from './story/experience/univ-registration';
 import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
 
@@ -58,13 +67,16 @@ const saved = migratedLife?.data;
 let pendingLifeMigration = migratedLife?.failure && initialSave?.kind === 'valid' ? initialSave : undefined;
 // Story (docs/features/story.md): resumes from a story save. Otherwise the title screen's 「はじめから」 (which clears the save
 // first) or `?story=1` starts a new one in place of a free-play save.
-const storySaved = bicycleReview ? bicycleReviewState() : parseStorySave(saved?.story);
+const legacyEventReview = localEventReviewScene(new URLSearchParams(location.search).get('localReview')) !== undefined;
+const storySaved = bicycleReview ? bicycleReviewState() : parseStorySave(saved?.story, legacyEventReview ? undefined : STORY_EXPERIENCES.layout);
 const startNewStory = !review.temporary && (newGameRequested() || new URLSearchParams(window.location.search).get('story') === '1');
 const lifeState = saved && (storySaved || !startNewStory) ? LifeState.from(saved.life) : LifeState.fresh();
-const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS], lifeState);
+const useExperiences = !bicycleReview && !legacyEventReview && (storySaved !== null || startNewStory);
+const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...(useExperiences ? storyExperienceEvents(lifeState) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
-  : startNewStory ? StoryDirector.newGame(lifeEvents) : undefined;
+  : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
+  storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
   ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
   // clerk-event-routing.test.ts evaluates this expression with only shopEvents and lifeEvents bound.
@@ -120,7 +132,20 @@ const phone = new Smartphone(game.phone, $<HTMLElement>('#stage'), () => { contr
   () => ({ remainingMb: game.phone.remainingDataMb, capacityMb: game.phone.dataCapacityMb }));
 ui.registerPanel({ id: 'phone', panel: phone, open: () => phone.open(), button: phone.button,
   shortcut: 'KeyP', canOpen: () => phone.isAvailable });
-game.phone.onChange(() => { save(); ui.update(); });
+game.phone.onChange(() => {
+  const signal = story && useExperiences ? experiencePhoneSignal(game.phone) : undefined;
+  if (signal && story) {
+    if (signal.type === 'web') recordUnivWebVisit(signal.target, story.experiencePosition, lifeState);
+    story.observeExperiencePhone(signal);
+  }
+  save(); ui.update();
+});
+if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene(threadId, story.experiencePosition, lifeState, choice => {
+  const outcome = story.completeTripPhoto(choice);
+  if (!outcome) return;
+  deliverHighSchoolTripReply(game.phone, choice, Date.now());
+  save();
+}));
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
   onOpen: () => { controls.clear(); ui.update(); },
@@ -130,7 +155,12 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
 const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap(); }, save,
   () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x }));
 ui.registerPanel({ id: 'shop', panel: shop });
-shopEvents = clerkEvents(game, ui, context => shop.open(context));
+shopEvents = clerkEvents(game, ui, context => {
+  if (useExperiences && story?.stage.id === 'high-school' && game.area.def.id === 'neighbor-shop-bookstore-interior') {
+    const catalog = { ...context.catalog, offers: [...context.catalog.offers, HS_REFERENCE_OFFER] };
+    shop.open({ ...context, catalog });
+  } else shop.open(context);
+});
 const hud = new Hud(game, () => ui.primaryAction());
 installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
 const dialogLog = new DialogLog();
@@ -157,11 +187,12 @@ ui.registerPanel({ id: 'save', panel: savePanel, open: () => { savePanel.open();
   shortcut: 'KeyO', canOpen: () => !review.temporary });
 const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   controls.clear();
-  if (outcome.deferred) return;
+  if (outcome.deferred) { story?.onLifeOutcome(outcome); return; }
   dialogLog.choice(outcome.choice.label);
-  if (!outcome.replayed) story?.onLifeOutcome(outcome);
+  story?.onLifeOutcome(outcome);
   save();
-}, () => dialogLogPanel.isOpen);
+}, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }) : undefined;
@@ -170,6 +201,7 @@ if (storyResult && story) {
     shortcut: 'KeyR', canOpen: () => story.phase === 'finished' });
 }
 story?.attach({
+  experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
   say: (speaker, lines) => game.say(speaker, lines),
   warp: spawn => game.warp(spawn),
@@ -186,6 +218,23 @@ story?.attach({
     if (storyResult) ui.openPanel('result', () => storyResult.open(evaluation, lifeState.changeHistory()));
   },
 });
+let currentPlacements: ExperiencePlacement[] = [];
+let restorePlacements: (() => void) | undefined;
+let chatStep: string | undefined;
+function syncStoryExperiences(): void {
+  if (!story || !useExperiences) return;
+  const position = story.experiencePosition;
+  const placements = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState);
+  if (placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
+    restorePlacements?.();
+    restorePlacements = installExperiencePlacements(world, placements);
+    currentPlacements = placements;
+  }
+  if (chatStep !== position.stepId) {
+    chatStep = position.stepId;
+    deliverHighSchoolChat(position, game.phone, Date.now());
+  }
+}
 const localEventReview = installLocalEventReview(game, story);
 game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }));
 const storyHud = story && new StoryHud(story, !storySaved);
@@ -232,6 +281,7 @@ const loop = startLoop({
   beforeFrame: () => playfield.update(game.area.def.kind === 'indoor'),
   input: () => ui.movementInput(),
   update: (dt, input) => {
+    syncStoryExperiences();
     if (!minimap.isOpen) game.update(dt, input);
     if (!localEventReview?.freezeProgress) story?.tick(dt, ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
   },

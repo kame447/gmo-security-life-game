@@ -181,9 +181,11 @@ try {
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     await page.goto(`${url}/?skipOpening=1`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !!window.__slgStory);
-    const resumed = await page.evaluate(() => ({ phase: window.__slgStory.phase, phone: window.__slg.game.phone.isOwned }));
+    const resumed = await page.evaluate(() => ({ phase: window.__slgStory.phase, phone: window.__slg.game.phone.isOwned,
+      stepLayout: window.__slgStory.save().stepLayout }));
     assert.equal(resumed.phase, 'stage');
     assert.equal(resumed.phone, true);
+    assert.equal(resumed.stepLayout, 'experiences-v1');
   });
 
   assert.deepEqual(errors, []);

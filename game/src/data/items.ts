@@ -1,3 +1,5 @@
+import { HS_REFERENCE_BOOK } from '../story/experience/hs-career-scenes';
+
 export type ItemCategory = 'normal' | 'important';
 
 export interface ItemDefinition {
@@ -26,6 +28,7 @@ export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
   { id: 'apple', name: 'りんご', description: '八百屋に並ぶ、赤くてみずみずしいりんご。', category: 'normal', maxQuantity: 20 },
   { id: 'carrot', name: 'にんじん', description: '料理に使える、鮮やかな色のにんじん。', category: 'normal', maxQuantity: 20 },
   { id: 'paperback-book', name: '文庫本', description: '持ち歩きやすい文庫本。休み時間にも読める。', category: 'normal', maxQuantity: 10 },
+  HS_REFERENCE_BOOK,
   { id: 'juice-drink', name: '果汁ジュース', description: '果物の風味がする、小さなボトルのジュース。', category: 'normal', maxQuantity: 20 },
   { id: 'sandwich-bread', name: 'サンドイッチ', description: 'パン屋で作った、具の入ったサンドイッチ。', category: 'normal', maxQuantity: 20 },
   { id: 'coffee-drink', name: 'コーヒー', description: '持ち帰り用のカップに入ったコーヒー。', category: 'normal', maxQuantity: 20 },

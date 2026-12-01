@@ -9,6 +9,12 @@
  */
 import { STORY_ADVANCE_EVENT, STORY_ADVANCE_GO, STORY_BIKE, STORY_MOTHER_NAME, STORY_SELF_NAME } from './config';
 import type { StoryEventDef, StoryChoiceDef } from './score';
+import type { LifeState } from '../events/life-state';
+import { STORY_EXPERIENCES } from './experience/integration';
+import { highSchoolRoute } from './experience/hs-career';
+import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
+import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
+import { activeUnivExperienceEvent } from './experience/univ-registration';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
 
@@ -800,3 +806,17 @@ const retiredBicycleChoices: StoryChoiceDef[] = [
 ];
 export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event =>
   event.id === STORY_BIKE.eventId ? { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] } : event);
+
+export const STORY_EXPERIENCE_EVALUATION = highSchoolEvaluationEvents(
+  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations));
+assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
+
+export function storyExperienceEvents(life: LifeState): readonly StoryEventDef[] {
+  const definitions = experienceEventDefinitions(STORY_EVENTS, STORY_EXPERIENCES.registrations);
+  return bindHighSchoolHistory(definitions, life).map(event => {
+    const current = () => activeUnivExperienceEvent(event.id, highSchoolRoute(life)) ?? event;
+    if (!activeUnivExperienceEvent(event.id, 'university')) return event;
+    return { ...event, get intro() { return current().intro; }, get choices() { return current().choices; },
+      get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
+  });
+}

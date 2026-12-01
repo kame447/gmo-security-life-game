@@ -12,7 +12,7 @@ import { MailModel } from './mail/model';
 import type { IncomingMail, MailMessage, MailResult } from './mail/types';
 import { WEB_PROTOTYPE } from '../data/web-prototype';
 import { WebModel } from './web/model';
-import type { WebView } from './web/types';
+import type { WebPage, WebView } from './web/types';
 import type { WebCommercePort, WebOrderQuote, WebOrderResult } from './web/commerce';
 
 export { parsePhoneSave } from './save';
@@ -37,7 +37,7 @@ export class PhoneModel {
   private readonly mailModel: MailModel;
   private mailOpen: string | null = null;
   private includeMailInSave: boolean;
-  private readonly webModel = new WebModel(WEB_PROTOTYPE);
+  private readonly webModel: WebModel;
   private webReturn: { kind: 'mail' | 'chat'; id: string } | null = null;
   private webCommerce?: WebCommercePort;
   private readonly clock: () => number;
@@ -45,7 +45,7 @@ export class PhoneModel {
   private environment: PhoneEnvironment;
 
   constructor(content: PhoneContent, opts: { initialOwned: boolean; saved?: unknown; environment?: PhoneEnvironment;
-    clock?: () => number; epochClock?: () => number; budgetConfig?: Readonly<PhoneBudgetConfig> }) {
+    clock?: () => number; epochClock?: () => number; budgetConfig?: Readonly<PhoneBudgetConfig>; webPages?: readonly WebPage[] }) {
     this.data = structuredClone(content);
     const config = opts.budgetConfig ?? PHONE_BUDGET_PROTOTYPE;
     const saved = parsePhoneSave(opts.saved, opts.initialOwned, config);
@@ -53,6 +53,7 @@ export class PhoneModel {
     this.environment = opts.environment ?? { areaId: '', areaKind: 'outdoor', paused: false, visible: true };
     this.clock = opts.clock ?? (() => performance.now());
     this.epochClock = opts.epochClock ?? (() => Date.now());
+    this.webModel = new WebModel({ pages: [...WEB_PROTOTYPE.pages, ...(opts.webPages ?? [])] });
     this.usage = new PhoneDataBudget(config, saved.dataBudget, this.epochClock());
     this.chatModel = new ChatModel(CHAT_PROTOTYPE, saved.chat);
     this.includeChatInSave = saved.chat !== undefined;
