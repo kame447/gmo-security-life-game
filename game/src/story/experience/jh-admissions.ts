@@ -6,14 +6,15 @@ export const JH_ADMISSIONS = {
   application: 'story.jh.admissions.application',
   ticket: 'story.jh.admissions.ticket',
   reception: 'story.jh.admissions.reception',
-  exam: 'story.jh.exam',
+  exam: 'story.jh.admissions.exam',
   schoolChoice: 'story.jh.admissions.enroll',
   nextOpportunity: 'story.jh.admissions.next-opportunity',
   retryPractice: 'story.jh.admissions.retry-practice',
   retryApplication: 'story.jh.admissions.retry-application',
   retryExam: 'story.jh.admissions.retry-exam',
-  // Keep the exam and new progress markers distinct from the old, dialogue-only career choice.
+  // The old dialogue choices are still evaluated with their original catalogue definitions.
   legacyCareer: 'story.jh.career',
+  legacyExam: 'story.jh.exam',
 } as const;
 
 export const JH_COURSE_GUIDE_ADDRESS = 'https://tonarimachi-hs.example/courses';
@@ -22,8 +23,8 @@ export const JH_COURSE_SEARCH = '隣町 高校';
 export const JH_CHECK_ID = 'story.jh.admissions.check';
 export const JH_GUIDE_READ_FLAG = 'jh.admissions.guide-read';
 export const JH_RETRY_PRACTICE_FLAG = 'jh.admissions.retry-practice';
-export const JH_CHECK_COPY = 'この出願の結果は、保存し直しても変わりません。';
 export const JH_HIGH_SCHOOL_TEACHER_ID = 'school.high-school.teacher';
+
 
 export const JH_ADMISSIONS_NOTICE = {
   from: '中学校 進路指導室', fromAddress: 'career@school.example',
@@ -137,8 +138,12 @@ export function jhCourseAddress(id: JhCourseId): string {
   return `${JH_COURSE_GUIDE_ADDRESS}/${id}`;
 }
 
-export function jhAlternativeEnrollmentId(rejected: JhCourseId): string {
-  return `${JH_ADMISSIONS.schoolChoice}.alternate.${rejected}`;
+export function jhAlternativeEnrollmentId(rejected: JhCourseId, attempt: 1 | 2 = 1): string {
+  return `${JH_ADMISSIONS.schoolChoice}.alternate.${attempt}.${rejected}`;
+}
+
+export function jhEnrollmentFlag(courseId: JhCourseId): string {
+  return `jh.admissions.enrolled.${courseId}`;
 }
 
 /** An application commits the result, but it is read only after its exam is complete. */
@@ -149,22 +154,21 @@ export function jhRevealedAdmission(state: Pick<LifeState, 'experienced' | 'chec
 
 export function jhEnrolledCourse(state: Pick<LifeState, 'experienced' | 'checkResult'>,
   choices: Readonly<Record<string, string>>): JhCourse | undefined {
-  const alternate = JH_COURSES.map(course => choices[jhAlternativeEnrollmentId(course.id)]).find(Boolean);
   const result = jhRevealedAdmission(state);
+  const alternate = JH_COURSES.map(course => choices[jhAlternativeEnrollmentId(course.id, result?.attempt === 2 ? 2 : 1)]).find(Boolean);
   return JH_COURSES.find(course => course.id === (alternate ?? (result?.succeeded ? result.routeId : undefined)));
 }
 
-export function jhAdmissionResultNotice(result: LifeCheckResult) {
-  const course = JH_COURSES.find(candidate => candidate.id === result.choiceId);
-  if (!course) return;
-  const round = result.attempt === 1 ? '高校入試' : '二次募集';
-  const body = result.succeeded
+export function jhAdmissionResultNotice({ attempt, succeeded, choiceId }: Pick<LifeCheckResult, 'attempt' | 'succeeded' | 'choiceId'>) {
+  const course = succeeded ? JH_COURSES.find(candidate => candidate.id === choiceId) : undefined;
+  const round = attempt === 1 ? '高校入試' : '二次募集';
+  const body = course
     ? `${course.name}に合格しました。受付で入学の手続きを案内します。`
-    : result.attempt === 1
-      ? `${course.name}は不合格でした。受付で、別のコースへ進む手続きか、準備をして二次募集に出願する手続きを選べます。`
-      : `${course.name}は不合格でした。受付で、入学を受け付けている別のコースを選べます。`;
+    : attempt === 1
+      ? '今回の出願は不合格でした。受付で、別のコースへ進む手続きか、準備をして二次募集に出願する手続きを選べます。'
+      : '今回の出願は不合格でした。受付で、入学を受け付けている別のコースを選べます。';
   return {
-    id: `${JH_CHECK_ID}.result.${result.attempt}`,
+    id: `${JH_CHECK_ID}.result.${attempt}.${course?.id ?? 'second-round'}`,
     from: '隣町高校 入試係', fromAddress: 'admissions@tonarimachi-hs.example',
     subject: `${round}の結果`, body,
   };

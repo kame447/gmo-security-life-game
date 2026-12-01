@@ -1,9 +1,10 @@
-import type { LifeEffect } from '../../events/life-events';
+import type { LifeCondition, LifeEffect } from '../../events/life-events';
 import type { AbilityId, GrowthAmount, LifeCheckDef } from '../../life';
+import { EXAM_TICKET_ITEM_ID } from '../../data/items';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import {
-  JH_ADMISSIONS, JH_APPLICATION_ADDRESS, JH_CHECK_COPY, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG,
-  JH_HIGH_SCHOOL_TEACHER_ID, JH_RETRY_PRACTICE_FLAG, jhAlternativeEnrollmentId, type JhCourse, type JhCourseId,
+  JH_ADMISSIONS, JH_APPLICATION_ADDRESS, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG,
+  JH_HIGH_SCHOOL_TEACHER_ID, JH_RETRY_PRACTICE_FLAG, jhAlternativeEnrollmentId, jhEnrollmentFlag, type JhCourse, type JhCourseId,
 } from './jh-admissions';
 import type { ExperienceScene } from './scene';
 
@@ -13,7 +14,6 @@ function scene(event: Omit<StoryEventDef, 'category' | 'trigger'>): StoryEventDe
 
 export const JH_ORIENTATION_ACTOR = 'school.teacher';
 export const JH_RECEPTION_ACTOR = 'school.high.teacher';
-export const JH_EXAM_TICKET_ITEM = 'exam-ticket';
 
 export const JH_ORIENTATION = scene({
   id: JH_ADMISSIONS.orientation, title: '進路の準備', speaker: '担任の先生',
@@ -42,8 +42,6 @@ function preparation(eventKey: string, personId: string, memoryId: string,
   });
   return { trigger: { type: 'interact', eventKey }, personId, memoryId, event: { ...scene(event), choices } };
 }
-
-export const JH_PREPARATION_LIMIT = 2;
 
 /** Each conversation gives a different piece of advice or a task to do together. */
 export const JH_PREPARATION: readonly PreparationScene[] = [
@@ -105,6 +103,10 @@ export const JH_PREPARATION: readonly PreparationScene[] = [
 ];
 
 const SECOND_ROUND_ROUTE = 'second-round';
+const ADMISSION_ATTEMPTS = [1, 2] as const;
+const FIRST_ADMISSION_FAILED = {
+  kind: 'check-route', checkId: JH_CHECK_ID, attempt: 1, routeId: SECOND_ROUND_ROUTE, succeeded: false,
+} satisfies LifeCondition;
 
 function admissionCheck(course: JhCourse, attempt: 1 | 2): LifeCheckDef {
   return {
@@ -121,19 +123,24 @@ function admissionCheck(course: JhCourse, attempt: 1 | 2): LifeCheckDef {
 }
 
 function applicationChoices(attempt: 1 | 2): StoryChoiceDef[] {
-  return JH_COURSES.map(course => ({
+  const courses = JH_COURSES.map((course): StoryChoiceDef => ({
     id: course.id, label: `${course.name}に出願する`, check: admissionCheck(course, attempt),
     result: attempt === 1
       ? [`${course.name}の出願を受け付けた。受験票を受け取ったら、試験の日は隣町高校の受付で見せよう。`]
       : [`${course.name}の二次募集への出願を受け付けた。受験票はそのまま使えます。`],
     memory: attempt === 1 ? `隣町高校の${course.name}に出願した。` : `準備し直して、${course.name}の二次募集に出願した。`,
   }));
+  return [...courses, {
+    id: 'prepare-more', label: '準備に戻る', defer: true,
+    result: [attempt === 1 ? 'もう少し考えて、準備ができたらスマホの学校案内から出願先を選ぼう。'
+      : 'もう少し考えて、準備ができたら高校の先生に声をかけよう。'],
+  }];
 }
 
 export const JH_APPLICATION = scene({
   id: JH_ADMISSIONS.application, title: '出願先を決める', speaker: '担任の先生',
   intro: ['授業や通学のことも考えて、今いちばん通ってみたいコースを選ぼう。'],
-  prompt: `どのコースに出願する？ ${JH_CHECK_COPY}`,
+  prompt: 'どのコースに出願する？',
   choices: applicationChoices(1),
 });
 
@@ -154,10 +161,10 @@ export const JH_EXAM = scene({
   intro: ['始めてください。', '最初のページに、解き方がすぐに思いつかない問題があった。'],
   prompt: '何から手をつける？',
   choices: [
-    { id: 'skip', label: '印をつけて、次の問題を先に読む',
+    { id: 'mark', label: '印をつけて、次の問題を先に読む',
       result: ['解ける問題から進め、最後に印のところへ戻った。途中までの考えを書いて提出した。', '試験監督の「そこまでです」を聞いて鉛筆を置いた。スマホで結果を確かめられる。'],
       memory: '高校入試では解ける問題を進め、最後に難しい問題へ戻った。' },
-    { id: 'stuck', label: '分かっていることを図に描き出す',
+    { id: 'draw', label: '分かっていることを図に描き出す',
       result: ['図を描いてみると、どこまで考えられたか整理できた。次のページも見直して提出した。', '試験監督の「そこまでです」を聞いて鉛筆を置いた。スマホで結果を確かめられる。'],
       memory: '高校入試では難しい問題を図にして、考えを整理した。' },
   ],
@@ -165,7 +172,7 @@ export const JH_EXAM = scene({
 
 export const JH_NEXT_OPPORTUNITY = scene({
   id: JH_ADMISSIONS.nextOpportunity, title: 'これからの進路', speaker: '高校の先生',
-  when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.exam }, { kind: 'check-route', checkId: JH_CHECK_ID, routeId: SECOND_ROUND_ROUTE }],
+  when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.exam }, FIRST_ADMISSION_FAILED],
   intro: ['どうするか、ここで一緒に考えよう。興味がある別のコースには、今から入学の手続きができるよ。',
     'もう一度試したければ、ここで問題を見直してから二次募集に申し込める。二次募集でうまくいかなかったときも、別のコースを選べるよ。'],
   prompt: '次はどうする？',
@@ -184,6 +191,25 @@ function retryPracticeEffects(ability: AbilityId): LifeEffect[] {
   ];
 }
 
+function examFor(attempt: 1 | 2): string {
+  return attempt === 1 ? JH_ADMISSIONS.exam : JH_ADMISSIONS.retryExam;
+}
+
+function applicationFor(attempt: 1 | 2): string {
+  return attempt === 1 ? JH_ADMISSIONS.application : JH_ADMISSIONS.retryApplication;
+}
+
+export const JH_ADMITTED_ENROLLMENTS = ADMISSION_ATTEMPTS.flatMap(attempt => JH_COURSES.map(course => ({
+  attempt, course,
+  event: scene({
+    id: `${JH_ADMISSIONS.schoolChoice}.admitted.${attempt}.${course.id}`, title: '入学の手続き', speaker: '高校の先生',
+    when: [{ kind: 'experienced', eventId: examFor(attempt) },
+      { kind: 'check-route', checkId: JH_CHECK_ID, attempt, routeId: course.id, succeeded: true }],
+    intro: [`${course.name}の入学手続きができたよ。春からはこの校舎に通うことになるね。`],
+    effects: [{ kind: 'flag', flag: jhEnrollmentFlag(course.id) }],
+  }),
+})));
+
 export const JH_RETRY_PRACTICE = scene({
   id: JH_ADMISSIONS.retryPractice, title: '二次募集の準備', speaker: '高校の先生',
   when: [{ kind: 'chose', eventId: JH_ADMISSIONS.nextOpportunity, choiceId: 'retry' }],
@@ -201,9 +227,9 @@ export const JH_RETRY_PRACTICE = scene({
 
 export const JH_RETRY_APPLICATION = scene({
   id: JH_ADMISSIONS.retryApplication, title: '二次募集に出願する', speaker: '高校の先生',
-  when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.retryPractice }],
+  when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.retryPractice }, FIRST_ADMISSION_FAILED],
   intro: ['今回も、入学してからどんなふうに過ごしたいかで決めよう。最初に出願したコースも選べるよ。'],
-  prompt: `二次募集では、どのコースに出願する？ ${JH_CHECK_COPY}`,
+  prompt: '二次募集では、どのコースに出願する？',
   choices: applicationChoices(2),
 });
 
@@ -219,36 +245,44 @@ export const JH_RETRY_EXAM = scene({
 });
 
 /** After a failed application the other courses remain open. */
-export const JH_ALTERNATIVE_ENROLLMENTS = JH_COURSES.map(rejected => ({
-  rejected: rejected.id,
+export const JH_ALTERNATIVE_ENROLLMENTS = ADMISSION_ATTEMPTS.flatMap(attempt => JH_COURSES.map(rejected => ({
+  attempt, rejected: rejected.id,
   event: scene({
-    id: jhAlternativeEnrollmentId(rejected.id), title: '進学するコースを決める', speaker: '高校の先生',
+    id: jhAlternativeEnrollmentId(rejected.id, attempt), title: '進学するコースを決める', speaker: '高校の先生',
+    when: [
+      { kind: 'experienced', eventId: examFor(attempt) },
+      { kind: 'check-route', checkId: JH_CHECK_ID, attempt, routeId: SECOND_ROUND_ROUTE, succeeded: false },
+      { kind: 'chose', eventId: applicationFor(attempt), choiceId: rejected.id },
+      ...(attempt === 1 ? [{ kind: 'chose', eventId: JH_ADMISSIONS.nextOpportunity, choiceId: 'alternate' } as const] : []),
+    ],
     intro: ['入学できるコースを二つ案内するよ。授業や放課後の過ごし方を思い出して決めよう。'],
     prompt: '春からどのコースで過ごす？',
     choices: JH_COURSES.filter(course => course.id !== rejected.id).map(course => ({
       id: course.id, label: `${course.name}への進学を決める`,
       result: [`春から隣町高校の${course.name}へ通う。${course.commute}`],
       memory: `隣町高校の${course.name}で高校生活を始めた。`,
+      effects: [{ kind: 'flag', flag: jhEnrollmentFlag(course.id) }],
     })),
   }),
-}));
+})));
 
-export function jhAlternativeEnrollment(rejected: JhCourseId): StoryEventDef {
-  return JH_ALTERNATIVE_ENROLLMENTS.find(entry => entry.rejected === rejected)!.event;
+export function jhAlternativeEnrollment(rejected: JhCourseId, attempt: 1 | 2 = 1): StoryEventDef {
+  return JH_ALTERNATIVE_ENROLLMENTS.find(entry => entry.attempt === attempt && entry.rejected === rejected)!.event;
 }
 
 export const JH_ADMISSIONS_OPERATIONS = [
   { event: JH_ORIENTATION, trigger: { type: 'interact', eventKey: JH_ORIENTATION_ACTOR } },
   { event: JH_APPLICATION, trigger: { type: 'web', target: JH_APPLICATION_ADDRESS } },
   { event: JH_TICKET, trigger: { type: 'interact', eventKey: JH_ORIENTATION_ACTOR },
-    handoff: { kind: 'receive', itemId: JH_EXAM_TICKET_ITEM, unavailable: ['受験票をかばんに入れられない。持ち物を確かめてから声をかけよう。'] } },
+    handoff: { kind: 'receive', itemId: EXAM_TICKET_ITEM_ID, unavailable: ['受験票をかばんに入れられない。持ち物を確かめてから声をかけよう。'] } },
   { event: JH_RECEPTION, trigger: { type: 'interact', eventKey: JH_RECEPTION_ACTOR },
-    handoff: { kind: 'show', itemId: JH_EXAM_TICKET_ITEM, unavailable: ['受験票を確認できません。かばんの中を確かめてください。'] } },
+    handoff: { kind: 'show', itemId: EXAM_TICKET_ITEM_ID, unavailable: ['受験票を確認できません。かばんの中を確かめてください。'] } },
 ] as const satisfies readonly ExperienceScene[];
 
 /** Those registering the experience can add these to the existing story event catalogue. */
 export const JH_ADMISSIONS_EVENTS = [
   JH_ORIENTATION, ...JH_PREPARATION.map(entry => entry.event), JH_APPLICATION, JH_TICKET, JH_RECEPTION, JH_EXAM,
   JH_NEXT_OPPORTUNITY, JH_RETRY_PRACTICE, JH_RETRY_APPLICATION, JH_RETRY_EXAM,
+  ...JH_ADMITTED_ENROLLMENTS.map(entry => entry.event),
   ...JH_ALTERNATIVE_ENROLLMENTS.map(entry => entry.event),
 ] as const;
