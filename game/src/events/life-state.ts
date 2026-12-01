@@ -3,7 +3,7 @@
  * 所持金・持ち物は PlayerAssets が管理する。
  */
 import type { LifeCondition, LifeEffect } from './life-events';
-import { legacyRollSeed, relationshipPoints } from '../life/checks';
+import { isLifeRollSeed, newLifeRollSeed, relationshipPoints } from '../life/checks';
 import { LifeProgress, type LifeProgressData } from '../life/progress';
 import type { AbilityId, LifeChange, LifeCheckDef, LifeCheckPreview, LifeCheckResult, PersonId, RelationshipSnapshot } from '../life/types';
 
@@ -27,12 +27,12 @@ export class LifeState {
   readonly history: LifeHistoryEntry[] = [];
   private readonly progress: LifeProgress;
 
-  constructor(progress?: unknown, worldId?: string) {
-    this.progress = new LifeProgress(progress, legacyRollSeed(worldId));
+  constructor(progress?: unknown) {
+    this.progress = new LifeProgress(progress);
   }
 
   static fresh(): LifeState {
-    return new LifeState({ rollSeed: crypto.getRandomValues(new Uint32Array(1))[0] });
+    return new LifeState({ rollSeed: newLifeRollSeed() });
   }
 
   ability(id: AbilityId): number { return this.progress.ability(id); }
@@ -59,7 +59,10 @@ export class LifeState {
         case 'chose': return this.chose(c.eventId, c.choiceId);
         case 'relationship': return this.relationship(c.personId).points >= relationshipPoints(c.minLevel);
         case 'shared-memory': return this.relationship(c.personId).memories.some(memory => memory.id === c.memoryId);
-        case 'check-route': return this.checkResult(c.checkId, c.attempt)?.routeId === c.routeId;
+        case 'check-route': {
+          const result = this.checkResult(c.checkId, c.attempt);
+          return result?.routeId === c.routeId && (c.succeeded === undefined || result.succeeded === c.succeeded);
+        }
       }
     });
   }
@@ -88,10 +91,10 @@ export class LifeState {
   }
 
   /** 壊れた・形式違いのデータは空の状態として扱う（不正な値だけを捨てる）。 */
-  static from(raw: unknown, worldId?: string): LifeState {
-    if (!isRecord(raw) || raw.v !== 1) return new LifeState(undefined, worldId);
+  static from(raw: unknown): LifeState {
+    if (!isRecord(raw) || raw.v !== 1) return new LifeState();
     const data = raw as Partial<LifeStateData>;
-    const state = new LifeState(data.progress, worldId);
+    const state = new LifeState(data.progress);
     for (const [k, v] of Object.entries(isRecord(data.stats) ? data.stats : {})) {
       if (typeof v === 'number' && Number.isFinite(v)) state.stats.set(k, v);
     }
@@ -109,4 +112,16 @@ export class LifeState {
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+
+/** Recovery points keep the unmodified JSON; the store attaches the seed when loading one. */
+export function readLifeRollSeed(raw: unknown): number | undefined {
+  if (!isRecord(raw) || raw.v !== 1 || !isRecord(raw.progress)) return;
+  return isLifeRollSeed(raw.progress.rollSeed) ? raw.progress.rollSeed : undefined;
+}
+
+export function withLifeRollSeed(raw: unknown, rollSeed: number): LifeStateData {
+  const life = isRecord(raw) && raw.v === 1 ? raw : {};
+  const progress = isRecord(life.progress) ? life.progress : {};
+  return LifeState.from({ ...life, v: 1, progress: { ...progress, rollSeed } }).toJSON();
 }

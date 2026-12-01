@@ -36,7 +36,7 @@ export type LifeGrowthEffect =
 export type LifeGrowthCondition =
   | { kind: 'relationship'; personId: PersonId; minLevel: RelationshipLevel }
   | { kind: 'shared-memory'; personId: PersonId; memoryId: string }
-  | { kind: 'check-route'; checkId: string; attempt?: number; routeId: string };
+  | { kind: 'check-route'; checkId: string; attempt?: number; routeId: string; succeeded?: boolean };
 
 export type LifeChange =
   | { kind: 'ability'; ability: AbilityId; delta: number; reason: string }
