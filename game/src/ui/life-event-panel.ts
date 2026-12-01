@@ -5,9 +5,14 @@
  * 既存の会話欄・入力処理（hud.ts・controller.ts）は変更せず、ここだけで完結させる。
  */
 import type { LifeEventDirector, LifeEventOutcome, PendingLifeChoice } from '../events/director';
+import { lifeChangeText } from '../life/progress';
 import type { Game } from '../session/game';
 import { $ } from './dom';
+import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, LIFE_CHECK_SHARED_NOTICE, lifeCheckDetails } from './life-check-preview';
 import './life-event.css';
+import './life-check-preview.css';
+
+export type RenderLifeChoiceContent = (container: HTMLElement, pending: PendingLifeChoice, choose: (choiceId: string) => void) => boolean;
 
 const UP_KEYS = new Set(['ArrowUp', 'KeyW']);
 const DOWN_KEYS = new Set(['ArrowDown', 'KeyS']);
@@ -25,6 +30,10 @@ export class LifeEventPanel {
   private readonly canvas = $<HTMLCanvasElement>('#view');
   private readonly root = document.createElement('div');
   private readonly list = document.createElement('div');
+  private readonly notes = document.createElement('div');
+  private readonly wallet = document.createElement('div');
+  private readonly help = document.createElement('div');
+  private custom = false;
   private buttons: HTMLButtonElement[] = [];
   private selected = 0;
   private active: PendingLifeChoice | null = null;
@@ -35,15 +44,16 @@ export class LifeEventPanel {
     private readonly director: LifeEventDirector,
     private readonly onResolved?: (outcome: LifeEventOutcome) => void,
     private readonly isHistoryOpen: () => boolean = () => false,
+    private readonly renderChoiceContent?: RenderLifeChoiceContent,
   ) {
     this.root.id = 'life-choice';
     this.root.className = 'panel';
     this.root.hidden = true;
     this.list.setAttribute('role', 'group');
-    const help = document.createElement('div');
-    help.className = 'life-choice-help';
-    help.textContent = '↑↓：えらぶ　Z / Space / Enter：けってい';
-    this.root.append(this.list, help);
+    this.help.className = 'life-choice-help';
+    this.help.textContent = '↑↓：えらぶ　Z / Space / Enter：けってい';
+    this.wallet.className = 'life-choice-wallet';
+    this.root.append(this.wallet, this.notes, this.list, this.help);
     this.stage.append(this.root);
 
     // Capture phase: runs before UiController / Hud / Minimap listeners so they cannot advance or close the dialog.
@@ -72,43 +82,78 @@ export class LifeEventPanel {
     // Reuse the existing dialog box for the question; this also keeps the player still.
     this.game.dialog = { speaker: this.speaker, lines: [event.prompt ?? ''], index: 0 };
     this.list.setAttribute('aria-label', event.prompt ?? event.title);
-    this.buttons = (event.choices ?? []).map((choice, i) => {
+    this.wallet.hidden = !event.showWallet;
+    if (event.showWallet) this.wallet.textContent = `所持金 ${this.game.assets.moneyYen.toLocaleString('ja-JP')}円`;
+    this.custom = this.renderChoiceContent?.(this.list, pending, id => this.choose(id)) === true;
+    this.help.hidden = this.custom;
+    this.root.classList.toggle('has-custom-choice', this.custom);
+    this.root.hidden = false;
+    this.stage.classList.add('life-choosing');
+    this.root.scrollTop = 0;
+    if (this.custom) {
+      this.list.querySelector<HTMLElement>('button:not(:disabled), input:not(:disabled), [tabindex="0"]')?.focus({ preventScroll: true });
+      return;
+    }
+
+    const choices = event.choices ?? [];
+    const checks = choices.flatMap(choice => choice.check ?? []);
+    this.root.classList.toggle('has-check', Boolean(checks.length));
+    if (checks.length) {
+      const notices = [LIFE_CHECK_NOTICE];
+      if (checks.some((check, i) => checks.slice(0, i).some(other => other.id === check.id && (other.attempt ?? 1) === (check.attempt ?? 1)))) {
+        notices.push(LIFE_CHECK_SHARED_NOTICE);
+      }
+      notices.push(LIFE_CHECK_RETRY_NOTICE);
+      for (const text of notices) {
+        const note = document.createElement('p');
+        note.className = 'life-check-notice';
+        note.textContent = text;
+        this.notes.append(note);
+      }
+    }
+    this.buttons = choices.map((choice, i) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'life-choice-option';
-      button.textContent = choice.label;
+      const label = document.createElement('span');
+      label.textContent = choice.label;
+      button.append(label);
+      if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check)));
       button.dataset.choiceId = choice.id;
       button.addEventListener('click', () => this.choose(choice.id));
       button.addEventListener('pointerenter', () => this.select(i));
       return button;
     });
     this.list.replaceChildren(...this.buttons);
-    this.root.hidden = false;
-    this.stage.classList.add('life-choosing');
-    this.select(0);
+    this.select(0, false);
   }
 
   private close(): void {
     this.active = null;
     this.buttons = [];
     this.list.replaceChildren();
+    this.notes.replaceChildren();
+    this.root.classList.remove('has-check', 'has-custom-choice');
+    this.custom = false;
     this.root.hidden = true;
     this.stage.classList.remove('life-choosing');
   }
 
-  private select(index: number): void {
+  private select(index: number, scroll = true): void {
     this.selected = index;
     this.buttons.forEach((b, i) => { b.setAttribute('aria-current', String(i === index)); });
-    this.buttons[index]?.focus({ preventScroll: true });
+    const button = this.buttons[index];
+    button?.focus({ preventScroll: true });
+    if (scroll && this.root.classList.contains('has-check')) button?.scrollIntoView({ block: 'nearest' });
   }
 
   private choose(choiceId: string): void {
     if (!this.active) return;
     const outcome = this.director.choose(choiceId);
     const speaker = this.speaker;
-    this.close();
     if (!outcome) return;
-    this.game.dialog = { speaker, lines: outcome.lines, index: 0 };
+    this.close();
+    this.game.dialog = { speaker, lines: [...outcome.lines, ...(outcome.changes ?? []).map(lifeChangeText)], index: 0 };
     this.canvas.focus({ preventScroll: true });
     this.onResolved?.(outcome);
   }
@@ -117,6 +162,8 @@ export class LifeEventPanel {
     if (!this.active || this.isHistoryOpen() || event.code === 'KeyL') return;
     if (event.target instanceof Element && event.target.closest('#local-event-review')) return;
     if (event.code === 'Tab') return; // keep keyboard focus moving between the options
+    if (this.custom && event.target instanceof HTMLElement && this.list.contains(event.target) &&
+        event.target.closest('button, input, textarea, select')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.repeat) return;

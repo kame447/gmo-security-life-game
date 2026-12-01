@@ -1,3 +1,5 @@
+import { readLifeRollSeed, withLifeRollSeed } from '../events/life-state';
+import { isLifeRollSeed, newLifeRollSeed } from '../life/checks';
 import { parseSave, type SaveData } from '../state/save';
 import type { SaveReadOptions } from './save-store';
 import type { World } from '../world';
@@ -11,7 +13,13 @@ export interface SaveStorage {
 }
 export type SaveFailure = 'storage' | 'backup' | 'changed' | 'unsupported' | 'invalid' | 'reload';
 export type SaveResult = { ok: true; savedAt?: number } | { ok: false; reason: SaveFailure };
-export interface RecoveryPoint { id: string; createdAt: number; raw: string }
+export interface RecoveryPoint { id: string; createdAt: number; raw: string; lifeRollSeed?: number }
+interface RecoveryHistory {
+  v: 1;
+  points: RecoveryPoint[];
+  /** If the active write fails after binding the generations, retry with the same seed. */
+  migration?: { raw: string; seed: number };
+}
 export type SaveInspection =
   | { kind: 'empty'; raw: null }
   | { kind: 'valid'; raw: string; data: SaveData; savedAt?: number }
@@ -24,6 +32,7 @@ const record = (value: unknown): value is Record<string, unknown> =>
 export function readableSaveVersion(value: unknown): boolean {
   if (!record(value) || value.v !== 1 || typeof value.variantId !== 'string') return false;
   if (record(value.story) && value.story.v !== 1 && value.story.v !== 2) return false;
+  if (record(value.life) && value.life.v !== undefined && value.life.v !== 1) return false;
   if (!record(value.phone)) return true;
   return [value.phone, value.phone.dataBudget, value.phone.chat, value.phone.mail]
     .every(part => !record(part) || part.v === undefined || part.v === 1);
@@ -63,7 +72,7 @@ export class LocalSaveStore {
   readonly recoveryKey: string;
 
   constructor(readonly key = SAVE_KEY, private readonly storage: () => SaveStorage = () => localStorage,
-    private readonly now: () => number = Date.now) {
+    private readonly now: () => number = Date.now, private readonly newLifeSeed: () => number = newLifeRollSeed) {
     this.recoveryKey = `${key}.recovery-v1`;
   }
 
@@ -81,14 +90,67 @@ export class LocalSaveStore {
     } catch { return { kind: 'blocked', raw, reason: raw === null ? 'storage' : 'invalid' }; }
   }
 
-  history(): RecoveryPoint[] {
+  history(): RecoveryPoint[] { return this.readHistory().points; }
+
+  private readHistory(): RecoveryHistory {
     const raw = this.storage().getItem(this.recoveryKey);
-    if (raw === null) return [];
+    if (raw === null) return { v: 1, points: [] };
     const value: unknown = JSON.parse(raw);
     if (!record(value) || value.v !== 1 || !Array.isArray(value.points) || value.points.length > RECOVERY_LIMIT ||
       !value.points.every(p => record(p) && typeof p.id === 'string' && typeof p.raw === 'string' &&
         typeof p.createdAt === 'number' && Number.isFinite(p.createdAt))) throw new Error('Invalid recovery history');
-    return value.points.map(p => ({ ...p as RecoveryPoint }));
+    const migration = record(value.migration) && typeof value.migration.raw === 'string' && isLifeRollSeed(value.migration.seed)
+      ? { raw: value.migration.raw, seed: value.migration.seed } : undefined;
+    return { v: 1, points: value.points as RecoveryPoint[], ...(migration ? { migration } : {}) };
+  }
+
+  private writeHistory(history: RecoveryHistory): boolean {
+    const serialized = JSON.stringify(history);
+    const storage = this.storage();
+    storage.setItem(this.recoveryKey, serialized);
+    return storage.getItem(this.recoveryKey) === serialized;
+  }
+
+  /**
+   * Bind one old local save and its unlabelled recovery generations before play.
+   * Recovery generations written before this feature have no separate life ID.
+   */
+  migrateLife(inspection: Extract<SaveInspection, { kind: 'valid' }>): { data: SaveData; failure?: SaveFailure } {
+    const { data, raw } = inspection;
+    if (readLifeRollSeed(data.life) !== undefined) return { data };
+    try {
+      if (this.current() !== raw) return { data, failure: 'changed' };
+      let seed: number;
+      try {
+        const history = this.readHistory();
+        const matched = history.points.find(point => point.raw === raw)?.lifeRollSeed;
+        seed = isLifeRollSeed(matched) ? matched : history.migration?.raw === raw
+          ? history.migration.seed : this.newLifeSeed();
+        const points = history.points.map(point => this.bindLegacyPoint(point, data.variantId, seed));
+        if (!this.writeHistory({ v: 1, points, migration: { raw, seed } })) return { data, failure: 'backup' };
+      } catch { return { data, failure: 'backup' }; }
+      this.current();
+      const migrated = { ...JSON.parse(raw), life: withLifeRollSeed(data.life, seed) };
+      const serialized = JSON.stringify(migrated);
+      const storage = this.storage();
+      storage.setItem(this.key, serialized);
+      if (storage.getItem(this.key) !== serialized) return { data, failure: 'storage' };
+      this.observed = serialized;
+      return { data: { ...data, life: migrated.life } };
+    } catch (error) {
+      return { data, failure: error instanceof Error && error.message === 'changed' ? 'changed' : 'storage' };
+    }
+  }
+
+  private bindLegacyPoint(point: RecoveryPoint, variantId: string, seed: number): RecoveryPoint {
+    if (isLifeRollSeed(point.lifeRollSeed)) return point;
+    try {
+      const save: unknown = JSON.parse(point.raw);
+      if (record(save) && save.variantId === variantId && readableSaveVersion(save) && readLifeRollSeed(save.life) === undefined) {
+        return { ...point, lifeRollSeed: seed };
+      }
+    } catch { /* Unreadable recovery generations are left intact. */ }
+    return point;
   }
 
   private archive(raw: string): boolean {
@@ -98,11 +160,10 @@ export class LocalSaveStore {
       const same = history.find(p => identity(p.raw) === key);
       if (history[0] === same && same?.raw === raw) return true;
       const createdAt = Math.max(this.now(), ...history.map(p => p.createdAt + 1));
-      const points = [{ id: String(createdAt), createdAt, raw }, ...history.filter(p => p !== same)].slice(0, RECOVERY_LIMIT);
-      const serialized = JSON.stringify({ v: 1, points });
-      const storage = this.storage();
-      storage.setItem(this.recoveryKey, serialized);
-      return storage.getItem(this.recoveryKey) === serialized;
+      const points = [{ id: String(createdAt), createdAt, raw,
+        ...(isLifeRollSeed(same?.lifeRollSeed) ? { lifeRollSeed: same.lifeRollSeed } : {}) },
+        ...history.filter(p => p !== same)].slice(0, RECOVERY_LIMIT);
+      return this.writeHistory({ v: 1, points });
     } catch { return false; }
   }
 
@@ -157,7 +218,15 @@ export class LocalSaveStore {
   restore(id: string, world: World, options: SaveReadOptions = {}): SaveResult {
     try {
       const point = this.history().find(p => p.id === id);
-      return point ? this.replaceRaw(point.raw, world, options) : { ok: false, reason: 'invalid' };
+      if (!point) return { ok: false, reason: 'invalid' };
+      let raw = point.raw;
+      if (isLifeRollSeed(point.lifeRollSeed)) {
+        const data: unknown = JSON.parse(raw);
+        if (record(data) && readableSaveVersion(data) && readLifeRollSeed(data.life) === undefined) {
+          raw = JSON.stringify({ ...data, life: withLifeRollSeed(data.life, point.lifeRollSeed) });
+        }
+      }
+      return this.replaceRaw(raw, world, options);
     } catch { return { ok: false, reason: 'backup' }; }
   }
 

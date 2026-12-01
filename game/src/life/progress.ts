@@ -1,4 +1,5 @@
-import { deterministicPercent, legacyRollSeed, previewLifeCheck, relationshipPoints, type LifeCheckInputs } from './checks';
+import { deterministicPercent, emptyRollSeed, isLifeRollSeed, previewLifeCheck, relationshipPoints, type LifeCheckInputs } from './checks';
+import { lifePerson } from './people';
 import { LIFE_TUNING } from './tuning';
 import { ABILITY_LABELS, RELATIONSHIP_LABELS, type AbilityId, type LifeChange, type LifeCheckDef, type LifeCheckPreview,
   type LifeCheckResult, type LifeGrowthEffect, type PersonId, type RelationshipLevel, type RelationshipSnapshot,
@@ -61,10 +62,10 @@ export class LifeProgress {
   private readonly rollSeed: number;
   private readonly initialized: boolean;
 
-  constructor(raw: unknown, legacySeed = legacyRollSeed()) {
+  constructor(raw: unknown) {
     const data = isRecord(raw) ? raw : {};
-    this.rollSeed = isIntegerIn(data.rollSeed, 0, 0xffff_ffff) ? data.rollSeed : legacySeed;
-    this.initialized = raw !== undefined || legacySeed !== legacyRollSeed();
+    this.rollSeed = isLifeRollSeed(data.rollSeed) ? data.rollSeed : emptyRollSeed();
+    this.initialized = raw !== undefined;
     for (const [id, value] of entries(data.abilities)) {
       if (isAbility(id) && isIntegerIn(value, 0, Number.MAX_SAFE_INTEGER)) {
         this.abilities.set(id, Math.min(value, LIFE_TUNING.ability.maximum));
@@ -136,6 +137,9 @@ export class LifeProgress {
     const attempt = def.attempt ?? 1;
     const previous = this.checkResult(def.id, attempt);
     if (previous) return previous;
+    if (attempt > 1 && this.checkResult(def.id, attempt - 1)?.succeeded !== false) {
+      throw new Error(`前回の不合格が記録されていません（${def.id} / ${attempt}）`);
+    }
     const { probability } = this.previewCheck(def, inputs);
     const threshold = deterministicPercent(this.rollSeed, def.id, attempt);
     const succeeded = threshold < probability;
@@ -152,4 +156,11 @@ export class LifeProgress {
     return structuredClone({ rollSeed: this.rollSeed, abilities: Object.fromEntries(this.abilities),
       relationships: Object.fromEntries(this.relationships), checks: this.checks, changes: this.changes });
   }
+}
+
+export function lifeChangeText(change: LifeChange): string {
+  if (change.kind === 'ability') return `${ABILITY_LABELS[change.ability]} +${change.delta}（${change.reason}）`;
+  const name = lifePerson(change.personId)?.name ?? '知り合い';
+  if (change.previousLevel !== change.level) return `${name}との関係が「${RELATIONSHIP_LABELS[change.level]}」に（${change.reason}）`;
+  return change.memory ? `${name}との思い出「${change.memory.label}」（${change.reason}）` : `${name}との関係が深まった（${change.reason}）`;
 }

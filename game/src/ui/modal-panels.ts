@@ -1,5 +1,5 @@
 /** Shared input contract for the existing appearance panel and future modal panels. */
-export type ModalPanelId = 'avatar' | 'inventory' | 'shop' | 'phone' | 'log' | 'result' | 'save';
+export type ModalPanelId = 'avatar' | 'inventory' | 'shop' | 'phone' | 'log' | 'result' | 'save' | 'life-profile';
 export type UiMode = 'explore' | 'dialog' | ModalPanelId;
 
 export interface ModalPanel {

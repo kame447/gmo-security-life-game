@@ -12,6 +12,7 @@ import { installLocalEventReview } from './app/local-event-review';
 import { newGameRequested } from './app/start-mode';
 import { installBgm } from './audio/bgm';
 import { LifeEventDirector } from './events/director';
+import { LifeState } from './events/life-state';
 import { CHILDHOOD_SAMPLE_EVENTS } from './events/samples/childhood';
 import { applyBagReviewFixture } from './data/bag-review-fixture';
 import { Controls } from './input/controls';
@@ -28,6 +29,7 @@ import { UiController } from './ui/controller';
 import { $ } from './ui/dom';
 import { Hud } from './ui/hud';
 import { LifeEventPanel } from './ui/life-event-panel';
+import { LifeProfilePanel } from './ui/life-profile';
 import { Smartphone } from './ui/smartphone';
 import { ShopPanel } from './ui/shop-panel';
 import { StoryHud } from './ui/story-hud';
@@ -45,19 +47,20 @@ import { buildWorld } from './world';
 
 const world = buildWorld();
 let train: TrainTravelPanel | undefined;
-// 人生イベントは試作段階。まだ永続保存には対応していない。
-const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]);
 const review = bagReviewOptions(window.location.search);
 const bicycleReview = review.temporary && new URLSearchParams(window.location.search).get('bicycleReview') === '1';
 let shopEvents: MapEventSink | undefined;
 const phoneOptions = { initialPhoneOwned: PHONE_INITIAL_OWNED, phoneDataConfig: PHONE_BUDGET_PROTOTYPE };
 const saveStore = new LocalSaveStore(activeSaveKey());
 const initialSave = review.temporary ? undefined : saveStore.inspect(world, phoneOptions);
-const saved = initialSave?.kind === 'valid' ? initialSave.data : undefined;
+const migratedLife = initialSave?.kind === 'valid' ? saveStore.migrateLife(initialSave) : undefined;
+const saved = migratedLife?.data;
 // Story (docs/features/story.md): resumes from a story save. Otherwise the title screen's 「はじめから」 (which clears the save
 // first) or `?story=1` starts a new one in place of a free-play save.
 const storySaved = bicycleReview ? bicycleReviewState() : parseStorySave(saved?.story);
 const startNewStory = !review.temporary && (newGameRequested() || new URLSearchParams(window.location.search).get('story') === '1');
+const lifeState = saved && (storySaved || !startNewStory) ? LifeState.from(saved.life) : LifeState.fresh();
+const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
@@ -80,6 +83,7 @@ let lastSaveFailure: SaveFailure | undefined;
 function currentSave() {
   const data = game.serialize();
   if (story) data.story = story.save();
+  data.life = lifeState.toJSON();
   // A draft is visible immediately, but autosave must preserve the last confirmed appearance.
   const confirmed = avatar.confirmedAppearance;
   if (confirmed) data.appearance = confirmed;
@@ -88,7 +92,9 @@ function currentSave() {
 
 function save(checkpoint = false): SaveResult {
   if (review.temporary || savingSuspended) return { ok: true };
-  const result = saveStore.save(currentSave(), checkpoint);
+  const result = migratedLife?.failure
+    ? { ok: false, reason: migratedLife.failure } as const
+    : saveStore.save(currentSave(), checkpoint);
   if (!result.ok && result.reason !== lastSaveFailure) hud.showToast(saveFailureMessage(result.reason));
   lastSaveFailure = result.ok ? undefined : result.reason;
   return result;
@@ -146,15 +152,21 @@ const cloudReview = new URLSearchParams(location.search).get('localReview') === 
 if (cloudReview) savePanel.cloudHost.append(cloudReview.root);
 ui.registerPanel({ id: 'save', panel: savePanel, open: () => { savePanel.open(); cloudReview?.refresh(); }, button: savePanel.button,
   shortcut: 'KeyO', canOpen: () => !review.temporary });
+const lifeProfile = new LifeProfilePanel($<HTMLElement>('#stage'), $<HTMLElement>('#menu'), lifeState, () => {
+  controls.clear(); ui.update(); ui.focusMap();
+});
+ui.registerPanel({ id: 'life-profile', panel: lifeProfile, open: () => lifeProfile.open(), button: lifeProfile.button, shortcut: 'KeyG' });
 const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   dialogLog.choice(outcome.choice.label);
-  controls.clear(); story?.onLifeOutcome(outcome); save();
+  controls.clear();
+  if (!outcome.replayed) story?.onLifeOutcome(outcome);
+  save();
 }, () => dialogLogPanel.isOpen);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }) : undefined;
 if (storyResult && story) {
-  ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate()),
+  ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate(), lifeState.changeHistory()),
     shortcut: 'KeyR', canOpen: () => story.phase === 'finished' });
 }
 story?.attach({
@@ -171,7 +183,7 @@ story?.attach({
   deliverMail: (id, mail) => { game.phone.deliverMail({ ...mail, links: mail.links?.map(link => ({ ...link })), id, atMs: Date.now() }); },
   showResult: evaluation => {
     save();
-    if (storyResult) ui.openPanel('result', () => storyResult.open(evaluation));
+    if (storyResult) ui.openPanel('result', () => storyResult.open(evaluation, lifeState.changeHistory()));
   },
 });
 const localEventReview = installLocalEventReview(game, story);
@@ -200,7 +212,11 @@ game.phone.onMailArrive(() => {
   if (game.phone.isOwned && !(game.phone.isOpen && game.phone.currentApp?.id === 'mail')) hud.showToast('メールが とどきました（P）');
 });
 window.addEventListener('pagehide', () => { controls.clear(); save(); });
-if (!review.temporary) setInterval(save, 3000);
+if (!review.temporary) {
+  // The life seed is persisted before a fresh story can reach its first decision.
+  if ((startNewStory && !storySaved) || migratedLife?.failure) save();
+  setInterval(save, 3000);
+}
 
 const playfield = new PlayfieldViewport($<HTMLElement>('#stage'), $<HTMLElement>('.bag-quick-hud'),
   (width, height, density) => renderer.resize(width, height, density));
