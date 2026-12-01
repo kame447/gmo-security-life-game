@@ -77,9 +77,21 @@ export function renderMailDetail(mail: MailView, open?: (href: string) => void):
   const avatar = make('span', 'phone-mail-avatar', [...mail.from][0] ?? ''); avatar.setAttribute('aria-hidden', 'true');
   const info = make('div', 'phone-mail-sender-info');
   const top = make('p', 'phone-mail-detail-meta');
-  top.append(make('strong', 'phone-mail-detail-from', mail.from), make('time', 'phone-mail-time', mail.time));
-  info.append(top);
-  if (mail.fromAddress) info.append(make('p', 'phone-mail-detail-address', mail.fromAddress));
+  const details = make('button', 'phone-mail-sender-toggle');
+  details.type = 'button';
+  details.setAttribute('aria-label', `${mail.from}の差出人アドレス`);
+  details.setAttribute('aria-expanded', 'false');
+  const address = make('p', 'phone-mail-detail-address', mail.fromAddress || 'アドレスの記録なし');
+  address.id = 'phone-mail-sender-address';
+  address.hidden = true;
+  details.setAttribute('aria-controls', address.id);
+  details.append(make('strong', 'phone-mail-detail-from', mail.from));
+  details.addEventListener('click', () => {
+    address.hidden = !address.hidden;
+    details.setAttribute('aria-expanded', String(!address.hidden));
+  });
+  top.append(details, make('time', 'phone-mail-time', mail.time));
+  info.append(top, address);
   info.append(make('p', 'phone-mail-detail-to', `宛先：${mail.to || '自分'}`));
   sender.append(avatar, info);
   header.append(sender);

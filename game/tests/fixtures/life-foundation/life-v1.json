@@ -1,0 +1,6 @@
+{
+  "v": 1,
+  "stats": { "friendship": 3 },
+  "flags": { "prepared": true },
+  "history": [{ "eventId": "old.park", "choiceId": "play" }]
+}

@@ -26,6 +26,8 @@ export interface SaveData {
   phone?: PhoneSave;
   /** Story progress (story/state.ts validates it). Kept raw here; absent for free-play saves. */
   story?: unknown;
+  /** Additive v1 section, validated by LifeState when the game starts. */
+  life?: unknown;
 }
 
 const FACINGS: readonly unknown[] = ['up', 'down', 'left', 'right'];
@@ -50,5 +52,6 @@ export function parseSave(raw: unknown, world: World, initialPhoneOwned = PHONE_
   return { v: 1, variantId: world.variant.id, ...player,
     appearance: normalizeAppearance(s.appearance), assets: normalizeAssets(s.assets),
     phone: parsePhoneSave(s.phone, initialPhoneOwned, config),
-    ...(s.story !== undefined ? { story: s.story } : {}) };
+    ...(s.story !== undefined ? { story: s.story } : {}),
+    ...(s.life !== undefined ? { life: s.life } : {}) };
 }
