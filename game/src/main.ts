@@ -9,7 +9,7 @@ import type { MapEventSink } from './core/types';
 import { LocalSaveStore, saveFailureMessage, type SaveFailure, type SaveResult } from './app/local-save';
 import { activeSaveKey } from './app/save-slot';
 import { installLocalEventReview } from './app/local-event-review';
-import { newGameRequested } from './app/start-mode';
+import { startRequest } from './app/start-mode';
 import { installBgm } from './audio/bgm';
 import { LifeEventDirector } from './events/director';
 import { LifeState } from './events/life-state';
@@ -59,8 +59,11 @@ let pendingLifeMigration = migratedLife?.failure && initialSave?.kind === 'valid
 // Story (docs/features/story.md): resumes from a story save. Otherwise the title screen's 「はじめから」 (which clears the save
 // first) or `?story=1` starts a new one in place of a free-play save.
 const storySaved = bicycleReview ? bicycleReviewState() : parseStorySave(saved?.story);
-const startNewStory = !review.temporary && (newGameRequested() || new URLSearchParams(window.location.search).get('story') === '1');
-const lifeState = saved && (storySaved || !startNewStory) ? LifeState.from(saved.life) : LifeState.fresh();
+const requestedStart = startRequest();
+const startNewStory = !review.temporary && (requestedStart?.mode === 'new' || new URLSearchParams(window.location.search).get('story') === '1');
+const character = startNewStory && !storySaved && requestedStart?.mode === 'new' ? requestedStart.character : undefined;
+const lifeState = character ? LifeState.create({ profile: character.profile })
+  : saved && (storySaved || !startNewStory) ? LifeState.from(saved.life) : LifeState.fresh();
 const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents) : undefined;
@@ -71,6 +74,7 @@ const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? und
   onMapEvent: event => (typeof story !== 'undefined' ? story?.onMapEvent(event) : undefined) ?? lifeEvents.onMapEvent(event) ?? shopEvents?.onMapEvent(event)
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
+if (character) game.setAppearance(character.appearance);
 if (review.temporary) applyBagReviewFixture(game.assets);
 const shopReview = review.temporary && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
 game.phone.setVisible(!document.hidden);

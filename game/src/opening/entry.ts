@@ -3,10 +3,11 @@ import { bagReviewOptions } from '../app/bag-review';
 import { LocalSaveStore, saveDateLabel, saveFailureMessage } from '../app/local-save';
 import { activeSaveKey } from '../app/save-slot';
 import { seedLocalReview } from '../app/local-review-fixtures';
-import { requestStart } from '../app/start-mode';
+import { requestStart, type StartRequest } from '../app/start-mode';
 import { PHONE_BUDGET_PROTOTYPE } from '../phone/budget-config';
 import { PHONE_INITIAL_OWNED } from '../phone/config';
 import { buildWorld } from '../world';
+import { createCharacterDialog } from './character-create';
 import { DEFAULT_VARIANT } from './core';
 import { startOpening, type OpeningHandle } from './opening';
 
@@ -34,30 +35,31 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
   let handle: OpeningHandle | undefined;
   let entering = false;
 
-  async function enterGame(mode: 'new' | 'continue'): Promise<void> {
-    if (entering || blocked) return;
+  function enterGame(request: StartRequest): boolean {
+    if (entering || blocked) return false;
     const latestSave = inspectSave();
     if (latestSave.kind === 'blocked' || latestSave.kind !== initialSave.kind || latestSave.raw !== initialSave.raw) {
       window.alert('保存データが変更されたか、安全に読み込めません。再読み込みしてください。');
-      return;
+      return false;
     }
-    if (mode === 'continue' && latestSave.kind !== 'valid') return;
-    if (mode === 'new' && latestSave.kind === 'valid') {
-      if (!window.confirm('今の保存を復元ポイントに残して、はじめから始めますか？')) return;
+    if (request.mode === 'continue' && latestSave.kind !== 'valid') return false;
+    if (request.mode === 'new' && latestSave.kind === 'valid') {
+      if (!window.confirm('今の保存を復元ポイントに残して、はじめから始めますか？')) return false;
       const cleared = store.clearForNew(latestSave.raw);
-      if (!cleared.ok) { window.alert(saveFailureMessage(cleared.reason)); return; }
+      if (!cleared.ok) { window.alert(saveFailureMessage(cleared.reason)); return false; }
     }
     entering = true;
-    requestStart(mode);
+    requestStart(request);
     handle?.destroy();
     stage.hidden = true;
-    try { await import('../main'); }
-    catch (error) {
+    void import('../main').catch(error => {
       console.error('ゲームを起動できませんでした', error);
       window.alert('ゲームを起動できませんでした。再読み込みしてください。');
-    }
+    });
+    return true;
   }
 
+  const creation = createCharacterDialog(character => enterGame({ mode: 'new', character }));
   const menu = document.getElementById('opening-menu') as HTMLElement;
   if (initialSave.kind === 'valid') {
     const date = document.createElement('p'); date.id = 'opening-last-save';
@@ -95,7 +97,10 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
     hasSave,
     blockStart: blocked,
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-    onSelect: mode => { void enterGame(mode); },
+    onSelect: mode => {
+      if (mode === 'new') creation.open();
+      else enterGame({ mode });
+    },
   }).then(started => { handle = started; })
     .catch(error => {
       console.error('オープニングを読み込めませんでした', error);
