@@ -15,6 +15,7 @@ import { highSchoolRoute } from './experience/hs-career';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
 import { activeUnivExperienceEvent } from './experience/univ-registration';
+import { activeWorkExperienceEvent } from './experience/work-followups';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
 
@@ -813,9 +814,11 @@ assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
 
 export function storyExperienceEvents(life: LifeState): readonly StoryEventDef[] {
   const definitions = experienceEventDefinitions(STORY_EVENTS, STORY_EXPERIENCES.registrations);
+  const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
+    activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
   return bindHighSchoolHistory(definitions, life).map(event => {
-    const current = () => activeUnivExperienceEvent(event.id, highSchoolRoute(life)) ?? event;
-    if (!activeUnivExperienceEvent(event.id, 'university')) return event;
+    const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
+    if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get intro() { return current().intro; }, get choices() { return current().choices; },
       get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
   });

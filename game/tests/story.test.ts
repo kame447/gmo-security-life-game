@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
 import { LifeEventDirector } from '../src/events/director';
+import { LifeState } from '../src/events/life-state';
 import { CHILDHOOD_SAMPLE_EVENTS } from '../src/events/samples/childhood';
 import { validateLifeEvents } from '../src/events/life-events';
 import { canStand } from '../src/map/explorer';
 import { Game } from '../src/session/game';
 import { STORY_ADVANCE_EVENT, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS, STORY_STAGES, type StoryErrand } from '../src/story/config';
 import { errandPrice, meetsCondition, StoryDirector } from '../src/story/director';
-import { STORY_EVENTS } from '../src/story/events';
+import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
@@ -15,15 +18,17 @@ import { newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 
-function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false) {
-  const life = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]);
-  const story = saved ? StoryDirector.resume(saved, life) : StoryDirector.newGame(life);
+function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false, rollSeed?: number) {
+  const progress = rollSeed === undefined ? undefined : new LifeState({ rollSeed });
+  const life = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...(progress ? storyExperienceEvents(progress) : STORY_EVENTS)], progress);
+  const story = saved ? StoryDirector.resume(saved, life) : StoryDirector.newGame(life, progress !== undefined);
   const notices: string[] = [];
   const mails: string[] = [];
   const game = new Game(buildWorld(), { save: gameSave, initialPhoneOwned: false, start: story.startPoint,
     portalGuard: p => story.canUsePortal(p), canRide: () => story.canRide,
     sink: { onMapEvent: e => story.onMapEvent(e) ?? life.onMapEvent(e) } });
   story.attach({
+    experienceAssets: progress ? game.assets : undefined,
     useWebShopping,
     say: (s, l) => game.say(s, l), warp: sp => game.warp(sp), areaId: () => game.player.areaId,
     setPhoneOwned: o => game.phone.setOwned(o), changeMoney: d => game.assets.changeMoney(d).ok,
@@ -43,8 +48,9 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, us
     story.onLifeOutcome(outcome!);
     game.say('', outcome!.lines); closeDialogs();
   };
-  const talk = (eventKey: string) => {
+  const talk = (eventKey: string, areaIds?: readonly string[]) => {
     for (const area of game.world.areas.values()) {
+      if (areaIds && !areaIds.includes(area.def.id)) continue;
       const target = area.interactions.find(i => i.eventKey === eventKey);
       if (!target) continue;
       for (let y = 0; y < area.height; y++) for (let x = 0; x < area.width; x++) {
@@ -103,7 +109,7 @@ function finishPrologue(t: ReturnType<typeof setup>, site = 'site-a') {
 const PROLOGUE_ERRAND_EVENT = 'prologue.errands';
 const eventCategories = new Map<string, 'daily' | 'security'>([
   [PROLOGUE_ERRAND_EVENT, 'daily'],
-  ...STORY_EVENTS.map(event => [event.id, event.category] as const),
+  ...STORY_EXPERIENCE_EVALUATION.map(event => [event.id, event.category] as const),
 ]);
 const securityEpisode = new Map<string, string>([
   ...Object.entries(INCIDENT_PARENT),
@@ -144,6 +150,81 @@ function eventRatioRows(route: string, eventsByEra: ReadonlyMap<string, Readonly
 }
 
 describe('story flow', () => {
+  it.each(['safe', 'risky'] as const)('plays the registered %s route from the prologue to the ending', route => {
+    const t = setup(undefined, undefined, true, route === 'safe' ? 15 : 6);
+    finishPrologue(t, route === 'safe' ? 'site-a' : STORY_BIKE.fakeChoiceId);
+    const seen = new Map<string, Set<string>>([['序章', new Set([PROLOGUE_ERRAND_EVENT, STORY_BIKE.eventId])]]);
+    let historyIndex = t.life.state.history.length;
+    let uninstall: (() => void) | undefined;
+    let installed: ReturnType<typeof activeExperiencePlacements> = [];
+    const passed = new Set<string>();
+    for (let frame = 0; frame < 1500 && t.story.phase !== 'finished'; frame++) {
+      const events = seen.get(t.story.stage.id) ?? new Set<string>();
+      seen.set(t.story.stage.id, events);
+      for (const { eventId } of t.life.state.history.slice(historyIndex)) if (eventId !== STORY_ADVANCE_EVENT) events.add(eventId);
+      historyIndex = t.life.state.history.length;
+      if (t.life.pending) {
+        const event = t.life.pending.event;
+        const choices = (STORY_EXPERIENCE_EVALUATION.find(def => def.id === event.id)?.choices ?? [])
+          .filter(choice => event.choices?.some(option => option.id === choice.id));
+        const scored = event.category === 'security' && (choices.find(choice => choice.score?.judgment === route) ??
+          choices.find(choice => choice.score?.response === (route === 'safe')));
+        const preferred = event.id === 'story.jh.admissions.next-opportunity' ? 'retry'
+          : event.id === 'story.hs.career-review' ? 'alternate'
+          : event.id === 'story.work.usb' && route === 'safe' ? 'report' : undefined;
+        t.choose(event.id === STORY_ADVANCE_EVENT ? 'go' : preferred ?? (scored || undefined)?.id ??
+          event.choices!.find(choice => !choice.defer)!.id);
+        continue;
+      }
+      if (t.game.dialog) { t.closeDialogs(); continue; }
+      if (t.story.phase === 'milestone') {
+        t.tick(0);
+        if (!t.game.dialog && t.story.phase === 'milestone') t.talk('home.bed');
+        continue;
+      }
+      const step = t.story.currentStep;
+      if (!step) { t.tick(0); continue; }
+      const position = t.story.experiencePosition;
+      const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, t.life.state);
+      if (active.length !== installed.length || active.some((item, index) => item !== installed[index])) {
+        uninstall?.();
+        uninstall = installExperiencePlacements(t.game.world, active);
+        installed = active;
+      }
+      const scenes = STORY_EXPERIENCES.scenes.filter(entry => experienceWindowOpen(entry.at, position, t.life.state) &&
+        t.life.meetsConditions(entry.scene.event.id) && !t.life.state.experienced(entry.scene.event.id));
+      // Play required preparation and visit the coffee shop for the optional Wi-Fi decision.
+      const scene = scenes.find(entry => entry.scene.event.id === 'story.univ.free-wifi') ??
+        scenes.find(entry => entry.mode === 'required') ?? scenes.find(entry => entry.mode === 'preparation');
+      passed.add(step.eventId);
+      if (scene) {
+        const trigger = scene.scene.trigger;
+        if (trigger.type === 'interact') t.talk(trigger.eventKey, trigger.areaIds);
+        else { t.story.observeExperiencePhone(trigger); t.tick(0); }
+      } else {
+        if (step.trigger.kind === 'place' && !step.trigger.place.areaIds.includes(t.game.player.areaId)) t.goTo(step.trigger.place.areaIds[0]);
+        t.tick(30);
+      }
+    }
+    uninstall?.();
+    expect(t.story.phase, `${t.story.currentStep?.eventId ?? t.story.stage.id}: ${[...passed].join(', ')}`).toBe('finished');
+    expect(seen.get('junior-high')).toContain('story.jh.admissions.ticket');
+    expect(seen.get('work')).toContain('story.work.usb');
+    expect(seen.get('later')).toContain('story.later.reunion');
+    expect(seen.get('work')?.has('story.work.invoice-aftermath')).toBe(route === 'risky');
+    if (route === 'safe') {
+      const definitions = new Map<string, Set<string>>([['序章', new Set([PROLOGUE_ERRAND_EVENT, STORY_BIKE.eventId])]]);
+      for (const stage of STORY_EXPERIENCES.layout.stages) {
+        definitions.set(stage.id, new Set([
+          ...stage.steps.map(step => step.eventId),
+          ...STORY_EXPERIENCES.scenes.filter(entry => entry.at.stageId === stage.id).map(entry => entry.scene.event.id),
+          ...OPTIONAL_STORY_EVENTS.filter(entry => entry.stageIds.includes(stage.id)).map(entry => entry.event.id),
+        ]));
+      }
+      console.table(eventRatioRows('定義（任意含む）', definitions));
+    }
+    console.table(eventRatioRows(route === 'safe' ? '安全経路' : '被害連鎖経路', seen));
+  });
   it('resumes story and possessions at an old stair landing without restarting progression', () => {
     const t = setup();
     finishPrologue(t);

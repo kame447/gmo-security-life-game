@@ -32,6 +32,9 @@ import { univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
 import { beginExperienceScene, experienceWindowOpen, findExperienceScene, type RegisteredExperienceScene } from './experience/registry';
 import type { ExperienceSignal } from './experience/scene';
+import { finishWorkUsbHandoff, workUsbHeld, WORK_USB_ID } from './experience/work-followups';
+import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-partner';
+import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
 
 /** ストーリーが操作するゲーム側の窓口。 */
 export interface StoryHost {
@@ -364,6 +367,7 @@ export class StoryDirector implements MapEventSink {
       return;
     }
     if (id !== this.inProgress) return;
+    if (this.experiences && id === WORK_USB_ID && this.host?.experienceAssets) finishWorkUsbHandoff(this.host.experienceAssets, outcome);
     s.choices[id] = outcome.choice.id;
     const money = (outcome.choice as StoryChoiceDef).score?.moneyYen;
     if (money && !outcome.replayed) this.addMoney(money);
@@ -404,7 +408,9 @@ export class StoryDirector implements MapEventSink {
       this.host?.warp(STORY_EXPERIENCES.firstCommute.start);
     } else if (index > 0 && !keepLocation) this.host?.warp(this.livesInNeighbor ? NEIGHBOR_HOME_START : STORY_BEDROOM);
     if (this.stage.incomeYen) this.addMoney(this.stage.incomeYen);
-    this.queue.push({ speaker: STORY_SELF_NAME, lines: this.stage.intro });
+    const continuingWork = this.experiences && this.stage.id === 'work' && highSchoolRoute(this.lifeEvents.state) === 'employment';
+    this.queue.push({ speaker: STORY_SELF_NAME, lines: continuingWork
+      ? ['配属先が変わり、新しい担当の仕事が始まった。（支度金として 300,000円 を受け取った）'] : this.stage.intro });
     this.host?.notice(`「${this.stage.name}」が始まった`);
   }
 
@@ -457,6 +463,9 @@ export class StoryDirector implements MapEventSink {
   private beginRegisteredScene(entry: RegisteredExperienceScene, areaId: string, interactionId?: string) {
     const assets = this.host?.experienceAssets;
     if (!assets) return;
+    if (entry.scene.event.id === WORK_USB_ID && !workUsbHeld(assets)) {
+      return { speaker: '自分', lines: ['会議室で見つけた USB メモリを手元に持ってきてから、どう扱うか考えよう。'] };
+    }
     const result = beginExperienceScene(entry, this.experiencePosition, this.lifeEvents, assets, { areaId, interactionId });
     if (result.kind === 'unavailable') return;
     if (result.kind === 'started') {
@@ -464,6 +473,10 @@ export class StoryDirector implements MapEventSink {
         this.inProgress = entry.scene.event.id;
         this.preparationInProgress = entry.mode === 'preparation';
       } else if (entry.mode === 'required') this.finishStep(entry.scene.event.id);
+      const life = this.lifeEvents.state;
+      const id = entry.scene.event.id;
+      if (id === WORK_PARTNER_GREETING.event.id) result.dialogue.lines.unshift(workPartnerGreeting(life, this.choices));
+      if (id === LATER_REUNION_MAP.event.id) result.dialogue.lines.unshift(laterHaruGreeting(life, this.choices));
     }
     return result.dialogue;
   }
@@ -542,6 +555,10 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.admissions.application') return '受信トレイの入試案内を読み、ウェブで高校のコースを確かめよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
+  if (id === 'story.work.usb') return '会社の会議室で見つけたものを調べよう。';
+  if (id === 'story.work.invoice') return '会社で後輩に話を聞き、スマホで請求書と台帳を確かめよう。';
+  if (id === 'story.work.account-frozen' || id === 'story.work.invoice-aftermath' || id === 'story.later.refund-aftermath')
+    return '受信トレイに届いた連絡を開こう。';
 }
 
 /** 分岐の条件を、これまでの選択（イベント id → 選択肢 id）で判定する。 */

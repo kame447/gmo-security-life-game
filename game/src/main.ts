@@ -45,12 +45,17 @@ import { STORY_EVENTS, storyExperienceEvents } from './story/events';
 import { STORY_EXPERIENCES } from './story/experience/integration';
 import { localEventReviewScene } from './app/local-event-review-catalog';
 import { experiencePhoneSignal } from './story/experience/scene';
-import { activeExperiencePlacements, installExperiencePlacements, type ExperiencePlacement } from './story/experience/registry';
+import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements, type ExperiencePlacement } from './story/experience/registry';
 import { deliverHighSchoolChat, highSchoolChatScene, renderHighSchoolChoice } from './story/experience/hs-registration';
 import { HS_REFERENCE_OFFER } from './story/experience/hs-career-scenes';
 import { deliverHighSchoolTripReply } from './story/experience/hs-photo';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
 import { recordUnivWebVisit } from './story/experience/univ-registration';
+import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
+import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
+import { LATER_REUNION_CHAT, LATER_REUNION_CONFIRMATION } from './story/experience/later-registration';
+import { LATER_REUNION } from './story/experience/later-reunion';
+import { HS_AOI_CONTACT, HS_TRIP_CONTACT } from './data/hs-phone';
 import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
 
@@ -136,6 +141,7 @@ game.phone.onChange(() => {
   const signal = story && useExperiences ? experiencePhoneSignal(game.phone) : undefined;
   if (signal && story) {
     if (signal.type === 'web') recordUnivWebVisit(signal.target, story.experiencePosition, lifeState);
+    if (story.currentStep?.eventId === WORK_INVOICE_ID) markWorkInvoiceEvidence(lifeState, signal);
     story.observeExperiencePhone(signal);
   }
   save(); ui.update();
@@ -190,6 +196,9 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   if (outcome.deferred) { story?.onLifeOutcome(outcome); return; }
   dialogLog.choice(outcome.choice.label);
   story?.onLifeOutcome(outcome);
+  if (useExperiences && outcome.event.id === LATER_REUNION.id && outcome.choice.id === 'phone') {
+    deliverStoryChat(LATER_REUNION_CONFIRMATION);
+  }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
   renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) : undefined);
@@ -221,6 +230,12 @@ story?.attach({
 let currentPlacements: ExperiencePlacement[] = [];
 let restorePlacements: (() => void) | undefined;
 let chatStep: string | undefined;
+function deliverStoryChat(chat: { threadId: string; id: string; text: string }): void {
+  const contact = chat.threadId === WORK_PARTNER_CHAT.threadId ? HS_AOI_CONTACT : HS_TRIP_CONTACT;
+  if (game.phone.ensureChatThread(chat.threadId, contact)) {
+    game.phone.deliverChatMessage(chat.threadId, { id: chat.id, from: contact.id, text: chat.text, atMs: Date.now() });
+  }
+}
 function syncStoryExperiences(): void {
   if (!story || !useExperiences) return;
   const position = story.experiencePosition;
@@ -233,6 +248,9 @@ function syncStoryExperiences(): void {
   if (chatStep !== position.stepId) {
     chatStep = position.stepId;
     deliverHighSchoolChat(position, game.phone, Date.now());
+    for (const chat of [WORK_PARTNER_CHAT, LATER_REUNION_CHAT]) {
+      if (experienceWindowOpen(chat.at, position, lifeState)) deliverStoryChat(chat);
+    }
   }
 }
 const localEventReview = installLocalEventReview(game, story);

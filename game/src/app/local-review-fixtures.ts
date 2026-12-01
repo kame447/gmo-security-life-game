@@ -4,7 +4,8 @@ import { canStand, positionAt } from '../map/explorer';
 import { createSave, type SaveData } from '../state/save';
 import { STORY_ERRANDS, STORY_STAGES } from '../story/config';
 import { STORY_EVENTS } from '../story/events';
-import { newStoryState, type StorySave } from '../story/state';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../story/state';
+import { STORY_EXPERIENCES } from '../story/experience/integration';
 import type { World } from '../world';
 import { LocalSaveStore, SAVE_KEY, type SaveStorage } from './local-save';
 import { localEventReviewScene, type LocalEventReviewId, type LocalEventReviewScene } from './local-event-review-catalog';
@@ -19,6 +20,10 @@ export const REVIEW_SCENES = {
   ending: { title: '人生の振り返り', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 4 },
   mail: { title: 'メールとWebの往復', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
   save: { title: '保存と復元', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
+  'hs-career': { title: '高校卒業後の進路', areaId: 'high-school-interior', x: 9, y: 12, stageIndex: 1, stepId: 'story.hs.career' },
+  'univ-career': { title: '進路の先輩と企業を比べる', areaId: 'university-interior', x: 11, y: 14, stageIndex: 2, stepId: 'story.univ.job-hunt.briefing' },
+  'work-invoice': { title: '後輩と請求書を確かめる', areaId: 'office-interior', x: 10, y: 12, stageIndex: 3, stepId: 'story.work.invoice' },
+  'later-reunion': { title: 'ハルとの再会', areaId: 'neighbor-shop-cafe-interior', x: 8, y: 12, stageIndex: 4, stepId: 'story.later.reunion' },
 } as const;
 export type ReviewSceneId = keyof typeof REVIEW_SCENES | LocalEventReviewId | JhAdmissionsReviewId;
 
@@ -47,16 +52,21 @@ export function createReviewSave(world: World, id: ReviewSceneId): SaveData {
   if (!scene) throw new Error(`Unknown review scene: ${id}`);
   const point: SpawnPoint = { areaId: scene.areaId, x: scene.x, y: scene.y, facing: 'up' };
   if (!world.areas.has(point.areaId)) throw new Error(`Review area unavailable: ${point.areaId}`);
+  const stepId = 'stepId' in scene ? scene.stepId : undefined;
+  const steps = stepId ? STORY_EXPERIENCES.layout.stages[scene.stageIndex].steps : STORY_STAGES[scene.stageIndex].steps;
+  const index = stepId ? steps.findIndex(step => step.eventId === stepId) : steps.length;
+  if (index < 0) throw new Error(`Review step unavailable: ${stepId}`);
   const state: StorySave = {
-    ...newStoryState(), phase: id === 'ending' ? 'finished' : 'milestone',
+    ...newStoryState(stepId ? EXPERIENCE_STEP_LAYOUT : undefined), phase: stepId ? 'stage' : id === 'ending' ? 'finished' : 'milestone',
     stageIndex: scene.stageIndex, bikeChoice: 'site-a',
     errandsDone: STORY_ERRANDS.map(errand => errand.id),
-    stepsDone: STORY_STAGES[scene.stageIndex].steps.map(step => step.eventId),
+    stepsDone: steps.slice(0, index).map(step => step.eventId),
     choices: id === 'ending' ? endingChoices() : {},
   };
   const data = createSave(world, positionAt(point), DEFAULT_APPEARANCE,
     { moneyYen: id === 'ending' ? 2_340_000 : 12_000, items: [] });
   data.story = state;
+  if (stepId && data.phone) data.phone.owned = true;
   if (id === 'mail' && data.phone) {
     data.phone.mail = { v: 1, pending: [], messages: [{
       id: 'local-review-library', from: 'まちの図書館', fromAddress: 'info@town-library.example', to: '',

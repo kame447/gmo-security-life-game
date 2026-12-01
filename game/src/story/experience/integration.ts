@@ -7,6 +7,8 @@ import { HS_CAREER_RECOVERY, nextHighSchoolCareerEvent } from './hs-career';
 import { HS_REGISTRATION, HS_STEP_INSERTIONS } from './hs-registration';
 import { UNIV_CAREER, nextUnivCareerEvent } from './univ-career';
 import { UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, univStage } from './univ-registration';
+import { WORK_REGISTRATION } from './work-registration';
+import { LATER_REGISTRATION } from './later-registration';
 import type { ExperienceRegistration } from './registry';
 
 const OLD_CAREER = 'story.jh.career';
@@ -21,7 +23,7 @@ function replaceSteps(base: readonly StoryStep[], registration: ExperienceRegist
 
 export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: StoryPlace }, legacyStages: readonly StoryStage[]) {
   const junior = jhAdmissionsRegistration(places);
-  const registrations: readonly ExperienceRegistration[] = [junior, HS_REGISTRATION, UNIV_EXPERIENCE];
+  const registrations: readonly ExperienceRegistration[] = [junior, HS_REGISTRATION, UNIV_EXPERIENCE, WORK_REGISTRATION, LATER_REGISTRATION];
   const seniorSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
   const stages = legacyStages.map(stage => {
     switch (stage.id) {
@@ -39,6 +41,8 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
         ]), unlocked: ['高校での用事を終えた。自室のベッドで次の時期へ進める。'],
         milestone: ['高校を卒業した。春から新しい生活が始まる。'] };
       case 'university': return univStage(stage, 'university');
+      case 'work': return { ...stage, steps: replaceSteps(stage.steps, WORK_REGISTRATION) };
+      case 'later': return { ...stage, steps: replaceSteps(stage.steps, LATER_REGISTRATION) };
       default: return stage;
     }
   });
