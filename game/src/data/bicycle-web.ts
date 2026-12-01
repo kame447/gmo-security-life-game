@@ -55,6 +55,15 @@ export interface BicycleStorefront {
   delivery: readonly (readonly [string, string])[];
 }
 
+// Fictional in-game bank and account only. No payment can be sent from the game.
+export const SELECT_TRANSFER_DETAILS = [
+  ['銀行名', '本町みらい銀行'],
+  ['支店名', '駅前支店'],
+  ['預金種目', '普通'],
+  ['口座番号', '4720816'],
+  ['口座名義', 'サワムラ ユウジ'],
+] as const;
+
 const STOREFRONTS: readonly BicycleStorefront[] = [
   {
     theme: 'hayate', brand: 'HAYATE', brandCaption: 'CYCLE & EVERYDAY',
@@ -89,8 +98,8 @@ const STOREFRONTS: readonly BicycleStorefront[] = [
     benefits: ['26インチ', '6段変速', '配送対応'],
     deliverySummary: 'お支払い確認後、順次発送いたします。',
     specs: [['タイヤサイズ', '26インチ'], ['目安の身長', '145cm〜'], ['変速', '外装6段'], ['ライト', 'LEDライト'], ['重量', '約17.8kg'], ['付属品', '前かご・リング錠・泥よけ']],
-    company: [['販売事業者', 'セレクトコマース'], ['運営責任者', 'オンライン販売センター'], ['所在地', '倉庫移転中につき掲載を調整しています。'], ['お問い合わせ', 'support@super-cycle-sale.example'], ['電話窓口', '現在メールのみで受け付けています。'], ['振込先の名義', '個人名義の口座をご注文後にメールでご案内します。']],
-    delivery: [['お支払い', '銀行振込。注文後のメールに記載する口座へお支払いください。'], ['送料・手数料', '送料込み。振込手数料はお客様のご負担となります。'], ['発送の目安', '入金確認後に順次発送。配送日の指定はできません。'], ['お届けの状態', '組立済みでお届けする予定です。'], ['返品・交換', '特別価格のため、理由を問わず返品・返金を承っておりません。'], ['お問い合わせ', 'メールにて順次回答します。返信日数は指定できません。']],
+    company: [['販売事業者', 'セレクトコマース'], ['運営責任者', 'オンライン販売センター'], ['所在地', '倉庫移転中につき掲載を調整しています。'], ['お問い合わせ', 'support@super-cycle-sale.example'], ['電話窓口', '現在メールのみで受け付けています。']],
+    delivery: [['お支払い', '銀行振込（前払い）。'], ...SELECT_TRANSFER_DETAILS, ['送料・手数料', '送料込み。振込手数料はお客様のご負担となります。'], ['発送の目安', '入金確認後に順次発送。配送日の指定はできません。'], ['お届けの状態', '組立済みでお届けする予定です。'], ['返品・交換', '特別価格のため、理由を問わず返品・返金を承っておりません。'], ['お問い合わせ', 'メールにて順次回答します。返信日数は指定できません。']],
   },
   {
     theme: 'mainichi', brand: 'まいにち', brandCaption: 'CITY CYCLE & DAILY LIFE', mark: '毎',
@@ -117,12 +126,12 @@ export const BICYCLE_STOREFRONTS: readonly BicycleStorefront[] = [
 ];
 
 /** Informational simulation only. No collection of personal information or actual payment. */
-export function bicycleCheckout(offer: BicycleOffer): { advertisedPayment: string; payment: string } {
+export function bicycleCheckout(offer: BicycleOffer): { advertisedPayment: string; payment: string; transferDetails?: readonly (readonly [string, string])[] } {
   const advertisedPayment = BICYCLE_STOREFRONTS[BICYCLE_WEB_OFFERS.indexOf(offer)].delivery.find(([label]) => label === 'お支払い')?.[1] ?? '';
   const payment = offer.fulfillment === 'impersonation'
     ? '前払い（注文確定後の案内を確認）'
     : advertisedPayment;
-  return { advertisedPayment, payment };
+  return { advertisedPayment, payment, ...(offer.choiceId === STORY_BIKE.fakeChoiceId ? { transferDetails: SELECT_TRANSFER_DETAILS } : {}) };
 }
 
 export function bicycleStorefront(address: string): { offer: typeof BICYCLE_WEB_OFFERS[number]; profile: BicycleStorefront; section: 'product' | 'company' | 'delivery' } | null {

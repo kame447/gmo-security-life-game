@@ -4,6 +4,7 @@ export interface WebOrderQuote {
   priceYen: number;
   budgetYen: number;
   paymentMethod?: string;
+  transferDetails?: readonly (readonly [string, string])[];
   available: boolean;
   message: string;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { bicycleCommerce, bicycleReviewState } from '../src/app/bicycle-commerce';
-import { BICYCLE_WEB_OFFERS } from '../src/data/bicycle-web';
+import { BICYCLE_WEB_OFFERS, SELECT_TRANSFER_DETAILS } from '../src/data/bicycle-web';
 import { getItemDefinition } from '../src/data/items';
 import { SHOP_CATALOGS } from '../src/data/shop-catalogs';
 import { STORE_CONTACTS } from '../src/data/stores';
@@ -93,6 +93,15 @@ describe('bicycle orders in the phone', () => {
     expect(t.story.canRide).toBe(false);
     for (let n = 0; n < 10; n++) t.story.tick(0, true);
     expect(t.story.canRide).toBe(true);
+  });
+
+  it('provides the same fictional transfer details before purchase only for CYCLE SELECT', () => {
+    const t = setup();
+    for (const offer of BICYCLE_WEB_OFFERS) {
+      expect(t.commerce.quote(offer.address)?.transferDetails).toEqual(offer.choiceId === 'site-c' ? SELECT_TRANSFER_DETAILS : undefined);
+    }
+    expect(t.story.save().bikeChoice).toBeNull();
+    expect(t.assets.moneyYen).toBe(40);
   });
 
   it('records the fake site and still reaches the bicycle arrival and safe follow-up', () => {

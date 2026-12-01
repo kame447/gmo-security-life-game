@@ -1,4 +1,5 @@
 import type { WebOrderQuote, WebOrderResult } from '../phone/web/commerce';
+import { webFacts } from './phone-web-elements';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text: string): HTMLElementTagNameMap[K] => {
   const element = document.createElement(tag);
@@ -41,7 +42,11 @@ export function renderWebOrder(quote: WebOrderQuote, purchase: () => WebOrderRes
       cancel.addEventListener('click', () => { showStart(); panel.querySelector('button')?.focus(); });
       const method = make('p', 'phone-web-order-method', quote.paymentMethod ? 'お支払い方法：' + quote.paymentMethod : '');
       const simulation = make('p', 'phone-web-order-simulation', 'ゲーム内の注文です。実際の個人情報や支払い情報は送信しません。');
-      panel.replaceChildren(description, ...(quote.paymentMethod ? [method] : []), simulation, confirm, cancel);
+      const transfer = quote.transferDetails ? make('section', 'phone-web-order-transfer', '') : null;
+      if (transfer && quote.transferDetails) {
+        transfer.append(make('h3', '', 'お振込先'), webFacts(quote.transferDetails));
+      }
+      panel.replaceChildren(description, ...(quote.paymentMethod ? [method] : []), ...(transfer ? [transfer] : []), simulation, confirm, cancel);
       cancel.focus({ preventScroll: true });
     });
     panel.replaceChildren(order);

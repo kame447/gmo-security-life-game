@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BICYCLE_STOREFRONTS, BICYCLE_WEB_OFFERS, BICYCLE_WEB_PAGES, bicycleStorefront } from '../src/data/bicycle-web';
+import { BICYCLE_STOREFRONTS, BICYCLE_WEB_OFFERS, BICYCLE_WEB_PAGES, SELECT_TRANSFER_DETAILS, bicycleCheckout, bicycleStorefront } from '../src/data/bicycle-web';
 import { WEB_PROTOTYPE } from '../src/data/web-prototype';
 import { WebModel, searchPages } from '../src/phone/web/model';
 
@@ -31,7 +31,16 @@ describe('local storefront navigation and purchase information', () => {
       expect(profile.specs.map(row => row[0])).toContain('目安の身長');
       expect(profile.colors.every(color => /^#[0-9a-f]{6}$/i.test(color.value))).toBe(true);
     }
-    expect(BICYCLE_STOREFRONTS[2].company.flat().join(' ')).toContain('個人名義');
+    const select = BICYCLE_STOREFRONTS[2];
+    const details = Object.fromEntries(SELECT_TRANSFER_DETAILS);
+    expect(select.company.flat().join(' ')).not.toContain('個人名義');
+    expect(Object.fromEntries(select.delivery)).toMatchObject(details);
+    expect(details['口座番号']).toMatch(/^\d{7}$/);
+    expect(details['口座名義']).not.toBe(Object.fromEntries(select.company)['販売事業者']);
+    expect(bicycleCheckout(BICYCLE_WEB_OFFERS[2]).transferDetails).toEqual(SELECT_TRANSFER_DETAILS);
+    for (const offer of BICYCLE_WEB_OFFERS.filter(offer => offer.choiceId !== 'site-c')) {
+      expect(bicycleCheckout(offer).transferDetails).toBeUndefined();
+    }
     expect(BICYCLE_STOREFRONTS[2].delivery.flat().join(' ')).toContain('返品・返金');
     const productText = BICYCLE_WEB_PAGES.filter(page => page.address.endsWith('/bicycle'))
       .flatMap(page => [page.title, page.summary, ...page.paragraphs]).join(' ');

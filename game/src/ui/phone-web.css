@@ -325,3 +325,7 @@
 .bike-comparison-row .bike-comparison-conditions { font-size:10px; color:#596a79; line-height:1.6; margin:3px 0; }
 .phone-web-order-method,.phone-web-order-simulation { flex-basis:100%; font-size:11px; line-height:1.65; }
 .phone-web-order-simulation { color:#62717e; }
+.phone-web-order-transfer { flex-basis:100%; min-width:0; padding:10px; border:1px solid #d8dee6; background:#fff; }
+.phone-web-order-transfer h3 { font-size:12px; margin:0 0 6px; }
+.phone-web-order-transfer .site-facts { margin:0; }
+.phone-web-order-transfer .site-fact { font-size:11px; }

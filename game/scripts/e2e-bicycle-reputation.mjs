@@ -170,6 +170,12 @@ try {
       await click('#phone-back');
       await click('.bicycle-store-nav [data-web-link="https://'+host+'.example/delivery"]');
       assert.match(await page.locator('.bicycle-store-info').innerText(),/お支払い/);
+      if(id==='site-c'){
+        const info = await page.locator('.bicycle-store-info').innerText();
+        for(const label of ['本町みらい銀行','駅前支店','普通','4720816','サワムラ ユウジ']) assert.ok(info.includes(label));
+        assert.doesNotMatch(info,/個人名義/);
+        await shot('transfer-guide');
+      }
       if(id==='site-j'){assert.match(await page.locator('.bicycle-store-info').innerText(),/保証対象外/);await shot('return-conditions');}
       if(id==='site-i')assert.match(await page.locator('.bicycle-store-info').innerText(),/代金引換/);
       await click('#phone-back');
@@ -178,6 +184,12 @@ try {
         await click('.phone-web-order-start');
         assert.equal(await page.locator('.phone-web-order-method').count(),1);
         assert.equal(await page.locator('.phone-web-order-actions input').count(),0);
+        if(id==='site-c'){
+          const account = await page.locator('.phone-web-order-transfer').innerText();
+          for(const label of ['本町みらい銀行','駅前支店','普通','4720816','サワムラ ユウジ']) assert.ok(account.includes(label));
+          assert.doesNotMatch(account,/個人名義/);
+          await shot('transfer-checkout');
+        } else assert.equal(await page.locator('.phone-web-order-transfer').count(),0);
         if(id==='site-i'){assert.match(await page.locator('.phone-web-order-method').innerText(),/前払い/);await shot('checkout-difference');}
         await click('.phone-web-order-cancel');
         assert.equal(await page.evaluate(()=>window.__slg.game.assets.moneyYen),before);
