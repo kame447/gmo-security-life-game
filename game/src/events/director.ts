@@ -25,6 +25,7 @@ export interface LifeEventOutcome {
   check?: LifeCheckResult;
   changes?: LifeChange[];
   replayed?: true;
+  deferred?: true;
 }
 
 export class LifeEventDirector implements MapEventSink {
@@ -67,7 +68,7 @@ export class LifeEventDirector implements MapEventSink {
   }
 
   /**
-   * 話しかけずに始めるイベント（ストーリーの強制イベントなど）。条件・発生回数はここでは見ない（呼び出し側が判断する）。
+   * 話しかけずに始めるイベント。呼び出し側が条件と発生回数を確認する。再挑戦の条件はここでも確認する。
    * 選択肢があれば選択待ちにし、導入の台詞を返す。選択待ちの間や未定義の id なら null。
    */
   begin(eventId: string, origin: { areaId: string; interactionId?: string; speaker?: string }): { speaker?: string; lines: string[] } | null {
@@ -92,6 +93,7 @@ export class LifeEventDirector implements MapEventSink {
     let choice = event?.choices?.find(c => c.id === choiceId);
     if (!event || !choice) return null;
     this.current = null;
+    if (choice.defer) return { event, choice, lines: [...choice.result], deferred: true };
     const previous = event.choices?.flatMap(item => item.check ? [this.state.checkResult(item.check.id, item.check.attempt)] : [])
       .find(result => result !== undefined);
     if (previous?.choiceId) choice = event.choices?.find(item => item.id === previous.choiceId) ?? choice;

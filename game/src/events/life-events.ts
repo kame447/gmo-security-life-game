@@ -33,6 +33,8 @@ export interface LifeChoiceDef {
   result: string[];
   effects?: LifeEffect[];
   check?: LifeCheckDef;
+  /** Close the choice and return to preparation without completing the event. */
+  defer?: true;
 }
 
 export interface LifeEventDef {
@@ -78,6 +80,7 @@ export function validateLifeEvents(defs: readonly LifeEventDef[]): string[] {
       if (!choice.id || choiceIds.has(choice.id)) errors.push(`${at}: 選択肢の id が空か重複しています（${choice.id}）`);
       choiceIds.add(choice.id);
       if (!choice.label) errors.push(`${at}: 選択肢 ${choice.id} の label が空です`);
+      if (choice.defer && (choice.check || choice.effects?.length)) errors.push(`${at}: 準備に戻る選択に判定や効果を設定できません`);
       if (!choice.result.length) errors.push(`${at}: 選択肢 ${choice.id} の result が空です`);
       for (const e of choice.effects ?? []) errors.push(...effectErrors(e, `${at} / ${choice.id}`));
     }

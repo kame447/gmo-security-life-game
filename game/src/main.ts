@@ -157,8 +157,9 @@ const lifeProfile = new LifeProfilePanel($<HTMLElement>('#stage'), $<HTMLElement
 });
 ui.registerPanel({ id: 'life-profile', panel: lifeProfile, open: () => lifeProfile.open(), button: lifeProfile.button, shortcut: 'KeyG' });
 const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
-  dialogLog.choice(outcome.choice.label);
   controls.clear();
+  if (outcome.deferred) return;
+  dialogLog.choice(outcome.choice.label);
   if (!outcome.replayed) story?.onLifeOutcome(outcome);
   save();
 }, () => dialogLogPanel.isOpen);
