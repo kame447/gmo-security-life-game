@@ -70,9 +70,8 @@ export function renderBicycleReputation(page: WebPage, open: (href: string) => v
   const root = el('article', 'phone-web-page bike-reputation bike-reputation-' + data.source);
   root.dataset.bikeReputation = data.source;
   root.append(header(data.source === 'reviews' ? '買い物ノート' : '街乗りレポート', data.source === 'reviews' ? 'みんなの購入体験' : '暮らしの買い物メモ'),
-    link('‹ 価格・口コミ比較 一覧へ', BICYCLE_COMPARISON_ADDRESS, open, 'bike-comparison-back'),
     el('h1', 'phone-web-title', page.title),
-    el('p', 'bike-reputation-listing', '登録販売先：' + new URL(data.listing).hostname),
+    el('p', 'bike-reputation-listing', '対象店舗のサイト：' + new URL(data.listing).hostname),
     el('p', 'bike-reputation-disclaimer', data.source === 'reviews' ? '利用者の投稿です。内容は個人の感想であり、事実を保証するものではありません。' : '掲載情報をもとにした比較メモ。購入前には最新の案内をご確認ください。'));
   if (data.source === 'reviews') {
     const overview = el('section', 'bike-rating-overview');
@@ -117,8 +116,5 @@ export function renderBicycleReputation(page: WebPage, open: (href: string) => v
   } else {
     root.append(el('h2', '', '購入前に確認したいこと'), el('p', 'bike-reputation-note', data.note));
   }
-  const links = el('nav', 'bike-reputation-links');
-  for (const item of page.links) links.append(link(item.label, item.href, open));
-  root.append(links);
   return root;
 }

@@ -29,6 +29,15 @@ describe('bicycle reputation and price comparison', () => {
     }
     expect(searchPages(WEB_PROTOTYPE.pages, '自転車')).toHaveLength(5);
   });
+  it('uses store-name URL paths and keeps reviews and reports independent of guided links', () => {
+    const names = ['hayate-cycle', 'machikado-bike', 'cycle-select', 'mainichi-cycle', 'hayate-cycle'];
+    for (const [index, offer] of BICYCLE_WEB_OFFERS.entries()) {
+      const address = 'https://kuchikomi-note.example/shops/' + names[index];
+      expect(reviewAddress(offer)).toBe(address);
+      expect(WEB_PROTOTYPE.pages.find(page => page.address === address)?.links).toEqual([]);
+      expect(WEB_PROTOTYPE.pages.find(page => page.address === 'https://ride-report.example/shops/' + names[index])?.links).toEqual([]);
+    }
+  });
   it('contains a full mixed rating distribution and distinguishes product complaints from misrepresentation', () => {
     const data = (id: string) => bicycleReputation(reviewAddress(BICYCLE_WEB_OFFERS.find(offer => offer.choiceId===id)!))!;
     const obvious = data('site-c'), hidden = data('site-j'), ordinary = data('site-a');

@@ -95,9 +95,12 @@ export function reputationSummary(entries: readonly ReputationEntry[]): Reputati
 }
 export const BICYCLE_COMPARISON_ADDRESS = 'https://kuchikomi-note.example/bicycles/compare';
 export const BICYCLE_COMPARISON_QUERY = '自転車 価格比較';
-const reputationId = (offer: BicycleOffer) => offer.choiceId === 'site-i' ? 'site-a' : offer.choiceId;
-export const reviewAddress = (offer: BicycleOffer) => 'https://kuchikomi-note.example/shops/' + reputationId(offer);
-export const reportAddress = (offer: BicycleOffer) => 'https://ride-report.example/shops/' + reputationId(offer);
+const REPUTATION_SLUGS: Record<BicycleOffer['choiceId'], string> = {
+  'site-a': 'hayate-cycle', 'site-b': 'machikado-bike', 'site-c': 'cycle-select',
+  'site-j': 'mainichi-cycle', 'site-i': 'hayate-cycle',
+};
+export const reviewAddress = (offer: BicycleOffer) => 'https://kuchikomi-note.example/shops/' + REPUTATION_SLUGS[offer.choiceId];
+export const reportAddress = (offer: BicycleOffer) => 'https://ride-report.example/shops/' + REPUTATION_SLUGS[offer.choiceId];
 export const HAYATE_DIRECTORY_ADDRESS = 'https://ekimae-street.example/shops/hayate';
 
 export interface BicycleComparisonEntry {
@@ -139,12 +142,12 @@ export const BICYCLE_REPUTATION_PAGES: WebPage[] = [
       address: reviews, title: offer.seller + 'の口コミ・評判', site: '買い物ノート',
       summary: '購入者や利用者の投稿。受け取り、対応、商品の使い心地についての口コミ。',
       exactQueries: queries, keywords: [], paragraphs: REVIEWS[offer.choiceId].map(e => e.author + '・星' + e.rating + '・' + e.date + '：' + e.text),
-      links: [{ label: '5店舗の価格・口コミを比較', href: BICYCLE_COMPARISON_ADDRESS }, { label: '登録されている販売店の商品ページ', href: offer.address }, { label: '別のサイトの購入メモ', href: report }, ...(offer.choiceId === 'site-a' ? [{ label: '駅前商店街の店舗案内', href: HAYATE_DIRECTORY_ADDRESS }] : [])],
+      links: [],
     }, {
       address: report, title: offer.seller + 'の購入メモ・比較', site: '街乗りレポート',
       summary: '販売店の案内や利用者の投稿を参考に、購入前に確かめたい点をまとめました。',
       exactQueries: queries, keywords: [], paragraphs: [NOTES[offer.choiceId], '投稿や掲載情報だけで判断せず、自分でも販売者情報や支払い条件を確認してください。'],
-      links: [{ label: '5店舗の価格・口コミを比較', href: BICYCLE_COMPARISON_ADDRESS }, { label: '登録されている販売店の商品ページ', href: offer.address }, { label: '利用者の口コミ', href: reviews }, ...(offer.choiceId === 'site-a' ? [{ label: '駅前商店街の店舗案内', href: HAYATE_DIRECTORY_ADDRESS }] : [])],
+      links: [],
     }];
   }),
   {

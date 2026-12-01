@@ -131,6 +131,44 @@ function noResults(): HTMLElement {
   return box;
 }
 
+function addressBar(address: string): HTMLElement {
+  const url = new URL(address);
+  const bar = make('div', 'phone-web-address-bar');
+  const toggle = make('button', 'phone-web-address'); toggle.type = 'button';
+  toggle.setAttribute('aria-label', 'URLの全文を確認：' + address);
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'phone-web-full-address');
+  // Hide the scheme in the compact view and give the host priority over the path.
+  const authority = /^https?:\/\/[^/?#]+/.exec(address)?.[0] ?? url.origin;
+  const scheme = make('span', 'phone-web-address-scheme', authority.slice(0, authority.length - url.host.length));
+  const host = make('span', 'phone-web-address-host', url.host);
+  const path = make('span', 'phone-web-address-path', address.slice(authority.length));
+  toggle.append(scheme, host, path);
+  const details = make('div', 'phone-web-address-details');
+  details.id = 'phone-web-full-address'; details.hidden = true;
+  const full = make('p', 'phone-web-address-full', address);
+  const copy = make('button', 'phone-web-address-copy', 'URLをコピー'); copy.type = 'button';
+  const status = make('p', 'phone-web-address-status'); status.setAttribute('role', 'status');
+  details.append(full, copy, status);
+  toggle.addEventListener('click', () => {
+    details.hidden = !details.hidden;
+    toggle.setAttribute('aria-expanded', String(!details.hidden));
+    status.textContent = '';
+  });
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      status.textContent = 'コピーしました';
+    } catch {
+      const range = document.createRange(); range.selectNodeContents(full);
+      const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range);
+      status.textContent = '選択したURLをコピーしてください';
+    }
+  });
+  bar.append(toggle, details);
+  return bar;
+}
+
 /** All page and query text is assigned as text, including future event-provided pages. */
 export function renderWeb(view: WebView, handlers: WebHandlers,
   commerce?: { quote: WebOrderQuote | null; purchase: (address: string) => WebOrderResult }): HTMLElement {
@@ -158,8 +196,7 @@ export function renderWeb(view: WebView, handlers: WebHandlers,
     root.append(view.results.length ? list : noResults());
     return root;
   }
-  const address = make('p', 'phone-web-address', view.address); address.setAttribute('aria-label', `アドレス ${view.address}`);
-  root.append(address);
+  root.append(addressBar(view.address));
   if (view.page) {
     const site = renderBicycleStorefront(view.page, handlers.open, commerce) ?? renderBicycleReputation(view.page, handlers.open) ?? renderTownWebsite(view.page, handlers.open);
     if (site) { root.classList.add('phone-web-designed-page'); root.append(site); return root; }

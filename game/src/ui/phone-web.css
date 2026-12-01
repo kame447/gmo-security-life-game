@@ -54,7 +54,22 @@
 .phone-web-tips { margin: 0; padding-left: 20px; }
 
 /* Page */
-.phone-web-address { margin: 0 0 14px; padding: 8px 14px; border-radius: 18px; background: #f1f3f4; color: #3c4043; font-family: ui-monospace, Menlo, monospace; font-size: 11px; overflow-wrap: anywhere; }
+.phone-web[data-web-view="page"] { padding-top: 0; }
+.smartphone-body:has(.phone-web-address-bar) { scroll-padding-top: 60px; }
+.phone-web-address-bar { position: sticky; top: 0; z-index: 4; margin: 0 -14px 14px; padding: 6px 14px; background: #fff; border-bottom: 1px solid #e8eaed; }
+.phone-web .phone-web-address { display: flex; align-items: center; width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; margin: 0; padding: 0 12px; border: 0; border-radius: 24px; background: #f1f3f4; color: #3c4043; font: 12px/1.3 Arial, "Hiragino Sans", sans-serif; text-align: left; white-space: nowrap; }
+.phone-web-address-scheme { display: none; }
+.phone-web-address-host { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #202124; }
+.phone-web-address-path { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #70757a; }
+.phone-web-address::after { content: ''; flex: none; width: 6px; height: 6px; border: solid #70757a; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 1px 3px 8px; }
+.phone-web-address[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: -3px; }
+.phone-web-address:focus-visible { outline: 2px solid #477bc3; outline-offset: 1px; }
+.phone-web-address-details { padding: 8px 10px; background: #fff; border: 1px solid #e0e4e8; border-radius: 8px; margin-top: 6px; }
+.phone-web-address-details[hidden] { display: none; }
+.phone-web-address-full { margin: 0 0 8px; font: 12px/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.phone-web .phone-web-address-copy { min-height: 36px; width: 100%; padding: 5px 8px; border: 1px solid #c9d5df; border-radius: 6px; background: #fff; color: #275e96; font-size: 12px; }
+.phone-web-address-status { margin: 4px 0 0; color: #59636e; font-size: 11px; }
+.phone-web-address-status:empty { display: none; }
 .phone-web-page { font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
 .phone-web-title { margin: 0 0 6px; color: #18222c; font-size: 18px; line-height: 1.35; }
 .phone-web-page p { margin: 6px 0 0; }
@@ -87,7 +102,7 @@
 
 /* Storefronts use original vector artwork and local navigation only. */
 .phone-web-designed-page { padding: 10px 0 0; background: #fff; }
-.phone-web-designed-page > .phone-web-address { margin: 0 10px 10px; padding: 8px 10px; font-size: 10px; }
+.phone-web-designed-page > .phone-web-address-bar { margin: 0 0 10px; padding: 6px 10px; }
 .phone-web-designed-page button { font: inherit; }
 .phone-web-designed-page button:focus-visible, .phone-web-designed-page button.is-selected { outline: 2px solid #477bc3; outline-offset: 2px; }
 .bicycle-store { --shop-accent: #286258; --shop-ink: #223b35; --shop-paper: #f0f5f1; color: var(--shop-ink); background: #fff; }
@@ -270,7 +285,6 @@
 .bike-reputation-entry strong { font-size:12px; }
 .bike-reputation-entry small { display:block; color:#6b747d; font-size:10px; }
 .bike-reputation-entry p, .bike-reputation-note { font-size:13px; line-height:1.7; }
-.bike-reputation-links { padding-top:12px; border-top:1px solid #e0e5e9; }
 
 .phone-web-related-search { width:100%; margin:2px 0 10px; padding:8px 11px; border:1px solid #d7e1ed; border-radius:7px; background:#f5f8fd; color:#275e96; font:inherit; font-size:11px; text-align:left; min-height:34px; }
 .bike-comparison-back { font-size:11px; margin-top:0; margin-bottom:12px; }
