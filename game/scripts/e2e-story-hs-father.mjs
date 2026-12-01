@@ -92,11 +92,13 @@ try {
       await line(/まず離れたところから読んでみよう/).waitFor({ state: 'visible' });
       await advance();
       await line(/矢印.*見えにくい/).waitFor({ state: 'visible' });
+      await advance();
+      await line(/描き直した矢印なら/).waitFor({ state: 'visible' });
       await capture('festival');
       const festival = await state();
       assert.equal(festival.notebook, 1);
       assert.deepEqual(festival.choices, [{ eventId: 'story.optional.hs.father-festival', choiceId: null }]);
-      for (let i = 0; i < 8 && await dialogue.isVisible(); i++) await advance();
+      for (let i = 0; i < 8 && await page.evaluate(() => !!window.__slg.game.dialog); i++) await advance();
       await dialogue.waitFor({ state: 'hidden' });
       console.log(`PASS ${name}: father interaction, notebook check and shared festival work`);
 

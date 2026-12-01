@@ -26,8 +26,8 @@ const festival: RegisteredExperienceScene = {
       trigger: { eventKey: HS_FATHER_FESTIVAL_ID }, speaker: 'お父さん',
       intro: [
         'ノート、ちょっと見せてくれるか。文化祭の案内板なら、まず離れたところから読んでみよう。',
-        'ノートを椅子に立てかけ、父と入口まで下がって見た。細い矢印が見えにくい。戻って、線を太く描き直した。',
-        'これなら入口からでも見えるな。教室で作るとき、みんなにも試してもらうといい。',
+        '入口まで下がると、細い矢印が見えにくいな。いったん戻って、この線を太くしてみようか。',
+        'うん。描き直した矢印なら入口からでも見える。教室でも、みんなに離れて読んでもらうといい。',
       ],
       effects: [
         { kind: 'ability', ability: 'creativity', gain: 'small', reason: '離れた場所から読める案内板を考えた' },
@@ -49,21 +49,21 @@ const career: RegisteredExperienceScene = {
       prompt: '父と何を一緒に考える？',
       choices: [
         { id: 'compare-weekdays', label: '通う時間と帰る時間を、三つの進路で並べる',
-          result: ['家を出る時間と帰る時間を並べ、授業・実習・仕事のあとに何をしたいか書き足した。', '父「まだ空いてる欄が、次に学校や職場で聞くことだな」'],
+          result: ['家を出る時間と帰る時間を並べたら、授業や実習、仕事のあとに使える時間が見えてきたな。', 'まだ空いてる欄が、次に学校や職場で聞くことだな。'],
           effects: [
             { kind: 'ability', ability: 'living', gain: 'small', reason: '卒業後の生活時間を具体的に考えた' },
             fatherMemory('hs.father.career-planning', '父と卒業後の通学・通勤と帰宅の時間を並べた'),
           ],
           score: { growth: 1 }, memory: '高校で、卒業後の一日の過ごし方を父と比べた。' },
         { id: 'rehearse-first-day', label: '初日に分からないことを、誰にどう聞くか練習する',
-          result: ['授業の教室、実習道具の置き場所、仕事の集合場所。迷った場面を父に一つずつ伝え、何を先に聞くか考えた。', '父「初日に聞けるなら、あとはやりながら覚えていけるよ」'],
+          result: ['教室、実習道具の置き場所、仕事の集合場所。さっきの聞き方なら、何が分からないか伝わったぞ。', '初日に聞けるなら、あとはやりながら覚えていけるよ。'],
           effects: [
             { kind: 'ability', ability: 'communication', gain: 'small', reason: '初日に伝える質問を父と練習した' },
             fatherMemory('hs.father.career-planning', '父と進路先の初日に尋ねることを練習した'),
           ],
           score: { growth: 1 }, memory: '高校で、進路先の初日に尋ねたいことを父と練習した。' },
         { id: 'later', label: '今日は自分で考えてみる', defer: true,
-          result: ['父「わかった。話したくなったら、また声をかけて」'] },
+          result: ['わかった。話したくなったら、また声をかけて。'] },
       ],
     },
   },
