@@ -9,7 +9,7 @@ const shots = process.env.SLG_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const browser = await chromium.launch();
 const profiles = [
-  { name: 'desktop', width: 1280, height: 800, hasTouch: false, fixture: 'story-v1', seed: 0 },
+  { name: 'desktop', width: 1280, height: 800, hasTouch: false, fixture: 'story-v1', seed: 0, pauseMigrationWrite: true },
   { name: 'mobile', width: 390, height: 844, hasTouch: true, fixture: 'story-v2', seed: 1 },
 ];
 const readSaved = () => JSON.parse(localStorage.getItem('slg-map-save-v1'));
@@ -76,8 +76,18 @@ try {
     try {
       const fixtureUrl = new URL(`../tests/fixtures/life-foundation/${profile.fixture}.json`, import.meta.url);
       const fixture = JSON.parse(await readFile(fixtureUrl, 'utf8'));
-      await page.addInitScript(({ data, seed }) => {
-        if (localStorage.getItem('slg-map-save-v1') === null) localStorage.setItem('slg-map-save-v1', JSON.stringify(data));
+      await page.addInitScript(({ data, seed, pauseMigrationWrite }) => {
+        const saveKey = 'slg-map-save-v1';
+        if (localStorage.getItem(saveKey) === null) localStorage.setItem(saveKey, JSON.stringify(data));
+        let blockPrimary = pauseMigrationWrite && !Number.isInteger(JSON.parse(localStorage.getItem(saveKey))?.life?.progress?.rollSeed);
+        window.__resumeLifeSaveWrites = () => { blockPrimary = false; };
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (this === localStorage && key === saveKey && blockPrimary) {
+            throw new DOMException('Temporary failure writing the active save', 'QuotaExceededError');
+          }
+          return write.call(this, key, value);
+        };
         // Supply the seed through the same browser API to cover both outcomes without random test failures.
         const random = crypto.getRandomValues.bind(crypto);
         crypto.getRandomValues = array => {
@@ -85,7 +95,7 @@ try {
           array[0] = seed;
           return array;
         };
-      }, { data: fixture, seed: profile.seed });
+      }, { data: fixture, seed: profile.seed, pauseMigrationWrite: profile.pauseMigrationWrite });
       // Isolate the test scenario. Gameplay still uses the normal startup, map, choice panel and save store.
       await page.route('**/src/events/samples/childhood.ts*', route => route.fulfill({
         contentType: 'text/javascript',
@@ -94,15 +104,18 @@ try {
       await page.goto(url);
       await waitForGame(page);
       const old = await saved(page);
-      const seed = old.life.progress.rollSeed;
+      const recovering = profile.pauseMigrationWrite === true;
+      const seed = recovering ? await page.evaluate(() => JSON.parse(localStorage.getItem('slg-map-save-v1.recovery-v1')).migration.seed)
+        : old.life.progress.rollSeed;
       seeds.push(seed);
       assert.equal(seed, profile.seed);
       assert.equal(old.assets.moneyYen, fixture.assets.moneyYen);
       assert.equal(old.phone.owned, true);
       assert.equal(await page.evaluate(() => window.__slgStory.stage.id), 'high-school');
-      assert.equal(old.life.progress.checks.length, 0);
+      if (recovering) assert.equal(old.life, undefined);
+      else assert.equal(old.life.progress.checks.length, 0);
       assert.deepEqual(old.story.choices, fixture.story.choices);
-      pass(profile.name, 'old story resumes with funds, phone, history and a stored seed');
+      pass(profile.name, 'old story resumes with funds, phone, history and a reserved seed');
 
       await talkToFriend(page);
       const study = page.locator('.life-choice-option[data-choice-id="study"]');
@@ -111,6 +124,22 @@ try {
       assert.ok(dialog.includes('学力 +3（アオイと勉強会）'));
       await page.locator('#view').focus();
       await finishDialogue(page);
+
+      if (recovering) {
+        assert.equal((await saved(page)).life, undefined);
+        // Exercise the ordinary manual save without reloading the live state that just grew.
+        await page.evaluate(() => window.__resumeLifeSaveWrites());
+        await page.locator('#btn-save').click();
+        await page.locator('#save-panel [data-save-action="save"]').click();
+        assert.match(await page.locator('#save-panel .save-status').innerText(), /保存しました/);
+        await page.locator('#save-panel .save-close').click();
+        const recovered = await saved(page);
+        assert.equal(recovered.life.progress.rollSeed, seed);
+        assert.equal(recovered.life.progress.abilities.study, 3);
+        assert.equal(recovered.life.progress.relationships['school.junior-high.classmate'].memories[0].id, 'study-together');
+        assert.deepEqual(recovered.life.history, [{ eventId: 'fixture.prepare', choiceId: 'study' }]);
+        pass(profile.name, 'the next manual save keeps the staged seed and progress made during the failed migration');
+      }
 
       const launch = page.getByRole('button', { name: '能力と人間関係' });
       await (hasTouch ? launch.tap() : launch.click());

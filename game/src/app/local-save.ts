@@ -69,6 +69,7 @@ export class LocalSaveStore {
   private observed: string | null | undefined;
   private protectedThisSession = false;
   private restored = false;
+  private pendingLifeMigration?: NonNullable<RecoveryHistory['migration']>;
   readonly recoveryKey: string;
 
   constructor(readonly key = SAVE_KEY, private readonly storage: () => SaveStorage = () => localStorage,
@@ -118,27 +119,37 @@ export class LocalSaveStore {
   migrateLife(inspection: Extract<SaveInspection, { kind: 'valid' }>): { data: SaveData; failure?: SaveFailure } {
     const { data, raw } = inspection;
     if (readLifeRollSeed(data.life) !== undefined) return { data };
+    // The game can continue during a failed write. Every retry must use the seed already given to it.
+    const stage = (seedHint?: number) => {
+      const pending = this.pendingLifeMigration;
+      const seed = pending?.raw === raw ? pending.seed : seedHint ?? this.newLifeSeed();
+      this.pendingLifeMigration = { raw, seed };
+      return { seed, data: { ...data, life: withLifeRollSeed(data.life, seed) } };
+    };
+    let staged: ReturnType<typeof stage> | undefined;
     try {
       if (this.current() !== raw) return { data, failure: 'changed' };
-      let seed: number;
       try {
         const history = this.readHistory();
         const matched = history.points.find(point => point.raw === raw)?.lifeRollSeed;
-        seed = isLifeRollSeed(matched) ? matched : history.migration?.raw === raw
-          ? history.migration.seed : this.newLifeSeed();
+        const savedSeed = isLifeRollSeed(matched) ? matched : history.migration?.raw === raw ? history.migration.seed : undefined;
+        staged = stage(savedSeed);
+        if (savedSeed !== undefined && savedSeed !== staged.seed) return { data: staged.data, failure: 'changed' };
+        const { seed } = staged;
         const points = history.points.map(point => this.bindLegacyPoint(point, data.variantId, seed));
-        if (!this.writeHistory({ v: 1, points, migration: { raw, seed } })) return { data, failure: 'backup' };
-      } catch { return { data, failure: 'backup' }; }
+        if (!this.writeHistory({ v: 1, points, migration: { raw, seed } })) return { data: staged.data, failure: 'backup' };
+      } catch { return { data: (staged ?? stage()).data, failure: 'backup' }; }
       this.current();
-      const migrated = { ...JSON.parse(raw), life: withLifeRollSeed(data.life, seed) };
-      const serialized = JSON.stringify(migrated);
+      const serialized = JSON.stringify({ ...JSON.parse(raw), life: staged.data.life });
       const storage = this.storage();
       storage.setItem(this.key, serialized);
-      if (storage.getItem(this.key) !== serialized) return { data, failure: 'storage' };
+      if (storage.getItem(this.key) !== serialized) return { data: staged.data, failure: 'storage' };
       this.observed = serialized;
-      return { data: { ...data, life: migrated.life } };
+      this.pendingLifeMigration = undefined;
+      return { data: staged.data };
     } catch (error) {
-      return { data, failure: error instanceof Error && error.message === 'changed' ? 'changed' : 'storage' };
+      if (error instanceof Error && error.message === 'changed') return { data: staged?.data ?? data, failure: 'changed' };
+      return { data: (staged ?? stage()).data, failure: 'storage' };
     }
   }
 
