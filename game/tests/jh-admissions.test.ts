@@ -10,7 +10,7 @@ import { PhoneModel } from '../src/phone/model';
 import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import {
-  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG,
+  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, JH_HIGH_SCHOOL_TEACHER_ID,
   jhAdmissionResultNotice, jhCourseAddress, jhEnrolledCourse, jhRevealedAdmission,
 } from '../src/story/experience/jh-admissions';
 import {
@@ -201,6 +201,9 @@ describe('admissions decisions with the common check API', () => {
     director.begin(JH_ADMISSIONS.retryPractice, { areaId });
     director.choose('conditions');
     expect(director.state.meets(JH_RETRY_APPLICATION.when)).toBe(true);
+    expect(director.state.relationship(JH_HIGH_SCHOOL_TEACHER_ID).memories).toContainEqual(
+      expect.objectContaining({ id: 'jh.exam.retry-practice' }),
+    );
     const retryChoice = JH_RETRY_APPLICATION.choices![0];
     const retryPreview = director.state.previewCheck(retryChoice.check!);
     expect(retryPreview.contributions).toEqual(expect.arrayContaining([

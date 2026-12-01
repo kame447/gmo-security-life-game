@@ -3,7 +3,7 @@ import type { AbilityId, GrowthAmount, LifeCheckDef } from '../../life';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import {
   JH_ADMISSIONS, JH_APPLICATION_ADDRESS, JH_CHECK_COPY, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG,
-  JH_RETRY_PRACTICE_FLAG, jhAlternativeEnrollmentId, type JhCourse, type JhCourseId,
+  JH_HIGH_SCHOOL_TEACHER_ID, JH_RETRY_PRACTICE_FLAG, jhAlternativeEnrollmentId, type JhCourse, type JhCourseId,
 } from './jh-admissions';
 import type { ExperienceScene } from './scene';
 
@@ -175,6 +175,15 @@ export const JH_NEXT_OPPORTUNITY = scene({
   ],
 });
 
+function retryPracticeEffects(ability: AbilityId): LifeEffect[] {
+  return [
+    { kind: 'flag', flag: JH_RETRY_PRACTICE_FLAG },
+    { kind: 'ability', ability, gain: 'medium', reason: '二次募集の準備' },
+    { kind: 'relationship', personId: JH_HIGH_SCHOOL_TEACHER_ID, gain: 'small', reason: '二次募集の準備',
+      memory: { id: 'jh.exam.retry-practice', label: '二次募集に向けて解き方を見直した' } },
+  ];
+}
+
 export const JH_RETRY_PRACTICE = scene({
   id: JH_ADMISSIONS.retryPractice, title: '二次募集の準備', speaker: '高校の先生',
   when: [{ kind: 'chose', eventId: JH_ADMISSIONS.nextOpportunity, choiceId: 'retry' }],
@@ -183,10 +192,10 @@ export const JH_RETRY_PRACTICE = scene({
   choices: [
     { id: 'conditions', label: '問題文で与えられた条件を一つずつ書き出す',
       result: ['先生と書き出した条件を見比べると、読み飛ばしていた行が分かった。'],
-      effects: [{ kind: 'flag', flag: JH_RETRY_PRACTICE_FLAG }, { kind: 'ability', ability: 'study', gain: 'medium', reason: '二次募集の準備' }] },
+      effects: retryPracticeEffects('study') },
     { id: 'explain', label: '途中の考えを先生に説明してみる',
       result: ['先生が「そこで何を決めたの？」と聞いた。迷ったところを言葉にすると、次に確かめることが分かった。'],
-      effects: [{ kind: 'flag', flag: JH_RETRY_PRACTICE_FLAG }, { kind: 'ability', ability: 'communication', gain: 'medium', reason: '二次募集の準備' }] },
+      effects: retryPracticeEffects('communication') },
   ],
 });
 

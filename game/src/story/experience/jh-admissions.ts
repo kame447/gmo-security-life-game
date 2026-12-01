@@ -23,6 +23,7 @@ export const JH_CHECK_ID = 'story.jh.admissions.check';
 export const JH_GUIDE_READ_FLAG = 'jh.admissions.guide-read';
 export const JH_RETRY_PRACTICE_FLAG = 'jh.admissions.retry-practice';
 export const JH_CHECK_COPY = 'この出願の結果は、保存し直しても変わりません。';
+export const JH_HIGH_SCHOOL_TEACHER_ID = 'school.high-school.teacher';
 
 export const JH_ADMISSIONS_NOTICE = {
   from: '中学校 進路指導室', fromAddress: 'career@school.example',
@@ -117,6 +118,20 @@ export const JH_COURSES: readonly JhCourse[] = [
     },
   },
 ];
+
+/** Both friends can cross paths at the shared campus, whatever course the player enters. */
+export const JH_FIRST_DAY_FRIENDS = [
+  {
+    personId: 'school.junior-high.classmate', name: 'アオイ', eventKey: 'school.high.friend',
+    lines: ['おはよう。高校でも同じ校舎だね。図書室をのぞくときは声をかけて。'],
+    sharedMemory: { id: 'jh.exam.study-together', lines: ['試験の前に描いた速さの図、今もノートに残してあるよ。また分からないところを教え合おう。'] },
+  },
+  {
+    personId: 'town.park.friend', name: 'ハル', eventKey: 'school.high.club',
+    lines: ['来たね！ 帰りの電車が同じだったら、部活の見学どうだったか話そうよ。'],
+    sharedMemory: { id: 'jh.exam.friend', lines: ['公園で話した部活、今日見学に行ってくる。帰りの電車で、どんなところだったか教えるね。'] },
+  },
+] as const;
 
 export function jhCourseAddress(id: JhCourseId): string {
   return `${JH_COURSE_GUIDE_ADDRESS}/${id}`;
