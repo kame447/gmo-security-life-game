@@ -49,6 +49,18 @@ type ExperienceState = Pick<LifeState, 'meets' | 'experienced'>;
 type HandoffAssets = Pick<PlayerAssets, 'addItem' | 'removeItem' | 'quantity'>;
 type SceneDialogue = { speaker?: string; lines: string[] };
 
+function checkSavedChoices(previous: StoryEventDef, replacement: StoryEventDef): void {
+  for (const choice of previous.choices ?? []) {
+    const next = replacement.choices?.find(item => item.id === choice.id);
+    const before = new Map(Object.entries(choice.score ?? {}).filter(([, value]) => value !== undefined));
+    const after = new Map(Object.entries(next?.score ?? {}).filter(([, value]) => value !== undefined));
+    if (!next || before.size !== after.size || [...before].some(([key, value]) => after.get(key) !== value) ||
+        next.memory !== choice.memory || (Boolean(choice.memory) && previous.category !== replacement.category)) {
+      throw new Error(`Experience changes a saved choice: ${previous.id}/${choice.id}`);
+    }
+  }
+}
+
 /** Replace only the supplied event IDs. Keeping the old position preserves ordinary event lookup order. */
 export function experienceEventDefinitions(base: readonly StoryEventDef[],
   modules: readonly ExperienceRegistration[]): StoryEventDef[] {
@@ -58,6 +70,8 @@ export function experienceEventDefinitions(base: readonly StoryEventDef[],
     for (const def of module.events) {
       if (registered.has(def.id)) throw new Error(`Experience event registered twice: ${def.id}`);
       registered.add(def.id);
+      const previous = definitions.get(def.id);
+      if (previous) checkSavedChoices(previous, def);
       definitions.set(def.id, def);
     }
   }
@@ -92,11 +106,11 @@ export type ExperienceStart =
 
 /** Recheck after a phone view closes. A failed handoff leaves the event and story step available. */
 export function beginExperienceScene(entry: RegisteredExperienceScene, position: ExperiencePosition,
-  life: Pick<LifeEventDirector, 'state' | 'pending' | 'available' | 'begin'>,
+  life: Pick<LifeEventDirector, 'state' | 'pending' | 'meetsConditions' | 'begin'>,
   assets: HandoffAssets, origin: { areaId: string; interactionId?: string }): ExperienceStart {
   const { event, handoff } = entry.scene;
   if (life.pending || !sceneAvailable(entry, position, life.state) ||
-      life.available(event.trigger.eventKey)?.id !== event.id) return { kind: 'unavailable' };
+      !life.meetsConditions(event.id)) return { kind: 'unavailable' };
   if (handoff) {
     // Transfers commit in their own one-time scene so closing a choice cannot repeat a give or receive.
     if ((event.choices?.length ?? 0) > 0 || event.once === false) {

@@ -4,7 +4,7 @@
 
 | 欄 | 担当が渡すデータ |
 | --- | --- |
-| `events` | 追加と差し替えの `StoryEventDef[]`。差し替えは既存のイベント・選択肢 ID と履歴上の意味を保つ。各 `scene.event` もここに含め、定義の `trigger.eventKey` はイベント ID など専用の値にする。 |
+| `events` | 追加と差し替えの `StoryEventDef[]`。既存の選択肢 ID と `score`・`memory` は旧セーブの評価に使うため保持する。意味の異なる選択肢に新しい ID を付ける。各 `scene.event` もここに含め、定義の `trigger.eventKey` はイベント ID など専用の値にする。 |
 | `steps` | 登録候補の `StoryStep[]`。差し替え・追加位置も宣言する。通常の入場は既存の `place`、操作で始める場面には下の `scenes` も渡す。 |
 | `scenes` | `{ scene, mode, at }`。`required` は `scene.event.id` が現在の必須ステップと一致したときに開く。`preparation` は `at.stepIds` に挙げた準備期間中に開く。`at` は `stageId`・`stepIds`・必要なら基盤の `LifeCondition[]` を持つ。 |
 | `webPages`・`mail` | Web は `WebPage[]`。メールは `MailTextInput` と固有の `id`、届く段階の `at`。結果通知は受験回ごとに ID を分ける。年度の文面・サイトは各担当のデータに置く。 |

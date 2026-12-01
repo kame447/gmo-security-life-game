@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { PlayerAssets } from '../src/state/assets';
+import { STORY_EVENTS } from '../src/story/events';
 import {
   activeExperiencePlacements, beginExperienceScene, experienceEventDefinitions, findExperienceScene,
   installExperiencePlacements, type ExperiencePlacement, type RegisteredExperienceScene,
 } from '../src/story/experience/registry';
-import type { StoryEventDef } from '../src/story/score';
+import { evaluateLife, type StoryEventDef } from '../src/story/score';
 import { buildWorld } from '../src/world';
 
 const position = { stageId: 'junior-high', stepId: 'story.test.required' };
@@ -23,6 +24,25 @@ describe('experience registry', () => {
     expect(experienceEventDefinitions([original, another], [{ events: [replacement] }])).toEqual([replacement, another]);
     expect(() => experienceEventDefinitions([original], [{ events: [replacement] }, { events: [replacement] }]))
       .toThrow('registered twice');
+  });
+
+  it('keeps a legacy entrance exam choice in both the score and the look-back', () => {
+    const original = STORY_EVENTS.find(event => event.id === 'story.jh.exam')!;
+    const replacement = { ...original, choices: [
+      ...original.choices!,
+      { id: 'diagram', label: '図にして考える', result: ['図にした。'] },
+    ] };
+    const defs = experienceEventDefinitions([original], [{ events: [replacement] }]);
+    for (const choiceId of ['skip', 'stuck']) {
+      const saved = { 'story.jh.exam': choiceId };
+      expect(evaluateLife(saved, 1_000, defs)).toEqual(evaluateLife(saved, 1_000, [original]));
+    }
+    const changed = { ...replacement, choices: replacement.choices.map(choice =>
+      choice.id === 'skip' ? { ...choice, score: {} } : choice) };
+    expect(() => experienceEventDefinitions([original], [{ events: [changed] }])).toThrow('story.jh.exam/skip');
+    const rewritten = { ...replacement, choices: replacement.choices.map(choice =>
+      choice.id === 'stuck' ? { ...choice, memory: '図にして考えた。' } : choice) };
+    expect(() => experienceEventDefinitions([original], [{ events: [rewritten] }])).toThrow('story.jh.exam/stuck');
   });
 
   it('checks the next step and LifeState for required and preparation actions', () => {
