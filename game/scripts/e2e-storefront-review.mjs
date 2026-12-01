@@ -75,7 +75,12 @@ try {
       const info = await page.locator('.bicycle-store-info').innerText();
       assert.ok(info.includes(shop.company));
       if (shop.theme === 'select') {
-        assert.match(info, /個人名義/); assert.match(info, /掲載/); assert.match(guide, /返品・返金/);
+        assert.match(info, /所在地[\s\S]*掲載を調整/);
+        assert.match(info, /電話窓口[\s\S]*メールのみ/);
+        assert.match(guide, /銀行振込（前払い）/);
+        assert.match(guide, /口座名義[\s\S]*サワムラ ユウジ/);
+        assert.match(guide, /返品・返金/);
+        assert.doesNotMatch(info + guide, /個人名義/);
         assert.doesNotMatch(info, /詐欺サイト|偽物|正解/);
       }
       await shot(page, `${name}-${shop.theme}-company`);
