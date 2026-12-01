@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BICYCLE_CHAT_CONTACT, BICYCLE_CHAT_THREAD, deliverBicycleCandidates } from '../src/app/bicycle-messages';
-import { BICYCLE_WEB_OFFERS } from '../src/data/bicycle-web';
+import { BICYCLE_SEARCH_HINT, BICYCLE_SEARCH_QUERIES, BICYCLE_WEB_OFFERS, bicycleSellerNames } from '../src/data/bicycle-web';
+import { reviewAddress, reportAddress, HAYATE_DIRECTORY_ADDRESS } from '../src/data/bicycle-reputation';
 import { CHAT_PROTOTYPE } from '../src/data/chat-prototype';
 import { ChatModel } from '../src/phone/chat/model';
 import { chatWebLinks } from '../src/phone/chat/links';
@@ -10,62 +10,93 @@ import { PhoneModel } from '../src/phone/model';
 
 const phone = (saved?: unknown) => new PhoneModel(PHONE_CONTENT, { initialOwned: true, saved, clock: () => 0, epochClock: () => 1000 });
 
-describe('mother sends three bicycle candidates', () => {
-  it('adds one named conversation and three real URL messages without replacing earlier history', () => {
-    const model = phone();
-    const before = model.chatMessages('friend');
-    deliverBicycleCandidates(model, 1000);
-    expect(model.chatThreads.find(item => item.id === BICYCLE_CHAT_THREAD)?.contact.name).toBe('お母さん');
-    const messages = model.chatMessages(BICYCLE_CHAT_THREAD);
-    expect(messages).toHaveLength(4);
-    expect(messages.flatMap(chatWebLinks).map(link => link.href)).toEqual(BICYCLE_WEB_OFFERS.map(offer => offer.address));
-    expect(messages.every(message => message.from === BICYCLE_CHAT_CONTACT)).toBe(true);
-    expect(model.chatMessages('friend')).toEqual(before);
-    expect(model.mails.some(mail => mail.id === 'story.bike-shopping')).toBe(false);
-  });
+const BIKE_ADDRESSES = BICYCLE_WEB_OFFERS.map(offer => offer.address);
+const searchResults = (model: PhoneModel, query: string) => {
+  model.open(); model.launch('web'); model.webSearch(query);
+  const view = model.webView;
+  return view.kind === 'results' ? view.results.map(page => page.address) : [];
+};
 
-  it('retains all candidate links and read state after save/reload without duplicate delivery', () => {
-    const first = phone(); deliverBicycleCandidates(first, 1000);
-    first.open(); first.launch('messages'); first.openChatThread(BICYCLE_CHAT_THREAD);
-    const saved = first.save();
-    const next = phone(JSON.parse(JSON.stringify(saved))); deliverBicycleCandidates(next, 2000);
+describe('searching without sending the mother a chat message', () => {
+  it('preserves an existing mother chat and other conversations after save/reload', () => {
+    const first = phone(), before = first.chatMessages('friend');
+    expect(first.ensureChatThread('mother', { id: 'story-mother', name: 'お母さん', icon: 'family' })).toBe(true);
+    first.deliverChatMessage('mother', { id: 'story-bike-introduction', from: 'story-mother', atMs: 1000, text: '自転車を探してみてね。' });
+    first.open(); first.launch('messages'); first.openChatThread('mother');
+    const saved = first.save(), next = phone(JSON.parse(JSON.stringify(saved)));
     expect(next.save()).toEqual(saved);
-    expect(next.chatMessages(BICYCLE_CHAT_THREAD).flatMap(chatWebLinks)).toHaveLength(3);
+    expect(next.chatMessages('mother')).toHaveLength(1);
+    expect(next.chatMessages('mother').flatMap(chatWebLinks)).toEqual([]);
+    expect(next.chatMessages('friend')).toEqual(before);
   });
 
-  it('returns through shop subpages to the same mother conversation', () => {
-    const model = phone(); deliverBicycleCandidates(model);
-    model.open(); model.launch('messages'); model.openChatThread(BICYCLE_CHAT_THREAD);
-    const message = model.chatMessages(BICYCLE_CHAT_THREAD)[1], offer = BICYCLE_WEB_OFFERS[0];
-    expect(model.openChatLink(message.id, offer.address)).toBe(true);
+  it('names a search word that is one of the accepted words', () => {
+    expect(BICYCLE_SEARCH_QUERIES).toContain(BICYCLE_SEARCH_HINT);
+    expect(BICYCLE_SEARCH_HINT).toBe('自転車');
+  });
+});
+
+describe('searching for bicycle shops in the in-game web', () => {
+  it.each(BICYCLE_SEARCH_QUERIES)('finds exactly the five site product pages for 「%s」', query => {
+    expect(searchResults(phone(), query)).toEqual(BIKE_ADDRESSES);
+  });
+
+  it.each(['ジテンシャ', 'ｼﾞﾃﾝｼｬ', '  自転車   通販 ', '自転車　通販', 'じてんしゃ　通販'])(
+    'tolerates katakana, width and spacing in 「%s」', query => {
+      expect(searchResults(phone(), query)).toEqual(BIKE_ADDRESSES);
+    });
+
+  it.each(['通学', '通販', 'バイク', 'bicycle', 'サイクル', '会社案内', '返品', '自転車 激安', '自転'])(
+    'shows no result for the unregistered word 「%s」', query => {
+      const model = phone();
+      expect(searchResults(model, query)).toEqual([]);
+      expect(model.webView).toMatchObject({ kind: 'results', results: [] });
+    });
+
+  it.each(BICYCLE_WEB_OFFERS)('finds the listing and relevant reputation records by $seller', offer => {
+    const found = searchResults(phone(), offer.seller);
+    expect(found).toContain(offer.address);
+    // A store-name search can find the real store's records, but a fake listing has none of its own.
+    const namedStore = offer.choiceId === 'site-i' ? BICYCLE_WEB_OFFERS[0] : offer;
+    expect(found).toContain(reviewAddress(namedStore));
+    expect(found).toContain(reportAddress(namedStore));
+    for (const query of [offer.seller + ' 口コミ', offer.seller + '評判', offer.seller + ' レビュー']) {
+      expect(searchResults(phone(), query)).toEqual([reviewAddress(namedStore), reportAddress(namedStore)]);
+    }
+    for (const alias of bicycleSellerNames(offer)) expect(searchResults(phone(), alias)).toContain(offer.address);
+  });
+
+  it('lets the player find the two same-name pages and the independently registered address', () => {
+    const found = searchResults(phone(), 'はやてサイクル');
+    expect(found).toContain('https://hayate-cycle.example/bicycle');
+    expect(found).toContain('https://hayate-outlet.example/bicycle');
+    expect(found).toContain(HAYATE_DIRECTORY_ADDRESS);
+    expect(searchResults(phone(), 'はやてサイクル 公式')).toContain(HAYATE_DIRECTORY_ADDRESS);
+    expect(searchResults(phone(), 'hayate-outlet.example')).not.toContain(reviewAddress(BICYCLE_WEB_OFFERS[0]));
+    expect(searchResults(phone(), 'hayate-outlet.example 口コミ')).toEqual([]);
+    expect(searchResults(phone(), 'hayate-outlet.example 価格比較')).toEqual([]);
+  });
+
+  it('keeps the other sample pages searchable', () => {
+    expect(searchResults(phone(), '図書館')).toContain('https://town-library.example/');
+  });
+
+  it('opens a found shop, its subpages and returns to the results and the search box', () => {
+    const model = phone(), offer = BICYCLE_WEB_OFFERS[0];
+    searchResults(model, BICYCLE_SEARCH_HINT);
+    expect(model.webOpen(offer.address)).toBe(true);
     expect(model.webView).toMatchObject({ kind: 'page', address: offer.address });
     model.webOpen(new URL('/company', offer.address).href);
     model.back(); expect(model.webView).toMatchObject({ kind: 'page', address: offer.address });
-    model.back(); expect(model.currentApp?.id).toBe('messages');
-    expect(model.currentChatThread).toBe(BICYCLE_CHAT_THREAD);
-    expect(model.chatMessages(BICYCLE_CHAT_THREAD)).toHaveLength(4);
+    model.back(); expect(model.webView).toMatchObject({ kind: 'results', query: BICYCLE_SEARCH_HINT });
+    model.back(); expect(model.webView.kind).toBe('home');
   });
 
-  it('refuses another message URL, forged IDs, own text and external destinations', () => {
-    const model = phone(); deliverBicycleCandidates(model);
-    model.open(); model.launch('messages'); model.openChatThread(BICYCLE_CHAT_THREAD);
-    const first = model.chatMessages(BICYCLE_CHAT_THREAD)[1];
-    expect(model.openChatLink(first.id, BICYCLE_WEB_OFFERS[1].address)).toBe(false);
-    expect(model.openChatLink('missing', BICYCLE_WEB_OFFERS[0].address)).toBe(false);
-    expect(model.openChatLink(first.id, 'https://example.com/')).toBe(false);
-    const own = model.sendChat(BICYCLE_WEB_OFFERS[0].address);
-    expect(own.ok).toBe(true);
-    if (own.ok) expect(model.openChatLink(own.message.id, BICYCLE_WEB_OFFERS[0].address)).toBe(false);
-    expect(chatWebLinks({ from: 'contact', text: `https://evil.example/?redirect=${BICYCLE_WEB_OFFERS[0].address}` })).toEqual([]);
-    model.close(); expect(model.openChatLink(first.id, BICYCLE_WEB_OFFERS[0].address)).toBe(false);
-  });
-
-  it('does not retain a chat return target when a new Web visit starts', () => {
-    const model = phone(); deliverBicycleCandidates(model);
-    model.open(); model.launch('messages'); model.openChatThread(BICYCLE_CHAT_THREAD);
-    model.openChatLink('story-bike-candidate-1', BICYCLE_WEB_OFFERS[0].address);
-    model.home(); model.launch('web'); model.webOpen(BICYCLE_WEB_OFFERS[1].address); model.back();
-    expect(model.currentApp?.id).toBe('web'); expect(model.webView.kind).toBe('home');
+  it('still opens a shop page given by an in-game link (mail), as before', () => {
+    const model = phone(), offer = BICYCLE_WEB_OFFERS[0];
+    model.open(); model.launch('web');
+    expect(model.webOpen(offer.address)).toBe(true);
+    expect(model.webView).toMatchObject({ kind: 'page', address: offer.address });
   });
 
   it('does not replace existing contacts or silently evict history when the catalog is full', () => {

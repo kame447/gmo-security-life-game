@@ -18,7 +18,7 @@ export function renderBicycleStorefront(page: WebPage, open: (href: string) => v
   const header = el('header', 'bicycle-store-header');
   const brand = button('', () => open(offer.address), 'bicycle-store-brand');
   brand.append(el('span', 'bicycle-store-wordmark', profile.brand), el('span', 'bicycle-store-brand-caption', profile.brandCaption));
-  const mark = el('span', 'bicycle-store-mark', profile.theme === 'machikado' ? '町' : profile.theme === 'hayate' ? 'H' : 'CS');
+  const mark = el('span', 'bicycle-store-mark', profile.mark ?? (profile.theme === 'machikado' ? '町' : profile.theme === 'hayate' ? 'H' : 'CS'));
   mark.setAttribute('aria-hidden', 'true');
   header.append(brand, mark);
   const nav = el('nav', 'bicycle-store-nav'); nav.setAttribute('aria-label', `${offer.seller}のメニュー`);
@@ -71,7 +71,7 @@ export function renderBicycleStorefront(page: WebPage, open: (href: string) => v
     const productMeta = el('div', 'bicycle-store-product-meta');
     productMeta.append(el('span', 'bicycle-store-category', 'シティサイクル'), el('span', 'bicycle-store-stock', '在庫あり'));
     product.append(productMeta, el('h2', 'bicycle-store-product-name', profile.productName));
-    const price = el('p', 'bicycle-store-price'); price.append(el('span', '', `¥${offer.priceYen.toLocaleString('ja-JP')}`), el('small', '', '税込・送料込み'));
+    const price = el('p', 'bicycle-store-price'); price.append(el('span', '', `¥${offer.priceYen.toLocaleString('ja-JP')}`), el('small', '', profile.pickup || profile.theme === 'machikado' ? '税込・店頭受取' : '税込・送料込み'));
     product.append(price);
     if (profile.theme === 'select') product.append(el('p', 'bicycle-store-offer-note', '通常掲載価格 ¥25,600 → SEASON OFFER 50% OFF'));
     const colors = el('div', 'bicycle-store-colors');
@@ -90,7 +90,7 @@ export function renderBicycleStorefront(page: WebPage, open: (href: string) => v
     for (const value of profile.benefits) benefits.append(el('span', '', value));
     product.append(benefits, el('p', 'bicycle-store-description', profile.description));
     const delivery = el('div', 'bicycle-store-delivery');
-    delivery.append(el('span', 'bicycle-store-delivery-label', profile.theme === 'machikado' ? 'お店で受け取る' : 'ご自宅へ配送'),
+    delivery.append(el('span', 'bicycle-store-delivery-label', profile.pickup || profile.theme === 'machikado' ? 'お店で受け取る' : 'ご自宅へ配送'),
       el('p', '', profile.deliverySummary), link('お届け・お支払いを確認 →', deliveryAddress, open));
     product.append(delivery);
     if (commerce?.quote) product.append(renderWebOrder(commerce.quote, () => commerce.purchase(page.address)));

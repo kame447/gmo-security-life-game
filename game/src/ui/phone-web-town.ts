@@ -69,7 +69,10 @@ function street(page: WebPage, open: (href: string) => void): HTMLElement {
   hero.append(el('p', 'site-eyebrow', path === '/weekend' ? 'WEEKEND LETTER' : 'MEET OUR NEIGHBORS'),
     el('h1', 'phone-web-title', path === '/' ? 'いつもの道に、\n今日の寄り道。' : page.title), streetArt()); root.append(hero);
   const body = el('div', 'town-site-content');
-  if (path === '/map') {
+  if (path === '/shops/hayate') {
+    body.append(el('h2', '', '自転車店の登録情報'));
+    for (const paragraph of page.paragraphs) body.append(el('p', '', paragraph));
+  } else if (path === '/map') {
     body.append(el('h2', '', '駅南口から、まっすぐ。'), el('p', '', page.paragraphs[0]));
     const shops = el('div', 'town-street-directory');
     for (const [name, desc] of [['八百屋', '季節の青果と、今日のおすすめ。'], ['パン屋', '朝の食卓にも、おやつの時間にも。'], ['本屋', '文庫、雑誌、新しい一冊との出会い。'], ['カフェ', '買い物の合間に、ほっとひと休み。']]) {

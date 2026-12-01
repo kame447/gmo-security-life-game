@@ -19,7 +19,7 @@ import {
   STORY_HOME_EXIT_PORTAL, STORY_HOME_FACILITY, STORY_MOTHER_KEY, STORY_MOTHER_NAME, STORY_SELF_NAME, STORY_STAGES, STORY_PLACES,
   type StoryCondition, type StoryErrand, type StoryNotice, type StoryStage, type StoryStep,
 } from './config';
-import { STORY_EVENTS } from './events';
+import { STORY_EVALUATION_EVENTS } from './events';
 import { evaluateLife, resultLines, type LifeEvaluation, type StoryChoiceDef } from './score';
 import { bikeOwned, newStoryState, phoneGiven, type StorySave } from './state';
 import { availableOptionalEvent, isOptionalEvent } from './optional';
@@ -29,7 +29,6 @@ import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START } from '..
 export interface StoryHost {
   /** 実際のスマホWebから自転車を注文する接続。旧ホストは従来の選択画面を使える。 */
   useWebShopping?: boolean;
-  deliverBicycleCandidates?(): void;
   say(speaker: string, lines: readonly string[]): boolean;
   warp(spawn: Readonly<SpawnPoint>): boolean;
   areaId(): string;
@@ -96,7 +95,6 @@ export class StoryDirector implements MapEventSink {
   attach(host: StoryHost): void {
     this.host = host;
     host.setPhoneOwned(phoneGiven(this.state));
-    if (this.canOrderBicycle) host.deliverBicycleCandidates?.();
   }
 
   get phase(): StorySave['phase'] { return this.state.phase; }
@@ -189,7 +187,7 @@ export class StoryDirector implements MapEventSink {
         return { title: `お使い ${s.errandsDone.length}/${STORY_ERRANDS.length}`, detail: `次：${left.map(e => e.place).join('・')}` };
       }
       case 'return-home': return { title: 'お使い完了', detail: s.bikeOrderReady
-        ? 'お母さんのメッセージに届いた3つの候補を見てみよう' : '家に帰ってお母さんに話しかけよう' };
+        ? 'スマホのウェブで「自転車」を検索してみよう' : '家に帰ってお母さんに話しかけよう' };
       case 'stage': {
         const step = this.currentStep;
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう` : '自由に過ごそう（そのうち連絡が来る）';
@@ -282,11 +280,11 @@ export class StoryDirector implements MapEventSink {
     if (s.phase === 'return-home' && !s.bikeChoice) {
       if (this.host?.useWebShopping) {
         s.bikeOrderReady = true;
-        this.host.deliverBicycleCandidates?.();
         return { speaker: STORY_MOTHER_NAME, lines: [
           'お使いありがとう！ 通学用の自転車も、スマホで選んでみよう。',
-          `購入予算は${STORY_BIKE.budgetYen.toLocaleString('ja-JP')}円。スマホのメッセージに候補のURLを3つ送っておくね。`,
-          'メッセージのリンクからお店を見て、通学に使いやすそうなものを選んでみて。',
+          `購入予算は${STORY_BIKE.budgetYen.toLocaleString('ja-JP')}円。スマホのウェブで「自転車」と検索して、いくつかのお店を見比べてみたら？`,
+          '安いからってすぐに決めずに、お店の名前でも検索して、口コミや評判もよく調べてから買ってね。',
+          '「自転車 価格比較」でも調べられるよ。口コミの点数だけじゃなく、会社の情報や商品の説明、支払い条件もしっかり確かめてね。',
         ] };
       }
       const begun = this.lifeEvents.begin(STORY_BIKE.eventId, { areaId });
@@ -298,7 +296,7 @@ export class StoryDirector implements MapEventSink {
   purchaseBicycle(choiceId: string): boolean {
     const offer = BICYCLE_WEB_OFFERS.find(item => item.choiceId === choiceId);
     if (!this.host || !this.canOrderBicycle || !offer || offer.priceYen > STORY_BIKE.budgetYen || this.lifeEvents.pending) return false;
-    const change = choiceId === STORY_BIKE.fakeChoiceId ? 0 : STORY_BIKE.budgetYen - offer.priceYen;
+    const change = offer.fulfillment !== 'delivered' ? 0 : STORY_BIKE.budgetYen - offer.priceYen;
     if (!Number.isSafeInteger(this.host.money() + change)) return false;
     if (!this.lifeEvents.begin(STORY_BIKE.eventId, { areaId: this.host.areaId() })) return false;
     const outcome = this.lifeEvents.choose(choiceId);
@@ -315,16 +313,24 @@ export class StoryDirector implements MapEventSink {
     if (id === STORY_BIKE.eventId && s.phase === 'return-home' && !s.bikeChoice) {
       s.bikeChoice = outcome.choice.id;
       s.choices[id] = outcome.choice.id;
-      const fake = outcome.choice.id === STORY_BIKE.fakeChoiceId;
-      // Budget in, price out. On the fake site the rest of the budget goes to the real shop, so nothing is left.
-      this.host?.changeMoney(fake ? 0 : STORY_BIKE.budgetYen - STORY_BIKE.fairPriceYen);
-      if (fake) this.queue.push({ speaker: STORY_MOTHER_NAME, lines: [
-        'えっ、自転車が届かない？ そのサイト、見せて。',
-        '会社案内を読むと、所在地は掲載調整中、電話窓口もなくて、振込先は個人名義だったんだね。',
-        '安いことだけで決まるわけじゃないけど、連絡先や支払い先を確かめられないまま振り込むのは心配だね。',
-        '偽の通販サイトによる被害かもしれない。振込の記録を残して相談しよう。次は所在地や連絡先、支払い・返品の条件も一緒に比べよう。',
-        '自転車は、残りのお金で一緒に町の自転車屋さんで買おう。',
-      ] });
+      const offer = BICYCLE_WEB_OFFERS.find(item => item.choiceId === outcome.choice.id);
+      const damaged = offer !== undefined && offer.fulfillment !== 'delivered';
+      // Budget in, price out. After non-delivery, the family uses the remaining budget for a replacement.
+      // The old non-web fallback for over-budget choices still buys the original fair model.
+      const paid = offer && offer.priceYen <= STORY_BIKE.budgetYen ? offer.priceYen : STORY_BIKE.fairPriceYen;
+      this.host?.changeMoney(damaged ? 0 : STORY_BIKE.budgetYen - paid);
+      if (damaged) {
+        const explanation = offer.fulfillment === 'missing'
+          ? ['えっ、自転車が届かない？ そのサイト、見せて。', '会社案内の所在地や連絡先、支払い方法を確かめよう。未配送や連絡不能の口コミも参考になるね。', '安さだけで判断しないで、販売事業者や返品条件も確認しよう。']
+          : offer.fulfillment === 'misdescribed'
+            ? ['新品と書いてあったのに違うものが届いたんだね。', '商品説明と仕様、返品・保証の条件を読み比べると、食い違いがあったね。', '高評価でも、まだ商品を受け取っていない人の投稿があるよ。低評価の具体的な内容も読んで、他の情報と照らし合わせよう。']
+            : ['同じ名前でも、駅前のお店とは別のサイトだったんだね。', '商店街の店舗案内に載っているURLと、注文したページのURLを比べてみよう。', 'お店の口コミが良くても、それは登録されている店についての評価だよ。支払い条件も、会社案内と注文画面で違っていたね。', '注文内容を保存して家族や相談窓口に相談しよう。今後、不審な連絡が来ても個人情報を追加で教えないようにしよう。'];
+        this.queue.push({ speaker: STORY_MOTHER_NAME, lines: [
+          ...explanation,
+          '偽の通販サイトによる被害かもしれない。注文や支払いの記録を残して相談しよう。',
+          '残った予算だけでは足りない分はお母さんが出すから、今度は一緒に町のお店で自転車を買おう。',
+        ] });
+      }
       this.queue.push(this.bikeArrival());
       return;
     }
@@ -352,7 +358,7 @@ export class StoryDirector implements MapEventSink {
 
   /** 人生の評価（Issue #62）。保存せず、選択の履歴と所持金から都度計算する。 */
   evaluate(): LifeEvaluation {
-    return evaluateLife(this.state.choices, this.host?.money() ?? 0, STORY_EVENTS);
+    return evaluateLife(this.state.choices, this.host?.money() ?? 0, STORY_EVALUATION_EVENTS);
   }
 
   private bikeArrival(): Narration {

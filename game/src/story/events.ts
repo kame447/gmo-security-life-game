@@ -8,7 +8,8 @@
  * 中身・金額は試作。
  */
 import { STORY_ADVANCE_EVENT, STORY_ADVANCE_GO, STORY_BIKE, STORY_MOTHER_NAME, STORY_SELF_NAME } from './config';
-import type { StoryEventDef } from './score';
+import type { StoryEventDef, StoryChoiceDef } from './score';
+import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
 
 const yen = (value: number) => `${value.toLocaleString('ja-JP')}円`;
@@ -29,11 +30,13 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     id: STORY_BIKE.eventId, title: 'スマホで自転車を買う', category: 'security', speaker: STORY_MOTHER_NAME, // SEC-002
     intro: [
       'お使いありがとう！ これで町のことはだいたい分かったね。',
-      `通学に使う自転車の候補を、メッセージで3つ送ったよ。予算は${yen(STORY_BIKE.budgetYen)}。どれが合いそうか、ページを見て考えてね。`,
-      '商品の大きさや装備、受け取り方、購入後の問い合わせ先を見比べた。',
-      `はやてサイクル：デイパス26は${yen(STORY_BIKE.fairPriceYen)}。送料込みで代金引換、駅前の店舗で点検も受けられる。`,
+      `通学に使う自転車を、スマホで検索して探してみよう。予算は${yen(STORY_BIKE.budgetYen)}。どれが合いそうか、ページを見て考えてね。`,
+      '商品の大きさや装備、受け取り方、問い合わせ先、口コミや評判も確かめてみよう。',
+      `はやてサイクル：デイパス26は${yen(STORY_BIKE.fairPriceYen)}。送料込みで代金引換または銀行振込、駅前の店舗で点検も受けられる。`,
       'まちかどバイク：ノート26は24,800円。オートライト付きで、店舗受け取りと初回点検が含まれる。',
-      `CYCLE SELECT：アーバンデイ26は${yen(STORY_BIKE.fakePriceYen)}。銀行振込で、注文後のメールに個人名義の口座が案内される。所在地は掲載調整中、返品・返金は受け付けないと書かれている。`,
+      `CYCLE SELECT：アーバンデイ26は${yen(STORY_BIKE.fakePriceYen)}。銀行振込（前払い）。振込先の情報が掲載されている。所在地は掲載調整中、返品・返金は受け付けないと書かれている。`,
+      'まいにちサイクル：新品の通学モデルと表示されているが、商品状態と返品条件にも説明がある。',
+      'もう一つのはやてサイクル：同じ店名と商品画像だが、アドレスが異なる。',
     ],
     prompt: 'どのサイトで買う？',
     choices: [
@@ -46,6 +49,16 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
       { id: STORY_BIKE.fakeChoiceId, label: `C：CYCLE SELECT（${yen(STORY_BIKE.fakePriceYen)}）`,
         result: ['安い！ すぐに注文して、代金を振り込んだ。', '……何日たっても、自転車は届かない。メールを送っても返事が来ない。'],
         score: { judgment: 'risky', damage: true, response: true }, memory: '初めての通販で偽サイトにだまされた。すぐ母に相談して、見分け方を教わった。' },
+      ...BICYCLE_WEB_OFFERS.slice(3).map((offer): StoryChoiceDef => ({
+        id: offer.choiceId, label: offer.seller + '（' + yen(offer.priceYen) + '）',
+        result: offer.fulfillment === 'misdescribed'
+          ? [offer.seller + 'で注文した。数日後、自転車が届いた。', '新品のはずなのに、車体に傷と使用跡があり、ライトも自動点灯ではなかった。', '返品を申し込んだが、装備や外観の違いは対象外だと断られた。']
+          : ['はやてサイクルだと思って注文した。', '後日、駅前のお店に問い合わせると、その注文は店では受け付けていないと言われた。', '商品は届かず、ゲーム内の注文者情報も正規の店とは異なる相手に渡った可能性がある。'],
+        score: { judgment: 'risky', damage: true, response: true },
+        memory: offer.fulfillment === 'misdescribed'
+          ? '高評価の通販で商品説明と異なる自転車が届き、口コミの内容と商品・保証の条件を照合する大切さを知った。'
+          : 'よく知っている店を名乗る別のサイトで注文し、公式のURLと運営元を確認する大切さを知った。',
+      })),
     ],
   }),
   event({
@@ -775,3 +788,15 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
 ];
+
+/** Earlier eight-site review saves remain interpretable. Retired choices are not offered for purchase. */
+const retiredBicycleChoices: StoryChoiceDef[] = [
+  ...([['site-d', 'みどり輪店'], ['site-e', 'リバーサイド自転車'], ['site-f', 'NORTH PEDAL'], ['site-h', 'SORA BIKE']] as const)
+    .map(([id, seller]): StoryChoiceDef => ({ id, label: seller, result: ['自転車を受け取った。'],
+      score: { judgment: 'safe' }, memory: '初めての通販で、' + seller + 'の自転車を選んだ。' })),
+  { id: 'site-g', label: 'まいにちサイクル', result: ['自転車は届かなかった。'],
+    score: { judgment: 'risky', damage: true, response: true },
+    memory: '高評価の多い通販で商品が届かず、母に相談した。口コミの内容や低評価も調べる大切さを知った。' },
+];
+export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event =>
+  event.id === STORY_BIKE.eventId ? { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] } : event);
