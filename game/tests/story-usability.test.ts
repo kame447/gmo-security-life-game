@@ -68,7 +68,7 @@ describe('spoken errand introduction', () => {
     expect(story.errandsRevealed).toEqual([]);
     expectGuidance(story, []);
 
-    for (const phrase of ['おはよう', 'スマホ', 'お使いを頼める']) {
+    for (const phrase of ['おはよう', 'スマホ', 'スマホを手に入れた', 'お使いを頼める']) {
       expect(dialog.current?.lines[dialog.current.index]).toContain(phrase);
       story.observeDialog(dialog.current);
       expectGuidance(story, []);

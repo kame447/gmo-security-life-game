@@ -248,6 +248,8 @@ try {
 
   // A saved milestone avoids replaying the unrelated life-event branches just to check the bed route.
   milestoneFixture.story.phase = 'milestone';
+  // Junior high guides the player to the high-school teacher, not to bed.
+  milestoneFixture.story.stageIndex = 1;
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   await context.addInitScript(fixture => localStorage.setItem('slg-map-save-v1', JSON.stringify(fixture)), milestoneFixture);
   const page = await context.newPage();
