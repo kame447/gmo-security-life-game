@@ -66,7 +66,9 @@ async function readDialogue(page, touch) {
 
 /** Position near the actor only. The interaction itself goes through the game controls. */
 async function talk(page, touch, eventKey, insideCurrentArea = false) {
-  const faced = await page.evaluate(({ eventKey, insideCurrentArea }) => {
+  const faced = await page.evaluate(async ({ eventKey, insideCurrentArea }) => {
+    const { positionAt } = await import('/src/map/explorer.ts');
+    const { crossingContains, getCrossings } = await import('/src/town-train/crossings.ts');
     const game = window.__slg.game;
     for (const area of insideCurrentArea ? [game.area] : game.world.areas.values()) {
       const actor = area.interactions.find(item => item.eventKey === eventKey);
@@ -75,8 +77,13 @@ async function talk(page, touch, eventKey, insideCurrentArea = false) {
         [actor.x, actor.y + 1, 'up'], [actor.x + 1, actor.y, 'left'],
         [actor.x, actor.y - 1, 'down'], [actor.x - 1, actor.y, 'right'],
       ];
+      const crossings = getCrossings(area);
       for (const [x, y, facing] of positions) {
-        if (!game.warp({ areaId: area.def.id, x, y, facing })) continue;
+        const spawn = { areaId: area.def.id, x, y, facing };
+        const feet = positionAt(spawn);
+        // The crossing can close between placing the player and pressing the talk button.
+        if (crossings.some(crossing => crossingContains(crossing, feet.x, feet.y))) continue;
+        if (!game.warp(spawn)) continue;
         if (game.facingInteraction()?.id === actor.id) return true;
       }
     }
