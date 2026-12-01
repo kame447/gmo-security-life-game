@@ -1,0 +1,52 @@
+.evidence-composer {
+  padding: 12px;
+  max-height: calc(100dvh - 160px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #f4f1e6;
+  color: #243050;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.evidence-composer h2 { margin: 0 0 8px; font-size: 16px; }
+.evidence-composer p { margin: 8px 0; }
+.evidence-photo { position: relative; overflow: hidden; background: #c9c3b0; }
+.evidence-photo canvas, .evidence-trip-post canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  image-rendering: pixelated;
+}
+.evidence-region {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.evidence-region:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 2px #263841; outline-offset: -5px; }
+.evidence-status:empty { display: none; }
+.evidence-controls { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.evidence-controls label { display: grid; flex: 1; gap: 3px; }
+.evidence-controls select, .evidence-submit { min-height: 44px; padding: 6px 8px; font: inherit; }
+.evidence-submit { border: none; background: #26534b; color: #fff; font-weight: 700; cursor: pointer; }
+.evidence-submit:disabled { background: #ccd6d2; color: #3c514d; cursor: default; }
+.evidence-settings { display: block; width: 100%; min-height: 44px; margin: 4px 0; padding: 6px 8px; border: 1px solid #b9c0ca; background: #fff; color: #243050; font: inherit; text-align: left; cursor: pointer; }
+.evidence-profile fieldset { margin: 8px 0; border: 1px solid #b9c0ca; }
+.evidence-profile input[type="text"] { display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 6px 8px; font: inherit; }
+.evidence-checkbox { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+.evidence-trip-post { margin: 8px 0 0; }
+.evidence-trip-post figcaption { margin-top: 4px; color: #445867; font-size: 11px; }
+.evidence-career { display: grid; gap: 8px; }
+#life-choice .evidence-career .evidence-career-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.evidence-career-groups button { min-height: 44px; border: 1px solid #c8b98e; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+.evidence-career-groups button[aria-pressed="true"] { background: #ffe08a; color: #232017; }
+.evidence-career-details { display: grid; gap: 6px; }
+.evidence-career-details .life-choice-option { display: grid; gap: 3px; padding: 8px; border: 1px solid #a59776; }
+.evidence-career-details .life-choice-option > span:not(.life-check-details) { color: #f1e6cd; font-size: 13px; }
+.evidence-career .life-choice-option[data-choice-id="prepare-later"] { padding: 8px; min-height: 44px; }
