@@ -3,17 +3,22 @@ import { JH_ADMISSIONS_WEB_PAGES } from '../src/data/jh-admissions-web';
 import { WEB_PROTOTYPE } from '../src/data/web-prototype';
 import { LifeEventDirector } from '../src/events/director';
 import { validateLifeEvents } from '../src/events/life-events';
+import { LifeState } from '../src/events/life-state';
+import { deterministicPercent, type AbilityId } from '../src/life';
 import { PHONE_CONTENT } from '../src/phone/content';
 import { PhoneModel } from '../src/phone/model';
 import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import {
-  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_COURSES, JH_COURSE_SEARCH, jhCourseAddress,
+  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG,
+  jhAdmissionResultNotice, jhCourseAddress, jhEnrolledCourse, jhRevealedAdmission,
 } from '../src/story/experience/jh-admissions';
 import {
-  JH_ADMISSIONS_EVENTS, JH_APPLICATION, JH_ENROLLMENT, JH_EXAM, JH_ORIENTATION, JH_PREPARATION,
+  JH_ADMISSIONS_EVENTS, JH_APPLICATION, JH_EXAM, JH_NEXT_OPPORTUNITY, JH_ORIENTATION, JH_PREPARATION,
+  JH_RETRY_APPLICATION, JH_RETRY_EXAM, JH_RETRY_PRACTICE, jhAlternativeEnrollment,
 } from '../src/story/experience/jh-admissions-scenes';
 import { applyExperienceHandoff, experiencePhoneSignal, matchesExperienceTrigger } from '../src/story/experience/scene';
+import { parseStorySave } from '../src/story/state';
 
 describe('shared experience scene actions', () => {
   it('matches an interaction only at the area allowed by its trigger', () => {
@@ -106,18 +111,24 @@ describe('junior-high admissions scene definitions', () => {
     expect(JH_ADMISSIONS_EVENTS.every(event => event.category === 'daily')).toBe(true);
     const courseIds = JH_COURSES.map(course => course.id);
     expect(JH_APPLICATION.choices?.map(choice => choice.id)).toEqual(courseIds);
-    expect(JH_ENROLLMENT.choices?.map(choice => choice.id)).toEqual(courseIds);
+    expect(JH_RETRY_APPLICATION.choices?.map(choice => choice.id)).toEqual(courseIds);
+    for (const course of JH_COURSES) {
+      const alternatives = jhAlternativeEnrollment(course.id).choices;
+      expect(alternatives?.map(choice => choice.id)).toEqual(courseIds.filter(id => id !== course.id));
+      expect(alternatives?.every(choice => choice.score === undefined)).toBe(true);
+    }
     expect(JH_EXAM.id).toBe('story.jh.exam');
     expect(JH_EXAM.choices?.map(choice => choice.id)).toEqual(['skip', 'stuck']);
     expect(JH_ORIENTATION.intro.join('\n')).not.toContain(JH_ADMISSIONS_NOTICE.body);
   });
 
-  it.each(JH_PREPARATION)('can play $event.title using the ordinary choice director', ({ event }) => {
+  it.each(JH_PREPARATION)('can play $event.title and retain the shared memory', ({ event, personId, memoryId }) => {
     const director = new LifeEventDirector(JH_ADMISSIONS_EVENTS);
     director.begin(event.id, { areaId: 'review' });
     const choice = event.choices[0];
     expect(director.choose(choice.id)?.lines).toEqual(choice.result);
     expect(director.state.chose(event.id, choice.id)).toBe(true);
+    expect(director.state.relationship(personId).memories).toContainEqual({ id: memoryId, label: event.title });
   });
 
   it('provides a handoff and a separate reception scene before the exam', () => {
@@ -127,5 +138,108 @@ describe('junior-high admissions scene definitions', () => {
     expect(director.begin(JH_ADMISSIONS.reception, { areaId })?.lines.join('\n')).toContain('受験票を確認しました');
     expect(director.begin(JH_ADMISSIONS.exam, { areaId })?.lines[0]).toBe('始めてください。');
     expect(director.pending?.event.id).toBe(JH_ADMISSIONS.exam);
+  });
+});
+
+describe('admissions decisions with the common check API', () => {
+  const areaId = 'high-school-interior';
+
+  function applicationFor(succeeds: boolean): LifeEventDirector {
+    const choice = JH_APPLICATION.choices![0];
+    const preview = new LifeState().previewCheck(choice.check!);
+    const seed = Array.from({ length: 100 }, (_, value) => value)
+      .find(value => (deterministicPercent(value, JH_CHECK_ID, 1) < preview.probability) === succeeds);
+    expect(seed).toBeDefined();
+    return new LifeEventDirector(JH_ADMISSIONS_EVENTS, new LifeState({ rollSeed: seed }));
+  }
+
+  it('commits a passing result at application, then reveals it after the exam', () => {
+    const director = applicationFor(true);
+    director.begin(JH_ADMISSIONS.application, { areaId });
+    const result = director.choose('academic');
+    expect(result?.check).toMatchObject({ id: JH_CHECK_ID, attempt: 1, choiceId: 'academic', succeeded: true });
+    expect(result?.lines.join('\n')).not.toContain('合格');
+    expect(jhRevealedAdmission(director.state)).toBeUndefined();
+    director.begin(JH_ADMISSIONS.exam, { areaId });
+    director.choose('skip');
+    expect(jhAdmissionResultNotice(jhRevealedAdmission(director.state)!)?.body).toContain('普通科に合格');
+    expect(jhEnrolledCourse(director.state, {})?.id).toBe('academic');
+    expect(director.state.meets(JH_NEXT_OPPORTUNITY.when)).toBe(false);
+  });
+
+  it('retains the failed result on reload and allows a different course to be chosen', () => {
+    const director = applicationFor(false);
+    director.begin(JH_ADMISSIONS.application, { areaId });
+    const initial = director.choose('academic')?.check;
+    const reloaded = new LifeEventDirector(JH_ADMISSIONS_EVENTS, LifeState.from(director.state.toJSON()));
+    reloaded.begin(JH_ADMISSIONS.application, { areaId });
+    expect(reloaded.choose('technical')?.check).toEqual(initial);
+    expect(jhRevealedAdmission(reloaded.state)).toBeUndefined();
+    reloaded.begin(JH_ADMISSIONS.exam, { areaId });
+    reloaded.choose('stuck');
+    expect(jhAdmissionResultNotice(jhRevealedAdmission(reloaded.state)!)?.body).toContain('別のコース');
+    expect(reloaded.state.meets(JH_NEXT_OPPORTUNITY.when)).toBe(true);
+    reloaded.begin(JH_ADMISSIONS.nextOpportunity, { areaId });
+    reloaded.choose('alternate');
+    expect(reloaded.state.meets(JH_RETRY_PRACTICE.when)).toBe(false);
+    const alternate = jhAlternativeEnrollment('academic');
+    reloaded.begin(alternate.id, { areaId });
+    expect(reloaded.choose('technical')?.lines.join('\n')).toContain('情報技術科へ通う');
+    expect(jhEnrolledCourse(reloaded.state, { [alternate.id]: 'technical' })?.id).toBe('technical');
+  });
+
+  it('requires a new preparation scene for a second application and keeps the first decision', () => {
+    const director = applicationFor(false);
+    director.begin(JH_ADMISSIONS.application, { areaId });
+    const initial = director.choose('academic')?.check;
+    director.begin(JH_ADMISSIONS.exam, { areaId });
+    director.choose('skip');
+    director.begin(JH_ADMISSIONS.nextOpportunity, { areaId });
+    director.choose('retry');
+    expect(director.state.meets(JH_RETRY_APPLICATION.when)).toBe(false);
+    expect(director.state.meets(JH_RETRY_PRACTICE.when)).toBe(true);
+    director.begin(JH_ADMISSIONS.retryPractice, { areaId });
+    director.choose('conditions');
+    expect(director.state.meets(JH_RETRY_APPLICATION.when)).toBe(true);
+    const retryChoice = JH_RETRY_APPLICATION.choices![0];
+    const retryPreview = director.state.previewCheck(retryChoice.check!);
+    expect(retryPreview.contributions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: 'preparation', label: '二次募集のために見直した', points: expect.any(Number) }),
+    ]));
+    expect(retryPreview.probability).toBeGreaterThan(initial!.probability);
+    director.begin(JH_ADMISSIONS.retryApplication, { areaId });
+    const retry = director.choose('academic')?.check;
+    expect(retry).toMatchObject({ id: JH_CHECK_ID, attempt: 2, choiceId: 'academic', probability: retryPreview.probability });
+    expect(director.state.checkResult(JH_CHECK_ID, 1)).toEqual(initial);
+    expect(jhRevealedAdmission(director.state)).toEqual(initial);
+    expect(director.state.meets(JH_RETRY_EXAM.when)).toBe(true);
+    director.begin(JH_ADMISSIONS.retryExam, { areaId });
+    director.choose('outline');
+    expect(jhRevealedAdmission(director.state)).toEqual(retry);
+  });
+
+  it.each<[AbilityId, string]>([['study', 'academic'], ['creativity', 'technical'], ['fitness', 'applied']])(
+    'can favour %s preparation in %s without a fixed best course', (ability, strongest) => {
+      const state = new LifeState({ abilities: { [ability]: 6 } });
+      state.apply([{ kind: 'flag', flag: JH_GUIDE_READ_FLAG }]);
+      const ranked = JH_APPLICATION.choices!.map(choice => ({ id: choice.id, ...state.previewCheck(choice.check!) }))
+        .sort((a, b) => b.probability - a.probability);
+      expect(ranked[0].id).toBe(strongest);
+      expect(ranked[0].probability).toBeGreaterThan(ranked[1].probability);
+      expect(ranked[0].contributions).toContainEqual(expect.objectContaining({ kind: 'preparation', label: '学校案内を確認' }));
+    },
+  );
+
+  it.each(['skip', 'stuck'])('does not generate an admissions result for an old high-school save with %s', examChoice => {
+    const story = parseStorySave({
+      v: 2, phase: 'stage', stageIndex: 1, errandsDone: ['school'], bikeChoice: 'site-a',
+      stepsDone: ['story.hs.entrance'], stepElapsed: 0,
+      choices: { 'story.jh.career': 'academic', 'story.jh.exam': examChoice },
+    });
+    expect(story).toMatchObject({ stageIndex: 1, stepsDone: ['story.hs.entrance'] });
+    const life = LifeState.from(undefined, 'childhood');
+    expect(jhRevealedAdmission(life)).toBeUndefined();
+    expect(jhEnrolledCourse(life, story!.choices)).toBeUndefined();
+    expect(life.checkResult(JH_CHECK_ID)).toBeUndefined();
   });
 });

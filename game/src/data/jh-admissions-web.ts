@@ -1,8 +1,9 @@
 import type { WebPage } from '../phone/web/types';
-import { JH_COURSES, JH_COURSE_GUIDE_ADDRESS, jhCourseAddress, type JhCourse } from '../story/experience/jh-admissions';
+import { JH_APPLICATION_ADDRESS, JH_COURSES, JH_COURSE_GUIDE_ADDRESS, jhCourseAddress, type JhCourse } from '../story/experience/jh-admissions';
 
 const SCHOOL = '隣町高校';
 const GUIDE_LINK = { label: '3コースを比べる', href: JH_COURSE_GUIDE_ADDRESS };
+const APPLICATION_LINK = { label: '出願先を選ぶ', href: JH_APPLICATION_ADDRESS };
 const VOICES_ADDRESS = 'https://school-voices.example/tonarimachi';
 const VOICES_LINK = { label: '在校生の声を読む', href: VOICES_ADDRESS };
 
@@ -19,7 +20,7 @@ function coursePage(course: JhCourse): WebPage {
       `卒業後の進路例　${course.paths}`,
       `入試で見るところ　${course.examFocus}`,
     ],
-    links: [{ label: `${course.name}の在校生に聞く`, href: `${VOICES_ADDRESS}/${course.id}` }, GUIDE_LINK],
+    links: [{ label: `${course.name}の在校生に聞く`, href: `${VOICES_ADDRESS}/${course.id}` }, GUIDE_LINK, APPLICATION_LINK],
   };
 }
 
@@ -42,9 +43,16 @@ export const JH_ADMISSIONS_WEB_PAGES: WebPage[] = [
       '同じ校舎に3つのコースがあります。どのコースからも、大学・専門学校への進学や就職を目指せます。',
       ...JH_COURSES.map(course => `${course.name}　${course.summary} ${course.commute}`),
     ],
-    links: [...JH_COURSES.map(course => ({ label: `${course.name}の授業・部活・通学`, href: jhCourseAddress(course.id) })), VOICES_LINK],
+    links: [...JH_COURSES.map(course => ({ label: `${course.name}の授業・部活・通学`, href: jhCourseAddress(course.id) })), VOICES_LINK, APPLICATION_LINK],
   },
   ...JH_COURSES.map(coursePage),
+  {
+    address: JH_APPLICATION_ADDRESS, title: `${SCHOOL} 出願手続き`, site: SCHOOL,
+    summary: '学校案内を確かめたら、出願先を選べます。',
+    keywords: [], exactQueries: [],
+    paragraphs: ['準備ができたらスマホを閉じましょう。コースごとの合格見込みと、準備がどう影響するかを確かめてから出願先を選べます。'],
+    links: [GUIDE_LINK],
+  },
   {
     address: VOICES_ADDRESS, title: `${SCHOOL} 在校生の声`, site: 'まちの学校だより',
     summary: '3つのコースの在校生に、授業、部活と帰り道のことを聞きました。',
