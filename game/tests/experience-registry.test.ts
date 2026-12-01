@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { PlayerAssets } from '../src/state/assets';
+import { STORY_PLACES } from '../src/story/config';
 import { STORY_EVALUATION_EVENTS, STORY_EVENTS } from '../src/story/events';
 import { highSchoolEvaluationEvents, HS_REGISTRATION } from '../src/story/experience/hs-registration';
+import { jhAdmissionsRegistration } from '../src/story/experience/jh-registration';
+import { LATER_REGISTRATION } from '../src/story/experience/later-registration';
 import {
   activeExperiencePlacements, assertSavedStoryChoices, beginExperienceScene, experienceEventDefinitions, findExperienceScene,
   installExperiencePlacements, type ExperiencePlacement, type RegisteredExperienceScene,
 } from '../src/story/experience/registry';
+import { UNIV_EXPERIENCE } from '../src/story/experience/univ-registration';
+import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
 import { evaluateLife, type StoryEventDef } from '../src/story/score';
 import { buildWorld } from '../src/world';
 
@@ -55,6 +60,13 @@ describe('experience registry', () => {
     expect(() => assertSavedStoryChoices(STORY_EVALUATION_EVENTS, evaluation)).not.toThrow();
     const saved = { 'story.hs.study': 'book' };
     expect(evaluateLife(saved, 3_000, evaluation)).toEqual(evaluateLife(saved, 3_000, STORY_EVALUATION_EVENTS));
+  });
+
+  it('preserves legacy choice scores and memories in the combined evaluation catalog', () => {
+    const runtime = experienceEventDefinitions(STORY_EVALUATION_EVENTS, [
+      jhAdmissionsRegistration(STORY_PLACES), HS_REGISTRATION, UNIV_EXPERIENCE, WORK_REGISTRATION, LATER_REGISTRATION,
+    ]);
+    expect(() => assertSavedStoryChoices(STORY_EVALUATION_EVENTS, highSchoolEvaluationEvents(runtime))).not.toThrow();
   });
 
   it('checks the next step and LifeState for required and preparation actions', () => {

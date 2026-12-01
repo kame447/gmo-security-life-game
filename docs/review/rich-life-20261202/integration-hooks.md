@@ -20,8 +20,17 @@
 - スマホは本文・Webページ・トークを表示した結果を `experiencePhoneSignal` で拾う。選択肢を伴う場面は閉じたあとの探索に渡し、その時点でも同じステップと条件を確認する。添付を見る・返信を送るなど、表示だけで達成しない操作は担当の登録案で明示する。
 - 一時配置は `activeExperiencePlacements` で選び、ステップが変わるときに前の解除処理を呼んでから `installExperiencePlacements` を使う。既存のマップ定義から描画・当たり判定・操作対象を作り直す。専用レビュー入口は通常進行から該当ステップを開始できた後で有効にする。
 
+| 年代 | 通常進行で読み込む定義 |
+| --- | --- |
+| 中学 | `jhAdmissionsRegistration(STORY_PLACES)` の `steps` を旧進路・入試の区間に入れる。`firstCommute.steps` は高校入学の直前に入れ、コース確定のない旧セーブには既存の入学を使う。 |
+| 高校 | `HS_REGISTRATION` を同じ ID のステップと差し替える。進路の4段階は `nextHighSchoolCareerEvent(life)` が返したものだけ候補にし、進路が確定してから卒業する。店に `HS_REFERENCE_BOOK` と `HS_REFERENCE_OFFER`、スマホに `deliverHighSchoolChat` と `highSchoolChatScene` をつなぐ。 |
+| 高校卒業後 | `UNIV_EXPERIENCE` を登録し、`univStage(base, highSchoolRoute(life))` で場所と順序を選ぶ。`activeUnivExperienceEvent(id, route)` は開始時の文面と選択肢に使い、振り返りは静的定義を読む。会社比較は Web ページを表示した時点で `recordUnivWebVisit` に知らせる。フリー Wi-Fi は喫茶店の接客後の任意に登録する。 |
+| 社会人・中年と老後 | `WORK_REGISTRATION`・`LATER_REGISTRATION` の既存 ID を差し替える。後日対応の段階は時間の経過が伝わる日常や連絡の後に開く。年代をまたぐ影響は既存の分岐を保つ。 |
+
 ## 必須ステップの追加と旧セーブ
 
 各年代は追加するステップ ID と、追加位置の直後にあった既存チェックポイントを知らせる。統合時に `LegacyStepInsertion`（`stageId`・`beforeEventId`・`stepIds`）へまとめる。`STORY_STAGES` の登録前の配列を `legacyStages` として保持し、登録後の `stages`・挿入表とともに通常起動の `parseStorySave` に渡す。開始時は `newStoryState(EXPERIENCE_STEP_LAYOUT)` で同じ版を記録する。
 
 旧 v2 は保存された既存ステップを旧配列と照合し、通過したチェックポイントまでの追加分だけを完了扱いにする。例として旧入試を終えていれば受験票で止まらず、新版で出願・受取まで済ませた状態は受付から続く。履歴・判定・能力・持ち物は補完しない。旧中学の出願済み・未受験を旧入試へ戻す分岐と、新入試の不合格後の分岐は、登録時の既存 ID と条件で表現する。
+
+高校の文化祭の仕上げは `story.hs.photo` の直前。旧 `career` 完了を理由に再応募を追加することはない。高校卒業後は `UNIV_LEGACY_STEP_INSERTIONS` を使い、注文と就職相談の前置きを既存の接客と就職活動の完了位置に対応させる。社会人以降に新しい必須ステップはない。

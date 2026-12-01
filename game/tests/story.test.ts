@@ -8,6 +8,8 @@ import { Game } from '../src/session/game';
 import { STORY_ADVANCE_EVENT, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS, STORY_STAGES, type StoryErrand } from '../src/story/config';
 import { errandPrice, meetsCondition, StoryDirector } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
+import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
+import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
@@ -103,10 +105,9 @@ const eventCategories = new Map<string, 'daily' | 'security'>([
   [PROLOGUE_ERRAND_EVENT, 'daily'],
   ...STORY_EVENTS.map(event => [event.id, event.category] as const),
 ]);
-const securityEpisode = new Map([
-  ['story.work.account-frozen', 'story.work.account-sale'],
-  ['story.work.invoice-aftermath', 'story.work.invoice'],
-  ['story.later.refund-aftermath', 'story.later.refund-call'],
+const securityEpisode = new Map<string, string>([
+  ...Object.entries(INCIDENT_PARENT),
+  ...UNIV_RESPONSE_EPISODES.map(([incident, response]) => [response, incident] as const),
 ]);
 
 function eventRatioRow(route: string, era: string, events: ReadonlySet<string>) {
