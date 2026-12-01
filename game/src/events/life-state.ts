@@ -83,11 +83,12 @@ export class LifeState {
 
   apply(effects: readonly LifeEffect[] = []): LifeChange[] {
     const changes: LifeChange[] = [];
+    const { personality } = this.savedProfile ?? DEFAULT_LIFE_PROFILE;
     for (const e of effects) {
       if (e.kind === 'stat') this.stats.set(e.stat, this.stat(e.stat) + e.add);
       else if (e.kind === 'flag') this.flags.set(e.flag, e.value ?? true);
       else {
-        const change = this.progress.recordEffect(e);
+        const change = this.progress.recordEffect(e, personality);
         if (change) changes.push(change);
       }
     }

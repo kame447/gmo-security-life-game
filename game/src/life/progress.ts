@@ -1,5 +1,6 @@
 import { deterministicPercent, emptyRollSeed, isLifeRollSeed, previewLifeCheck, relationshipPoints, type LifeCheckInputs } from './checks';
 import { lifePerson } from './people';
+import { isPersonalityId, PERSONALITY_TUNING, personalityGrowthMultiplier, type PersonalityId } from './personality';
 import { LIFE_TUNING } from './tuning';
 import { ABILITY_LABELS, RELATIONSHIP_LABELS, type AbilityId, type LifeChange, type LifeCheckDef, type LifeCheckPreview,
   type LifeCheckResult, type LifeGrowthEffect, type PersonId, type RelationshipLevel, type RelationshipSnapshot,
@@ -45,7 +46,14 @@ function parseCheck(value: unknown): LifeCheckResult | undefined {
 function parseChange(value: unknown): LifeChange | undefined {
   if (!isRecord(value) || !isText(value.reason)) return;
   if (value.kind === 'ability' && isAbility(value.ability) && isIntegerIn(value.delta, 1, LIFE_TUNING.ability.maximum)) {
-    return { kind: 'ability', ability: value.ability, delta: value.delta, reason: value.reason };
+    const personality = value.personality;
+    const maximum = LIFE_TUNING.ability.maximum;
+    const validAdjustment = isRecord(personality) && isPersonalityId(personality.id) &&
+      isIntegerIn(personality.delta, -maximum, maximum) && personality.delta !== 0
+      ? { id: personality.id, delta: personality.delta }
+      : undefined;
+    return { kind: 'ability', ability: value.ability, delta: value.delta, reason: value.reason,
+      ...(validAdjustment ? { personality: validAdjustment } : {}) };
   }
   if (value.kind === 'relationship' && isLifeId(value.personId) && isLevel(value.previousLevel) && isLevel(value.level)) {
     const memory = parseMemory(value.memory);
@@ -100,18 +108,25 @@ export class LifeProgress {
       memories: saved?.memories.map(memory => ({ ...memory })) ?? [] };
   }
 
-  recordEffect(effect: LifeGrowthEffect): LifeChange | undefined {
-    const change = effect.kind === 'ability' ? this.increaseAbility(effect) : this.increaseRelationship(effect);
+  recordEffect(effect: LifeGrowthEffect, personality: PersonalityId): LifeChange | undefined {
+    const change = effect.kind === 'ability' ? this.increaseAbility(effect, personality) : this.increaseRelationship(effect);
     if (change) this.changes.push(change);
     return change ? structuredClone(change) : undefined;
   }
 
-  private increaseAbility(effect: Extract<LifeGrowthEffect, { kind: 'ability' }>): LifeChange | undefined {
+  private increaseAbility(effect: Extract<LifeGrowthEffect, { kind: 'ability' }>, personalityId: PersonalityId): LifeChange | undefined {
     const before = this.ability(effect.ability);
-    const after = Math.min(LIFE_TUNING.ability.maximum, before + LIFE_TUNING.growth[effect.gain]);
+    const baseGain = LIFE_TUNING.growth[effect.gain];
+    const bias = baseGain * (personalityGrowthMultiplier(personalityId, effect.ability) - 1);
+    // Round the distance from neutral symmetrically so +0.5 and -0.5 cancel.
+    const adjustment = Math.sign(bias) * Math.round(Math.abs(bias));
+    const maximum = LIFE_TUNING.ability.maximum;
+    const after = Math.min(maximum, before + baseGain + adjustment);
     if (after <= before) return;
+    const personalityDelta = after - Math.min(maximum, before + baseGain);
     this.abilities.set(effect.ability, after);
-    return { kind: 'ability', ability: effect.ability, delta: after - before, reason: effect.reason };
+    return { kind: 'ability', ability: effect.ability, delta: after - before, reason: effect.reason,
+      ...(personalityDelta ? { personality: { id: personalityId, delta: personalityDelta } } : {}) };
   }
 
   private increaseRelationship(effect: Extract<LifeGrowthEffect, { kind: 'relationship' }>): LifeChange | undefined {
@@ -159,7 +174,14 @@ export class LifeProgress {
 }
 
 export function lifeChangeText(change: LifeChange): string {
-  if (change.kind === 'ability') return `${ABILITY_LABELS[change.ability]} +${change.delta}（${change.reason}）`;
+  if (change.kind === 'ability') {
+    const reasons = [change.reason];
+    if (change.personality) {
+      const { id, delta } = change.personality;
+      reasons.push(`${PERSONALITY_TUNING.profiles[id].label} ${delta > 0 ? '+' : ''}${delta}`);
+    }
+    return `${ABILITY_LABELS[change.ability]} +${change.delta}（${reasons.join('・')}）`;
+  }
   const name = lifePerson(change.personId)?.name ?? '知り合い';
   if (change.previousLevel !== change.level) return `${name}との関係が「${RELATIONSHIP_LABELS[change.level]}」に（${change.reason}）`;
   return change.memory ? `${name}との思い出「${change.memory.label}」（${change.reason}）` : `${name}との関係が深まった（${change.reason}）`;
