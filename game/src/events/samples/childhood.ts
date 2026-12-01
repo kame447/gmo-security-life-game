@@ -18,12 +18,22 @@ export const CHILDHOOD_SAMPLE_EVENTS: readonly LifeEventDef[] = [
       {
         id: 'tag', label: '鬼ごっこ',
         result: ['待て待て〜！ たくさん走って、くたくたになった。', '友達ともっと仲良くなれた気がする。'],
-        effects: [{ kind: 'stat', stat: 'friendship', add: 1 }],
+        effects: [
+          { kind: 'stat', stat: 'friendship', add: 1 },
+          { kind: 'ability', ability: 'fitness', gain: 'small', reason: 'ハルと鬼ごっこ' },
+          { kind: 'relationship', personId: 'town.park.friend', gain: 'small',
+            memory: { id: 'park.tag', label: '公園で鬼ごっこ' }, reason: 'ハルと鬼ごっこ' },
+        ],
       },
       {
         id: 'sandbox', label: '砂場でお城作り',
         result: ['二人で大きなお城を作った。', '「明日も続きをしようね！」'],
-        effects: [{ kind: 'stat', stat: 'friendship', add: 1 }],
+        effects: [
+          { kind: 'stat', stat: 'friendship', add: 1 },
+          { kind: 'ability', ability: 'creativity', gain: 'small', reason: 'ハルと砂のお城作り' },
+          { kind: 'relationship', personId: 'town.park.friend', gain: 'small',
+            memory: { id: 'park.sandcastle', label: '砂場でお城作り' }, reason: 'ハルと砂のお城作り' },
+        ],
       },
       {
         id: 'go-home', label: '今日は帰る',
