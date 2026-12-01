@@ -82,6 +82,7 @@ export class LifeEventPanel {
     // Reuse the existing dialog box for the question; this also keeps the player still.
     this.game.dialog = { speaker: this.speaker, lines: [event.prompt ?? ''], index: 0 };
     this.list.setAttribute('aria-label', event.prompt ?? event.title);
+    this.notes.hidden = true;
     this.wallet.hidden = !event.showWallet;
     if (event.showWallet) this.wallet.textContent = `所持金 ${this.game.assets.moneyYen.toLocaleString('ja-JP')}円`;
     this.custom = this.renderChoiceContent?.(this.list, pending, id => this.choose(id)) === true;
@@ -99,6 +100,7 @@ export class LifeEventPanel {
     const checks = choices.flatMap(choice => choice.check ?? []);
     this.root.classList.toggle('has-check', Boolean(checks.length));
     if (checks.length) {
+      this.notes.hidden = false;
       const notices = [LIFE_CHECK_NOTICE];
       if (checks.some((check, i) => checks.slice(0, i).some(other => other.id === check.id && (other.attempt ?? 1) === (check.attempt ?? 1)))) {
         notices.push(LIFE_CHECK_SHARED_NOTICE);

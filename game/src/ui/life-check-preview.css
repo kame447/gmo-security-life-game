@@ -1,3 +1,4 @@
+#stage.life-choosing #minimap-button { visibility: hidden; }
 body:has(#stage.life-choosing #life-choice:is(.has-check, .has-custom-choice)) { touch-action: pan-y; }
 #life-choice.has-check, #life-choice.has-custom-choice {
   max-height: calc(100% - 136px);
@@ -9,6 +10,7 @@ body:has(#stage.life-choosing #life-choice:is(.has-check, .has-custom-choice)) {
 .life-check-notice { margin: 0; padding: 1px 6px; color: #f1e6cd; font-size: 12px; line-height: 1.45; }
 .life-check-notice + .life-check-notice { color: #d4cfc7; }
 .life-check-details { display: grid; gap: 4px; margin-top: 4px; }
+#life-choice.has-check .life-choice-option[aria-current="true"]::before { top: 12px; transform: none; }
 .life-check-total { color: #ffe08a; font-size: 15px; font-variant-numeric: tabular-nums; }
 .life-check-breakdown { display: grid; gap: 2px; font-size: 12px; color: #f1e6cd; }
 .life-check-breakdown > span { display: flex; justify-content: space-between; gap: 10px; }
