@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "stats": { "friendship": 3, "broken": "oops" },
+  "flags": { "prepared": true, "broken": 2 },
+  "history": [null, { "eventId": 42 }, { "eventId": "old.park", "choiceId": "play" }],
+  "progress": {
+    "rollSeed": -1,
+    "abilities": { "study": 72, "fitness": -4, "living": 1.5, "creativity": 3, "invented": 19 },
+    "relationships": {
+      "school.junior-high.classmate": {
+        "points": 92,
+        "memories": [
+          { "id": "study-together", "label": "アオイと勉強会" },
+          { "id": "study-together", "label": "重複" },
+          { "id": "", "label": "無効" }
+        ]
+      },
+      "family.mother": { "points": "wrong", "memories": false }
+    },
+    "checks": [
+      null,
+      { "id": "admission", "attempt": 1, "probability": 45, "threshold": 60, "succeeded": false, "routeId": "general" },
+      { "id": "admission", "attempt": 1, "probability": 45, "threshold": 32, "succeeded": true, "routeId": "creative" },
+      { "id": "wrong", "attempt": 1, "probability": 45, "threshold": 60, "succeeded": true, "routeId": "creative" }
+    ],
+    "changes": [null, { "kind": "ability", "ability": "study", "delta": 3, "reason": "アオイと勉強会" }]
+  }
+}
