@@ -31,7 +31,7 @@ export const UNIV_CARD_PHISHING: ExperienceScene = {
         score: { judgment: 'normal' },
       },
       {
-        id: 'official', label: 'いつもの会員画面で利用状況を確かめる',
+        id: 'official', label: '会員画面やカード裏面の窓口で確かめる',
         result: [
           '会員画面には利用制限がなく、窓口からも本人確認は不要だと聞けた。',
           '差出人の名前やボタンの表示は同じでも、実際の行き先はいつもの入口と違っていた。',
@@ -112,6 +112,29 @@ export const UNIV_SHARED_PC_AFTERMATH = event({
       result: ['ハルが教えてくれた投稿を消し、設定でログイン中の端末を確かめてログアウトした。'],
       score: { response: true, damage: true },
       memory: '共用パソコンから勝手に投稿されたが、すぐ消して全端末をログアウトさせた。',
+    },
+  ],
+});
+
+export const UNIV_PC_INFECTED = event({
+  id: UNIV_SECURITY.pcInfected, title: '開けなくなったファイル', speaker: '自分',
+  intro: [
+    '翌日、パソコンで作業の資料を開けなくなった。画面には「復元には5万円」と出ている。',
+    '昨日の資料は共有の保存先にもある。使っている端末について、情報窓口に相談できる。',
+  ],
+  prompt: '開けない資料について、どうする？',
+  choices: [
+    {
+      id: 'pay', label: '今のファイルを戻すため、表示された支払いを進める',
+      result: ['払ったが、ファイルは戻らなかった。'],
+      score: { response: false, moneyYen: -50_000 },
+      memory: 'ウイルスに「払えば戻す」と言われて払ったが、何も戻らなかった。',
+    },
+    {
+      id: 'ask', label: '情報窓口に相談し、昨日の資料を確認する',
+      result: ['窓口に端末の状況を伝え、別の端末で昨日の資料を取り出せた。端末の初期化と、保存していたパスワードの変更を進めた。'],
+      score: { response: true, growth: 1 },
+      memory: 'ウイルスに感染したパソコンは、大学の窓口に相談して立て直した。',
     },
   ],
 });

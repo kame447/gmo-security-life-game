@@ -1,7 +1,8 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
+import { renderWeb } from '../../ui/phone-web';
 import { UNIV_SECURITY } from './univ-security';
 
-const createText = (tag: 'p' | 'strong' | 'code', text: string): HTMLElement => {
+const createText = (tag: 'p' | 'strong', text: string): HTMLElement => {
   const node = document.createElement(tag);
   node.textContent = text;
   return node;
@@ -80,34 +81,47 @@ export const UNIV_CAFE_WEB_PAGES = [
 
 function renderWifi(container: HTMLElement, choose: (choiceId: string) => void): void {
   const note = liveText('店内の案内や接続先を確かめられます。');
-  const status = liveText('Wi-Fi：未接続');
   const networkList = document.createElement('div');
   networkList.setAttribute('role', 'group');
   networkList.setAttribute('aria-label', 'Wi-Fiを選ぶ');
-  const web = document.createElement('div');
-  web.setAttribute('role', 'group');
-  web.setAttribute('aria-label', 'ウェブの接続先');
-
-  const networkButtons = networkOptions.map(network => action(network.name, () => {
-    status.textContent = `Wi-Fi：${network.name} に接続`;
-    for (const button of networkButtons) button.setAttribute('aria-pressed', String(button.textContent === network.name));
-    web.replaceChildren(action('接続先のウェブ案内を開く', () => {
-      web.replaceChildren(
-        createText('strong', network.name === UNIV_CAFE_NETWORK ? '喫茶店のご案内' : '残高照会'),
-        createText('code', network.address),
-      );
-      if (network.name !== UNIV_CAFE_NETWORK) web.append(action('表示された残高照会を使う', () => choose('login')));
-      (web.querySelector('button') ?? networkButtons[networkOptions.indexOf(network)]).focus();
-    }));
-    web.querySelector('button')?.focus();
-  }));
-  for (const button of networkButtons) button.setAttribute('aria-pressed', 'false');
-  networkList.append(...networkButtons);
-
   const readSign = action('店内の掲示を見る', () => { note.textContent = `店内の掲示「お客さま用Wi-Fi：${UNIV_CAFE_NETWORK}」`; });
   const ask = action('マスターに接続名を聞く', () => { note.textContent = `マスター「店のは ${UNIV_CAFE_NETWORK}。つなぐと、うちのお知らせが開くよ」`; });
   const mobile = action('Wi-Fiを切り、いつもの銀行アプリを開く', () => choose('mobile'));
-  container.replaceChildren(readSign, ask, note, status, networkList, web, mobile);
+  const back = action('接続先を選び直す', () => {
+    showNetworks();
+    networkList.querySelector('button')?.focus();
+  });
+
+  function showNetworks(): void {
+    container.replaceChildren(readSign, ask, note, networkList, mobile);
+  }
+
+  function openPreview(index: number, status: HTMLElement): void {
+    const page = UNIV_CAFE_WEB_PAGES[index];
+    const preview = renderWeb({ kind: 'page', address: page.address, page }, {
+      search() {}, lucky() {}, open() {},
+    });
+    const disclosure = preview.querySelector<HTMLButtonElement>('.phone-web-address');
+    const address = preview.querySelector<HTMLElement>('.phone-web-address-details');
+    if (disclosure && address) {
+      address.id = 'univ-wifi-web-address';
+      disclosure.setAttribute('aria-controls', address.id);
+    }
+    const follow = networkOptions[index].name !== UNIV_CAFE_NETWORK ?
+      [action('表示された残高照会を使う', () => choose('login'))] : [];
+    container.replaceChildren(status, preview, ...follow, back, mobile);
+    disclosure?.focus();
+  }
+
+  for (const [index, network] of networkOptions.entries()) {
+    networkList.append(action(network.name, () => {
+      const status = liveText(`Wi-Fi：${network.name} に接続`);
+      const open = action('接続先のウェブ案内を開く', () => openPreview(index, status));
+      container.replaceChildren(status, open, back, mobile);
+      open.focus();
+    }));
+  }
+  showNetworks();
 }
 
 export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {

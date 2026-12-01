@@ -16,7 +16,7 @@ import {
   univFinalProject, univSeniorGreeting,
 } from './univ-daily';
 import {
-  UNIV_CARD_FRAUD, UNIV_CARD_OFFICIAL_TRIGGER, UNIV_CARD_PHISHING, UNIV_SECURITY, UNIV_SHARED_PC,
+  UNIV_CARD_FRAUD, UNIV_CARD_OFFICIAL_TRIGGER, UNIV_CARD_PHISHING, UNIV_PC_INFECTED, UNIV_SECURITY, UNIV_SHARED_PC,
   UNIV_SHARED_PC_AFTERMATH, UNIV_WIFI,
 } from './univ-security';
 
@@ -32,7 +32,8 @@ const campus: StoryPlace = { name: '隣町の大学・交流室', facilityId: 'u
 const office: StoryPlace = { name: '隣町の職場', facilityId: 'office', areaIds: ['office-interior'] };
 const cafe: StoryPlace = { name: '隣町の喫茶店', facilityId: 'neighbor-shop-cafe', areaIds: [UNIV_CAFE_AREA] };
 const home: StoryPlace = { name: '実家', facilityId: 'home-family', areaIds: ['home-family-interior'] };
-const cameraReady = 'univ.shared-pc.terminal';
+const bookstore: StoryPlace = { name: '隣町の本屋', facilityId: 'neighbor-shop-bookstore', areaIds: ['neighbor-shop-bookstore-interior'] };
+const sharedComputerKey = 'univ.shared-pc.terminal';
 
 const here = (eventId: string, place: StoryPlace): StoryStep => ({ eventId, trigger: { kind: 'place', place } });
 const next = (eventId: string, when?: StoryStep['when']): StoryStep =>
@@ -65,7 +66,7 @@ const wifiScene: ExperienceScene = {
   event: UNIV_WIFI, trigger: { type: 'interact', areaIds: [UNIV_CAFE_AREA], eventKey: 'shopping.cafe.menu-board' },
 };
 const pcScene: ExperienceScene = {
-  event: UNIV_SHARED_PC, trigger: { type: 'interact', areaIds: [...campus.areaIds, ...office.areaIds], eventKey: cameraReady },
+  event: UNIV_SHARED_PC, trigger: { type: 'interact', areaIds: [...campus.areaIds, ...office.areaIds], eventKey: sharedComputerKey },
 };
 
 const routeEvents = (route: PostSchoolRoute): StoryEventDef[] => [
@@ -114,8 +115,16 @@ export function activeUnivExperienceEvent(id: string, route: PostSchoolRoute): S
   return variants[route].get(id);
 }
 
+const insertedSteps = new Set<string>([UNIV_DAILY.cafeOrder, UNIV_CAREER.briefing, UNIV_CAREER.review, UNIV_CAREER.retry, UNIV_CAREER.alternative]);
+
+/** New prerequisites use the existing completion marker on resume. */
+export const UNIV_LEGACY_PREREQUISITES = {
+  [UNIV_DAILY.partTime]: [UNIV_DAILY.cafeOrder],
+  [UNIV_CAREER.apply]: [UNIV_CAREER.briefing],
+} as const;
+
 /** Preserve the legacy stage position while selecting the places and visible name for the active route. */
-export function univStage(base: StoryStage, route: PostSchoolRoute, stepsDone: readonly string[] = []): StoryStage {
+export function univStage(base: StoryStage, route: PostSchoolRoute): StoryStage {
   if (base.id !== stageId) return base;
   const descriptions = {
     university: { name: '大学生', intro: '大学での生活が始まった。', ending: '大学を卒業した。次は働く場所で毎日を過ごす。' },
@@ -123,20 +132,24 @@ export function univStage(base: StoryStage, route: PostSchoolRoute, stepsDone: r
     employment: { name: '新社会人', intro: '働き始めた。先輩に教わりながら、一つずつ仕事を覚えよう。', ending: 'いくつか仕事を任されるようになった。次の担当先でもこれまでの経験を使えそうだ。' },
   }[route];
   const replacement = new Map(Object.values(univRequired).map(step => [step.eventId, step]));
-  const completed = new Set(stepsDone);
-  const steps = base.steps.filter(step => step.eventId !== UNIV_SECURITY.wifi).flatMap(step => {
+  const steps = base.steps.filter(step => step.eventId !== UNIV_SECURITY.wifi && !insertedSteps.has(step.eventId)).flatMap(step => {
     switch (step.eventId) {
       case UNIV_DAILY.entrance:
-        return [route === 'employment' ? here(step.eventId, office) : univRequired.firstMeeting];
+        if (route === 'employment') return [here(step.eventId, office)];
+        if (route === 'vocational') return [{
+          ...univRequired.firstMeeting,
+          notice: { from: '実習の先生', fromAddress: 'class@tonarimachi-practice.example',
+            subject: '最初の実習のお知らせ', body: '最初の実習は隣町大学の交流室を借りて行います。町を初めて訪ねる人向けの案内を一緒に作ります。' },
+        }];
+        return [{ ...step, trigger: univRequired.firstMeeting.trigger }];
       case UNIV_SECURITY.sharedPc:
         return [route === 'employment' ? here(step.eventId, office) : univRequired.sharedPc];
       case UNIV_DAILY.partTime:
-        return completed.has(step.eventId) ? [univRequired.partTime] : [univRequired.order, univRequired.partTime];
+        return [univRequired.order, univRequired.partTime];
       case UNIV_CAREER.apply:
-        return completed.has(step.eventId) && !completed.has(UNIV_CAREER.briefing) ? [univRequired.apply] :
-          [univRequired.briefing, univRequired.apply, univRequired.review, univRequired.retry, univRequired.alternative];
+        return [univRequired.briefing, univRequired.apply, univRequired.review, univRequired.retry, univRequired.alternative];
       case UNIV_DAILY.thesis:
-        return [route === 'employment' ? here(step.eventId, office) : step];
+        return [here(step.eventId, route === 'employment' ? office : bookstore)];
       case UNIV_SECURITY.pcInfected:
       case UNIV_SECURITY.captcha:
       case 'story.univ.secret-question':
@@ -146,16 +159,16 @@ export function univStage(base: StoryStage, route: PostSchoolRoute, stepsDone: r
     }
   });
   return {
-    ...base, ...descriptions, intro: [descriptions.intro], steps,
+    ...base, name: descriptions.name, intro: [descriptions.intro], steps,
     unlocked: ['この時期の用事を終えた。自宅のベッドで次に進める。'],
     milestone: [descriptions.ending],
   };
 }
 
-const comparedAt = [UNIV_CAREER.briefing, UNIV_CAREER.apply, UNIV_CAREER.review, UNIV_CAREER.retry];
+const comparedAt: readonly string[] = [UNIV_CAREER.briefing, UNIV_CAREER.apply, UNIV_CAREER.review, UNIV_CAREER.retry];
 
 export function recordUnivWebVisit(address: string, position: ExperiencePosition, life: Pick<LifeState, 'flag' | 'apply'>): boolean {
-  if (position.stageId !== stageId || !position.stepId || !comparedAt.includes(position.stepId as typeof comparedAt[number])) return false;
+  if (position.stageId !== stageId || !position.stepId || !comparedAt.includes(position.stepId)) return false;
   const visit = UNIV_CAREER_WEB_VISITS.find(page => page.address === address);
   if (!visit || life.flag(visit.flag)) return false;
   life.apply([{ kind: 'flag', flag: visit.flag }]);
@@ -170,11 +183,24 @@ export const UNIV_RESPONSE_EPISODES = [
   [UNIV_SECURITY.phishing, UNIV_SECURITY.cardFraud],
 ] as const;
 
+export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
+  [UNIV_DAILY.living]: '実家で、母と住む場所や費用を相談しよう',
+  [UNIV_DAILY.cafeOrder]: '隣町の喫茶店で、アオイの注文を聞こう',
+  [UNIV_DAILY.partTime]: 'アオイの席に紅茶を届けよう',
+  [UNIV_SECURITY.sharedPc]: '共用のパソコンを操作して、次の人に席を譲ろう',
+  [UNIV_SECURITY.phishing]: 'スマホでカード会社のメールを開こう',
+  [UNIV_CAREER.briefing]: '隣町大学の交流室で、進路の先輩に声をかけよう',
+  [UNIV_CAREER.apply]: 'スマホのウェブで「隣町 就職」を検索。準備ができたら交流室の応募受付へ',
+  [UNIV_CAREER.review]: '進路の先輩に、次の募集のことを聞こう',
+  [UNIV_CAREER.retry]: '進路の先輩から次回の募集案内を受け取ろう',
+  [UNIV_CAREER.alternative]: '進路の先輩と次に働く場所を決めよう',
+};
+
 export const UNIV_EXPERIENCE: ExperienceRegistration = {
   events: [
     ...registeredRouteEvents(), UNIV_LIVING.event, UNIV_CAFE_ORDER.event,
     UNIV_CAREER_NOTES.event, UNIV_CAREER_CONSULTATION.event, UNIV_CAREER_REHEARSAL.event, UNIV_CAREER_RETRY.event,
-    UNIV_CARD_PHISHING.event, UNIV_CARD_FRAUD, UNIV_SHARED_PC, UNIV_SHARED_PC_AFTERMATH, UNIV_WIFI,
+    UNIV_CARD_PHISHING.event, UNIV_CARD_FRAUD, UNIV_SHARED_PC, UNIV_SHARED_PC_AFTERMATH, UNIV_PC_INFECTED, UNIV_WIFI,
   ],
   steps: Object.values(univRequired),
   scenes: [
@@ -229,10 +255,10 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
     ...[campus.areaIds[0], office.areaIds[0]].map(areaId => ({
       at: at(UNIV_SECURITY.sharedPc), areaId,
       interaction: {
-        id: cameraReady, kind: 'object' as const, name: '共用のパソコン', x: 8, y: 12, solid: true,
-        eventKey: cameraReady, lines: ['共用のパソコン。'],
+        id: sharedComputerKey, kind: 'object' as const, name: '共用のパソコン', x: 8, y: 12, solid: true,
+        eventKey: sharedComputerKey, lines: ['共用のパソコン。'],
       },
-      object: { id: cameraReady, kind: 'desk', x: 8, y: 12, w: 1, h: 1, solid: true },
+      object: { id: sharedComputerKey, kind: 'desk', x: 8, y: 12, w: 1, h: 1, solid: true },
     })),
   ],
 };

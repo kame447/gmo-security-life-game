@@ -8,11 +8,12 @@ import { MailModel } from '../src/phone/mail/model';
 import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_STAGES } from '../src/story/config';
+import { meetsCondition } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene, type ExperiencePosition } from '../src/story/experience/registry';
 import { UNIV_CAREER, UNIV_COMPARISON_EFFECT, nextUnivCareerEvent } from '../src/story/experience/univ-career';
 import { UNIV_DAILY } from '../src/story/experience/univ-daily';
-import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, UNIV_RESPONSE_EPISODES, univStage } from '../src/story/experience/univ-registration';
+import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, UNIV_LEGACY_PREREQUISITES, UNIV_RESPONSE_EPISODES, univStage } from '../src/story/experience/univ-registration';
 import { UNIV_SECURITY } from '../src/story/experience/univ-security';
 import { evaluateLife } from '../src/story/score';
 
@@ -40,16 +41,18 @@ describe('post-school experience', () => {
   it('uses the existing Web search and gives each business its own work, schedule and orientation page', () => {
     const web = new WebModel({ pages: [...UNIV_EXPERIENCE.webPages!] });
     expect(web.search(UNIV_RECRUITMENT_QUERY)).toBe(true);
-    expect(web.view.kind).toBe('results');
-    if (web.view.kind !== 'results') throw new Error('Expected search results');
-    expect(web.view.results.map(page => page.address)).toEqual(expect.arrayContaining(UNIV_JOBS.map(job => job.address)));
+    const results = web.view;
+    if (results.kind !== 'results') throw new Error('Expected search results');
+    expect(results.results.map(page => page.address)).toEqual(expect.arrayContaining(UNIV_JOBS.map(job => job.address)));
     for (const job of UNIV_JOBS) {
       web.open(job.address);
-      if (web.view.kind !== 'page' || !web.view.page) throw new Error('Expected a business page');
-      expect(web.view.page.paragraphs.join(' ')).toContain(job.schedule);
-      web.open(web.view.page.links[0].href);
-      if (web.view.kind !== 'page' || !web.view.page) throw new Error('Expected an orientation page');
-      expect(web.view.page.paragraphs).toContain(job.training);
+      const company = web.view;
+      if (company.kind !== 'page' || !company.page) throw new Error('Expected a business page');
+      expect(company.page.paragraphs.join(' ')).toContain(job.schedule);
+      web.open(company.page.links[0].href);
+      const orientation = web.view;
+      if (orientation.kind !== 'page' || !orientation.page) throw new Error('Expected an orientation page');
+      expect(orientation.page.paragraphs).toContain(job.training);
       expect(web.back()).toBe(true);
       expect(web.back()).toBe(true);
     }
@@ -156,6 +159,8 @@ describe('post-school experience', () => {
     const work = univStage(baseStage, 'employment');
     expect([campus, vocational, work].map(stage => stage.id)).toEqual(['university', 'university', 'university']);
     expect([campus.name, vocational.name, work.name]).toEqual(['大学生', '専門学校生', '新社会人']);
+    expect(univStage(campus, 'university').steps).toEqual(campus.steps);
+    expect(univStage(campus, 'employment').steps).toEqual(work.steps);
     const originalIds = new Set(baseStage.steps.map(step => step.eventId));
     expect(campus.steps.filter(step => originalIds.has(step.eventId)).map(step => step.eventId))
       .toEqual(baseStage.steps.map(step => step.eventId).filter(id => id !== UNIV_SECURITY.wifi));
@@ -163,10 +168,10 @@ describe('post-school experience', () => {
     expect(activeUnivExperienceEvent(UNIV_DAILY.entrance, 'employment')?.choices?.every(choice => choice.score?.moneyYen === 180_000)).toBe(true);
     expect(activeUnivExperienceEvent(UNIV_DAILY.entrance, 'vocational')?.title).toContain('実習');
     expect(activeUnivExperienceEvent(UNIV_CAREER.apply, 'employment')?.choices?.some(choice => choice.id === 'stay' && !choice.check)).toBe(true);
-    expect(univStage(baseStage, 'university', [UNIV_DAILY.partTime, UNIV_CAREER.apply]).steps.map(step => step.eventId))
-      .not.toContain(UNIV_DAILY.cafeOrder);
-    expect(univStage(baseStage, 'university', [UNIV_DAILY.partTime, UNIV_CAREER.apply]).steps.map(step => step.eventId))
-      .not.toContain(UNIV_CAREER.briefing);
+    const registeredSteps = campus.steps.map(step => step.eventId);
+    for (const [after, [before]] of Object.entries(UNIV_LEGACY_PREREQUISITES)) {
+      expect(registeredSteps[registeredSteps.indexOf(after) - 1]).toBe(before);
+    }
   });
 
   it('preserves response branches and makes café Wi-Fi an optional experience', () => {
@@ -179,6 +184,51 @@ describe('post-school experience', () => {
     expect(wifi.mode).toBe('preparation');
     expect(wifi.at.when).toEqual([{ kind: 'experienced', eventId: UNIV_DAILY.partTime }]);
     expect(stage.steps.every(step => step.eventId !== UNIV_SECURITY.wifi)).toBe(true);
+  });
+
+  it.each([
+    { name: 'safe', atRisk: false, scenes: [7, 3], episodes: [5, 3] },
+    { name: 'multiple incidents with three daily activities', atRisk: true, scenes: [10, 8], episodes: [8, 5] },
+  ])('counts the played $name route and preserves each response in history', ({ atRisk, scenes, episodes }) => {
+    const seed = Array.from({ length: 100 }, (_, i) => i).find(i => deterministicPercent(i, UNIV_CAREER.check) < 45)!;
+    const life = new LifeState({ rollSeed: seed });
+    const director = new LifeEventDirector(defs, life);
+    const selected: Record<string, string> = atRisk ?
+      { 'story.hs.sns-profile': 'all', 'story.hs.trip-photo': 'leave' } : {};
+    const action: Record<string, string> = {
+      [UNIV_DAILY.living]: 'home', [UNIV_DAILY.entrance]: 'circle', [UNIV_DAILY.cafeOrder]: 'tea',
+      [UNIV_DAILY.partTime]: 'few', [UNIV_DAILY.thesis]: 'deep',
+      [UNIV_SECURITY.sharedPc]: atRisk ? 'leave' : 'logout', [UNIV_SECURITY.sharedPcAftermath]: 'fix',
+      [UNIV_SECURITY.captcha]: atRisk ? 'follow' : 'close', [UNIV_SECURITY.pcInfected]: 'ask',
+      [UNIV_SECURITY.phishing]: atRisk ? 'link' : 'official', [UNIV_SECURITY.cardFraud]: 'call',
+      'story.univ.footprint': 'delete', 'story.univ.secret-question': 'recover',
+      [UNIV_CAREER.apply]: 'apply-it',
+    };
+    for (const step of univStage(baseStage, 'university').steps) {
+      const event = defs.find(item => item.id === step.eventId)!;
+      if ((step.when && !meetsCondition(step.when, selected)) || !life.meets(event.when)) continue;
+      if (event.choices?.length) {
+        const choice = action[event.id];
+        select(director, event.id, choice);
+        selected[event.id] = choice;
+      } else {
+        expect(director.begin(event.id, { areaId })).toBeTruthy();
+      }
+      if (atRisk && event.id === UNIV_CAREER.briefing) {
+        select(director, 'story.optional.univ.question', 'compare');
+        select(director, 'story.optional.univ.project', 'coordinate');
+        select(director, 'story.optional.univ.circle', 'welcome');
+      }
+    }
+    const played = life.history.flatMap(({ eventId }) => {
+      const found = defs.find(event => event.id === eventId);
+      return found ? [found] : [];
+    });
+    const daily = played.filter(event => event.category === 'daily').length;
+    const security = played.filter(event => event.category === 'security').length;
+    expect([daily, security]).toEqual(scenes);
+    const relatedResponses = UNIV_RESPONSE_EPISODES.filter(([trigger, response]) => life.experienced(trigger) && life.experienced(response)).length;
+    expect([daily - 2, security - relatedResponses]).toEqual(episodes);
   });
 
   it('re-evaluates every legacy choice with the original exact score and memories', () => {
