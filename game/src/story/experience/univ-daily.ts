@@ -228,8 +228,3 @@ export function univFinalProject(route: PostSchoolRoute): StoryEventDef {
     ],
   });
 }
-
-export function univSeniorGreeting(route: PostSchoolRoute): string {
-  return route === 'employment' ? '今日は、働き始めた人向けの合同説明会もあるよ。' : '専攻が違っても、同じ会場で仕事の話を聞けるよ。';
-}
-

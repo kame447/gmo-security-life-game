@@ -13,7 +13,7 @@ import {
 import { UNIV_CAFE_WEB_PAGES } from './univ-controls';
 import {
   UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY, UNIV_CAFE_ORDER, UNIV_DAILY, UNIV_LIVING, univCafeShift, univEntrance,
-  univFinalProject, univSeniorGreeting,
+  univFinalProject,
 } from './univ-daily';
 import {
   UNIV_CARD_FRAUD, UNIV_CARD_OFFICIAL_TRIGGER, UNIV_CARD_PHISHING, UNIV_PC_INFECTED, UNIV_SECURITY, UNIV_SHARED_PC,
@@ -118,10 +118,10 @@ export function activeUnivExperienceEvent(id: string, route: PostSchoolRoute): S
 const insertedSteps = new Set<string>([UNIV_DAILY.cafeOrder, UNIV_CAREER.briefing, UNIV_CAREER.review, UNIV_CAREER.retry, UNIV_CAREER.alternative]);
 
 /** New prerequisites use the existing completion marker on resume. */
-export const UNIV_LEGACY_PREREQUISITES = {
-  [UNIV_DAILY.partTime]: [UNIV_DAILY.cafeOrder],
-  [UNIV_CAREER.apply]: [UNIV_CAREER.briefing],
-} as const;
+export const UNIV_LEGACY_STEP_INSERTIONS = [
+  { stageId, beforeEventId: UNIV_DAILY.partTime, stepIds: [UNIV_DAILY.cafeOrder] },
+  { stageId, beforeEventId: UNIV_CAREER.apply, stepIds: [UNIV_CAREER.briefing] },
+] as const;
 
 /** Preserve the legacy stage position while selecting the places and visible name for the active route. */
 export function univStage(base: StoryStage, route: PostSchoolRoute): StoryStage {
@@ -224,7 +224,7 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
       interaction: {
         id: UNIV_CAREER_VENUE.eventKey, kind: 'npc', sprite: 'friend', name: UNIV_CAREER_VENUE.name,
         x: 15, y: 12, facing: 'down', solid: true, eventKey: UNIV_CAREER_VENUE.eventKey,
-        lines: [univSeniorGreeting('university')],
+        lines: ['専攻や仕事が違っても、同じ会場で仕事の話を聞けるよ。'],
       },
     },
     {

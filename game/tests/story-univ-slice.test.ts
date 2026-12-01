@@ -13,7 +13,7 @@ import { STORY_EVENTS } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene, type ExperiencePosition } from '../src/story/experience/registry';
 import { UNIV_CAREER, UNIV_COMPARISON_EFFECT, nextUnivCareerEvent } from '../src/story/experience/univ-career';
 import { UNIV_DAILY } from '../src/story/experience/univ-daily';
-import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, UNIV_LEGACY_PREREQUISITES, UNIV_RESPONSE_EPISODES, univStage } from '../src/story/experience/univ-registration';
+import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, UNIV_RESPONSE_EPISODES, univStage } from '../src/story/experience/univ-registration';
 import { UNIV_SECURITY } from '../src/story/experience/univ-security';
 import { evaluateLife } from '../src/story/score';
 
@@ -169,8 +169,9 @@ describe('post-school experience', () => {
     expect(activeUnivExperienceEvent(UNIV_DAILY.entrance, 'vocational')?.title).toContain('実習');
     expect(activeUnivExperienceEvent(UNIV_CAREER.apply, 'employment')?.choices?.some(choice => choice.id === 'stay' && !choice.check)).toBe(true);
     const registeredSteps = campus.steps.map(step => step.eventId);
-    for (const [after, [before]] of Object.entries(UNIV_LEGACY_PREREQUISITES)) {
-      expect(registeredSteps[registeredSteps.indexOf(after) - 1]).toBe(before);
+    for (const { beforeEventId, stepIds } of UNIV_LEGACY_STEP_INSERTIONS) {
+      const index = registeredSteps.indexOf(beforeEventId);
+      expect(registeredSteps.slice(index - stepIds.length, index)).toEqual(stepIds);
     }
   });
 
