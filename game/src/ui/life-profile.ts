@@ -16,12 +16,16 @@ export class LifeProfilePanel implements ModalPanel {
   private readonly content = element('div');
   private readonly closeButton = element('button', '閉じる');
 
-  constructor(parent: HTMLElement, menu: HTMLElement, private readonly state: LifeState, private readonly onClose: () => void) {
+  constructor(parent: HTMLElement, location: HTMLElement, private readonly state: LifeState, private readonly onClose: () => void) {
     this.button.id = 'btn-life-profile';
     this.button.className = 'panel';
     this.button.type = 'button';
     this.button.setAttribute('aria-label', '能力と人間関係');
-    menu.append(this.button);
+    this.button.dataset.modalTrigger = 'true';
+    const status = element('div');
+    status.className = 'life-profile-status';
+    location.before(status);
+    status.append(location, this.button);
 
     this.root.id = 'life-profile';
     this.root.hidden = true;
