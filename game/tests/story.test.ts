@@ -10,6 +10,7 @@ import { STORY_ADVANCE_EVENT, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_
 import { errandPrice, meetsCondition, StoryDirector } from '../src/story/director';
 import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
@@ -117,7 +118,7 @@ const securityEpisode = new Map<string, string>([
   ...UNIV_RESPONSE_EPISODES.map(([incident, response]) => [response, incident] as const),
 ]);
 const dailyEpisode = new Map<string, string>([[UNIV_FATHER.notebook, UNIV_FATHER.firstDay]]);
-const sampledDailyExperiences = new Set<string>([UNIV_FATHER.notebook, UNIV_FATHER.firstDay]);
+const sampledDailyExperiences = new Set<string>([HS_FATHER_FESTIVAL_ID, HS_FATHER_CAREER_ID, UNIV_FATHER.notebook, UNIV_FATHER.firstDay]);
 
 function eventRatioRow(route: string, era: string, events: ReadonlySet<string>) {
   let daily = 0;
@@ -216,6 +217,8 @@ describe('story flow', () => {
     uninstall?.();
     expect(t.story.phase, `${t.story.currentStep?.eventId ?? t.story.stage.id}: ${[...passed].join(', ')}`).toBe('finished');
     expect(seen.get('junior-high')).toContain('story.jh.admissions.ticket');
+    expect(seen.get('high-school')).toContain(HS_FATHER_FESTIVAL_ID);
+    expect(seen.get('high-school')).toContain(HS_FATHER_CAREER_ID);
     expect(seen.get('university')).toContain(UNIV_FATHER.firstDay);
     expect(seen.get('work')).toContain('story.work.usb');
     expect(seen.get('later')).toContain('story.later.reunion');

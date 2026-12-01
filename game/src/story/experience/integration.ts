@@ -4,6 +4,7 @@ import type { StorySave, StorySaveLayout } from '../state';
 import { JH_COURSES, jhEnrollmentFlag } from './jh-admissions';
 import { jhAdmissionsRegistration } from './jh-registration';
 import { HS_CAREER_RECOVERY, nextHighSchoolCareerEvent } from './hs-career';
+import { HS_FATHER_REGISTRATION } from './hs-father';
 import { HS_REGISTRATION, HS_STEP_INSERTIONS } from './hs-registration';
 import { UNIV_CAREER, nextUnivCareerEvent } from './univ-career';
 import { UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, univStage } from './univ-registration';
@@ -25,7 +26,7 @@ function replaceSteps(base: readonly StoryStep[], registration: ExperienceRegist
 export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: StoryPlace }, legacyStages: readonly StoryStage[]) {
   const junior = jhAdmissionsRegistration(places);
   const registrations: readonly ExperienceRegistration[] = [
-    junior, HS_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION, LATER_REGISTRATION,
+    junior, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION, LATER_REGISTRATION,
   ];
   const seniorSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
   const stages = legacyStages.map(stage => {
