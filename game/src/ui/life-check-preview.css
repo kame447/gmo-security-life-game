@@ -1,3 +1,4 @@
+#stage.life-choosing #minimap-button { visibility: hidden; }
 body:has(#stage.life-choosing #life-choice:is(.has-check, .has-custom-choice)) { touch-action: pan-y; }
 #life-choice.has-check, #life-choice.has-custom-choice {
   max-height: calc(100% - 136px);
