@@ -71,30 +71,40 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
   signing_protocol                  = "sigv4"
 }
 
-# 内部 ALB を CloudFront のオリジンにする（ALB は公開しない）
-resource "aws_cloudfront_vpc_origin" "alb" {
-  vpc_origin_endpoint_config {
-    name                   = "${local.name}-alb"
-    arn                    = aws_lb.app.arn
-    http_port              = 80
-    https_port             = 443
-    origin_protocol_policy = "http-only"
-
-    origin_ssl_protocols {
-      items    = ["TLSv1.2"]
-      quantity = 1
-    }
-  }
-}
-
 data "aws_cloudfront_cache_policy" "optimized" {
   name = "Managed-CachingOptimized"
 }
 
-data "aws_cloudfront_cache_policy" "disabled" {
-  name = "Managed-CachingDisabled"
+# API 用。キャッシュはしない（TTL 0）が、Authorization ヘッダーをオリジンへ渡すためにキャッシュキーに含める
+# （CloudFront はキャッシュポリシーに含めないと Authorization を転送しない）
+resource "aws_cloudfront_cache_policy" "api" {
+  name        = "${local.name}-api"
+  min_ttl     = 0
+  default_ttl = 0
+  max_ttl     = 1
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_brotli = false
+    enable_accept_encoding_gzip   = false
+
+    headers_config {
+      header_behavior = "whitelist"
+      headers {
+        items = ["Authorization"]
+      }
+    }
+
+    cookies_config {
+      cookie_behavior = "none"
+    }
+
+    query_strings_config {
+      query_string_behavior = "all"
+    }
+  }
 }
 
+# Host 以外のヘッダーを API Gateway へ渡す（Host は API Gateway のドメインにする必要がある）
 data "aws_cloudfront_origin_request_policy" "all_viewer_except_host" {
   name = "Managed-AllViewerExceptHostHeader"
 }
@@ -111,7 +121,8 @@ locals {
   default_content_security_policy = join("; ", [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self'",
+    # game/index.html にインラインの <style> があるため許可する（スクリプトのインラインは許可しない）
+    "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
     "connect-src 'self' https://cognito-idp.${var.region}.amazonaws.com https://${local.cognito_hosted_ui}",
@@ -168,11 +179,14 @@ resource "aws_cloudfront_distribution" "main" {
   }
 
   origin {
-    origin_id   = "alb-api"
-    domain_name = aws_lb.app.dns_name
+    origin_id   = "api"
+    domain_name = replace(aws_apigatewayv2_api.main.api_endpoint, "https://", "")
 
-    vpc_origin_config {
-      vpc_origin_id = aws_cloudfront_vpc_origin.alb.id
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
 
@@ -192,23 +206,17 @@ resource "aws_cloudfront_distribution" "main" {
     }
   }
 
-  # API: キャッシュせず ALB へ転送
+  # API: キャッシュせず API Gateway へ転送
   ordered_cache_behavior {
     path_pattern               = var.api_path_pattern
-    target_origin_id           = "alb-api"
-    viewer_protocol_policy     = "redirect-to-https"
+    target_origin_id           = "api"
+    viewer_protocol_policy     = "https-only"
     allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
     cached_methods             = ["GET", "HEAD"]
-    cache_policy_id            = data.aws_cloudfront_cache_policy.disabled.id
+    cache_policy_id            = aws_cloudfront_cache_policy.api.id
     origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
     compress                   = true
-  }
-
-  logging_config {
-    bucket          = aws_s3_bucket.logs.bucket_domain_name
-    prefix          = "cloudfront/"
-    include_cookies = false
   }
 
   restrictions {
@@ -221,6 +229,4 @@ resource "aws_cloudfront_distribution" "main" {
   viewer_certificate {
     cloudfront_default_certificate = true
   }
-
-  depends_on = [aws_s3_bucket_ownership_controls.logs]
 }

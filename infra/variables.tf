@@ -16,31 +16,10 @@ variable "region" {
   default     = "ap-northeast-1"
 }
 
-variable "vpc_cidr" {
-  type    = string
-  default = "10.0.0.0/16"
-}
-
-variable "instance_type" {
-  type    = string
-  default = "t3.micro"
-}
-
 variable "api_path_pattern" {
-  description = "CloudFront から ALB（EC2）へ転送するパス"
+  description = "CloudFront から API Gateway へ転送するパス"
   type        = string
   default     = "/api/*"
-}
-
-variable "health_check_path" {
-  type    = string
-  default = "/api/health"
-}
-
-variable "alarm_email" {
-  description = "CloudWatch アラームの通知先。空なら通知先なし"
-  type        = string
-  default     = ""
 }
 
 variable "cognito_domain_prefix" {
@@ -68,13 +47,37 @@ variable "cognito_extra_logout_urls" {
 }
 
 variable "log_retention_days" {
-  description = "アプリログ（CloudWatch Logs）とアクセスログ（S3）の保存日数"
+  description = "Lambda のログ（CloudWatch Logs）の保存日数"
   type        = number
-  default     = 90
+  default     = 14
 }
 
 variable "content_security_policy" {
   description = "CloudFront で付ける Content-Security-Policy。null なら self と Cognito だけを許可する既定値"
   type        = string
   default     = null
+}
+
+variable "api_throttle_burst" {
+  description = "API Gateway のバースト上限（リクエスト数）"
+  type        = number
+  default     = 20
+}
+
+variable "api_throttle_rate" {
+  description = "API Gateway の定常レート上限（リクエスト/秒）"
+  type        = number
+  default     = 10
+}
+
+variable "budget_alert_emails" {
+  description = "予算アラートの通知先。空なら予算アラートを作らない。tfvars で渡し、コミットしない"
+  type        = list(string)
+  default     = []
+}
+
+variable "budget_limit_usd" {
+  description = "月の予算（USD、クレジット適用前）。無料枠の範囲なら 0 に近い"
+  type        = number
+  default     = 1
 }

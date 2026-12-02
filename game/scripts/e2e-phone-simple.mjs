@@ -38,7 +38,7 @@ try {
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('[data-app="web"]').evaluate(node => node === document.activeElement), true);
   await page.keyboard.press('Enter');
-  assert.equal(await page.locator('.smartphone-view-title').innerText(), 'ウェブ');
+  await page.locator('[data-web-view="home"] .phone-web-input').waitFor({ state: 'visible' });
   await page.keyboard.press('Backspace'); assert.equal(await page.locator('.smartphone-app').count(), 6);
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => document.querySelector('#phone-overlay').hidden);
@@ -93,7 +93,7 @@ try {
   await page.reload(); await page.waitForFunction(() => !!window.__slg?.game);
   assert.equal(await page.evaluate(() => window.__slg.game.phone.isOwned), false);
   assert.equal(await page.evaluate(() => window.__slg.game.phone.remainingDataMb), savedBalance);
-  assert.equal(await page.locator('#btn-phone').isDisabled(), true);
+  assert.equal(await page.locator('#btn-phone').isHidden(), true, 'the launcher is hidden until the phone is owned');
   await page.evaluate(() => {
     const game = window.__slg.game;
     game.phone.setOwned(true);

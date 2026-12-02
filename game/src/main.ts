@@ -28,9 +28,11 @@ import { LifeEventPanel } from './ui/life-event-panel';
 import { Smartphone } from './ui/smartphone';
 import { ShopPanel } from './ui/shop-panel';
 import { StoryHud } from './ui/story-hud';
+import { PlayfieldViewport } from './ui/playfield-viewport';
 import { DialogLogPanel } from './ui/dialog-log-panel';
 import { DialogLog } from './events/dialog-log';
 import { StoryDirector } from './story/director';
+import { storyMapGoals } from './story/map-goals';
 import { STORY_EVENTS } from './story/events';
 import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
@@ -40,7 +42,6 @@ let train: TrainTravelPanel | undefined;
 // 人生イベントは試作段階。まだ永続保存には対応していない。
 const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]);
 const review = bagReviewOptions(window.location.search);
-const shopReview = review.temporary && new URLSearchParams(window.location.search).get('shopReview') === '1';
 let shopEvents: MapEventSink | undefined;
 const phoneOptions = { initialPhoneOwned: PHONE_INITIAL_OWNED, phoneDataConfig: PHONE_BUDGET_PROTOTYPE };
 const saved = review.temporary ? undefined : loadSave(world, phoneOptions);
@@ -58,7 +59,7 @@ const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? und
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
 if (review.temporary) applyBagReviewFixture(game.assets);
-if (shopReview) prepareShopReview(game);
+const shopReview = review.temporary && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
 game.phone.setVisible(!document.hidden);
 const canvas = $<HTMLCanvasElement>('#view');
 const renderer = new Renderer(canvas);
@@ -82,7 +83,7 @@ const avatar = new AvatarPanel(game, commit => {
 });
 const minimap: Minimap = new Minimap(game, (): boolean => ui.mode === 'explore',
   () => { controls.clear(); ui.update(); },
-  () => { controls.clear(); ui.update(); ui.focusMap(); }, () => story?.mapGoals());
+  () => { controls.clear(); ui.update(); ui.focusMap(); }, () => storyMapGoals(story));
 const ui: UiController = new UiController(game, controls, canvas, minimap, () => train);
 ui.registerPanel({ id: 'avatar', panel: avatar, open: () => avatar.open(), button: $<HTMLButtonElement>('#btn-avatar') });
 const closeBag = () => { controls.clear(); ui.update(); ui.focusMap(); };
@@ -122,6 +123,7 @@ story?.attach({
   money: () => game.assets.moneyYen,
   itemCount: id => game.assets.quantity(id),
   notice: text => hud.showToast(text),
+  deliverMail: (id, mail) => { game.phone.deliverMail({ ...mail, links: mail.links?.map(link => ({ ...link })), id, atMs: Date.now() }); },
 });
 const storyHud = story && new StoryHud(story, !storySaved);
 ui.bind({ onReset: () => { game.reset(); save(); } });
@@ -142,16 +144,12 @@ game.phone.onMailArrive(() => {
 window.addEventListener('pagehide', () => { controls.clear(); save(); });
 if (!review.temporary) setInterval(save, 3000);
 
-let dpr = 0;
-function resize() {
-  dpr = window.devicePixelRatio || 1;
-  renderer.resize(window.innerWidth, window.innerHeight, dpr);
-}
-window.addEventListener('resize', resize);
-resize();
+const playfield = new PlayfieldViewport($<HTMLElement>('#stage'), $<HTMLElement>('.bag-quick-hud'),
+  (width, height, density) => renderer.resize(width, height, density));
+playfield.update(game.area.def.kind === 'indoor');
 
 const loop = startLoop({
-  beforeFrame: () => { if (dpr !== window.devicePixelRatio) resize(); },
+  beforeFrame: () => playfield.update(game.area.def.kind === 'indoor'),
   input: () => ui.movementInput(),
   update: (dt, input) => {
     if (!minimap.isOpen) game.update(dt, input);
@@ -166,6 +164,7 @@ const loop = startLoop({
     avatar.drawPreview(now);
     lifeEventPanel.update();
     dialogLog.observe(game.dialog);
+    story?.observeDialog(game.dialog);
     storyHud?.update();
     hud.update(now);
     ui.update();
