@@ -388,9 +388,24 @@ async function renderInvariants() {
   console.log('PASS render fade, five screen/DPR sizes, integer camera, interpolation off', JSON.stringify({ areas: result.areas, sizes: result.sizes }));
 }
 
-async function lateWallArtwork() {
+async function lateWallArtwork(realPng = false) {
   const schoolPage = await browser.newPage();
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requests = new Set();
+  let markBothRequested;
+  const bothRequested = new Promise(resolve => { markBothRequested = resolve; });
   try {
+    if (realPng) {
+      await schoolPage.route(/\/school\/(blackboard|window)\.png(?:\?.*)?$/, async route => {
+        if (route.request().resourceType() === 'fetch') {
+          requests.add(new URL(route.request().url()).pathname.split('/').pop());
+          if (requests.size === 2) markBothRequested();
+          await gate;
+        }
+        await route.continue();
+      });
+    }
     await schoolPage.goto(gameplayUrl(url), { waitUntil: 'domcontentloaded' });
     await schoolPage.waitForFunction(() => !!window.__slg?.game);
     const before = await schoolPage.evaluate(async capture => {
@@ -462,15 +477,31 @@ async function lateWallArtwork() {
       };
       return capture ? { 'school-partition-fallback': canvas.toDataURL() } : {};
     }, Boolean(shots));
-    await schoolPage.evaluate(() => globalThis.wallArtwork.mutate());
+    if (realPng) {
+      let timer;
+      try {
+        await Promise.race([bothRequested, new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Both furniture PNG fetches must start before release')), 10000);
+        })]);
+      } finally { clearTimeout(timer); }
+      release();
+    } else {
+      await schoolPage.evaluate(() => globalThis.wallArtwork.mutate());
+    }
     await schoolPage.waitForFunction(() => globalThis.wallArtwork.changed(), undefined, { timeout: 10000 });
     const result = await schoolPage.evaluate(() => globalThis.wallArtwork.verify());
     assert.equal(result.changed, true, 'Late artwork updates an already-rendered wall');
     assert.equal(result.correct, true, 'Loaded artwork is composited exactly once on the same terrain');
     assert.equal(result.rebaked, 0, 'Loading wall artwork needs no terrain rebake');
-    await writeCanvasShots({ ...before, ...result.captures });
-    console.log('PASS warmed partition updates when school furniture canvas art is replaced after render');
+    if (realPng) {
+      assert.deepEqual([...requests].sort(), ['blackboard.png', 'window.png'], 'Both real PNG fetches were gated');
+      console.log('PASS warmed partition updates after both real PNG fetches');
+    } else {
+      await writeCanvasShots({ ...before, ...result.captures });
+      console.log('PASS warmed partition updates when school furniture canvas art is replaced after render');
+    }
   } finally {
+    release();
     await schoolPage.close();
   }
 }
@@ -622,6 +653,7 @@ try {
   if (wallClipping) {
     await renderInvariants();
     await lateWallArtwork();
+    await lateWallArtwork(true);
     assert.deepEqual(errors, [], 'No page or console errors');
     console.log('SUMMARY PASS indoor wall clipping and late artwork');
   } else await gameplay();
