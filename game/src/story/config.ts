@@ -80,25 +80,46 @@ export interface StoryPlace {
   /** ミニマップに印を出す施設（町の施設 id）。 */
   facilityId?: string;
   /**
-   * 専用のマップがまだなく、既存の場所で代用している（仮置き）。
-   * 置き換えの作業は docs/features/story.md の「仮置きの場所」に一覧する。
+   * 専用のマップがまだなく、既存の場所で代用している（仮置き）。今は該当なし。
    */
   provisional?: string;
 }
 
-/** ストーリーで使う場所。仮置きのものは、専用のマップができたら areaIds を差し替える。 */
-/** ストーリーで使う場所。仮置きのものは、専用のマップができたら areaIds を差し替える（Issue #86）。 */
+/** ストーリーで使う場所。高校・大学・会社は、隣町の専用屋内に入ってから出来事が始まる（Issue #86）。 */
 export const STORY_PLACES = {
   home: { name: '自宅', areaIds: ['home-family-interior', 'home-family-2f'], facilityId: 'home-family' },
   juniorHigh: { name: '中学校の教室', areaIds: ['school-classroom-interior'], facilityId: 'school' },
-  highSchool: { name: '隣町の高校', areaIds: ['town-neighbor'], facilityId: 'station', provisional: '高校の校舎がないため、隣町に着いたら始める' },
-  university: { name: '隣町の大学', areaIds: ['town-neighbor'], facilityId: 'station', provisional: '大学がないため、隣町に着いたら始める' },
-  office: { name: '隣町の会社', areaIds: ['town-neighbor'], facilityId: 'station', provisional: '会社がないため、隣町に着いたら始める' },
+  highSchool: { name: '隣町の高校', areaIds: ['high-school-interior'], facilityId: 'high-school' },
+  university: { name: '隣町の大学', areaIds: ['university-interior'], facilityId: 'university' },
+  office: { name: '隣町の会社', areaIds: ['office-interior'], facilityId: 'office' },
   station: { name: '駅', areaIds: ['station-main-interior'], facilityId: 'station' },
   bookstore: { name: '本屋', areaIds: ['shop-bookstore-interior'], facilityId: 'shop-bookstore' },
   konbini: { name: 'コンビニ', areaIds: ['shop-konbini-interior'], facilityId: 'shop-konbini' },
   cafe: { name: '喫茶店', areaIds: ['shop-cafe-interior'], facilityId: 'shop-cafe' },
 } as const satisfies Record<string, StoryPlace>;
+
+/** 時期を限って入れる場所。入口の出入口 id と、入れるステージ。屋内から外へ出る出口は止めない。 */
+export interface StoryPlaceAccess {
+  portalId: string;
+  stageIds: readonly string[];
+  /** 入れる時期より前に入ろうとしたときの一言。 */
+  before: string;
+  /** 入れる時期を過ぎてから入ろうとしたときの一言。省くと before を使う。 */
+  after?: string;
+}
+
+/**
+ * 高校生が会社に入れるなどの不自然さを避ける（Issue #86）。高校は入試のある中学生のときから入れる。
+ * 文言は仮。ストーリーを使わない確認用の画面では止めない。
+ */
+export const STORY_PLACE_ACCESS: readonly StoryPlaceAccess[] = [
+  { portalId: 'high-school-enter', stageIds: ['junior-high', 'high-school'],
+    before: '隣町の高校だ。今はまだ入る用事がない。', after: '卒業した高校だ。今は入る用事がない。' },
+  { portalId: 'university-enter', stageIds: ['university'],
+    before: '大学の入口だ。学生証がないと入れない。', after: '卒業した大学だ。今は入る用事がない。' },
+  { portalId: 'office-enter', stageIds: ['work', 'later'],
+    before: '会社の入口だ。社員証がないと入れない。', after: '長く勤めた会社だ。今は入る用事がない。' },
+];
 
 /** 受信トレイに届ける知らせ（docs/features/phone.md のメール）。アドレスは架空の .example に限る。 */
 export interface StoryNotice {
