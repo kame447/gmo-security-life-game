@@ -38,6 +38,13 @@
       #opening-menu button.selected:not(:disabled) { border-color: #ffe08a; background: rgba(255, 224, 138, 0.14); }
       #opening-menu button.selected:not(:disabled)::before { content: "▶ "; color: #ffe08a; }
       #opening-menu button:disabled { color: #8c8794; cursor: default; }
+      /* 音を出すには操作が要るため、BGM のある案では最初に1回押してもらう（仮の見た目）。 */
+      #opening-tap { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 14px 28px;
+                     min-height: 44px; font-size: clamp(18px, calc(var(--px) * 9px), 30px); }
+      @media (prefers-reduced-motion: no-preference) {
+        #opening-tap { animation: tap-blink 1.2s ease-in-out infinite alternate; }
+        @keyframes tap-blink { from { opacity: 1; } to { opacity: 0.55; } }
+      }
       #opening-hint { margin: 6px 0 0; text-align: center; font-size: 12px; color: #e8e0cc; }
       @media (pointer: coarse), (max-height: 440px) { #opening-hint { display: none; } }
       @media (min-width: 560px) and (max-height: 440px) and (orientation: landscape) {
@@ -64,6 +71,7 @@
       <h1 class="sr-only">回避！人生の落とし穴</h1>
       <canvas id="opening-view" role="img" aria-label="オープニング"></canvas>
       <button id="opening-skip" class="panel" type="button">スキップ</button>
+      <button id="opening-tap" class="panel" type="button" hidden>タップで開始</button>
       <nav id="opening-menu" class="panel" aria-label="タイトルメニュー" hidden>
         <div data-items></div>
         <p id="opening-hint">↑↓：えらぶ　Z / Space：けってい</p>

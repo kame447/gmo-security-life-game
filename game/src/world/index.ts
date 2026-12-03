@@ -12,6 +12,7 @@ import { toRuntime, type AreaRuntime, type World } from './runtime';
 import { createTown, FACILITIES } from './town';
 import { SHOP_AREA_FACTORIES } from './shops';
 import { createNeighborStation, createNeighborTown, NEIGHBOR_FACILITIES } from './towns/neighbor';
+import { CAMPUS_AREA_FACTORIES, CAMPUS_FACILITIES } from './campus';
 
 export { STATION_ACCESS } from './landmarks';
 export { districtAt, isSolidTile, type AreaRuntime, type World } from './runtime';
@@ -31,6 +32,7 @@ export const AREA_FACTORIES: readonly (() => AreaDef)[] = [
   createTown, createHome, createHomeUpstairs, ...JUNIOR_HIGH_AREA_FACTORIES, createKonbini,
   ...SHOP_AREA_FACTORIES,
   createStation, createNeighborTown, createNeighborStation,
+  ...CAMPUS_AREA_FACTORIES,
 ];
 
 /** 生成用の定数とは分け、配置を適用した出口から公開用の目印と開始位置を導く。 */
@@ -48,7 +50,7 @@ function applyVariant(base: AreaDef, variant: VariantDef, isClosed: (facilityId:
 }
 
 export function buildWorld(variant: VariantDef = CHILDHOOD_VARIANT, options: { includeHighSchoolPreview?: boolean } = {}): World {
-  const facilities = new Map([...FACILITIES, ...NEIGHBOR_FACILITIES].map(f => [f.id, { ...f, state: variant.facilityStates?.[f.id] ?? f.state }]));
+  const facilities = new Map([...FACILITIES, ...NEIGHBOR_FACILITIES, ...CAMPUS_FACILITIES].map(f => [f.id, { ...f, state: variant.facilityStates?.[f.id] ?? f.state }]));
   const isClosed = (id: string) => facilities.get(id)?.state === 'closed';
   const areas = new Map<string, AreaRuntime>();
   const factories = options.includeHighSchoolPreview ? [...AREA_FACTORIES, ...HIGH_SCHOOL_PREVIEW_AREA_FACTORIES] : AREA_FACTORIES;

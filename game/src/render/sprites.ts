@@ -5,7 +5,7 @@ import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppe
 import { makeCanvas, R, type C2D } from './draw';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
-import { drawPlayer, PLAYER_H, PLAYER_W } from './player-sprite';
+import { drawPlayer, PLAYER_H, PLAYER_W, stageLook } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
 import { drawCar } from './car-sprite';
 import { furnitureAsset, FURNITURE_URLS } from './furniture-images/catalog';
@@ -98,6 +98,34 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
   }
   if (o.kind === 'shop') {
     drawShopExterior(c, o, w, h, { topColor, wall, label, glass, door, roof });
+    return;
+  }
+  if (o.kind === 'school' && o.style === 'university') {
+    // 大学：れんがの棟と、柱と三角の屋根のある石造りの正面玄関。時計のある高校の校舎と見分けられるようにする（文字の看板は付けない）。
+    const cx = w / 2;
+    box(c, 3, 12, w - 6, h - 12, '#b4664f');
+    for (let y = 16; y < h - 4; y += 4) {
+      R(c, '#9b5543', 4, y, w - 8, 1);
+      for (let x = 4 + (y / 4 % 2) * 4; x < w - 4; x += 8) R(c, '#9b5543', x, y + 1, 1, 3);
+    }
+    box(c, 1, 4, w - 2, 10, topColor); R(c, '#e9e2d0', 2, 11, w - 4, 2);
+    for (const y of [22, 50]) for (let x = 10; x < w - 18; x += 18) {
+      if (Math.abs(x + 6 - cx) < 44) continue;
+      glass(c, x, y, 12, 18);
+    }
+    box(c, cx - 38, 18, 76, h - 18, '#efe8d6');
+    for (let row = 0; row < 14; row++) {
+      const half = 4 + Math.round(row * 2.9);
+      R(c, row === 13 ? ink : '#e3dac4', cx - half, 6 + row, half * 2, 1);
+      R(c, ink, cx - half - 1, 6 + row, 1, 1); R(c, ink, cx + half, 6 + row, 1, 1);
+    }
+    R(c, ink, cx - 41, 20, 82, 2); R(c, '#f7f1e2', cx - 40, 22, 80, 9); R(c, '#d6ccb4', cx - 40, 30, 80, 1);
+    for (let x = cx - 36; x < cx + 36; x += 8) R(c, '#ddd3bd', x, 25, 4, 3);
+    for (const x of [cx - 33, cx - 24, cx + 19, cx + 28]) {
+      R(c, ink, x - 1, 31, 7, h - 37); R(c, '#fbf6e8', x, 31, 5, h - 38); R(c, '#d9cfb8', x + 3, 31, 2, h - 38);
+    }
+    door(c, cx, h - 4, true);
+    R(c, '#d8d0bd', cx - 40, h - 5, 80, 2); R(c, '#c6bda8', cx - 44, h - 3, 88, 3); R(c, ink, cx - 44, h - 1, 88, 1);
     return;
   }
   if (o.kind === 'school') {
@@ -215,6 +243,44 @@ function furnishing(c: C2D, kind: string, w: number, h: number): boolean {
       // Steps rising toward the top wall: darker treads further up.
       for (let i = 0; i < 4; i++) { R(c, ['#7d5a3f', '#946c4b', '#ab815b', '#c0976c'][i], 0, i * 4, w, 4); R(c, '#5c4130', 0, i * 4 + 3, w, 1); }
       R(c, '#5c4130', 0, 0, 1, h); R(c, '#5c4130', w - 1, 0, 1, h); return true;
+    case 'office-desk':
+      // 会社の机：白い天板、奥にモニター、手前にキーボード。
+      R(c, ink, 3, h - 5, 2, 5); R(c, ink, w - 5, h - 5, 2, 5);
+      box(c, 1, 4, w - 2, h - 8, '#e4e2da'); R(c, '#c9c6bc', 2, h - 5, w - 4, 1);
+      box(c, w / 2 - 7, 0, 14, 9, '#2f3a44'); R(c, '#7fb3c9', w / 2 - 5, 1, 10, 6); R(c, '#b9dbe6', w / 2 - 5, 1, 10, 1);
+      R(c, ink, w / 2 - 1, 9, 2, 1); R(c, '#f6f5f0', w / 2 - 6, 10, 12, 2); R(c, '#9aa3a6', w / 2 - 5, 10, 10, 1);
+      R(c, '#f9edcc', 3, 6, 5, 4); return true;
+    case 'lecture-desk':
+      // 講義室の長机：奥に天板、手前に1マスごとの座席。
+      box(c, 0, 1, w, 8, lightWood); R(c, '#e3ba7d', 2, 2, w - 4, 1); R(c, wood, 1, 8, w - 2, 1);
+      for (let x = 0; x < w; x += 16) {
+        R(c, ink, x + 3, 10, 10, 5); R(c, '#5f7f9a', x + 4, 10, 8, 4); R(c, '#86a3b8', x + 4, 10, 8, 1);
+        R(c, '#f9edcc', x + 5, 3, 6, 4); R(c, '#5c7e88', x + 6, 4, 4, 1);
+      }
+      return true;
+    case 'copier':
+      // コピー機：灰色の本体と、手前の操作盤・用紙。
+      box(c, 1, 2, w - 2, h - 2, '#cfd3d1'); R(c, '#9da4a6', 2, 2, w - 4, 3); R(c, '#e9ecea', 2, 5, w - 4, 1);
+      R(c, '#fbfbf7', 4, 7, w - 8, 3); R(c, '#5d6670', w - 6, 11, 3, 2); R(c, '#76c06b', w - 5, 11, 1, 1);
+      R(c, '#8b9294', 2, h - 3, w - 4, 1); return true;
+    case 'whiteboard':
+      box(c, 0, 1, w, h - 3, '#f7f8f4', '#8d969a');
+      R(c, '#3d6fb0', 4, 4, Math.min(14, w - 8), 1); R(c, '#c04b4b', 4, 7, Math.min(20, w - 8), 1);
+      if (w > 40) { R(c, '#3d6fb0', w / 2 + 2, 4, 1, 6); R(c, '#3d6fb0', w / 2 + 2, 9, 12, 1); }
+      R(c, '#8d969a', 2, h - 2, w - 4, 2); R(c, '#c04b4b', 6, h - 3, 4, 1); R(c, '#3d6fb0', 12, h - 3, 4, 1); return true;
+    case 'screen':
+      // プロジェクターのスクリーン：上の巻き取り部と、映っている資料。
+      R(c, '#5d6670', 0, 0, w, 2); box(c, 1, 2, w - 2, h - 3, '#fbfbf7', '#c9ccc6');
+      R(c, '#9cc3d9', 4, 4, w - 8, 2); for (let x = 5; x < w - 8; x += 9) R(c, '#c7cbc4', x, 8, 6, 1);
+      R(c, '#e3a85b', w - 12, 8, 5, 3); return true;
+    case 'noticeboard':
+      // 掲示板：コルクに色とりどりのチラシ。
+      box(c, 0, 1, w, h - 2, '#c49a6c', wood);
+      for (let x = 3, i = 0; x < w - 8; x += 11, i++) {
+        R(c, ['#f3e7a8', '#a9d3e6', '#f2b8b0', '#c7e2b1'][i % 4], x, 3 + (i % 2) * 2, 8, 7);
+        R(c, '#c04b4b', x + 3, 3 + (i % 2) * 2, 2, 1);
+      }
+      return true;
     case 'window': glass(c, 1, 0, w - 2, h - 2); R(c, '#e9d4ab', 1, 0, 4, h - 1); R(c, '#e9d4ab', w - 5, 0, 4, h - 1); return true;
     default: return false;
   }
@@ -366,8 +432,10 @@ function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
   return { canvas, ox: -NPC_W / 2, oy: -NPC_H };
 }
 
-export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false): Sprite {
-  const normalized = normalizeAppearance(a), key = appearanceKey(normalized);
+/** stage は人生の段階 id。段階ごとの背・頬の赤み・白髪としわ（player-sprite.ts の stageLook）を反映する。 */
+export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false, stage?: string): Sprite {
+  const normalized = normalizeAppearance(a), look = stageLook(stage);
+  const key = `${appearanceKey(normalized)}|${look.tall}:${look.face}:${look.blush}:${look.longPants}:${look.outfit ?? ''}:${look.aged}`;
   let frames = avatars.get(key);
   if (frames) avatars.delete(key);
   else frames = new Map<string, Sprite>();
@@ -376,9 +444,9 @@ export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 |
   const frameKey = `${facing}:${frame}:${riding ? 'bike' : 'walk'}`;
   let sprite = frames.get(frameKey);
   if (!sprite) {
-    const [w, h] = riding ? [RIDER_W, RIDER_H] : [PLAYER_W, PLAYER_H];
+    const [w, h] = riding ? [RIDER_W, RIDER_H] : [PLAYER_W, PLAYER_H + look.tall];
     const [canvas, c] = makeCanvas(w, h);
-    (riding ? drawRider : drawPlayer)(c, normalized, facing, frame);
+    (riding ? drawRider : drawPlayer)(c, normalized, facing, frame, look);
     sprite = { canvas, ox: -w / 2, oy: -h };
     frames.set(frameKey, sprite);
   }

@@ -33,3 +33,5 @@
 [序章と、制限時間・強制イベントによるステージ進行（制限時間は 0016 で置き換え）](0015-story-time-limited-stages.md)
 
 [ステージ全体の制限時間をやめ、必須イベントの解放と自分で選ぶ節目で進める](0016-story-milestone-unlock.md)
+
+[EC2・ALB・VPC をやめ、CloudFront・S3・API Gateway・Lambda の無料枠で動かす（0001・0002 の EC2 部分を置き換え）](0017-serverless-free-tier-infra.md)

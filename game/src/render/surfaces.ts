@@ -12,6 +12,7 @@ export const SURFACES: readonly SurfaceDef[] = Object.freeze(([
   { id: 'floor-carpet-beige', name: 'じゅうたん', kind: 'floor' },
   { id: 'floor-tile-check', name: '市松のタイル', kind: 'floor' },
   { id: 'floor-shop-white', name: '店の白い床', kind: 'floor' },
+  { id: 'floor-office-white', name: 'オフィスの白い床', kind: 'floor' },
   { id: 'wall-plain-cream', name: '無地の壁紙', kind: 'wall' },
   { id: 'wall-stripe-green', name: '緑の縦じま', kind: 'wall' },
   { id: 'wall-wood-panel', name: '木の腰板', kind: 'wall' },
@@ -55,6 +56,13 @@ export function drawSurfaceTile(c: C2D, id: string, px: number, py: number, tx: 
         r(light ? '#e5e7dd' : '#8ea79f', x + 1, y + 1, 3, 3);
         r(light ? '#fff5dc' : '#9eaaa5', x + 1, y + 1, 3, 1);
       }
+      break;
+    case 'floor-office-white':
+      // 大きな白い床材。目地は1タイルごとに淡く入れ、タイル張りに見えすぎないようにする。
+      base('#ecebe4');
+      r('#e1dfd6', 0, 0, TILE, 1); r('#e1dfd6', 0, 0, 1, TILE);
+      for (let i = 0; i < 5; i++) r(i % 2 ? '#f4f3ee' : '#e4e2da',
+        Math.floor(hash2(tx * TILE + i, ty, 215) * 14) + 1, Math.floor(hash2(tx, ty * TILE + i, 216) * 14) + 1, 2, 1);
       break;
     case 'floor-shop-white':
       base('#e5e7dd');
