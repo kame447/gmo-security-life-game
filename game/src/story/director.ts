@@ -15,7 +15,7 @@ import { shopCatalog } from '../data/shop-catalogs';
 import type { LifeEventDirector, LifeEventOutcome } from '../events/director';
 import {
   STORY_ADVANCE_EVENT, STORY_ADVANCE_GO, STORY_BED_KEY, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS,
-  STORY_HOME_EXIT_PORTAL, STORY_HOME_FACILITY, STORY_MOTHER_KEY, STORY_MOTHER_NAME, STORY_SELF_NAME, STORY_STAGES,
+  STORY_HOME_EXIT_PORTAL, STORY_HOME_FACILITY, STORY_MOTHER_KEY, STORY_MOTHER_NAME, STORY_PLACE_ACCESS, STORY_SELF_NAME, STORY_STAGES,
   type StoryCondition, type StoryErrand, type StoryNotice, type StoryStage, type StoryStep,
 } from './config';
 import { STORY_EVENTS } from './events';
@@ -146,7 +146,18 @@ export class StoryDirector implements MapEventSink {
   }
 
   canUsePortal(portal: Readonly<PortalDef>): boolean {
-    return !(this.state.phase === 'meet-mother' && portal.id === STORY_HOME_EXIT_PORTAL);
+    return !(this.state.phase === 'meet-mother' && portal.id === STORY_HOME_EXIT_PORTAL) && !this.placeClosedLine(portal.id);
+  }
+
+  /** 時期を限った場所（STORY_PLACE_ACCESS）に今は入れないなら、入口で出す一言。入れるなら undefined。 */
+  private placeClosedLine(portalId: string): string | undefined {
+    const access = STORY_PLACE_ACCESS.find(item => item.portalId === portalId);
+    if (!access) return;
+    const s = this.state;
+    const stageIndex = s.phase === 'stage' || s.phase === 'milestone' ? s.stageIndex : s.phase === 'finished' ? STORY_STAGES.length : -1;
+    const allowed = STORY_STAGES.flatMap((stage, i) => access.stageIds.includes(stage.id) ? [i] : []);
+    if (stageIndex >= 0 && allowed.includes(stageIndex)) return;
+    return stageIndex > Math.max(...allowed) ? access.after ?? access.before : access.before;
   }
 
   save(): StorySave { return structuredClone(this.state); }
@@ -175,6 +186,10 @@ export class StoryDirector implements MapEventSink {
     const s = this.state;
     if (e.type === 'portal-blocked' && e.portalId === STORY_HOME_EXIT_PORTAL && s.phase === 'meet-mother') {
       return { speaker: STORY_MOTHER_NAME, lines: ['ちょっと待って！ 出かける前に、こっちに来て。'] };
+    }
+    if (e.type === 'portal-blocked') {
+      const line = this.placeClosedLine(e.portalId);
+      if (line) return { speaker: STORY_SELF_NAME, lines: [line] };
     }
     if (e.type !== 'interact') return;
     if (e.eventKey === STORY_BED_KEY && s.phase === 'milestone') {

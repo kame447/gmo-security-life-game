@@ -185,7 +185,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
     if (a.surfaces) {
       if (a.surfaces.cells.length !== a.width * a.height) error(`areas.${a.id}.surfaces`, 'layer-size', 'Surface length must equal width * height');
       if (new Set(a.surfaces.palette).size !== a.surfaces.palette.length) error(`areas.${a.id}.surfaces`, 'duplicate-id', 'Duplicate surface');
-      const floor = new Set(['floor-wood-light','floor-wood-dark','floor-tatami','floor-carpet-beige','floor-tile-check','floor-shop-white']);
+      const floor = new Set(['floor-wood-light','floor-wood-dark','floor-tatami','floor-carpet-beige','floor-tile-check','floor-shop-white','floor-office-white']);
       const wall = new Set(['wall-plain-cream','wall-stripe-green','wall-wood-panel','wall-shop-white']);
       for (const id of a.surfaces.palette) if (!floor.has(id) && !wall.has(id)) error(`areas.${a.id}.surfaces`, 'reference', 'Unknown surface');
       a.surfaces.cells.forEach((n, index) => {
