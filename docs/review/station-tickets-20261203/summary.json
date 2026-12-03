@@ -1,0 +1,16 @@
+{
+  "url": "http://127.0.0.1:5896/",
+  "passed": [
+    "desktop station -> station-neighbor: purchase, ticket use, full-ride exclusivity, one arrival, state and save",
+    "desktop station-neighbor -> station: purchase, ticket use, full-ride exclusivity, one arrival, state and save",
+    "desktop: arrival reload restores state and phone opens",
+    "portrait station -> station-neighbor: purchase, ticket use, full-ride exclusivity, one arrival, state and save",
+    "portrait station-neighbor -> station: purchase, ticket use, full-ride exclusivity, one arrival, state and save",
+    "portrait: arrival reload restores state and phone opens",
+    "landscape station -> station-neighbor: purchase, ticket use, full-ride exclusivity, one arrival, state and save",
+    "landscape station-neighbor -> station: purchase, ticket use, full-ride exclusivity, one arrival, state and save",
+    "landscape: arrival reload restores state and phone opens"
+  ],
+  "errors": [],
+  "blocked": []
+}
