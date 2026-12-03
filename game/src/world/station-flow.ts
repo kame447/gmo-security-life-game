@@ -117,6 +117,9 @@ function flowOf(stationId: string, layout: InteriorStationLayout, platforms: Sta
   };
 }
 
+/** Arrival guide on the opposite side of the shared train door. */
+export const stationAlightingSign = (layout: InteriorStationLayout) => ({ x: layout.doorX - 3, y: layout.platformTop });
+
 export const STATION_FLOW_PLATFORMS: readonly StationPlatform[] = platformsOf(STATION_FLOW_LAYOUT, 'main', 'station-boarding', 'travel.station.board');
 export const NEIGHBOR_FLOW_PLATFORMS: readonly StationPlatform[] = platformsOf(NEIGHBOR_FLOW_LAYOUT, 'neighbor', 'neighbor-station-boarding', 'travel.station.board');
 

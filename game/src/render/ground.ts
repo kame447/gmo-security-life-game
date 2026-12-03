@@ -1,5 +1,6 @@
 import { hash2, TILE } from '../core/coords';
 import { isRailGround, isRoad, isSwitchGround, T } from '../world/tiles';
+import { ALIGHTING_SIGN_TEXT, BOARDING_SIGN_TEXT, drawBoardingSign } from './boarding-sign';
 import { R, type C2D } from './draw';
 
 /** World coordinates seed every mark, so baking a different chunk cannot change it. */
@@ -197,6 +198,12 @@ export function drawGroundTile(c: C2D, t: number, px: number, py: number, tx: nu
         r('#f2cf65', 0, 2, 16, 4);
         for (let x = 1; x < 16; x += 3) { r('#ffe29a', x, 3); r('#c7a24a', x, 5); }
       }
+      // のりばの看板は横3 tile。両隣の床の tile が板の左右の端を描く。
+      for (const [dx, slice] of [[1, 0], [-1, 2]] as const) {
+        const sign = nb(dx, 0);
+        if (sign === T.BOARDING_SIGN || sign === T.ALIGHTING_SIGN)
+          drawBoardingSign(c, px, py, slice, sign === T.ALIGHTING_SIGN ? ALIGHTING_SIGN_TEXT : BOARDING_SIGN_TEXT);
+      }
       break;
     case T.PLATFORM_EDGE:
       stone('#c7c7b7', '#e0dfc9', '#b0b4a7', 8);
@@ -257,10 +264,9 @@ export function drawGroundTile(c: C2D, t: number, px: number, py: number, tx: nu
       break;
     }
     case T.BOARDING_SIGN:
+    case T.ALIGHTING_SIGN:
       stone('#c7c7b7', '#e0dfc9', '#b0b4a7', 8);
-      r('#496a79', 1, 1, 14, 11); r('#d6e6d6', 2, 2, 12, 8); r('#486875', 7, 12, 2, 4);
-      c.save(); c.fillStyle = '#294754'; c.font = 'bold 6px sans-serif'; c.textAlign = 'center';
-      c.fillText('のりば', px + 8, py + 8); c.restore();
+      drawBoardingSign(c, px, py, 1, t === T.ALIGHTING_SIGN ? ALIGHTING_SIGN_TEXT : BOARDING_SIGN_TEXT);
       break;
     case T.FENCE: {
       grass();
