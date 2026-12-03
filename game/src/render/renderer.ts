@@ -51,6 +51,8 @@ export class Renderer {
   private readonly indices = new WeakMap<AreaRuntime, AreaIndex>();
   private activeArea?: AreaRuntime;
   private fadeStartedAt: number | null = null;
+  /** 人生の段階 id。主人公が年を取った見た目にするかの切り替えに使う（render/player-sprite.ts）。 */
+  lifeStage?: string;
   private tick = 0;
   private zoom = 1;
   private viewW = 1;
@@ -397,7 +399,7 @@ export class Renderer {
     if (profiling) { const now = performance.now(); timing.sortMs = now - mark; mark = now; }
     const moving = actor ? actor.walking : game.moving;
     const frame = moving ? (Math.floor((actor ? timeSec : game.walkTime) / 0.15) % 2 + 1) as 1 | 2 : 0;
-    const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding);
+    const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding, this.lifeStage);
     const hidden = actor ? !actor.visible : false;
     let playerDrawn = false;
     const drawPlayer = () => {

@@ -5,7 +5,7 @@ import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppe
 import { makeCanvas, R, type C2D } from './draw';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
-import { drawPlayer, PLAYER_H, PLAYER_W } from './player-sprite';
+import { drawPlayer, PLAYER_H, PLAYER_W, stageLook } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
 import { drawCar } from './car-sprite';
 import { furnitureAsset, FURNITURE_URLS } from './furniture-images/catalog';
@@ -407,8 +407,10 @@ function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
   return { canvas, ox: -NPC_W / 2, oy: -NPC_H };
 }
 
-export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false): Sprite {
-  const normalized = normalizeAppearance(a), key = appearanceKey(normalized);
+/** stage は人生の段階 id。段階ごとの背・頬の赤み・白髪としわ（player-sprite.ts の stageLook）を反映する。 */
+export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false, stage?: string): Sprite {
+  const normalized = normalizeAppearance(a), look = stageLook(stage);
+  const key = `${appearanceKey(normalized)}|${look.tall}:${look.face}:${look.blush}:${look.longPants}:${look.outfit ?? ''}:${look.aged}`;
   let frames = avatars.get(key);
   if (frames) avatars.delete(key);
   else frames = new Map<string, Sprite>();
@@ -417,9 +419,9 @@ export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 |
   const frameKey = `${facing}:${frame}:${riding ? 'bike' : 'walk'}`;
   let sprite = frames.get(frameKey);
   if (!sprite) {
-    const [w, h] = riding ? [RIDER_W, RIDER_H] : [PLAYER_W, PLAYER_H];
+    const [w, h] = riding ? [RIDER_W, RIDER_H] : [PLAYER_W, PLAYER_H + look.tall];
     const [canvas, c] = makeCanvas(w, h);
-    (riding ? drawRider : drawPlayer)(c, normalized, facing, frame);
+    (riding ? drawRider : drawPlayer)(c, normalized, facing, frame, look);
     sprite = { canvas, ox: -w / 2, oy: -h };
     frames.set(frameKey, sprite);
   }
