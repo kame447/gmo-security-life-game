@@ -313,7 +313,7 @@ const loop = startLoop({
     if (!minimap.isOpen) game.update(dt, input);
     if (!localEventReview?.freezeProgress) story?.tick(dt, ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
   },
-  draw: now => renderer.draw(game, now / 1000),
+  draw: now => { renderer.lifeStage = story?.stage.id; renderer.draw(game, now / 1000); },
   measuring: () => frames.recording,
   afterFrame: (now, frame, input) => {
     game.updatePhoneLocation();

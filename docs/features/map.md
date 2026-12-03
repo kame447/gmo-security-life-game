@@ -146,6 +146,7 @@
 | `park` | `interaction` | 友だちと遊具を調べる。屋外エリア内 |
 | `shop-konbini` | `full` | コンビニ内部へ遷移。店員・おかし棚・のみものを調べる（売買なし） |
 | `shop-greengrocer`、`shop-bookstore`、`shop-candy`、`shop-bakery`、`shop-cafe`、`shop-pharmacy` | `interaction` | 商店街のほかの6店舗。今回の会話対象はだがし屋の店主 |
+| `high-school`、`university`、`office` | `full` | 隣町の高校・大学・会社。それぞれの屋内（教室、講義室・交流室、オフィス）へ遷移する（Issue #86、[ストーリー](story.md) の「高校・大学・会社の場所」） |
 | 施設IDなしの一般住宅・集合住宅など | 施設登録なし（背景相当） | 配置物として描画・衝突判定のみ。`background` の施設定義は今回未登録 |
 
 施設の必須／任意はゲーム全体での最終割り当てとは区別し、上表はプロトタイプの実装範囲として扱います。

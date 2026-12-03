@@ -211,5 +211,6 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
       }
       expect(rejectedCut, `${area.id} must reject a placement that disconnects the arrival route`).toBe(true);
     }
-  }, 15000);
+    // Every editable room is scanned; the high school, university and office rooms (#86) made this slower than 15 s on a loaded runner.
+  }, 60000);
 });

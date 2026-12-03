@@ -6,7 +6,7 @@
 import type { Facing } from '../core/coords';
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from './draw';
-import { BODIES, HEADS, paint, palette, slim, viewOf, type Palette } from './player-sprite';
+import { bareLegs, bodyGrid, head, lookPalette, paint, palette, slim, viewOf, YOUNG_LOOK, type Palette, type StageLook } from './player-sprite';
 
 export const RIDER_W = 26;
 export const RIDER_H = 30;
@@ -51,8 +51,8 @@ const PEDALS: Record<number, { near: Leg; far: Leg }> = {
   2: { near: { knee: [13, 21], pedal: [11, 23] }, far: { knee: [13, 23], pedal: [11, 27] } },
 };
 
-function drawSide(c: C2D, a: PlayerAppearance, colors: Palette, frame: number): void {
-  const bare = a.outfit !== 'overalls';
+function drawSide(c: C2D, a: PlayerAppearance, colors: Palette, frame: number, look: StageLook): void {
+  const bare = bareLegs(a, look);
   const pedals = PEDALS[frame];
   // Thigh from the saddle to the knee, then the shin down to the pedal, two dots thick.
   const leg = ({ knee, pedal }: Leg, skin: string) => {
@@ -73,8 +73,8 @@ function drawSide(c: C2D, a: PlayerAppearance, colors: Palette, frame: number): 
   dot(c, BIKE.tire, 17, 18, 3, 1);      // handlebar
   dot(c, BIKE.seat, 7, 20, 4, 1);       // saddle
   dot(c, BIKE.dark, 11, 25);            // crank
-  paint(c, BODIES.side[a.outfit] ?? BODIES.side.jacket, colors, 1, 13);
-  paint(c, HEADS.side[a.hairStyle] ?? HEADS.side.short, colors, 2, 0);
+  paint(c, bodyGrid('side', a, look), colors, 1, 13);
+  paint(c, head('side', a.hairStyle, look), colors, 2, 0);
   line(c, colors.C, 13, 16, 16, 18);    // arm on the handlebar
   dot(c, colors.s, 17, 18);
   leg(pedals.near, bare ? colors.s : colors.p);
@@ -84,9 +84,9 @@ function drawSide(c: C2D, a: PlayerAppearance, colors: Palette, frame: number): 
  * 正面・背面：車輪は縦の帯に見え、細い脚が車輪の左右でペダルをこぐ。
  * 正面はハンドルを両手の間に収める。泥よけは共通で、背面には反射板を付ける。
  */
-function drawFrontBack(c: C2D, a: PlayerAppearance, colors: Palette, front: boolean, frame: number): void {
+function drawFrontBack(c: C2D, a: PlayerAppearance, colors: Palette, front: boolean, frame: number, look: StageLook): void {
   const view = front ? 'front' : 'back';
-  const skin = a.outfit !== 'overalls' ? colors.s : colors.p;
+  const skin = bareLegs(a, look) ? colors.s : colors.p;
   const [left, right] = frame === 1 ? [26, 28] : frame === 2 ? [28, 26] : [27, 27];
   for (const [x, bottom] of [[9, left], [15, right]] as const) {
     dot(c, colors.o, x - 1, 22, 4, bottom - 21);
@@ -95,7 +95,7 @@ function drawFrontBack(c: C2D, a: PlayerAppearance, colors: Palette, front: bool
   }
   dot(c, BIKE.tire, 12, 22, 2, 8);
   dot(c, BIKE.spoke, 12, 26, 2, 1);
-  paintBody(c, a, colors, view);
+  paintBody(c, a, colors, view, look);
   dot(c, BIKE.frame, 11, 22, 4, 1);     // mudguard
   if (front) {
     dot(c, BIKE.dark, 12, 20, 2, 2);    // stem
@@ -106,16 +106,17 @@ function drawFrontBack(c: C2D, a: PlayerAppearance, colors: Palette, front: bool
   else dot(c, BIKE.reflector, 12, 23, 2, 1);
 }
 
-function paintBody(c: C2D, a: PlayerAppearance, colors: Palette, view: 'front' | 'back'): void {
-  const body = BODIES[view][a.outfit] ?? BODIES[view].jacket;
+function paintBody(c: C2D, a: PlayerAppearance, colors: Palette, view: 'front' | 'back', look: StageLook): void {
+  const body = bodyGrid(view, a, look);
   paint(c, a.silhouette === 'type-b' ? slim(body) : body, colors, 4, 13);
-  paint(c, HEADS[view][a.hairStyle] ?? HEADS[view].short, colors, 5, 0);
+  paint(c, head(view, a.hairStyle, look), colors, 5, 0);
 }
 
-export function drawRider(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2): void {
-  const colors = palette(a);
+/** look は人生の段階の見た目（player-sprite.ts の stageLook）。座っているので背は変えず、持ち物も持たない。服・長ズボン・白髪としわは使う。 */
+export function drawRider(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, look = YOUNG_LOOK): void {
+  const colors = lookPalette(palette(a), look);
   const view = viewOf(facing);
-  if (view !== 'side') { drawFrontBack(c, a, colors, view === 'front', frame); return; }
+  if (view !== 'side') { drawFrontBack(c, a, colors, view === 'front', frame, look); return; }
   if (facing === 'left') { c.translate(RIDER_W, 0); c.scale(-1, 1); }
-  drawSide(c, a, colors, frame);
+  drawSide(c, a, colors, frame, look);
 }
