@@ -1,4 +1,4 @@
-import { getStationFlow, type StationFlow, type StationPlatform } from '../world';
+import { getStationFlow, STATION_FLOW_IDS, type StationFlow, type StationPlatform } from '../world/station-flow';
 
 /**
  * 乗車の流れが駅について読むデータ。位置・方向の実体は world/station-flow.ts（getStationFlow）で、ここはその型と読む1か所。
@@ -7,7 +7,7 @@ import { getStationFlow, type StationFlow, type StationPlatform } from '../world
 export type { StationFlow, StationPlatform };
 
 export function readStationFlows(): readonly StationFlow[] {
-  return ['station', 'station-neighbor'].map(id => getStationFlow(id));
+  return STATION_FLOW_IDS.map(getStationFlow);
 }
 
 type Spot = { readonly areaId: string; readonly x: number; readonly y: number; readonly facing: 'up' | 'down' };

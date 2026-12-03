@@ -7,6 +7,7 @@ import { TrainTravelSession } from '../src/travel/session';
 import { buildWorld, findPath, getStationFlow, LANDMARKS, STATION_ACCESS } from '../src/world';
 import { toRuntime } from '../src/world/runtime';
 import { createNeighborStation, createNeighborTown, NEIGHBOR_FACILITIES, NEIGHBOR_STATION_ACCESS } from '../src/world/towns/neighbor';
+import { giveStationTicket } from './station-ticket-test-helpers';
 
 const feetTile = (game: Game) => ({ x: pxToTile(game.player.x), y: pxToTile(game.player.y - 4) });
 
@@ -34,18 +35,23 @@ it('walks from home to the real station, takes both trains and walks back after 
   travel = new TrainTravelSession(game, TRAIN_NETWORK);
   game.setAppearance({ ...game.appearance, hairColor: 'black', outfitColor: 'red' });
   const appearance = { ...game.appearance }, age = world.variant.stage;
+  const outboundTicket = giveStationTicket(game, STATION_ACCESS.stationId, NEIGHBOR_STATION_ACCESS.stationId);
+  const returnTicket = giveStationTicket(game, NEIGHBOR_STATION_ACCESS.stationId, STATION_ACCESS.stationId);
+  const money = game.assets.moneyYen;
 
   walk(game, LANDMARKS.stationFront);
   walk(game, STATION_ACCESS.outdoorEntrance);
   expect(game.player.areaId).toBe(STATION_ACCESS.areaId);
-  // 改札で行き先を決めると、そのまま乗車して到着する（確認や切符は挟まない）。
+  // 改札で往路の切符を使い、復路の切符は保存をまたいで持ち越す。
   const flow = getStationFlow(STATION_ACCESS.stationId), neighborFlow = getStationFlow(NEIGHBOR_STATION_ACCESS.stationId);
   walk(game, { x: flow.gate.tile.x, y: flow.gate.tile.y + 1 });
   game.update(1 / 120, { dir: 'up', run: false });
   expect(game.facingInteraction()?.id).toBe('station-ticket');
   game.action();
   expect(travel.isOpen).toBe(true);
-  expect(travel.choose(NEIGHBOR_STATION_ACCESS.stationId)).toMatchObject({ direction: 'down' });
+  expect(travel.state).toMatchObject({ step: 'confirm', kind: 'ride', destination: { id: NEIGHBOR_STATION_ACCESS.stationId } });
+  expect(travel.confirm()).toMatchObject({ kind: 'ride', ride: { direction: 'down' } });
+  expect(game.assets.quantity(outboundTicket)).toBe(0);
   expect(game.player.areaId).toBe(STATION_ACCESS.areaId);
   expect(travel.commitArrival()).toMatchObject({ ok: true });
   expect(game.player.areaId).toBe(NEIGHBOR_STATION_ACCESS.arrival.areaId);
@@ -59,18 +65,23 @@ it('walks from home to the real station, takes both trains and walks back after 
   game = new Game(world, { save: saved, sink });
   travel = new TrainTravelSession(game, TRAIN_NETWORK);
   expect(game.serialize()).toEqual(saved);
+  expect(game.assets.quantity(returnTicket)).toBe(1);
   walk(game, world.areas.get('town-neighbor')!.def.portals.find(p => p.id === 'neighbor-station-enter')!.from);
   expect(game.player.areaId).toBe(NEIGHBOR_STATION_ACCESS.boarding.areaId);
   walk(game, { x: neighborFlow.gate.tile.x, y: neighborFlow.gate.tile.y + 1 });
   game.update(1 / 120, { dir: 'up', run: false });
   game.action();
-  expect(travel.choose(STATION_ACCESS.stationId)).toMatchObject({ direction: 'up' });
+  expect(travel.state).toMatchObject({ step: 'confirm', kind: 'ride', destination: { id: STATION_ACCESS.stationId } });
+  expect(travel.confirm()).toMatchObject({ kind: 'ride', ride: { direction: 'up' } });
+  expect(game.assets.quantity(returnTicket)).toBe(0);
   expect(travel.commitArrival()).toMatchObject({ ok: true });
   expect(game.player.areaId).toBe(STATION_ACCESS.areaId);
   expect(feetTile(game)).toEqual({ x: flow.gate.outside.x, y: flow.gate.outside.y });
   walk(game, { x: 17, y: 17 });
   expect(game.player.areaId).toBe('town-main');
   expect(game.appearance).toEqual(appearance);
+  expect(game.assets.moneyYen).toBe(money);
+  expect(game.assets.snapshot().items).toEqual([]);
   expect(world.variant.stage).toBe(age);
   expect(new Game(world, { save: game.serialize() }).serialize()).toEqual(game.serialize());
 });

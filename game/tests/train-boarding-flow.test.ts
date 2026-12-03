@@ -9,6 +9,7 @@ import { trainStopX, TRAIN_LENGTH_PX } from '../src/town-train/station-scene';
 import { TrainTravelSession } from '../src/travel/session';
 import { buildWorld, findPath, getStationFlow, STATION_ACCESS } from '../src/world';
 import { NEIGHBOR_STATION_ACCESS } from '../src/world/towns/neighbor';
+import { giveStationTicket } from './station-ticket-test-helpers';
 
 const flow = getStationFlow(STATION_ACCESS.stationId);
 const NEIGHBOR = NEIGHBOR_STATION_ACCESS.stationId;
@@ -26,25 +27,29 @@ function station(at: { areaId: string; x: number; y: number; facing: 'up' | 'dow
   return { game, travel: new TrainTravelSession(game, TRAIN_NETWORK) };
 }
 
-describe('gate: one decision, no confirmations', () => {
-  it('lists destinations from the south and starts the ride on the single decision', () => {
-    const { game, travel } = station(), before = game.serialize();
+describe('gate boarding and exit', () => {
+  it('opens confirmation for the ticket from the south and consumes it when boarding is confirmed', () => {
+    const { game, travel } = station(), withoutTicket = game.serialize();
+    giveStationTicket(game, STATION_ACCESS.stationId, NEIGHBOR);
+    const before = game.serialize();
     expect(travel.begin(event(game))).toBe(true);
-    expect(travel.state).toMatchObject({ step: 'destinations' });
+    expect(travel.state).toMatchObject({ step: 'confirm', kind: 'ride', destination: { id: NEIGHBOR } });
     expect(game.serialize()).toEqual(before);
-    expect(travel.choose(NEIGHBOR)).toMatchObject({ originId: STATION_ACCESS.stationId, destinationId: NEIGHBOR, direction: 'down', heading: 'right' });
+    expect(travel.confirm()).toMatchObject({
+      kind: 'ride', ride: { originId: STATION_ACCESS.stationId, destinationId: NEIGHBOR, direction: 'down', heading: 'right' },
+    });
     expect(travel.state).toEqual({ step: 'riding' });
-    expect(game.serialize()).toEqual(before);
+    expect(game.serialize()).toEqual(withoutTicket);
   });
 
-  it('has no ticket, notice, boarding-confirmation or gate-passing step', () => {
-    const proto = Object.getOwnPropertyNames(TrainTravelSession.prototype);
-    for (const name of ['issue', 'returnTicket', 'startRide', 'passGate']) expect(proto).not.toContain(name);
-    const { game, travel } = station();
+  it('blocks boarding without a ticket and leaves location and assets unchanged', () => {
+    const { game, travel } = station(), before = game.serialize();
     expect(travel.begin(event(game))).toBe(true);
-    expect(travel.state.step).toBe('destinations');
-    expect(travel.choose('not-a-station')).toBeNull();
-    expect(travel.state.step).toBe('destinations');
+    expect(travel.state).toMatchObject({ step: 'notice', kind: 'ride', message: expect.stringContaining('切符がありません') });
+    expect(travel.choose(NEIGHBOR)).toBe(false);
+    expect(travel.confirm()).toBeNull();
+    expect(travel.commitArrival()).toEqual({ ok: false, reason: 'not-riding' });
+    expect(game.serialize()).toEqual(before);
     expect(travel.back()).toBe(true);
     expect(travel.isOpen).toBe(false);
   });
@@ -57,13 +62,15 @@ describe('gate: one decision, no confirmations', () => {
     expect(travel.isOpen).toBe(false);
   });
 
-  it('exits from the north in one operation, with no destination list', () => {
+  it('exits from the north in one operation without a ticket', () => {
     const { game, travel } = station(spot(-1, 'down'));
+    const assets = game.assets.snapshot();
     expect(travel.begin(event(game))).toBe(true);
     expect(travel.state).toEqual({ step: 'exit' });
-    expect(travel.choose(NEIGHBOR)).toBeNull();
+    expect(travel.confirm()).toBeNull();
     expect(travel.passExit()).toBe(true);
     expect(game.player).toEqual(positionAt({ areaId: STATION_ACCESS.areaId, ...flow.gate.outside }));
+    expect(game.assets.snapshot()).toEqual(assets);
     expect(travel.isOpen).toBe(false);
     expect(travel.passExit()).toBe(false);
   });
@@ -78,15 +85,17 @@ describe('gate: one decision, no confirmations', () => {
     expect(north.travel.begin(gate)).toBe(false);
   });
 
-  it('rides once: a second choice, a double commit and the back key during the ride all fail', () => {
+  it('rides once: a second confirmation, a double commit and the back key during the ride all fail', () => {
     const { game, travel } = station();
+    const itemId = giveStationTicket(game, STATION_ACCESS.stationId, NEIGHBOR);
     expect(travel.begin(event(game))).toBe(true);
-    expect(travel.choose(NEIGHBOR)).not.toBeNull();
-    expect(travel.choose(NEIGHBOR)).toBeNull();
+    expect(travel.confirm()).toMatchObject({ kind: 'ride' });
+    expect(travel.confirm()).toBeNull();
     expect(travel.back()).toBe(false);
     expect(travel.begin(event(game))).toBe(false);
     expect(travel.commitArrival()).toMatchObject({ ok: true });
     expect(travel.commitArrival()).toEqual({ ok: false, reason: 'not-riding' });
+    expect(game.assets.quantity(itemId)).toBe(0);
   });
 
   it('picks the up direction and left heading for the return trip', () => {
@@ -94,18 +103,23 @@ describe('gate: one decision, no confirmations', () => {
     const game = new Game(buildWorld());
     game.player = positionAt({ areaId: gate.areaId, x: gate.tile.x, y: gate.tile.y + 1, facing: 'up' });
     const travel = new TrainTravelSession(game, TRAIN_NETWORK);
+    giveStationTicket(game, NEIGHBOR, STATION_ACCESS.stationId);
     expect(travel.begin(event(game))).toBe(true);
-    expect(travel.choose(STATION_ACCESS.stationId)).toMatchObject({ direction: 'up', heading: 'left' });
+    expect(travel.confirm()).toMatchObject({ kind: 'ride', ride: { direction: 'up', heading: 'left' } });
   });
 
-  it('rejects an arrival that cannot be stood on, and keeps the player where they were', () => {
+  it('refunds the ticket and keeps the player at the origin if arrival fails', () => {
     const game = new Game(buildWorld());
     game.player = positionAt(spot(1, 'up'));
     const travel = new TrainTravelSession(game, TRAIN_NETWORK, () => false);
+    const itemId = giveStationTicket(game, STATION_ACCESS.stationId, NEIGHBOR);
+    const assets = game.assets.snapshot();
     expect(travel.begin(event(game))).toBe(true);
-    expect(travel.choose(NEIGHBOR)).not.toBeNull();
+    expect(travel.confirm()).toMatchObject({ kind: 'ride' });
+    expect(game.assets.quantity(itemId)).toBe(0);
     expect(travel.commitArrival()).toEqual({ ok: false, reason: 'destination-unavailable' });
     expect(game.player).toEqual(positionAt(spot(1, 'up')));
+    expect(game.assets.snapshot()).toEqual(assets);
     const area = game.world.areas.get(STATION_ACCESS.areaId)!;
     for (const x of [flow.gate.tile.x, flow.gate.tile.x + 1]) expect(area.solid[flow.gate.tile.y * area.width + x]).toBe(1);
   });

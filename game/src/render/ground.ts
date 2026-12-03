@@ -230,11 +230,32 @@ export function drawGroundTile(c: C2D, t: number, px: number, py: number, tx: nu
       r('#536c67', 0, 10, 16, 2);
       for (const x of [2, 10]) r('#667e73', x, 2, 2, 12);
       break;
-    case T.TICKET_GATE:
-      stone('#d5a78c', '#e9c5a5', '#b88f7b', 4);
-      for (const x of [0, 13]) { r('#405b65', x, 1, 3, 14); r('#b5d0cc', x, 1, 3, 3); r('#86ce79', x, 5, 3, 2); }
-      r('#e6efd5', 7, 5, 2, 7); r('#e6efd5', 5, 7, 6, 2); r('#e6efd5', 6, 6, 4, 2);
+    case T.TICKET_GATE: {
+      // A pair of automatic ticket gates. The middle housing is shared by the adjacent lanes.
+      // Only the artwork changes; TICKET_GATE collision and the scripted boarding remain intact.
+      stone('#d7d7c9', '#e7e6da', '#babeb5', 8);
+      r('#b2b5ad', 4, 0, 8, 16);
+      r('#ecdf9c', 4, 0, 8, 1); r('#ecdf9c', 4, 15, 8, 1);
+      for (const x of [0, 12]) {
+        r('#384a53', x, 0, 4, 16);
+        r('#879aa2', x, 0, 4, 14);
+        r('#e0e7e5', x, 0, 3, 2);
+        r('#d0d8d7', x, 2, 3, 10);
+        r('#447b81', x, 12, 4, 3);
+        r('#182c36', x + 1, 3, 2, 3); // ticket slot
+        r('#5dc5ef', x + 1, 9, 2, 2); // contactless reader
+      }
+      // Opposing direction arrows, plus the red automatic flap leaves at the middle.
+      const entry = nb(-1, 0) !== T.TICKET_GATE;
+      r('#275c4c', 5, 1, 6, 4);
+      r('#baf5af', 7, 1, 2, 4);
+      r('#baf5af', 6, entry ? 1 : 4, 4, 1);
+      r('#934e4f', 4, 7, 3, 2); r('#934e4f', 9, 7, 3, 2);
+      r('#e4a39a', 4, 7, 3, 1); r('#e4a39a', 9, 7, 3, 1);
+      r('#526c66', 6, 12, 4, 2);
+      r('#e2efcf', 7, 12, 2, 1);
       break;
+    }
     case T.BOARDING_SIGN:
       stone('#c7c7b7', '#e0dfc9', '#b0b4a7', 8);
       r('#496a79', 1, 1, 14, 11); r('#d6e6d6', 2, 2, 12, 8); r('#486875', 7, 12, 2, 4);

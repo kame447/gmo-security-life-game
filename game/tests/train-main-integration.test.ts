@@ -6,12 +6,13 @@ import { canStand, positionAt } from '../src/map/explorer';
 import { PHONE_BUDGET_PROTOTYPE } from '../src/phone/budget-config';
 import { Game } from '../src/session/game';
 import type { SaveData } from '../src/state/save';
+import { STATION_FARES } from '../src/travel/fares';
 import { TRAIN_NETWORK } from '../src/travel/network';
 import { TrainTravelSession } from '../src/travel/session';
 import { buildWorld, getStationFlow } from '../src/world';
 
 describe('train integration with current main state', () => {
-  it('preserves assets, phone, appearance and life history across a round trip and saved arrival', () => {
+  it('saves paid fares and preserves other assets, phone, appearance and life history across a round trip', () => {
     const world = buildWorld(), seed = new Game(world).serialize();
     const origin = getStationFlow('station'), destination = getStationFlow('station-neighbor');
     const director = new LifeEventDirector(CHILDHOOD_SAMPLE_EVENTS);
@@ -20,7 +21,7 @@ describe('train integration with current main state', () => {
       save: { ...seed, ...positionAt(origin.front), assets: { moneyYen: 4321, items: [{ itemId: 'notebook', quantity: 3 }] },
         phone: { ...seed.phone, dataBudget: { v: 1, remainingMb: 1234, capacityMb: 5000 } } },
       phoneClock: () => 0, phoneEpochClock: () => 0,
-      sink: { onMapEvent: event => travel?.begin(event) ? { lines: [] } : director.onMapEvent(event) },
+      sink: { onMapEvent: event => director.onMapEvent(event) ?? (travel?.begin(event) ? { lines: [] } : undefined) },
     });
     travel = new TrainTravelSession(game, TRAIN_NETWORK, spawn => game.arriveByTrain(spawn));
     game.setAppearance({ ...game.appearance, hairColor: 'gold', outfitColor: 'purple' });
@@ -29,15 +30,24 @@ describe('train integration with current main state', () => {
     const arrivals: SaveData[] = [];
     game.on(event => { if (event.type === 'area-enter') arrivals.push(game.serialize()); });
 
+    let balance = before.assets!.moneyYen;
     for (const [from, to] of [[origin, destination], [destination, origin]]) {
+      const fare = STATION_FARES.find(fare => fare.originId === from.stationId && fare.destinationId === to.stationId)!;
+      game.player = positionAt({ ...from.machine.front, areaId: from.front.areaId });
+      game.action();
+      expect(game.dialog).toBeNull();
+      expect(travel.choose(to.stationId)).toBe(true);
+      expect(travel.confirm()).toMatchObject({ kind: 'buy', result: { ok: true, paidYen: fare.priceYen } });
+      balance -= fare.priceYen;
+      travel.back();
       game.player = positionAt(from.front);
       game.action();
       expect(game.dialog).toBeNull();
-      expect(travel.choose(to.stationId)).not.toBeNull();
+      expect(travel.confirm()).toMatchObject({ kind: 'ride' });
       expect(travel.commitArrival()).toMatchObject({ ok: true });
       expect(game.player).toEqual(positionAt(to.outside));
       const saved = arrivals.at(-1)!;
-      expect(saved.assets).toEqual(before.assets);
+      expect(saved.assets).toEqual({ ...before.assets, moneyYen: balance });
       expect(saved.phone).toEqual(before.phone);
       expect(saved.appearance).toEqual(before.appearance);
       expect(new Game(world, { save: saved, phoneClock: () => 0, phoneEpochClock: () => 0 }).serialize()).toEqual(saved);
