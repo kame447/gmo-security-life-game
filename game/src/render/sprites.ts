@@ -7,6 +7,7 @@ import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
 import { drawPlayer, PLAYER_H, PLAYER_W, stageLook } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
+import { agedNpcId } from './family-aging';
 import { drawCar } from './car-sprite';
 import { furnitureAsset, FURNITURE_URLS } from './furniture-images/catalog';
 import { FurnitureImageLoader } from './furniture-images/loader';
@@ -453,8 +454,9 @@ export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 |
   return sprite;
 }
 
-export function characterSprite(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
-  if (name === 'player') return playerSprite(DEFAULT_APPEARANCE, facing, frame);
+export function characterSprite(npcName: string, facing: Facing, frame: 0 | 1 | 2, stage?: string): Sprite {
+  if (npcName === 'player') return playerSprite(DEFAULT_APPEARANCE, facing, frame, false, stage);
+  const name = agedNpcId(npcName, stage);
   const key = JSON.stringify([name, facing, frame]);
   let sprite = people.get(key);
   if (!sprite) { sprite = drawCharacter(name, facing, frame); people.set(key, sprite); }

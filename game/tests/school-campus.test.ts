@@ -87,6 +87,26 @@ describe('school campus maps', () => {
     }
   });
 
+  it('connects the real neighboring-town high school to all nine classrooms and returns outside', () => {
+    const world = buildWorld();
+    const town = world.areas.get('town-neighbor')!;
+    const entrance = town.def.portals.find(p => p.id === 'high-school-enter')!;
+    const game = new Game(world, { start: { areaId: town.def.id, x: entrance.from.x, y: entrance.from.y + 1, facing: 'up' } });
+    const corridor = (grade: number) => `high-school-corridor-${grade}f`;
+    walkPortal(game, corridor(1));
+    for (const grade of grades) {
+      for (const section of grades) {
+        const id = grade === 1 && section === 1 ? 'high-school-interior' : `high-school-classroom-${grade}-${section}`;
+        walkPortal(game, id);
+        expect(game.area.def.name).toContain(`${grade}年${section}組`);
+        expect(game.area.interactions.filter(i => i.kind === 'npc').length).toBeGreaterThan(3);
+        walkPortal(game, corridor(grade));
+      }
+      if (grade < 3) walkPortal(game, corridor(grade + 1));
+    }
+    walkPortal(game, corridor(2)); walkPortal(game, corridor(1)); walkPortal(game, 'town-neighbor');
+  });
+
   it('keeps the legacy room, NPCs, story place and loadable position for the teacher errand', () => {
     const world = buildWorld();
     expect([...world.areas.keys()].some(id => id.startsWith('school-preview-high-school-'))).toBe(false);

@@ -50,3 +50,7 @@
 .evidence-career-details .life-choice-option { display: grid; gap: 3px; padding: 8px; border: 1px solid #a59776; }
 .evidence-career-details .life-choice-option > span:not(.life-check-details) { color: #f1e6cd; font-size: 13px; }
 .evidence-career .life-choice-option[data-choice-id="prepare-later"] { padding: 8px; min-height: 44px; }
+
+.evidence-profile-qr { margin: 8px 0; border: 1px solid #b9c0ca; padding: 8px; }
+.evidence-profile-qr summary { cursor: pointer; min-height: 28px; }
+.evidence-profile-qr canvas { display: block; width: 116px; max-width: 100%; height: auto; margin: 8px auto; image-rendering: pixelated; }

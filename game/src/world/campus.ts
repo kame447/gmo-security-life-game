@@ -1,6 +1,7 @@
 import type { Facing } from '../core/coords';
 import type { AreaDef, FacilityDef, InteractionDef, ObjectDef, PortalDef } from '../core/types';
 import { T } from './tiles';
+import { HIGH_SCHOOL_ENTRY, HIGH_SCHOOL_FIRST_ROOM_DOOR, HIGH_SCHOOL_FIRST_ROOM_RETURN, seatSchoolPupils } from './school-campus';
 
 /**
  * 隣町の学校と職場。外観・出入口・屋内の名前を同じデータから組み立てる。
@@ -27,7 +28,7 @@ export const CAMPUS_BUILDINGS: readonly ObjectDef[] = CAMPUS_PLACES.map(place =>
 
 export const CAMPUS_ENTRANCES: readonly PortalDef[] = CAMPUS_PLACES.map(place => ({
   id: `${place.id}-enter`, facilityId: place.id, from: { ...place.door },
-  to: { areaId: place.areaId, ...place.entry, facing: 'up' },
+  to: place.id === 'high-school' ? { ...HIGH_SCHOOL_ENTRY } : { areaId: place.areaId, ...place.entry, facing: 'up' },
 }));
 
 export const CAMPUS_SIGNS: readonly InteractionDef[] = CAMPUS_PLACES.map(place => ({
@@ -68,6 +69,8 @@ function person(area: AreaDef, id: string, name: string, x: number, y: number, s
 
 export function createHighSchool(): AreaDef {
   const area = campusRoom(CAMPUS_PLACES[0]);
+  area.name = '隣町高校 1年1組';
+  area.portals = [{ id: 'high-school-classroom-door', from: { ...HIGH_SCHOOL_FIRST_ROOM_DOOR }, to: { ...HIGH_SCHOOL_FIRST_ROOM_RETURN } }];
   furnish(area, 'blackboard', 5, 0, 10, 1, false); furnish(area, 'tdesk', 8, 2, 2);
   for (const x of [3, 6, 10, 13, 16]) for (const y of [5, 8]) furnish(area, 'sdesk', x, y);
   furnish(area, 'bookshelf', 1, 10, 3); furnish(area, 'bookshelf', 15, 11, 3);
@@ -75,6 +78,9 @@ export function createHighSchool(): AreaDef {
   person(area, 'high-school-teacher', '高校の先生', 12, 2, 'teacher', 'school.high.teacher', ['分からないところがあれば、放課後に一緒に考えよう。']);
   person(area, 'high-school-classmate', '高校のクラスメイト', 7, 6, 'classmate', 'school.high.friend', ['次の授業まで少し時間があるね。昼休み、一緒に過ごさない？']);
   person(area, 'high-school-clubmate', '部活の友達', 15, 9, 'friend', 'school.high.club', ['放課後の活動を、みんなで決めているところだよ。']);
+  furnish(area, 'school-bulletin', 13, 0, 3, 1, false);
+  area.interactions.push({ id: 'high-school-main-class-notice', kind: 'sign', name: '1年1組 掲示板', x: 13, y: 0, w: 3, solid: false, eventKey: 'high-school.main.notice', lines: ['時間割と部活動の案内が貼ってある。'] });
+  seatSchoolPupils(area);
   return area;
 }
 

@@ -16,9 +16,20 @@ describe('school, university, office and store visitors', () => {
     const world = buildWorld(), town = world.areas.get('town-neighbor')!, room = world.areas.get(place.areaId)!;
     const entrance = town.def.portals.find(portal => portal.facilityId === place.id)!;
     expect(findPath(town, { x: 24, y: 45 }, entrance.from)).not.toBeNull();
+    const entryRoom = world.areas.get(entrance.to.areaId)!;
     const exit = room.def.portals[0];
-    expect(findPath(room, entrance.to, exit.from)).not.toBeNull();
-    expect(exit.to).toMatchObject({ areaId: town.def.id, x: entrance.from.x, y: entrance.from.y + 1 });
+    if (place.id === 'high-school') {
+      const classroom = entryRoom.def.portals.find(p => p.to.areaId === room.def.id)!;
+      const outside = entryRoom.def.portals.find(p => p.to.areaId === town.def.id)!;
+      expect(findPath(entryRoom, entrance.to, classroom.from)).not.toBeNull();
+      expect(findPath(room, classroom.to, exit.from)).not.toBeNull();
+      expect(exit.to.areaId).toBe(entryRoom.def.id);
+      expect(findPath(entryRoom, exit.to, outside.from)).not.toBeNull();
+      expect(outside.to).toMatchObject({ areaId: town.def.id, x: entrance.from.x, y: entrance.from.y + 1 });
+    } else {
+      expect(findPath(room, entrance.to, exit.from)).not.toBeNull();
+      expect(exit.to).toMatchObject({ areaId: town.def.id, x: entrance.from.x, y: entrance.from.y + 1 });
+    }
     expect(room.interactions.filter(person => person.kind === 'npc').length).toBeGreaterThanOrEqual(2);
   });
 

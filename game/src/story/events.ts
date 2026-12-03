@@ -125,7 +125,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.jh.gift', title: '友達の誕生日', category: 'daily', speaker: STORY_SELF_NAME,
+    id: 'story.jh.gift', title: '友達の誕生日', category: 'daily', speaker: STORY_SELF_NAME, showWallet: true,
     intro: ['（来週は仲のいい友達の誕生日。本屋でプレゼントを探している。）'],
     prompt: '何を贈る？',
     choices: [
@@ -143,8 +143,9 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     choices: [
       { id: 'later', label: '更新する日時は決めず、今は案内を閉じる', result: ['今夜は通知を閉じた。翌日も予定を優先し、更新する日は決めないまま過ぎていった。', '問題が直るのは更新を済ませた後。先送りするときにも、実行する日時を決めておく必要があった。'],
         score: { judgment: 'risky' }, memory: 'スマホのアップデートを「後で」のまま放っておいた。' },
-      { id: 'now', label: '夜間の更新を予約して、ゲームに参加する', result: ['充電しながら夜間に更新する設定にした。朝には終わっていた。', '予定を全部諦めなくても、更新する時間を決めて端末を保てた。'],
-        score: { judgment: 'safe' }, memory: 'スマホのアップデートは、通知が来たらすぐ済ませた。' },
+      { id: 'now', label: '寝ている間に更新する設定にして、ゲームに参加する', result: ['充電しながら夜間に更新する設定にした。朝には終わっていた。', '予定を全部諦めなくても、更新する時間を決めて端末を保てた。'],
+        score: { judgment: 'safe' }, memory: 'スマホのアップデートを夜間に予約して済ませた。' },
+      { id: 'immediate', label: '友達に少し遅れると伝えて、今すぐ更新する', result: ['友達に連絡してから更新を始めた。30分ほどして更新が終わり、ゲームに参加した。'], score: { judgment: 'safe' }, memory: '友達に連絡し、スマホのアップデートをその場で済ませた。' },
     ],
   }),
   event({
@@ -319,7 +320,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.hs.study', title: '受験勉強', category: 'daily', speaker: STORY_SELF_NAME,
+    id: 'story.hs.study', title: '受験勉強', category: 'daily', speaker: STORY_SELF_NAME, showWallet: true,
     intro: ['（大学受験まであと半年。本屋の参考書コーナーにいる。）'],
     prompt: 'どう勉強する？',
     choices: [

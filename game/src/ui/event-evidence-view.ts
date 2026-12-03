@@ -198,7 +198,27 @@ function renderProfile(choose: (choiceId: string) => void): HTMLElement {
   });
   const controls = element('div', 'evidence-controls');
   controls.append(label, save);
-  form.append(element('h2', '', 'ひよこSNS'), nickLabel, options, settings, details, controls);
+  const account = element('details', 'evidence-profile-qr');
+  account.append(element('summary', '', '交換したアカウントのQRコード'));
+  const qr = element('canvas');
+  qr.width = qr.height = 116;
+  qr.setAttribute('role', 'img');
+  qr.setAttribute('aria-label', '友達と交換した架空のアカウントQRコード。実際の読み取りはできません。');
+  const context = qr.getContext('2d');
+  if (context) {
+    context.fillStyle = '#fff'; context.fillRect(0, 0, 116, 116);
+    context.fillStyle = '#222';
+    let seed = 20261130;
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const origin = [[0, 0], [14, 0], [0, 14]].find(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
+      const on = origin ? x === origin[0] || x === origin[0] + 6 || y === origin[1] || y === origin[1] + 6 ||
+        (x >= origin[0] + 2 && x <= origin[0] + 4 && y >= origin[1] + 2 && y <= origin[1] + 4) : (seed >>> 24) % 2 === 0;
+      if (on) context.fillRect(16 + x * 4, 16 + y * 4, 4, 4);
+    }
+  }
+  account.append(qr, element('p', '', '友達とはこのアカウントを交換済み。個人情報を全体に公開する必要はありません。'));
+  form.append(element('h2', '', 'ひよこSNS'), nickLabel, options, settings, details, account, controls);
   return form;
 }
 

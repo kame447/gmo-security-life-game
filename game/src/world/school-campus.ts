@@ -63,6 +63,11 @@ const JUNIOR_HIGH: Campus = {
 };
 
 // The review prefix is reserved for #100. #86 can choose the permanent identifiers and outside connection.
+const HIGH_SCHOOL: Campus = {
+  prefix: 'high-school', name: '隣町高校', profiles: HIGH_SCHOOL_PROFILES,
+  exterior: { portalId: 'high-school-exit', facilityId: 'high-school', to: { areaId: 'town-neighbor', x: 7, y: 25, facing: 'down' } },
+};
+
 const HIGH_SCHOOL_PREVIEW: Campus = {
   prefix: 'school-preview-high-school', name: '高校', profiles: HIGH_SCHOOL_PROFILES,
 };
@@ -71,12 +76,16 @@ const corridorId = (campus: Campus, grade: Grade) => `${campus.prefix}-corridor-
 const classroomId = (campus: Campus, grade: Grade, section: Grade) =>
   campus === JUNIOR_HIGH && grade === 1 && section === 1
     ? 'school-classroom-interior'
-    : `${campus.prefix}-classroom-${grade}-${section}`;
+    : campus === HIGH_SCHOOL && grade === 1 && section === 1 ? 'high-school-interior'
+      : `${campus.prefix}-classroom-${grade}-${section}`;
 
 const entry = (campus: Campus): SpawnPoint =>
   ({ areaId: corridorId(campus, 1), x: ENTRY_DOOR.x, y: ENTRY_DOOR.y - 1, facing: 'up' });
 export const JUNIOR_HIGH_ENTRY = entry(JUNIOR_HIGH);
 export const HIGH_SCHOOL_PREVIEW_ENTRY = entry(HIGH_SCHOOL_PREVIEW);
+export const HIGH_SCHOOL_ENTRY = entry(HIGH_SCHOOL);
+export const HIGH_SCHOOL_FIRST_ROOM_DOOR = { x: 9, y: 13, w: 2 };
+export const HIGH_SCHOOL_FIRST_ROOM_RETURN: SpawnPoint = { areaId: corridorId(HIGH_SCHOOL, 1), x: 5, y: NORTH_DOOR_Y + 1, facing: 'down' };
 
 const doorX = (section: Grade) => 5 * section;
 const paintThreshold = (area: AreaDef, from: Required<PortalDef['from']>) => {
@@ -117,7 +126,9 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
     furnish(a, 'school-label', from.x, 0, from.w, 1, false, `class-${grade}-${section}`);
     furnish(a, 'school-door', from.x, from.y, from.w, 1, false);
     a.portals.push({ id: `${a.id}-class-${section}`, from,
-      to: { areaId: classroomId(campus, grade, section), x: CLASS_DOOR.x, y: CLASS_DOOR.y - 1, facing: 'up' } });
+      to: { areaId: classroomId(campus, grade, section), ...(campus === HIGH_SCHOOL && grade === 1 && section === 1
+        ? { x: HIGH_SCHOOL_FIRST_ROOM_DOOR.x, y: HIGH_SCHOOL_FIRST_ROOM_DOOR.y - 1 }
+        : { x: CLASS_DOOR.x, y: CLASS_DOOR.y - 1 }), facing: 'up' } });
   }
 
   // Both flights meet at the same landing. Holding the movement key after a transition bypasses both triggers.
@@ -132,10 +143,10 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
   }
 
   if (grade === 1) {
-    if (campus === JUNIOR_HIGH) {
+    if (campus === JUNIOR_HIGH || campus === HIGH_SCHOOL) {
       furnish(a, 'shelf', 7, 6, 3, 1);
       furnish(a, 'school-bulletin', 3, 3, 4, 1, false);
-      a.interactions.push({ id: 'school-class-list', kind: 'sign', name: '下駄箱・クラス案内', x: 3, y: 3, w: 4, solid: false, eventKey: 'school.class-list', lines: ['新入生のクラス案内。1年1組は1階の左側の教室です。'] });
+      a.interactions.push({ id: campus === JUNIOR_HIGH ? 'school-class-list' : 'high-school-class-list', kind: 'sign', name: '下駄箱・クラス案内', x: 3, y: 3, w: 4, solid: false, eventKey: campus === JUNIOR_HIGH ? 'school.class-list' : 'high-school.class-list', lines: ['新入生のクラス案内。1年1組は1階の左側の教室です。'] });
     }
     furnish(a, 'school-label', ENTRY_DOOR.x + ENTRY_DOOR.w, ENTRY_DOOR.y, 3, 1, false, 'entrance');
     if (campus.exterior) {
@@ -188,7 +199,12 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
     a.interactions.push({ id: `${a.id}-speaker`, kind: 'npc', name: teacher ? '先生' : `${grade}年${section}組の生徒`,
       ...at, sprite, facing: 'down', solid: true, eventKey: `${a.id}.talk`, lines: [profile.talk] });
   }
-  // Seat pupils behind existing desks; leave the main aisle and door clear.
+  seatSchoolPupils(a);
+  return a;
+}
+
+/** Seat pupils behind desks without blocking existing story actors or doorways. */
+export function seatSchoolPupils(a: AreaDef): void {
   for (const [index, desk] of a.objects.filter(object => object.kind === 'sdesk').entries()) {
     if (index % 4 === 3) continue;
     const x = desk.x, y = desk.y + 1;
@@ -196,7 +212,6 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
     a.interactions.push({ id: `${a.id}-pupil-${index}`, kind: 'npc', name: 'クラスの生徒', x, y, sprite: index % 2 ? 'friend-seated' : 'classmate-seated', facing: 'up', solid: true,
       eventKey: `${a.id}.pupil.${index}`, lines: [index % 2 ? 'よろしくね。今日の授業、楽しみだね。' : '時間割を確認しているところだよ。'] });
   }
-  return a;
 }
 
 function campusFactories(campus: Campus): readonly (() => AreaDef)[] {
@@ -208,6 +223,7 @@ function campusFactories(campus: Campus): readonly (() => AreaDef)[] {
 
 export const JUNIOR_HIGH_AREA_FACTORIES = campusFactories(JUNIOR_HIGH);
 export const HIGH_SCHOOL_PREVIEW_AREA_FACTORIES = campusFactories(HIGH_SCHOOL_PREVIEW);
+export const HIGH_SCHOOL_AREA_FACTORIES = campusFactories(HIGH_SCHOOL).filter((_, index) => index !== 1);
 
 // Existing callers still use this entry point for the original classroom.
 export const createClassroom = () => classroom(JUNIOR_HIGH, 1, 1);

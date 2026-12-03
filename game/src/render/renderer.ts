@@ -49,11 +49,17 @@ export interface RenderTimings {
 export class Renderer {
   private readonly c: C2D;
   private readonly chunks = new Map<string, Chunk>();
-  private readonly indices = new WeakMap<AreaRuntime, AreaIndex>();
+  private indices = new WeakMap<AreaRuntime, AreaIndex>();
   private activeArea?: AreaRuntime;
   private fadeStartedAt: number | null = null;
   /** 人生の段階 id。主人公が年を取った見た目にするかの切り替えに使う（render/player-sprite.ts）。 */
-  lifeStage?: string;
+  private stageId?: string;
+  get lifeStage(): string | undefined { return this.stageId; }
+  set lifeStage(value: string | undefined) {
+    if (value === this.stageId) return;
+    this.stageId = value;
+    this.indices = new WeakMap<AreaRuntime, AreaIndex>();
+  }
   private tick = 0;
   private zoom = 1;
   private viewW = 1;
@@ -181,13 +187,13 @@ export class Renderer {
     for (const npc of area.interactions) {
       if (npc.kind !== 'npc') continue;
       const feet = feetAtTile(npc.x, npc.y);
-      insert(characterSprite(npc.sprite ?? 'friend', npc.facing ?? 'down', 0), feet.x, feet.y, feet.y, false, true);
+      insert(characterSprite(npc.sprite ?? 'friend', npc.facing ?? 'down', 0, this.lifeStage), feet.x, feet.y, feet.y, false, true);
     }
     const markers = area.interactions.map(interaction => {
       const feet = feetAtTile(interaction.x, interaction.y);
       const x = interaction.x * TILE + (interaction.w ?? 1) * TILE / 2;
       let y = interaction.y * TILE - 8;
-      if (interaction.kind === 'npc') y = feet.y + characterSprite(interaction.sprite ?? 'friend', interaction.facing ?? 'down', 0).oy - 9;
+      if (interaction.kind === 'npc') y = feet.y + characterSprite(interaction.sprite ?? 'friend', interaction.facing ?? 'down', 0, this.lifeStage).oy - 9;
       else {
         const object = area.objects.find(o => !(o.layer === 'decal' && !o.solid) && interaction.x >= o.x && interaction.x < o.x + o.w && interaction.y >= o.y && interaction.y < o.y + o.h);
         if (object) y = object.y * TILE + objectSprite(object).oy - 9;

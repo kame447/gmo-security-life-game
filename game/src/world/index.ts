@@ -4,7 +4,7 @@
  */
 import type { AreaDef, SpawnPoint, VariantDef } from '../core/types';
 import { createHome, createHomeUpstairs, createKonbini, createStation } from './interiors';
-import { HIGH_SCHOOL_PREVIEW_AREA_FACTORIES, JUNIOR_HIGH_AREA_FACTORIES } from './school-campus';
+import { HIGH_SCHOOL_AREA_FACTORIES, HIGH_SCHOOL_PREVIEW_AREA_FACTORIES, JUNIOR_HIGH_AREA_FACTORIES } from './school-campus';
 import { START as GENERATED_START } from './landmarks';
 import { resolveLandmarks } from './landmark-resolve';
 import { applyAreaLayout } from './layouts';
@@ -33,7 +33,7 @@ export const AREA_FACTORIES: readonly (() => AreaDef)[] = [
   createTown, createHome, createHomeUpstairs, ...JUNIOR_HIGH_AREA_FACTORIES, createKonbini,
   ...SHOP_AREA_FACTORIES,
   createStation, createNeighborTown, createNeighborStation,
-  ...CAMPUS_AREA_FACTORIES,
+  ...CAMPUS_AREA_FACTORIES, ...HIGH_SCHOOL_AREA_FACTORIES,
   ...NEIGHBOR_LIVING_AREA_FACTORIES,
 ];
 
