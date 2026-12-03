@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { validateLifeEvents } from '../src/events/life-events';
+import { describePersonality, PERSONALITY_IDS } from '../src/life/personality';
+import { ABILITY_LABELS, type AbilityId } from '../src/life/types';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { HS_PARK_GUIDE_ID, HS_PARK_MAP_ID, JH_PARK_NOTEBOOK_ID, JH_PARK_PROJECT_ID, parkProjectRegistration } from '../src/story/experience/jh-park-project';
@@ -94,5 +96,69 @@ describe('park experience carried into high school', () => {
     expect([b.growth, b.ties]).toEqual([0, 1]);
     expect(a.security).toEqual(b.security);
     expect(a.moneyYen).toEqual(b.moneyYen);
+  });
+});
+
+describe('park route balance across personalities', () => {
+  const routes = [
+    { first: 'map', second: 'landmarks', eventId: HS_PARK_MAP_ID, target: book, excluded: club },
+    { first: 'map', second: 'walkable', eventId: HS_PARK_MAP_ID, target: book, excluded: club },
+    { first: 'organize', second: 'pair', eventId: HS_PARK_GUIDE_ID, target: club, excluded: book },
+    { first: 'organize', second: 'setup', eventId: HS_PARK_GUIDE_ID, target: club, excluded: book },
+  ] as const;
+  const abilityIds = Object.keys(ABILITY_LABELS) as AbilityId[];
+
+  it.each(PERSONALITY_IDS)('compares all four follow-up routes for %s using the same seed', personality => {
+    const profile = { gender: 'unspecified' as const, personality };
+    const initialAbilities = describePersonality(personality).initialAbilities;
+    const play = (route: typeof routes[number]) => {
+      const life = new LifeState({ rollSeed: 20261203, abilities: initialAbilities }, profile);
+      const director = new LifeEventDirector(registration.events, life);
+      const bag = new PlayerAssets({ moneyYen: 1000, items: [] });
+      expect(bag.addItem('notebook', 1).ok).toBe(true);
+      expect(beginExperienceScene(findExperienceScene(scenes, junior, life, park)!, junior, director, bag, park).kind).toBe('started');
+      expect(beginExperienceScene(findExperienceScene(scenes, junior, life, park)!, junior, director, bag, park).kind).toBe('started');
+      expect(director.choose(route.first)?.choice.id).toBe(route.first);
+
+      const resumed = LifeState.from(life.toJSON());
+      expect(resumed.profile).toEqual(profile);
+      expect(findExperienceScene(scenes, senior, resumed, route.excluded)).toBeUndefined();
+      const next = findExperienceScene(scenes, senior, resumed, route.target)!;
+      expect(next.scene.event.id).toBe(route.eventId);
+      const followup = new LifeEventDirector(registration.events, resumed);
+      expect(beginExperienceScene(next, senior, followup, bag, route.target).kind).toBe('started');
+      expect(followup.choose(route.second)?.choice.id).toBe(route.second);
+      const reloaded = LifeState.from(resumed.toJSON());
+      expect(findExperienceScene(scenes, senior, reloaded, route.target)).toBeUndefined();
+      expect(findExperienceScene(scenes, senior, reloaded, route.excluded)).toBeUndefined();
+      expect(bag.quantity('notebook')).toBe(1);
+      expect(reloaded.history.map(entry => entry.eventId)).toEqual([JH_PARK_NOTEBOOK_ID, JH_PARK_PROJECT_ID, route.eventId]);
+      const evaluation = evaluateLife({
+        [JH_PARK_PROJECT_ID]: route.first,
+        [route.eventId]: route.second,
+      }, 1000, registration.events);
+      expect(evaluation.growth + evaluation.ties).toBe(2);
+      expect(evaluation.judgments).toEqual({ safe: 0, normal: 0, risky: 0 });
+      expect(evaluation.damages).toBe(0);
+      expect(evaluation.responses).toBe(0);
+      return {
+        vector: [...abilityIds.map(id => reloaded.ability(id) - initialAbilities[id]), evaluation.growth, evaluation.ties],
+        daily: evaluation.daily,
+        security: evaluation.security,
+        money: evaluation.moneyYen,
+      };
+    };
+    const outcomes = routes.map(play);
+    // Within a fixed personality, every route has a real tradeoff rather than
+    // being at least as good on every measured dimension as another route.
+    for (let i = 0; i < outcomes.length; i++) {
+      for (let j = i + 1; j < outcomes.length; j++) {
+        const a = outcomes[i], b = outcomes[j];
+        expect(a.vector.some((value, k) => value > b.vector[k])).toBe(true);
+        expect(b.vector.some((value, k) => value > a.vector[k])).toBe(true);
+        expect(a.security).toEqual(b.security);
+        expect(a.money).toBe(b.money);
+      }
+    }
   });
 });
