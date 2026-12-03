@@ -91,125 +91,119 @@ describe('N1.5 店を含む全エリアの人物確認', () => {
     );
   });
 
-  it('7店すべての店員で5種類の編集・Undo/Redo・保存往復・保護・store接続検証が通る', () => {
+  it.each(STORE_CONTACTS)('$interiorAreaId の店員で5種類の編集・Undo/Redo・保存往復・保護・store接続検証が通る', (store) => {
     const world = buildWorld();
     const initial = new WorldEditorModel(world).initial;
-    const storeIds = new Set(STORE_CONTACTS.map(store => store.interiorAreaId));
-    const storeAreas = initial.areas.filter(area => isEditableArea(initial, area.id) && storeIds.has(area.id));
-    expect(storeAreas).toHaveLength(STORE_CONTACTS.length);
+    const area = initial.areas.find(area => area.id === store.interiorAreaId && isEditableArea(initial, area.id));
+    expect(area).toBeDefined();
+    if (!area) throw new Error('Missing editable store: ' + store.interiorAreaId);
+    const model = new WorldEditorModel(world);
+    const original = areaNpcs(model.document, area.id).find(npc => npc.eventKey === store.clerkEventKey)!;
+    expect(original).toBeDefined();
 
-    for (const area of storeAreas) {
-      const store = STORE_CONTACTS.find(entry => entry.interiorAreaId === area.id)!;
-      const model = new WorldEditorModel(world);
-      const original = areaNpcs(model.document, area.id).find(npc => npc.eventKey === store.clerkEventKey)!;
-      expect(original).toBeDefined();
+    const nextPos = legalMove(model, original);
+    const nextSprite = EDITABLE_PEOPLE.find(person => person.id !== original.sprite)!.id;
+    model.updateNpc(original.id, nextPos, area.id);
+    model.rotateNpc(original.id, area.id);
+    model.updateNpc(original.id, {
+      name: `${original.name}・確認`,
+      lines: ['店員の編集確認です。', '2行目も保持します。'],
+      sprite: nextSprite,
+    }, area.id);
 
-      const nextPos = legalMove(model, original);
-      const nextSprite = EDITABLE_PEOPLE.find(person => person.id !== original.sprite)!.id;
-      model.updateNpc(original.id, nextPos, area.id);
-      model.rotateNpc(original.id, area.id);
-      model.updateNpc(original.id, {
-        name: `${original.name}・確認`,
-        lines: ['店員の編集確認です。', '2行目も保持します。'],
-        sprite: nextSprite,
-      }, area.id);
+    const edited = model.npc(original.id, undefined, area.id)!;
+    expect(edited).toMatchObject({
+      id: original.id,
+      eventKey: store.clerkEventKey,
+      kind: 'npc',
+      solid: true,
+      x: nextPos.x,
+      y: nextPos.y,
+      name: `${original.name}・確認`,
+      lines: ['店員の編集確認です。', '2行目も保持します。'],
+      sprite: nextSprite,
+    });
+    expect(edited.w).toBe(original.w);
+    expect(edited.h).toBe(original.h);
+    expect(edited.facing).not.toBe(original.facing ?? 'down');
 
-      const edited = model.npc(original.id, undefined, area.id)!;
-      expect(edited).toMatchObject({
-        id: original.id,
-        eventKey: store.clerkEventKey,
-        kind: 'npc',
-        solid: true,
-        x: nextPos.x,
-        y: nextPos.y,
-        name: `${original.name}・確認`,
-        lines: ['店員の編集確認です。', '2行目も保持します。'],
-        sprite: nextSprite,
-      });
-      expect(edited.w).toBe(original.w);
-      expect(edited.h).toBe(original.h);
-      expect(edited.facing).not.toBe(original.facing ?? 'down');
+    const editedWorld = model.runtime(model.document, [area.id]);
+    expect(validateWorld(editedWorld, { railLinks: TRAIN_NETWORK.railLinks() })).toEqual([]);
+    expect(validateStoreContacts(editedWorld, STORE_CONTACTS)).toEqual([]);
 
-      const editedWorld = model.runtime(model.document, [area.id]);
-      expect(validateWorld(editedWorld, { railLinks: TRAIN_NETWORK.railLinks() })).toEqual([]);
-      expect(validateStoreContacts(editedWorld, STORE_CONTACTS)).toEqual([]);
+    model.session.undo();
+    expect(model.npc(original.id, undefined, area.id)!.name).toBe(original.name);
+    model.session.undo();
+    model.session.undo();
+    expect(model.npc(original.id, undefined, area.id)).toEqual(original);
+    model.session.redo();
+    model.session.redo();
+    model.session.redo();
+    expect(model.npc(original.id, undefined, area.id)).toEqual(edited);
 
-      model.session.undo();
-      expect(model.npc(original.id, undefined, area.id)!.name).toBe(original.name);
-      model.session.undo();
-      model.session.undo();
-      expect(model.npc(original.id, undefined, area.id)).toEqual(original);
-      model.session.redo();
-      model.session.redo();
-      model.session.redo();
-      expect(model.npc(original.id, undefined, area.id)).toEqual(edited);
+    const prepared = prepareSave({ changes: model.session.exportChanges() }, world);
+    expect(prepared.files.map(file => file.areaId)).toEqual([area.id]);
+    const saved = JSON.parse(prepared.text) as AreaLayout;
+    const reopened = reopen(saved, world, area.id);
+    expect(reopened.document).toEqual(model.document);
+    expect(validateStoreContacts(reopened.runtime(reopened.document, [area.id]), STORE_CONTACTS)).toEqual([]);
 
-      const prepared = prepareSave({ changes: model.session.exportChanges() }, world);
-      expect(prepared.files.map(file => file.areaId)).toEqual([area.id]);
-      const saved = JSON.parse(prepared.text) as AreaLayout;
-      const reopened = reopen(saved, world, area.id);
-      expect(reopened.document).toEqual(model.document);
-      expect(validateStoreContacts(reopened.runtime(reopened.document, [area.id]), STORE_CONTACTS)).toEqual([]);
+    expect(reopened.npcProtectedReason(original.id, area.id)).toContain('消せません');
+    expect(() => reopened.removeNpc(original.id, area.id)).toThrow(/消せません/);
 
-      expect(reopened.npcProtectedReason(original.id, area.id)).toContain('消せません');
-      expect(() => reopened.removeNpc(original.id, area.id)).toThrow(/消せません/);
-
-      const baseline = reopened.document;
-      for (const patch of [
-        { id: `${original.id}-tamper` },
-        { eventKey: 'tampered.clerk' },
-        { eventKey: `npc.${original.id}` },
-        { kind: 'object' },
-        { w: 2 },
-        { h: 2 },
-        { solid: false },
-      ]) {
-        const after = reopened.document;
-        Object.assign(after.interactions.find(item => item.id === original.id)!, patch);
-        expect(() => assertInteriorEdit(baseline, after, area.id)).toThrow();
-        expect(reopened.document).toEqual(baseline);
-      }
+    const baseline = reopened.document;
+    for (const patch of [
+      { id: `${original.id}-tamper` },
+      { eventKey: 'tampered.clerk' },
+      { eventKey: `npc.${original.id}` },
+      { kind: 'object' },
+      { w: 2 },
+      { h: 2 },
+      { solid: false },
+    ]) {
+      const after = reopened.document;
+      Object.assign(after.interactions.find(item => item.id === original.id)!, patch);
+      expect(() => assertInteriorEdit(baseline, after, area.id)).toThrow();
+      expect(reopened.document).toEqual(baseline);
     }
   }, 15000);
 
-  it('7店すべてで置いた人の追加・保存・再読込後の削除で店員キーと店舗接続を壊さない', () => {
+  it.each(STORE_CONTACTS)('$interiorAreaId で置いた人の追加・保存・再読込後の削除で店員キーと店舗接続を壊さない', (store) => {
     const world = buildWorld();
-    for (const store of STORE_CONTACTS) {
-      const areaId = store.interiorAreaId;
-      const model = new WorldEditorModel(world);
-      const cell = freeCell(model, areaId);
-      const placed = { ...model.createNpc('friend', areaId), ...cell, name: `${areaId}の追加人物`, lines: ['店内の追加人物です。'] };
-      model.commit(model.npcCandidate(placed, true));
-      expect(placed.eventKey).toBe(npcEventKey(placed.id));
-      expect(model.document.catalogs.eventKeys).toContain(placed.eventKey);
-      expect(validateStoreContacts(model.runtime(model.document, [areaId]), STORE_CONTACTS)).toEqual([]);
+    const areaId = store.interiorAreaId;
+    const model = new WorldEditorModel(world);
+    const cell = freeCell(model, areaId);
+    const placed = { ...model.createNpc('friend', areaId), ...cell, name: `${areaId}の追加人物`, lines: ['店内の追加人物です。'] };
+    model.commit(model.npcCandidate(placed, true));
+    expect(placed.eventKey).toBe(npcEventKey(placed.id));
+    expect(model.document.catalogs.eventKeys).toContain(placed.eventKey);
+    expect(validateStoreContacts(model.runtime(model.document, [areaId]), STORE_CONTACTS)).toEqual([]);
 
-      const preparedSave = prepareSave({ changes: model.session.exportChanges() }, world);
-      expect(preparedSave.files.map(file => file.areaId)).toEqual([areaId]);
-      const saved = JSON.parse(preparedSave.text) as AreaLayout;
-      const reopened = reopen(saved, world, areaId);
-      const baseRuntime = reopened.runtime(reopened.initial, [areaId]);
-      expect(reopened.npcProtectedReason(placed.id, areaId)).toBe('');
-      expect(reopened.npcProtectedReason(
-        areaNpcs(reopened.document, areaId).find(npc => npc.eventKey === store.clerkEventKey)!.id,
-        areaId,
-      )).toContain('消せません');
+    const preparedSave = prepareSave({ changes: model.session.exportChanges() }, world);
+    expect(preparedSave.files.map(file => file.areaId)).toEqual([areaId]);
+    const saved = JSON.parse(preparedSave.text) as AreaLayout;
+    const reopened = reopen(saved, world, areaId);
+    const baseRuntime = reopened.runtime(reopened.initial, [areaId]);
+    expect(reopened.npcProtectedReason(placed.id, areaId)).toBe('');
+    expect(reopened.npcProtectedReason(
+      areaNpcs(reopened.document, areaId).find(npc => npc.eventKey === store.clerkEventKey)!.id,
+      areaId,
+    )).toContain('消せません');
 
-      reopened.removeNpc(placed.id, areaId);
-      expect(reopened.document.catalogs.eventKeys).not.toContain(placed.eventKey);
-      reopened.session.undo();
-      expect(reopened.npc(placed.id, undefined, areaId)).toEqual(placed);
-      reopened.session.redo();
-      expect(reopened.npc(placed.id, undefined, areaId)).toBeUndefined();
+    reopened.removeNpc(placed.id, areaId);
+    expect(reopened.document.catalogs.eventKeys).not.toContain(placed.eventKey);
+    reopened.session.undo();
+    expect(reopened.npc(placed.id, undefined, areaId)).toEqual(placed);
+    reopened.session.redo();
+    expect(reopened.npc(placed.id, undefined, areaId)).toBeUndefined();
 
-      const preparedDelete = prepareSave({ changes: reopened.session.exportChanges() }, baseRuntime);
-      expect(preparedDelete.files.map(file => file.areaId)).toEqual([areaId]);
-      const savedAfterDelete = JSON.parse(preparedDelete.text) as AreaLayout;
-      expect(savedAfterDelete.interactions.some(item => item.id === placed.id)).toBe(false);
-      expect(savedAfterDelete.interactions.some(item => item.eventKey === placed.eventKey)).toBe(false);
-      const finalModel = reopen(savedAfterDelete, baseRuntime, areaId);
-      expect(finalModel.document.catalogs.eventKeys).not.toContain(placed.eventKey);
-      expect(validateStoreContacts(finalModel.runtime(finalModel.document, [areaId]), STORE_CONTACTS)).toEqual([]);
-    }
+    const preparedDelete = prepareSave({ changes: reopened.session.exportChanges() }, baseRuntime);
+    expect(preparedDelete.files.map(file => file.areaId)).toEqual([areaId]);
+    const savedAfterDelete = JSON.parse(preparedDelete.text) as AreaLayout;
+    expect(savedAfterDelete.interactions.some(item => item.id === placed.id)).toBe(false);
+    expect(savedAfterDelete.interactions.some(item => item.eventKey === placed.eventKey)).toBe(false);
+    const finalModel = reopen(savedAfterDelete, baseRuntime, areaId);
+    expect(finalModel.document.catalogs.eventKeys).not.toContain(placed.eventKey);
+    expect(validateStoreContacts(finalModel.runtime(finalModel.document, [areaId]), STORE_CONTACTS)).toEqual([]);
   }, 15000);
 });

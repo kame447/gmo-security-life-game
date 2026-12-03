@@ -1,8 +1,12 @@
-import type { AreaDef, ObjectDef, PortalDef } from '../core/types';
+import type { AreaDef, PortalDef } from '../core/types';
 import { LANDMARKS, STATION_ACCESS } from './landmarks';
 import { getStationFlow, STATION_FLOW_LAYOUT, STATION_FLOW_PLATFORMS } from './station-flow';
 import { T } from './tiles';
 import { shopCustomers } from './shop-customers';
+import { furnish, room } from './indoor-room';
+import { JUNIOR_HIGH_ENTRY } from './school-campus';
+
+export { createClassroom } from './school-campus';
 
 /** 屋外から入ったときの屋内の到着位置。出口マットのすぐ北。 */
 export const INTERIOR_ENTRIES = {
@@ -12,33 +16,14 @@ export const INTERIOR_ENTRIES = {
   homeUpstairs: { areaId: 'home-family-2f', x: 7, y: 1, facing: 'left' },
   /** 2階の階段から1階へ降りたときの位置（1階の階段の右横）。 */
   homeDownstairs: { areaId: 'home-family-interior', x: 2, y: 1, facing: 'right' },
-  classroom: { areaId: 'school-classroom-interior', x: 8, y: 10, facing: 'up' },
+  // The existing town entrance now opens onto the school entrance hall.
+  classroom: JUNIOR_HIGH_ENTRY,
   konbini: { areaId: 'shop-konbini-interior', x: 6, y: 8, facing: 'up' },
   station: { ...STATION_ACCESS.entry },
 } as const satisfies Record<string, PortalDef['to']>;
 
 /** 屋内から出たときは、入った入口の前へ下向きで戻る。 */
 const toTown = (front: { x: number; y: number }): PortalDef['to'] => ({ areaId: 'town-main', ...front, facing: 'down' });
-
-function room(id: string, name: string, width: number, floor: number, height = 12): AreaDef {
-  const ground = new Uint8Array(width * height).fill(floor);
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    if (x === 0 || x === width - 1 || y === height - 1) ground[y * width + x] = T.WALL_TOP;
-    if (y === 0) ground[y * width + x] = T.WALL;
-  }
-  const door = Math.floor(width / 2) - 1;
-  ground[(height - 1) * width + door] = ground[(height - 1) * width + door + 1] = T.MAT;
-  return { id, name, kind: 'indoor', width, height, ground, objects: [], interactions: [], portals: [] };
-}
-
-function furnish(area: AreaDef, kind: string, x: number, y: number, w: number, h: number, solid = true, style?: string): void {
-  const o: ObjectDef = {
-    id: `${area.id}-${kind}-${x}-${y}`, kind, x, y, w, h, solid,
-    ...(style ? { style } : {}),
-    layer: solid ? 'sorted' : 'decal',
-  };
-  area.objects.push(o);
-}
 
 /** 自宅の1階。玄関・リビング・台所と、2階への階段（docs/features/story.md）。 */
 export function createHome(): AreaDef {
@@ -81,20 +66,6 @@ export function createHomeUpstairs(): AreaDef {
   a.interactions = [
     { id: 'home-study-desk', kind: 'object', name: '学習机', x: 4, y: 1, w: 2, solid: true, eventKey: 'home.desk', lines: ['鉛筆とノートをそろえた。宿題も頑張ろう。'] },
     { id: 'home-bed', kind: 'object', name: 'ベッド', x: 1, y: 1, w: 2, h: 3, solid: true, eventKey: 'home.bed', lines: ['ふかふかのベッドだ。今朝もここで目を覚ました。'] },
-  ];
-  return a;
-}
-
-export function createClassroom(): AreaDef {
-  const a = room('school-classroom-interior', '中学校の教室', 18, T.FLOOR_CLASS);
-  furnish(a, 'blackboard', 5, 0, 8, 1, false); furnish(a, 'tdesk', 8, 2, 2, 1);
-  for (const x of [2, 5, 8, 11, 14]) for (const y of [4, 6, 8]) furnish(a, 'sdesk', x, y, 1, 1);
-  furnish(a, 'shelf', 1, 10, 2, 1); furnish(a, 'shelf', 14, 10, 2, 1);
-  furnish(a, 'window', 2, 0, 2, 1, false); furnish(a, 'window', 14, 0, 2, 1, false);
-  a.portals = [{ id: 'school-exit', from: { x: 8, y: 11, w: 2 }, to: toTown(LANDMARKS.schoolDoorFront), facilityId: 'school' }];
-  a.interactions = [
-    { id: 'school-teacher', kind: 'npc', name: '先生', x: 10, y: 2, sprite: 'teacher', facing: 'down', solid: true, eventKey: 'school.teacher', lines: ['おはよう。今日もいろいろなことを学ぼうね。'] },
-    { id: 'school-classmate', kind: 'npc', name: 'クラスの友達', x: 12, y: 6, sprite: 'classmate', facing: 'left', solid: true, eventKey: 'school.classmate', lines: ['放課後、公園で遊ぼうよ！'] },
   ];
   return a;
 }

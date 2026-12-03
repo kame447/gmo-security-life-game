@@ -140,7 +140,7 @@ try{
  // Edit school-classroom-interior: place & 4-dir rotate chair-wood, check wall item lock reason, rotate legacy sdesk & tdesk, paint floor.
  await rp.locator('#area-select').selectOption('school-classroom-interior');
  await rp.waitForFunction(()=>window.__worldEditor.activeArea==='school-classroom-interior');
- assert.equal(await rp.locator('#location').innerText(),'中学校の教室');
+ assert.equal(await rp.locator('#location').innerText(),'中学校 1年1組');
  const classDesk='school-classroom-interior-sdesk-2-8',classTdesk='school-classroom-interior-tdesk-8-2';
  await select(rp,'school-classroom-interior-blackboard-5-0');
  assert.equal(await rp.locator('#rotate').isDisabled(),true);
@@ -276,14 +276,20 @@ try{
  const marks=await vp.evaluate(async()=>({...(await import('/src/world/index.ts')).LANDMARKS}));
  await walk(vp,{...marks.schoolDoorFront,areaId:'town-main'},'game');
  await walk(vp,{x:marks.schoolDoorFront.x,y:marks.schoolDoorFront.y-1,areaId:'town-main'},'game');
+ assert.equal(await vp.evaluate(()=>window.__slg.game.player.areaId),'school-corridor-1f');
+ const classDoor=await vp.evaluate(()=>window.__slg.game.area.def.portals.find(p=>p.to.areaId==='school-classroom-interior').from);
+ await walk(vp,{...classDoor,areaId:'school-corridor-1f'},'game');
  assert.equal(await vp.evaluate(()=>window.__slg.game.player.areaId),'school-classroom-interior');
  assert.equal(await vp.evaluate(id=>window.__slg.game.area.objects.find(o=>o.id===id)?.facing,classChair),'up');
  assert.equal(await vp.evaluate(id=>window.__slg.game.area.objects.find(o=>o.id===id)?.facing,classDesk),'up');
  assert.deepEqual(await vp.evaluate(id=>{const o=window.__slg.game.area.objects.find(p=>p.id===id);return{facing:o?.facing,w:o?.w,h:o?.h};},classTdesk),{facing:'left',w:1,h:2});
  await vp.screenshot({path:path.join(output,'desktop-game-classroom-edited.png')});
  await walk(vp,{x:4,y:9,areaId:'school-classroom-interior'},'game');
+ const classExit=await vp.evaluate(()=>window.__slg.game.area.def.portals[0].from);
+ await walk(vp,{...classExit,areaId:'school-classroom-interior'},'game');
+ assert.equal(await vp.evaluate(()=>window.__slg.game.player.areaId),'school-corridor-1f');
  const schoolExit=await vp.evaluate(()=>window.__slg.game.area.def.portals.find(p=>p.id==='school-exit').from);
- await walk(vp,{...schoolExit,areaId:'school-classroom-interior'},'game');
+ await walk(vp,{...schoolExit,areaId:'school-corridor-1f'},'game');
  assert.equal(await vp.evaluate(()=>window.__slg.game.player.areaId),'town-main');
  const bookstoreDoor=await vp.evaluate(()=>window.__slg.game.area.def.portals.find(p=>p.id==='bookstore-enter').from);
  await walk(vp,{x:bookstoreDoor.x,y:bookstoreDoor.y+1,areaId:'town-main'},'game');

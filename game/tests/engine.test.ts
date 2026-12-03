@@ -744,7 +744,7 @@ describe('real childhood world movement', () => {
 
   it.each([
     ['home-family-interior', 'homeFront'],
-    ['school-classroom-interior', 'schoolDoorFront'],
+    ['school-corridor-1f', 'schoolDoorFront'],
     ['shop-konbini-interior', 'konbiniDoorFront'],
   ] as const)('enters and exits %s at the exact outdoor position facing down', async (interiorId, landmark) => {
     const { buildWorld, LANDMARKS } = await import('../src/world');

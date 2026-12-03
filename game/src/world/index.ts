@@ -3,7 +3,8 @@
  * 経路探索・検証・座標の目印は個別モジュールにあり、ここから再公開する。
  */
 import type { AreaDef, SpawnPoint, VariantDef } from '../core/types';
-import { createClassroom, createHome, createHomeUpstairs, createKonbini, createStation } from './interiors';
+import { createHome, createHomeUpstairs, createKonbini, createStation } from './interiors';
+import { HIGH_SCHOOL_PREVIEW_AREA_FACTORIES, JUNIOR_HIGH_AREA_FACTORIES } from './school-campus';
 import { START as GENERATED_START } from './landmarks';
 import { resolveLandmarks } from './landmark-resolve';
 import { applyAreaLayout } from './layouts';
@@ -29,7 +30,7 @@ export const CHILDHOOD_VARIANT: VariantDef = {
 
 /** 読み込むエリアの一覧。新しいエリアはここに定義関数を追加する。 */
 export const AREA_FACTORIES: readonly (() => AreaDef)[] = [
-  createTown, createHome, createHomeUpstairs, createClassroom, createKonbini,
+  createTown, createHome, createHomeUpstairs, ...JUNIOR_HIGH_AREA_FACTORIES, createKonbini,
   ...SHOP_AREA_FACTORIES,
   createStation, createNeighborTown, createNeighborStation,
   ...CAMPUS_AREA_FACTORIES,
@@ -50,11 +51,12 @@ function applyVariant(base: AreaDef, variant: VariantDef, isClosed: (facilityId:
   };
 }
 
-export function buildWorld(variant: VariantDef = CHILDHOOD_VARIANT): World {
+export function buildWorld(variant: VariantDef = CHILDHOOD_VARIANT, options: { includeHighSchoolPreview?: boolean } = {}): World {
   const facilities = new Map([...FACILITIES, ...NEIGHBOR_FACILITIES, ...CAMPUS_FACILITIES, ...NEIGHBOR_LIVING_FACILITIES].map(f => [f.id, { ...f, state: variant.facilityStates?.[f.id] ?? f.state }]));
   const isClosed = (id: string) => facilities.get(id)?.state === 'closed';
   const areas = new Map<string, AreaRuntime>();
-  for (const create of AREA_FACTORIES) {
+  const factories = options.includeHighSchoolPreview ? [...AREA_FACTORIES, ...HIGH_SCHOOL_PREVIEW_AREA_FACTORIES] : AREA_FACTORIES;
+  for (const create of factories) {
     const runtime = toRuntime(applyVariant(applyAreaLayout(create()), variant, isClosed));
     areas.set(runtime.def.id, runtime);
   }

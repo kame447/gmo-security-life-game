@@ -131,7 +131,7 @@ async function measureMode(config, mode) {
       points: [data.routes.straightRoad.points[0]], type: 'speed', run, keys: run ? 'wasd' : 'arrows' });
     for (const [id, landmark, areaId] of [
       ['home-transition', 'homeFront', 'home-family-interior'],
-      ['school-transition', 'schoolDoorFront', 'school-classroom-interior'],
+      ['school-transition', 'schoolDoorFront', 'school-corridor-1f'],
       ['konbini-transition', 'konbiniDoorFront', 'shop-konbini-interior'],
     ]) scenarios.push({ id, points: [data.landmarks[landmark]], areaId, type: 'transition', run: false, keys: 'arrows' });
 

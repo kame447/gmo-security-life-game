@@ -3,6 +3,7 @@ import { exposeDebug, FrameRecorder } from './app/debug';
 import { startLoop } from './app/loop';
 import { bagReviewOptions } from './app/bag-review';
 import { clerkEvents } from './app/clerk-events';
+import { schoolReviewOptions } from './app/school-review';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
 import type { MapEventSink } from './core/types';
@@ -61,9 +62,11 @@ import { HS_AOI_CONTACT, HS_TRIP_CONTACT } from './data/hs-phone';
 import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
 
-const world = buildWorld();
-let train: TrainTravelPanel | undefined;
 const review = bagReviewOptions(window.location.search);
+const params = new URLSearchParams(window.location.search);
+const schoolReview = review.temporary ? schoolReviewOptions(params.get('schoolReview')) : undefined;
+const world = buildWorld(undefined, schoolReview);
+let train: TrainTravelPanel | undefined;
 const bicycleReview = review.temporary && new URLSearchParams(window.location.search).get('bicycleReview') === '1';
 let shopEvents: MapEventSink | undefined;
 const phoneOptions = { initialPhoneOwned: PHONE_INITIAL_OWNED, phoneDataConfig: PHONE_BUDGET_PROTOTYPE };
@@ -88,6 +91,7 @@ const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
+  start: schoolReview?.start,
   storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
   ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
@@ -97,8 +101,8 @@ const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? und
 } });
 giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
 if (character) game.setAppearance(character.appearance);
-if (review.temporary) applyBagReviewFixture(game.assets);
-const shopReview = review.temporary && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
+if (review.temporary && !schoolReview) applyBagReviewFixture(game.assets);
+const shopReview = review.temporary && !schoolReview && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
 game.phone.setVisible(!document.hidden);
 const canvas = $<HTMLCanvasElement>('#view');
 const renderer = new Renderer(canvas);
