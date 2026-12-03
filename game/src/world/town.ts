@@ -273,7 +273,6 @@ export function createTown(): AreaDef {
       { id: 'park-friend', kind: 'npc', name: '友達', x: 100, y: 61, sprite: 'friend', facing: 'left', solid: true, eventKey: 'park.friend', lines: ['一緒に遊ぼう！ 何をして遊ぶ？'] },
       { id: 'park-slide', kind: 'object', name: '滑り台', x: 106, y: 64, w: 2, h: 2, solid: true, eventKey: 'park.slide', lines: ['てっぺんから、川と電車が見えるよ。'] },
       { id: 'candy-shopkeeper', kind: 'npc', name: '駄菓子屋の店主', x: 48, y: 53, sprite: 'shopkeeper', facing: 'down', solid: true, eventKey: 'shopping.candy', lines: ['いらっしゃい。今日のおやつはどれにする？'] },
-      { id: 'station-staff', kind: 'npc', name: '駅員さん', x: 32, y: 90, sprite: 'staff', facing: 'left', solid: true, eventKey: 'station.staff', lines: ['電車はもうすぐ来るよ。黄色い線の内側で待ってね。'] },
       { id: 'shopping-vending', kind: 'object', name: '自動販売機', x: 50, y: 53, solid: true, eventKey: 'shopping.vending', lines: ['冷たい飲み物が並んでいる。どれにしようかな。'] },
       { id: 'neighborhood-postbox', kind: 'object', name: 'ポスト', x: 41, y: 36, solid: true, eventKey: 'neighborhood.postbox', lines: ['手紙はここから旅に出るんだね。'] },
       { id: 'station-busstop', kind: 'sign', name: 'バス停', x: 50, y: 61, solid: true, eventKey: 'station.busstop', lines: ['次のバスは、駅から図書館まで行くんだって。'] },

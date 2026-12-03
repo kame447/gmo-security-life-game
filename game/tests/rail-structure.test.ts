@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { DIR, feetAtTile } from '../src/core/coords';
+import { LifeEventDirector } from '../src/events/director';
 import { positionAt, canStand } from '../src/map/explorer';
 import { Game } from '../src/session/game';
+import { StoryDirector } from '../src/story/director';
+import { newStoryState } from '../src/story/state';
 import { buildWorld, findPath, isSolidTile, LANDMARKS, STATION_ACCESS, validateWorld, type AreaRuntime } from '../src/world';
 import { isRailGround, T } from '../src/world/tiles';
 import { TRAIN_NETWORK } from '../src/travel/network';
 import { MAIN_STATION_LAYOUT as layout } from '../src/world/landmarks';
+import { getStationFlow } from '../src/world/station-flow';
 
 const feetTile = (game: Game) => ({ x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) });
 function walk(game: Game, target: { x: number; y: number }) {
@@ -23,15 +27,19 @@ const railCells = (area: AreaRuntime, includeGuard = false) => Array.from(area.g
   .filter(point => isRailGround(point.tile) || (includeGuard && point.tile === T.RAIL_GUARD));
 
 describe('station, crossings and railway bridge', () => {
-  it('registers a reachable station using the existing facility and preserves the station staff', () => {
-    const world = buildWorld(), town = world.areas.get('town-main')!;
+  it('registers the only station staff event inside the main station', () => {
+    const world = buildWorld(), station = world.areas.get(STATION_ACCESS.areaId)!;
     expect(validateWorld(world, { railLinks: TRAIN_NETWORK.railLinks() })).toEqual([]);
     expect(world.facilities.get('station')?.interior).toBe('full');
-    expect(world.areas.get(STATION_ACCESS.areaId)?.width).toBe(36);
-    expect(town.interactions.find(i => i.id === 'station-staff')).toMatchObject({
-      name: '駅員さん', x: 32, y: 90, sprite: 'staff',
-      lines: ['電車はもうすぐ来るよ。黄色い線の内側で待ってね。'],
-    });
+    expect(station.width).toBe(36);
+    const owners = [...world.areas.values()].flatMap(area => area.interactions
+      .filter(item => item.id === 'station-staff' || item.eventKey === 'station.staff')
+      .map(item => ({ areaId: area.def.id, ...item })));
+    expect(owners).toMatchObject([{ areaId: STATION_ACCESS.areaId, id: 'station-staff', eventKey: 'station.staff',
+      kind: 'npc', name: '駅員さん', sprite: 'staff', facing: 'down', solid: true }]);
+    const [staff] = owners;
+    expect(station.ground[staff.y * station.width + staff.x]).toBe(T.PLAZA);
+    expect(station.portalAt.has(staff.y * station.width + staff.x)).toBe(false);
   });
   it('walks from home through the station entrance, ticket gate and platform and returns through the original door', () => {
     const game = new Game(buildWorld());
@@ -63,6 +71,29 @@ describe('station, crossings and railway bridge', () => {
       expect(findPath(station, STATION_ACCESS.entry, point)).toBeNull();
       expect(canStand(station, ...Object.values(feetAtTile(point.x, point.y)) as [number, number])).toBe(false);
     }
+  });
+  it('walks into the station, finishes the errand, reaches both gate approach tiles and returns outside', () => {
+    const story = StoryDirector.resume({ ...newStoryState(), phase: 'errands' }, new LifeEventDirector([]));
+    const game = new Game(buildWorld(), { sink: story });
+    walk(game, LANDMARKS.stationFront);
+    walk(game, STATION_ACCESS.outdoorEntrance);
+    expect(game.player).toEqual(positionAt(STATION_ACCESS.entry));
+    const staff = game.area.interactions.find(item => item.eventKey === 'station.staff')!;
+    walk(game, { x: staff.x, y: staff.y + 1 });
+    game.update(1 / 120, { dir: 'up', run: false });
+    expect(game.facingInteraction()?.id).toBe(staff.id);
+    game.action();
+    expect(game.dialog).toMatchObject({ speaker: '駅員', lines: [expect.stringContaining('時刻表'), expect.any(String)] });
+    expect(story.errandsDone).toEqual(['station']);
+    while (game.dialog) game.action();
+    const { gate } = getStationFlow('station');
+    walk(game, gate.front);
+    walk(game, gate.outside);
+    const exit = game.area.def.portals.find(portal => portal.id === STATION_ACCESS.exitPortalId)!;
+    walk(game, exit.from);
+    expect(game.player).toEqual(positionAt(exit.to));
+    walk(game, STATION_ACCESS.outdoorEntrance);
+    expect(game.player).toEqual(positionAt(STATION_ACCESS.entry));
   });
   it('continues the rails across both river banks on a railway-only bridge', () => {
     const town = buildWorld().areas.get('town-main')!;
