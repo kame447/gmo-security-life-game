@@ -3,7 +3,7 @@ import type { AbilityId, GrowthAmount, LifeCheckDef } from '../../life';
 import { EXAM_TICKET_ITEM_ID } from '../../data/items';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import {
-  JH_ADMISSIONS, JH_APPLICATION_ADDRESS, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG,
+  JH_ADMISSIONS, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG,
   JH_HIGH_SCHOOL_TEACHER_ID, JH_RETRY_PRACTICE_FLAG, jhAlternativeEnrollmentId, jhEnrollmentFlag, type JhCourse, type JhCourseId,
 } from './jh-admissions';
 import type { ExperienceScene } from './scene';
@@ -13,13 +13,14 @@ function scene(event: Omit<StoryEventDef, 'category' | 'trigger'>): StoryEventDe
 }
 
 export const JH_ORIENTATION_ACTOR = 'school.teacher';
+export const JH_TEACHER_PRACTICE_ACTOR = 'school.admissions.practice';
 export const JH_RECEPTION_ACTOR = 'school.high.teacher';
 
 export const JH_ORIENTATION = scene({
   id: JH_ADMISSIONS.orientation, title: '進路の準備', speaker: '担任の先生',
   intro: [
     `通うとしたら、授業のあとに何をして過ごしたい？ スマホで「${JH_COURSE_SEARCH}」を検索すると、在校生の話も読めるよ。`,
-    '聞いてみたいことがあればまた声をかけてね。アオイも問題を持ち寄って勉強したいって言っていたよ。',
+    '教卓の対策プリントや、アオイたちとの勉強で準備できるよ。志望先を決めたくなったら、また私に話しかけてね。',
   ],
 });
 
@@ -132,14 +133,14 @@ function applicationChoices(attempt: 1 | 2): StoryChoiceDef[] {
   }));
   return [...courses, {
     id: 'prepare-more', label: '準備に戻る', defer: true,
-    result: [attempt === 1 ? 'もう少し考えて、準備ができたらスマホの学校案内から出願先を選ぼう。'
+    result: [attempt === 1 ? 'まだ決めなくて大丈夫。学校案内を見たり、対策プリントに取り組んだりして、準備ができたら担任に相談しよう。'
       : 'もう少し考えて、準備ができたら高校の先生に声をかけよう。'],
   }];
 }
 
 export const JH_APPLICATION = scene({
   id: JH_ADMISSIONS.application, title: '出願先を決める', speaker: '担任の先生',
-  intro: ['授業や通学のことも考えて、今いちばん通ってみたいコースを選ぼう。'],
+  intro: ['授業や通学のことも考えて、今いちばん通ってみたいコースを選ぼう。まだ決められないなら、いつでも準備に戻れるよ。'],
   prompt: 'どのコースに出願する？',
   choices: applicationChoices(1),
 });
@@ -151,7 +152,7 @@ export const JH_TICKET = scene({
 
 export const JH_RECEPTION = scene({
   id: JH_ADMISSIONS.reception, title: '受験票を見せる', speaker: '受付係',
-  intro: ['受験票を確認しました。番号と同じ席に座ってください。スマホは電源を切って、かばんへ。'],
+  intro: ['受験票を確認しました。教室の後ろ、左から2列目の空席があなたの席です。席のマークを調べて試験を始めてください。スマホは電源を切って、かばんへ。'],
 });
 
 export const JH_EXAM_WAITING_LINES = ['まもなく試験が始まります。席で静かにお待ちください。'];
@@ -272,7 +273,7 @@ export function jhAlternativeEnrollment(rejected: JhCourseId, attempt: 1 | 2 = 1
 
 export const JH_ADMISSIONS_OPERATIONS = [
   { event: JH_ORIENTATION, trigger: { type: 'interact', eventKey: JH_ORIENTATION_ACTOR } },
-  { event: JH_APPLICATION, trigger: { type: 'web', target: JH_APPLICATION_ADDRESS } },
+  { event: JH_APPLICATION, trigger: { type: 'interact', eventKey: JH_ORIENTATION_ACTOR } },
   { event: JH_TICKET, trigger: { type: 'interact', eventKey: JH_ORIENTATION_ACTOR },
     handoff: { kind: 'receive', itemId: EXAM_TICKET_ITEM_ID, unavailable: ['受験票をかばんに入れられない。持ち物を確かめてから声をかけよう。'] } },
   { event: JH_RECEPTION, trigger: { type: 'interact', eventKey: JH_RECEPTION_ACTOR },

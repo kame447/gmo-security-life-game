@@ -559,7 +559,10 @@ export class StoryDirector implements MapEventSink {
 }
 
 function experienceHint(id: string): string | undefined {
-  if (id === 'story.jh.admissions.application') return '受信トレイの入試案内を読み、ウェブで高校のコースを確かめよう。';
+  if (id === 'story.jh.admissions.application') return '中学校の担任と進路相談。学校Webで比較し、教卓の対策プリントなどで準備できる。';
+  if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
+  if (id === 'story.jh.admissions.reception') return '隣町高校の教室で受付の先生に受験票を見せよう。';
+  if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '高校の教室の後ろ、左から2列目の空席のマークを調べよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
   if (id === 'story.work.usb') return '会社の会議室で見つけたものを調べよう。';

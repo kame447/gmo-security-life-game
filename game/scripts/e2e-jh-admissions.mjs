@@ -18,7 +18,6 @@ const ticket = 'story.jh.admissions.ticket';
 const reception = 'story.jh.admissions.reception';
 const checkId = 'story.jh.admissions.check';
 const guide = 'https://tonarimachi-hs.example/courses';
-const applicationPage = 'https://tonarimachi-hs.example/admissions';
 const teacher = 'school.high.teacher';
 const examSeat = 'school.high.exam-seat';
 
@@ -103,6 +102,80 @@ async function talk(page, touch, eventKey, insideCurrentArea = false) {
   await readDialogue(page, touch);
 }
 
+/** From reception to the exam seat: movement and action must be real input.
+ * Read-only map data supplies a short route, without warping or changing story state. */
+async function walkToExamSeat(page, touch) {
+  const position = () => page.evaluate(() => ({ ...window.__slg.game.player, fading: window.__slg.renderer.stats.fading }));
+  const directions = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+  const cdp = touch ? await page.context().newCDPSession(page) : null;
+  await page.locator('#view').focus();
+  async function hold(dir, until) {
+    let points;
+    if (cdp) {
+      const b = await page.locator('#touch [data-dir="' + dir + '"]').boundingBox();
+      assert.ok(b, 'Touch movement button is visible');
+      points = [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points });
+    } else await page.keyboard.down(directions[dir]);
+    try { await until(); }
+    finally {
+      if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      else await page.keyboard.up(directions[dir]);
+    }
+  }
+  try {
+    const route = await page.evaluate(async key => {
+      const { findPath } = await import('/src/world/path.ts');
+      const game = window.__slg.game, area = game.area;
+      const actor = area.interactions.find(item => item.eventKey === key);
+      if (!actor || area.solid[actor.y * area.width + actor.x] || area.portalAt.has(actor.y * area.width + actor.x)) return null;
+      const start = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
+      const approaches = [[0,1,'up'],[1,0,'left'],[0,-1,'down'],[-1,0,'right']].flatMap(([dx,dy,facing]) => {
+        const path = findPath(area, start, { x: actor.x + dx, y: actor.y + dy });
+        return path ? [{ path, facing }] : [];
+      });
+      approaches.sort((a,b) => a.path.length - b.path.length);
+      return approaches[0] ?? null;
+    }, examSeat);
+    assert.ok(route, 'A non-overlapping exam seat is reachable from the teacher');
+    const initial = await position();
+    for (let i = 1; i < route.path.length;) {
+      const prev = route.path[i - 1], next = route.path[i];
+      const horizontal = next.x !== prev.x;
+      const axis = horizontal ? 'x' : 'y';
+      const sign = horizontal ? Math.sign(next.x - prev.x) : Math.sign(next.y - prev.y);
+      // Combine straight runs and use short feedback-controlled key holds. The game
+      // can update several frames between Playwright polling and key release.
+      let end = i;
+      while (end + 1 < route.path.length && (horizontal
+        ? route.path[end + 1].y === prev.y && Math.sign(route.path[end + 1].x - route.path[end].x) === sign
+        : route.path[end + 1].x === prev.x && Math.sign(route.path[end + 1].y - route.path[end].y) === sign)) end++;
+      const last = route.path[end];
+      const target = horizontal ? last.x * 16 + 8 : last.y * 16 + 11;
+      for (let pulse = 0; pulse < 35; pulse++) {
+        const delta = target - (await position())[axis];
+        const actual = await position();
+        const tile = horizontal ? Math.floor(actual.x / 16) : Math.floor((actual.y - 4) / 16);
+        if (tile === (horizontal ? last.x : last.y) && Math.abs(delta) <= 7) break;
+        const dir = horizontal ? (delta > 0 ? 'right' : 'left') : (delta > 0 ? 'down' : 'up');
+        await hold(dir, () => page.waitForTimeout(Math.max(15, Math.min(150, Math.abs(delta) * 1000 / 72 - 35))));
+      }
+      const actual = await position();
+      assert.equal(actual.areaId, initial.areaId);
+      assert.equal(Math.floor(actual.x / 16), last.x, JSON.stringify({prev,last,actual}));
+      assert.equal(Math.floor((actual.y - 4) / 16), last.y, JSON.stringify({prev,last,actual}));
+      i = end + 1;
+    }
+    // Turn toward the seat using a brief ordinary movement input.
+    if ((await position()).facing !== route.facing) await hold(route.facing, () => page.waitForTimeout(25));
+    assert.equal(await page.evaluate(() => window.__slg.game.facingInteraction()?.eventKey), examSeat);
+    if (touch) await page.locator('#touch [data-act]').tap();
+    else await page.keyboard.press('KeyZ');
+    await readDialogue(page, touch);
+    console.log('PASS ' + (touch ? 'touch' : 'desktop') + ': walked from reception to the empty exam seat without teleporting');
+  } finally { await cdp?.detach(); }
+}
+
 async function choose(page, touch, id) {
   await choicePanel(page).waitFor({ state: 'visible' });
   await select(choicePanel(page).locator(`[data-choice-id="${id}"]`), touch);
@@ -129,14 +202,8 @@ async function searchGuide(page, touch) {
   await select(page.locator(`[data-web-result="${guide}"]`), touch);
 }
 
-async function compareFromNotice(page, touch, capture) {
-  await openPhoneApp(page, touch, 'mail');
-  await select(page.getByRole('button', { name: /進路のお知らせ.*隣町高校のコース案内/ }), touch);
-  const notice = await page.locator('.phone-mail-body').innerText();
-  assert.match(notice, /授業や放課後/);
-  assert.doesNotMatch(await page.locator('#dialog').textContent(), /授業や放課後の過ごし方を比べてから/);
-  await select(page.locator('.phone-mail-link'), touch);
-  await select(page.locator('.phone-mail-open-web'), touch);
+async function compareSchoolGuide(page, touch, capture) {
+  await searchGuide(page, touch);
   const article = page.locator('article.phone-web-page');
   const body = await article.innerText();
   for (const course of ['普通科', '情報技術科', '総合実務科']) assert.ok(body.includes(course));
@@ -149,9 +216,7 @@ async function compareFromNotice(page, touch, capture) {
 }
 
 async function openApplication(page, touch) {
-  await searchGuide(page, touch);
-  await select(webLink(page, applicationPage), touch);
-  await closePhone(page, touch);
+  await talk(page, touch, 'school.teacher');
   await choicePanel(page).waitFor({ state: 'visible' });
   assert.equal(await choicePanel(page).locator('.life-check-total').count(), 3);
   assert.match(await choicePanel(page).locator('[data-choice-id="academic"]').innerText(), /成功率.*%/s);
@@ -213,15 +278,20 @@ async function runCase(scenario) {
 
     const start = performance.now();
     await waitStep(page, application);
-    await compareFromNotice(page, touch, scenario.name === 'normal-pass');
+    await talk(page, touch, 'school.teacher'); // first visit is a consultation, not an application
+    assert.equal(await choicePanel(page).isVisible(), false);
+    await compareSchoolGuide(page, touch, scenario.name === 'normal-pass');
+    assert.equal(await choicePanel(page).isVisible(), false); // reading a site never opens an application
     await talk(page, touch, 'school.classmate');
     await choose(page, touch, 'divide');
 
     await openApplication(page, touch);
-    if (scenario.name === 'review-pass' && shots) await page.screenshot({ path: `${shots}/mobile.png` });
+    if (shots && ['normal-pass', 'review-pass'].includes(scenario.name)) await page.screenshot({ path: `${shots}/${touch ? 'mobile' : 'desktop'}-application.png` });
     if (scenario.name === 'normal-pass') {
       await choose(page, touch, 'prepare-more');
       await waitStep(page, application);
+      await talk(page, touch, 'school.admissions.practice');
+      await choose(page, touch, 'evidence');
       assert.equal((await checkpoint(page, slot)).life.progress.checks.length, 0);
       await openApplication(page, touch);
     }
@@ -241,7 +311,9 @@ async function runCase(scenario) {
     await waitStep(page, reception);
     assert.deepEqual((await checkpoint(page, slot)).life.progress.checks, [first]);
     await talk(page, touch, teacher);
-    await talk(page, touch, examSeat);
+    if (shots && ['normal-pass', 'review-pass'].includes(scenario.name)) await page.screenshot({ path: `${shots}/${touch ? 'mobile' : 'desktop'}-reception.png` });
+    await walkToExamSeat(page, touch);
+    if (shots && ['normal-pass', 'review-pass'].includes(scenario.name)) await page.screenshot({ path: `${shots}/${touch ? 'mobile' : 'desktop'}-exam.png` });
     await choose(page, touch, 'mark');
 
     const passed = scenario.outcome === 'pass';
@@ -258,7 +330,7 @@ async function runCase(scenario) {
         await choose(page, touch, 'conditions');
         await talk(page, touch, teacher);
         await choose(page, touch, enrolled);
-        await talk(page, touch, examSeat);
+        await walkToExamSeat(page, touch);
         await choose(page, touch, 'outline');
         await resultMail(page, touch, /二次募集の結果/, /普通科に合格/);
         await talk(page, touch, teacher);
@@ -288,7 +360,10 @@ async function runCase(scenario) {
 }
 
 try {
-  for (const scenario of cases) await runCase(scenario);
+  const selected = new Set(process.argv.slice(2));
+  for (const scenario of cases) if (!selected.size || selected.has(scenario.name)) await runCase(scenario);
+  if (selected.size && !selected.has('legacy')) process.exitCode = 0;
+  else {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
   try {
     const page = await context.newPage();
@@ -303,4 +378,5 @@ try {
     assert.equal(await page.evaluate(() => window.__slg.game.assets.quantity('exam-ticket')), 0);
     console.log('PASS ordinary legacy save after the exam resumes at the milestone');
   } finally { await context.close(); }
+  }
 } finally { await browser.close(); }
