@@ -73,11 +73,17 @@ export const LEGACY_ROTATION_RULES: ReadonlyMap<string, RotationRule> = new Map<
   ['bookshelf-tall', FLOOR_RULE],
   ['tv-stand', FLOOR_RULE],
   ['plant-tall', FLOOR_RULE],
+  ['office-desk', FLOOR_RULE],
+  ['lecture-desk', FLOOR_RULE],
+  ['copier', FLOOR_RULE],
   ['rug', RUG_RULE],
   ['rug-large', RUG_RULE],
   ['blackboard', WALL_RULE],
   ['window', WALL_RULE],
   ['window-wall', WALL_RULE],
+  ['whiteboard', WALL_RULE],
+  ['screen', WALL_RULE],
+  ['noticeboard', WALL_RULE],
   ['stairs', STAIRS_RULE],
 ]);
 

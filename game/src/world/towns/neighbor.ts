@@ -3,6 +3,7 @@ import { isRoad, T } from '../tiles';
 import { applyRailSwitches, townRailLayout } from '../rail-layout';
 import { applyRailProtection } from '../rail-protection';
 import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, NEIGHBOR_FLOW_PLATFORMS } from '../station-flow';
+import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
 
 /** Provisional geometry, shared by the outdoor station, entrance and tests. */
 export const NEIGHBOR_STATION_LAYOUT = {
@@ -61,13 +62,16 @@ export function createNeighborTown(): AreaDef {
   applyRailSwitches(ground, width, townRailLayout(NEIGHBOR_STATION_LAYOUT));
   rect(12, 40, 25, height - 40, T.PLAZA);
   rect(7, 20, 10, 7, T.GARDEN); rect(27, 18, 8, 11, T.PARKPATH);
+  rect(3, 25, 21, 3, T.SIDEWALK); rect(3, 9, 20, 1, T.SIDEWALK);
+  rect(26, 29, 10, 2, T.SIDEWALK);
   const station = NEIGHBOR_STATION_LAYOUT.building;
   object('neighbor-station-building', 'station', station.x, station.y, station.w, station.h, true, undefined, NEIGHBOR_STATION_ACCESS.stationId);
-  object('neighbor-west-house', 'house', 5, 18, 7, 5, true, '2');
+  objects.push(...CAMPUS_BUILDINGS.map(building => ({ ...building })));
+  for (const sign of CAMPUS_SIGNS) object(`${sign.id}-board`, 'board', sign.x, sign.y, 1, 1);
   object('neighbor-house', 'house', 14, 22, 7, 5, true, '1');
   object('neighbor-board-object', 'board', 10, 15, 1, 1);
   object('neighbor-bench', 'bench', 31, 20, 2, 1);
-  for (const [x, y] of [[3, 4], [8, 5], [33, 5], [34, 27], [43, 18], [44, 28]]) {
+  for (const [x, y] of [[1, 4], [16, 5], [33, 5], [36, 30], [43, 18], [44, 28]]) {
     object(`neighbor-tree-${x}-${y}`, 'tree', x, y, 1, 1, true, 'green');
   }
 
@@ -79,12 +83,14 @@ export function createNeighborTown(): AreaDef {
       { id: 'neighbor-river-district', name: 'かわべ', x: 0, y: 0, w: 48, h: NEIGHBOR_STATION_LAYOUT.trackY },
       { id: 'neighbor-east-district', name: 'はしのむこう', x: 37, y: NEIGHBOR_STATION_LAYOUT.trackY, w: 11, h: height - NEIGHBOR_STATION_LAYOUT.trackY },
     ],
-    portals: [{ id: 'neighbor-station-enter', from: { ...NEIGHBOR_STATION_LAYOUT.entrance }, to: { ...NEIGHBOR_STATION_ACCESS.entrance }, facilityId: NEIGHBOR_STATION_ACCESS.stationId }],
+    portals: [{ id: 'neighbor-station-enter', from: { ...NEIGHBOR_STATION_LAYOUT.entrance }, to: { ...NEIGHBOR_STATION_ACCESS.entrance }, facilityId: NEIGHBOR_STATION_ACCESS.stationId },
+      ...CAMPUS_ENTRANCES.map(entrance => ({ ...entrance, from: { ...entrance.from }, to: { ...entrance.to } }))],
     interactions: [
-      { id: 'neighbor-town-board', kind: 'sign', name: 'まちのけいじばん', x: 10, y: 15, solid: true,
-        eventKey: 'neighbor.board', lines: ['かわの むこうにも みちが つづいているよ。'] },
-      { id: 'neighbor-town-friend', kind: 'npc', name: 'まちのひと', x: 31, y: 24, sprite: 'friend', facing: 'down', solid: true,
-        eventKey: 'neighbor.friend', lines: ['こんにちは。ここからも でんしゃに のれるよ。'] },
+      ...CAMPUS_SIGNS.map(sign => ({ ...sign, lines: [...sign.lines] })),
+      { id: 'neighbor-town-board', kind: 'sign', name: '町の掲示板', x: 10, y: 15, solid: true,
+        eventKey: 'neighbor.board', lines: ['駅を出て北へ進むと学校や会社がある。高校は西側、大学は北西、会社は川の手前だ。'] },
+      { id: 'neighbor-town-friend', kind: 'npc', name: '町の人', x: 27, y: 20, sprite: 'friend', facing: 'down', solid: true,
+        eventKey: 'neighbor.friend', lines: ['こんにちは。この町には高校、大学、会社があるよ。駅から電車で元の町にも帰れる。'] },
     ],
   };
 }

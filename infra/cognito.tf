@@ -92,34 +92,3 @@ resource "aws_cognito_user_pool_domain" "main" {
   domain       = local.cognito_domain_prefix
   user_pool_id = aws_cognito_user_pool.main.id
 }
-
-# バックエンドでの JWT 検証用に JWKS を取得し、issuer などと一緒に Parameter Store に置く。
-# EC2 は NAT がなくインターネット上の JWKS を取りに行けないため、SSM エンドポイント経由で読ませる。
-# ユーザープールの署名鍵は自動ではローテーションされないので、apply 時点の値で足りる。
-data "http" "cognito_jwks" {
-  url = "https://cognito-idp.${var.region}.amazonaws.com/${aws_cognito_user_pool.main.id}/.well-known/jwks.json"
-
-  request_headers = {
-    Accept = "application/json"
-  }
-
-  lifecycle {
-    postcondition {
-      condition     = self.status_code == 200
-      error_message = "Cognito の JWKS を取得できませんでした。"
-    }
-  }
-}
-
-resource "aws_ssm_parameter" "cognito" {
-  for_each = {
-    "user-pool-id" = aws_cognito_user_pool.main.id
-    "client-id"    = aws_cognito_user_pool_client.web.id
-    "issuer"       = local.cognito_issuer
-    "jwks"         = data.http.cognito_jwks.response_body
-  }
-
-  name  = "${local.parameter_prefix}/cognito/${each.key}"
-  type  = "String"
-  value = each.value
-}

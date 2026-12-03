@@ -240,6 +240,37 @@ function drawPlant(r: Brush, facing: Facing): void {
   r('#3f7653', 8, 3, 2, 8); r('#639858', 1, 3, 7, 4); r('#8fae64', 5, 0, 5, 4);
 }
 
+function drawOfficeDesk(r: Brush, facing: Facing, w: number, h: number): void {
+  if (facing === 'up') {
+    r(ink, 3, 1, 2, 4); r(ink, w - 5, 1, 2, 4);
+    box(r, 1, 3, w - 2, h - 7, '#e4e2da');
+    box(r, Math.floor(w / 2) - 7, h - 9, 14, 8, '#3a4550'); r('#56616b', Math.floor(w / 2) - 5, h - 8, 10, 2);
+    r('#f6f5f0', Math.floor(w / 2) - 6, 4, 12, 2);
+    return;
+  }
+  r(ink, 2, h - 5, 3, 5); r(ink, w - 5, h - 5, 3, 5);
+  box(r, 3, 1, w - 4, h - 5, '#e4e2da');
+  box(r, 0, Math.floor(h / 2) - 7, 8, 14, '#2f3a44'); r('#7fb3c9', 1, Math.floor(h / 2) - 5, 5, 10);
+  r('#f6f5f0', 10, Math.floor(h / 2) - 5, 2, 10);
+}
+
+function drawLectureDesk(r: Brush, facing: Facing, w: number, h: number): void {
+  if (facing === 'up') {
+    for (let x = 0; x < w; x += 16) { r(ink, x + 3, 1, 10, 5); r('#5f7f9a', x + 4, 2, 8, 4); }
+    box(r, 0, 7, w, h - 8, lightWood); r('#e3ba7d', 2, 8, w - 4, 1);
+    return;
+  }
+  box(r, 0, 0, 9, h, lightWood); r('#e3ba7d', 2, 2, 1, h - 4);
+  for (let y = 0; y < h; y += 16) { r(ink, 10, y + 3, 5, 10); r('#5f7f9a', 10, y + 4, 4, 8); r('#f9edcc', 3, y + 5, 4, 6); }
+}
+
+function drawCopier(r: Brush, facing: Facing, w: number, h: number): void {
+  box(r, 1, 2, w - 2, h - 2, '#cfd3d1');
+  r('#9da4a6', 2, 2, w - 4, 3);
+  if (facing === 'up') { r('#b9bebf', 3, 7, w - 6, 5); return; }
+  r('#fbfbf7', 3, 6, 4, w > 16 ? 8 : 6); r('#5d6670', w - 6, 7, 3, 2); r('#76c06b', w - 5, 7, 1, 1);
+}
+
 function drawRug(r: Brush, w: number, h: number): void {
   box(r, 0, 0, w, h, '#b88876', '#c5ac88');
   box(r, 3, 3, w - 6, h - 6, '#cda28a', '#e1c39b');
@@ -275,6 +306,9 @@ export function legacyFurnitureSprite(o: ObjectDef): Sprite | undefined {
     case 'fridge': drawFridge(r, facing, w, h); break;
     case 'toybox': drawToybox(r, facing, w, h); break;
     case 'plant': drawPlant(r, facing); break;
+    case 'office-desk': drawOfficeDesk(r, facing, w, h); break;
+    case 'lecture-desk': drawLectureDesk(r, facing, w, h); break;
+    case 'copier': drawCopier(r, facing, w, h); break;
     case 'rug': if (sideways(facing)) drawRug(r, w, h); else drawn = false; break;
     default: drawn = false; break;
   }

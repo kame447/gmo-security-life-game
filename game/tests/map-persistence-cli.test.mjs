@@ -49,7 +49,7 @@ describe('map persistence evaluation CLI', () => {
   it('emits reproducible inventory JSON and an area table without writing a destination', () => {
     const json = run('inventory'); assert.equal(json.status, 0, json.stderr);
     const data = JSON.parse(json.stdout); assert.equal(data.sourceFingerprint, fingerprint);
-    assert.equal(data.areas.reduce((n, a) => n + a.objects.total, 0), 409); // 券売機が各駅に1台ずつ増えた。
+    assert.equal(data.areas.reduce((n, a) => n + a.objects.total, 0), 474); // #86 の65個と各駅の券売機2台を含む。
     for (const id of ['station-main-interior', 'station-neighbor-interior']) {
       const area = data.areas.find(a => a.areaId === id);
       assert.equal(area.objects.sourceId, 3, id);
@@ -64,7 +64,7 @@ describe('map persistence evaluation CLI', () => {
     const result = run('roundtrip'); assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(result.stdout);
     assert.equal(report.measurementOnly, true); assert.equal(report.backendAccepted, false);
-    assert.equal(report.backendIssues.length, 241); // Two cafe chairs are rendered as seated-person decals.
+    assert.equal(report.backendIssues.length, 244); // Two cafe chairs are rendered as seated-person decals; three campus signs stand on their boards.
     assert.equal(report.variantEqual, false);
     assert.equal(report.areas.find(a => a.areaId === 'town-main').lostDistricts, 4);
   });
