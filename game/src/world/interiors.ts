@@ -123,8 +123,7 @@ export function createKonbini(): AreaDef {
 }
 
 /**
- * 島式1面2線の構内。北の線が下り、南の線が上り（定義は rail-geometry.ts）。
- * 入口 → 改札（南）→ 構内通路が南の線を渡る → ホーム（北から edge・のりば・ホーム）。
+ * 単式ホーム1面・線路1本の構内。入口から改札を通ると、線路の南側にあるホームへ出る。
  * 静止した列車は置かない。列車は発車・到着の演出のときだけ描く。
  */
 export function createStation(): AreaDef {
@@ -145,6 +144,9 @@ export function createStation(): AreaDef {
   a.portals = [{ id: STATION_ACCESS.exitPortalId, from: { x: 17, y: 17, w: 2 },
     to: toTown(LANDMARKS.stationFront), facilityId: STATION_ACCESS.stationId }];
   a.interactions = [
+    // 改札の南西で入口・入場・出場の列を空け、南側から話しかけられるようにする。
+    { id: 'station-staff', kind: 'npc', name: 'えきいんさん', x: f.gateXs[0] - 2, y: f.gateY + 1, sprite: 'staff', facing: 'down', solid: true, eventKey: 'station.staff',
+      lines: ['のりばは かいさつの むこうだよ。ホームでは きいろい せんの うちがわで まってね。'] },
     // 改札（2タイル）。操作の対象が solid なので、行き先を決める操作を通らずにホームへは入れない。
     { id: 'station-ticket', kind: 'object', name: 'かいさつ', x: f.gateXs[0], y: f.gateY, w: 2, solid: true, eventKey: 'station.ticket',
       lines: ['きっぷを とおすところだ。きょうは まちを たんけんしよう。'] },

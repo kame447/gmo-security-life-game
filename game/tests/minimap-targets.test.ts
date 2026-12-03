@@ -37,9 +37,8 @@ const sample = (id: string, portals: PortalDef[], interactions: InteractionDef[]
     objects: [], portals, interactions });
 
 describe('goal locations from the active world', () => {
-  it.each([
-    ['station', 'station.staff'], ['park', 'park.friend'],
-  ])('points to the outdoor %s person, rather than the facility center', (id, key) => {
+  it('points to the outdoor park friend', () => {
+    const id = 'park', key = 'park.friend';
     const world = buildWorld(), town = world.areas.get('town-main')!;
     const person = town.interactions.find(item => item.eventKey === key)!;
     const building = buildAreaMap(town, world.facilities.values()).markers.find(marker => marker.id === id)!;
@@ -51,6 +50,7 @@ describe('goal locations from the active world', () => {
   it.each([
     ['school', 'school.teacher', 'school-classroom-interior'],
     ['shop-konbini', 'shopping.konbini.clerk', 'shop-konbini-interior'],
+    ['station', 'station.staff', 'station-main-interior'],
   ])('guides through the %s entrance and then to its person', (id, key, insideId) => {
     const world = buildWorld(), town = world.areas.get('town-main')!;
     const entrance = town.def.portals.find(item => item.to.areaId === insideId)!;
@@ -80,11 +80,11 @@ describe('goal locations from the active world', () => {
   });
 
   it('uses live edited coordinates without changing facilities or interactions', () => {
-    const world = buildWorld(), town = world.areas.get('town-main')!;
-    const person = town.interactions.find(item => item.eventKey === 'station.staff')!;
-    const goals = goal('station', person.eventKey), before = locations(world, 'town-main', goals)[0];
+    const world = buildWorld(), areaId = 'station-main-interior';
+    const person = world.areas.get(areaId)!.interactions.find(item => item.eventKey === 'station.staff')!;
+    const goals = goal('station', person.eventKey), before = locations(world, areaId, goals)[0];
     person.x += 2;
-    const actual = locations(world, 'town-main', goals)[0];
+    const actual = locations(world, areaId, goals)[0];
     expect(actual).toEqual({ ...before, x: before.x + 2 });
     expect(person.x).toBe(actual.x - .5);
   });

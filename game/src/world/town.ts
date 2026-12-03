@@ -273,7 +273,6 @@ export function createTown(): AreaDef {
       { id: 'park-friend', kind: 'npc', name: 'ともだち', x: 100, y: 61, sprite: 'friend', facing: 'left', solid: true, eventKey: 'park.friend', lines: ['いっしょに あそぼう！ なにして あそぶ？'] },
       { id: 'park-slide', kind: 'object', name: 'すべりだい', x: 106, y: 64, w: 2, h: 2, solid: true, eventKey: 'park.slide', lines: ['てっぺんから、かわと でんしゃが みえるよ。'] },
       { id: 'candy-shopkeeper', kind: 'npc', name: 'だがしやさん', x: 48, y: 53, sprite: 'shopkeeper', facing: 'down', solid: true, eventKey: 'shopping.candy', lines: ['いらっしゃい。きょうの おやつは どれにする？'] },
-      { id: 'station-staff', kind: 'npc', name: 'えきいんさん', x: 32, y: 90, sprite: 'staff', facing: 'left', solid: true, eventKey: 'station.staff', lines: ['でんしゃは もうすぐ くるよ。きいろい せんの うちがわで まってね。'] },
       { id: 'shopping-vending', kind: 'object', name: 'じどうはんばいき', x: 50, y: 53, solid: true, eventKey: 'shopping.vending', lines: ['つめたい のみものが ならんでいる。どれにしようかな。'] },
       { id: 'neighborhood-postbox', kind: 'object', name: 'ポスト', x: 41, y: 36, solid: true, eventKey: 'neighborhood.postbox', lines: ['おてがみは ここから たびにでるんだね。'] },
       { id: 'station-busstop', kind: 'sign', name: 'バスてい', x: 50, y: 61, solid: true, eventKey: 'station.busstop', lines: ['つぎの バスは、えきから としょかんまで いくんだって。'] },
