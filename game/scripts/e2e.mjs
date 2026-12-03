@@ -1,10 +1,14 @@
 import { gameplayUrl } from './lib/gameplay-url.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
+// Terminal 1 (from game/): npm run dev -- --host 127.0.0.1 --port 5181 --strictPort
+// Terminal 2 (from game/): SLG_URL=http://127.0.0.1:5181 SLG_SHOTS=../docs/review/wall-clipping-20261129 npm run test:e2e -- --wall-clipping
+// Run both in a local terminal if the Mac sandbox denies the loopback listener or Chromium's Mach port.
 const url = process.env.SLG_URL || 'http://127.0.0.1:5173';
 const shots = process.env.SLG_SHOTS;
+const wallClipping = process.argv.includes('--wall-clipping');
 if (shots) await mkdir(shots, { recursive: true });
 // Functional checks use unrestricted headless frames; perf.mjs also tests the default low-rate mode.
 const browser = await chromium.launch({ headless: true, args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] });
@@ -19,6 +23,12 @@ async function ready() {
 }
 async function shot(name) {
   if (shots) { await page.waitForTimeout(100); await page.screenshot({ path: `${shots}/${name}.png` }); }
+}
+async function writeCanvasShots(captures) {
+  if (!shots) return;
+  for (const [name, data] of Object.entries(captures)) {
+    await writeFile(`${shots}/${name}.png`, Buffer.from(data.split(',')[1], 'base64'));
+  }
 }
 async function walkTo(target) {
   const route = await page.evaluate(async target => {
@@ -173,15 +183,19 @@ async function appearanceUI() {
   console.log('PASS appearance UI, player/NPC pixels, persistence, reset, cancel, movement lock', JSON.stringify({ before, after }));
 }
 async function renderInvariants() {
-  const result = await page.evaluate(async () => {
+  const result = await page.evaluate(async capture => {
     const { Game } = await import('/src/session/game.ts');
     const { Renderer } = await import('/src/render/renderer.ts');
-    const { playerSprite } = await import('/src/render/sprites.ts');
-    const { canStand, RUN_SPEED } = await import('/src/map/explorer.ts');
+    const { characterSprite, playerSprite } = await import('/src/render/sprites.ts');
+    const { canStand, HITBOX, MapExplorer, positionAt, RUN_SPEED } = await import('/src/map/explorer.ts');
+    const { feetAtTile, TILE } = await import('/src/core/coords.ts');
+    const { toRuntime } = await import('/src/world/runtime.ts');
+    const { createNeighborStation, createNeighborTown } = await import('/src/world/towns/neighbor.ts');
     const game = new Game(window.__slg.game.world);
     const canvas = document.createElement('canvas'), renderer = new Renderer(canvas);
     renderer.resize(1280, 800, 1);
     const c = canvas.getContext('2d'), areas = [];
+    const captures = {}, save = name => { if (capture) captures[name] = canvas.toDataURL(); };
     renderer.draw(game, 0);
     let time = 0;
     for (const areaId of ['home-family-interior', 'school-classroom-interior', 'shop-konbini-interior']) {
@@ -197,19 +211,20 @@ async function renderInvariants() {
     const home = game.world.areas.get('home-family-interior');
     // Fixed views use the actual room and player painter. Hide only the player
     // for background comparisons, keeping camera, wall art and other actors fixed.
-    const view = (x, y, hidePlayer = false) => ({ area: home, player: { x, y, facing: 'up' },
+    const view = (x, y, hidePlayer = false, area = home) => ({ area, player: { x, y, facing: 'up' },
       appearance: game.appearance, moving: false, walkTime: 0, dialog: {}, instant: true, hidePlayer });
     const imageAt = (x, y, w, h) => c.getImageData((x - renderer.stats.camX) * renderer.stats.zoom,
       (y - renderer.stats.camY) * renderer.stats.zoom, w * renderer.stats.zoom, h * renderer.stats.zoom);
     const sprite = playerSprite(game.appearance, 'up', 0);
-    const ink = sprite.canvas.getContext('2d').getImageData(0, 0, sprite.canvas.width, sprite.canvas.height);
     const inPartition = (x, y) => x >= 7 * 16 && x < 8 * 16 && y >= 16 && y < 5 * 16;
-    const checkInk = (x, y, include = () => true, background) => {
-      const actual = imageAt(x + sprite.ox, y + sprite.oy, ink.width, ink.height), zoom = renderer.stats.zoom;
+    const spriteImage = (x, y, art = sprite) => imageAt(x + art.ox, y + art.oy, art.canvas.width, art.canvas.height);
+    const checkInk = (x, y, include = () => true, background, art = sprite) => {
+      const ink = art.canvas.getContext('2d').getImageData(0, 0, art.canvas.width, art.canvas.height);
+      const actual = spriteImage(x, y, art), zoom = renderer.stats.zoom;
       const result = { checked: 0, wrong: 0, contrastsBackground: 0 };
       for (let sy = 0; sy < ink.height; sy++) for (let sx = 0; sx < ink.width; sx++) {
         const source = (sy * ink.width + sx) * 4;
-        if (ink.data[source + 3] !== 255 || !include(x + sprite.ox + sx, y + sprite.oy + sy)) continue;
+        if (ink.data[source + 3] !== 255 || !include(x + art.ox + sx, y + art.oy + sy)) continue;
         result.checked++;
         const pixel = (sy * zoom * actual.width + sx * zoom) * 4;
         const expected = background ? background.data : ink.data, offset = background ? pixel : source;
@@ -223,19 +238,77 @@ async function renderInvariants() {
       headOnWall: checkInk(56, 24, (_x, y) => y >= 0 && y < 11),
       aboveMap: checkInk(56, 24, (_x, y) => y < 0) };
 
-    renderer.draw(view(107, 62, true), 6);
-    const behindBackground = imageAt(107 + sprite.ox, 62 + sprite.oy, ink.width, ink.height);
-    const wallBefore = imageAt(7 * 16, 16, 16, 4 * 16);
     renderer.draw(view(107, 62), 6);
-    const wallAfter = imageAt(7 * 16, 16, 16, 4 * 16);
-    const behind = { feetSafe: canStand(home, 107, 62),
-      hiddenInk: checkInk(107, 62, inPartition, behindBackground),
-      visibleInk: checkInk(107, 62, (x, y) => !inPartition(x, y)), wallChanges: 0 };
-    for (let i = 0; i < wallBefore.data.length; i++) behind.wallChanges += Number(wallBefore.data[i] !== wallAfter.data[i]);
+    const beside = { feetSafe: canStand(home, 107, 62), full: checkInk(107, 62),
+      overPartition: checkInk(107, 62, inPartition), feet: checkInk(107, 62, (_x, y) => y >= 58) };
+    save('home-beside-partition');
+    const step = { ...view(107, 62), player: { x: 107, y: 62, facing: 'right' }, moving: true, walkTime: 0.2 };
+    const stepArt = playerSprite(game.appearance, 'right', 2);
+    const insideWallAtFeet = (x, y) => inPartition(x, y) && y >= 58;
+    renderer.draw({ ...step, hidePlayer: true }, 6);
+    const stepBackground = spriteImage(107, 62, stepArt);
+    renderer.draw(step, 6);
+    const stepAtPartition = { visible: checkInk(107, 62, (x, y) => !insideWallAtFeet(x, y), undefined, stepArt),
+      hidden: checkInk(107, 62, insideWallAtFeet, stepBackground, stepArt) };
 
     renderer.draw(view(120, 88), 6);
     const front = { feetSafe: canStand(home, 120, 88), full: checkInk(120, 88),
       headOnWall: checkInk(120, 88, (_x, y) => y < 75), body: checkInk(120, 88, (_x, y) => y >= 75) };
+    save('home-in-front-of-partition');
+
+    const edgeCheck = (name, area, x, y, outside) => {
+      const visible = (px, py) => !outside(px, py) && area.def.portals.every(({ from }) => {
+        // Portal arrows are drawn after actors. Ignore their small bounding boxes.
+        const ax = from.x * TILE + (from.w ?? 1) * TILE / 2, ay = from.y * TILE + 10;
+        return px < ax - 3 || px >= ax + 4 || py < ay - 6 || py >= ay + 1;
+      });
+      renderer.draw(view(x, y, true, area), 6);
+      const background = spriteImage(x, y);
+      renderer.draw(view(x, y, false, area), 6);
+      save(name);
+      return { name, feetSafe: canStand(area, x, y), visible: checkInk(x, y, visible),
+        hidden: checkInk(x, y, outside, background), feet: checkInk(x, y, (px, py) => py >= y - 4 && visible(px, py)) };
+    };
+    const near = TILE + HITBOX.halfW, northY = TILE + HITBOX.h;
+    const classroom = game.world.areas.get('school-classroom-interior'), classroomEast = (classroom.width - 1) * TILE;
+    const station = toRuntime(createNeighborStation()), stationEast = (station.width - 1) * TILE;
+    const exit = station.def.portals[0], matLeft = exit.from.x * TILE, matTop = exit.from.y * TILE;
+    const edgeChecks = [
+      edgeCheck('classroom-northwest', classroom, near, northY, x => x < TILE),
+      edgeCheck('classroom-northeast', classroom, classroomEast - HITBOX.halfW, northY, x => x >= classroomEast),
+      edgeCheck('neighbor-station-west', station, near, (station.height - 2) * TILE + 14, x => x < TILE),
+      edgeCheck('neighbor-station-east', station, stationEast - HITBOX.halfW, (station.height - 2) * TILE + 14, x => x >= stationEast),
+      edgeCheck('neighbor-station-south-mat', station, matLeft + HITBOX.halfW, matTop + 14,
+        (x, y) => y >= matTop && x < matLeft),
+    ];
+    const outdoors = toRuntime(createNeighborTown());
+    const events = [];
+    const map = { ...game.world, areas: new Map([[station.def.id, station], [outdoors.def.id, outdoors]]) };
+    const traveler = new MapExplorer(map, positionAt({ areaId: station.def.id, x: exit.from.x, y: exit.from.y - 1, facing: 'down' }),
+      event => events.push(event.type));
+    for (let i = 0; i < TILE && traveler.area === station; i++) traveler.update(1 / RUN_SPEED, { dir: 'down', run: true });
+    const exitPosition = { ...traveler.player };
+    for (let i = 0; i < 2 * TILE && traveler.area === outdoors; i++) traveler.update(1 / RUN_SPEED, { dir: 'up', run: true });
+    const portal = { exitPosition, expectedExit: positionAt(exit.to), entryPosition: traveler.player,
+      expectedEntry: positionAt(outdoors.def.portals[0].to), events };
+
+    const facing = 'down';
+    // A test-only sprite extends one opaque pixel beyond the tile-center
+    // silhouette, so a foreground-wall test cannot pass with zero overlap.
+    const probeSprite = 'wall-probe-test';
+    const npcArt = characterSprite(probeSprite, facing, 0);
+    const probeContext = npcArt.canvas.getContext('2d');
+    probeContext.fillStyle = '#ff00ff';
+    probeContext.fillRect(0, 13, 1, 1);
+    const npcArea = toRuntime({ ...station.def, ground: station.ground.slice(),
+      interactions: [{ id: 'wall-probe', kind: 'npc', name: 'NPC', x: 1, y: station.height - 2, facing, sprite: probeSprite, lines: [] }] });
+    const npcFeet = feetAtTile(1, station.height - 2);
+    const npcView = view(near, npcFeet.y, true, station);
+    renderer.draw(npcView, 6);
+    const npcBackground = spriteImage(npcFeet.x, npcFeet.y, npcArt);
+    renderer.draw({ ...npcView, area: npcArea }, 6);
+    const npc = { visible: checkInk(npcFeet.x, npcFeet.y, x => x >= TILE, undefined, npcArt),
+      hidden: checkInk(npcFeet.x, npcFeet.y, x => x < TILE, npcBackground, npcArt) };
 
     const collisions = [[56, 62, 24, 'north wall'], [120, 110, 88, 'partition'], [104, 62, 40, 'bookshelf']]
       .map(([x, y, expectedY, target]) => {
@@ -259,8 +332,13 @@ async function renderInvariants() {
       sizes.push({ w, h, dpr, zoom: s.zoom, viewW: s.viewW, viewH: s.viewH, camX: s.camX, camY: s.camY,
         smoothing: c.imageSmoothingEnabled, full: checkInk(56, 24), aboveMap: checkInk(56, 24, (_x, y) => y < 0) });
     }
-    return { areas, north, behind, front, collisions, sizes };
-  });
+    renderer.resize(844, 390, 2);
+    const narrowCamera = [24, 25, 26, 100].map(y => {
+      renderer.draw(view(56, y), 8);
+      return renderer.stats.camY;
+    });
+    return { areas, north, beside, stepAtPartition, front, edgeChecks, portal, npc, collisions, sizes, narrowCamera, captures };
+  }, Boolean(shots));
   for (const area of result.areas) for (const [key, value] of Object.entries(area)) if (key !== 'areaId') assert.equal(value, true, `${area.areaId}: ${key}`);
   const visible = (pixels, label) => {
     assert.ok(pixels.checked > 0, `${label}: nonempty opaque reference`);
@@ -269,16 +347,31 @@ async function renderInvariants() {
   assert.equal(result.north.feetSafe, true);
   for (const [part, pixels] of Object.entries(result.north)) if (part !== 'feetSafe') visible(pixels, `North wall ${part}`);
   console.log('PASS north wall displays the full player, wall-overlapping head and above-map ink', JSON.stringify(result.north));
-  assert.equal(result.behind.feetSafe, true);
-  assert.ok(result.behind.hiddenInk.checked > 0, 'Partition overlaps opaque player pixels');
-  assert.ok(result.behind.hiddenInk.contrastsBackground > 0, 'Occlusion comparison cannot pass on matching colors alone');
-  assert.equal(result.behind.hiddenInk.wrong, 0, 'Partition replaces covered player pixels with the background');
-  assert.equal(result.behind.wallChanges, 0, 'Player behind the partition cannot change its artwork');
-  visible(result.behind.visibleInk, 'Player beside the partition');
-  console.log('PASS partition hides covered ink while displaying the rest of the player', JSON.stringify(result.behind));
+  assert.equal(result.beside.feetSafe, true);
+  for (const [part, pixels] of Object.entries(result.beside)) if (part !== 'feetSafe') visible(pixels, `Partition side ${part}`);
+  console.log('PASS player beside partition keeps the full head, body and feet', JSON.stringify(result.beside));
+  visible(result.stepAtPartition.visible, 'Walking next to the partition keeps the floor-side sprite');
+  assert.ok(result.stepAtPartition.hidden.checked > 0, 'Walking frame has foot ink over the partition');
+  assert.equal(result.stepAtPartition.hidden.wrong, 0, 'The foot cannot paint over the partition');
   assert.equal(result.front.feetSafe, true);
   for (const [part, pixels] of Object.entries(result.front)) if (part !== 'feetSafe') visible(pixels, `Partition front ${part}`);
   console.log('PASS player in front of partition keeps the full head and body', JSON.stringify(result.front));
+  for (const entry of result.edgeChecks) {
+    assert.equal(entry.feetSafe, true, entry.name);
+    visible(entry.visible, entry.name);
+    visible(entry.feet, `${entry.name}: feet`);
+    assert.ok(entry.hidden.checked > 0 && entry.hidden.contrastsBackground > 0, `${entry.name}: opaque ink over a foreground wall`);
+    assert.equal(entry.hidden.wrong, 0, `${entry.name}: foreground wall pixels match the empty frame`);
+  }
+  visible(result.npc.visible, 'NPC beside wall');
+  assert.ok(result.npc.hidden.checked > 0 && result.npc.hidden.contrastsBackground > 0,
+    'NPC reference includes opaque, contrasting ink behind the foreground wall');
+  assert.equal(result.npc.hidden.wrong, 0, 'NPC uses the same wall clip');
+  assert.deepEqual(result.portal.exitPosition, result.portal.expectedExit);
+  assert.deepEqual(result.portal.entryPosition, result.portal.expectedEntry);
+  assert.deepEqual(result.portal.events, ['portal', 'area-enter', 'portal', 'area-enter']);
+  assert.deepEqual(result.narrowCamera, [-2, -2, -2, -2]);
+  await writeCanvasShots(result.captures);
   for (const collision of result.collisions) {
     assert.equal(collision.feetSafe, true, `${collision.target}: feet never enter a solid tile`);
     assert.equal(collision.y, collision.expectedY, `${collision.target}: stops at the feet boundary`);
@@ -294,6 +387,125 @@ async function renderInvariants() {
   }
   console.log('PASS render fade, five screen/DPR sizes, integer camera, interpolation off', JSON.stringify({ areas: result.areas, sizes: result.sizes }));
 }
+
+async function lateWallArtwork(realPng = false) {
+  const schoolPage = await browser.newPage();
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requests = new Set();
+  let markBothRequested;
+  const bothRequested = new Promise(resolve => { markBothRequested = resolve; });
+  try {
+    if (realPng) {
+      await schoolPage.route(/\/school\/(blackboard|window)\.png(?:\?.*)?$/, async route => {
+        if (route.request().resourceType() === 'fetch') {
+          requests.add(new URL(route.request().url()).pathname.split('/').pop());
+          if (requests.size === 2) markBothRequested();
+          await gate;
+        }
+        await route.continue();
+      });
+    }
+    await schoolPage.goto(gameplayUrl(url), { waitUntil: 'domcontentloaded' });
+    await schoolPage.waitForFunction(() => !!window.__slg?.game);
+    const before = await schoolPage.evaluate(async capture => {
+      const { Renderer } = await import('/src/render/renderer.ts');
+      const { objectSprite } = await import('/src/render/sprites.ts');
+      const { createClassroom } = await import('/src/world/interiors.ts');
+      const { toRuntime } = await import('/src/world/runtime.ts');
+      const { T } = await import('/src/world/tiles.ts');
+      const { TILE } = await import('/src/core/coords.ts');
+      const { game } = window.__slg;
+      const school = createClassroom();
+      const art = school.objects.filter(o => o.kind === 'blackboard' || o.kind === 'window');
+      const partition = art.map(o => ({ ...o, y: 5 }));
+      const ground = school.ground.slice(), cells = new Uint8Array(ground.length);
+      for (const o of partition) {
+        const start = o.y * school.width + o.x;
+        ground.fill(T.WALL, start, start + o.w);
+        cells.fill(1, start, start + o.w);
+      }
+      const north = toRuntime({ ...school, objects: art, interactions: [] });
+      const interior = toRuntime({ ...school, ground, objects: partition, interactions: [],
+        surfaces: { palette: ['wall-wood-panel'], cells } });
+      const emptyPartition = toRuntime({ ...interior.def, objects: [] });
+      const canvas = document.createElement('canvas'), renderer = new Renderer(canvas);
+      const emptyCanvas = document.createElement('canvas'), emptyRenderer = new Renderer(emptyCanvas);
+      for (const r of [renderer, emptyRenderer]) r.resize(768, 480, 1);
+      const view = { area: interior, player: { x: 136, y: 96, facing: 'up' }, appearance: game.appearance,
+        moving: false, walkTime: 0, dialog: {}, hidePlayer: true, instant: true };
+      const read = target => target.getContext('2d').getImageData(0, 0, target.width, target.height).data;
+      const hash = o => read(objectSprite(o).canvas).join(',');
+      renderer.draw(view, 0);
+      const fallback = read(canvas);
+      const blackboard = art.find(o => o.kind === 'blackboard');
+      const windowArt = art.find(o => o.kind === 'window');
+      const initial = [hash(blackboard), hash(windowArt)];
+      globalThis.wallArtwork = {
+        // Simulate an asynchronously repainted furniture PNG on the same sprite canvas.
+        // Painter/decoder correctness is independently tested by furniture-image tests.
+        mutate: () => {
+          for (const [object, color] of [[blackboard, '#158cbd'], [windowArt, '#edbd3f']]) {
+            const sprite = objectSprite(object), c = sprite.canvas.getContext('2d');
+            c.fillStyle = color;
+            c.fillRect(0, 0, sprite.canvas.width, sprite.canvas.height);
+          }
+        },
+        changed: () => hash(blackboard) !== initial[0] && hash(windowArt) !== initial[1],
+        verify: () => {
+          renderer.draw(view, 1);
+          const updated = read(canvas);
+          const rebaked = renderer.stats.chunksBakedThisFrame;
+          const partitionImage = capture ? canvas.toDataURL() : undefined;
+          emptyRenderer.draw({ ...view, area: emptyPartition }, 1);
+          const empty = emptyCanvas.getContext('2d');
+          const { zoom, camX, camY } = renderer.stats;
+          for (const o of partition) {
+            const sprite = objectSprite(o);
+            empty.drawImage(sprite.canvas, (o.x * TILE + sprite.ox - camX) * zoom,
+              (o.y * TILE + sprite.oy - camY) * zoom, sprite.canvas.width * zoom, sprite.canvas.height * zoom);
+          }
+          const expected = read(emptyCanvas);
+          const correct = updated.every((value, index) => value === expected[index]);
+          const changed = updated.some((value, index) => value !== fallback[index]);
+          renderer.draw({ ...view, area: north, hidePlayer: false,
+            player: { x: 136, y: 24, facing: 'up' } }, 1);
+          return { correct, changed, rebaked, captures: capture ? {
+            'school-partition-loaded': partitionImage, 'school-blackboard-loaded': canvas.toDataURL(),
+          } : {} };
+        },
+      };
+      return capture ? { 'school-partition-fallback': canvas.toDataURL() } : {};
+    }, Boolean(shots));
+    if (realPng) {
+      let timer;
+      try {
+        await Promise.race([bothRequested, new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Both furniture PNG fetches must start before release')), 10000);
+        })]);
+      } finally { clearTimeout(timer); }
+      release();
+    } else {
+      await schoolPage.evaluate(() => globalThis.wallArtwork.mutate());
+    }
+    await schoolPage.waitForFunction(() => globalThis.wallArtwork.changed(), undefined, { timeout: 10000 });
+    const result = await schoolPage.evaluate(() => globalThis.wallArtwork.verify());
+    assert.equal(result.changed, true, 'Late artwork updates an already-rendered wall');
+    assert.equal(result.correct, true, 'Loaded artwork is composited exactly once on the same terrain');
+    assert.equal(result.rebaked, 0, 'Loading wall artwork needs no terrain rebake');
+    if (realPng) {
+      assert.deepEqual([...requests].sort(), ['blackboard.png', 'window.png'], 'Both real PNG fetches were gated');
+      console.log('PASS warmed partition updates after both real PNG fetches');
+    } else {
+      await writeCanvasShots({ ...before, ...result.captures });
+      console.log('PASS warmed partition updates when school furniture canvas art is replaced after render');
+    }
+  } finally {
+    release();
+    await schoolPage.close();
+  }
+}
+
 async function collisionFixture(kind) {
   return page.evaluate(async kind => {
     const { findPath } = await import('/src/world/index.ts');
@@ -340,9 +552,7 @@ async function checkCollision(kind) {
   }), true, `${kind}: hitbox stays entirely walkable`);
   console.log(`PASS ${kind} collision`, JSON.stringify({ fixture, before, blocked, after: await state() }));
 }
-try {
-  await page.goto(gameplayUrl(url));
-  await ready();
+async function gameplay() {
   await page.locator('#btn-reset').click();
   await page.locator('#view').focus();
   await page.evaluate(() => window.__slg.frames.start());
@@ -436,6 +646,17 @@ try {
   await renderInvariants();
   console.log('PASS console and page errors: 0');
   for (const item of ['load and real keyboard movement', 'appearance UI and movement lock', 'player pixels change; NPC unchanged', 'appearance save/reset/cancel', 'home entry/conversation/exit', 'classroom entry/conversation/exit', 'konbini entry/conversation/exit', 'indoor black exterior and transition fade', 'back-wall visibility, partition occlusion and integer camera', 'building/river/edge/interior collisions', 'town/school/shopping/station/park screenshots', 'position reload and blur input clear', 'console and page errors: 0']) console.log(`SUMMARY PASS ${item}`);
+}
+try {
+  await page.goto(gameplayUrl(url));
+  await ready();
+  if (wallClipping) {
+    await renderInvariants();
+    await lateWallArtwork();
+    await lateWallArtwork(true);
+    assert.deepEqual(errors, [], 'No page or console errors');
+    console.log('SUMMARY PASS indoor wall clipping and late artwork');
+  } else await gameplay();
 } catch (error) {
   console.error('FAIL', error.message, JSON.stringify({ player: await state().catch(() => null), errors }));
   console.error('SUMMARY FAIL', error.message, JSON.stringify({ player: await state().catch(() => null), errors }));
