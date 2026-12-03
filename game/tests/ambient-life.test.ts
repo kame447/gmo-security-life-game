@@ -147,6 +147,24 @@ describe('ambient life in the residential avenue', () => {
     expect(jumps).toBe(0);
   });
 
+  it('turns a pedestrian away from an approaching player instead of blocking the sidewalk indefinitely', () => {
+    const life = new AmbientLife(town);
+    const walker = life.walkers.find(w => w.route.row === 41)!;
+    const initial = walker.x;
+    const direction = walker.direction;
+    const player = { x: initial + direction * 10, y: walker.y };
+    const playerStep = { x: player.x - direction, y: player.y };
+    expect(life.blocksPlayer(player, playerStep)).toBe(true);
+    for (let i = 0; i < 60; i++) {
+      const previous = walker.x;
+      life.advanceBy(1 / 60, player);
+      expect(Math.abs(walker.x - previous)).toBeLessThanOrEqual(walker.route.speed / 60 + 1e-6);
+      expect(Math.abs(player.x - walker.x)).toBeGreaterThanOrEqual(10 - 1e-6);
+    }
+    expect((walker.x - initial) * direction).toBeLessThan(-8);
+    expect(life.blocksPlayer(player, playerStep)).toBe(false);
+  });
+
   it('gives the same positions at different frame rates and avoids catch-up after a suspended tab', () => {
     const first = new AmbientLife(town), second = new AmbientLife(town);
     frame(first, 0, 560);

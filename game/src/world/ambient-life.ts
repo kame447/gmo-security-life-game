@@ -106,12 +106,26 @@ function walkAt(walker: Walker, seconds: number): void {
   const { route } = walker;
   const distance = center(route.end) - center(route.start);
   const travel = distance / route.speed, leg = travel + 0.8;
-  const cycle = (seconds + route.offset) % (leg * 2);
+  const period = leg * 2;
+  const cycle = ((seconds + route.offset) % period + period) % period;
   const elapsed = cycle % leg;
   const progress = Math.min(elapsed, travel) * route.speed;
   walker.direction = cycle < leg ? 1 : -1;
   walker.x = center(route.start) + (walker.direction === 1 ? progress : distance - progress);
   walker.frame = elapsed >= travel ? 0 : Math.floor(elapsed / 0.16) % 2 === 0 ? 1 : 2;
+}
+
+/** Feet hitboxes, not the taller sprite bounds. Allow escape from a restored overlapping position. */
+function overlap(a: Point, b: Point, halfWidth = 5, height = 8): number {
+  return Math.max(0, Math.min(a.x + 5, b.x + halfWidth) - Math.max(a.x - 5, b.x - halfWidth)) *
+    Math.max(0, Math.min(a.y, b.y) - Math.max(a.y - 8, b.y - height));
+}
+function walkerOverlap(player: Point, walker: Walker): number {
+  return overlap(player, walker) + (walker.route.dog ? overlap(player, { x: walker.x + DOG_LEAD, y: walker.y }, 7, 6) : 0);
+}
+export function walkerBlocks(walker: Walker, from: Point, to: Point): boolean {
+  const next = walkerOverlap(to, walker);
+  return next > 1e-8 && next >= walkerOverlap(from, walker) - 1e-8;
 }
 
 export interface Car {
@@ -174,6 +188,8 @@ export class AmbientLife {
   private lastFrame?: number;
   private tick = Math.round(10 * STEPS_PER_SECOND);
   private remainder = 0;
+  private readonly walkClocks = new Map<Walker, number>();
+  private readonly walkDirections = new Map<Walker, 1 | -1>();
 
   constructor(area: AreaRuntime) {
     if (area.def.id !== 'town-main' || area.def.kind !== 'outdoor') return;
@@ -181,7 +197,11 @@ export class AmbientLife {
       this.cars.push({ lane, x: stopCenter(lane) - lane.direction * 76, speed: CAR_SPEED, braking: false });
     }
     for (const route of WALK_ROUTES) if (validWalkRoute(area, route)) {
-      this.walkers.push({ route, y: (route.row + 1) * TILE - 2, x: center(route.start), direction: 1, frame: 0 });
+      const walker: Walker = { route, y: (route.row + 1) * TILE - 2, x: center(route.start), direction: 1, frame: 0 };
+      walkAt(walker, 0);
+      this.walkers.push(walker);
+      this.walkClocks.set(walker, 0);
+      this.walkDirections.set(walker, 1);
     }
   }
 
@@ -190,6 +210,15 @@ export class AmbientLife {
   advance(timeSec: number, player: Point): void {
     const elapsed = this.lastFrame === undefined ? 0 : Math.max(0, timeSec - this.lastFrame);
     this.lastFrame = timeSec;
+    this.advanceBy(elapsed, player);
+  }
+
+  blocksPlayer(from: Point, to: Point): boolean {
+    return this.walkers.some(walker => walkerBlocks(walker, from, to));
+  }
+
+  advanceBy(elapsed: number, player: Point): void {
+    if (!Number.isFinite(elapsed) || elapsed <= 0) return;
     this.remainder += Math.min(elapsed, 0.1) * STEPS_PER_SECOND;
     const steps = Math.floor(this.remainder + 1e-8);
     this.remainder -= steps;
@@ -197,9 +226,31 @@ export class AmbientLife {
       this.tick++;
       const phase = this.phase;
       for (const car of this.cars) drive(car, player, phase);
+      for (const walker of this.walkers) {
+        const currentTime = this.walkClocks.get(walker) ?? 0;
+        const direction = this.walkDirections.get(walker) ?? 1;
+        const currentOverlap = walkerOverlap(player, walker);
+        const candidate = (sign: 1 | -1) => {
+          const time = currentTime + sign / STEPS_PER_SECOND;
+          const next = { ...walker };
+          walkAt(next, time);
+          if (sign === -1) next.direction = next.direction === 1 ? -1 : 1;
+          const overlap = walkerOverlap(player, next);
+          return { time, next, allowed: overlap <= 1e-8 || overlap < currentOverlap - 1e-8 };
+        };
+        let chosen = candidate(direction);
+        let sign = direction;
+        if (!chosen.allowed) {
+          // A blocked NPC must not wait forever for a player who is also blocked.
+          // Turn around along the same validated sidewalk; never teleport or overlap.
+          sign = direction === 1 ? -1 : 1;
+          chosen = candidate(sign);
+        }
+        if (!chosen.allowed) { walker.frame = 0; continue; }
+        Object.assign(walker, chosen.next);
+        this.walkClocks.set(walker, chosen.time);
+        this.walkDirections.set(walker, sign);
+      }
     }
-    // Different walk lengths and offsets keep the neighbours from turning in unison.
-    const walkTime = this.tick / STEPS_PER_SECOND - 10;
-    for (const walker of this.walkers) walkAt(walker, walkTime);
   }
 }

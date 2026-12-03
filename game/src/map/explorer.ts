@@ -75,6 +75,8 @@ export class MapExplorer {
   private edgeContact: string | null = null;
   /** Returns false for a door the story has not opened yet; the player stops in front of it. */
   portalGuard?: (portal: PortalDef) => boolean;
+  /** Dynamic actors block the intended step before static corner correction. */
+  dynamicBlocked?: (from: PlayerPosition, to: { x: number; y: number }) => boolean;
   private escape: { crossingId: string; points: { x: number; y: number }[] } | null = null;
   private retreatedThisFrame = false;
 
@@ -190,7 +192,9 @@ export class MapExplorer {
     const { dx, dy } = DIR[dir];
     const nx = this.player.x + dx * step;
     const ny = this.player.y + dy * step;
+    if (this.dynamicBlocked?.(this.player, { x: nx, y: ny })) return null;
     const canMove = (x: number, y: number): boolean => {
+      if (this.dynamicBlocked?.(this.player, { x, y })) return false;
       if (!canStand(this.area, x, y)) return false;
       const time = crossingTime();
       return time === null || getCrossings(this.area).every(c => canTakeCrossingStep(c, crossingState(this.area, c, time), this.player, { x, y }));

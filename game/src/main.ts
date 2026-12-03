@@ -154,6 +154,7 @@ const loop = startLoop({
   beforeFrame: () => playfield.update(game.area.def.kind === 'indoor'),
   input: () => ui.movementInput(),
   update: (dt, input) => {
+    game.advanceAmbient(dt);
     if (!minimap.isOpen) game.update(dt, input);
     story?.tick(dt, ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
   },
@@ -161,7 +162,7 @@ const loop = startLoop({
     const seconds = now / 1000;
     renderer.lifeStage = story?.stage.id;
     renderer.draw(game, seconds);
-    ambientTraffic.draw(game, seconds, renderer.stats);
+    ambientTraffic.draw(game, game.ambientLife, renderer.stats);
   },
   measuring: () => frames.recording,
   afterFrame: (now, frame, input) => {
