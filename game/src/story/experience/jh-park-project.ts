@@ -35,7 +35,7 @@ const park: StoryEventDef = {
   choices: [
     {
       id: 'map', label: 'ノートに公園の地図を描く',
-      result: ['川沿いの道とベンチを見比べて、目印をノートに描いた。', 'ハル「これなら初めて来る友達にも分かるね！」'],
+      result: ['選んだ目印を見比べて、ノートに描いた。', 'ハル「これなら初めて来る友達にも分かるね！」'],
       effects: [
         { kind: 'ability', ability: 'creativity', gain: 'small', reason: '公園の目印を地図にまとめた' },
         memory('jh.park.map', 'ハルと公園の地図を描いた'),

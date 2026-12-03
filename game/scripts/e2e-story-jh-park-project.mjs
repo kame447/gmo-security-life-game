@@ -99,6 +99,17 @@ try {
       assert.equal(await page.evaluate(id => window.__slgStory.lifeEvents.state.experienced(id), project), false);
       await talk('town-main', 'park.friend');
       assert.equal(await pending(), project);
+      await select(panel.locator('[data-park-route="' + route + '"]'));
+      const confirm = panel.locator('[data-choice-id="' + route + '"]');
+      assert.equal(await confirm.isDisabled(), true);
+      const values = route === 'map' ? ['川沿いの道', 'ベンチ'] : ['お絵描き', '鬼ごっこ', 'ひと休み'];
+      for (const value of values) await select(panel.locator('[data-park-item="' + value + '"]'));
+      assert.equal(await confirm.isEnabled(), true);
+      await select(panel.locator('[data-park-undo]'));
+      assert.equal(await confirm.isDisabled(), true);
+      await select(panel.locator('[data-park-item="' + values.at(-1) + '"]'));
+      assert.equal(await confirm.isEnabled(), true);
+      await capture('junior-plan');
       await choose(route); await awaitChoice(project, route);
       // Reload a real committed choice, then advance only the test fixture's stage
       // to avoid traversing unrelated required events in this targeted test.
