@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+import { gameplayUrl } from './lib/gameplay-url.mjs';
+
+const url = gameplayUrl(process.env.SLG_URL || 'http://127.0.0.1:5173');
+const shots = process.env.SLG_SHOTS;
+if (shots) await mkdir(shots, { recursive: true });
+const browser = await chromium.launch();
+
+async function check(name, mobile) {
+  const page = await browser.newPage(mobile
+    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
+    : { viewport: { width: 1280, height: 800 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  const touch = mobile ? await page.context().newCDPSession(page) : null;
+  const start = new Date('2026-11-29T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
+
+  try {
+    await page.goto(url);
+    await page.waitForFunction(() => !!window.__slg?.game && !!window.__slg?.renderer);
+    let elapsed = 0;
+    const run = async ms => { await page.clock.runFor(ms); elapsed += ms; };
+    await run(64);
+    await page.locator('#view').focus();
+    const player = () => page.evaluate(() => ({ ...window.__slg.game.player }));
+    const initial = await player();
+    assert.equal(initial.areaId, 'town-main');
+    if (mobile) assert.equal(await page.locator('#touch').isVisible(), true);
+
+    async function move(dir, key, ms) {
+      if (!touch) {
+        await page.keyboard.down(key);
+        try { await run(ms); } finally { await page.keyboard.up(key); }
+        return;
+      }
+      const pos = await page.locator(`#touch [data-dir="${dir}"]`).boundingBox();
+      assert.ok(pos, `${dir} touch button is visible`);
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: pos.x + pos.width / 2, y: pos.y + pos.height / 2 }],
+      });
+      try { await run(ms); } finally { await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+    }
+    // Approach the stop lines from the family home using the game's input.
+    await move('down', 'ArrowDown', Math.round((606 - initial.y) / 72 * 1000));
+    const sidewalk = await player();
+    assert.ok(Math.abs(sidewalk.y - 606) < 4, 'Reached the north sidewalk');
+    await move('right', 'ArrowRight', Math.round((704 - initial.x) / 72 * 1000));
+    const atJunction = await player();
+    assert.ok(Math.abs(atJunction.x - 704) < 4, 'Walked to the junction');
+
+    const sample = await page.evaluate(async () => {
+      const { ROAD_SCENE, CAR_WIDTH, stopLine, carTop } = await import('/src/world/ambient-life.ts');
+      const { TILE } = await import('/src/core/coords.ts');
+      return ROAD_SCENE.lanes.map(lane => {
+        const { signal, direction } = lane;
+        const sx = signal.tileX * TILE + direction * 2, sy = (signal.tileY + 1) * TILE - 3 - 25;
+        const center = stopLine(lane) - direction * (CAR_WIDTH / 2 + 2);
+        const left = center - CAR_WIDTH / 2, mirror = x => direction === 1 ? x : CAR_WIDTH - 1 - x;
+        return {
+          green: [sx + 3, sy + 3],
+          amber: [sx + 8, sy + 3],
+          red: [sx + 13, sy + 3],
+          driver: [left + mirror(16), carTop(lane) + 4],
+          brake: [left + mirror(2), carTop(lane) + 6],
+        };
+      });
+    });
+    const read = points => page.evaluate(points => {
+      const canvas = document.querySelector('#view');
+      const context = canvas.getContext('2d'), rect = canvas.getBoundingClientRect();
+      const { camX, camY, zoom } = window.__slg.renderer.stats;
+      return points.map(([wx, wy]) => {
+        const x = (wx - camX) * zoom, y = (wy - camY) * zoom;
+        const hit = document.elementFromPoint(rect.x + (x + 0.5) * rect.width / canvas.width,
+          rect.y + (y + 0.5) * rect.height / canvas.height);
+        return { rgb: [...context.getImageData(x, y, 1, 1).data].slice(0, 3), onPlayfield: hit === canvas };
+      });
+    }, points);
+    async function both(key, color) {
+      for (const pixel of await read(sample.map(points => points[key]))) {
+        assert.deepEqual(pixel.rgb, color, `${name}: ${key} canvas pixel`);
+        assert.equal(pixel.onPlayfield, true, `${name}: ${key} is clear of the page controls`);
+      }
+    }
+    const shot = phase => shots && page.screenshot({ path: `${shots}/${name}-${phase}.png` });
+
+    await both('red', [255, 133, 109]);
+    await both('driver', [244, 196, 150]);
+    await both('brake', [255, 116, 79]);
+    await run(700);
+    await both('driver', [244, 196, 150]);
+    await shot('red');
+
+    await run(7100 - elapsed);
+    await both('green', [114, 227, 177]);
+    for (const pixel of await read(sample.map(points => points.driver))) {
+      assert.notDeepEqual(pixel.rgb, [244, 196, 150], `${name}: car left the red stop position`);
+    }
+    await shot('green');
+
+    await move('down', 'ArrowDown', 920);
+    const crossed = await player();
+    assert.ok(crossed.y > 668 && crossed.x === atJunction.x, 'Walked across the road without a collision or detour');
+    assert.equal(crossed.areaId, 'town-main');
+    assert.equal(await page.evaluate(() => window.__slg.game.dialog), null);
+    await run(13_300 - elapsed);
+    await both('amber', [255, 225, 127]);
+    assert.deepEqual(errors, []);
+    console.log(`PASS ${name}: real movement, both cars hold on red, drivers visible, green departure, amber, uninterrupted crossing`);
+  } finally {
+    await page.close();
+  }
+}
+
+try {
+  await check('desktop', false);
+  await check('mobile', true);
+} finally {
+  await browser.close();
+}
