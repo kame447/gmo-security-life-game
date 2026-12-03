@@ -86,21 +86,28 @@ jobs:
           echo "Running ${#selected[@]} scenarios in shard $SLG_E2E_SHARD"
           printf 'scenario\tseconds\tresult\n' > "$output_dir/timings.tsv"
           failed=0
-          for script in "${selected[@]}"; do
+          for task in "${selected[@]}"; do
+            script="${task%%#*}"
             name="${script##*/}"
             name="${name%.mjs}"
+            args=()
+            if [[ "$task" == *'#'* ]]; then
+              viewport="${task#*#}"
+              args=(--viewport "$viewport")
+              name="$name-$viewport"
+            fi
             mkdir -p "$output_dir/$name"
-            echo "Running $script"
+            echo "Running $task"
             started=$SECONDS
-            if SLG_SHOTS="$output_dir/$name" node "$script" 2>&1 | tee "$output_dir/$name.log"; then
-              echo "PASS $script"
+            if SLG_SHOTS="$output_dir/$name" node "$script" "${args[@]}" 2>&1 | tee "$output_dir/$name.log"; then
+              echo "PASS $task"
               result=pass
             else
-              echo "FAIL $script"
+              echo "FAIL $task"
               failed=1
               result=fail
             fi
-            printf '%s\t%s\t%s\n' "$script" "$((SECONDS - started))" "$result" >> "$output_dir/timings.tsv"
+            printf '%s\t%s\t%s\n' "$task" "$((SECONDS - started))" "$result" >> "$output_dir/timings.tsv"
           done
           exit "$failed"
       - name: Upload logs and screenshots

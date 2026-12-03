@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { discoverScenarios, planShards } from './e2e-shards.mjs';
+import { discoverScenarios, expandScenarios, planShards } from './e2e-shards.mjs';
+import { railViewports, selectRailViewports } from '../lib/rail-structure-viewports.mjs';
 
 test('discovery matches the existing E2E filename convention', () => {
   const directory = mkdtempSync(join(tmpdir(), 'e2e-shards-'));
@@ -24,10 +25,24 @@ test('every discovered scenario is assigned exactly once, including new scripts'
   const names = [...discoverScenarios(), 'e2e-new-unmeasured-scenario.mjs'];
   const shards = planShards(names, 5);
   const assigned = shards.flatMap(shard => shard.scripts);
-  assert.deepEqual(assigned.sort(), [...names].sort());
-  assert.equal(new Set(assigned).size, names.length);
+  assert.deepEqual(assigned.sort(), expandScenarios(names).sort());
+  assert.equal(new Set(assigned).size, names.length + 2);
   assert.ok(shards.every(shard => shard.scripts.length > 0));
   assert.deepEqual(planShards([...names].reverse(), 5), shards);
+});
+
+test('rail viewport coverage is identical locally and across CI tasks', () => {
+  const script = 'e2e-rail-structure.mjs';
+  const expected = ['desktop', 'portrait', 'landscape'];
+  assert.deepEqual(railViewports.map(([name]) => name), expected);
+  assert.deepEqual(selectRailViewports([]), railViewports);
+  assert.deepEqual(expected.flatMap(name => selectRailViewports(['--viewport', name])), railViewports);
+  for (const args of [['--viewport'], ['--viewport', 'typo'], ['--other', 'desktop'], ['--viewport', 'desktop', 'portrait']]) {
+    assert.throws(() => selectRailViewports(args));
+  }
+  const assigned = planShards(['e2e.mjs', script], 4).flatMap(shard => shard.scripts);
+  assert.deepEqual(assigned.sort(), ['e2e.mjs', ...expected.map(name => script + '#' + name)].sort());
+  assert.equal(new Set(assigned).size, 4);
 });
 
 test('weights balance the longest scenarios and unknown scripts get a fallback', () => {
@@ -53,6 +68,6 @@ test('CLI output for the matrix covers the same files and rejects bad indices', 
   for (let index = 0; index < 5; index++) {
     actual.push(...execFileSync(process.execPath, [cli, String(index), '5'], { encoding: 'utf8' }).trim().split('\n'));
   }
-  assert.deepEqual(actual.sort(), discoverScenarios().map(name => 'scripts/' + name).sort());
+  assert.deepEqual(actual.sort(), expandScenarios(discoverScenarios()).map(name => 'scripts/' + name).sort());
   assert.throws(() => execFileSync(process.execPath, [cli, '5', '5'], { stdio: 'pipe' }));
 });
