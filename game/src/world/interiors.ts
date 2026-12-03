@@ -1,6 +1,6 @@
 import type { AreaDef, ObjectDef, PortalDef } from '../core/types';
 import { LANDMARKS, STATION_ACCESS } from './landmarks';
-import { STATION_FLOW_LAYOUT, STATION_FLOW_PLATFORMS } from './station-flow';
+import { getStationFlow, STATION_FLOW_LAYOUT, STATION_FLOW_PLATFORMS } from './station-flow';
 import { T } from './tiles';
 import { shopCustomers } from './shop-customers';
 
@@ -144,9 +144,12 @@ export function createStation(): AreaDef {
   for (const x of f.gateXs) a.ground[f.gateY * a.width + x] = T.TICKET_GATE;
   for (const p of STATION_FLOW_PLATFORMS.slice(0, 1)) a.ground[p.sign.y * a.width + p.sign.x] = T.BOARDING_SIGN;
   furnish(a, 'bench', 3, 6, 3, 1); furnish(a, 'bench', 27, 6, 3, 1);
+  const { machine } = getStationFlow(STATION_ACCESS.stationId);
+  a.objects.push({ ...machine.object });
   a.portals = [{ id: STATION_ACCESS.exitPortalId, from: { x: 17, y: 17, w: 2 },
     to: toTown(LANDMARKS.stationFront), facilityId: STATION_ACCESS.stationId }];
   a.interactions = [
+    { ...machine.interaction },
     // 改札（2タイル）。操作の対象が solid なので、行き先を決める操作を通らずにホームへは入れない。
     { id: 'station-ticket', kind: 'object', name: '改札', x: f.gateXs[0], y: f.gateY, w: 2, solid: true, eventKey: 'station.ticket',
       lines: ['切符を通すところだ。今日は町を探検しよう。'] },

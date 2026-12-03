@@ -119,7 +119,7 @@ function currentSave() {
 }
 
 function save(checkpoint = false): SaveResult {
-  if (review.temporary || savingSuspended) return { ok: true };
+  if (review.temporary || savingSuspended || train?.isDeparting) return { ok: true };
   const migration = pendingLifeMigration && saveStore.migrateLife(pendingLifeMigration);
   if (migration && !migration.failure) pendingLifeMigration = undefined;
   const result = migration?.failure
@@ -164,7 +164,8 @@ if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene
 }));
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
-  onOpen: () => { controls.clear(); ui.update(); },
+  onOpen: () => { controls.clear(); save(); ui.update(); },
+  onPurchase: save,
   onClose: () => { controls.clear(); save(); ui.update(); ui.focusMap(); },
   arrive: destination => game.arriveByTrain(destination),
 });

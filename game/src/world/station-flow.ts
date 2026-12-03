@@ -1,3 +1,4 @@
+import type { InteractionDef, ObjectDef } from '../core/types';
 import { headingOf, oppositeHeading, type RailDirection, type RailHeading } from './rail-geometry';
 
 /**
@@ -43,6 +44,7 @@ export interface StationDirectionInfo { readonly heading: RailHeading; readonly 
 
 export interface StationFlow {
   readonly stationId: string;
+  readonly machine: { readonly interaction: InteractionDef; readonly object: ObjectDef; readonly front: { readonly x: number; readonly y: number; readonly facing: 'up' } };
   readonly gate: {
     readonly areaId: string; readonly interactionId: string; readonly eventKey: string;
     /** 改札の2タイルの左端（w:2）。entryX が入場の列、exitX が出場の列。 */
@@ -94,8 +96,16 @@ function platformsOf(layout: InteriorStationLayout, prefix: string, signId: stri
 function flowOf(stationId: string, layout: InteriorStationLayout, platforms: StationPlatform[], interactionId: string, eventKey: string): StationFlow {
   const [entryX, exitX] = layout.gateXs, y = layout.gateY;
   const [down, up] = platforms;
+  const machineId = `${stationId}-ticket-machine`, machineX = exitX + 2, machineY = y + 1, machineWidth = 2;
   return {
     stationId,
+    machine: {
+      interaction: { id: machineId, kind: 'object', name: '券売機', x: machineX, y: machineY, w: machineWidth,
+        solid: true, eventKey: 'travel.ticket-machine', lines: [] },
+      // The interaction blocks movement, while the registered counter sprite supplies the terminal artwork.
+      object: { id: `${machineId}-fixture`, kind: 'counter', x: machineX, y: machineY, w: machineWidth, h: 1, solid: false, layer: 'sorted' },
+      front: { x: machineX + machineWidth - 1, y: machineY + 1, facing: 'up' },
+    },
     gate: { areaId: layout.areaId, interactionId, eventKey, tile: { x: entryX, y }, w: 2, entryX, exitX,
       front: { x: entryX, y: y + 1, facing: 'up' }, inside: { x: exitX, y: y - 1, facing: 'up' }, outside: { x: exitX, y: y + 1, facing: 'down' } },
     front: { areaId: layout.areaId, x: entryX, y: y + 1, facing: 'up' },

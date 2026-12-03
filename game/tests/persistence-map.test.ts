@@ -25,6 +25,26 @@ describe('read-only inventory and fidelity measurements', () => {
     expect(report.duplicateSourceIds).toEqual([]);
     expect(world).toEqual(before);
   });
+  it('indexes both ticket machines and keeps the entrance, machine and gate connected', () => {
+    const world = buildWorld();
+    for (const stationId of STATION_FLOW_IDS) {
+      const { gate, machine } = getStationFlow(stationId);
+      const area = world.areas.get(gate.areaId)!;
+      const entrance = [...world.areas.values()].flatMap(room => room.def.portals)
+        .find(portal => portal.facilityId === stationId && portal.to.areaId === area.def.id)!.to;
+      const exit = area.def.portals.find(portal => portal.facilityId === stationId)!.from;
+      expect(area.objects.find(object => object.id === machine.object.id)).toEqual(machine.object);
+      expect(area.interactions.find(item => item.id === machine.interaction.id)).toEqual(machine.interaction);
+      for (let x = machine.object.x; x < machine.object.x + machine.object.w; x++) {
+        const y = machine.object.y;
+        expect(area.interactionAt.get(y * area.width + x)?.eventKey).toBe('travel.ticket-machine');
+        expect(isSolidTile(area, x, y)).toBe(true);
+      }
+      expect(findPath(area, entrance, machine.front)).not.toBeNull();
+      expect(findPath(area, machine.front, gate.front)).not.toBeNull();
+      expect(findPath(area, gate.outside, exit)).not.toBeNull();
+    }
+  });
   it('reports anonymous-object addresses as auxiliary and detects duplicate source IDs', () => {
     const world = persistenceWorld(), area = world.areas.get('fixture-yard')!;
     delete area.def.objects[0].id;

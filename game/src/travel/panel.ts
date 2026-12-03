@@ -5,6 +5,7 @@ import type { RailwayNetwork } from '../world/railway';
 import { alightPlan, boardPlan, exitFrame, exitPath, RideScript, type Frame } from './choreo';
 import { findPath } from '../world';
 import { stationScene } from '../town-train/station-scene';
+import { stationFare } from './fares';
 import { TrainTravelSession, type RideRequest, type TravelArrival, type TravelResult } from './session';
 import './panel.css';
 
@@ -12,6 +13,7 @@ import './panel.css';
 export interface TrainTravelPanelHooks {
   canOpen(): boolean;
   onOpen(): void;
+  onPurchase(): void;
   onClose(result?: TravelResult): void;
   arrive?: TravelArrival;
 }
@@ -41,8 +43,9 @@ export class TrainTravelPanel {
   // Arrival commits the saved location before the destination animation finishes.
   // Keep ownership of input until the actor has walked outside the gate.
   get isOpen(): boolean { return this.session.isOpen || this.animating; }
+  get isDeparting(): boolean { return this.session.isDeparting; }
 
-  /** Gameのinteract通知から呼ぶ。改札の操作だけが対象で、成功時のみ既定会話を抑止する。 */
+  /** 券売機と改札の操作を受け取り、対応できたときは既定会話を抑止する。 */
   tryOpen(event: MapEvent): boolean {
     if (!this.hooks.canOpen() || !this.session.begin(event)) return false;
     // 出場は一覧も確認も出さず、操作1回で、主人公が改札を歩いて通る。
@@ -88,7 +91,7 @@ export class TrainTravelPanel {
     const button = element('button');
     button.type = 'button'; button.dataset.action = action; button.textContent = label;
     if (stationId) button.dataset.stationId = stationId;
-    button.addEventListener('click', run);
+    button.addEventListener('click', () => { if (this.root.contains(button)) run(); });
     return button;
   }
 
@@ -108,11 +111,12 @@ export class TrainTravelPanel {
     this.hooks.onClose(result);
   }
 
-  /** 行き先を決めた直後に、確認なしで乗車の演出（マップの上の列車と歩く主人公）を始める。 */
-  private choose(id: string): void {
-    const ride = this.session.choose(id);
-    if (!ride) { this.finish(); return; }
-    this.play(ride);
+  private confirm(): void {
+    const confirmation = this.session.confirm();
+    if (confirmation?.kind === 'ride') { this.play(confirmation.ride); return; }
+    if (confirmation?.kind === 'buy' && confirmation.result.ok) this.hooks.onPurchase();
+    if (this.session.isOpen) this.render();
+    else this.finish();
   }
 
   /** 描画と同じ式で、いま見えている幅（論理px）。列車を画面の端で出入りさせるのに使う。 */
@@ -137,7 +141,10 @@ export class TrainTravelPanel {
   private play(ride: RideRequest): void {
     cancelAnimationFrame(this.afterglow);
     this.animating = true;
+    this.result = undefined;
     this.direction = ride.direction;
+    delete this.root.dataset.rideStage;
+    delete this.root.dataset.rideT;
     this.root.hidden = true;
     this.root.replaceChildren();
     this.stage.classList.add('travel-open');
@@ -211,16 +218,31 @@ export class TrainTravelPanel {
 
   private render(): void {
     const state = this.session.state;
-    if (state.step !== 'destinations' && state.step !== 'confirm') return;
+    if (state.step !== 'destinations' && state.step !== 'confirm' && state.step !== 'notice') return;
     const card = element('section', 'train-travel-card');
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'train-travel-title');
-    const title = element('h2'); title.id = 'train-travel-title'; title.textContent = 'かいさつ';
-    const prompt = element('p', 'train-travel-prompt'); prompt.textContent = 'いきさきを えらんでね。';
+    card.setAttribute('aria-describedby', 'train-travel-prompt');
+    const buying = state.kind === 'buy';
+    const title = element('h2'); title.id = 'train-travel-title'; title.textContent = buying ? '券売機' : '改札';
+    const prompt = element('p', 'train-travel-prompt'); prompt.id = 'train-travel-prompt';
     const actions = element('div', 'train-travel-actions');
-    for (const destination of state.destinations) {
-      actions.append(this.makeButton(destination.name, 'select', () => this.choose(destination.id), destination.id));
+    if (state.step === 'notice') {
+      prompt.textContent = state.message;
+    } else if (state.step === 'destinations') {
+      prompt.textContent = buying ? `${state.origin.name}からの行き先を選んでください。` : '使う切符の行き先を選んでください。';
+      for (const destination of state.destinations) {
+        const fare = stationFare(state.origin.id, destination.id);
+        const label = buying ? `${destination.name} ${fare!.priceYen}円` : destination.name;
+        actions.append(this.makeButton(label, 'select', () => { if (this.session.choose(destination.id)) this.render(); }, destination.id));
+      }
+    } else {
+      const destination = state.destination.name;
+      const fare = stationFare(state.origin.id, state.destination.id);
+      prompt.textContent = buying ? `${destination}までの切符を1枚買いますか？ 運賃 ${fare!.priceYen}円 ／ 所持金 ${this.game.assets.moneyYen}円`
+        : `${destination}までの切符を1枚使って、電車に乗りますか？`;
+      actions.append(this.makeButton(buying ? '切符を買う' : '切符を使って乗る', 'confirm', () => this.confirm()));
     }
-    actions.append(this.makeButton('もどる', 'back', () => this.back()));
+    actions.append(this.makeButton(state.step === 'notice' ? '閉じる' : 'もどる', 'back', () => this.back()));
     card.append(title, prompt, actions);
     this.root.replaceChildren(card);
     actions.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
