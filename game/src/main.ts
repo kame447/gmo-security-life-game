@@ -4,6 +4,8 @@ import { startLoop } from './app/loop';
 import { bagReviewOptions } from './app/bag-review';
 import { clerkEvents } from './app/clerk-events';
 import { prepareShopReview } from './app/shop-review';
+import { bicycleCommerce, bicycleReviewState } from './app/bicycle-commerce';
+import { BICYCLE_CHAT_THREAD, deliverBicycleCandidates } from './app/bicycle-messages';
 import type { MapEventSink } from './core/types';
 import { loadSave, writeSave } from './app/save-store';
 import { newGameRequested } from './app/start-mode';
@@ -42,12 +44,13 @@ let train: TrainTravelPanel | undefined;
 // 人生イベントは試作段階。まだ永続保存には対応していない。
 const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]);
 const review = bagReviewOptions(window.location.search);
+const bicycleReview = review.temporary && new URLSearchParams(window.location.search).get('bicycleReview') === '1';
 let shopEvents: MapEventSink | undefined;
 const phoneOptions = { initialPhoneOwned: PHONE_INITIAL_OWNED, phoneDataConfig: PHONE_BUDGET_PROTOTYPE };
 const saved = review.temporary ? undefined : loadSave(world, phoneOptions);
 // Story (docs/features/story.md): resumes from a story save. Otherwise the title screen's 「はじめから」 (which clears the save
 // first) or `?story=1` starts a new one in place of a free-play save.
-const storySaved = parseStorySave(saved?.story);
+const storySaved = bicycleReview ? bicycleReviewState() : parseStorySave(saved?.story);
 const startNewStory = !review.temporary && (newGameRequested() || new URLSearchParams(window.location.search).get('story') === '1');
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents) : undefined;
@@ -124,7 +127,9 @@ story?.attach({
   itemCount: id => game.assets.quantity(id),
   notice: text => hud.showToast(text),
   deliverMail: (id, mail) => { game.phone.deliverMail({ ...mail, links: mail.links?.map(link => ({ ...link })), id, atMs: Date.now() }); },
+  deliverBicycleCandidates: () => deliverBicycleCandidates(game.phone),
 });
+game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }));
 const storyHud = story && new StoryHud(story, !storySaved);
 ui.bind({ onReset: () => { game.reset(); save(); } });
 window.addEventListener('keydown', event => bag.handleHudKey(event, ui.mode === 'explore'));
@@ -176,4 +181,5 @@ document.addEventListener('visibilitychange', () => {
   game.phone.setVisible(!document.hidden);
   controls.clear(); loop.resetClock(); save();
 });
-ui.focusMap();
+if (bicycleReview && game.phone.open() && game.phone.launch('messages')) game.phone.openChatThread(BICYCLE_CHAT_THREAD);
+else ui.focusMap();

@@ -1,5 +1,9 @@
 import { matchRanges } from '../phone/web/model';
 import type { WebPage, WebView } from '../phone/web/types';
+import type { WebOrderQuote, WebOrderResult } from '../phone/web/commerce';
+import { renderBicycleStorefront } from './phone-web-storefront';
+import { renderTownWebsite } from './phone-web-town';
+import { webElement as make, webLink } from './phone-web-elements';
 
 export interface WebHandlers {
   search: (query: string) => void;
@@ -10,13 +14,6 @@ export interface WebHandlers {
 
 /** In-game search engine name, a nod to "ググる". */
 export const SEARCH_ENGINE_NAME = 'Guguru';
-
-const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] => {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-};
 
 const SVG = 'http://www.w3.org/2000/svg';
 function icon(className: string, path: string): SVGSVGElement {
@@ -125,7 +122,8 @@ function noResults(): HTMLElement {
 }
 
 /** All page and query text is assigned as text, including future event-provided pages. */
-export function renderWeb(view: WebView, handlers: WebHandlers): HTMLElement {
+export function renderWeb(view: WebView, handlers: WebHandlers,
+  commerce?: { quote: WebOrderQuote | null; purchase: (address: string) => WebOrderResult }): HTMLElement {
   const root = make('section', `phone-web phone-web-${view.kind}`); root.dataset.webView = view.kind;
   if (view.kind === 'home') {
     root.append(logo('phone-web-logo-large'), searchForm('', handlers, true));
@@ -146,17 +144,21 @@ export function renderWeb(view: WebView, handlers: WebHandlers): HTMLElement {
   }
   const address = make('p', 'phone-web-address', view.address); address.setAttribute('aria-label', `アドレス ${view.address}`);
   root.append(address);
+  if (view.page) {
+    const site = renderBicycleStorefront(view.page, handlers.open, commerce) ?? renderTownWebsite(view.page, handlers.open);
+    if (site) {
+      root.classList.add('phone-web-designed-page');
+      root.append(site);
+      return root;
+    }
+  }
   const article = make('article', 'phone-web-page');
   if (!view.page) {
     article.append(make('h1', 'phone-web-title', 'ページが見つかりません'), make('p', '', 'このアドレスのページはありません。'));
   } else {
     article.append(make('h1', 'phone-web-title', view.page.title));
     for (const text of view.page.paragraphs) article.append(make('p', '', text));
-    for (const link of view.page.links) {
-      const button = make('button', 'phone-web-link', link.label); button.type = 'button'; button.dataset.webLink = link.href;
-      button.addEventListener('click', () => handlers.open(link.href));
-      article.append(button);
-    }
+    for (const link of view.page.links) article.append(webLink(link.label, link.href, handlers.open));
     article.querySelector('.phone-web-link')?.setAttribute('data-focus-first', '');
   }
   root.append(article);

@@ -5,18 +5,21 @@ import { parsePhoneSave, type PhoneSave } from './save';
 import { CHAT_PROTOTYPE } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
 import { CHAT_LIMITS } from './chat/limits';
-import type { ChatMessage, ChatResult, ChatThreadSummary, IncomingMessage } from './chat/types';
+import type { ChatMessage, ChatResult, ChatThreadSummary, Contact, IncomingMessage } from './chat/types';
+import { chatWebLinks } from './chat/links';
 import { MAIL_PROTOTYPE } from '../data/mail-prototype';
 import { MailModel } from './mail/model';
 import type { IncomingMail, MailMessage, MailResult } from './mail/types';
 import { WEB_PROTOTYPE } from '../data/web-prototype';
 import { WebModel } from './web/model';
 import type { WebView } from './web/types';
+import type { WebCommercePort, WebOrderQuote, WebOrderResult } from './web/commerce';
 
 export { parsePhoneSave } from './save';
 export type { PhoneSave } from './save';
 
 type PhoneEnvironment = Omit<PhoneUsageContext, 'owned' | 'open'>;
+type WebReturn = { appId: 'mail' | 'messages'; id: string };
 export type PhoneChatResult = ChatResult | { ok: false; reason: 'network-unavailable' | 'not-open' };
 export class PhoneModel {
   private owned: boolean;
@@ -36,6 +39,8 @@ export class PhoneModel {
   private mailOpen: string | null = null;
   private includeMailInSave: boolean;
   private readonly webModel = new WebModel(WEB_PROTOTYPE);
+  private webReturn: WebReturn | null = null;
+  private webCommerce?: WebCommercePort;
   private readonly clock: () => number;
   private readonly epochClock: () => number;
   private environment: PhoneEnvironment;
@@ -81,6 +86,11 @@ export class PhoneModel {
   get mailUnreadCount(): number { return this.mailModel.unreadCount; }
   /** The web app's current search box, results or page. Reset whenever the app is left. */
   get webView(): WebView { return this.webModel.view; }
+  get webOrderQuote(): WebOrderQuote | null {
+    const view = this.webView;
+    return this.app?.id === 'web' && view.kind === 'page' ? this.webCommerce?.quote(view.address) ?? null : null;
+  }
+  setWebCommerce(port: WebCommercePort): void { this.webCommerce = port; }
   save(): PhoneSave {
     this.syncUsage();
     const epoch = this.usage.config.offlineUsage === 'consume-if-active' ? this.epochClock() : undefined;
@@ -130,6 +140,13 @@ export class PhoneModel {
     this.changed();
   }
 
+  private clearAppView(): void {
+    this.chatThread = null;
+    this.mailOpen = null;
+    this.webModel.reset();
+    this.webReturn = null;
+  }
+
   /** Future events can replace local display data without changing navigation or ownership. */
   setContent(content: PhoneContent): void {
     const activeId = this.app?.id;
@@ -137,7 +154,7 @@ export class PhoneModel {
     if (activeId) {
       const next = this.data.apps.find(item => item.id === activeId);
       if (!next || !this.history.every(id => next.screens.some(screen => screen.id === id))) {
-        this.app = null; this.history = []; this.chatThread = null; this.mailOpen = null; this.webModel.reset();
+        this.app = null; this.history = []; this.clearAppView();
       } else this.app = next;
     }
     this.changed();
@@ -147,7 +164,7 @@ export class PhoneModel {
   setOwned(owned: boolean): void {
     if (typeof owned !== 'boolean' || this.owned === owned) return;
     this.owned = owned;
-    if (!owned) { this.opened = false; this.app = null; this.history = []; this.chatThread = null; this.mailOpen = null; this.webModel.reset(); }
+    if (!owned) { this.opened = false; this.app = null; this.history = []; this.clearAppView(); }
     this.syncUsage();
     this.changed();
   }
@@ -158,7 +175,7 @@ export class PhoneModel {
     this.mailModel.deliverDue(this.epochClock());
     this.app = null;
     this.history = [];
-    this.chatThread = null; this.mailOpen = null; this.webModel.reset();
+    this.clearAppView();
     this.changed();
     return true;
   }
@@ -168,12 +185,12 @@ export class PhoneModel {
     this.syncUsage();
     this.app = null;
     this.history = [];
-    this.chatThread = null; this.mailOpen = null; this.webModel.reset();
+    this.clearAppView();
     this.changed();
   }
   home(): void {
     if (!this.opened || !this.app) return;
-    this.app = null; this.history = []; this.chatThread = null; this.mailOpen = null; this.webModel.reset(); this.changed();
+    this.app = null; this.history = []; this.clearAppView(); this.changed();
   }
   launch(appId: string): boolean {
     const app = this.data.apps.find(item => item.id === appId);
@@ -182,7 +199,7 @@ export class PhoneModel {
         !app.screens.some(screen => screen.id === app.startScreenId)) return false;
     this.app = app;
     this.history = [app.startScreenId];
-    this.chatThread = null; this.mailOpen = null; this.webModel.reset();
+    this.clearAppView();
     this.changed();
     return true;
   }
@@ -204,7 +221,7 @@ export class PhoneModel {
         !app.screens.some(screen => screen.id === app.startScreenId) ||
         !app.screens.some(screen => screen.id === notice.screenId)) return false;
     this.app = app;
-    this.chatThread = null; this.mailOpen = null; this.webModel.reset();
+    this.clearAppView();
     this.history = notice.screenId === app.startScreenId ? [app.startScreenId] : [app.startScreenId, notice.screenId];
     this.changed();
     return true;
@@ -214,7 +231,16 @@ export class PhoneModel {
     if (!this.app) { this.close(); return; }
     if (this.app.id === 'messages' && this.chatThread) { this.chatThread = null; this.changed(); return; }
     if (this.app.id === 'mail' && this.mailOpen) { this.mailOpen = null; this.changed(); return; }
-    if (this.app.id === 'web' && this.webModel.back()) { this.changed(); return; }
+    if (this.app.id === 'web') {
+      if (this.webModel.back()) { this.changed(); return; }
+      const target = this.webReturn;
+      if (target) {
+        if (!this.launch(target.appId)) this.home();
+        else if (target.appId === 'mail') this.openMail(target.id);
+        else this.openChatThread(target.id);
+        return;
+      }
+    }
     if (this.history.length > 1) this.history.pop();
     else { this.app = null; this.history = []; }
     this.changed();
@@ -239,6 +265,49 @@ export class PhoneModel {
     this.mailOpen = id;
     if (!this.mailModel.markRead(id)) this.changed();
     return true;
+  }
+
+  /** Open the actual destination of a link in the current mail, never its label. */
+  openMailLink(href: string): boolean {
+    const mail = this.currentMail;
+    return !!mail?.links.some(link => link.href === href) && this.openMessageLink(href, { appId: 'mail', id: mail.id });
+  }
+
+  openChatLink(messageId: string, href: string): boolean {
+    const threadId = this.chatThread;
+    if (!threadId) return false;
+    const message = this.chatModel.messages(threadId).find(item => item.id === messageId);
+    return !!message && chatWebLinks(message).some(link => link.href === href) &&
+      this.openMessageLink(href, { appId: 'messages', id: threadId });
+  }
+
+  private openMessageLink(href: string, target: WebReturn): boolean {
+    this.syncUsage();
+    const web = this.data.apps.find(app => app.id === 'web');
+    if (!this.opened || this.app?.id !== target.appId || !this.networkAllowed ||
+        !web?.screens.some(screen => screen.id === web.startScreenId) || !this.webModel.openFromLink(href)) return false;
+    this.webReturn = target;
+    this.app = web;
+    this.history = [web.startScreenId];
+    this.chatThread = null;
+    this.mailOpen = null;
+    this.changed();
+    return true;
+  }
+
+  ensureChatThread(id: string, contact: Contact): boolean {
+    return this.chatModel.ensureThread(id, contact);
+  }
+
+  webPurchase(address: string): WebOrderResult {
+    this.syncUsage();
+    const view = this.webView;
+    if (!this.opened || this.app?.id !== 'web' || view.kind !== 'page' || !view.page ||
+        view.address !== address || !this.webCommerce) {
+      return { ok: false, message: '商品ページから注文してください。' };
+    }
+    if (!this.networkAllowed) return { ok: false, message: '通信残量がありません。' };
+    return this.webCommerce.purchase(address);
   }
 
   /** Search the in-game pages. Refused without data, like opening the web app. */
