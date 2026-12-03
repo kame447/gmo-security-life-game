@@ -95,7 +95,7 @@ export const STORY_PLACES = {
   station: { name: '駅', areaIds: ['station-main-interior'], facilityId: 'station' },
   bookstore: { name: '本屋', areaIds: ['shop-bookstore-interior'], facilityId: 'shop-bookstore' },
   konbini: { name: 'コンビニ', areaIds: ['shop-konbini-interior'], facilityId: 'shop-konbini' },
-  cafe: { name: '喫茶店', areaIds: ['shop-cafe-interior'], facilityId: 'shop-cafe' },
+  cafe: { name: 'カフェ', areaIds: ['shop-cafe-interior'], facilityId: 'shop-cafe' },
 } as const satisfies Record<string, StoryPlace>;
 
 /** 時期を限って入れる場所。入口の出入口 id と、入れるステージ。屋内から外へ出る出口は止めない。 */
