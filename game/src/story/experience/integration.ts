@@ -13,6 +13,7 @@ import { UNIV_FATHER_EXPERIENCE } from './univ-father';
 import { WORK_REGISTRATION } from './work-registration';
 import { LATER_REGISTRATION } from './later-registration';
 import { LATER_FATHER_EXPERIENCE, LATER_FATHER_LEGACY_INSERTIONS } from './later-father';
+import { parkProjectRegistration } from './jh-park-project';
 import type { ExperienceRegistration } from './registry';
 
 const OLD_CAREER = 'story.jh.career';
@@ -28,10 +29,6 @@ function replaceSteps(base: readonly StoryStep[], registration: ExperienceRegist
 export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: StoryPlace; bookstore: StoryPlace }, legacyStages: readonly StoryStage[]) {
   const junior = jhAdmissionsRegistration(places);
   const gift = juniorHighGiftRegistration(places.bookstore);
-  const registrations: readonly ExperienceRegistration[] = [
-    junior, gift, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
-    LATER_REGISTRATION, LATER_FATHER_EXPERIENCE,
-  ];
   const seniorSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
   const stages = legacyStages.map(stage => {
     switch (stage.id) {
@@ -58,6 +55,10 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
       default: return stage;
     }
   });
+  const registrations: readonly ExperienceRegistration[] = [
+    junior, gift, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
+    LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, parkProjectRegistration(stages),
+  ];
   const layout: StorySaveLayout = { stages, legacyStages, insertions: [
     { stageId: JH_STAGE, beforeEventId: OLD_CAREER, stepIds: junior.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: junior.firstCommute.legacyStepId, stepIds: junior.firstCommute.steps.map(step => step.eventId) },
