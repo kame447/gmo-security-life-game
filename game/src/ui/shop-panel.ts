@@ -40,7 +40,8 @@ export class ShopPanel {
   private followFrame?: number;
 
   constructor(private readonly assets: ShopAssetsPort, private readonly onClose: () => void,
-    private readonly onPurchase: () => void, private readonly scene: () => ShopScene) {
+    private readonly onPurchase: () => void, private readonly scene: () => ShopScene,
+    private readonly purchaseBlock?: (catalog: string, item: string, quantity: number, remaining: number) => string | undefined) {
     this.root.id = 'shop-panel';
     this.root.className = 'shop-panel';
     this.root.hidden = true;
@@ -233,7 +234,7 @@ export class ShopPanel {
       else if (action === 'move') this.cursorTo((this.cursor + index! + this.rows.length) % this.rows.length);
       else if (action === 'review' && !this.onExit) { this.endGreeting(); flow.reviewPurchase(); }
       else if (action === 'back' && flow.phase === 'confirm') flow.back();
-      else if (action === 'confirm' && !this.button('#shop-confirm').disabled) flow.confirmPurchase();
+      else if (action === 'confirm' && !this.button('#shop-confirm').disabled && flow.offer && !this.purchaseBlock?.(flow.catalog.id, flow.offer.itemId, flow.buyQuantity, flow.balanceAfterYen)) flow.confirmPurchase();
       else if (action === 'more' && !this.button('#shop-more').disabled) flow.setBuyQuantity(flow.buyQuantity + 1);
       else if (action === 'less' && !this.button('#shop-less').disabled) flow.setBuyQuantity(flow.buyQuantity - 1);
     });
@@ -283,7 +284,8 @@ export class ShopPanel {
     this.text('#shop-total', yen(flow.totalYen));
     this.text('#shop-after', flow.balanceAfterYen < 0 ? '—' : yen(flow.balanceAfterYen));
     const noRoom = !item || flow.quantity + flow.buyQuantity > item.maxQuantity;
-    const notice = noRoom ? 'これ以上 持てないよ。' : flow.balanceAfterYen < 0 ? `あと${yen(-flow.balanceAfterYen)}、たりないよ。` : '';
+    const restriction = flow.offer && this.purchaseBlock?.(flow.catalog.id, flow.offer.itemId, flow.buyQuantity, flow.balanceAfterYen);
+    const notice = restriction || (noRoom ? 'これ以上 持てないよ。' : flow.balanceAfterYen < 0 ? `あと${yen(-flow.balanceAfterYen)}、たりないよ。` : '');
     this.text('#shop-notice', notice); this.el('#shop-notice').hidden = !notice;
     this.button('#shop-confirm').disabled = !!notice;
     this.button('#shop-less').disabled = flow.buyQuantity <= 1;

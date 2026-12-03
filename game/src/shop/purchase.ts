@@ -2,9 +2,10 @@
 export interface ShopOffer { readonly itemId: string; readonly priceYen: number }
 export interface ShopAssetsPort {
   readonly moneyYen: number;
+  readonly icBalanceYen?: number;
   quantity(itemId: string): number;
   /** Failed transactions leave the entire state unchanged. */
-  apply(change: { moneyDeltaYen: number; itemDeltas: { itemId: string; quantityDelta: number }[] }):
+  apply(change: { moneyDeltaYen: number; icDeltaYen?: number; itemDeltas: { itemId: string; quantityDelta: number }[] }):
     { ok: true } | { ok: false; reason: string };
 }
 export type PurchaseResult =

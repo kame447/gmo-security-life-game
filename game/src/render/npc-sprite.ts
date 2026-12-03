@@ -693,6 +693,7 @@ const FALLBACK: Recipe = {
 export const SEATED_NPC_SPRITES: Readonly<Record<string, { base: string; reading: boolean }>> = {
   'grandma-reading-seated': { base: 'grandma', reading: true },
   'friend-seated': { base: 'friend', reading: false },
+  'classmate-seated': { base: 'classmate', reading: false },
 };
 
 /** 図案を持つ NPC の ID（ねこと着席ポーズを含む）。 */

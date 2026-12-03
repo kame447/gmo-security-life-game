@@ -319,15 +319,20 @@ describe('story flow', () => {
     expect(t.story.canRide).toBe(false);
   });
 
-  it('hands the notebook over in conversation when the money is short, so the errand cannot get stuck', () => {
+  it('requires a real purchase and restores a missing notebook budget via the mother', () => {
     const t = setup();
     t.settle();
     t.talk('home.mother'); t.closeDialogs();
     expect(t.game.assets.changeMoney(-t.game.assets.moneyYen).ok).toBe(true);
     const konbini = STORY_ERRANDS.find(e => e.buy)!;
     t.talk(konbini.eventKey);
-    expect(t.game.dialog?.speaker).toBe(konbini.speaker);
+    expect(t.game.dialog?.lines.join()).toContain('ノート代が足りない');
     t.closeDialogs();
+    expect(t.story.errandsDone).not.toContain(konbini.id);
+    expect(t.game.assets.quantity('notebook')).toBe(0);
+    t.talk('home.mother'); t.closeDialogs();
+    expect(t.game.assets.moneyYen).toBe(notebookPrice);
+    t.errand(konbini);
     expect(t.story.errandsDone).toContain(konbini.id);
     expect(t.game.assets.quantity('notebook')).toBe(1);
   });

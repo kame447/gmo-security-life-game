@@ -20,7 +20,7 @@ const later: StoryChoiceDef = {
 const notebook: StoryEventDef = {
   id: JH_PARK_NOTEBOOK_ID, title: 'ハルにノートを見せる', category: 'daily',
   trigger: { eventKey: JH_PARK_NOTEBOOK_ID }, speaker: 'ハル',
-  intro: ['おつかいで買ったノートだね。公園で遊ぶ計画に使えそう！', '何をして遊ぶか考えたくなったら、もう一度声をかけてね。'],
+  intro: ['入学の準備で買ったノートだね。公園で遊ぶ計画に使えそう！', '何をして遊ぶか考えたくなったら、もう一度声をかけてね。'],
 };
 
 const park: StoryEventDef = {

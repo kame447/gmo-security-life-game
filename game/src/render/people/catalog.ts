@@ -4,6 +4,7 @@ export interface PersonEntry { id: string; name: string }
 export const PEOPLE: readonly PersonEntry[] = Object.freeze(([
   { id: 'cat', name: 'ねこ' },
   { id: 'classmate', name: 'クラスメイト' },
+  { id: 'classmate-seated', name: '席に座る生徒' },
   { id: 'clerk', name: '店員' },
   { id: 'father', name: 'おとうさん' },
   { id: 'friend', name: '友だち' },

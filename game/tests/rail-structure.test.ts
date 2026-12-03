@@ -83,7 +83,7 @@ describe('station, crossings and railway bridge', () => {
     game.update(1 / 120, { dir: 'up', run: false });
     expect(game.facingInteraction()?.id).toBe(staff.id);
     game.action();
-    expect(game.dialog).toMatchObject({ speaker: '駅員', lines: [expect.stringContaining('時刻表'), expect.any(String)] });
+    expect(game.dialog).toMatchObject({ speaker: '駅員', lines: [expect.stringContaining('ICカード'), expect.any(String)] });
     expect(story.errandsDone).toEqual(['station']);
     while (game.dialog) game.action();
     const { gate } = getStationFlow('station');

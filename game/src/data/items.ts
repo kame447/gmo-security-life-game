@@ -12,6 +12,7 @@ export interface ItemDefinition {
   readonly maxQuantity: number;
 }
 
+export const TRANSIT_IC_CARD_ID = 'transit-ic-card';
 export const EXAM_TICKET_ITEM_ID = 'exam-ticket';
 
 /** Review samples, classifications and limits remain provisional. Clothing is ownership only. */
@@ -26,6 +27,7 @@ export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
   { id: 'umbrella', name: 'かさ', description: '持ち手の曲がった、折りたたみのかさ。', category: 'normal', maxQuantity: 10 },
   { id: 'key', name: '鍵', description: '小さな金属の鍵。', category: 'important', maxQuantity: 1 },
   { id: 'card', name: 'カード', description: '番号が印字されたカード。', category: 'important', maxQuantity: 1 },
+  { id: TRANSIT_IC_CARD_ID, name: '交通系ICカード', description: '駅の券売機でチャージして、改札で使えるカード。', category: 'important', maxQuantity: 1 },
   { id: EXAM_TICKET_ITEM_ID, name: '受験票', description: '隣町高校の入試で使う。受験番号が書かれている。', category: 'important', maxQuantity: 1 },
   { id: 'apple', name: 'りんご', description: '八百屋に並ぶ、赤くてみずみずしいりんご。', category: 'normal', maxQuantity: 20 },
   { id: 'carrot', name: 'にんじん', description: '料理に使える、鮮やかな色のにんじん。', category: 'normal', maxQuantity: 20 },

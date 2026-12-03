@@ -132,6 +132,11 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
   }
 
   if (grade === 1) {
+    if (campus === JUNIOR_HIGH) {
+      furnish(a, 'shelf', 7, 6, 3, 1);
+      furnish(a, 'school-bulletin', 3, 3, 4, 1, false);
+      a.interactions.push({ id: 'school-class-list', kind: 'sign', name: '下駄箱・クラス案内', x: 3, y: 3, w: 4, solid: false, eventKey: 'school.class-list', lines: ['新入生のクラス案内。1年1組は1階の左側の教室です。'] });
+    }
     furnish(a, 'school-label', ENTRY_DOOR.x + ENTRY_DOOR.w, ENTRY_DOOR.y, 3, 1, false, 'entrance');
     if (campus.exterior) {
       paintThreshold(a, ENTRY_DOOR);
@@ -182,6 +187,14 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
     const at = teacher ? { x: 10, y: 2 } : [{ x: 6, y: 5 }, { x: 13, y: 7 }, { x: 4, y: 8 }][section - 1];
     a.interactions.push({ id: `${a.id}-speaker`, kind: 'npc', name: teacher ? '先生' : `${grade}年${section}組の生徒`,
       ...at, sprite, facing: 'down', solid: true, eventKey: `${a.id}.talk`, lines: [profile.talk] });
+  }
+  // Seat pupils behind existing desks; leave the main aisle and door clear.
+  for (const [index, desk] of a.objects.filter(object => object.kind === 'sdesk').entries()) {
+    if (index % 4 === 3) continue;
+    const x = desk.x, y = desk.y + 1;
+    if (a.interactions.some(npc => npc.x === x && npc.y === y) || a.objects.some(object => object.solid && x >= object.x && x < object.x + object.w && y >= object.y && y < object.y + object.h)) continue;
+    a.interactions.push({ id: `${a.id}-pupil-${index}`, kind: 'npc', name: 'クラスの生徒', x, y, sprite: index % 2 ? 'friend-seated' : 'classmate-seated', facing: 'up', solid: true,
+      eventKey: `${a.id}.pupil.${index}`, lines: [index % 2 ? 'よろしくね。今日の授業、楽しみだね。' : '時間割を確認しているところだよ。'] });
   }
   return a;
 }

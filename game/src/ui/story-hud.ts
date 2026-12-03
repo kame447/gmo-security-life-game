@@ -8,10 +8,10 @@ import { $ } from './dom';
 import './story.css';
 
 const ERRAND_ACTIONS: Readonly<Record<string, string>> = {
-  school: '学校の先生と話す',
+  school: '先生にプリントを渡す',
   konbini: 'コンビニでノートを買う',
   park: '公園の友達に会う',
-  station: '駅員さんと話す',
+  station: '交通系ICカードを作る',
 };
 
 export function storyTasks(story: Pick<StoryDirector, 'phase' | 'errandsDone'> &
@@ -42,7 +42,7 @@ export class StoryHud {
     this.title.className = 'story-title';
     this.detail.className = 'story-detail';
     this.tasks.className = 'story-tasks';
-    this.tasks.setAttribute('aria-label', 'お使い');
+    this.tasks.setAttribute('aria-label', '今日の予定');
     this.tasks.hidden = true;
     this.root.append(this.title, this.detail, this.tasks);
     $<HTMLElement>('#hud').after(this.root);

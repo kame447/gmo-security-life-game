@@ -21,6 +21,7 @@ export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | 
     return { ...goals, targets: [{ id: STORY_HOME_FACILITY, eventKey: STORY_MOTHER_KEY }, ...errands] };
   }
   if (story.phase === 'milestone') return { ...goals, targets: [story.milestoneTarget] };
+  if (story.needsClassCheck) return { ...goals, targets: [{ id: 'school', eventKey: 'school.class-list' }] };
   const step = story.currentStep;
   if (step?.trigger.kind === 'place' && step.trigger.place.facilityId) {
     return { ...goals, targets: [{ id: step.trigger.place.facilityId, areaIds: step.trigger.place.areaIds }] };

@@ -1,3 +1,4 @@
+import { TRANSIT_IC_CARD_ID } from '../data/items';
 import { feetAtTile, pxToTile } from '../core/coords';
 import type { MapEvent, SpawnPoint } from '../core/types';
 import { canStand, positionAt } from '../map/explorer';
@@ -52,13 +53,13 @@ type Mode = 'closed' | MenuKind | 'notice' | 'exit' | 'riding' | 'arriving';
 export class TrainTravelSession {
   private readonly menu = new TravelMenu();
   private mode: Mode = 'closed';
-  private ride: { request: RideRequest; itemId: string } | null = null;
+  private ride: { request: RideRequest; itemId?: string; icFareYen?: number } | null = null;
   private notice: Extract<TravelView, { step: 'notice' }> | null = null;
   private exitGateRef: StationGate | null = null;
 
   constructor(private readonly game: Pick<Game, 'player' | 'world' | 'dialog' | 'facingInteraction'> & { readonly assets: ShopAssetsPort },
     private readonly railway: RailwayNetwork, private readonly arrive?: TravelArrival,
-    private readonly flows: readonly StationFlow[] = readStationFlows(), private readonly lineOrder: readonly string[] = TRAVEL_LINES[0].stations) {}
+    private readonly flows: readonly StationFlow[] = readStationFlows(), private readonly lineOrder: readonly string[] = TRAVEL_LINES[0].stations, private readonly canSpend: (amount: number) => boolean = () => true) {}
 
   get isOpen(): boolean { return this.mode !== 'closed'; }
   get isRiding(): boolean { return this.mode === 'riding' || this.mode === 'arriving'; }
@@ -91,16 +92,35 @@ export class TrainTravelSession {
     this.mode = 'notice';
   }
 
+  get hasICCard(): boolean { return this.game.assets.quantity(TRANSIT_IC_CARD_ID) > 0; }
+  get icBalance(): number { return this.game.assets.icBalanceYen ?? 0; }
+  paymentFor(originId: string, destinationId: string): 'ticket' | 'ic' | undefined {
+    const fare = stationFare(originId, destinationId);
+    if (!fare) return;
+    if (this.game.assets.quantity(fare.itemId) > 0) return 'ticket';
+    if (this.hasICCard && this.icBalance >= fare.priceYen) return 'ic';
+  }
+  chargeCard(amount: number): boolean {
+    if (this.mode !== 'buy' || this.menu.state.step !== 'destinations' || !this.hasICCard || ![500, 1000].includes(amount)) return false;
+    const flow = this.flows.find(f => f.gate.areaId === this.game.player.areaId);
+    if (!flow || !this.facing(flow.gate.areaId, flow.machine.interaction.id, flow.machine.interaction.eventKey)) return false;
+    this.menu.cancel();
+    if (!this.canSpend(amount)) { this.showNotice('buy', 'ノートを買うお金は残しておこう。'); return false; }
+    const result = this.game.assets.apply({ moneyDeltaYen: -amount, icDeltaYen: amount, itemDeltas: [] });
+    this.showNotice('buy', result.ok ? `${amount}円チャージしました。ICカード残高：${this.icBalance}円` : '所持金またはカードの上限を確認してください。');
+    return result.ok;
+  }
+
   private openMenu(kind: MenuKind, origin: RailwayStation): void {
     const destinations = this.railway.destinations(origin.id).filter(station => {
       const fare = stationFare(origin.id, station.id);
-      return fare && (kind === 'buy' || this.game.assets.quantity(fare.itemId) > 0);
+      return fare && (kind === 'buy' || this.paymentFor(origin.id, station.id) !== undefined);
     });
     const choice = (station: RailwayStation) => ({ id: station.id, name: TICKET_STATION_NAMES[station.id] ?? station.name });
     if (!this.menu.open(choice(origin), destinations.map(choice))) {
       const hasTicket = STATION_FARES.some(fare => this.game.assets.quantity(fare.itemId) > 0);
       this.showNotice(kind, kind === 'buy' ? 'ここで買える切符はありません。'
-        : `${hasTicket ? 'この駅から使える切符がありません。' : '切符がありません。'}券売機で行き先の切符を買ってください。`);
+        : this.hasICCard ? 'ICカードの残高が足りません。券売機でチャージするか、切符を購入してください。' : `${hasTicket ? 'この駅から使える切符がありません。' : '切符がありません。'}券売機で行き先の切符を買ってください。`);
       return;
     }
     this.mode = kind;
@@ -143,6 +163,10 @@ export class TrainTravelSession {
     if (kind === 'buy') {
       const { id, eventKey } = flow.machine.interaction;
       if (!this.facing(gate.areaId, id, eventKey)) return null;
+      if (!this.canSpend(fare.priceYen)) {
+        this.showNotice(kind, 'ノートを買うお金は残しておこう。');
+        return { kind, result: { ok: false, reason: 'unavailable' } };
+      }
       const result = purchase(this.game.assets, fare);
       if (result.ok) this.showNotice(kind, '切符を1枚買いました。改札で使ってください。');
       else if (result.reason === 'insufficient-funds') {
@@ -160,13 +184,16 @@ export class TrainTravelSession {
       this.showNotice(kind, 'いまはこの駅へ行けません。');
       return null;
     }
-    if (!this.game.assets.apply({ moneyDeltaYen: 0, itemDeltas: [{ itemId: fare.itemId, quantityDelta: -1 }] }).ok) {
+    const payment = this.paymentFor(journey.originId, journey.destinationId);
+    const used = payment === 'ticket' ? { moneyDeltaYen: 0, itemDeltas: [{ itemId: fare.itemId, quantityDelta: -1 }] }
+      : { moneyDeltaYen: 0, icDeltaYen: -fare.priceYen, itemDeltas: [] };
+    if (!payment || !this.game.assets.apply(used).ok) {
       this.showNotice(kind, 'この行き先の切符がありません。券売機で切符を買ってください。');
       return null;
     }
     const ride: RideRequest = { originId: journey.originId, destinationId: journey.destinationId, direction, heading: platform.heading,
       boardPlatform: platform, alightPlatform, originGate: gate, destinationGate: toFlow.gate, outside: outsideOf(toFlow), originAreaId: gate.areaId, destinationAreaId: toFlow.gate.areaId };
-    this.ride = { request: ride, itemId: fare.itemId };
+    this.ride = { request: ride, ...(payment === 'ticket' ? { itemId: fare.itemId } : { icFareYen: fare.priceYen }) };
     this.mode = 'riding';
     return { kind, ride: { ...ride } };
   }
@@ -216,7 +243,7 @@ export class TrainTravelSession {
   /** 出発した列車が画面の外にいる間に呼ぶ。位置を変える唯一の場所（到着）。 */
   commitArrival(): TravelResult {
     if (this.mode !== 'riding' || !this.ride) return { ok: false, reason: 'not-riding' };
-    const { request, itemId } = this.ride;
+    const { request, itemId, icFareYen } = this.ride;
     const arrival = this.arrival(request);
     // The arrival hook emits a synchronous map event. Prevent re-entry while it runs.
     this.mode = 'arriving';
@@ -224,7 +251,7 @@ export class TrainTravelSession {
     this.ride = null;
     this.mode = 'closed';
     if (!moved) {
-      this.game.assets.apply({ moneyDeltaYen: 0, itemDeltas: [{ itemId, quantityDelta: 1 }] });
+      this.game.assets.apply(itemId ? { moneyDeltaYen: 0, itemDeltas: [{ itemId, quantityDelta: 1 }] } : { moneyDeltaYen: 0, icDeltaYen: icFareYen, itemDeltas: [] });
       return { ok: false, reason: 'destination-unavailable' };
     }
     return { ok: true, originId: request.originId, destinationId: request.destinationId };

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalJSON, validateDocument } from '../src/editor/schema.ts';
 import { evaluationDocument, inventoryMap, roundTripMap, sourceIdentities } from '../src/editor-persistence/map.ts';
-import { buildWorld } from '../src/world/index.ts';
+import { buildWorld, findPath, getStationFlow, isSolidTile } from '../src/world/index.ts';
+import { STATION_FLOW_IDS } from '../src/world/station-flow.ts';
 import { isSolidGround } from '../src/world/tiles.ts';
 import { persistenceWorld } from './fixtures/persistence-world.ts';
 

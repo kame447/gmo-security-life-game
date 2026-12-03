@@ -35,6 +35,7 @@ import { LifeProfilePanel } from './ui/life-profile';
 import { Smartphone } from './ui/smartphone';
 import { ShopPanel } from './ui/shop-panel';
 import { StoryHud } from './ui/story-hud';
+import { StoryGuidePanel } from './ui/story-guide';
 import { PlayfieldViewport } from './ui/playfield-viewport';
 import { StoryResultPanel } from './ui/story-result-panel';
 import { DialogLogPanel } from './ui/dialog-log-panel';
@@ -90,7 +91,7 @@ let giftBookQuantity = () => 0;
 const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
   ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
-  : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences) : undefined;
+  : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
   storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
@@ -171,11 +172,18 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
   onOpen: () => { controls.clear(); save(); ui.update(); },
   onPurchase: save,
+  canSpend: amount => story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0 || game.assets.moneyYen - amount >= 160,
   onClose: () => { controls.clear(); save(); ui.update(); ui.focusMap(); },
   arrive: destination => game.arriveByTrain(destination),
 });
 const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap(); }, save,
-  () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x }));
+  () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x }),
+  (catalog, item, quantity, remaining) => {
+    if (story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0) return;
+    if (catalog === 'konbini' && item !== 'notebook') return 'あっ、お母さんに頼まれたのはノートだった。先にノートを買おう。';
+    if (catalog === 'konbini' && quantity !== 1) return '今日はノートを1冊買えばいいんだった。';
+    if (catalog !== 'konbini' && remaining < 160) return 'ノートを買うためのお金は残しておこう。';
+  });
 ui.registerPanel({ id: 'shop', panel: shop });
 shopEvents = clerkEvents(game, ui, context => {
   if (useExperiences && story?.stage.id === 'high-school' && game.area.def.id === 'neighbor-shop-bookstore-interior') {
@@ -227,7 +235,14 @@ if (storyResult && story) {
   ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate(), lifeState.changeHistory()),
     shortcut: 'KeyR', canOpen: () => story.phase === 'finished' });
 }
+const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
+ui.registerPanel({ id: 'story-guide', panel: guide, open: () => guide.open({ kind: 'guide' }), shortcut: 'KeyF', allowDuringDialog: true });
+const helpButton = document.createElement('button');
+helpButton.type = 'button'; helpButton.className = 'panel story-guide-help'; helpButton.textContent = '操作方法'; helpButton.setAttribute('aria-label', '操作方法をもう一度見る');
+helpButton.addEventListener('click', () => ui.openPanel('story-guide'));
+$<HTMLElement>('#stage').append(helpButton);
 story?.attach({
+  present: presentation => ui.openPanel('story-guide', () => guide.open(presentation)),
   experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
   say: (speaker, lines) => game.say(speaker, lines),

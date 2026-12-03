@@ -37,8 +37,9 @@ async function face(page, eventKey) {
 async function readAll(page) {
   for (let i = 0; i < 60; i++) {
     await page.waitForTimeout(60);
+    if (await page.locator('#story-guide').isVisible()) { await page.keyboard.press('KeyZ'); continue; }
     const open = await page.evaluate(() => !!window.__slg.game.dialog || !document.querySelector('#life-choice')?.hidden);
-    if (!open) { await page.waitForTimeout(150); if (!(await page.evaluate(() => !!window.__slg.game.dialog))) return; }
+    if (!open) { await page.waitForTimeout(150); if (!(await page.evaluate(() => !!window.__slg.game.dialog || !document.querySelector('#story-guide')?.hidden))) return; }
     if (await page.evaluate(() => !document.querySelector('#life-choice')?.hidden)) return;
     await page.keyboard.press('KeyZ');
   }
@@ -91,7 +92,7 @@ try {
     await page.waitForFunction(() => window.__slg.game.phone.isOwned);
     await shot(page, '04-phone');
     await readAll(page);
-    assert.match((await state(page)).hud, /お使い 0\/4/);
+    assert.match((await state(page)).hud, /今日の予定 0\/4/);
     assert.equal(await page.locator('#menu button', { hasText: 'スマホ' }).isDisabled().catch(() => false), false);
   });
 
@@ -148,17 +149,17 @@ try {
     await page.waitForFunction(() => window.__slgStory.phase === 'stage', null, { timeout: 5000 });
     await readAll(page);
     const s = await state(page);
-    assert.match(s.hud, /中学生（1\/\d）\s*次の出来事：中学校の教室/);
+    assert.match(s.hud, /中学生（1\/\d）\s*学校の玄関でクラス案内を確認しよう/);
     assert.equal(await page.locator('#touch [data-bike]').evaluate(b => b.hidden), false);
     assert.match(await page.locator('#hint').textContent(), /B：じてんしゃ|しらべる/);
     await shot(page, '07-stage');
   });
 
-  await check('the school notice arrives in the phone inbox, not in the conversation', async () => {
+  await check('admission day is announced directly, not through an artificial school mail', async () => {
     await readAll(page);
     assert.notEqual((await state(page)).area, 'school-classroom-interior');
     const mails = await page.evaluate(() => window.__slg.game.phone.mails.map(m => m.subject));
-    assert.ok(mails.includes('入学式のお知らせ'), mails.join());
+    assert.ok(!mails.includes('入学式のお知らせ'), mails.join());
   });
 
   await check('the dialog log re-reads the errands and the bicycle choice', async () => {
@@ -166,8 +167,8 @@ try {
     await page.locator('#btn-log').click();
     await page.waitForSelector('#dialog-log:not([hidden])');
     const text = await page.locator('#dialog-log').textContent();
-    assert.match(text, /お使いを頼める/);
-    assert.match(text, /・中学校の先生/);
+    assert.match(text, /入学の準備/);
+    assert.match(text, /学校で先生にプリントを渡す/);
     assert.match(text, /▶ CYCLE SELECTで自転車を注文/);
     assert.match(text, /所在地や連絡先、支払い方法/);
     assert.match(text, /未配送や連絡不能/);

@@ -14,6 +14,7 @@ export interface TrainTravelPanelHooks {
   canOpen(): boolean;
   onOpen(): void;
   onPurchase(): void;
+  canSpend?(amount: number): boolean;
   onClose(result?: TravelResult): void;
   arrive?: TravelArrival;
 }
@@ -34,7 +35,7 @@ export class TrainTravelPanel {
   private result: TravelResult | undefined;
 
   constructor(private readonly game: Game, railway: RailwayNetwork, private readonly stage: HTMLElement, private readonly hooks: TrainTravelPanelHooks) {
-    this.session = new TrainTravelSession(game, railway, hooks.arrive);
+    this.session = new TrainTravelSession(game, railway, hooks.arrive, undefined, undefined, hooks.canSpend);
     this.root.id = 'train-travel-panel';
     this.root.hidden = true;
     this.stage.append(this.root);
@@ -235,12 +236,18 @@ export class TrainTravelPanel {
         const label = buying ? `${destination.name} ${fare!.priceYen}円` : destination.name;
         actions.append(this.makeButton(label, 'select', () => { if (this.session.choose(destination.id)) this.render(); }, destination.id));
       }
+      if (buying && this.session.hasICCard) {
+        const balance = element('p'); balance.textContent = `ICカード残高：${this.session.icBalance}円／所持金：${this.game.assets.moneyYen}円`;
+        actions.append(balance);
+        for (const amount of [500, 1000]) actions.append(this.makeButton(`ICカードに${amount}円チャージ`, 'charge', () => { if (this.session.chargeCard(amount)) this.hooks.onPurchase(); this.render(); }));
+      }
     } else {
       const destination = state.destination.name;
       const fare = stationFare(state.origin.id, state.destination.id);
+      const ic = !buying && this.session.paymentFor(state.origin.id, state.destination.id) === 'ic';
       prompt.textContent = buying ? `${destination}までの切符を1枚買いますか？ 運賃 ${fare!.priceYen}円 ／ 所持金 ${this.game.assets.moneyYen}円`
-        : `${destination}までの切符を1枚使って、電車に乗りますか？`;
-      actions.append(this.makeButton(buying ? '切符を買う' : '切符を使って乗る', 'confirm', () => this.confirm()));
+        : ic ? `ICカードで${destination}まで乗りますか？ 運賃${fare!.priceYen}円／残高${this.session.icBalance}円` : `${destination}までの切符を1枚使って、電車に乗りますか？`;
+      actions.append(this.makeButton(buying ? '切符を買う' : ic ? 'ICカードで乗る' : '切符を使って乗る', 'confirm', () => this.confirm()));
     }
     actions.append(this.makeButton(state.step === 'notice' ? '閉じる' : 'もどる', 'back', () => this.back()));
     card.append(title, prompt, actions);

@@ -38,7 +38,9 @@ import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-pa
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
 
 /** ストーリーが操作するゲーム側の窓口。 */
+export type StoryPresentation = { kind: 'guide' | 'phone' | 'bike' | 'ic' } | { kind: 'time'; title: string; detail?: string };
 export interface StoryHost {
+  present?(presentation: StoryPresentation): boolean;
   experienceAssets?: Pick<PlayerAssets, 'addItem' | 'removeItem' | 'quantity'>;
   /** 実際のスマホWebから自転車を注文する接続。旧ホストは従来の選択画面を使える。 */
   useWebShopping?: boolean;
@@ -73,15 +75,17 @@ export interface StoryStatus {
   detail: string;
 }
 
-type Narration = { speaker: string; lines: readonly string[]; after?: () => void };
+type Narration = { speaker: string; lines: readonly string[]; presentation?: StoryPresentation; after?: () => void };
 
-const WAKE_LINES = ['……ふぁあ。朝だ。', '今日から中学生。1階でお母さんが呼んでいる。', '（階段は部屋の右上。）'];
+const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', '（階段は部屋の右上。）'];
 
 export class StoryDirector implements MapEventSink {
   private state: StorySave;
   private host?: StoryHost;
   private readonly queue: Narration[] = [];
   private pendingAfter?: () => void;
+  private phoneGuideShown = false;
+  private clubDayQueued = false;
   private errandIntroduction?: { lines: readonly string[]; firstTaskLine: number; shown: number };
   /** A story event whose choices are still open. */
   private inProgress: string | null = null;
@@ -92,15 +96,15 @@ export class StoryDirector implements MapEventSink {
 
   private constructor(state: StorySave, private readonly lifeEvents: LifeEventDirector, fresh: boolean) {
     this.state = state;
-    if (fresh) this.queue.push({ speaker: STORY_SELF_NAME, lines: WAKE_LINES });
-    // A reload between buying the bicycle and the first stage resumes at the stage.
-    if (state.phase === 'return-home' && state.bikeChoice) this.queue.push(this.bikeArrival());
+    if (fresh) this.queue.push({ speaker: STORY_SELF_NAME, lines: WAKE_LINES }, { speaker: '', lines: [], presentation: { kind: 'guide' } });
+    if (state.phase === 'return-home' && state.bikeChoice) this.queueBicycleDelivery(state.bikeChoice);
   }
 
   /** 「はじめから」：2階の自室で目覚めるところから始める。 */
-  static newGame(lifeEvents: LifeEventDirector, experiences = false): StoryDirector {
-    return new StoryDirector(experiences ? newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout) : newStoryState(),
-      lifeEvents, true);
+  static newGame(lifeEvents: LifeEventDirector, experiences = false, onboarding = false): StoryDirector {
+    const state = experiences ? newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout) : newStoryState();
+    if (onboarding) state.schoolOnboarding = true;
+    return new StoryDirector(state, lifeEvents, true);
   }
 
   /** 「つづきから」：保存した進み具合から再開する。 */
@@ -125,6 +129,7 @@ export class StoryDirector implements MapEventSink {
   get startPoint(): Readonly<SpawnPoint> { return STORY_BEDROOM; }
   get canRide(): boolean { return bikeOwned(this.state); }
   get canOrderBicycle(): boolean { return this.state.phase === 'return-home' && this.state.bikeOrderReady === true && !this.state.bikeChoice; }
+  get needsClassCheck(): boolean { return this.state.schoolOnboarding === true && !this.state.classConfirmed && this.state.phase === 'stage' && this.currentStep?.eventId === 'story.jh.entrance'; }
   get errandsDone(): readonly string[] { return this.state.errandsDone; }
   /** 最初の説明中だけ、すでに台詞に出た用事を返す。通常の再開時は全件を案内する。 */
   get errandsRevealed(): readonly string[] | undefined {
@@ -134,6 +139,9 @@ export class StoryDirector implements MapEventSink {
 
   /** 実際に表示する台詞に合わせて、お使いの案内を一件ずつ増やす。 */
   observeDialog(dialog: Readonly<DialogState> | null): void {
+    if (dialog?.speaker === STORY_MOTHER_NAME && dialog.lines[dialog.index]?.startsWith('スマホを手に入れた！') && !this.phoneGuideShown && this.host?.present) {
+      this.phoneGuideShown = this.host.present({ kind: 'phone' });
+    }
     const introduction = this.errandIntroduction;
     if (!introduction) return;
     if (!dialog || dialog.speaker !== STORY_MOTHER_NAME ||
@@ -217,12 +225,15 @@ export class StoryDirector implements MapEventSink {
       case 'meet-mother': return { title: '序章', detail: '1階のお母さんに話しかけよう' };
       case 'errands': {
         const left = STORY_ERRANDS.filter(e => !s.errandsDone.includes(e.id));
-        return { title: `お使い ${s.errandsDone.length}/${STORY_ERRANDS.length}`, detail: `次：${left.map(e => e.place).join('・')}` };
+        return { title: `今日の予定 ${s.errandsDone.length}/${STORY_ERRANDS.length}`, detail: `次：${left.map(e => e.place).join('・')}` };
       }
-      case 'return-home': return { title: 'お使い完了', detail: s.bikeOrderReady
+      case 'return-home': return { title: '今日の予定 完了', detail: s.bikeOrderReady
         ? 'スマホのウェブで「自転車」を検索してみよう' : '家に帰ってお母さんに話しかけよう' };
       case 'stage': {
         const step = this.currentStep;
+        if (this.needsClassCheck) return { title: stageTitle, detail: '学校の玄関でクラス案内を確認しよう' };
+        if (step?.eventId === 'story.jh.entrance') return { title: stageTitle, detail: '1年1組の教室へ行こう' };
+        if (step?.eventId === 'story.jh.club' && s.schoolOnboarding) return { title: stageTitle, detail: '学校で担任の先生と話し、部活動を選ぼう' };
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう` : '自由に過ごそう（そのうち連絡が来る）';
         const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
         return { title: stageTitle, detail: hint || detail };
@@ -257,6 +268,14 @@ export class StoryDirector implements MapEventSink {
       const entry = findExperienceScene(STORY_EXPERIENCES.scenes, this.experiencePosition, this.lifeEvents.state, e);
       if (entry) return this.beginRegisteredScene(entry, e.areaId, e.interactionId);
     }
+    if (e.eventKey === 'school.class-list' && this.needsClassCheck) {
+      s.classConfirmed = true;
+      return { speaker: STORY_SELF_NAME, lines: ['クラス案内に自分の名前があった！', '1年1組。1階の左側の教室に向かおう。'] };
+    }
+    if (e.eventKey === 'school.teacher' && this.currentStep?.eventId === 'story.jh.club' && s.schoolOnboarding && s.clubDayReady && !this.lifeEvents.pending) {
+      const begun = this.lifeEvents.begin('story.jh.club', { areaId: e.areaId });
+      if (begun) { this.inProgress = 'story.jh.club'; return { speaker: begun.speaker, lines: begun.lines }; }
+    }
     if (e.eventKey === STORY_MOTHER_KEY) return this.talkToMother(e.areaId);
     if ((s.phase === 'stage' || s.phase === 'milestone') && !this.inProgress) {
       const optional = availableOptionalEvent(this.stage.id, e.areaId, e.eventKey, s.choices);
@@ -270,9 +289,15 @@ export class StoryDirector implements MapEventSink {
     if (!errand) return;
     // A purchase errand goes through the clerk's shop screen; it is done once the item is in the bag (see tick).
     // Without enough money the clerk hands it over in conversation, so the errand cannot get stuck.
-    if (errand.buy && this.host && this.host.money() >= (errandPrice(errand) ?? Infinity)) return;
+    if (errand.buy && this.host) {
+      if (this.host.money() >= (errandPrice(errand) ?? Infinity)) return;
+      return { speaker: STORY_SELF_NAME, lines: ['ノート代が足りない。家に帰ってお母さんに相談しよう。'] };
+    }
     const item = errand.buy?.itemId ?? errand.item;
-    if (item) this.host?.addItem(item);
+    if (item && this.host && this.host.itemCount(item) === 0 && !this.host.addItem(item)) {
+      return { speaker: STORY_SELF_NAME, lines: ['受け取れなかった。持ち物を確認しよう。'] };
+    }
+    if (item === 'transit-ic-card') this.queue.push({ speaker: STORY_SELF_NAME, lines: ['交通系ICカードを手に入れた！'], presentation: { kind: 'ic' } });
     this.completeErrand(errand);
     return { speaker: errand.speaker, lines: [...errand.lines] };
   }
@@ -283,7 +308,7 @@ export class StoryDirector implements MapEventSink {
     s.errandsDone.push(errand.id);
     if (s.errandsDone.length === STORY_ERRANDS.length) {
       s.phase = 'return-home';
-      this.queue.push({ speaker: STORY_SELF_NAME, lines: ['これでお使いは全部終わり！ 家に帰って、お母さんに報告しよう。'] });
+      this.queue.push({ speaker: STORY_SELF_NAME, lines: ['今日の予定は全部終わった！ 家に帰ろう。'] });
     }
   }
 
@@ -301,29 +326,32 @@ export class StoryDirector implements MapEventSink {
       this.host?.setPhoneOwned(true);
       this.host?.changeMoney(STORY_ERRAND_ALLOWANCE_YEN);
       const greeting = [
-        'おはよう。今日から中学生だね。',
+        'おはよう。入学式までもうすぐだね。',
         'はい、これ。入学のお祝いにスマホを用意したよ。',
         'スマホを手に入れた！ Pキー、または右上の「スマホ」から開けるよ。',
-        'さっそくだけど、お使いを頼める？ 町をひと回りすれば、どこに何があるか分かるよ。',
+        '今日は入学の準備をしておこうか。',
       ];
       const lines = [
         ...greeting,
-        ...STORY_ERRANDS.map(e => `・${e.place}`),
+        ...STORY_ERRANDS.map(e => e.id === 'park' ? `そういえば、ハルも公園にいるかもしれないね。（${e.place}）` : e.id === 'station' ? `これから電車で出かけることも増えるし、${e.place}のもいいね。` : `${e.place}、お願いできる？`),
         `買い物のお金も渡しておくね。（${STORY_ERRAND_ALLOWANCE_YEN}円もらった）`,
-        '順番は自由。全部終わったら帰ってきてね。',
+        '気をつけていってらっしゃい。終わったら帰ってきてね。',
       ];
       this.errandIntroduction = { lines, firstTaskLine: greeting.length, shown: 0 };
       return { speaker: STORY_MOTHER_NAME, lines };
     }
     if (s.phase === 'errands') {
-      const left = STORY_ERRANDS.filter(e => !s.errandsDone.includes(e.id)).map(e => e.place);
-      return { speaker: STORY_MOTHER_NAME, lines: [`あとは ${left.join('、')} だよ。いってらっしゃい！`] };
+      const left = STORY_ERRANDS.filter(e => !s.errandsDone.includes(e.id));
+      const notebook = left.find(e => e.buy);
+      const shortage = notebook && this.host ? Math.max(0, (errandPrice(notebook) ?? 0) - this.host.money()) : 0;
+      if (shortage > 0) { this.host?.changeMoney(shortage); return { speaker: STORY_MOTHER_NAME, lines: [`ノート代が足りなかったんだね。足りない${shortage}円を渡しておくよ。`] }; }
+      return { speaker: STORY_MOTHER_NAME, lines: [`あとは ${left.map(e => e.place).join('、')} だよ。いってらっしゃい！`] };
     }
     if (s.phase === 'return-home' && !s.bikeChoice) {
       if (this.host?.useWebShopping) {
         s.bikeOrderReady = true;
         return { speaker: STORY_MOTHER_NAME, lines: [
-          'お使いありがとう！ 通学用の自転車も、スマホで選んでみよう。',
+          'おかえり！ 入学の準備はできた？ 通学用の自転車も、スマホで選んでみよう。',
           `購入予算は${STORY_BIKE.budgetYen.toLocaleString('ja-JP')}円。スマホのウェブで「自転車」と検索して、いくつかのお店を見比べてみたら？`,
           '安いからってすぐに決めずに、お店の名前でも検索して、口コミや評判もよく調べてから買ってね。',
           '「自転車 価格比較」でも調べられるよ。口コミの点数だけじゃなく、会社の情報や商品の説明、支払い条件もしっかり確かめてね。',
@@ -344,7 +372,6 @@ export class StoryDirector implements MapEventSink {
     const outcome = this.lifeEvents.choose(choiceId);
     if (!outcome) { this.lifeEvents.cancel(); return false; }
     this.onLifeOutcome(outcome);
-    this.queue.unshift({ speaker: STORY_SELF_NAME, lines: outcome.lines });
     return true;
   }
 
@@ -362,19 +389,7 @@ export class StoryDirector implements MapEventSink {
       // The old non-web fallback for over-budget choices still buys the original fair model.
       const paid = offer && offer.priceYen <= STORY_BIKE.budgetYen ? offer.priceYen : STORY_BIKE.fairPriceYen;
       this.host?.changeMoney(damaged ? 0 : STORY_BIKE.budgetYen - paid);
-      if (damaged) {
-        const explanation = offer.fulfillment === 'missing'
-          ? ['えっ、自転車が届かない？ そのサイト、見せて。', '会社案内の所在地や連絡先、支払い方法を確かめよう。未配送や連絡不能の口コミも参考になるね。', '安さだけで判断しないで、販売事業者や返品条件も確認しよう。']
-          : offer.fulfillment === 'misdescribed'
-            ? ['新品と書いてあったのに違うものが届いたんだね。', '商品説明と仕様、返品・保証の条件を読み比べると、食い違いがあったね。', '高評価でも、まだ商品を受け取っていない人の投稿があるよ。低評価の具体的な内容も読んで、他の情報と照らし合わせよう。']
-            : ['同じ名前でも、駅前のお店とは別のサイトだったんだね。', '商店街の店舗案内に載っているURLと、注文したページのURLを比べてみよう。', 'お店の口コミが良くても、それは登録されている店についての評価だよ。支払い条件も、会社案内と注文画面で違っていたね。', '注文内容を保存して家族や相談窓口に相談しよう。今後、不審な連絡が来ても個人情報を追加で教えないようにしよう。'];
-        this.queue.push({ speaker: STORY_MOTHER_NAME, lines: [
-          ...explanation,
-          '偽の通販サイトによる被害かもしれない。注文や支払いの記録を残して相談しよう。',
-          '残った予算だけでは足りない分はお母さんが出すから、今度は一緒に町のお店で自転車を買おう。',
-        ] });
-      }
-      this.queue.push(this.bikeArrival());
+      this.queueBicycleDelivery(outcome.choice.id);
       return;
     }
     if (id === STORY_ADVANCE_EVENT) {
@@ -391,6 +406,11 @@ export class StoryDirector implements MapEventSink {
     this.preparationInProgress = false;
     if (preparation || isOptionalEvent(id)) { this.inProgress = null; return; }
     this.finishStep(id);
+    if (id === 'story.jh.club' && s.schoolOnboarding) {
+      this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '数週間後', detail: '学校生活にも慣れてきた' } },
+        { speaker: STORY_SELF_NAME, lines: outcome.choice.id === 'sports' ? ['部活の練習で毎日汗を流すようになった。少しずつ体力がついてきた。']
+          : outcome.choice.id === 'culture' ? ['部活で同じ趣味の仲間ができてきた。放課後が楽しみだ。'] : ['放課後には友達に会ったり、町を歩いたりする時間が増えた。'] });
+    }
     if (id === 'story.univ.living' && this.livesInNeighbor) this.host?.warp(NEIGHBOR_HOME_START);
   }
 
@@ -408,9 +428,38 @@ export class StoryDirector implements MapEventSink {
       this.experiences ? STORY_EXPERIENCE_EVALUATION : STORY_EVALUATION_EVENTS);
   }
 
+  private queueBicycleDelivery(choiceId: string): void {
+    const offer = BICYCLE_WEB_OFFERS.find(item => item.choiceId === choiceId);
+    const failure = offer && offer.fulfillment !== 'delivered';
+    const elapsed = failure && offer?.fulfillment !== 'misdescribed' ? '10日後' : '4日後';
+    this.queue.push({ speaker: STORY_SELF_NAME, lines: ['注文を済ませた。届くのが楽しみだ。'] },
+      { speaker: '', lines: [], presentation: { kind: 'time', title: elapsed, detail: '入学式が近づいてきた' } });
+    if (failure) {
+      const missing = offer.fulfillment === 'missing';
+      const wrong = offer.fulfillment === 'misdescribed';
+      this.queue.push({ speaker: STORY_SELF_NAME, lines: missing
+        ? ['まだ自転車が届かない。発送の連絡もない。', '問い合わせたのに返事が来ない。どうしよう……。お母さんに相談しよう。']
+        : wrong ? ['自転車が届いた！ ……あれ？ 傷があるし、ライトも説明と違う。', '返品をお願いしたけれど、断られてしまった。お母さんに相談しよう。']
+          : ['予定を過ぎても届かない。駅前のお店に問い合わせてみた。', 'この注文は店では受け付けていない、と言われた。どういうことだろう。お母さんに相談しよう。'] });
+      this.queue.push({ speaker: STORY_MOTHER_NAME, lines: [
+        'どうしたの？ 自転車のことで困っているんだね。注文した画面を一緒に見てみよう。',
+        ...(missing ? ['会社案内の所在地や連絡先、支払い方法を確かめよう。未配送や連絡不能の口コミもあったね。']
+          : wrong ? ['商品説明と実物、返品の条件を読み比べてみよう。高評価の中にはまだ商品が届いていない人の投稿もあったね。']
+          : ['お店の公式サイトと注文したページのURLを比べてみよう。名前が同じでも、違う会社が運営していることがあるよ。']),
+        '偽の通販サイトによる被害かもしれない。注文や支払いの記録を保存して、銀行や消費生活相談窓口に相談しよう。',
+        '入学式に間に合うように、明日、駅前のお店で一緒に自転車を選ぼうか。',
+      ] }, { speaker: STORY_SELF_NAME, lines: ['うん。次は会社の情報や口コミ、支払い方法をよく確認してから注文しよう。'] },
+      { speaker: '', lines: [], presentation: { kind: 'time', title: '翌日', detail: 'お母さんと駅前のお店へ' } },
+      { speaker: STORY_MOTHER_NAME, lines: ['お店の人にサイズやブレーキを確認してもらったよ。これなら安心して通学できるね。'] });
+    } else {
+      this.queue.push({ speaker: STORY_SELF_NAME, lines: ['玄関に自転車が届いた！', '注文した商品と同じか、車体やライトを確かめた。'] });
+    }
+    this.queue.push(this.bikeArrival(),
+      { speaker: '', lines: [], presentation: { kind: 'time', title: '入学式の朝', detail: '新しい学校生活の始まり' }, after: () => this.startStage(0) });
+  }
+
   private bikeArrival(): Narration {
-    return { speaker: STORY_SELF_NAME, lines: ['自転車を手に入れた！', '外に出てBキー、またはタッチ操作の「じてんしゃ」で乗り降りできるよ。'],
-      after: () => this.startStage(0) };
+    return { speaker: STORY_SELF_NAME, lines: ['自転車を手に入れた！', '外に出てBキー、またはタッチ操作の「じてんしゃ」で乗り降りできるよ。'], presentation: { kind: 'bike' } };
   }
 
   private startStage(index: number, keepLocation = false): void {
@@ -422,7 +471,7 @@ export class StoryDirector implements MapEventSink {
     if (this.experiences && this.stage.id === 'high-school' &&
         JH_COURSES.some(course => this.lifeEvents.state.flag(jhEnrollmentFlag(course.id)))) {
       this.host?.warp(STORY_EXPERIENCES.firstCommute.start);
-    } else if (index > 0 && !keepLocation) this.host?.warp(this.livesInNeighbor ? NEIGHBOR_HOME_START : STORY_BEDROOM);
+    } else if ((index > 0 || this.state.schoolOnboarding) && !keepLocation) this.host?.warp(this.livesInNeighbor ? NEIGHBOR_HOME_START : STORY_BEDROOM);
     if (this.stage.incomeYen) this.addMoney(this.stage.incomeYen);
     const continuingWork = this.experiences && this.stage.id === 'work' && highSchoolRoute(this.lifeEvents.state) === 'employment';
     this.queue.push({ speaker: STORY_SELF_NAME, lines: continuingWork
@@ -525,6 +574,13 @@ export class StoryDirector implements MapEventSink {
     if (this.inProgress) return;
     const next = this.queue.shift();
     if (next) {
+      if (next.presentation) {
+        if (next.lines.length) this.queue.unshift({ speaker: next.speaker, lines: next.lines, after: next.after });
+        else if (next.after) this.pendingAfter = next.after;
+        if (host.present?.(next.presentation)) return;
+        if (next.lines.length) { const text = this.queue.shift()!; if (host.say(text.speaker, text.lines)) this.pendingAfter = text.after; else text.after?.(); }
+        return;
+      }
       if (host.say(next.speaker, next.lines)) this.pendingAfter = next.after;
       else next.after?.();
       return;
@@ -558,6 +614,17 @@ export class StoryDirector implements MapEventSink {
       }
       const scene = STORY_EXPERIENCES.scenes.some(entry => entry.mode === 'required' && entry.scene.event.id === step.eventId);
       if (scene) return;
+    }
+    if (this.needsClassCheck) return;
+    if (s.schoolOnboarding && step.eventId === 'story.jh.club') {
+      if (!s.clubDayReady && !this.clubDayQueued) {
+        this.clubDayQueued = true;
+        this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '入学式から1週間後', detail: '部活動の見学期間が終わった' }, after: () => {
+          s.clubDayReady = true; this.host?.warp(STORY_BEDROOM);
+          this.queue.push({ speaker: STORY_SELF_NAME, lines: ['今日は部活の入部届を出す日だ。学校へ行って先生に話そう。'] });
+        } });
+      }
+      return;
     }
     if (step.notice && !this.delivered.has(step.eventId)) {
       this.delivered.add(step.eventId);

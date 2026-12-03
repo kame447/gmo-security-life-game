@@ -47,6 +47,7 @@ async function play(page, touch, gender) {
   const read = async () => {
     for (let lines = 0; lines < 35; lines++) {
       await frame(page);
+      if (await page.locator('#story-guide').isVisible()) { await select(page.locator('#story-guide .story-guide-primary')); continue; }
       if (await choices.isVisible() || !(await page.locator('#dialog').isVisible())) return;
       await select(page.locator('#dialog'));
     }
@@ -144,7 +145,9 @@ async function play(page, touch, gender) {
       }
       continue;
     }
-    if (normal.eventId || await page.locator('#dialog').isVisible()) continue;
+    if (normal.eventId || await page.locator('#dialog').isVisible() || await page.locator('#story-guide').isVisible()) continue;
+    if (await page.evaluate(() => window.__slgStory.needsClassCheck)) { await talk('school.class-list'); continue; }
+    if (normal.step?.eventId === 'story.jh.club' && await page.evaluate(() => window.__slgStory.save().clubDayReady)) { await talk('school.teacher'); continue; }
     if (normal.phase === 'milestone') { await talk('home.bed'); continue; }
     if (normal.trigger?.type === 'interact') { await talk(normal.trigger.eventKey, normal.trigger.areaIds); continue; }
     if (normal.trigger) {

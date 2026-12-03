@@ -47,15 +47,15 @@ export const STORY_ERRAND_ALLOWANCE_YEN = 200;
 
 /** お使いの行き先（仮）。順番は自由。 */
 export const STORY_ERRANDS: readonly StoryErrand[] = [
-  { id: 'school', place: '中学校の先生', eventKey: 'school.teacher', facilityId: 'school', speaker: '先生',
-    lines: ['お母さんからのプリントね。届けてくれてありがとう。', '新しい学校生活、楽しみだね。'] },
+  { id: 'school', place: '学校で先生にプリントを渡す', eventKey: 'school.teacher', facilityId: 'school', speaker: '先生',
+    lines: ['お母さんからのプリントね。届けてくれてありがとう。', '入学式の日には、玄関のクラス案内を見て教室へ来てね。'] },
   { id: 'konbini', place: 'コンビニでノートを買う', eventKey: 'shopping.konbini.clerk', facilityId: 'shop-konbini', speaker: '店員',
-    buy: { itemId: 'notebook', catalogId: 'konbini', done: ['ノートを買えた。これでコンビニの用事は終わり。'] },
-    lines: ['いらっしゃいませ。おつかい？ えらいね。', 'お金が足りない？ じゃあノートはおまけしておくね。次から気をつけてね。'] },
-  { id: 'park', place: '公園の友達', eventKey: 'park.friend', facilityId: 'park', speaker: '友達',
-    lines: ['おっ、来た来た！ 明日の集合時間？', 'わかった、9時に駅前ね！ 伝えてくれてありがとう。'] },
-  { id: 'station', place: '駅の駅員さん', eventKey: 'station.staff', facilityId: 'station', speaker: '駅員',
-    lines: ['時刻表を取りに来たのかな？ はい、どうぞ。', '電車を使えば、隣町にも行けるよ。'] },
+    buy: { itemId: 'notebook', catalogId: 'konbini', done: ['ノートを買えた。入学の準備が一つできた。'] },
+    lines: ['いらっしゃいませ。', 'お金が足りないみたいだね。'] },
+  { id: 'park', place: '公園で友達に会う', eventKey: 'park.friend', facilityId: 'park', speaker: '友達',
+    lines: ['おっ、久しぶり！ もうすぐ中学生だね。', '同じクラスになれたらいいね。入学式で会おう！'] },
+  { id: 'station', place: '駅で交通系ICカードを作る', eventKey: 'station.staff', facilityId: 'station', speaker: '駅員', item: 'transit-ic-card',
+    lines: ['ICカードを作りに来たんだね。はい、どうぞ。', '券売機でチャージしておけば、改札で切符の代わりに使えるよ。なくさないようにね。'] },
 ];
 
 /** 自転車の購入（SEC-002 を題材にした序章の必須イベント）。金額は仮値（円）。 */
@@ -191,10 +191,9 @@ const UNLOCKED = ['この時期にやるべきことは、ひととおり終わ�
 export const STORY_STAGES: readonly StoryStage[] = [
   {
     id: 'junior-high', name: '中学生',
-    intro: ['中学生の毎日が始まった。', '画面の上の案内に、次に起きることが出る。合間は自由に町で過ごしていい。', '先生や友達に話しかけると、勉強や昼休みの出来事を楽しめる。参加しなくても次の時期へ進めるよ。'],
+    intro: ['今日は入学式だ。いよいよ中学校生活が始まる。', '準備をして学校へ行こう。玄関でクラスを確認しよう。'],
     steps: [
-      { eventId: 'story.jh.entrance', trigger: place(STORY_PLACES.juniorHigh),
-        notice: school('中学校', '入学式のお知らせ', '新入生のみなさん、入学おめでとうございます。\n入学式を行いますので、中学校の教室に来てください。') },
+      { eventId: 'story.jh.entrance', trigger: place(STORY_PLACES.juniorHigh) },
       { eventId: 'story.jh.club', trigger: place(STORY_PLACES.juniorHigh) },
       { eventId: 'story.jh.first-account', trigger: after(15) },          // SEC-001・014 の始まり
       { eventId: 'story.jh.app-permission', trigger: after(20) },         // SEC-011
@@ -212,8 +211,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
     id: 'high-school', name: '高校生',
     intro: ['高校生活が始まった。これからは電車で隣町まで通う。'],
     steps: [
-      { eventId: 'story.hs.entrance', trigger: place(STORY_PLACES.highSchool),
-        notice: school('高校', '入学式のお知らせ', '入学おめでとうございます。\n入学式を行います。隣町の高校に来てください。') },
+      { eventId: 'story.hs.entrance', trigger: place(STORY_PLACES.highSchool) },
       { eventId: 'story.hs.contact-spam', when: chose('story.jh.app-permission', 'allow'), trigger: after(10) },
       { eventId: 'story.hs.phone-hijack', when: chose('story.jh.os-update', 'later'), trigger: after(15) },
       { eventId: 'story.hs.club-sports', when: chose('story.jh.club', 'sports'), trigger: place(STORY_PLACES.highSchool) },

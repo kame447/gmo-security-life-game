@@ -37,7 +37,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   event({
     id: STORY_BIKE.eventId, title: 'スマホで自転車を買う', category: 'security', speaker: STORY_MOTHER_NAME, // SEC-002
     intro: [
-      'お使いありがとう！ これで町のことはだいたい分かったね。',
+      'おかえり。入学の準備はできた？',
       `通学に使う自転車を、スマホで検索して探してみよう。予算は${yen(STORY_BIKE.budgetYen)}。どれが合いそうか、ページを見て考えてね。`,
       '商品の大きさや装備、受け取り方、問い合わせ先、口コミや評判も確かめてみよう。',
       `はやてサイクル：デイパス26は${yen(STORY_BIKE.fairPriceYen)}。送料込みで代金引換または銀行振込、駅前の店舗で点検も受けられる。`,
@@ -82,16 +82,16 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   // ── 中学生 ──
   event({
     id: 'story.jh.entrance', title: '中学校の入学式', category: 'daily', speaker: '校長先生',
-    intro: ['新入生のみなさん、入学おめでとう。', '新しい友達と、たくさんのことを学んでください。'],
+    intro: ['新入生のみなさん、入学おめでとう。', '新しい友達と、たくさんのことを学んでください。', '入学式を終え、教室に戻った。', '担任の先生「1年1組のみなさん、はじめまして。今日からよろしくね。明日の持ち物を確認しましょう。」', '近くの席の友達とあいさつをして、初めてのホームルームが終わった。'],
   }),
   event({
     id: 'story.jh.club', title: '部活を決める', category: 'daily', speaker: '担任の先生',
-    intro: ['今日は部活の入部届を出す日だよ。'],
+    intro: ['入学してからしばらくたち、部活動の見学期間が終わった。', '今日は部活の入部届を出す日だよ。興味がある活動を選ぼう。'],
     prompt: 'どの部活に入る？',
     choices: [
-      { id: 'sports', label: '運動部', result: ['毎日くたくたになるまで練習した。体が丈夫になった気がする。'], score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。' },
-      { id: 'culture', label: '文化部', result: ['好きなことをとことん掘り下げる仲間ができた。'], score: { ties: 2 }, memory: '中学では文化部で、好きなことを仲間と深めた。' },
-      { id: 'none', label: '帰宅部', result: ['放課後は自分の時間。町を探検する時間が増えた。'], score: { growth: 1 }, memory: '中学では放課後に町を歩き回った。' },
+      { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。初めての練習が楽しみだ。'], score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。' },
+      { id: 'culture', label: '文化部', result: ['文化部に入部届を出した。これから好きなことに取り組めそうだ。'], score: { ties: 2 }, memory: '中学では文化部で、好きなことを仲間と深めた。' },
+      { id: 'none', label: '帰宅部', result: ['部活には入らず、放課後は自分の時間を大切にすることにした。'], score: { growth: 1 }, memory: '中学では放課後に町を歩き回った。' },
     ],
   }),
   event({

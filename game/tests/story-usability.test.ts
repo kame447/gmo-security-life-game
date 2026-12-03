@@ -43,7 +43,7 @@ describe('story errand checklist', () => {
     expect(tasks.map(task => task.id)).toEqual(STORY_ERRANDS.map(errand => errand.id));
     expect(tasks.filter(task => task.done).map(task => task.id)).toEqual(['school', 'park']);
     expect(tasks.find(task => task.id === 'konbini')?.label).toBe('コンビニでノートを買う');
-    expect(tasks.find(task => task.id === 'station')?.label).toBe('駅員さんと話す');
+    expect(tasks.find(task => task.id === 'station')?.label).toBe('交通系ICカードを作る');
     expect(story.save()).toEqual(before);
   });
 
@@ -68,7 +68,7 @@ describe('spoken errand introduction', () => {
     expect(story.errandsRevealed).toEqual([]);
     expectGuidance(story, []);
 
-    for (const phrase of ['おはよう', 'スマホ', 'スマホを手に入れた', 'お使いを頼める']) {
+    for (const phrase of ['おはよう', 'スマホ', 'スマホを手に入れた', '入学の準備']) {
       expect(dialog.current?.lines[dialog.current.index]).toContain(phrase);
       story.observeDialog(dialog.current);
       expectGuidance(story, []);

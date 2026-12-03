@@ -1,0 +1,20 @@
+#story-guide{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:#16141de8;padding:12px;box-sizing:border-box;touch-action:manipulation}
+#story-guide .story-guide-card{position:relative;width:min(650px,100%);max-height:100%;overflow:auto;box-sizing:border-box;background:#242a31;border:2px solid #f4ecdc;border-radius:10px;padding:16px;text-align:center;color:#fff;display:flex;flex-direction:column;gap:10px}
+#story-guide h2{font-size:clamp(18px,4.2vw,25px);margin:0;color:#ffe08a}#story-guide p{font-size:clamp(13px,3.5vw,17px);line-height:1.5;margin:0}
+.story-guide-counter{font-size:13px;color:#e8e0cc}.story-guide-figure{display:flex;justify-content:center;min-height:0}.story-guide-figure img{width:auto;max-width:100%;max-height:46vh;object-fit:contain;border:1px solid #978c7a;border-radius:5px;image-rendering:auto}
+.story-guide-keys{font-size:14px;color:#ffe08a}.story-guide-keys:empty{display:none}
+.story-guide-actions{display:flex;gap:8px;justify-content:center;align-items:center}
+#story-guide button{min-height:40px;font:inherit;padding:8px 13px;background:#383e49;color:#fff;border:1px solid #bfb9a9;border-radius:6px;cursor:pointer}
+#story-guide button:disabled{opacity:.45;cursor:default}#story-guide .story-guide-primary{background:#ffe08a;color:#29251b;border-color:#ffe08a;font-weight:600}
+#story-guide .story-guide-skip{background:transparent;border-color:transparent;color:#c8c5bd}
+#story-guide .story-guide-item{display:grid;place-items:center;margin:4px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#d9bd683b 0%,#242a31 72%);animation:guide-item-in .3s ease-out}
+.story-guide-item svg{width:100px;height:100px;image-rendering:pixelated}
+#story-guide[data-kind=time]{background:#000;animation:story-time-in .55s ease-out}
+#story-guide[data-kind=time] .story-guide-card{background:transparent;border:0;width:min(420px,100%);gap:24px}
+#story-guide[data-kind=time] h2{font-size:clamp(23px,5vw,34px);color:white}
+#story-guide[data-kind=time] button{align-self:center}
+.story-guide-help{position:absolute;z-index:1;bottom:54px;right:10px;color:white;font:inherit;font-size:11px;padding:5px 8px;cursor:pointer}
+#stage.modal-open .story-guide-help,#stage.dialog-open .story-guide-help,#stage.travel-open .story-guide-help{visibility:hidden}
+@media(max-width:640px){#story-guide .story-guide-card{padding:12px;gap:8px}.story-guide-figure img{max-height:54vh}.story-guide-help{bottom:4px;right:4px;font-size:10px}}
+@keyframes story-time-in{from{opacity:0}to{opacity:1}}@keyframes guide-item-in{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#story-guide[data-kind=time],#story-guide .story-guide-item{animation:none}}

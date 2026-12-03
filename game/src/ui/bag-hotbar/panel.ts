@@ -128,7 +128,7 @@ export class HotbarPanel {
     this.overlay.querySelector('.bag-detail h2')!.textContent = def?.name ?? (this.game.assets.snapshot().items.length ? '空き' : 'もちものなし');
     this.overlay.querySelector('.bag-detail-category')!.textContent = def ? (def.category === 'important' ? '重要アイテム' : '通常アイテム') : '';
     this.overlay.querySelector('.bag-detail-quantity')!.textContent = selected ? `${selected.quantity}個` : '';
-    this.overlay.querySelector('.bag-detail p')!.textContent = def?.description ?? '';
+    this.overlay.querySelector('.bag-detail p')!.textContent = def?.id === 'transit-ic-card' ? `${def.description} 残高：${this.game.assets.icBalanceYen}円` : def?.description ?? '';
     const held = this.model.carrying;
     (this.overlay.querySelector('.bag-cancel-move')! as HTMLElement).hidden = !held;
     this.renderHud(); this.fingerprint = JSON.stringify(this.game.assets.snapshot());

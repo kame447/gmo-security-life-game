@@ -1,13 +1,14 @@
 /** Money and inventory rules, independent of maps, UI, and storage. */
-import { getItemDefinition, ITEM_DEFINITIONS } from '../data/items';
+import { getItemDefinition, ITEM_DEFINITIONS, TRANSIT_IC_CARD_ID } from '../data/items';
 import { PROTOTYPE_STARTING_MONEY_YEN } from '../data/player-defaults';
 import { inventorySnapshot, moveInventoryStack, normalizeInventoryLayout,
   type InventoryLayoutSave, type InventoryResult, type InventorySnapshot, type SlotAddress } from './inventory';
 
 export interface ItemStack { itemId: string; quantity: number }
-export interface AssetSnapshot { moneyYen: number; items: ItemStack[]; layout?: InventoryLayoutSave }
+export interface AssetSnapshot { moneyYen: number; items: ItemStack[]; layout?: InventoryLayoutSave; icBalanceYen?: number }
 export interface AssetChange {
   moneyDeltaYen?: number;
+  icDeltaYen?: number;
   itemDeltas?: readonly { itemId: string; quantityDelta: number }[];
 }
 export type AssetFailure = 'invalid-amount' | 'insufficient-funds' | 'money-limit' |
@@ -46,7 +47,8 @@ export function normalizeAssets(raw: unknown): AssetSnapshot {
     quantities.set(item.id, previous + Math.min(quantity, item.maxQuantity - previous));
   }
   const items = stacksFrom(quantities);
-  return { moneyYen, items, ...(source.layout === undefined ? {} : { layout: normalizeInventoryLayout(source.layout, items) }) };
+  const icBalanceYen = quantities.get(TRANSIT_IC_CARD_ID) && typeof source.icBalanceYen === 'number' && Number.isSafeInteger(source.icBalanceYen) && source.icBalanceYen > 0 ? Math.min(source.icBalanceYen, 20000) : 0;
+  return { moneyYen, items, ...(icBalanceYen ? { icBalanceYen } : {}), ...(source.layout === undefined ? {} : { layout: normalizeInventoryLayout(source.layout, items) }) };
 }
 
 export class PlayerAssets {
@@ -61,6 +63,7 @@ export class PlayerAssets {
   }
 
   get moneyYen(): number { return this.state.moneyYen; }
+  get icBalanceYen(): number { return this.state.icBalanceYen ?? 0; }
   quantity(itemId: string): number { return this.state.items.find(item => item.itemId === itemId)?.quantity ?? 0; }
   private snapshotLayout(layout = this.inventoryLayout, items = this.state.items): InventoryLayoutSave | undefined {
     return this.hasExplicitLayout || !sameLayout(layout, normalizeInventoryLayout(undefined, items)) ? layout : undefined;
@@ -68,7 +71,7 @@ export class PlayerAssets {
   /** Callers may edit the returned snapshot without changing the live state. */
   snapshot(): AssetSnapshot {
     const layout = this.snapshotLayout();
-    return { moneyYen: this.moneyYen, items: this.state.items.map(item => ({ ...item })),
+    return { moneyYen: this.moneyYen, items: this.state.items.map(item => ({ ...item })), ...(this.icBalanceYen ? { icBalanceYen: this.icBalanceYen } : {}),
       ...(layout ? { layout } : {}) };
   }
 
@@ -125,10 +128,16 @@ export class PlayerAssets {
       if (!Number.isSafeInteger(next) || next > getItemDefinition(itemId)!.maxQuantity) return fail('quantity-limit');
       quantities.set(itemId, next);
     }
+    const icDelta = change.icDeltaYen ?? 0;
+    if (!Number.isSafeInteger(icDelta)) return fail('invalid-amount');
+    const icBalanceYen = this.icBalanceYen + icDelta;
+    if (icBalanceYen < 0) return fail('insufficient-funds');
+    if (icBalanceYen > 20000 || !Number.isSafeInteger(icBalanceYen)) return fail('money-limit');
+    if ((icDelta !== 0 || icBalanceYen > 0) && !quantities.get(TRANSIT_IC_CARD_ID)) return fail('insufficient-items');
     const items = stacksFrom(quantities);
     this.fixedLayout = normalizeInventoryLayout(this.fixedLayout, items);
     const layout = this.snapshotLayout(this.fixedLayout, items);
-    this.state = { moneyYen, items, ...(layout ? { layout } : {}) };
+    this.state = { moneyYen, items, ...(icBalanceYen ? { icBalanceYen } : {}), ...(layout ? { layout } : {}) };
     return { ok: true };
   }
 }

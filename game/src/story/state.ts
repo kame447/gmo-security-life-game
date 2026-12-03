@@ -48,6 +48,10 @@ export interface StorySave {
   bikeChoice: string | null;
   /** 母親に報告し、スマホの通販で注文できるようになった。旧セーブでは未設定。 */
   bikeOrderReady?: true;
+  /** New introductions require checking the posted class before the first homeroom. */
+  schoolOnboarding?: true;
+  classConfirmed?: true;
+  clubDayReady?: true;
   stageIndex: number;
   /** 現在のステージで経験した必須イベントの id。 */
   stepsDone: string[];
@@ -134,6 +138,9 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     errandsDone: strings(s.errandsDone, STORY_ERRANDS.map(e => e.id)),
     bikeChoice: typeof s.bikeChoice === 'string' ? s.bikeChoice : null,
     ...(s.bikeOrderReady === true ? { bikeOrderReady: true as const } : {}),
+    ...(s.schoolOnboarding === true ? { schoolOnboarding: true as const } : {}),
+    ...(s.classConfirmed === true ? { classConfirmed: true as const } : {}),
+    ...(s.clubDayReady === true ? { clubDayReady: true as const } : {}),
     stageIndex,
     stepsDone: restoreStepsDone(s, stage, layout),
     stepElapsed: s.v === 1 ? 0 : stepElapsed,

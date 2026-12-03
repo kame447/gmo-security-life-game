@@ -212,7 +212,8 @@ export class UiController implements ModalPanelHost {
     for (const button of this.touch.querySelectorAll<HTMLButtonElement>('button')) {
       const direction = button.dataset.dir as Facing | undefined;
       const bicycle = button.dataset.bike !== undefined;
-      button.setAttribute('aria-label', direction ? TOUCH_LABELS[direction] : bicycle ? 'じてんしゃに のる・おりる' : 'しらべる・はなす');
+      const run = button.dataset.run !== undefined;
+      button.setAttribute('aria-label', direction ? TOUCH_LABELS[direction] : bicycle ? 'じてんしゃに のる・おりる' : run ? 'ダッシュ' : 'しらべる・はなす');
       button.addEventListener('pointerdown', event => {
         if (this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen) return;
         event.preventDefault();
@@ -222,6 +223,8 @@ export class UiController implements ModalPanelHost {
           this.controls.press(`pointer-${event.pointerId}`, direction);
           if (this.canHoldBicycleDirection()) this.bicyclePointers.set(event.pointerId, direction);
           this.syncBicycleHold();
+        } else if (run) {
+          this.controls.pressRun(`pointer-${event.pointerId}`);
         } else if (bicycle) {
           this.game.toggleBicycle();
           this.update();

@@ -11,6 +11,7 @@ describe('bicycle reputation and price comparison', () => {
   it('compares four listed stores while all five purchase sites remain searchable', () => {
     const rows = bicycleComparison();
     expect(rows).toHaveLength(4);
+    expect(rows.every(row => row.summary.count >= 35)).toBe(true);
     expect(rows.map(row => row.offer.priceYen)).toEqual(BICYCLE_WEB_OFFERS.filter(offer => offer.choiceId !== 'site-i').map(offer => offer.priceYen).sort((a,b) => a-b));
     for (const row of rows) {
       const data = bicycleReputation(row.reviews)!;
@@ -63,8 +64,9 @@ describe('bicycle reputation and price comparison', () => {
       expect(bicycleComparison(sort).filter(row => row.offer.seller === real.seller)).toHaveLength(1);
     }
     const genuine = bicycleReputation(reviewAddress(real)!)!;
-    expect(genuine.summary.count).toBe(8);
-    expect(genuine.summary.average).toBe(4);
+    expect(genuine.summary.count).toBe(40);
+    expect(genuine.summary.average).toBeGreaterThan(3.9);
+    expect(genuine.summary.average).toBeLessThan(4.325);
     expect(genuine.entries.filter(entry => entry.text.includes('偽サイト'))).toHaveLength(1);
     const comparisonPage = WEB_PROTOTYPE.pages.find(page => page.address === BICYCLE_COMPARISON_ADDRESS)!;
     expect(comparisonPage.links).toHaveLength(4);
