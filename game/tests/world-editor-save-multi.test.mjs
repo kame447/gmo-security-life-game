@@ -1,7 +1,7 @@
 /** Real save plans and filesystem transactions. All writes use disposable copies. */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { cp, mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile, chmod, stat } from 'node:fs/promises';
+import { cp, mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile, chmod, stat, realpath } from 'node:fs/promises';
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { spawnSync } from 'node:child_process';
@@ -23,6 +23,8 @@ if (process.argv[2] === '--fault') {
   const failRestore = fault === 'restore-rename' || fault === 'recovery-both';
   const failDelete = fault === 'rollback-unlink' || fault === 'recovery-both';
   const recoveryFault = failRestore || failDelete;
+  // The writer resolves the game root before any transaction; match that physical path.
+  const rollbackTarget = path.join(await realpath(root), DIRECTORY, 'shop-konbini-interior.json');
   let stages = 0, renames = 0, bytesWritten = 0;
   fs.promises.open = async function (file, ...args) {
     const handle = await originalOpen.call(this, file, ...args);
@@ -50,7 +52,7 @@ if (process.argv[2] === '--fault') {
     return originalRename.call(this, from, to);
   };
   fs.promises.unlink = async function (file) {
-    if (failDelete && file === path.join(root, DIRECTORY, 'shop-konbini-interior.json')) throw new Error('injected rollback unlink');
+    if (failDelete && file === rollbackTarget) throw new Error('injected rollback unlink');
     return originalUnlink.call(this, file);
   };
   syncBuiltinESMExports();
@@ -197,13 +199,18 @@ if (process.argv[2] === '--fault') {
         assert.equal((await stat(path.join(areas(root), `${HOME}.json`))).mode & 0o777, 0o640);
       });
     }
-    for (const fault of ['restore-rename', 'rollback-unlink', 'recovery-both']) {
-      it(`${fault}: 復旧失敗の全対象を案内し、元backupと残存ファイルの状態を保つ`, async () => {
+    for (const [fault, viaAlias] of [
+      ['restore-rename', false], ['rollback-unlink', false], ['recovery-both', false],
+      ['rollback-unlink', true], ['recovery-both', true],
+    ]) {
+      it(`${fault}${viaAlias ? ' (symlink root)' : ''}: 復旧失敗の全対象を案内し、元backupと残存ファイルの状態を保つ`, async () => {
         const root = await copy(), beforeBytes = await jsonBytes(root), planFile = path.join(root, 'plan.json');
+        const inputRoot = viaAlias ? `${root}-alias` : root;
+        if (viaAlias) await symlink(root, inputRoot, 'dir');
         const homeFile = `${HOME}.json`, shopFile = 'shop-konbini-interior.json';
         await chmod(path.join(areas(root), homeFile), 0o640);
         await writeFile(planFile, JSON.stringify(plans.three.prepared));
-        const result = spawnSync(process.execPath, [filename, '--fault', root, planFile, fault], { encoding: 'utf8', cwd: sourceRoot });
+        const result = spawnSync(process.execPath, [filename, '--fault', inputRoot, planFile, fault], { encoding: 'utf8', cwd: sourceRoot });
         assert.equal(result.status, 0, result.stdout + result.stderr);
         const trace = JSON.parse(result.stdout), restoreFailed = fault !== 'rollback-unlink', deleteFailed = fault !== 'restore-rename';
         assert.deepEqual(trace.recovery.causes, [
