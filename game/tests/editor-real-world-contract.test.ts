@@ -41,7 +41,8 @@ describe('trusted real-world editor contract', () => {
     const { document, context } = setup();
     const strictIssues = validateDocument(document);
     // The two occupied cafe chairs are now intentionally drawn as decals, adding two raw overlap reports.
-    expect(strictIssues).toHaveLength(94);
+    // The two solid alighting signs are additional expected strict diagnostics.
+    expect(strictIssues).toHaveLength(96);
     expect(strictIssues.every(issue => issue.code === 'overlap')).toBe(true);
     expect(() => new EditorSession(document)).toThrow(EditorValidationError);
     expect(() => new EditorSession(document, { context, historyLimit: 0 })).toThrow(RangeError);

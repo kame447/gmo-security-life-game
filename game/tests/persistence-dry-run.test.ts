@@ -122,6 +122,6 @@ describe('evaluation-only persistence gates', () => {
     }, { areaIds: ['town-main'], targets: [] }, 'map');
     expect(result.status).toBe('rejected'); expect(result.checks.backend).toBe('failed');
     // The three campus signs in town-neighbor stand on their board objects, like the existing town board.
-    expect(result.issues).toHaveLength(244); expect(result.candidate).toBeUndefined(); expect(world).toEqual(before);
+    expect(result.issues).toHaveLength(246); expect(result.candidate).toBeUndefined(); expect(world).toEqual(before);
   });
 });

@@ -1,6 +1,6 @@
 import type { AreaDef, ObjectDef, PortalDef } from '../core/types';
 import { LANDMARKS, STATION_ACCESS } from './landmarks';
-import { STATION_FLOW_LAYOUT, STATION_FLOW_PLATFORMS } from './station-flow';
+import { STATION_FLOW_LAYOUT, STATION_FLOW_PLATFORMS, stationAlightingSign } from './station-flow';
 import { T } from './tiles';
 import { shopCustomers } from './shop-customers';
 
@@ -141,6 +141,8 @@ export function createStation(): AreaDef {
   }
   for (const x of f.gateXs) a.ground[f.gateY * a.width + x] = T.TICKET_GATE;
   for (const p of STATION_FLOW_PLATFORMS.slice(0, 1)) a.ground[p.sign.y * a.width + p.sign.x] = T.BOARDING_SIGN;
+  const alighting = stationAlightingSign(f);
+  a.ground[alighting.y * a.width + alighting.x] = T.ALIGHTING_SIGN;
   furnish(a, 'bench', 3, 6, 3, 1); furnish(a, 'bench', 27, 6, 3, 1);
   a.portals = [{ id: STATION_ACCESS.exitPortalId, from: { x: 17, y: 17, w: 2 },
     to: toTown(LANDMARKS.stationFront), facilityId: STATION_ACCESS.stationId }];
@@ -148,6 +150,7 @@ export function createStation(): AreaDef {
     // 改札（2タイル）。操作の対象が solid なので、行き先を決める操作を通らずにホームへは入れない。
     { id: 'station-ticket', kind: 'object', name: 'かいさつ', x: f.gateXs[0], y: f.gateY, w: 2, solid: true, eventKey: 'station.ticket',
       lines: ['きっぷを とおすところだ。きょうは まちを たんけんしよう。'] },
+    { id: 'station-alighting', eventKey: 'station.alighting-guide', kind: 'sign', name: 'おりば', ...alighting, solid: true, lines: ['電車を降りたら、改札へ進もう。'] },
     ...STATION_FLOW_PLATFORMS.slice(0, 1).map(p => ({ id: p.sign.interactionId, eventKey: p.sign.eventKey, x: p.sign.x, y: p.sign.y, kind: 'sign' as const, name: 'のりば', solid: true, lines: ['ここが でんしゃの のりばだ。'] })),
   ];
   return a;

@@ -23,9 +23,9 @@ describe('read-only inventory and fidelity measurements', () => {
     expect(report.areas.reduce((n, a) => n + a.decals.sourceId, 0)).toBe(37);
     // F5 preserves town-shop-60-59 while changing its kind to apartment. Campus furniture IDs carry coordinates.
     expect(report.areas.reduce((n, a) => n + a.coordinatePatternObjectIds, 0)).toBe(381);
-    expect(report.areas.reduce((n, a) => n + a.groundSolidCells.auxiliary, 0)).toBe(3280);
+    expect(report.areas.reduce((n, a) => n + a.groundSolidCells.auxiliary, 0)).toBe(3282);
     // Six additional shop visitors occupy previously walkable cells; the seated ones are on already-solid chairs.
-    expect(report.areas.reduce((n, a) => n + a.runtimeSolidCells.auxiliary, 0)).toBe(6137);
+    expect(report.areas.reduce((n, a) => n + a.runtimeSolidCells.auxiliary, 0)).toBe(6139);
     expect(report.duplicateSourceIds).toEqual([]);
     expect(world).toEqual(before);
   });
@@ -56,7 +56,7 @@ describe('read-only inventory and fidelity measurements', () => {
     expect(report.backendAccepted).toBe(false);
     // Shape validation now accepts numeric styles; raw, unlinked data is still rejected for overlaps.
     // The three campus signs stand on their board objects, like the existing town board.
-    expect(report.backendIssues).toHaveLength(244);
+    expect(report.backendIssues).toHaveLength(246);
     expect(report.backendIssues.every(issue => issue.code === 'overlap')).toBe(true);
     expect(world).toEqual(before);
   });
