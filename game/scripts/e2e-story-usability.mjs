@@ -182,7 +182,10 @@ try {
         assert.equal(await page.locator('#story-hud .is-done').count(), 0);
         await goalAt(page, 'station', { eventKey: 'station.staff' });
         await goalAt(page, 'park', { eventKey: 'park.friend' });
+        await goalAt(page, 'school', { areaId: 'school-corridor-1f' });
+        await position(page, 'school-corridor-1f', 12, 6, 'up');
         await goalAt(page, 'school', { areaId: 'school-classroom-interior' });
+        await position(page, 'town-main', 30, 30);
         await goalAt(page, 'shop-konbini', { areaId: 'shop-konbini-interior' });
         await shot(page, label + '-errands-town');
         if (!touch) {
@@ -209,7 +212,7 @@ try {
         assert.ok((await page.locator('#minimap-button canvas').getAttribute('data-goal-done')).includes('school'));
       });
       await check(label + ' indoor exit and player stay above the hotbar at the outdoor scale', async () => {
-        await position(page, 'school-classroom-interior', 8, 10, 'down');
+        await position(page, 'school-corridor-1f', 12, 6, 'down');
         await checklistLayout(page, width, height);
         await indoorClearance(page);
         const indoor = await camera(page);

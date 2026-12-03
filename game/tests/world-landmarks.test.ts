@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
 import { TRAIN_NETWORK } from '../src/travel/network';
-import { createHome, createClassroom, createKonbini } from '../src/world/interiors';
+import { createHome, createKonbini } from '../src/world/interiors';
 import { LANDMARKS as GENERATED_LANDMARKS, START as GENERATED_START } from '../src/world/landmarks';
 import { resolveLandmarks, START_PORTAL_ID } from '../src/world/landmark-resolve';
 import { initialLayout, type AreaLayout } from '../src/world/layouts/codec';
 import { createTown } from '../src/world/town';
+import { JUNIOR_HIGH_AREA_FACTORIES } from '../src/world/school-campus';
 
 const fixedNames = ['schoolGate', 'stationFront', 'parkPlaza', 'shoppingStreet'] as const;
 
@@ -32,7 +33,7 @@ afterEach(() => {
 
 describe('配置から導く目印と開始位置', () => {
   it('配置ファイルが無い場合は、公開する目印と開始位置が生成用の定数と一致する（S2-12）', async () => {
-    const sources = [createTown(), createHome(), createClassroom(), createKonbini()];
+    const sources = [createTown(), createHome(), ...JUNIOR_HIGH_AREA_FACTORIES.map(create => create()), createKonbini()];
     expect(resolveLandmarks(sources)).toEqual(GENERATED_LANDMARKS);
     const { LANDMARKS, START, buildWorld, validateWorld, AREA_FACTORIES } = await worldWithLayouts([]);
     expect(LANDMARKS).toEqual(GENERATED_LANDMARKS);
@@ -44,7 +45,7 @@ describe('配置から導く目印と開始位置', () => {
   });
 
   it('3つのドア前は出口のtoから導き、固定の4点と入力は変えない', () => {
-    const sources = [createTown(), createHome(), createClassroom(), createKonbini()];
+    const sources = [createTown(), createHome(), ...JUNIOR_HIGH_AREA_FACTORIES.map(create => create()), createKonbini()];
     const expected = {
       homeFront: { x: 35, y: 33 },
       schoolDoorFront: { x: 102, y: 20 },
@@ -96,7 +97,8 @@ describe('配置から導く目印と開始位置', () => {
     expect(world.start).toEqual(START);
     expect(world.start).toMatchObject({ x: 35, y: 33 });
     expect(world.areas.get('home-family-interior')!.def.portals.map(p => p.id)).toEqual(['home-stairs-up']);
-    expect(world.areas.get('school-classroom-interior')!.def.portals).toEqual([]);
+    expect(world.areas.get('town-main')!.def.portals.some(p => p.id === 'school-enter')).toBe(false);
+    expect(world.areas.get('school-corridor-1f')!.def.portals.some(p => p.id === 'school-exit')).toBe(false);
     world.start.y++;
     expect(START.y).toBe(33);
     expect(buildWorld().start).toEqual(START);

@@ -289,6 +289,31 @@ function furnishing(c: C2D, kind: string, w: number, h: number): boolean {
 function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
   if (furnishing(c, o.kind, w, h)) return;
   switch (o.kind) {
+    case 'school-label': {
+      const [type, grade, section] = (o.style ?? '').split('-');
+      const text = type === 'entrance' ? '玄関' : type === 'class' ? `${grade}-${section}`
+        : `${type === 'up' ? '↑' : type === 'down' ? '↓' : ''}${grade}F`;
+      box(c, 0, 1, w, h - 2, '#e7eee0', '#62786b');
+      label(c, text, w / 2, 2, '#293f39');
+      return;
+    }
+    case 'school-door':
+      box(c, 0, 0, w, h, '#ae8661', '#624936');
+      R(c, '#343d3a', 4, 3, w - 8, h - 6);
+      R(c, '#b7c2ad', 4, h - 4, w - 8, 3);
+      box(c, 4, 3, Math.floor(w / 3), h - 7, '#cfae81', '#85623e');
+      R(c, '#615543', Math.floor(w / 3), 8, 2, 2);
+      return;
+    case 'school-bulletin':
+      box(c, 0, 0, w, h, '#b68355', '#6c583f');
+      for (let x = 4; x + 8 < w; x += 12) {
+        const y = x % 8 === 4 ? 2 : 4;
+        R(c, x % 8 === 4 ? '#fff0c2' : '#d7ebdd', x, y, 8, 10);
+        R(c, '#805952', x + 3, y, 2, 1);
+        R(c, '#8c8b73', x + 1, y + 4, 6, 1);
+        R(c, '#8c8b73', x + 1, y + 6, 4, 1);
+      }
+      return;
     case 'tree': {
       const cherry = o.style === 'cherry', dark = o.style === 'dark';
       R(c, '#344b3e55', 8, 34, 20, 5); R(c, '#5b4937', 15, 17, 5, 21); R(c, '#a18150', 16, 19, 2, 17);

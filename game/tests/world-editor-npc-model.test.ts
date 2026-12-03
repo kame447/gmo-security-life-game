@@ -109,11 +109,10 @@ describe('実ワールド全エリアの既存NPC回帰（N1）', () => {
       }
     }
     expect(totalNpcs).toBeGreaterThanOrEqual(10);
-    expect(initial.areas).toHaveLength(17);
-    // Eight new visitors across the seven shops join the original sixteen editable people,
-    // and the high school, university and office rooms add eight more (Issue #86).
-    expect(editableNpcs).toBe(32);
-    expect(totalNpcs).toBe(33);
+    expect(initial.areas).toHaveLength(28);
+    // Eight classroom speakers and eight campus NPCs join the original 24 editable NPCs.
+    expect(editableNpcs).toBe(40);
+    expect(totalNpcs).toBe(41);
     expect(editableNpcAreaIds()).toEqual(initial.areas.filter(area => isEditableArea(initial, area.id)).map(area => area.id));
   });
 

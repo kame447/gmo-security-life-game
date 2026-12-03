@@ -104,11 +104,13 @@ function freeNpcCell(model: WorldEditorModel, npc: EditorInteraction): EditorInt
 }
 
 describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰（N1）', () => {
-  it('全編集可能エリアでarea別ID・自己キー追加、削除、Undo/Redo、ID非再利用が通る', () => {
-    const world = buildWorld(), initial = new WorldEditorModel(world).initial;
-    const editableAreas = initial.areas.filter(area => isEditableArea(initial, area.id));
-    expect(editableAreas.length).toBeGreaterThanOrEqual(4);
-    for (const area of editableAreas) {
+  const baseline = new WorldEditorModel(buildWorld()).initial;
+  const editableAreaIds = baseline.areas.filter(area => isEditableArea(baseline, area.id)).map(area => area.id);
+  expect(editableAreaIds.length).toBeGreaterThanOrEqual(4);
+
+  it.each(editableAreaIds)('%s でarea別ID・自己キー追加、削除、Undo/Redo、ID非再利用が通る', areaId => {
+    const world = buildWorld();
+    const area = new WorldEditorModel(world).initial.areas.find(a => a.id === areaId)!;
       const model = new WorldEditorModel(world);
       const cancelled = model.createNpc('friend', area.id);
       const npc = freeNpcCell(model, model.createNpc('friend', area.id));
@@ -135,12 +137,11 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
       const next = model.createNpc('friend', area.id);
       expect(next.id).not.toBe(npc.id);
       expect(next.id).not.toBe(cancelled.id);
-    }
-  }, 15000);
+  }, 30000);
 
-  it('全編集可能エリアで壁・固い物・他NPC・調べる場所・入口・到着・目印・到達不能を拒否する', () => {
+  it.each(editableAreaIds)('%s で壁・固い物・他NPC・調べる場所・入口・到着・目印・到達不能を拒否する', areaId => {
     const world = buildWorld(), initial = new WorldEditorModel(world).initial;
-    for (const area of initial.areas.filter(candidate => isEditableArea(initial, candidate.id))) {
+    const area = initial.areas.find(candidate => candidate.id === areaId)!;
       const model = new WorldEditorModel(world), before = model.document;
       const candidateBase = model.createNpc('friend', area.id);
       const wallIndex = area.ground.findIndex(isSolidGround);
@@ -212,7 +213,5 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
         }
         expect(rejectedCut, `${area.id} must reject a placement that disconnects the arrival route`).toBe(true);
       }
-    }
-    // Every editable room is scanned; the high school, university and office rooms (#86) made this slower than 15 s on a loaded runner.
-  }, 60000);
+  }, 30000);
 });

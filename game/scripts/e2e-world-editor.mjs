@@ -131,12 +131,12 @@ try{
  }
  const roomsSession=await session({width:1280,height:800}),rp=roomsSession.page;await ready(rp);
  const areaValues=await rp.locator('#area-select option').evaluateAll(opts=>opts.map(o=>o.value));
- assert.equal(areaValues.length,17);
- assert.deepEqual(areaValues.filter(v=>v!=='town-main'),['high-school-interior','home-family-2f','home-family-interior','office-interior','school-classroom-interior','shop-bakery-interior','shop-bookstore-interior','shop-cafe-interior','shop-candy-interior','shop-greengrocer-interior','shop-konbini-interior','shop-pharmacy-interior','station-main-interior','station-neighbor-interior','university-interior','town-neighbor']);
+ assert.equal(areaValues.length,28);
+ assert.deepEqual(areaValues.filter(v=>v!=='town-main'),['high-school-interior','home-family-2f','home-family-interior','office-interior','school-classroom-1-2','school-classroom-1-3','school-classroom-2-1','school-classroom-2-2','school-classroom-2-3','school-classroom-3-1','school-classroom-3-2','school-classroom-3-3','school-classroom-interior','school-corridor-1f','school-corridor-2f','school-corridor-3f','shop-bakery-interior','shop-bookstore-interior','shop-cafe-interior','shop-candy-interior','shop-greengrocer-interior','shop-konbini-interior','shop-pharmacy-interior','station-main-interior','station-neighbor-interior','university-interior','town-neighbor']);
  // Edit school-classroom-interior: place & 4-dir rotate chair-wood, check wall item lock reason, rotate legacy sdesk & tdesk, paint floor.
  await rp.locator('#area-select').selectOption('school-classroom-interior');
  await rp.waitForFunction(()=>window.__worldEditor.activeArea==='school-classroom-interior');
- assert.equal(await rp.locator('#location').innerText(),'きょうしつ');
+ assert.equal(await rp.locator('#location').innerText(),'中学校 1年1組');
  const classDesk='school-classroom-interior-sdesk-2-8',classTdesk='school-classroom-interior-tdesk-8-2';
  await select(rp,'school-classroom-interior-blackboard-5-0');
  assert.equal(await rp.locator('#rotate').isDisabled(),true);
@@ -272,14 +272,20 @@ try{
  const marks=await vp.evaluate(async()=>({...(await import('/src/world/index.ts')).LANDMARKS}));
  await walk(vp,{...marks.schoolDoorFront,areaId:'town-main'},'game');
  await walk(vp,{x:marks.schoolDoorFront.x,y:marks.schoolDoorFront.y-1,areaId:'town-main'},'game');
+ assert.equal(await vp.evaluate(()=>window.__slg.game.player.areaId),'school-corridor-1f');
+ const classDoor=await vp.evaluate(()=>window.__slg.game.area.def.portals.find(p=>p.to.areaId==='school-classroom-interior').from);
+ await walk(vp,{...classDoor,areaId:'school-corridor-1f'},'game');
  assert.equal(await vp.evaluate(()=>window.__slg.game.player.areaId),'school-classroom-interior');
  assert.equal(await vp.evaluate(id=>window.__slg.game.area.objects.find(o=>o.id===id)?.facing,classChair),'up');
  assert.equal(await vp.evaluate(id=>window.__slg.game.area.objects.find(o=>o.id===id)?.facing,classDesk),'up');
  assert.deepEqual(await vp.evaluate(id=>{const o=window.__slg.game.area.objects.find(p=>p.id===id);return{facing:o?.facing,w:o?.w,h:o?.h};},classTdesk),{facing:'left',w:1,h:2});
  await vp.screenshot({path:path.join(output,'desktop-game-classroom-edited.png')});
  await walk(vp,{x:4,y:9,areaId:'school-classroom-interior'},'game');
+ const classExit=await vp.evaluate(()=>window.__slg.game.area.def.portals[0].from);
+ await walk(vp,{...classExit,areaId:'school-classroom-interior'},'game');
+ assert.equal(await vp.evaluate(()=>window.__slg.game.player.areaId),'school-corridor-1f');
  const schoolExit=await vp.evaluate(()=>window.__slg.game.area.def.portals.find(p=>p.id==='school-exit').from);
- await walk(vp,{...schoolExit,areaId:'school-classroom-interior'},'game');
+ await walk(vp,{...schoolExit,areaId:'school-corridor-1f'},'game');
  assert.equal(await vp.evaluate(()=>window.__slg.game.player.areaId),'town-main');
  const bookstoreDoor=await vp.evaluate(()=>window.__slg.game.area.def.portals.find(p=>p.id==='bookstore-enter').from);
  await walk(vp,{x:bookstoreDoor.x,y:bookstoreDoor.y+1,areaId:'town-main'},'game');
