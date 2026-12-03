@@ -110,6 +110,35 @@ async function check(name, mobile) {
     assert.equal(await page.evaluate(() => window.__slg.game.dialog), null);
     await run(13_300 - elapsed);
     await both('amber', [255, 225, 127]);
+    // Isolated reproduction of the endpoint deadlock (fixture positioning only).
+    // Once positioned, pass the NPC exclusively through normal key/touch input.
+    const endpoint = await page.evaluate(() => {
+      const w = window.__slg.game.ambientLife.walkers[0];
+      return w.route.end * 16 + 8;
+    });
+    for (let i = 0; i < 250; i++) {
+      if (await page.evaluate(end => Math.abs(window.__slg.game.ambientLife.walkers[0].x - end) < 0.01, endpoint)) break;
+      await run(100);
+    }
+    assert.ok(await page.evaluate(end => Math.abs(window.__slg.game.ambientLife.walkers[0].x - end) < 0.01, endpoint));
+    await page.evaluate(end => {
+      const game = window.__slg.game;
+      game.player = { areaId: 'town-main', x: end - 10, y: 604.86666666667, facing: 'right' };
+    }, endpoint);
+    await run(32);
+    await shot('pedestrian-endpoint-before');
+    for (let i = 0; i < 20 && (await player()).x < endpoint + 2; i++) {
+      await move('right', 'ArrowRight', 150);
+      const safe = await page.evaluate(() => {
+        const g = window.__slg.game, p = g.player;
+        return p.y - 8 >= 37 * 16 - 1e-8 && p.y <= 38 * 16 + 1e-8 &&
+          !g.ambientLife.blocksPlayer(p, p);
+      });
+      assert.equal(safe, true, 'Sidewalk pass remains collision-free without stepping into the road');
+    }
+    assert.ok((await player()).x >= endpoint + 2, 'Pass the pedestrian at the endpoint');
+    await shot('pedestrian-endpoint-after');
+    console.log(`PASS ${name}: endpoint pedestrian pass with real input, no overlap or road detour`);
     assert.deepEqual(errors, []);
     console.log(`PASS ${name}: real movement, both cars hold on red, drivers visible, green departure, amber, uninterrupted crossing`);
   } finally {

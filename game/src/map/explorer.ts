@@ -75,7 +75,7 @@ export class MapExplorer {
   private edgeContact: string | null = null;
   /** Returns false for a door the story has not opened yet; the player stops in front of it. */
   portalGuard?: (portal: PortalDef) => boolean;
-  /** Dynamic actors block the intended step before static corner correction. */
+  /** Dynamic actors participate in collision and safe corner correction. */
   dynamicBlocked?: (from: PlayerPosition, to: { x: number; y: number }) => boolean;
   private escape: { crossingId: string; points: { x: number; y: number }[] } | null = null;
   private retreatedThisFrame = false;
@@ -192,7 +192,7 @@ export class MapExplorer {
     const { dx, dy } = DIR[dir];
     const nx = this.player.x + dx * step;
     const ny = this.player.y + dy * step;
-    if (this.dynamicBlocked?.(this.player, { x: nx, y: ny })) return null;
+    const pedestrianBlocked = this.dynamicBlocked?.(this.player, { x: nx, y: ny }) ?? false;
     const canMove = (x: number, y: number): boolean => {
       if (this.dynamicBlocked?.(this.player, { x, y })) return false;
       if (!canStand(this.area, x, y)) return false;
@@ -212,7 +212,15 @@ export class MapExplorer {
     for (const sign of [-1, 1]) {
       for (let offset = 1; offset <= 5; offset++) {
         const cx = this.player.x + (dy ? sign * offset : 0);
-        const cy = this.player.y + (dx ? sign * offset : 0);
+        let cy = this.player.y + (dx ? sign * offset : 0);
+        // A lateral correction around a moving pedestrian must stay on the sidewalk
+        // rather than steer the player into traffic. Static corner correction is unchanged.
+        if (pedestrianBlocked && dx) {
+          const row = pxToTile(this.player.y - 4);
+          if (this.area.ground[row * this.area.width + pxToTile(cx)] !== T.SIDEWALK) break;
+          // Fractional frame steps rarely land exactly on the sidewalk edge.
+          cy = Math.max(row * TILE + HITBOX.h, Math.min((row + 1) * TILE, cy));
+        }
         if (!canMove(cx, cy)) break;
         if (canMove(cx + dx * step, cy + dy * step)) return { x: cx + dx * step, y: cy + dy * step };
       }

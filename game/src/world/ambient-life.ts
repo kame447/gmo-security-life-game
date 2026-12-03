@@ -96,7 +96,7 @@ function signalAt(seconds: number): SignalPhase {
 
 export interface Walker {
   readonly route: WalkRoute;
-  readonly y: number;
+  y: number;
   x: number;
   direction: 1 | -1;
   frame: 0 | 1 | 2;
@@ -229,17 +229,34 @@ export class AmbientLife {
       for (const walker of this.walkers) {
         const currentTime = this.walkClocks.get(walker) ?? 0;
         const direction = this.walkDirections.get(walker) ?? 1;
-        const currentOverlap = walkerOverlap(player, walker);
+        const homeY = (walker.route.row + 1) * TILE - 2;
+        // Two eight-pixel feet hitboxes can pass in a sixteen-pixel sidewalk.
+        // Shift within the validated sidewalk instead of entering the road.
+        const upper = walker.route.row * TILE + 8;
+        const lower = (walker.route.row + 1) * TILE;
+        const targetY = Math.abs(player.y - upper) >= Math.abs(player.y - lower) ? upper : lower;
+        const near = Math.abs(player.x - walker.x) < (walker.route.dog ? 40 : 24) &&
+          Math.abs(player.y - homeY) < 16;
+        const shift = (target: number) => {
+          const y = walker.y + Math.sign(target - walker.y) *
+            Math.min(Math.abs(target - walker.y), walker.route.speed / STEPS_PER_SECOND);
+          if (walkerOverlap(player, { ...walker, y }) <= walkerOverlap(player, walker) + 1e-8) walker.y = y;
+        };
+        if (walker.y !== homeY) shift(near ? targetY : homeY);
         const candidate = (sign: 1 | -1) => {
           const time = currentTime + sign / STEPS_PER_SECOND;
           const next = { ...walker };
           walkAt(next, time);
           if (sign === -1) next.direction = next.direction === 1 ? -1 : 1;
           const overlap = walkerOverlap(player, next);
-          return { time, next, allowed: overlap <= 1e-8 || overlap < currentOverlap - 1e-8 };
+          return { time, next, allowed: overlap <= 1e-8 || overlap < walkerOverlap(player, walker) - 1e-8 };
         };
         let chosen = candidate(direction);
         let sign = direction;
+        if (!chosen.allowed) {
+          shift(targetY);
+          chosen = candidate(direction);
+        }
         if (!chosen.allowed) {
           // A blocked NPC must not wait forever for a player who is also blocked.
           // Turn around along the same validated sidewalk; never teleport or overlap.

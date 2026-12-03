@@ -252,7 +252,7 @@ export class AmbientTraffic {
     for (const walker of life.walkers) {
       const art = this.walkArt.get(walker)!;
       const sprite = (walker.direction === 1 ? art.right : art.left)[walker.frame];
-      this.stamp(sprite.canvas, Math.round(walker.x) + sprite.ox, walker.y + sprite.oy, walker.y);
+      this.stamp(sprite.canvas, Math.round(walker.x) + sprite.ox, Math.round(walker.y) + sprite.oy, walker.y);
     }
     c.restore();
   }

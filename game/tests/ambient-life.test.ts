@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TILE } from '../src/core/coords';
-import { canStand, HITBOX } from '../src/map/explorer';
+import { canStand, HITBOX, MapExplorer } from '../src/map/explorer';
 import { buildWorld } from '../src/world';
 import {
   AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, ROAD_SCENE, WALK_ROUTES, carOpacity,
@@ -163,6 +163,26 @@ describe('ambient life in the residential avenue', () => {
     }
     expect((walker.x - initial) * direction).toBeLessThan(-8);
     expect(life.blocksPlayer(player, playerStep)).toBe(false);
+  });
+
+  it('passes a pedestrian pinned at the end of a one-tile sidewalk without stepping into traffic', () => {
+    const life = new AmbientLife(town);
+    const walker = life.walkers[0];
+    const end = walker.route.end * TILE + TILE / 2;
+    for (let tick = 0; tick < 1200 && walker.x < end - 1e-8; tick++) life.advanceBy(1 / 60, away);
+    expect(walker.x).toBeCloseTo(end);
+    const explorer = new MapExplorer(world, { areaId: 'town-main', x: end - 10, y: walker.y - 1.1333333333, facing: 'right' }, () => {});
+    explorer.dynamicBlocked = (from, to) => life.blocksPlayer(from, to);
+    for (let tick = 0; tick < 300 && explorer.player.x < end + 2; tick++) {
+      life.advanceBy(1 / 60, explorer.player);
+      explorer.update(1 / 60, { dir: 'right', run: false });
+      expect(life.blocksPlayer(explorer.player, explorer.player)).toBe(false);
+      expect(explorer.player.y - HITBOX.h).toBeGreaterThanOrEqual(walker.route.row * TILE - 1e-8);
+      expect(explorer.player.y).toBeLessThanOrEqual((walker.route.row + 1) * TILE + 1e-8);
+      expect(walker.y - HITBOX.h).toBeGreaterThanOrEqual(walker.route.row * TILE - 1e-8);
+      expect(walker.y).toBeLessThanOrEqual((walker.route.row + 1) * TILE + 1e-8);
+    }
+    expect(explorer.player.x).toBeGreaterThanOrEqual(end + 2);
   });
 
   it('gives the same positions at different frame rates and avoids catch-up after a suspended tab', () => {
