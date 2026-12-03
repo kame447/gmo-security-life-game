@@ -1,0 +1,31 @@
+name: Browser E2E Selection Preview
+
+on:
+  pull_request:
+    paths:
+      - 'game/**'
+      - '.github/workflows/e2e.yml'
+      - '.github/workflows/e2e-selection-shadow.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-selection-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test selection and fallback rules
+        run: node --test game/scripts/ci/browser-test-plan.test.mjs
+      - name: Publish selection preview
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node game/scripts/ci/browser-test-plan.mjs

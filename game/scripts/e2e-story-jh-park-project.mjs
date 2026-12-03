@@ -133,8 +133,22 @@ try {
       // the interaction immediately; move only, without writing story state.
       await talk(...target);
       assert.equal(await pending(), event);
-      await capture('high-school-choice');
       const option = route === 'map' ? 'landmarks' : 'pair';
+      const alternate = route === 'map' ? 'walkable' : 'setup';
+      const preview = panel.locator('[data-park-preview="' + option + '-1"]');
+      await select(preview);
+      assert.equal(await preview.getAttribute('aria-pressed'), 'true');
+      assert.match(await panel.locator('.park-followup-detail').first().innerText(), route === 'map' ? /交差点/ : /先輩/);
+      await select(panel.locator('[data-park-preview="' + alternate + '-1"]'));
+      assert.match(await panel.locator('.park-followup-detail').last().innerText(), route === 'map' ? /休める/ : /道具/);
+      assert.equal(await page.evaluate(id => window.__slgStory.lifeEvents.state.experienced(id), event), false);
+      await capture('high-school-plan');
+      // Deferring after comparing both plans must not record an outcome.
+      await choose('later');
+      assert.equal(await page.evaluate(id => window.__slgStory.lifeEvents.state.experienced(id), event), false);
+      await talk(...target);
+      assert.equal(await pending(), event);
+      await capture('high-school-choice');
       await choose(option); await awaitChoice(event, option);
       assert.equal(await page.evaluate(id => window.__slgStory.lifeEvents.state.experienced(id), route === 'map' ? guideId : mapId), false);
       await open(); await read();

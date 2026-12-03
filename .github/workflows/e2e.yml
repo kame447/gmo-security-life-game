@@ -11,24 +11,30 @@ on:
       - 'game/**'
       - '.github/workflows/e2e.yml'
 
+# A new commit supersedes only the same PR, never another PR or a main push.
+concurrency:
+  group: browser-e2e-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
   browser-scenarios:
-    name: browser-e2e (${{ matrix.group }})
+    name: browser-e2e (${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        group: [world-editor, rail-route, rail-other, gameplay]
+        shard: [1, 2, 3, 4, 5]
     defaults:
       run:
         working-directory: game
         shell: bash
     env:
-      SLG_E2E_GROUP: ${{ matrix.group }}
+      SLG_E2E_SHARD: ${{ strategy.job-index }}
+      SLG_E2E_SHARD_COUNT: ${{ strategy.job-total }}
       SLG_URL: http://127.0.0.1:5173
       # e2e-editor.mjs starts its own isolated server; do not reuse 5173.
       SLG_EDITOR_PORT: 5186
@@ -70,44 +76,38 @@ jobs:
             exit 1
           fi
 
-          shopt -s nullglob
-          scripts=(scripts/e2e.mjs scripts/e2e-*.mjs)
-          selected=()
-          for script in "${scripts[@]}"; do
-            case "$script" in
-              scripts/e2e-world-editor*.mjs) script_group=world-editor ;;
-              scripts/e2e-rail-structure.mjs) script_group=rail-route ;;
-              scripts/e2e-crossing-gates.mjs|scripts/e2e-train-travel.mjs|scripts/e2e-town-train.mjs|scripts/e2e-station-main-integration.mjs) script_group=rail-other ;;
-              *) script_group=gameplay ;;
-            esac
-            if [[ "$script_group" == "$SLG_E2E_GROUP" ]]; then
-              selected+=("$script")
-            fi
-          done
+          # Materialize the plan before reading it so a planner failure cannot be masked.
+          node scripts/ci/e2e-shards.mjs "$SLG_E2E_SHARD" "$SLG_E2E_SHARD_COUNT" > "$output_dir/selected.txt"
+          mapfile -t selected < "$output_dir/selected.txt"
           if (( ${#selected[@]} == 0 )); then
-            echo "No browser scenarios selected for $SLG_E2E_GROUP" >&2
+            echo 'No browser scenarios selected' >&2
             exit 1
           fi
-          echo "Running ${#selected[@]} scenarios in $SLG_E2E_GROUP"
+          echo "Running ${#selected[@]} scenarios in shard $SLG_E2E_SHARD"
+          printf 'scenario\tseconds\tresult\n' > "$output_dir/timings.tsv"
           failed=0
           for script in "${selected[@]}"; do
             name="${script##*/}"
             name="${name%.mjs}"
             mkdir -p "$output_dir/$name"
             echo "Running $script"
+            started=$SECONDS
             if SLG_SHOTS="$output_dir/$name" node "$script" 2>&1 | tee "$output_dir/$name.log"; then
               echo "PASS $script"
+              result=pass
             else
               echo "FAIL $script"
               failed=1
+              result=fail
             fi
+            printf '%s\t%s\t%s\n' "$script" "$((SECONDS - started))" "$result" >> "$output_dir/timings.tsv"
           done
           exit "$failed"
       - name: Upload logs and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-e2e-${{ matrix.group }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: browser-e2e-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/slg-e2e
           if-no-files-found: warn
           retention-days: 7
@@ -117,7 +117,7 @@ jobs:
     needs: browser-scenarios
     runs-on: ubuntu-latest
     steps:
-      - name: Require every scenario group to succeed
+      - name: Require every scenario shard to succeed
         env:
           SCENARIOS_RESULT: ${{ needs.browser-scenarios.result }}
         run: test "$SCENARIOS_RESULT" = success
