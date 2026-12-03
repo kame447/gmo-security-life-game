@@ -1,4 +1,5 @@
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { selectRailViewports } from './lib/rail-structure-viewports.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -9,7 +10,7 @@ assert.ok(['http:', 'https:'].includes(target.protocol) && ['localhost', '127.0.
 assert.equal(target.search, '', 'Rail checks use the normal game without review fixtures');
 const output = process.env.SLG_SHOTS;
 if (output) { assert.ok(path.isAbsolute(output), 'SLG_SHOTS must be absolute'); await mkdir(output, { recursive: true }); }
-const sizes = [['desktop', 1280, 800, false], ['portrait', 390, 844, true], ['landscape', 844, 390, true]];
+const sizes = selectRailViewports(process.argv.slice(2));
 const report = { checks: [], screenshots: [], errors: [], blocked: [], downloads: [] };
 const browser = await chromium.launch({ headless: true, args: ['--disable-background-networking', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const state = page => page.evaluate(() => ({ ...window.__slg.game.player }));
