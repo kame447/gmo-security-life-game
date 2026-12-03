@@ -130,11 +130,11 @@ export class AmbientTraffic {
     this.c = canvas.getContext('2d')!;
   }
 
-  private load(area: AreaRuntime): void {
+  private load(area: AreaRuntime, life: AmbientLife): void {
     this.area = area;
     this.foreground.length = 0;
     this.walkArt.clear();
-    this.life = new AmbientLife(area);
+    this.life = life;
     const { cars, walkers } = this.life;
     if (!cars.length && !walkers.length) return;
     if (cars.length && !this.lineArt) {
@@ -208,12 +208,10 @@ export class AmbientTraffic {
     else c.drawImage(image, x, y);
   }
 
-  draw(view: RenderView, timeSec: number, camera: Renderer['stats']): void {
+  draw(view: RenderView, life: AmbientLife, camera: Renderer['stats']): void {
     if (view.area.def.id !== 'town-main' || view.area.def.kind !== 'outdoor') return;
-    if (this.area !== view.area) this.load(view.area);
-    const life = this.life!;
+    if (this.area !== view.area || this.life !== life) this.load(view.area, life);
     if (!life.cars.length && !life.walkers.length) return;
-    life.advance(timeSec, view.player);
     if (camera.fading) return;
 
     this.left = camera.camX; this.top = camera.camY;
@@ -254,7 +252,7 @@ export class AmbientTraffic {
     for (const walker of life.walkers) {
       const art = this.walkArt.get(walker)!;
       const sprite = (walker.direction === 1 ? art.right : art.left)[walker.frame];
-      this.stamp(sprite.canvas, Math.round(walker.x) + sprite.ox, walker.y + sprite.oy, walker.y);
+      this.stamp(sprite.canvas, Math.round(walker.x) + sprite.ox, Math.round(walker.y) + sprite.oy, walker.y);
     }
     c.restore();
   }
