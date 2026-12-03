@@ -159,6 +159,7 @@ const loop = startLoop({
   },
   draw: now => {
     const seconds = now / 1000;
+    renderer.lifeStage = story?.stage.id;
     renderer.draw(game, seconds);
     ambientTraffic.draw(game, seconds, renderer.stats);
   },

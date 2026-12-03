@@ -4,13 +4,12 @@ terraform {
 
   required_providers {
     aws = {
-      source = "hashicorp/aws"
-      # aws_cloudfront_vpc_origin が使える 5.82 以降
+      source  = "hashicorp/aws"
       version = ">= 5.82, < 7.0"
     }
-    http = {
-      source  = "hashicorp/http"
-      version = ">= 3.4, < 4.0"
+    archive = {
+      source  = "hashicorp/archive"
+      version = ">= 2.4, < 3.0"
     }
   }
 

@@ -88,7 +88,9 @@ export class Smartphone {
       for (const selected of this.device.querySelectorAll('button.is-selected')) selected.classList.remove('is-selected');
       target.classList.add('is-selected');
     });
-    this.model.onChange(() => this.sync());
+    // 持っていない間は、押せないボタンを見せないよう右上のメニューから外す。
+    this.button.hidden = !this.model.isOwned;
+    this.model.onChange(() => { this.button.hidden = !this.model.isOwned; this.sync(); });
   }
 
   get isOpen(): boolean { return this.model.isOpen; }
