@@ -87,11 +87,12 @@ try {
       const touchPosition = await position(page), touchBefore = await assets(page);
       await openClerk(page, true);
       assert.equal(await phase(page), 'catalog', 'A opens only the list, including its trailing click');
+      assert.equal(await page.locator('#shop-touch-help').innerText(), '商品をタップして選ぶ');
       await page.locator('.shop-product').nth(1).tap(); await assertFits(page);
-      assert.equal(await phase(page), 'catalog', 'A separate product tap only selects it');
+      assert.equal(await phase(page), 'confirm', 'One deliberate tap on an unselected product opens confirmation');
+      assert.equal(await page.locator('#shop-item-name').innerText(), 'ノート');
+      assert.equal(await page.locator('#shop-touch-help').isVisible(), false);
       assert.deepEqual(await assets(page), touchBefore);
-      await page.locator('.shop-product').nth(1).tap();
-      assert.equal(await phase(page), 'confirm', 'Only a second tap on the cursor row opens confirmation');
       await page.locator('#shop-more').tap(); await assertFits(page);
       await page.locator('#shop-back').tap(); assert.deepEqual(await assets(page), touchBefore);
       await page.locator('.shop-product').nth(1).tap(); await page.locator('#shop-confirm').tap();
