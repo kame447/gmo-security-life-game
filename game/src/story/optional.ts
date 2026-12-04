@@ -27,7 +27,7 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
       choice('ask', '分からなかったところを先生に聞く', '自分の言葉で質問すると、どこで迷っていたか分かった。', '中学の放課後、先生に質問する習慣ができた。', { growth: 1 }),
       choice('review', 'まずノートを見返し、疑問をまとめる', '疑問を一つずつ書き出すと、次に調べたいことが見えてきた。', '中学で、ノートに疑問を整理する方法を覚えた。', { growth: 1 }),
     ]),
-  optional(['junior-high'], 'school-classroom-interior', 'school.classmate', 'story.optional.jh.lunch', '友達との昼休み', 'クラスの友達',
+  optional(['junior-high'], 'school-classroom-interior', 'school.classmate', 'story.optional.jh.lunch', '友達との昼休み', 'アオイ',
     '昼休み、一緒に過ごさない？ 最近はまっていることを聞かせてよ。', '何を話そう？', [
       choice('listen', '友達の好きなことを聞く', '知らなかった趣味の話で盛り上がった。明日も話す約束をした。', '中学の昼休みに、友達の好きなことを知った。', { ties: 1 }),
       choice('share', '自分の好きなことを紹介する', '少し緊張したけれど、同じものが好きだと分かってうれしくなった。', '中学で自分の趣味を話し、気の合う友達ができた。', { ties: 1 }),
