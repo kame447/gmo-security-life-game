@@ -8,3 +8,8 @@
 .phone-pin-card button:focus-visible { outline: 2px solid #ffd184; outline-offset: 2px; }
 .phone-pin-card button:disabled { opacity: .55; cursor: default; }
 .phone-pin-card [data-pin-submit] { background: #deedff; color: #142c46; font-weight: 700; }
+.phone-pin-sample { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+.phone-pin-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.phone-pin-options [data-pin-digit] { font-size: 18px; min-height: 36px; }
+.phone-pin-options [data-pin-digit="0"] { grid-column: 2; }
+.phone-pin-options [data-pin-erase] { grid-column: 3; }

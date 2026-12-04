@@ -1,51 +1,62 @@
 import type { PhoneModel } from '../phone/model';
-import { PIN_PREFIXES, PIN_SUFFIXES } from '../phone/screen-pin';
+import { pinDisplay, type ScreenPinId } from '../phone/screen-pin';
 import './phone-screen-pin.css';
+
+const practiceIds: ScreenPinId[] = Array.from({ length: 9 }, (_, i): ScreenPinId => `pin-${Math.floor(i / 3)}-${i % 3}`);
 
 export function renderPhoneScreenPin(model: PhoneModel, mode: 'setup' | 'unlock', onDone: () => void): HTMLElement {
   const root = document.createElement('section'); root.className = 'phone-pin-card'; root.dataset.phonePin = mode;
   const text = (tag: 'h3' | 'p', value: string) => { const node = document.createElement(tag); node.textContent = value; return node; };
   const button = (value: string) => { const node = document.createElement('button'); node.type = 'button'; node.textContent = value; return node; };
   const setup = mode === 'setup';
-  const status = text('p', '前半と後半を一つずつ選んでください。'); status.setAttribute('role', 'status');
-  const preview = text('p', '– – – –'); preview.className = 'phone-pin-preview';
+  let practiceIndex = 0;
+  let entry = '';
+  const status = text('p', '4桁の数字を押してください。'); status.setAttribute('role', 'status');
+  const preview = text('p', '○ ○ ○ ○'); preview.className = 'phone-pin-preview'; preview.setAttribute('aria-label', '0桁入力済み');
   const submit = button(setup ? '設定する' : 'ロックを解除'); submit.dataset.pinSubmit = ''; submit.disabled = true;
-  const selected = [-1, -1];
-  function update() {
-    preview.textContent = selected.map((index, part) => index < 0 ? '– –' : setup ? (part ? PIN_SUFFIXES : PIN_PREFIXES)[index] : '● ●').join(' ');
-    submit.disabled = selected.includes(-1);
-    status.textContent = submit.disabled ? '前半と後半を一つずつ選んでください。' : setup ? 'この番号で設定できます。' : '解除できます。';
+  const sample = text('p', pinDisplay(practiceIds[practiceIndex])); sample.className = 'phone-pin-sample'; sample.dataset.pinSample = '';
+  function update(message = '4桁の数字を押してください。') {
+    preview.textContent = Array.from({ length: 4 }, (_, i) => i < entry.length ? '●' : '○').join(' ');
+    preview.setAttribute('aria-label', `${entry.length}桁入力済み`);
+    submit.disabled = entry.length !== 4;
+    status.textContent = message;
   }
-  root.append(text('h3', setup ? '画面ロックの設定' : '画面ロック'),
-    text('p', setup ? 'ゲーム内の暗証番号を作ります。実際の暗証番号は使いません。' : '設定したゲーム内の暗証番号を選んでください。'), preview);
-  for (const [part, values] of [PIN_PREFIXES, PIN_SUFFIXES].entries()) {
-    const group = document.createElement('div'); group.className = 'phone-pin-options'; group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', part ? '後半2桁' : '前半2桁');
-    root.append(text('p', part ? '後半2桁' : '前半2桁'));
-    const choices = values.map((value, index) => {
-      const choice = button(value); choice.dataset.pinPart = String(part); choice.dataset.pinIndex = String(index);
-      choice.setAttribute('aria-pressed', 'false');
-      choice.addEventListener('click', () => {
-        selected[part] = index;
-        for (const item of choices) item.setAttribute('aria-pressed', String(item === choice));
-        update();
-      }); group.append(choice); return choice;
+  root.append(text('h3', setup ? 'スマホの暗証番号を決めよう' : '画面ロック'),
+    text('p', setup ? 'ほかの人が勝手にスマホを開かないように、4桁の番号を設定します。' : 'スマホを開くために、設定した4桁の番号を入力してください。'));
+  if (setup) {
+    const next = button('別の練習用番号にする'); next.dataset.pinNext = '';
+    next.addEventListener('click', () => {
+      practiceIndex = (practiceIndex + 1) % practiceIds.length;
+      sample.textContent = pinDisplay(practiceIds[practiceIndex]);
+      entry = ''; update();
     });
-    root.append(group);
+    root.append(text('p', 'ゲーム用の番号を下の数字キーで入力してください。本物の暗証番号は使わないでください。'), sample, next);
   }
+  root.append(preview);
+  const keypad = document.createElement('div'); keypad.className = 'phone-pin-options'; keypad.setAttribute('role', 'group'); keypad.setAttribute('aria-label', '数字キー');
+  for (const digit of '1234567890') {
+    const key = button(digit); key.dataset.pinDigit = digit;
+    key.addEventListener('click', () => { if (entry.length < 4) { entry += digit; update(); } });
+    keypad.append(key);
+  }
+  const erase = button('1桁消す'); erase.dataset.pinErase = '';
+  erase.addEventListener('click', () => { entry = entry.slice(0, -1); update(); });
+  keypad.append(erase);
   submit.addEventListener('click', () => {
-    const id = `pin-${selected[0]}-${selected[1]}`;
-    if (setup ? model.configureScreenPin(id) : model.unlockScreen(id)) onDone();
-    else status.textContent = '番号が違います。もう一度選んでください。';
+    if (entry.length !== 4) return;
+    const id = practiceIds.find(candidate => pinDisplay(candidate) === entry);
+    entry = '';
+    if (id && (setup ? id === practiceIds[practiceIndex] && model.configureScreenPin(id) : model.unlockScreen(id))) onDone();
+    else update(setup ? '表示されたゲーム用の番号と違います。もう一度入力してください。' : '番号が違います。もう一度入力してください。');
   });
-  root.append(status, submit);
+  root.append(keypad, status, submit);
   if (setup && model.screenPinStatus === 'setup') {
     const later = button('あとで設定する'); later.dataset.pinLater = '';
     later.addEventListener('click', () => { model.deferScreenPin(); onDone(); }); root.append(later);
   }
   if (!setup) {
     const hint = button('ゲーム内の番号を確認'); hint.dataset.pinReminder = '';
-    hint.addEventListener('click', () => { status.textContent = `練習用の番号：${model.screenPinReminder() ?? '未設定'}。もう一度選んでください。`; }); root.append(hint);
+    hint.addEventListener('click', () => { entry = ''; update(`練習用の番号：${model.screenPinReminder() ?? '未設定'}。もう一度入力してください。`); }); root.append(hint);
   }
   return root;
 }

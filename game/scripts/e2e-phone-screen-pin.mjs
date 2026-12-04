@@ -15,11 +15,10 @@ try {
     const shot = async name => { if (shots) await page.screenshot({path: `${shots}/${mobile ? 'mobile' : 'desktop'}-${name}.png`}); };
     page.on('pageerror', error => errors.push(error.message));
     const press = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
-    const pin = async (a, b) => {
-      await press(`[data-pin-part="0"][data-pin-index="${a}"]`);
-      await press(`[data-pin-part="1"][data-pin-index="${b}"]`);
-      await press('[data-pin-submit]');
+    const enter = async digits => {
+      for (const digit of digits) await press(`[data-pin-digit="${digit}"]`);
     };
+    const pin = async digits => { await enter(digits); await press('[data-pin-submit]'); };
     const open = async () => {
       await page.waitForFunction(() => !!window.__slg?.game);
       await press('#btn-phone');
@@ -31,14 +30,23 @@ try {
     await page.locator('[data-phone-pin="setup"]').waitFor();
     assert.equal(await page.locator('[data-pin-submit]').isDisabled(), true);
     await shot('setup');
-    await pin(1, 2);
+    assert.equal(await page.locator('[data-pin-sample]').innerText(), '2715');
+    for (let i = 0; i < 5; i++) await press('[data-pin-next]');
+    assert.equal(await page.locator('[data-pin-sample]').innerText(), '4662');
+    await pin('2715');
+    assert.match(await page.locator('[data-phone-pin] [role="status"]').innerText(), /違います/);
+    await enter('4661');
+    await press('[data-pin-erase]');
+    await enter('2');
+    await shot('confirmation');
+    await press('[data-pin-submit]');
     await press('[data-pin-lock]');
     await page.locator('[data-phone-pin="unlock"]').waitFor();
     assert.equal(await page.locator('[data-app="web"]').count(), 0);
-    await pin(0, 0);
+    await pin('2715');
     assert.match(await page.locator('[data-phone-pin] [role="status"]').innerText(), /番号が違います/);
     await shot('locked');
-    await pin(1, 2);
+    await pin('4662');
     await press('[data-app="messages"]');
     await press('#phone-close');
     await open();
@@ -49,7 +57,7 @@ try {
     await page.locator('[data-phone-pin="unlock"]').waitFor();
     await press('[data-pin-reminder]');
     assert.match(await page.locator('[data-phone-pin] [role="status"]').innerText(), /4662/);
-    await pin(1, 2);
+    await pin('4662');
     await press('[data-app="web"]');
     await page.locator('.phone-web-input').waitFor();
     await shot('web');
