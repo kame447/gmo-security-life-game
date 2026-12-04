@@ -8,7 +8,7 @@ import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { STORY_EVENTS } from '../src/story/events';
 
-const phone = (owned = true, saved?: unknown) => new PhoneModel(PHONE_CONTENT, { initialOwned: owned, saved, epochClock: () => 1000 });
+const phone = (owned = true, saved?: unknown) => new PhoneModel(PHONE_CONTENT, { initialOwned: owned, saved, clock: () => 0, epochClock: () => 1000 });
 const names = (p: PhoneModel) => p.chatThreads.map(t => t.contact.name);
 const event = (eventKey: string, areaId: string) => ({ type: 'interact' as const, areaId, interactionId: eventKey, eventKey });
 function attach(story: StoryDirector, device: PhoneModel) {
@@ -67,6 +67,20 @@ describe('contact exchange in the story', () => {
     expect(device.socialFeed.some(post=>post.authorId==='aoi')).toBe(true);
     expect(life.pending?.event.id).toBe('story.optional.jh.lunch');
     expect(phone(true,device.save()).chatMessages('aoi')).toEqual(device.chatMessages('aoi'));
+  });
+
+  it('preserves an unowned legacy chat until acquisition, then migrates without losing used history', () => {
+    const legacy = new ChatModel(CHAT_PROTOTYPE);
+    legacy.sendMessage('friend', '残しておく会話', 100);
+    const saved = { ...phone(false).save(), chat: legacy.save() };
+    const device = phone(false, saved);
+    expect(device.save().chat).toEqual(saved.chat);
+    device.setOwned(true);
+    expect(device.chatMessages('friend')).toEqual(legacy.messages('friend'));
+    expect(names(device)).toContain('お父さん');
+    expect(names(device)).toContain('お母さん');
+    expect(names(device)).not.toContain('知り合い');
+    expect(phone(true, device.save()).save().chat).toEqual(device.save().chat);
   });
 
   it('migrates only the untouched review contacts and preserves used conversations', () => {

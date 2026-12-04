@@ -36,7 +36,7 @@ export class PhoneModel {
   private readonly listeners = new Set<() => void>();
   private data: PhoneContent;
   private readonly usage: PhoneDataBudget;
-  private readonly chatModel: ChatModel;
+  private chatModel: ChatModel;
   private chatThread: string | null = null;
   private chatLastTick: number | null = null;
   private chatWasActive = false;
@@ -66,13 +66,9 @@ export class PhoneModel {
     this.epochClock = opts.epochClock ?? (() => Date.now());
     this.webModel = new WebModel({ pages: [...WEB_PROTOTYPE.pages, ...(opts.webPages ?? [])] });
     this.usage = new PhoneDataBudget(config, saved.dataBudget, this.epochClock());
-    this.chatModel = new ChatModel(CHAT_LIFE_CONTENT, migrateLifeChat(saved.chat));
-    // Existing saves can predate the father contact. Add it without replacing any history.
-    for (const contact of CHAT_LIFE_CONTENT.contacts.slice(0, 2)) {
-      const template = CHAT_LIFE_CONTENT.threads.find(thread => thread.contactId === contact.id)!;
-      if (!this.chatModel.listThreads().some(thread => thread.contact.id === contact.id))
-        this.chatModel.ensureThread(template.id, contact);
-    }
+    this.chatModel = new ChatModel(CHAT_LIFE_CONTENT, this.owned ? migrateLifeChat(saved.chat) : saved.chat);
+    // An unowned phone may hold an opaque legacy chat payload. Do not migrate or add contacts until acquisition.
+    if (this.owned) this.ensureParentContacts();
     this.includeChatInSave = saved.chat !== undefined;
     this.chatModel.onChange(() => this.onChatChange());
     this.mailModel = new MailModel(MAIL_PROTOTYPE, saved.mail);
@@ -262,10 +258,24 @@ export class PhoneModel {
     this.changed();
   }
 
+  private ensureParentContacts(): void {
+    for (const contact of CHAT_LIFE_CONTENT.contacts.slice(0, 2)) {
+      const template = CHAT_LIFE_CONTENT.threads.find(thread => thread.contactId === contact.id)!;
+      if (!this.chatModel.listThreads().some(thread => thread.contact.id === contact.id))
+        this.chatModel.ensureThread(template.id, contact);
+    }
+  }
+
   /** Future progression can award or revoke ownership without changing the UI. */
   setOwned(owned: boolean, offerScreenPin = false): void {
     if (typeof owned !== 'boolean' || this.owned === owned) return;
     this.owned = owned;
+    if (owned) {
+      // Apply the same migration on acquisition as on loading an owned device.
+      this.chatModel = new ChatModel(CHAT_LIFE_CONTENT, migrateLifeChat(this.chatModel.save()));
+      this.chatModel.onChange(() => this.onChatChange());
+      this.ensureParentContacts();
+    }
     if (owned && offerScreenPin && !this.screenPin) this.screenPin = 'setup';
     if (!owned) { this.opened = false; this.app = null; this.history = []; this.chatThread = null; this.mailOpen = null; this.webModel.reset(); this.webReturn = null; }
     this.syncUsage();
