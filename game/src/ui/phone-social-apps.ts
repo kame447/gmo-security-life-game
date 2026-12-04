@@ -1,5 +1,5 @@
 import type { PhoneModel } from '../phone/model';
-import { FEED, STORY_FEED, SOCIAL_TOPICS, OpponentPuzzle, type Audience, type StoreAppId, type TopicId } from '../phone/installed-apps';
+import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, type Audience, type StoreAppId, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
 import './phone-social-apps.css';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => {
@@ -75,7 +75,7 @@ export function renderAppStore(model: PhoneModel): HTMLElement {
   for (const app of catalog) {
     const row = el('article', 'store-card');
     const details = el('div', 'store-details');
-    details.append(el('h2', '', app.label), el('p', 'social-muted', app.id === 'picdays' ? '写真・日常の投稿を楽しむSNS' : 'NPCと対戦するカードゲーム'));
+    details.append(el('h2', '', app.label), el('p', 'social-muted', app.id === 'picdays' ? '写真・日常の投稿を楽しむSNS' : '友達やほかのプレイヤーと対戦'));
     const already = installed.includes(app.id as StoreAppId);
     const button = action(already ? '開く' : '入手', () => {
       if (already) model.launch(app.id); else model.installApp(app.id as StoreAppId);
@@ -87,10 +87,11 @@ export function renderAppStore(model: PhoneModel): HTMLElement {
 
 export function renderPicDays(model: PhoneModel): HTMLElement {
   const root=el('section','social-app picdays');root.dataset.socialApp='';
-  let tab:'feed'|'mine'|'following'='feed', composer:'post'|'story'|null=null, limit=12;
+  let selectedFriend:FriendAccount|undefined;
+  let tab:'feed'|'mine'|'following'|'friends'='feed', composer:'post'|'story'|null=null, limit=12;
   let storyIndex=-1, ownStory=false;
   const storyRows=()=>ownStory?model.socialStories.map(story=>({author:'自分',topic:story.topic,seed:story.id,caption:topic(story.topic).caption,time:'あなたのストーリー',audience:model.socialAudience(story.audience)})):
-    STORY_FEED.map(story=>({...story,audience:'public' as Audience}));
+    model.socialStoryFeed.map(story=>({...story,audience:'public' as Audience}));
   const render=()=>{
     root.replaceChildren(); const state=model.installedAppState;
     if(storyIndex>=0){
@@ -108,7 +109,7 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
     }
     const top=el('header','social-heading');
     const post=action('＋',()=>{composer='post';render();},'sns-icon-button');post.setAttribute('aria-label','新しい投稿');
-    const settings=action('⚙',()=>model.launch('settings'),'sns-icon-button');settings.setAttribute('aria-label','設定');
+    const settings=action('⚙',()=>model.navigate('preferences'),'sns-icon-button');settings.setAttribute('aria-label','PicDaysの設定');settings.dataset.appPreferences='picdays';
     top.append(el('h1','picdays-logo','PicDays'),post,settings);root.append(top);
     if(composer){
       const kind=composer;
@@ -128,6 +129,17 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       },'social-primary');send.dataset.socialPublish='';
       form.append(choose,preview,send,action('キャンセル',()=>{composer=null;render();}));root.append(form);return;
     }
+    if(selectedFriend){
+      const friend=selectedFriend;
+      const posts=model.socialFeed.filter(post=>post.authorId===friend.id);
+      const profile=el('section','sns-profile');profile.dataset.friendProfile=friend.id;
+      profile.append(action('‹ 戻る',()=>{selectedFriend=undefined;render();}),el('div','profile-avatar',friend.avatar),el('h2','',friend.name),el('p','social-muted','@'+friend.handle),el('p','',friend.bio),el('p','',posts.length+' 投稿'));
+      const saved=posts.find(post=>state.following.includes(post.id));
+      if(posts.length){const follow=action(saved?'フォロー中':'フォロー',()=>{model.followSocialAuthor(saved?.id??posts[0].id);render();},'social-primary');follow.dataset.friendFollow=friend.id;profile.append(follow);}
+      root.append(profile);
+      for(const post of posts){const item=el('article','social-post');item.append(photo(post.topic,post.seed),el('p','',post.caption));root.append(item);}
+      return;
+    }
     if(tab==='feed'){
       const stories=el('div','sns-stories');stories.dataset.storyStrip='';
       const add=action('＋',()=>{composer='story';render();},'story-add');add.dataset.storyAdd='';
@@ -136,16 +148,26 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
         const mine=el('div','story-item'), circle=action('自',()=>{ownStory=true;storyIndex=0;render();},'story-ring');circle.dataset.ownStory='';
         mine.append(circle,el('span','','自分'));stories.append(mine);
       }
-      STORY_FEED.forEach((story,i)=>{
+      model.socialStoryFeed.forEach((story,i)=>{
         const item=el('div','story-item'),circle=action('',()=>{ownStory=false;storyIndex=i;render();},'story-ring');
         circle.dataset.storyIndex=String(i);circle.setAttribute('aria-label',story.author+'のストーリー');
         circle.append(photo(story.topic,story.seed));item.append(circle,el('span','',story.author));stories.append(item);
       });
       root.append(stories);
     }
-    if(tab==='mine'){
+    if(tab==='friends'){
+      const friends=el('section','sns-friends');friends.dataset.friendAccounts='';
+      friends.append(el('h2','','友達のアカウント'),el('p','social-muted','連絡先にいる友達'));
+      if(!model.friendAccounts.length)friends.append(el('p','social-empty','友達と連絡先を交換すると、ここからアカウントを見つけられます。'));
+      for(const friend of model.friendAccounts){
+        const row=action('',()=>{selectedFriend=friend;render();},'friend-profile-row');row.dataset.friendAccount=friend.id;
+        const info=el('span','friend-info');info.append(el('strong','',friend.name),el('small','social-muted','@'+friend.handle));
+        row.append(el('span','social-avatar',friend.avatar),info,el('span','social-muted','プロフィール ›'));friends.append(row);
+      }
+      root.append(friends);
+    }else if(tab==='mine'){
       const profile=el('section','sns-profile');profile.append(el('div','profile-avatar','自'),el('h2','','自分'),el('p','',state.posts.length+' 投稿　'+state.following.length+' フォロー中'),el('p','social-muted',model.socialPrivacy.privateAccount?'非公開アカウント':'公開アカウント'));
-      if(!model.appHasAccount('picdays'))profile.append(action('アカウントを作成',()=>model.launch('settings')));
+      if(!model.appHasAccount('picdays'))profile.append(action('アカウントを作成',()=>model.navigate('preferences')));
       root.append(profile);
       if(!state.posts.length)root.append(el('p','social-empty','まだ投稿がありません。'));
       for(const post of state.posts){
@@ -153,17 +175,21 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
         item.append(el('div','social-author','自分 · '+audienceLabels[model.socialAudience(post.audience)]),photo(post.topic),el('p','',topic(post.topic).caption),action('削除',()=>{model.deleteSocialPost(post.id);render();},'social-delete'));root.append(item);
       }
     }else{
-      const followed=new Set(FEED.filter(post=>state.following.includes(post.id)).map(post=>post.author));
-      const feed=tab==='following'?FEED.filter(post=>followed.has(post.author)):FEED;
+      const all=model.socialFeed;
+      const followed=new Set(all.filter(post=>state.following.includes(post.id)).map(post=>post.author));
+      const feed=tab==='following'?all.filter(post=>followed.has(post.author)):all;
       if(!feed.length)root.append(el('p','social-empty','気になる投稿の人をフォローしてみよう。'));
       const list=el('div','sns-feed');list.dataset.feedTotal=String(feed.length);
       for(const post of feed.slice(0,limit)){
         const item=el('article','social-post');item.dataset.feedPost=post.id;
         const head=el('header','social-author'),avatar=el('span','social-avatar',post.avatar);
         avatar.style.background=['#e6d7ef','#d6e5ef','#dfe8d0','#f4dfd0'][post.seed%4];
-        const isFollowing=followed.has(post.author), saved=FEED.find(p=>p.author===post.author&&state.following.includes(p.id));
+        const isFollowing=followed.has(post.author), saved=all.find(p=>p.author===post.author&&state.following.includes(p.id));
         const follow=action(isFollowing?'フォロー中':'フォロー',()=>{model.followSocialAuthor(saved?.id??post.id);render();});
-        follow.dataset.socialFollow=post.id;follow.setAttribute('aria-pressed',String(isFollowing));head.append(avatar,el('span','',post.author),follow);
+        follow.dataset.socialFollow=post.id;follow.setAttribute('aria-pressed',String(isFollowing));const friend=model.friendAccounts.find(person=>person.id===post.authorId);
+        const author=friend?action(post.author,()=>{selectedFriend=friend;render();},'sns-author-link'):el('span','',post.author);
+        if(friend)author.dataset.friendAccount=friend.id;
+        head.append(avatar,author,follow);
         item.append(head,photo(post.topic,post.seed));
         const liked=state.likes.includes(post.id),like=action(liked?'♥':'♡',()=>{model.likeSocialPost(post.id);render();},'sns-like');
         like.dataset.socialLike=post.id;like.setAttribute('aria-label','いいね');like.setAttribute('aria-pressed',String(liked));
@@ -174,8 +200,8 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       if(limit<feed.length){const more=action('もっと見る',()=>{limit+=12;render();},'sns-more');more.dataset.feedMore='';root.append(more);}
     }
     const tabs=el('nav','sns-nav');
-    for(const [id,label,symbol] of [['feed','ホーム','⌂'],['following','フォロー中','♡'],['mine','プロフィール','●']] as const){
-      const b=action('',()=>{tab=id;limit=12;render();});b.dataset.socialTab=id;b.setAttribute('aria-pressed',String(tab===id));b.append(el('span','',symbol),el('small','',label));tabs.append(b);
+    for(const [id,label,symbol] of [['feed','ホーム','⌂'],['following','フォロー中','♡'],['friends','友達','♧'],['mine','プロフィール','●']] as const){
+      const b=action('',()=>{tab=id;selectedFriend=undefined;limit=12;render();});b.dataset.socialTab=id;b.setAttribute('aria-pressed',String(tab===id));b.append(el('span','',symbol),el('small','',label));tabs.append(b);
     }
     root.append(tabs);
   };
@@ -185,33 +211,67 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
 const symbols=['★','●','▲','◆','☀','♥'] as const;
 export class ClassPuzzleView {
   private round=new OpponentPuzzle();
+  private opponent?:PuzzleOpponent;
+  private mode:'random'|'friend'='random';
+  private lobby:'main'|'friends'='main';
   private savedRound=false;
   render(model:PhoneModel):HTMLElement{
     const root=el('section','social-app puzzle-app');root.dataset.puzzleApp='';
     let timer:number|undefined;
     const schedule=()=>{
       if(timer!==undefined)window.clearTimeout(timer);
-      if(this.round.turn!=='npc'||this.round.completed)return;
+      if(!this.opponent||this.round.turn!=='npc'||this.round.completed)return;
       const round=this.round;
       timer=window.setTimeout(()=>{
         timer=undefined;
-        if(!root.isConnected||this.round!==round||model.currentApp?.id!=='class-puzzle'||model.appNeedsLogin('class-puzzle'))return;
+        if(!root.isConnected||this.round!==round||!this.opponent||model.currentApp?.id!=='class-puzzle'||model.currentScreen?.id!=='play'||model.appNeedsLogin('class-puzzle'))return;
         const next=round.chooseNpcCard();
         if(next!==undefined){round.flip(next,'npc');draw();}
       },600);
     };
+    const start=(opponent:PuzzleOpponent,mode:'random'|'friend')=>{
+      this.opponent=opponent;this.mode=mode;this.round=new OpponentPuzzle(Math.random,opponent.puzzleMemory);this.savedRound=false;draw();
+    };
     const draw=()=>{
+      const stats=model.installedAppState;
+      root.replaceChildren();
+      const heading=el('header','duel-heading');heading.append(el('h1','','クラスパズル'));
+      const settings=action('⚙',()=>model.navigate('preferences'),'sns-icon-button');settings.setAttribute('aria-label','クラスパズルの設定');settings.dataset.appPreferences='class-puzzle';heading.append(settings);root.append(heading);
+      const opponent=this.opponent;
+      if(!opponent){
+        root.append(el('p','social-muted','同じ絵柄を見つけて、相手より多くのペアを集めよう。'));
+        if(this.lobby==='friends'){
+          root.append(action('‹ 戻る',()=>{this.lobby='main';draw();}),el('h2','','フレンドマッチ'));
+          if(!model.friendAccounts.length)root.append(el('p','social-empty','フレンドがまだいません。友達からの招待や連絡先交換を待とう。'));
+          for(const friend of model.friendAccounts){
+            const row=action('',()=>start(friend,'friend'),'match-friend-row');row.dataset.matchFriend=friend.id;
+            const info=el('span','friend-info');info.append(el('strong','',friend.name),el('small','social-muted','@'+friend.handle));
+            row.append(el('span','social-avatar',friend.avatar),info,el('span','','対戦する ›'));root.append(row);
+          }
+        }else{
+          const random=action('ランダムマッチ',()=>start(RANDOM_OPPONENTS[Math.floor(Math.random()*RANDOM_OPPONENTS.length)],'random'),'match-mode random');
+          random.dataset.matchRandom='';random.append(el('small','','相手を探して対戦'));
+          const friends=action('フレンドマッチ',()=>{this.lobby='friends';draw();},'match-mode friends');
+          friends.dataset.matchFriends='';friends.append(el('small','','友達と対戦'));
+          root.append(random,friends);
+        }
+        const matches=stats.matches??{win:0,lose:0,draw:0};
+        root.append(el('p','social-muted','対戦成績　'+matches.win+'勝 '+matches.lose+'敗 '+matches.draw+'分'));
+        if(!model.appHasAccount('class-puzzle'))root.append(action('アカウントを作成',()=>model.navigate('preferences')));
+        schedule();return;
+      }
       const puzzle=this.round;
       if(puzzle.completed&&!this.savedRound)this.savedRound=model.recordPuzzle(puzzle.moves,puzzle.outcome);
-      const stats=model.installedAppState;
-      root.replaceChildren();root.append(el('h1','','クラスパズル'),el('p','social-muted','同じ絵柄を2枚見つけるともう一度。違ったら相手の番。'));
+      const current=model.installedAppState;
+      root.append(el('p','social-muted',this.mode==='random'?'ランダムマッチ':'フレンドマッチ'));
       const scores=el('div','duel-scores');
-      for(const [side,name,score] of [['player','あなた',puzzle.playerScore],['npc','ハル（NPC）',puzzle.npcScore]] as const){
+      for(const [side,name,score] of [['player','あなた',puzzle.playerScore],['npc',opponent.name,puzzle.npcScore]] as const){
         const card=el('div','duel-score '+side+(puzzle.turn===side&&!puzzle.completed?' active':''));
+        if(side==='npc')card.dataset.opponent=opponent.id;
         card.append(el('span','',name),el('strong','',String(score)),el('small','','組'));scores.append(card);
       }
       root.append(scores);
-      const turn=el('p','duel-turn',puzzle.completed?({win:'あなたの勝ち！',lose:'ハルの勝ち！',draw:'引き分け！'}[puzzle.outcome]):puzzle.turn==='player'?'あなたの番':'ハルが考えています…');
+      const turn=el('p','duel-turn',puzzle.completed?({win:'あなたの勝ち！',lose:opponent.name+'の勝ち！',draw:'引き分け！'}[puzzle.outcome]):puzzle.turn==='player'?'あなたの番':opponent.name+'の番…');
       turn.dataset.puzzleTurn=puzzle.completed?'finished':puzzle.turn;turn.setAttribute('role','status');root.append(turn);
       const board=el('div','puzzle-board');
       puzzle.tiles.forEach((value,i)=>{
@@ -222,10 +282,12 @@ export class ClassPuzzleView {
         tile.setAttribute('aria-label',visible?'カード '+(i+1)+'：'+symbols[value]:'カード '+(i+1)+' をめくる');board.append(tile);
       });
       root.append(board);
-      const restart=action(puzzle.completed?'もう一度対戦':'新しい対戦',()=>{this.round=new OpponentPuzzle();this.savedRound=false;draw();},'social-primary');restart.dataset.puzzleRestart='';root.append(restart);
-      const matches=stats.matches??{win:0,lose:0,draw:0};
+      if(puzzle.completed){
+        const rematch=action('もう一度対戦',()=>start(opponent,this.mode),'social-primary');rematch.dataset.puzzleRestart='';root.append(rematch);
+      }
+      const lobby=action('対戦メニューへ',()=>{this.opponent=undefined;this.lobby='main';draw();});lobby.dataset.matchLobby='';root.append(lobby);
+      const matches=current.matches??{win:0,lose:0,draw:0};
       root.append(el('p','social-muted','対戦成績　'+matches.win+'勝 '+matches.lose+'敗 '+matches.draw+'分'));
-      if(!model.appHasAccount('class-puzzle'))root.append(action('アカウントを作成',()=>model.launch('settings')));
       schedule();
     };
     draw();return root;

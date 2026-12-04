@@ -2,7 +2,7 @@ import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './c
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
-import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken } from './installed-apps';
+import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { CHAT_PROTOTYPE } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
@@ -97,15 +97,26 @@ export class PhoneModel {
         (this.app.requiresNetwork && !this.networkAllowed) || !action()) return false;
     this.changed(); return true;
   }
-  likeSocialPost(id: string): boolean { return this.appAction('picdays', () => this.downloaded.toggleLike(id)); }
-  followSocialAuthor(id: string): boolean { return this.appAction('picdays', () => this.downloaded.toggleFollow(id)); }
+  likeSocialPost(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.appAction('picdays', () => this.downloaded.toggleLike(id)); }
+  followSocialAuthor(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.appAction('picdays', () => this.downloaded.toggleFollow(id)); }
   publishSocialPost(topic: string, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.publish(topic, audience)); }
   changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
   deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
   recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean { return this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves,outcome)); }
+  get friendAccounts(): readonly FriendAccount[] {
+    const contacts = this.chatThreads.map(thread => thread.contact);
+    return FRIEND_ACCOUNTS.filter(friend => contacts.some(contact => contact.id === friend.contactId && contact.name === friend.name));
+  }
+  get socialFeed() { const ids = new Set(this.friendAccounts.map(friend=>friend.id)); return [...FRIEND_POSTS.filter(post=>[...ids].some(id=>id===post.authorId)),...FEED]; }
+  get socialStoryFeed() {
+    return [...this.friendAccounts.flatMap(friend=>FRIEND_POSTS.filter(post=>post.authorId===friend.id).slice(0,1)),...STORY_FEED];
+  }
+  private isAppPreferences(id: StoreAppId): boolean {
+    return this.opened && !this.locked && this.app?.id===id && this.currentScreen?.id==='preferences' && !this.appNeedsLogin(id);
+  }
   get socialPrivacy(): SocialPrivacy { return this.downloaded.privacy; }
   setSocialPrivacy(privacy: SocialPrivacy): boolean {
-    if (!this.opened || this.locked || this.app?.id !== 'settings' || !this.downloaded.setPrivacy(privacy)) return false;
+    if (!this.isAppPreferences('picdays') || !this.downloaded.setPrivacy(privacy)) return false;
     this.changed(); return true;
   }
   socialAudience(audience: Audience): Audience { return this.downloaded.effectiveAudience(audience); }
@@ -116,7 +127,7 @@ export class PhoneModel {
   appNeedsLogin(id: StoreAppId): boolean { return this.appHasAccount(id) && !this.signedInApps.has(id); }
   setAppPassword(id: StoreAppId, token: string, previous?: string): boolean {
     if (!this.opened || this.locked || !this.downloaded.has(id) || !isAccountToken(token) ||
-        (this.app?.id !== 'settings' && this.app?.id !== id)) return false;
+        !this.isAppPreferences(id)) return false;
     const old = this.downloaded.accountToken(id);
     if (old && old !== previous) return false;
     if (!this.downloaded.setAccount(id,token)) return false;
@@ -127,7 +138,7 @@ export class PhoneModel {
     this.signedInApps.add(id); this.changed(); return true;
   }
   signOutApp(id: StoreAppId): boolean {
-    if (!this.opened || this.locked || this.app?.id !== 'settings' || !this.appHasAccount(id)) return false;
+    if (!this.isAppPreferences(id) || !this.appHasAccount(id)) return false;
     this.signedInApps.delete(id); this.changed(); return true;
   }
   get isOwned(): boolean { return this.owned; }

@@ -20,7 +20,7 @@ export type TopicId = typeof SOCIAL_TOPICS[number]['id'];
 export type Audience = 'public' | 'friends' | 'private';
 const isTopic = (id: unknown): id is TopicId => SOCIAL_TOPICS.some(topic => topic.id === id);
 export const isAudience = (value: unknown): value is Audience => value === 'public' || value === 'friends' || value === 'private';
-export interface FeedPost { id: string; author: string; avatar: string; topic: TopicId; caption: string; likes: number; seed: number; time: string }
+export interface FeedPost { id: string; authorId?: string; author: string; avatar: string; topic: TopicId; caption: string; likes: number; seed: number; time: string }
 const authors = ['そらの日記','まち歩き日記','ことり','放課後ノート','ミナ','ひなた','さくら写真部','たくみ','ゆうの散歩','まどか','おやつ時間','青空便り','りく','なつき','小さな旅','アキ','もも','晴れの日'] as const;
 const captions: Record<TopicId, readonly string[]> = {
   park: ['ベンチでぼーっとしていたら日が暮れた','散歩の途中でいつもの公園へ','ブランコの音が懐かしい','木陰が気持ちよかった','公園で新しい道を見つけた','芝生でお昼を食べた'],
@@ -46,6 +46,26 @@ for (let round = 0; round < 30; round++) for (let index = 0; index < SOCIAL_TOPI
     caption: contexts[Math.floor(round / 6)] + captions[topic.id][round % 6] + '。',
     likes: 2 + (seed * 37 % 147), seed, time: round < 4 ? (index + 1) + '時間前' : (round + 1) + '日前'});
 }
+export const FRIEND_ACCOUNTS = [
+  { id:'haru', contactId:'review-friend', name:'ハル', handle:'haru_days', bio:'公園とゲームが好き。気軽に遊ぼう！', avatar:'ハ', puzzleMemory:8 },
+  { id:'aoi', contactId:'school.junior-high.classmate', name:'アオイ', handle:'aoi_notes', bio:'本と写真が好き。日々の記録。', avatar:'ア', puzzleMemory:6 },
+] as const;
+export type FriendAccount = typeof FRIEND_ACCOUNTS[number];
+export const RANDOM_OPPONENTS = [
+  {id:'random-sora',name:'そら',handle:'sora_22',avatar:'そ',puzzleMemory:5},
+  {id:'random-riku',name:'りく',handle:'riku_play',avatar:'り',puzzleMemory:7},
+  {id:'random-mikan',name:'みかん',handle:'mikan88',avatar:'み',puzzleMemory:4},
+  {id:'random-nagi',name:'なぎ',handle:'nagi_cards',avatar:'な',puzzleMemory:8},
+] as const;
+export type PuzzleOpponent = FriendAccount | typeof RANDOM_OPPONENTS[number];
+export const FRIEND_POSTS: readonly FeedPost[] = [
+  {id:'haru-park',authorId:'haru',author:'ハル',avatar:'ハ',topic:'park',caption:'いつもの公園で遊んできた！',likes:8,seed:371,time:'1時間前'},
+  {id:'haru-sports',authorId:'haru',author:'ハル',avatar:'ハ',topic:'sports',caption:'今日は思い切り体を動かした。',likes:5,seed:372,time:'2日前'},
+  {id:'haru-town',authorId:'haru',author:'ハル',avatar:'ハ',topic:'town',caption:'帰り道に気になる店を見つけた。',likes:6,seed:373,time:'4日前'},
+  {id:'aoi-books',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'books',caption:'本屋で見つけた一冊。続きが楽しみ。',likes:9,seed:374,time:'2時間前'},
+  {id:'aoi-flowers',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'flowers',caption:'道ばたの花を撮ってみた。',likes:12,seed:375,time:'2日前'},
+  {id:'aoi-sky',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'sky',caption:'夕方の空が好き。',likes:7,seed:376,time:'5日前'},
+];
 export const FEED: readonly FeedPost[] = [
   { id: 'town-park', author: '町の広報', avatar: '町', topic: 'park', caption: '公園の花壇がきれいに咲きました。散歩にどうぞ。', likes: 24, seed: 361, time: '1時間前' },
   { id: 'town-walk', author: 'まち歩き日記', avatar: '歩', topic: 'town', caption: '商店街でお気に入りのお店を発見！', likes: 16, seed: 362, time: '2時間前' },
@@ -54,7 +74,7 @@ export const FEED: readonly FeedPost[] = [
 ];
 export const STORY_FEED = [...new Map(generated.slice(0, 90).map(post => [post.author, post])).values()].slice(0, 18);
 type FeedId = string;
-const feedIds = new Set(FEED.map(post => post.id));
+const feedIds = new Set([...FEED,...FRIEND_POSTS].map(post => post.id));
 const isFeedId = (value: unknown): value is FeedId => typeof value === 'string' && feedIds.has(value);
 export interface SocialPrivacy { privateAccount: boolean; posts: Audience; stories: Audience }
 export const DEFAULT_PRIVACY: Readonly<SocialPrivacy> = Object.freeze({privateAccount:false,posts:'public',stories:'public'});
@@ -239,7 +259,7 @@ export class OpponentPuzzle {
   private shown: number[] = [];
   private current: PuzzleTurn = 'player';
   private turns = 0;
-  constructor(private readonly random:()=>number = Math.random) { this.tiles = new PairPuzzle(random).tiles; }
+  constructor(private readonly random:()=>number = Math.random, private readonly memoryLimit=8) { this.tiles = new PairPuzzle(random).tiles; }
   get turn(): PuzzleTurn { return this.current; }
   get moves(): number { return this.turns; }
   get completed(): boolean { return this.owners.size === 12; }
@@ -254,7 +274,7 @@ export class OpponentPuzzle {
     this.shown = [];
     const value = this.tiles[i];
     this.memory.delete(i); this.memory.set(i,value);
-    if (this.memory.size>8) this.memory.delete(this.memory.keys().next().value!);
+    if (this.memory.size>Math.max(2,Math.min(12,this.memoryLimit))) this.memory.delete(this.memory.keys().next().value!);
     if (this.first===undefined) { this.first=i; return true; }
     const first=this.first; this.first=undefined; this.turns++;
     if (this.tiles[first]===value) { this.owners.set(first,actor); this.owners.set(i,actor); this.memory.delete(first); this.memory.delete(i); }

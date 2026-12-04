@@ -16,14 +16,14 @@ describe('junior high account registration', () => {
     expect(STORY_EXPERIENCES.scenes.filter(e => e.scene.event.id === JH_ACCOUNT_ID)).toEqual(JH_ACCOUNT_REGISTRATION.scenes);
     expect(JH_ACCOUNT_REGISTRATION.scenes?.[0].scene.trigger).toEqual({type:'chat',target:JH_ACCOUNT_THREAD});
   });
-  it.each(['guest-rock', 'guest-scissors', 'guest-paper', 'guest-skip'])('allows a short game or skipping it without making a password (%s)', (choice) => {
+  it.each(['friend-play', 'guest-skip'])('allows accepting the app invitation or skipping it without making a password (%s)', (choice) => {
     expect(JH_ACCOUNT.category).toBe('daily');
-    expect(JH_ACCOUNT.choices).toHaveLength(4);
+    expect(JH_ACCOUNT.choices).toHaveLength(2);
     expect(JH_ACCOUNT.choices?.every(c => c.score === undefined && c.memory === undefined)).toBe(true);
     const state = new LifeState();
     const director = new LifeEventDirector([JH_ACCOUNT], state);
     expect(director.begin(JH_ACCOUNT_ID, { areaId: 'school-junior-high-interior' })).not.toBeNull();
-    for (const id of LEGACY_GAME_ACCOUNT_CHOICES) expect(director.choose(id)).toBeNull();
+    for (const id of [...LEGACY_GAME_ACCOUNT_CHOICES,'guest-rock','guest-scissors','guest-paper']) expect(director.choose(id)).toBeNull();
     expect(director.choose(choice)).not.toBeNull();
     expect(LifeState.from(state.toJSON()).chose(JH_ACCOUNT_ID, choice)).toBe(true);
     expect(evaluateLife({ [JH_ACCOUNT_ID]: choice }, 0, STORY_EXPERIENCE_EVALUATION).judgments)
@@ -35,6 +35,10 @@ describe('junior high account registration', () => {
     const leak = HS_REGISTRATION.steps.find(step => step.eventId === 'story.hs.leak-notice')!;
     expect(meetsCondition(leak.when!, {})).toBe(false);
     const evaluation = STORY_EXPERIENCE_EVALUATION.find(e => e.id === JH_ACCOUNT_ID)!;
+    for (const id of ['guest-rock','guest-scissors','guest-paper']) {
+      expect(evaluation.choices?.some(c => c.id === id)).toBe(true);
+      expect(meetsCondition(leak.when!, { [JH_ACCOUNT_ID]: id })).toBe(false);
+    }
     for (const id of LEGACY_GAME_ACCOUNT_CHOICES) {
       expect(evaluation.choices?.some(c => c.id === id)).toBe(true);
       expect(meetsCondition(leak.when!, { [JH_ACCOUNT_ID]: id })).toBe(true);
@@ -47,6 +51,6 @@ describe('junior high account registration', () => {
     deliverJuniorHighAccountInvite({stageId:'junior-high',stepId:'story.jh.club'},phone,1);
     expect(phone.deliverChatMessage).not.toHaveBeenCalled();
     deliverJuniorHighAccountInvite({stageId:'junior-high',stepId:JH_ACCOUNT_ID},phone,2);
-    expect(phone.deliverChatMessage).toHaveBeenCalledWith(JH_ACCOUNT_THREAD,expect.objectContaining({id:'jh-first-account-invite',atMs:2}));
+    expect(phone.deliverChatMessage).toHaveBeenCalledWith(JH_ACCOUNT_THREAD,expect.objectContaining({id:'jh-first-account-invite',atMs:2,text:expect.stringContaining('フレンドマッチ')}));
   });
 });

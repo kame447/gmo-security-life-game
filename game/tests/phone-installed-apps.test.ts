@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { PHONE_CONTENT } from '../src/phone/content';
 import { PhoneModel } from '../src/phone/model';
-import { PairPuzzle, OpponentPuzzle, FEED, STORY_FEED, parseInstalledApps } from '../src/phone/installed-apps';
+import { deliverJuniorHighAccountInvite,JH_ACCOUNT_ID } from '../src/story/experience/jh-account';
+import { HS_AOI_CONTACT, HS_AOI_THREAD } from '../src/data/hs-phone';
+import { PairPuzzle, OpponentPuzzle, FEED, STORY_FEED, RANDOM_OPPONENTS, parseInstalledApps } from '../src/phone/installed-apps';
 
 describe('installed phone apps', () => {
   it('requires the store and installation before launch; keeps existing home apps', () => {
@@ -86,6 +88,8 @@ describe('photo-first SNS and account settings', () => {
     expect(phone.socialStories[0].audience).toBe('public');
     expect(phone.setSocialPrivacy({privateAccount:true,posts:'friends',stories:'private'})).toBe(false);
     phone.launch('settings');
+    expect(phone.setSocialPrivacy({privateAccount:true,posts:'friends',stories:'private'})).toBe(false);
+    phone.launch('picdays');phone.navigate('preferences');
     expect(phone.setSocialPrivacy({privateAccount:true,posts:'friends',stories:'private'})).toBe(true);
     expect(phone.socialAudience('public')).toBe('friends');
     phone.launch('picdays');phone.publishDefaultSocialPost('food');phone.publishSocialStory('cafe');
@@ -101,10 +105,14 @@ describe('photo-first SNS and account settings', () => {
     phone.open();phone.launch('store');phone.installApp('picdays');phone.launch('store');phone.installApp('class-puzzle');
     phone.launch('settings');
     const a='a'.repeat(64),b='b'.repeat(64);
+    expect(phone.setAppPassword('picdays',a)).toBe(false);
+    phone.launch('picdays');phone.navigate('preferences');
     expect(phone.setAppPassword('picdays',a)).toBe(true);
-    expect(phone.setAppPassword('class-puzzle',a)).toBe(true);
+    expect(phone.setAppPassword('class-puzzle',a)).toBe(false);
     expect(phone.setAppPassword('picdays',b)).toBe(false);
     expect(phone.setAppPassword('picdays',b,a)).toBe(true);
+    phone.launch('class-puzzle');phone.navigate('preferences');
+    expect(phone.setAppPassword('class-puzzle',a)).toBe(true);
     expect(phone.installedAppState.accounts).toEqual({picdays:{token:b},'class-puzzle':{token:a}});
     const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
     restored.open();restored.launch('picdays');
@@ -142,5 +150,27 @@ describe('NPC memory duel', () => {
       expect(match.playerScore+match.npcScore).toBe(6);
       expect(match.outcome).toBe(match.playerScore===match.npcScore?'draw':match.playerScore>match.npcScore?'win':'lose');
     }
+  });
+});
+
+describe('friend accounts and match routes',()=>{
+  it('does not invent friends before the actual contacts and shows Haru after the invitation',()=>{
+    const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:true});
+    expect(phone.friendAccounts).toEqual([]);
+    expect(phone.socialFeed.some(p=>p.authorId)).toBe(false);
+    expect(RANDOM_OPPONENTS.every(p=>String(p.name)!=='ハル')).toBe(true);
+    deliverJuniorHighAccountInvite({stageId:'junior-high',stepId:JH_ACCOUNT_ID},phone,1000);
+    expect(phone.friendAccounts.map(p=>p.name)).toEqual(['ハル']);
+    expect(phone.socialFeed.filter(p=>p.authorId==='haru')).toHaveLength(3);
+    expect(phone.socialStoryFeed.some(p=>p.authorId==='haru')).toBe(true);
+    phone.open();phone.launch('store');phone.installApp('picdays');phone.launch('picdays');
+    expect(phone.followSocialAuthor('haru-park')).toBe(true);
+    expect(phone.followSocialAuthor('aoi-books')).toBe(false);
+    phone.ensureChatThread(HS_AOI_THREAD,HS_AOI_CONTACT);
+    expect(phone.friendAccounts.map(p=>p.name)).toEqual(['ハル','アオイ']);
+    expect(phone.followSocialAuthor('aoi-books')).toBe(true);
+    const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
+    expect(restored.friendAccounts.map(p=>p.name)).toEqual(['ハル','アオイ']);
+    expect(restored.installedAppState.following).toEqual(['haru-park','aoi-books']);
   });
 });

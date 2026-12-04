@@ -58,9 +58,17 @@ export function renderPhoneSettings(model:PhoneModel,onPin:()=>void):HTMLElement
     lock.append(pin);
     if(configured){const b=button('画面をロック',()=>model.lockScreen(),'settings-row');b.dataset.pinLock='';lock.append(b);}
     root.append(lock);
-    if(model.installedAppState.installed.includes('picdays')){
-      const privacy=el('section','settings-group'), p=model.socialPrivacy;
-      privacy.append(el('h2','','PicDays・プライバシー'));
+  };
+  draw();return root;
+}
+export function renderAppSettings(model:PhoneModel,id:StoreAppId):HTMLElement{
+  const root=el('section','social-app settings-app');root.dataset.appSettings=id;
+  const draw=()=>{
+    root.replaceChildren();
+    root.append(button('‹ 戻る',()=>model.back()),el('h1','','設定'),el('p','social-muted',names[id]));
+    if(id==='picdays'){
+      const privacy=el('section','settings-group'),p=model.socialPrivacy;
+      privacy.append(el('h2','','プライバシー'));
       const account=button(p.privateAccount?'非公開アカウント（鍵付き）':'公開アカウント',()=>{model.setSocialPrivacy({...p,privateAccount:!p.privateAccount});draw();},'settings-row');
       account.dataset.privacyAccount='';account.setAttribute('aria-pressed',String(p.privateAccount));privacy.append(account);
       for(const [key,label] of [['posts','投稿の公開範囲'],['stories','ストーリーの公開範囲']] as const){
@@ -71,19 +79,18 @@ export function renderPhoneSettings(model:PhoneModel,onPin:()=>void):HTMLElement
         }
         privacy.append(group);
       }
-      privacy.append(el('p','social-muted',p.privateAccount?'非公開中は全員向けの投稿・ストーリーも友達に限られます。':'公開範囲を変更すると、次回の投稿・ストーリーに反映されます。'));
+      privacy.append(el('p','social-muted',p.privateAccount?'非公開中は全員向けの投稿・ストーリーも友達に限られます。':'公開範囲の変更は次回の投稿から反映されます。'));
       root.append(privacy);
     }
-    const accounts=el('section','settings-group');accounts.append(el('h2','','アカウントとパスワード'));
-    if(!model.installedAppState.installed.length)accounts.append(el('p','social-muted','アプリを入手すると、アカウントの設定ができます。'));
-    for(const id of model.installedAppState.installed){
-      const exists=model.appHasAccount(id);
-      const row=button(names[id]+'　'+(exists?'変更':'アカウント作成'),()=>{
-        root.replaceChildren(renderAppPassword(model,id,exists?'change':'create',draw,draw));
-      },'settings-row');row.dataset.settingPassword=id;accounts.append(row);
-      if(exists&&!model.appNeedsLogin(id)){const out=button('ログアウト',()=>{model.signOutApp(id);draw();},'settings-row');out.dataset.appLogout=id;accounts.append(out);}
+    const account=el('section','settings-group');account.append(el('h2','','アカウント'));
+    const exists=model.appHasAccount(id);
+    const row=button(exists?'パスワードを変更':'アカウントを作成',()=>{
+      root.replaceChildren(renderAppPassword(model,id,exists?'change':'create',draw,draw));
+    },'settings-row');row.dataset.settingPassword=id;account.append(row);
+    if(exists&&!model.appNeedsLogin(id)){
+      const out=button('ログアウト',()=>{if(model.signOutApp(id))model.back();},'settings-row');out.dataset.appLogout=id;account.append(out);
     }
-    root.append(accounts);
+    root.append(account);
   };
   draw();return root;
 }

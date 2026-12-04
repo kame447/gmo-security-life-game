@@ -55,10 +55,12 @@ export const PHONE_CONTENT: PhoneContent = {
       { id: 'main', title: '設定', subtitle: '', layout: 'list', paragraphs: [], links: [] },
     ] },
     { id: 'picdays', label: 'PicDays', icon: 'camera', tone: 'coral', caption: '写真と日記', downloadable: true, requiresNetwork: true, startScreenId: 'feed', screens: [
-      { id: 'feed', title: 'PicDays', subtitle: '', layout: 'list', paragraphs: [], links: [] },
+      { id: 'feed', title: 'PicDays', subtitle: '', layout: 'list', paragraphs: [], links: [{ label: '設定', screenId: 'preferences' }] },
+      { id: 'preferences', title: '設定', subtitle: '', layout: 'list', paragraphs: [], links: [] },
     ] },
     { id: 'class-puzzle', label: 'クラスパズル', icon: 'game', tone: 'peach', caption: 'カード合わせ', downloadable: true, startScreenId: 'play', screens: [
-      { id: 'play', title: 'クラスパズル', subtitle: '', layout: 'page', paragraphs: [], links: [] },
+      { id: 'play', title: 'クラスパズル', subtitle: '', layout: 'page', paragraphs: [], links: [{ label: '設定', screenId: 'preferences' }] },
+      { id: 'preferences', title: '設定', subtitle: '', layout: 'list', paragraphs: [], links: [] },
     ] },
   ],
   notifications: [{ id: 'sample', title: 'メッセージ', text: 'こんにちは', appId: 'messages', screenId: 'example' }],

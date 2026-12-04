@@ -106,3 +106,15 @@
 @keyframes app-pop-in {0%{transform:scale(.05);opacity:0}65%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:1}}
 .app-installed-toast {text-align:center;color:white;font-size:12px;margin:0 14px;padding:10px;border-radius:12px;background:#ffffff20;}
 @media(prefers-reduced-motion:reduce){.app-just-installed .smartphone-app-icon{animation:none}}
+.sns-friends {padding:14px 12px;min-height:300px;}
+.friend-profile-row,.match-friend-row {width:100%;min-height:58px;display:flex;align-items:center;gap:10px;padding:10px;margin:9px 0;background:#fff;border:1px solid #dde3e9;border-radius:12px;color:#293342;text-align:left;font-size:12px;}
+.friend-info {flex:1;display:grid;gap:2px;min-width:0;}
+.friend-info small {display:block;}
+.social-author .sns-author-link {margin-left:0;padding:0;font-weight:700;color:#252a33;}
+.duel-heading {display:flex;align-items:center;justify-content:space-between;}
+.duel-heading h1 {margin:0;}
+.match-mode {width:100%;border:0;border-radius:12px;padding:22px 12px;margin:9px 0;font-size:18px;color:#fff;font-weight:700;display:grid;gap:4px;}
+.match-mode small {font-size:11px;font-weight:400;}
+.match-mode.random {background:#426b9b;}
+.match-mode.friends {background:#43816e;}
+.puzzle-app [data-match-lobby] {margin:12px 4px 4px;}

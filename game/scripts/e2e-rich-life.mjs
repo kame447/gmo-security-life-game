@@ -113,7 +113,7 @@ async function play(page, touch, gender) {
     }
     if (normal.eventId && await choices.isVisible()) {
       if (normal.eventId === 'story.jh.first-account') {
-        await select(choices.locator('[data-choice-id="guest-paper"]'));
+        await select(choices.locator('[data-choice-id="friend-play"]'));
       } else if (normal.eventId === 'story.jh.app-permission') {
         await select(choices.locator('[data-permission-mode="allow"]'));
         await select(choices.locator('[data-permission-mode="deny"]'));
