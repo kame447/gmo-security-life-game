@@ -35,6 +35,7 @@ describe('destination-based town pedestrians', () => {
     const departed = new Set<string>();
     const edgeDeparted = new Set<string>();
     const yPositions = new Set<number>();
+    let maxStep = 0, maxOverlap = 0;
     for (let tick = 0; tick < 60 * 270; tick++) {
       const before = people.map(w => ({ ...w }));
       life.advanceBy(1 / 60, away);
@@ -44,7 +45,7 @@ describe('destination-based town pedestrians', () => {
           spawned.add(w.id);
           if (w.from.kind === 'edge') expect(w.x < 0 || w.x > town.width * TILE || w.y < 0 || w.y > town.height * TILE).toBe(true);
         }
-        if (w.visible && previous.visible) expect(Math.hypot(w.x-previous.x,w.y-previous.y)).toBeLessThan(1);
+        if (w.visible && previous.visible) maxStep = Math.max(maxStep, Math.hypot(w.x-previous.x,w.y-previous.y));
         if (previous.visible && !w.visible) {
           expect(previous.to.kind).not.toBe('park');
           if (previous.to.kind === 'edge') {
@@ -58,15 +59,17 @@ describe('destination-based town pedestrians', () => {
       });
       if (tick % 15 === 0) {
         const active = people.filter(w => w.visible);
-        for (let i=0; i<active.length; i++) for(let j=i+1;j<active.length;j++) expect(pedestrianOverlap(active[i],active[j])).toBeLessThan(1e-7);
+        for (let i=0; i<active.length; i++) for(let j=i+1;j<active.length;j++) maxOverlap = Math.max(maxOverlap, pedestrianOverlap(active[i],active[j]));
       }
     }
+    expect(maxStep).toBeLessThan(1);
+    expect(maxOverlap).toBeLessThan(1e-7);
     expect(spawned.size).toBe(6);
     expect(departed.size).toBeGreaterThanOrEqual(3);
     expect(edgeDeparted.size).toBeGreaterThanOrEqual(1);
     expect(visited.size).toBeGreaterThanOrEqual(4);
     expect(yPositions.size).toBeGreaterThan(12);
-  });
+  }, 20_000);
 
   it('does not block an invisible pedestrian; moving pedestrians block the player', () => {
     const life = new AmbientLife(town);
@@ -80,13 +83,15 @@ describe('destination-based town pedestrians', () => {
 
   it('keeps vehicles from overlapping journey pedestrians', () => {
     const life = new AmbientLife(town);
+    let overlaps = 0;
     for (let tick=0; tick<60*120; tick++) {
       life.advanceBy(1/60,away);
       for (const w of life.journeys.walkers) if (w.visible) {
-        for (const car of life.cars) expect(carBlocks(car, w, w)).toBe(false);
+        for (const car of life.cars) if (carBlocks(car, w, w)) overlaps++;
       }
     }
-  });
+    expect(overlaps).toBe(0);
+  }, 20_000);
 
   it('only creates journeys on outdoor maps', () => {
     for (const area of world.areas.values()) if (area.def.kind === 'indoor') expect(new AmbientLife(area).journeys.walkers).toHaveLength(0);

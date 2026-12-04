@@ -150,11 +150,6 @@ function stopCenter(lane: Lane): number {
   return stopLine(lane) - lane.direction * (CAR_HALF + BUMPER_GAP);
 }
 
-function playerNearLane(car: Car, player: Point): boolean {
-  const top = carTop(car.lane);
-  return player.y >= top - 3 && player.y <= top + CAR_HEIGHT + 11;
-}
-
 /** Cars are solid while visible; an overlapping restored player may still leave. */
 function carOverlap(car: Car, player: Point): number {
   const top = carTop(car.lane);
@@ -174,13 +169,13 @@ function drive(car: Car, player: Point, phase: SignalPhase, pedestrians: readonl
   // After yielding near the line, a car may be past its regular stop point
   // while still outside the zebra. Hold there on red until the next green.
   if (phase === 'red' && signalDistance < 0 && signalDistance >= -(LINE_SETBACK + BUMPER_GAP)) distance = 0;
-  // Let a vehicle already alongside a person waiting at the curb clear the
-  // lane. Otherwise the pedestrian and car can block each other forever.
+  // Yield to feet actually entering the lane, not people waiting on the curb.
+  // The solid car footprint also prevents pedestrians from stepping into its body.
   const top = carTop(lane);
   for (const person of [player, ...pedestrians]) {
     const ahead = (person.x - car.x) * sign;
     const inLane = person.y > top && person.y - 8 < top + CAR_HEIGHT;
-    if (playerNearLane(car, person) && ahead >= 0 && (inLane || (person === player && ahead >= CAR_HALF + 5))) {
+    if (inLane && ahead >= 0) {
       distance = Math.min(distance, Math.max(0, ahead - CAR_HALF - 22));
     }
   }

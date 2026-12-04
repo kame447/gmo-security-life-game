@@ -63,6 +63,20 @@ describe('ambient life in the residential avenue', () => {
     }
   });
 
+  it('does not remain stopped at green because a pedestrian waits outside the lane', () => {
+    for (const [index, lane] of ROAD_SCENE.lanes.entries()) {
+      const life = new AmbientLife(town);
+      frame(life, 0, 180);
+      const car = life.cars[index], stop = car.x;
+      const top = carTop(lane);
+      const player = { x: stop + lane.direction * (CAR_WIDTH / 2 + 22),
+        y: index === 0 ? top - 2 : top + CAR_HEIGHT + 10 };
+      frame(life, 181, 450, player);
+      expect(life.phase).toBe('green');
+      expect((car.x - stop) * lane.direction).toBeGreaterThan(20);
+    }
+  });
+
   it('never enters a red zebra across repeated traversals and wraps only outside the map', () => {
     const life = new AmbientLife(town);
     const width = town.width * TILE;
