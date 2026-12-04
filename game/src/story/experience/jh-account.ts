@@ -6,16 +6,29 @@ import type { ExperiencePosition, ExperienceRegistration } from './registry';
 export const JH_ACCOUNT_ID = 'story.jh.first-account';
 export const JH_ACCOUNT_THREAD = HS_TRIP_THREAD;
 export const JH_ACCOUNT_MESSAGE = 'jh-first-account-invite';
+/** Fixed game-only pieces, not a field for real credentials. Save only their opaque choice ID. */
+export const ACCOUNT_WORDS = ['Maple', 'Orbit', 'Panda'] as const;
+export const ACCOUNT_SUFFIXES = ['-47Q', '-82M', '-63K'] as const;
+export function accountChoiceId(word: number, suffix: number): string {
+  return 'setup-' + (word + 1) + '-' + (suffix + 1);
+}
 export const JH_ACCOUNT: StoryEventDef = {
-  id: JH_ACCOUNT_ID, title: '初めてのアカウント', category: 'security', speaker: '自分',
+  id: JH_ACCOUNT_ID, title: '初めてのアカウント', category: 'daily', speaker: '自分',
   trigger: { eventKey: JH_ACCOUNT_ID },
   intro: ['ハルとゲームで遊ぶことになった。ゲームステーションで自分のアカウントを作ろう。'],
   prompt: 'ゲームステーション：新規登録',
-  choices: [
-    { id: 'unique', label: '端末が提案する文字列を保存して登録する', result: ['提案された長い文字列を保存し、ハルの対戦部屋に合流した。', '別のサービスの情報だけではログインされにくくなった。'], score: { judgment: 'safe', growth: 1 }, memory: '中学から、サービスごとに別の長いパスワードを使った。' },
-    { id: 'reuse', label: '通販と同じ8桁で登録する', result: ['通販と同じ8桁で登録し、ハルの対戦部屋に合流した。', '一つのサービスから漏れた文字列が、別のサービスでも使える状態になった。'], score: { judgment: 'risky' }, memory: '中学で、誕生日のパスワードをいくつものサービスで使い回した。' },
-  ],
+  choices: ACCOUNT_WORDS.flatMap((word, i) => ACCOUNT_SUFFIXES.map((suffix, j) => ({
+    id: accountChoiceId(i, j), label: word + suffix,
+    result: ['アカウントができた。ハルに登録できたことを知らせよう。'],
+  }))),
 };
+/** Retain scores and memories from old saves without offering those retired decisions in the new scene. */
+export function juniorHighAccountEvaluationEvents(events: readonly StoryEventDef[], legacy: readonly StoryEventDef[]): StoryEventDef[] {
+  const previous = legacy.find(event => event.id === JH_ACCOUNT_ID);
+  return events.map(event => event.id === JH_ACCOUNT_ID && previous ? {
+    ...event, category: previous.category, choices: [...(event.choices ?? []), ...(previous.choices ?? [])],
+  } : event);
+}
 export const JH_ACCOUNT_REGISTRATION: ExperienceRegistration = {
   events: [JH_ACCOUNT],
   scenes: [{ scene: { event: JH_ACCOUNT, trigger: { type: 'chat', target: JH_ACCOUNT_THREAD } },

@@ -15,3 +15,6 @@
 .jh-permission-tiles { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 5px; }
 .jh-permission-tiles button { text-align: center; }
 .jh-permission-form [hidden] { display: none; }
+
+.jh-account-pieces { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+.jh-account-pieces button { text-align: center; padding-inline: 4px; }

@@ -12,6 +12,7 @@ import type { StoryEventDef, StoryChoiceDef } from './score';
 import type { LifeState } from '../events/life-state';
 import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
+import { juniorHighAccountEvaluationEvents } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
@@ -809,8 +810,8 @@ const retiredBicycleChoices: StoryChoiceDef[] = [
 export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event =>
   event.id === STORY_BIKE.eventId ? { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] } : event);
 
-export const STORY_EXPERIENCE_EVALUATION = juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
-  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS);
+export const STORY_EXPERIENCE_EVALUATION = juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
+  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS);
 assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
 
 export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0): readonly StoryEventDef[] {

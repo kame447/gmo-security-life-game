@@ -113,8 +113,9 @@ async function play(page, touch, gender) {
     }
     if (normal.eventId && await choices.isVisible()) {
       if (normal.eventId === 'story.jh.first-account') {
-        await select(choices.locator('[data-account-preset="unique"]'));
-        await select(choices.locator('[data-choice-id="unique"]'));
+        await select(choices.locator('[data-account-piece="word-0"]'));
+        await select(choices.locator('[data-account-piece="suffix-0"]'));
+        await select(choices.locator('[data-choice-id="setup-1-1"]'));
       } else if (normal.eventId === 'story.jh.app-permission') {
         await select(choices.locator('[data-permission-mode="allow"]'));
         await select(choices.locator('[data-permission-mode="deny"]'));
