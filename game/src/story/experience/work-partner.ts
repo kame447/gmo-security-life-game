@@ -23,7 +23,7 @@ export function workPartnerGreeting(life: Pick<LifeState, 'chose'>, savedChoices
   if (life.chose('story.jh.gift', 'card') || savedChoices['story.jh.gift'] === 'card') {
     return '中学の誕生日にくれたカード、まだ机の引き出しにあるよ。開くとあの頃のことを思い出すんだ。';
   }
-  return '中学の放課後、暗くなるまで話したこと、時々思い出すよ。今日はこれからの話もしたいな。';
+  return '今日は時間を作ってくれてありがとう。これからの話もしてみたいな。';
 }
 
 export const WORK_PARTNER_GREETING = {

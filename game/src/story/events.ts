@@ -817,7 +817,7 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
   const definitions = experienceEventDefinitions(STORY_EVENTS, STORY_EXPERIENCES.registrations);
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
     activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
-  return bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity).map(event => {
+  return bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity, life).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get intro() { return current().intro; }, get choices() { return current().choices; },

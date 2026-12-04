@@ -32,7 +32,7 @@ function workInteraction(life: LifeEventDirector, stepId: string, areaId: string
 describe('the café promise', () => {
   it.each(['book', 'card', undefined])('recalls the gift in new and older saves (%s)', gift => {
     const life = new LifeState();
-    const name = gift === 'book' ? '本' : gift === 'card' ? 'カード' : '放課後';
+    const name = gift === 'book' ? '本' : gift === 'card' ? 'カード' : '時間';
     const choices: Record<string, string> = gift ? { 'story.jh.gift': gift } : {};
     expect(workPartnerGreeting(life, choices)).toContain(name);
     if (gift) life.record('story.jh.gift', gift);

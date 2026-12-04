@@ -559,6 +559,8 @@ export class StoryDirector implements MapEventSink {
 }
 
 function experienceHint(id: string): string | undefined {
+  if (id === 'story.jh.gift.prepare') return '教室でクラスメイトに話しかけよう。今日は自分の予定を選んでも大丈夫。';
+  if (id === 'story.jh.gift') return '贈り物を買うなら本屋へ。教室でアオイに声をかければ、言葉だけでもお祝いできる。';
   if (id === 'story.jh.first-account') return 'スマホのトークでハルからの誘いを確認しよう。';
   if (id === 'story.jh.admissions.application') return '受信トレイの入試案内を読み、ウェブで高校のコースを確かめよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
