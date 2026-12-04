@@ -6,6 +6,7 @@ export interface SceneEnv {
   c: CanvasRenderingContext2D;
   /** 論理サイズ。中央の 240×270 は必ず見える。 */
   w: number; h: number;
+  portrait?: boolean;
   art: Art;
   logo: Logo;
   /** 縮小表示用のロゴ。 */

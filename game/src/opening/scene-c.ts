@@ -43,19 +43,27 @@ function draw(env: SceneEnv, time: number): void {
     drawStrip(c, art.get('c-sky'), t * 9, Math.round(-h * 0.3 * tilt), w);
     c.save();
     c.translate(0, Math.round((1 - tilt) * h * 0.75));
-    drawCover(c, art.get('c-town'), w, h, 'bottom');
+    const town = art.get('c-town');
+    if (env.portrait) {
+      // 縦画面は空の上端を少し省き、街の奥行きが見える連続した倍率で切り出す。
+      const sy = Math.round(town.height * 0.12), sh = town.height - sy;
+      const scale = Math.max(w / town.width, h / sh);
+      const dw = Math.ceil(town.width * scale), dh = Math.ceil(sh * scale);
+      c.drawImage(town, 0, sy, town.width, sh, Math.floor((w - dw) / 2), h - dh, dw, dh);
+    } else drawCover(c, town, w, h, 'bottom');
     c.restore();
 
-    const logoY = Math.round(cy - 68);
+    const logoY = Math.round(env.portrait ? h * 0.28 : cy - 68);
+    const logoScale = env.portrait ? 0.86 : 1;
     logo.glyphs.forEach((g, i) => {
-      const x = cx + g.slot.x, y = logoY + g.slot.y;
+      const x = cx + g.slot.x * logoScale, y = logoY + g.slot.y * logoScale;
       if (g.slot.line === 0) {
         // 「回避！」は大きく現れて、はんこのように押される。
         const p = seg(t, STAMP_FROM + i * 0.16, STAMP_FROM + i * 0.16 + 0.26);
-        if (p > 0) drawGlyph(c, g, { x, y, scale: lerp(2.4, 1, easeOut(p)), alpha: Math.min(1, p * 2.5) });
+        if (p > 0) drawGlyph(c, g, { x, y, scale: logoScale * lerp(2.4, 1, easeOut(p)), alpha: Math.min(1, p * 2.5) });
       } else {
         const p = seg(t, STAMP_FROM + 0.75 + (i - 3) * 0.06, STAMP_FROM + 0.75 + (i - 3) * 0.06 + 0.3);
-        if (p > 0) drawGlyph(c, g, { x, y: y + Math.round((1 - easeOut(p)) * 12), alpha: p });
+        if (p > 0) drawGlyph(c, g, { x, y: y + Math.round((1 - easeOut(p)) * 12), scale: logoScale, alpha: p });
       }
     });
   }

@@ -1,0 +1,12 @@
+/* 縦持ちでは背景とメニューを画面の高さに合わせて再構成する。 */
+#opening[data-layout="portrait"] #opening-menu {
+  bottom: max(15%, calc(env(safe-area-inset-bottom, 0px) + 16px));
+  width: min(72%, 310px);
+}
+#opening[data-layout="portrait"] #opening-menu button {
+  min-height: 48px;
+  font-size: clamp(16px, 4.5vw, 20px);
+}
+#opening[data-layout="portrait"] #opening-skip {
+  top: max(10px, calc(env(safe-area-inset-top, 0px) + 6px));
+}
