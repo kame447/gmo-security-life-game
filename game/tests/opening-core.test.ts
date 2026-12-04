@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bounce, createMenu, easeBack, easeIn, easeInOut, easeOut, keyAction, logoLayout, moveMenu, parseVariant,
-  SAFE_H, SAFE_W, seg, selectedItem, TITLE, TITLE_BOTTOM, TITLE_TOP, viewSize,
+  SAFE_H, SAFE_W, seg, selectedItem, TITLE, TITLE_BOTTOM, TITLE_TOP, viewSize, portraitOpeningView,
 } from '../src/opening/core';
 
 describe('opening: 時間と補間', () => {
@@ -86,5 +86,19 @@ describe('opening: 入力と案の指定', () => {
     expect(parseVariant('c')).toBe('c');
     expect(parseVariant('x')).toBe('c');
     expect(parseVariant(null)).toBe('c');
+  });
+});
+
+ describe('C案の縦画面', () => {
+  it.each([[320,568],[375,667],[390,844],[393,852],[430,932],[412,915],[768,1024]])('%i×%i は黒帯なしで表示できる', (w,h) => {
+    const v = portraitOpeningView(w,h)!;
+    expect(v.w * v.scale).toBeCloseTo(w);
+    expect(v.h * v.scale).toBeGreaterThanOrEqual(h);
+    expect(v.h * v.scale - h).toBeLessThan(v.scale + 0.001);
+  });
+  it('横長・無効な領域では既存構図を使う', () => {
+    expect(portraitOpeningView(844,390)).toBeUndefined();
+    expect(portraitOpeningView(1280,800)).toBeUndefined();
+    expect(portraitOpeningView(0,0)).toBeUndefined();
   });
 });

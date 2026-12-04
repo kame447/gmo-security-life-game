@@ -4,7 +4,7 @@
  */
 import { loadArt, type Art } from './art';
 import {
-  createMenu, keyAction, moveMenu, selectedItem, viewSize,
+  createMenu, keyAction, moveMenu, selectedItem, viewSize, portraitOpeningView,
   type MenuItemId, type MenuState, type Phase, type VariantId,
 } from './core';
 import { makeLogo } from './glyphs';
@@ -12,6 +12,7 @@ import { fade, type Scene, type SceneEnv } from './scene';
 import { sceneA } from './scene-a';
 import { sceneB } from './scene-b';
 import { sceneC } from './scene-c';
+import './portrait.css';
 
 export const SCENES: Record<VariantId, Scene> = { a: sceneA, b: sceneB, c: sceneC };
 
@@ -69,7 +70,10 @@ export async function startOpening(o: OpeningOptions): Promise<OpeningHandle> {
     o.onPhase?.(next);
   }
   function resize(): void {
-    const view = viewSize(o.stage.clientWidth, o.stage.clientHeight, window.devicePixelRatio);
+    const portrait = o.variant === 'c' ? portraitOpeningView(o.stage.clientWidth, o.stage.clientHeight) : undefined;
+    const view = portrait ?? viewSize(o.stage.clientWidth, o.stage.clientHeight, window.devicePixelRatio);
+    o.stage.dataset.layout = portrait ? 'portrait' : 'standard';
+    env.portrait = !!portrait;
     if (o.canvas.width !== view.w || o.canvas.height !== view.h) { o.canvas.width = view.w; o.canvas.height = view.h; }
     env.w = view.w; env.h = view.h;
     const cssW = view.w * view.scale, cssH = view.h * view.scale;
