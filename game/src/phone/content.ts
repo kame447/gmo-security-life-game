@@ -11,7 +11,7 @@ export interface PhoneScreen {
 export interface PhoneApp {
   id: string;
   label: string;
-  icon: 'message' | 'mail' | 'web' | 'life' | 'friends' | 'data' | 'store' | 'camera' | 'game';
+  icon: 'message' | 'mail' | 'web' | 'life' | 'friends' | 'data' | 'store' | 'camera' | 'game' | 'settings';
   tone: 'mint' | 'coral' | 'blue' | 'peach' | 'lilac' | 'slate';
   caption: string;
   requiresNetwork?: boolean;
@@ -50,6 +50,9 @@ export const PHONE_CONTENT: PhoneContent = {
     ] },
     { id: 'data', label: '通信', icon: 'data', tone: 'slate', caption: '', startScreenId: 'usage', screens: [
       { id: 'usage', title: '通信', subtitle: '', layout: 'usage', paragraphs: [], links: [] },
+    ] },
+    { id: 'settings', label: '設定', icon: 'settings', tone: 'slate', caption: '', startScreenId: 'main', screens: [
+      { id: 'main', title: '設定', subtitle: '', layout: 'list', paragraphs: [], links: [] },
     ] },
     { id: 'picdays', label: 'PicDays', icon: 'camera', tone: 'coral', caption: '写真と日記', downloadable: true, requiresNetwork: true, startScreenId: 'feed', screens: [
       { id: 'feed', title: 'PicDays', subtitle: '', layout: 'list', paragraphs: [], links: [] },

@@ -1,5 +1,5 @@
 import type { PhoneModel } from '../phone/model';
-import { FEED, SOCIAL_TOPICS, PairPuzzle, type Audience, type StoreAppId, type TopicId } from '../phone/installed-apps';
+import { FEED, STORY_FEED, SOCIAL_TOPICS, OpponentPuzzle, type Audience, type StoreAppId, type TopicId } from '../phone/installed-apps';
 import './phone-social-apps.css';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => {
@@ -14,16 +14,57 @@ const audienceLabels: Record<Audience, string> = { public: '全員', friends: '�
 const topic = (id: TopicId) => SOCIAL_TOPICS.find(item => item.id === id)!;
 const icon = (id: string) => el('span', 'store-art ' + id, id === 'picdays' ? '◎' : '▦');
 
-function photo(id: TopicId): HTMLElement {
-  const art = el('div', 'social-photo photo-' + id);
-  art.setAttribute('role', 'img'); art.setAttribute('aria-label', topic(id).title);
-  // Local pixel-style artwork; never obtains a real photo or opens a camera.
-  const shapes = id === 'park'
-    ? '<path fill="#8ac16c" d="M0 62h160v38H0z"/><path fill="#e1c597" d="M60 62h22l43 38H40z"/><path fill="#5c8e4f" d="M11 29h35v42H11zM119 22h30v46h-30z"/><path fill="#8e6546" d="M26 53h7v24h-7zM132 47h7v25h-7z"/><path fill="#d99d73" d="M8 77h8v6H8zM22 83h8v6h-8zM144 80h8v6h-8z"/>'
-    : id === 'town'
-      ? '<path fill="#b9c5c6" d="M0 73h160v27H0z"/><path fill="#e5c4a1" d="M5 24h42v52H5z"/><path fill="#f4e5be" d="M51 34h52v42H51z"/><path fill="#cfb2aa" d="M109 20h46v56h-46z"/><path fill="#6a9aa8" d="M11 36h12v15H11zM28 36h12v15H28zM59 46h35v16H59zM117 31h30v18h-30z"/><path fill="#c86f62" d="M51 39h52v9H51z"/><path fill="#777f86" d="M0 86h160v14H0z"/><path stroke="#eee" stroke-dasharray="12 8" d="M0 93h160"/>'
-      : '<path fill="#bd9575" d="M0 0h160v100H0z"/><path fill="#fff1cf" d="M22 14h64v73H22z"/><path stroke="#9ca9ac" stroke-width="2" d="M29 30h48M29 41h48M29 52h48M29 63h48M29 74h48"/><path fill="#426a8e" d="M96 15h11v64H96z"/><path fill="#f1d197" d="M96 79h11l-6 10z"/><path fill="#e8ab6f" d="M121 36h26v29h-26z"/><path fill="#f7f2dd" d="M124 39h20v23h-20z"/>';
-  art.innerHTML = '<svg viewBox="0 0 160 100" aria-hidden="true" shape-rendering="crispEdges"><path fill="#a7d5eb" d="M0 0h160v100H0z"/><path fill="#fff6dc" d="M12 13h32v10H12zM95 9h35v11H95z"/>' + shapes + '</svg>';
+function photo(id: TopicId, seed=0): HTMLElement {
+  const art=el('div','social-photo photo-'+id);art.setAttribute('role','img');art.setAttribute('aria-label',topic(id).title);
+  // Deterministic local pixel-art scenes, with differing light, composition and objects.
+  const palette=['#a7d5eb','#eeb3a0','#b1c9b7','#b7c4e9','#f4d2a2','#9cc3d4'];
+  const sky=palette[seed%palette.length], shift=seed%17, accent=['#d27369','#729e83','#ddbd64','#8877a8','#678dab'][Math.floor(seed/7)%5];
+  const rect=(x:number,y:number,w:number,h:number,fill:string)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"/>';
+  const circ=(x:number,y:number,r:number,fill:string)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
+  const tree=(x:number,y:number)=>rect(x+9,y+15,7,31,'#805f42')+rect(x,y+4,26,23,'#62966b')+rect(x+4,y,18,9,'#82b976');
+  let shapes=rect(0,0,160,100,sky);
+  const clouds=rect(5+shift,10,28,8,'#fff5df')+rect(92-shift,19,37,8,'#fff5df')+circ(132-shift,15,8,'#ffe6a0');
+  const ground=rect(0,65,160,35,'#9cba7a');
+  switch(id){
+    case 'park': case 'flowers':
+      shapes+=clouds+ground+tree(8+shift,24)+tree(121-shift,19)+ '<path fill="#dfc7a3" d="M75 65h17l38 35H37z"/>';
+      for(let i=0;i<10;i++)shapes+=rect((i*17+shift)%152,77+(i*7+seed)%18,5,5,i%2?accent:'#f2dc80');
+      if(id==='park')shapes+=rect(36,65,31,6,'#a97b54')+rect(40,71,4,9,'#71533e')+rect(59,71,4,9,'#71533e');
+      break;
+    case 'town': case 'train':
+      shapes+=clouds+rect(0,69,160,31,'#bfc8c4')+rect(0,87,160,13,'#69747d');
+      for(let i=0;i<4;i++){
+        const x=i*40+2,y=22+(seed+i*11)%19;
+        shapes+=rect(x,y,36,72-y,['#e8ccac','#dfaa99','#e9e0bc','#c3b4ac'][(i+seed)%4])+rect(x,y+8,36,5,i%2?accent:'#9d7c68');
+        for(let j=0;j<2;j++)shapes+=rect(x+6+j*14,y+18,10,13,'#6b9aa6');
+      }
+      if(id==='train')shapes+=rect(8,59,144,22,'#e5e8e7')+rect(8,73,144,4,accent)+rect(0,81,160,3,'#594f48')+Array.from({length:7},(_,i)=>rect(15+i*20,63,14,9,'#648393')).join('');
+      break;
+    case 'study':case 'books':
+      shapes=rect(0,0,160,100,'#b98e70')+rect(17+shift,11,76,77,'#fff1cf')+rect(55+shift,11,2,77,'#c5b69b');
+      for(let i=0;i<7;i++)shapes+=rect(24+shift,20+i*9,25,1,'#a4b0b1')+rect(63+shift,20+i*9,24,1,'#a4b0b1');
+      shapes+=rect(111-shift,15,8,65,accent)+rect(111-shift,80,8,8,'#f0d5ad')+rect(130,40,18,21,'#e7a564');
+      if(id==='books')shapes+=rect(19,68,53,25,accent)+rect(23,72,45,3,'#f4e6c5');
+      break;
+    case 'food':case 'cafe':
+      shapes=rect(0,0,160,100,seed%2?'#cda17b':'#bda38e')+circ(67+shift,51,35,'#f8eedb')+circ(67+shift,51,30,'#e2dbc8');
+      if(id==='cafe'){shapes+=circ(68+shift,51,23,'#fdf9ef')+circ(68+shift,51,17,'#98694d')+circ(68+shift,51,6,'#e3b58b')+rect(91+shift,45,11,12,'#fdf9ef');}
+      else{shapes+=rect(38+shift,33,28,36,'#e9d8b0')+rect(69+shift,31,19,18,accent)+rect(70+shift,53,18,17,'#75a45e')+rect(46+shift,37,13,7,'#c68a52');}
+      shapes+=rect(121,20,3,65,'#675448')+rect(128,20,3,65,'#675448');break;
+    case 'sky':case 'sea':
+      shapes+=clouds+rect(0,61,160,39,id==='sea'?'#6499b2':'#a3bd85');
+      if(id==='sea'){shapes+=rect(0,87,160,13,'#e5c59a');for(let i=0;i<7;i++)shapes+=rect((i*23+shift)%144,66+(i*5)%20,15,2,'#d0e6df');}
+      else shapes+=tree(12+shift,61)+tree(130-shift,65);
+      break;
+    case 'sports':
+      shapes+=clouds+rect(0,45,160,55,'#70a27b')+'<path stroke="#e5e9cc" fill="none" d="M14 53h132v40H14zM80 53v40"/>'+circ(80,73,15,'#89b28a')+circ(48+shift,70,8,'#f8f2dd')+rect(45+shift,67,6,6,'#46535d');
+      break;
+    case 'pet':
+      shapes=rect(0,0,160,100,'#cbbca0')+rect(0,65,160,35,'#aa8f79')+rect(22,31,116,52,accent);
+      const x=53+shift;
+      shapes+=rect(x,29,50,40,'#d9b88e')+rect(x+2,19,15,16,'#b88b66')+rect(x+33,19,15,16,'#b88b66')+rect(x+12,44,5,5,'#4b413a')+rect(x+33,44,5,5,'#4b413a')+rect(x+22,54,6,4,'#6d5546')+rect(x+13,69,8,7,'#f0d7aa')+rect(x+32,69,8,7,'#f0d7aa');break;
+  }
+  art.innerHTML='<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true" shape-rendering="crispEdges">'+shapes+'</svg>';
   return art;
 }
 
@@ -34,7 +75,7 @@ export function renderAppStore(model: PhoneModel): HTMLElement {
   for (const app of catalog) {
     const row = el('article', 'store-card');
     const details = el('div', 'store-details');
-    details.append(el('h2', '', app.label), el('p', 'social-muted', app.id === 'picdays' ? '写真・日常の投稿を楽しむSNS' : '何度でも遊べるカード合わせ'));
+    details.append(el('h2', '', app.label), el('p', 'social-muted', app.id === 'picdays' ? '写真・日常の投稿を楽しむSNS' : 'NPCと対戦するカードゲーム'));
     const already = installed.includes(app.id as StoreAppId);
     const button = action(already ? '開く' : '入手', () => {
       if (already) model.launch(app.id); else model.installApp(app.id as StoreAppId);
@@ -44,116 +85,149 @@ export function renderAppStore(model: PhoneModel): HTMLElement {
   return view;
 }
 
-export function renderPicDays(model: PhoneModel, initialTab: 'feed' | 'mine' | 'following' = 'feed'): HTMLElement {
-  const root = el('section', 'social-app picdays'); root.dataset.socialApp = '';
-  let tab = initialTab;
-  let composer = false;
-  const render = () => {
-    root.replaceChildren();
-    const state = model.installedAppState;
-    const top = el('header', 'social-heading');
-    top.append(el('h1', 'picdays-logo', 'PicDays'), action('＋ 投稿', () => { composer = !composer; render(); }, 'social-primary'));
-    root.append(top);
-    const tabs = el('nav', 'social-tabs');
-    for (const [id, label] of [['feed', 'ホーム'], ['following', 'フォロー中'], ['mine', '自分の投稿']] as const) {
-      const button = action(label, () => { tab = id; composer = false; render(); });
-      button.dataset.socialTab = id; button.setAttribute('aria-pressed', String(tab === id)); tabs.append(button);
+export function renderPicDays(model: PhoneModel): HTMLElement {
+  const root=el('section','social-app picdays');root.dataset.socialApp='';
+  let tab:'feed'|'mine'|'following'='feed', composer:'post'|'story'|null=null, limit=12;
+  let storyIndex=-1, ownStory=false;
+  const storyRows=()=>ownStory?model.socialStories.map(story=>({author:'自分',topic:story.topic,seed:story.id,caption:topic(story.topic).caption,time:'あなたのストーリー',audience:model.socialAudience(story.audience)})):
+    STORY_FEED.map(story=>({...story,audience:'public' as Audience}));
+  const render=()=>{
+    root.replaceChildren(); const state=model.installedAppState;
+    if(storyIndex>=0){
+      const rows=storyRows(); const story=rows[storyIndex];
+      if(!story){storyIndex=-1;render();return;}
+      const view=el('div','story-view');view.dataset.storyViewer='';
+      const progress=el('div','story-progress');
+      for(let i=0;i<rows.length;i++)progress.append(el('span',i<=storyIndex?'seen':''));
+      const header=el('header','story-header');header.append(el('span','',story.author),el('small','',story.time),action('×',()=>{storyIndex=-1;render();},'story-close'));
+      view.append(progress,header,photo(story.topic,story.seed),el('p','story-caption',story.caption));
+      const controls=el('div','story-controls');
+      const prev=action('‹ 前へ',()=>{storyIndex=Math.max(0,storyIndex-1);render();});prev.disabled=storyIndex===0;
+      const next=action(storyIndex===rows.length-1?'閉じる':'次へ ›',()=>{storyIndex=storyIndex===rows.length-1?-1:storyIndex+1;render();});
+      controls.append(prev,next);view.append(controls);root.append(view);return;
+    }
+    const top=el('header','social-heading');
+    const post=action('＋',()=>{composer='post';render();},'sns-icon-button');post.setAttribute('aria-label','新しい投稿');
+    const settings=action('⚙',()=>model.launch('settings'),'sns-icon-button');settings.setAttribute('aria-label','設定');
+    top.append(el('h1','picdays-logo','PicDays'),post,settings);root.append(top);
+    if(composer){
+      const kind=composer;
+      const form=el('section','social-compose');form.dataset.socialComposer=kind;
+      form.append(el('h2','',kind==='story'?'ストーリーを作成':'新しい投稿'));
+      let selected:TopicId='park';
+      const preview=el('div','social-preview'), choose=el('div','photo-options');
+      const renderPreview=()=>preview.replaceChildren(photo(selected),el('p','',topic(selected).caption));
+      const choices=SOCIAL_TOPICS.map(item=>{
+        const button=action(item.title,()=>{selected=item.id;renderPreview();choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===selected)));});
+        button.dataset.topic=item.id;button.setAttribute('aria-pressed',String(item.id===selected));choose.append(button);return button;
+      });
+      renderPreview();
+      const send=action(kind==='story'?'ストーリーに追加':'投稿する',()=>{
+        const ok=kind==='story'?model.publishSocialStory(selected):model.publishDefaultSocialPost(selected);
+        if(ok){composer=null;tab=kind==='story'?'feed':'mine';render();}
+      },'social-primary');send.dataset.socialPublish='';
+      form.append(choose,preview,send,action('キャンセル',()=>{composer=null;render();}));root.append(form);return;
+    }
+    if(tab==='feed'){
+      const stories=el('div','sns-stories');stories.dataset.storyStrip='';
+      const add=action('＋',()=>{composer='story';render();},'story-add');add.dataset.storyAdd='';
+      const own=el('div','story-item');own.append(add,el('span','','ストーリー'));stories.append(own);
+      if(model.socialStories.length){
+        const mine=el('div','story-item'), circle=action('自',()=>{ownStory=true;storyIndex=0;render();},'story-ring');circle.dataset.ownStory='';
+        mine.append(circle,el('span','','自分'));stories.append(mine);
+      }
+      STORY_FEED.forEach((story,i)=>{
+        const item=el('div','story-item'),circle=action('',()=>{ownStory=false;storyIndex=i;render();},'story-ring');
+        circle.dataset.storyIndex=String(i);circle.setAttribute('aria-label',story.author+'のストーリー');
+        circle.append(photo(story.topic,story.seed));item.append(circle,el('span','',story.author));stories.append(item);
+      });
+      root.append(stories);
+    }
+    if(tab==='mine'){
+      const profile=el('section','sns-profile');profile.append(el('div','profile-avatar','自'),el('h2','','自分'),el('p','',state.posts.length+' 投稿　'+state.following.length+' フォロー中'),el('p','social-muted',model.socialPrivacy.privateAccount?'非公開アカウント':'公開アカウント'));
+      if(!model.appHasAccount('picdays'))profile.append(action('アカウントを作成',()=>model.launch('settings')));
+      root.append(profile);
+      if(!state.posts.length)root.append(el('p','social-empty','まだ投稿がありません。'));
+      for(const post of state.posts){
+        const item=el('article','social-post');item.dataset.postId=String(post.id);item.dataset.effectiveAudience=model.socialAudience(post.audience);
+        item.append(el('div','social-author','自分 · '+audienceLabels[model.socialAudience(post.audience)]),photo(post.topic),el('p','',topic(post.topic).caption),action('削除',()=>{model.deleteSocialPost(post.id);render();},'social-delete'));root.append(item);
+      }
+    }else{
+      const followed=new Set(FEED.filter(post=>state.following.includes(post.id)).map(post=>post.author));
+      const feed=tab==='following'?FEED.filter(post=>followed.has(post.author)):FEED;
+      if(!feed.length)root.append(el('p','social-empty','気になる投稿の人をフォローしてみよう。'));
+      const list=el('div','sns-feed');list.dataset.feedTotal=String(feed.length);
+      for(const post of feed.slice(0,limit)){
+        const item=el('article','social-post');item.dataset.feedPost=post.id;
+        const head=el('header','social-author'),avatar=el('span','social-avatar',post.avatar);
+        avatar.style.background=['#e6d7ef','#d6e5ef','#dfe8d0','#f4dfd0'][post.seed%4];
+        const isFollowing=followed.has(post.author), saved=FEED.find(p=>p.author===post.author&&state.following.includes(p.id));
+        const follow=action(isFollowing?'フォロー中':'フォロー',()=>{model.followSocialAuthor(saved?.id??post.id);render();});
+        follow.dataset.socialFollow=post.id;follow.setAttribute('aria-pressed',String(isFollowing));head.append(avatar,el('span','',post.author),follow);
+        item.append(head,photo(post.topic,post.seed));
+        const liked=state.likes.includes(post.id),like=action(liked?'♥':'♡',()=>{model.likeSocialPost(post.id);render();},'sns-like');
+        like.dataset.socialLike=post.id;like.setAttribute('aria-label','いいね');like.setAttribute('aria-pressed',String(liked));
+        const meta=el('div','sns-meta');meta.append(like,el('span','',String(post.likes+Number(liked))+' 件のいいね'));
+        item.append(meta,el('p','sns-caption',post.author+'　'+post.caption),el('small','social-muted',post.time));list.append(item);
+      }
+      root.append(list);
+      if(limit<feed.length){const more=action('もっと見る',()=>{limit+=12;render();},'sns-more');more.dataset.feedMore='';root.append(more);}
+    }
+    const tabs=el('nav','sns-nav');
+    for(const [id,label,symbol] of [['feed','ホーム','⌂'],['following','フォロー中','♡'],['mine','プロフィール','●']] as const){
+      const b=action('',()=>{tab=id;limit=12;render();});b.dataset.socialTab=id;b.setAttribute('aria-pressed',String(tab===id));b.append(el('span','',symbol),el('small','',label));tabs.append(b);
     }
     root.append(tabs);
-    if (composer) {
-      const form = el('section', 'social-compose');
-      form.append(el('h2', '', '新しい投稿'));
-      const choose = el('div', 'photo-options');
-      let selected: TopicId = 'park';
-      let audience: Audience = 'friends';
-      const buttons = SOCIAL_TOPICS.map(item => {
-        const button = action(item.title, () => {
-          selected = item.id; renderPreview();
-          buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.topic === selected)));
-        });
-        button.dataset.topic = item.id; button.setAttribute('aria-pressed', String(item.id === selected)); choose.append(button); return button;
-      });
-      const previewBox = el('div', 'social-preview');
-      const renderPreview = () => previewBox.replaceChildren(photo(selected), el('p', '', topic(selected).caption));
-      renderPreview();
-      const label = el('p', 'social-muted', '公開範囲');
-      const audiences = el('div', 'social-tabs');
-      const audienceButtons = (Object.keys(audienceLabels) as Audience[]).map(a => {
-        const b = action(audienceLabels[a], () => {
-          audience = a; audienceButtons.forEach(other => other.setAttribute('aria-pressed', String(other.dataset.audience === audience)));
-        });
-        b.dataset.audience = a; b.setAttribute('aria-pressed', String(a === audience)); audiences.append(b); return b;
-      });
-      const send = action('投稿する', () => { if (model.publishSocialPost(selected, audience)) { composer = false; tab = 'mine'; render(); } }, 'social-primary');
-      send.dataset.socialPublish = '';
-      form.append(choose, previewBox, label, audiences, send, action('キャンセル', () => { composer = false; render(); }));
-      root.append(form); return;
-    }
-    if (tab === 'mine') {
-      if (!state.posts.length) root.append(el('p', 'social-empty', 'まだ投稿がありません。'));
-      for (const post of state.posts) {
-        const item = el('article', 'social-post'); item.dataset.postId = String(post.id);
-        item.append(el('div', 'social-author', '自分 · ' + audienceLabels[post.audience]), photo(post.topic), el('p', '', topic(post.topic).caption));
-        const controls = el('div', 'social-controls');
-        for (const a of Object.keys(audienceLabels) as Audience[]) {
-          const b = action(audienceLabels[a], () => { model.changeSocialAudience(post.id, a); render(); });
-          b.dataset.postAudience = a; b.setAttribute('aria-pressed', String(a === post.audience)); controls.append(b);
-        }
-        controls.append(action('削除', () => { model.deleteSocialPost(post.id); render(); }, 'social-delete'));
-        item.append(controls); root.append(item);
-      }
-      return;
-    }
-    const feed = tab === 'following' ? FEED.filter(item => state.following.some(id => id === item.id)) : FEED;
-    if (!feed.length) root.append(el('p', 'social-empty', '気になる投稿の人をフォローしてみよう。'));
-    for (const post of feed) {
-      const item = el('article', 'social-post');
-      const head = el('header', 'social-author');
-      const avatar = el('span', 'social-avatar', post.avatar);
-      const follow = action(state.following.includes(post.id) ? 'フォロー中' : 'フォロー', () => { model.followSocialAuthor(post.id); render(); });
-      follow.dataset.socialFollow = post.id;
-      follow.setAttribute('aria-pressed', String(state.following.includes(post.id)));
-      head.append(avatar, el('span', '', post.author), follow);
-      item.append(head, photo(post.topic), el('p', '', post.caption));
-      const liked = state.likes.includes(post.id);
-      const like = action((liked ? '♥' : '♡') + ' ' + (post.likes + Number(liked)), () => { model.likeSocialPost(post.id); render(); });
-      like.dataset.socialLike = post.id; like.setAttribute('aria-pressed', String(liked)); item.append(like);
-      root.append(item);
-    }
   };
-  render(); return root;
+  render();return root;
 }
 
-const symbols = ['★', '●', '▲', '◆', '☀', '♥'] as const;
+const symbols=['★','●','▲','◆','☀','♥'] as const;
 export class ClassPuzzleView {
-  private round = new PairPuzzle();
-  private savedRound = false;
-  render(model: PhoneModel): HTMLElement {
-    const root = el('section', 'social-app puzzle-app'); root.dataset.puzzleApp = '';
-    const draw = () => {
-      const puzzle = this.round, stats = model.installedAppState.puzzle;
-      root.replaceChildren();
-      root.append(el('h1', '', 'クラスパズル'), el('p', 'social-muted', '同じ絵柄のカードを2枚ずつ見つけよう。'));
-      const statsRow = el('div', 'puzzle-stats');
-      statsRow.append(el('span', '', 'ペア ' + puzzle.pairs + ' / 6'), el('span', '', puzzle.moves + ' 回'));
-      root.append(statsRow);
-      const board = el('div', 'puzzle-board');
-      puzzle.tiles.forEach((value, i) => {
-        const visible = puzzle.visible(i), matched = puzzle.matched(i);
-        const tile = action(visible ? symbols[value] : '？', () => {
-          if (!puzzle.flip(i)) return;
-          if (puzzle.completed && !this.savedRound) { this.savedRound = model.recordPuzzle(puzzle.moves); }
-          draw();
-        }, 'puzzle-tile' + (visible ? ' revealed' : '') + (matched ? ' matched' : ''));
-        tile.dataset.puzzleTile = String(i); tile.disabled = matched;
-        tile.setAttribute('aria-label', visible ? 'カード ' + (i + 1) + '：' + symbols[value] : 'カード ' + (i + 1) + ' をめくる');
-        board.append(tile);
-      });
-      root.append(board, el('p', 'puzzle-result', puzzle.completed ? 'クリア！ 全てのペアを見つけたね。' : 'カードをめくって絵柄を覚えよう。'));
-      const newRound = action('もう一度遊ぶ', () => { this.round = new PairPuzzle(); this.savedRound = false; draw(); }, 'social-primary');
-      newRound.dataset.puzzleRestart = '';
-      root.append(newRound, el('p', 'social-muted', 'クリア ' + stats.completed + ' 回　最少 ' + (stats.bestMoves ?? '–') + ' 回'));
+  private round=new OpponentPuzzle();
+  private savedRound=false;
+  render(model:PhoneModel):HTMLElement{
+    const root=el('section','social-app puzzle-app');root.dataset.puzzleApp='';
+    let timer:number|undefined;
+    const schedule=()=>{
+      if(timer!==undefined)window.clearTimeout(timer);
+      if(this.round.turn!=='npc'||this.round.completed)return;
+      const round=this.round;
+      timer=window.setTimeout(()=>{
+        timer=undefined;
+        if(!root.isConnected||this.round!==round||model.currentApp?.id!=='class-puzzle'||model.appNeedsLogin('class-puzzle'))return;
+        const next=round.chooseNpcCard();
+        if(next!==undefined){round.flip(next,'npc');draw();}
+      },600);
     };
-    draw(); return root;
+    const draw=()=>{
+      const puzzle=this.round;
+      if(puzzle.completed&&!this.savedRound)this.savedRound=model.recordPuzzle(puzzle.moves,puzzle.outcome);
+      const stats=model.installedAppState;
+      root.replaceChildren();root.append(el('h1','','クラスパズル'),el('p','social-muted','同じ絵柄を2枚見つけるともう一度。違ったら相手の番。'));
+      const scores=el('div','duel-scores');
+      for(const [side,name,score] of [['player','あなた',puzzle.playerScore],['npc','ハル（NPC）',puzzle.npcScore]] as const){
+        const card=el('div','duel-score '+side+(puzzle.turn===side&&!puzzle.completed?' active':''));
+        card.append(el('span','',name),el('strong','',String(score)),el('small','','組'));scores.append(card);
+      }
+      root.append(scores);
+      const turn=el('p','duel-turn',puzzle.completed?({win:'あなたの勝ち！',lose:'ハルの勝ち！',draw:'引き分け！'}[puzzle.outcome]):puzzle.turn==='player'?'あなたの番':'ハルが考えています…');
+      turn.dataset.puzzleTurn=puzzle.completed?'finished':puzzle.turn;turn.setAttribute('role','status');root.append(turn);
+      const board=el('div','puzzle-board');
+      puzzle.tiles.forEach((value,i)=>{
+        const owner=puzzle.owner(i),visible=puzzle.visible(i);
+        const tile=action(visible?symbols[value]:'？',()=>{if(puzzle.flip(i,'player'))draw();},'puzzle-tile'+(visible?' revealed':'')+(owner?' matched '+owner:''));
+        tile.dataset.puzzleTile=String(i);if(owner)tile.dataset.owner=owner;
+        tile.disabled=!!owner||puzzle.turn!=='player'||puzzle.firstCard===i||puzzle.completed;
+        tile.setAttribute('aria-label',visible?'カード '+(i+1)+'：'+symbols[value]:'カード '+(i+1)+' をめくる');board.append(tile);
+      });
+      root.append(board);
+      const restart=action(puzzle.completed?'もう一度対戦':'新しい対戦',()=>{this.round=new OpponentPuzzle();this.savedRound=false;draw();},'social-primary');restart.dataset.puzzleRestart='';root.append(restart);
+      const matches=stats.matches??{win:0,lose:0,draw:0};
+      root.append(el('p','social-muted','対戦成績　'+matches.win+'勝 '+matches.lose+'敗 '+matches.draw+'分'));
+      if(!model.appHasAccount('class-puzzle'))root.append(action('アカウントを作成',()=>model.launch('settings')));
+      schedule();
+    };
+    draw();return root;
   }
 }

@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { PHONE_CONTENT } from '../src/phone/content';
 import { PhoneModel } from '../src/phone/model';
-import { PairPuzzle, parseInstalledApps } from '../src/phone/installed-apps';
+import { PairPuzzle, OpponentPuzzle, FEED, STORY_FEED, parseInstalledApps } from '../src/phone/installed-apps';
 
 describe('installed phone apps', () => {
   it('requires the store and installation before launch; keeps existing home apps', () => {
     const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
-    expect(phone.content.apps.map(a => a.id)).toEqual(['messages','mail','web','life','store','data']);
+    expect(phone.content.apps.map(a => a.id)).toEqual(['messages','mail','web','life','store','data','settings']);
     expect(phone.save().installedApps).toBeUndefined();
     phone.open();
     expect(phone.launch('picdays')).toBe(false);
     expect(phone.installApp('picdays')).toBe(false);
     expect(phone.launch('store')).toBe(true);
     expect(phone.installApp('picdays')).toBe(true);
+    expect(phone.currentApp).toBeNull();
+    expect(phone.takeInstalledApp()).toBe('picdays');
+    expect(phone.takeInstalledApp()).toBeUndefined();
+    phone.launch('store');
     expect(phone.installApp('picdays')).toBe(false);
     expect(phone.content.apps.some(a => a.id === 'picdays')).toBe(true);
     expect(phone.launch('picdays')).toBe(true);
@@ -59,5 +63,84 @@ describe('installed phone apps', () => {
     expect(phone.installedAppState.puzzle).toEqual({completed:2,bestMoves:6});
     expect(phone.recordPuzzle(1)).toBe(false);
     phone.home(); expect(phone.recordPuzzle(6)).toBe(false);
+  });
+});
+
+describe('photo-first SNS and account settings', () => {
+  it('has hundreds of distinct public feed posts and separate story accounts', () => {
+    expect(FEED.length).toBeGreaterThanOrEqual(300);
+    expect(new Set(FEED.map(p=>p.id)).size).toBe(FEED.length);
+    expect(new Set(FEED.map(p=>p.caption)).size).toBe(FEED.length);
+    expect(new Set(FEED.map(p=>p.topic)).size).toBe(12);
+    expect(STORY_FEED.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(STORY_FEED.map(p=>p.author)).size).toBe(STORY_FEED.length);
+  });
+  it('publishes publicly by default; changes privacy in settings; keeps old posts and expires stories', () => {
+    let now=100_000;
+    const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:true,epochClock:()=>now});
+    phone.open();phone.launch('store');phone.installApp('picdays');phone.launch('picdays');
+    expect(phone.socialPrivacy).toEqual({privateAccount:false,posts:'public',stories:'public'});
+    expect(phone.publishDefaultSocialPost('park')).toBe(true);
+    expect(phone.publishSocialStory('sky')).toBe(true);
+    expect(phone.installedAppState.posts[0].audience).toBe('public');
+    expect(phone.socialStories[0].audience).toBe('public');
+    expect(phone.setSocialPrivacy({privateAccount:true,posts:'friends',stories:'private'})).toBe(false);
+    phone.launch('settings');
+    expect(phone.setSocialPrivacy({privateAccount:true,posts:'friends',stories:'private'})).toBe(true);
+    expect(phone.socialAudience('public')).toBe('friends');
+    phone.launch('picdays');phone.publishDefaultSocialPost('food');phone.publishSocialStory('cafe');
+    expect(phone.installedAppState.posts.map(p=>p.audience)).toEqual(['friends','public']);
+    expect(phone.socialStories.map(p=>p.audience)).toEqual(['private','public']);
+    const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save(),epochClock:()=>now});
+    expect(restored.socialPrivacy).toEqual(phone.socialPrivacy);
+    expect(restored.socialStories).toEqual(phone.socialStories);
+    now+=86_400_000;expect(restored.socialStories).toEqual([]);
+  });
+  it('tracks optional fictional accounts independently, supports reuse and requires the current token to change', () => {
+    const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:true});
+    phone.open();phone.launch('store');phone.installApp('picdays');phone.launch('store');phone.installApp('class-puzzle');
+    phone.launch('settings');
+    const a='a'.repeat(64),b='b'.repeat(64);
+    expect(phone.setAppPassword('picdays',a)).toBe(true);
+    expect(phone.setAppPassword('class-puzzle',a)).toBe(true);
+    expect(phone.setAppPassword('picdays',b)).toBe(false);
+    expect(phone.setAppPassword('picdays',b,a)).toBe(true);
+    expect(phone.installedAppState.accounts).toEqual({picdays:{token:b},'class-puzzle':{token:a}});
+    const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
+    restored.open();restored.launch('picdays');
+    expect(restored.appNeedsLogin('picdays')).toBe(true);
+    expect(restored.publishDefaultSocialPost('park')).toBe(false);
+    expect(restored.signInApp('picdays',a)).toBe(false);
+    expect(restored.signInApp('picdays',b)).toBe(true);
+    expect(restored.publishDefaultSocialPost('park')).toBe(true);
+  });
+});
+describe('NPC memory duel', () => {
+  it('alternates on a mismatch and never accepts a player move during an NPC turn', () => {
+    const match=new OpponentPuzzle(()=>0.37);
+    const second=match.tiles.findIndex(v=>v!==match.tiles[0]);
+    expect(match.flip(0,'player')).toBe(true);
+    expect(match.flip(second,'player')).toBe(true);
+    expect(match.turn).toBe('npc');
+    expect(match.flip(1,'player')).toBe(false);
+    const chosen=match.chooseNpcCard();
+    expect(chosen).not.toBeUndefined();
+    expect(match.flip(chosen!,'npc')).toBe(true);
+    expect(match.flip(chosen!,'npc')).toBe(false);
+  });
+  it('plays many seeded matches to a result, with six pairs distributed exactly once', () => {
+    for(let seed=1;seed<=20;seed++){
+      let state=seed;const rng=()=>((state=(state*1664525+1013904223)>>>0)/2**32);
+      const match=new OpponentPuzzle(rng);
+      let flips=0;
+      while(!match.completed&&flips++<500){
+        const side=match.turn,available=match.tiles.map((_,i)=>i).filter(i=>!match.owner(i)&&match.firstCard!==i);
+        const i=side==='npc'?match.chooseNpcCard()!:available[Math.floor(rng()*available.length)];
+        expect(match.flip(i,side)).toBe(true);
+      }
+      expect(match.completed).toBe(true);
+      expect(match.playerScore+match.npcScore).toBe(6);
+      expect(match.outcome).toBe(match.playerScore===match.npcScore?'draw':match.playerScore>match.npcScore?'win':'lose');
+    }
   });
 });

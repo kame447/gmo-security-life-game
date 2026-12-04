@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PHONE_CONTENT } from '../src/phone/content';
 import { PhoneModel } from '../src/phone/model';
 import { parsePhoneSave } from '../src/phone/save';
-import { SCREEN_LOCK_IDLE_MS } from '../src/phone/screen-pin';
+import { SCREEN_LOCK_IDLE_MS, encodeScreenPin, pinDisplay } from '../src/phone/screen-pin';
 
 describe('fictional screen PIN lifecycle', () => {
   it('offers setup only on acquisition, without generating a credential', () => {
@@ -69,5 +69,32 @@ describe('fictional screen PIN lifecycle', () => {
     expect(phone.configureScreenPin('pin-1-1')).toBe(true);
     expect(phone.configureScreenPin('pin-2-2')).toBe(true);
     expect(phone.save().screenPin).toBe('pin-2-2');
+  });
+});
+
+describe('freely chosen PIN',()=>{
+  it('preserves every four-digit number including leading zeros, without storing the literal number',()=>{
+    const tokens=new Set<string>();
+    for(let n=0;n<10000;n++){
+      const digits=String(n).padStart(4,'0'), token=encodeScreenPin(digits)!;
+      tokens.add(token);expect(pinDisplay(token)).toBe(digits);
+    }
+    expect(tokens.size).toBe(10000);
+    expect(encodeScreenPin('123')).toBeUndefined();
+    expect(encodeScreenPin('12345')).toBeUndefined();
+    expect(encodeScreenPin('abcd')).toBeUndefined();
+  });
+  it('sets and changes PIN from settings and supports old IDs',()=>{
+    const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:true});
+    phone.open();phone.launch('settings');
+    expect(phone.configureScreenPin(encodeScreenPin('0057'))).toBe(true);
+    expect(phone.lockScreen()).toBe(true);
+    expect(phone.unlockScreen(encodeScreenPin('0058'))).toBe(false);
+    expect(phone.unlockScreen(encodeScreenPin('0057'))).toBe(true);
+    phone.launch('settings');expect(phone.configureScreenPin(encodeScreenPin('7824'))).toBe(true);
+    const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
+    restored.open();expect(restored.unlockScreen(encodeScreenPin('7824'))).toBe(true);
+    const old=new PhoneModel(PHONE_CONTENT,{initialOwned:true,saved:{...phone.save(),screenPin:'pin-1-2'}});
+    old.open();expect(old.unlockScreen(encodeScreenPin('4662'))).toBe(true);
   });
 });

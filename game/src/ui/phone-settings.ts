@@ -1,0 +1,89 @@
+import type { PhoneModel } from '../phone/model';
+import type { Audience, StoreAppId } from '../phone/installed-apps';
+
+const names: Record<StoreAppId,string> = {picdays:'PicDays','class-puzzle':'クラスパズル'};
+const audienceLabels: Record<Audience,string> = {public:'全員',friends:'友達だけ',private:'自分だけ'};
+const el = <K extends keyof HTMLElementTagNameMap>(tag:K, cls='',text?:string):HTMLElementTagNameMap[K] => {
+  const node=document.createElement(tag); node.className=cls; if(text!==undefined)node.textContent=text; return node;
+};
+const button=(label:string, fn:()=>void, cls='social-button')=>{
+  const b=el('button',cls,label); b.type='button'; b.addEventListener('click',fn); return b;
+};
+async function gameToken(value:string):Promise<string>{
+  const bytes=new TextEncoder().encode('security-life-game:fictional-account:v1:'+value);
+  const hash=await crypto.subtle.digest('SHA-256',bytes);
+  return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function passwordField(label:string, key:string){
+  const wrapper=el('label','settings-field',label), input=el('input','game-password');
+  input.type='password'; input.autocomplete='off'; input.spellcheck=false; input.maxLength=64; input.dataset.passwordField=key;
+  wrapper.append(input); return {wrapper,input};
+}
+export function renderAppPassword(model:PhoneModel,id:StoreAppId,mode:'create'|'change'|'login',onDone:()=>void,onCancel:()=>void):HTMLElement{
+  const root=el('section','social-app settings-password'); root.dataset.appPassword=mode;
+  const title=mode==='login'?'ログイン':mode==='change'?'パスワードを変更':'アカウントを作成';
+  root.append(el('h1','',names[id]),el('h2','',title),el('p','social-muted',mode==='login'?'設定したパスワードを入力してください。':'このゲームの中だけで使うパスワードを決めてください。実際に使っているものは入力しないでください。'));
+  const form=el('form','settings-form'); form.autocomplete='off';
+  const old=mode==='change'?passwordField('現在のパスワード','old'):undefined;
+  const pw=passwordField(mode==='login'?'パスワード':'新しいパスワード','new');
+  const confirm=mode==='login'?undefined:passwordField('確認のためもう一度入力','confirm');
+  if(old)form.append(old.wrapper);form.append(pw.wrapper);if(confirm)form.append(confirm.wrapper);
+  const status=el('p','social-muted');status.setAttribute('role','status');
+  const submit=el('button','social-primary',mode==='login'?'ログイン':'保存する');submit.type='submit';submit.dataset.passwordSubmit='';
+  form.append(status,submit,button('戻る',onCancel));
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();if(submit.disabled)return;
+    const value=pw.input.value;
+    if(!value.length){status.textContent='パスワードを入力してください。';return;}
+    if(confirm&&value!==confirm.input.value){status.textContent='確認の入力が一致しません。';return;}
+    submit.disabled=true;
+    try{
+      const token=await gameToken(value), previous=old?await gameToken(old.input.value):undefined;
+      if(!root.isConnected)return;
+      const ok=mode==='login'?model.signInApp(id,token):model.setAppPassword(id,token,previous);
+      for(const field of [old,pw,confirm])if(field)field.input.value='';
+      if(ok)onDone();else status.textContent='パスワードが違います。もう一度入力してください。';
+    }catch{status.textContent='設定を保存できませんでした。';}
+    finally{submit.disabled=false;}
+  });
+  root.append(form);return root;
+}
+export function renderPhoneSettings(model:PhoneModel,onPin:()=>void):HTMLElement{
+  const root=el('section','social-app settings-app');root.dataset.phoneSettings='';
+  const draw=()=>{
+    root.replaceChildren();root.append(el('h1','','設定'));
+    const lock=el('section','settings-group');lock.append(el('h2','','画面ロック'));
+    const configured=model.screenPinStatus==='configured';
+    const pin=button(configured?'暗証番号を変更':'暗証番号を設定',onPin,'settings-row');pin.dataset.pinConfigure='';
+    lock.append(pin);
+    if(configured){const b=button('画面をロック',()=>model.lockScreen(),'settings-row');b.dataset.pinLock='';lock.append(b);}
+    root.append(lock);
+    if(model.installedAppState.installed.includes('picdays')){
+      const privacy=el('section','settings-group'), p=model.socialPrivacy;
+      privacy.append(el('h2','','PicDays・プライバシー'));
+      const account=button(p.privateAccount?'非公開アカウント（鍵付き）':'公開アカウント',()=>{model.setSocialPrivacy({...p,privateAccount:!p.privateAccount});draw();},'settings-row');
+      account.dataset.privacyAccount='';account.setAttribute('aria-pressed',String(p.privateAccount));privacy.append(account);
+      for(const [key,label] of [['posts','投稿の公開範囲'],['stories','ストーリーの公開範囲']] as const){
+        privacy.append(el('p','',label));const group=el('div','settings-audience');
+        for(const value of ['public','friends','private'] as const){
+          const b=button(audienceLabels[value],()=>{model.setSocialPrivacy({...p,[key]:value});draw();});
+          b.dataset.privacyKind=key;b.dataset.audience=value;b.setAttribute('aria-pressed',String(p[key]===value));group.append(b);
+        }
+        privacy.append(group);
+      }
+      privacy.append(el('p','social-muted',p.privateAccount?'非公開中は全員向けの投稿・ストーリーも友達に限られます。':'公開範囲を変更すると、次回の投稿・ストーリーに反映されます。'));
+      root.append(privacy);
+    }
+    const accounts=el('section','settings-group');accounts.append(el('h2','','アカウントとパスワード'));
+    if(!model.installedAppState.installed.length)accounts.append(el('p','social-muted','アプリを入手すると、アカウントの設定ができます。'));
+    for(const id of model.installedAppState.installed){
+      const exists=model.appHasAccount(id);
+      const row=button(names[id]+'　'+(exists?'変更':'アカウント作成'),()=>{
+        root.replaceChildren(renderAppPassword(model,id,exists?'change':'create',draw,draw));
+      },'settings-row');row.dataset.settingPassword=id;accounts.append(row);
+      if(exists&&!model.appNeedsLogin(id)){const out=button('ログアウト',()=>{model.signOutApp(id);draw();},'settings-row');out.dataset.appLogout=id;accounts.append(out);}
+    }
+    root.append(accounts);
+  };
+  draw();return root;
+}

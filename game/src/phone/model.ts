@@ -2,7 +2,7 @@ import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './c
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
-import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave } from './installed-apps';
+import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken } from './installed-apps';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { CHAT_PROTOTYPE } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
@@ -26,6 +26,8 @@ export class PhoneModel {
   private owned: boolean;
   private readonly downloaded: InstalledApps;
   private opened = false;
+  private justInstalled?: StoreAppId;
+  private readonly signedInApps = new Set<StoreAppId>();
   private screenPin?: ScreenPinSave;
   private locked = false;
   private closedAt?: number;
@@ -86,11 +88,12 @@ export class PhoneModel {
     this.syncUsage();
     if (!this.opened || this.locked || this.app?.id !== 'store' || !this.networkAllowed ||
         !this.storeCatalog.some(app => app.id === id) || !this.downloaded.install(id)) return false;
-    this.changed(); return true;
+    this.justInstalled = id; this.home(); return true;
   }
+  takeInstalledApp(): StoreAppId | undefined { const id = this.justInstalled; this.justInstalled = undefined; return id; }
   private appAction(app: StoreAppId, action: () => boolean): boolean {
     this.syncUsage();
-    if (!this.opened || this.locked || this.app?.id !== app || !this.downloaded.has(app) ||
+    if (!this.opened || this.locked || this.app?.id !== app || !this.downloaded.has(app) || this.appNeedsLogin(app) ||
         (this.app.requiresNetwork && !this.networkAllowed) || !action()) return false;
     this.changed(); return true;
   }
@@ -99,7 +102,34 @@ export class PhoneModel {
   publishSocialPost(topic: string, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.publish(topic, audience)); }
   changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
   deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
-  recordPuzzle(moves: number): boolean { return this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves)); }
+  recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean { return this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves,outcome)); }
+  get socialPrivacy(): SocialPrivacy { return this.downloaded.privacy; }
+  setSocialPrivacy(privacy: SocialPrivacy): boolean {
+    if (!this.opened || this.locked || this.app?.id !== 'settings' || !this.downloaded.setPrivacy(privacy)) return false;
+    this.changed(); return true;
+  }
+  socialAudience(audience: Audience): Audience { return this.downloaded.effectiveAudience(audience); }
+  publishDefaultSocialPost(topic: string): boolean { return this.publishSocialPost(topic,this.socialPrivacy.posts); }
+  publishSocialStory(topic: string): boolean { return this.appAction('picdays',()=>this.downloaded.publishStory(topic,this.epochClock())); }
+  get socialStories() { return this.downloaded.activeStories(this.epochClock()); }
+  appHasAccount(id: StoreAppId): boolean { return !!this.downloaded.accountToken(id); }
+  appNeedsLogin(id: StoreAppId): boolean { return this.appHasAccount(id) && !this.signedInApps.has(id); }
+  setAppPassword(id: StoreAppId, token: string, previous?: string): boolean {
+    if (!this.opened || this.locked || !this.downloaded.has(id) || !isAccountToken(token) ||
+        (this.app?.id !== 'settings' && this.app?.id !== id)) return false;
+    const old = this.downloaded.accountToken(id);
+    if (old && old !== previous) return false;
+    if (!this.downloaded.setAccount(id,token)) return false;
+    this.signedInApps.add(id); this.changed(); return true;
+  }
+  signInApp(id: StoreAppId, token: string): boolean {
+    if (!this.opened || this.locked || this.app?.id !== id || !isAccountToken(token) || this.downloaded.accountToken(id)!==token) return false;
+    this.signedInApps.add(id); this.changed(); return true;
+  }
+  signOutApp(id: StoreAppId): boolean {
+    if (!this.opened || this.locked || this.app?.id !== 'settings' || !this.appHasAccount(id)) return false;
+    this.signedInApps.delete(id); this.changed(); return true;
+  }
   get isOwned(): boolean { return this.owned; }
   get isOpen(): boolean { return this.opened; }
   get screenPinStatus(): 'unavailable' | 'setup' | 'deferred' | 'configured' | 'locked' {
@@ -108,7 +138,7 @@ export class PhoneModel {
     return this.locked ? 'locked' : 'configured';
   }
   configureScreenPin(id: unknown): boolean {
-    if (!this.owned || !this.opened || this.locked || this.app || !isScreenPinId(id)) return false;
+    if (!this.owned || !this.opened || this.locked || (this.app && this.app.id !== 'settings') || !isScreenPinId(id)) return false;
     this.screenPin = id; this.changed(); return true;
   }
   deferScreenPin(): boolean {
@@ -116,11 +146,11 @@ export class PhoneModel {
     this.screenPin = 'deferred'; this.changed(); return true;
   }
   lockScreen(): boolean {
-    if (!this.opened || this.app || !isScreenPinId(this.screenPin) || this.locked) return false;
-    this.locked = true; this.changed(); return true;
+    if (!this.opened || (this.app && this.app.id !== 'settings') || !isScreenPinId(this.screenPin) || this.locked) return false;
+    this.app = null; this.history = []; this.locked = true; this.changed(); return true;
   }
   unlockScreen(id: unknown): boolean {
-    if (!this.opened || !this.locked || !isScreenPinId(id) || id !== this.screenPin) return false;
+    if (!this.opened || !this.locked || !isScreenPinId(id) || !isScreenPinId(this.screenPin) || pinDisplay(id) !== pinDisplay(this.screenPin)) return false;
     this.locked = false; this.changed(); return true;
   }
   /** Game-only reminder so a forgotten fictional PIN never blocks the story. */
