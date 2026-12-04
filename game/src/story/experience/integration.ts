@@ -29,7 +29,7 @@ function replaceSteps(base: readonly StoryStep[], registration: ExperienceRegist
 
 export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: StoryPlace; bookstore: StoryPlace }, legacyStages: readonly StoryStage[]) {
   const junior = jhAdmissionsRegistration(places);
-  const gift = juniorHighGiftRegistration(places.bookstore);
+  const gift = juniorHighGiftRegistration(places.juniorHigh);
   const registrations: readonly ExperienceRegistration[] = [
     junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
     LATER_REGISTRATION, LATER_FATHER_EXPERIENCE,
@@ -87,6 +87,7 @@ const univRecovery = new Set<string>([UNIV_CAREER.review, UNIV_CAREER.retry, UNI
 export function experienceStepApplies(id: string, story: StorySave, life: LifeState,
   meetsConditions: (eventId: string) => boolean): boolean {
   const legacyAdmissions = story.stepsDone.includes(OLD_CAREER) || story.stepsDone.includes(OLD_EXAM) || OLD_CAREER in story.choices;
+  if (id === JH_GIFT_ID && ['chat', 'skip'].includes(story.choices[JH_GIFT_PREPARE_ID])) return false;
   if (id === OLD_EXAM) return legacyAdmissions;
   if (id.startsWith('story.jh.admissions.')) return !legacyAdmissions && meetsConditions(id);
   if (id.startsWith('story.hs.arrival.')) return meetsConditions(id);
