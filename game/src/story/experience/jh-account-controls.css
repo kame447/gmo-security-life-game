@@ -8,3 +8,10 @@
 .jh-account-form button[aria-pressed="true"] { background: #655430; border: 2px solid #ffe08a; }
 .jh-account-form button:disabled { opacity: .7; cursor: default; }
 .jh-account-form button:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+
+.jh-permission-details { display: grid; gap: 4px; }
+.jh-permission-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; padding: 5px; border-bottom: 1px solid #8f856e; }
+.jh-permission-row p:last-child { font-weight: 600; }
+.jh-permission-tiles { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 5px; }
+.jh-permission-tiles button { text-align: center; }
+.jh-permission-form [hidden] { display: none; }

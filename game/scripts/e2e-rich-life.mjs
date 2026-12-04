@@ -115,6 +115,14 @@ async function play(page, touch, gender) {
       if (normal.eventId === 'story.jh.first-account') {
         await select(choices.locator('[data-account-preset="unique"]'));
         await select(choices.locator('[data-choice-id="unique"]'));
+      } else if (normal.eventId === 'story.jh.app-permission') {
+        await select(choices.locator('[data-permission-mode="allow"]'));
+        await select(choices.locator('[data-permission-mode="deny"]'));
+        assert.equal(await choices.locator('[data-permission-mode="deny"]').getAttribute('aria-pressed'), 'true');
+        await select(choices.locator('[data-permission-preview]'));
+        for (const number of [1, 2, 3]) await select(choices.locator(`[data-permission-tile="${number}"]`));
+        assert.match(await choices.locator('[data-permission-puzzle]').innerText(), /クリア/);
+        await select(choices.locator('[data-choice-id="deny"]'));
       } else if (normal.eventId === 'story.univ.shared-pc') {
         for (const service of ['メール', 'SNS']) {
           await select(button(`${service}のメニュー`)); await select(button(`${service}からログアウト`));
