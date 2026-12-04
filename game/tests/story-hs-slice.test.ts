@@ -232,14 +232,17 @@ describe('high school photo and history compatibility', () => {
 
 describe('high school event balance', () => {
   it.each([
-    { risky: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 4 } },
-    { risky: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 7 } },
-  ])('records a representative route ($risky)', ({ risky, optional, expected }) => {
+    { risky: false, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 4 } },
+    { risky: true, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 7 } },
+    { risky: false, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 3 } },
+    { risky: true, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 6 } },
+  ])('records a representative route (risky=$risky, old registration=$registered)', ({ risky, registered, optional, expected }) => {
     const base = [...STORY_EVALUATION_EVENTS, ...OPTIONAL_STORY_EVENTS.map(item => item.event)];
     const events = experienceEventDefinitions(base, [HS_REGISTRATION]);
     const life = new LifeState({ rollSeed: seedWhere(first => risky ? first > 85 : first < 45) });
     const director = new LifeEventDirector(bindHighSchoolHistory(events, life), life);
     const choices: Record<string, string> = { 'story.jh.club': 'sports',
+      'story.jh.first-account': registered ? 'unique' : 'guest-skip',
       'story.jh.app-permission': risky ? 'allow' : 'deny', 'story.jh.os-update': risky ? 'later' : 'now' };
     const stage = STORY_STAGES.find(item => item.id === 'high-school')!;
     const updatedSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
