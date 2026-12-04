@@ -49,7 +49,8 @@ try {
   const { context, page } = await newPage({ viewport: { width: 1280, height: 800 } }, normal);
   await openMessages(page);
   const rows = page.locator('[data-chat-thread]');
-  assert.ok(await rows.count() >= 3, 'at least three contacts');
+  assert.equal(await rows.count(), 2, 'only parents initially');
+  assert.deepEqual(await rows.locator('.phone-chat-name').allTextContents(), ['お父さん','お母さん']);
   const summary = await rows.evaluateAll(items => items.map(row => ({ id: row.dataset.chatThread,
     name: row.querySelector('.phone-chat-name')?.textContent?.trim(),
     preview: row.querySelector('.phone-chat-preview')?.textContent?.trim(),
@@ -216,7 +217,7 @@ try {
 
   // A reply must not detach a focused input while a Japanese IME composition is active.
   const ime = await newPage({ viewport: { width: 1280, height: 800 } }, review);
-  await openMessages(ime.page); await openThread(ime.page, 'friend');
+  await openMessages(ime.page); await openThread(ime.page, 'father');
   await ime.page.evaluate(() => window.__slg.game.phone.setPaused(true));
   const imeInput = ime.page.locator('.phone-chat-input');
   const repliesBeforeIme = await ime.page.locator('[data-direction="incoming"]').count();

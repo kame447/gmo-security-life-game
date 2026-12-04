@@ -45,7 +45,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, 
 function avatar(name: string, id: string): HTMLElement {
   const colors = ['mint', 'blue', 'peach', 'lilac'];
   const color = colors[[...id].reduce((value, character) => value + character.codePointAt(0)!, 0) % colors.length];
-  const circle = make('span', `phone-chat-avatar phone-chat-avatar-${color}`, [...name.trim()][0] ?? '•');
+  const circle = make('span', `phone-chat-avatar phone-chat-avatar-${color}`, name === 'お父さん' ? '父' : name === 'お母さん' ? '母' : [...name.trim()][0] ?? '•');
   circle.setAttribute('aria-hidden', 'true');
   return circle;
 }

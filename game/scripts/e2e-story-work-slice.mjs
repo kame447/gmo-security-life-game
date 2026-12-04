@@ -34,6 +34,7 @@ let reviewChoices = {};
 let lastChoice;
 const sendReviewChat = ({ threadId, id, text }) => {
   if (threadId === 'aoi') game.phone.ensureChatThread('aoi', { id: 'aoi', name: 'アオイ', icon: 'friend' });
+  if (threadId === 'friend') game.phone.ensureChatThread('friend', { id: 'review-friend', name: 'ハル', icon: 'friend' });
   const contact = game.phone.chatThreads.find(thread => thread.id === threadId)?.contact;
   if (contact) game.phone.deliverChatMessage(threadId, { id, from: contact.id, text, atMs: Date.now() });
 };

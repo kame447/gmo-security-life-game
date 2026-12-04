@@ -4,7 +4,7 @@ import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
 import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
-import { CHAT_PROTOTYPE } from '../data/chat-prototype';
+import { CHAT_LIFE_CONTENT, migrateLifeChat } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
 import { CHAT_LIMITS } from './chat/limits';
 import type { ChatMessage, ChatResult, ChatThreadSummary, Contact, IncomingMessage } from './chat/types';
@@ -66,7 +66,13 @@ export class PhoneModel {
     this.epochClock = opts.epochClock ?? (() => Date.now());
     this.webModel = new WebModel({ pages: [...WEB_PROTOTYPE.pages, ...(opts.webPages ?? [])] });
     this.usage = new PhoneDataBudget(config, saved.dataBudget, this.epochClock());
-    this.chatModel = new ChatModel(CHAT_PROTOTYPE, saved.chat);
+    this.chatModel = new ChatModel(CHAT_LIFE_CONTENT, migrateLifeChat(saved.chat));
+    // Existing saves can predate the father contact. Add it without replacing any history.
+    for (const contact of CHAT_LIFE_CONTENT.contacts.slice(0, 2)) {
+      const template = CHAT_LIFE_CONTENT.threads.find(thread => thread.contactId === contact.id)!;
+      if (!this.chatModel.listThreads().some(thread => thread.contact.id === contact.id))
+        this.chatModel.ensureThread(template.id, contact);
+    }
     this.includeChatInSave = saved.chat !== undefined;
     this.chatModel.onChange(() => this.onChatChange());
     this.mailModel = new MailModel(MAIL_PROTOTYPE, saved.mail);
@@ -398,6 +404,20 @@ export class PhoneModel {
     this.history = [web.startScreenId];
     this.chatThread = null;
     this.changed();
+    return true;
+  }
+
+  /** Story-only contact exchange after a face-to-face interaction. */
+  exchangeFriendContact(id: 'haru' | 'aoi'): boolean {
+    if (!this.owned) return false;
+    const friend = FRIEND_ACCOUNTS.find(item => item.id === id)!;
+    const threadId = id === 'haru' ? 'friend' : 'aoi';
+    if (this.chatThreads.some(thread => thread.id === threadId && thread.contact.id === friend.contactId && thread.contact.name === friend.name)) return false;
+    if (!this.ensureChatThread(threadId, { id: friend.contactId, name: friend.name, icon: 'friend' })) return false;
+    this.deliverChatMessage(threadId, {
+      id: 'contact-exchanged-' + id, from: friend.contactId, atMs: this.epochClock(),
+      text: id === 'haru' ? '追加できたね！ 今度の待ち合わせはトークで決めよう！' : '連絡先ありがとう！ また学校で話そうね。',
+    });
     return true;
   }
 

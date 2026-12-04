@@ -29,3 +29,54 @@ export const CHAT_PROTOTYPE: ChatContent = {
     ] },
   ],
 };
+
+/** Actual life-game contacts. Friends have reply templates but are not registered initially. */
+export const CHAT_LIFE_CONTENT: ChatContent = {
+  contacts: [
+    { id: 'home.father', name: 'お父さん', icon: 'father' },
+    { id: 'review-family', name: 'お母さん', icon: 'family' },
+    { id: 'review-friend', name: 'ハル', icon: 'friend' },
+    { id: 'school.junior-high.classmate', name: 'アオイ', icon: 'friend' },
+  ],
+  threads: [
+    { id: 'father', contactId: 'home.father', initialMessages: [
+      { id: 'father-welcome', from: 'home.father', text: 'スマホの使い方で困ったら聞いてね。', atMs: 0, read: false },
+    ], replies: [
+      { text: 'うん、わかったよ。', delayMs: 500 },
+      { text: '困ったことがあればいつでも相談してね。', delayMs: 500 },
+      { text: '気をつけてね。', delayMs: 500 },
+    ] },
+    { ...CHAT_PROTOTYPE.threads[1] },
+    { ...CHAT_PROTOTYPE.threads[0], initiallyPresent: false, initialMessages: [] },
+    { id: 'aoi', contactId: 'school.junior-high.classmate', initiallyPresent: false, initialMessages: [], replies: [
+      { text: 'また学校で話そうね！', delayMs: 500 },
+      { text: 'うん、ありがとう。', delayMs: 500 },
+    ] },
+  ],
+};
+
+/** Preserve used conversations; remove only the untouched old review placeholders. */
+export function migrateLifeChat(saved: import('../phone/chat/types').ChatSave | undefined): import('../phone/chat/types').ChatSave | undefined {
+  if (!saved) return undefined;
+  const next = structuredClone(saved);
+  for (const oldId of ['friend', 'neighbor']) {
+    const template = CHAT_PROTOTYPE.threads.find(thread => thread.id === oldId)!;
+    const seed = CHAT_PROTOTYPE.contacts.find(contact => contact.id === template.contactId)!;
+    const thread = next.threads.find(item => item.id === oldId && item.contactId === seed.id);
+    const contact = next.contacts.find(item => item.id === seed.id);
+    if (!thread || contact?.name !== seed.name || thread.nextSequence !== 1 || thread.replyCursor !== 0 ||
+      thread.pending.length || thread.messages.length !== template.initialMessages.length ||
+      next.threads.some(item => item.id !== oldId && item.contactId === seed.id)) continue;
+    const pristine = thread.messages.every((message, index) => {
+      const original = template.initialMessages[index];
+      return message.id === original.id && message.from === original.from && message.text === original.text && message.atMs === original.atMs;
+    });
+    if (pristine) {
+      next.threads = next.threads.filter(item => item !== thread);
+      next.contacts = next.contacts.filter(item => item !== contact);
+    }
+  }
+  const mother = next.contacts.find(contact => contact.id === 'review-family' && contact.name === '家族');
+  if (mother) mother.name = 'お母さん';
+  return next;
+}

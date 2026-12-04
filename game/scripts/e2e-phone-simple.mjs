@@ -70,9 +70,10 @@ try {
   assert.equal(await touch.locator('.smartphone-usage-title').innerText(), '通信残量');
   await touch.locator('#phone-home').tap();
   await touch.locator('[data-app="messages"]').tap();
-  assert.ok(await touch.locator('[data-chat-thread]').count() >= 3);
+  assert.equal(await touch.locator('[data-chat-thread]').count(), 2);
+  assert.deepEqual(await touch.locator('.phone-chat-name').allTextContents(), ['お父さん','お母さん']);
   await touch.locator('[data-chat-thread]').first().tap();
-  assert.equal(await touch.locator('.phone-chat-conversation-name').innerText(), '友だち');
+  assert.equal(await touch.locator('.phone-chat-conversation-name').innerText(), 'お父さん');
   await touch.locator('#phone-close').tap();
   assert.deepEqual(await position(touch), before);
   await touch.setViewportSize({ width: 844, height: 390 });

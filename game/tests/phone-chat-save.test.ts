@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAT_PROTOTYPE } from '../src/data/chat-prototype';
+import { CHAT_PROTOTYPE, CHAT_LIFE_CONTENT } from '../src/data/chat-prototype';
 import { chatSaveBytes, parseChatSave } from '../src/phone/chat/codec';
 import { CHAT_LIMITS } from '../src/phone/chat/limits';
 import { ChatModel } from '../src/phone/chat/model';
@@ -22,7 +22,8 @@ describe('bounded shared chat codec', () => {
   });
 
   it.each([undefined, null, [], { v: 99 }, { v: 1, contacts: 'broken', threads: [] }])('initializes missing/broken chat from default data (%j)', raw => {
-    expect(parseChatSave(raw)).toEqual(chatSeed());
+    expect(parseChatSave(raw, CHAT_PROTOTYPE)).toEqual(chatSeed());
+    expect(parseChatSave(raw)).toEqual(new ChatModel(CHAT_LIFE_CONTENT).save());
   });
 
   it('keeps old phone DTOs compatible and initializes default chat when the model receives no chat', () => {
@@ -36,7 +37,7 @@ describe('bounded shared chat codec', () => {
     const saved = { ...new Game(world).serialize(), phone: phoneSeed(),
       assets: { moneyYen: 2480, items: [{ itemId: 'small-snack', quantity: 2 }] } };
     const parsed = parseSave({ ...saved, phone: { ...saved.phone, chat: 'broken' } }, world)!;
-    expect(parsed).toEqual(saved);
+    expect(parsed).toEqual({ ...saved, phone: { ...saved.phone, chat: new ChatModel(CHAT_LIFE_CONTENT).save() } });
     const moved = parseSave({ ...saved, x: -9999 }, world)!;
     expect(moved.phone).toEqual(saved.phone);
     expect(moved.assets).toEqual(saved.assets);
