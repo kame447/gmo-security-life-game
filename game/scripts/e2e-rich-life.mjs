@@ -80,6 +80,9 @@ async function play(page, touch, gender) {
   await read();
   await talk('home.mother'); await read();
   await select(page.locator('#btn-phone'));
+  // Keep the original scenario while explicitly deferring the new first-use PIN dialog.
+  await page.locator('[data-phone-pin="setup"]').waitFor();
+  await select(page.locator('[data-pin-later]'));
   await select(page.locator('[data-app="web"]'));
   await page.locator('.phone-web-input').fill('自転車');
   await page.locator('.phone-web-input').press('Enter');
