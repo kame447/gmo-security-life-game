@@ -136,28 +136,37 @@ describe('store layout circulation and alignment', () => {
     expect(fruit.y).toBe(crates.y + crates.h);
   });
 
-  it('keeps entrance rugs off arrival tiles across all seven stores, including konbini', () => {
+  it('keeps a walkable entrance rug immediately inside every store doorway', () => {
     const world = buildWorld();
     const town = world.areas.get('town-main')!;
 
     for (const contact of STORE_CONTACTS) {
       const portal = town.def.portals.find(p => p.id === contact.entrancePortalId)!;
       const area = world.areas.get(contact.interiorAreaId)!;
-      const rugs = area.objects.filter(o => o.kind === 'shop-rug');
-      expect(rugs.length, contact.catalogId).toBeGreaterThan(0);
-      for (const rug of rugs) {
-        const coversArrival =
-          portal.to.x >= rug.x
-          && portal.to.x < rug.x + rug.w
-          && portal.to.y >= rug.y
-          && portal.to.y < rug.y + rug.h;
-        expect(coversArrival, `${contact.catalogId} rug covers (${portal.to.x}, ${portal.to.y})`).toBe(false);
+      const exit = area.def.portals.find(p => p.to.areaId === town.def.id)!;
+      const rug = area.objects.find(o =>
+        o.kind === 'shop-rug'
+        && o.y + o.h === exit.from.y
+        && o.x <= exit.from.x
+        && o.x + o.w >= exit.from.x + (exit.from.w ?? 1));
+      expect(rug, contact.catalogId).toBeDefined();
+      expect(rug!.solid).toBe(false);
+      expect(rug!.layer).toBe('decal');
+      expect(portal.to.x).toBeGreaterThanOrEqual(rug!.x);
+      expect(portal.to.x).toBeLessThan(rug!.x + rug!.w);
+      expect(portal.to.y).toBeGreaterThanOrEqual(rug!.y);
+      expect(portal.to.y).toBeLessThan(rug!.y + rug!.h);
+      for (let y = rug!.y; y < rug!.y + rug!.h; y++) {
+        for (let x = exit.from.x; x < exit.from.x + (exit.from.w ?? 1); x++) {
+          expect(isSolidTile(area, x, y), contact.catalogId).toBe(false);
+          expect(area.portalAt.has(y * area.width + x)).toBe(false);
+        }
       }
     }
 
     const konbini = world.areas.get('shop-konbini-interior')!;
     const konbiniRug = konbini.objects.find(o => o.kind === 'shop-rug');
-    expect(konbiniRug).toMatchObject({ x: 5, y: 7, w: 4, h: 1 });
+    expect(konbiniRug).toMatchObject({ x: 5, y: 8, w: 4, h: 1 });
     expect(INTERIOR_ENTRIES.konbini).toMatchObject({ areaId: 'shop-konbini-interior', x: 6, y: 8 });
   });
 });
