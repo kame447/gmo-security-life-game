@@ -112,7 +112,10 @@ async function play(page, touch, gender) {
       console.log(`${touch ? 'mobile' : 'desktop'}: entered ${normal.stage}`);
     }
     if (normal.eventId && await choices.isVisible()) {
-      if (normal.eventId === 'story.univ.shared-pc') {
+      if (normal.eventId === 'story.jh.first-account') {
+        await select(choices.locator('[data-account-preset="unique"]'));
+        await select(choices.locator('[data-choice-id="unique"]'));
+      } else if (normal.eventId === 'story.univ.shared-pc') {
         for (const service of ['メール', 'SNS']) {
           await select(button(`${service}のメニュー`)); await select(button(`${service}からログアウト`));
         }

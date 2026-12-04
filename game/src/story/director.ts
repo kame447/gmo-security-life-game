@@ -457,7 +457,7 @@ export class StoryDirector implements MapEventSink {
   }
 
   observeExperiencePhone(signal: ExperienceSignal): void {
-    if (!this.experiences || signal.type === 'interact' || signal.type === 'chat') return;
+    if (!this.experiences || signal.type === 'interact' || (signal.type === 'chat' && this.currentStep?.eventId !== 'story.jh.first-account')) return;
     const entry = findExperienceScene(STORY_EXPERIENCES.scenes, this.experiencePosition, this.lifeEvents.state, signal);
     if (entry && (entry.mode === 'required' || this.phoneScene?.mode !== 'required')) this.phoneScene = entry;
   }
@@ -559,6 +559,7 @@ export class StoryDirector implements MapEventSink {
 }
 
 function experienceHint(id: string): string | undefined {
+  if (id === 'story.jh.first-account') return 'スマホのトークでハルからの誘いを確認しよう。';
   if (id === 'story.jh.admissions.application') return '受信トレイの入試案内を読み、ウェブで高校のコースを確かめよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
