@@ -1,6 +1,6 @@
 import { TILE } from '../core/coords';
 import {
-  AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, carOpacity, carTop, stopLine,
+  AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, carTop, stopLine,
   type SignalPhase, type Walker,
 } from '../world/ambient-life';
 import type { AreaRuntime } from '../world/runtime';
@@ -244,7 +244,7 @@ export class AmbientTraffic {
       const y = carTop(car.lane), line = stopLine(car.lane);
       this.stamp(this.lineArt!, line, y, -Infinity);
       this.stamp(car.braking ? art.braking : art.driving, Math.round(car.x - CAR_WIDTH / 2),
-        y, y + CAR_HEIGHT, carOpacity(car, player));
+        y, y + CAR_HEIGHT);
       const sx = signal.tileX * TILE + direction * 2;
       const sy = signalBase(signal.tileY);
       this.stamp(art.signals[life.phase], sx, sy - SIGNAL_HEIGHT, sy);

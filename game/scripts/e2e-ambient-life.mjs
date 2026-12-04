@@ -103,9 +103,11 @@ async function check(name, mobile) {
     }
     await shot('green');
 
-    await move('down', 'ArrowDown', 920);
+    // With solid cars, crossing can require waiting for a vehicle already alongside
+    // to leave. Keep the same input and check that the crossing remains possible.
+    for (let i = 0; i < 8 && (await player()).y <= 668; i++) await move('down', 'ArrowDown', 230);
     const crossed = await player();
-    assert.ok(crossed.y > 668 && crossed.x === atJunction.x, 'Walked across the road without a collision or detour');
+    assert.ok(crossed.y > 668 && crossed.x === atJunction.x, 'Walked across the road without a collision or detour: ' + JSON.stringify(crossed));
     assert.equal(crossed.areaId, 'town-main');
     assert.equal(await page.evaluate(() => window.__slg.game.dialog), null);
     await run(13_300 - elapsed);
@@ -116,10 +118,14 @@ async function check(name, mobile) {
       const w = window.__slg.game.ambientLife.walkers[0];
       return w.route.end * 16 + 8;
     });
-    for (let i = 0; i < 250; i++) {
-      if (await page.evaluate(end => Math.abs(window.__slg.game.ambientLife.walkers[0].x - end) < 0.01, endpoint)) break;
-      await run(100);
-    }
+    // Advance the fixture clock to the next endpoint of the longer route.
+    // Real key/touch input is used for the actual pass below.
+    await page.evaluate(end => {
+      const life = window.__slg.game.ambientLife;
+      for (let i = 0; i < 15000 && Math.abs(life.walkers[0].x - end) > 0.01; i++) {
+        life.advanceBy(1 / 60, { x: 0, y: 0 });
+      }
+    }, endpoint);
     assert.ok(await page.evaluate(end => Math.abs(window.__slg.game.ambientLife.walkers[0].x - end) < 0.01, endpoint));
     await page.evaluate(end => {
       const game = window.__slg.game;
@@ -139,6 +145,25 @@ async function check(name, mobile) {
     assert.ok((await player()).x >= endpoint + 2, 'Pass the pedestrian at the endpoint');
     await shot('pedestrian-endpoint-after');
     console.log(`PASS ${name}: endpoint pedestrian pass with real input, no overlap or road detour`);
+    // Position beside a real car, then attempt to enter its body using normal input.
+    const carFixture = await page.evaluate(async () => {
+      const { carTop, stopLine, CAR_WIDTH } = await import('/src/world/ambient-life.ts');
+      const game = window.__slg.game, life = game.ambientLife;
+      for (let i = 0; i < 960 && life.phase !== 'red'; i++) life.advanceBy(1 / 60, { x: 0, y: 0 });
+      const car = life.cars[0];
+      const y = carTop(car.lane);
+      // Place the car at its red-light stop, not in moving traffic.
+      car.x = stopLine(car.lane) - car.lane.direction * (CAR_WIDTH / 2 + 2);
+      car.speed = 0;
+      game.player = { areaId: 'town-main', x: car.x, y, facing: 'down' };
+      return { x: car.x, y };
+    });
+    await run(64);
+    await move('down', 'ArrowDown', 220);
+    assert.ok((await player()).y <= carFixture.y + 0.01, 'A stopped car has a solid visible body');
+    await shot('car-collision');
+    await move('up', 'ArrowUp', 150);
+    assert.ok((await player()).y < carFixture.y, 'Player can leave the car safely');
     assert.deepEqual(errors, []);
     console.log(`PASS ${name}: real movement, both cars hold on red, drivers visible, green departure, amber, uninterrupted crossing`);
   } finally {

@@ -27,9 +27,9 @@ export const ROAD_SCENE = {
 } as const;
 
 export const WALK_ROUTES = [
-  { sprite: 'teacher', row: 37, start: 30, end: 40, speed: 22, offset: 1.6, dog: false },
-  { sprite: 'classmate', row: 41, start: 30, end: 42, speed: 26, offset: 4.7, dog: false },
-  { sprite: 'clerk', row: 37, start: 48, end: 59, speed: 19, offset: 0.6, dog: true },
+  { sprite: 'teacher', row: 37, start: 30, end: 40, stops: [30, 40, 5, 33, 16, 39, 12], speed: 22, offset: 1.6, dog: false },
+  { sprite: 'classmate', row: 41, start: 30, end: 42, stops: [30, 42, 72, 10, 55, 24], speed: 26, offset: 4.7, dog: false },
+  { sprite: 'clerk', row: 37, start: 48, end: 59, stops: [48, 59, 74, 51, 68], speed: 19, offset: 0.6, dog: true },
 ] as const;
 
 export type SignalPhase = 'green' | 'amber' | 'red';
@@ -39,6 +39,8 @@ type TileTest = (tile: number) => boolean;
 
 const road = (tile: number) => tile === T.ASPHALT || tile === T.ZEBRA_H || tile === T.BRIDGE;
 const sidewalk = (tile: number) => tile === T.SIDEWALK;
+// Cross the north/south side streets only on their marked crosswalks.
+const walkableRouteTile = (tile: number) => sidewalk(tile) || tile === T.ZEBRA_V;
 const zebra = (tile: number) => tile === T.ZEBRA_H;
 const asphalt = (tile: number) => tile === T.ASPHALT;
 const bridgeDeck = (tile: number) => tile === T.BRIDGE;
@@ -77,9 +79,9 @@ export function validRoadScene(area: AreaRuntime): boolean {
 }
 
 export function validWalkRoute(area: AreaRuntime, route: WalkRoute): boolean {
-  const left = Math.floor((center(route.start) - 9) / TILE);
-  const right = Math.floor((center(route.end) + (route.dog ? DOG_LEAD + 7 : 8)) / TILE);
-  return clearTiles(area, left, route.row, right, route.row, sidewalk);
+  const left = Math.floor((center(Math.min(...route.stops)) - 9) / TILE);
+  const right = Math.floor((center(Math.max(...route.stops)) + (route.dog ? DOG_LEAD + 7 : 8)) / TILE);
+  return clearTiles(area, left, route.row, right, route.row, walkableRouteTile);
 }
 
 export function stopLine(lane: Lane): number {
@@ -102,17 +104,27 @@ export interface Walker {
   frame: 0 | 1 | 2;
 }
 
+// A circuit of destinations with different travel lengths and dwell times, not a two-point patrol.
+const walkSchedules = new Map(WALK_ROUTES.map(route => {
+  const legs = route.stops.map((from, i) => {
+    const to = route.stops[(i + 1) % route.stops.length];
+    const travel = Math.abs(center(to) - center(from)) / route.speed;
+    return { from, to, travel, duration: travel + (i === 0 ? 0.8 : 1.5 + (i % 3) * 1.3) };
+  });
+  return [route, { legs, period: legs.reduce((sum, leg) => sum + leg.duration, 0) }] as const;
+}));
+
 function walkAt(walker: Walker, seconds: number): void {
   const { route } = walker;
-  const distance = center(route.end) - center(route.start);
-  const travel = distance / route.speed, leg = travel + 0.8;
-  const period = leg * 2;
-  const cycle = ((seconds + route.offset) % period + period) % period;
-  const elapsed = cycle % leg;
-  const progress = Math.min(elapsed, travel) * route.speed;
-  walker.direction = cycle < leg ? 1 : -1;
-  walker.x = center(route.start) + (walker.direction === 1 ? progress : distance - progress);
-  walker.frame = elapsed >= travel ? 0 : Math.floor(elapsed / 0.16) % 2 === 0 ? 1 : 2;
+  const { legs, period } = walkSchedules.get(route)!;
+  let elapsed = ((seconds + route.offset) % period + period) % period;
+  for (const leg of legs) {
+    if (elapsed >= leg.duration) { elapsed -= leg.duration; continue; }
+    walker.direction = leg.to > leg.from ? 1 : -1;
+    walker.x = center(leg.from) + walker.direction * Math.min(elapsed, leg.travel) * route.speed;
+    walker.frame = elapsed >= leg.travel ? 0 : Math.floor(elapsed / 0.16) % 2 === 0 ? 1 : 2;
+    return;
+  }
 }
 
 /** Feet hitboxes, not the taller sprite bounds. Allow escape from a restored overlapping position. */
@@ -144,12 +156,15 @@ function playerNearLane(car: Car, player: Point): boolean {
   return player.y >= top - 3 && player.y <= top + CAR_HEIGHT + 11;
 }
 
-/** If the player walks into a yielding car, fade it before the footprints meet. */
-export function carOpacity(car: Car, player: Point): number {
+/** Cars are solid while visible; an overlapping restored player may still leave. */
+function carOverlap(car: Car, player: Point): number {
   const top = carTop(car.lane);
-  const gap = Math.max(Math.abs(player.x - car.x) - CAR_HALF - 8,
-    2 * (top - player.y), 2 * (player.y - 8 - top - CAR_HEIGHT));
-  return Math.max(0, Math.min(1, (gap - 1) / 7));
+  return Math.max(0, Math.min(player.x + 5, car.x + CAR_HALF) - Math.max(player.x - 5, car.x - CAR_HALF)) *
+    Math.max(0, Math.min(player.y, top + CAR_HEIGHT) - Math.max(player.y - 8, top));
+}
+export function carBlocks(car: Car, from: Point, to: Point): boolean {
+  const next = carOverlap(car, to);
+  return next > 1e-8 && next >= carOverlap(car, from) - 1e-8;
 }
 
 function drive(car: Car, player: Point, phase: SignalPhase): void {
@@ -161,7 +176,11 @@ function drive(car: Car, player: Point, phase: SignalPhase): void {
   // After yielding near the line, a car may be past its regular stop point
   // while still outside the zebra. Hold there on red until the next green.
   if (phase === 'red' && signalDistance < 0 && signalDistance >= -(LINE_SETBACK + BUMPER_GAP)) distance = 0;
-  if (playerNearLane(car, player) && toPlayer >= -CAR_HALF) {
+  // Let a vehicle already alongside a person waiting at the curb clear the
+  // lane. Otherwise the pedestrian and car can block each other forever.
+  const top = carTop(lane);
+  const inLane = player.y > top && player.y - 8 < top + CAR_HEIGHT;
+  if (playerNearLane(car, player) && toPlayer >= 0 && (inLane || toPlayer >= CAR_HALF + 5)) {
     distance = Math.min(distance, Math.max(0, toPlayer - CAR_HALF - 22));
   }
   const desired = Math.min(CAR_SPEED, Math.sqrt(2 * BRAKING * distance));
@@ -214,7 +233,8 @@ export class AmbientLife {
   }
 
   blocksPlayer(from: Point, to: Point): boolean {
-    return this.walkers.some(walker => walkerBlocks(walker, from, to));
+    return this.walkers.some(walker => walkerBlocks(walker, from, to)) ||
+      this.cars.some(car => carBlocks(car, from, to));
   }
 
   advanceBy(elapsed: number, player: Point): void {

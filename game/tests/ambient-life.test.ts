@@ -3,7 +3,7 @@ import { TILE } from '../src/core/coords';
 import { canStand, HITBOX, MapExplorer } from '../src/map/explorer';
 import { buildWorld } from '../src/world';
 import {
-  AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, ROAD_SCENE, WALK_ROUTES, carOpacity,
+  AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, ROAD_SCENE, WALK_ROUTES, carBlocks,
   carTop, stopLine, validRoadScene, validWalkRoute,
 } from '../src/world/ambient-life';
 import { toRuntime } from '../src/world/runtime';
@@ -89,7 +89,7 @@ describe('ambient life in the residential avenue', () => {
     expect(redEntries).toBe(0);
   });
 
-  it('yields before reaching a player in either lane and fades only around an approaching player', () => {
+  it('yields before reaching a player in either lane and remains solid', () => {
     for (const [index, lane] of ROAD_SCENE.lanes.entries()) {
       const life = new AmbientLife(town);
       const car = life.cars[index];
@@ -99,29 +99,46 @@ describe('ambient life in the residential avenue', () => {
       expect(car.speed).toBe(0);
       expect((player.x - car.x) * lane.direction - CAR_WIDTH / 2).toBeCloseTo(22);
       const stopped = car.x;
-      expect(carOpacity(car, { x: player.x + 15 * lane.direction, y: player.y })).toBe(1);
-      expect(carOpacity(car, { x: car.x, y: player.y })).toBe(0);
-      expect(carOpacity(car, { x: car.x, y: carTop(lane) - 8 })).toBe(1);
+      expect(carBlocks(car, player, player)).toBe(false);
+      expect(carBlocks(car, player, { x: car.x, y: player.y })).toBe(true);
+      expect(carBlocks(car, player, { x: car.x, y: carTop(lane) - 8 })).toBe(false);
       frame(life, 411, 480);
       expect((car.x - stopped) * lane.direction).toBeGreaterThan(10);
     }
   });
 
-  it('keeps the road walkable and hides any car the player steps into during a crossing', () => {
+  it('blocks entry into a stopped car but permits crossing beside it and escape from overlap', () => {
     const life = new AmbientLife(town);
     frame(life, 0, 180);
     const car = life.cars[0];
-    const x = car.x;
-    const y = carTop(car.lane);
+    const x = car.x, y = carTop(car.lane);
     const groundBefore = town.ground.slice(), collisionBefore = town.solid.slice();
-    for (let step = 0; step < 64; step++) {
-      const player = { x, y: y - 5 + step };
-      life.advance((181 + step) / 60, player);
-      expect(canStand(town, player.x, player.y)).toBe(true);
-      if (player.y > y && player.y - HITBOX.h < y + CAR_HEIGHT) expect(carOpacity(car, player)).toBe(0);
+    const approach = { x, y };
+    expect(life.blocksPlayer(approach, { x, y: y + 1 })).toBe(true);
+    expect(life.blocksPlayer({ x, y: y + 2 }, approach)).toBe(false);
+    const beside = { x: x + CAR_WIDTH + 10, y };
+    for (let step = 0; step < 32; step++) {
+      const next = { ...beside, y: y + step };
+      expect(canStand(town, next.x, next.y)).toBe(true);
+      expect(life.blocksPlayer(beside, next)).toBe(false);
     }
     expect(town.ground).toEqual(groundBefore);
     expect(town.solid).toEqual(collisionBefore);
+  });
+
+  it('visits multiple blocks and intermediate destinations instead of repeating the original short patrol', () => {
+    const life = new AmbientLife(town);
+    const visited = life.walkers.map(() => new Set<number>());
+    for (let tick = 0; tick < 60 * 240; tick++) {
+      life.advanceBy(1 / 60, away);
+      life.walkers.forEach((walker, index) => {
+        if (walker.frame === 0) visited[index].add(Math.round(walker.x));
+      });
+    }
+    life.walkers.forEach((_walker, index) => {
+      expect(visited[index].size).toBeGreaterThanOrEqual(5);
+      expect(Math.max(...visited[index]) - Math.min(...visited[index])).toBeGreaterThan(24 * TILE);
+    });
   });
 
   it('keeps the handler and dog on the same sidewalk through both turnarounds', () => {
@@ -130,7 +147,7 @@ describe('ambient life in the residential avenue', () => {
     const headings = new Set<number>();
     let offSidewalk = 0;
     let jumps = 0;
-    for (let tick = 0; tick < 60 * 22; tick++) {
+    for (let tick = 0; tick < 60 * 65; tick++) {
       const dogX = pair.x + DOG_LEAD;
       life.advance(tick / 60, away);
       headings.add(pair.direction);
@@ -139,7 +156,7 @@ describe('ambient life in the residential avenue', () => {
         const row = Math.floor(walker.y / TILE);
         const left = Math.floor((walker.x - 9) / TILE);
         const right = Math.floor((walker.x + (walker.route.dog ? DOG_LEAD + 7 : 8)) / TILE);
-        for (let x = left; x <= right; x++) if (town.ground[row * town.width + x] !== T.SIDEWALK) offSidewalk++;
+        for (let x = left; x <= right; x++) if (![T.SIDEWALK, T.ZEBRA_V].includes(town.ground[row * town.width + x] as typeof T.SIDEWALK | typeof T.ZEBRA_V)) offSidewalk++;
       }
     }
     expect(headings).toEqual(new Set([1, -1]));
