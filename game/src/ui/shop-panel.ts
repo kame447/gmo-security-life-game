@@ -36,6 +36,7 @@ export class ShopPanel {
   private greetingTimer = 0;
   /** Whether the pressed row already had the cursor when the pointer went down. */
   private pressedCursorRow = false;
+  private pressedWithTouch = false;
   private layoutKey = '';
   private followFrame?: number;
 
@@ -52,6 +53,7 @@ export class ShopPanel {
       <div class="shop-stage">
         <div class="shop-box shop-wallet"><span>所持金</span><strong id="shop-money"></strong></div>
         <div class="shop-box shop-list">
+          <p id="shop-touch-help" class="shop-touch-help">商品をタップして選ぶ</p>
           <div id="shop-products" class="shop-products" role="group" aria-label="商品"></div>
           <span id="shop-below" class="shop-below" aria-hidden="true" hidden></span>
         </div>
@@ -80,16 +82,24 @@ export class ShopPanel {
       const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-action]') : null;
       const own = this.isOpen && button && !button.disabled && this.root.contains(button) ? button : undefined;
       this.pressedCursorRow = !!own && own.classList.contains('is-selected');
+      this.pressedWithTouch = !!own && (event.pointerType === 'touch' || event.pointerType === 'pen');
       this.pointerOrigin.begin(own);
     }, { capture: true });
     document.addEventListener('pointercancel', () => this.pointerOrigin.reset(), { capture: true });
     this.root.addEventListener('click', event => {
       const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-action]') : null;
       if (!button || button.disabled || !this.pointerOrigin.accept(button, event.detail)) return;
-      // A row takes the cursor first; only a second press on the cursor row opens the purchase check.
+      // A deliberate touch opens the confirmation. Mouse/keyboard retain the cursor preview.
+      // Payment always requires a separate confirmation gesture.
+      const direct = event.detail !== 0 && this.pressedWithTouch;
       const again = event.detail === 0 ? button.classList.contains('is-selected') : this.pressedCursorRow;
-      if (button.dataset.action === 'product' && again && this.flow?.phase === 'catalog') this.command('review');
-      else this.command(button.dataset.action!, Number(button.dataset.index));
+      if (button.dataset.action === 'product' && this.flow?.phase === 'catalog' && (direct || again)) {
+        this.change(() => {
+          this.cursorTo(Number(button.dataset.index));
+          this.endGreeting();
+          this.flow!.reviewPurchase();
+        });
+      } else this.command(button.dataset.action!, Number(button.dataset.index));
     });
     this.root.addEventListener('focusin', event => {
       const button = event.target as HTMLButtonElement;
@@ -261,6 +271,7 @@ export class ShopPanel {
   private render(): void {
     const flow = this.flow!, confirming = flow.phase === 'confirm', receipt = flow.phase === 'receipt';
     this.root.dataset.phase = flow.phase;
+    this.el('#shop-touch-help').hidden = confirming;
     this.text('#shop-money', yen(flow.balanceYen));
     this.rows.forEach((row, index) => {
       row.classList.toggle('is-selected', index === this.cursor);

@@ -23,5 +23,19 @@
 @media (max-width: 620px) {
   #life-choice { right: 14px; left: 14px; max-width: none; bottom: 116px; }
   .life-choice-option { padding-top: 9px; padding-bottom: 9px; }
-  .life-choice-help { display: none; }
+  .life-choice-help { font-size: 12px; }
+}
+
+
+/* Match the visible control mode, including touch enabled manually on a PC. */
+.choice-touch-help { display: none; }
+#stage:has(#touch.on) .choice-key-help { display: none; }
+#stage:has(#touch.on) .choice-touch-help { display: inline; }
+#stage:has(#touch.on) .life-choice-option {
+  min-height: 44px; border-color: rgba(255,255,255,.25);
+}
+@media (any-pointer: coarse) {
+  .choice-key-help { display: none; }
+  .choice-touch-help { display: inline; }
+  .life-choice-option { min-height: 44px; border-color: rgba(255,255,255,.25); }
 }

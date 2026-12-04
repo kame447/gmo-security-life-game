@@ -41,7 +41,7 @@ export class LifeEventPanel {
     this.list.setAttribute('role', 'group');
     const help = document.createElement('div');
     help.className = 'life-choice-help';
-    help.textContent = '↑↓：えらぶ　Z / Space / Enter：けってい';
+    help.innerHTML = '<span class="choice-key-help">↑↓：えらぶ　Z / Space / Enter：けってい</span><span class="choice-touch-help">選択肢をタップ</span>';
     this.root.append(this.list, help);
     this.stage.append(this.root);
 

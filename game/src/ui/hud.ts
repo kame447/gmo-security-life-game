@@ -20,6 +20,8 @@ export class Hud {
   constructor(private readonly game: Game, onDialogClick: () => void) {
     this.dialog.setAttribute('role', 'button');
     this.dialog.setAttribute('aria-label', 'はなしをすすめる');
+    $<HTMLElement>('.next', this.dialog).innerHTML =
+      '<span class="choice-key-help">▼ Z / Space</span><span class="choice-touch-help">タップして進む ▼</span>';
     this.dialog.addEventListener('click', onDialogClick);
     this.location.setAttribute('aria-live', 'polite');
     this.toast.setAttribute('role', 'status');
