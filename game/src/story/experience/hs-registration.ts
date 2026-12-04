@@ -8,6 +8,7 @@ import { renderEventEvidenceChoice, renderTripPhoto } from '../../ui/event-evide
 import { lifeCheckDetails, LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE } from '../../ui/life-check-preview';
 import type { ChatScene } from '../../ui/phone-chat';
 import type { StoryPlace, StoryStep } from '../config';
+import { JH_ACCOUNT_ID, LEGACY_GAME_ACCOUNT_CHOICES } from './jh-account';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { HS_CAREER, HS_CAREER_CHECK, HS_CAREER_RECOVERY, HS_CAREER_RETRY, HS_PREPARATION } from './hs-career';
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_SCHOOL_AREA,
@@ -50,7 +51,8 @@ export const HS_REGISTRATION = {
   steps: [
     step(HS_CLUB_SPORTS_ID, HIGH_SCHOOL, club('sports')), step(HS_CLUB_CULTURE_ID, HIGH_SCHOOL, club('culture')),
     step(HS_PART_TIME_ID, KONBINI, club('none')), step(HS_SNS_PROFILE_ID),
-    step(HS_TRIP_ID, NEIGHBOR_STATION), step(HS_TRIP_PHOTO_ID), step(HS_LEAK_NOTICE_ID),
+    step(HS_TRIP_ID, NEIGHBOR_STATION), step(HS_TRIP_PHOTO_ID),
+    step(HS_LEAK_NOTICE_ID, HIGH_SCHOOL, { eventId: JH_ACCOUNT_ID, choiceIds: LEGACY_GAME_ACCOUNT_CHOICES }),
     step(HS_FESTIVAL_ID), step(HS_FESTIVAL_MATERIALS_ID), step(HS_FESTIVAL_PHOTO_ID),
     step(HS_PHOTO_FOLLOWUP_ID, HIGH_SCHOOL, { eventId: HS_FESTIVAL_PHOTO_ID, choiceIds: ['public', 'public-partial'] }),
     step(HS_STUDY_ID), step(HS_CAREER_CHECK), ...HS_CAREER_RECOVERY.map(event => step(event.id)),
