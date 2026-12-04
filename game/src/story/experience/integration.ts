@@ -14,6 +14,7 @@ import { WORK_REGISTRATION } from './work-registration';
 import { LATER_REGISTRATION } from './later-registration';
 import { LATER_FATHER_EXPERIENCE, LATER_FATHER_LEGACY_INSERTIONS } from './later-father';
 import type { ExperienceRegistration } from './registry';
+import { JH_CLUB_REGISTRATION } from './jh-club';
 
 const OLD_CAREER = 'story.jh.career';
 const OLD_EXAM = 'story.jh.exam';
@@ -29,7 +30,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
   const junior = jhAdmissionsRegistration(places);
   const gift = juniorHighGiftRegistration(places.bookstore);
   const registrations: readonly ExperienceRegistration[] = [
-    junior, gift, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
+    junior, gift, JH_CLUB_REGISTRATION, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
     LATER_REGISTRATION, LATER_FATHER_EXPERIENCE,
   ];
   const seniorSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
