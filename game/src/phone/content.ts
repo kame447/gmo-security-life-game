@@ -11,10 +11,11 @@ export interface PhoneScreen {
 export interface PhoneApp {
   id: string;
   label: string;
-  icon: 'message' | 'mail' | 'web' | 'life' | 'friends' | 'data';
+  icon: 'message' | 'mail' | 'web' | 'life' | 'friends' | 'data' | 'store' | 'camera' | 'game';
   tone: 'mint' | 'coral' | 'blue' | 'peach' | 'lilac' | 'slate';
   caption: string;
   requiresNetwork?: boolean;
+  downloadable?: boolean;
   startScreenId: string;
   screens: readonly PhoneScreen[];
 }
@@ -44,12 +45,17 @@ export const PHONE_CONTENT: PhoneContent = {
       { id: 'soon', title: 'くらし', subtitle: 'これからのアプリ', layout: 'placeholder',
         paragraphs: [], links: [] },
     ] },
-    { id: 'friends', label: 'つながり', icon: 'friends', tone: 'lilac', caption: 'じゅんび中', startScreenId: 'soon', screens: [
-      { id: 'soon', title: 'つながり', subtitle: 'これからのアプリ', layout: 'placeholder',
-        paragraphs: [], links: [] },
+    { id: 'store', label: 'ストア', icon: 'store', tone: 'lilac', caption: '', requiresNetwork: true, startScreenId: 'catalog', screens: [
+      { id: 'catalog', title: 'アプリストア', subtitle: '', layout: 'list', paragraphs: [], links: [] },
     ] },
     { id: 'data', label: '通信', icon: 'data', tone: 'slate', caption: '', startScreenId: 'usage', screens: [
       { id: 'usage', title: '通信', subtitle: '', layout: 'usage', paragraphs: [], links: [] },
+    ] },
+    { id: 'picdays', label: 'PicDays', icon: 'camera', tone: 'coral', caption: '写真と日記', downloadable: true, requiresNetwork: true, startScreenId: 'feed', screens: [
+      { id: 'feed', title: 'PicDays', subtitle: '', layout: 'list', paragraphs: [], links: [] },
+    ] },
+    { id: 'class-puzzle', label: 'クラスパズル', icon: 'game', tone: 'peach', caption: 'カード合わせ', downloadable: true, startScreenId: 'play', screens: [
+      { id: 'play', title: 'クラスパズル', subtitle: '', layout: 'page', paragraphs: [], links: [] },
     ] },
   ],
   notifications: [{ id: 'sample', title: 'メッセージ', text: 'こんにちは', appId: 'messages', screenId: 'example' }],

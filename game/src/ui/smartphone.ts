@@ -12,6 +12,7 @@ import { renderPhoneScreenPin } from './phone-screen-pin';
 import './phone-chat.css';
 import './phone-mail.css';
 import './phone-web.css';
+import { renderAppStore, renderPicDays, ClassPuzzleView } from './phone-social-apps';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -26,6 +27,9 @@ const iconPaths: Record<PhoneApp['icon'], string> = {
   web: 'M16 4a12 12 0 1 0 0 24 12 12 0 0 0 0-24z M20 11l-2.5 6.5L11 21l3.5-6.5z',
   life: 'M5 15 16 6l11 9 M8 14v12h16V14 M13 26v-7h6v7',
   friends: 'M12 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 25c0-5 3-7 8-7s8 2 8 7 M22 9a4 4 0 0 1 0 8 M22 19c4 0 6 2 6 6',
+  store: 'M6 10h20l-2 17H8z M12 10V7a4 4 0 0 1 8 0v3',
+  camera: 'M5 9h6l2-3h6l2 3h6v17H5z M16 12a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
+  game: 'M9 10h14c3 0 6 12 3 14-2 2-5-3-7-3h-6c-2 0-5 5-7 3-3-2 0-14 3-14z M9 16h6 M12 13v6 M21 15h.1 M24 18h.1',
   data: 'M8 23V10 M5 13l3-3 3 3 M24 9v13 M21 19l3 3 3-3 M15 6h3 M15 26h3',
 };
 
@@ -57,6 +61,7 @@ export class Smartphone {
   private scrollChatToEnd = false;
   private visible = false;
   private pinSetupExpanded = false;
+  private readonly puzzleApp = new ClassPuzzleView();
 
   constructor(private readonly model: PhoneModel, stage: HTMLElement,
     private readonly onClose: () => void, private readonly readUsage: () => PhoneUsageView) {
@@ -200,6 +205,9 @@ export class Smartphone {
       this.scrollChatToEnd = false;
       return;
     }
+    const current = this.model.currentApp?.id;
+    if ((current === 'picdays' && this.body.querySelector('[data-social-app]')) ||
+        (current === 'class-puzzle' && this.body.querySelector('[data-puzzle-app]'))) { this.update(); return; }
     this.render(); this.update();
     const nextThread = this.body.querySelector<HTMLElement>('[data-chat-conversation]')?.dataset.chatConversation;
     const nextScroll = this.body.querySelector<HTMLElement>('.phone-chat-messages');
@@ -227,6 +235,9 @@ export class Smartphone {
     if (app.id === 'messages') { this.renderChat(); return; }
     if (app.id === 'mail') { this.renderMail(); return; }
     if (app.id === 'web') { this.renderWeb(); return; }
+    if (app.id === 'store') { this.body.append(renderAppStore(this.model)); return; }
+    if (app.id === 'picdays') { this.body.append(renderPicDays(this.model)); return; }
+    if (app.id === 'class-puzzle') { this.body.append(this.puzzleApp.render(this.model)); return; }
     this.renderApp(app, screen);
   }
 

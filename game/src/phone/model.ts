@@ -2,6 +2,7 @@ import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './c
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
+import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave } from './installed-apps';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { CHAT_PROTOTYPE } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
@@ -23,6 +24,7 @@ type PhoneEnvironment = Omit<PhoneUsageContext, 'owned' | 'open'>;
 export type PhoneChatResult = ChatResult | { ok: false; reason: 'network-unavailable' | 'not-open' };
 export class PhoneModel {
   private owned: boolean;
+  private readonly downloaded: InstalledApps;
   private opened = false;
   private screenPin?: ScreenPinSave;
   private locked = false;
@@ -54,6 +56,7 @@ export class PhoneModel {
     const config = opts.budgetConfig ?? PHONE_BUDGET_PROTOTYPE;
     const saved = parsePhoneSave(opts.saved, opts.initialOwned, config);
     this.owned = saved.owned;
+    this.downloaded = new InstalledApps(saved.installedApps);
     this.screenPin = saved.screenPin;
     this.locked = isScreenPinId(saved.screenPin);
     this.environment = opts.environment ?? { areaId: '', areaKind: 'outdoor', paused: false, visible: true };
@@ -69,7 +72,34 @@ export class PhoneModel {
     this.mailModel.onChange(() => { this.includeMailInSave = true; this.changed(); });
     this.syncUsage();
   }
-  get content(): PhoneContent { return structuredClone(this.data); }
+  private appAvailable(app: PhoneApp): boolean {
+    return !app.downloadable || (isStoreApp(app.id) && this.downloaded.has(app.id));
+  }
+  get content(): PhoneContent {
+    return structuredClone({ ...this.data, apps: this.data.apps.filter(app => this.appAvailable(app)) });
+  }
+  get storeCatalog(): readonly PhoneApp[] {
+    return structuredClone(this.data.apps.filter(app => app.downloadable && isStoreApp(app.id)));
+  }
+  get installedAppState(): InstalledAppsSave { return this.downloaded.snapshot(); }
+  installApp(id: StoreAppId): boolean {
+    this.syncUsage();
+    if (!this.opened || this.locked || this.app?.id !== 'store' || !this.networkAllowed ||
+        !this.storeCatalog.some(app => app.id === id) || !this.downloaded.install(id)) return false;
+    this.changed(); return true;
+  }
+  private appAction(app: StoreAppId, action: () => boolean): boolean {
+    this.syncUsage();
+    if (!this.opened || this.locked || this.app?.id !== app || !this.downloaded.has(app) ||
+        (this.app.requiresNetwork && !this.networkAllowed) || !action()) return false;
+    this.changed(); return true;
+  }
+  likeSocialPost(id: string): boolean { return this.appAction('picdays', () => this.downloaded.toggleLike(id)); }
+  followSocialAuthor(id: string): boolean { return this.appAction('picdays', () => this.downloaded.toggleFollow(id)); }
+  publishSocialPost(topic: string, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.publish(topic, audience)); }
+  changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
+  deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
+  recordPuzzle(moves: number): boolean { return this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves)); }
   get isOwned(): boolean { return this.owned; }
   get isOpen(): boolean { return this.opened; }
   get screenPinStatus(): 'unavailable' | 'setup' | 'deferred' | 'configured' | 'locked' {
@@ -125,7 +155,8 @@ export class PhoneModel {
   save(): PhoneSave {
     this.syncUsage();
     const epoch = this.usage.config.offlineUsage === 'consume-if-active' ? this.epochClock() : undefined;
-    return { v: 1, owned: this.owned, ...(this.screenPin ? { screenPin: this.screenPin } : {}), dataBudget: this.usage.save(epoch),
+    const installedApps = this.downloaded.save();
+    return { v: 1, owned: this.owned, ...(this.screenPin ? { screenPin: this.screenPin } : {}), ...(installedApps ? { installedApps } : {}), dataBudget: this.usage.save(epoch),
       ...(this.includeChatInSave ? { chat: this.chatModel.save() } : {}),
       ...(this.includeMailInSave ? { mail: this.mailModel.save() } : {}) };
   }
@@ -177,7 +208,7 @@ export class PhoneModel {
     this.data = structuredClone(content);
     if (activeId) {
       const next = this.data.apps.find(item => item.id === activeId);
-      if (!next || !this.history.every(id => next.screens.some(screen => screen.id === id))) {
+      if (!next || !this.appAvailable(next) || !this.history.every(id => next.screens.some(screen => screen.id === id))) {
         this.app = null; this.history = []; this.chatThread = null; this.mailOpen = null; this.webModel.reset(); this.webReturn = null;
       } else this.app = next;
     }
@@ -222,7 +253,7 @@ export class PhoneModel {
   launch(appId: string): boolean {
     const app = this.data.apps.find(item => item.id === appId);
     this.syncUsage();
-    if (!this.opened || this.locked || !app || (app.requiresNetwork && !this.networkAllowed) ||
+    if (!this.opened || this.locked || !app || !this.appAvailable(app) || (app.requiresNetwork && !this.networkAllowed) ||
         !app.screens.some(screen => screen.id === app.startScreenId)) return false;
     this.app = app;
     this.history = [app.startScreenId];
@@ -244,7 +275,7 @@ export class PhoneModel {
     const notice = this.notifications.find(item => item.id === id);
     const app = this.data.apps.find(item => item.id === notice?.appId);
     this.syncUsage();
-    if (!this.opened || this.locked || !notice || !app || (app.requiresNetwork && !this.networkAllowed) ||
+    if (!this.opened || this.locked || !notice || !app || !this.appAvailable(app) || (app.requiresNetwork && !this.networkAllowed) ||
         !app.screens.some(screen => screen.id === app.startScreenId) ||
         !app.screens.some(screen => screen.id === notice.screenId)) return false;
     this.app = app;
