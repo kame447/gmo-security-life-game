@@ -1,0 +1,296 @@
+import { TILE, feetAtTile, hash2, type Facing } from '../core/coords';
+import { inside, neighbors, type AreaRuntime, type Point } from './runtime';
+import { T } from './tiles';
+
+export type JourneyPlace = { id: string; kind: 'home' | 'building' | 'edge' | 'park'; tile: Point; threshold?: Point };
+export interface JourneyWalker extends Point {
+  id: string;
+  sprite: string;
+  facing: Facing;
+  frame: 0 | 1 | 2;
+  visible: boolean;
+  from: JourneyPlace;
+  to: JourneyPlace;
+}
+type Trip = { from: JourneyPlace; to: JourneyPlace; points: Point[] };
+type State = { walker: JourneyWalker; trips: Trip[]; trip: number; segment: number; delay: number; elapsed: number; speed: number; blocked: number };
+
+const STEP = 1 / 60;
+const WALKABLE = new Set<number>([T.SIDEWALK, T.ZEBRA_H, T.ZEBRA_V, T.PARKPATH, T.PLAZA, T.DIRT]);
+const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
+const foot = (p: Point) => feetAtTile(p.x, p.y);
+const face = (a: Point, b: Point): Facing => Math.abs(b.x - a.x) >= Math.abs(b.y - a.y)
+  ? b.x >= a.x ? 'right' : 'left' : b.y >= a.y ? 'down' : 'up';
+
+export function pedestrianOverlap(a: Point, b: Point): number {
+  return Math.max(0, 10 - Math.abs(a.x - b.x)) * Math.max(0, 8 - Math.abs(a.y - b.y));
+}
+
+export class PedestrianNetwork {
+  private readonly free: Uint8Array;
+  private readonly cache = new Map<string, Point[] | null>();
+  readonly places: JourneyPlace[] = [];
+  constructor(readonly area: AreaRuntime) {
+    const { width, height, ground } = area;
+    if (area.def.kind !== 'outdoor') { this.free = new Uint8Array(0); return; }
+    this.free = Uint8Array.from(ground, (t, i) => Number(!area.solid[i] && !area.portalAt.has(i) &&
+      !area.interactionAt.has(i) && (WALKABLE.has(t) || (t === T.BRIDGE && this.footbridge(i)))));
+    for (const o of area.objects) {
+      if (o.layer === 'decal' && !o.solid) continue;
+      for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
+        if (inside(area, x, y)) this.free[y * width + x] = 0;
+      }
+    }
+    const add = (place: JourneyPlace) => { if (this.open(place.tile)) this.places.push(place); };
+    for (const o of area.objects) {
+      if (!['house', 'apartment'].includes(o.kind) || o.facilityId) continue;
+      const tile = { x: o.x + Math.floor(o.w / 2), y: o.y + o.h };
+      add({ id: o.id ?? `home-${tile.x}-${tile.y}`, kind: 'home', tile,
+        threshold: { x: foot(tile).x, y: tile.y * TILE - 2 } });
+    }
+    for (const p of area.def.portals) {
+      if (p.facilityId === 'home-family') continue;
+      const tile = { x: p.from.x, y: p.from.y + 1 };
+      add({ id: p.id, kind: 'building', tile, threshold: { x: foot(tile).x, y: tile.y * TILE - 2 } });
+    }
+    for (let y = 0; y < height; y++) for (const x of [0, width - 1]) {
+      const tile = { x, y };
+      if (ground[y * width + x] !== T.SIDEWALK && ground[y * width + x] !== T.ZEBRA_V) continue;
+      add({ id: `edge-${x}-${y}`, kind: 'edge', tile,
+        threshold: { x: x === 0 ? -24 : width * TILE + 24, y: foot(tile).y } });
+    }
+    for (let x = 0; x < width; x++) for (const y of [0, height - 1]) {
+      const tile = { x, y };
+      if (ground[y * width + x] !== T.SIDEWALK) continue;
+      add({ id: `edge-${x}-${y}`, kind: 'edge', tile,
+        threshold: { x: foot(tile).x, y: y === 0 ? -24 : height * TILE + 32 } });
+    }
+    // Select real park paths, not a lawn, road or inaccessible decorative object.
+    const district = area.def.districts?.find(d => d.id.includes('park'));
+    if (district) for (let y = district.y; y < district.y + district.h; y += 4) {
+      for (let x = district.x; x < district.x + district.w; x += 4) {
+        const tile = { x, y };
+        if (inside(area, x, y) && ground[y * width + x] === T.PARKPATH) add({ id: `park-${x}-${y}`, kind: 'park', tile });
+      }
+    }
+  }
+
+  // A pedestrian bridge must join park paths at both ends. Do not route a walker
+  // along the river's vehicular bridge or over rail tracks.
+  private footbridge(i: number): boolean {
+    const { width, height, ground } = this.area;
+    const x = i % width, y = Math.floor(i / width);
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const end = (sign: number) => {
+        let xx = x + dx * sign, yy = y + dy * sign;
+        while (xx >= 0 && yy >= 0 && xx < width && yy < height && ground[yy * width + xx] === T.BRIDGE) {
+          xx += dx * sign; yy += dy * sign;
+        }
+        return inside(this.area, xx, yy) && ground[yy * width + xx] === T.PARKPATH;
+      };
+      if (end(-1) && end(1)) return true;
+    }
+    return false;
+  }
+
+  open(p: Point): boolean {
+    return inside(this.area, p.x, p.y) && !!this.free[p.y * this.area.width + p.x];
+  }
+
+  path(from: Point, to: Point): Point[] | null {
+    if (!this.open(from) || !this.open(to)) return null;
+    const { width, height } = this.area;
+    const start = from.y * width + from.x, end = to.y * width + to.x, key = `${start}:${end}`;
+    if (this.cache.has(key)) return this.cache.get(key)!;
+    const prev = new Int32Array(width * height).fill(-1), queue = [start];
+    prev[start] = start;
+    for (let i = 0; i < queue.length && prev[end] < 0; i++) {
+      const at = queue[i];
+      for (const p of neighbors({ x: at % width, y: Math.floor(at / width) })) {
+        if (!this.open(p)) continue;
+        const n = p.y * width + p.x;
+        if (prev[n] !== -1) continue;
+        prev[n] = at; queue.push(n);
+      }
+    }
+    let result: Point[] | null = null;
+    if (prev[end] >= 0) {
+      result = [];
+      for (let n = end; ; n = prev[n]) {
+        result.push({ x: n % width, y: Math.floor(n / width) });
+        if (n === start) break;
+      }
+      result.reverse();
+    }
+    this.cache.set(key, result);
+    return result;
+  }
+
+  trip(from: JourneyPlace, to: JourneyPlace): Trip | null {
+    if (same(from.tile, to.tile)) return null;
+    const path = this.path(from.tile, to.tile);
+    if (!path || path.length < 6) return null;
+    const points = path.map(foot);
+    if (from.threshold) points.unshift(from.threshold);
+    if (to.threshold) points.push(to.threshold);
+    return { from, to, points };
+  }
+
+  // Safe lateral clearance at an ordinary path tile; never sidestep into traffic.
+  safeFootprint(p: Point): boolean {
+    const { width, ground } = this.area;
+    for (let y = Math.floor((p.y - 8) / TILE); y <= Math.ceil(p.y / TILE) - 1; y++) {
+      for (let x = Math.floor((p.x - 5) / TILE); x <= Math.ceil((p.x + 5) / TILE) - 1; x++) {
+        if (!this.open({ x, y }) || [T.ZEBRA_H, T.ZEBRA_V].some(t => t === ground[y * width + x])) return false;
+      }
+    }
+    return true;
+  }
+}
+
+function makeTrips(network: PedestrianNetwork, from: JourneyPlace, targets: JourneyPlace[], seed: number): Trip[] {
+  // Prefer useful destinations (shopping, school, park) rather than immediately
+  // walking back out of town. The hash varies the choice by actor.
+  const rank = (a: JourneyPlace, b: JourneyPlace) => {
+    const d = Math.abs(a.tile.x - b.tile.x) + Math.abs(a.tile.y - b.tile.y);
+    return d + hash2(b.tile.x, b.tile.y, seed) * 24;
+  };
+  const choose = (current: JourneyPlace, options: JourneyPlace[]) => {
+    const ordered = [...options].sort((a,b) => rank(current,a) - rank(current,b));
+    for (const to of ordered) {
+      const trip = network.trip(current, to);
+      if (trip && network.trip(to, from)) return trip;
+    }
+    return null;
+  };
+  const destinations = targets.filter(p => p.kind === 'building' || p.kind === 'park');
+  const edges = targets.filter(p => p.kind === 'edge' && p.id !== from.id);
+  const first = choose(from, destinations) ?? choose(from, edges);
+  if (!first) return [];
+  const trips = [first];
+  const second = choose(first.to, from.kind === 'edge' ? edges : destinations.filter(p => p.id !== first.to.id));
+  if (second) trips.push(second);
+  const back = network.trip(trips[trips.length - 1].to, from);
+  return back ? [...trips, back] : [];
+}
+
+export class PedestrianJourneys {
+  readonly walkers: JourneyWalker[] = [];
+  readonly network: PedestrianNetwork;
+  private readonly states: State[] = [];
+  constructor(area: AreaRuntime) {
+    this.network = new PedestrianNetwork(area);
+    if (area.def.kind !== 'outdoor') return;
+    const { places } = this.network;
+    const homes = places.filter(p => p.kind === 'home');
+    const edges = places.filter(p => p.kind === 'edge');
+    const destinations = places.filter(p => p.kind === 'building' || p.kind === 'park');
+    // A mix of residents leaving actual doorsteps and visitors arriving from
+    // map boundaries. Prefer connected routes; skip disconnected places safely.
+    const near = (a: JourneyPlace, b: JourneyPlace) => Math.abs(a.tile.x - b.tile.x) + Math.abs(a.tile.y - b.tile.y);
+    const anchor = { tile: { x: area.width * 0.28, y: area.height * 0.33 } } as JourneyPlace;
+    homes.sort((a, b) => near(a, anchor) - near(b, anchor));
+    edges.sort((a, b) => near(a, anchor) - near(b, anchor));
+    const candidates = [...homes.slice(0, 12), ...edges.slice(0, 12)];
+    const sprites = ['teacher', 'classmate', 'friend', 'clerk', 'grandma', 'shopkeeper'];
+    let residents = 0, visitors = 0;
+    for (const from of candidates) {
+      if (from.kind === 'home' ? residents >= 3 : visitors >= 3) continue;
+      const seed = this.states.length + 21;
+      const targets = from.kind === 'home' ? [...destinations, ...edges] : [...destinations, ...edges.filter(e => e.id !== from.id)];
+      const trips = makeTrips(this.network, from, targets, seed);
+      if (!trips.length) continue;
+      const first = trips[0];
+      const walker: JourneyWalker = { id: `journey-${area.def.id}-${seed}`, sprite: sprites[this.states.length],
+        ...first.points[0], facing: face(first.points[0], first.points[1]), frame: 0, visible: false, from, to: first.to };
+      this.walkers.push(walker);
+      this.states.push({ walker, trips, trip: 0, segment: 1, delay: this.states.length * 2.7 + 0.5,
+        elapsed: 0, speed: 22 + seed % 7, blocked: 0 });
+      if (from.kind === 'home') residents++; else visitors++;
+    }
+  }
+
+  blocksPlayer(from: Point, to: Point): boolean {
+    return this.walkers.some(w => {
+      if (!w.visible) return false;
+      const next = pedestrianOverlap(to, w);
+      return next > 1e-8 && next >= pedestrianOverlap(from, w) - 1e-8;
+    });
+  }
+
+  step(player: Point, obstacle: (p: Point, from: Point) => boolean, otherPedestrians: readonly Point[] = []): void {
+    for (const state of this.states) {
+      const { walker: w } = state;
+      const trip = state.trips[state.trip];
+      const blocked = (p: Point) => obstacle(p, w) || [player, ...this.walkers.filter(a => a !== w && a.visible)]
+        .some(a => pedestrianOverlap(p, a) > 1e-8 && pedestrianOverlap(p, a) >= pedestrianOverlap(w, a) - 1e-8);
+      if (state.delay > 0) { state.delay -= STEP; w.frame = 0; continue; }
+      if (!w.visible) {
+        // Never materialize on top of the protagonist or another pedestrian.
+        if (obstacle(w, w) || pedestrianOverlap(w, player) > 0 || this.walkers.some(a => a !== w && a.visible && pedestrianOverlap(w, a) > 0)) continue;
+        w.visible = true;
+      }
+      const target = trip.points[state.segment];
+      if (!target) {
+        const next = (state.trip + 1) % state.trips.length;
+        state.trip = next; state.segment = 1; state.blocked = 0;
+        w.from = state.trips[next].from; w.to = state.trips[next].to;
+        // Park visitors pause in view; buildings and map edges are the only
+        // hidden destinations. The next trip starts at the same threshold.
+        w.visible = trip.to.kind === 'park';
+        state.delay = trip.to.kind === 'edge' ? 5 + state.speed % 7 : trip.to.kind === 'park' ? 3 : 7 + state.speed % 5;
+        w.frame = 0;
+        continue;
+      }
+      const dx = target.x - w.x, dy = target.y - w.y, distance = Math.hypot(dx, dy);
+      const amount = Math.min(distance, state.speed * STEP);
+      const candidate = distance ? { x: w.x + dx / distance * amount, y: w.y + dy / distance * amount } : target;
+      if (!blocked(candidate)) {
+        if (distance > 1e-8) w.facing = face(w, candidate);
+        Object.assign(w, candidate);
+        if (distance <= amount + 1e-8) state.segment++;
+        state.blocked = 0; state.elapsed += STEP;
+        w.frame = (Math.floor(state.elapsed / 0.16) % 2 + 1) as 1 | 2;
+        continue;
+      }
+      state.blocked += STEP;
+      // Try the lateral half of the same sidewalk, not the road. Keep the
+      // destination and resume the route after the other person has passed.
+      const previous = trip.points[state.segment - 1];
+      const horizontal = Math.abs(target.x - previous.x) >= Math.abs(target.y - previous.y);
+      const nearby = [player, ...otherPedestrians, ...this.walkers.filter(a => a !== w && a.visible)]
+        .filter(a => Math.hypot(a.x-w.x,a.y-w.y) < 24)
+        .sort((a,b) => Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y));
+      const nearest = nearby[0];
+      const side = nearest ? horizontal ? (w.y <= nearest.y ? -1 : 1) : (w.x <= nearest.x ? -1 : 1) : (horizontal ? 1 : -1);
+      const shift = state.speed * STEP;
+      const longitudinal = horizontal ? dx : dy;
+      const forward = { x: w.x + (horizontal ? Math.sign(dx) * Math.min(Math.abs(dx), shift) : 0),
+        y: w.y + (horizontal ? 0 : Math.sign(dy) * Math.min(Math.abs(dy), shift)) };
+      if (Math.abs(longitudinal) > 1e-8 && this.network.safeFootprint(forward) && !blocked(forward)) {
+        Object.assign(w, forward); w.frame = 1; continue;
+      }
+      for (const sign of [side, -side]) {
+        const row = Math.floor((w.y - 4) / TILE);
+        const col = Math.floor(w.x / TILE);
+        const p = { x: horizontal ? w.x : Math.max(col * TILE + 5, Math.min((col + 1) * TILE - 5, w.x + sign * shift)),
+          y: horizontal ? Math.max(row * TILE + 8, Math.min((row + 1) * TILE, w.y + sign * shift)) : w.y };
+        if (same(w, p)) continue;
+        if (this.network.safeFootprint(p) && !blocked(p)) {
+          Object.assign(w, p); w.frame = 1; break;
+        }
+        w.frame = 0;
+      }
+      // If a one-tile vertical corridor cannot be shared, retreat along the
+      // already traversed path instead of oscillating around the obstacle.
+      if (state.blocked > 1.2 && w.frame === 0 && state.segment > 1) {
+        const back = trip.points[state.segment - 2];
+        const bx = back.x - w.x, by = back.y - w.y, d = Math.hypot(bx, by);
+        if (d > 0) {
+          const a = Math.min(d, shift), p = { x: w.x + bx / d * a, y: w.y + by / d * a };
+          if (!blocked(p)) { w.facing = face(w, p); Object.assign(w, p); w.frame = 1; if (d <= a + 1e-8) state.segment--; }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { TILE } from '../core/coords';
 import type { AreaRuntime, Point } from './runtime';
 import { T } from './tiles';
+import { PedestrianJourneys } from './pedestrian-journeys';
 
 // The avenue at the south edge of the residential blocks. The two lanes
 // continue off both map edges, using the existing road bridge at the river.
@@ -27,8 +28,6 @@ export const ROAD_SCENE = {
 } as const;
 
 export const WALK_ROUTES = [
-  { sprite: 'teacher', row: 37, start: 30, end: 40, stops: [30, 40, 5, 33, 16, 39, 12], speed: 22, offset: 1.6, dog: false },
-  { sprite: 'classmate', row: 41, start: 30, end: 42, stops: [30, 42, 72, 10, 55, 24], speed: 26, offset: 4.7, dog: false },
   { sprite: 'clerk', row: 37, start: 48, end: 59, stops: [48, 59, 74, 51, 68], speed: 19, offset: 0.6, dog: true },
 ] as const;
 
@@ -167,11 +166,10 @@ export function carBlocks(car: Car, from: Point, to: Point): boolean {
   return next > 1e-8 && next >= carOverlap(car, from) - 1e-8;
 }
 
-function drive(car: Car, player: Point, phase: SignalPhase): void {
+function drive(car: Car, player: Point, phase: SignalPhase, pedestrians: readonly Point[]): void {
   const { lane } = car;
   const sign = lane.direction;
   const signalDistance = (stopCenter(lane) - car.x) * sign;
-  const toPlayer = (player.x - car.x) * sign;
   let distance = phase !== 'green' && signalDistance >= 0 ? signalDistance : Infinity;
   // After yielding near the line, a car may be past its regular stop point
   // while still outside the zebra. Hold there on red until the next green.
@@ -179,9 +177,12 @@ function drive(car: Car, player: Point, phase: SignalPhase): void {
   // Let a vehicle already alongside a person waiting at the curb clear the
   // lane. Otherwise the pedestrian and car can block each other forever.
   const top = carTop(lane);
-  const inLane = player.y > top && player.y - 8 < top + CAR_HEIGHT;
-  if (playerNearLane(car, player) && toPlayer >= 0 && (inLane || toPlayer >= CAR_HALF + 5)) {
-    distance = Math.min(distance, Math.max(0, toPlayer - CAR_HALF - 22));
+  for (const person of [player, ...pedestrians]) {
+    const ahead = (person.x - car.x) * sign;
+    const inLane = person.y > top && person.y - 8 < top + CAR_HEIGHT;
+    if (playerNearLane(car, person) && ahead >= 0 && (inLane || (person === player && ahead >= CAR_HALF + 5))) {
+      distance = Math.min(distance, Math.max(0, ahead - CAR_HALF - 22));
+    }
   }
   const desired = Math.min(CAR_SPEED, Math.sqrt(2 * BRAKING * distance));
   car.braking = desired < car.speed || desired === 0;
@@ -204,6 +205,7 @@ function drive(car: Car, player: Point, phase: SignalPhase): void {
 export class AmbientLife {
   readonly cars: Car[] = [];
   readonly walkers: Walker[] = [];
+  readonly journeys: PedestrianJourneys;
   private lastFrame?: number;
   private tick = Math.round(10 * STEPS_PER_SECOND);
   private remainder = 0;
@@ -211,6 +213,7 @@ export class AmbientLife {
   private readonly walkDirections = new Map<Walker, 1 | -1>();
 
   constructor(area: AreaRuntime) {
+    this.journeys = new PedestrianJourneys(area);
     if (area.def.id !== 'town-main' || area.def.kind !== 'outdoor') return;
     if (validRoadScene(area)) for (const lane of ROAD_SCENE.lanes) {
       this.cars.push({ lane, x: stopCenter(lane) - lane.direction * 76, speed: CAR_SPEED, braking: false });
@@ -233,7 +236,7 @@ export class AmbientLife {
   }
 
   blocksPlayer(from: Point, to: Point): boolean {
-    return this.walkers.some(walker => walkerBlocks(walker, from, to)) ||
+    return this.journeys.blocksPlayer(from, to) || this.walkers.some(walker => walkerBlocks(walker, from, to)) ||
       this.cars.some(car => carBlocks(car, from, to));
   }
 
@@ -245,7 +248,11 @@ export class AmbientLife {
     for (let step = 0; step < steps; step++) {
       this.tick++;
       const phase = this.phase;
-      for (const car of this.cars) drive(car, player, phase);
+      const people = this.journeys.walkers.filter(w => w.visible);
+      for (const car of this.cars) drive(car, player, phase, people);
+      this.journeys.step(player, (p, from) => this.cars.some(car => carBlocks(car, from, p)) ||
+        this.walkers.some(w => walkerBlocks(w, from, p)),
+        this.walkers.flatMap(w => [w, { x: w.x + DOG_LEAD, y: w.y }]));
       for (const walker of this.walkers) {
         const currentTime = this.walkClocks.get(walker) ?? 0;
         const direction = this.walkDirections.get(walker) ?? 1;
@@ -254,22 +261,26 @@ export class AmbientLife {
         // Shift within the validated sidewalk instead of entering the road.
         const upper = walker.route.row * TILE + 8;
         const lower = (walker.route.row + 1) * TILE;
-        const targetY = Math.abs(player.y - upper) >= Math.abs(player.y - lower) ? upper : lower;
-        const near = Math.abs(player.x - walker.x) < (walker.route.dog ? 40 : 24) &&
-          Math.abs(player.y - homeY) < 16;
+        const nearby = [player, ...people].filter(p => Math.abs(p.x - walker.x) < 40 && Math.abs(p.y - homeY) < 16)
+          .sort((a, b) => Math.abs(a.x - walker.x) - Math.abs(b.x - walker.x));
+        const closest = nearby[0];
+        const targetY = !closest ? homeY : Math.abs(closest.y - upper) >= Math.abs(closest.y - lower) ? upper : lower;
+        const near = !!closest;
         const shift = (target: number) => {
           const y = walker.y + Math.sign(target - walker.y) *
             Math.min(Math.abs(target - walker.y), walker.route.speed / STEPS_PER_SECOND);
-          if (walkerOverlap(player, { ...walker, y }) <= walkerOverlap(player, walker) + 1e-8) walker.y = y;
+          if (walkerOverlap(player, { ...walker, y }) <= walkerOverlap(player, walker) + 1e-8 &&
+              !people.some(p => walkerOverlap(p, { ...walker, y }) > walkerOverlap(p, walker) + 1e-8)) walker.y = y;
         };
-        if (walker.y !== homeY) shift(near ? targetY : homeY);
+        if (near || walker.y !== homeY) shift(near ? targetY : homeY);
         const candidate = (sign: 1 | -1) => {
           const time = currentTime + sign / STEPS_PER_SECOND;
           const next = { ...walker };
           walkAt(next, time);
           if (sign === -1) next.direction = next.direction === 1 ? -1 : 1;
           const overlap = walkerOverlap(player, next);
-          return { time, next, allowed: overlap <= 1e-8 || overlap < walkerOverlap(player, walker) - 1e-8 };
+          return { time, next, allowed: (overlap <= 1e-8 || overlap < walkerOverlap(player, walker) - 1e-8) &&
+            !people.some(p => walkerOverlap(p, next) > 1e-8 && walkerOverlap(p, next) >= walkerOverlap(p, walker) - 1e-8) };
         };
         let chosen = candidate(direction);
         let sign = direction;

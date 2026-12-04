@@ -2,6 +2,7 @@ import { CHUNK_PX, CHUNK_TILES, TILE, chunkId, feetAtTile, hash2, type Facing } 
 import type { PlayerAppearance } from '../core/appearance';
 import type { AreaRuntime } from '../world';
 import { T } from '../world/tiles';
+import type { AmbientLife } from '../world/ambient-life';
 import { drawTrainFrame, townTrainPaints } from '../town-train/render';
 import { stationScene } from '../town-train/station-scene';
 import { stationTrackRow, trainHeading } from '../town-train/station-scene';
@@ -33,6 +34,7 @@ export interface RenderView {
   readonly moving: boolean;
   readonly walkTime: number;
   readonly riding?: boolean;
+  readonly ambientLife?: AmbientLife;
   /** While a dialog is open, interaction markers are hidden. */
   readonly dialog: object | null;
   readonly camera?: RenderCamera;
@@ -394,6 +396,15 @@ export class Renderer {
           depth, decal: false, character: false, seen: this.tick,
           paint: ctx => drawCrossingGate(ctx, crossing, state, timeSec, reduced, south) });
       }
+    }
+    // Route-based pedestrians participate in the same depth ordering as
+    // buildings and the player, including when emerging from a doorway.
+    for (const walker of game.ambientLife?.journeys.walkers ?? []) {
+      if (!walker.visible) continue;
+      const sprite = characterSprite(walker.sprite, walker.facing, walker.frame);
+      const x = Math.round(walker.x) + sprite.ox, y = Math.round(walker.y) + sprite.oy;
+      if (x >= right || y >= bottom || x + sprite.canvas.width <= camX || y + sprite.canvas.height <= camY) continue;
+      this.sorted.push({ sprite, x, y, depth: walker.y, decal: false, character: true, seen: this.tick });
     }
     this.sorted.sort((a, b) => a.depth - b.depth || a.x - b.x);
     if (profiling) { const now = performance.now(); timing.sortMs = now - mark; mark = now; }

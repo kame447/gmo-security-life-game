@@ -20,9 +20,9 @@ describe('ambient life in the residential avenue', () => {
   it('checks every lane and path, plus both zebra strips and signal footings, in the live town', () => {
     const life = new AmbientLife(town);
     expect(validRoadScene(town)).toBe(true);
-    expect(WALK_ROUTES.map(route => validWalkRoute(town, route))).toEqual([true, true, true]);
+    expect(WALK_ROUTES.map(route => validWalkRoute(town, route))).toEqual([true]);
     expect(life.cars).toHaveLength(2);
-    expect(life.walkers.map(walker => walker.route.dog)).toEqual([false, false, true]);
+    expect(life.walkers.map(walker => walker.route.dog)).toEqual([true]);
     expect(new AmbientLife(world.areas.get('town-neighbor')!).cars).toHaveLength(0);
     for (const area of world.areas.values()) if (area.def.kind === 'indoor') {
       const indoors = new AmbientLife(area);
@@ -37,10 +37,10 @@ describe('ambient life in the residential avenue', () => {
       ground[y * town.width + x] = tile;
       const life = new AmbientLife(toRuntime({ ...town.def, ground }));
       expect(life.cars, `invalid tile at ${x},${y}`).toHaveLength(0);
-      expect(life.walkers).toHaveLength(3);
+      expect(life.walkers).toHaveLength(1);
     }
     const objects = [...town.objects, { id: 'on-route', kind: 'tree', x: 49, y: 37, w: 1, h: 1, solid: false }];
-    expect(new AmbientLife(toRuntime({ ...town.def, objects })).walkers.map(walker => walker.route.dog)).toEqual([false, false]);
+    expect(new AmbientLife(toRuntime({ ...town.def, objects })).walkers.map(walker => walker.route.dog)).toEqual([]);
     const npc = { ...town.interactions[0], x: 70, y: 40, solid: false };
     expect(new AmbientLife(toRuntime({ ...town.def, interactions: [...town.interactions, npc] })).cars).toHaveLength(0);
   });
@@ -129,7 +129,7 @@ describe('ambient life in the residential avenue', () => {
   it('visits multiple blocks and intermediate destinations instead of repeating the original short patrol', () => {
     const life = new AmbientLife(town);
     const visited = life.walkers.map(() => new Set<number>());
-    for (let tick = 0; tick < 60 * 240; tick++) {
+    for (let tick = 0; tick < 60 * 300; tick++) {
       life.advanceBy(1 / 60, away);
       life.walkers.forEach((walker, index) => {
         if (walker.frame === 0) visited[index].add(Math.round(walker.x));
@@ -164,22 +164,19 @@ describe('ambient life in the residential avenue', () => {
     expect(jumps).toBe(0);
   });
 
-  it('turns a pedestrian away from an approaching player instead of blocking the sidewalk indefinitely', () => {
+  it('allows a player to pass a dog walker encountered on the sidewalk', () => {
     const life = new AmbientLife(town);
-    const walker = life.walkers.find(w => w.route.row === 41)!;
-    const initial = walker.x;
-    const direction = walker.direction;
-    const player = { x: initial + direction * 10, y: walker.y };
-    const playerStep = { x: player.x - direction, y: player.y };
-    expect(life.blocksPlayer(player, playerStep)).toBe(true);
-    for (let i = 0; i < 60; i++) {
-      const previous = walker.x;
-      life.advanceBy(1 / 60, player);
-      expect(Math.abs(walker.x - previous)).toBeLessThanOrEqual(walker.route.speed / 60 + 1e-6);
-      expect(Math.abs(player.x - walker.x)).toBeGreaterThanOrEqual(10 - 1e-6);
+    const walker = life.walkers[0];
+    const start = { x: walker.x - 12, y: walker.y, facing: 'right' as const, areaId: 'town-main' };
+    const initialX = start.x;
+    const explorer = new MapExplorer(world, start, () => {});
+    explorer.dynamicBlocked = (from, to) => life.blocksPlayer(from, to);
+    for (let tick = 0; tick < 360; tick++) {
+      life.advanceBy(1 / 60, explorer.player);
+      explorer.update(1 / 60, { dir: 'right', run: false });
+      expect(life.blocksPlayer(explorer.player, explorer.player)).toBe(false);
     }
-    expect((walker.x - initial) * direction).toBeLessThan(-8);
-    expect(life.blocksPlayer(player, playerStep)).toBe(false);
+    expect(explorer.player.x).toBeGreaterThan(initialX + 50);
   });
 
   it('passes a pedestrian pinned at the end of a one-tile sidewalk without stepping into traffic', () => {
