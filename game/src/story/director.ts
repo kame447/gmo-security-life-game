@@ -26,7 +26,7 @@ import { bikeOwned, EXPERIENCE_STEP_LAYOUT, newStoryState, phoneGiven, type Stor
 import { availableOptionalEvent, isOptionalEvent } from './optional';
 import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
-import { JH_COURSES, jhEnrollmentFlag } from './experience/jh-admissions';
+import { JH_ADMISSIONS, JH_COURSES, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
 import { JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
 import { highSchoolRoute } from './experience/hs-career';
 import { univLivingUsesNeighborHome } from './experience/univ-daily';
@@ -121,6 +121,19 @@ export class StoryDirector implements MapEventSink {
     return stage.id === 'university' ? STORY_EXPERIENCES.postSchool[highSchoolRoute(this.lifeEvents.state)] : stage;
   }
   get experiencePosition() { return { stageId: this.stage.id, stepId: this.currentStep?.eventId }; }
+  /** Optional preparation is based on actual completed events, not on the exam roll. */
+  get admissionPreparationTasks(): readonly { id: string; label: string; done: boolean }[] {
+    if (!this.experiences || this.currentStep?.eventId !== JH_ADMISSIONS.application) return [];
+    const life = this.lifeEvents.state;
+    return [
+      { id: 'guide', label: 'スマホWeb：コース比較', done: life.flag(JH_GUIDE_READ_FLAG) },
+      { id: 'teacher', label: '教卓：学力・創造力', done: life.experienced('story.jh.admissions.ask-teacher') },
+      { id: 'classmate', label: '教室のアオイ：学力・会話', done: life.experienced('story.jh.admissions.study-together') },
+      { id: 'mother', label: '自宅の母：生活力・会話', done: life.experienced('story.jh.admissions.ask-mother') },
+      { id: 'friend', label: '公園のハル：体力・会話', done: life.experienced('story.jh.admissions.ask-friend') },
+    ];
+  }
+
   /** 新しく始めたとき・「さいしょから」の位置。 */
   get startPoint(): Readonly<SpawnPoint> { return STORY_BEDROOM; }
   get canRide(): boolean { return bikeOwned(this.state); }

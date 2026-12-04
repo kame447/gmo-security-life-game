@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { LifeEventDirector } from '../src/events/director';
+import { LifeState } from '../src/events/life-state';
+import { resolveGoalLocations } from '../src/minimap/targets';
+import { StoryDirector } from '../src/story/director';
+import { storyExperienceEvents } from '../src/story/events';
+import { JH_ADMISSIONS, JH_GUIDE_READ_FLAG } from '../src/story/experience/jh-admissions';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
+import { storyMapGoals } from '../src/story/map-goals';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
+import { buildWorld } from '../src/world';
+
+function atStep(stepId: string, life = new LifeState({rollSeed: 15})) {
+  const stage = STORY_EXPERIENCES.layout.stages[0];
+  const index = stage.steps.findIndex(step => step.eventId === stepId);
+  expect(index).toBeGreaterThanOrEqual(0);
+  const saved = {
+    ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage' as const,
+    stageIndex: 0, stepsDone: stage.steps.slice(0, index).map(step => step.eventId),
+  };
+  const story = StoryDirector.resume(saved, new LifeEventDirector(storyExperienceEvents(life), life));
+  expect(story.currentStep?.eventId).toBe(stepId);
+  return story;
+}
+
+describe('admissions guidance', () => {
+  it('reports only actual preparation history without modifying scores or rolling an exam', () => {
+    const life = new LifeState({rollSeed: 15});
+    const story = atStep(JH_ADMISSIONS.application, life);
+    expect(story.admissionPreparationTasks.map(t => t.id)).toEqual(['guide','teacher','classmate','mother','friend']);
+    expect(story.admissionPreparationTasks.every(t => !t.done)).toBe(true);
+    life.apply([{kind:'flag', flag:JH_GUIDE_READ_FLAG}]);
+    life.record('story.jh.admissions.ask-teacher','evidence');
+    const before = life.toJSON();
+    expect(story.admissionPreparationTasks.filter(t => t.done).map(t => t.id)).toEqual(['guide','teacher']);
+    expect(life.toJSON()).toEqual(before);
+    const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), LifeState.from(before)));
+    expect(resumed.admissionPreparationTasks).toEqual(story.admissionPreparationTasks);
+    expect(atStep(JH_ADMISSIONS.ticket, life).admissionPreparationTasks).toEqual([]);
+  });
+  it.each([
+    [JH_ADMISSIONS.application, 'school.teacher'],
+    [JH_ADMISSIONS.ticket, 'school.teacher'],
+    [JH_ADMISSIONS.reception, 'school.high.teacher'],
+    [JH_ADMISSIONS.exam, 'school.high.exam-seat'],
+  ])('points directly to the actual interaction for %s', (step, key) => {
+    const life = new LifeState({rollSeed:15});
+    const story = atStep(step, life);
+    const goals = storyMapGoals(story)!;
+    expect(goals.targets).toEqual([{id:goals.pending[0], eventKey:key}]);
+    const world = buildWorld();
+    const restore = installExperiencePlacements(world, activeExperiencePlacements(STORY_EXPERIENCES.placements, story.experiencePosition, life));
+    try {
+      const area = [...world.areas.values()].find(a => a.interactions.some(i => i.eventKey === key))!;
+      const actor = area.interactions.find(i => i.eventKey === key)!;
+      expect(resolveGoalLocations(world, area, [], goals)).toContainEqual({id:goals.pending[0], x:actor.x+(actor.w??1)/2, y:actor.y+(actor.h??1)/2});
+    } finally {restore();}
+  });
+});
