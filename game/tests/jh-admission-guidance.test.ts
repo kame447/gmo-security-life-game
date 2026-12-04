@@ -4,20 +4,20 @@ import { LifeState } from '../src/events/life-state';
 import { resolveGoalLocations } from '../src/minimap/targets';
 import { StoryDirector } from '../src/story/director';
 import { storyExperienceEvents } from '../src/story/events';
-import { JH_ADMISSIONS, JH_GUIDE_READ_FLAG } from '../src/story/experience/jh-admissions';
+import { JH_ADMISSIONS, JH_GUIDE_READ_FLAG, JH_COURSES, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { storyMapGoals } from '../src/story/map-goals';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
 import { buildWorld } from '../src/world';
 
-function atStep(stepId: string, life = new LifeState({rollSeed: 15})) {
-  const stage = STORY_EXPERIENCES.layout.stages[0];
+function atStep(stepId: string, life = new LifeState({rollSeed: 15}), stageIndex = 0) {
+  const stage = STORY_EXPERIENCES.layout.stages[stageIndex];
   const index = stage.steps.findIndex(step => step.eventId === stepId);
   expect(index).toBeGreaterThanOrEqual(0);
   const saved = {
     ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage' as const,
-    stageIndex: 0, stepsDone: stage.steps.slice(0, index).map(step => step.eventId),
+    stageIndex, stepsDone: stage.steps.slice(0, index).map(step => step.eventId),
   };
   const story = StoryDirector.resume(saved, new LifeEventDirector(storyExperienceEvents(life), life));
   expect(story.currentStep?.eventId).toBe(stepId);
@@ -56,5 +56,31 @@ describe('admissions guidance', () => {
       const actor = area.interactions.find(i => i.eventKey === key)!;
       expect(resolveGoalLocations(world, area, [], goals)).toContainEqual({id:goals.pending[0], x:actor.x+(actor.w??1)/2, y:actor.y+(actor.h??1)/2});
     } finally {restore();}
+  });
+});
+
+describe('first commute guidance', () => {
+  it.each(JH_COURSES)('introduces a new classmate and points to the actual actor in $id', course => {
+    const life = new LifeState({rollSeed:15});
+    life.apply([{kind:'flag', flag:jhEnrollmentFlag(course.id)}]);
+    const key = 'story.hs.arrival.' + course.id + '.meet';
+    const story = atStep(key, life, 1);
+    const goals = storyMapGoals(story)!;
+    expect(story.status().detail).toContain('登校中の生徒');
+    expect(story.status().detail).not.toContain('待ち合わせ');
+    expect(goals.targets).toEqual([{id:goals.pending[0], eventKey:key}]);
+    const world = buildWorld();
+    const restore = installExperiencePlacements(world, activeExperiencePlacements(STORY_EXPERIENCES.placements, story.experiencePosition, life));
+    try {
+      const town = world.areas.get('town-neighbor')!;
+      const actor = town.interactions.find(i => i.eventKey === key)!;
+      expect(resolveGoalLocations(world, town, [], goals)).toContainEqual({id:goals.pending[0], x:actor.x+.5, y:actor.y+.5});
+      const event = storyExperienceEvents(life).find(e => e.id === key)!;
+      expect(event.intro?.[0]).toContain(course.firstDay.classmate);
+      expect(event.intro?.join('')).not.toContain('待っててくれてありがとう');
+    } finally {restore();}
+    const classroom = atStep('story.hs.arrival.' + course.id + '.classroom', life, 1);
+    const arrival = storyMapGoals(classroom)!;
+    expect(arrival.targets).toEqual([{id:arrival.pending[0], eventKey:'school.high.teacher'}]);
   });
 });

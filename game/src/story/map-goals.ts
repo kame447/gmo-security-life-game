@@ -33,6 +33,12 @@ export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | 
     return { ...goals, targets: [{ id: step.trigger.place.facilityId, eventKey }] };
   }
 
+  if (step?.trigger.kind === 'place' && step.trigger.place.facilityId && step.eventId.startsWith('story.hs.arrival.')) {
+    // The first-day classmate is a temporary actor, not the station itself.
+    const eventKey = step.eventId.endsWith('.meet') ? step.eventId : 'school.high.teacher';
+    return { ...goals, targets: [{ id: step.trigger.place.facilityId, eventKey }] };
+  }
+
   if (step?.trigger.kind === 'place' && step.trigger.place.facilityId) {
     return { ...goals, targets: [{ id: step.trigger.place.facilityId, areaIds: step.trigger.place.areaIds }] };
   }

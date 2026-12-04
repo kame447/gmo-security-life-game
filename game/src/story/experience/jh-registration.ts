@@ -51,7 +51,7 @@ function firstCommute(highSchool: StoryPlace) {
     const introductions: StoryEventDef[] = [
       {
         id: meetId, title: `${meeting.label}で同級生に会う`, category: 'daily', trigger: { eventKey: meetId },
-        when: [condition], speaker: classmate, intro: [classmateLine, '高校まで一緒に行こう。'],
+        when: [condition], speaker: classmate, intro: [`同じ高校の新入生？ 私は${classmate}。よろしくね。`, classmateLine, '高校まで一緒に行こう。'],
       },
       {
         id: arriveId, title: '高校の教室に着く', category: 'daily', trigger: { eventKey: arriveId },
@@ -60,7 +60,7 @@ function firstCommute(highSchool: StoryPlace) {
     ];
     const [meet, arrive] = introductions;
     const at = { stageId: HIGH_SCHOOL_STAGE, stepIds: [meetId], when: [condition] };
-    const approach: StoryPlace = { name: `${meeting.label}（${classmate}との待ち合わせ）`, facilityId: NEIGHBOR_STATION_ACCESS.stationId, areaIds: [start.areaId] };
+    const approach: StoryPlace = { name: `${meeting.label}（登校中の生徒）`, facilityId: NEIGHBOR_STATION_ACCESS.stationId, areaIds: [start.areaId] };
     const interaction: InteractionDef = {
       id: meetId, eventKey: meetId, kind: 'npc', name: classmate, sprite: 'classmate', facing: 'down',
       x: meeting.x, y: meeting.y, solid: false, lines: [classmateLine],
