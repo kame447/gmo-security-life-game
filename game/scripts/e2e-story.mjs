@@ -134,6 +134,9 @@ try {
     assert.equal(await page.evaluate(() => window.__slg.game.phone.chatThreads.some(t => t.id === 'mother')), false);
     await readAll(page);
     await page.locator('#btn-phone').click();
+    // First acquisition offers PIN setup. This scenario chooses to defer it and continues the original purchase flow.
+    await page.locator('[data-phone-pin="setup"]').waitFor();
+    await page.locator('[data-pin-later]').click();
     await page.locator('[data-app="web"]').click();
     await page.locator('.phone-web-input').fill('自転車');
     await page.locator('.phone-web-input').press('Enter');

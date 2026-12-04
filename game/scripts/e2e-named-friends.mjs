@@ -34,13 +34,14 @@ try {
               if (area.solid[y * area.width + x] || area.portalAt.has(y * area.width + x)) continue;
               for (const facing of ['up', 'right', 'down', 'left']) {
                 game.player = { areaId: area.def.id, x: x * 16 + 8, y: y * 16 + 15, facing };
-                if (game.facingInteraction()?.id === target.id) return { name: target.name };
+                if (game.facingInteraction()?.id === target.id) return { id: target.id, sourceName: target.name };
               }
             }
         }
         return null;
       }, key);
-      assert.equal(loc?.name, name);
+      assert.equal(loc?.id, key === 'park.friend' ? 'park-friend' : 'school-classmate');
+      assert.notEqual(loc.sourceName, name, 'editor source is not mutated by UI labels');
       await page.waitForFunction(n => window.__slg.renderer.stats.namedFriends.includes(n) &&
         document.querySelector('#hint')?.textContent.includes(n) &&
         !window.__slg.renderer.stats.fading, name);

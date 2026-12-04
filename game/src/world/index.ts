@@ -8,7 +8,6 @@ import { START as GENERATED_START } from './landmarks';
 import { resolveLandmarks } from './landmark-resolve';
 import { applyAreaLayout } from './layouts';
 import { toRuntime, type AreaRuntime, type World } from './runtime';
-import { withNamedFriends } from './named-friends';
 import { createTown, FACILITIES } from './town';
 import { SHOP_AREA_FACTORIES } from './shops';
 import { createNeighborStation, createNeighborTown, NEIGHBOR_FACILITIES } from './towns/neighbor';
@@ -56,7 +55,7 @@ export function buildWorld(variant: VariantDef = CHILDHOOD_VARIANT): World {
   const isClosed = (id: string) => facilities.get(id)?.state === 'closed';
   const areas = new Map<string, AreaRuntime>();
   for (const create of AREA_FACTORIES) {
-    const runtime = toRuntime(withNamedFriends(applyVariant(applyAreaLayout(create()), variant, isClosed)));
+    const runtime = toRuntime(applyVariant(applyAreaLayout(create()), variant, isClosed));
     areas.set(runtime.def.id, runtime);
   }
   return { areas, facilities, start: { ...START }, variant };

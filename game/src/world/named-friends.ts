@@ -1,4 +1,4 @@
-import type { AreaDef, InteractionDef } from '../core/types';
+import type { InteractionDef } from '../core/types';
 
 /** Only the authored story actors, not every student or background character. */
 const NAMES: Readonly<Record<string, { key: string; name: string }>> = {
@@ -16,13 +16,7 @@ export function namedFriendName(actor: Pick<InteractionDef, 'id' | 'kind' | 'eve
   return entry?.key === actor.eventKey ? entry.name : undefined;
 }
 
-/** Apply after layout/variant loading, without changing authored coordinates or event IDs. */
-export function withNamedFriends(area: AreaDef): AreaDef {
-  return {
-    ...area,
-    interactions: area.interactions.map(actor => {
-      const name = namedFriendName(actor);
-      return name && actor.name !== name ? { ...actor, name } : actor;
-    }),
-  };
+/** Presentation only: never rewrite layout definitions or editor persistence. */
+export function interactionDisplayName(actor: InteractionDef): string {
+  return namedFriendName(actor) ?? actor.name;
 }

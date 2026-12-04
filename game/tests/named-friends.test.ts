@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildWorld } from '../src/world';
-import { namedFriendName } from '../src/world/named-friends';
+import { AREA_FACTORIES, buildWorld } from '../src/world';
+import { Game } from '../src/session/game';
+import { feetAtTile } from '../src/core/coords';
+import { applyAreaLayout } from '../src/world/layouts';
+import { interactionDisplayName, namedFriendName } from '../src/world/named-friends';
 import { resolveGoalLocations } from '../src/minimap/targets';
 import { storyTasks } from '../src/ui/story-hud';
 
@@ -14,7 +17,22 @@ describe('named story friends', () => {
       ['high-school-interior', 'school.high.club', 'ハル'],
     ]) {
       const actor = world.areas.get(areaId)?.interactions.find(i => i.eventKey === key);
-      expect(actor?.name).toBe(name);
+      const original = AREA_FACTORIES.map(create => applyAreaLayout(create())).find(area => area.id === areaId)?.interactions.find(i => i.eventKey === key);
+      expect(actor).toBeDefined();
+      expect(actor).toEqual(original);
+      expect(interactionDisplayName(actor!)).toBe(name);
+      const game = new Game(world);
+      let found = false;
+      for (const [dx, dy, facing] of [[0, 1, 'up'], [-1, 0, 'right'], [0, -1, 'down'], [1, 0, 'left']] as const) {
+        game.player = { areaId, ...feetAtTile(actor!.x + dx, actor!.y + dy), facing };
+        if (game.facingInteraction()?.id !== actor!.id) continue;
+        expect(game.facingInteraction()).toBe(actor);
+        game.action();
+        expect(game.dialog?.speaker).toBe(name);
+        found = true;
+        break;
+      }
+      expect(found).toBe(true);
       expect(namedFriendName(actor!)).toBe(name);
     }
     expect(namedFriendName({ id: 'background', kind: 'npc', eventKey: 'school.classmate' })).toBeUndefined();
