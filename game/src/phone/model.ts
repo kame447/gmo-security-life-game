@@ -2,6 +2,7 @@ import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './c
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
+import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { CHAT_PROTOTYPE } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
 import { CHAT_LIMITS } from './chat/limits';
@@ -23,6 +24,9 @@ export type PhoneChatResult = ChatResult | { ok: false; reason: 'network-unavail
 export class PhoneModel {
   private owned: boolean;
   private opened = false;
+  private screenPin?: ScreenPinSave;
+  private locked = false;
+  private closedAt?: number;
   private app: PhoneApp | null = null;
   private history: string[] = [];
   private readonly listeners = new Set<() => void>();
@@ -50,6 +54,8 @@ export class PhoneModel {
     const config = opts.budgetConfig ?? PHONE_BUDGET_PROTOTYPE;
     const saved = parsePhoneSave(opts.saved, opts.initialOwned, config);
     this.owned = saved.owned;
+    this.screenPin = saved.screenPin;
+    this.locked = isScreenPinId(saved.screenPin);
     this.environment = opts.environment ?? { areaId: '', areaKind: 'outdoor', paused: false, visible: true };
     this.clock = opts.clock ?? (() => performance.now());
     this.epochClock = opts.epochClock ?? (() => Date.now());
@@ -66,6 +72,31 @@ export class PhoneModel {
   get content(): PhoneContent { return structuredClone(this.data); }
   get isOwned(): boolean { return this.owned; }
   get isOpen(): boolean { return this.opened; }
+  get screenPinStatus(): 'unavailable' | 'setup' | 'deferred' | 'configured' | 'locked' {
+    if (!this.screenPin) return 'unavailable';
+    if (this.screenPin === 'setup' || this.screenPin === 'deferred') return this.screenPin;
+    return this.locked ? 'locked' : 'configured';
+  }
+  configureScreenPin(id: unknown): boolean {
+    if (!this.owned || !this.opened || this.locked || this.app || !isScreenPinId(id)) return false;
+    this.screenPin = id; this.changed(); return true;
+  }
+  deferScreenPin(): boolean {
+    if (!this.opened || this.screenPin !== 'setup') return false;
+    this.screenPin = 'deferred'; this.changed(); return true;
+  }
+  lockScreen(): boolean {
+    if (!this.opened || this.app || !isScreenPinId(this.screenPin) || this.locked) return false;
+    this.locked = true; this.changed(); return true;
+  }
+  unlockScreen(id: unknown): boolean {
+    if (!this.opened || !this.locked || !isScreenPinId(id) || id !== this.screenPin) return false;
+    this.locked = false; this.changed(); return true;
+  }
+  /** Game-only reminder so a forgotten fictional PIN never blocks the story. */
+  screenPinReminder(): string | undefined {
+    return this.opened && this.locked && isScreenPinId(this.screenPin) ? pinDisplay(this.screenPin) : undefined;
+  }
   get currentApp(): PhoneApp | null { return this.app && structuredClone(this.app); }
   get currentScreen(): PhoneScreen | null {
     const screen = this.app?.screens.find(item => item.id === this.history.at(-1));
@@ -94,7 +125,7 @@ export class PhoneModel {
   save(): PhoneSave {
     this.syncUsage();
     const epoch = this.usage.config.offlineUsage === 'consume-if-active' ? this.epochClock() : undefined;
-    return { v: 1, owned: this.owned, dataBudget: this.usage.save(epoch),
+    return { v: 1, owned: this.owned, ...(this.screenPin ? { screenPin: this.screenPin } : {}), dataBudget: this.usage.save(epoch),
       ...(this.includeChatInSave ? { chat: this.chatModel.save() } : {}),
       ...(this.includeMailInSave ? { mail: this.mailModel.save() } : {}) };
   }
@@ -154,15 +185,17 @@ export class PhoneModel {
   }
 
   /** Future progression can award or revoke ownership without changing the UI. */
-  setOwned(owned: boolean): void {
+  setOwned(owned: boolean, offerScreenPin = false): void {
     if (typeof owned !== 'boolean' || this.owned === owned) return;
     this.owned = owned;
+    if (owned && offerScreenPin && !this.screenPin) this.screenPin = 'setup';
     if (!owned) { this.opened = false; this.app = null; this.history = []; this.chatThread = null; this.mailOpen = null; this.webModel.reset(); this.webReturn = null; }
     this.syncUsage();
     this.changed();
   }
   open(): boolean {
     if (!this.owned || this.opened) return false;
+    if (isScreenPinId(this.screenPin) && this.closedAt !== undefined && this.clock() - this.closedAt >= SCREEN_LOCK_IDLE_MS) this.locked = true;
     this.opened = true;
     this.syncUsage();
     this.mailModel.deliverDue(this.epochClock());
@@ -175,6 +208,7 @@ export class PhoneModel {
   close(): void {
     if (!this.opened) return;
     this.opened = false;
+    this.closedAt = this.clock();
     this.syncUsage();
     this.app = null;
     this.history = [];
@@ -188,7 +222,7 @@ export class PhoneModel {
   launch(appId: string): boolean {
     const app = this.data.apps.find(item => item.id === appId);
     this.syncUsage();
-    if (!this.opened || !app || (app.requiresNetwork && !this.networkAllowed) ||
+    if (!this.opened || this.locked || !app || (app.requiresNetwork && !this.networkAllowed) ||
         !app.screens.some(screen => screen.id === app.startScreenId)) return false;
     this.app = app;
     this.history = [app.startScreenId];
@@ -210,7 +244,7 @@ export class PhoneModel {
     const notice = this.notifications.find(item => item.id === id);
     const app = this.data.apps.find(item => item.id === notice?.appId);
     this.syncUsage();
-    if (!this.opened || !notice || !app || (app.requiresNetwork && !this.networkAllowed) ||
+    if (!this.opened || this.locked || !notice || !app || (app.requiresNetwork && !this.networkAllowed) ||
         !app.screens.some(screen => screen.id === app.startScreenId) ||
         !app.screens.some(screen => screen.id === notice.screenId)) return false;
     this.app = app;

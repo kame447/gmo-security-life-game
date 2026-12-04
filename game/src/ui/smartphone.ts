@@ -8,6 +8,7 @@ import { renderWeb } from './phone-web';
 import { renderChatConversation, renderChatList, renderChatMessages, renderChatQuickReplies, type ChatMessageView,
   type ChatScene, type ChatThreadView } from './phone-chat';
 import './smartphone.css';
+import { renderPhoneScreenPin } from './phone-screen-pin';
 import './phone-chat.css';
 import './phone-mail.css';
 import './phone-web.css';
@@ -55,6 +56,7 @@ export class Smartphone {
   private chatSceneView?: ReturnType<typeof renderChatConversation>;
   private scrollChatToEnd = false;
   private visible = false;
+  private pinSetupExpanded = false;
 
   constructor(private readonly model: PhoneModel, stage: HTMLElement,
     private readonly onClose: () => void, private readonly readUsage: () => PhoneUsageView) {
@@ -173,7 +175,7 @@ export class Smartphone {
 
   private sync(): void {
     if (!this.model.isOpen) {
-      if (this.visible) { this.visible = false; this.overlay.hidden = true; this.onClose(); }
+      if (this.visible) { this.visible = false; this.pinSetupExpanded = false; this.overlay.hidden = true; this.onClose(); }
       return;
     }
     this.visible = true; this.overlay.hidden = false;
@@ -218,6 +220,9 @@ export class Smartphone {
     this.body.classList.remove('chat-thread-open');
     this.chatSceneView = undefined;
     this.body.replaceChildren(); this.body.scrollTop = 0;
+    if (this.model.screenPinStatus === 'locked') {
+      this.body.append(renderPhoneScreenPin(this.model, 'unlock', () => {})); return;
+    }
     if (!app || !screen) { this.renderHome(); return; }
     if (app.id === 'messages') { this.renderChat(); return; }
     if (app.id === 'mail') { this.renderMail(); return; }
@@ -226,6 +231,22 @@ export class Smartphone {
   }
 
   private renderHome(): void {
+    const pin = this.model.screenPinStatus;
+    let pinSettings: HTMLElement | undefined;
+    if (pin === 'setup' || this.pinSetupExpanded) {
+      this.body.append(renderPhoneScreenPin(this.model, 'setup', () => { this.pinSetupExpanded = false; this.sync(); }));
+    } else {
+      const settings = make('section', 'phone-pin-card');
+      const configure = make('button', '', pin === 'configured' ? '暗証番号を変更' : '画面ロックを設定');
+      configure.type = 'button'; configure.dataset.pinConfigure = '';
+      configure.addEventListener('click', () => { this.pinSetupExpanded = true; this.sync(); });
+      settings.append(configure);
+      if (pin === 'configured') {
+        const lock = make('button', '', '画面をロック'); lock.type = 'button'; lock.dataset.pinLock = '';
+        lock.addEventListener('click', () => this.model.lockScreen()); settings.append(lock);
+      }
+      pinSettings = settings;
+    }
     const grid = make('div', 'smartphone-app-grid');
     for (const app of this.model.content.apps) {
       const button = make('button', 'smartphone-app'); button.type = 'button'; button.dataset.app = app.id;
@@ -244,6 +265,7 @@ export class Smartphone {
       }); grid.append(button);
     }
     this.body.append(grid);
+    if (pinSettings) this.body.append(pinSettings);
   }
 
   private chatTime(atMs: number): string {

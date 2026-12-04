@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { PHONE_CONTENT } from '../src/phone/content';
+import { PhoneModel } from '../src/phone/model';
+import { parsePhoneSave } from '../src/phone/save';
+import { SCREEN_LOCK_IDLE_MS } from '../src/phone/screen-pin';
+
+describe('fictional screen PIN lifecycle', () => {
+  it('offers setup only on acquisition, without generating a credential', () => {
+    const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: false });
+    expect(phone.open()).toBe(false);
+    expect(phone.configureScreenPin('pin-0-0')).toBe(false);
+    phone.setOwned(true, true);
+    expect(phone.screenPinStatus).toBe('setup');
+    expect(phone.save().screenPin).toBe('setup');
+    phone.open();
+    expect(phone.configureScreenPin('1234')).toBe(false);
+    expect(phone.configureScreenPin('pin-0-3')).toBe(false);
+    expect(phone.configureScreenPin('pin-0-1')).toBe(true);
+    expect(phone.screenPinStatus).toBe('configured');
+    expect(phone.save().screenPin).toBe('pin-0-1');
+    expect(phone.launch('web')).toBe(true);
+  });
+
+  it('locks on reload, rejects mismatched PINs and resumes ordinary phone use', () => {
+    const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: false });
+    phone.setOwned(true, true); phone.open(); phone.configureScreenPin('pin-1-2');
+    const saved = phone.save();
+    const restored = new PhoneModel(PHONE_CONTENT, { initialOwned: false, saved });
+    expect(restored.screenPinStatus).toBe('locked');
+    expect(restored.screenPinReminder()).toBeUndefined();
+    restored.open();
+    expect(restored.launch('web')).toBe(false);
+    expect(restored.openNotification('sample')).toBe(false);
+    expect(restored.unlockScreen('pin-0-0')).toBe(false);
+    expect(restored.configureScreenPin('pin-0-0')).toBe(false);
+    expect(restored.screenPinReminder()).toBe('4662');
+    expect(restored.unlockScreen('pin-1-2')).toBe(true);
+    expect(restored.launch('web')).toBe(true);
+    expect(restored.save().screenPin).toBe(saved.screenPin);
+  });
+
+  it('does not demand a PIN every time the phone is briefly closed', () => {
+    let now = 0;
+    const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: false, clock: () => now });
+    phone.setOwned(true, true); phone.open(); phone.configureScreenPin('pin-2-0');
+    phone.close(); now += SCREEN_LOCK_IDLE_MS - 1; phone.open();
+    expect(phone.screenPinStatus).toBe('configured');
+    phone.close(); now += SCREEN_LOCK_IDLE_MS; phone.open();
+    expect(phone.screenPinStatus).toBe('locked');
+    expect(phone.unlockScreen('pin-2-0')).toBe(true);
+    expect(phone.lockScreen()).toBe(true);
+    expect(phone.launch('messages')).toBe(false);
+  });
+
+  it('allows postponement and later setup without affecting legacy saves', () => {
+    const legacy = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
+    const old = legacy.save();
+    const restored = new PhoneModel(PHONE_CONTENT, { initialOwned: false, saved: old });
+    restored.open();
+    expect(restored.screenPinStatus).toBe('unavailable');
+    expect(restored.launch('messages')).toBe(true);
+    expect(restored.save().screenPin).toBeUndefined();
+    restored.home(); expect(restored.configureScreenPin('pin-1-0')).toBe(true);
+    expect(parsePhoneSave({ ...old, screenPin: '1234' }, true).screenPin).toBeUndefined();
+    const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: false });
+    phone.setOwned(true, true); phone.open();
+    expect(phone.deferScreenPin()).toBe(true);
+    expect(phone.save().screenPin).toBe('deferred');
+    expect(phone.configureScreenPin('pin-1-1')).toBe(true);
+    expect(phone.configureScreenPin('pin-2-2')).toBe(true);
+    expect(phone.save().screenPin).toBe('pin-2-2');
+  });
+});

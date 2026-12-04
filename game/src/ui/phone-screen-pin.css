@@ -1,0 +1,15 @@
+.phone-pin-card { display: grid; gap: 7px; margin: 12px; padding: 12px; border: 1px solid #a1b4ca; border-radius: 14px; background: #24364c; color: #fff; font-size: 12px; line-height: 1.45; }
+.phone-pin-card h3, .phone-pin-card p { margin: 0; }
+.phone-pin-card h3 { font-size: 17px; }
+.phone-pin-preview { text-align: center; font-size: 23px; font-variant-numeric: tabular-nums; letter-spacing: 2px; }
+.phone-pin-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.phone-pin-card button { min-height: 38px; border: 1px solid #b1c6df; border-radius: 8px; padding: 5px; color: #fff; background: #334d6b; font-size: 12px; }
+.phone-pin-card button[aria-pressed="true"] { background: #e4efff; color: #1a314c; border: 2px solid #fff; }
+.phone-pin-card button:focus-visible { outline: 2px solid #ffd184; outline-offset: 2px; }
+.phone-pin-card button:disabled { opacity: .55; cursor: default; }
+.phone-pin-card [data-pin-submit] { background: #deedff; color: #142c46; font-weight: 700; }
+.phone-pin-sample { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+.phone-pin-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.phone-pin-options [data-pin-digit] { font-size: 18px; min-height: 36px; }
+.phone-pin-options [data-pin-digit="0"] { grid-column: 2; }
+.phone-pin-options [data-pin-erase] { grid-column: 3; }
