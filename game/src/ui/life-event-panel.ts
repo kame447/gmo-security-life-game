@@ -29,6 +29,8 @@ export class LifeEventPanel {
   private readonly stage = $<HTMLElement>('#stage');
   private readonly canvas = $<HTMLCanvasElement>('#view');
   private readonly root = document.createElement('div');
+  private readonly scroll = document.createElement('div');
+  private readonly deferFooter = document.createElement('div');
   private readonly list = document.createElement('div');
   private readonly notes = document.createElement('div');
   private readonly wallet = document.createElement('div');
@@ -53,7 +55,11 @@ export class LifeEventPanel {
     this.help.className = 'life-choice-help';
     this.help.textContent = '↑↓：えらぶ　Z / Space / Enter：けってい';
     this.wallet.className = 'life-choice-wallet';
-    this.root.append(this.wallet, this.notes, this.list, this.help);
+    this.scroll.className = 'life-choice-scroll';
+    this.scroll.append(this.notes, this.list);
+    this.deferFooter.className = 'life-choice-defer';
+    this.deferFooter.hidden = true;
+    this.root.append(this.wallet, this.scroll, this.deferFooter, this.help);
     this.stage.append(this.root);
 
     // Capture phase: runs before UiController / Hud / Minimap listeners so they cannot advance or close the dialog.
@@ -113,6 +119,10 @@ export class LifeEventPanel {
         this.notes.append(note);
       }
     }
+    // Keep the way back visible while comparing long check previews.
+    const hasDefer = checks.length > 0 && choices.some(choice => choice.defer);
+    this.root.classList.toggle('has-defer', hasDefer);
+    this.deferFooter.hidden = !hasDefer;
     this.buttons = choices.map((choice, i) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -126,7 +136,9 @@ export class LifeEventPanel {
       button.addEventListener('pointerenter', () => this.select(i));
       return button;
     });
-    this.list.replaceChildren(...this.buttons);
+    this.list.replaceChildren(...this.buttons.filter((_, i) => !hasDefer || !choices[i].defer));
+    this.deferFooter.replaceChildren(...this.buttons.filter((_, i) => hasDefer && choices[i].defer));
+    this.scroll.scrollTop = 0;
     this.select(0, false);
   }
 
@@ -135,7 +147,9 @@ export class LifeEventPanel {
     this.buttons = [];
     this.list.replaceChildren();
     this.notes.replaceChildren();
-    this.root.classList.remove('has-check', 'has-custom-choice');
+    this.deferFooter.replaceChildren();
+    this.deferFooter.hidden = true;
+    this.root.classList.remove('has-check', 'has-custom-choice', 'has-defer');
     this.custom = false;
     this.root.hidden = true;
     this.stage.classList.remove('life-choosing');
@@ -146,7 +160,9 @@ export class LifeEventPanel {
     this.buttons.forEach((b, i) => { b.setAttribute('aria-current', String(i === index)); });
     const button = this.buttons[index];
     button?.focus({ preventScroll: true });
-    if (scroll && this.root.classList.contains('has-check')) button?.scrollIntoView({ block: 'nearest' });
+    if (scroll && this.root.classList.contains('has-check') && button && !this.deferFooter.contains(button)) {
+      button.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   private choose(choiceId: string): void {
