@@ -21,6 +21,7 @@ import { STORY_STAGES } from '../src/story/config';
 import { meetsCondition } from '../src/story/director';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { evaluateLife, type StoryChoiceDef } from '../src/story/score';
+import { festivalBoardPlan, HS_FESTIVAL_ID } from '../src/story/experience/hs-daily';
 import { festivalPhotoChoice, profileChoice, type FestivalPhotoRegion } from '../src/ui/event-evidence';
 
 const SCHOOL = { areaId: 'high-school-interior' };
@@ -289,3 +290,18 @@ describe('high school event balance', () => {
 });
 
 const HS_CAREER_RECOVERY_IDS = [HS_CAREER_REVIEW, HS_CAREER_PREPARE_AGAIN, HS_CAREER_RETRY, HS_CAREER_ALTERNATE];
+
+describe('culture festival board', () => {
+  it.each([['cafe', 'クラス喫茶店'], ['play', 'クラス劇']] as const)('uses the recorded %s plan without changing history', (id, title) => {
+    const life = new LifeState({ abilities: { creativity: 2 } });
+    life.record(HS_FESTIVAL_ID, id);
+    const before = life.toJSON();
+    expect(festivalBoardPlan(life)).toEqual({ title, prepared: false });
+    expect(life.toJSON()).toEqual(before);
+    expect(festivalBoardPlan(LifeState.from(before))).toEqual({ title, prepared: false });
+  });
+  it('uses accumulated creativity for the initial design and supports a legacy save with no plan', () => {
+    const life = new LifeState({ abilities: { creativity: 3 } });
+    expect(festivalBoardPlan(life)).toEqual({ title: '文化祭の出し物', prepared: true });
+  });
+});

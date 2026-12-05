@@ -13,7 +13,7 @@ import { HS_CAREER, HS_CAREER_CHECK, HS_CAREER_RECOVERY, HS_CAREER_RETRY, HS_PRE
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_SCHOOL_AREA,
   HS_STUDY, HS_STUDY_ID } from './hs-career-scenes';
 import { HS_CHORES_ID, HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_DAILY_EVENTS, HS_FESTIVAL_ID, HS_FESTIVAL_MATERIALS_ID,
-  HS_PART_TIME_ID, HS_TRIP_ID } from './hs-daily';
+  HS_PART_TIME_ID, HS_TRIP_ID, festivalBoardPlan } from './hs-daily';
 import { deliverHighSchoolTripPhoto, highSchoolLeakNoticeFor, highSchoolTripChoice, HS_FESTIVAL_PHOTO, HS_FESTIVAL_PHOTO_ID,
   HS_LEAK_CHANGE_SHARED, HS_LEAK_NOTICE, HS_LEAK_NOTICE_ID, HS_PHOTO_FOLLOWUP, HS_PHOTO_FOLLOWUP_ID, HS_SNS_PROFILE,
   HS_SNS_PROFILE_ID, HS_TRIP_PHOTO, HS_TRIP_PHOTO_ID } from './hs-photo';
@@ -124,7 +124,7 @@ export function deliverHighSchoolChat(position: ExperiencePosition, phone: Pick<
   if (position.stepId === HS_FESTIVAL_MATERIALS_ID && phone.ensureChatThread(HS_AOI_THREAD, HS_AOI_CONTACT)) {
     phone.deliverChatMessage(HS_AOI_THREAD, {
       id: 'hs-festival-materials', from: HS_AOI_CONTACT.id,
-      text: '放課後、教室で下書きしよう。ノートなら商店街のコンビニにもあるよ。教室に残ってる紙も使えそう。',
+      text: '放課後、教室で案内板の下書きしよう。持ってきたノートでも、教室の紙でも大丈夫だよ。',
       atMs,
     });
   }
@@ -162,7 +162,7 @@ export function highSchoolChatScene(threadId: string, position: ExperiencePositi
 }
 
 export function renderHighSchoolChoice(container: HTMLElement, pending: PendingLifeChoice, choose: (id: string) => void,
-  assets: Pick<PlayerAssets, 'quantity'>, life: Pick<LifeState, 'flag' | 'previewCheck'>): boolean {
+  assets: Pick<PlayerAssets, 'quantity'>, life: Pick<LifeState, 'flag' | 'previewCheck' | 'ability' | 'chose'>): boolean {
   if (renderEventEvidenceChoice(container, pending, choose)) return true;
   const { id, choices } = pending.event;
   if (id === HS_CAREER_CHECK || id === HS_CAREER_RETRY) {
@@ -170,6 +170,7 @@ export function renderHighSchoolChoice(container: HTMLElement, pending: PendingL
     return true;
   }
   if (id !== HS_STUDY_ID && id !== HS_PRACTICE_ID && id !== HS_FESTIVAL_MATERIALS_ID) return false;
+  if (id === HS_FESTIVAL_MATERIALS_ID) container.append(renderFestivalBoard(life));
   for (const choice of choices ?? []) {
     let note = '';
     if (id === HS_FESTIVAL_MATERIALS_ID && choice.id === 'notebook' && assets.quantity('notebook') < 1) note = 'ノートが必要';
@@ -186,6 +187,52 @@ export function renderHighSchoolChoice(container: HTMLElement, pending: PendingL
     container.append(button);
   }
   return true;
+}
+
+function renderFestivalBoard(life: Pick<LifeState, 'ability' | 'chose'>): HTMLElement {
+  const plan = festivalBoardPlan(life);
+  const section = document.createElement('section');
+  section.className = 'evidence-composer evidence-festival-board';
+  const heading = document.createElement('h2');
+  heading.textContent = '案内板の下書き';
+  const note = document.createElement('p');
+  note.textContent = plan.prepared ? '創造力を活かして、最初から大きな文字で描けた。'
+    : 'アオイと文字の大きさを考えよう。';
+  const preview = document.createElement('div');
+  preview.className = 'festival-board-preview';
+  const sign = document.createElement('div');
+  sign.className = 'festival-board-sign';
+  const title = document.createElement('span');
+  title.textContent = plan.title;
+  const arrow = document.createElement('span');
+  arrow.textContent = '→';
+  sign.append(title, arrow);
+  preview.append(sign);
+  let large = plan.prepared;
+  let far = false;
+  const controls = document.createElement('div');
+  controls.className = 'festival-board-controls';
+  const toggle = (label: string, change: () => void) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'evidence-settings';
+    button.textContent = label;
+    button.addEventListener('click', change);
+    controls.append(button);
+    return button;
+  };
+  const size = toggle('文字を大きくする', () => { large = !large; update(); });
+  const distance = toggle('入口から見る', () => { far = !far; update(); });
+  const update = () => {
+    preview.dataset.large = String(large);
+    preview.dataset.far = String(far);
+    size.setAttribute('aria-pressed', String(large));
+    distance.setAttribute('aria-pressed', String(far));
+    distance.textContent = far ? '手元で見る' : '入口から見る';
+  };
+  update();
+  section.append(heading, note, preview, controls);
+  return section;
 }
 
 function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly StoryChoiceDef[], choose: (id: string) => void,

@@ -223,6 +223,30 @@ async function playTripJourney(page, tap, name) {
   console.log('PASS ' + name + ': trip plan, ' + (name === 'phone' ? 'skip' : 'complete') + ', one commit');
 }
 
+async function playFestival(page, tap, name) {
+  await visitScene(page, 'story.hs.festival');
+  const id = name === 'phone' ? 'cafe' : 'play';
+  await tap(page.locator('[data-choice-id="' + id + '"]'));
+  await visitScene(page, 'story.hs.festival-materials');
+  const preview = page.locator('.festival-board-preview');
+  assert.match(await preview.innerText(), name === 'phone' ? /クラス喫茶店/ : /クラス劇/);
+  const size = page.getByRole('button', { name: '文字を大きくする' });
+  const initial = await size.getAttribute('aria-pressed');
+  const count = await page.evaluate(() => window.__hs.choices.length);
+  await tap(size);
+  assert.notEqual(await size.getAttribute('aria-pressed'), initial);
+  await tap(page.getByRole('button', { name: '入口から見る' }));
+  assert.equal(await preview.getAttribute('data-far'), 'true');
+  await screenshot(page, 'photo', name + '-festival-board');
+  await tap(page.getByRole('button', { name: '手元で見る' }));
+  assert.equal(await preview.getAttribute('data-far'), 'false');
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), count);
+  await tap(page.locator('[data-choice-id="stock"]'));
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices.at(-1)), ['story.hs.festival-materials', 'stock']);
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), count + 1);
+  console.log('PASS ' + name + ': festival plan, editable sign, distance preview, one material commit');
+}
+
 async function playProfile(page, tap, name) {
   await visitScene(page, 'story.hs.sns-profile');
   assert.equal(await page.locator('.evidence-profile-qr').count(), 0);
@@ -269,6 +293,7 @@ try {
       page.on('pageerror', error => localErrors.push(String(error)));
       await installHighSchoolFixture(page);
       const tap = locator => mobile ? locator.tap() : locator.click();
+      await playFestival(page, tap, name);
       await playCareer(page, tap, name);
       await playPhoto(page, tap, name);
       await playTripJourney(page, tap, name);

@@ -1,3 +1,4 @@
+import type { LifeState } from '../../events/life-state';
 import type { LifeEffect } from '../../events/life-events';
 import type { AbilityId, PersonId } from '../../life';
 import type { StoryEventDef } from '../score';
@@ -30,9 +31,16 @@ export const HS_FESTIVAL = daily(HS_FESTIVAL_ID, {
   ],
 });
 
+/** Preview only: both designs and all material routes remain available at every ability level. */
+export function festivalBoardPlan(life: Pick<LifeState, 'chose' | 'ability'>) {
+  const title = life.chose(HS_FESTIVAL_ID, 'cafe') ? 'クラス喫茶店'
+    : life.chose(HS_FESTIVAL_ID, 'play') ? 'クラス劇' : '文化祭の出し物';
+  return { title, prepared: life.ability('creativity') >= 3 };
+}
+
 export const HS_FESTIVAL_MATERIALS = daily(HS_FESTIVAL_MATERIALS_ID, {
   title: '文化祭の仕上げ', speaker: 'アオイ',
-  intro: ['まず大きく下書きして、ほかの子に見てもらおう。商店街のコンビニでノートを買ってきたなら使えるね。教室にも前の行事の紙が残ってるよ。'],
+  intro: ['案内板の下書きを作ろう。入口からでも文字が読めるかな？ 持ってきたノートでも、教室に残っている紙でも作れるよ。'],
   prompt: '何に下書きする？',
   choices: [
     { id: 'notebook', label: '持ってきたノートで下書きする', result: ['ページを開いて形を描き、離れて見た子の意見で文字を大きくした。', '当日、クラスの出し物にお客さんが集まった。'],

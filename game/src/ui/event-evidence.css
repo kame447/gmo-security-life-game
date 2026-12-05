@@ -63,3 +63,14 @@
   .evidence-trip-route h3 { font-size: 13px; }
   .evidence-trip-route ol { padding-left: 1em; }
 }
+
+/* Culture festival sign: the far view compares legibility without changing the chosen material. */
+.evidence-festival-board { padding: 8px; }
+.evidence-festival-board p { margin: 4px 0; }
+.festival-board-preview { height: 66px; display: grid; place-items: center; overflow: hidden; background: #d6c6ab; }
+.festival-board-sign { display: flex; align-items: center; justify-content: center; gap: 8px; width: 88%; height: 50px; box-sizing: border-box; border: 2px solid #a48754; background: #fff5d6; color: #3e3022; font-size: 14px; }
+.festival-board-preview[data-large="true"] .festival-board-sign { font-size: 21px; font-weight: 700; }
+.festival-board-preview[data-far="true"] .festival-board-sign { transform: scale(.62); }
+.festival-board-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.festival-board-controls .evidence-settings { margin: 4px 0 0; text-align: center; font-size: 12px; }
+.festival-board-controls .evidence-settings[aria-pressed="true"] { background: #26534b; color: #fff; }
