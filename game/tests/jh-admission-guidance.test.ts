@@ -84,3 +84,44 @@ describe('first commute guidance', () => {
     expect(arrival.targets).toEqual([{id:arrival.pending[0], eventKey:'school.high.teacher'}]);
   });
 });
+
+
+describe('high school interaction guidance', () => {
+  it.each([
+    ['story.hs.club-sports', 'sports', 'school.high.club', 'ハル'],
+    ['story.hs.club-culture', 'culture', 'school.high.club', 'ハル'],
+    ['story.hs.sns-profile', 'culture', 'school.high.friend', 'アオイ'],
+    ['story.hs.festival', 'culture', 'school.high.friend', 'アオイ'],
+    ['story.hs.study', 'culture', 'school.high.friend', 'アオイ'],
+    ['story.hs.career', 'culture', 'school.high.teacher', '担任'],
+  ])('guides %s to its registered actor and preserves the save', (stepId, club, key, name) => {
+    const life = new LifeState({ rollSeed: 15 });
+    const stage = STORY_EXPERIENCES.layout.stages[1];
+    const index = stage.steps.findIndex(step => step.eventId === stepId);
+    expect(index).toBeGreaterThanOrEqual(0);
+    const saved = {
+      ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage' as const,
+      stageIndex: 1, stepsDone: stage.steps.slice(0, index).map(step => step.eventId),
+      choices: { 'story.jh.club': club },
+    };
+    const story = StoryDirector.resume(saved, new LifeEventDirector(storyExperienceEvents(life), life));
+    expect(story.currentStep?.eventId).toBe(stepId);
+    const before = story.save();
+    const lifeBefore = life.toJSON();
+    expect(story.status().detail).toContain(name);
+    const goals = storyMapGoals(story)!;
+    expect(goals.targets).toEqual([{ id: 'high-school', eventKey: key }]);
+    const world = buildWorld();
+    const classroom = world.areas.get('high-school-interior')!;
+    const actor = classroom.interactions.find(i => i.eventKey === key)!;
+    expect(actor).toBeDefined();
+    expect(resolveGoalLocations(world, classroom, [], goals)).toContainEqual({
+      id: 'high-school', x: actor.x + (actor.w ?? 1) / 2, y: actor.y + (actor.h ?? 1) / 2,
+    });
+    expect(story.save()).toEqual(before);
+    expect(life.toJSON()).toEqual(lifeBefore);
+    const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), LifeState.from(lifeBefore)));
+    expect(resumed.status()).toEqual(story.status());
+    expect(storyMapGoals(resumed)).toEqual(goals);
+  });
+});

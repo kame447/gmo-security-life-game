@@ -121,6 +121,28 @@ export class StoryDirector implements MapEventSink {
     return stage.id === 'university' ? STORY_EXPERIENCES.postSchool[highSchoolRoute(this.lifeEvents.state)] : stage;
   }
   get experiencePosition() { return { stageId: this.stage.id, stepId: this.currentStep?.eventId }; }
+  /** Use the same required scene registration as the interaction handler.
+   *  Optional tasks and legacy area-triggered steps must not steal the goal. */
+  get highSchoolInteractionTarget(): { eventKey: string; hint: string } | undefined {
+    const step = this.currentStep;
+    if (!this.experiences || this.stage.id !== 'high-school' ||
+        step?.trigger.kind !== 'place' || step.trigger.place.facilityId !== 'high-school') return;
+    const position = this.experiencePosition;
+    const life = this.lifeEvents.state;
+    const entry = STORY_EXPERIENCES.scenes.find(item =>
+      item.mode === 'required' && item.scene.event.id === step.eventId &&
+      item.scene.trigger.type === 'interact' &&
+      experienceWindowOpen(item.at, position, life) &&
+      this.lifeEvents.meetsConditions(item.scene.event.id));
+    if (!entry || entry.scene.trigger.type !== 'interact') return;
+    const eventKey = entry.scene.trigger.eventKey;
+    const person = eventKey === 'school.high.club' ? 'ハル（部活の友達）'
+      : eventKey === 'school.high.friend' ? 'アオイ（クラスメイト）'
+        : eventKey === 'school.high.teacher' ? '担任の先生' : undefined;
+    if (!person) return;
+    return { eventKey, hint: `高校の教室で${person}に話そう（${entry.scene.event.title}）` };
+  }
+
   /** Optional preparation is based on actual completed events, not on the exam roll. */
   get admissionPreparationTasks(): readonly { id: string; label: string; done: boolean }[] {
     if (!this.experiences || this.currentStep?.eventId !== JH_ADMISSIONS.application) return [];
@@ -228,7 +250,7 @@ export class StoryDirector implements MapEventSink {
         const step = this.currentStep;
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう` : '自由に過ごそう（そのうち連絡が来る）';
         const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
-        return { title: stageTitle, detail: hint || detail };
+        return { title: stageTitle, detail: hint || this.highSchoolInteractionTarget?.hint || detail };
       }
       case 'milestone': return { title: stageTitle, detail: this.milestoneDetail };
       case 'finished': return { title: 'おしまい', detail: '町を自由に歩ける' };

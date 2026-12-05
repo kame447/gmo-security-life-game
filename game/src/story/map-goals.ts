@@ -39,6 +39,10 @@ export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | 
     return { ...goals, targets: [{ id: step.trigger.place.facilityId, eventKey }] };
   }
 
+  const interaction = story.highSchoolInteractionTarget;
+  if (interaction && step?.trigger.kind === 'place' && step.trigger.place.facilityId) {
+    return { ...goals, targets: [{ id: step.trigger.place.facilityId, eventKey: interaction.eventKey }] };
+  }
   if (step?.trigger.kind === 'place' && step.trigger.place.facilityId) {
     return { ...goals, targets: [{ id: step.trigger.place.facilityId, areaIds: step.trigger.place.areaIds }] };
   }
