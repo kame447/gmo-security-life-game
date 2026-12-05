@@ -13,7 +13,7 @@ import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAI
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER,
   HS_STUDY_ID, HS_PRACTICE_ID, HS_PRACTICE } from '../src/story/experience/hs-career-scenes';
 import { HS_FESTIVAL_PHOTO_ID, HS_LEAK_NOTICE_ID, HS_TRIP_PHOTO_ID, deliverHighSchoolTripReply } from '../src/story/experience/hs-photo';
-import { bindHighSchoolHistory, deliverHighSchoolChat, highSchoolChatScene, highSchoolEvaluationEvents,
+import { bindHighSchoolHistory, highSchoolBookFundingHint, deliverHighSchoolChat, highSchoolChatScene, highSchoolEvaluationEvents,
   HS_REGISTRATION } from '../src/story/experience/hs-registration';
 import { experienceEventDefinitions, experienceWindowOpen, findExperienceScene } from '../src/story/experience/registry';
 import { STORY_EVALUATION_EVENTS } from '../src/story/events';
@@ -138,6 +138,26 @@ describe('high school career', () => {
     expect(choose(start(resumed), HS_PRACTICE_ID, 'use-book').choice.id).toBe('use-book');
     expect(resumed.flag(HS_PREPARATION.book)).toBe(true);
     expect(resumed.history.filter(entry => entry.eventId === HS_PRACTICE_ID)).toHaveLength(1);
+  });
+
+  it('guides players with insufficient funds to a one-time optional chore, including at the second application', () => {
+    const life = new LifeState();
+    const assets = new PlayerAssets({ items: [], moneyYen: 1_040 });
+    const signal = { type: 'interact' as const, eventKey: 'home.mother', areaId: 'home-family-interior', interactionId: 'home-mother' };
+    for (const stepId of [HS_STUDY_ID, HS_CAREER_CHECK, HS_CAREER_RETRY]) {
+      expect(findExperienceScene(HS_REGISTRATION.scenes, { stageId: 'high-school', stepId }, life, signal)?.scene.event.id)
+        .toBe('story.optional.hs.chores');
+    }
+    expect(highSchoolBookFundingHint(assets, life)).toContain('3,000円');
+    expect(highSchoolBookFundingHint(new PlayerAssets({ items: [], moneyYen: 2_000 }), life)).toBeUndefined();
+    const skipped = new LifeState();
+    choose(start(skipped), 'story.optional.hs.chores', 'skip');
+    expect(highSchoolBookFundingHint(assets, skipped)).toBeUndefined();
+    const outcome = choose(start(life), 'story.optional.hs.chores', 'help');
+    expect((outcome.choice as StoryChoiceDef).score?.moneyYen).toBe(3_000);
+    const resumed = LifeState.from(life.toJSON());
+    expect(highSchoolBookFundingHint(assets, resumed)).toBeUndefined();
+    expect(findExperienceScene(HS_REGISTRATION.scenes, { stageId: 'high-school', stepId: HS_CAREER_RETRY }, resumed, signal)).toBeUndefined();
   });
 
   it('charges for the reference book through the normal purchase and never charges twice', () => {

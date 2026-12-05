@@ -108,7 +108,18 @@ async function playCareer(page, tap, name) {
   const wallet = () => page.evaluate(() => window.__slg.game.assets.moneyYen);
   const before = await wallet();
   const initialChoices = await page.evaluate(() => [...window.__hs.choices]);
+  // Separate fixture balance from the ordinary-play checkpoint; verify that the
+  // guide is conditional, then restore the original balance for the purchase test.
+  await page.evaluate(() => { const assets = window.__slg.game.assets; assets.changeMoney(1_040 - assets.moneyYen); });
   await visitScene(page, 'story.optional.hs.career-practice');
+  assert.match(await page.locator('[data-book-funding-hint]').innerText(), /お母さんの手伝い.*3,000円/);
+  await screenshot(page, 'career', name + '-funding-hint');
+  await tap(page.locator('[data-choice-id="prepare-book"]'));
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices), initialChoices);
+  assert.equal(await wallet(), 1_040);
+  await page.evaluate(amount => { const assets = window.__slg.game.assets; assets.changeMoney(amount - assets.moneyYen); }, before);
+  await visitScene(page, 'story.optional.hs.career-practice');
+  assert.equal(await page.locator('[data-book-funding-hint]').count(), 0);
   assert.equal(await page.locator('[data-choice-id="use-book"]').isDisabled(), true);
   assert.match(await page.locator('.life-choice-wallet').innerText(), /所持金/);
   assert.equal(await page.locator('[data-choice-id="prepare-book"]').isEnabled(), true);

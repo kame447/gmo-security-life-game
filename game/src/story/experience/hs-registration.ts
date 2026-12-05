@@ -74,7 +74,7 @@ export const HS_REGISTRATION = {
     preparation(HS_PRACTICE, [HS_CAREER_CHECK, HS_CAREER_RETRY]),
     preparation({ event: dailyEvent(HS_CHORES_ID),
       trigger: { type: 'interact', eventKey: 'home.mother', areaIds: ['home-family-interior'] } },
-    [HS_CLUB_SPORTS_ID, HS_CLUB_CULTURE_ID, HS_PART_TIME_ID, HS_SNS_PROFILE_ID, HS_FESTIVAL_ID, HS_STUDY_ID, HS_CAREER_CHECK]),
+    [HS_CLUB_SPORTS_ID, HS_CLUB_CULTURE_ID, HS_PART_TIME_ID, HS_SNS_PROFILE_ID, HS_FESTIVAL_ID, HS_STUDY_ID, HS_CAREER_CHECK, HS_CAREER_RETRY]),
   ],
   webPages: [HS_LEAK_WEB_PAGE],
   mail: [
@@ -165,8 +165,17 @@ export function highSchoolChatScene(threadId: string, position: ExperiencePositi
   };
 }
 
+/** Explain the existing optional income source only while it can still be used. */
+export function highSchoolBookFundingHint(assets: Pick<PlayerAssets, 'quantity' | 'moneyYen'>,
+  life: Pick<LifeState, 'flag' | 'experienced'>): string | undefined {
+  if (assets.quantity(HS_REFERENCE_BOOK.id) > 0 || life.flag(HS_PREPARATION.book) ||
+      assets.moneyYen >= HS_REFERENCE_OFFER.priceYen || life.experienced(HS_CHORES_ID)) return undefined;
+  const reward = dailyEvent(HS_CHORES_ID).choices?.find(choice => choice.id === 'help')?.score?.moneyYen;
+  return reward ? `本町の自宅でお母さんの手伝いをすると、お小遣い${reward.toLocaleString('ja-JP')}円をもらえるよ。買わずに進路相談することもできる。` : undefined;
+}
+
 export function renderHighSchoolChoice(container: HTMLElement, pending: PendingLifeChoice, choose: (id: string) => void,
-  assets: Pick<PlayerAssets, 'quantity' | 'moneyYen'>, life: Pick<LifeState, 'flag' | 'previewCheck' | 'ability' | 'chose'>): boolean {
+  assets: Pick<PlayerAssets, 'quantity' | 'moneyYen'>, life: Pick<LifeState, 'flag' | 'previewCheck' | 'ability' | 'chose' | 'experienced'>): boolean {
   if (renderEventEvidenceChoice(container, pending, choose)) return true;
   const { id, choices } = pending.event;
   if (id === HS_CAREER_CHECK || id === HS_CAREER_RETRY) {
@@ -175,6 +184,14 @@ export function renderHighSchoolChoice(container: HTMLElement, pending: PendingL
   }
   if (id !== HS_STUDY_ID && id !== HS_PRACTICE_ID && id !== HS_FESTIVAL_MATERIALS_ID) return false;
   if (id === HS_FESTIVAL_MATERIALS_ID) container.append(renderFestivalBoard(life));
+  const funding = id === HS_STUDY_ID || id === HS_PRACTICE_ID ? highSchoolBookFundingHint(assets, life) : undefined;
+  if (funding) {
+    const guidance = document.createElement('p');
+    guidance.className = 'life-check-notice';
+    guidance.dataset.bookFundingHint = '';
+    guidance.textContent = funding;
+    container.append(guidance);
+  }
   for (const choice of choices ?? []) {
     let note = '';
     if (id === HS_FESTIVAL_MATERIALS_ID && choice.id === 'notebook' && assets.quantity('notebook') < 1) note = 'ノートが必要';
