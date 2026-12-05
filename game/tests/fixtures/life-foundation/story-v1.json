@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "variantId": "childhood",
+  "areaId": "home-family-2f",
+  "x": 56,
+  "y": 46,
+  "facing": "down",
+  "assets": { "moneyYen": 21000, "items": [] },
+  "phone": { "v": 1, "owned": true },
+  "story": {
+    "v": 1,
+    "phase": "stage-ending",
+    "stageIndex": 1,
+    "bikeChoice": "site-a",
+    "stepsDone": ["story.hs.entrance"],
+    "stepElapsed": 25,
+    "choices": { "story.jh.exam": "skip" }
+  }
+}

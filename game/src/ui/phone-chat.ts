@@ -1,4 +1,5 @@
 import type { ChatWebLink } from '../phone/chat/links';
+import type { ChatMessage } from '../phone/chat/types';
 /** View-only chat data. The phone model owns history, validation and persistence. */
 export interface ChatThreadView {
   id: string;
@@ -14,6 +15,24 @@ export interface ChatMessageView {
   time: string;
   outgoing: boolean;
   links?: readonly ChatWebLink[];
+}
+
+export interface ChatAttachment {
+  label: string;
+  render: () => HTMLElement;
+}
+
+export interface ChatQuickReply {
+  label: string;
+  text: string;
+}
+
+/** A story can enhance any existing thread without storing UI content in PhoneSave. */
+export interface ChatScene {
+  attachments?: Readonly<Record<string, ChatAttachment>>;
+  replies?: readonly ChatQuickReply[];
+  offlineHint?: string;
+  onSent?: (message: ChatMessage) => void;
 }
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] => {
@@ -60,10 +79,12 @@ export interface ChatComposerOptions {
   onDraft: (value: string) => void;
   onSend: (value: string) => void;
   onOpenLink?: (messageId: string, href: string) => void;
+  scene?: ChatScene;
 }
 
 /** Update only the transcript, leaving the composer and any active IME intact. */
-export function renderChatMessages(scroll: HTMLElement, messages: readonly ChatMessageView[], onOpenLink?: (messageId: string, href: string) => void): void {
+export function renderChatMessages(scroll: HTMLElement, messages: readonly ChatMessageView[], onOpenLink?: (messageId: string, href: string) => void,
+  attachments?: ChatScene['attachments']): void {
   const items = document.createDocumentFragment();
   // A reply in the local conversation acknowledges the outgoing messages before it.
   let lastIncoming = -1;
@@ -72,7 +93,7 @@ export function renderChatMessages(scroll: HTMLElement, messages: readonly ChatM
     const item = make('div', `phone-chat-message ${message.outgoing ? 'is-outgoing' : 'is-incoming'}`);
     item.dataset.chatMessage = message.id; item.dataset.direction = message.outgoing ? 'outgoing' : 'incoming';
     const links = message.links ?? [];
-    const bubble = make('span', 'phone-chat-bubble', links.reduce((text, link) => text.replace(link.href, ''), message.text).trim());
+    const bubble = make('div', 'phone-chat-bubble', links.reduce((text, link) => text.replace(link.href, ''), message.text).trim());
     for (const link of links) {
       const button = make('button', 'phone-chat-web-link'); button.type = 'button';
       button.dataset.chatHref = link.href;
@@ -82,6 +103,23 @@ export function renderChatMessages(scroll: HTMLElement, messages: readonly ChatM
       button.addEventListener('click', () => onOpenLink?.(message.id, link.href));
       bubble.append(button);
     }
+    const attachment = attachments && Object.hasOwn(attachments, message.id) ? attachments[message.id] : undefined;
+    if (attachment) {
+      const open = make('button', 'phone-chat-attachment', attachment.label);
+      open.type = 'button';
+      open.setAttribute('aria-expanded', 'false');
+      const detail = make('div', 'phone-chat-attachment-detail');
+      detail.hidden = true;
+      open.addEventListener('click', () => {
+        detail.hidden = !detail.hidden;
+        open.setAttribute('aria-expanded', String(!detail.hidden));
+        if (!detail.hidden && !detail.firstChild) {
+          detail.append(attachment.render());
+          detail.scrollIntoView({ block: 'nearest' });
+        }
+      });
+      bubble.append(open, detail);
+    }
     const meta = make('span', 'phone-chat-message-meta');
     if (message.outgoing && index < lastIncoming) meta.append(make('span', 'phone-chat-read-receipt', '既読'));
     meta.append(make('time', 'phone-chat-message-time', message.time));
@@ -90,14 +128,26 @@ export function renderChatMessages(scroll: HTMLElement, messages: readonly ChatM
   scroll.replaceChildren(items);
 }
 
+export function renderChatQuickReplies(container: HTMLElement, replies: ChatScene['replies'], pick: (text: string) => void): void {
+  const buttons = (replies ?? []).map(reply => {
+    const button = make('button', 'phone-chat-quick-reply', reply.label);
+    button.type = 'button';
+    button.addEventListener('click', () => pick(reply.text));
+    return button;
+  });
+  container.replaceChildren(...buttons);
+  container.hidden = !buttons.length;
+}
+
 /** Rendering creates nodes only; no supplied chat text is interpreted as markup. */
 export function renderChatConversation(thread: ChatThreadView, messages: readonly ChatMessageView[], options: ChatComposerOptions):
-  { view: HTMLElement; input: HTMLInputElement; scroll: HTMLElement; send: HTMLButtonElement } {
+  { view: HTMLElement; input: HTMLInputElement; scroll: HTMLElement; send: HTMLButtonElement;
+    quickReplies: HTMLElement; offline: HTMLElement; pickReply: (text: string) => void } {
   const view = make('section', 'phone-chat-conversation'); view.dataset.chatConversation = thread.id;
   const header = make('header', 'phone-chat-header');
   header.append(avatar(thread.name, thread.id), make('h1', 'phone-chat-conversation-name', thread.name));
   const scroll = make('div', 'phone-chat-messages'); scroll.setAttribute('aria-label', '会話'); scroll.setAttribute('aria-live', 'polite');
-  renderChatMessages(scroll, messages, options.onOpenLink);
+  renderChatMessages(scroll, messages, options.onOpenLink, options.scene?.attachments);
   const form = make('form', 'phone-chat-composer');
   const input = make('input', 'phone-chat-input'); input.type = 'text'; input.autocomplete = 'off';
   input.setAttribute('aria-label', 'メッセージ'); input.placeholder = 'メッセージ'; input.maxLength = options.maxLength * 2;
@@ -117,6 +167,17 @@ export function renderChatConversation(thread: ChatThreadView, messages: readonl
     options.onDraft(input.value); update();
   });
   form.addEventListener('submit', event => { event.preventDefault(); if (!send.disabled) options.onSend(input.value); });
-  update(); form.append(input, send); view.append(header, scroll, form);
-  return { view, input, scroll, send };
+  const quickReplies = make('div', 'phone-chat-quick-replies');
+  quickReplies.setAttribute('aria-label', '返信候補');
+  const pickReply = (text: string) => {
+    input.value = text;
+    options.onDraft(input.value);
+    update();
+    if (!send.disabled) send.focus();
+  };
+  renderChatQuickReplies(quickReplies, options.scene?.replies, pickReply);
+  const offline = make('p', 'phone-chat-error phone-chat-offline', options.scene?.offlineHint);
+  offline.hidden = !options.scene?.offlineHint || options.canSend();
+  update(); form.append(input, send); view.append(header, scroll, quickReplies, form, offline);
+  return { view, input, scroll, send, quickReplies, offline, pickReply };
 }

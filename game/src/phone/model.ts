@@ -245,11 +245,11 @@ export class PhoneModel {
     return true;
   }
 
-  sendChat(text: string): PhoneChatResult {
+  sendChat(text: string, options: { defaultReply?: boolean } = {}): PhoneChatResult {
     if (!this.opened || this.app?.id !== 'messages' || !this.chatThread) return { ok: false, reason: 'not-open' };
     this.syncUsage();
     if (!this.networkAllowed) return { ok: false, reason: 'network-unavailable' };
-    return this.chatModel.sendMessage(this.chatThread, text, this.epochClock());
+    return this.chatModel.sendMessage(this.chatThread, text, this.epochClock(), options.defaultReply);
   }
 
   openMail(id: string): boolean {

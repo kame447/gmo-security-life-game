@@ -1,0 +1,21 @@
+#stage.life-choosing #minimap-button { visibility: hidden; }
+body:has(#stage.life-choosing #life-choice:is(.has-check, .has-custom-choice)) { touch-action: pan-y; }
+#life-choice.has-check, #life-choice.has-custom-choice {
+  max-height: calc(100% - 136px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#life-choice.has-check { width: min(380px, calc(100% - 28px)); max-width: none; }
+.life-check-notice { margin: 0; padding: 1px 6px; color: #f1e6cd; font-size: 12px; line-height: 1.45; }
+.life-check-notice + .life-check-notice { color: #d4cfc7; }
+.life-check-details { display: grid; gap: 4px; margin-top: 4px; }
+#life-choice.has-check .life-choice-option[aria-current="true"]::before { top: 12px; transform: none; }
+.life-check-total { color: #ffe08a; font-size: 15px; font-variant-numeric: tabular-nums; }
+.life-check-breakdown { display: grid; gap: 2px; font-size: 12px; color: #f1e6cd; }
+.life-check-breakdown > span { display: flex; justify-content: space-between; gap: 10px; }
+.life-check-breakdown > span > :last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.life-choice-wallet { font-size: 14px; color: #ffe08a; text-align: right; padding: 0 6px; }
+@media (max-width: 620px) {
+  #life-choice.has-check { width: auto; }
+}

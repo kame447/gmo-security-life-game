@@ -180,11 +180,20 @@ try {
     await p.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     saved = await p.evaluate(() => JSON.parse(window.__inventoryStorage.peek()));
     await p.reload(); await p.waitForFunction(() => !!window.__slg?.game?.assets?.inventory);
-    const { savedAtEpochMs, ...savedGame } = saved;
+    const { savedAtEpochMs, life, ...savedGame } = saved;
     assert.ok(Number.isFinite(savedAtEpochMs), 'The persisted record contains a save timestamp');
     const after = await p.evaluate(() => window.__slg.game.serialize());
     assert.deepEqual(after, savedGame);
     assert.deepEqual(after.assets, expectedAssets); assert.deepEqual(after.phone, seed.phone);
+
+    // Life state belongs to the app save, outside Game.serialize().
+    assert.equal(life?.v, 1);
+    assert.ok(Number.isInteger(life.progress?.rollSeed));
+    const lifeAfterReload = await p.evaluate(() => {
+      window.dispatchEvent(new Event('pagehide'));
+      return JSON.parse(window.__inventoryStorage.peek()).life;
+    });
+    assert.deepEqual(lifeAfterReload, life, 'normal saves keep the life state and seed through reload');
     await normal.close();
   });
   console.log(`SUMMARY ${passed}/${passed} PASS: unified inventory, input, storage and isolation`);
