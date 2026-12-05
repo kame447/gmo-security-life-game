@@ -1,0 +1,57 @@
+/* The four labelled directions are part of one draggable pad. */
+#touch-stick {
+  position: absolute; left: max(12px, env(safe-area-inset-left));
+  bottom: max(90px, calc(env(safe-area-inset-bottom) + 86px));
+  width: 144px; height: 144px; border-radius: 50%; box-sizing: border-box;
+  background: #1b19228c; box-shadow: inset 0 0 0 2px #f4ecdca8;
+  pointer-events: auto; touch-action: none;
+}
+#touch-stick::after {
+  content: ''; position: absolute; width: 42px; height: 42px; left: 50%; top: 50%;
+  transform: translate(calc(-50% + var(--stick-x, 0px)), calc(-50% + var(--stick-y, 0px)));
+  border-radius: 50%; background: #e8e0cce0; border: 2px solid #38433a;
+  box-sizing: border-box; pointer-events: none;
+}
+#touch #touch-stick button {
+  width: 44px; height: 44px; border: 0; background: transparent;
+  font-size: 16px; padding: 0; border-radius: 50%; touch-action: none;
+}
+#touch #touch-stick [data-dir="up"] { left: 50%; top: 2px; bottom: auto; transform: translateX(-50%); }
+#touch #touch-stick [data-dir="down"] { left: 50%; bottom: 2px; transform: translateX(-50%); }
+#touch #touch-stick [data-dir="left"] { left: 2px; top: 50%; bottom: auto; transform: translateY(-50%); }
+#touch #touch-stick [data-dir="right"] { left: auto; right: 2px; top: 50%; bottom: auto; transform: translateY(-50%); }
+#touch #touch-stick button:focus-visible { outline: 2px solid #ffe08a; }
+#touch [data-act] { bottom: max(94px, calc(env(safe-area-inset-bottom) + 90px)); right: max(20px, env(safe-area-inset-right)); }
+#touch [data-bike] { bottom: max(170px, calc(env(safe-area-inset-bottom) + 166px)); right: max(26px, env(safe-area-inset-right)); }
+#stage:has(#touch.on) #hint { display: none; }
+#stage:has(#touch.on) .bag-quick-hud:not([hidden]) {
+  left: 50%; right: auto; transform: translateX(-50%); align-items: center;
+  bottom: max(5px, env(safe-area-inset-bottom));
+}
+@media (max-height: 440px) {
+  #touch-stick { width: 132px; height: 132px; bottom: max(76px, calc(env(safe-area-inset-bottom) + 72px)); }
+  #touch [data-act] { bottom: max(80px, calc(env(safe-area-inset-bottom) + 76px)); }
+  #touch [data-bike] { bottom: max(154px, calc(env(safe-area-inset-bottom) + 150px)); }
+}
+
+#touch [data-bike] { white-space: nowrap; font-size: 10px; padding: 0; }
+#touch [data-run] {
+  right: max(96px, calc(env(safe-area-inset-right) + 84px));
+  bottom: max(100px, calc(env(safe-area-inset-bottom) + 96px));
+  width: 48px; height: 48px; padding: 0; font-size: 10px; white-space: nowrap;
+}
+#touch-help { display: none; position: absolute; z-index: 2; left: max(12px, env(safe-area-inset-left));
+  bottom: max(242px, calc(env(safe-area-inset-bottom) + 238px)); max-width: min(260px, calc(100% - 24px)); }
+#stage:has(#touch.on) #touch-help { display: block; }
+#stage:is(.dialog-open,.modal-open,.avatar-open,.map-open,.travel-open,.life-choosing) #touch-help { visibility: hidden; }
+#touch-help summary { list-style: none; cursor: pointer; display: grid; place-items: center;
+  width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid #f4ecdc; color: white; background: #1b1922a8; font-size: 18px; touch-action: manipulation; }
+#touch-help summary::-webkit-details-marker { display: none; }
+#touch-help div { position: absolute; left: 0; bottom: 48px; width: min(235px, calc(100vw - 24px));
+  box-sizing: border-box; border: 2px solid #f4ecdc; border-radius: 6px; padding: 8px;
+  font-size: 13px; line-height: 1.5; background: #1b1922ed; }
+@media (max-height: 440px) {
+  #touch [data-run] { bottom: max(86px, calc(env(safe-area-inset-bottom) + 82px)); }
+  #touch-help { bottom: max(212px, calc(env(safe-area-inset-bottom) + 208px)); }
+}
