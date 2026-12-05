@@ -39,10 +39,10 @@ async function open(viewport, touch = false) {
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto(`${origin}/world-editor.html`);
   await page.waitForFunction(() => window.__worldEditor?.renderer.stats.chunksDrawn > 0);
-  // Open the list of people and pick the first one: the panel now holds the form, the sprite picker and the list.
+  // Select the mother so the same form, sprite picker and list are open in every viewport.
   const click = selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
   if (await page.locator('#entity-list-toggle').getAttribute('aria-expanded') !== 'true') await click('#entity-list-toggle');
-  await click('#entity-list [data-npc-list-id]');
+  await click('#entity-list [data-npc-list-id="home-mother"]');
   await page.locator('#npc-properties').waitFor({ state: 'visible' });
   await page.locator('#properties').evaluate(panel => { panel.scrollTop = 0; });
   await frames(page);

@@ -35,3 +35,7 @@
 [ステージ全体の制限時間をやめ、必須イベントの解放と自分で選ぶ節目で進める](0016-story-milestone-unlock.md)
 
 [EC2・ALB・VPC をやめ、CloudFront・S3・API Gateway・Lambda の無料枠で動かす（0001・0002 の EC2 部分を置き換え）](0017-serverless-free-tier-infra.md)
+
+[能力と人物別の関係を引き継ぎ、進路の判定を出願時に確定する（設計レビュー中）](0018-life-progression-foundation.md)
+
+[新規開始のプロフィールと性格による能力差](0019-life-personality.md)

@@ -1,4 +1,5 @@
 import type { StoryChoiceDef, StoryEventDef } from './score';
+import { JH_FATHER_BIKE } from './experience/jh-father';
 
 export interface OptionalStoryEvent {
   readonly stageIds: readonly string[];
@@ -20,6 +21,7 @@ function optional(stageIds: readonly string[], areaId: string, eventKey: string,
 
 /** 内容・得点は承認前の試作。話しかけたときだけ発生し、必須イベントと節目の条件には使わない。 */
 export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
+  JH_FATHER_BIKE,
   optional(['junior-high'], 'school-classroom-interior', 'school.teacher', 'story.optional.jh.study', '放課後の質問', '先生',
     '授業で気になったところはあった？ 放課後なら、少し一緒に考えられるよ。', 'どう勉強してみる？', [
       choice('ask', '分からなかったところを先生に聞く', '自分の言葉で質問すると、どこで迷っていたか分かった。', '中学の放課後、先生に質問する習慣ができた。', { growth: 1 }),

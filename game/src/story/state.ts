@@ -2,7 +2,7 @@
  * ストーリーの進み具合と、その保存形式（docs/features/story.md の「保存と再開」）。DOM・保存先に依存しない。
  * スマホ・自転車を持っているかは段階（phase）から決まるので、別の欄には持たない。
  */
-import { STORY_ERRANDS, STORY_STAGES } from './config';
+import { STORY_ERRANDS, STORY_STAGES, type StoryStage } from './config';
 
 export type StoryPhase =
   /** 序章：目覚めたあと、1階の母親と話すまで（玄関から出られない・スマホなし）。 */
@@ -20,9 +20,28 @@ export type StoryPhase =
 
 const PHASES: readonly StoryPhase[] = ['meet-mother', 'errands', 'return-home', 'stage', 'milestone', 'finished'];
 
+export const EXPERIENCE_STEP_LAYOUT = 'experiences-v1';
+
+/** Required steps added before an existing checkpoint. The first experience rollout is revision 1. */
+export interface LegacyStepInsertion {
+  stageId: string;
+  beforeEventId: string;
+  stepIds: readonly string[];
+  sinceRevision?: number;
+}
+
+export interface StorySaveLayout {
+  stages: readonly StoryStage[];
+  legacyStages: readonly StoryStage[];
+  insertions: readonly LegacyStepInsertion[];
+}
+
 export interface StorySave {
   v: 2;
   phase: StoryPhase;
+  stepLayout?: typeof EXPERIENCE_STEP_LAYOUT;
+  /** 最新の必須ステップが保存時に属していた版。未設定の体験版は版1。 */
+  stepRevision?: number;
   /** 済ませたお使いの id。 */
   errandsDone: string[];
   /** 自転車の購入で選んだ選択肢（未購入なら null）。 */
@@ -38,8 +57,9 @@ export interface StorySave {
   choices: Record<string, string>;
 }
 
-export function newStoryState(): StorySave {
-  return { v: 2, phase: 'meet-mother', errandsDone: [], bikeChoice: null, stageIndex: 0, stepsDone: [], stepElapsed: 0, choices: {} };
+export function newStoryState(stepLayout?: StorySave['stepLayout'], layout?: StorySaveLayout): StorySave {
+  return { v: 2, phase: 'meet-mother', ...(stepLayout ? experienceLayoutFields(layout) : {}), errandsDone: [],
+    bikeChoice: null, stageIndex: 0, stepsDone: [], stepElapsed: 0, choices: {} };
 }
 
 /** The phone is handed over by the mother at the start of the errands. */
@@ -55,27 +75,67 @@ function choices(value: unknown): Record<string, string> {
   return Object.fromEntries(Object.entries(value).filter((e): e is [string, string] => typeof e[1] === 'string'));
 }
 
+function savedStepRevision(saved: Record<string, unknown>): number {
+  if (saved.stepLayout !== EXPERIENCE_STEP_LAYOUT) return 0;
+  const revision = saved.stepRevision;
+  return typeof revision === 'number' && Number.isSafeInteger(revision) && revision > 1 ? revision : 1;
+}
+
+function experienceLayoutFields(layout?: StorySaveLayout, savedRevision = 0): Pick<StorySave, 'stepLayout' | 'stepRevision'> {
+  const stepRevision = Math.max(1, savedRevision, ...(layout?.insertions.map(item => item.sinceRevision ?? 1) ?? []));
+  return { stepLayout: EXPERIENCE_STEP_LAYOUT, ...(stepRevision > 1 ? { stepRevision } : {}) };
+}
+
+function lastCompletedIndex(ids: readonly string[], completed: ReadonlySet<string>): number {
+  return ids.reduce((last, id, index) => completed.has(id) ? index : last, -1);
+}
+
+function restoreStepsDone(saved: Record<string, unknown>, stage: StoryStage, layout?: StorySaveLayout): string[] {
+  if (saved.v === 1) return [];
+  const currentIds = stage.steps.map(step => step.eventId);
+  const legacyIds = layout?.legacyStages.find(item => item.id === stage.id)?.steps.map(step => step.eventId) ?? [];
+  const done = strings(saved.stepsDone, [...currentIds, ...legacyIds]);
+  if (!layout || saved.phase !== 'stage') return done;
+
+  const revision = savedStepRevision(saved);
+  const original = new Set(done);
+  const completed = new Set(done);
+  for (const insertion of layout.insertions) {
+    const since = insertion.sinceRevision ?? 1;
+    if (insertion.stageId !== stage.id || since <= revision) continue;
+    // The first rollout replaced parts of the legacy order. Later additions use a retained checkpoint.
+    if (since === 1 && done.some(id => !legacyIds.includes(id))) continue;
+    const order = since === 1 ? legacyIds : currentIds;
+    const index = order.indexOf(insertion.beforeEventId);
+    if (index < 0 || index > lastCompletedIndex(order, original)) continue;
+    for (const id of insertion.stepIds) if (currentIds.includes(id)) completed.add(id);
+  }
+  return [...completed];
+}
+
 /**
  * Unknown or broken data yields null (the caller then treats the save as free play). Damaged fields are repaired.
  * A v1 save (timed stages) resumes at the start of the same stage.
  */
-export function parseStorySave(raw: unknown): StorySave | null {
+export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySave | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const s = raw as Record<string, unknown>;
   const phase = s.v === 1 && s.phase === 'stage-ending' ? 'stage' : s.phase;
   if ((s.v !== 1 && s.v !== 2) || !PHASES.includes(phase as StoryPhase)) return null;
+  const stages = layout?.stages ?? STORY_STAGES;
   const stageIndex = typeof s.stageIndex === 'number' && Number.isInteger(s.stageIndex)
-    ? Math.min(Math.max(s.stageIndex, 0), STORY_STAGES.length - 1) : 0;
-  const stage = STORY_STAGES[stageIndex];
+    ? Math.min(Math.max(s.stageIndex, 0), stages.length - 1) : 0;
+  const stage = stages[stageIndex];
   const stepElapsed = typeof s.stepElapsed === 'number' && Number.isFinite(s.stepElapsed) ? Math.max(s.stepElapsed, 0) : 0;
   return {
     v: 2,
     phase: phase as StoryPhase,
+    ...(layout || s.stepLayout === EXPERIENCE_STEP_LAYOUT ? experienceLayoutFields(layout, savedStepRevision(s)) : {}),
     errandsDone: strings(s.errandsDone, STORY_ERRANDS.map(e => e.id)),
     bikeChoice: typeof s.bikeChoice === 'string' ? s.bikeChoice : null,
     ...(s.bikeOrderReady === true ? { bikeOrderReady: true as const } : {}),
     stageIndex,
-    stepsDone: s.v === 1 ? [] : strings(s.stepsDone, stage.steps.map(f => f.eventId)),
+    stepsDone: restoreStepsDone(s, stage, layout),
     stepElapsed: s.v === 1 ? 0 : stepElapsed,
     choices: choices(s.choices),
   };

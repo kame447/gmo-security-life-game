@@ -5,6 +5,7 @@ export const PEOPLE: readonly PersonEntry[] = Object.freeze(([
   { id: 'cat', name: 'ねこ' },
   { id: 'classmate', name: 'クラスメイト' },
   { id: 'clerk', name: '店員' },
+  { id: 'father', name: 'おとうさん' },
   { id: 'friend', name: '友だち' },
   { id: 'friend-seated', name: '席に座る友達' },
   { id: 'grandma', name: 'おばあさん' },

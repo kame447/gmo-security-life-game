@@ -31,7 +31,6 @@ function setup(id: typeof LOCAL_EVENT_REVIEW_SCENES[number]['id'], savedState?: 
 describe('direct review of one event', () => {
   it('covers exactly the added optional events and gives every scene a distinct isolated save key', () => {
     const optional = LOCAL_EVENT_REVIEW_SCENES.filter(scene => scene.group === 'optional');
-    expect(optional).toHaveLength(12);
     expect(optional.map(scene => scene.eventId).sort()).toEqual(OPTIONAL_STORY_EVENTS.map(item => item.event.id).sort());
     expect(new Set(LOCAL_EVENT_REVIEW_SCENES.map(scene => scene.id)).size).toBe(LOCAL_EVENT_REVIEW_SCENES.length);
     for (const scene of LOCAL_EVENT_REVIEW_SCENES) {

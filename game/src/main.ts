@@ -9,9 +9,10 @@ import type { MapEventSink } from './core/types';
 import { LocalSaveStore, saveFailureMessage, type SaveFailure, type SaveResult } from './app/local-save';
 import { activeSaveKey } from './app/save-slot';
 import { installLocalEventReview } from './app/local-event-review';
-import { newGameRequested } from './app/start-mode';
+import { startRequest } from './app/start-mode';
 import { installBgm } from './audio/bgm';
 import { LifeEventDirector } from './events/director';
+import { LifeState } from './events/life-state';
 import { CHILDHOOD_SAMPLE_EVENTS } from './events/samples/childhood';
 import { applyBagReviewFixture } from './data/bag-review-fixture';
 import { Controls } from './input/controls';
@@ -28,6 +29,7 @@ import { UiController } from './ui/controller';
 import { $ } from './ui/dom';
 import { Hud } from './ui/hud';
 import { LifeEventPanel } from './ui/life-event-panel';
+import { LifeProfilePanel } from './ui/life-profile';
 import { Smartphone } from './ui/smartphone';
 import { ShopPanel } from './ui/shop-panel';
 import { StoryHud } from './ui/story-hud';
@@ -39,34 +41,61 @@ import { LocalCloudReviewPanel } from './ui/local-cloud-review-panel';
 import { DialogLog } from './events/dialog-log';
 import { StoryDirector } from './story/director';
 import { storyMapGoals } from './story/map-goals';
-import { STORY_EVENTS } from './story/events';
+import { STORY_EVENTS, storyExperienceEvents } from './story/events';
+import { STORY_EXPERIENCES } from './story/experience/integration';
+import { JH_GIFT_BOOK_ITEM, deliverJuniorHighGiftThanks, finishJuniorHighGift } from './story/experience/jh-gift';
+import { localEventReviewScene } from './app/local-event-review-catalog';
+import { experiencePhoneSignal } from './story/experience/scene';
+import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements, type ExperiencePlacement } from './story/experience/registry';
+import { deliverHighSchoolChat, highSchoolChatScene, renderHighSchoolChoice } from './story/experience/hs-registration';
+import { HS_REFERENCE_OFFER } from './story/experience/hs-career-scenes';
+import { deliverHighSchoolTripReply } from './story/experience/hs-photo';
+import { renderUnivChoiceContent } from './story/experience/univ-controls';
+import { recordUnivWebVisit } from './story/experience/univ-registration';
+import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
+import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
+import { LATER_REUNION_CHAT, LATER_REUNION_CONFIRMATION } from './story/experience/later-registration';
+import { LATER_REUNION } from './story/experience/later-reunion';
+import { HS_AOI_CONTACT, HS_TRIP_CONTACT } from './data/hs-phone';
 import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
 
 const world = buildWorld();
 let train: TrainTravelPanel | undefined;
-// 人生イベントは試作段階。まだ永続保存には対応していない。
-const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]);
 const review = bagReviewOptions(window.location.search);
 const bicycleReview = review.temporary && new URLSearchParams(window.location.search).get('bicycleReview') === '1';
 let shopEvents: MapEventSink | undefined;
 const phoneOptions = { initialPhoneOwned: PHONE_INITIAL_OWNED, phoneDataConfig: PHONE_BUDGET_PROTOTYPE };
 const saveStore = new LocalSaveStore(activeSaveKey());
 const initialSave = review.temporary ? undefined : saveStore.inspect(world, phoneOptions);
-const saved = initialSave?.kind === 'valid' ? initialSave.data : undefined;
+const migratedLife = initialSave?.kind === 'valid' ? saveStore.migrateLife(initialSave) : undefined;
+const saved = migratedLife?.data;
+let pendingLifeMigration = migratedLife?.failure && initialSave?.kind === 'valid' ? initialSave : undefined;
 // Story (docs/features/story.md): resumes from a story save. Otherwise the title screen's 「はじめから」 (which clears the save
 // first) or `?story=1` starts a new one in place of a free-play save.
-const storySaved = bicycleReview ? bicycleReviewState() : parseStorySave(saved?.story);
-const startNewStory = !review.temporary && (newGameRequested() || new URLSearchParams(window.location.search).get('story') === '1');
+const legacyEventReview = localEventReviewScene(new URLSearchParams(location.search).get('localReview')) !== undefined;
+const storySaved = bicycleReview ? bicycleReviewState() : parseStorySave(saved?.story, legacyEventReview ? undefined : STORY_EXPERIENCES.layout);
+const requestedStart = startRequest();
+const startNewStory = !review.temporary && (requestedStart?.mode === 'new' || new URLSearchParams(window.location.search).get('story') === '1');
+const character = startNewStory && !storySaved && requestedStart?.mode === 'new' ? requestedStart.character : undefined;
+const lifeState = character ? LifeState.create({ profile: character.profile })
+  : saved && (storySaved || !startNewStory) ? LifeState.from(saved.life) : LifeState.fresh();
+const useExperiences = !bicycleReview && !legacyEventReview && (storySaved !== null || startNewStory);
+let giftBookQuantity = () => 0;
+const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
+  ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
-  : startNewStory ? StoryDirector.newGame(lifeEvents) : undefined;
+  : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
+  storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
   ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
   // clerk-event-routing.test.ts evaluates this expression with only shopEvents and lifeEvents bound.
   onMapEvent: event => (typeof story !== 'undefined' ? story?.onMapEvent(event) : undefined) ?? lifeEvents.onMapEvent(event) ?? shopEvents?.onMapEvent(event)
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
+giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
+if (character) game.setAppearance(character.appearance);
 if (review.temporary) applyBagReviewFixture(game.assets);
 const shopReview = review.temporary && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
 game.phone.setVisible(!document.hidden);
@@ -80,6 +109,7 @@ let lastSaveFailure: SaveFailure | undefined;
 function currentSave() {
   const data = game.serialize();
   if (story) data.story = story.save();
+  data.life = lifeState.toJSON();
   // A draft is visible immediately, but autosave must preserve the last confirmed appearance.
   const confirmed = avatar.confirmedAppearance;
   if (confirmed) data.appearance = confirmed;
@@ -88,7 +118,11 @@ function currentSave() {
 
 function save(checkpoint = false): SaveResult {
   if (review.temporary || savingSuspended) return { ok: true };
-  const result = saveStore.save(currentSave(), checkpoint);
+  const migration = pendingLifeMigration && saveStore.migrateLife(pendingLifeMigration);
+  if (migration && !migration.failure) pendingLifeMigration = undefined;
+  const result = migration?.failure
+    ? { ok: false, reason: migration.failure } as const
+    : saveStore.save(currentSave(), checkpoint);
   if (!result.ok && result.reason !== lastSaveFailure) hud.showToast(saveFailureMessage(result.reason));
   lastSaveFailure = result.ok ? undefined : result.reason;
   return result;
@@ -111,7 +145,21 @@ const phone = new Smartphone(game.phone, $<HTMLElement>('#stage'), () => { contr
   () => ({ remainingMb: game.phone.remainingDataMb, capacityMb: game.phone.dataCapacityMb }));
 ui.registerPanel({ id: 'phone', panel: phone, open: () => phone.open(), button: phone.button,
   shortcut: 'KeyP', canOpen: () => phone.isAvailable });
-game.phone.onChange(() => { save(); ui.update(); });
+game.phone.onChange(() => {
+  const signal = story && useExperiences ? experiencePhoneSignal(game.phone) : undefined;
+  if (signal && story) {
+    if (signal.type === 'web') recordUnivWebVisit(signal.target, story.experiencePosition, lifeState);
+    if (story.currentStep?.eventId === WORK_INVOICE_ID) markWorkInvoiceEvidence(lifeState, signal);
+    story.observeExperiencePhone(signal);
+  }
+  save(); ui.update();
+});
+if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene(threadId, story.experiencePosition, lifeState, choice => {
+  const outcome = story.completeTripPhoto(choice);
+  if (!outcome) return;
+  deliverHighSchoolTripReply(game.phone, choice, Date.now());
+  save();
+}));
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
   onOpen: () => { controls.clear(); ui.update(); },
@@ -121,7 +169,12 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
 const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap(); }, save,
   () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x }));
 ui.registerPanel({ id: 'shop', panel: shop });
-shopEvents = clerkEvents(game, ui, context => shop.open(context));
+shopEvents = clerkEvents(game, ui, context => {
+  if (useExperiences && story?.stage.id === 'high-school' && game.area.def.id === 'neighbor-shop-bookstore-interior') {
+    const catalog = { ...context.catalog, offers: [...context.catalog.offers, HS_REFERENCE_OFFER] };
+    shop.open({ ...context, catalog });
+  } else shop.open(context);
+});
 const hud = new Hud(game, () => ui.primaryAction());
 installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
 const dialogLog = new DialogLog();
@@ -147,17 +200,27 @@ if (cloudReview) savePanel.cloudHost.append(cloudReview.root);
 ui.registerPanel({ id: 'save', panel: savePanel, open: () => { savePanel.open(); cloudReview?.refresh(); }, button: savePanel.button,
   shortcut: 'KeyO', canOpen: () => !review.temporary });
 const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
+  controls.clear();
+  if (outcome.deferred) { story?.onLifeOutcome(outcome); return; }
   dialogLog.choice(outcome.choice.label);
-  controls.clear(); story?.onLifeOutcome(outcome); save();
-}, () => dialogLogPanel.isOpen);
+  const gift = useExperiences ? finishJuniorHighGift(game.assets, outcome) : undefined;
+  story?.onLifeOutcome(outcome);
+  if (gift) deliverJuniorHighGiftThanks(game.phone, gift, Date.now());
+  if (useExperiences && outcome.event.id === LATER_REUNION.id && outcome.choice.id === 'phone') {
+    deliverStoryChat(LATER_REUNION_CONFIRMATION);
+  }
+  save();
+}, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }) : undefined;
 if (storyResult && story) {
-  ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate()),
+  ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate(), lifeState.changeHistory()),
     shortcut: 'KeyR', canOpen: () => story.phase === 'finished' });
 }
 story?.attach({
+  experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
   say: (speaker, lines) => game.say(speaker, lines),
   warp: spawn => game.warp(spawn),
@@ -171,12 +234,44 @@ story?.attach({
   deliverMail: (id, mail) => { game.phone.deliverMail({ ...mail, links: mail.links?.map(link => ({ ...link })), id, atMs: Date.now() }); },
   showResult: evaluation => {
     save();
-    if (storyResult) ui.openPanel('result', () => storyResult.open(evaluation));
+    if (storyResult) ui.openPanel('result', () => storyResult.open(evaluation, lifeState.changeHistory()));
   },
 });
+let currentPlacements: ExperiencePlacement[] = [];
+let restorePlacements: (() => void) | undefined;
+let chatStep: string | undefined;
+function deliverStoryChat(chat: { threadId: string; id: string; text: string }): void {
+  const contact = chat.threadId === WORK_PARTNER_CHAT.threadId ? HS_AOI_CONTACT : HS_TRIP_CONTACT;
+  if (game.phone.ensureChatThread(chat.threadId, contact)) {
+    game.phone.deliverChatMessage(chat.threadId, { id: chat.id, from: contact.id, text: chat.text, atMs: Date.now() });
+  }
+}
+function syncStoryExperiences(): void {
+  if (!story || !useExperiences) return;
+  const position = story.experiencePosition;
+  const placements = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState);
+  if (placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
+    restorePlacements?.();
+    restorePlacements = installExperiencePlacements(world, placements);
+    currentPlacements = placements;
+  }
+  if (chatStep !== position.stepId) {
+    chatStep = position.stepId;
+    deliverHighSchoolChat(position, game.phone, Date.now());
+    for (const chat of [WORK_PARTNER_CHAT, LATER_REUNION_CHAT]) {
+      if (experienceWindowOpen(chat.at, position, lifeState)) deliverStoryChat(chat);
+    }
+  }
+}
 const localEventReview = installLocalEventReview(game, story);
 game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }));
 const storyHud = story && new StoryHud(story, !storySaved);
+const lifeProfile = new LifeProfilePanel($<HTMLElement>('#stage'), $<HTMLElement>('#hud'), lifeState, () => {
+  controls.clear(); ui.update(); ui.focusMap();
+});
+ui.registerPanel({ id: 'life-profile', panel: lifeProfile, open: () => lifeProfile.open(), shortcut: 'KeyG' });
+lifeProfile.button.addEventListener('click', () => { ui.openPanel('life-profile'); });
+
 if (storyResult) {
   $<HTMLElement>('#story-hud').append(storyResult.button);
   storyResult.button.addEventListener('click', () => { ui.openPanel('result'); });
@@ -200,7 +295,11 @@ game.phone.onMailArrive(() => {
   if (game.phone.isOwned && !(game.phone.isOpen && game.phone.currentApp?.id === 'mail')) hud.showToast('メールが とどきました（P）');
 });
 window.addEventListener('pagehide', () => { controls.clear(); save(); });
-if (!review.temporary) setInterval(save, 3000);
+if (!review.temporary) {
+  // The life seed is persisted before a fresh story can reach its first decision.
+  if ((startNewStory && !storySaved) || migratedLife?.failure) save();
+  setInterval(save, 3000);
+}
 
 const playfield = new PlayfieldViewport($<HTMLElement>('#stage'), $<HTMLElement>('.bag-quick-hud'),
   (width, height, density) => renderer.resize(width, height, density));
@@ -210,6 +309,7 @@ const loop = startLoop({
   beforeFrame: () => playfield.update(game.area.def.kind === 'indoor'),
   input: () => ui.movementInput(),
   update: (dt, input) => {
+    syncStoryExperiences();
     if (!minimap.isOpen) game.update(dt, input);
     if (!localEventReview?.freezeProgress) story?.tick(dt, ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
   },
@@ -229,6 +329,7 @@ const loop = startLoop({
       storyResult.button.disabled = ui.mode !== 'explore';
     }
     hud.update(now);
+    lifeProfile.button.disabled = ui.mode !== 'explore';
     ui.update();
     bag.update(ui.mode === 'explore');
     minimap.update();

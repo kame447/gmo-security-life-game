@@ -54,7 +54,14 @@ try {
   assert.equal(await page.locator('.phone-mail-detail-subject').textContent(), row.subject);
   assert.ok((await page.locator('.phone-mail-body p').count()) >= 2, 'line breaks become paragraphs');
   assert.equal(await page.locator('.phone-mail-detail-from').textContent(), row.from);
-  assert.match(await page.locator('.phone-mail-detail-address').textContent() ?? '', /^[^@\s]+@[a-z0-9.-]+\.example$/, 'the real sender address is shown apart from the name');
+  const sender = page.locator('.phone-mail-sender-toggle'), address = page.locator('.phone-mail-detail-address');
+  assert.equal(await address.isVisible(), false, 'the sender address is collapsed initially');
+  await sender.click();
+  assert.equal(await sender.getAttribute('aria-expanded'), 'true');
+  assert.equal(await address.isVisible(), true);
+  assert.match(await address.textContent() ?? '', /^[^@\s]+@[a-z0-9.-]+\.example$/, 'expanding the sender shows the real address');
+  await sender.click();
+  assert.equal(await address.isVisible(), false);
   assert.equal(await page.locator('.phone-mail-detail-to').textContent(), '宛先：自分');
   await page.locator('#phone-back').click();
   assert.equal(await page.locator('[data-mail="welcome"]').evaluate(item => item.classList.contains('is-unread')), false, 'opened mail is read');
@@ -94,6 +101,9 @@ try {
   await page.locator('.phone-mail-row').first().waitFor({ state: 'visible' });
   await page.locator('.phone-mail-row').first().focus(); await page.keyboard.press('KeyZ');
   await page.locator('[data-mail-detail="e2e-2"]').waitFor({ state: 'visible' });
+  await sender.focus(); await page.keyboard.press('KeyZ');
+  assert.equal(await address.isVisible(), true);
+  assert.equal(await address.textContent(), 'アドレスの記録なし', 'a mail without an address has the same sender control');
   await page.keyboard.press('Backspace');
   await page.locator('.phone-mail-list').waitFor({ state: 'visible' });
   await page.keyboard.press('Backspace');
@@ -107,6 +117,11 @@ try {
   assert.ok(box && box.height >= 44, 'mail row touch target is at least 44px tall');
   await touchRow.tap();
   await mobile.page.locator('[data-mail-detail="welcome"]').waitFor({ state: 'visible' });
+  const touchSender = mobile.page.locator('.phone-mail-sender-toggle');
+  const senderBox = await touchSender.boundingBox();
+  assert.ok(senderBox && senderBox.height >= 44, 'sender address control has a 44px touch target');
+  await touchSender.tap();
+  assert.equal(await mobile.page.locator('.phone-mail-detail-address').isVisible(), true);
   await mobile.page.locator('#phone-back').tap();
   // A link shows its label; tapping reveals the real destination and never navigates.
   const href = 'https://parcel-check.example/confirm?id=1';
@@ -114,6 +129,7 @@ try {
     fromAddress: 'notice@parcel-check.example', subject: 'リンクの確認', body: '下のリンクを見てください。',
     links: [{ label: 'お届け先を確認する', href }], atMs: Date.now() }), href);
   await mobile.page.locator('[data-mail="e2e-link"]').tap();
+  assert.equal(await mobile.page.locator('.phone-mail-detail-address').isVisible(), false, 'newly opened mail starts with sender collapsed');
   const link = mobile.page.locator('.phone-mail-link'), target = mobile.page.locator('.phone-mail-link-href-url');
   assert.equal(await link.textContent(), 'お届け先を確認する');
   assert.equal(await target.isVisible(), false, 'the destination is hidden until the link is activated');

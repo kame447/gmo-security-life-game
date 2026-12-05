@@ -5,7 +5,8 @@ import { chatWebLinks } from '../phone/chat/links';
 import type { MailMessage } from '../phone/mail/types';
 import { renderMailDetail, renderMailList, type MailView } from './phone-mail';
 import { renderWeb } from './phone-web';
-import { renderChatConversation, renderChatList, renderChatMessages, type ChatMessageView, type ChatThreadView } from './phone-chat';
+import { renderChatConversation, renderChatList, renderChatMessages, renderChatQuickReplies, type ChatMessageView,
+  type ChatScene, type ChatThreadView } from './phone-chat';
 import './smartphone.css';
 import './phone-chat.css';
 import './phone-mail.css';
@@ -50,6 +51,8 @@ export class Smartphone {
   private readonly home = make('button', 'smartphone-home-button');
   private readonly closeButton = make('button', 'smartphone-nav-button', '×');
   private readonly chatDrafts = new Map<string, string>();
+  private chatScenes?: (threadId: string) => ChatScene | undefined;
+  private chatSceneView?: ReturnType<typeof renderChatConversation>;
   private scrollChatToEnd = false;
   private visible = false;
 
@@ -99,6 +102,12 @@ export class Smartphone {
   open(): void { this.model.open(); }
   close(): void { this.model.close(); }
 
+  /** Set the in-game attachments and scripted replies for the current story. */
+  setChatScenes(provider: (threadId: string) => ChatScene | undefined): void {
+    this.chatScenes = provider;
+    this.sync();
+  }
+
   /** Refresh just the changing numbers so focus and navigation are not rebuilt every frame. */
   update(): void {
     if (!this.visible) return;
@@ -114,6 +123,8 @@ export class Smartphone {
     const input = this.body.querySelector<HTMLInputElement>('.phone-chat-input');
     const send = this.body.querySelector<HTMLButtonElement>('.phone-chat-send');
     if (input && send) send.disabled = !this.model.networkAllowed || !input.value.trim();
+    const offline = this.chatSceneView?.offline;
+    if (offline) offline.hidden = !offline.textContent || this.model.networkAllowed;
   }
 
   handleKey(event: KeyboardEvent): void {
@@ -175,7 +186,13 @@ export class Smartphone {
     const scrollTop = oldScroll?.scrollTop ?? 0;
     const nearBottom = !oldScroll || oldScroll.scrollHeight - oldScroll.clientHeight - oldScroll.scrollTop < 24;
     if (oldThread && oldThread === this.model.currentChatThread && this.model.currentApp?.id === 'messages' && oldInput && oldScroll) {
-      renderChatMessages(oldScroll, this.chatMessageViews(oldThread), (id, href) => this.model.openChatLink(id, href));
+      const scene = this.chatScenes?.(oldThread);
+      renderChatMessages(oldScroll, this.chatMessageViews(oldThread), (id, href) => this.model.openChatLink(id, href), scene?.attachments);
+      if (this.chatSceneView) {
+        const { quickReplies, pickReply, offline } = this.chatSceneView;
+        renderChatQuickReplies(quickReplies, scene?.replies, pickReply);
+        offline.textContent = scene?.offlineHint ?? '';
+      }
       this.update();
       oldScroll.scrollTop = this.scrollChatToEnd || nearBottom ? oldScroll.scrollHeight : scrollTop;
       this.scrollChatToEnd = false;
@@ -199,6 +216,7 @@ export class Smartphone {
     this.device.classList.toggle('showing-app', !!app);
     this.back.disabled = !app; this.home.disabled = !app;
     this.body.classList.remove('chat-thread-open');
+    this.chatSceneView = undefined;
     this.body.replaceChildren(); this.body.scrollTop = 0;
     if (!app || !screen) { this.renderHome(); return; }
     if (app.id === 'messages') { this.renderChat(); return; }
@@ -247,14 +265,19 @@ export class Smartphone {
     if (!selected) { this.body.append(renderChatList(threads, id => { this.model.openChatThread(id); })); return; }
     const messages = this.chatMessageViews(selected.id);
     const chat = renderChatConversation(selected, messages, {
+      scene: this.chatScenes?.(selected.id),
       onOpenLink: (id, href) => { this.model.openChatLink(id, href); },
       draft: this.chatDrafts.get(selected.id) ?? '', maxLength: this.model.chatTextLimit,
       canSend: () => this.model.networkAllowed,
       onDraft: text => { this.chatDrafts.set(selected.id, text); },
       onSend: text => {
+        const scene = this.chatScenes?.(selected.id);
+        const scripted = !!scene?.onSent && scene.replies?.some(reply => reply.text === text.trim()) === true;
         this.chatDrafts.delete(selected.id); this.scrollChatToEnd = true;
-        const result = this.model.sendChat(text);
+        const result = this.model.sendChat(scripted ? text.trim() : text, { defaultReply: !scripted });
         if (result.ok) {
+          scene?.onSent?.(result.message);
+          if (scene?.onSent && this.model.currentChatThread === selected.id) this.sync();
           this.body.querySelector('.phone-chat-error')?.remove();
           const input = this.body.querySelector<HTMLInputElement>('.phone-chat-input');
           if (input && this.model.currentChatThread === selected.id) {
@@ -270,6 +293,7 @@ export class Smartphone {
         error.textContent = result.reason === 'network-unavailable' ? '通信残量がありません' : '送信できませんでした';
       },
     });
+    this.chatSceneView = chat;
     this.body.classList.add('chat-thread-open'); this.body.append(chat.view);
   }
 

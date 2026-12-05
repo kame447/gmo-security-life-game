@@ -6,7 +6,7 @@ const url = process.env.SLG_URL ?? 'http://127.0.0.1:5500';
 const shots = process.env.SLG_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const scenes = [
-  { id: 'high-school', areaId: 'high-school-interior', stageIndex: 1, x: 9, y: 12, key: 'school.high.teacher', eventId: 'story.optional.hs.study', choice: 'plan' },
+  { id: 'high-school', areaId: 'high-school-interior', stageIndex: 1, x: 9, y: 12, key: 'school.high.friend', eventId: 'story.optional.hs.lunch', choice: 'hobby' },
   { id: 'university', areaId: 'university-interior', stageIndex: 2, x: 11, y: 14, key: 'school.university.friend', eventId: 'story.optional.univ.project', choice: 'research' },
   { id: 'office', areaId: 'office-interior', stageIndex: 3, x: 10, y: 12, key: 'office.colleague', eventId: 'story.optional.work.break', choice: 'ask' },
   { id: 'cafe', areaId: 'shop-cafe-interior', stageIndex: 4, x: 8, y: 12, key: 'optional.cafe.friend', eventId: 'story.optional.later.cafe', choice: 'memories' },

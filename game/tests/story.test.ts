@@ -1,26 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
 import { LifeEventDirector } from '../src/events/director';
+import { LifeState } from '../src/events/life-state';
 import { CHILDHOOD_SAMPLE_EVENTS } from '../src/events/samples/childhood';
 import { validateLifeEvents } from '../src/events/life-events';
 import { canStand } from '../src/map/explorer';
 import { Game } from '../src/session/game';
 import { STORY_ADVANCE_EVENT, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS, STORY_STAGES, type StoryErrand } from '../src/story/config';
 import { errandPrice, meetsCondition, StoryDirector } from '../src/story/director';
-import { STORY_EVENTS } from '../src/story/events';
-import { newStoryState, parseStorySave } from '../src/story/state';
+import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
+import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
+import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-father';
+import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
+import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
+import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
+import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
+import { UNIV_FATHER } from '../src/story/experience/univ-father';
+import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 
-function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown) {
-  const life = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS]);
-  const story = saved ? StoryDirector.resume(saved, life) : StoryDirector.newGame(life);
+function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false, rollSeed?: number) {
+  const progress = rollSeed === undefined ? undefined : new LifeState({ rollSeed });
+  const life = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...(progress ? storyExperienceEvents(progress) : STORY_EVENTS)], progress);
+  const story = saved ? StoryDirector.resume(saved, life) : StoryDirector.newGame(life, progress !== undefined);
   const notices: string[] = [];
   const mails: string[] = [];
   const game = new Game(buildWorld(), { save: gameSave, initialPhoneOwned: false, start: story.startPoint,
     portalGuard: p => story.canUsePortal(p), canRide: () => story.canRide,
     sink: { onMapEvent: e => story.onMapEvent(e) ?? life.onMapEvent(e) } });
   story.attach({
+    experienceAssets: progress ? game.assets : undefined,
+    useWebShopping,
     say: (s, l) => game.say(s, l), warp: sp => game.warp(sp), areaId: () => game.player.areaId,
     setPhoneOwned: o => game.phone.setOwned(o), changeMoney: d => game.assets.changeMoney(d).ok,
     addItem: id => game.assets.addItem(id, 1).ok, money: () => game.assets.moneyYen,
@@ -39,8 +53,9 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown) {
     story.onLifeOutcome(outcome!);
     game.say('', outcome!.lines); closeDialogs();
   };
-  const talk = (eventKey: string) => {
+  const talk = (eventKey: string, areaIds?: readonly string[]) => {
     for (const area of game.world.areas.values()) {
+      if (areaIds && !areaIds.includes(area.def.id)) continue;
       const target = area.interactions.find(i => i.eventKey === eventKey);
       if (!target) continue;
       for (let y = 0; y < area.height; y++) for (let x = 0; x < area.width; x++) {
@@ -87,11 +102,164 @@ function finishPrologue(t: ReturnType<typeof setup>, site = 'site-a') {
   for (const errand of STORY_ERRANDS) t.errand(errand);
   t.settle();
   t.talk('home.mother');
-  t.choose(site);
+  if (t.story.canOrderBicycle) {
+    t.closeDialogs();
+    expect(t.story.purchaseBicycle(site)).toBe(true);
+  } else {
+    t.choose(site);
+  }
   t.settle();
 }
 
+const PROLOGUE_ERRAND_EVENT = 'prologue.errands';
+const eventCategories = new Map<string, 'daily' | 'security'>([
+  [PROLOGUE_ERRAND_EVENT, 'daily'],
+  ...STORY_EXPERIENCE_EVALUATION.map(event => [event.id, event.category] as const),
+]);
+const securityEpisode = new Map<string, string>([
+  ...Object.entries(INCIDENT_PARENT),
+  ...UNIV_RESPONSE_EPISODES.map(([incident, response]) => [response, incident] as const),
+]);
+const dailyEpisode = new Map<string, string>([
+  [JH_GIFT_PREPARE_ID, JH_GIFT_ID],
+  [UNIV_FATHER.notebook, UNIV_FATHER.firstDay],
+  ...LATER_FATHER_EXPERIENCE.events.map(event => [event.id, LATER_FATHER_EXPERIENCE.steps[0].eventId] as const),
+]);
+const sampledDailyExperiences = new Set<string>([HS_FATHER_FESTIVAL_ID, HS_FATHER_CAREER_ID, UNIV_FATHER.notebook, UNIV_FATHER.firstDay]);
+
+function eventRatioRow(route: string, era: string, events: ReadonlySet<string>) {
+  let daily = 0;
+  let security = 0;
+  const dailyEpisodes = new Set<string>();
+  const securityEpisodes = new Set<string>();
+  for (const eventId of events) {
+    const category = eventCategories.get(eventId);
+    if (!category) throw new Error('集計対象のイベント定義が見つかりません: ' + eventId);
+    if (category === 'daily') {
+      daily++;
+      dailyEpisodes.add(dailyEpisode.get(eventId) ?? eventId);
+    } else {
+      security++;
+      securityEpisodes.add(securityEpisode.get(eventId) ?? eventId);
+    }
+  }
+  const share = (dailyCount: number, securityCount: number) => dailyCount + securityCount === 0
+    ? '—' : (100 * dailyCount / (dailyCount + securityCount)).toFixed(1) + '%';
+  return {
+    集計: route,
+    年代: era,
+    '出来事（日常:SEC）': daily + ':' + security,
+    '話数（日常:SEC）': dailyEpisodes.size + ':' + securityEpisodes.size,
+    '日常の割合（出来事）': share(daily, security),
+    '日常の割合（話数）': share(dailyEpisodes.size, securityEpisodes.size),
+  };
+}
+
+function eventRatioRows(route: string, eventsByEra: ReadonlyMap<string, ReadonlySet<string>>) {
+  const total = new Set([...eventsByEra.values()].flatMap(events => [...events]));
+  return [
+    ...Array.from(eventsByEra, ([era, events]) => eventRatioRow(route, era, events)),
+    eventRatioRow(route, '全体', total),
+  ];
+}
+
 describe('story flow', () => {
+  it('resumes a revision 2 save after the parents scene without replaying the new repair-day activity', () => {
+    const previous = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepRevision: 2, stageIndex: 4,
+      stepsDone: ['story.later.promotion', 'story.later.child-game', 'story.later.home', 'story.later.parents'],
+      choices: { 'story.later.parents': 'service', 'story.work.usb': 'report', 'story.work.account-sale': 'check' } };
+    const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;
+    const t = setup(resumed, undefined, false, 6);
+    expect(t.story.currentStep?.eventId).toBe('story.later.retire');
+    expect(resumed.stepRevision).toBe(3);
+    expect(resumed.choices).toEqual(previous.choices);
+    expect(t.life.state.experienced(LATER_FATHER_EXPERIENCE.steps[0].eventId)).toBe(false);
+  });
+
+  it.each(['safe', 'risky'] as const)('plays the registered %s route from the prologue to the ending', route => {
+    const t = setup(undefined, undefined, true, route === 'safe' ? 15 : 6);
+    finishPrologue(t, route === 'safe' ? 'site-a' : STORY_BIKE.fakeChoiceId);
+    const seen = new Map<string, Set<string>>([['序章', new Set([PROLOGUE_ERRAND_EVENT, STORY_BIKE.eventId])]]);
+    let historyIndex = t.life.state.history.length;
+    t.talk(JH_FATHER_BIKE.eventKey, [JH_FATHER_BIKE.areaId]);
+    let uninstall: (() => void) | undefined;
+    let installed: ReturnType<typeof activeExperiencePlacements> = [];
+    const passed = new Set<string>();
+    for (let frame = 0; frame < 1500 && t.story.phase !== 'finished'; frame++) {
+      const events = seen.get(t.story.stage.id) ?? new Set<string>();
+      seen.set(t.story.stage.id, events);
+      for (const { eventId } of t.life.state.history.slice(historyIndex)) if (eventId !== STORY_ADVANCE_EVENT) events.add(eventId);
+      historyIndex = t.life.state.history.length;
+      if (t.life.pending) {
+        const event = t.life.pending.event;
+        const choices = (STORY_EXPERIENCE_EVALUATION.find(def => def.id === event.id)?.choices ?? [])
+          .filter(choice => event.choices?.some(option => option.id === choice.id));
+        const scored = event.category === 'security' && (choices.find(choice => choice.score?.judgment === route) ??
+          choices.find(choice => choice.score?.response === (route === 'safe')));
+        const preferred = event.id === 'story.jh.admissions.next-opportunity' ? 'retry'
+          : event.id === 'story.hs.career-review' ? 'alternate'
+          : event.id === 'story.work.usb' && route === 'safe' ? 'report' : undefined;
+        t.choose(event.id === STORY_ADVANCE_EVENT ? 'go' : preferred ?? (scored || undefined)?.id ??
+          event.choices!.find(choice => !choice.defer)!.id);
+        continue;
+      }
+      if (t.game.dialog) { t.closeDialogs(); continue; }
+      if (t.story.phase === 'milestone') {
+        t.tick(0);
+        if (!t.game.dialog && t.story.phase === 'milestone') t.talk('home.bed');
+        continue;
+      }
+      const step = t.story.currentStep;
+      if (!step) { t.tick(0); continue; }
+      const position = t.story.experiencePosition;
+      const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, t.life.state);
+      if (active.length !== installed.length || active.some((item, index) => item !== installed[index])) {
+        uninstall?.();
+        uninstall = installExperiencePlacements(t.game.world, active);
+        installed = active;
+      }
+      const scenes = STORY_EXPERIENCES.scenes.filter(entry => experienceWindowOpen(entry.at, position, t.life.state) &&
+        t.life.meetsConditions(entry.scene.event.id) && !t.life.state.experienced(entry.scene.event.id));
+      // Sample the optional family activities and Wi-Fi as well as the required story.
+      const scene = scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
+        scenes.find(entry => entry.scene.event.id === 'story.univ.free-wifi') ??
+        scenes.find(entry => entry.mode === 'required') ?? scenes.find(entry => entry.mode === 'preparation');
+      passed.add(step.eventId);
+      if (scene) {
+        const trigger = scene.scene.trigger;
+        if (trigger.type === 'interact') t.talk(trigger.eventKey, trigger.areaIds);
+        else { t.story.observeExperiencePhone(trigger); t.tick(0); }
+      } else {
+        if (step.trigger.kind === 'place' && !step.trigger.place.areaIds.includes(t.game.player.areaId)) t.goTo(step.trigger.place.areaIds[0]);
+        t.tick(30);
+      }
+    }
+    uninstall?.();
+    expect(t.story.phase, `${t.story.currentStep?.eventId ?? t.story.stage.id}: ${[...passed].join(', ')}`).toBe('finished');
+    expect(seen.get('junior-high')).toContain('story.jh.admissions.ticket');
+    expect(seen.get('junior-high')).toContain(JH_GIFT_PREPARE_ID);
+    expect(seen.get('junior-high')).toContain(JH_FATHER_BIKE_ID);
+    expect(t.story.choices[JH_GIFT_ID]).toBe('give-handmade-card');
+    expect(seen.get('high-school')).toContain(HS_FATHER_FESTIVAL_ID);
+    expect(seen.get('high-school')).toContain(HS_FATHER_CAREER_ID);
+    expect(seen.get('university')).toContain(UNIV_FATHER.firstDay);
+    expect(seen.get('work')).toContain('story.work.usb');
+    expect(seen.get('later')).toContain('story.later.reunion');
+    expect(seen.get('later')).toContain(LATER_FATHER_EXPERIENCE.steps[0].eventId);
+    expect(seen.get('work')?.has('story.work.invoice-aftermath')).toBe(route === 'risky');
+    if (route === 'safe') {
+      const definitions = new Map<string, Set<string>>([['序章', new Set([PROLOGUE_ERRAND_EVENT, STORY_BIKE.eventId])]]);
+      for (const stage of STORY_EXPERIENCES.layout.stages) {
+        definitions.set(stage.id, new Set([
+          ...stage.steps.map(step => step.eventId),
+          ...STORY_EXPERIENCES.scenes.filter(entry => entry.at.stageId === stage.id).map(entry => entry.scene.event.id),
+          ...OPTIONAL_STORY_EVENTS.filter(entry => entry.stageIds.includes(stage.id)).map(entry => entry.event.id),
+        ]));
+      }
+      console.table(eventRatioRows('定義（任意含む）', definitions));
+    }
+    console.table(eventRatioRows(route === 'safe' ? '安全経路' : '被害連鎖経路', seen));
+  });
   it('resumes story and possessions at an old stair landing without restarting progression', () => {
     const t = setup();
     finishPrologue(t);
@@ -220,12 +388,35 @@ describe('story flow', () => {
   });
 
   it('plays every stage to the end without a timer, following earlier choices', () => {
+    const definitions = new Map<string, Set<string>>([
+      ['序章', new Set([PROLOGUE_ERRAND_EVENT, STORY_BIKE.eventId])],
+      ...STORY_STAGES.map(stage => [stage.id, new Set([
+        ...stage.steps.map(step => step.eventId),
+        ...OPTIONAL_STORY_EVENTS.filter(item => item.stageIds.includes(stage.id)).map(item => item.event.id),
+      ])] as const),
+    ]);
+    const report = eventRatioRows('定義（任意含む）', definitions);
     for (const route of ['risky', 'safe'] as const) {
-      const t = setup();
-      finishPrologue(t);
-      const seen: string[] = [];
+      const t = setup(undefined, undefined, true);
+      finishPrologue(t, route === 'safe' ? 'site-a' : STORY_BIKE.fakeChoiceId);
+      expect(t.story.errandsDone).toHaveLength(STORY_ERRANDS.length);
+      const seenByEra = new Map<string, Set<string>>([
+        ['序章', new Set([PROLOGUE_ERRAND_EVENT])],
+        ...STORY_STAGES.map(stage => [stage.id, new Set<string>()] as const),
+      ]);
+      let historyIndex = 0;
+      const collectHistory = (era: string) => {
+        const events = seenByEra.get(era)!;
+        for (const { eventId } of t.life.state.history.slice(historyIndex)) {
+          if (eventId !== STORY_ADVANCE_EVENT) events.add(eventId);
+        }
+        historyIndex = t.life.state.history.length;
+      };
+      collectHistory('序章');
+      expect(seenByEra.get('序章')).toContain(STORY_BIKE.eventId);
       const said: string[] = [];
       for (let i = 0; i < 2000 && t.story.phase !== 'finished'; i++) {
+        collectHistory(t.story.stage.id);
         const pending = t.life.pending;
         if (pending) {
           const choices = pending.event.choices!;
@@ -236,7 +427,6 @@ describe('story flow', () => {
             : undefined;
           const choice = pending.event.id === STORY_ADVANCE_EVENT ? 'go'
             : scored?.id ?? choices[route === 'risky' ? 0 : choices.length - 1].id;
-          seen.push(pending.event.id);
           t.choose(choice);
           continue;
         }
@@ -252,8 +442,10 @@ describe('story flow', () => {
         }
         t.tick(1);
       }
+      collectHistory(t.story.stage.id);
       expect(t.story.phase).toBe('finished');
       expect(t.story.stage.id).toBe(STORY_STAGES.at(-1)!.id);
+      expect(seenByEra.get('junior-high')).toContain('story.jh.entrance');
       expect(said.join()).toMatch(/【日常】幸福度 \d+点/);
       expect(said.join()).toMatch(/【セキュリティ】\d+点/);
       expect(t.mails.length).toBeGreaterThan(0);
@@ -263,9 +455,15 @@ describe('story flow', () => {
         'story.univ.shared-pc-aftermath', 'story.univ.pc-infected', 'story.univ.card-fraud', 'story.univ.footprint', 'story.work.account-frozen',
         'story.work.account-takeover', 'story.work.bank-fraud', 'story.work.invoice-aftermath', 'story.later.training',
         'story.later.home-loan-denied', 'story.later.refund-aftermath'];
+      const seen = [...seenByEra.values()].flatMap(events => [...events]);
       if (route === 'risky') expect(seen).toEqual(expect.arrayContaining(consequences));
       else for (const id of consequences) expect(seen, id).not.toContain(id);
+      report.push(...eventRatioRows(route === 'safe' ? '安全経路' : '被害連鎖経路', seenByEra));
     }
+    const optionalCount = new Set(OPTIONAL_STORY_EVENTS.map(item => item.event.id)).size;
+    console.log('任意イベントは全体で ' + optionalCount + ' 件。定義は年代ごとに数え、全体は重複を除きます。実走は必須のみです。');
+    console.log('序章のお使いは日常1件です。話数は指定した同じ年代内のきっかけと被害を1話と数えます。');
+    console.table(report);
   });
 
   it('leaks company data only when the reused password was also left unchanged after the leak notice', () => {

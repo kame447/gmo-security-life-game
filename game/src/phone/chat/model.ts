@@ -32,25 +32,36 @@ export class ChatModel implements ChatApi {
 
   /** Story contacts are added without replacing the player's existing conversations. */
   ensureThread(id: string, contact: Contact): boolean {
-    if (!isChatId(id) || !isChatId(contact.id) || contact.id === CHAT_SELF || !cleanChatText(contact.name).trim()) return false;
+    const name = cleanChatText(contact.name, CHAT_LIMITS.nameCodePoints).trim();
+    if (!isChatId(id) || !isChatId(contact.id) || contact.id === CHAT_SELF || !name) return false;
     const existing = this.thread(id);
-    if (existing) return existing.contactId === contact.id;
+    if (existing && existing.contactId !== contact.id) return false;
     const known = this.state.contacts.find(item => item.id === contact.id);
+    const icon = isChatId(contact.icon) ? contact.icon : 'person';
+    if (existing && known) {
+      if (known.name !== name || known.icon !== icon) {
+        Object.assign(known, { name, icon });
+        this.changed();
+      }
+      return true;
+    }
     if (this.state.threads.length >= CHAT_LIMITS.threads || (!known && this.state.contacts.length >= CHAT_LIMITS.contacts)) return false;
-    if (!known) this.state.contacts.push({ ...contact });
+    if (!known) this.state.contacts.push({ id: contact.id, name, icon });
     this.state.threads.push({ id, contactId: contact.id, messages: [], pending: [], nextSequence: 1, replyCursor: 0 });
     this.bounded();
     this.changed();
     return !!this.thread(id);
   }
 
-  sendMessage(threadId: string, text: string, atMs: number): ChatResult {
+  sendMessage(threadId: string, text: string, atMs: number, defaultReply = true): ChatResult {
     const thread = this.thread(threadId);
     if (!thread) return { ok: false, reason: 'unknown-thread' };
     if (!isChatTime(atMs)) return { ok: false, reason: 'invalid-message' };
     const cleaned = cleanChatText(text);
     if (!cleaned.trim()) return { ok: false, reason: 'empty-text' };
-    const reply = this.content.threads.find(item => item.id === threadId && item.contactId === thread.contactId)?.replies[thread.replyCursor];
+    const reply = defaultReply
+      ? this.content.threads.find(item => item.id === threadId && item.contactId === thread.contactId)?.replies[thread.replyCursor]
+      : undefined;
     const replyText = reply && cleanChatText(reply.text);
     const willReply = !!replyText?.trim();
     if (willReply && thread.pending.length >= CHAT_LIMITS.pendingPerThread) return { ok: false, reason: 'queue-full' };
