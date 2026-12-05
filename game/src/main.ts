@@ -51,6 +51,7 @@ import { deliverHighSchoolChat, highSchoolChatScene, renderHighSchoolChoice } fr
 import { HS_REFERENCE_OFFER } from './story/experience/hs-career-scenes';
 import { deliverHighSchoolTripReply } from './story/experience/hs-photo';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
+import { renderClubChoiceContent } from './story/experience/jh-club-controls';
 import { recordUnivWebVisit } from './story/experience/univ-registration';
 import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
@@ -211,7 +212,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }) : undefined;

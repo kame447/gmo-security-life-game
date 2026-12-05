@@ -1,0 +1,14 @@
+.club-visit { display: grid; gap: 8px; padding: 4px; min-width: 0; color: #f5eddc; }
+.club-visit h3,.club-visit h4,.club-visit p { margin: 0; line-height: 1.45; }
+.club-visit h3 { font-size: 16px; }
+.club-visit h4,.club-visit p { font-size: 13px; }
+.club-tabs,.club-court,.club-options { display: flex; gap: 5px; flex-wrap: wrap; }
+.club-visit button { min-height: 40px; border: 1px solid #a59776; border-radius: 5px; padding: 6px 9px; background: #3b3c43; color: #f5eddc; font: inherit; cursor: pointer; }
+.club-tabs button,.club-court button,.club-options button { flex: 1 1 auto; }
+.club-visit button[aria-pressed="true"] { background: #655430; border: 2px solid #ffe08a; }
+.club-visit button:disabled { color: #fff; background: #29644a; cursor: default; }
+.club-visit button:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+.club-workspace,.club-submit { display: grid; gap: 6px; }
+.club-workspace { border: 1px solid #a59776; padding: 8px; border-radius: 5px; }
+.club-art { background: #f2e9cf; display: grid; place-items: center; min-height: 60px; font-size: 42px; border: 2px solid #a59776; border-radius: 4px; }
+.club-submit button { text-align: left; }
