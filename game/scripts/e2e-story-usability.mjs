@@ -208,13 +208,22 @@ try {
         await goalAt(page, 'school', { eventKey: 'school.teacher' });
         assert.ok((await page.locator('#minimap-button canvas').getAttribute('data-goal-done')).includes('school'));
       });
-      await check(label + ' indoor exit and player stay above the hotbar at the outdoor scale', async () => {
+      await check(label + ' indoor exit and player stay above the hotbar at the intended scale', async () => {
         await position(page, 'school-classroom-interior', 8, 10, 'down');
         await checklistLayout(page, width, height);
         await indoorClearance(page);
         const indoor = await camera(page);
-        assert.equal(indoor.zoom, outdoor.zoom);
-        assert.equal(indoor.viewW, outdoor.viewW);
+        if (touch && width <= 640 && width < height) {
+          // Portrait indoor exploration intentionally zooms in. Verify the new
+          // documented camera scale, rather than the superseded outdoor scale.
+          const expectedZoom = Math.max(1, Math.round(width / ((width <= 340 ? 14 : 12) * 16)));
+          assert.equal(indoor.zoom, expectedZoom);
+          assert.equal(indoor.viewW, Math.ceil(indoor.width / expectedZoom));
+          assert.ok(indoor.zoom >= outdoor.zoom);
+        } else {
+          assert.equal(indoor.zoom, outdoor.zoom);
+          assert.equal(indoor.viewW, outdoor.viewW);
+        }
         assert.ok(indoor.height < outdoor.height);
         await shot(page, label + '-school-exit-checklist');
         await click(page, '#btn-inventory', touch);

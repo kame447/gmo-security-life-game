@@ -8,38 +8,65 @@ export function playfieldSize(width: number, height: number, indoor: boolean, ho
   };
 }
 
-/** 屋内の出口を持ち物欄の上に描く。幅を保つため、キャラクターの大きさは変わらない。 */
+/** Portrait touch layouts reserve a clear corridor between the HUD and the movement controls. */
+export function portraitIndoorLayout(width: number, height: number, indoor: boolean, touch: boolean,
+  hotbarTop: number, headerBottom: number, controlsTop: number, wideScene = false) {
+  const base = playfieldSize(width, height, indoor, hotbarTop);
+  if (wideScene || !indoor || !touch || width > 640 || width >= height) return { ...base, top: 0, tilesAcross: 26 };
+  const top = Math.max(0, Math.ceil(headerBottom + HUD_GAP));
+  const bottom = Math.min(base.height, Math.floor(controlsTop - HUD_GAP));
+  const available = bottom - top;
+  // Do not leave an unusably short camera during an unusually short browser viewport.
+  if (available < 112) return { ...base, top: 0, tilesAcross: 16 };
+  return { width: base.width, height: available, top, tilesAcross: width <= 340 ? 14 : 12 };
+}
+
+/** Keep the indoor exit above the inventory, and enlarge the portrait touch camera. */
 export class PlayfieldViewport {
   private dirty = true;
   private indoor?: boolean;
+  private wideScene = false;
   private density = 0;
   private size = '';
 
   constructor(private readonly stage: HTMLElement, private readonly hotbar: HTMLElement,
-    private readonly resize: (width: number, height: number, density: number) => void) {
+    private readonly resize: (width: number, height: number, density: number, tilesAcross: number, top: number) => void) {
     const invalidate = () => { this.dirty = true; };
     window.addEventListener('resize', invalidate);
-    new ResizeObserver(invalidate).observe(hotbar);
+    const observer = new ResizeObserver(invalidate);
+    observer.observe(hotbar);
+    for (const el of stage.querySelectorAll('#hud, #menu, #story-hud, #minimap-button, #touch-stick, #touch button')) observer.observe(el);
     new MutationObserver(invalidate).observe(hotbar, { childList: true, subtree: true });
     const touch = stage.querySelector('#touch');
     if (touch) new MutationObserver(invalidate).observe(touch, { attributes: true, attributeFilter: ['class'] });
     document.fonts.ready.then(invalidate);
   }
 
-  update(indoor: boolean): void {
+  update(indoor: boolean, wideScene = false): void {
     const density = window.devicePixelRatio || 1;
-    if (this.indoor !== indoor || this.density !== density) this.dirty = true;
+    if (this.indoor !== indoor || this.wideScene !== wideScene || this.density !== density) this.dirty = true;
     if (!this.dirty) return;
     this.dirty = false;
     this.indoor = indoor;
+    this.wideScene = wideScene;
     this.density = density;
     this.stage.classList.toggle('indoor-playfield', indoor);
-    const size = playfieldSize(window.innerWidth, window.innerHeight, indoor,
-      indoor ? this.hotbarTop() : window.innerHeight);
+    const width = window.innerWidth, height = window.innerHeight;
+    const touch = this.stage.querySelector('#touch')?.classList.contains('on') ?? false;
+    const portrait = !wideScene && indoor && touch && width <= 640 && width < height;
+    const stageTop = this.stage.getBoundingClientRect().top;
+    const rects = (selector: string) => [...this.stage.querySelectorAll(selector)]
+      .map(el => el.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
+    const headerBottom = portrait ? Math.max(0, ...rects('#hud, #menu, #story-hud, #minimap-button')
+      .map(rect => rect.bottom - stageTop)) : 0;
+    const controlsTop = portrait ? Math.min(height, ...rects('#touch-stick, #touch button:not([hidden])')
+      .map(rect => rect.top - stageTop)) : height;
+    const size = portraitIndoorLayout(width, height, indoor, touch,
+      indoor ? this.hotbarTop() : height, headerBottom, controlsTop, wideScene);
     const key = JSON.stringify([size, density]);
     if (key === this.size) return;
     this.size = key;
-    this.resize(size.width, size.height, density);
+    this.resize(size.width, size.height, density, size.tilesAcross, size.top);
   }
 
   private hotbarTop(): number {

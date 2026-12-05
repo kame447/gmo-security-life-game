@@ -17,7 +17,7 @@ import { Renderer } from './render/renderer';
 import { PHONE_INITIAL_OWNED } from './phone/config';
 import { PHONE_BUDGET_PROTOTYPE } from './phone/budget-config';
 import { Game } from './session/game';
-import { TRAIN_NETWORK } from './travel/network';
+import { TRAIN_NETWORK, TRAVEL_STATIONS } from './travel/network';
 import { TrainTravelPanel } from './travel/panel';
 import { AvatarPanel } from './ui/avatar-panel';
 import { HotbarPanel } from './ui/bag-hotbar/panel';
@@ -145,11 +145,17 @@ window.addEventListener('pagehide', () => { controls.clear(); save(); });
 if (!review.temporary) setInterval(save, 3000);
 
 const playfield = new PlayfieldViewport($<HTMLElement>('#stage'), $<HTMLElement>('.bag-quick-hud'),
-  (width, height, density) => renderer.resize(width, height, density));
-playfield.update(game.area.def.kind === 'indoor');
+  (width, height, density, tilesAcross, top) => {
+    canvas.style.top = `${top}px`;
+    renderer.resize(width, height, density, tilesAcross);
+  });
+// Train choreography calculates its entry/exit positions for the 26-tile camera.
+const railwayAreas = new Set(TRAVEL_STATIONS.flatMap(station => [station.boarding.areaId, station.arrival.areaId]));
+const updatePlayfield = () => playfield.update(game.area.def.kind === 'indoor', railwayAreas.has(game.area.def.id));
+updatePlayfield();
 
 const loop = startLoop({
-  beforeFrame: () => playfield.update(game.area.def.kind === 'indoor'),
+  beforeFrame: updatePlayfield,
   input: () => ui.movementInput(),
   update: (dt, input) => {
     if (!minimap.isOpen) game.update(dt, input);
