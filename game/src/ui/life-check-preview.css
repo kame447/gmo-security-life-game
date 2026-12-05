@@ -19,3 +19,19 @@ body:has(#stage.life-choosing #life-choice:is(.has-check, .has-custom-choice)) {
 @media (max-width: 620px) {
   #life-choice.has-check { width: auto; }
 }
+
+/* A check with a defer action keeps that action outside the scrolling preview. */
+.life-choice-scroll { display: contents; }
+#life-choice.has-defer { overflow: hidden; }
+#life-choice.has-defer .life-choice-scroll {
+  display: flex; flex-direction: column; gap: 6px;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  overscroll-behavior: contain; touch-action: pan-y; padding: 2px;
+}
+#life-choice .life-choice-defer[hidden] { display: none; }
+#life-choice.has-defer .life-choice-defer {
+  display: grid; gap: 4px; flex: 0 0 auto;
+  border-top: 1px solid #a59776; padding-top: 4px;
+}
+#life-choice.has-defer .life-choice-defer .life-choice-option { border-color: #a59776; }
+#life-choice.has-defer .life-choice-defer .life-choice-option[aria-current="true"] { border-color: #ffe08a; }

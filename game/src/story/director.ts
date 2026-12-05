@@ -26,7 +26,7 @@ import { bikeOwned, EXPERIENCE_STEP_LAYOUT, newStoryState, phoneGiven, type Stor
 import { availableOptionalEvent, isOptionalEvent } from './optional';
 import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
-import { JH_COURSES, jhEnrollmentFlag } from './experience/jh-admissions';
+import { JH_ADMISSIONS, JH_COURSES, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
 import { JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
 import { highSchoolRoute } from './experience/hs-career';
 import { univLivingUsesNeighborHome } from './experience/univ-daily';
@@ -121,6 +121,41 @@ export class StoryDirector implements MapEventSink {
     return stage.id === 'university' ? STORY_EXPERIENCES.postSchool[highSchoolRoute(this.lifeEvents.state)] : stage;
   }
   get experiencePosition() { return { stageId: this.stage.id, stepId: this.currentStep?.eventId }; }
+  /** Use the same required scene registration as the interaction handler.
+   *  Optional tasks and legacy area-triggered steps must not steal the goal. */
+  get highSchoolInteractionTarget(): { eventKey: string; hint: string } | undefined {
+    const step = this.currentStep;
+    if (!this.experiences || this.stage.id !== 'high-school' ||
+        step?.trigger.kind !== 'place' || step.trigger.place.facilityId !== 'high-school') return;
+    const position = this.experiencePosition;
+    const life = this.lifeEvents.state;
+    const entry = STORY_EXPERIENCES.scenes.find(item =>
+      item.mode === 'required' && item.scene.event.id === step.eventId &&
+      item.scene.trigger.type === 'interact' &&
+      experienceWindowOpen(item.at, position, life) &&
+      this.lifeEvents.meetsConditions(item.scene.event.id));
+    if (!entry || entry.scene.trigger.type !== 'interact') return;
+    const eventKey = entry.scene.trigger.eventKey;
+    const person = eventKey === 'school.high.club' ? 'ハル（部活の友達）'
+      : eventKey === 'school.high.friend' ? 'アオイ（クラスメイト）'
+        : eventKey === 'school.high.teacher' ? '担任の先生' : undefined;
+    if (!person) return;
+    return { eventKey, hint: `高校の教室で${person}に話そう（${entry.scene.event.title}）` };
+  }
+
+  /** Optional preparation is based on actual completed events, not on the exam roll. */
+  get admissionPreparationTasks(): readonly { id: string; label: string; done: boolean }[] {
+    if (!this.experiences || this.currentStep?.eventId !== JH_ADMISSIONS.application) return [];
+    const life = this.lifeEvents.state;
+    return [
+      { id: 'guide', label: 'スマホWeb：コース比較', done: life.flag(JH_GUIDE_READ_FLAG) },
+      { id: 'teacher', label: '教卓：学力・創造力', done: life.experienced('story.jh.admissions.ask-teacher') },
+      { id: 'classmate', label: '教室のアオイ：学力・会話', done: life.experienced('story.jh.admissions.study-together') },
+      { id: 'mother', label: '自宅の母：生活力・会話', done: life.experienced('story.jh.admissions.ask-mother') },
+      { id: 'friend', label: '公園のハル：体力・会話', done: life.experienced('story.jh.admissions.ask-friend') },
+    ];
+  }
+
   /** 新しく始めたとき・「さいしょから」の位置。 */
   get startPoint(): Readonly<SpawnPoint> { return STORY_BEDROOM; }
   get canRide(): boolean { return bikeOwned(this.state); }
@@ -215,7 +250,7 @@ export class StoryDirector implements MapEventSink {
         const step = this.currentStep;
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう` : '自由に過ごそう（そのうち連絡が来る）';
         const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
-        return { title: stageTitle, detail: hint || detail };
+        return { title: stageTitle, detail: hint || this.highSchoolInteractionTarget?.hint || detail };
       }
       case 'milestone': return { title: stageTitle, detail: this.milestoneDetail };
       case 'finished': return { title: 'おしまい', detail: '町を自由に歩ける' };
@@ -559,7 +594,10 @@ export class StoryDirector implements MapEventSink {
 }
 
 function experienceHint(id: string): string | undefined {
-  if (id === 'story.jh.admissions.application') return '受信トレイの入試案内を読み、ウェブで高校のコースを確かめよう。';
+  if (id === 'story.jh.admissions.application') return '中学校の担任と進路相談。学校Webで比較し、教卓の対策プリントなどで準備できる。';
+  if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
+  if (id === 'story.jh.admissions.reception') return '隣町高校の教室で受付の先生に受験票を見せよう。';
+  if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '高校の教室の後ろ、左から2列目の空席のマークを調べよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
   if (id === 'story.work.usb') return '会社の会議室で見つけたものを調べよう。';
