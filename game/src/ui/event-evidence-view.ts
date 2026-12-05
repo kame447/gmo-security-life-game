@@ -200,7 +200,8 @@ function renderProfile(choose: (choiceId: string) => void): HTMLElement {
   });
   const controls = element('div', 'evidence-controls');
   controls.append(label, save);
-  form.append(element('h2', '', 'ひよこSNS'), nickLabel, options, settings, details, controls);
+  const account = element('p', '', '友達にアカウント名を直接教えることもできます。');
+  form.append(element('h2', '', 'ひよこSNS'), nickLabel, options, settings, details, account, controls);
   return form;
 }
 

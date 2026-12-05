@@ -225,6 +225,9 @@ async function playTripJourney(page, tap, name) {
 
 async function playProfile(page, tap, name) {
   await visitScene(page, 'story.hs.sns-profile');
+  assert.equal(await page.locator('.evidence-profile-qr').count(), 0);
+  await page.getByText('友達にアカウント名を直接教えることもできます。').waitFor({ state: 'visible' });
+  await screenshot(page, 'profile', name);
   const question = page.getByText('パスワードの再設定の質問：ペットの名前は？');
   assert.equal(await question.isVisible(), false);
   const nickname = page.getByLabel('ニックネーム');

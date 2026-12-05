@@ -61,14 +61,14 @@ export const HS_PHOTO_FOLLOWUP: StoryEventDef = {
 export const HS_SNS_PROFILE: StoryEventDef = {
   id: HS_SNS_PROFILE_ID, title: 'SNSのプロフィール', category: 'security',
   trigger: { eventKey: HS_SNS_PROFILE_ID }, speaker: 'アオイ',
-  intro: ['さっきアカウントのQRコードを読めたよ。プロフィールを作ったら、こっちでも話そうね。'],
+  intro: ['SNSで写真や近況を共有するときは、どんなプロフィールにするか考えよう。私にはアカウント名を直接教えてね。'],
   prompt: 'プロフィールを作ろう',
   choices: [
     { id: 'all', label: '誕生日とペットの名前を全体に公開', result: ['入力欄の内容を全体に公開した。再設定の質問の答えも、誰でも読める状態になった。'],
       score: { judgment: 'risky' }, memory: 'SNSに誕生日やペットの名前まで全部公開した。' },
     { id: 'public-pet', label: 'ペットの名前を全体に公開', result: ['入力欄の内容を全体に公開した。再設定の質問の答えも、誰でも読める状態になった。'],
       score: { judgment: 'risky' }, memory: 'SNSでパスワード再設定に使う情報を全体に公開した。' },
-    { id: 'minimal', label: 'ニックネームを友達に公開', result: ['QRコードを交換していたアオイに、ニックネームだけでも見つけてもらえた。'],
+    { id: 'minimal', label: 'ニックネームを友達に公開', result: ['ニックネームだけのプロフィールにした。友達には、会ったときにアカウント名を伝えられる。'],
       score: { judgment: 'safe' }, memory: 'SNSのプロフィールは最低限にして、友達だけに公開した。' },
     { id: 'friends-extra', label: '追加の項目を友達に公開', result: ['プロフィールを友達に公開した。友達から内容を聞いたり、画面を見せてもらったりする人もいる。'],
       score: { judgment: 'normal' }, memory: 'SNSのプロフィールに追加欄を使い、友達に公開した。' },

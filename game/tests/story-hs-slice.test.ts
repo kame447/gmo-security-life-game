@@ -137,6 +137,16 @@ describe('high school career', () => {
 });
 
 describe('high school photo and history compatibility', () => {
+  it('does not invent an earlier SNS account exchange', () => {
+    const life = new LifeState();
+    const director = start(life);
+    const initial = director.begin('story.hs.sns-profile', SCHOOL);
+    expect(initial?.lines.join('')).toContain('アカウント名を直接教えてね');
+    const outcome = director.choose('minimal');
+    expect(outcome?.lines.join('')).toContain('アカウント名を伝えられる');
+    expect(life.chose('story.hs.sns-profile', 'minimal')).toBe(true);
+    expect((outcome?.choice as StoryChoiceDef).score?.judgment).toBe('safe');
+  });
   it.each([
     { past: 'reuse', intro: '通販で使っていたパスワード', choiceId: 'change', result: '同じものを使ったサービスも' },
     { past: 'unique', intro: '専用のパスワードを作って保存した', choiceId: 'change-affected', result: '別のパスワードを使っていたサービスはそのままにした' },
