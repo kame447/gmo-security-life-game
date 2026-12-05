@@ -317,9 +317,16 @@ async function phishing({ page, by, click, press, finishDialogue, openApp, searc
 
 async function computer({ page, by, click, interact, finishDialogue, shot }) {
   await interact(campus, 'univ.shared-pc.terminal');
+  await click('button:text-is("ブラウザを閉じる（まだ席を譲らない）")');
+  assert.equal(await by('button:text-is("メールのメニュー")').count(), 0);
+  await click('button:text-is("ブラウザをもう一度開く")');
+  assert.match(await by('#life-choice [role="status"]').textContent(), /メールとSNSにログイン中/);
   await click('button:text-is("メールのメニュー")');
   await click('button:text-is("メールからログアウト")');
   assert.match(await by('#life-choice [role="status"]').textContent(), /SNSにログイン中/);
+  await click('button:text-is("ブラウザを閉じる（まだ席を譲らない）")');
+  await click('button:text-is("ブラウザをもう一度開く")');
+  assert.equal(await by('#life-choice [role="status"]').textContent(), '共用PC：SNSにログイン中');
   await click('button:text-is("SNSのメニュー")');
   await shot('shared-pc', 'logout');
   await click('button:text-is("SNSからログアウト")');

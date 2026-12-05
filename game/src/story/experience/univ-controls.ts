@@ -52,8 +52,21 @@ function renderSharedComputer(container: HTMLElement, choose: (choiceId: string)
     logout.focus();
   }
 
-  for (const tab of toggles) tab.setAttribute('aria-pressed', 'false');
-  container.replaceChildren(status, ...toggles, menu, close);
+  // Closing the window is not a service logout. Keep the session state when reopening.
+  const closeWindow = action('ブラウザを閉じる（まだ席を譲らない）', () => {
+    const reopen = action('ブラウザをもう一度開く', () => {
+      showBrowser();
+      toggles[0].focus();
+    });
+    container.replaceChildren(createText('p', 'デスクトップ：ブラウザは閉じています。'), reopen, close);
+    reopen.focus();
+  });
+  function showBrowser(): void {
+    menu.replaceChildren();
+    for (const tab of toggles) tab.setAttribute('aria-pressed', 'false');
+    container.replaceChildren(status, ...toggles, menu, closeWindow, close);
+  }
+  showBrowser();
 }
 
 export const UNIV_CAFE_NETWORK = 'Komorebi-Guest';
