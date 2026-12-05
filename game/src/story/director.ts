@@ -18,7 +18,7 @@ import type { PlayerAssets } from '../state/assets';
 import {
   STORY_ADVANCE_EVENT, STORY_ADVANCE_GO, STORY_BED_KEY, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS,
   STORY_HOME_EXIT_PORTAL, STORY_HOME_FACILITY, STORY_MOTHER_KEY, STORY_MOTHER_NAME, STORY_SELF_NAME, STORY_STAGES, STORY_PLACES,
-  type StoryCondition, type StoryErrand, type StoryNotice, type StoryStage, type StoryStep,
+  STORY_PLACE_ACCESS, type StoryCondition, type StoryErrand, type StoryNotice, type StoryStage, type StoryStep,
 } from './config';
 import { STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION } from './events';
 import { evaluateLife, resultLines, type LifeEvaluation, type StoryChoiceDef } from './score';
@@ -195,7 +195,21 @@ export class StoryDirector implements MapEventSink {
 
   canUsePortal(portal: Readonly<PortalDef>): boolean {
     if (portal.id === 'neighbor-home-enter') return this.livesInNeighbor;
-    return !(this.state.phase === 'meet-mother' && portal.id === STORY_HOME_EXIT_PORTAL);
+    return !(this.state.phase === 'meet-mother' && portal.id === STORY_HOME_EXIT_PORTAL) && !this.placeClosedLine(portal.id);
+  }
+
+  /** Keep the main campus access rules, including the early employment route. */
+  private placeClosedLine(portalId: string): string | undefined {
+    const access = STORY_PLACE_ACCESS.find(item => item.portalId === portalId);
+    if (!access) return;
+    const s = this.state;
+    // The post-school employment route uses the university save stage ID but starts at the office.
+    if (portalId === 'office-enter' && this.experiences && this.stage.id === 'university' &&
+        (s.phase === 'stage' || s.phase === 'milestone') && highSchoolRoute(this.lifeEvents.state) === 'employment') return;
+    if ((s.phase === 'stage' || s.phase === 'milestone') && access.stageIds.includes(this.stage.id)) return;
+    const index = s.phase === 'finished' ? STORY_STAGES.length : s.phase === 'stage' || s.phase === 'milestone' ? s.stageIndex : -1;
+    const allowed = STORY_STAGES.flatMap((stage, i) => access.stageIds.includes(stage.id) ? [i] : []);
+    return index > Math.max(...allowed) ? access.after ?? access.before : access.before;
   }
 
   save(): StorySave { return structuredClone(this.state); }
@@ -229,6 +243,10 @@ export class StoryDirector implements MapEventSink {
     }
     if (e.type === 'portal-blocked' && e.portalId === 'neighbor-home-enter') {
       return { speaker: STORY_SELF_NAME, lines: ['まだこの部屋には住んでいない。'] };
+    }
+    if (e.type === 'portal-blocked') {
+      const line = this.placeClosedLine(e.portalId);
+      if (line) return { speaker: STORY_SELF_NAME, lines: [line] };
     }
     if (e.type !== 'interact') return;
     const graduationAtSchool = this.stage.id === 'junior-high' && e.eventKey === 'school.high.teacher' &&

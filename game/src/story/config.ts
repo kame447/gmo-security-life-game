@@ -104,6 +104,29 @@ export const STORY_PLACES = {
   neighborStation: { name: '隣町の駅', areaIds: ['station-neighbor-interior'], facilityId: 'station-neighbor' },
 } as const satisfies Record<string, StoryPlace>;
 
+/** 時期を限って入れる場所。入口の出入口 id と、入れるステージ。屋内から外へ出る出口は止めない。 */
+export interface StoryPlaceAccess {
+  portalId: string;
+  stageIds: readonly string[];
+  /** 入れる時期より前に入ろうとしたときの一言。 */
+  before: string;
+  /** 入れる時期を過ぎてから入ろうとしたときの一言。省くと before を使う。 */
+  after?: string;
+}
+
+/**
+ * 高校生が会社に入れるなどの不自然さを避ける（Issue #86）。高校は入試のある中学生のときから入れる。
+ * 文言は仮。ストーリーを使わない確認用の画面では止めない。
+ */
+export const STORY_PLACE_ACCESS: readonly StoryPlaceAccess[] = [
+  { portalId: 'high-school-enter', stageIds: ['junior-high', 'high-school'],
+    before: '隣町の高校だ。今はまだ入る用事がない。', after: '卒業した高校だ。今は入る用事がない。' },
+  { portalId: 'university-enter', stageIds: ['university'],
+    before: '大学の入口だ。学生証がないと入れない。', after: '卒業した大学だ。今は入る用事がない。' },
+  { portalId: 'office-enter', stageIds: ['work', 'later'],
+    before: '会社の入口だ。社員証がないと入れない。', after: '長く勤めた会社だ。今は入る用事がない。' },
+];
+
 /** 受信トレイに届ける知らせ（docs/features/phone.md のメール）。アドレスは架空の .example に限る。 */
 export interface StoryNotice {
   from: string;
