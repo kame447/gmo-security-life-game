@@ -1,4 +1,6 @@
 import type { PendingLifeChoice } from '../events/director';
+import { HS_TRIP_ID } from '../story/experience/hs-daily';
+import { renderHighSchoolTrip } from '../story/experience/hs-trip-controls';
 import { HS_FESTIVAL_PHOTO_ID, HS_SNS_PROFILE_ID, HS_TRIP_PHOTO_ID } from '../story/experience/hs-photo';
 import { FESTIVAL_PHOTO_REGIONS, festivalPhotoChoice, profileChoice, type EvidenceScene, type FestivalPhotoRegion } from './event-evidence';
 import './event-evidence.css';
@@ -229,6 +231,7 @@ export function renderEventEvidenceChoice(container: HTMLElement, pending: Pendi
   const { id } = pending.event;
   if (id === HS_FESTIVAL_PHOTO_ID) container.replaceChildren(renderFestivalPhoto(choose));
   else if (id === HS_SNS_PROFILE_ID) container.replaceChildren(renderProfile(choose));
+  else if (id === HS_TRIP_ID) container.replaceChildren(renderHighSchoolTrip(pending, choose));
   else if (id === HS_TRIP_PHOTO_ID) container.replaceChildren(renderTripInPerson(pending, choose));
   else return false;
   return true;

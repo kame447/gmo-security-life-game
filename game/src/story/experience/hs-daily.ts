@@ -49,10 +49,10 @@ export const HS_DAILY_EVENTS = [
     intro: ['おはよう。みんな駅に着いたよ。自由時間の行き先、地図で見ておこうか。'],
     prompt: '自由時間の計画はどうする？',
     choices: [
-      { id: 'plan', label: '地図と時刻表を見て、順番を考える', result: ['駅へ戻る道を最初に押さえた。ハルが地図におやつ休憩の印を付けた。'],
+      { id: 'plan', label: '地図と時刻表を見て、順番を考える', result: ['駅までの道を先に確認できて助かったよ。おやつ休憩もできたね！', '昨日は旅館で写真を撮らせてくれてありがとう。', 'これで修学旅行も終わりだね。また学校で会おう。'],
         effects: [ability('living', 'ハルと旅行の順路を考えた'), together(HS_HARU, 'hs.trip.with-haru', '修学旅行でハルと地図を見た')], score: { growth: 1, ties: 1 },
         memory: '修学旅行で班の計画を立て、みんなを案内した。' },
-      { id: 'follow', label: '班のみんなに寄りたい所を聞く', result: ['ハルの行きたかった店で、お菓子をみんなで少しずつ分けた。'],
+      { id: 'follow', label: '班のみんなに寄りたい所を聞く', result: ['みんなが行きたい所を回れてよかった。お菓子もおいしかったね！', '昨日は旅館で写真を撮らせてくれてありがとう。', 'これで修学旅行も終わりだね。また学校で会おう。'],
         effects: [ability('communication', '班の希望をまとめた'), together(HS_HARU, 'hs.trip.with-haru', '修学旅行でハルと自由時間を過ごした')], score: { ties: 1 } },
     ],
   }),

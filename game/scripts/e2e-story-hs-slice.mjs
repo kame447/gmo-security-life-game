@@ -195,6 +195,34 @@ async function playTripChat(page, tap, name, choice) {
   console.log(`PASS ${name}: in-game Haru chat, photo inspection, ${choice} and reply (${Math.round((performance.now() - started) / 100) / 10}s)`);
 }
 
+async function playTripJourney(page, tap, name) {
+  await visitScene(page, 'story.hs.trip');
+  const panel = page.locator('.evidence-trip-plan');
+  const before = await page.evaluate(() => window.__hs.choices.length);
+  assert.equal(await panel.locator('.evidence-trip-route').count(), 2);
+  assert.match(await panel.innerText(), /歴史資料館.*商店街/s);
+  await screenshot(page, 'trip', name + '-plan');
+  const route = name === 'phone' ? 'follow' : 'plan';
+  await tap(panel.locator('[data-choice-id="' + route + '"]'));
+  await panel.locator('canvas').waitFor({ state: 'visible' });
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), before);
+  await screenshot(page, 'trip', name + '-train');
+  await page.waitForFunction(() => document.querySelector('.evidence-trip-plan')?.getAttribute('data-trip-scene') === '1');
+  await screenshot(page, 'trip', name + '-day');
+  if (name === 'phone') {
+    await tap(panel.getByRole('button', { name: '旅行の場面をスキップ' }));
+  } else {
+    await page.waitForFunction(() => document.querySelector('.evidence-trip-plan')?.getAttribute('data-trip-scene') === '2');
+    await screenshot(page, 'trip', name + '-inn');
+  }
+  await page.waitForFunction(() => window.__hs.choices.at(-1)?.[0] === 'story.hs.trip', null, { timeout: 12000 });
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices.at(-1)), ['story.hs.trip', route]);
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), before + 1);
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), before + 1);
+  console.log('PASS ' + name + ': trip plan, ' + (name === 'phone' ? 'skip' : 'complete') + ', one commit');
+}
+
 async function playProfile(page, tap, name) {
   await visitScene(page, 'story.hs.sns-profile');
   const question = page.getByText('パスワードの再設定の質問：ペットの名前は？');
@@ -240,6 +268,7 @@ try {
       const tap = locator => mobile ? locator.tap() : locator.click();
       await playCareer(page, tap, name);
       await playPhoto(page, tap, name);
+      await playTripJourney(page, tap, name);
       await playTripChat(page, tap, name, mobile ? 'leave' : 'ask');
       await playProfile(page, tap, name);
     } finally {

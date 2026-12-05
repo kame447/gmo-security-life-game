@@ -50,3 +50,16 @@
 .evidence-career-details .life-choice-option { display: grid; gap: 3px; padding: 8px; border: 1px solid #a59776; }
 .evidence-career-details .life-choice-option > span:not(.life-check-details) { color: #f1e6cd; font-size: 13px; }
 .evidence-career .life-choice-option[data-choice-id="prepare-later"] { padding: 8px; min-height: 44px; }
+
+.evidence-trip-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.evidence-trip-route { min-width: 0; padding: 8px; border: 1px solid #b9c0ca; background: #fff; }
+.evidence-trip-route h3 { margin: 0; font-size: 14px; }
+.evidence-trip-route ol { margin: 8px 0; padding-left: 1.25em; }
+.evidence-trip-route button { font-weight: 600; background: #26534b; color: #fff; text-align: center; }
+.evidence-trip-scene { display: block; width: 100%; height: auto; max-height: 36dvh; object-fit: contain; background: #49536b; image-rendering: pixelated; }
+.evidence-trip-caption { min-height: 3em; }
+@media (max-width: 380px) {
+  .evidence-trip-route { padding: 5px; }
+  .evidence-trip-route h3 { font-size: 13px; }
+  .evidence-trip-route ol { padding-left: 1em; }
+}
