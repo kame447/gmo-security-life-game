@@ -45,10 +45,12 @@ if (univMode) {
     father: UNIV_DAILY.living,
     pc: UNIV_SECURITY.sharedPc,
     cafe: UNIV_DAILY.cafeOrder,
+    ticket: UNIV_SECURITY.captcha,
   };
   const position = { stageId: 'university', stepId: positions[univMode] };
   const stage = univStage(STORY_STAGES.find(item => item.id === position.stageId), univRoute);
   const followUps = {
+    [UNIV_SECURITY.captcha]: stage.steps.find(step => step.eventId === UNIV_SECURITY.pcInfected),
     [UNIV_SECURITY.sharedPc]: stage.steps.find(step => step.eventId === UNIV_SECURITY.sharedPcAftermath),
     [UNIV_SECURITY.phishing]: stage.steps.find(step => step.eventId === UNIV_SECURITY.cardFraud),
   };
@@ -93,7 +95,8 @@ if (univMode) {
     } else if (outcome.event.id === position.stepId) moveNext(undefined);
   }
   function tick() {
-    if (!Object.values(followUps).some(step => step.eventId === position.stepId) ||
+    if (!(univMode === 'ticket' && position.stepId === UNIV_SECURITY.captcha) && !Object.values(followUps).some(step => step.eventId === position.stepId)) return;
+    if (
         game.dialog || game.phone.isOpen || lifeEvents.pending) return;
     const dialogue = lifeEvents.begin(position.stepId, { areaId: game.player.areaId });
     if (dialogue) game.say(dialogue.speaker ?? '', dialogue.lines);
@@ -385,8 +388,33 @@ async function cafeShift({ page, click, by, interact, finishDialogue, choose, sh
   assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.free-wifi', 'mobile')), true);
 }
 
+async function ticketPurchase({ page, by, click, finishDialogue }, risky) {
+  await by('#dialog').waitFor({ state: 'visible' });
+  await finishDialogue();
+  await click('button:text-is("空席案内を開く")');
+  await click('button:text-is("販売元を確かめる")');
+  assert.equal(await page.evaluate(() => window.__univFixture.state.experienced('story.univ.captcha')), false);
+  if (risky) {
+    await click('button:text-is("空席案内へ戻る")');
+    await click('button:text-is("購入前の確認に進む")');
+    await click('button:text-is("ゲーム内で確認手順を進める")');
+    await finishDialogue();
+    await by('[data-choice-id="ask"]').waitFor();
+    await click('[data-choice-id="ask"]');
+    await finishDialogue();
+    assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.pc-infected', 'ask')), true);
+  } else {
+    await click('button:text-is("公式の販売窓口を開く")');
+    await click('button:text-is("この窓口で購入へ進む")');
+    await finishDialogue();
+  }
+  assert.equal(await page.evaluate(choice => window.__univFixture.state.chose('story.univ.captcha', choice), risky ? 'follow' : 'close'), true);
+}
+
 async function runBasePlaytest() {
   for (const device of Object.keys(sizes)) {
+    await withPlaytest('ticket', device, play => ticketPurchase(play, false));
+    await withPlaytest('ticket', device, play => ticketPurchase(play, true));
     await withPlaytest('career', device, career);
     await withPlaytest('phishing', device, phishing);
     await withPlaytest('living', device, async ({ by, interact, shot, choose }) => {

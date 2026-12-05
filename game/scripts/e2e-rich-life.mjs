@@ -117,6 +117,11 @@ async function play(page, touch, gender) {
           await select(button(`${service}のメニュー`)); await select(button(`${service}からログアウト`));
         }
         await select(button('ブラウザを閉じて席を譲る'));
+      } else if (normal.eventId === 'story.univ.captcha') {
+        await select(button('空席案内を開く'));
+        await select(button('販売元を確かめる'));
+        await select(button('公式の販売窓口を開く'));
+        await select(button('この窓口で購入へ進む'));
       } else if (normal.eventId === 'story.univ.free-wifi') {
         await select(button('Wi-Fiを切り、いつもの銀行アプリを開く'));
       } else if (normal.eventId === 'story.hs.photo') {
