@@ -1,0 +1,35 @@
+.park-project { display: grid; gap: 8px; padding: 4px; font-size: 14px; }
+.park-project p { margin: 0; line-height: 1.5; }
+.park-project button {
+  font: inherit; line-height: 1.3; min-height: 40px; padding: 6px;
+  border: 1px solid #c8c3aa; border-radius: 5px; color: #fff;
+  background: #39444b; cursor: pointer;
+}
+.park-project button[aria-pressed="true"] { border-color: #ffe08a; background: #515342; color: #ffe08a; }
+.park-project button:focus-visible { outline: 2px solid #ffe08a; outline-offset: 1px; }
+.park-project button:disabled { opacity: .5; cursor: default; }
+.park-project-tabs, .park-project-footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.park-project-footer [data-choice-id="later"] { grid-column: 1 / -1; }
+.park-project-map {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  padding: 10px; border-radius: 6px; background: repeating-linear-gradient(0deg, #456d52 0 24px, #4d7659 24px 48px);
+}
+.park-project-map [data-park-item="川沿いの道"] { background: #315f78; }
+.park-project-map [data-park-item="川沿いの道"][aria-pressed="true"] { background: #416975; }
+.park-project-activities { display: grid; gap: 5px; }
+.park-project-preview { min-height: 28px; padding: 6px; border: 1px solid #a9aeaa; border-radius: 4px; overflow-wrap: anywhere; }
+
+.park-followup-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.park-followup-card { display: grid; align-content: start; gap: 6px; border: 1px solid #a9aeaa; border-radius: 6px; padding: 8px; }
+.park-followup-card h3 { font-size: 14px; margin: 0; color: #ffe08a; }
+.park-followup-steps { display: grid; gap: 5px; }
+.park-followup-steps button { position: relative; background: #456057; }
+.park-followup-steps button + button::before { content: "↓"; position: absolute; left: 50%; top: -10px; transform: translateX(-50%); color: #ffe08a; pointer-events: none; }
+.park-followup-detail { min-height: 4.5em; overflow-wrap: anywhere; }
+.park-followup-card > button { background: #515342; }
+@media (max-width: 520px) {
+  .park-followup-comparison { grid-template-columns: 1fr; }
+  .park-followup-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .park-followup-steps button + button::before { content: "→"; left: -5px; top: 50%; transform: translateY(-50%); }
+  .park-followup-detail { min-height: 3em; }
+}

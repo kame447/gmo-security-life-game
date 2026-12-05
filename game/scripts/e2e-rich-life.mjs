@@ -112,7 +112,15 @@ async function play(page, touch, gender) {
       console.log(`${touch ? 'mobile' : 'desktop'}: entered ${normal.stage}`);
     }
     if (normal.eventId && await choices.isVisible()) {
-      if (normal.eventId === 'story.univ.shared-pc') {
+      if (normal.eventId === 'story.optional.jh.park-project') {
+        // Exercise both actual plans. The generic first-enabled-button fallback
+        // would otherwise select the deferral indefinitely.
+        const route = touch ? 'organize' : 'map';
+        await select(choices.locator(`[data-park-route="${route}"]`));
+        const items = route === 'map' ? ['川沿いの道', 'ベンチ'] : ['お絵描き', '鬼ごっこ', 'ひと休み'];
+        for (const item of items) await select(choices.locator(`[data-park-item="${item}"]`));
+        await select(choices.locator(`[data-choice-id="${route}"]`));
+      } else if (normal.eventId === 'story.univ.shared-pc') {
         for (const service of ['メール', 'SNS']) {
           await select(button(`${service}のメニュー`)); await select(button(`${service}からログアウト`));
         }
@@ -163,6 +171,17 @@ async function play(page, touch, gender) {
   assert.deepEqual([...stages], ['junior-high', 'high-school', 'university', 'work', 'later']);
   await page.locator('#story-result').waitFor({ state: 'visible' });
   assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).life.profile.gender, saveKey), gender);
+  const parkHistory = await page.evaluate(key => {
+    const { story } = JSON.parse(localStorage.getItem(key));
+    return {
+      project: story.choices['story.optional.jh.park-project'],
+      map: story.choices['story.optional.hs.park-map'],
+      guide: story.choices['story.optional.hs.park-guide'],
+    };
+  }, saveKey);
+  assert.equal(parkHistory.project, touch ? 'organize' : 'map');
+  assert.ok(touch ? parkHistory.guide && !parkHistory.map : parkHistory.map && !parkHistory.guide,
+    'Expected only the corresponding high-school park follow-up: ' + JSON.stringify(parkHistory));
 }
 
 async function resumeLegacy(page) {
