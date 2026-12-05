@@ -135,6 +135,28 @@ describe('post-school experience', () => {
     expect(nextUnivCareerEvent(life)).toBeUndefined();
   });
 
+  it('lets employed players stay at their current job even after preparing a second application', () => {
+    const seed = Array.from({ length: 100 }, (_, i) => i).find(i => deterministicPercent(i, UNIV_CAREER.check) >= 45)!;
+    const life = new LifeState({ rollSeed: seed });
+    life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: true }]);
+    life.record(UNIV_CAREER.briefing, null);
+    const director = new LifeEventDirector(storyExperienceEvents(life), life);
+    const first = select(director, UNIV_CAREER.apply, 'apply-local').check;
+    expect(first?.succeeded).toBe(false);
+    select(director, UNIV_CAREER.review, 'retry');
+    expect(nextUnivCareerEvent(life)).toBe(UNIV_CAREER.retry);
+    const restoredLife = LifeState.from(life.toJSON());
+    const restored = new LifeEventDirector(storyExperienceEvents(restoredLife), restoredLife);
+    expect(select(restored, UNIV_CAREER.retry, 'stay').check).toBeUndefined();
+    expect(restoredLife.checkResult(UNIV_CAREER.check, 1)).toEqual(first);
+    expect(restoredLife.checkResult(UNIV_CAREER.check, 2)).toBeUndefined();
+    expect(restoredLife.chose(UNIV_CAREER.retry, 'stay')).toBe(true);
+    expect(nextUnivCareerEvent(restoredLife)).toBeUndefined();
+    for (const route of ['university', 'vocational'] as const) {
+      expect(activeUnivExperienceEvent(UNIV_CAREER.retry, route)?.choices?.some(choice => choice.id === 'stay')).toBe(false);
+    }
+  });
+
   it('keeps an immediate regional route available without a second draw', () => {
     const seed = Array.from({ length: 100 }, (_, i) => i).find(i => deterministicPercent(i, UNIV_CAREER.check) >= 45)!;
     const life = new LifeState({ rollSeed: seed });

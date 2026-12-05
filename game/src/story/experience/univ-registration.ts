@@ -8,7 +8,7 @@ import type { ExperienceScene } from './scene';
 import {
   hasComparedEmployers, UNIV_APPLICATION_KEY, UNIV_CAREER, UNIV_CAREER_CONSULTATION, UNIV_CAREER_MAIL, UNIV_CAREER_NOTES,
   UNIV_CAREER_REHEARSAL, UNIV_CAREER_RETRY, UNIV_CAREER_VENUE, UNIV_CAREER_WEB_VISITS, UNIV_COMPARISON_EFFECT,
-  UNIV_JOB_NOTES_KEY, univCareerAlternative, univCareerBriefing, univCareerReview, univJobApplication, type PostSchoolRoute,
+  UNIV_JOB_NOTES_KEY, univCareerAlternative, univCareerBriefing, univCareerReview, univCareerRetry, univJobApplication, type PostSchoolRoute,
 } from './univ-career';
 import { UNIV_CAFE_WEB_PAGES } from './univ-controls';
 import {
@@ -79,6 +79,7 @@ const routeEvents = (route: PostSchoolRoute): StoryEventDef[] => [
   univCareerBriefing(route).event,
   univJobApplication(route).event,
   univCareerReview(route).event,
+  univCareerRetry(route).event,
   univCareerAlternative(route).event,
 ];
 
@@ -204,7 +205,7 @@ export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
 export const UNIV_EXPERIENCE: ExperienceRegistration = {
   events: [
     ...registeredRouteEvents(), UNIV_CAFE_ORDER.event,
-    UNIV_CAREER_NOTES.event, UNIV_CAREER_CONSULTATION.event, UNIV_CAREER_REHEARSAL.event, UNIV_CAREER_RETRY.event,
+    UNIV_CAREER_NOTES.event, UNIV_CAREER_CONSULTATION.event, UNIV_CAREER_REHEARSAL.event,
     UNIV_CARD_PHISHING.event, UNIV_CARD_FRAUD, UNIV_SHARED_PC_AFTERMATH, UNIV_PC_INFECTED, UNIV_WIFI,
   ],
   steps: Object.values(univRequired),

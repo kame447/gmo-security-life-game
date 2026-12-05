@@ -456,6 +456,23 @@ async function runBasePlaytest() {
       [1, false, 'apply-local'], [2, false, 'apply-service'],
     ]);
   }, { seed: '8' });
+  for (const device of Object.keys(sizes)) {
+    await withPlaytest('career', device, async ({ page, by, interact, choose, shot }) => {
+      await interact(campus, 'univ.career.senior');
+      await interact(campus, 'univ.career.application');
+      await choose('apply-local');
+      await interact(campus, 'univ.career.senior');
+      await choose('retry');
+      await interact(campus, 'univ.career.senior');
+      assert.equal(await by('[data-choice-id="stay"]').count(), 1);
+      await shot('career-retry-after', 'options');
+      await choose('stay');
+      assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.job-hunt.retry', 'stay')), true);
+      assert.equal(await page.evaluate(() => window.__univFixture.state.checkResult('univ.job-hunt.offer', 2)), undefined);
+      assert.notEqual(await page.evaluate(() => window.__univFixture.position.stepId), 'story.univ.job-hunt.alternative');
+      await shot('career-retry-after', 'completed');
+    }, { route: 'employment', seed: '8' });
+  }
   await withPlaytest('career', 'phone', async ({ page, interact, choose }) => {
     await interact(campus, 'univ.career.senior');
     await interact(campus, 'univ.career.application');

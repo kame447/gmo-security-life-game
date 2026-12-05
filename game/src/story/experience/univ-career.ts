@@ -245,6 +245,19 @@ export const UNIV_CAREER_RETRY: ExperienceScene = {
   }),
 };
 
+export function univCareerRetry(route: PostSchoolRoute): ExperienceScene {
+  if (route !== 'employment') return UNIV_CAREER_RETRY;
+  const { event: base } = UNIV_CAREER_RETRY;
+  return {
+    ...UNIV_CAREER_RETRY,
+    event: {
+      ...base,
+      intro: ['次の募集回が始まったよ。前にまとめ直した話で申し込める。今の職場を続けることも、合同募集に進むこともできるよ。'],
+      choices: [...base.choices ?? [], stay],
+    },
+  };
+}
+
 export function univCareerAlternative(route: PostSchoolRoute): ExperienceScene {
   return {
     trigger: senior,
