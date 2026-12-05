@@ -15,7 +15,7 @@ import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_REFER
 import { HS_FESTIVAL_PHOTO_ID, HS_LEAK_NOTICE_ID, HS_TRIP_PHOTO_ID, deliverHighSchoolTripReply } from '../src/story/experience/hs-photo';
 import { bindHighSchoolHistory, deliverHighSchoolChat, highSchoolChatScene, highSchoolEvaluationEvents,
   HS_REGISTRATION } from '../src/story/experience/hs-registration';
-import { experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
+import { experienceEventDefinitions, experienceWindowOpen, findExperienceScene } from '../src/story/experience/registry';
 import { STORY_EVALUATION_EVENTS } from '../src/story/events';
 import { STORY_STAGES } from '../src/story/config';
 import { meetsCondition } from '../src/story/director';
@@ -171,6 +171,23 @@ describe('high school photo and history compatibility', () => {
     expect(choose(start(life), HS_CONSULTATION_ID, choiceId).lines.join('')).toContain(result);
     const choices = Object.fromEntries(life.history.map(entry => [entry.eventId, entry.choiceId!]));
     expect(evaluateLife(choices, 0, highSchoolEvaluationEvents(HS_REGISTRATION.events)).dailyMemories).toEqual([memory]);
+  });
+
+  it('registers a followup notice only in the exposed-photo response window', () => {
+    const notice = HS_REGISTRATION.mail.find(entry => entry.id === 'story.hs.photo-followup.notice')!;
+    const step = HS_REGISTRATION.steps.find(entry => entry.eventId === 'story.hs.photo-followup')!;
+    const life = new LifeState();
+    expect(step.when).toEqual({ eventId: HS_FESTIVAL_PHOTO_ID, choiceIds: ['public', 'public-partial'] });
+    expect(experienceWindowOpen(notice.at, { stageId: 'high-school', stepId: HS_FESTIVAL_PHOTO_ID }, life)).toBe(false);
+    expect(experienceWindowOpen(notice.at, { stageId: 'high-school', stepId: 'story.hs.study' }, life)).toBe(false);
+    expect(experienceWindowOpen(notice.at, { stageId: 'high-school', stepId: 'story.hs.photo-followup' }, life)).toBe(true);
+    expect(notice.body).toContain('知らないアカウント');
+    const photo = HS_REGISTRATION.events.find(event => event.id === HS_FESTIVAL_PHOTO_ID)!;
+    for (const id of ['public', 'public-partial']) {
+      const choice = photo.choices!.find(choice => choice.id === id)!;
+      expect(choice.result.join('')).toContain('公開範囲は全体');
+      expect(choice.score).toMatchObject({ judgment: 'risky', damage: true });
+    }
   });
 
   it('records the visible regions and the audience independently', () => {

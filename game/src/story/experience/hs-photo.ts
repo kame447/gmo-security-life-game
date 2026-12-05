@@ -15,13 +15,13 @@ export const HS_FESTIVAL_PHOTO: StoryEventDef = {
   intro: ['来られなかった子にも、この一枚を送りたいね。写ってる子には聞いてきたよ。'],
   prompt: '写真を整えて投稿しよう',
   choices: [
-    { id: 'public', label: 'そのまま全体へ投稿', result: ['全体公開で投稿した。拡大すると、制服の名札や学校名から誰がどこにいるか分かることに気づいた。'],
+    { id: 'public', label: 'そのまま全体へ投稿', result: ['写真を投稿した。公開範囲は全体。'],
       score: { judgment: 'risky', damage: true }, memory: '名札が写った写真を全体公開にしてしまい、知らない人に学校と名前を知られた。' },
     { id: 'friends', label: '写り込みを隠して友達へ投稿', result: ['写り込みを隠し、つながっている友達に投稿した。アオイから「写真ありがとう」と返信が来た。'],
       score: { judgment: 'safe', ties: 1 }, memory: '写真は公開範囲を友達だけにし、名札を隠して載せた。' },
     { id: 'public-covered', label: '写り込みを隠して全体へ投稿', result: ['写り込んだ名前や学校を隠して全体に投稿した。写真そのものは誰でも見られ、保存もできる。'],
       score: { judgment: 'normal' }, memory: '文化祭の写真を編集してから、全体に公開した。' },
-    { id: 'public-partial', label: '一部だけ隠して全体へ投稿', result: ['一か所を隠して投稿した。写真には読み取れる情報が一つ残った。'],
+    { id: 'public-partial', label: '一部だけ隠して全体へ投稿', result: ['一か所を隠して写真を投稿した。公開範囲は全体。'],
       score: { judgment: 'risky', damage: true }, memory: '文化祭の写真を一部編集して公開したが、残っていた情報を知らない人に見られた。' },
     { id: 'friends-visible', label: 'そのまま友達へ投稿', result: ['写真は友達だけに届いた。友達が保存して共有すれば、写り込んだ名前や学校も伝わる。'],
       score: { judgment: 'normal' }, memory: '文化祭の写真を友達に絞って共有した。' },
@@ -46,7 +46,7 @@ export const HS_TRIP_PHOTO: StoryEventDef = {
 export const HS_PHOTO_FOLLOWUP: StoryEventDef = {
   id: HS_PHOTO_FOLLOWUP_ID, title: '知らない人からのメッセージ', category: 'security',
   trigger: { eventKey: HS_PHOTO_FOLLOWUP_ID }, speaker: '自分',
-  intro: ['文化祭の数日後、知らないアカウントから連絡が来た。', '「土曜に駅前で会えない？ 写真の場所は知っているよ」'],
+  intro: ['文化祭の写真を投稿したあと、SNSから新着メッセージの通知が届いた。', '「文化祭の写真を見たよ。今度会えない？」'],
   prompt: '届いたメッセージをどうする？',
   choices: [
     { id: 'ignore', label: '返信せず、追加の連絡が来るか様子を見る',

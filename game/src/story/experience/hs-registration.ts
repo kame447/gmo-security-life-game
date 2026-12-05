@@ -78,6 +78,10 @@ export const HS_REGISTRATION = {
   ],
   webPages: [HS_LEAK_WEB_PAGE],
   mail: [
+    { id: 'story.hs.photo-followup.notice', from: 'ひよこSNS', fromAddress: 'notice@hiyoko.example',
+      subject: '新しいメッセージが届きました',
+      body: '知らないアカウントからのメッセージ：文化祭の写真を見たよ。今度会えない？\n\n心当たりのない連絡は、返信せずに周りの人に相談することもできます。',
+      at: { stageId: STAGE, stepIds: [HS_PHOTO_FOLLOWUP_ID] } },
     { ...HS_CAREER_MAIL, id: 'story.story.hs.career', at: { stageId: STAGE, stepIds: [HS_STUDY_ID, HS_CAREER_CHECK] } },
     { ...HS_LEAK_MAIL, id: 'story.story.hs.leak-notice', at: { stageId: STAGE, stepIds: [HS_LEAK_NOTICE_ID] } },
     { from: '高校の担任', fromAddress: 'info@school.example', subject: '修学旅行のお知らせ',
