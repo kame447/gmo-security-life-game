@@ -1,4 +1,5 @@
 import type { PhoneModel } from '../phone/model';
+import { fictionalAccountToken } from '../phone/fictional-account-token';
 import type { Audience, StoreAppId } from '../phone/installed-apps';
 
 const names: Record<StoreAppId,string> = {picdays:'PicDays','class-puzzle':'クラスパズル'};
@@ -9,11 +10,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag:K, cls='',text?:string):H
 const button=(label:string, fn:()=>void, cls='social-button')=>{
   const b=el('button',cls,label); b.type='button'; b.addEventListener('click',fn); return b;
 };
-async function gameToken(value:string):Promise<string>{
-  const bytes=new TextEncoder().encode('security-life-game:fictional-account:v1:'+value);
-  const hash=await crypto.subtle.digest('SHA-256',bytes);
-  return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
+const gameToken = fictionalAccountToken;
 function passwordField(label:string, key:string){
   const wrapper=el('label','settings-field',label), input=el('input','game-password');
   input.type='password'; input.autocomplete='off'; input.spellcheck=false; input.maxLength=64; input.dataset.passwordField=key;
