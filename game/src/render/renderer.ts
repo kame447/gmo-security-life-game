@@ -78,7 +78,7 @@ export class Renderer {
     this.resize(canvas.clientWidth || 640, canvas.clientHeight || 480, 1);
   }
 
-  resize(cssW: number, cssH: number, dpr: number): void {
+  resize(cssW: number, cssH: number, dpr: number, tilesAcross = 26): void {
     const w = Math.max(1, Math.round(cssW));
     const h = Math.max(1, Math.round(cssH));
     const density = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
@@ -88,8 +88,8 @@ export class Renderer {
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${h}px`;
     this.canvas.style.imageRendering = 'pixelated';
-    // Aim for 26 tiles across, keeping the scale an integer in physical pixels.
-    this.zoom = Math.max(1, Math.round(this.canvas.width / (26 * TILE)));
+    // Keep the scale an integer in physical pixels at the requested field of view.
+    this.zoom = Math.max(1, Math.round(this.canvas.width / (tilesAcross * TILE)));
     // Cover the partial logical pixel at the right/bottom without introducing a
     // fractional camera coordinate or rescaling the backing canvas in CSS.
     this.viewW = Math.ceil(this.canvas.width / this.zoom);

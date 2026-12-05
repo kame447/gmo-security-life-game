@@ -145,7 +145,10 @@ window.addEventListener('pagehide', () => { controls.clear(); save(); });
 if (!review.temporary) setInterval(save, 3000);
 
 const playfield = new PlayfieldViewport($<HTMLElement>('#stage'), $<HTMLElement>('.bag-quick-hud'),
-  (width, height, density) => renderer.resize(width, height, density));
+  (width, height, density, tilesAcross, top) => {
+    canvas.style.top = `${top}px`;
+    renderer.resize(width, height, density, tilesAcross);
+  });
 playfield.update(game.area.def.kind === 'indoor');
 
 const loop = startLoop({
