@@ -73,9 +73,7 @@ export const WORK_REGISTRATION = {
     WORK_INVOICE_BRIEFING.event, WORK_INVOICE.event, accountFrozen, invoiceAftermath,
   ],
   steps: [
-    { eventId: WORK_FIRST_DAY.id, trigger: { kind: 'place', place: office },
-      notice: { from: '総務部', fromAddress: 'soumu@company.example', subject: '配属初日のご案内',
-        body: '配属初日は隣町のオフィスにお越しください。先輩が仕事の流れをご案内します。' } },
+    { eventId: WORK_FIRST_DAY.id, trigger: { kind: 'place', place: office } },
     { eventId: WORK_INVOICE.event.id, trigger: { kind: 'place', place: office } },
     { eventId: WORK_JOB_OFFER.event.id, trigger: { kind: 'place', place: cafe } },
     { eventId: accountFrozen.id, trigger: { kind: 'anywhere', afterSeconds: 0 },
@@ -84,6 +82,8 @@ export const WORK_REGISTRATION = {
       when: { eventId: WORK_INVOICE.event.id, choiceIds: ['pay'] } },
   ],
   scenes: [
+    { scene: { event: WORK_FIRST_DAY, trigger: { type: 'interact', areaIds: office.areaIds, eventKey: 'office.mentor' } },
+      mode: 'required', at: at(WORK_FIRST_DAY.id) },
     { scene: WORK_MISTAKE, mode: 'required', at: at(WORK_MISTAKE.event.id) },
     { scene: WORK_USB_PICKUP, mode: 'preparation', at: usb },
     ...([[WORK_USB_SUPPORT, ['report', 'back']], [WORK_USB_PC, ['plug', 'back']]] as const).map(([actor, choiceIds]) => ({
@@ -101,7 +101,9 @@ export const WORK_REGISTRATION = {
     { scene: { event: invoiceAftermath, trigger: { type: 'mail', target: invoiceAftermathMail.id } }, mode: 'required', at: invoiceAftermathMail.at },
   ],
   webPages: WORK_INVOICE_WEB_PAGES,
-  mail: [...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
+  mail: [{ id: 'story.story.work.first-day', from: '総務部', fromAddress: 'soumu@company.example',
+    subject: '配属初日のご案内', body: '配属初日は隣町のオフィスへお越しください。入ったら奥の先輩に声をかけてください。',
+    at: at(WORK_FIRST_DAY.id) }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
   placements: [
     { at: partner, areaId: cafe.areaIds[0], interaction: WORK_PARTNER_ACTOR },
     { at: invoice, areaId: office.areaIds[0], interaction: WORK_INVOICE_ACTOR },

@@ -8,7 +8,7 @@ import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_EVENTS } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
-import { activeWorkExperienceEvent, finishWorkUsbHandoff, WORK_BANK_FRAUD, WORK_USB, WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_SUPPORT,
+import { activeWorkExperienceEvent, finishWorkUsbHandoff, WORK_BANK_FRAUD, WORK_FIRST_DAY, WORK_USB, WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_SUPPORT,
   workUsbHeld } from '../src/story/experience/work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING, markWorkInvoiceEvidence, workInvoiceReviewed } from '../src/story/experience/work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS, workPartnerGreeting } from '../src/story/experience/work-partner';
@@ -214,4 +214,18 @@ it('keeps the preceding required choices on old and in-progress saves', () => {
   expect(parseStorySave(raw)?.stepsDone).not.toContain(WORK_PARTNER.event.id);
   expect(workInteraction(restored, WORK_PARTNER.event.id, 'neighbor-shop-cafe-interior', WORK_PARTNER_ACTOR.eventKey)?.id)
     .toBe(WORK_PARTNER.event.id);
+});
+
+
+it('starts the new assignment only when approaching the office mentor, retaining the original choices and notice ID', () => {
+  const life = new LifeEventDirector(definitions);
+  const id = WORK_FIRST_DAY.id;
+  expect(workInteraction(life, id, 'town-neighbor', 'office.mentor')).toBeNull();
+  expect(workInteraction(life, id, 'office-interior', 'office.colleague')).toBeNull();
+  expect(life.pending).toBeNull();
+  expect(WORK_REGISTRATION.mail.find(mail => mail.id === 'story.story.work.first-day')?.at.stepIds).toEqual([id]);
+  expect(workInteraction(life, id, 'office-interior', 'office.mentor')?.id).toBe(id);
+  expect(life.pending?.event.choices?.map(choice => choice.id)).toEqual(['ask', 'self']);
+  expect(life.choose('ask')?.choice.id).toBe('ask');
+  expect(workInteraction(life, id, 'office-interior', 'office.mentor')).toBeNull();
 });
