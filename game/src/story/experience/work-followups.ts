@@ -94,7 +94,7 @@ export const WORK_USB_SUPPORT = {
 export const WORK_USB = {
   id: WORK_USB_ID, title: '拾ったUSBメモリ', category: 'security', speaker: '職場の先輩',
   trigger: { eventKey: WORK_USB_ID }, when: [{ kind: 'experienced', eventId: usbPickupId }],
-  intro: ['持ち主を確かめるには、どこに持っていこう？'],
+  intro: ['拾ったUSBメモリを持っている。ここで扱うか、持ったまま別の場所へ行くか決めよう。'],
   prompt: '拾ったUSBメモリをどうする？',
   choices: [
     { id: 'plug', label: '自席のPCにつなぎ、持ち主の情報を探す', result: [

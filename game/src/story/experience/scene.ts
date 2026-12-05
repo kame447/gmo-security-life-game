@@ -24,6 +24,8 @@ export interface ExperienceScene<Event extends StoryEventDef = StoryEventDef> {
   event: Event;
   trigger: ExperienceTrigger;
   handoff?: ExperienceHandoff;
+  /** Only actions possible at this particular interaction; the event catalog retains all choices. */
+  choiceIds?: readonly string[];
 }
 
 export function matchesExperienceTrigger(trigger: ExperienceTrigger, signal: ExperienceSignal): boolean {

@@ -86,8 +86,8 @@ export const WORK_REGISTRATION = {
   scenes: [
     { scene: WORK_MISTAKE, mode: 'required', at: at(WORK_MISTAKE.event.id) },
     { scene: WORK_USB_PICKUP, mode: 'preparation', at: usb },
-    ...[WORK_USB_PC, WORK_USB_SUPPORT].map(actor => ({
-      scene: { event: WORK_USB, trigger: { type: 'interact' as const, areaIds: office.areaIds, eventKey: actor.eventKey } },
+    ...([[WORK_USB_SUPPORT, ['report', 'back']], [WORK_USB_PC, ['plug', 'back']]] as const).map(([actor, choiceIds]) => ({
+      scene: { event: WORK_USB, choiceIds, trigger: { type: 'interact' as const, areaIds: office.areaIds, eventKey: actor.eventKey } },
       mode: 'required' as const, at: usb,
     })),
     { scene: WORK_JOB_FATHER, mode: 'preparation', at: job },

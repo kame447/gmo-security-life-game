@@ -71,10 +71,13 @@ export class LifeEventDirector implements MapEventSink {
    * 話しかけずに始めるイベント。呼び出し側が条件と発生回数を確認する。再挑戦の条件はここでも確認する。
    * 選択肢があれば選択待ちにし、導入の台詞を返す。選択待ちの間や未定義の id なら null。
    */
-  begin(eventId: string, origin: { areaId: string; interactionId?: string; speaker?: string }): { speaker?: string; lines: string[] } | null {
+  begin(eventId: string, origin: { areaId: string; interactionId?: string; speaker?: string; choiceIds?: readonly string[] }): { speaker?: string; lines: string[] } | null {
     if (this.current) return null;
-    const event = this.defs.find(def => def.id === eventId);
-    if (!event) return null;
+    const definition = this.defs.find(def => def.id === eventId);
+    if (!definition) return null;
+    const choices = origin.choiceIds && definition.choices?.filter(choice => origin.choiceIds!.includes(choice.id));
+    if (origin.choiceIds && (!choices?.length || origin.choiceIds.some(id => !choices.some(choice => choice.id === id)))) return null;
+    const event = choices ? { ...definition, choices } : definition;
     // Retries are recognized only at their authored opportunity, after its conditions are met.
     if (event.choices?.some(choice => (choice.check?.attempt ?? 1) > 1) && !this.state.meets(event.when)) return null;
     const speaker = origin.speaker ?? event.speaker;

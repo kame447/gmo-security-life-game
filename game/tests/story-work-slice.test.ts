@@ -141,12 +141,19 @@ it.each([
   expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
   expect(use(WORK_USB_OBJECT.eventKey)).toBeNull();
   expect(use(target)?.id).toBe(WORK_USB.id);
+  const opposite = choice === 'plug' ? 'report' : 'plug';
+  expect(life.pending?.event.choices?.map(item => item.id)).toEqual([choice, 'back']);
+  expect(life.choose(opposite)).toBeNull();
+  expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
+  expect(life.state.experienced(WORK_USB.id)).toBe(false);
   const back = life.choose('back')!;
   expect(back.deferred).toBe(true);
   expect(finishWorkUsbHandoff(assets, back)).toBeUndefined();
   expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
   expect(life.state.experienced(WORK_USB.id)).toBe(false);
-  expect(use(target)?.id).toBe(WORK_USB.id);
+  const otherTarget = target === WORK_USB_PC.eventKey ? WORK_USB_SUPPORT.eventKey : WORK_USB_PC.eventKey;
+  expect(use(otherTarget)?.id).toBe(WORK_USB.id);
+  expect(life.pending?.event.choices?.map(item => item.id)).toEqual([opposite, 'back']);
   life.cancel();
   expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
 
