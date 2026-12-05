@@ -471,6 +471,14 @@ async function runBasePlaytest() {
     await choose('link');
     await by('#dialog').waitFor({ state: 'visible' });
     await finishDialogue();
+    const balance = await page.evaluate(() => window.__slg.game.assets.moneyYen);
+    await click('button:text-is("利用明細の詳細を開く")');
+    assert.match(await by('#life-choice').textContent(), /50,000円/);
+    await click('button:text-is("カード裏面の窓口を確認する")');
+    await click('button:text-is("明細へ戻る")');
+    assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.card-fraud', 'call')), false);
+    assert.equal(await page.evaluate(() => window.__slg.game.assets.moneyYen), balance);
+    await click('button:text-is("カード裏面の窓口を確認する")');
     await choose('call');
     assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.card-fraud', 'call')), true);
     assert.equal(await page.evaluate(() => window.__slg.game.assets.moneyYen), Math.max(before - 50_000, 0) + 30_000);

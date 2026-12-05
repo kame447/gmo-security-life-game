@@ -213,6 +213,41 @@ function renderTicketPurchase(container: HTMLElement, choose: (choiceId: string)
   results();
 }
 
+/** Review the fictional statement before deciding whether to contact the issuer. */
+function renderCardStatement(container: HTMLElement, choose: (choiceId: string) => void): void {
+  function show(...nodes: HTMLElement[]): void {
+    container.replaceChildren(...nodes);
+    container.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }
+  const back = action('明細へ戻る', showStatement);
+  const wait = action('次の明細まで待つ', () => choose('leave'));
+  wait.dataset.choiceId = 'leave';
+  function showStatement(): void {
+    show(createText('strong', 'こもれびカード　利用明細'),
+      createText('p', '確認したい利用：50,000円'),
+      action('利用明細の詳細を開く', showDetail),
+      action('カード裏面の窓口を確認する', showContact), wait);
+  }
+  function showDetail(): void {
+    show(createText('strong', '利用明細の詳細'),
+      createText('p', '利用日：確認メールの案内を使った翌日'),
+      createText('p', '利用内容：オンラインショッピング'),
+      createText('p', '利用金額：50,000円'),
+      createText('p', '自分で購入した覚えがない。'),
+      action('カード裏面の窓口を確認する', showContact), back, wait);
+  }
+  function showContact(): void {
+    const request = action('利用停止と調査を依頼する', () => choose('call'));
+    request.dataset.choiceId = 'call';
+    show(createText('strong', 'カード裏面の問い合わせ窓口'),
+      createText('p', 'こもれびカード　利用に関するご相談'),
+      createText('p', '伝える内容：身に覚えのないオンラインショッピング 50,000円'),
+      createText('p', '利用停止と明細の調査を依頼できます。実際の電話や外部通信は行いません。'),
+      request, back, wait);
+  }
+  showStatement();
+}
+
 export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   switch (pending.event.id) {
     case UNIV_DAILY.entrance:
@@ -220,6 +255,7 @@ export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pend
       renderFirstWork(container, choose); return true;
     case UNIV_SECURITY.sharedPc: renderSharedComputer(container, choose); return true;
     case UNIV_SECURITY.captcha: renderTicketPurchase(container, choose); return true;
+    case UNIV_SECURITY.cardFraud: renderCardStatement(container, choose); return true;
     case UNIV_SECURITY.wifi: renderWifi(container, choose); return true;
     default: return false;
   }
