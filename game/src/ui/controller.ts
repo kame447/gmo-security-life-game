@@ -4,6 +4,8 @@
  */
 import type { Facing } from '../core/coords';
 import { ACTION_KEYS, BICYCLE_KEYS, Controls, DIRECTION_KEYS, RUN_KEYS } from '../input/controls';
+import { sampleStick, StickHold, type StickSample } from '../input/touch-stick';
+import './touch-stick.css';
 import type { InputState } from '../map/explorer';
 import type { Minimap } from '../minimap/view';
 import type { Game } from '../session/game';
@@ -15,7 +17,6 @@ export type UiMode = PanelUiMode | 'map' | 'travel';
 
 const TOUCH_LABELS: Record<Facing, string> = { up: 'うえ', down: 'した', left: 'ひだり', right: 'みぎ' };
 const NO_INPUT: InputState = { dir: null, run: false };
-const BICYCLE_TOUCH_HOLD_MS = 300;
 
 export class UiController implements ModalPanelHost {
   private readonly touch = $<HTMLElement>('#touch');
@@ -24,8 +25,10 @@ export class UiController implements ModalPanelHost {
   private readonly menu = $<HTMLElement>('#menu');
   private readonly panels: ModalPanels;
   private previousPanel?: ModalPanelId;
-  private readonly bicyclePointers = new Map<number, Facing>();
-  private bicycleHold?: { direction: Facing; since: number };
+  private readonly stickPointers = new Map<number, StickSample>();
+  private readonly manualRunPointers = new Set<number>();
+  private readonly stickHold = new StickHold();
+  private readonly stick = document.querySelector<HTMLElement>('#touch-stick');
 
   constructor(
     private readonly game: Game,
@@ -75,18 +78,16 @@ export class UiController implements ModalPanelHost {
       this.focusMap();
     }
     this.previousPanel = active?.id;
-    if (this.bicyclePointers.size && !this.canHoldBicycleDirection()) this.clearBicycleHold();
+    if ((this.stickPointers.size || this.manualRunPointers.size) && !this.canHoldDirection()) this.clearStick();
+    else this.syncStickHold();
   }
 
   /** Movement input for this frame. Held keys survive a dialog; the session itself pauses movement then. */
   movementInput(): InputState {
     const blocked = this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen;
-    const input = blocked ? NO_INPUT : this.controls.state();
-    if (!this.bicyclePointers.size) return input;
-    const now = performance.now();
-    this.syncBicycleHold(input.dir, now);
-    return this.bicycleHold && now - this.bicycleHold.since >= BICYCLE_TOUCH_HOLD_MS
-      ? { ...input, run: true } : input;
+    if (!this.canHoldDirection()) this.clearStick();
+    const current = blocked ? NO_INPUT : this.controls.state();
+    return this.syncStickHold(current.dir) ? { ...current, run: true } : current;
   }
 
   /** Decide / talk / advance: shared by keys, the dialog box and the touch A button. */
@@ -101,11 +102,12 @@ export class UiController implements ModalPanelHost {
     window.addEventListener('keydown', event => this.onKeyDown(event));
     window.addEventListener('keyup', event => {
       this.controls.release(event.code);
-      if (DIRECTION_KEYS[event.code]) this.syncBicycleHold();
+      if (DIRECTION_KEYS[event.code]) this.syncStickHold();
     });
     window.addEventListener('blur', () => this.clearInput());
-    window.addEventListener('pagehide', () => this.clearBicycleHold());
-    document.addEventListener('visibilitychange', () => this.clearBicycleHold());
+    window.addEventListener('pagehide', () => this.clearStick());
+    window.addEventListener('resize', () => this.clearStick());
+    document.addEventListener('visibilitychange', () => this.clearStick());
     document.addEventListener('focusin', event => { if (event.target !== this.canvas) this.clearInput(); });
     this.canvas.addEventListener('pointerdown', () => this.focusMap());
 
@@ -147,7 +149,7 @@ export class UiController implements ModalPanelHost {
       event.preventDefault();
       if (!event.repeat) {
         this.controls.press(event.code, dir);
-        this.syncBicycleHold();
+        this.syncStickHold();
       }
     } else if (RUN_KEYS.has(event.code)) {
       this.controls.pressRun(event.code);
@@ -172,27 +174,83 @@ export class UiController implements ModalPanelHost {
 
   private clearInput(): void {
     this.controls.clear();
-    this.clearBicycleHold();
+    this.clearStick();
   }
 
-  private clearBicycleHold(): void {
-    this.bicyclePointers.clear();
-    this.bicycleHold = undefined;
+  private clearStick(): void {
+    for (const id of this.manualRunPointers) this.controls.release(`pointer-${id}`);
+    this.manualRunPointers.clear();
+    if (!this.stickPointers.size) { this.stickHold.clear(); return; }
+    for (const id of this.stickPointers.keys()) this.controls.release(`pointer-${id}`);
+    this.stickPointers.clear();
+    this.stickHold.clear();
+    this.drawStick();
   }
 
-  private canHoldBicycleDirection(): boolean {
-    return this.game.riding && this.touch.classList.contains('on') && !document.hidden && this.mode === 'explore';
+  private canHoldDirection(): boolean {
+    return this.touch.classList.contains('on') && !document.hidden && this.mode === 'explore' && !this.stage.classList.contains('life-choosing');
   }
 
-  private syncBicycleHold(direction = this.controls.state().dir, now = performance.now()): void {
-    if (!this.canHoldBicycleDirection() || !direction) {
-      this.clearBicycleHold();
-      return;
-    }
-    // Controls picks the most recent direction across keyboard and touch. Only a held arrow can start the touch boost.
-    const touchDirection = [...this.bicyclePointers.values()].at(-1);
-    if (direction !== touchDirection) this.bicycleHold = undefined;
-    else if (this.bicycleHold?.direction !== direction) this.bicycleHold = { direction, since: now };
+  private activeStick(): StickSample | undefined {
+    return [...this.stickPointers.values()].filter(sample => sample.direction !== null).at(-1);
+  }
+
+  private syncStickHold(direction = this.controls.state().dir): boolean {
+    if (!this.canHoldDirection()) { this.stickHold.clear(); return false; }
+    return this.stickHold.update(this.activeStick(), direction, this.game.riding, performance.now());
+  }
+
+  private drawStick(): void {
+    if (!this.stick) return;
+    const sample = this.activeStick();
+    this.stick.style.setProperty('--stick-x', `${(sample?.x ?? 0) * 34}px`);
+    this.stick.style.setProperty('--stick-y', `${(sample?.y ?? 0) * 34}px`);
+  }
+
+  private moveStick(event: PointerEvent, fallback?: Facing): void {
+    if (!this.canHoldDirection()) return;
+    const previous = this.stickPointers.get(event.pointerId);
+    const rect = this.stick?.getBoundingClientRect();
+    const vector = fallback === 'up' ? [0, -1] : fallback === 'down' ? [0, 1] :
+      fallback === 'left' ? [-1, 0] : fallback === 'right' ? [1, 0] : [0, 0];
+    const radius = rect ? rect.width / 3 : 1;
+    const sample = rect && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)
+      ? sampleStick((event.clientX - rect.x - rect.width / 2) / radius,
+        (event.clientY - rect.y - rect.height / 2) / radius, previous?.direction)
+      : sampleStick(vector[0], vector[1], previous?.direction);
+    if (previous && !previous.direction && sample.direction) this.stickPointers.delete(event.pointerId);
+    this.stickPointers.set(event.pointerId, sample);
+    const source = `pointer-${event.pointerId}`;
+    if (sample.direction) this.controls.press(source, sample.direction);
+    else this.controls.release(source);
+    this.syncStickHold();
+    this.drawStick();
+  }
+
+  private bindStickTarget(target: HTMLElement, fallback?: Facing): void {
+    target.addEventListener('pointerdown', event => {
+      if (target === this.stick && event.target !== target) return;
+      if (!this.canHoldDirection()) return;
+      event.preventDefault();
+      this.focusMap();
+      target.setPointerCapture(event.pointerId);
+      this.moveStick(event, fallback);
+    });
+    target.addEventListener('pointermove', event => {
+      if (target === this.stick && event.target !== target) return;
+      if (this.stickPointers.has(event.pointerId)) this.moveStick(event, fallback);
+    });
+    const release = (event: PointerEvent) => {
+      if (target === this.stick && event.target !== target) return;
+      if (!this.stickPointers.delete(event.pointerId)) return;
+      this.controls.release(`pointer-${event.pointerId}`);
+      if (event.type !== 'pointerup') this.stickHold.clear();
+      this.syncStickHold();
+      this.drawStick();
+    };
+    target.addEventListener('pointerup', release);
+    target.addEventListener('pointercancel', release);
+    target.addEventListener('lostpointercapture', release);
   }
 
   private bindTouch(): void {
@@ -202,33 +260,33 @@ export class UiController implements ModalPanelHost {
       this.setTouch(!this.touch.classList.contains('on'));
       this.focusMap();
     });
+    if (this.stick) this.bindStickTarget(this.stick);
     for (const button of this.touch.querySelectorAll<HTMLButtonElement>('button')) {
       const direction = button.dataset.dir as Facing | undefined;
       const bicycle = button.dataset.bike !== undefined;
-      button.setAttribute('aria-label', direction ? TOUCH_LABELS[direction] : bicycle ? 'じてんしゃに のる・おりる' : 'しらべる・はなす');
+      const run = button.dataset.run !== undefined;
+      button.setAttribute('aria-label', direction ? TOUCH_LABELS[direction] : bicycle ? 'じてんしゃに のる・おりる' : run ? 'ダッシュ' : 'しらべる・はなす');
+      if (direction) { this.bindStickTarget(button, direction); continue; }
       button.addEventListener('pointerdown', event => {
-        if (this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen) return;
+        if (this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen || this.game.dialog) return;
         event.preventDefault();
         this.focusMap();
         button.setPointerCapture(event.pointerId);
-        if (direction) {
-          this.controls.press(`pointer-${event.pointerId}`, direction);
-          if (this.canHoldBicycleDirection()) this.bicyclePointers.set(event.pointerId, direction);
-          this.syncBicycleHold();
-        } else if (bicycle) {
-          this.game.toggleBicycle();
-          this.update();
-        } else this.primaryAction();
+        if (run) {
+          this.manualRunPointers.add(event.pointerId);
+          this.controls.pressRun(`pointer-${event.pointerId}`);
+        } else if (bicycle) { this.game.toggleBicycle(); this.update(); }
+        else this.primaryAction();
       });
-      const release = (event: PointerEvent) => {
-        this.controls.release(`pointer-${event.pointerId}`);
-        if (!this.bicyclePointers.delete(event.pointerId)) return;
-        if (event.type !== 'pointerup') this.bicycleHold = undefined;
-        this.syncBicycleHold();
-      };
-      button.addEventListener('pointerup', release);
-      button.addEventListener('pointercancel', release);
-      button.addEventListener('lostpointercapture', release);
+      if (run) {
+        const release = (event: PointerEvent) => {
+          this.manualRunPointers.delete(event.pointerId);
+          this.controls.release(`pointer-${event.pointerId}`);
+        };
+        button.addEventListener('pointerup', release);
+        button.addEventListener('pointercancel', release);
+        button.addEventListener('lostpointercapture', release);
+      }
     }
   }
 }

@@ -236,10 +236,12 @@ try {
         await expectAcceleration(page, 'up');
         await checkpoint(page);
         await page.evaluate(() => window.__slg.game.say('確認用', ['会話中は加速しません。']));
-        await findSample(page, 'up', false, 0);
+        await findSample(page, null, false, 0);
         await touch('touchEnd');
         await page.locator('#dialog').tap();
         await page.waitForFunction(() => !window.__slg.game.dialog);
+        await checkpoint(page);
+        await findSample(page, null, false, 0);
 
         await checkpoint(page);
         await touch('touchStart', [up]);

@@ -117,13 +117,19 @@
         <div class="next">▼ Z / Space</div>
       </div>
       <div id="touch" aria-hidden="true">
-        <button type="button" data-dir="up">▲</button>
-        <button type="button" data-dir="down">▼</button>
-        <button type="button" data-dir="left">◀</button>
-        <button type="button" data-dir="right">▶</button>
+        <div id="touch-stick" role="group" aria-label="指をスライドして移動">
+          <button type="button" data-dir="up">▲</button>
+          <button type="button" data-dir="down">▼</button>
+          <button type="button" data-dir="left">◀</button>
+          <button type="button" data-dir="right">▶</button>
+        </div>
         <button type="button" data-act="1">A</button>
-        <button type="button" data-bike="1">じてん<br>しゃ</button>
+        <button type="button" data-bike="1">じてんしゃ</button>
       </div>
+      <details id="touch-help">
+        <summary aria-label="タッチ操作の説明">?</summary>
+        <div>左の丸をスライドして移動。大きく倒したままにするとダッシュ。右の A で話す・調べる。指を離すと止まるよ。</div>
+      </details>
       <section id="avatar-panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="avatar-title" tabindex="-1" hidden>
         <h1 id="avatar-title">みためを えらぼう</h1>
         <p>じゆうに えらべるよ。みためで つよさは かわらないよ。</p>
