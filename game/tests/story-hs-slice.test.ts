@@ -11,7 +11,7 @@ import { HS_TRIP_ANSWERS, type HighSchoolTripChoice } from '../src/data/hs-phone
 import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAIN, HS_CAREER_REVIEW, HS_CAREER_RETRY,
   HS_PREPARATION, highSchoolRoute, nextHighSchoolCareerEvent } from '../src/story/experience/hs-career';
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER,
-  HS_STUDY_ID } from '../src/story/experience/hs-career-scenes';
+  HS_STUDY_ID, HS_PRACTICE_ID, HS_PRACTICE } from '../src/story/experience/hs-career-scenes';
 import { HS_FESTIVAL_PHOTO_ID, HS_LEAK_NOTICE_ID, HS_TRIP_PHOTO_ID, deliverHighSchoolTripReply } from '../src/story/experience/hs-photo';
 import { bindHighSchoolHistory, deliverHighSchoolChat, highSchoolChatScene, highSchoolEvaluationEvents,
   HS_REGISTRATION } from '../src/story/experience/hs-registration';
@@ -122,6 +122,22 @@ describe('high school career', () => {
     expect(loaded.experienced(HS_STUDY_ID)).toBe(false);
     expect(choose(start(loaded), HS_STUDY_ID, 'group').choice.id).toBe('group');
     expect(loaded.experienced(HS_STUDY_ID)).toBe(true);
+  });
+
+  it('can defer optional application preparation to buy the book without duplicating rewards', () => {
+    const life = new LifeState();
+    choose(start(life), HS_STUDY_ID, 'group');
+    const before = life.toJSON();
+    expect(HS_PRACTICE.event.showWallet).toBe(true);
+    expect(choose(start(life), HS_PRACTICE_ID, 'prepare-book').deferred).toBe(true);
+    expect(life.toJSON()).toEqual(before);
+    const resumed = LifeState.from(life.toJSON());
+    expect(resumed.experienced(HS_PRACTICE_ID)).toBe(false);
+    expect(resumed.flag(HS_PREPARATION.group)).toBe(true);
+    expect(resumed.checkResult(HS_CAREER_CHECK)).toBeUndefined();
+    expect(choose(start(resumed), HS_PRACTICE_ID, 'use-book').choice.id).toBe('use-book');
+    expect(resumed.flag(HS_PREPARATION.book)).toBe(true);
+    expect(resumed.history.filter(entry => entry.eventId === HS_PRACTICE_ID)).toHaveLength(1);
   });
 
   it('charges for the reference book through the normal purchase and never charges twice', () => {

@@ -166,7 +166,7 @@ export function highSchoolChatScene(threadId: string, position: ExperiencePositi
 }
 
 export function renderHighSchoolChoice(container: HTMLElement, pending: PendingLifeChoice, choose: (id: string) => void,
-  assets: Pick<PlayerAssets, 'quantity'>, life: Pick<LifeState, 'flag' | 'previewCheck' | 'ability' | 'chose'>): boolean {
+  assets: Pick<PlayerAssets, 'quantity' | 'moneyYen'>, life: Pick<LifeState, 'flag' | 'previewCheck' | 'ability' | 'chose'>): boolean {
   if (renderEventEvidenceChoice(container, pending, choose)) return true;
   const { id, choices } = pending.event;
   if (id === HS_CAREER_CHECK || id === HS_CAREER_RETRY) {
@@ -179,14 +179,20 @@ export function renderHighSchoolChoice(container: HTMLElement, pending: PendingL
     let note = '';
     if (id === HS_FESTIVAL_MATERIALS_ID && choice.id === 'notebook' && assets.quantity('notebook') < 1) note = 'ノートが必要';
     if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && !canChooseHighSchoolStudy(assets, choice.id)) note = `隣町の本屋で購入・${HS_REFERENCE_OFFER.priceYen.toLocaleString('ja-JP')}円`;
-    if (id === HS_STUDY_ID && choice.id === 'prepare-book' && assets.quantity(HS_REFERENCE_BOOK.id) > 0) note = '参考書を持っている';
+    if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && choice.id === 'prepare-book') {
+      if (life.flag(HS_PREPARATION.book)) note = '準備済み';
+      else if (assets.quantity(HS_REFERENCE_BOOK.id) > 0) note = '参考書を持っている';
+    }
     if (id === HS_PRACTICE_ID && ((choice.id === 'group' && life.flag(HS_PREPARATION.group)) ||
       (choice.id === 'use-book' && life.flag(HS_PREPARATION.book)))) note = '準備済み';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'life-choice-option';
     button.dataset.choiceId = choice.id;
-    button.textContent = note ? `${choice.label}（${note}）` : choice.label;
+    const shortfall = HS_REFERENCE_OFFER.priceYen - assets.moneyYen;
+    const hint = !note && choice.id === 'prepare-book' && shortfall > 0
+      ? `あと${shortfall.toLocaleString('ja-JP')}円必要・購入は任意` : note;
+    button.textContent = hint ? `${choice.label}（${hint}）` : choice.label;
     button.disabled = !!note;
     button.addEventListener('click', () => choose(choice.id));
     container.append(button);

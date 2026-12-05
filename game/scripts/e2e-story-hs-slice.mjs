@@ -108,6 +108,14 @@ async function playCareer(page, tap, name) {
   const wallet = () => page.evaluate(() => window.__slg.game.assets.moneyYen);
   const before = await wallet();
   const initialChoices = await page.evaluate(() => [...window.__hs.choices]);
+  await visitScene(page, 'story.optional.hs.career-practice');
+  assert.equal(await page.locator('[data-choice-id="use-book"]').isDisabled(), true);
+  assert.match(await page.locator('.life-choice-wallet').innerText(), /所持金/);
+  assert.equal(await page.locator('[data-choice-id="prepare-book"]').isEnabled(), true);
+  await screenshot(page, 'career', name + '-practice-before-purchase');
+  await tap(page.locator('[data-choice-id="prepare-book"]'));
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices), initialChoices);
+  assert.equal(await wallet(), before);
   await visitScene(page, 'story.hs.study');
   assert.equal(await page.locator('[data-choice-id="use-book"]').isDisabled(), true);
   assert.match(await page.locator('[data-choice-id="use-book"]').textContent(), /隣町の本屋で購入・2,000円/);
@@ -137,6 +145,9 @@ async function playCareer(page, tap, name) {
   await tap(page.locator('[data-choice-id="prepare-later"]'));
   assert.equal(await page.evaluate(() => window.__hs.check(1)), undefined);
   await visitScene(page, 'story.optional.hs.career-practice');
+  assert.equal(await page.locator('[data-choice-id="prepare-book"]').isDisabled(), true);
+  assert.equal(await page.locator('[data-choice-id="use-book"]').isDisabled(), true);
+  await screenshot(page, 'career', name + '-practice-after-purchase');
   await tap(page.locator('[data-choice-id="group"]'));
   await visitScene(page, 'story.hs.career');
   await tap(page.locator('[data-career-route="employment"]'));
