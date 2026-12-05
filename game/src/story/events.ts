@@ -820,7 +820,8 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
   return bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
-    return { ...event, get intro() { return current().intro; }, get choices() { return current().choices; },
+    return { ...event, get title() { return current().title; }, get speaker() { return current().speaker; },
+      get intro() { return current().intro; }, get choices() { return current().choices; },
       get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
   });
 }

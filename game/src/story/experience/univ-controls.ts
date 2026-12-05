@@ -1,5 +1,6 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { renderWeb } from '../../ui/phone-web';
+import { UNIV_DAILY } from './univ-daily';
 import { UNIV_SECURITY, univSharedPcExitChoice } from './univ-security';
 
 const createText = (tag: 'p' | 'strong', text: string): HTMLElement => {
@@ -124,8 +125,40 @@ function renderWifi(container: HTMLElement, choose: (choiceId: string) => void):
   showNetworks();
 }
 
+/** The first job uses a short handoff memo rather than an abstract answer list. */
+function renderFirstWork(container: HTMLElement, choose: (choiceId: string) => void): void {
+  const note = document.createElement('section');
+  note.setAttribute('aria-label', '引継ぎメモ');
+  const rows = document.createElement('ol');
+  const status = liveText('受け取り日と品目の並び方を選ぼう。');
+  const dateFirst = action('受け取り日から並べる', () => arrange('read-together'));
+  const itemFirst = action('品目の受け取り順から並べる', () => arrange('checklist'));
+  const send = action('このメモを先輩に渡す', () => { if (selected) choose(selected); });
+  let selected: 'read-together' | 'checklist' | undefined;
+  send.disabled = true;
+  for (const button of [dateFirst, itemFirst]) button.setAttribute('aria-pressed', 'false');
+  function arrange(id: 'read-together' | 'checklist') {
+    selected = id;
+    const date = '受け取り希望日：金曜日';
+    const items = ['品目：紙コップ 40個', '品目：ナプキン 2袋'];
+    rows.replaceChildren(...(id === 'read-together' ? [date, ...items] : [...items, date]).map(text => {
+      const row = document.createElement('li'); row.textContent = text; return row;
+    }));
+    dateFirst.setAttribute('aria-pressed', String(id === 'read-together'));
+    itemFirst.setAttribute('aria-pressed', String(id === 'checklist'));
+    status.textContent = id === 'read-together' ? '日付を先に確認できるメモになった。' : '品目を順に確認できるメモになった。';
+    send.dataset.choiceId = id;
+    send.disabled = false;
+  }
+  note.append(createText('strong', '引継ぎメモ'), rows, status);
+  container.replaceChildren(createText('p', '喫茶店からの依頼：金曜日までに紙コップ40個、ナプキン2袋。'), note, dateFirst, itemFirst, send);
+}
+
 export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   switch (pending.event.id) {
+    case UNIV_DAILY.entrance:
+      if (!pending.event.choices?.some(choice => choice.id === 'read-together') || !pending.event.choices.some(choice => choice.id === 'checklist')) return false;
+      renderFirstWork(container, choose); return true;
     case UNIV_SECURITY.sharedPc: renderSharedComputer(container, choose); return true;
     case UNIV_SECURITY.wifi: renderWifi(container, choose); return true;
     default: return false;

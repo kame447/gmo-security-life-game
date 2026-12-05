@@ -9,7 +9,7 @@ import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_STAGES } from '../src/story/config';
 import { meetsCondition } from '../src/story/director';
-import { STORY_EVENTS } from '../src/story/events';
+import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene, type ExperiencePosition } from '../src/story/experience/registry';
 import { UNIV_CAREER, UNIV_COMPARISON_EFFECT, nextUnivCareerEvent } from '../src/story/experience/univ-career';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from '../src/story/experience/univ-daily';
@@ -173,6 +173,20 @@ describe('post-school experience', () => {
       const index = registeredSteps.indexOf(beforeEventId);
       expect(registeredSteps.slice(index - stepIds.length, index)).toEqual(stepIds);
     }
+  });
+
+  it('uses the active route title and speaker even when the route changes after initialization', () => {
+    const life = new LifeState({ rollSeed: 1 });
+    const event = storyExperienceEvents(life).find(entry => entry.id === UNIV_DAILY.entrance)!;
+    expect(event.title).toBe('大学の新生活');
+    expect(event.speaker).toBe('進路の先輩');
+    life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: true }]);
+    expect(event.title).toBe('初めての担当仕事');
+    expect(event.speaker).toBe('職場の先輩');
+    expect(event.choices?.map(choice => choice.id)).toEqual(['read-together', 'checklist']);
+    life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: false }, { kind: 'flag', flag: 'hs.route.vocational', value: true }]);
+    expect(event.title).toContain('実習');
+    expect(event.speaker).toBe('指導の先生');
   });
 
   it('preserves response branches and makes café Wi-Fi an optional experience', () => {
