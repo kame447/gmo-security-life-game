@@ -10,9 +10,9 @@ export function playfieldSize(width: number, height: number, indoor: boolean, ho
 
 /** Portrait touch layouts reserve a clear corridor between the HUD and the movement controls. */
 export function portraitIndoorLayout(width: number, height: number, indoor: boolean, touch: boolean,
-  hotbarTop: number, headerBottom: number, controlsTop: number) {
+  hotbarTop: number, headerBottom: number, controlsTop: number, wideScene = false) {
   const base = playfieldSize(width, height, indoor, hotbarTop);
-  if (!indoor || !touch || width > 640 || width >= height) return { ...base, top: 0, tilesAcross: 26 };
+  if (wideScene || !indoor || !touch || width > 640 || width >= height) return { ...base, top: 0, tilesAcross: 26 };
   const top = Math.max(0, Math.ceil(headerBottom + HUD_GAP));
   const bottom = Math.min(base.height, Math.floor(controlsTop - HUD_GAP));
   const available = bottom - top;
@@ -25,6 +25,7 @@ export function portraitIndoorLayout(width: number, height: number, indoor: bool
 export class PlayfieldViewport {
   private dirty = true;
   private indoor?: boolean;
+  private wideScene = false;
   private density = 0;
   private size = '';
 
@@ -41,17 +42,18 @@ export class PlayfieldViewport {
     document.fonts.ready.then(invalidate);
   }
 
-  update(indoor: boolean): void {
+  update(indoor: boolean, wideScene = false): void {
     const density = window.devicePixelRatio || 1;
-    if (this.indoor !== indoor || this.density !== density) this.dirty = true;
+    if (this.indoor !== indoor || this.wideScene !== wideScene || this.density !== density) this.dirty = true;
     if (!this.dirty) return;
     this.dirty = false;
     this.indoor = indoor;
+    this.wideScene = wideScene;
     this.density = density;
     this.stage.classList.toggle('indoor-playfield', indoor);
     const width = window.innerWidth, height = window.innerHeight;
     const touch = this.stage.querySelector('#touch')?.classList.contains('on') ?? false;
-    const portrait = indoor && touch && width <= 640 && width < height;
+    const portrait = !wideScene && indoor && touch && width <= 640 && width < height;
     const stageTop = this.stage.getBoundingClientRect().top;
     const rects = (selector: string) => [...this.stage.querySelectorAll(selector)]
       .map(el => el.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
@@ -60,7 +62,7 @@ export class PlayfieldViewport {
     const controlsTop = portrait ? Math.min(height, ...rects('#touch-stick, #touch button:not([hidden])')
       .map(rect => rect.top - stageTop)) : height;
     const size = portraitIndoorLayout(width, height, indoor, touch,
-      indoor ? this.hotbarTop() : height, headerBottom, controlsTop);
+      indoor ? this.hotbarTop() : height, headerBottom, controlsTop, wideScene);
     const key = JSON.stringify([size, density]);
     if (key === this.size) return;
     this.size = key;
