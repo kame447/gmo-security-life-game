@@ -13,6 +13,7 @@ export const UNIV_DAILY = {
 export const UNIV_CAFE_AREA = 'neighbor-shop-cafe-interior';
 export const UNIV_CAFE_MASTER = 'town.neighbor.cafe-master';
 export const UNIV_CAFE_CUSTOMER_KEY = 'univ.cafe.aoi';
+export const UNIV_CAFE_COUNTER_KEY = 'shopping.cafe.clerk';
 const aoi = 'school.junior-high.classmate';
 const home = 'family.mother';
 
@@ -156,16 +157,16 @@ export const UNIV_CAFE_ORDER: ExperienceScene = {
   trigger: { type: 'interact', eventKey: UNIV_CAFE_CUSTOMER_KEY, areaIds: [UNIV_CAFE_AREA] },
   event: event({
     id: UNIV_DAILY.cafeOrder, title: '喫茶店で注文を聞く', speaker: 'アオイ',
-    intro: ['こんにちは。今日はあったかい紅茶にするね。急いでいないから、ゆっくりで大丈夫。'],
-    prompt: 'カウンターにどちらを頼む？',
+    intro: ['こんにちは。マスター、忙しそうだね。注文を伝えるのを手伝ってくれる？ 私はあったかい紅茶を一つお願い。'],
+    prompt: '注文票に何を書く？',
     choices: [
       {
-        id: 'tea', label: '温かい紅茶を一つお願いします',
-        result: ['マスターが温かい紅茶を用意した。トレーを受け取って、アオイの席へ戻ろう。'],
+        id: 'tea', label: '温かい紅茶 ×1',
+        result: ['温かい紅茶を一つ、だね。カウンターのマスターに伝えてもらえる？'],
       },
       {
-        id: 'iced', label: 'アイスティーを一つお願いします',
-        result: ['「温かい紅茶だったね」とマスターが確かめて作り直した。トレーを受け取って、アオイの席へ戻ろう。'],
+        id: 'iced', label: 'アイスティー ×1',
+        result: ['ごめん、今日は温かい紅茶のほうだよ。注文票を直して、カウンターのマスターに伝えてもらえる？'],
       },
     ],
   }),
@@ -174,11 +175,11 @@ export const UNIV_CAFE_ORDER: ExperienceScene = {
 export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
   const employed = route === 'employment';
   return {
-    trigger: UNIV_CAFE_ORDER.trigger,
+    trigger: { type: 'interact', eventKey: UNIV_CAFE_COUNTER_KEY, areaIds: [UNIV_CAFE_AREA] },
     event: event({
       id: UNIV_DAILY.partTime, title: employed ? '喫茶店の手伝い' : '喫茶店のアルバイト', speaker: '喫茶店のマスター',
       when: [{ kind: 'experienced', eventId: UNIV_DAILY.cafeOrder }],
-      intro: ['（アオイの席に紅茶を置いた。「ありがとう。よく覚えててくれたね」と笑ってくれた。）', '注文を聞いて、席まで届けてくれて助かったよ。また来られる日を教えて。'],
+      intro: ['注文票を持ってきてくれてありがとう。温かい紅茶を一つだね。こちらで用意して席へ届けるよ。', '助かったよ。よかったら、これからも空いている日に店を手伝ってみない？'],
       prompt: 'これからどれくらい手伝う？',
       choices: [
         {

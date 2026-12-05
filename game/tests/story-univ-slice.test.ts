@@ -12,7 +12,7 @@ import { meetsCondition } from '../src/story/director';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene, type ExperiencePosition } from '../src/story/experience/registry';
 import { UNIV_CAREER, UNIV_COMPARISON_EFFECT, nextUnivCareerEvent } from '../src/story/experience/univ-career';
-import { UNIV_DAILY, univLivingUsesNeighborHome } from '../src/story/experience/univ-daily';
+import { UNIV_DAILY, UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY, UNIV_CAFE_COUNTER_KEY, univLivingUsesNeighborHome } from '../src/story/experience/univ-daily';
 import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, UNIV_RESPONSE_EPISODES, univStage } from '../src/story/experience/univ-registration';
 import { UNIV_SECURITY, UNIV_SHARED_PC_EXIT, univSharedPcExitChoice } from '../src/story/experience/univ-security';
 import { evaluateLife } from '../src/story/score';
@@ -38,6 +38,19 @@ function runScene(director: LifeEventDirector, assets: PlayerAssets, stepId: str
 }
 
 describe('post-school experience', () => {
+  it('requires taking the order to the actual cafe clerk before agreeing to a shift', () => {
+    const life = new LifeState();
+    const find = (step: string, eventKey: string, areaId = UNIV_CAFE_AREA) =>
+      findExperienceScene(UNIV_EXPERIENCE.scenes ?? [], position(step), life,
+        { type: 'interact', areaId, eventKey, interactionId: eventKey });
+    expect(find(UNIV_DAILY.cafeOrder, UNIV_CAFE_CUSTOMER_KEY)?.scene.event.id).toBe(UNIV_DAILY.cafeOrder);
+    expect(find(UNIV_DAILY.partTime, UNIV_CAFE_COUNTER_KEY)).toBeUndefined();
+    life.record(UNIV_DAILY.cafeOrder, 'tea');
+    expect(find(UNIV_DAILY.partTime, UNIV_CAFE_CUSTOMER_KEY)).toBeUndefined();
+    expect(find(UNIV_DAILY.partTime, UNIV_CAFE_COUNTER_KEY, 'shop-cafe-interior')).toBeUndefined();
+    expect(find(UNIV_DAILY.partTime, UNIV_CAFE_COUNTER_KEY)?.scene.event.id).toBe(UNIV_DAILY.partTime);
+  });
+
   it('uses the existing Web search and gives each business its own work, schedule and orientation page', () => {
     const web = new WebModel({ pages: [...UNIV_EXPERIENCE.webPages!] });
     expect(web.search(UNIV_RECRUITMENT_QUERY)).toBe(true);

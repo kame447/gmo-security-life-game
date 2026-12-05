@@ -364,7 +364,7 @@ async function cafeShift({ page, click, by, interact, finishDialogue, choose, sh
   await interact(cafe, 'univ.cafe.aoi');
   await shot('part-time', 'customer-order');
   await choose('tea');
-  await interact(cafe, 'univ.cafe.aoi');
+  await interact(cafe, 'shopping.cafe.clerk');
   await choose('few');
   await interact(cafe, 'shopping.cafe.menu-board');
   await click('button:text-is("店内の掲示を見る")');

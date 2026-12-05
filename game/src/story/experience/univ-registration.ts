@@ -191,7 +191,7 @@ export const UNIV_RESPONSE_EPISODES = [
 export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
   [UNIV_DAILY.living]: '実家で、母と住む場所や費用を相談しよう',
   [UNIV_DAILY.cafeOrder]: '隣町の喫茶店で、アオイの注文を聞こう',
-  [UNIV_DAILY.partTime]: 'アオイの席に紅茶を届けよう',
+  [UNIV_DAILY.partTime]: 'カウンターの店員さんにアオイの注文を伝えよう',
   [UNIV_SECURITY.sharedPc]: '共用のパソコンを操作して、次の人に席を譲ろう',
   [UNIV_SECURITY.phishing]: 'スマホでカード会社のメールを開こう',
   [UNIV_CAREER.briefing]: '隣町大学の交流室で、進路の先輩に声をかけよう',
@@ -254,7 +254,7 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
       at: at(UNIV_DAILY.cafeOrder, UNIV_DAILY.partTime), areaId: UNIV_CAFE_AREA,
       interaction: {
         id: UNIV_CAFE_CUSTOMER_KEY, kind: 'npc', sprite: 'classmate', name: 'アオイ', x: 6, y: 7, facing: 'down',
-        solid: true, eventKey: UNIV_CAFE_CUSTOMER_KEY, lines: ['こんにちは。紅茶を頼んでいい？'],
+        solid: true, eventKey: UNIV_CAFE_CUSTOMER_KEY, lines: ['注文票をカウンターのマスターに渡してね。'],
       },
     },
     ...[campus.areaIds[0], office.areaIds[0]].map(areaId => ({
