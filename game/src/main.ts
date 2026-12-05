@@ -229,6 +229,7 @@ story?.attach({
   warp: spawn => game.warp(spawn),
   areaId: () => game.player.areaId,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
+  exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   changeMoney: delta => game.assets.changeMoney(delta).ok,
   addItem: id => game.assets.addItem(id, 1).ok,
   money: () => game.assets.moneyYen,

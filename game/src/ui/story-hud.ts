@@ -10,7 +10,7 @@ import './story.css';
 const ERRAND_ACTIONS: Readonly<Record<string, string>> = {
   school: '学校の先生と話す',
   konbini: 'コンビニでノートを買う',
-  park: '公園の友達に会う',
+  park: '公園でハルに会う',
   station: '駅員さんと話す',
 };
 

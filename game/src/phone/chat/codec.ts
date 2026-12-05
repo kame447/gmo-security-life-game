@@ -1,4 +1,4 @@
-import { CHAT_PROTOTYPE } from '../../data/chat-prototype';
+import { CHAT_LIFE_CONTENT } from '../../data/chat-prototype';
 import { CHAT_LIMITS } from './limits';
 import { CHAT_SELF, type ChatContent, type ChatMessage, type ChatSave, type ChatThreadSave,
   type Contact, type PendingReply } from './types';
@@ -28,14 +28,15 @@ export function chatSaveBytes(save: ChatSave): number {
 }
 
 function defaultRaw(content: ChatContent): ChatSave {
-  return { v: 1, contacts: content.contacts, threads: content.threads.map(thread => ({
+  const threads = content.threads.filter(thread => thread.initiallyPresent !== false);
+  return { v: 1, contacts: content.contacts.filter(contact => threads.some(thread => thread.contactId === contact.id)), threads: threads.map(thread => ({
     id: thread.id, contactId: thread.contactId, messages: thread.initialMessages,
     pending: [], nextSequence: 1, replyCursor: 0,
   })) };
 }
 
 /** Clock-free, catalog-independent repair. Unknown future contact IDs remain valid. */
-export function parseChatSave(raw: unknown, content: ChatContent = CHAT_PROTOTYPE): ChatSave {
+export function parseChatSave(raw: unknown, content: ChatContent = CHAT_LIFE_CONTENT): ChatSave {
   let source = record(raw);
   if (source?.v !== 1 || !Array.isArray(source.contacts) || !Array.isArray(source.threads)) {
     source = defaultRaw(content) as unknown as Record<string, unknown>;

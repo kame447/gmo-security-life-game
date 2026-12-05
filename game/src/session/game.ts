@@ -14,6 +14,7 @@ import { PhoneModel } from '../phone/model';
 import type { WebPage } from '../phone/web/types';
 import { createSave, parseSave, type SaveData } from '../state/save';
 import type { AreaRuntime, World } from '../world';
+import { interactionDisplayName } from '../world/named-friends';
 import { PlayerAssets } from '../state/assets';
 
 type SinkResponse = { speaker?: string; lines: string[] } | void;
@@ -125,7 +126,7 @@ export class Game {
     if (!target) return;
     const response = this.emit({ type: 'interact', areaId: this.player.areaId, interactionId: target.id, eventKey: target.eventKey });
     const lines = response ? response.lines : target.lines;
-    if (this.dialogs.open(response?.speaker ?? target.name, lines)) this.explorer.halt();
+    if (this.dialogs.open(response?.speaker ?? interactionDisplayName(target), lines)) this.explorer.halt();
   }
 
   setAppearance(a: PlayerAppearance): void {

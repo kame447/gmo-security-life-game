@@ -12,6 +12,9 @@ import { renderPhoneScreenPin } from './phone-screen-pin';
 import './phone-chat.css';
 import './phone-mail.css';
 import './phone-web.css';
+import { renderAppStore, renderPicDays, ClassPuzzleView } from './phone-social-apps';
+import { renderPhoneSettings, renderAppPassword, renderAppSettings } from './phone-settings';
+import { isStoreApp } from '../phone/installed-apps';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -26,6 +29,10 @@ const iconPaths: Record<PhoneApp['icon'], string> = {
   web: 'M16 4a12 12 0 1 0 0 24 12 12 0 0 0 0-24z M20 11l-2.5 6.5L11 21l3.5-6.5z',
   life: 'M5 15 16 6l11 9 M8 14v12h16V14 M13 26v-7h6v7',
   friends: 'M12 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 25c0-5 3-7 8-7s8 2 8 7 M22 9a4 4 0 0 1 0 8 M22 19c4 0 6 2 6 6',
+  settings: 'M13 4h6l1 4 3 2 4-1 3 5-3 3v3l3 3-3 5-4-1-3 2-1 3h-6l-1-3-3-2-4 1-3-5 3-3v-3l-3-3 3-5 4 1 3-2z M16 12a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  store: 'M6 10h20l-2 17H8z M12 10V7a4 4 0 0 1 8 0v3',
+  camera: 'M5 9h6l2-3h6l2 3h6v17H5z M16 12a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
+  game: 'M9 10h14c3 0 6 12 3 14-2 2-5-3-7-3h-6c-2 0-5 5-7 3-3-2 0-14 3-14z M9 16h6 M12 13v6 M21 15h.1 M24 18h.1',
   data: 'M8 23V10 M5 13l3-3 3 3 M24 9v13 M21 19l3 3 3-3 M15 6h3 M15 26h3',
 };
 
@@ -57,6 +64,7 @@ export class Smartphone {
   private scrollChatToEnd = false;
   private visible = false;
   private pinSetupExpanded = false;
+  private readonly puzzleApp = new ClassPuzzleView();
 
   constructor(private readonly model: PhoneModel, stage: HTMLElement,
     private readonly onClose: () => void, private readonly readUsage: () => PhoneUsageView) {
@@ -132,7 +140,7 @@ export class Smartphone {
   handleKey(event: KeyboardEvent): void {
     const target = event.target;
     // Text boxes keep typed letters, Backspace and arrows; only Escape, Enter and Tab are handled here.
-    if (target instanceof HTMLInputElement && target.matches('.phone-chat-input, .phone-web-input') && this.device.contains(target)) {
+    if (target instanceof HTMLInputElement && target.matches('.phone-chat-input, .phone-web-input, .game-password') && this.device.contains(target)) {
       if (event.code === 'Escape') { event.preventDefault(); return; }
       if (event.key === 'Enter') {
         if (!event.isComposing && !event.repeat) { event.preventDefault(); target.form?.requestSubmit(); }
@@ -200,6 +208,14 @@ export class Smartphone {
       this.scrollChatToEnd = false;
       return;
     }
+    const current = this.model.currentApp?.id;
+    if (current !== 'settings') this.pinSetupExpanded = false;
+    const preferences = this.model.currentScreen?.id === 'preferences';
+    const loggedOut = isStoreApp(current) && this.model.appNeedsLogin(current);
+    if ((current === 'settings' && !this.pinSetupExpanded && this.body.querySelector('[data-phone-settings]')) ||
+        (!loggedOut && preferences && this.body.querySelector('[data-app-settings="'+current+'"]')) ||
+        (!loggedOut && !preferences && current === 'picdays' && this.body.querySelector('[data-social-app]')) ||
+        (!loggedOut && !preferences && current === 'class-puzzle' && this.body.querySelector('[data-puzzle-app]'))) { this.update(); return; }
     this.render(); this.update();
     const nextThread = this.body.querySelector<HTMLElement>('[data-chat-conversation]')?.dataset.chatConversation;
     const nextScroll = this.body.querySelector<HTMLElement>('.phone-chat-messages');
@@ -227,26 +243,26 @@ export class Smartphone {
     if (app.id === 'messages') { this.renderChat(); return; }
     if (app.id === 'mail') { this.renderMail(); return; }
     if (app.id === 'web') { this.renderWeb(); return; }
+    if (app.id === 'settings') {
+      if (this.pinSetupExpanded) this.body.append(renderPhoneScreenPin(this.model,'setup',()=>{this.pinSetupExpanded=false;this.render();}));
+      else this.body.append(renderPhoneSettings(this.model,()=>{this.pinSetupExpanded=true;this.render();}));
+      return;
+    }
+    if (isStoreApp(app.id) && this.model.appNeedsLogin(app.id)) {
+      this.body.append(renderAppPassword(this.model,app.id,'login',()=>this.render(),()=>this.model.home()));return;
+    }
+    if (isStoreApp(app.id) && screen.id==='preferences') { this.body.append(renderAppSettings(this.model,app.id));return; }
+    if (app.id === 'store') { this.body.append(renderAppStore(this.model)); return; }
+    if (app.id === 'picdays') { this.body.append(renderPicDays(this.model)); return; }
+    if (app.id === 'class-puzzle') { this.body.append(this.puzzleApp.render(this.model)); return; }
     this.renderApp(app, screen);
   }
 
   private renderHome(): void {
-    const pin = this.model.screenPinStatus;
-    let pinSettings: HTMLElement | undefined;
-    if (pin === 'setup' || this.pinSetupExpanded) {
-      this.body.append(renderPhoneScreenPin(this.model, 'setup', () => { this.pinSetupExpanded = false; this.sync(); }));
-    } else {
-      const settings = make('section', 'phone-pin-card');
-      const configure = make('button', '', pin === 'configured' ? '暗証番号を変更' : '画面ロックを設定');
-      configure.type = 'button'; configure.dataset.pinConfigure = '';
-      configure.addEventListener('click', () => { this.pinSetupExpanded = true; this.sync(); });
-      settings.append(configure);
-      if (pin === 'configured') {
-        const lock = make('button', '', '画面をロック'); lock.type = 'button'; lock.dataset.pinLock = '';
-        lock.addEventListener('click', () => this.model.lockScreen()); settings.append(lock);
-      }
-      pinSettings = settings;
+    if (this.model.screenPinStatus === 'setup') {
+      this.body.append(renderPhoneScreenPin(this.model,'setup',()=>this.render()));return;
     }
+    const installed = this.model.takeInstalledApp();
     const grid = make('div', 'smartphone-app-grid');
     for (const app of this.model.content.apps) {
       const button = make('button', 'smartphone-app'); button.type = 'button'; button.dataset.app = app.id;
@@ -256,6 +272,7 @@ export class Smartphone {
       if (count) { const badge = make('span', 'smartphone-badge', String(count)); badge.setAttribute('aria-label', `通知 ${count}件`); tile.append(badge); }
       button.setAttribute('aria-label', app.caption === 'じゅんび中' ? `${app.label}（準備中）` : app.label);
       button.append(tile, make('span', 'smartphone-app-label', app.label));
+      if (app.id === installed) {button.classList.add('app-just-installed');button.dataset.justInstalled='';}
       button.addEventListener('click', () => {
         if (!this.model.launch(app.id) && app.requiresNetwork && !this.model.networkAllowed) {
           let notice = this.body.querySelector<HTMLElement>('.smartphone-error');
@@ -265,7 +282,10 @@ export class Smartphone {
       }); grid.append(button);
     }
     this.body.append(grid);
-    if (pinSettings) this.body.append(pinSettings);
+    if(installed) {
+      const app=this.model.content.apps.find(item=>item.id===installed);
+      const toast=make('p','app-installed-toast', (app?.label??'アプリ')+'を入手しました');toast.setAttribute('role','status');this.body.append(toast);
+    }
   }
 
   private chatTime(atMs: number): string {

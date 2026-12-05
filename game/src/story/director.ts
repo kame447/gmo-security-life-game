@@ -46,6 +46,8 @@ export interface StoryHost {
   warp(spawn: Readonly<SpawnPoint>): boolean;
   areaId(): string;
   setPhoneOwned(owned: boolean): void;
+  /** True only on a new, successful in-person exchange. */
+  exchangeFriendContact?(id: 'haru' | 'aoi'): boolean;
   changeMoney(deltaYen: number): boolean;
   addItem(itemId: string): boolean;
   /** 所持金（円）。 */
@@ -223,6 +225,27 @@ export class StoryDirector implements MapEventSink {
   }
 
   onMapEvent(e: MapEvent): { speaker?: string; lines: string[] } | void {
+    const phase = this.state.phase;
+    const response = this.handleMapEvent(e);
+    if (e.type !== 'interact' || !this.host?.exchangeFriendContact) return response;
+    const haru = e.eventKey === 'park.friend' && (phase === 'errands' ||
+      (phase === 'stage' && this.stage.id === 'junior-high'));
+    const aoi = phase === 'stage' && (
+      (this.stage.id === 'junior-high' && this.state.stepsDone.includes('story.jh.entrance') &&
+        (e.eventKey === 'school.classmate' || e.eventKey === 'story.jh.gift.aoi')) ||
+      (this.stage.id === 'high-school' && e.eventKey === 'school.high.friend' && response?.speaker === 'アオイ'));
+    if (haru && this.host.exchangeFriendContact('haru')) {
+      return { speaker: 'ハル', lines: [...(response?.lines ?? ['やあ、久しぶり！']),
+        'スマホをもらったんだ！ 連絡先交換しようよ。', 'これからはトークで待ち合わせの相談ができるね。'] };
+    }
+    if (aoi && this.host.exchangeFriendContact('aoi')) {
+      return { speaker: 'アオイ', lines: [...(response?.lines ?? ['同じクラスだね。私はアオイ。']),
+        'よかったら連絡先を交換しよう。', 'あとでトークでも話そうね。'] };
+    }
+    return response;
+  }
+
+  private handleMapEvent(e: MapEvent): { speaker?: string; lines: string[] } | void {
     const s = this.state;
     if (e.type === 'portal-blocked' && e.portalId === STORY_HOME_EXIT_PORTAL && s.phase === 'meet-mother') {
       return { speaker: STORY_MOTHER_NAME, lines: ['ちょっと待って！ 出かける前に、こっちに来て。'] };
