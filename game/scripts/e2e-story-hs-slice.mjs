@@ -107,6 +107,14 @@ async function playCareer(page, tap, name) {
   const started = performance.now();
   const wallet = () => page.evaluate(() => window.__slg.game.assets.moneyYen);
   const before = await wallet();
+  const initialChoices = await page.evaluate(() => [...window.__hs.choices]);
+  await visitScene(page, 'story.hs.study');
+  assert.equal(await page.locator('[data-choice-id="use-book"]').isDisabled(), true);
+  assert.match(await page.locator('[data-choice-id="use-book"]').textContent(), /隣町の本屋で購入・2,000円/);
+  await screenshot(page, 'career', `${name}-study-before-purchase`);
+  await tap(page.locator('[data-choice-id="prepare-book"]'));
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices), initialChoices);
+  assert.equal(await wallet(), before);
   await page.evaluate(() => window.__hs.shop());
   const book = page.getByRole('button', { name: /進路の参考書/ });
   await book.waitFor({ state: 'visible' });
@@ -117,6 +125,8 @@ async function playCareer(page, tap, name) {
   await tap(page.getByRole('button', { name: '店を出る' }));
 
   await visitScene(page, 'story.hs.study');
+  assert.equal(await page.locator('[data-choice-id="prepare-book"]').isDisabled(), true);
+  await screenshot(page, 'career', `${name}-study-after-purchase`);
   await tap(page.locator('[data-choice-id="use-book"]'));
   assert.equal(await wallet(), before - 2_000);
   await visitScene(page, 'story.hs.career');

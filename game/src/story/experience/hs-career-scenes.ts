@@ -40,6 +40,8 @@ export const HS_STUDY: ExperienceScene = {
             memory: { id: 'hs.study.with-aoi', label: '高校の放課後、勉強や面接の話をした' } },
           { kind: 'flag', flag: HS_PREPARATION.group }], score: { growth: 1, ties: 1 },
         memory: '受験勉強は友達と教え合って乗り切った。' },
+      { id: 'prepare-book', label: '本屋で参考書を探してから戻る', defer: true,
+        result: ['隣町の本屋にあるよ。帰ってきたら一緒に見よう。'] },
       { id: 'ready', label: '今できているところから進路を考える', result: ['まだ空欄もある。今の考えを持って、担任と次の春の話をすることにした。'] },
     ],
   },
@@ -55,7 +57,7 @@ export const HS_PRACTICE: ExperienceScene = {
     ...HS_STUDY.event, id: HS_PRACTICE_ID, trigger: { eventKey: HS_PRACTICE_ID },
     title: '出願前にもう一度準備する',
     intro: ['アオイ「面談の前に、残ってる所があったら今のうちに見ようか」'],
-    choices: [...HS_STUDY.event.choices!.filter(choice => choice.id !== 'ready'),
+    choices: [...HS_STUDY.event.choices!.filter(choice => choice.id !== 'ready' && choice.id !== 'prepare-book'),
       { id: 'defer', label: '今日は見送る', defer: true, result: ['アオイ「わかった。また話したくなったら来てね」'] }],
   },
 };

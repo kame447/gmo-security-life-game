@@ -112,6 +112,18 @@ describe('high school career', () => {
     expect(nextHighSchoolCareerEvent(resumed)).toBeUndefined();
   });
 
+  it('allows leaving the first study conversation to buy a book without recording progress or rewards', () => {
+    const life = new LifeState();
+    const director = start(life);
+    const before = life.toJSON();
+    expect(choose(director, HS_STUDY_ID, 'prepare-book').deferred).toBe(true);
+    expect(life.toJSON()).toEqual(before);
+    const loaded = LifeState.from(life.toJSON());
+    expect(loaded.experienced(HS_STUDY_ID)).toBe(false);
+    expect(choose(start(loaded), HS_STUDY_ID, 'group').choice.id).toBe('group');
+    expect(loaded.experienced(HS_STUDY_ID)).toBe(true);
+  });
+
   it('charges for the reference book through the normal purchase and never charges twice', () => {
     const items = ITEM_DEFINITIONS as ItemDefinition[];
     const fixtureItem = !items.some(item => item.id === HS_REFERENCE_BOOK.id);

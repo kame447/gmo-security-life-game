@@ -10,7 +10,7 @@ import type { ChatScene } from '../../ui/phone-chat';
 import type { StoryPlace, StoryStep } from '../config';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { HS_CAREER, HS_CAREER_CHECK, HS_CAREER_RECOVERY, HS_CAREER_RETRY, HS_PREPARATION } from './hs-career';
-import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_SCHOOL_AREA,
+import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER, HS_SCHOOL_AREA,
   HS_STUDY, HS_STUDY_ID } from './hs-career-scenes';
 import { HS_CHORES_ID, HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_DAILY_EVENTS, HS_FESTIVAL_ID, HS_FESTIVAL_MATERIALS_ID,
   HS_PART_TIME_ID, HS_TRIP_ID, festivalBoardPlan } from './hs-daily';
@@ -178,7 +178,8 @@ export function renderHighSchoolChoice(container: HTMLElement, pending: PendingL
   for (const choice of choices ?? []) {
     let note = '';
     if (id === HS_FESTIVAL_MATERIALS_ID && choice.id === 'notebook' && assets.quantity('notebook') < 1) note = 'ノートが必要';
-    if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && !canChooseHighSchoolStudy(assets, choice.id)) note = '参考書が必要';
+    if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && !canChooseHighSchoolStudy(assets, choice.id)) note = `隣町の本屋で購入・${HS_REFERENCE_OFFER.priceYen.toLocaleString('ja-JP')}円`;
+    if (id === HS_STUDY_ID && choice.id === 'prepare-book' && assets.quantity(HS_REFERENCE_BOOK.id) > 0) note = '参考書を持っている';
     if (id === HS_PRACTICE_ID && ((choice.id === 'group' && life.flag(HS_PREPARATION.group)) ||
       (choice.id === 'use-book' && life.flag(HS_PREPARATION.book)))) note = '準備済み';
     const button = document.createElement('button');
