@@ -258,7 +258,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
   details.className = 'evidence-career-details';
   const note = document.createElement('p');
   note.className = 'life-check-notice';
-  note.textContent = `${LIFE_CHECK_NOTICE} ${LIFE_CHECK_RETRY_NOTICE}`;
+  note.textContent = `候補を選んでも、応募はまだ確定しません。 ${LIFE_CHECK_NOTICE} ${LIFE_CHECK_RETRY_NOTICE}`;
   const routes = [['university', '大学'], ['vocational', '専門学校'], ['employment', '就職']] as const;
   const groupButtons = routes.map(([route, label]) => {
     const button = document.createElement('button');
@@ -285,7 +285,35 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           option.append(description);
         }
         option.append(lifeCheckDetails(life.previewCheck(choice.check)));
-        option.addEventListener('click', () => choose(choice.id));
+        option.addEventListener('click', () => {
+          // Selecting a candidate is only a preview. A distinct confirmation commits the draw.
+          const summary = document.createElement('section');
+          summary.className = 'evidence-career-confirmation';
+          const heading = document.createElement('h3');
+          heading.textContent = '応募先の確認';
+          const selected = document.createElement('p');
+          selected.textContent = name;
+          const warning = document.createElement('p');
+          warning.textContent = 'まだ応募していません。確定すると今回の応募結果が決まります。';
+          const back = document.createElement('button');
+          back.type = 'button';
+          back.className = 'life-choice-option';
+          back.dataset.careerCancel = 'true';
+          back.textContent = '候補一覧に戻る';
+          back.addEventListener('click', () => {
+            button.click();
+            details.querySelector<HTMLButtonElement>(`[data-choice-id="${choice.id}"]`)?.focus({ preventScroll: true });
+          });
+          const confirm = document.createElement('button');
+          confirm.type = 'button';
+          confirm.className = 'life-choice-option';
+          confirm.dataset.careerConfirm = choice.id;
+          confirm.textContent = 'この進路に応募する';
+          confirm.addEventListener('click', () => { confirm.disabled = true; choose(choice.id); });
+          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(choice.check!)), warning, back, confirm);
+          details.replaceChildren(summary);
+          back.focus({ preventScroll: true });
+        });
         details.append(option);
       }
     });
