@@ -1,5 +1,54 @@
 import assert from 'node:assert/strict';
 
+/** Keep real key input active through a scheduled rail closure. */
+export async function gameWaypointWaiter(page) {
+  const rules = await page.evaluateHandle(async () => {
+    const { canTakeCrossingStep, crossingState, getCrossings } = await import('/src/town-train/crossings.ts');
+    const { crossingTime } = await import('/src/town-train/crossing-clock.ts');
+    const { TOWN_TRAIN_PROTOTYPE } = await import('/src/town-train/config.ts');
+    const { MAX_ACCUMULATED } = await import('/src/app/loop.ts');
+    return {
+      timeout: (TOWN_TRAIN_PROTOTYPE.intervalSeconds + 8) * 1000,
+      frameCap: MAX_ACCUMULATED * 1000,
+      blocked(game, axis, sign) {
+        const time = crossingTime();
+        const from = game.player;
+        const next = { ...from, [axis]: from[axis] + sign * 2 };
+        return time !== null && getCrossings(game.area).some(crossing =>
+          !canTakeCrossingStep(crossing, { blocked: true }, from, next) &&
+          crossingState(game.area, crossing, time).blocked);
+      },
+    };
+  });
+  const timeout = await rules.evaluate(rules => rules.timeout);
+
+  return {
+    wait(axis, value, sign, areaId, tolerance) {
+      return page.waitForFunction(({ rules, step }) => {
+        const { game } = window.__slg, player = game.player;
+        const progress = (player[step.axis] - step.value) * step.sign;
+        if (player.areaId !== step.areaId || progress >= -step.tolerance) return true;
+
+        const now = performance.now();
+        const interval = Math.min(now - (step.lastFrame ?? now), rules.frameCap);
+        step.lastFrame = now;
+        if (progress > step.best) {
+          step.best = progress;
+          step.stalled = 0;
+        } else if (rules.blocked(game, step.axis, step.sign)) {
+          step.stalled = 0;
+        } else {
+          step.stalled += interval;
+        }
+        if (step.stalled < 4000) return false;
+        throw new Error(`Walking stalled at ${player.areaId} (${player.x}, ${player.y}) towards ${step.axis}=${step.value}`);
+      }, { rules, step: { axis, value, sign, areaId, tolerance, best: -Infinity, lastFrame: null, stalled: 0 } },
+      { polling: 'raf', timeout });
+    },
+    dispose: () => rules.dispose(),
+  };
+}
+
 /** Route planning for the browser tests only. Real keys, collisions and portals
  * remain in charge of player movement. Prefer crossing the active traffic scene
  * at the zebra crossing, not walking lengthwise between solid cars. */
