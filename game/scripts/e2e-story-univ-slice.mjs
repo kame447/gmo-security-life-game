@@ -110,6 +110,7 @@ if (univMode) {
       { x: actor.x - 1, y: actor.y, facing: 'right' },
       { x: actor.x + (actor.w || 1), y: actor.y, facing: 'left' },
     ];
+    if (actor.kind === 'npc') nearby.push({ x: actor.x, y: actor.y + 2, facing: 'up' });
     return nearby.some(tile => game.warp({ areaId, ...tile }) && game.facingInteraction()?.eventKey === key);
   }
   const location = univMode === 'living' || univMode === 'father' ? { areaId: 'home-family-interior', x: 6, y: 11 }

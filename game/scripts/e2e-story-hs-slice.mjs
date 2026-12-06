@@ -82,9 +82,8 @@ async function installHighSchoolFixture(page) {
         game.dialog = null;
         const area = game.world.areas.get('neighbor-shop-bookstore-interior');
         const clerk = area.interactions.find(item => item.eventKey === 'shopping.bookstore.clerk');
-        const stand = [[0, 1, 'up'], [1, 0, 'left'], [-1, 0, 'right'], [0, -1, 'down']]
-          .some(([dx, dy, facing]) => game.warp({ areaId: area.def.id, x: clerk.x + dx, y: clerk.y + dy, facing }));
-        if (!stand) throw new Error('No accessible shop counter');
+        const stand = game.warp({ areaId: area.def.id, x: clerk.x, y: clerk.y + 2, facing: 'up' });
+        if (!stand || game.facingInteraction()?.id !== clerk.id) throw new Error('No accessible shop counter');
         game.action();
       },
       route: () => career.highSchoolRoute(life),
