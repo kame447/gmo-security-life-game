@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
+import { LifeState } from '../src/events/life-state';
+import { lifeChangeText } from '../src/life/progress';
 import { STORY_PLACES, STORY_STAGES } from '../src/story/config';
 import { StoryDirector } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
@@ -59,6 +61,30 @@ describe('optional school and everyday activities', () => {
     expect(t.story.evaluate().dailyMemories).toContain('中学の昼休みに、友達の好きなことを知った。');
     t.story.onLifeOutcome(outcome);
     expect(t.story.evaluate().ties).toBe(1);
+  });
+
+  it.each([
+    { stageIndex: 0, area: 'school-classroom-interior', teacher: 'school.teacher', choice: 'ask', reason: '理科の観察を先生と振り返った' },
+    { stageIndex: 1, area: 'high-school-interior', teacher: 'school.high.teacher', choice: 'group', reason: '文章題を友達と解き直した' },
+  ])('increases study ability once and shows the reason in $area', ({ stageIndex, area, teacher, choice, reason }) => {
+    const t = setup({ ...newStoryState(), phase: 'milestone', stageIndex });
+    expect(t.life.state.ability('study')).toBe(0);
+    t.talk(area, teacher);
+    const outcome = t.choose(choice);
+    expect(outcome.changes).toEqual([{ kind: 'ability', ability: 'study', delta: 1, reason }]);
+    expect(outcome.changes?.map(lifeChangeText)).toEqual(['学力 +1（' + reason + '）']);
+    expect(t.life.state.ability('study')).toBe(1);
+    expect(t.talk(area, teacher)).toBeUndefined();
+    const resumed = LifeState.from(JSON.parse(JSON.stringify(t.life.state.toJSON())));
+    expect(resumed.ability('study')).toBe(1);
+    expect(resumed.changeHistory().map(lifeChangeText)).toEqual(['学力 +1（' + reason + '）']);
+  });
+
+  it('grants no study ability when the player declines the lesson', () => {
+    const t = setup({ ...newStoryState(), phase: 'milestone' });
+    t.talk('school-classroom-interior', 'school.teacher');
+    expect(t.choose('skip').changes).toBeUndefined();
+    expect(t.life.state.ability('study')).toBe(0);
   });
 
   it('does not replay a completed or declined activity after saving and reloading', () => {
