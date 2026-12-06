@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE } from '../src/core/appearance';
 import type { C2D } from '../src/render/draw';
-import { bareLegs, bodyGrid, drawPlayer, head, HEADS, lookPalette, palette, PLAYER_H, PLAYER_W, slim, stageLook, YOUNG_LOOK, type StageLook } from '../src/render/player-sprite';
+import { bareLegs, bodyGrid, drawPlayer, head, HEADS, lookPalette, palette, PLAYER_H, PLAYER_W, slim, stageLook, withSkirt, YOUNG_LOOK, type StageLook } from '../src/render/player-sprite';
 import { STAGE_OUTFIT_FRONT } from '../src/render/stage-outfits';
 import { STORY_STAGES } from '../src/story/config';
 
@@ -16,22 +16,23 @@ function paintedDots(look: StageLook, facing: 'down' | 'up' | 'right', frame: 0 
 }
 
 describe('player look by life stage', () => {
-  it('grows taller through high school in a blazer, is grown up in casual clothes at university, wears a suit at work and a cardigan and grey hair in the last stage', () => {
+  it('wears the school uniform in junior high, grows taller through high school in a blazer, is grown up in casual clothes at university, wears a suit at work and a cardigan and grey hair in the last stage', () => {
     const looks = STORY_STAGES.map(stage => stageLook(stage.id));
     expect(STORY_STAGES.map(stage => stage.id)).toEqual(['junior-high', 'high-school', 'university', 'work', 'later']);
-    expect(looks[0]).toBe(YOUNG_LOOK);
+    expect(looks[0]).not.toBe(YOUNG_LOOK);
     expect(looks.map(look => look.tall)).toEqual([0, 1, 2, 2, 2]);
     expect(looks.map(look => look.face)).toEqual([0, 1, 2, 2, 2]);
-    expect(looks.map(look => look.longPants)).toEqual([false, true, true, true, true]);
-    expect(looks.map(look => look.outfit)).toEqual([undefined, 'blazer', 'casual', 'suit', 'cardigan']);
+    expect(looks.map(look => look.longPants)).toEqual([true, true, true, true, true]);
+    expect(looks.map(look => look.outfit)).toEqual(['jh-uniform', 'blazer', 'casual', 'suit', 'cardigan']);
     expect(looks.map(look => look.aged)).toEqual([false, false, false, false, true]);
     expect(looks.map(look => look.blush)).toEqual([1, 0, 0, 0, 0.5]);
     expect(stageLook(undefined)).toBe(YOUNG_LOOK);
     expect(stageLook('unknown')).toBe(YOUNG_LOOK);
   });
 
-  it('wears shorts only in junior high, and overalls are always long', () => {
-    expect(STORY_STAGES.map(stage => bareLegs(DEFAULT_APPEARANCE, stageLook(stage.id)))).toEqual([true, false, false, false, false]);
+  it('wears long uniform trousers from junior high on, and overalls are always long', () => {
+    expect(STORY_STAGES.map(stage => bareLegs(DEFAULT_APPEARANCE, stageLook(stage.id)))).toEqual([false, false, false, false, false]);
+    expect(bareLegs(DEFAULT_APPEARANCE, YOUNG_LOOK)).toBe(true);
     for (const stage of STORY_STAGES) expect(bareLegs({ ...DEFAULT_APPEARANCE, outfit: 'overalls' }, stageLook(stage.id)), stage.id).toBe(false);
   });
 
@@ -49,7 +50,7 @@ describe('player look by life stage', () => {
   });
 
   it('dresses in the stage outfit from the front, and in a plain shirt of the same colours from the back and side', () => {
-    for (const outfit of ['blazer', 'casual', 'suit', 'cardigan'] as const) {
+    for (const outfit of ['jh-uniform', 'blazer', 'casual', 'suit', 'cardigan'] as const) {
       const look = { ...stageLook('work'), outfit };
       expect(bodyGrid('front', DEFAULT_APPEARANCE, look)).toBe(STAGE_OUTFIT_FRONT[outfit]);
       expect(STAGE_OUTFIT_FRONT[outfit]).toHaveLength(9);
@@ -61,7 +62,22 @@ describe('player look by life stage', () => {
       }
     }
     // The slim silhouette closes the middle two columns, so the tie gives way to a white blouse collar.
-    for (const outfit of ['blazer', 'suit'] as const) expect(slim(STAGE_OUTFIT_FRONT[outfit]).join(''), outfit).not.toMatch(/[nN]/);
+    for (const outfit of ['jh-uniform', 'blazer', 'suit'] as const) expect(slim(STAGE_OUTFIT_FRONT[outfit]).join(''), outfit).not.toMatch(/[nN]/);
+  });
+
+  it('dresses type B in a pleated uniform skirt with bare legs in junior high only', () => {
+    const girl = { ...DEFAULT_APPEARANCE, silhouette: 'type-b' as const };
+    expect(bareLegs(girl, stageLook('junior-high'))).toBe(true);
+    expect(bareLegs(DEFAULT_APPEARANCE, stageLook('junior-high'))).toBe(false);
+    expect(bareLegs(girl, stageLook('high-school'))).toBe(false);
+    for (const view of ['front', 'back', 'side'] as const) {
+      const skirt = withSkirt(bodyGrid(view, girl, stageLook('junior-high')));
+      expect(skirt.slice(-2).join(''), view).not.toMatch(/[pP]/);
+      expect(skirt.slice(-2).join(''), view).toMatch(/z/);
+      for (const row of skirt) expect(row, view).toHaveLength(18);
+      const colors = lookPalette(palette(girl), stageLook('junior-high'));
+      for (const token of new Set(skirt.join(''))) if (token !== '.') expect(colors[token], `${view}/${token}`).toBeDefined();
+    }
   });
 
   it('fades the blush, keeps the chosen jacket colour at university, and turns the hair grey only in the last stage', () => {
