@@ -22,13 +22,18 @@ export type PicdaysScene =
   | 'bento'|'pasta'|'cooking'|'coffee'|'cake'|'cafe-window'
   | 'clouds'|'sunset'|'blue-sky'|'train-platform'|'train-window'|'train-exterior'
   | 'football'|'running'|'gym'|'dog'|'cat'|'pet-toy'|'beach'|'sea-sunset'|'shells'
-  | 'concert'|'recording'|'film'|'portrait'|'news';
+  | 'concert'|'recording'|'film'|'portrait'|'news'
+  | 'park-picnic'|'park-shade'|'park-friends'|'street-alley'|'street-market'|'shopping-arcade'
+  | 'study-class'|'study-break'|'food-set'|'food-kitchen'|'food-pot'
+  | 'iced-drink'|'cafe-reading'|'sky-rays'|'sky-dawn'|'train-interior'|'train-station'
+  | 'sports-team'|'sports-break'|'pet-walk'|'pet-sleep'|'pet-meal'|'book-library'|'book-mark'|'book-night'
+  | 'sea-waves'|'flower-buds'|'flower-field';
 
 const row=(id:string,author:string,topic:TopicId,caption:string,likes:number,seed:number,time:string):FeedPost=>
   ({id,author,avatar:author[0],topic,caption,likes,seed,time});
 
 export const FEATURED_POSTS: readonly FeedPost[] = [
-  row('featured-yui-live','水瀬ユイ','town','昨日のライブ、ステージから見えた景色をおすそ分け。みんなありがとう！',18324,1001,'20分前'),
+  row('featured-yui-live','水瀬ユイ','town','昨日のライブで歌っているところを撮ってもらいました。みんなありがとう！',18324,1001,'20分前'),
   row('featured-ren-match','瀬川レン','sports','試合終了！最後まで応援ありがとう。次の試合も頑張ります。',9462,1002,'45分前'),
   row('featured-nana-film','星野ナナ','town','新作映画の撮影が終わりました。公開まであと少し。',12680,1003,'1時間前'),
   row('featured-kitchen-pasta','つむぎキッチン','food','トマトとバジルのパスタ。今日は簡単なレシピを作りました。',3812,1004,'2時間前'),
@@ -82,20 +87,68 @@ export function picdaysScene(topic:TopicId, seed:number, caption=''):PicdaysScen
   switch(topic){
     case 'park':
       if(/花壇/.test(caption))return 'garden';
-      if(/ベンチ|木陰|お昼|ひと休み/.test(caption))return 'park-bench';
-      if(/ブランコ|遊ん/.test(caption))return 'park-play';
+      if(/お昼/.test(caption))return 'park-picnic';
+      if(/木陰/.test(caption))return 'park-shade';
+      if(/ベンチ|ひと休み/.test(caption))return 'park-bench';
+      if(/ブランコ/.test(caption))return 'park-play';
+      if(/遊ん|友達/.test(caption))return 'park-friends';
       return 'park-path';
-    case 'town':return /店|看板|商店街/.test(caption)?'storefront':/夕方|夜/.test(caption)?'night-street':'street';
-    case 'study':return /机|準備|集中/.test(caption)?'desk':'notebook';
-    case 'food':return /弁当/.test(caption)?'bento':/パスタ/.test(caption)?'pasta':/作|盛り付け|あたたかい/.test(caption)?'cooking':'bento';
-    case 'cafe':return /ケーキ|おやつ/.test(caption)?'cake':/窓|読書|お店/.test(caption)?'cafe-window':'coffee';
-    case 'sky':return /夕焼け|夕方/.test(caption)?'sunset':/雲/.test(caption)?'clouds':'blue-sky';
-    case 'train':return /車窓|窓から/.test(caption)?'train-window':/ホーム|車両|乗り換え/.test(caption)?'train-platform':'train-exterior';
-    case 'sports':return /試合|サッカー/.test(caption)?'football':/走|ランニング|シューズ/.test(caption)?'running':/練習|水|運動/.test(caption)?'gym':variants.sports[seed%3];
-    case 'pet':return /おもちゃ|遊/.test(caption)?'pet-toy':/散歩/.test(caption)?'dog':variants.pet[seed%3];
-    case 'books':return /本屋|図書館|棚/.test(caption)?'bookshelf':'book-close';
-    case 'sea':return /夕焼け|夕方/.test(caption)?'sea-sunset':/貝殻/.test(caption)?'shells':'beach';
-    case 'flowers':return /道ばた|小さな花|花びら/.test(caption)?'flower-close':/花壇|つぼみ/.test(caption)?'garden':variants.flowers[seed%3];
+    case 'town':
+      if(/休日の街|賑やか|にぎやか/.test(caption))return 'street-market';
+      if(/遠回り|向こうまで/.test(caption))return 'street-alley';
+      if(/商店街/.test(caption))return 'shopping-arcade';
+      if(/店|看板/.test(caption))return 'storefront';
+      return /夕方|夜/.test(caption)?'night-street':'street';
+    case 'study':
+      if(/明日の準備/.test(caption))return 'study-class';
+      if(/合間|ひと休み/.test(caption))return 'study-break';
+      return /机|集中/.test(caption)?'desk':'notebook';
+    case 'food':
+      if(/弁当/.test(caption))return 'bento';
+      if(/パスタ/.test(caption))return 'pasta';
+      if(/初めて作/.test(caption))return 'food-kitchen';
+      if(/あたたかい/.test(caption))return 'food-pot';
+      if(/家で|お腹/.test(caption))return 'food-set';
+      return /盛り付け|作/.test(caption)?'cooking':variants.food[seed%3];
+    case 'cafe':
+      if(/ケーキ|おやつ/.test(caption))return 'cake';
+      if(/読書/.test(caption))return 'cafe-reading';
+      if(/飲み物/.test(caption))return 'iced-drink';
+      return /窓|お店/.test(caption)?'cafe-window':'coffee';
+    case 'sky':
+      if(/雲の間/.test(caption))return 'sky-rays';
+      if(/夕焼け|夕方/.test(caption))return 'sunset';
+      if(/雲/.test(caption))return 'clouds';
+      return /朝/.test(caption)?'sky-dawn':'blue-sky';
+    case 'train':
+      if(/車窓|窓から/.test(caption))return 'train-window';
+      if(/一息/.test(caption))return 'train-interior';
+      if(/違う駅|次は/.test(caption))return 'train-station';
+      return /ホーム|車両|乗り換え/.test(caption)?'train-platform':'train-exterior';
+    case 'sports':
+      if(/試合|サッカー/.test(caption))return 'football';
+      if(/みんな/.test(caption))return 'sports-team';
+      if(/水/.test(caption))return 'sports-break';
+      return /走|ランニング|シューズ/.test(caption)?'running':/練習|運動/.test(caption)?'gym':variants.sports[seed%3];
+    case 'pet':
+      if(/眠って/.test(caption))return 'pet-sleep';
+      if(/散歩/.test(caption))return 'pet-walk';
+      if(/食べ/.test(caption))return 'pet-meal';
+      return /おもちゃ|遊/.test(caption)?'pet-toy':variants.pet[seed%3];
+    case 'books':
+      if(/図書館/.test(caption))return 'book-library';
+      if(/しおり/.test(caption))return 'book-mark';
+      if(/夜まで/.test(caption))return 'book-night';
+      return /本屋|棚/.test(caption)?'bookshelf':'book-close';
+    case 'sea':
+      if(/夕焼け|夕方/.test(caption))return 'sea-sunset';
+      if(/貝殻/.test(caption))return 'shells';
+      return /波/.test(caption)?'sea-waves':'beach';
+    case 'flowers':
+      if(/つぼみ/.test(caption))return 'flower-buds';
+      if(/花壇/.test(caption))return 'garden';
+      if(/道ばた|小さな花|花びら/.test(caption))return 'flower-close';
+      return /季節|色/.test(caption)?'flower-field':variants.flowers[seed%3];
   }
 }
 

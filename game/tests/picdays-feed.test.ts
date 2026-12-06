@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FEED, FRIEND_POSTS, STORY_FEED, parseInstalledApps } from '../src/phone/installed-apps';
-import { FEATURED_POSTS, PUBLIC_ACCOUNTS, mixFriendPosts, picdaysScene, publicAccount } from '../src/phone/picdays-catalog';
+import { FEATURED_POSTS, PUBLIC_ACCOUNTS, mixFriendPosts, picdaysScene, publicAccount, identityHash } from '../src/phone/picdays-catalog';
 import { accountAvatarSvg, picdaysPhotoSvg } from '../src/ui/picdays-art';
 
 describe('PicDays visual identity and feed',()=>{
@@ -44,10 +44,29 @@ describe('PicDays visual identity and feed',()=>{
     expect(picdaysPhotoSvg('park',1,'ベンチ')).not.toBe(picdaysPhotoSvg('park',1,'ブランコ'));
     expect(new Set(FEATURED_POSTS.map(post=>picdaysScene(post.topic,post.seed,post.caption))).size).toBeGreaterThanOrEqual(10);
     for(const post of [...FEED,...FRIEND_POSTS]){
-      const svg=picdaysPhotoSvg(post.topic,post.seed,post.caption);
+      const svg=picdaysPhotoSvg(post.topic,post.seed,post.caption,post.author,post.authorId);
       expect(svg).toMatch(/^<svg .*viewBox="0 0 160 160"/);
       expect(svg).not.toMatch(/NaN|undefined/);
       expect(svg.length).toBeGreaterThan(1000);
     }
+  });
+
+  it('uses varied illustrations and faces tied to account identity',()=>{
+    const posts=[...FEED,...FRIEND_POSTS];
+    const scenes=new Set(posts.map(post=>picdaysScene(post.topic,post.seed,post.caption)));
+    expect(scenes.size).toBeGreaterThanOrEqual(45);
+    expect(new Set(posts.map(post=>picdaysPhotoSvg(post.topic,post.seed,post.caption,post.author,post.authorId))).size).toBeGreaterThanOrEqual(365);
+    for(const id of ['featured-yui-live','featured-ren-match','featured-nana-film','haru-park']){
+      const post=posts.find(p=>p.id===id)!;
+      const face='data-illustrated-face="'+identityHash(post.authorId??post.author)+'"';
+      expect(picdaysPhotoSvg(post.topic,post.seed,post.caption,post.author,post.authorId)).toContain(face);
+      expect(accountAvatarSvg(post.author,post.authorId)).toContain(face);
+    }
+    expect(picdaysScene('park',1,'芝生でお昼を食べた')).toBe('park-picnic');
+    expect(picdaysScene('study',1,'明日の準備が終わった')).toBe('study-class');
+    expect(picdaysScene('pet',1,'ひなたで眠っていた')).toBe('pet-sleep');
+    expect(picdaysScene('books',1,'図書館で借りた')).toBe('book-library');
+    expect(picdaysScene('train',1,'帰りの電車で一息')).toBe('train-interior');
+    console.log('Illustrated scene types used in feed:',scenes.size);
   });
 });

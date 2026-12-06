@@ -33,6 +33,16 @@ try {
       await shot(name);
       if(shots)await card.screenshot({path:shots+'/'+prefix+'-card-'+name+'.png'});
     }
+    const desiredScenes=['park-picnic','study-class','pet-sleep','book-library','train-interior','flower-close'];
+    for(let i=0;i<6;i++){
+      const available=await page.locator('[data-feed-post] [data-photo-scene]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-photo-scene')));
+      if(desiredScenes.every(scene=>available.includes(scene)))break;
+      await press(page.locator('[data-feed-more]'));
+    }
+    if(shots)for(const scene of desiredScenes){
+      const card=page.locator('[data-feed-post]').filter({has:page.locator('[data-photo-scene="'+scene+'"]')}).first();
+      if(await card.count()){await card.scrollIntoViewIfNeeded();await card.screenshot({path:shots+'/'+prefix+'-variety-'+scene+'.png'});}
+    }
     // Simulate contacts acquired by the story, preserving the production contact gating.
     await page.evaluate(()=>{
       const phone=window.__slg.game.phone;
@@ -45,6 +55,8 @@ try {
     const haruPost=page.locator('[data-feed-post="haru-park"] [data-account-avatar="haru"]');
     const avatar=await haruRing.innerHTML();
     assert.equal(await haruPost.innerHTML(),avatar);
+    const haruFace=await haruRing.locator('[data-illustrated-face]').getAttribute('data-illustrated-face');
+    assert.ok(await page.locator('[data-feed-post="haru-park"] [data-photo-scene] [data-illustrated-face="'+haruFace+'"]').count()>0);
     await haruPost.scrollIntoViewIfNeeded();await shot('friend-post');
     if(shots)await page.locator('[data-feed-post="haru-park"]').screenshot({path:shots+'/'+prefix+'-card-friend.png'});
     await press(page.locator('[data-story-index]').filter({has:page.locator('[data-account-avatar="haru"]')}));
