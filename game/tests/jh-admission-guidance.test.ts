@@ -119,7 +119,7 @@ describe('first commute guidance', () => {
 describe('high school interaction guidance', () => {
   it.each([
     ['story.hs.club-sports', 'sports', 'school.high.club', 'ハル', '部活の友達', 'haru'],
-    ['story.hs.club-culture', 'culture', 'school.high.club', 'ハル', '部活の友達', 'haru'],
+    ['story.hs.club-culture', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
     ['story.hs.sns-profile', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
     ['story.hs.festival', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
     ['story.hs.study', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],

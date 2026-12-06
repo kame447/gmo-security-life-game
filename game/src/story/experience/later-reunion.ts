@@ -17,7 +17,7 @@ export const LATER_REUNION_MESSAGE = {
 export function laterHaruGreeting(life: Pick<LifeState, 'chose'>, choices: Readonly<Record<string, string>>): string {
   const chose = (id: string, choice: string) => life.chose(id, choice) || choices[id] === choice;
   if (SPORTS_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '部活帰りに通った道、まだ覚えてる？ 練習が終わる頃に公園で待っていたっけ。';
-  if (CULTURE_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '文化部の発表のとき、案内が上手で迷わず行けたよ。今日の地図も見てもらえる？';
+  if (CULTURE_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '文化部の発表、見に行ったのを覚えてるよ。今日の地図も見てもらえる？';
   if (chose('story.jh.club', 'none')) return '放課後によくこの辺を歩いたよね。今度も、道を知っている人がいると心強いよ。';
   return '久しぶり！ 川沿いの公園、前に待ち合わせたのを思い出してた。';
 }

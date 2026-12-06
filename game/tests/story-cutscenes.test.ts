@@ -25,6 +25,17 @@ describe('story cutscenes', () => {
     }
   });
 
+  it('names Haru in sports scenes and Aoi in cultural scenes', () => {
+    for (const [id, expected, other] of [
+      ['soccer', 'ハル', 'アオイ'], ['basketball', 'ハル', 'アオイ'],
+      ['drawing', 'アオイ', 'ハル'], ['music', 'アオイ', 'ハル'],
+    ] as const) {
+      const text = storyCutscene(id, DEFAULT_APPEARANCE, 'junior-high').shots.map(shot => shot.caption).join('');
+      expect(text).toContain(expected);
+      expect(text).not.toContain(other);
+    }
+  });
+
   function attach(save: StorySave, areaId: string, play: boolean) {
     const events = new LifeEventDirector(STORY_EVENTS);
     const story = StoryDirector.resume(save, events);
@@ -86,7 +97,8 @@ it.each([
   ['music', 'creativity'],
   ['none', null],
 ] as const)('applies %s club effects on submission and restores them once', (choice, ability) => {
-  const person = 'school.junior-high.classmate';
+  const person = ability === 'fitness' ? 'town.park.friend' : 'school.junior-high.classmate';
+  const other = person === 'town.park.friend' ? 'school.junior-high.classmate' : 'town.park.friend';
   const origin = { areaId: 'school-classroom-interior' };
   const events = new LifeEventDirector([JH_CLUB_VISIT]);
   const before = events.state.toJSON();
@@ -100,6 +112,7 @@ it.each([
     expect(resumed.ability(ability)).toBeGreaterThan(LifeState.from(before).ability(ability));
     expect(resumed.relationship(person).points).toBeGreaterThan(0);
   } else expect(resumed.relationship(person).points).toBe(0);
+  expect(resumed.relationship(other).points).toBe(LifeState.from(before).relationship(other).points);
   expect(resumed.history).toHaveLength(1);
   expect(resumed.history[0].choiceId).toBe(choice);
 });

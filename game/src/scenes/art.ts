@@ -169,8 +169,7 @@ export function soccer(c: C2D, f: SceneFrame): void {
   const x = 43 + (f.shot === 0 ? 14 * f.progress : 14);
   player(c, { ...f, stage: undefined }, x, 78, 'right', f.shot === 0);
   const teammateX = 104 + (f.shot === 1 ? 23 * f.progress : f.shot > 1 ? 23 : 0);
-  npc(c, 'classmate', teammateX, 62, f.shot === 0 ? 'left' : 'right', f.shot === 1 ? 1 : 0);
-  npc(c, 'friend', 109, 96, 'up');
+  npc(c, 'friend', teammateX, 62, f.shot === 0 ? 'left' : 'right', f.shot === 1 ? 1 : 0);
   if (f.shot === 0) ball(c, x + 9, 78, cream);
   else if (f.shot === 1) ball(c, 66 + 64 * f.progress, 77 - 15 * f.progress, cream);
   else ball(c, 132 + 43 * Math.min(1, f.progress * 1.8), 62, cream);
@@ -198,7 +197,7 @@ export function basketball(c: C2D, f: SceneFrame): void {
   R(c, cream, 178, 27, 1, 55);
   R(c, cream, 17, 95, 162, 1);
   hoop(c, f.shot === 2);
-  npc(c, 'classmate', 43, 92, 'right');
+  npc(c, 'friend', 43, 92, 'right');
   const x = 76 + (f.shot === 0 ? 22 * f.progress : 22);
   player(c, { ...f, stage: undefined }, x, 81 - (f.shot === 1 ? 5 * Math.sin(Math.PI * f.progress) : 0), 'right', f.shot === 0);
   if (f.shot === 0) ball(c, x + 9, 76 - 9 * Math.abs(Math.sin(4 * Math.PI * f.progress)), '#df8c4d');

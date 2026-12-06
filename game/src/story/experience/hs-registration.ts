@@ -63,7 +63,7 @@ export const HS_REGISTRATION = {
   ],
   scenes: [
     required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club')),
-    required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.club')),
+    required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.friend')),
     required(dailyEvent(HS_PART_TIME_ID), map('shopping.konbini.clerk', KONBINI)),
     required(HS_SNS_PROFILE, map('school.high.friend')),
     required(HS_TRIP_PHOTO, map('school.high.club')),

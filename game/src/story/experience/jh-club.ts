@@ -2,12 +2,13 @@ import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { ExperienceRegistration } from './registry';
 
 export const JH_CLUB_ID = 'story.jh.club';
-const CLASSMATE = 'school.junior-high.classmate';
+const AOI = 'school.junior-high.classmate';
+const HARU = 'town.park.friend';
 
 export const CLUB_GROUPS = [
-  { label: '運動部', effect: '体力・アオイとの交流',
+  { label: '運動部', effect: '体力・ハルとの交流', companion: 'ハル', personId: HARU,
     trials: [{ id: 'soccer', label: 'サッカー部' }, { id: 'basketball', label: 'バスケ部' }] },
-  { label: '文化部', effect: '創造力・アオイとの交流',
+  { label: '文化部', effect: '創造力・アオイとの交流', companion: 'アオイ', personId: AOI,
     trials: [{ id: 'drawing', label: '美術部' }, { id: 'music', label: '吹奏楽部' }] },
 ] as const;
 export const SPORTS_CLUB_CHOICES = ['sports', 'soccer', 'basketball'] as const;
@@ -21,12 +22,12 @@ export const SPECIFIC_CLUB_CHOICES: StoryChoiceDef[] = CLUB_GROUPS.flatMap((grou
     const activity = sport ? '練習' : trial.id === 'drawing' ? '作品制作' : '合奏';
     return {
       id: trial.id, label,
-      result: [label + 'に入部届を出した。次の' + activity + 'が楽しみだ。'],
+      result: [label + 'に入部届を出した。' + group.companion + 'と次の' + activity + 'で会う約束をした。'],
       score: sport ? { growth: 1, ties: 1 } : { ties: 2 },
       memory: '中学では' + label + 'で' + activity + 'に取り組んだ。',
       effects: [
         { kind: 'ability', ability: sport ? 'fitness' : 'creativity', gain: 'small', reason: label + 'で' + activity + 'に取り組んだ' },
-        { kind: 'relationship', personId: CLASSMATE, gain: 'small', reason: 'アオイと部活動を体験した' },
+        { kind: 'relationship', personId: group.personId, gain: 'small', reason: group.companion + 'と部活動に取り組むことにした' },
       ],
     } satisfies StoryChoiceDef;
   }));
@@ -40,15 +41,15 @@ export const JH_CLUB_VISIT: StoryEventDef = {
   prompt: 'どの部活に入る？',
   choices: [
     ...SPECIFIC_CLUB_CHOICES,
-    { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。アオイと次の練習で会う約束をした。'],
+    { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。ハルと次の練習で会う約束をした。'],
       score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。', effects: [
         { kind: 'ability', ability: 'fitness', gain: 'small', reason: '運動部に入って放課後に練習した' },
-        { kind: 'relationship', personId: CLASSMATE, gain: 'small', reason: 'アオイと次の練習で会う約束をした' },
+        { kind: 'relationship', personId: HARU, gain: 'small', reason: 'ハルと次の練習で会う約束をした' },
       ] },
     { id: 'culture', label: '文化部', result: ['文化部に入部届を出した。アオイと次に作る作品や演奏する曲を話し合った。'],
       score: { ties: 2 }, memory: '中学では文化部で、好きなことを仲間と深めた。', effects: [
         { kind: 'ability', ability: 'creativity', gain: 'small', reason: '文化部に入って作品や演奏に取り組んだ' },
-        { kind: 'relationship', personId: CLASSMATE, gain: 'small', reason: '文化部で次にしたい活動をアオイと話し合った' },
+        { kind: 'relationship', personId: AOI, gain: 'small', reason: '文化部で次にしたい活動をアオイと話し合った' },
       ] },
     { id: 'none', label: '帰宅部', result: ['放課後は部活に入らず、自分の時間を過ごすことにした。'], score: { growth: 1 }, memory: '中学では放課後に町を歩き回った。' },
   ],
