@@ -2,6 +2,7 @@ import { TILE, feetAtTile, hash2, type Facing } from '../core/coords';
 import { inside, neighbors, type AreaRuntime, type Point } from './runtime';
 import { T } from './tiles';
 import type { AmbientChoice } from './ambient-variation';
+import { findCrowdDetour, type CrowdDetour } from './crowd-detour';
 
 export type JourneyPlace = { id: string; kind: 'home' | 'building' | 'edge' | 'park'; tile: Point; threshold?: Point };
 export interface JourneyWalker extends Point {
@@ -25,6 +26,10 @@ type State = {
   speed: number;
   blocked: number;
   retreating: boolean;
+  progress: number;
+  stalled: number;
+  retry: number;
+  detour?: CrowdDetour;
 };
 
 const DEPARTURE_JITTER = 2;
@@ -39,7 +44,10 @@ const DWELL = 4;
 const PATH_ORDER = 8;
 
 const STEP = 1 / 60;
+const EPSILON = 1e-8;
 const YIELD_RETREAT_SECONDS = 1.2;
+const REPLAN_SECONDS = 2.4;
+const PRIORITY_WAIT_SECONDS = 0.2;
 // The porch and the first tile from which the player approaches it.
 const DOOR_APPROACH_DEPTH = 2;
 const WALKABLE = new Set<number>([T.SIDEWALK, T.ZEBRA_H, T.ZEBRA_V, T.PARKPATH, T.PLAZA, T.DIRT]);
@@ -55,11 +63,13 @@ export function pedestrianOverlap(a: Point, b: Point): number {
 
 export class PedestrianNetwork {
   private readonly free: Uint8Array;
+  private readonly roadside: Uint8Array;
   private readonly doorApproaches = new Map<number, string>();
   private readonly cache = new Map<string, Point[] | null>();
   readonly places: JourneyPlace[] = [];
   constructor(readonly area: AreaRuntime) {
     const { width, height, ground } = area;
+    this.roadside = new Uint8Array(ground.length);
     if (area.def.kind !== 'outdoor') { this.free = new Uint8Array(0); return; }
     this.free = Uint8Array.from(ground, (t, i) => Number(!area.solid[i] && !area.portalAt.has(i) &&
       !area.interactionAt.has(i) && (WALKABLE.has(t) || (t === T.BRIDGE && this.footbridge(i)))));
@@ -68,6 +78,16 @@ export class PedestrianNetwork {
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         if (inside(area, x, y)) this.free[y * width + x] = 0;
       }
+    }
+    // Only the immediately adjacent asphalt edge, never tracks, crossings or
+    // road centres. Check static objects using the same footprint as paths.
+    for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
+      const i = y * width + x;
+      if (ground[i] !== T.ASPHALT || area.solid[i] || area.portalAt.has(i) || area.interactionAt.has(i)) continue;
+      if (!neighbors({ x, y }).some(p => this.open(p) && ground[p.y * width + p.x] === T.SIDEWALK)) continue;
+      if (area.objects.some(o => !(o.layer === 'decal' && !o.solid) &&
+        x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h)) continue;
+      this.roadside[i] = 1;
     }
     const add = (place: JourneyPlace) => { if (this.open(place.tile)) this.places.push(place); };
     for (const o of area.objects) {
@@ -179,6 +199,20 @@ export class PedestrianNetwork {
     return { from, to, points };
   }
 
+  roadsideFootprint(p: Point): boolean {
+    const { width, ground } = this.area;
+    let touchesRoad = false;
+    for (let y = Math.floor((p.y - 8) / TILE); y <= Math.ceil(p.y / TILE) - 1; y++) {
+      for (let x = Math.floor((p.x - 5) / TILE); x <= Math.ceil((p.x + 5) / TILE) - 1; x++) {
+        if (!inside(this.area, x, y)) return false;
+        const i = y * width + x;
+        if (this.roadside[i]) { touchesRoad = true; continue; }
+        if (!this.open({ x, y }) || ground[i] === T.ZEBRA_H || ground[i] === T.ZEBRA_V) return false;
+      }
+    }
+    return touchesRoad;
+  }
+
   // Safe lateral clearance at an ordinary path tile; never sidestep into traffic.
   safeFootprint(p: Point): boolean {
     const { width, ground } = this.area;
@@ -260,7 +294,7 @@ export class PedestrianJourneys {
       this.walkers.push(walker);
       this.states.push({ walker, plans: [trips], circuit: 0, trip: 0, segment: 1,
         delay: this.states.length * 2.7 + 0.5 + (choose ? choose(seed, 0, DEPARTURE) * DEPARTURE_JITTER : 0),
-        elapsed: 0, speed: choose ? WALK_SPEED_MIN + choose(seed, 0, WALK_PACE) * WALK_SPEED_SPREAD : 22 + seed % 7, blocked: 0, retreating: false });
+        elapsed: 0, speed: choose ? WALK_SPEED_MIN + choose(seed, 0, WALK_PACE) * WALK_SPEED_SPREAD : 22 + seed % 7, blocked: 0, retreating: false, progress: -Infinity, stalled: 0, retry: 0 });
       if (from.kind === 'home') residents++; else visitors++;
     }
     if (!choose) return;
@@ -290,7 +324,7 @@ export class PedestrianJourneys {
     });
   }
 
-  step(player: Point, obstacle: (p: Point, from: Point) => boolean, otherPedestrians: readonly Point[] = []): void {
+  step(player: Point, obstacle: (p: Point, from: Point) => boolean, otherPedestrians: readonly Point[] = [], roadClear: (p: Point) => boolean = () => false): void {
     const playerDoor = this.network.doorApproach(player);
     for (const [actor, state] of this.states.entries()) {
       const { walker: w } = state;
@@ -324,6 +358,7 @@ export class PedestrianJourneys {
         }
         const next = state.plans[state.circuit % state.plans.length][state.trip];
         state.segment = 1; state.blocked = 0; state.retreating = false;
+        state.progress = -Infinity; state.stalled = 0; state.retry = 0; state.detour = undefined;
         w.from = next.from; w.to = next.to;
         // Park visitors pause in view; buildings and map edges are the only
         // hidden destinations. The next trip starts at the same threshold.
@@ -333,6 +368,65 @@ export class PedestrianJourneys {
         continue;
       }
       const shift = state.speed * STEP;
+      // Count actual itinerary progress, not merely animation or oscillation.
+      const progress = state.segment * TILE - Math.hypot(target.x - w.x, target.y - w.y);
+      if (progress > state.progress + 1) {
+        state.progress = progress;
+        state.stalled = 0;
+      } else state.stalled += STEP;
+      state.retry = Math.max(0, state.retry - STEP);
+      const sidewalk = (p: Point) => this.network.safeFootprint(p);
+      const roadEdge = (p: Point) => this.network.roadsideFootprint(p) && roadClear(p);
+      if (state.detour) {
+        const detour = state.detour;
+        const next = detour.points[0];
+        const d = Math.hypot(next.x - w.x, next.y - w.y);
+        const amount = Math.min(d, shift);
+        const p = d > EPSILON ? { x: w.x + (next.x - w.x) * amount / d, y: w.y + (next.y - w.y) * amount / d } : next;
+        // Traffic must be clear when entering the shoulder. Once there, let
+        // the pedestrian finish returning while cars yield, not strand them.
+        const safe = sidewalk(p) || this.network.roadsideFootprint(p) &&
+          (this.network.roadsideFootprint(w) || roadClear(p));
+        if (safe && !blocked(p)) {
+          if (d > EPSILON) w.facing = face(w, p);
+          Object.assign(w, p);
+          state.blocked = 0;
+          state.elapsed += STEP;
+          w.frame = (Math.floor(state.elapsed / 0.16) % 2 + 1) as 1 | 2;
+          if (d <= amount + EPSILON) detour.points.shift();
+          if (!detour.points.length) {
+            state.segment = detour.resume;
+            state.detour = undefined;
+            state.stalled = 0;
+            state.progress = -Infinity;
+          }
+          continue;
+        }
+        w.frame = 0;
+        state.blocked += STEP;
+        if (sidewalk(w)) {
+          // A moving pedestrian invalidated the bypass; resume ordinary
+          // collision handling on the sidewalk without waiting in the way.
+          state.detour = undefined;
+        } else if (state.blocked > YIELD_RETREAT_SECONDS && state.retry === 0) {
+          state.retry = REPLAN_SECONDS;
+          const replacement = findCrowdDetour(w, trip.points, state.segment, sidewalk,
+            p => this.network.roadsideFootprint(p) && (this.network.roadsideFootprint(w) || roadClear(p)), blocked);
+          if (replacement) { state.detour = replacement; state.blocked = 0; }
+          else if (sidewalk(w)) state.detour = undefined;
+        }
+        if (state.detour) continue;
+      }
+      const replan = () => {
+        if (state.stalled < REPLAN_SECONDS || state.retry > 0) return false;
+        state.retry = REPLAN_SECONDS;
+        const detour = findCrowdDetour(w, trip.points, state.segment, sidewalk, roadEdge, blocked);
+        if (!detour) return false;
+        state.detour = detour;
+        state.retreating = false;
+        state.blocked = 0;
+        return true;
+      };
       const retreat = () => {
         if (state.segment <= 1) return false;
         const back = trip.points[state.segment - 2];
@@ -369,6 +463,22 @@ export class PedestrianJourneys {
         continue;
       }
       state.blocked += STEP;
+      // Limit recovery to NPC crowd conflicts; leave ordinary waits alone.
+      const priorityBlocker = others.find(person => approaching(candidate, person));
+      const crowdBlocked = priorityBlocker !== undefined && !blockedByPlayer(candidate) && !obstacle(candidate, w);
+      // At a door let the departing walker out before an arriving walker
+      // enters the single-file threshold.
+      const doorway = this.network.doorApproach(w);
+      if (crowdBlocked && doorway && trip.to.id === doorway &&
+          this.network.doorApproach(priorityBlocker) === doorway &&
+          priorityBlocker.from.id === doorway && retreat()) continue;
+      if (crowdBlocked && state.stalled >= REPLAN_SECONDS) {
+        const otherActor = this.walkers.indexOf(priorityBlocker);
+        const preferred = actor > otherActor;
+        if ((preferred || state.stalled >= REPLAN_SECONDS + PRIORITY_WAIT_SECONDS) && replan()) continue;
+        // The preferred actor gets the first recovery attempt; otherwise
+        // retain ordinary movement rather than standing in a doorway.
+      }
       // Try the lateral half of the same sidewalk, not the road. Keep the
       // destination and resume the route after the other person has passed.
       const previous = trip.points[state.segment - 1];
@@ -379,6 +489,29 @@ export class PedestrianJourneys {
       const nearest = nearby[0];
       const side = nearest ? horizontal ? (w.y <= nearest.y ? -1 : 1) : (w.x <= nearest.x ? -1 : 1) : (horizontal ? 1 : -1);
       const longitudinal = horizontal ? dx : dy;
+      // A walker can reach the next route point's longitudinal coordinate
+      // while still on its lateral passing lane. Do not require rejoining
+      // the occupied centre line at every tile boundary. Continue on that
+      // lane only if the next segment goes straight and its first step is safe.
+      const onward = trip.points[state.segment + 1];
+      if (Math.abs(longitudinal) < EPSILON && onward) {
+        const along = horizontal ? target.x - previous.x : target.y - previous.y;
+        const nextAlong = horizontal ? onward.x - target.x : onward.y - target.y;
+        const nextAcross = horizontal ? onward.y - target.y : onward.x - target.x;
+        if (along * nextAlong > 0 && Math.abs(nextAcross) < EPSILON) {
+          const delta = Math.sign(nextAlong) * Math.min(Math.abs(nextAlong), shift);
+          const p = { x: w.x + (horizontal ? delta : 0), y: w.y + (horizontal ? 0 : delta) };
+          if (this.network.safeFootprint(p) && !blocked(p)) {
+            w.facing = face(w, p);
+            Object.assign(w, p);
+            state.segment++;
+            state.blocked = 0;
+            state.elapsed += STEP;
+            w.frame = (Math.floor(state.elapsed / 0.16) % 2 + 1) as 1 | 2;
+            continue;
+          }
+        }
+      }
       const forward = { x: w.x + (horizontal ? Math.sign(dx) * Math.min(Math.abs(dx), shift) : 0),
         y: w.y + (horizontal ? 0 : Math.sign(dy) * Math.min(Math.abs(dy), shift)) };
       if (Math.abs(longitudinal) > 1e-8 && this.network.safeFootprint(forward) && !blocked(forward)) {
@@ -386,6 +519,7 @@ export class PedestrianJourneys {
       }
       // Repeated sidesteps can keep a walker animating without clearing a narrow approach.
       if (state.blocked > YIELD_RETREAT_SECONDS && blockedByPlayer(candidate) && retreat()) continue;
+      w.frame = 0;
       for (const sign of [side, -side]) {
         // Try one adjoining clear tile when the current path is too narrow
         // for two bodies. Safe footprints still exclude roads and crossings.
@@ -405,7 +539,14 @@ export class PedestrianJourneys {
       }
       // If a one-tile vertical corridor cannot be shared, retreat along the
       // already traversed path instead of oscillating around the obstacle.
-      if (state.blocked > YIELD_RETREAT_SECONDS && w.frame === 0) retreat();
+      if (w.frame === 0) {
+        if (crowdBlocked && (actor > this.walkers.indexOf(priorityBlocker) || state.blocked > PRIORITY_WAIT_SECONDS)) {
+          // If there is no lateral clearance, one walker backs up immediately
+          // rather than both waiting the ordinary retreat timeout.
+          if (retreat()) continue;
+        }
+        if (state.blocked > YIELD_RETREAT_SECONDS) retreat();
+      }
     }
   }
 }
