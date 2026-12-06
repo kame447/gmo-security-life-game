@@ -145,7 +145,7 @@ export function univStage(base: StoryStage, route: PostSchoolRoute): StoryStage 
         if (route === 'vocational') return [{
           ...univRequired.firstMeeting,
           notice: { from: '実習の先生', fromAddress: 'class@tonarimachi-practice.example',
-            subject: '最初の実習のお知らせ', body: '最初の実習は隣町大学の交流室を借りて行います。町を初めて訪ねる人向けの案内を一緒に作ります。' },
+            subject: '最初の実習のお知らせ', body: '最初の実習は、隣町大学の交流室を借りて行います。駅に置く「町の案内マップ」を作ります。' },
         }];
         return [{ ...step, trigger: univRequired.firstMeeting.trigger }];
       case UNIV_SECURITY.sharedPc:

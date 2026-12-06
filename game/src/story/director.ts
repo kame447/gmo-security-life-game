@@ -167,6 +167,10 @@ export class StoryDirector implements MapEventSink {
     const stage = STORY_EXPERIENCES.layout.stages[this.state.stageIndex];
     return stage.id === 'university' ? STORY_EXPERIENCES.postSchool[highSchoolRoute(this.lifeEvents.state)] : stage;
   }
+  /** 高校卒業後の区間に入ってからの進路。言い換えに使う。 */
+  get postSchoolRoute(): string | undefined {
+    return this.experiences && this.state.stageIndex >= 2 ? highSchoolRoute(this.lifeEvents.state) : undefined;
+  }
   get experiencePosition() { return { stageId: this.stage.id, stepId: this.currentStep?.eventId }; }
   /** Use the same required scene registration as the interaction handler.
    *  Optional tasks and legacy area-triggered steps must not steal the goal. */

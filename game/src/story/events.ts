@@ -372,7 +372,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['大学、隣町でしょう。一人暮らしする？ それとも家から通う？'],
     prompt: 'どうする？',
     choices: [
-      { id: 'alone', label: '一人暮らしをする（引っ越し代 150,000円）', result: ['隣町で一人暮らしを始めた。料理も洗濯も自分でやるのは大変だ。'], score: { growth: 2, moneyYen: -150_000 }, memory: '大学で一人暮らしを始め、自分で暮らす大変さを知った。' },
+      { payUpToBalance: true, id: 'alone', label: '一人暮らしをする（引っ越し代 150,000円）', result: ['隣町で一人暮らしを始めた。料理も洗濯も自分でやるのは大変だ。'], score: { growth: 2, moneyYen: -150_000 }, memory: '大学で一人暮らしを始め、自分で暮らす大変さを知った。' },
       { id: 'home', label: '家から電車で通う', result: ['家から通うことにした。電車の中は勉強の時間だ。'], score: { ties: 1 } },
     ],
   }),
@@ -627,7 +627,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['（カフェで、長く付き合ってきた大切な人と向かい合っている。）', 'これからのこと、ちゃんと話したくて。'],
     prompt: 'どうする？',
     choices: [
-      { id: 'marry', label: '結婚しよう', result: ['二人で新しい家族を作ることにした。'], score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
+      { payUpToBalance: true, id: 'marry', label: '結婚しよう', result: ['二人で新しい家族を作ることにした。'], score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
       { id: 'career', label: '今はお互いの仕事を大切にしたい', result: ['よく話し合って、それぞれの道を歩むことにした。'], score: { growth: 1 }, memory: '仕事と自分の時間を大切に生きることにした。' },
     ],
   }),
@@ -721,7 +721,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['（長く暮らせる家が欲しくなった。銀行で住宅ローンの相談をした。）'],
     prompt: 'どうする？',
     choices: [
-      { id: 'build', label: 'ローンを組んで家を建てる', result: ['ローンの審査に通り、家を建てた（頭金 -1,000,000円）。家族が集まる場所ができた。'], score: { ties: 2, moneyYen: -1_000_000 }, memory: '住宅ローンを組んで家を建てた。' },
+      { payUpToBalance: true, id: 'build', label: 'ローンを組んで家を建てる', result: ['ローンの審査に通り、家を建てた（頭金 -1,000,000円）。家族が集まる場所ができた。'], score: { ties: 2, moneyYen: -1_000_000 }, memory: '住宅ローンを組んで家を建てた。' },
       { id: 'rent', label: '今の家に住み続ける', result: ['住み慣れた家で暮らし続けることにした。貯金は老後のために取っておく。'], score: { growth: 1 } },
     ],
   }),
@@ -735,7 +735,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     prompt: 'どうする？',
     choices: [
       { id: 'give-up', label: '今の住まいを続け、住宅の購入は見送る', result: ['この物件の購入は見送り、今の住まいで暮らし続けることにした。'], memory: '取引の記録の確認が購入期限に間に合わず、その時の住宅購入を見送った。' },
-      { id: 'save', label: '購入時期を延ばし、貯金で買える物件を探す', result: ['購入時期を延ばし、貯金と物件探しを続けた。', '数年後、予算に合う小さな中古の家を現金で購入した（-1,500,000円）。'], score: { ties: 1, moneyYen: -1_500_000 }, memory: '住宅購入の計画を見直し、貯金を続けて予算に合う中古の家を買った。' },
+      { payUpToBalance: true, id: 'save', label: '購入時期を延ばし、貯金で買える物件を探す', result: ['購入時期を延ばし、貯金と物件探しを続けた。', '数年後、予算に合う小さな中古の家を現金で購入した（-1,500,000円）。'], score: { ties: 1, moneyYen: -1_500_000 }, memory: '住宅購入の計画を見直し、貯金を続けて予算に合う中古の家を買った。' },
     ],
   }),
   event({
@@ -743,8 +743,8 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['最近、足が弱ってきてね。一人で買い物に行くのも大変になってきたよ。'],
     prompt: 'どうする？',
     choices: [
-      { id: 'together', label: '一緒に暮らす', result: ['一緒に暮らすことにした。にぎやかな毎日になった。'], score: { ties: 2, moneyYen: -100_000 }, memory: '年老いた母と一緒に暮らした。' },
-      { id: 'service', label: '介護サービスを相談する', result: ['地域の窓口に相談して、ヘルパーさんに来てもらうことにした。週末は顔を見に行く。'], score: { ties: 1, moneyYen: -300_000 }, memory: '介護サービスを使いながら、週末は母に会いに行った。' },
+      { payUpToBalance: true, id: 'together', label: '一緒に暮らす', result: ['一緒に暮らすことにした。にぎやかな毎日になった。'], score: { ties: 2, moneyYen: -100_000 }, memory: '年老いた母と一緒に暮らした。' },
+      { payUpToBalance: true, id: 'service', label: '介護サービスを相談する', result: ['地域の窓口に相談して、ヘルパーさんに来てもらうことにした。週末は顔を見に行く。'], score: { ties: 1, moneyYen: -300_000 }, memory: '介護サービスを使いながら、週末は母に会いに行った。' },
     ],
   }),
   event({

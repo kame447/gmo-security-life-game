@@ -72,6 +72,7 @@ import { HS_AOI_CONTACT, HS_TRIP_CONTACT } from './data/hs-phone';
 import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
 import { setChatReplyStage } from './phone/chat/model';
+import { setPostSchoolRoute } from './core/player-name';
 
 const review = bagReviewOptions(window.location.search);
 const params = new URLSearchParams(window.location.search);
@@ -383,6 +384,7 @@ const loop = startLoop({
     const seconds = now / 1000;
     renderer.lifeStage = story?.lookStageId;
     setChatReplyStage(story?.stage.id);
+    setPostSchoolRoute(story?.postSchoolRoute);
     renderer.draw(game, seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
   },

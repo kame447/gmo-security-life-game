@@ -2,7 +2,7 @@ import { deterministicPercent, emptyRollSeed, isLifeRollSeed, previewLifeCheck, 
 import { lifePerson } from './people';
 import { isPersonalityId, PERSONALITY_TUNING, personalityGrowthMultiplier, type PersonalityId } from './personality';
 import { LIFE_TUNING } from './tuning';
-import { ABILITY_LABELS, RELATIONSHIP_LABELS, type AbilityId, type LifeChange, type LifeCheckDef, type LifeCheckPreview,
+import { ABILITY_LABELS, RELATIONSHIP_LABELS, relationshipLabel, type AbilityId, type LifeChange, type LifeCheckDef, type LifeCheckPreview,
   type LifeCheckResult, type LifeGrowthEffect, type PersonId, type RelationshipLevel, type RelationshipSnapshot,
   type SharedMemory } from './types';
 
@@ -183,6 +183,6 @@ export function lifeChangeText(change: LifeChange): string {
     return `${ABILITY_LABELS[change.ability]} +${change.delta}（${reasons.join('・')}）`;
   }
   const name = lifePerson(change.personId)?.name ?? '知り合い';
-  if (change.previousLevel !== change.level) return `${name}との関係が「${RELATIONSHIP_LABELS[change.level]}」に（${change.reason}）`;
+  if (change.previousLevel !== change.level) return `${name}との関係が「${relationshipLabel(change.personId, change.level)}」に（${change.reason}）`;
   return change.memory ? `${name}との思い出「${change.memory.label}」（${change.reason}）` : `${name}との関係が深まった（${change.reason}）`;
 }

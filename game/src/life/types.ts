@@ -23,6 +23,15 @@ export const RELATIONSHIP_LABELS = {
 } as const;
 
 export type RelationshipLevel = keyof typeof RELATIONSHIP_LABELS;
+
+/** 家族は他人と同じ段階名（顔見知りなど）では呼ばない。 */
+export const FAMILY_RELATIONSHIP_LABELS: Readonly<Record<RelationshipLevel, string>> = {
+  unmet: '家族', met: '家族', familiar: 'よく話す家族', close: '仲の良い家族', trusted: '支え合う家族',
+};
+export const isFamilyPerson = (personId: string): boolean => personId.startsWith('family.');
+export function relationshipLabel(personId: string, level: RelationshipLevel): string {
+  return (isFamilyPerson(personId) ? FAMILY_RELATIONSHIP_LABELS : RELATIONSHIP_LABELS)[level];
+}
 export interface SharedMemory { id: string; label: string }
 export interface RelationshipSnapshot {
   points: number;
