@@ -107,6 +107,33 @@ async function playCareer(page, tap, name) {
   const started = performance.now();
   const wallet = () => page.evaluate(() => window.__slg.game.assets.moneyYen);
   const before = await wallet();
+  const initialChoices = await page.evaluate(() => [...window.__hs.choices]);
+  // Separate fixture balance from the ordinary-play checkpoint; verify that the
+  // guide is conditional, then restore the original balance for the purchase test.
+  await page.evaluate(() => { const assets = window.__slg.game.assets; assets.changeMoney(1_040 - assets.moneyYen); });
+  await visitScene(page, 'story.optional.hs.career-practice');
+  assert.match(await page.locator('[data-book-funding-hint]').innerText(), /お母さんの手伝い.*3,000円/);
+  await screenshot(page, 'career', name + '-funding-hint');
+  await tap(page.locator('[data-choice-id="prepare-book"]'));
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices), initialChoices);
+  assert.equal(await wallet(), 1_040);
+  await page.evaluate(amount => { const assets = window.__slg.game.assets; assets.changeMoney(amount - assets.moneyYen); }, before);
+  await visitScene(page, 'story.optional.hs.career-practice');
+  assert.equal(await page.locator('[data-book-funding-hint]').count(), 0);
+  assert.equal(await page.locator('[data-choice-id="use-book"]').isDisabled(), true);
+  assert.match(await page.locator('.life-choice-wallet').innerText(), /所持金/);
+  assert.equal(await page.locator('[data-choice-id="prepare-book"]').isEnabled(), true);
+  await screenshot(page, 'career', name + '-practice-before-purchase');
+  await tap(page.locator('[data-choice-id="prepare-book"]'));
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices), initialChoices);
+  assert.equal(await wallet(), before);
+  await visitScene(page, 'story.hs.study');
+  assert.equal(await page.locator('[data-choice-id="use-book"]').isDisabled(), true);
+  assert.match(await page.locator('[data-choice-id="use-book"]').textContent(), /隣町の本屋で購入・2,000円/);
+  await screenshot(page, 'career', `${name}-study-before-purchase`);
+  await tap(page.locator('[data-choice-id="prepare-book"]'));
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices), initialChoices);
+  assert.equal(await wallet(), before);
   await page.evaluate(() => window.__hs.shop());
   const book = page.getByRole('button', { name: /進路の参考書/ });
   await book.waitFor({ state: 'visible' });
@@ -117,6 +144,8 @@ async function playCareer(page, tap, name) {
   await tap(page.getByRole('button', { name: '店を出る' }));
 
   await visitScene(page, 'story.hs.study');
+  assert.equal(await page.locator('[data-choice-id="prepare-book"]').isDisabled(), true);
+  await screenshot(page, 'career', `${name}-study-after-purchase`);
   await tap(page.locator('[data-choice-id="use-book"]'));
   assert.equal(await wallet(), before - 2_000);
   await visitScene(page, 'story.hs.career');
@@ -127,6 +156,9 @@ async function playCareer(page, tap, name) {
   await tap(page.locator('[data-choice-id="prepare-later"]'));
   assert.equal(await page.evaluate(() => window.__hs.check(1)), undefined);
   await visitScene(page, 'story.optional.hs.career-practice');
+  assert.equal(await page.locator('[data-choice-id="prepare-book"]').isDisabled(), true);
+  assert.equal(await page.locator('[data-choice-id="use-book"]').isDisabled(), true);
+  await screenshot(page, 'career', name + '-practice-after-purchase');
   await tap(page.locator('[data-choice-id="group"]'));
   await visitScene(page, 'story.hs.career');
   await tap(page.locator('[data-career-route="employment"]'));
@@ -207,8 +239,63 @@ async function playTripChat(page, tap, name, choice) {
   console.log(`PASS ${name}: in-game Haru chat, photo inspection, ${choice} and reply (${Math.round((performance.now() - started) / 100) / 10}s)`);
 }
 
+async function playTripJourney(page, tap, name) {
+  await visitScene(page, 'story.hs.trip');
+  const panel = page.locator('.evidence-trip-plan');
+  const before = await page.evaluate(() => window.__hs.choices.length);
+  assert.equal(await panel.locator('.evidence-trip-route').count(), 2);
+  assert.match(await panel.innerText(), /歴史資料館.*商店街/s);
+  await screenshot(page, 'trip', name + '-plan');
+  const route = name === 'phone' ? 'follow' : 'plan';
+  await tap(panel.locator('[data-choice-id="' + route + '"]'));
+  await panel.locator('canvas').waitFor({ state: 'visible' });
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), before);
+  await screenshot(page, 'trip', name + '-train');
+  await page.waitForFunction(() => document.querySelector('.evidence-trip-plan')?.getAttribute('data-trip-scene') === '1');
+  await screenshot(page, 'trip', name + '-day');
+  if (name === 'phone') {
+    await tap(panel.getByRole('button', { name: '旅行の場面をスキップ' }));
+  } else {
+    await page.waitForFunction(() => document.querySelector('.evidence-trip-plan')?.getAttribute('data-trip-scene') === '2');
+    await screenshot(page, 'trip', name + '-inn');
+  }
+  await page.waitForFunction(() => window.__hs.choices.at(-1)?.[0] === 'story.hs.trip', null, { timeout: 12000 });
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices.at(-1)), ['story.hs.trip', route]);
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), before + 1);
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), before + 1);
+  console.log('PASS ' + name + ': trip plan, ' + (name === 'phone' ? 'skip' : 'complete') + ', one commit');
+}
+
+async function playFestival(page, tap, name) {
+  await visitScene(page, 'story.hs.festival');
+  const id = name === 'phone' ? 'cafe' : 'play';
+  await tap(page.locator('[data-choice-id="' + id + '"]'));
+  await visitScene(page, 'story.hs.festival-materials');
+  const preview = page.locator('.festival-board-preview');
+  assert.match(await preview.innerText(), name === 'phone' ? /クラス喫茶店/ : /クラス劇/);
+  const size = page.getByRole('button', { name: '文字を大きくする' });
+  const initial = await size.getAttribute('aria-pressed');
+  const count = await page.evaluate(() => window.__hs.choices.length);
+  await tap(size);
+  assert.notEqual(await size.getAttribute('aria-pressed'), initial);
+  await tap(page.getByRole('button', { name: '入口から見る' }));
+  assert.equal(await preview.getAttribute('data-far'), 'true');
+  await screenshot(page, 'photo', name + '-festival-board');
+  await tap(page.getByRole('button', { name: '手元で見る' }));
+  assert.equal(await preview.getAttribute('data-far'), 'false');
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), count);
+  await tap(page.locator('[data-choice-id="stock"]'));
+  assert.deepEqual(await page.evaluate(() => window.__hs.choices.at(-1)), ['story.hs.festival-materials', 'stock']);
+  assert.equal(await page.evaluate(() => window.__hs.choices.length), count + 1);
+  console.log('PASS ' + name + ': festival plan, editable sign, distance preview, one material commit');
+}
+
 async function playProfile(page, tap, name) {
   await visitScene(page, 'story.hs.sns-profile');
+  assert.equal(await page.locator('.evidence-profile-qr').count(), 0);
+  await page.getByText('友達にアカウント名を直接教えることもできます。').waitFor({ state: 'visible' });
+  await screenshot(page, 'profile', name);
   const question = page.getByText('パスワードの再設定の質問：ペットの名前は？');
   assert.equal(await question.isVisible(), false);
   const nickname = page.getByLabel('ニックネーム');
@@ -250,8 +337,10 @@ try {
       page.on('pageerror', error => localErrors.push(String(error)));
       await installHighSchoolFixture(page);
       const tap = locator => mobile ? locator.tap() : locator.click();
+      await playFestival(page, tap, name);
       await playCareer(page, tap, name);
       await playPhoto(page, tap, name);
+      await playTripJourney(page, tap, name);
       await playTripChat(page, tap, name, mobile ? 'leave' : 'ask');
       await playProfile(page, tap, name);
     } finally {
