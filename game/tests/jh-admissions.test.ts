@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LocalSaveStore, SAVE_KEY } from '../src/app/local-save';
 import { createJhAdmissionsReviewSave, isJhAdmissionsReview } from '../src/app/jh-admissions-review';
 import { EXAM_TICKET_ITEM_ID } from '../src/data/items';
-import { JH_ADMISSIONS_WEB_PAGES } from '../src/data/jh-admissions-web';
+import { JH_ADMISSIONS_GUIDE_ADDRESS, JH_ADMISSIONS_WEB_PAGES, JH_SCHOOL_ACCESS } from '../src/data/jh-admissions-web';
 import { WEB_PROTOTYPE } from '../src/data/web-prototype';
 import { LifeEventDirector } from '../src/events/director';
 import { validateLifeEvents } from '../src/events/life-events';
@@ -124,7 +124,7 @@ describe('junior-high admissions web content', () => {
     expect(web.open(jhCourseAddress(course.id))).toBe(true);
     const official = web.view;
     if (official.kind !== 'page' || !official.page) throw new Error('Expected a course page');
-    expect(official.page.paragraphs.join('\n')).toContain(course.commute);
+    expect(official.page.paragraphs.join('\n')).toContain(JH_SCHOOL_ACCESS);
     expect(official.page.paragraphs.join('\n')).toContain(course.examFocus);
     expect(web.open(official.page.links[0].href)).toBe(true);
     const voices = web.view;
@@ -147,8 +147,10 @@ describe('admissions feedback: teacher-led flow', () => {
     }
     expect(web.open(JH_COURSE_GUIDE_ADDRESS)).toBe(true);
     expect(web.view).toMatchObject({ kind: 'page', page: {
-      links: expect.arrayContaining([{ label: '入試案内', href: JH_APPLICATION_ADDRESS }]),
+      paragraphs: expect.arrayContaining([JH_SCHOOL_ACCESS]),
+      links: expect.arrayContaining([{ label: '入試案内', href: JH_ADMISSIONS_GUIDE_ADDRESS }]),
     } });
+    expect(JH_ADMISSIONS_WEB_PAGES.every(page => page.links.every(link => link.href !== JH_APPLICATION_ADDRESS))).toBe(true);
     expect(web.open(JH_APPLICATION_ADDRESS)).toBe(true); // old saved link remains informational
     expect(web.view.kind === 'page' && web.view.page?.paragraphs.join('')).toContain('このページから出願はできません');
   });
@@ -162,6 +164,7 @@ describe('admissions feedback: teacher-led flow', () => {
     const find = () => findExperienceScene(registration.scenes, position, life.state, actor)!;
     expect(find().scene.event.id).toBe(JH_ADMISSIONS.orientation);
     expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_APPLICATION_ADDRESS })).toBeUndefined();
+    expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_ADMISSIONS_GUIDE_ADDRESS })).toBeUndefined();
     expect(beginExperienceScene(find(), position, life, bag, actor).kind).toBe('started');
     expect(find().scene.event.id).toBe(JH_ADMISSIONS.application);
     expect(beginExperienceScene(find(), position, life, bag, actor).kind).toBe('started');

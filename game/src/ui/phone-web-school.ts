@@ -1,4 +1,4 @@
-import { JH_COURSE_COMPARISON } from '../data/jh-admissions-web';
+import { JH_ADMISSIONS_GUIDE_ADDRESS, JH_COURSE_COMPARISON, JH_SCHOOL_ACCESS } from '../data/jh-admissions-web';
 import type { WebPage } from '../phone/web/types';
 import {
   JH_APPLICATION_ADDRESS, JH_COURSE_GUIDE_ADDRESS, JH_COURSES, jhCourseAddress, type JhCourse,
@@ -44,7 +44,7 @@ function campusArt(): HTMLCanvasElement {
 function schoolNav(address: string, open: (href: string) => void): HTMLElement {
   const nav = el('nav', 'school-nav');
   nav.setAttribute('aria-label', '隣町高校のサイト内ナビゲーション');
-  for (const [label, href] of [['コース一覧', JH_COURSE_GUIDE_ADDRESS], ['入試案内', JH_APPLICATION_ADDRESS]]) {
+  for (const [label, href] of [['コース一覧', JH_COURSE_GUIDE_ADDRESS], ['入試案内', JH_ADMISSIONS_GUIDE_ADDRESS]]) {
     if (address === href) {
       const current = el('span', 'school-nav-current', label);
       current.setAttribute('aria-current', 'page');
@@ -80,12 +80,14 @@ function comparison(open: (href: string) => void): HTMLTableElement {
 function courseSections(course: JhCourse): HTMLElement[] {
   return [
     ['授業', course.lessons], ['部活動', course.clubs], ['学校行事', course.event],
-    ['通学', course.commute], ['卒業後の進路例', course.paths], ['入試で見る点', course.examFocus],
-  ].map(([title, description]) => {
-    const section = el('section', 'school-course-section');
-    section.append(el('h2', '', title), el('p', '', description));
-    return section;
-  });
+    ['卒業後の進路例', course.paths], ['入試で見る点', course.examFocus],
+  ].map(([title, description]) => schoolSection(title, description));
+}
+
+function schoolSection(title: string, description: string): HTMLElement {
+  const section = el('section', 'school-course-section');
+  section.append(el('h2', '', title), el('p', '', description));
+  return section;
 }
 
 function admissions(page: WebPage, open: (href: string) => void): HTMLElement[] {
@@ -106,13 +108,13 @@ function admissions(page: WebPage, open: (href: string) => void): HTMLElement[] 
 
 export function renderSchoolWebsite(page: WebPage, open: (href: string) => void): HTMLElement | null {
   const isGuide = page.address === JH_COURSE_GUIDE_ADDRESS;
-  const isAdmissions = page.address === JH_APPLICATION_ADDRESS;
+  const isAdmissions = page.address === JH_ADMISSIONS_GUIDE_ADDRESS || page.address === JH_APPLICATION_ADDRESS;
   const course = JH_COURSES.find(course => jhCourseAddress(course.id) === page.address);
   if (!isGuide && !isAdmissions && !course) return null;
 
   const root = el('article', 'phone-web-page school-site');
   const header = el('header', 'school-site-header');
-  header.append(el('p', 'school-name', page.site), schoolNav(page.address, open));
+  header.append(el('p', 'school-name', page.site), schoolNav(isAdmissions ? JH_ADMISSIONS_GUIDE_ADDRESS : page.address, open));
   const hero = el('div', `school-hero${isGuide ? ' school-hero-guide' : ''}`);
   const intro = el('div', '');
   intro.append(el('h1', 'phone-web-title', course?.name ?? (isGuide ? '3コースの比較' : '入試案内')),
@@ -124,6 +126,7 @@ export function renderSchoolWebsite(page: WebPage, open: (href: string) => void)
   if (course) body.append(...courseSections(course));
   else if (isGuide) body.append(comparison(open));
   else body.append(...admissions(page, open));
+  body.append(schoolSection('通学・アクセス', JH_SCHOOL_ACCESS));
 
   const independent = page.links.find(item => new URL(item.href).origin !== new URL(page.address).origin);
   if (independent) {
