@@ -7,7 +7,7 @@ const base = process.env.SLG_URL ?? 'http://127.0.0.1:5173/';
 const prefix = process.env.CAPTURE_PREFIX ?? '';
 const out = import.meta.dirname;
 const browser = await chromium.launch();
-const sheet = await browser.newPage({ viewport: { width: 760, height: 260 } });
+const sheet = await browser.newPage({ viewport: { width: 900, height: 260 } });
 await sheet.goto(new URL('editor.html', base).href);
 await sheet.evaluate(async () => {
   const { characterSprite } = await import('/src/render/sprites.ts');
@@ -20,6 +20,19 @@ await sheet.evaluate(async () => {
   }
 });
 await sheet.screenshot({ path: path.join(out, `${prefix}cat-sheet.png`) });
+// ネコだけを大きく（正面・横・後ろ）。
+await sheet.evaluate(async () => {
+  const { characterSprite } = await import('/src/render/sprites.ts');
+  document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;padding:10px;background:#d6cdb4;display:flex;gap:24px;align-items:flex-end';
+  for (const facing of ['down', 'right', 'up']) {
+    const sprite = characterSprite('cat', facing, 0);
+    const canvas = document.createElement('canvas'); canvas.width = sprite.canvas.width * 14; canvas.height = 12 * 14;
+    const c = canvas.getContext('2d'); c.imageSmoothingEnabled = false;
+    c.drawImage(sprite.canvas, 0, sprite.canvas.height - 12, sprite.canvas.width, 12, 0, 0, canvas.width, canvas.height);
+    document.body.append(canvas);
+  }
+});
+await sheet.screenshot({ path: path.join(out, `${prefix}cat-closeup.png`) });
 const game = await browser.newPage({ viewport: { width: 800, height: 520 } });
 await game.goto(new URL('?skipOpening=1', base).href);
 await game.waitForFunction(() => !!window.__slg?.game);
