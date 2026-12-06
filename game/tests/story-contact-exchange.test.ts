@@ -7,21 +7,60 @@ import { StoryDirector } from '../src/story/director';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { STORY_EVENTS } from '../src/story/events';
+import type { StoryInteraction } from '../src/story/friend-introductions';
+import type { DialogReply } from '../src/events/dialog';
 
 const phone = (owned = true, saved?: unknown) => new PhoneModel(PHONE_CONTENT, { initialOwned: owned, saved, clock: () => 0, epochClock: () => 1000 });
 const names = (p: PhoneModel) => p.chatThreads.map(t => t.contact.name);
 const event = (eventKey: string, areaId: string) => ({ type: 'interact' as const, areaId, interactionId: eventKey, eventKey });
-function attach(story: StoryDirector, device: PhoneModel) {
+function attach(story: StoryDirector, device: PhoneModel, nearbyFriend?: () => StoryInteraction | undefined, opened: DialogReply[] = []) {
   story.attach({
-    say: () => true, warp: () => true, areaId: () => 'town-main',
+    say: (speaker, lines, sources) => { opened.push({ speaker, lines: [...lines], sources }); return true; },
+    warp: () => true, areaId: () => 'town-main',
     setPhoneOwned: owned => device.setOwned(owned),
     exchangeFriendContact: id => device.exchangeFriendContact(id),
+    hasFriendContact: id => device.friendAccounts.some(friend => friend.id === id),
+    nearbyFriend,
     changeMoney: () => true, addItem: () => true, money: () => 1000, itemCount: () => 0,
     notice: () => {}, deliverMail: () => {},
   });
 }
 
 describe('contact exchange in the story', () => {
+  it('greets from the adjacent tile after the school opening and does not replay on reload', () => {
+    const device = phone();
+    const life = LifeState.fresh();
+    const director = new LifeEventDirector(STORY_EVENTS, life);
+    const saved = StoryDirector.newGame(director, true).save();
+    saved.phase = 'stage';
+    const nearby = () => event('school.classmate', 'school-classroom-interior');
+    const opened: DialogReply[] = [];
+    const early = StoryDirector.resume(saved, director);
+    attach(early, device, nearby, opened);
+    early.tick(0, true);
+    expect(device.friendAccounts).toEqual([]);
+    saved.stepsDone = ['story.jh.entrance'];
+    const story = StoryDirector.resume(saved, director);
+    attach(story, device, nearby, opened);
+    story.tick(0, false);
+    expect(opened).toHaveLength(0);
+    story.tick(0, true);
+    expect(opened[0]?.speaker).toBe('アオイ');
+    expect(opened[0]?.lines[0]).toContain('私はアオイ');
+    expect(opened[0]?.sources?.at(-1)?.voice).toBe('system');
+    expect(device.chatMessages('aoi').map(message => message.id)).toEqual(['contact-exchanged-aoi']);
+    expect(life.relationship('school.junior-high.classmate').points).toBe(1);
+    expect(director.pending).toBeNull();
+    const reloadedPhone = phone(true, device.save());
+    const reloadedLife = LifeState.from(life.toJSON());
+    const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(STORY_EVENTS, reloadedLife));
+    attach(resumed, reloadedPhone, nearby, opened);
+    resumed.tick(0, true);
+    expect(opened).toHaveLength(1);
+    expect(reloadedPhone.chatMessages('aoi')).toHaveLength(1);
+    expect(resumed.knowsFriend('aoi')).toBe(true);
+  });
+
   it('starts with parents only, including when the phone is first acquired', () => {
     const device = phone(false);
     const story = StoryDirector.newGame(new LifeEventDirector(STORY_EVENTS, new LifeState()));

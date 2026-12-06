@@ -10,14 +10,15 @@ import './minimap.css';
 
 interface FriendPoint { id: string; name: string; x: number; y: number }
 
-function friendPoints(game: Game, area: AreaRuntime): FriendPoint[] {
+function friendPoints(game: Game, area: AreaRuntime, known: (name: string) => boolean): FriendPoint[] {
   const points = area.interactions.flatMap(actor => {
     const name = namedFriendName(actor);
-    return name ? [{ id: actor.id, name, x: actor.x + (actor.w ?? 1) / 2, y: actor.y + (actor.h ?? 1) / 2 }] : [];
+    return name && known(name) && game.actorName(actor) === name
+      ? [{ id: actor.id, name, x: actor.x + (actor.w ?? 1) / 2, y: actor.y + (actor.h ?? 1) / 2 }] : [];
   });
   // From the town map, show the school entrance leading to Aoi, rather
   // than pretending she is standing outside the building.
-  if (area.def.id === 'town-main') {
+  if (area.def.id === 'town-main' && known('アオイ')) {
     const id = 'aoi-school';
     const route = resolveGoalLocations(game.world, area, [], {
       pending: [id], done: [], targets: [{ id, eventKey: 'school.classmate' }],
@@ -43,6 +44,7 @@ export class Minimap {
   private map?: AreaMap;
   private image?: HTMLCanvasElement;
   private lastFrame = '';
+  private knownFriends = '';
   private friends: FriendPoint[] = [];
   private opened = false;
 
@@ -53,6 +55,7 @@ export class Minimap {
     private readonly onClose: () => void,
     /** 目的地の印（お使いの行き先など）。無ければ印を出さない。 */
     private readonly goals: () => MinimapGoals | undefined = () => undefined,
+    private readonly knownFriendName: (name: string) => boolean = () => true,
   ) {
     this.cache = new AreaMapCache(game.world.facilities);
     this.button = document.createElement('button');
@@ -118,10 +121,16 @@ export class Minimap {
 
   update(): void {
     const area = this.game.area;
+    const known = ['ハル', 'アオイ'].filter(this.knownFriendName);
+    const knownFriends = known.join(',');
+    if (area !== this.currentArea || knownFriends !== this.knownFriends) {
+      this.friends = friendPoints(this.game, area, name => known.includes(name));
+      this.knownFriends = knownFriends;
+      this.lastFrame = '';
+    }
     if (area !== this.currentArea) {
       this.currentArea = area;
       this.map = this.cache.get(area);
-      this.friends = friendPoints(this.game, area);
       this.image = this.raster(area, this.map);
       this.button.dataset.areaId = this.map.areaId;
       this.full.dataset.areaId = this.map.areaId;

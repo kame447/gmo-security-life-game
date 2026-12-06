@@ -21,6 +21,7 @@ import { applyBagReviewFixture } from './data/bag-review-fixture';
 import { PICDAYS_RECOVERY_PAGE } from './data/picdays-recovery';
 import { PICDAYS_ACTIVITY_PAGE } from './data/picdays-shared-pc';
 import { Controls } from './input/controls';
+import { NpcDialogue, schoolConversationName } from './life/npc-dialogue';
 import { Minimap } from './minimap/view';
 import { AmbientTraffic } from './render/ambient-traffic';
 import { Renderer } from './render/renderer';
@@ -47,6 +48,7 @@ import { SavePanel } from './ui/save-panel';
 import { LocalCloudReviewPanel } from './ui/local-cloud-review-panel';
 import { DialogLog } from './events/dialog-log';
 import { StoryDirector } from './story/director';
+import { friendAtInteraction, type StoryInteraction } from './story/friend-introductions';
 import { storyMapGoals } from './story/map-goals';
 import { STORY_EVENTS, storyExperienceEvents } from './story/events';
 import { STORY_EXPERIENCES } from './story/experience/integration';
@@ -73,7 +75,9 @@ import { LATER_REUNION_CHAT, LATER_REUNION_CONFIRMATION } from './story/experien
 import { LATER_REUNION } from './story/experience/later-reunion';
 import { HS_AOI_CONTACT, HS_TRIP_CONTACT } from './data/hs-phone';
 import { parseStorySave } from './story/state';
+import { highSchoolRoute } from './story/experience/hs-career';
 import { buildWorld } from './world';
+import { interactionDisplayName, namedFriendName } from './world/named-friends';
 import { setChatReplyStage } from './phone/chat/model';
 
 const review = bagReviewOptions(window.location.search);
@@ -104,6 +108,15 @@ const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
   ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true, character?.name) : undefined;
+const npcDialogue = new NpcDialogue();
+const dialogueContext = () => {
+  const stage = story && (story.phase === 'stage' || story.phase === 'milestone' || story.phase === 'finished') ? story.stage.id : 'prologue';
+  return { stage: stage === 'university' ? highSchoolRoute(lifeState) : stage,
+    phase: story?.phase, stepId: story?.currentStep?.eventId, stepsDone: story?.stepsDone ?? [],
+    choices: story?.choices, life: lifeState };
+};
+const knownFriendName = (name: string): boolean => !story ||
+  story.knowsFriend(name === 'ハル' ? 'haru' : 'aoi');
 const ambientSeed = selectAmbientSeed({
   development: import.meta.env.DEV,
   automated: navigator.webdriver === true,
@@ -112,6 +125,13 @@ const ambientSeed = selectAmbientSeed({
 const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
   storyWebPages: story ? [...(useExperiences ? STORY_EXPERIENCES.webPages : []), PICDAYS_RECOVERY_PAGE, PICDAYS_ACTIVITY_PAGE] : undefined,
+  actorName: actor => {
+    const role = story && schoolConversationName(actor, dialogueContext());
+    if (role) return role;
+    const name = namedFriendName(actor);
+    return name && !knownFriendName(name) ? actor.name : interactionDisplayName(actor);
+  },
+  ordinaryDialogue: (actor, areaId) => story && npcDialogue.next(actor, areaId, dialogueContext()),
   ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
   // clerk-event-routing.test.ts evaluates this expression with only shopEvents and lifeEvents bound.
@@ -162,7 +182,7 @@ const avatar = new AvatarPanel(game, commit => {
 });
 const minimap: Minimap = new Minimap(game, (): boolean => ui.mode === 'explore',
   () => { controls.clear(); ui.update(); },
-  () => { controls.clear(); ui.update(); ui.focusMap(); }, () => storyMapGoals(story));
+  () => { controls.clear(); ui.update(); ui.focusMap(); }, () => storyMapGoals(story), knownFriendName);
 const ui: UiController = new UiController(game, controls, canvas, minimap, () => train);
 ui.registerPanel({ id: 'avatar', panel: avatar, open: () => avatar.open(), button: $<HTMLButtonElement>('#btn-avatar') });
 const closeBag = () => { controls.clear(); ui.update(); ui.focusMap(); };
@@ -296,7 +316,7 @@ story?.attach({
     : ui.openPanel('story-guide', () => guide.open(presentation)),
   experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
-  say: (speaker, lines) => game.say(speaker, lines),
+  say: (speaker, lines, sources) => game.say(speaker, lines, sources),
   warp: spawn => game.warp(spawn),
   areaId: () => game.player.areaId,
   hasMapInteraction: (areaId, eventKey, kind) => game.world.areas.get(areaId)?.interactions.some(actor =>
@@ -305,6 +325,18 @@ story?.attach({
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   softwareUpdate: () => game.phone.softwareUpdate,
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
+  hasFriendContact: id => game.phone.friendAccounts.some(friend => friend.id === id),
+  nearbyFriend: ids => {
+    if (renderer.stats.fading || game.riding || train?.isOpen) return;
+    const areaId = game.player.areaId;
+    const actor = game.adjacentNpc(target => {
+      if (!namedFriendName(target)) return false;
+      const id = friendAtInteraction({ areaId, eventKey: target.eventKey });
+      return id !== undefined && ids.includes(id);
+    });
+    if (actor) return { type: 'interact', areaId, eventKey: actor.eventKey, interactionId: actor.id } satisfies StoryInteraction;
+  },
+  saveProgress: () => { save(); },
   changeMoney: delta => game.assets.changeMoney(delta).ok,
   addItem: id => game.assets.addItem(id, 1).ok,
   money: () => game.assets.moneyYen,

@@ -66,6 +66,10 @@
       #dialog { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(640px, calc(100% - 28px));
                 box-sizing: border-box; padding: 10px 16px 14px; font-size: 17px; line-height: 1.6; cursor: pointer; }
       #dialog .who { font-size: 13px; color: #ffe08a; margin-bottom: 2px; }
+      #dialog[data-voice="inner"] .who { color: #b8e1d5; }
+      #dialog[data-voice="narration"] .who { color: #e3ddce; }
+      #dialog[data-voice="system"] .who { color: #c3dfff; }
+      #dialog[data-voice="system"] { border-color: #91abc8; }
       #dialog .next { position: absolute; right: 12px; bottom: 4px; font-size: 12px; opacity: 0.8; }
       #touch { position: absolute; inset: 0; pointer-events: none; display: none; }
       #touch.on { display: block; }

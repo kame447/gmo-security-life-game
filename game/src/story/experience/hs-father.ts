@@ -1,3 +1,4 @@
+import { characterLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
 import { HS_CAREER_CHECK } from './hs-career';
 import { HS_STUDY_ID } from './hs-career-scenes';
@@ -49,21 +50,27 @@ const career: RegisteredExperienceScene = {
       prompt: '父と何を一緒に考える？',
       choices: [
         { id: 'compare-weekdays', label: '通う時間と帰る時間を、三つの進路で並べる',
-          result: ['家を出る時間と帰る時間を並べたら、授業や実習、仕事のあとに使える時間が見えてきたな。', 'まだ空いてる欄が、次に学校や職場で聞くことだな。'],
+          result: [
+            characterLine('家を出る時間と帰る時間を並べたら、授業や実習、仕事のあとに使える時間が見えてきたな。'),
+            characterLine('まだ空いてる欄が、次に学校や職場で聞くことだな。'),
+          ],
           effects: [
             { kind: 'ability', ability: 'living', gain: 'small', reason: '卒業後の生活時間を具体的に考えた' },
             fatherMemory('hs.father.career-planning', '父と卒業後の通学・通勤と帰宅の時間を並べた'),
           ],
           score: { growth: 1 }, memory: '高校で、卒業後の一日の過ごし方を父と比べた。' },
         { id: 'rehearse-first-day', label: '初日に分からないことを、誰にどう聞くか練習する',
-          result: ['教室、実習道具の置き場所、仕事の集合場所。さっきの聞き方なら、何が分からないか伝わったぞ。', '初日に聞けるなら、あとはやりながら覚えていけるよ。'],
+          result: [
+            characterLine('教室、実習道具の置き場所、仕事の集合場所。さっきの聞き方なら、何が分からないか伝わったぞ。'),
+            characterLine('初日に聞けるなら、あとはやりながら覚えていけるよ。'),
+          ],
           effects: [
             { kind: 'ability', ability: 'communication', gain: 'small', reason: '初日に伝える質問を父と練習した' },
             fatherMemory('hs.father.career-planning', '父と進路先の初日に尋ねることを練習した'),
           ],
           score: { growth: 1 }, memory: '高校で、進路先の初日に尋ねたいことを父と練習した。' },
         { id: 'later', label: '今日は自分で考えてみる', defer: true,
-          result: ['わかった。話したくなったら、また声をかけて。'] },
+          result: [characterLine('わかった。話したくなったら、また声をかけて。')] },
       ],
     },
   },

@@ -2,7 +2,7 @@ import { deterministicPercent, emptyRollSeed, isLifeRollSeed, previewLifeCheck, 
 import { lifePerson } from './people';
 import { isPersonalityId, PERSONALITY_TUNING, personalityGrowthMultiplier, type PersonalityId } from './personality';
 import { LIFE_TUNING } from './tuning';
-import { ABILITY_LABELS, RELATIONSHIP_LABELS, type AbilityId, type LifeChange, type LifeCheckDef, type LifeCheckPreview,
+import { ABILITY_LABELS, RELATIONSHIP_LABELS, type AbilityId, type FriendshipLevel, type LifeChange, type LifeCheckDef, type LifeCheckPreview,
   type LifeCheckResult, type LifeGrowthEffect, type PersonId, type RelationshipLevel, type RelationshipSnapshot,
   type SharedMemory } from './types';
 
@@ -27,8 +27,8 @@ const isAbility = (value: unknown): value is AbilityId => typeof value === 'stri
 const isLevel = (value: unknown): value is RelationshipLevel => typeof value === 'string' && Object.hasOwn(RELATIONSHIP_LABELS, value);
 const isIntegerIn = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max;
-const levelFor = (points: number): RelationshipLevel =>
-  (Object.keys(RELATIONSHIP_LABELS) as RelationshipLevel[]).reverse().find(level => points >= relationshipPoints(level)) ?? 'unmet';
+const levelFor = (points: number): FriendshipLevel =>
+  (Object.keys(LIFE_TUNING.relationship) as FriendshipLevel[]).reverse().find(level => points >= relationshipPoints(level)) ?? 'unmet';
 
 function parseMemory(value: unknown): SharedMemory | undefined {
   return isRecord(value) && isLifeId(value.id) && isText(value.label) ? { id: value.id, label: value.label } : undefined;
@@ -57,6 +57,10 @@ function parseChange(value: unknown): LifeChange | undefined {
   }
   if (value.kind === 'relationship' && isLifeId(value.personId) && isLevel(value.previousLevel) && isLevel(value.level)) {
     const memory = parseMemory(value.memory);
+    if (lifePerson(value.personId)?.family) {
+      return { kind: 'relationship', personId: value.personId, previousLevel: 'family', level: 'family',
+        reason: value.reason, ...(memory ? { memory } : {}) };
+    }
     return { kind: 'relationship', personId: value.personId, previousLevel: value.previousLevel, level: value.level,
       reason: value.reason, ...(memory ? { memory } : {}) };
   }
@@ -81,7 +85,7 @@ export class LifeProgress {
     }
     for (const [id, value] of entries(data.relationships)) {
       if (!isLifeId(id) || !isRecord(value)) continue;
-      const points = isIntegerIn(value.points, 0, Number.MAX_SAFE_INTEGER)
+      const points = !lifePerson(id)?.family && isIntegerIn(value.points, 0, Number.MAX_SAFE_INTEGER)
         ? Math.min(value.points, LIFE_TUNING.relationship.trusted) : 0;
       const memories = new Map<string, SharedMemory>();
       for (const item of items(value.memories)) {
@@ -104,7 +108,8 @@ export class LifeProgress {
 
   relationship(id: PersonId): RelationshipSnapshot {
     const saved = this.relationships.get(id);
-    return { points: saved?.points ?? 0, level: levelFor(saved?.points ?? 0),
+    const points = saved?.points ?? 0;
+    return { points, level: lifePerson(id)?.family ? 'family' : levelFor(points),
       memories: saved?.memories.map(memory => ({ ...memory })) ?? [] };
   }
 
@@ -131,11 +136,13 @@ export class LifeProgress {
 
   private increaseRelationship(effect: Extract<LifeGrowthEffect, { kind: 'relationship' }>): LifeChange | undefined {
     const previous = this.relationship(effect.personId);
-    const points = Math.min(LIFE_TUNING.relationship.trusted, previous.points + (effect.gain ? LIFE_TUNING.growth[effect.gain] : 0));
+    const points = effect.gain && previous.level !== 'family'
+      ? Math.min(LIFE_TUNING.relationship.trusted, previous.points + LIFE_TUNING.growth[effect.gain]) : previous.points;
     const memory = effect.memory && !previous.memories.some(item => item.id === effect.memory?.id) ? { ...effect.memory } : undefined;
     if (points === previous.points && !memory) return;
     this.relationships.set(effect.personId, { points, memories: [...previous.memories, ...(memory ? [memory] : [])] });
-    return { kind: 'relationship', personId: effect.personId, previousLevel: previous.level, level: levelFor(points),
+    return { kind: 'relationship', personId: effect.personId, previousLevel: previous.level,
+      level: previous.level === 'family' ? 'family' : levelFor(points),
       reason: effect.reason, ...(memory ? { memory } : {}) };
   }
 
@@ -183,6 +190,7 @@ export function lifeChangeText(change: LifeChange): string {
     return `${ABILITY_LABELS[change.ability]} +${change.delta}（${reasons.join('・')}）`;
   }
   const name = lifePerson(change.personId)?.name ?? '知り合い';
+  if (change.level === 'family' && !change.memory) return change.reason;
   if (change.previousLevel !== change.level) return `${name}との関係が「${RELATIONSHIP_LABELS[change.level]}」に（${change.reason}）`;
   return change.memory ? `${name}との思い出「${change.memory.label}」（${change.reason}）` : `${name}との関係が深まった（${change.reason}）`;
 }
