@@ -1,4 +1,6 @@
+import type { LifeState } from '../../events/life-state';
 import type { PhoneModel } from '../../phone/model';
+import type { ChatScene } from '../../ui/phone-chat';
 import { characterLine } from '../../events/dialog';
 import { HS_TRIP_CONTACT, HS_TRIP_THREAD } from '../../data/hs-phone';
 import type { StoryEventDef } from '../score';
@@ -42,11 +44,38 @@ export function juniorHighAccountEvaluationEvents(events: readonly StoryEventDef
     ...event, category: previous.category, choices: [...(event.choices ?? []), ...LEGACY_GUEST_CHOICES, ...LEGACY_SETUP_CHOICES, ...(previous.choices ?? [])],
   } : event);
 }
-export const JH_ACCOUNT_REGISTRATION: ExperienceRegistration = {
-  events: [JH_ACCOUNT],
-  scenes: [{ scene: { event: JH_ACCOUNT, trigger: { type: 'chat', target: JH_ACCOUNT_THREAD } },
-    mode: 'required', at: { stageId: 'junior-high', stepIds: [JH_ACCOUNT_ID] } }],
+/** 誘いには、会話の選択肢ではなくスマホのトークの返事ボタンで答える（juniorHighInviteChatScene）。 */
+export const JH_ACCOUNT_REGISTRATION: ExperienceRegistration = { events: [JH_ACCOUNT] };
+
+export type JuniorHighInviteChoice = 'friend-play' | 'guest-skip';
+/** トークの返事ボタンで送る文と、ハルの返事。選んだ ID は従来の選択肢と同じ。 */
+export const JH_ACCOUNT_ANSWERS: Readonly<Record<JuniorHighInviteChoice, { label: string; outgoing: string; reply: string }>> = {
+  'friend-play': {
+    label: '遊んでみる', outgoing: 'いいね、やってみる！ ストアで入れてみるよ。',
+    reply: 'やった！ ストアでクラスパズルを入手して、初回設定が済んだらフレンドマッチで僕を選んでね！',
+  },
+  'guest-skip': { label: '今日は遊ばない', outgoing: 'ごめん、今日はやめておくね。', reply: '了解！ また今度ね。' },
 };
+export const JH_ACCOUNT_REPLY = 'jh-first-account-reply';
+
+/** 誘いのステップの間だけ、ハルのトークに「遊んでみる／今日は遊ばない」の返事ボタンを出す。 */
+export function juniorHighInviteChatScene(threadId: string, position: ExperiencePosition,
+  life: Pick<LifeState, 'experienced'>, commit: (choice: JuniorHighInviteChoice) => void): ChatScene | undefined {
+  if (threadId !== JH_ACCOUNT_THREAD || position.stageId !== 'junior-high' || position.stepId !== JH_ACCOUNT_ID ||
+      life.experienced(JH_ACCOUNT_ID)) return undefined;
+  return {
+    replies: Object.values(JH_ACCOUNT_ANSWERS).map(answer => ({ label: answer.label, text: answer.outgoing })),
+    offlineHint: '通信残量がありません。データの残量が戻ったら、ハルに返事しよう。',
+    onSent: message => {
+      const choice = (Object.keys(JH_ACCOUNT_ANSWERS) as JuniorHighInviteChoice[]).find(id => JH_ACCOUNT_ANSWERS[id].outgoing === message.text);
+      if (choice) commit(choice);
+    },
+  };
+}
+
+export function deliverJuniorHighInviteReply(phone: Pick<PhoneModel, 'deliverChatMessage'>, choice: JuniorHighInviteChoice, atMs: number): void {
+  phone.deliverChatMessage(JH_ACCOUNT_THREAD, { id: JH_ACCOUNT_REPLY, from: HS_TRIP_CONTACT.id, atMs, text: JH_ACCOUNT_ANSWERS[choice].reply });
+}
 export function deliverJuniorHighAccountInvite(position: ExperiencePosition, phone: Pick<PhoneModel, 'ensureChatThread' | 'deliverChatMessage'>, atMs: number): void {
   if (position.stageId !== 'junior-high' || position.stepId !== JH_ACCOUNT_ID) return;
   if (!phone.ensureChatThread(JH_ACCOUNT_THREAD, HS_TRIP_CONTACT)) return;
