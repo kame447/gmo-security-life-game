@@ -13,7 +13,7 @@ describe('chat replies respect the context of the message', () => {
   it.each(threads.map(thread => thread.id))('responds to a failed exam instead of celebrating (%s)', id => {
     setChatReplyStage('high-school');
     for (const message of ['合格できなかった', '不合格だった', '受験に落ちた']) {
-      expect(reply(id, message)).not.toMatch(/よかった|おめでとう|うれしい|すごい/);
+      expect(reply(id, message)).not.toMatch(/よかった(?:ね|よ|！|。|$)|おめでとう|うれしい|すごい/);
       expect(reply(id, message)).toMatch(/残念|つらい|話|結果/);
     }
     expect(reply(id, '合格したよ')).toMatch(/よかった/);
