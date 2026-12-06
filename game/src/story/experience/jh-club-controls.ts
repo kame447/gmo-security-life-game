@@ -7,9 +7,9 @@ import './jh-club-controls.css';
 
 const GROUPS = [
   { label: '運動部', effect: '体力・アオイとの交流',
-    trials: [{ id: 'soccer', label: 'サッカー' }, { id: 'basketball', label: 'バスケ' }] },
+    trials: [{ id: 'soccer', label: 'サッカー部' }, { id: 'basketball', label: 'バスケ部' }] },
   { label: '文化部', effect: '創造力・アオイとの交流',
-    trials: [{ id: 'drawing', label: 'お絵描き' }, { id: 'music', label: '音楽' }] },
+    trials: [{ id: 'drawing', label: '美術部' }, { id: 'music', label: '吹奏楽部' }] },
 ] as const;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, content?: string): HTMLElementTagNameMap[K] {
