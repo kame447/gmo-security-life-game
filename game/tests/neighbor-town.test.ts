@@ -98,7 +98,8 @@ describe('provisional neighboring town', () => {
       const colors = new Set<string>();
       const roofs: string[] = [];
       const signs: string[] = [];
-      const c = { fillStyle: '', fillRect() { colors.add(this.fillStyle); } } as unknown as C2D;
+      const context = { fillStyle: '', fillRect() { colors.add(context.fillStyle); } };
+      const c = context as unknown as C2D;
       drawShopExterior(c, shop, shop.w * TILE, shop.h * TILE, {
         wall: '#ead9b8', topColor: '#6f7779', label(_context, text) { signs.push(text); },
         door() {}, roof(_context, _width, _y, _height, color) { roofs.push(color); }, glass() {},
