@@ -27,12 +27,18 @@ export function singleZone(layout: TownRailLayout): { left: number; right: numbe
   return { left: span.left * TILE, right: (span.right) * TILE };
 }
 
+// The regular train renderer and crossing collision both need the same schedule on first entry.
+const prototypeOffsets = new WeakMap<TownRailLayout, { width: number; left: number; right: number; offset: number }>();
+
 /**
  * 上りの時刻のずらし（秒）。下りと上りが駅の区間に入っている時間帯が、周期のなかで重ならず、
  * 前後の余裕が最も大きくなる値を、決定的に探す。
  */
 export function upLineOffset(layout: TownRailLayout, width: number, config: Readonly<TownTrainConfig>): number {
   const { left, right } = singleZone(layout), v = config.speedPixelsPerSecond, T = config.intervalSeconds, L = config.lengthPixels;
+  const shared = config === TOWN_TRAIN_PROTOTYPE;
+  const cached = shared ? prototypeOffsets.get(layout) : undefined;
+  if (cached?.width === width && cached.left === left && cached.right === right) return cached.offset;
   const W = width * TILE, step = 0.05;
   const spacing = T * v, copies = Math.ceil((W + L) / spacing) + 1;
   const inZone = (direction: RailDirection, tt: number): boolean => {
@@ -56,7 +62,9 @@ export function upLineOffset(layout: TownRailLayout, width: number, config: Read
     }
     if (!clash && margin > bestMargin) { bestMargin = margin; best = offset; }
   }
-  return Math.round(best / step) * step;
+  const offset = Math.round(best / step) * step;
+  if (shared) prototypeOffsets.set(layout, { width, left, right, offset });
+  return offset;
 }
 
 /** The schedule is derived from the supplied clock; it does not alter Game or saves. */
@@ -66,7 +74,7 @@ export class TownTrainService {
 
   constructor(config: Readonly<TownTrainConfig> = TOWN_TRAIN_PROTOTYPE) {
     validateTrainConfig(config);
-    this.config = Object.freeze({ ...config });
+    this.config = config === TOWN_TRAIN_PROTOTYPE ? config : Object.freeze({ ...config });
   }
 
   /** layout を省くと、エリアの登録済みの線形を使う。屋内や線路の無いエリアは空。 */
