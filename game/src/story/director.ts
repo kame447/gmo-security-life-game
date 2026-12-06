@@ -44,7 +44,8 @@ import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-pa
 import { LATER_REFUND_CALL_ID } from './experience/later-refund-call';
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
 import { SOFTWARE_UPDATE_EVENT_ID, type SoftwareUpdateSave } from '../phone/software-update';
-import { PUZZLE_PERMISSIONS_EVENT_ID, type PuzzlePermissionChoice } from '../phone/puzzle-permissions';
+import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED, PUZZLE_PERMISSIONS_EVENT_ID,
+  type PuzzlePermissionChoice } from '../phone/puzzle-permissions';
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId } from './experience/school-entrance';
 import type { StoryCutsceneId } from '../scenes/library';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
@@ -263,6 +264,8 @@ export class StoryDirector implements MapEventSink {
   }
 
   private applies(step: StoryStep): boolean {
+    if (step.eventId === CONTACT_SPAM_EVENT_ID &&
+        (this.state.choices[CONTACT_SPAM_EVENT_ID] || this.lifeEvents.state.experienced(CONTACT_SPAM_EVENT_ID))) return false;
     if (step.eventId === 'story.hs.phone-hijack') {
       const status = this.host?.softwareUpdate?.()?.status;
       if (status === 'installed') return false;
@@ -342,7 +345,12 @@ export class StoryDirector implements MapEventSink {
   save(): StorySave { return structuredClone(this.state); }
 
   recordPuzzlePermissions(choice: PuzzlePermissionChoice): void {
-    this.state.choices[PUZZLE_PERMISSIONS_EVENT_ID] = choice;
+    const choices = this.state.choices;
+    if (choice === 'deny' && choices[PUZZLE_PERMISSIONS_EVENT_ID] === 'allow' &&
+        !choices[CONTACT_SPAM_EVENT_ID] && this.lifeEvents.state.experienced(CONTACT_SPAM_EVENT_ID)) {
+      choices[CONTACT_SPAM_EVENT_ID] = CONTACT_SPAM_REVOKED;
+    }
+    choices[PUZZLE_PERMISSIONS_EVENT_ID] = choice;
   }
 
   /** 見た目に使う段階。中年・老後でも定年の出来事までは働いているので、杖をつかずスーツのまま。 */
@@ -646,6 +654,9 @@ export class StoryDirector implements MapEventSink {
   /** 人生の評価（Issue #62）。保存せず、選択の履歴と所持金から都度計算する。 */
   evaluate(): LifeEvaluation {
     const choices = { ...this.state.choices };
+    if (this.lifeEvents.state.experienced(CONTACT_SPAM_EVENT_ID)) choices[CONTACT_SPAM_EVENT_ID] ??= CONTACT_SPAM_UNANSWERED;
+    // Revocation counts as a response; the permission that led to the incident was still granted.
+    if (choices[CONTACT_SPAM_EVENT_ID] === CONTACT_SPAM_REVOKED) choices[PUZZLE_PERMISSIONS_EVENT_ID] = 'allow';
     const status = this.host?.softwareUpdate?.()?.status;
     if (!choices[SOFTWARE_UPDATE_EVENT_ID]) {
       if (status === 'installed') choices[SOFTWARE_UPDATE_EVENT_ID] = 'settings-updated';
@@ -736,6 +747,12 @@ export class StoryDirector implements MapEventSink {
     if (!s.stepsDone.includes(eventId)) s.stepsDone.push(eventId);
     s.stepElapsed = 0;
     if (this.inProgress === eventId) this.inProgress = null;
+  }
+
+  private stepReady(step: StoryStep, dt: number): boolean {
+    if (step.trigger.kind === 'place') return step.trigger.place.areaIds.includes(this.host!.areaId());
+    if (Number.isFinite(dt) && dt > 0) this.state.stepElapsed += dt;
+    return this.state.stepElapsed >= step.trigger.afterSeconds;
   }
 
   private presentEventCutscene(eventId: string): void {
@@ -889,18 +906,16 @@ export class StoryDirector implements MapEventSink {
     }
     // The first school day ends only when the player returns home and rests.
     if (s.schoolOnboarding && step.eventId === 'story.jh.club') return;
-    if (step.noticeOnly) this.finishStep(step.eventId);
+    if (step.noticeOnly) {
+      if (!this.stepReady(step, dt)) return;
+      if (step.eventId === CONTACT_SPAM_EVENT_ID) this.lifeEvents.state.record(step.eventId, null);
+      this.finishStep(step.eventId);
+    }
     if (step.notice && !this.delivered.has(step.eventId)) {
       this.delivered.add(step.eventId);
       host.deliverMail(`story.${step.eventId}`, step.notice);
     }
-    if (step.noticeOnly) return;
-    if (step.trigger.kind === 'place') {
-      if (step.trigger.place.areaIds.includes(host.areaId())) this.beginStep(step);
-      return;
-    }
-    if (Number.isFinite(dt) && dt > 0) s.stepElapsed += dt;
-    if (s.stepElapsed >= step.trigger.afterSeconds) this.beginStep(step);
+    if (!step.noticeOnly && this.stepReady(step, dt)) this.beginStep(step);
   }
 }
 
@@ -908,7 +923,7 @@ export class StoryDirector implements MapEventSink {
 function anywhereDetail(step: StoryStep, elapsed: number): string {
   if (step.trigger.kind !== 'anywhere') return '';
   const left = Math.ceil(Math.max(0, step.trigger.afterSeconds - elapsed));
-  const what = step.notice ? '受信トレイにメールが届いた。読んで待とう' : 'スマホに連絡が来そう';
+  const what = step.notice && !step.noticeOnly ? '受信トレイにメールが届いた。読んで待とう' : 'スマホに連絡が来そう';
   return left > 0 ? `次の出来事：${what}（あと${left}秒・歩いている間に進む）` : `次の出来事：${what}`;
 }
 
