@@ -28,8 +28,8 @@ export interface ChatThreadSave {
 /** Self-contained metadata lets builds without the phone UI preserve valid threads. */
 export interface ChatSave { v: 1; contacts: Contact[]; threads: ChatThreadSave[] }
 export interface ChatReply { text: string; delayMs: number }
-/** A topic answers when any keyword appears in the sent text. Its lines rotate so repeats differ. */
-export interface ChatTopic { keywords: string[]; replies: string[] }
+/** A topic answers when any keyword appears in the sent text. Its lines rotate so repeats differ; stages limit it to those life stages. */
+export interface ChatTopic { keywords: string[]; replies: string[]; stages?: readonly string[] }
 export interface ChatThreadContent {
   id: string;
   /** False keeps a reply template dormant until contact exchange. */

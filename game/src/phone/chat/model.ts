@@ -147,11 +147,15 @@ export class ChatModel implements ChatApi {
 
 const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
 
-/** The first topic whose keyword appears in the NFKC-normalized, lower-cased text; its lines rotate with the reply cursor. */
+/**
+ * The first topic for the current stage whose keyword appears in the NFKC-normalized, lower-cased text.
+ * Its lines rotate with the reply cursor.
+ */
 function topicReply(content: ChatThreadContent, text: string, cursor: number): ChatReply | undefined {
   const sent = normalize(text);
-  const lines = sent ? content.topics?.find(topic => topic.keywords.some(keyword => sent.includes(normalize(keyword))))?.replies : undefined;
-  return lines?.length ? { text: lines[cursor % lines.length], delayMs: content.topicDelayMs ?? 900 } : undefined;
+  const lines = sent ? content.topics?.find(topic => (!topic.stages || (replyStage !== undefined && topic.stages.includes(replyStage))) &&
+    topic.keywords.some(keyword => sent.includes(normalize(keyword))))?.replies : undefined;
+  return lines?.length ? { text: lines[cursor % lines.length], delayMs: content.topicDelayMs ?? content.replies[0]?.delayMs ?? 800 } : undefined;
 }
 
 /** The reply a sent text receives, without sending it. */
