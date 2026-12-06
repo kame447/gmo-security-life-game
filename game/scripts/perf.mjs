@@ -4,6 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { SourceMap } from 'node:module';
+import { cpus, platform, release } from 'node:os';
 
 const UNMEASURED = '未計測';
 const SPEED = { walk: 72, run: 128 };
@@ -318,8 +320,260 @@ export async function main() {
   return result;
 }
 
+const RUNTIME_DEVICES = [
+  { id: 'desktop', viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, cpuRate: 1 },
+  { id: 'mobile', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, cpuRate: 4, hasTouch: true, isMobile: true },
+];
+const RUNTIME_SCENES = [
+  { id: 'town', tile: [51, 37], direction: 'right' },
+  { id: 'station', tile: [68, 89], direction: 'up', destination: 'station-main-interior' },
+  { id: 'store', tile: [63, 73], direction: 'up', destination: 'shop-konbini-interior' },
+  { id: 'phone', tile: [35, 32], button: '#btn-phone' },
+  { id: 'editor', button: '#zoom-in' },
+];
+
+async function runtimeAction(page, cdp, touch, { direction, button, destination, editor = false }) {
+  const selector = button ?? (touch ? `#touch [data-dir="${direction}"]` : '#view');
+  const target = page.locator(selector);
+  if (!touch && !button) await target.focus();
+  let point;
+  if (touch && !button) {
+    const box = await target.boundingBox();
+    if (!box) throw new Error(`Missing touch control ${selector}`);
+    point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+  await page.evaluate(({ selector, eventType, destination, editor, button }) => {
+    const player = window.__slg?.game.player;
+    const start = player && { x: player.x, y: player.y };
+    const zoom = window.__worldEditor?.camera.zoom;
+    window.__runtimeInput = new Promise((resolve, reject) => {
+      const deadline = setTimeout(() => reject(new Error(`No response to ${eventType} on ${selector}`)), 5000);
+      let pointerAt = null;
+      function pointerDown(event) {
+        if (event.isTrusted && event.target.closest?.(selector)) pointerAt = event.timeStamp;
+      }
+      function input(event) {
+        if (!event.isTrusted || !event.target.closest?.(selector)) return;
+        window.removeEventListener(eventType, input, true);
+        window.removeEventListener('pointerdown', pointerDown, true);
+        const eventAtMs = event.timeStamp;
+        const queueMs = performance.now() - eventAtMs;
+        const pointerToEventMs = pointerAt === null ? null : eventAtMs - pointerAt;
+        let inputMs;
+        function frame() {
+          const current = window.__slg?.game.player;
+          const changed = editor ? window.__worldEditor.camera.zoom !== zoom
+            : button ? !document.querySelector('#phone-overlay').hidden
+              : current.x !== start.x || current.y !== start.y;
+          if (changed) inputMs ??= performance.now() - event.timeStamp;
+          if (inputMs !== undefined && (!destination || (current.areaId === destination && !window.__slg.renderer.stats.fading))) {
+            clearTimeout(deadline);
+            resolve({ inputMs, eventAtMs, queueMs, pointerToEventMs,
+              transitionMs: destination || button ? performance.now() - eventAtMs : null });
+          } else if (performance.now() - event.timeStamp < 5000) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+      if (button) window.addEventListener('pointerdown', pointerDown, true);
+      window.addEventListener(eventType, input, true);
+    });
+    // The driver awaits the promise after dispatch. Suppress early unhandled-rejection events.
+    window.__runtimeInput.catch(() => {});
+  }, { selector, eventType: button ? 'click' : touch ? 'pointerdown' : 'keydown', destination, editor, button });
+
+  if (button) {
+    await (touch ? target.tap() : target.click());
+    return page.evaluate(() => window.__runtimeInput);
+  }
+  const key = KEYS.arrows[direction];
+  if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  else await page.keyboard.down(key);
+  try { return await page.evaluate(() => window.__runtimeInput); }
+  finally {
+    if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    else await page.keyboard.up(key);
+  }
+}
+
+async function runtimeProfileSummary(profile) {
+  const nodes = new Map(profile.nodes.map(node => [node.id, node]));
+  const parents = new Map(profile.nodes.flatMap(node => (node.children ?? []).map(id => [id, node.id])));
+  const maps = new Map();
+  const counts = new Map();
+  for (const [index, id] of profile.samples.entries()) {
+    if (nodes.get(id)?.callFrame.functionName === '(idle)') continue;
+    const ms = profile.timeDeltas[index] / 1000;
+    for (let nodeId = id; nodeId !== undefined; nodeId = parents.get(nodeId)) {
+      const { callFrame: frame } = nodes.get(nodeId);
+      if (frame.functionName === '(root)') continue;
+      const key = JSON.stringify(frame);
+      const count = counts.get(key) ?? { frame, selfMs: 0, totalMs: 0 };
+      if (nodeId === id) count.selfMs += ms;
+      count.totalMs += ms;
+      counts.set(key, count);
+    }
+  }
+  async function annotate({ frame, selfMs, totalMs }) {
+    if (/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/.*\.js$/.test(frame.url) && !maps.has(frame.url)) {
+      const response = await fetch(`${frame.url}.map`);
+      maps.set(frame.url, response.ok && response.headers.get('content-type')?.includes('json') ? new SourceMap(await response.json()) : null);
+    }
+    const entry = maps.get(frame.url)?.findEntry(frame.lineNumber, frame.columnNumber);
+    const source = entry?.originalSource ?? frame.url;
+    const line = (entry?.originalLine ?? frame.lineNumber) + 1;
+    return { name: entry?.name ?? frame.functionName, source, line, selfMs, totalMs };
+  }
+  const functions = [...counts.values()];
+  const top = (field) => functions.toSorted((a, b) => b[field] - a[field]).slice(0, 15);
+  const self = [], total = [];
+  for (const count of top('selfMs')) self.push(await annotate(count));
+  for (const count of top('totalMs')) total.push(await annotate(count));
+  return { self, total };
+}
+
+async function runtimeScene(browser, url, device, scene, profileEnabled, profileDir) {
+  const { id: deviceId, cpuRate, ...emulation } = device;
+  const editor = scene.id === 'editor';
+  const storageState = scene.tile && { cookies: [], origins: [{ origin: new URL(url).origin, localStorage: [
+    { name: 'slg-map-save-v1', value: JSON.stringify({ v: 1, variantId: 'childhood', areaId: 'town-main',
+      x: scene.tile[0] * 16 + 8, y: scene.tile[1] * 16 + 14, facing: 'up' }) },
+  ] }] };
+  const context = await browser.newContext({ ...emulation, storageState, serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(String(error)));
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
+    await page.addInitScript(editor => {
+      const app = () => editor ? window.__worldEditor : window.__slg;
+      window.__runtimeReady = new Promise(resolve => {
+        function frame() {
+          if (app()?.renderer.stats.chunksDrawn > 0) resolve(performance.now());
+          else requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      });
+    }, editor);
+    if (profileEnabled) {
+      await cdp.send('Profiler.enable');
+      await cdp.send('Profiler.setSamplingInterval', { interval: 1000 });
+      await cdp.send('Profiler.start');
+    }
+    async function finishProfile(phase) {
+      const { profile } = await cdp.send('Profiler.stop');
+      if (profileDir) await writeFile(join(profileDir, `${deviceId}-${scene.id}-${phase}.cpuprofile`), JSON.stringify(profile));
+      return runtimeProfileSummary(profile);
+    }
+    await page.goto(editor ? new URL('world-editor.html', url).href : gameplayUrl(url), { waitUntil: 'commit' });
+    await page.waitForFunction(editor => (editor ? window.__worldEditor : window.__slg)?.renderer.stats.chunksDrawn > 0, editor, { timeout: 90000 });
+    const startupMs = await page.evaluate(() => window.__runtimeReady);
+    const startupProfile = profileEnabled ? await finishProfile('startup') : null;
+    const state = await page.evaluate(() => {
+      const game = window.__slg?.game;
+      return game && { area: game.player.areaId, x: Math.floor(game.player.x / 16), y: Math.floor(game.player.y / 16),
+        cars: game.ambientLife.cars.length, walkers: game.ambientLife.walkers.length + game.ambientLife.journeys.walkers.length };
+    });
+    if (scene.tile && (state?.area !== 'town-main' || state.x !== scene.tile[0] || state.y !== scene.tile[1])) throw new Error('Runtime save fixture failed to load');
+    if (scene.id === 'town' && !(state.cars > 0 && state.walkers > 0)) throw new Error('Runtime town is missing ambient cars or pedestrians');
+    // Sample the station with a passing train before entering; the store sample is inside.
+    const isStation = scene.id === 'station';
+    const act = () => runtimeAction(page, cdp, device.hasTouch, { ...scene, editor });
+    let action = isStation ? null : await act();
+    if (scene.id === 'station') await page.waitForFunction(() => window.__slg.renderer.stats.trains.length > 0, null, { timeout: 35000 });
+    if (profileEnabled) await cdp.send('Profiler.start');
+    const samples = await page.evaluate(editor => new Promise(resolve => {
+      const intervals = [];
+      let first, previous, trainFrames = 0;
+      const renderer = (editor ? window.__worldEditor : window.__slg).renderer;
+      if (!editor) window.__slg.frames.start();
+      function frame(now) {
+        first ??= now;
+        if (previous !== undefined) intervals.push(now - previous);
+        previous = now;
+        if (renderer.stats.trains.length) trainFrames++;
+        // Long enough to include normal recurring saves in gameplay, with no screenshots/video.
+        if (now - first < 4500) requestAnimationFrame(frame);
+        else resolve({ intervals, trainFrames, frames: editor ? [] : window.__slg.frames.stop() });
+      }
+      requestAnimationFrame(frame);
+    }), editor);
+    const steadyProfile = profileEnabled ? await finishProfile('steady') : null;
+    if (scene.id === 'station' && samples.trainFrames < 10) throw new Error('Runtime station did not sample a passing train');
+    await cdp.send('HeapProfiler.collectGarbage');
+    const { usedSize } = await cdp.send('Runtime.getHeapUsage');
+    if (isStation) action = await act();
+    const resources = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name, initiatorType, duration, transferSize }) =>
+      ({ path: new URL(name).pathname, initiatorType, duration, transferSize })));
+    if (errors.length) throw new Error(errors.join('\n'));
+    const frameMs = statistics(samples.intervals);
+    return { startupMs, inputMs: action.inputMs, inputQueueMs: action.queueMs, pointerToEventMs: action.pointerToEventMs,
+      firstFrameToInputMs: action.eventAtMs - startupMs, navToResponseMs: action.eventAtMs + action.inputMs,
+      transitionMs: editor ? null : action.transitionMs, heapMiB: usedSize / 2 ** 20, frameMs,
+      updateMs: statistics(samples.frames.map(frame => frame.updateMs)), drawMs: statistics(samples.frames.map(frame => frame.drawMs)),
+      framesWithTrain: samples.trainFrames, state, resources, startupProfile, steadyProfile };
+  } finally { await context.close(); }
+}
+
+async function measureRuntime() {
+  const urls = { ...(process.env.SLG_BASE_URL ? { baseline: process.env.SLG_BASE_URL } : {}), head: process.env.SLG_URL ?? 'http://127.0.0.1:4173/' };
+  const profile = process.argv.includes('--profile');
+  const repeats = profile ? 1 : Number(process.env.SLG_RUNTIME_REPEATS ?? 3);
+  if (!Number.isInteger(repeats) || repeats < 1) throw new Error('SLG_RUNTIME_REPEATS must be a positive integer');
+  const only = process.env.SLG_RUNTIME_SCENARIO;
+  const cases = RUNTIME_DEVICES.flatMap(device => RUNTIME_SCENES.map(scene => ({ device, scene })))
+    .filter(({ device, scene }) => !only || only === `${device.id}/${scene.id}`);
+  if (!cases.length) throw new Error('SLG_RUNTIME_SCENARIO must name a valid device/scene pair');
+  const out = process.env.SLG_OUT;
+  if (out) await mkdir(out, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  const environment = { browser: browser.version(), node: process.version, machine: process.env.SLG_MACHINE,
+    os: `${platform()} ${release()}`, cpu: cpus()[0]?.model, devices: RUNTIME_DEVICES, scenario: only ?? null, repeats, profile };
+  console.log(`Runtime environment ${JSON.stringify(environment)}`);
+  const results = [];
+  const errors = [];
+  const fmt = value => Number.isFinite(value) ? value.toFixed(2) : '—';
+  try {
+    for (let repeat = 0; repeat < repeats; repeat++) {
+      const targets = Object.entries(urls);
+      if (repeat % 2) targets.reverse();
+      for (const { device, scene } of cases) for (const [target, url] of targets) {
+        const label = `${target} ${device.id} ${scene.id} #${repeat + 1}`;
+        try {
+          const profileDir = profile && out ? join(out, target) : null;
+          if (profileDir) await mkdir(profileDir, { recursive: true });
+          const sample = await runtimeScene(browser, url, device, scene, profile, profileDir);
+          results.push({ target, device: device.id, scene: scene.id, repeat: repeat + 1, ...sample });
+          console.log(`${label} frame p50/p95=${fmt(sample.frameMs.median)}/${fmt(sample.frameMs.p95)} ms; input=${fmt(sample.inputMs)} ms; startup=${fmt(sample.startupMs)} ms; transition=${fmt(sample.transitionMs)} ms; heap=${fmt(sample.heapMiB)} MiB`);
+        } catch (error) {
+          errors.push({ label, error: String(error) });
+          console.error(`${label} FAIL ${error.stack}`);
+        }
+      }
+    }
+  } finally { await browser.close(); }
+  const table = [
+    '| Target | Device | Scene | Runs | Frame p50 / p95 (ms) | Update p50 (ms) | Draw p50 (ms) | Input (ms) | Startup (ms) | Transition (ms) | JS heap (MiB) |',
+    '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+  ];
+  for (const target of Object.keys(urls)) for (const { device, scene } of cases) {
+    const rows = results.filter(row => row.target === target && row.device === device.id && row.scene === scene.id);
+    const median = select => fmt(statistics(rows.map(select))?.median);
+    table.push(`| ${target} | ${device.id} | ${scene.id} | ${rows.length} | ${median(r => r.frameMs.median)} / ${median(r => r.frameMs.p95)} | ${median(r => r.updateMs?.median)} | ${median(r => r.drawMs?.median)} | ${median(r => r.inputMs)} | ${median(r => r.startupMs)} | ${median(r => r.transitionMs)} | ${median(r => r.heapMiB)} |`);
+  }
+  const summary = `${table.join('\n')}\n`;
+  console.log(summary);
+  if (out) {
+    await writeFile(join(out, 'summary.md'), summary);
+    await writeFile(join(out, 'runtime-perf.json'), JSON.stringify({ environment, results, errors }, null, 2));
+  }
+  if (errors.length) process.exitCode = 1;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.includes('--matrix')) {
+  if (process.argv.includes('--runtime')) {
+    await measureRuntime().catch(error => { console.error(error.stack); process.exitCode = 1; });
+  } else if (process.argv.includes('--matrix')) {
     let failed = false;
     const summaries = [];
     const variants = [

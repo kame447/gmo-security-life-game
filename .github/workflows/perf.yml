@@ -1,0 +1,107 @@
+name: Train schedule performance
+
+on:
+  push:
+    branches: [ci/runtime-perf-rail-evidence-164]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare period ${{ matrix.period }} seconds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        period: [30, 90]
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Compare exact CPU work and initial rendering
+        env:
+          TRAIN_PERIOD: ${{ matrix.period }}
+          SLG_URL: http://127.0.0.1:4173/
+          SLG_BASE_URL: http://127.0.0.1:4174/
+          SLG_RUNTIME_REPEATS: 5
+          OUT: ${{ runner.temp }}/rail-perf
+        run: |
+          set -euo pipefail
+          trap 'jobs -pr | xargs -r kill' EXIT
+          git worktree add --detach "$RUNNER_TEMP/rail-before" 2fc4e0a96c90584727125764785171b94199f740
+          mkdir -p "$OUT"
+          measure_cpu() {
+            node --input-type=module <<'JS'
+          import { createServer } from 'vite';
+          import { cpus } from 'node:os';
+          const server = await createServer({ server: { middlewareMode: true, hmr: false } });
+          try {
+            const { buildWorld } = await server.ssrLoadModule('/src/world/index.ts');
+            const { TOWN_TRAIN_PROTOTYPE } = await server.ssrLoadModule('/src/town-train/config.ts');
+            const { upLineOffset } = await server.ssrLoadModule('/src/town-train/service.ts');
+            const { TOWN_RAIL_LAYOUTS } = await server.ssrLoadModule('/src/world/rail-layouts.ts');
+            const world = buildWorld();
+            const results = [];
+            for (const id of ['town-main', 'town-neighbor']) {
+              const layout = TOWN_RAIL_LAYOUTS[id];
+              const width = world.areas.get(id).width;
+              for (let repeat = 1; repeat <= 5; repeat++) {
+                const config = { ...TOWN_TRAIN_PROTOTYPE, intervalSeconds: Number(process.env.TRAIN_PERIOD) };
+                const start = process.cpuUsage();
+                const offset = upLineOffset(layout, width, config);
+                const { user, system } = process.cpuUsage(start);
+                results.push({ id, repeat, offset, cpuMs: (user + system) / 1000 });
+              }
+            }
+            console.log(JSON.stringify({ node: process.version, cpu: cpus()[0]?.model, period: Number(process.env.TRAIN_PERIOD), results }));
+          } finally { await server.close(); }
+          JS
+          }
+          prepare() {
+            python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          config = Path('src/town-train/config.ts')
+          source, count = re.subn(
+              r'(?m)^(  intervalSeconds: )[0-9]+(,)$',
+              lambda match: match[1] + os.environ['TRAIN_PERIOD'] + match[2],
+              config.read_text(),
+          )
+          assert count == 1, "Expected exactly one default train interval"
+          config.write_text(source)
+          PY
+            npm run build
+          }
+          (
+            cd "$RUNNER_TEMP/rail-before/game"
+            npm ci
+            measure_cpu | tee "$OUT/cpu-baseline.json"
+            prepare
+          )
+          measure_cpu | tee "$OUT/cpu-head.json"
+          prepare
+          node node_modules/vite/bin/vite.js preview --strictPort --port 4173 &
+          (cd "$RUNNER_TEMP/rail-before/game" && exec node node_modules/vite/bin/vite.js preview --strictPort --port 4174) &
+          curl --silent --show-error --fail --retry 20 --retry-connrefused "$SLG_URL" -o /dev/null
+          curl --silent --show-error --fail --retry 20 --retry-connrefused "$SLG_BASE_URL" -o /dev/null
+          for device in desktop mobile; do
+            SLG_OUT="$OUT/$device" SLG_RUNTIME_SCENARIO="$device/town" SLG_MACHINE="Ubuntu 24.04, train period ${TRAIN_PERIOD}s" npm run test:perf -- --runtime
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: train-performance-${{ matrix.period }}
+          path: ${{ runner.temp }}/rail-perf
