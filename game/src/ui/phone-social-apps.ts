@@ -4,6 +4,8 @@ import { renderAccountAvatar, renderPicdaysPhoto } from './picdays-art';
 import { publicAccount } from '../phone/picdays-catalog';
 import { renderAppPassword } from './phone-settings';
 import './phone-social-apps.css';
+import './memolink.css';
+import { memoCardArt, memoCardName } from './memolink-art';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag); node.className = cls;
@@ -203,11 +205,18 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
   render();return root;
 }
 
-const symbols=['★','●','▲','◆','☀','♥','☾','✿','♣','♠','✦','♪','1','2','3','4','5','6','7','8','9','0','＋','×'] as const;
-const statsLine=(stats:PhoneModel['installedAppState'],size:PuzzleSize):string=>{
+const memoRecord=(stats:PhoneModel['installedAppState'],size?:PuzzleSize):HTMLElement=>{
   const matches=stats.matches??{win:0,lose:0,draw:0};
   const rank=matches.win>=30?'マスター':matches.win>=10?'エキスパート':matches.win>=3?'チャレンジャー':'ルーキー';
-  return rank+'　'+matches.win+'勝 '+matches.lose+'敗 '+matches.draw+'分　'+(stats.memoLink?.streak??0)+'連勝 / 最高 '+(stats.memoLink?.bestStreak??0)+'連勝　自己ベスト '+(stats.memoLink?.bestPoints[size]??'—')+' pt';
+  const record=el('section','memo-record');
+  const heading=el('div','memo-record-heading');heading.append(el('span','','PLAYER RECORD'),el('strong','',rank));
+  record.append(heading);
+  const numbers=el('div','memo-record-numbers');
+  for(const [label,value] of [['勝利',String(matches.win)],['敗北',String(matches.lose)],['引分',String(matches.draw)],['連勝',String(stats.memoLink?.streak??0)]]){
+    const item=el('div','memo-record-item');item.append(el('strong','',value),el('small','',label));numbers.append(item);
+  }
+  record.append(numbers,el('p','memo-record-best','最高 '+(stats.memoLink?.bestStreak??0)+'連勝'+(size?'　/　'+size+'枚 ベスト '+(stats.memoLink?.bestPoints[size]??'—')+' pt':'')));
+  return record;
 };
 const PUZZLE_PACING_MS = { beforeFirstCard: 750, beforeSecondCard: 1100, reviewMismatch: 1400 };
 
@@ -227,6 +236,11 @@ export class ClassPuzzleView {
 
   render(model:PhoneModel):HTMLElement{
     const root=el('section','social-app puzzle-app');root.dataset.puzzleApp='';
+    let previousRound:OpponentPuzzle|undefined;
+    let previousVisible=new Set<number>();
+    let previousMatched=new Set<number>();
+    let previousFeedback:OpponentPuzzle['feedback'];
+    let previousFinished=false;
     const schedule=()=>{
       this.pause();
       if(!this.opponent||this.round.completed)return;
@@ -255,15 +269,27 @@ export class ClassPuzzleView {
     };
     const draw=()=>{
       const stats=model.installedAppState;
+      const scroller=root.closest<HTMLElement>('.smartphone-body');
+      const scrollTop=scroller?.scrollTop??0;
       const focused = document.activeElement;
       const restoreBoardFocus = focused instanceof HTMLElement && root.contains(focused) && !!focused.closest('.puzzle-board');
       const focusedTile = restoreBoardFocus ? focused.dataset.puzzleTile : undefined;
       root.replaceChildren();
-      const heading=el('header','duel-heading');heading.append(el('h1','','メモリンク'));
+      root.dataset.memoView=this.opponent?'battle':this.lobby;
+      const heading=el('header','duel-heading');
+      const brand=el('div','memo-brand');brand.append(memoCardArt(),el('h1','','メモリンク'));heading.append(brand);
       const settings=action('⚙',()=>model.navigate('preferences'),'sns-icon-button');settings.setAttribute('aria-label','メモリンクの設定');settings.dataset.appPreferences='class-puzzle';heading.append(settings);root.append(heading);
       const opponent=this.opponent;
       if(!opponent){
-        root.append(el('p','memo-tagline','記憶 × 駆け引きのカードバトル'));
+        if(this.lobby==='main'){
+          const hero=el('div','memo-hero');
+          const cards=el('div','memo-hero-cards');
+          for(const value of [4,0,1]){
+            const card=el('div','memo-hero-card');card.append(memoCardArt(value));cards.append(card);
+          }
+          hero.append(cards,el('div','memo-wordmark','MEMOLINK'),el('p','memo-tagline','記憶をつなぎ、勝利をつかめ。'));
+          root.append(hero);
+        }
         const rules=el('details','memo-rules');rules.append(el('summary','','遊び方'),
           el('p','','同じ絵柄を2枚そろえると2 pt。★は3 pt。連続でそろえると2組目から毎回 +1 pt。外すと交代。'),
           el('p','','リンクチャージは各自1回。めくる前に使うと成功で +3 pt、失敗で相手に +2 pt。最後に得点の高い方が勝ち。'));
@@ -279,7 +305,7 @@ export class ClassPuzzleView {
             },'memo-level');
             button.dataset.puzzleSize=String(level.size);button.dataset.puzzleDifficulty=level.id;
             const info=el('span','memo-level-info');info.append(el('strong','',level.label+'　'+level.size+'枚'),el('small','',level.description));
-            button.append(info,el('span','memo-level-best','最高 '+(stats.memoLink?.bestPoints[level.size]??'—')+' pt'),el('span','','›'));
+            button.append(el('span','memo-level-emblem',String(RANDOM_PUZZLE_LEVELS.indexOf(level)+1)),info,el('span','memo-level-best','最高 '+(stats.memoLink?.bestPoints[level.size]??'—')+' pt'),el('span','','›'));
             levels.append(button);
           }
           root.append(levels);
@@ -293,59 +319,115 @@ export class ClassPuzzleView {
           }
         }else{
           const random=action('ランダムマッチ',()=>{this.lobby='random';draw();},'match-mode random');
-          random.dataset.matchRandom='';random.append(el('small','','初級〜達人・24〜48枚'));
+          random.dataset.matchRandom='';random.prepend(el('span','memo-mode-icon','VS'));random.append(el('small','','初級〜達人・24〜48枚'));
           const friends=action('フレンドマッチ',()=>{this.lobby='friends';draw();},'match-mode friends');
-          friends.dataset.matchFriends='';friends.append(el('small','','24枚・友達と気軽に対戦'));
+          friends.dataset.matchFriends='';friends.prepend(el('span','memo-mode-icon','✦'));friends.append(el('small','','24枚・友達と気軽に対戦'));
           root.append(random,friends);
         }
-        root.append(el('p','memo-record',statsLine(stats,this.lobby==='friends'?FRIEND_PUZZLE_SIZE:this.level.size)));
+        root.append(memoRecord(stats,this.lobby==='friends'?FRIEND_PUZZLE_SIZE:undefined));
         schedule();return;
       }
       const puzzle=this.round;
+      if(previousRound!==puzzle){
+        previousRound=puzzle;previousVisible=new Set();previousMatched=new Set();previousFeedback=undefined;previousFinished=false;
+      }
+      const justFinished=puzzle.completed&&!previousFinished;
       const reviewing = puzzle.hasMismatch;
       const visibleTurn = reviewing ? (puzzle.turn === 'player' ? 'npc' : 'player') : puzzle.turn;
       const activeName = visibleTurn === 'player' ? 'あなた' : opponent.name;
       if(puzzle.completed&&!this.savedRound)this.savedRound=model.recordPuzzle(puzzle.moves,puzzle.outcome,{size:puzzle.size,points:puzzle.playerPoints});
       const current=model.installedAppState;
-      root.append(el('p','social-muted',(this.mode==='random'?'ランダムマッチ / '+this.level.label:'フレンドマッチ')+' / '+puzzle.size+'枚'));
+      const hud=el('div','memo-hud');
+      const meta=el('div','memo-match-meta');
+      meta.append(el('span','memo-match-kind',this.mode==='random'?'ランダム / '+this.level.label:'フレンド'),el('span','','残り '+(puzzle.size/2-puzzle.playerScore-puzzle.npcScore)+'組'));
+      hud.append(meta);
       const scores=el('div','duel-scores');
       for(const [side,name,score,pairs] of [['player','あなた',puzzle.playerPoints,puzzle.playerScore],['npc',opponent.name,puzzle.npcPoints,puzzle.npcScore]] as const){
         const card=el('div','duel-score '+side+(visibleTurn===side&&!puzzle.completed?' active':''));
         if(side==='npc')card.dataset.opponent=opponent.id;
-        card.append(el('span','',name),el('strong','',String(score)),el('small','','pt / '+pairs+'組'+(puzzle.combo(side)>=2?' / '+puzzle.combo(side)+'連コンボ':'')));scores.append(card);
+        const identity=el('div','memo-duelist');
+        if(side==='npc')identity.append(renderAccountAvatar(opponent.name,opponent.id,'memo-avatar'));
+        else {const avatar=el('span','memo-avatar memo-player-avatar');avatar.append(memoCardArt());identity.append(avatar);}
+        identity.append(el('span','memo-duelist-name',name));
+        const points=el('div','memo-points');points.append(el('strong','',String(score)),el('span','','pt'));
+        const detail=el('small','memo-duelist-detail',pairs+'組'+(puzzle.combo(side)>=2?' / '+puzzle.combo(side)+' COMBO':''));
+        card.append(identity,points,detail);scores.append(card);
       }
-      root.append(scores);
+      scores.append(el('span','memo-versus','VS'));hud.append(scores);
+      const progress=el('div','memo-progress');
+      for(const [side,pairs] of [['player',puzzle.playerScore],['npc',puzzle.npcScore]] as const){
+        const bar=el('span','memo-progress-'+side);bar.style.width=String(pairs/(puzzle.size/2)*100)+'%';progress.append(bar);
+      }
+      progress.setAttribute('aria-label','獲得ペア：あなた '+puzzle.playerScore+'組、相手 '+puzzle.npcScore+'組');progress.setAttribute('role','img');hud.append(progress);
       const turn=el('p','duel-turn',puzzle.completed?({win:'あなたの勝ち！',lose:opponent.name+'の勝ち！',draw:'引き分け！'}[puzzle.outcome])
         : reviewing ? activeName + 'のカード：絵柄が違います' : activeName + 'の番'+(puzzle.chargeActor===visibleTurn?' ・チャージ中':''));
       turn.dataset.puzzleTurn=puzzle.completed?'finished':reviewing?'review':puzzle.turn;
-      turn.setAttribute('role','status');root.append(turn);
+      turn.setAttribute('role','status');
+      turn.dataset.actor=visibleTurn;hud.append(turn);
       const feedback=puzzle.feedback;
-      if(feedback)root.append(el('p','memo-feedback',(feedback.actor==='player'?'あなた':opponent.name)+'：'+feedback.text));
+      const reaction=el('p','memo-feedback',feedback?(feedback.actor==='player'?'あなた':opponent.name)+'：'+feedback.text:'カードを2枚めくって、同じ絵柄を探そう');
+      if(feedback){
+        reaction.dataset.result=feedback.text.startsWith('+')?'match':'miss';
+        if(feedback.text.startsWith('+')&&puzzle.combo(feedback.actor)>=2)reaction.dataset.combo='true';
+        if(feedback!==previousFeedback)reaction.classList.add('memo-feedback-new');
+      }
+      reaction.setAttribute('aria-live','polite');hud.append(reaction);previousFeedback=feedback;
       const tools=el('div','memo-tools');
-      const charge=action(puzzle.chargeActor==='player'?'チャージ中':puzzle.chargeAvailable('player')?'リンクチャージ（残り1回）':'リンクチャージ使用済み',()=>{if(puzzle.charge('player'))draw();},'memo-charge');
+      const charge=action(puzzle.chargeActor==='player'?'チャージ中':puzzle.chargeAvailable('player')?'リンクチャージ ×1':'チャージ使用済み',()=>{if(puzzle.charge('player'))draw();},'memo-charge');
+      charge.prepend(el('span','memo-charge-gem','✦'));
       charge.dataset.puzzleCharge='';charge.disabled=!puzzle.canCharge('player');
-      tools.append(charge,el('small','','成功 +3 pt / 失敗 相手 +2 pt　　★ 3 pt'));
-      root.append(tools);
+      if(puzzle.chargeActor==='player')charge.dataset.charged='true';
+      tools.append(charge,el('small','','成功 +3 / 失敗 相手 +2'));
+      if(!puzzle.completed)hud.append(tools);
+      root.append(hud);
+      if(puzzle.completed){
+        const result=el('section','memo-result');result.dataset.outcome=puzzle.outcome;
+        if(justFinished)result.classList.add('memo-result-new');
+        const mark=el('div','memo-result-mark');mark.append(memoCardArt(puzzle.outcome==='win'?13:puzzle.outcome==='draw'?1:5));
+        result.append(mark,el('div','memo-result-title',puzzle.outcome==='win'?'VICTORY':puzzle.outcome==='draw'?'DRAW':'DEFEAT'),
+          el('p','','あなた '+puzzle.playerPoints+' pt / '+opponent.name+' '+puzzle.npcPoints+' pt'));
+        const rematch=action('もう一度対戦',()=>start(opponent,this.mode),'social-primary');rematch.dataset.puzzleRestart='';result.append(rematch);root.append(result);
+      }
       const board=el('div','puzzle-board');
       board.tabIndex=-1;board.dataset.size=String(puzzle.size);board.dataset.mode=this.mode;
       if(this.mode==='random')board.dataset.difficulty=this.level.id;
       puzzle.tiles.forEach((value,i)=>{
         const owner=puzzle.owner(i),visible=puzzle.visible(i);
-        const tile=action(visible?symbols[value]:'？',()=>{if(!reviewing&&puzzle.flip(i,'player'))draw();},'puzzle-tile'+(visible?' revealed':'')+(owner?' matched '+owner:'')+(visible&&value===0?' gold':''));
+        const tile=action('',()=>{if(!reviewing&&puzzle.flip(i,'player'))draw();},'puzzle-tile'+(visible?' revealed':'')+(owner?' matched '+owner:'')+(visible&&value===0?' gold':''));
+        tile.append(memoCardArt(visible?value:undefined));
+        if(visible&&!previousVisible.has(i))tile.classList.add('memo-flip-new');
+        if(owner){
+          tile.append(el('span','memo-card-owner',owner==='player'?'✓':'●'));
+          if(!previousMatched.has(i))tile.classList.add('memo-match-new');
+        }
+        if(!owner&&puzzle.firstCard===i)tile.classList.add('memo-first-card');
+        if(reviewing&&visible&&!owner)tile.classList.add('memo-mismatch');
         tile.dataset.puzzleTile=String(i);if(owner)tile.dataset.owner=owner;
         tile.disabled=!!owner||reviewing||puzzle.turn!=='player'||puzzle.firstCard===i||puzzle.completed;
-        tile.setAttribute('aria-label',visible?'カード '+(i+1)+'：'+symbols[value]:'カード '+(i+1)+' をめくる');board.append(tile);
+        tile.setAttribute('aria-label',visible?'カード '+(i+1)+'：'+memoCardName(value)+(owner?'（'+(owner==='player'?'あなた':'相手')+'が獲得）':''):'カード '+(i+1)+' をめくる');board.append(tile);
       });
       root.append(board);
-      if(restoreBoardFocus){
+      previousVisible=new Set(puzzle.tiles.map((_,i)=>i).filter(i=>puzzle.visible(i)));
+      previousMatched=new Set(puzzle.tiles.map((_,i)=>i).filter(i=>puzzle.owner(i)));
+      previousFinished=puzzle.completed;
+      if(restoreBoardFocus&&!justFinished){
         const available = [...board.querySelectorAll<HTMLButtonElement>('button:enabled')];
         (available.find(tile => tile.dataset.puzzleTile === focusedTile) ?? available[0] ?? board).focus({preventScroll:true});
       }
-      if(puzzle.completed){
-        const rematch=action('もう一度対戦',()=>start(opponent,this.mode),'social-primary');rematch.dataset.puzzleRestart='';root.append(rematch);
-      }
       const lobby=action('対戦メニューへ',()=>{this.opponent=undefined;this.lobby='main';root.closest('.smartphone-body')?.scrollTo({top:0});draw();});lobby.dataset.matchLobby='';root.append(lobby);
-      root.append(el('p','memo-record',statsLine(current,puzzle.size)));
+      root.append(memoRecord(current,puzzle.size));
+      if(scroller){
+        scroller.scrollTop=justFinished?0:scrollTop;
+        // On compact phones keep the NPC's newly exposed card in view.
+        if(!puzzle.completed&&visibleTurn==='npc'&&!reviewing&&puzzle.firstCard!==undefined){
+          const card=board.querySelector<HTMLElement>('[data-puzzle-tile="'+puzzle.firstCard+'"]');
+          if(card){
+            const rect=card.getBoundingClientRect(),area=scroller.getBoundingClientRect();
+            if(rect.bottom>area.bottom)scroller.scrollTop+=rect.bottom-area.bottom+4;
+            else if(rect.top<area.top)scroller.scrollTop-=area.top-rect.top+4;
+          }
+        }
+      }
       schedule();
     };
     draw();return root;

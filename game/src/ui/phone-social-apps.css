@@ -31,13 +31,6 @@
 .social-compose > button { margin-right: 5px; }
 .social-empty { padding: 20px 0; color: #5d6978; }
 .social-delete { color: #943d3d; }
-.puzzle-app { text-align: center; }
-.puzzle-stats { display: flex; justify-content: space-between; font-weight: 700; padding: 9px 3px; }
-.puzzle-board { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
-.puzzle-tile { aspect-ratio: 1/1.13; min-height: 44px; font-size: clamp(24px, 7vw, 32px); color: #fff; background: #426b9b; border: 2px solid #31557f; border-radius: 9px; box-shadow: 0 2px 0 #244869; }
-.puzzle-tile.revealed { background: #fff8e6; color: #402b20; border-color: #8b683b; box-shadow: none; }
-.puzzle-tile.matched { background: #dcebdd; color: #32704b; border-color: #a0c3a6; opacity: 1; }
-.puzzle-result { min-height: 38px; color: #273343; }
 @media (max-height: 600px) { .social-app { padding-top: 6px; } .social-app h1 { font-size: 19px; margin-bottom: 6px; } }
 /* Photo-first SNS with horizontally scrollable stories and persistent bottom navigation. */
 .picdays { padding: 0 0 5px; background: #fff; min-height: 100%; box-sizing: border-box; }
@@ -92,19 +85,6 @@
 .settings-field input {min-width:0;width:100%;box-sizing:border-box;border:1px solid #b7c2d0;border-radius:8px;background:#fff;color:#17212e;padding:11px;font-size:16px;}
 .settings-form > button {margin:4px;}
 .puzzle-setup-password {display:block;padding:12px;margin:12px 0;border-radius:8px;background:#e9edf3;font-size:16px;user-select:text;}
-.duel-scores {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;}
-.duel-score {display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px;border:2px solid #dbe2ec;border-radius:12px;background:white;padding:10px;text-align:left;}
-.duel-score strong {font-size:25px;line-height:1;}
-.duel-score small {font-size:10px;color:#667384;}
-.duel-score.player {color:#286956;}
-.duel-score.npc {color:#a14d42;}
-.duel-score.player.active {border-color:#368a6e;background:#e3f0e9;}
-.duel-score.npc.active {border-color:#c66c59;background:#f8e6e1;}
-.duel-turn {font-weight:700;background:#e9edf3;border-radius:8px;padding:7px;}
-.puzzle-tile.matched.player {background:#d7eddf;border-color:#84bd9a;color:#24664a;}
-.puzzle-tile.matched.npc {background:#f5dfd8;border-color:#d6a095;color:#98483d;}
-.puzzle-tile:disabled:not(.matched) {opacity:1;cursor:default;}
-.puzzle-app > .social-primary {margin-top:15px;}
 .app-just-installed .smartphone-app-icon {animation: app-pop-in .48s cubic-bezier(.22,1.5,.5,1) both;}
 @keyframes app-pop-in {0%{transform:scale(.05);opacity:0}65%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:1}}
 .app-installed-toast {text-align:center;color:white;font-size:12px;margin:0 14px;padding:10px;border-radius:12px;background:#ffffff20;}
@@ -114,14 +94,6 @@
 .friend-info {flex:1;display:grid;gap:2px;min-width:0;}
 .friend-info small {display:block;}
 .social-author .sns-author-link {margin-left:0;padding:0;font-weight:700;color:#252a33;}
-.duel-heading {display:flex;align-items:center;justify-content:space-between;}
-.duel-heading h1 {margin:0;}
-.match-mode {width:100%;border:0;border-radius:12px;padding:22px 12px;margin:9px 0;font-size:18px;color:#fff;font-weight:700;display:grid;gap:4px;}
-.match-mode small {font-size:11px;font-weight:400;}
-.match-mode.random {background:#426b9b;}
-.match-mode.friends {background:#43816e;}
-.puzzle-app [data-match-lobby] {margin:12px 4px 4px;}
-
 /* Account identity is stable across the timeline, story ring and profile. */
 .picdays-avatar{overflow:hidden;flex:none;padding:0;}
 .picdays-avatar svg{width:100%;height:100%;display:block;}
@@ -134,38 +106,3 @@
 .sns-guest p { flex: 1; margin: 0; line-height: 1.5; }
 .sns-guest .social-primary { flex: none; }
 .sns-signup p { line-height: 1.6; }
-
-/* MemoLink: a compact, scrollable battle UI on both phone layouts. */
-.memo-tagline {font-size:13px;color:#475b78;margin:12px 0;}
-.memo-difficulty {display:grid;gap:6px;margin:10px 0;}
-.memo-level {display:flex;align-items:center;gap:9px;text-align:left;min-height:54px;padding:8px 10px;background:#fff;border:1px solid #c9d0db;border-radius:10px;color:#273343;}
-.memo-level-info {display:grid;gap:3px;flex:1;min-width:0;}
-.memo-level-info strong {font-size:14px;}
-.memo-level-info small,.memo-level-best {font-size:11px;color:#47596e;}
-.memo-rules {text-align:left;background:#edf1f7;border-radius:9px;padding:9px;margin:10px 0;}
-.memo-rules summary {cursor:pointer;font-weight:600;font-size:13px;}
-.memo-rules p {font-size:12px;line-height:1.5;margin:8px 0 0;}
-.memo-feedback {font-size:12px;min-height:18px;color:#354b67;margin:5px 0;}
-.memo-tools {display:grid;gap:4px;margin:7px 0 10px;}
-.memo-charge {min-height:40px;background:#254e80;color:#fff;border:1px solid #254e80;border-radius:9px;font-size:13px;font-weight:700;}
-.memo-charge:disabled {background:#dce3ec;color:#4b5b6f;border-color:#dce3ec;}
-.memo-tools small,.memo-record {font-size:11px;color:#47596e;line-height:1.6;}
-.puzzle-board[data-size="24"] {grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
-.puzzle-board[data-size="30"] {grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}
-.puzzle-board:is([data-size="36"],[data-size="48"]) {grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;}
-.puzzle-board:is([data-size="24"],[data-size="30"],[data-size="36"],[data-size="48"]) .puzzle-tile {box-sizing:border-box;width:100%;height:44px;aspect-ratio:auto;min-width:0;min-height:0;padding:0;font-size:22px;border-radius:6px;}
-.puzzle-board:is([data-size="36"],[data-size="48"]) .puzzle-tile {height:40px;font-size:20px;}
-.puzzle-tile.revealed.gold:not(.matched) {background:#fff1bc;color:#91620a;border-color:#c6952e;}
-.puzzle-tile.matched.gold {outline:2px solid #c6952e;outline-offset:-4px;}
-.duel-score small {grid-column:1/-1;}
-
-/* Keep a large board in view rather than wasting space on the match header. */
-.puzzle-app:has(.puzzle-board) {padding:8px 10px 12px;}
-.puzzle-app:has(.puzzle-board) .duel-heading h1 {font-size:20px;}
-.puzzle-app:has(.puzzle-board) .duel-scores {margin:5px 0;gap:6px;}
-.puzzle-app:has(.puzzle-board) .duel-score {padding:6px 8px;}
-.puzzle-app:has(.puzzle-board) .duel-turn {margin:4px 0;padding:4px;}
-.puzzle-app:has(.puzzle-board) .memo-feedback {margin:2px 0;}
-.puzzle-app:has(.puzzle-board) .memo-tools {margin:4px 0 6px;gap:2px;}
-.puzzle-app:has(.puzzle-board) .memo-charge {min-height:32px;}
-.puzzle-app:has(.puzzle-board) > .social-muted {margin:4px 0;}
