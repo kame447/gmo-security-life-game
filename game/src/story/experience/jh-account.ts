@@ -30,10 +30,10 @@ const LEGACY_GUEST_CHOICES = [
 export const JH_ACCOUNT: StoryEventDef = {
   id: JH_ACCOUNT_ID, title: 'ハルからゲームの誘い', category: 'daily', speaker: 'ハル',
   trigger: { eventKey: JH_ACCOUNT_ID },
-  intro: ['最近クラスパズルっていうゲームで遊んでるんだ。よかったら一緒にやらない？'],
+  intro: ['最近メモリンクっていうゲームで遊んでるんだ。よかったら一緒にやらない？'],
   prompt: 'ハルからの誘いにどう返そう？',
   choices: [
-    { id: 'friend-play', label: 'あとで一緒に遊ぶ', result: [characterLine('ストアでクラスパズルを入手してね。アプリの初回設定が済んだら、フレンドマッチで僕を選べるよ！')] },
+    { id: 'friend-play', label: 'あとで一緒に遊ぶ', result: [characterLine('ストアでメモリンクを入手してね。アプリの初回設定が済んだら、フレンドマッチで僕を選べるよ！')] },
     { id: 'guest-skip', label: '今日は遊ばない', result: [characterLine('了解！ また今度ね。')] },
   ],
 };
@@ -52,7 +52,7 @@ export type JuniorHighInviteChoice = 'friend-play' | 'guest-skip';
 export const JH_ACCOUNT_ANSWERS: Readonly<Record<JuniorHighInviteChoice, { label: string; outgoing: string; reply: string }>> = {
   'friend-play': {
     label: '遊んでみる', outgoing: 'いいね、やってみる！ ストアで入れてみるよ。',
-    reply: 'やった！ ストアでクラスパズルを入手して、初回設定が済んだらフレンドマッチで僕を選んでね！',
+    reply: 'やった！ ストアでメモリンクを入手して、初回設定が済んだらフレンドマッチで僕を選んでね！',
   },
   'guest-skip': { label: '今日は遊ばない', outgoing: 'ごめん、今日はやめておくね。', reply: '了解！ また今度ね。' },
 };
@@ -80,5 +80,5 @@ export function deliverJuniorHighAccountInvite(position: ExperiencePosition, pho
   if (position.stageId !== 'junior-high' || position.stepId !== JH_ACCOUNT_ID) return;
   if (!phone.ensureChatThread(JH_ACCOUNT_THREAD, HS_TRIP_CONTACT)) return;
   phone.deliverChatMessage(JH_ACCOUNT_THREAD, { id: JH_ACCOUNT_MESSAGE, from: HS_TRIP_CONTACT.id, atMs,
-    text: '最近クラスパズルにハマってるんだ。一緒に遊ばない？ ストアから入手して、初回設定が済んだらフレンドマッチで僕を選んでね！' });
+    text: '最近メモリンクにハマってるんだ。一緒に遊ばない？ ストアから入手して、初回設定が済んだらフレンドマッチで僕を選んでね！' });
 }

@@ -51,8 +51,8 @@ for (let round = 0; round < 30; round++) for (let index = 0; index < SOCIAL_TOPI
     likes: 2 + (seed * 37 % 147), seed, time: round < 4 ? (index + 1) + '時間前' : (round + 1) + '日前'});
 }
 export const FRIEND_ACCOUNTS = [
-  { id:'haru', contactId:'review-friend', name:'ハル', handle:'haru_days', bio:'公園とゲームが好き。気軽に遊ぼう！', avatar:'ハ', puzzleMemory:8 },
-  { id:'aoi', contactId:'school.junior-high.classmate', name:'アオイ', handle:'aoi_notes', bio:'本と写真が好き。日々の記録。', avatar:'ア', puzzleMemory:6 },
+  { id:'haru', contactId:'review-friend', name:'ハル', handle:'haru_days', bio:'公園とゲームが好き。気軽に遊ぼう！', avatar:'ハ', puzzleMemory:4 },
+  { id:'aoi', contactId:'school.junior-high.classmate', name:'アオイ', handle:'aoi_notes', bio:'本と写真が好き。日々の記録。', avatar:'ア', puzzleMemory:3 },
 ] as const;
 export type FriendAccount = typeof FRIEND_ACCOUNTS[number];
 export const RANDOM_OPPONENTS = [
@@ -84,6 +84,24 @@ export interface SocialPrivacy { privateAccount: boolean; posts: Audience; stori
 export const DEFAULT_PRIVACY: Readonly<SocialPrivacy> = Object.freeze({privateAccount:false,posts:'public',stories:'public'});
 export interface SocialStory { id: number; topic: TopicId; audience: Audience; at: number }
 export type PuzzleOutcome = 'win' | 'lose' | 'draw';
+export const PUZZLE_SIZES = [12, 16, 24, 30, 36, 48] as const;
+export type PuzzleSize = typeof PUZZLE_SIZES[number];
+export interface NpcPuzzleTuning { recall: number; charge: number }
+export interface PuzzleLevel extends NpcPuzzleTuning {
+  id: string; label: string; size: PuzzleSize; memory: number;
+}
+export const RANDOM_PUZZLE_LEVELS = [
+  {id:'easy',label:'初級',size:24,memory:4,recall:0.48,charge:0.2},
+  {id:'normal',label:'中級',size:30,memory:7,recall:0.64,charge:0.45},
+  {id:'hard',label:'上級',size:36,memory:11,recall:0.78,charge:0.65},
+  {id:'expert',label:'達人',size:48,memory:16,recall:1,charge:0.8},
+] as const satisfies readonly PuzzleLevel[];
+export const FRIEND_PUZZLE_SIZE: PuzzleSize = 24;
+export const FRIEND_PUZZLE_TUNING: NpcPuzzleTuning = {recall:0.36,charge:0.12};
+
+export interface MemoLinkResult { size: PuzzleSize; points: number }
+export interface MemoLinkRecord { streak: number; bestStreak: number; bestPoints: Partial<Record<PuzzleSize,number>> }
+
 export interface AppAccount { token: string; email?: string; twoStep?: boolean; signedIn?: boolean }
 export const isAccountToken = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 export interface SocialPost { id: number; topic: TopicId; audience: Audience }
@@ -99,6 +117,8 @@ export interface InstalledAppsSave {
   accounts?: Partial<Record<StoreAppId, AppAccount>>;
   puzzlePermissions?: PuzzlePermissionChoice;
   matches?: { win: number; lose: number; draw: number };
+  memoLink?: MemoLinkRecord;
+  memoLinkTutorialSeen?: true;
 }
 const empty = (): InstalledAppsSave => ({ v: 1, installed: [], likes: [], following: [], posts: [], puzzle: { completed: 0, bestMoves: null } });
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -148,6 +168,7 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
     }
   }
   if (state.installed.includes('class-puzzle')) {
+    if (value.memoLinkTutorialSeen === true) state.memoLinkTutorialSeen = true;
     if (isPuzzlePermissionChoice(value.puzzlePermissions)) state.puzzlePermissions = value.puzzlePermissions;
     const puzzle = record(value.puzzle);
     if (boundedInt(puzzle.completed, 0, 1_000_000)) state.puzzle.completed = puzzle.completed;
@@ -155,6 +176,13 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
     const matches = record(value.matches);
     if (boundedInt(matches.win,0,1_000_000) && boundedInt(matches.lose,0,1_000_000) && boundedInt(matches.draw,0,1_000_000))
       state.matches = {win:matches.win,lose:matches.lose,draw:matches.draw};
+    const memo = record(value.memoLink);
+    if (boundedInt(memo.streak,0,1_000_000) && boundedInt(memo.bestStreak,memo.streak,1_000_000)) {
+      const bestPoints: MemoLinkRecord['bestPoints'] = {};
+      const best = record(memo.bestPoints);
+      for (const size of PUZZLE_SIZES) if (boundedInt(best[size],0,100)) bestPoints[size]=best[size];
+      state.memoLink = {streak:memo.streak,bestStreak:memo.bestStreak,bestPoints};
+    }
   }
   return state;
 }
@@ -232,14 +260,27 @@ export class InstalledApps {
     const account=this.state.accounts?.[id]; if(!account || account.signedIn!==true)return false;
     this.state.accounts![id]={...account,twoStep}; return true;
   }
-  completePuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
+  markMemoLinkTutorialSeen(): boolean {
+    if (!this.has('class-puzzle')) return false;
+    this.state.memoLinkTutorialSeen = true;
+    return true;
+  }
+  completePuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult): boolean {
     if (!this.has('class-puzzle') || !boundedInt(moves, 6, 10_000)) return false;
+    if (result && (!PUZZLE_SIZES.includes(result.size) || moves < result.size/2 || !boundedInt(result.points,0,100) ||
+        (outcome !== 'win' && outcome !== 'lose' && outcome !== 'draw'))) return false;
     const record = this.state.puzzle;
     record.completed = Math.min(1_000_000, record.completed + 1);
-    record.bestMoves = record.bestMoves === null ? moves : Math.min(record.bestMoves, moves);
+    if (!result || result.size === 12) record.bestMoves = record.bestMoves === null ? moves : Math.min(record.bestMoves, moves);
     if (outcome === 'win' || outcome === 'lose' || outcome === 'draw') {
       const matches = this.state.matches ??= {win:0,lose:0,draw:0};
       matches[outcome] = Math.min(1_000_000,matches[outcome]+1);
+      if (result) {
+        const memo = this.state.memoLink ??= {streak:0,bestStreak:0,bestPoints:{}};
+        memo.streak = outcome === 'win' ? Math.min(1_000_000,memo.streak+1) : 0;
+        memo.bestStreak = Math.max(memo.bestStreak,memo.streak);
+        memo.bestPoints[result.size] = Math.max(memo.bestPoints[result.size] ?? 0,result.points);
+      }
     }
     return true;
   }
@@ -252,8 +293,8 @@ export class PairPuzzle {
   private mismatch: number[] = [];
   private matches = new Set<number>();
   private turns = 0;
-  constructor(random: () => number = Math.random) {
-    const tiles = Array.from({ length: 12 }, (_, i) => i % 6);
+  constructor(random: () => number = Math.random, size: PuzzleSize = 12) {
+    const tiles = Array.from({ length: size }, (_, i) => i % (size/2));
     for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.max(0, Math.min(i, Math.floor(random() * (i + 1))));
       [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
@@ -278,7 +319,8 @@ export class PairPuzzle {
 
 
 export type PuzzleTurn = 'player' | 'npc';
-/** NPC remembers only cards that have actually been exposed, with bounded memory. */
+export const puzzlePairPoints = (value:number):number => value === 0 ? 3 : 2;
+/** A local opponent only remembers exposed cards. Charges are consumed on the next attempt. */
 export class OpponentPuzzle {
   readonly tiles: readonly number[];
   private owners = new Map<number,PuzzleTurn>();
@@ -287,42 +329,89 @@ export class OpponentPuzzle {
   private shown: number[] = [];
   private current: PuzzleTurn = 'player';
   private turns = 0;
-  constructor(private readonly random:()=>number = Math.random, private readonly memoryLimit=8) { this.tiles = new PairPuzzle(random).tiles; }
+  private points = {player:0,npc:0};
+  private combos = {player:0,npc:0};
+  private charges = {player:false,npc:false};
+  private charged?: PuzzleTurn;
+  private last?: {actor:PuzzleTurn; text:string};
+  constructor(private readonly random:()=>number = Math.random, private readonly memoryLimit=8, readonly size:PuzzleSize=12,
+    private readonly tuning:NpcPuzzleTuning={recall:0.72,charge:0.55}) {
+    this.tiles = new PairPuzzle(random,size).tiles;
+  }
   get turn(): PuzzleTurn { return this.current; }
   get moves(): number { return this.turns; }
-  get completed(): boolean { return this.owners.size === 12; }
+  get completed(): boolean { return this.owners.size === this.tiles.length; }
   get playerScore(): number { return [...this.owners.values()].filter(owner=>owner==='player').length/2; }
   get npcScore(): number { return [...this.owners.values()].filter(owner=>owner==='npc').length/2; }
-  get outcome(): PuzzleOutcome { return this.playerScore===this.npcScore?'draw':this.playerScore>this.npcScore?'win':'lose'; }
+  get playerPoints():number { return this.points.player; }
+  get npcPoints():number { return this.points.npc; }
+  get outcome(): PuzzleOutcome { return this.playerPoints===this.npcPoints?'draw':this.playerPoints>this.npcPoints?'win':'lose'; }
   get firstCard(): number | undefined { return this.first; }
   get hasMismatch(): boolean { return this.shown.length > 0; }
+  get feedback() { return this.last; }
+  get chargeActor():PuzzleTurn|undefined { return this.charged; }
+  combo(actor:PuzzleTurn):number { return this.combos[actor]; }
+  chargeAvailable(actor:PuzzleTurn):boolean { return !this.charges[actor]; }
+  canCharge(actor:PuzzleTurn):boolean {
+    return this.current===actor && this.first===undefined && !this.hasMismatch && !this.completed && this.chargeAvailable(actor);
+  }
+  charge(actor:PuzzleTurn):boolean {
+    if (!this.canCharge(actor)) return false;
+    this.charges[actor]=true; this.charged=actor; return true;
+  }
   hideMismatch(): void { this.shown = []; }
   visible(i:number):boolean { return this.owners.has(i)||this.first===i||this.shown.includes(i); }
   owner(i:number):PuzzleTurn|undefined { return this.owners.get(i); }
+  private knownPairs(available:number[]):number[] {
+    const known=available.filter(i=>this.memory.has(i));
+    return known.filter(i=>known.some(j=>j!==i&&this.memory.get(j)===this.memory.get(i)));
+  }
+  shouldNpcCharge():boolean {
+    if(!this.canCharge('npc')) return false;
+    const available=this.tiles.map((_,i)=>i).filter(i=>!this.owners.has(i));
+    return (this.knownPairs(available).length>0 || available.length===2) && this.random()<this.tuning.charge;
+  }
   flip(i:number, actor:PuzzleTurn):boolean {
-    if (!boundedInt(i,0,11)||this.completed||actor!==this.current||this.owners.has(i)||this.first===i) return false;
+    if (!boundedInt(i,0,this.tiles.length-1)||this.completed||actor!==this.current||this.owners.has(i)||this.first===i) return false;
     this.shown = [];
     const value = this.tiles[i];
     this.memory.delete(i); this.memory.set(i,value);
-    if (this.memory.size>Math.max(2,Math.min(12,this.memoryLimit))) this.memory.delete(this.memory.keys().next().value!);
+    if (this.memory.size>Math.max(2,Math.min(this.tiles.length,this.memoryLimit))) this.memory.delete(this.memory.keys().next().value!);
     if (this.first===undefined) { this.first=i; return true; }
     const first=this.first; this.first=undefined; this.turns++;
-    if (this.tiles[first]===value) { this.owners.set(first,actor); this.owners.set(i,actor); this.memory.delete(first); this.memory.delete(i); }
-    else {this.shown=[first,i]; this.current=actor==='player'?'npc':'player';}
+    const charged=this.charged===actor; this.charged=undefined;
+    const other:PuzzleTurn=actor==='player'?'npc':'player';
+    if (this.tiles[first]===value) {
+      this.owners.set(first,actor); this.owners.set(i,actor); this.memory.delete(first); this.memory.delete(i);
+      this.combos[actor]++;
+      const comboBonus=this.combos[actor]>=2?1:0;
+      const earned=puzzlePairPoints(value)+comboBonus+(charged?3:0);
+      this.points[actor]+=earned;
+      this.last={actor,text:'+'+earned+' pt'+(value===0?' ・ゴールド':'')+(comboBonus?' ・'+this.combos[actor]+'連コンボ':'')+(charged?' ・チャージ成功':'')};
+    } else {
+      this.shown=[first,i]; this.current=other; this.combos[actor]=0;
+      if(charged)this.points[other]+=2;
+      this.last={actor,text:charged?'チャージ失敗：相手に +2 pt':'ミス：交代'};
+    }
     return true;
   }
   chooseNpcCard():number|undefined {
     if(this.current!=='npc'||this.completed)return;
-    const available=Array.from({length:12},(_,i)=>i).filter(i=>!this.owners.has(i)&&i!==this.first);
+    const available=this.tiles.map((_,i)=>i).filter(i=>!this.owners.has(i)&&i!==this.first);
     const pick=(values:number[])=>values[Math.min(values.length-1,Math.max(0,Math.floor(this.random()*values.length)))];
+    // A failed recall is a genuine guess, not a look at the hidden board.
+    if(this.random()>=this.tuning.recall)return pick(available);
     if(this.first!==undefined){
       const value=this.memory.get(this.first);
       const matching=available.filter(i=>this.memory.has(i)&&this.memory.get(i)===value);
       if(matching.length)return pick(matching);
     } else {
-      const known=available.filter(i=>this.memory.has(i));
-      const pairs=known.filter(i=>known.some(j=>j!==i&&this.memory.get(j)===this.memory.get(i)));
-      if(pairs.length)return pick(pairs);
+      const pairs=this.knownPairs(available);
+      if(pairs.length){
+        // Strong opponents prioritize known gold pairs; weaker ones take any known pair.
+        const gold=pairs.filter(i=>this.memory.get(i)===0);
+        return pick(this.memoryLimit>=7&&gold.length?gold:pairs);
+      }
     }
     const unknown=available.filter(i=>!this.memory.has(i));
     return pick(unknown.length?unknown:available);
