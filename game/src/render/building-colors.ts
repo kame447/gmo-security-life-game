@@ -15,6 +15,8 @@ export function buildingRepresentativeColor(object: Pick<ObjectDef, 'kind' | 'st
         default: return '#c7c9bd';
       }
     case 'school': return '#c2cbcb';
+    case 'university': return '#945342';
+    case 'office': return '#4b7789';
     case 'gym': return '#6b8c9f';
     case 'station': return '#607f98';
     case 'gazebo': return '#a37a52';

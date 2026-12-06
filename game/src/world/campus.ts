@@ -10,20 +10,20 @@ import { addEntranceClassroomSeat, HIGH_SCHOOL_ENTRY, HIGH_SCHOOL_FIRST_ROOM_DOO
 export const CAMPUS_PLACES = [
   { id: 'high-school', name: '隣町高校', areaId: 'high-school-interior', kind: 'school', style: 'high-school',
     building: { x: 3, y: 18, w: 10, h: 7 }, door: { x: 7, y: 24, w: 2 }, entry: { x: 9, y: 12 }, width: 20, height: 14 },
-  { id: 'university', name: '隣町大学', areaId: 'university-interior', kind: 'school', style: 'university', white: true,
+  { id: 'university', name: '隣町大学', areaId: 'university-interior', kind: 'university', white: true,
     building: { x: 3, y: 2, w: 12, h: 7 }, door: { x: 8, y: 8, w: 2 }, entry: { x: 11, y: 14 }, width: 24, height: 16 },
-  { id: 'office', name: '会社', areaId: 'office-interior', kind: 'apartment', style: '1', white: true,
+  { id: 'office', name: '会社', areaId: 'office-interior', kind: 'office', white: true,
     building: { x: 27, y: 22, w: 8, h: 7 }, door: { x: 31, y: 28 }, entry: { x: 10, y: 12 }, width: 22, height: 14 },
 ] as const;
 
 export const CAMPUS_FACILITIES: readonly FacilityDef[] = CAMPUS_PLACES.map(place => ({
-  id: place.id, name: place.name, areaId: 'town-neighbor', interior: 'full', state: 'open',
-  ...(place.kind === 'school' ? { kind: 'school' as const } : {}),
+  id: place.id, name: place.name, kind: place.kind, areaId: 'town-neighbor', interior: 'full', state: 'open',
 }));
 
 export const CAMPUS_BUILDINGS: readonly ObjectDef[] = CAMPUS_PLACES.map(place => ({
   id: `${place.id}-building`, kind: place.kind, ...place.building, solid: true,
-  facilityId: place.id, ...('style' in place ? { style: place.style } : {}),
+  ...('style' in place ? { style: place.style } : {}),
+  facilityId: place.id,
 }));
 
 export const CAMPUS_ENTRANCES: readonly PortalDef[] = CAMPUS_PLACES.map(place => ({
@@ -35,7 +35,7 @@ export const CAMPUS_SIGNS: readonly InteractionDef[] = CAMPUS_PLACES.map(place =
   id: `${place.id}-sign`, kind: 'sign', name: `${place.name}の案内`,
   ...(place.id === 'high-school'
     ? { x: place.door.x + place.door.w, y: place.door.y, w: 2, solid: false }
-    : { x: place.building.x - 1, y: place.building.y + place.building.h, solid: true }),
+    : { x: place.door.x + (place.id === 'university' ? 4 : 1), y: place.door.y, w: 2, solid: false }),
   eventKey: `campus.${place.id}.sign`, lines: [`${place.name}。正面の入口から入れる。`,
     place.id === 'office' ? '仕事の合間に、同僚と話してみよう。' : '授業の合間や放課後には、先生や友達と話してみよう。'],
 }));

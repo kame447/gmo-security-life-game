@@ -117,8 +117,8 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     drawShopExterior(c, o, w, h, { topColor, wall, label, glass, door: drawDoor, roof });
     return;
   }
-  if (o.kind === 'school' && o.style === 'university') {
-    // 大学：れんがの棟と、柱と三角の屋根のある石造りの正面玄関。時計のある高校の校舎と見分けられるようにする（文字の看板は付けない）。
+  if (o.kind === 'university') {
+    // れんがの棟に柱と三角の屋根のある正面玄関。
     const cx = w / 2;
     box(c, 3, 12, w - 6, h - 12, '#b4664f');
     for (let y = 16; y < h - 4; y += 4) {
@@ -143,6 +143,27 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     }
     drawDoor(c, cx, h - 4, 2 * TILE);
     R(c, '#d8d0bd', cx - 40, h - 5, 80, 2); R(c, '#c6bda8', cx - 44, h - 3, 88, 3); R(c, ink, cx - 44, h - 1, 88, 1);
+    const plaque = cx + 4 * TILE;
+    box(c, plaque - 14, h - 32, 28, 15, '#f2e0ba');
+    drawSignText(c, '大学', plaque, h - 29, '#8a6042');
+    return;
+  }
+  if (o.kind === 'office') {
+    box(c, 2, 0, w - 4, h, topColor);
+    box(c, 6, 9, w - 12, 10, '#a4c9d1', '#334d5b');
+    const windowWidth = Math.floor((w - 24) / 3);
+    for (let y = 23; y < h - 38; y += 20) {
+      for (let col = 0; col < 3; col++) {
+        const x = 8 + col * (windowWidth + 4);
+        box(c, x, y, windowWidth, 15, '#91bfcd', '#334d5b');
+        R(c, '#c7dce0', x + 2, y + 2, windowWidth - 4, 2);
+      }
+    }
+    box(c, 6, h - 20, 37, 18, '#85b7c8', '#334d5b');
+    door(c, center, h);
+    const plaque = center + 24;
+    box(c, plaque - 14, h - 32, 28, 15, '#edf1dc');
+    drawSignText(c, '会社', plaque, h - 29, '#417284');
     return;
   }
   if (o.kind === 'school') {

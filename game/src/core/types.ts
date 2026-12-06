@@ -11,7 +11,7 @@ export type AgeStage = 'childhood' | 'student' | 'adult' | 'middle' | 'senior';
 
 export type FacilityInterior = 'full' | 'interaction' | 'background';
 export type FacilityState = 'open' | 'closed';
-export type FacilityKind = 'home' | 'school' | 'gym' | 'station' | 'park' | 'greengrocer' | 'bookstore' | 'candy' | 'konbini' | 'bakery' | 'cafe' | 'pharmacy';
+export type FacilityKind = 'home' | 'school' | 'university' | 'office' | 'gym' | 'station' | 'park' | 'greengrocer' | 'bookstore' | 'candy' | 'konbini' | 'bakery' | 'cafe' | 'pharmacy';
 
 export interface FacilityDef {
   id: string;
