@@ -7,14 +7,13 @@ const scenarioPattern = /^e2e(?:-[^/]*)?\.mjs$/;
 const defaultSeconds = 60;
 
 // Rounded-up mean of timings.tsv from Actions runs 47618147492 and 47617878992.
-// The bicycle scenario exited early in both runs, so keep its previous passing weight.
-// The editor scenario's stall consumed runner time, so budget for it during the repair.
+// Bicycle reputation and the world editor use their first passing post-fix main run (47628611366).
 const baselineSeconds = {
   "e2e-all-stores-commerce.mjs": 24,
   "e2e-ambient-life.mjs": 11,
   "e2e-bag-hotbar.mjs": 16,
   "e2e-bag-inventory.mjs": 14,
-  "e2e-bicycle-reputation.mjs": 28,
+  "e2e-bicycle-reputation.mjs": 32,
   "e2e-bicycle-touch.mjs": 16,
   "e2e-bicycle.mjs": 6,
   "e2e-character-create.mjs": 5,
@@ -77,7 +76,7 @@ const baselineSeconds = {
   "e2e-world-editor-npc.mjs": 66,
   "e2e-world-editor-outdoor.mjs": 130,
   "e2e-world-editor-panel-input.mjs": 17,
-  "e2e-world-editor.mjs": 176,
+  "e2e-world-editor.mjs": 200,
   "e2e.mjs": 79
 };
 
