@@ -16,6 +16,7 @@ import { LifeEventDirector } from './events/director';
 import { LifeState } from './events/life-state';
 import { CHILDHOOD_SAMPLE_EVENTS } from './events/samples/childhood';
 import { applyBagReviewFixture } from './data/bag-review-fixture';
+import { PICDAYS_RECOVERY_PAGE } from './data/picdays-recovery';
 import { Controls } from './input/controls';
 import { Minimap } from './minimap/view';
 import { AmbientTraffic } from './render/ambient-traffic';
@@ -99,7 +100,7 @@ const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
-  storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
+  storyWebPages: story ? [...(useExperiences ? STORY_EXPERIENCES.webPages : []), PICDAYS_RECOVERY_PAGE] : undefined,
   ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
   // clerk-event-routing.test.ts evaluates this expression with only shopEvents and lifeEvents bound.
@@ -171,6 +172,14 @@ game.phone.onChange(() => {
     story.observeExperiencePhone(signal);
   }
   save(); ui.update();
+});
+if (story) phone.setPicDaysRecovery(() => {
+  const status = story.picDaysRecoveryStatus;
+  return status && { status, submit: () => {
+    if (!story.requestPicDaysRecovery()) return false;
+    save();
+    return true;
+  } };
 });
 if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene(threadId, story.experiencePosition, lifeState, choice => {
   const outcome = story.completeTripPhoto(choice);

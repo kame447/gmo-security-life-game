@@ -5,7 +5,8 @@
  */
 import type { SpawnPoint } from '../core/types';
 import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_NOTICE } from '../phone/software-update';
-import { PUZZLE_PERMISSIONS_EVENT_ID, PUZZLE_PERMISSIONS_NOTICE } from '../phone/puzzle-permissions';
+import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_NOTICE, PUZZLE_PERMISSIONS_EVENT_ID, PUZZLE_PERMISSIONS_NOTICE } from '../phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID, PICDAYS_RECOVERY_NOTICE } from '../data/picdays-recovery';
 
 /** 新しく始めたとき・ステージが始まるときの位置：2階の自室、ベッドの横。 */
 export const STORY_BEDROOM: Readonly<SpawnPoint> = { areaId: 'home-family-2f', x: 3, y: 2, facing: 'down' };
@@ -216,7 +217,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
     intro: ['高校生活が始まった。これからは電車で隣町まで通う。'],
     steps: [
       { eventId: 'story.hs.entrance', trigger: place(STORY_PLACES.highSchool) },
-      { eventId: 'story.hs.contact-spam', when: chose(PUZZLE_PERMISSIONS_EVENT_ID, 'allow'), trigger: after(10) },
+      { eventId: CONTACT_SPAM_EVENT_ID, when: chose(PUZZLE_PERMISSIONS_EVENT_ID, 'allow'), trigger: after(10),
+        notice: CONTACT_SPAM_NOTICE, noticeOnly: true },
       { eventId: 'story.hs.phone-hijack', when: chose('story.jh.os-update', 'later'), trigger: after(15) },
       { eventId: 'story.hs.club-sports', when: chose('story.jh.club', 'sports'), trigger: place(STORY_PLACES.highSchool) },
       { eventId: 'story.hs.club-culture', when: chose('story.jh.club', 'culture'), trigger: place(STORY_PLACES.highSchool) },
@@ -245,7 +247,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.univ.living', trigger: place(STORY_PLACES.home) },
       { eventId: 'story.univ.entrance', trigger: place(STORY_PLACES.university),
         notice: school('大学', '入学ガイダンスのお知らせ', '入学おめでとうございます。\n隣町の大学でガイダンスを行います。') },
-      { eventId: 'story.univ.secret-question', when: chose('story.hs.sns-profile', 'all'), trigger: after(15) },
+      { eventId: PICDAYS_RECOVERY_EVENT_ID, when: chose('story.hs.sns-profile', 'all', 'public-pet'), trigger: after(15),
+        notice: PICDAYS_RECOVERY_NOTICE, noticeOnly: true },
       { eventId: 'story.univ.shared-pc', trigger: place(STORY_PLACES.university) },   // SEC-006
       { eventId: 'story.univ.shared-pc-aftermath', when: chose('story.univ.shared-pc', 'leave'), trigger: after(15) },
       { eventId: 'story.univ.part-time', trigger: place(STORY_PLACES.neighborCafe) },

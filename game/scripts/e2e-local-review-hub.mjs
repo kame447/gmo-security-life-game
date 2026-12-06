@@ -13,6 +13,8 @@ const normalKey = 'slg-map-save-v1';
 const noticeReviews = {
   'event-jh-os-update': /「設定」から「ソフトウェアアップデート」/,
   'event-jh-app-permission': /クラスパズルのアプリ内.*追加機能が使う権限/,
+  'event-hs-contact-spam': /当選のSMS.*クラスパズルの「設定」から「追加機能の権限」/s,
+  'event-univ-secret-question': /パスワードが再設定されました.*「PicDays 復旧」/s,
 };
 async function shot(page, name, fullPage = false) { if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage }); }
 async function readIntroduction(page, touch) {
@@ -83,6 +85,76 @@ try {
         await open(`[data-mail="story.${scene.eventId}"]`);
         assert.match(await page.locator('.phone-mail-body').innerText(), noticeReviews[scene.id]);
         await shot(page, `${scene.id}-${label}-notice`);
+        if (scene.id === 'event-hs-contact-spam') {
+          const outcome = () => page.evaluate(eventId => {
+            const { damages, responses, ties, growth } = window.__slgStory.evaluate();
+            return { choice: window.__slgStory.choices[eventId], damages, responses, ties, growth };
+          }, scene.eventId);
+          const unanswered = { choice: undefined, damages: 1, responses: 0, ties: -1, growth: 0 };
+          assert.deepEqual(await outcome(), unanswered, 'reading the notice leaves the incident unanswered');
+          await page.reload({ waitUntil: 'networkidle' });
+          await page.waitForFunction(() => !!window.__slgStory && !!document.querySelector('#local-event-review'));
+          assert.deepEqual(await outcome(), unanswered, 'an unanswered incident survives reload');
+          await open('#btn-phone');
+          await open('[data-app="store"]');
+          await open('[data-store-app="class-puzzle"]');
+          await open('[data-app="class-puzzle"]');
+          if (await page.locator('[data-puzzle-setup]').count()) await open('[data-puzzle-register]');
+          await open('[data-app-preferences="class-puzzle"]');
+          assert.match(await page.locator('[data-app-settings="class-puzzle"]').innerText(), /権限を許可済み/);
+          await open('[data-puzzle-permissions-open]');
+          await open('[data-permission-mode="deny"]');
+          assert.deepEqual(await outcome(), unanswered, 'previewing the choice leaves the incident unanswered');
+          await open('[data-puzzle-permissions] [data-choice-id="deny"]');
+          const revoked = { choice: 'settings-revoked', damages: 1, responses: 1, ties: 0, growth: 1 };
+          assert.deepEqual(await outcome(), revoked);
+
+          await open('#phone-close');
+          await open('#btn-save');
+          await open('[data-save-action="save"]');
+          await page.getByText('保存しました。', { exact: true }).waitFor();
+          await page.reload({ waitUntil: 'networkidle' });
+          await page.waitForFunction(() => !!window.__slgStory && !!document.querySelector('#local-event-review'));
+          assert.deepEqual(await outcome(), revoked, 'save and reload preserves damage and successful response');
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), normalKey), 'ordinary-save-sentinel');
+          await open('#btn-phone');
+          await open('[data-app="class-puzzle"]');
+          await open('[data-app-preferences="class-puzzle"]');
+          assert.match(await page.locator('[data-app-settings="class-puzzle"]').innerText(), /権限は未許可/);
+          await shot(page, `${scene.id}-${label}-revoked-after-reload`);
+          console.log(`PASS ${label} ${scene.id}: Class Puzzle permissions revoked, damage and response preserved after reload`);
+        }
+        if (scene.id === 'event-univ-secret-question') {
+          const choice = () => page.evaluate(eventId => window.__slgStory.choices[eventId], scene.eventId);
+          const openOfficialSupport = async () => {
+            await open('[data-app="web"]');
+            await page.locator('.phone-web-input').fill('PicDays 復旧');
+            await open('.phone-web-submit');
+            const address = 'https://picdays.example/support/recovery';
+            await open(`[data-web-result="${address}"]`);
+            assert.equal(await page.locator('.phone-web-address').textContent(), address);
+          };
+          assert.equal(await choice(), undefined);
+          await open('#phone-home');
+          await openOfficialSupport();
+          assert.equal(await choice(), undefined, 'opening the official page does not request recovery');
+          await open('[data-picdays-recovery-submit]');
+          assert.equal(await choice(), 'recover');
+          await open('#phone-close');
+          await open('#btn-save');
+          await open('[data-save-action="save"]');
+          await page.getByText('保存しました。', { exact: true }).waitFor();
+          await page.reload({ waitUntil: 'networkidle' });
+          await page.waitForFunction(() => !!window.__slgStory && !!document.querySelector('#local-event-review'));
+          assert.equal(await choice(), 'recover');
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), normalKey), 'ordinary-save-sentinel');
+          await open('#btn-phone');
+          await openOfficialSupport();
+          await page.getByText('復旧の申し込みを受け付けました。', { exact: true }).waitFor();
+          assert.equal(await page.locator('[data-picdays-recovery-submit]').count(), 0);
+          await shot(page, `${scene.id}-${label}-recovery-after-reload`);
+          console.log(`PASS ${label} ${scene.id}: response via official PicDays support and saved receipt`);
+        }
         results.push({ scene: scene.id, viewport: label, choiceId: null, passed: true });
         console.log(`PASS ${label} ${scene.id}: mail-only review and separate save`);
         continue;
