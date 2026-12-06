@@ -123,7 +123,7 @@ export function beginExperienceScene(entry: RegisteredExperienceScene, position:
       return { kind: 'handoff-blocked', dialogue: { speaker: event.speaker, lines: [...handoff.unavailable] } };
     }
   }
-  const dialogue = life.begin(event.id, origin);
+  const dialogue = life.begin(event.id, { ...origin, choiceIds: entry.scene.choiceIds });
   return dialogue ? { kind: 'started', dialogue, awaitsChoice: Boolean(life.pending) } : { kind: 'unavailable' };
 }
 

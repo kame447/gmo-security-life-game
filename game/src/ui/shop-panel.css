@@ -75,3 +75,16 @@
 .shop-actions .is-cursor { border-color: var(--shop-cursor); }
 .shop-actions button:disabled { border-style: dashed; color: var(--shop-muted); }
 #shop-notice { flex: 1 1 100%; font-size: max(11px, calc(var(--u) * 5)); color: #8c3427; }
+
+
+/* Touch guidance is local to the product list. */
+.shop-touch-help { display: none; }
+.shop-panel.is-touch .shop-list { flex-direction: column; }
+.shop-panel.is-touch .shop-touch-help {
+  display: block; flex: none; padding: 4px 5px 6px;
+  color: var(--shop-muted); font-size: 12px; line-height: 1.25;
+}
+.shop-panel.is-touch .shop-product:not(.is-selected):not(:disabled) {
+  border-bottom-color: var(--shop-rule) !important;
+}
+.shop-panel.is-touch .shop-product:active:not(:disabled) { background: #e2eee5; }

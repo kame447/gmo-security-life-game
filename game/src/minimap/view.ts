@@ -4,8 +4,28 @@ import type { AreaRuntime } from '../world';
 import { AreaMapCache, fitProjection, localProjection, playerMapPoint, projectPoint, type AreaMap, type MapProjection } from './model';
 import { drawGoalMark, layoutGoalMarks, type GoalLocation, type MinimapGoals } from './goals';
 import { resolveGoalLocations } from './targets';
+import { namedFriendName } from '../world/named-friends';
 import { drawFacilityIcon, layoutFacilityIcons, layoutFacilityLabels } from './markers';
 import './minimap.css';
+
+interface FriendPoint { id: string; name: string; x: number; y: number }
+
+function friendPoints(game: Game, area: AreaRuntime): FriendPoint[] {
+  const points = area.interactions.flatMap(actor => {
+    const name = namedFriendName(actor);
+    return name ? [{ id: actor.id, name, x: actor.x + (actor.w ?? 1) / 2, y: actor.y + (actor.h ?? 1) / 2 }] : [];
+  });
+  // From the town map, show the school entrance leading to Aoi, rather
+  // than pretending she is standing outside the building.
+  if (area.def.id === 'town-main') {
+    const id = 'aoi-school';
+    const route = resolveGoalLocations(game.world, area, [], {
+      pending: [id], done: [], targets: [{ id, eventKey: 'school.classmate' }],
+    }).find(point => point.id === id);
+    if (route) points.push({ ...route, name: 'アオイ（教室）' });
+  }
+  return points;
+}
 
 const ANGLES: Record<Facing, number> = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
 
@@ -23,6 +43,7 @@ export class Minimap {
   private map?: AreaMap;
   private image?: HTMLCanvasElement;
   private lastFrame = '';
+  private friends: FriendPoint[] = [];
   private opened = false;
 
   constructor(
@@ -100,6 +121,7 @@ export class Minimap {
     if (area !== this.currentArea) {
       this.currentArea = area;
       this.map = this.cache.get(area);
+      this.friends = friendPoints(this.game, area);
       this.image = this.raster(area, this.map);
       this.button.dataset.areaId = this.map.areaId;
       this.full.dataset.areaId = this.map.areaId;
@@ -187,6 +209,25 @@ export class Minimap {
     const goalRadius = this.opened ? 14 : 11;
     const marks = layoutGoalMarks(locations, goals, projection, canvas.width, canvas.height, goalRadius + 4);
     for (const mark of marks) drawGoalMark(context, mark, goalRadius);
+    for (const friend of this.friends) {
+      const p = projectPoint(projection, friend);
+      if (p.x < 3 || p.x > canvas.width - 3 || p.y < 3 || p.y > canvas.height - 3) continue;
+      context.save();
+      context.beginPath(); context.arc(p.x, p.y, this.opened ? 5 : 3, 0, Math.PI * 2);
+      context.fillStyle = '#528ba8'; context.strokeStyle = '#fff9e9'; context.lineWidth = 2;
+      context.fill(); context.stroke();
+      if (this.opened) {
+        context.font = '600 12px sans-serif'; context.textBaseline = 'middle';
+        const w = Math.ceil(context.measureText(friend.name).width) + 10;
+        const x = Math.max(2, Math.min(canvas.width - w - 2, p.x + 8));
+        const y = Math.max(2, Math.min(canvas.height - 20, p.y + 8));
+        context.fillStyle = '#fff9e9'; context.fillRect(x, y, w, 18);
+        context.strokeStyle = '#528ba8'; context.lineWidth = 1; context.strokeRect(x, y, w, 18);
+        context.fillStyle = '#243034'; context.fillText(friend.name, x + 5, y + 9);
+      }
+      context.restore();
+    }
+    canvas.dataset.namedFriends = JSON.stringify(this.friends);
     canvas.dataset.goalLocations = JSON.stringify(locations);
     canvas.dataset.goalPending = marks.filter(m => m.state === 'pending').map(m => m.id).join(' ');
     canvas.dataset.goalDone = marks.filter(m => m.state === 'done').map(m => m.id).join(' ');

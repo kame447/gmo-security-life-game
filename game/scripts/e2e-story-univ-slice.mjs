@@ -317,9 +317,16 @@ async function phishing({ page, by, click, press, finishDialogue, openApp, searc
 
 async function computer({ page, by, click, interact, finishDialogue, shot }) {
   await interact(campus, 'univ.shared-pc.terminal');
+  await click('button:text-is("ブラウザを閉じる（まだ席を譲らない）")');
+  assert.equal(await by('button:text-is("メールのメニュー")').count(), 0);
+  await click('button:text-is("ブラウザをもう一度開く")');
+  assert.match(await by('#life-choice [role="status"]').textContent(), /メールとSNSにログイン中/);
   await click('button:text-is("メールのメニュー")');
   await click('button:text-is("メールからログアウト")');
   assert.match(await by('#life-choice [role="status"]').textContent(), /SNSにログイン中/);
+  await click('button:text-is("ブラウザを閉じる（まだ席を譲らない）")');
+  await click('button:text-is("ブラウザをもう一度開く")');
+  assert.equal(await by('#life-choice [role="status"]').textContent(), '共用PC：SNSにログイン中');
   await click('button:text-is("SNSのメニュー")');
   await shot('shared-pc', 'logout');
   await click('button:text-is("SNSからログアウト")');
@@ -357,7 +364,7 @@ async function cafeShift({ page, click, by, interact, finishDialogue, choose, sh
   await interact(cafe, 'univ.cafe.aoi');
   await shot('part-time', 'customer-order');
   await choose('tea');
-  await interact(cafe, 'univ.cafe.aoi');
+  await interact(cafe, 'shopping.cafe.clerk');
   await choose('few');
   await interact(cafe, 'shopping.cafe.menu-board');
   await click('button:text-is("店内の掲示を見る")');
@@ -436,6 +443,14 @@ async function runBasePlaytest() {
     await choose('link');
     await by('#dialog').waitFor({ state: 'visible' });
     await finishDialogue();
+    const balance = await page.evaluate(() => window.__slg.game.assets.moneyYen);
+    await click('button:text-is("利用明細の詳細を開く")');
+    assert.match(await by('#life-choice').textContent(), /50,000円/);
+    await click('button:text-is("カード裏面の窓口を確認する")');
+    await click('button:text-is("明細へ戻る")');
+    assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.card-fraud', 'call')), false);
+    assert.equal(await page.evaluate(() => window.__slg.game.assets.moneyYen), balance);
+    await click('button:text-is("カード裏面の窓口を確認する")');
     await choose('call');
     assert.equal(await page.evaluate(() => window.__univFixture.state.chose('story.univ.card-fraud', 'call')), true);
     assert.equal(await page.evaluate(() => window.__slg.game.assets.moneyYen), Math.max(before - 50_000, 0) + 30_000);

@@ -14,12 +14,32 @@ const ITEMS = {
   ic: { title: '交通系ICカードを手に入れた！', text: 'もちものの重要アイテムに追加されたよ。券売機でチャージして改札で使おう。', id: 'transit-ic-card' },
 } as const;
 
+interface GuideImage {
+  image: HTMLImageElement;
+  ready: boolean;
+  done: Promise<void>;
+}
+function preloadGuideImage(src: string, alt: string): GuideImage {
+  const image = new Image();
+  image.alt = alt;
+  image.decoding = 'async';
+  image.src = src;
+  const asset: GuideImage = { image, ready: false, done: Promise.resolve() };
+  asset.done = image.decode().then(() => { asset.ready = true; }, () => {});
+  return asset;
+}
+
 export class StoryGuidePanel {
   private readonly root = document.createElement('section');
   private current: StoryPresentation = { kind: 'guide' };
   private page = 0;
   private readonly touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  private readonly images: readonly GuideImage[];
+  private pending = false;
+  private generation = 0;
   constructor(stage: HTMLElement, private readonly onClose: () => void) {
+    this.images = GUIDE.map((info, index) =>
+      preloadGuideImage('/tutorial/' + (this.touch ? 'touch' : 'desktop') + '-' + (index + 1) + '.png', info.title + 'のゲーム画面'));
     this.root.id = 'story-guide'; this.root.hidden = true;
     this.root.setAttribute('role', 'dialog'); this.root.setAttribute('aria-modal', 'true');
     this.root.setAttribute('aria-labelledby', 'story-guide-title');
@@ -27,16 +47,39 @@ export class StoryGuidePanel {
   }
   get isOpen() { return !this.root.hidden; }
   open(presentation: StoryPresentation) {
+    this.generation++;
+    this.pending = false;
     this.current = presentation; this.page = 0;
     this.root.hidden = false; this.render();
   }
-  private close() { this.root.hidden = true; this.root.replaceChildren(); this.onClose(); }
+  private close() {
+    this.generation++;
+    this.pending = false;
+    this.root.hidden = true; this.root.replaceChildren(); this.onClose();
+  }
   private button(label: string, action: () => void, className = '') {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = label; button.className = className; button.onclick = action; return button;
   }
   private advance() {
-    if (this.current.kind === 'guide' && this.page < GUIDE.length - 1) { this.page++; this.render(); }
+    if (this.pending) return;
+    if (this.current.kind === 'guide' && this.page < GUIDE.length - 1) this.goTo(this.page + 1);
     else this.close();
+  }
+  private goTo(page: number) {
+    if (this.pending || this.current.kind !== 'guide' || !this.isOpen) return;
+    const asset = this.images[page];
+    const generation = ++this.generation;
+    const commit = () => {
+      if (generation !== this.generation || !this.isOpen) return;
+      this.pending = false;
+      this.page = page;
+      this.render();
+    };
+    if (asset.ready) { commit(); return; }
+    this.pending = true;
+    this.root.querySelector('.story-guide-figure')?.setAttribute('aria-busy', 'true');
+    this.root.querySelectorAll<HTMLButtonElement>('.story-guide-actions button:not(.story-guide-skip)').forEach(button => { button.disabled = true; });
+    void asset.done.then(commit);
   }
   handleKey(event: KeyboardEvent) {
     if (!this.isOpen) return;
@@ -48,7 +91,7 @@ export class StoryGuidePanel {
     }
     event.preventDefault(); if (event.repeat) return;
     if (event.code === 'Escape') this.close();
-    else if (event.code === 'ArrowLeft' && this.current.kind === 'guide' && this.page > 0) { this.page--; this.render(); }
+    else if (event.code === 'ArrowLeft' && this.current.kind === 'guide' && this.page > 0) this.goTo(this.page - 1);
     else if (['KeyZ', 'Space', 'Enter', 'ArrowRight'].includes(event.code)) this.advance();
   }
   private render() {
@@ -61,12 +104,20 @@ export class StoryGuidePanel {
       title.textContent = info.title; text.textContent = this.touch ? info.touch : info.desktop;
       const counter = document.createElement('span'); counter.className = 'story-guide-counter'; counter.textContent = `${this.page + 1} / ${GUIDE.length}`;
       const figure = document.createElement('div'); figure.className = 'story-guide-figure';
-      const image = document.createElement('img'); image.alt = info.title + 'のゲーム画面'; image.src = `/tutorial/${this.touch ? 'touch' : 'desktop'}-${this.page + 1}.png`;
-      image.onerror = () => { const canvas = document.querySelector<HTMLCanvasElement>('#view'); if (canvas && !image.dataset.fallback) { image.dataset.fallback = 'true'; image.src = canvas.toDataURL('image/png'); } };
-      figure.append(image);
+      const asset = this.images[this.page];
+      if (asset.ready) figure.append(asset.image);
+      else {
+        figure.textContent = '画像を読み込み中…';
+        const generation = this.generation;
+        void asset.done.then(() => {
+          if (generation !== this.generation || !this.isOpen || !figure.isConnected) return;
+          if (asset.ready) figure.replaceChildren(asset.image);
+          else figure.textContent = '画像を読み込めませんでした。操作説明をご確認ください。';
+        });
+      }
       const keys = document.createElement('div'); keys.className = 'story-guide-keys'; keys.textContent = this.touch ? '' : info.keys;
       const actions = document.createElement('div'); actions.className = 'story-guide-actions';
-      const back = this.button('もどる', () => { this.page--; this.render(); }); back.disabled = this.page === 0;
+      const back = this.button('もどる', () => this.goTo(this.page - 1)); back.disabled = this.page === 0;
       actions.append(back, this.button('スキップ', () => this.close(), 'story-guide-skip'), this.button(this.page === GUIDE.length - 1 ? 'わかった！' : 'つぎへ', () => this.advance(), 'story-guide-primary'));
       card.append(counter, title, figure, text, keys, actions);
     } else if (this.current.kind === 'time') {

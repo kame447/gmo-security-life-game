@@ -9,10 +9,10 @@ import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_STAGES } from '../src/story/config';
 import { meetsCondition } from '../src/story/director';
-import { STORY_EVENTS } from '../src/story/events';
+import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene, type ExperiencePosition } from '../src/story/experience/registry';
 import { UNIV_CAREER, UNIV_COMPARISON_EFFECT, nextUnivCareerEvent } from '../src/story/experience/univ-career';
-import { UNIV_DAILY, univLivingUsesNeighborHome } from '../src/story/experience/univ-daily';
+import { UNIV_DAILY, UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY, UNIV_CAFE_COUNTER_KEY, univLivingUsesNeighborHome } from '../src/story/experience/univ-daily';
 import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, UNIV_RESPONSE_EPISODES, univStage } from '../src/story/experience/univ-registration';
 import { UNIV_SECURITY, UNIV_SHARED_PC_EXIT, univSharedPcExitChoice } from '../src/story/experience/univ-security';
 import { evaluateLife } from '../src/story/score';
@@ -38,6 +38,19 @@ function runScene(director: LifeEventDirector, assets: PlayerAssets, stepId: str
 }
 
 describe('post-school experience', () => {
+  it('requires taking the order to the actual cafe clerk before agreeing to a shift', () => {
+    const life = new LifeState();
+    const find = (step: string, eventKey: string, areaId = UNIV_CAFE_AREA) =>
+      findExperienceScene(UNIV_EXPERIENCE.scenes ?? [], position(step), life,
+        { type: 'interact', areaId, eventKey, interactionId: eventKey });
+    expect(find(UNIV_DAILY.cafeOrder, UNIV_CAFE_CUSTOMER_KEY)?.scene.event.id).toBe(UNIV_DAILY.cafeOrder);
+    expect(find(UNIV_DAILY.partTime, UNIV_CAFE_COUNTER_KEY)).toBeUndefined();
+    life.record(UNIV_DAILY.cafeOrder, 'tea');
+    expect(find(UNIV_DAILY.partTime, UNIV_CAFE_CUSTOMER_KEY)).toBeUndefined();
+    expect(find(UNIV_DAILY.partTime, UNIV_CAFE_COUNTER_KEY, 'shop-cafe-interior')).toBeUndefined();
+    expect(find(UNIV_DAILY.partTime, UNIV_CAFE_COUNTER_KEY)?.scene.event.id).toBe(UNIV_DAILY.partTime);
+  });
+
   it('uses the existing Web search and gives each business its own work, schedule and orientation page', () => {
     const web = new WebModel({ pages: [...UNIV_EXPERIENCE.webPages!] });
     expect(web.search(UNIV_RECRUITMENT_QUERY)).toBe(true);
@@ -122,6 +135,28 @@ describe('post-school experience', () => {
     expect(nextUnivCareerEvent(life)).toBeUndefined();
   });
 
+  it('lets employed players stay at their current job even after preparing a second application', () => {
+    const seed = Array.from({ length: 100 }, (_, i) => i).find(i => deterministicPercent(i, UNIV_CAREER.check) >= 45)!;
+    const life = new LifeState({ rollSeed: seed });
+    life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: true }]);
+    life.record(UNIV_CAREER.briefing, null);
+    const director = new LifeEventDirector(storyExperienceEvents(life), life);
+    const first = select(director, UNIV_CAREER.apply, 'apply-local').check;
+    expect(first?.succeeded).toBe(false);
+    select(director, UNIV_CAREER.review, 'retry');
+    expect(nextUnivCareerEvent(life)).toBe(UNIV_CAREER.retry);
+    const restoredLife = LifeState.from(life.toJSON());
+    const restored = new LifeEventDirector(storyExperienceEvents(restoredLife), restoredLife);
+    expect(select(restored, UNIV_CAREER.retry, 'stay').check).toBeUndefined();
+    expect(restoredLife.checkResult(UNIV_CAREER.check, 1)).toEqual(first);
+    expect(restoredLife.checkResult(UNIV_CAREER.check, 2)).toBeUndefined();
+    expect(restoredLife.chose(UNIV_CAREER.retry, 'stay')).toBe(true);
+    expect(nextUnivCareerEvent(restoredLife)).toBeUndefined();
+    for (const route of ['university', 'vocational'] as const) {
+      expect(activeUnivExperienceEvent(UNIV_CAREER.retry, route)?.choices?.some(choice => choice.id === 'stay')).toBe(false);
+    }
+  });
+
   it('keeps an immediate regional route available without a second draw', () => {
     const seed = Array.from({ length: 100 }, (_, i) => i).find(i => deterministicPercent(i, UNIV_CAREER.check) >= 45)!;
     const life = new LifeState({ rollSeed: seed });
@@ -173,6 +208,20 @@ describe('post-school experience', () => {
       const index = registeredSteps.indexOf(beforeEventId);
       expect(registeredSteps.slice(index - stepIds.length, index)).toEqual(stepIds);
     }
+  });
+
+  it('uses the active route title and speaker even when the route changes after initialization', () => {
+    const life = new LifeState({ rollSeed: 1 });
+    const event = storyExperienceEvents(life).find(entry => entry.id === UNIV_DAILY.entrance)!;
+    expect(event.title).toBe('大学の新生活');
+    expect(event.speaker).toBe('進路の先輩');
+    life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: true }]);
+    expect(event.title).toBe('初めての担当仕事');
+    expect(event.speaker).toBe('職場の先輩');
+    expect(event.choices?.map(choice => choice.id)).toEqual(['read-together', 'checklist']);
+    life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: false }, { kind: 'flag', flag: 'hs.route.vocational', value: true }]);
+    expect(event.title).toContain('実習');
+    expect(event.speaker).toBe('指導の先生');
   });
 
   it('preserves response branches and makes café Wi-Fi an optional experience', () => {

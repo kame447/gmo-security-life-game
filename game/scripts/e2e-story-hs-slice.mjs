@@ -133,6 +133,12 @@ async function playCareer(page, tap, name) {
   assert.match(await page.locator('[data-choice-id="employment"]').textContent(), /成功率.*アオイと話し方を練習/s);
   await screenshot(page, 'career', name);
   await tap(page.locator('[data-choice-id="employment"]'));
+  assert.equal(await page.evaluate(() => window.__hs.check(1)), undefined);
+  await screenshot(page, 'career', name + '-employment-confirm');
+  await tap(page.locator('[data-career-cancel]'));
+  assert.equal(await page.evaluate(() => window.__hs.check(1)), undefined);
+  await tap(page.locator('[data-choice-id="employment"]'));
+  await tap(page.locator('[data-career-confirm="employment"]'));
   assert.equal(await page.evaluate(() => window.__hs.check(1)?.succeeded), false);
   await visitScene(page, await page.evaluate(() => window.__hs.next()));
   await tap(page.locator('[data-choice-id="second-round"]'));
@@ -141,6 +147,12 @@ async function playCareer(page, tap, name) {
   await visitScene(page, await page.evaluate(() => window.__hs.next()));
   await tap(page.locator('[data-career-route="vocational"]'));
   await tap(page.locator('[data-choice-id="vocational"]'));
+  assert.equal(await page.evaluate(() => window.__hs.check(2)), undefined);
+  await screenshot(page, 'career', name + '-vocational-confirm');
+  await tap(page.locator('[data-career-cancel]'));
+  assert.equal(await page.evaluate(() => window.__hs.check(2)), undefined);
+  await tap(page.locator('[data-choice-id="vocational"]'));
+  await tap(page.locator('[data-career-confirm="vocational"]'));
   assert.equal(await page.evaluate(() => window.__hs.check(2)?.succeeded), true);
   assert.equal(await page.evaluate(() => window.__hs.route()), 'vocational');
   console.log(`PASS ${name}: bookstore, study, review, return to prepare, retry, route (${Math.round((performance.now() - started) / 100) / 10}s)`);

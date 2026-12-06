@@ -1,53 +1,34 @@
 import { TILE } from '../core/coords';
 import {
-  AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, carOpacity, carTop, stopLine,
+  AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, SIGNAL_WIDTH, SIGNAL_HEIGHT, carTop, stopLine, signalPosition,
   type SignalPhase, type Walker,
 } from '../world/ambient-life';
 import type { AreaRuntime } from '../world/runtime';
 import { RIDER_H } from './bicycle-sprite';
 import { makeCanvas, R, type C2D } from './draw';
+import { drawCar } from './car-sprite';
 import { NPC_H } from './npc-sprite';
 import type { Renderer, RenderView } from './renderer';
 import { characterSprite, objectSprite, playerSprite, type Sprite } from './sprites';
 
-// A compact car fits within one travel lane, even on the bridge. The window
-// exposes the driver's hair, face, sleeve and steering wheel in either direction.
+// Use the existing parked-car pixel art, at the same world scale.
 function carArt(direction: 1 | -1, braking: boolean): HTMLCanvasElement {
   const [canvas, c] = makeCanvas(CAR_WIDTH, CAR_HEIGHT);
   if (direction === -1) { c.translate(CAR_WIDTH, 0); c.scale(-1, 1); }
-  const body = direction === 1 ? '#678f9c' : '#bd846a';
-  const light = direction === 1 ? '#9bc0bf' : '#e7b299';
-  R(c, '#343d47', 0, 5, 28, 5);
-  R(c, '#343d47', 4, 9, 6, 3);
-  R(c, '#343d47', 20, 9, 6, 3);
-  R(c, '#343d47', 4, 3, 20, 5);
-  R(c, '#343d47', 7, 0, 13, 4);
-  R(c, light, 7, 1, 13, 3);
-  R(c, body, 1, 5, 26, 4);
-  R(c, '#355968', 6, 3, 15, 4);
-  R(c, '#88aeba', 7, 3, 5, 2);
-  R(c, '#b5d3d2', 19, 3, 2, 1);
-  R(c, '#42404a', 14, 3, 4, 2);
-  R(c, '#f4c496', 15, 4, 3, 2);
-  R(c, '#ddd3a6', 14, 6, 4, 1);
-  R(c, '#2c3843', 18, 5, 1, 2);
-  R(c, '#819793', 12, 3, 1, 4);
-  R(c, light, 1, 7, 26, 1);
-  R(c, '#f8e6a7', 25, 5, 2, 2);
-  R(c, braking ? '#ff744f' : '#a74a46', 1, 6, braking ? 3 : 2, 2);
-  R(c, '#89979a', 6, 10, 2, 1);
-  R(c, '#89979a', 22, 10, 2, 1);
+  drawCar(c, direction === 1 ? 1 : 2);
+  // Driver is visible through the forward side window.
+  R(c, '#42404a', 19, 3, 4, 1);
+  R(c, '#f4c496', 20, 4, 3, 2);
+  R(c, '#ddd3a6', 19, 6, 4, 1);
+  if (braking) R(c, '#ff744f', 1, 8, 3, 2);
   return canvas;
 }
 
 const LAMP_COLORS = { green: '#72e3b1', amber: '#ffe17f', red: '#ff856d' };
-const SIGNAL_WIDTH = 17;
-const SIGNAL_HEIGHT = 25;
-const signalBase = (row: number) => (row + 1) * TILE - 3;
 const SIGNALS = ['green', 'amber', 'red'] as const;
-function signalArt(direction: 1 | -1, phase: SignalPhase): HTMLCanvasElement {
+function signalArt(_direction: 1 | -1, phase: SignalPhase): HTMLCanvasElement {
   const [canvas, c] = makeCanvas(SIGNAL_WIDTH, SIGNAL_HEIGHT);
-  const pole = direction === 1 ? 3 : 11;
+  const pole = 8;
   R(c, '#767d78', pole - 1, 22, 6, 2);
   R(c, '#4e615f', pole, 6, 3, 17);
   R(c, '#9ba9a0', pole, 8, 1, 14);
@@ -130,11 +111,11 @@ export class AmbientTraffic {
     this.c = canvas.getContext('2d')!;
   }
 
-  private load(area: AreaRuntime): void {
+  private load(area: AreaRuntime, life: AmbientLife): void {
     this.area = area;
     this.foreground.length = 0;
     this.walkArt.clear();
-    this.life = new AmbientLife(area);
+    this.life = life;
     const { cars, walkers } = this.life;
     if (!cars.length && !walkers.length) return;
     if (cars.length && !this.lineArt) {
@@ -158,7 +139,7 @@ export class AmbientTraffic {
     // Match the base renderer's depth ordering where scenery projects into the
     // avenue (e.g. the crowns of trees rooted on the opposite side).
     const depths = [
-      ...cars.flatMap(car => [carTop(car.lane) + CAR_HEIGHT, signalBase(car.lane.signal.tileY)]),
+      ...cars.flatMap(car => [carTop(car.lane) + CAR_HEIGHT, signalPosition(car.lane).baseY]),
       ...walkers.map(walker => walker.y),
     ];
     const first = Math.min(...depths), last = Math.max(...depths);
@@ -208,12 +189,10 @@ export class AmbientTraffic {
     else c.drawImage(image, x, y);
   }
 
-  draw(view: RenderView, timeSec: number, camera: Renderer['stats']): void {
+  draw(view: RenderView, life: AmbientLife, camera: Renderer['stats']): void {
     if (view.area.def.id !== 'town-main' || view.area.def.kind !== 'outdoor') return;
-    if (this.area !== view.area) this.load(view.area);
-    const life = this.life!;
+    if (this.area !== view.area || this.life !== life) this.load(view.area, life);
     if (!life.cars.length && !life.walkers.length) return;
-    life.advance(timeSec, view.player);
     if (camera.fading) return;
 
     this.left = camera.camX; this.top = camera.camY;
@@ -241,20 +220,19 @@ export class AmbientTraffic {
       c.clip();
     }
     for (const car of life.cars) {
-      const { direction, signal } = car.lane;
+      const { direction } = car.lane;
       const art = this.roadArt.get(direction)!;
       const y = carTop(car.lane), line = stopLine(car.lane);
       this.stamp(this.lineArt!, line, y, -Infinity);
       this.stamp(car.braking ? art.braking : art.driving, Math.round(car.x - CAR_WIDTH / 2),
-        y, y + CAR_HEIGHT, carOpacity(car, player));
-      const sx = signal.tileX * TILE + direction * 2;
-      const sy = signalBase(signal.tileY);
-      this.stamp(art.signals[life.phase], sx, sy - SIGNAL_HEIGHT, sy);
+        y, y + CAR_HEIGHT);
+      const signal = signalPosition(car.lane);
+      this.stamp(art.signals[life.phase], signal.x, signal.y, signal.baseY);
     }
     for (const walker of life.walkers) {
       const art = this.walkArt.get(walker)!;
       const sprite = (walker.direction === 1 ? art.right : art.left)[walker.frame];
-      this.stamp(sprite.canvas, Math.round(walker.x) + sprite.ox, walker.y + sprite.oy, walker.y);
+      this.stamp(sprite.canvas, Math.round(walker.x) + sprite.ox, Math.round(walker.y) + sprite.oy, walker.y);
     }
     c.restore();
   }

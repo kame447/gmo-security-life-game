@@ -107,7 +107,7 @@ describe('school campus maps', () => {
     walkPortal(game, corridor(2)); walkPortal(game, corridor(1)); walkPortal(game, 'town-neighbor');
   });
 
-  it('keeps the legacy room, NPCs, story place and loadable position for the teacher errand', () => {
+  it('keeps the legacy room, NPCs, story place and loadable position for the first school day', () => {
     const world = buildWorld();
     expect([...world.areas.keys()].some(id => id.startsWith('school-preview-high-school-'))).toBe(false);
     expect(STORY_PLACES.juniorHigh.areaIds).toEqual([legacyRoom]);
@@ -119,8 +119,9 @@ describe('school campus maps', () => {
     const save = { v: 1, variantId: world.variant.id, areaId: legacyRoom, ...feetAtTile(10, 3), facing: 'up' };
     const game = new Game(world, { save, sink: { onMapEvent: event => director.onMapEvent(event) } });
     expect(game.player).toMatchObject({ areaId: save.areaId, x: save.x, y: save.y, facing: save.facing });
-    game.action();
-    expect(game.dialog?.lines[0]).toContain('プリント');
+    expect(director.canUsePortal(world.areas.get('town-main')!.def.portals.find(p => p.id === 'school-enter')!)).toBe(false);
+    const reply = director.onMapEvent({ type: 'portal-blocked', areaId: 'town-main', portalId: 'school-enter' });
+    expect(reply?.lines.join()).toContain('通う中学校');
     expect(director.errandsDone).toContain('school');
   });
 });

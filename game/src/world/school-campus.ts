@@ -145,8 +145,8 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
   if (grade === 1) {
     if (campus === JUNIOR_HIGH || campus === HIGH_SCHOOL) {
       furnish(a, 'shelf', 7, 6, 3, 1);
-      furnish(a, 'school-bulletin', 3, 3, 4, 1, false);
-      a.interactions.push({ id: campus === JUNIOR_HIGH ? 'school-class-list' : 'high-school-class-list', kind: 'sign', name: '下駄箱・クラス案内', x: 3, y: 3, w: 4, solid: false, eventKey: campus === JUNIOR_HIGH ? 'school.class-list' : 'high-school.class-list', lines: ['新入生のクラス案内。1年1組は1階の左側の教室です。'] });
+      furnish(a, 'school-bulletin', 8, 4, 4, 1, false);
+      a.interactions.push({ id: campus === JUNIOR_HIGH ? 'school-class-list' : 'high-school-class-list', kind: 'sign', name: '下駄箱・クラス案内', x: 8, y: 4, w: 4, solid: false, eventKey: campus === JUNIOR_HIGH ? 'school.class-list' : 'high-school.class-list', lines: ['新入生のクラス案内。1年1組は1階の左側の教室です。'] });
     }
     furnish(a, 'school-label', ENTRY_DOOR.x + ENTRY_DOOR.w, ENTRY_DOOR.y, 3, 1, false, 'entrance');
     if (campus.exterior) {

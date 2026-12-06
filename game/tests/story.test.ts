@@ -6,12 +6,12 @@ import { CHILDHOOD_SAMPLE_EVENTS } from '../src/events/samples/childhood';
 import { validateLifeEvents } from '../src/events/life-events';
 import { canStand } from '../src/map/explorer';
 import { Game } from '../src/session/game';
-import { STORY_ADVANCE_EVENT, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS, STORY_STAGES, type StoryErrand } from '../src/story/config';
+import { STORY_ADVANCE_EVENT, STORY_BED_KEY, STORY_HOME_FACILITY, STORY_BEDROOM, STORY_BIKE, STORY_ERRAND_ALLOWANCE_YEN, STORY_ERRANDS, STORY_STAGES, type StoryErrand } from '../src/story/config';
 import { errandPrice, meetsCondition, StoryDirector } from '../src/story/director';
 import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
-import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
+import { JH_GIFT_ID, JH_GIFT_PREPARE_ID, JH_AOI_MEET_ID } from '../src/story/experience/jh-gift';
 import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-father';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
@@ -22,6 +22,7 @@ import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
+import { LANDMARKS } from '../src/world/landmarks';
 
 function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false, rollSeed?: number) {
   const progress = rollSeed === undefined ? undefined : new LifeState({ rollSeed });
@@ -36,6 +37,7 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, us
     experienceAssets: progress ? game.assets : undefined,
     useWebShopping,
     say: (s, l) => game.say(s, l), warp: sp => game.warp(sp), areaId: () => game.player.areaId,
+    playerPosition: () => game.player,
     setPhoneOwned: o => game.phone.setOwned(o), changeMoney: d => game.assets.changeMoney(d).ok,
     addItem: id => game.assets.addItem(id, 1).ok, money: () => game.assets.moneyYen,
     itemCount: id => game.assets.quantity(id), notice: t => { notices.push(t); },
@@ -221,7 +223,7 @@ describe('story flow', () => {
       const scenes = STORY_EXPERIENCES.scenes.filter(entry => experienceWindowOpen(entry.at, position, t.life.state) &&
         t.life.meetsConditions(entry.scene.event.id) && !t.life.state.experienced(entry.scene.event.id));
       // Sample the optional family activities and Wi-Fi as well as the required story.
-      const scene = scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
+      const scene = scenes.find(entry => entry.scene.event.id === JH_AOI_MEET_ID) ?? scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
         scenes.find(entry => entry.scene.event.id === 'story.univ.free-wifi') ??
         scenes.find(entry => entry.mode === 'required') ?? scenes.find(entry => entry.mode === 'preparation');
       passed.add(step.eventId);
@@ -561,5 +563,58 @@ describe('reduced travel and independent living', () => {
       expect(resumed.story.stage.id).toBe('work');
       expect(resumed.game.player.areaId).toBe('neighbor-home-interior');
     }
+  });
+});
+
+describe('prologue school route at the real gate', () => {
+  it('completes on arrival without entering or talking, and preserves completion on reload', () => {
+    const t = setup({ ...newStoryState(), phase: 'errands' });
+    const gate = LANDMARKS.schoolGate;
+    const move = (x: number, y: number, areaId = 'town-main') => {
+      t.game.player = { areaId, ...feetAtTile(x, y), facing: 'up' };
+      t.tick(0);
+    };
+    move(gate.x, gate.y + 2);
+    expect(t.story.errandsDone).not.toContain('school');
+    move(gate.x + 2, gate.y);
+    expect(t.story.errandsDone).not.toContain('school');
+    move(gate.x, gate.y);
+    expect(t.game.player.areaId).toBe('town-main');
+    expect(t.story.errandsDone).toEqual(['school']);
+    t.settle();
+    t.tick(0);
+    expect(t.story.errandsDone).toEqual(['school']);
+    const saved = parseStorySave(JSON.parse(JSON.stringify(t.story.save())))!;
+    const resumed = setup(saved);
+    resumed.game.player = { areaId: 'town-main', ...feetAtTile(gate.x, gate.y), facing: 'up' };
+    resumed.tick(0);
+    expect(resumed.story.errandsDone).toEqual(['school']);
+    expect(resumed.game.dialog).toBeNull();
+  });
+});
+
+
+describe('school onboarding: voluntary end of the first school day', () => {
+  it('does not warp or advance on entering school, waiting, or resuming; rest unlocks club once', () => {
+    const save = {...newStoryState(), phase: 'stage' as const, schoolOnboarding: true as const,
+      classConfirmed: true as const, bikeChoice: 'site-a', stepsDone: ['story.jh.entrance']};
+    const t = setup(save);
+    t.goTo('school-classroom-interior');
+    t.settle();
+    t.tick(1000);
+    expect(t.story.awaitingClubDay).toBe(true);
+    expect(t.game.player.areaId).toBe('school-classroom-interior');
+    expect(t.story.save().clubDayReady).toBeUndefined();
+    expect(t.story.mapGoals()?.pending).toEqual([STORY_HOME_FACILITY]);
+    const resumed = setup(t.story.save());
+    resumed.talk(STORY_BED_KEY);
+    resumed.settle();
+    expect(resumed.story.save().clubDayReady).toBe(true);
+    expect(resumed.story.awaitingClubDay).toBe(false);
+    expect(resumed.story.currentStep?.eventId).toBe('story.jh.club');
+    expect(resumed.story.save().stepsDone).toEqual(['story.jh.entrance']);
+    const again = setup(resumed.story.save());
+    again.settle();
+    expect(again.story.awaitingClubDay).toBe(false);
   });
 });

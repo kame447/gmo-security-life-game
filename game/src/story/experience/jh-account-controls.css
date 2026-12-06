@@ -1,0 +1,17 @@
+.jh-account-form { display: grid; gap: 9px; padding: 10px; color: #f5eddc; min-width: 0; }
+.jh-account-form h3,.jh-account-form p { margin: 0; line-height: 1.45; }
+.jh-account-form h3 { font-size: 16px; }
+.jh-account-form p,.jh-account-form label { font-size: 13px; }
+.jh-account-form label,.jh-account-options { display: grid; gap: 6px; }
+.jh-account-form input,.jh-account-form button { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px; border-radius: 5px; border: 1px solid #a59776; background: #34363f; color: #fff; font: inherit; }
+.jh-account-form button { cursor: pointer; text-align: left; }
+.jh-account-form button[aria-pressed="true"] { background: #655430; border: 2px solid #ffe08a; }
+.jh-account-form button:disabled { opacity: .7; cursor: default; }
+.jh-account-form button:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+
+.jh-permission-details { display: grid; gap: 4px; }
+.jh-permission-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; padding: 5px; border-bottom: 1px solid #8f856e; }
+.jh-permission-row p:last-child { font-weight: 600; }
+.jh-permission-tiles { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 5px; }
+.jh-permission-tiles button { text-align: center; }
+.jh-permission-form [hidden] { display: none; }

@@ -132,7 +132,7 @@ async function checklistLayout(page, width, height) {
   const list = page.locator('#story-hud .story-tasks li');
   assert.equal(await list.count(), 4);
   assert.deepEqual(await list.locator('.story-task-label').allTextContents(),
-    ['学校の先生と話す', 'コンビニでノートを買う', '公園の友達に会う', '駅員さんと話す']);
+    ['学校の先生と話す', 'コンビニでノートを買う', '公園でハルに会う', '駅員さんと話す']);
   const hud = await page.locator('#story-hud').boundingBox();
   assert.ok(hud && hud.x >= 0 && hud.y >= 0 && hud.x + hud.width <= width && hud.y + hud.height <= height);
   for (const selector of ['#menu', '#hud', '#minimap-button']) {

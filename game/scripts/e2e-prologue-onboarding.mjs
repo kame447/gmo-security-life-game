@@ -88,7 +88,7 @@ try{
     await read(p,platform);
     await face(p,'home.mother');await p.locator('#view').focus();await p.keyboard.press('KeyZ');await read(p,platform+'-phone');
     assert.equal(await p.evaluate(()=>window.__slg.game.phone.isOwned),true);
-    for(const key of ['school.teacher','park.friend','station.staff']){
+    for(const key of ['school.route','park.friend','station.staff']){
       await face(p,key);await p.locator('#view').focus();await p.keyboard.press('KeyZ');await read(p,platform+'-'+key);
     }
     assert.equal(await p.evaluate(()=>window.__slg.game.assets.quantity('transit-ic-card')),1);
@@ -118,6 +118,10 @@ try{
     assert.equal(await p.evaluate(()=>window.__slgStory.needsClassCheck),false);
     await face(p,'school.teacher');await read(p,platform+'-entrance');
     assert.ok(await p.evaluate(()=>window.__slgStory.stepsDone.includes('story.jh.entrance')));
+    assert.equal(await p.evaluate(()=>window.__slg.game.player.areaId),'school-classroom-interior');
+    assert.equal(await p.evaluate(()=>window.__slgStory.awaitingClubDay),true);
+    await face(p,'home.bed');await p.locator('#view').focus();await p.keyboard.press('KeyZ');await read(p,platform+'-rest');
+    assert.equal(await p.evaluate(()=>window.__slgStory.save().clubDayReady),true);
     await face(p,'school.teacher');await p.locator('#view').focus();await p.keyboard.press('KeyZ');await read(p,platform+'-club');
     await p.locator('#life-choice').waitFor({state:'visible'});
     await p.screenshot({path:`${output}/${platform}-club.png`});

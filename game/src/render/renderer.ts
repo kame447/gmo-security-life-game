@@ -2,6 +2,8 @@ import { CHUNK_PX, CHUNK_TILES, TILE, chunkId, feetAtTile, hash2, type Facing } 
 import type { PlayerAppearance } from '../core/appearance';
 import type { AreaRuntime } from '../world';
 import { T } from '../world/tiles';
+import type { AmbientLife } from '../world/ambient-life';
+import { namedFriendName } from '../world/named-friends';
 import { drawTrainFrame, townTrainPaints } from '../town-train/render';
 import { stationScene } from '../town-train/station-scene';
 import { stationTrackRow, trainHeading } from '../town-train/station-scene';
@@ -18,7 +20,7 @@ import { drawSurfaceTile, SURFACES } from './surfaces';
 const CACHE_LIMIT = 24;
 interface Chunk { canvas: HTMLCanvasElement; water: { x: number; y: number; phase: number }[] }
 interface Item { sprite: Sprite; x: number; y: number; depth: number; decal: boolean; character: boolean; seen: number; paint?: (c: C2D) => void }
-interface Marker { x: number; y: number; feetX: number; feetY: number }
+interface Marker { x: number; y: number; feetX: number; feetY: number; name?: string }
 interface AreaIndex { buckets: Map<string, Item[]>; markers: Marker[]; occlusion?: IndoorOcclusion }
 export interface RenderCamera {
   /** Area pixels at the center of the canvas; zoom is an integer in physical pixels. */
@@ -34,6 +36,7 @@ export interface RenderView {
   readonly moving: boolean;
   readonly walkTime: number;
   readonly riding?: boolean;
+  readonly ambientLife?: AmbientLife;
   /** While a dialog is open, interaction markers are hidden. */
   readonly dialog: object | null;
   readonly camera?: RenderCamera;
@@ -76,6 +79,7 @@ export class Renderer {
   readonly stats = { chunksCached: 0, chunksDrawn: 0, spritesDrawn: 0, zoom: 1, viewW: 1, viewH: 1, indoor: false, fading: false, camX: 0, camY: 0, chunksBakedThisFrame: 0, timings: null as RenderTimings | null,
     /** この1フレームに描いた列車（足元の y を含む箱）。E2E が線路の上にあることを確かめる。 */
     trains: [] as { x: number; y: number; w: number; h: number; areaId: string; heading: string; doorOpen: number; direction?: string }[],
+    namedFriends: [] as string[],
     crossings: [] as { id: string; left: number; right: number; northWaitY: number; southWaitY: number; northGateY: number; southGateY: number; time: number; state: CrossingState }[] };
 
   constructor(private readonly canvas: HTMLCanvasElement) {
@@ -85,7 +89,7 @@ export class Renderer {
     this.resize(canvas.clientWidth || 640, canvas.clientHeight || 480, 1);
   }
 
-  resize(cssW: number, cssH: number, dpr: number): void {
+  resize(cssW: number, cssH: number, dpr: number, tilesAcross = 26): void {
     const w = Math.max(1, Math.round(cssW));
     const h = Math.max(1, Math.round(cssH));
     const density = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
@@ -95,8 +99,8 @@ export class Renderer {
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${h}px`;
     this.canvas.style.imageRendering = 'pixelated';
-    // Aim for 26 tiles across, keeping the scale an integer in physical pixels.
-    this.zoom = Math.max(1, Math.round(this.canvas.width / (26 * TILE)));
+    // Keep the scale an integer in physical pixels at the requested field of view.
+    this.zoom = Math.max(1, Math.round(this.canvas.width / (tilesAcross * TILE)));
     // Cover the partial logical pixel at the right/bottom without introducing a
     // fractional camera coordinate or rescaling the backing canvas in CSS.
     this.viewW = Math.ceil(this.canvas.width / this.zoom);
@@ -198,7 +202,7 @@ export class Renderer {
         const object = area.objects.find(o => !(o.layer === 'decal' && !o.solid) && interaction.x >= o.x && interaction.x < o.x + o.w && interaction.y >= o.y && interaction.y < o.y + o.h);
         if (object) y = object.y * TILE + objectSprite(object).oy - 9;
       }
-      return { x, y, feetX: x, feetY: (interaction.y + (interaction.h ?? 1)) * TILE - 2 };
+      return { x, y, name: namedFriendName(interaction), feetX: x, feetY: (interaction.y + (interaction.h ?? 1)) * TILE - 2 };
     });
     // Keep wall terrain in the tile chunks and draw wall decals from their
     // live sprite canvases. A second bake here would freeze late-loaded art.
@@ -356,6 +360,15 @@ export class Renderer {
           paint: ctx => drawCrossingGate(ctx, crossing, state, timeSec, reduced, south) });
       }
     }
+    // Route-based pedestrians participate in the same depth ordering as
+    // buildings and the player, including when emerging from a doorway.
+    for (const walker of game.ambientLife?.journeys.walkers ?? []) {
+      if (!walker.visible) continue;
+      const sprite = characterSprite(walker.sprite, walker.facing, walker.frame);
+      const x = Math.round(walker.x) + sprite.ox, y = Math.round(walker.y) + sprite.oy;
+      if (x >= right || y >= bottom || x + sprite.canvas.width <= camX || y + sprite.canvas.height <= camY) continue;
+      this.sorted.push({ sprite, x, y, depth: walker.y, decal: false, character: true, seen: this.tick });
+    }
     this.sorted.sort((a, b) => a.depth - b.depth || a.x - b.x);
     if (profiling) { const now = performance.now(); timing.sortMs = now - mark; mark = now; }
     const moving = actor ? actor.walking : game.moving;
@@ -390,6 +403,7 @@ export class Renderer {
       c.restore();
     }
     if (!game.dialog) for (const marker of index.markers) {
+      if (marker.name) continue;
       if (Math.hypot(marker.feetX - game.player.x, marker.feetY - game.player.y) > 3 * TILE) continue;
       if (marker.x < camX - 6 || marker.x > right + 6 || marker.y < camY - 10 || marker.y > bottom) continue;
       R(c, '#526d6a', marker.x - 5, marker.y, 10, 7);
@@ -400,6 +414,29 @@ export class Renderer {
     }
     if (profiling) { const now = performance.now(); timing.markersMs = now - mark; mark = now; }
     c.restore();
+    // Named characters use CSS-sized labels so Japanese remains readable at a
+    // small mobile zoom. Their world position is identical to the actor sprite.
+    this.stats.namedFriends.length = 0;
+    if (!game.dialog && !overrides.hidePlayer) {
+      const sx = this.cssW / this.canvas.width * this.zoom;
+      const sy = this.cssH / this.canvas.height * this.zoom;
+      c.save();
+      c.setTransform(this.canvas.width / this.cssW, 0, 0, this.canvas.height / this.cssH, 0, 0);
+      c.font = '600 13px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (const marker of index.markers) {
+        if (!marker.name || marker.feetX < camX || marker.feetX >= right ||
+            marker.feetY < camY || marker.y >= bottom) continue;
+        const w = Math.ceil(c.measureText(marker.name).width) + 12;
+        const x = Math.max(w / 2 + 2, Math.min(this.cssW - w / 2 - 2, (marker.x - camX) * sx));
+        const y = Math.max(2, (marker.y - camY) * sy - 18);
+        c.fillStyle = '#fff9e9'; c.strokeStyle = '#34454c'; c.lineWidth = 1;
+        c.fillRect(x - w / 2, y, w, 19); c.strokeRect(x - w / 2, y, w, 19);
+        c.fillStyle = '#263238'; c.fillText(marker.name, x, y + 9.5);
+        this.stats.namedFriends.push(marker.name);
+      }
+      c.restore();
+    }
     c.setTransform(1, 0, 0, 1, 0, 0);
     if (stationScene.isFadeSuppressed()) this.fadeStartedAt = null;
     const fade = this.fadeStartedAt === null ? 0 : Math.max(0, Math.min(1, 1 - (timeSec - this.fadeStartedAt) / 0.2));

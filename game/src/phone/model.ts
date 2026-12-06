@@ -2,7 +2,9 @@ import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './c
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
-import { CHAT_PROTOTYPE } from '../data/chat-prototype';
+import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
+import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
+import { CHAT_LIFE_CONTENT, migrateLifeChat } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
 import { CHAT_LIMITS } from './chat/limits';
 import type { ChatMessage, ChatResult, ChatThreadSummary, Contact, IncomingMessage } from './chat/types';
@@ -22,13 +24,19 @@ type PhoneEnvironment = Omit<PhoneUsageContext, 'owned' | 'open'>;
 export type PhoneChatResult = ChatResult | { ok: false; reason: 'network-unavailable' | 'not-open' };
 export class PhoneModel {
   private owned: boolean;
+  private readonly downloaded: InstalledApps;
   private opened = false;
+  private justInstalled?: StoreAppId;
+  private readonly signedInApps = new Set<StoreAppId>();
+  private screenPin?: ScreenPinSave;
+  private locked = false;
+  private closedAt?: number;
   private app: PhoneApp | null = null;
   private history: string[] = [];
   private readonly listeners = new Set<() => void>();
   private data: PhoneContent;
   private readonly usage: PhoneDataBudget;
-  private readonly chatModel: ChatModel;
+  private chatModel: ChatModel;
   private chatThread: string | null = null;
   private chatLastTick: number | null = null;
   private chatWasActive = false;
@@ -50,12 +58,17 @@ export class PhoneModel {
     const config = opts.budgetConfig ?? PHONE_BUDGET_PROTOTYPE;
     const saved = parsePhoneSave(opts.saved, opts.initialOwned, config);
     this.owned = saved.owned;
+    this.downloaded = new InstalledApps(saved.installedApps);
+    this.screenPin = saved.screenPin;
+    this.locked = isScreenPinId(saved.screenPin);
     this.environment = opts.environment ?? { areaId: '', areaKind: 'outdoor', paused: false, visible: true };
     this.clock = opts.clock ?? (() => performance.now());
     this.epochClock = opts.epochClock ?? (() => Date.now());
     this.webModel = new WebModel({ pages: [...WEB_PROTOTYPE.pages, ...(opts.webPages ?? [])] });
     this.usage = new PhoneDataBudget(config, saved.dataBudget, this.epochClock());
-    this.chatModel = new ChatModel(CHAT_PROTOTYPE, saved.chat);
+    this.chatModel = new ChatModel(CHAT_LIFE_CONTENT, this.owned ? migrateLifeChat(saved.chat) : saved.chat);
+    // An unowned phone may hold an opaque legacy chat payload. Do not migrate or add contacts until acquisition.
+    if (this.owned) this.ensureParentContacts();
     this.includeChatInSave = saved.chat !== undefined;
     this.chatModel.onChange(() => this.onChatChange());
     this.mailModel = new MailModel(MAIL_PROTOTYPE, saved.mail);
@@ -63,9 +76,100 @@ export class PhoneModel {
     this.mailModel.onChange(() => { this.includeMailInSave = true; this.changed(); });
     this.syncUsage();
   }
-  get content(): PhoneContent { return structuredClone(this.data); }
+  private appAvailable(app: PhoneApp): boolean {
+    return !app.downloadable || (isStoreApp(app.id) && this.downloaded.has(app.id));
+  }
+  get content(): PhoneContent {
+    return structuredClone({ ...this.data, apps: this.data.apps.filter(app => this.appAvailable(app)) });
+  }
+  get storeCatalog(): readonly PhoneApp[] {
+    return structuredClone(this.data.apps.filter(app => app.downloadable && isStoreApp(app.id)));
+  }
+  get installedAppState(): InstalledAppsSave { return this.downloaded.snapshot(); }
+  installApp(id: StoreAppId): boolean {
+    this.syncUsage();
+    if (!this.opened || this.locked || this.app?.id !== 'store' || !this.networkAllowed ||
+        !this.storeCatalog.some(app => app.id === id) || !this.downloaded.install(id)) return false;
+    this.justInstalled = id; this.home(); return true;
+  }
+  takeInstalledApp(): StoreAppId | undefined { const id = this.justInstalled; this.justInstalled = undefined; return id; }
+  private appAction(app: StoreAppId, action: () => boolean): boolean {
+    this.syncUsage();
+    if (!this.opened || this.locked || this.app?.id !== app || !this.downloaded.has(app) || this.appNeedsLogin(app) ||
+        (this.app.requiresNetwork && !this.networkAllowed) || !action()) return false;
+    this.changed(); return true;
+  }
+  likeSocialPost(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.appAction('picdays', () => this.downloaded.toggleLike(id)); }
+  followSocialAuthor(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.appAction('picdays', () => this.downloaded.toggleFollow(id)); }
+  publishSocialPost(topic: string, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.publish(topic, audience)); }
+  changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
+  deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
+  recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean { return this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves,outcome)); }
+  get friendAccounts(): readonly FriendAccount[] {
+    const contacts = this.chatThreads.map(thread => thread.contact);
+    return FRIEND_ACCOUNTS.filter(friend => contacts.some(contact => contact.id === friend.contactId && contact.name === friend.name));
+  }
+  get socialFeed() { const ids = new Set(this.friendAccounts.map(friend=>friend.id)); return [...FRIEND_POSTS.filter(post=>[...ids].some(id=>id===post.authorId)),...FEED]; }
+  get socialStoryFeed() {
+    return [...this.friendAccounts.flatMap(friend=>FRIEND_POSTS.filter(post=>post.authorId===friend.id).slice(0,1)),...STORY_FEED];
+  }
+  private isAppPreferences(id: StoreAppId): boolean {
+    return this.opened && !this.locked && this.app?.id===id && this.currentScreen?.id==='preferences' && !this.appNeedsLogin(id);
+  }
+  get socialPrivacy(): SocialPrivacy { return this.downloaded.privacy; }
+  setSocialPrivacy(privacy: SocialPrivacy): boolean {
+    if (!this.isAppPreferences('picdays') || !this.downloaded.setPrivacy(privacy)) return false;
+    this.changed(); return true;
+  }
+  socialAudience(audience: Audience): Audience { return this.downloaded.effectiveAudience(audience); }
+  publishDefaultSocialPost(topic: string): boolean { return this.publishSocialPost(topic,this.socialPrivacy.posts); }
+  publishSocialStory(topic: string): boolean { return this.appAction('picdays',()=>this.downloaded.publishStory(topic,this.epochClock())); }
+  get socialStories() { return this.downloaded.activeStories(this.epochClock()); }
+  appHasAccount(id: StoreAppId): boolean { return !!this.downloaded.accountToken(id); }
+  appNeedsLogin(id: StoreAppId): boolean { return this.appHasAccount(id) && !this.signedInApps.has(id); }
+  setAppPassword(id: StoreAppId, token: string, previous?: string): boolean {
+    if (!this.opened || this.locked || !this.downloaded.has(id) || !isAccountToken(token) ||
+        !this.isAppPreferences(id)) return false;
+    const old = this.downloaded.accountToken(id);
+    if (old && old !== previous) return false;
+    if (!this.downloaded.setAccount(id,token)) return false;
+    this.signedInApps.add(id); this.changed(); return true;
+  }
+  signInApp(id: StoreAppId, token: string): boolean {
+    if (!this.opened || this.locked || this.app?.id !== id || !isAccountToken(token) || this.downloaded.accountToken(id)!==token) return false;
+    this.signedInApps.add(id); this.changed(); return true;
+  }
+  signOutApp(id: StoreAppId): boolean {
+    if (!this.isAppPreferences(id) || !this.appHasAccount(id)) return false;
+    this.signedInApps.delete(id); this.changed(); return true;
+  }
   get isOwned(): boolean { return this.owned; }
   get isOpen(): boolean { return this.opened; }
+  get screenPinStatus(): 'unavailable' | 'setup' | 'deferred' | 'configured' | 'locked' {
+    if (!this.screenPin) return 'unavailable';
+    if (this.screenPin === 'setup' || this.screenPin === 'deferred') return this.screenPin;
+    return this.locked ? 'locked' : 'configured';
+  }
+  configureScreenPin(id: unknown): boolean {
+    if (!this.owned || !this.opened || this.locked || (this.app && this.app.id !== 'settings') || !isScreenPinId(id)) return false;
+    this.screenPin = id; this.changed(); return true;
+  }
+  deferScreenPin(): boolean {
+    if (!this.opened || this.screenPin !== 'setup') return false;
+    this.screenPin = 'deferred'; this.changed(); return true;
+  }
+  lockScreen(): boolean {
+    if (!this.opened || (this.app && this.app.id !== 'settings') || !isScreenPinId(this.screenPin) || this.locked) return false;
+    this.app = null; this.history = []; this.locked = true; this.changed(); return true;
+  }
+  unlockScreen(id: unknown): boolean {
+    if (!this.opened || !this.locked || !isScreenPinId(id) || !isScreenPinId(this.screenPin) || pinDisplay(id) !== pinDisplay(this.screenPin)) return false;
+    this.locked = false; this.changed(); return true;
+  }
+  /** Game-only reminder so a forgotten fictional PIN never blocks the story. */
+  screenPinReminder(): string | undefined {
+    return this.opened && this.locked && isScreenPinId(this.screenPin) ? pinDisplay(this.screenPin) : undefined;
+  }
   get currentApp(): PhoneApp | null { return this.app && structuredClone(this.app); }
   get currentScreen(): PhoneScreen | null {
     const screen = this.app?.screens.find(item => item.id === this.history.at(-1));
@@ -94,7 +198,8 @@ export class PhoneModel {
   save(): PhoneSave {
     this.syncUsage();
     const epoch = this.usage.config.offlineUsage === 'consume-if-active' ? this.epochClock() : undefined;
-    return { v: 1, owned: this.owned, dataBudget: this.usage.save(epoch),
+    const installedApps = this.downloaded.save();
+    return { v: 1, owned: this.owned, ...(this.screenPin ? { screenPin: this.screenPin } : {}), ...(installedApps ? { installedApps } : {}), dataBudget: this.usage.save(epoch),
       ...(this.includeChatInSave ? { chat: this.chatModel.save() } : {}),
       ...(this.includeMailInSave ? { mail: this.mailModel.save() } : {}) };
   }
@@ -146,23 +251,39 @@ export class PhoneModel {
     this.data = structuredClone(content);
     if (activeId) {
       const next = this.data.apps.find(item => item.id === activeId);
-      if (!next || !this.history.every(id => next.screens.some(screen => screen.id === id))) {
+      if (!next || !this.appAvailable(next) || !this.history.every(id => next.screens.some(screen => screen.id === id))) {
         this.app = null; this.history = []; this.chatThread = null; this.mailOpen = null; this.webModel.reset(); this.webReturn = null;
       } else this.app = next;
     }
     this.changed();
   }
 
+  private ensureParentContacts(): void {
+    for (const contact of CHAT_LIFE_CONTENT.contacts.slice(0, 2)) {
+      const template = CHAT_LIFE_CONTENT.threads.find(thread => thread.contactId === contact.id)!;
+      if (!this.chatModel.listThreads().some(thread => thread.contact.id === contact.id))
+        this.chatModel.ensureThread(template.id, contact);
+    }
+  }
+
   /** Future progression can award or revoke ownership without changing the UI. */
-  setOwned(owned: boolean): void {
+  setOwned(owned: boolean, offerScreenPin = false): void {
     if (typeof owned !== 'boolean' || this.owned === owned) return;
     this.owned = owned;
+    if (owned) {
+      // Apply the same migration on acquisition as on loading an owned device.
+      this.chatModel = new ChatModel(CHAT_LIFE_CONTENT, migrateLifeChat(this.chatModel.save()));
+      this.chatModel.onChange(() => this.onChatChange());
+      this.ensureParentContacts();
+    }
+    if (owned && offerScreenPin && !this.screenPin) this.screenPin = 'setup';
     if (!owned) { this.opened = false; this.app = null; this.history = []; this.chatThread = null; this.mailOpen = null; this.webModel.reset(); this.webReturn = null; }
     this.syncUsage();
     this.changed();
   }
   open(): boolean {
     if (!this.owned || this.opened) return false;
+    if (isScreenPinId(this.screenPin) && this.closedAt !== undefined && this.clock() - this.closedAt >= SCREEN_LOCK_IDLE_MS) this.locked = true;
     this.opened = true;
     this.syncUsage();
     this.mailModel.deliverDue(this.epochClock());
@@ -175,6 +296,7 @@ export class PhoneModel {
   close(): void {
     if (!this.opened) return;
     this.opened = false;
+    this.closedAt = this.clock();
     this.syncUsage();
     this.app = null;
     this.history = [];
@@ -188,7 +310,7 @@ export class PhoneModel {
   launch(appId: string): boolean {
     const app = this.data.apps.find(item => item.id === appId);
     this.syncUsage();
-    if (!this.opened || !app || (app.requiresNetwork && !this.networkAllowed) ||
+    if (!this.opened || this.locked || !app || !this.appAvailable(app) || (app.requiresNetwork && !this.networkAllowed) ||
         !app.screens.some(screen => screen.id === app.startScreenId)) return false;
     this.app = app;
     this.history = [app.startScreenId];
@@ -210,7 +332,7 @@ export class PhoneModel {
     const notice = this.notifications.find(item => item.id === id);
     const app = this.data.apps.find(item => item.id === notice?.appId);
     this.syncUsage();
-    if (!this.opened || !notice || !app || (app.requiresNetwork && !this.networkAllowed) ||
+    if (!this.opened || this.locked || !notice || !app || !this.appAvailable(app) || (app.requiresNetwork && !this.networkAllowed) ||
         !app.screens.some(screen => screen.id === app.startScreenId) ||
         !app.screens.some(screen => screen.id === notice.screenId)) return false;
     this.app = app;
@@ -292,6 +414,20 @@ export class PhoneModel {
     this.history = [web.startScreenId];
     this.chatThread = null;
     this.changed();
+    return true;
+  }
+
+  /** Story-only contact exchange after a face-to-face interaction. */
+  exchangeFriendContact(id: 'haru' | 'aoi'): boolean {
+    if (!this.owned) return false;
+    const friend = FRIEND_ACCOUNTS.find(item => item.id === id)!;
+    const threadId = id === 'haru' ? 'friend' : 'aoi';
+    if (this.chatThreads.some(thread => thread.id === threadId && thread.contact.id === friend.contactId && thread.contact.name === friend.name)) return false;
+    if (!this.ensureChatThread(threadId, { id: friend.contactId, name: friend.name, icon: 'friend' })) return false;
+    this.deliverChatMessage(threadId, {
+      id: 'contact-exchanged-' + id, from: friend.contactId, atMs: this.epochClock(),
+      text: id === 'haru' ? '追加できたね！ 今度の待ち合わせはトークで決めよう！' : '連絡先ありがとう！ また学校で話そうね。',
+    });
     return true;
   }
 

@@ -8,7 +8,7 @@ import type { ExperienceScene } from './scene';
 import {
   hasComparedEmployers, UNIV_APPLICATION_KEY, UNIV_CAREER, UNIV_CAREER_CONSULTATION, UNIV_CAREER_MAIL, UNIV_CAREER_NOTES,
   UNIV_CAREER_REHEARSAL, UNIV_CAREER_RETRY, UNIV_CAREER_VENUE, UNIV_CAREER_WEB_VISITS, UNIV_COMPARISON_EFFECT,
-  UNIV_JOB_NOTES_KEY, univCareerAlternative, univCareerBriefing, univCareerReview, univJobApplication, type PostSchoolRoute,
+  UNIV_JOB_NOTES_KEY, univCareerAlternative, univCareerBriefing, univCareerReview, univCareerRetry, univJobApplication, type PostSchoolRoute,
 } from './univ-career';
 import { UNIV_CAFE_WEB_PAGES } from './univ-controls';
 import {
@@ -79,6 +79,7 @@ const routeEvents = (route: PostSchoolRoute): StoryEventDef[] => [
   univCareerBriefing(route).event,
   univJobApplication(route).event,
   univCareerReview(route).event,
+  univCareerRetry(route).event,
   univCareerAlternative(route).event,
 ];
 
@@ -191,7 +192,7 @@ export const UNIV_RESPONSE_EPISODES = [
 export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
   [UNIV_DAILY.living]: '実家で、母と住む場所や費用を相談しよう',
   [UNIV_DAILY.cafeOrder]: '隣町の喫茶店で、アオイの注文を聞こう',
-  [UNIV_DAILY.partTime]: 'アオイの席に紅茶を届けよう',
+  [UNIV_DAILY.partTime]: 'カウンターの店員さんにアオイの注文を伝えよう',
   [UNIV_SECURITY.sharedPc]: '共用のパソコンを操作して、次の人に席を譲ろう',
   [UNIV_SECURITY.phishing]: 'スマホでカード会社のメールを開こう',
   [UNIV_CAREER.briefing]: '隣町大学の交流室で、進路の先輩に声をかけよう',
@@ -204,7 +205,7 @@ export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
 export const UNIV_EXPERIENCE: ExperienceRegistration = {
   events: [
     ...registeredRouteEvents(), UNIV_CAFE_ORDER.event,
-    UNIV_CAREER_NOTES.event, UNIV_CAREER_CONSULTATION.event, UNIV_CAREER_REHEARSAL.event, UNIV_CAREER_RETRY.event,
+    UNIV_CAREER_NOTES.event, UNIV_CAREER_CONSULTATION.event, UNIV_CAREER_REHEARSAL.event,
     UNIV_CARD_PHISHING.event, UNIV_CARD_FRAUD, UNIV_SHARED_PC_AFTERMATH, UNIV_PC_INFECTED, UNIV_WIFI,
   ],
   steps: Object.values(univRequired),
@@ -254,7 +255,7 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
       at: at(UNIV_DAILY.cafeOrder, UNIV_DAILY.partTime), areaId: UNIV_CAFE_AREA,
       interaction: {
         id: UNIV_CAFE_CUSTOMER_KEY, kind: 'npc', sprite: 'classmate', name: 'アオイ', x: 6, y: 7, facing: 'down',
-        solid: true, eventKey: UNIV_CAFE_CUSTOMER_KEY, lines: ['こんにちは。紅茶を頼んでいい？'],
+        solid: true, eventKey: UNIV_CAFE_CUSTOMER_KEY, lines: ['注文票をカウンターのマスターに渡してね。'],
       },
     },
     ...[campus.areaIds[0], office.areaIds[0]].map(areaId => ({

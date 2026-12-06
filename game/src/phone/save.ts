@@ -3,12 +3,17 @@ import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config'
 import { parseChatSave } from './chat/codec';
 import type { ChatSave } from './chat/types';
 import { parseMailSave } from './mail/codec';
+import { parseScreenPin, type ScreenPinSave } from './screen-pin';
 import type { MailSave } from './mail/types';
+import { parseInstalledApps, type InstalledAppsSave } from './installed-apps';
 
 /** Shared DTO and codec; independent of phone content, navigation, UI and clocks. */
 export interface PhoneSave {
   v: 1;
   owned: boolean;
+  /** Only a fictional game token; absent in legacy saves. */
+  screenPin?: ScreenPinSave;
+  installedApps?: InstalledAppsSave;
   dataBudget: PhoneDataSave;
   /** Legacy callers may omit it; ChatModel then initializes its default content. */
   chat?: ChatSave;
@@ -21,7 +26,9 @@ export function parsePhoneSave(raw: unknown, initialOwned: boolean,
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     const value = raw as Partial<PhoneSave>;
     if (value.v === 1 && typeof value.owned === 'boolean') {
-      return { v: 1, owned: value.owned, dataBudget: parsePhoneDataSave(value.dataBudget, config),
+      const screenPin = parseScreenPin(value.screenPin);
+      const installedApps = parseInstalledApps(value.installedApps);
+      return { v: 1, owned: value.owned, ...(screenPin ? { screenPin } : {}), ...(installedApps?.installed.length ? { installedApps } : {}), dataBudget: parsePhoneDataSave(value.dataBudget, config),
         ...(value.chat === undefined ? {} : { chat: parseChatSave(value.chat) }),
         ...(value.mail === undefined ? {} : { mail: parseMailSave(value.mail) }) };
     }

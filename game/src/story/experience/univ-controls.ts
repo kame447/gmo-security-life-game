@@ -1,5 +1,6 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { renderWeb } from '../../ui/phone-web';
+import { UNIV_DAILY } from './univ-daily';
 import { UNIV_SECURITY, univSharedPcExitChoice } from './univ-security';
 
 const createText = (tag: 'p' | 'strong', text: string): HTMLElement => {
@@ -51,8 +52,21 @@ function renderSharedComputer(container: HTMLElement, choose: (choiceId: string)
     logout.focus();
   }
 
-  for (const tab of toggles) tab.setAttribute('aria-pressed', 'false');
-  container.replaceChildren(status, ...toggles, menu, close);
+  // Closing the window is not a service logout. Keep the session state when reopening.
+  const closeWindow = action('ブラウザを閉じる（まだ席を譲らない）', () => {
+    const reopen = action('ブラウザをもう一度開く', () => {
+      showBrowser();
+      toggles[0].focus();
+    });
+    container.replaceChildren(createText('p', 'デスクトップ：ブラウザは閉じています。'), reopen, close);
+    reopen.focus();
+  });
+  function showBrowser(): void {
+    menu.replaceChildren();
+    for (const tab of toggles) tab.setAttribute('aria-pressed', 'false');
+    container.replaceChildren(status, ...toggles, menu, closeWindow, close);
+  }
+  showBrowser();
 }
 
 export const UNIV_CAFE_NETWORK = 'Komorebi-Guest';
@@ -124,9 +138,160 @@ function renderWifi(container: HTMLElement, choose: (choiceId: string) => void):
   showNetworks();
 }
 
+/** The first job uses a short handoff memo rather than an abstract answer list. */
+function renderFirstWork(container: HTMLElement, choose: (choiceId: string) => void): void {
+  const note = document.createElement('section');
+  note.setAttribute('aria-label', '引継ぎメモ');
+  const rows = document.createElement('ol');
+  const status = liveText('受け取り日と品目の並び方を選ぼう。');
+  const dateFirst = action('受け取り日から並べる', () => arrange('read-together'));
+  const itemFirst = action('品目の受け取り順から並べる', () => arrange('checklist'));
+  const send = action('このメモを先輩に渡す', () => { if (selected) choose(selected); });
+  let selected: 'read-together' | 'checklist' | undefined;
+  send.disabled = true;
+  for (const button of [dateFirst, itemFirst]) button.setAttribute('aria-pressed', 'false');
+  function arrange(id: 'read-together' | 'checklist') {
+    selected = id;
+    const date = '受け取り希望日：金曜日';
+    const items = ['品目：紙コップ 40個', '品目：ナプキン 2袋'];
+    rows.replaceChildren(...(id === 'read-together' ? [date, ...items] : [...items, date]).map(text => {
+      const row = document.createElement('li'); row.textContent = text; return row;
+    }));
+    dateFirst.setAttribute('aria-pressed', String(id === 'read-together'));
+    itemFirst.setAttribute('aria-pressed', String(id === 'checklist'));
+    status.textContent = id === 'read-together' ? '日付を先に確認できるメモになった。' : '品目を順に確認できるメモになった。';
+    send.dataset.choiceId = id;
+    send.disabled = false;
+  }
+  note.append(createText('strong', '引継ぎメモ'), rows, status);
+  container.replaceChildren(createText('p', '喫茶店からの依頼：金曜日までに紙コップ40個、ナプキン2袋。'), note, dateFirst, itemFirst, send);
+}
+
+/** Local fictional ticket pages. No external browsing, clipboard or OS actions. */
+function renderTicketPurchase(container: HTMLElement, choose: (choiceId: string) => void): void {
+  const listing = {
+    address: 'https://ticket-stock.example/live', title: 'ライブの空席案内',
+    summary: '先行受付の空席を案内します。', keywords: [], paragraphs: ['先行受付中。購入前に確認が必要です。'], links: [],
+  };
+  const source = {
+    address: 'https://komorebi-band.example/live', title: 'バンド公式・ライブ情報',
+    summary: '公演と販売窓口の案内。', keywords: [], paragraphs: ['先行受付は、こもれびチケットの販売窓口で受け付けます。'], links: [],
+  };
+  const official = {
+    address: 'https://komorebi-ticket.example/live', title: 'こもれびチケット',
+    summary: '公演の先行受付。', keywords: [], paragraphs: ['先行受付：1枚から申し込めます。購入内容は次の画面で確認できます。'], links: [],
+  };
+  const preview = (page: typeof listing) => renderWeb({ kind: 'page', address: page.address, page }, {
+    search() {}, lucky() {}, open() {},
+  });
+  function show(...nodes: HTMLElement[]): void {
+    container.replaceChildren(...nodes);
+    container.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }
+  const results = () => show(createText('strong', 'ライブのチケットを探す'),
+    action('空席案内を開く', showListing), action('販売元を確かめる', showSource));
+  function showListing(): void {
+    show(preview(listing), action('購入前の確認に進む', showCheck),
+      action('販売元を確かめる', showSource), action('検索結果へ戻る', results));
+  }
+  function showSource(): void {
+    show(preview(source), action('公式の販売窓口を開く', showOfficial),
+      action('空席案内へ戻る', showListing), action('検索結果へ戻る', results));
+  }
+  function showOfficial(): void {
+    const proceed = action('この窓口で購入へ進む', () => choose('close'));
+    proceed.dataset.choiceId = 'close';
+    show(preview(official), proceed, action('販売元を確かめる', showSource));
+  }
+  function showCheck(): void {
+    const proceed = action('ゲーム内で確認手順を進める', () => choose('follow'));
+    proceed.dataset.choiceId = 'follow';
+    show(createText('strong', '購入前の確認'), createText('p', '確認のため、ブラウザの外で操作するよう案内された。'),
+      createText('p', 'この操作はゲーム内の再現です。実際の端末は操作しません。'),
+      proceed, action('販売元を確かめる', showSource), action('空席案内へ戻る', showListing));
+  }
+  results();
+}
+
+/** Review the fictional statement before deciding whether to contact the issuer. */
+function renderCardStatement(container: HTMLElement, choose: (choiceId: string) => void): void {
+  function show(...nodes: HTMLElement[]): void {
+    container.replaceChildren(...nodes);
+    container.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }
+  const back = action('明細へ戻る', showStatement);
+  const wait = action('次の明細まで待つ', () => choose('leave'));
+  wait.dataset.choiceId = 'leave';
+  function showStatement(): void {
+    show(createText('strong', 'こもれびカード　利用明細'),
+      createText('p', '確認したい利用：50,000円'),
+      action('利用明細の詳細を開く', showDetail),
+      action('カード裏面の窓口を確認する', showContact), wait);
+  }
+  function showDetail(): void {
+    show(createText('strong', '利用明細の詳細'),
+      createText('p', '利用日：確認メールの案内を使った翌日'),
+      createText('p', '利用内容：オンラインショッピング'),
+      createText('p', '利用金額：50,000円'),
+      createText('p', '自分で購入した覚えがない。'),
+      action('カード裏面の窓口を確認する', showContact), back, wait);
+  }
+  function showContact(): void {
+    const request = action('利用停止と調査を依頼する', () => choose('call'));
+    request.dataset.choiceId = 'call';
+    show(createText('strong', 'カード裏面の問い合わせ窓口'),
+      createText('p', 'こもれびカード　利用に関するご相談'),
+      createText('p', '伝える内容：身に覚えのないオンラインショッピング 50,000円'),
+      createText('p', '利用停止と明細の調査を依頼できます。実際の電話や外部通信は行いません。'),
+      request, back, wait);
+  }
+  showStatement();
+}
+
+/** Compare the message and independently opened company portal; only a final action records a choice. */
+function renderPayrollNotice(container: HTMLElement, choose: (choiceId: string) => void): void {
+  function show(...nodes: HTMLElement[]): void {
+    container.replaceChildren(...nodes);
+    container.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }
+  function home(): void {
+    show(createText('strong', '給与口座の手続き'), action('届いたメッセージを開く', message), action('社内ポータルを開く', portal));
+  }
+  function message(): void {
+    show(createText('strong', 'SNSメッセージ'), createText('p', '差出人：人事担当'),
+      createText('p', '給与の振込口座をA銀行からB銀行へ変更します。今日中に通帳とキャッシュカードを回収窓口へ発送してください。'),
+      action('発送内容を確認する', review), action('社内ポータルを開く', portal), action('一覧へ戻る', home));
+  }
+  function review(): void {
+    const send = action('通帳とカードを発送する', () => choose('send'));
+    send.dataset.choiceId = 'send';
+    show(createText('strong', '発送内容の確認'), createText('p', '送付物：A銀行の通帳とキャッシュカード'),
+      createText('p', '宛先：メッセージに記載された回収窓口'), send,
+      action('メッセージへ戻る', message), action('社内ポータルを開く', portal));
+  }
+  function portal(): void {
+    const page = { address: 'https://minato-office.example/payroll', title: '社内ポータル・給与手続き',
+      summary: '社員向けの給与手続き案内', keywords: [], links: [], paragraphs: [
+        '今月の給与振込日：通常どおり。銀行変更のお知らせはありません。',
+        '給与口座の手続きに関するお問い合わせ：総務経由で人事部へ。',
+      ] };
+    const check = action('登録済みの人事窓口に問い合わせる', () => choose('check'));
+    check.dataset.choiceId = 'check';
+    show(renderWeb({ kind: 'page', address: page.address, page }, { search() {}, lucky() {}, open() {} }),
+      check, action('届いたメッセージを開く', message), action('一覧へ戻る', home));
+  }
+  home();
+}
+
 export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   switch (pending.event.id) {
+    case 'story.work.account-sale': renderPayrollNotice(container, choose); return true;
+    case UNIV_DAILY.entrance:
+      if (!pending.event.choices?.some(choice => choice.id === 'read-together') || !pending.event.choices.some(choice => choice.id === 'checklist')) return false;
+      renderFirstWork(container, choose); return true;
     case UNIV_SECURITY.sharedPc: renderSharedComputer(container, choose); return true;
+    case UNIV_SECURITY.captcha: renderTicketPurchase(container, choose); return true;
+    case UNIV_SECURITY.cardFraud: renderCardStatement(container, choose); return true;
     case UNIV_SECURITY.wifi: renderWifi(container, choose); return true;
     default: return false;
   }

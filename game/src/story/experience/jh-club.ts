@@ -1,0 +1,19 @@
+import type { StoryEventDef } from '../score';
+import type { ExperienceRegistration } from './registry';
+
+export const JH_CLUB_ID = 'story.jh.club';
+
+// Keep the established choice IDs, score and memories for saved routes and later events.
+export const JH_CLUB_VISIT: StoryEventDef = {
+  id: JH_CLUB_ID, title: '部活を決める', category: 'daily', speaker: '担任の先生',
+  trigger: { eventKey: JH_CLUB_ID },
+  intro: ['今日は放課後の過ごし方を考えてみよう。運動部と文化部では、少しずつ活動を体験できるよ。',
+    '気になった活動を試してから決めても、部活に入らず自分の時間を過ごしてもいいんだ。'],
+  prompt: '放課後はどう過ごす？',
+  choices: [
+    { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。これから練習が始まる。'], score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。' },
+    { id: 'culture', label: '文化部', result: ['文化部に入部届を出した。これから活動するのが楽しみだ。'], score: { ties: 2 }, memory: '中学では文化部で、好きなことを仲間と深めた。' },
+    { id: 'none', label: '帰宅部', result: ['放課後は部活に入らず、自分の時間を過ごすことにした。'], score: { growth: 1 }, memory: '中学では放課後に町を歩き回った。' },
+  ],
+};
+export const JH_CLUB_REGISTRATION: ExperienceRegistration = { events: [JH_CLUB_VISIT] };

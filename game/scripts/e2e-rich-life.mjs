@@ -71,7 +71,7 @@ async function play(page, touch, gender) {
   await talk('home.father');
   assert.ok(await page.evaluate(() => window.__slg.game.dialog?.lines.length));
   await read();
-  for (const key of ['school.teacher', 'park.friend', 'station.staff']) { await talk(key); await read(); }
+  for (const key of ['school.route', 'park.friend', 'station.staff']) { await talk(key); await read(); }
   await talk('shopping.konbini.clerk');
   const notebook = page.locator('.shop-product').filter({ hasText: 'ノート' });
   await select(notebook); await select(notebook);
@@ -81,6 +81,9 @@ async function play(page, touch, gender) {
   await read();
   await talk('home.mother'); await read();
   await select(page.locator('#btn-phone'));
+  // Keep the original scenario while explicitly deferring the new first-use PIN dialog.
+  await page.locator('[data-phone-pin="setup"]').waitFor();
+  await select(page.locator('[data-pin-later]'));
   await select(page.locator('[data-app="web"]'));
   await page.locator('.phone-web-input').fill('自転車');
   await page.locator('.phone-web-input').press('Enter');
@@ -121,11 +124,30 @@ async function play(page, touch, gender) {
         const items = route === 'map' ? ['川沿いの道', 'ベンチ'] : ['お絵描き', '鬼ごっこ', 'ひと休み'];
         for (const item of items) await select(choices.locator(`[data-park-item="${item}"]`));
         await select(choices.locator(`[data-choice-id="${route}"]`));
+      } else if (normal.eventId === 'story.jh.first-account') {
+        await select(choices.locator('[data-choice-id="friend-play"]'));
+      } else if (normal.eventId === 'story.jh.app-permission') {
+        await select(choices.locator('[data-permission-mode="allow"]'));
+        await select(choices.locator('[data-permission-mode="deny"]'));
+        assert.equal(await choices.locator('[data-permission-mode="deny"]').getAttribute('aria-pressed'), 'true');
+        await select(choices.locator('[data-permission-preview]'));
+        for (const number of [1, 2, 3]) await select(choices.locator(`[data-permission-tile="${number}"]`));
+        assert.match(await choices.locator('[data-permission-puzzle]').innerText(), /クリア/);
+        await select(choices.locator('[data-choice-id="deny"]'));
       } else if (normal.eventId === 'story.univ.shared-pc') {
         for (const service of ['メール', 'SNS']) {
           await select(button(`${service}のメニュー`)); await select(button(`${service}からログアウト`));
         }
         await select(button('ブラウザを閉じて席を譲る'));
+      } else if (normal.eventId === 'story.univ.captcha') {
+        await select(button('空席案内を開く'));
+        await select(button('販売元を確かめる'));
+        await select(button('公式の販売窓口を開く'));
+        await select(button('この窓口で購入へ進む'));
+      } else if (normal.eventId === 'story.work.account-sale') {
+        await select(button('届いたメッセージを開く'));
+        await select(button('社内ポータルを開く'));
+        await select(button('登録済みの人事窓口に問い合わせる'));
       } else if (normal.eventId === 'story.univ.free-wifi') {
         await select(button('Wi-Fiを切り、いつもの銀行アプリを開く'));
       } else if (normal.eventId === 'story.hs.photo') {
@@ -142,6 +164,8 @@ async function play(page, touch, gender) {
         const option = available ? target : choices.locator('button[data-choice-id]:visible:enabled').first();
         assert.ok(await option.isVisible(), `${normal.eventId}: no visible choice for ${normal.choice}\n${await choices.innerText()}`);
         await select(option);
+        const confirm = choices.locator("[data-career-confirm]");
+        if (await confirm.isVisible()) await select(confirm);
       }
       continue;
     }

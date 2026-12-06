@@ -25,7 +25,9 @@ export function createShopInterior(shop: ShopInteriorDefinition): AreaDef {
   return {
     id, name: shop.name, kind: 'indoor', width, height, ground,
     objects: shop.furnishings.map(item => ({
-      id: `${id}-${item.id}`, kind: item.kind, x: item.x, y: item.y, w: item.w, h: item.h,
+      id: `${id}-${item.id}`, kind: item.kind, x: item.x,
+      // 玄関マットは南側の出口タイルのすぐ内側まで敷く。
+      y: item.id === 'entry-rug' ? height - 1 - item.h : item.y, w: item.w, h: item.h,
       solid: item.solid ?? true,
       ...(item.facing ? { facing: item.facing } : {}),
       ...(item.style ? { style: item.style } : {}),

@@ -71,7 +71,7 @@ export function createHighSchool(): AreaDef {
   const area = campusRoom(CAMPUS_PLACES[0]);
   area.name = '隣町高校 1年1組';
   area.portals = [{ id: 'high-school-classroom-door', from: { ...HIGH_SCHOOL_FIRST_ROOM_DOOR }, to: { ...HIGH_SCHOOL_FIRST_ROOM_RETURN } }];
-  furnish(area, 'blackboard', 5, 0, 10, 1, false); furnish(area, 'tdesk', 8, 2, 2);
+  furnish(area, 'blackboard', 5, 0, 8, 1, false); furnish(area, 'tdesk', 8, 2, 2);
   for (const x of [3, 6, 10, 13, 16]) for (const y of [5, 8]) furnish(area, 'sdesk', x, y);
   furnish(area, 'bookshelf', 1, 10, 3); furnish(area, 'bookshelf', 15, 11, 3);
   furnish(area, 'window', 2, 0, 2, 1, false); furnish(area, 'window', 16, 0, 2, 1, false);

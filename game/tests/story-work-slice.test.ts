@@ -8,8 +8,8 @@ import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_EVENTS } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
-import { activeWorkExperienceEvent, finishWorkUsbHandoff, WORK_BANK_FRAUD, WORK_USB, WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_SUPPORT,
-  workUsbHeld } from '../src/story/experience/work-followups';
+import { activeWorkExperienceEvent, finishWorkUsbHandoff, WORK_BANK_FRAUD, WORK_FIRST_DAY, WORK_USB, WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_SUPPORT,
+  workUsbHeld, WORK_WELCOME, WORK_WELCOME_ACTOR } from '../src/story/experience/work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING, markWorkInvoiceEvidence, workInvoiceReviewed } from '../src/story/experience/work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS, workPartnerGreeting } from '../src/story/experience/work-partner';
 import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
@@ -32,7 +32,7 @@ function workInteraction(life: LifeEventDirector, stepId: string, areaId: string
 describe('the café promise', () => {
   it.each(['book', 'card', undefined])('recalls the gift in new and older saves (%s)', gift => {
     const life = new LifeState();
-    const name = gift === 'book' ? '本' : gift === 'card' ? 'カード' : '放課後';
+    const name = gift === 'book' ? '本' : gift === 'card' ? 'カード' : '時間';
     const choices: Record<string, string> = gift ? { 'story.jh.gift': gift } : {};
     expect(workPartnerGreeting(life, choices)).toContain(name);
     if (gift) life.record('story.jh.gift', gift);
@@ -141,12 +141,19 @@ it.each([
   expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
   expect(use(WORK_USB_OBJECT.eventKey)).toBeNull();
   expect(use(target)?.id).toBe(WORK_USB.id);
+  const opposite = choice === 'plug' ? 'report' : 'plug';
+  expect(life.pending?.event.choices?.map(item => item.id)).toEqual([choice, 'back']);
+  expect(life.choose(opposite)).toBeNull();
+  expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
+  expect(life.state.experienced(WORK_USB.id)).toBe(false);
   const back = life.choose('back')!;
   expect(back.deferred).toBe(true);
   expect(finishWorkUsbHandoff(assets, back)).toBeUndefined();
   expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
   expect(life.state.experienced(WORK_USB.id)).toBe(false);
-  expect(use(target)?.id).toBe(WORK_USB.id);
+  const otherTarget = target === WORK_USB_PC.eventKey ? WORK_USB_SUPPORT.eventKey : WORK_USB_PC.eventKey;
+  expect(use(otherTarget)?.id).toBe(WORK_USB.id);
+  expect(life.pending?.event.choices?.map(item => item.id)).toEqual([opposite, 'back']);
   life.cancel();
   expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
 
@@ -207,4 +214,48 @@ it('keeps the preceding required choices on old and in-progress saves', () => {
   expect(parseStorySave(raw)?.stepsDone).not.toContain(WORK_PARTNER.event.id);
   expect(workInteraction(restored, WORK_PARTNER.event.id, 'neighbor-shop-cafe-interior', WORK_PARTNER_ACTOR.eventKey)?.id)
     .toBe(WORK_PARTNER.event.id);
+});
+
+
+it('starts the new assignment only when approaching the office mentor, retaining the original choices and notice ID', () => {
+  const life = new LifeEventDirector(definitions);
+  const id = WORK_FIRST_DAY.id;
+  expect(workInteraction(life, id, 'town-neighbor', 'office.mentor')).toBeNull();
+  expect(workInteraction(life, id, 'office-interior', 'office.colleague')).toBeNull();
+  expect(life.pending).toBeNull();
+  expect(WORK_REGISTRATION.mail.find(mail => mail.id === 'story.story.work.first-day')?.at.stepIds).toEqual([id]);
+  expect(workInteraction(life, id, 'office-interior', 'office.mentor')?.id).toBe(id);
+  expect(life.pending?.event.choices?.map(choice => choice.id)).toEqual(['ask', 'self']);
+  expect(life.choose('ask')?.choice.id).toBe('ask');
+  expect(workInteraction(life, id, 'office-interior', 'office.mentor')).toBeNull();
+});
+
+
+it('preserves payroll branch IDs, scores and memories when displaying the new comparison', () => {
+  const id = 'story.work.account-sale';
+  const previous = STORY_EVENTS.find(event => event.id === id)!;
+  const current = definitions.find(event => event.id === id)!;
+  expect(current.choices?.map(({ id, score, memory }) => ({ id, score, memory })))
+    .toEqual(previous.choices?.map(({ id, score, memory }) => ({ id, score, memory })));
+  expect(current.intro.join('')).not.toContain('社内ポータルには同じ案内が見当たらない');
+  for (const choice of ['send', 'check']) {
+    const life = new LifeEventDirector(definitions);
+    expect(life.begin(id, { areaId: 'office-interior' })).toBeTruthy();
+    expect(life.choose(choice)?.choice.id).toBe(choice);
+  }
+});
+
+
+describe('welcome party', () => {
+  it.each(['speech', 'short'])('requires talking to the colleague and preserves the old choice (%s)', choice => {
+    const id = WORK_WELCOME.event.id;
+    const life = new LifeEventDirector(definitions);
+    expect(workInteraction(life, id, 'office-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
+    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', 'shopping.cafe.clerk')).toBeNull();
+    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', WORK_WELCOME_ACTOR.eventKey)?.id).toBe(id);
+    expect(life.choose(choice)?.choice).toMatchObject({ id: choice, score: { ties: choice === 'speech' ? 2 : 1 } });
+    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
+    expect(WORK_REGISTRATION.placements.some(p => p.interaction === WORK_WELCOME_ACTOR && p.at.stepIds?.includes(id))).toBe(true);
+    expect(WORK_REGISTRATION.mail.some(m => m.id === 'work-welcome-invitation' && m.at.stepIds?.includes(id))).toBe(true);
+  });
 });

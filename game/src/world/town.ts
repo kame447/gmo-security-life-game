@@ -166,11 +166,13 @@ export function createTown(): AreaDef {
   rect(30, 47, 48, 7, T.PLAZA);
   rect(2, 59, 53, 9, T.PLAZA);
   // The station faces south; its north side adjoins the railway in the new southern area.
-  rect(2, 84, 53, height - 84, T.PLAZA);
   const station = MAIN_STATION_LAYOUT.building;
+  rect(station.x - 3, station.y, station.w + 6, height - station.y, T.PLAZA);
+  // Connect the station forecourt to the two existing level crossings.
+  rect(58, station.y + station.h, 20, 2, T.PARKPATH);
   // Keep the old object ID even though the building moved.
   object('station', station.x, station.y, station.w, station.h, undefined, true, 'station', 'town-station-12-59');
-  object('busstop', 50, 61, 1, 1);
+  object('busstop', 72, 91, 1, 1);
   object('vending', 50, 53, 1, 1);
   object('board', 37, 36, 2, 1);
   object('postbox', 41, 36, 1, 1);
@@ -194,6 +196,7 @@ export function createTown(): AreaDef {
   rect(90, 35, 33, 1, T.FENCE); rect(100, 35, 3, 2, T.SIDEWALK);
   rect(91, 21, 31, 14, T.DIRT);
   object('school', 94, 13, 20, 7, undefined, true, 'school');
+  object('sign', 102, 20, 1, 1, undefined, true);
   rect(103, 20, 2, 1, T.PARKPATH);
   object('gym', 115, 14, 6, 7, undefined, true, 'school-gym');
   object('track', 98, 23, 16, 9, undefined, false);
@@ -269,13 +272,14 @@ export function createTown(): AreaDef {
       { id: 'neighbor-grandma', kind: 'npc', name: '近所のおばあさん', x: 40, y: 33, sprite: 'grandma', facing: 'left', solid: true, eventKey: 'neighborhood.grandma', lines: ['おかえり。今日も学校は楽しかった？'] },
       { id: 'neighborhood-board', kind: 'sign', name: '町の掲示板', x: 37, y: 36, w: 2, solid: true, eventKey: 'neighborhood.board', lines: ['今度の日曜日は、公園の掃除だって。'] },
       { id: 'neighborhood-cat', kind: 'npc', name: 'ねこ', x: 42, y: 36, sprite: 'cat', facing: 'down', solid: true, eventKey: 'neighborhood.cat', lines: ['にゃあ。日なたでのんびりしている。'] },
+      { id: 'school-route-sign', kind: 'sign', name: '中学校の正門', x: 102, y: 20, solid: true, eventKey: 'school.route', lines: ['中学校の正門だ。'] },
       { id: 'school-guard', kind: 'npc', name: '見守りの人', x: 104, y: 36, sprite: 'guard', facing: 'left', solid: true, eventKey: 'school.guard', lines: ['おはよう！ 車をよく見て渡ろうね。'] },
       { id: 'park-friend', kind: 'npc', name: '友達', x: 100, y: 61, sprite: 'friend', facing: 'left', solid: true, eventKey: 'park.friend', lines: ['一緒に遊ぼう！ 何をして遊ぶ？'] },
       { id: 'park-slide', kind: 'object', name: '滑り台', x: 106, y: 64, w: 2, h: 2, solid: true, eventKey: 'park.slide', lines: ['てっぺんから、川と電車が見えるよ。'] },
       { id: 'candy-shopkeeper', kind: 'npc', name: '駄菓子屋の店主', x: 48, y: 53, sprite: 'shopkeeper', facing: 'down', solid: true, eventKey: 'shopping.candy', lines: ['いらっしゃい。今日のおやつはどれにする？'] },
       { id: 'shopping-vending', kind: 'object', name: '自動販売機', x: 50, y: 53, solid: true, eventKey: 'shopping.vending', lines: ['冷たい飲み物が並んでいる。どれにしようかな。'] },
       { id: 'neighborhood-postbox', kind: 'object', name: 'ポスト', x: 41, y: 36, solid: true, eventKey: 'neighborhood.postbox', lines: ['手紙はここから旅に出るんだね。'] },
-      { id: 'station-busstop', kind: 'sign', name: 'バス停', x: 50, y: 61, solid: true, eventKey: 'station.busstop', lines: ['次のバスは、駅から図書館まで行くんだって。'] },
+      { id: 'station-busstop', kind: 'sign', name: 'バス停', x: 72, y: 91, solid: true, eventKey: 'station.busstop', lines: ['次のバスは、駅から図書館まで行くんだって。'] },
     ],
   };
 }

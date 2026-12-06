@@ -11,16 +11,17 @@ import { HS_TRIP_ANSWERS, type HighSchoolTripChoice } from '../src/data/hs-phone
 import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAIN, HS_CAREER_REVIEW, HS_CAREER_RETRY,
   HS_PREPARATION, highSchoolRoute, nextHighSchoolCareerEvent } from '../src/story/experience/hs-career';
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER,
-  HS_STUDY_ID } from '../src/story/experience/hs-career-scenes';
+  HS_STUDY_ID, HS_PRACTICE_ID, HS_PRACTICE } from '../src/story/experience/hs-career-scenes';
 import { HS_FESTIVAL_PHOTO_ID, HS_LEAK_NOTICE_ID, HS_TRIP_PHOTO_ID, deliverHighSchoolTripReply } from '../src/story/experience/hs-photo';
-import { bindHighSchoolHistory, deliverHighSchoolChat, highSchoolChatScene, highSchoolEvaluationEvents,
+import { bindHighSchoolHistory, highSchoolBookFundingHint, deliverHighSchoolChat, highSchoolChatScene, highSchoolEvaluationEvents,
   HS_REGISTRATION } from '../src/story/experience/hs-registration';
-import { experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
+import { experienceEventDefinitions, experienceWindowOpen, findExperienceScene } from '../src/story/experience/registry';
 import { STORY_EVALUATION_EVENTS } from '../src/story/events';
 import { STORY_STAGES } from '../src/story/config';
 import { meetsCondition } from '../src/story/director';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { evaluateLife, type StoryChoiceDef } from '../src/story/score';
+import { festivalBoardPlan, HS_FESTIVAL_ID } from '../src/story/experience/hs-daily';
 import { festivalPhotoChoice, profileChoice, type FestivalPhotoRegion } from '../src/ui/event-evidence';
 
 const SCHOOL = { areaId: 'high-school-interior' };
@@ -111,6 +112,54 @@ describe('high school career', () => {
     expect(nextHighSchoolCareerEvent(resumed)).toBeUndefined();
   });
 
+  it('allows leaving the first study conversation to buy a book without recording progress or rewards', () => {
+    const life = new LifeState();
+    const director = start(life);
+    const before = life.toJSON();
+    expect(choose(director, HS_STUDY_ID, 'prepare-book').deferred).toBe(true);
+    expect(life.toJSON()).toEqual(before);
+    const loaded = LifeState.from(life.toJSON());
+    expect(loaded.experienced(HS_STUDY_ID)).toBe(false);
+    expect(choose(start(loaded), HS_STUDY_ID, 'group').choice.id).toBe('group');
+    expect(loaded.experienced(HS_STUDY_ID)).toBe(true);
+  });
+
+  it('can defer optional application preparation to buy the book without duplicating rewards', () => {
+    const life = new LifeState();
+    choose(start(life), HS_STUDY_ID, 'group');
+    const before = life.toJSON();
+    expect(HS_PRACTICE.event.showWallet).toBe(true);
+    expect(choose(start(life), HS_PRACTICE_ID, 'prepare-book').deferred).toBe(true);
+    expect(life.toJSON()).toEqual(before);
+    const resumed = LifeState.from(life.toJSON());
+    expect(resumed.experienced(HS_PRACTICE_ID)).toBe(false);
+    expect(resumed.flag(HS_PREPARATION.group)).toBe(true);
+    expect(resumed.checkResult(HS_CAREER_CHECK)).toBeUndefined();
+    expect(choose(start(resumed), HS_PRACTICE_ID, 'use-book').choice.id).toBe('use-book');
+    expect(resumed.flag(HS_PREPARATION.book)).toBe(true);
+    expect(resumed.history.filter(entry => entry.eventId === HS_PRACTICE_ID)).toHaveLength(1);
+  });
+
+  it('guides players with insufficient funds to a one-time optional chore, including at the second application', () => {
+    const life = new LifeState();
+    const assets = new PlayerAssets({ items: [], moneyYen: 1_040 });
+    const signal = { type: 'interact' as const, eventKey: 'home.mother', areaId: 'home-family-interior', interactionId: 'home-mother' };
+    for (const stepId of [HS_STUDY_ID, HS_CAREER_CHECK, HS_CAREER_RETRY]) {
+      expect(findExperienceScene(HS_REGISTRATION.scenes, { stageId: 'high-school', stepId }, life, signal)?.scene.event.id)
+        .toBe('story.optional.hs.chores');
+    }
+    expect(highSchoolBookFundingHint(assets, life)).toContain('3,000円');
+    expect(highSchoolBookFundingHint(new PlayerAssets({ items: [], moneyYen: 2_000 }), life)).toBeUndefined();
+    const skipped = new LifeState();
+    choose(start(skipped), 'story.optional.hs.chores', 'skip');
+    expect(highSchoolBookFundingHint(assets, skipped)).toBeUndefined();
+    const outcome = choose(start(life), 'story.optional.hs.chores', 'help');
+    expect((outcome.choice as StoryChoiceDef).score?.moneyYen).toBe(3_000);
+    const resumed = LifeState.from(life.toJSON());
+    expect(highSchoolBookFundingHint(assets, resumed)).toBeUndefined();
+    expect(findExperienceScene(HS_REGISTRATION.scenes, { stageId: 'high-school', stepId: HS_CAREER_RETRY }, resumed, signal)).toBeUndefined();
+  });
+
   it('charges for the reference book through the normal purchase and never charges twice', () => {
     const items = ITEM_DEFINITIONS as ItemDefinition[];
     const fixtureItem = !items.some(item => item.id === HS_REFERENCE_BOOK.id);
@@ -137,6 +186,16 @@ describe('high school career', () => {
 });
 
 describe('high school photo and history compatibility', () => {
+  it('does not invent an earlier SNS account exchange', () => {
+    const life = new LifeState();
+    const director = start(life);
+    const initial = director.begin('story.hs.sns-profile', SCHOOL);
+    expect(initial?.lines.join('')).toContain('アカウント名を直接教えてね');
+    const outcome = director.choose('minimal');
+    expect(outcome?.lines.join('')).toContain('アカウント名を伝えられる');
+    expect(life.chose('story.hs.sns-profile', 'minimal')).toBe(true);
+    expect((outcome?.choice as StoryChoiceDef).score?.judgment).toBe('safe');
+  });
   it.each([
     { past: 'reuse', intro: '通販で使っていたパスワード', choiceId: 'change', result: '同じものを使ったサービスも' },
     { past: 'unique', intro: '専用のパスワードを作って保存した', choiceId: 'change-affected', result: '別のパスワードを使っていたサービスはそのままにした' },
@@ -160,6 +219,23 @@ describe('high school photo and history compatibility', () => {
     expect(choose(start(life), HS_CONSULTATION_ID, choiceId).lines.join('')).toContain(result);
     const choices = Object.fromEntries(life.history.map(entry => [entry.eventId, entry.choiceId!]));
     expect(evaluateLife(choices, 0, highSchoolEvaluationEvents(HS_REGISTRATION.events)).dailyMemories).toEqual([memory]);
+  });
+
+  it('registers a followup notice only in the exposed-photo response window', () => {
+    const notice = HS_REGISTRATION.mail.find(entry => entry.id === 'story.hs.photo-followup.notice')!;
+    const step = HS_REGISTRATION.steps.find(entry => entry.eventId === 'story.hs.photo-followup')!;
+    const life = new LifeState();
+    expect(step.when).toEqual({ eventId: HS_FESTIVAL_PHOTO_ID, choiceIds: ['public', 'public-partial'] });
+    expect(experienceWindowOpen(notice.at, { stageId: 'high-school', stepId: HS_FESTIVAL_PHOTO_ID }, life)).toBe(false);
+    expect(experienceWindowOpen(notice.at, { stageId: 'high-school', stepId: 'story.hs.study' }, life)).toBe(false);
+    expect(experienceWindowOpen(notice.at, { stageId: 'high-school', stepId: 'story.hs.photo-followup' }, life)).toBe(true);
+    expect(notice.body).toContain('知らないアカウント');
+    const photo = HS_REGISTRATION.events.find(event => event.id === HS_FESTIVAL_PHOTO_ID)!;
+    for (const id of ['public', 'public-partial']) {
+      const choice = photo.choices!.find(choice => choice.id === id)!;
+      expect(choice.result.join('')).toContain('公開範囲は全体');
+      expect(choice.score).toMatchObject({ judgment: 'risky', damage: true });
+    }
   });
 
   it('records the visible regions and the audience independently', () => {
@@ -232,14 +308,17 @@ describe('high school photo and history compatibility', () => {
 
 describe('high school event balance', () => {
   it.each([
-    { risky: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 4 } },
-    { risky: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 7 } },
-  ])('records a representative route ($risky)', ({ risky, optional, expected }) => {
+    { risky: false, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 4 } },
+    { risky: true, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 7 } },
+    { risky: false, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 3 } },
+    { risky: true, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 6 } },
+  ])('records a representative route (risky=$risky, old registration=$registered)', ({ risky, registered, optional, expected }) => {
     const base = [...STORY_EVALUATION_EVENTS, ...OPTIONAL_STORY_EVENTS.map(item => item.event)];
     const events = experienceEventDefinitions(base, [HS_REGISTRATION]);
     const life = new LifeState({ rollSeed: seedWhere(first => risky ? first > 85 : first < 45) });
     const director = new LifeEventDirector(bindHighSchoolHistory(events, life), life);
     const choices: Record<string, string> = { 'story.jh.club': 'sports',
+      'story.jh.first-account': registered ? 'unique' : 'guest-skip',
       'story.jh.app-permission': risky ? 'allow' : 'deny', 'story.jh.os-update': risky ? 'later' : 'now' };
     const stage = STORY_STAGES.find(item => item.id === 'high-school')!;
     const updatedSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
@@ -279,3 +358,18 @@ describe('high school event balance', () => {
 });
 
 const HS_CAREER_RECOVERY_IDS = [HS_CAREER_REVIEW, HS_CAREER_PREPARE_AGAIN, HS_CAREER_RETRY, HS_CAREER_ALTERNATE];
+
+describe('culture festival board', () => {
+  it.each([['cafe', 'クラス喫茶店'], ['play', 'クラス劇']] as const)('uses the recorded %s plan without changing history', (id, title) => {
+    const life = new LifeState({ abilities: { creativity: 2 } });
+    life.record(HS_FESTIVAL_ID, id);
+    const before = life.toJSON();
+    expect(festivalBoardPlan(life)).toEqual({ title, prepared: false });
+    expect(life.toJSON()).toEqual(before);
+    expect(festivalBoardPlan(LifeState.from(before))).toEqual({ title, prepared: false });
+  });
+  it('uses accumulated creativity for the initial design and supports a legacy save with no plan', () => {
+    const life = new LifeState({ abilities: { creativity: 3 } });
+    expect(festivalBoardPlan(life)).toEqual({ title: '文化祭の出し物', prepared: true });
+  });
+});

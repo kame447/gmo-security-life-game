@@ -14,7 +14,9 @@ import { PhoneModel } from '../phone/model';
 import type { WebPage } from '../phone/web/types';
 import { createSave, parseSave, type SaveData } from '../state/save';
 import type { AreaRuntime, World } from '../world';
+import { interactionDisplayName } from '../world/named-friends';
 import { PlayerAssets } from '../state/assets';
+import { AmbientLife } from '../world/ambient-life';
 
 type SinkResponse = { speaker?: string; lines: string[] } | void;
 
@@ -25,6 +27,8 @@ export class Game {
   readonly phone: PhoneModel;
   private readonly phoneDataConfig: Readonly<PhoneBudgetConfig>;
   private readonly explorer: MapExplorer;
+  private ambientArea?: AreaRuntime;
+  private ambient?: AmbientLife;
   private readonly dialogs = new DialogController();
   private readonly sink?: MapEventSink;
   private readonly listeners = new Set<(e: MapEvent) => void>();
@@ -50,6 +54,7 @@ export class Game {
       : positionAt(this.start);
     this.explorer = new MapExplorer(world, start, e => { this.onExplorerEvent(e); });
     this.explorer.portalGuard = opts?.portalGuard;
+    this.explorer.dynamicBlocked = (from, to) => this.ambientArea === this.area && !!this.ambient?.blocksPlayer(from, to);
     this.phone = new PhoneModel(PHONE_CONTENT, { initialOwned, saved: saved?.phone,
       environment: { ...this.phoneLocation(start.areaId), paused: false, visible: true },
       clock: opts?.phoneClock, epochClock: opts?.phoneEpochClock, budgetConfig: this.phoneDataConfig, webPages: opts?.storyWebPages });
@@ -58,6 +63,14 @@ export class Game {
   get player(): PlayerPosition { return this.explorer.player; }
   set player(p: PlayerPosition) { this.phone.tick(this.phoneLocation(p.areaId)); this.explorer.player = p; }
   get area(): AreaRuntime { return this.explorer.area; }
+  get ambientLife(): AmbientLife {
+    if (this.ambientArea !== this.area || !this.ambient) {
+      this.ambientArea = this.area;
+      this.ambient = new AmbientLife(this.area);
+    }
+    return this.ambient;
+  }
+  advanceAmbient(dt: number): void { this.ambientLife.advanceBy(dt, this.player); }
   get moving(): boolean { return this.explorer.moving; }
   get walkTime(): number { return this.explorer.walkTime; }
   get riding(): boolean { return this.explorer.riding; }
@@ -125,7 +138,7 @@ export class Game {
     if (!target) return;
     const response = this.emit({ type: 'interact', areaId: this.player.areaId, interactionId: target.id, eventKey: target.eventKey });
     const lines = response ? response.lines : target.lines;
-    if (this.dialogs.open(response?.speaker ?? target.name, lines)) this.explorer.halt();
+    if (this.dialogs.open(response?.speaker ?? interactionDisplayName(target), lines)) this.explorer.halt();
   }
 
   setAppearance(a: PlayerAppearance): void {

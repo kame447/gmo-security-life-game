@@ -10,6 +10,8 @@
  * - 最後に、選んだ選択肢と所持金から評価（Issue #62、score.ts）を計算して振り返る。専用画面を使える場合はそこで振り返る。
  */
 import type { MapEvent, MapEventSink, PortalDef, SpawnPoint } from '../core/types';
+import { TILE } from '../core/coords';
+import { LANDMARKS } from '../world/landmarks';
 import type { DialogState } from '../events/dialog';
 import { shopCatalog } from '../data/shop-catalogs';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
@@ -26,7 +28,7 @@ import { bikeOwned, EXPERIENCE_STEP_LAYOUT, newStoryState, phoneGiven, type Stor
 import { availableOptionalEvent, isOptionalEvent } from './optional';
 import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
-import { JH_COURSES, jhEnrollmentFlag } from './experience/jh-admissions';
+import { JH_ADMISSIONS, JH_COURSES, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
 import { JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
 import { highSchoolRoute } from './experience/hs-career';
 import { univLivingUsesNeighborHome } from './experience/univ-daily';
@@ -47,7 +49,11 @@ export interface StoryHost {
   say(speaker: string, lines: readonly string[]): boolean;
   warp(spawn: Readonly<SpawnPoint>): boolean;
   areaId(): string;
+  /** Current player feet, for arrival-based objectives (never changes the position). */
+  playerPosition?(): { areaId: string; x: number; y: number };
   setPhoneOwned(owned: boolean): void;
+  /** True only on a new, successful in-person exchange. */
+  exchangeFriendContact?(id: 'haru' | 'aoi'): boolean;
   changeMoney(deltaYen: number): boolean;
   addItem(itemId: string): boolean;
   /** 所持金（円）。 */
@@ -85,7 +91,6 @@ export class StoryDirector implements MapEventSink {
   private readonly queue: Narration[] = [];
   private pendingAfter?: () => void;
   private phoneGuideShown = false;
-  private clubDayQueued = false;
   private errandIntroduction?: { lines: readonly string[]; firstTaskLine: number; shown: number };
   /** A story event whose choices are still open. */
   private inProgress: string | null = null;
@@ -125,11 +130,47 @@ export class StoryDirector implements MapEventSink {
     return stage.id === 'university' ? STORY_EXPERIENCES.postSchool[highSchoolRoute(this.lifeEvents.state)] : stage;
   }
   get experiencePosition() { return { stageId: this.stage.id, stepId: this.currentStep?.eventId }; }
+  /** Use the same required scene registration as the interaction handler.
+   *  Optional tasks and legacy area-triggered steps must not steal the goal. */
+  get highSchoolInteractionTarget(): { eventKey: string; hint: string } | undefined {
+    const step = this.currentStep;
+    if (!this.experiences || this.stage.id !== 'high-school' ||
+        step?.trigger.kind !== 'place' || step.trigger.place.facilityId !== 'high-school') return;
+    const position = this.experiencePosition;
+    const life = this.lifeEvents.state;
+    const entry = STORY_EXPERIENCES.scenes.find(item =>
+      item.mode === 'required' && item.scene.event.id === step.eventId &&
+      item.scene.trigger.type === 'interact' &&
+      experienceWindowOpen(item.at, position, life) &&
+      this.lifeEvents.meetsConditions(item.scene.event.id));
+    if (!entry || entry.scene.trigger.type !== 'interact') return;
+    const eventKey = entry.scene.trigger.eventKey;
+    const person = eventKey === 'school.high.club' ? 'ハル（部活の友達）'
+      : eventKey === 'school.high.friend' ? 'アオイ（クラスメイト）'
+        : eventKey === 'school.high.teacher' ? '担任の先生' : undefined;
+    if (!person) return;
+    return { eventKey, hint: `高校の教室で${person}に話そう（${entry.scene.event.title}）` };
+  }
+
+  /** Optional preparation is based on actual completed events, not on the exam roll. */
+  get admissionPreparationTasks(): readonly { id: string; label: string; done: boolean }[] {
+    if (!this.experiences || this.currentStep?.eventId !== JH_ADMISSIONS.application) return [];
+    const life = this.lifeEvents.state;
+    return [
+      { id: 'guide', label: 'スマホWeb：コース比較', done: life.flag(JH_GUIDE_READ_FLAG) },
+      { id: 'teacher', label: '教卓：学力・創造力', done: life.experienced('story.jh.admissions.ask-teacher') },
+      { id: 'classmate', label: '教室のアオイ：学力・会話', done: life.experienced('story.jh.admissions.study-together') },
+      { id: 'mother', label: '自宅の母：生活力・会話', done: life.experienced('story.jh.admissions.ask-mother') },
+      { id: 'friend', label: '公園のハル：体力・会話', done: life.experienced('story.jh.admissions.ask-friend') },
+    ];
+  }
+
   /** 新しく始めたとき・「さいしょから」の位置。 */
   get startPoint(): Readonly<SpawnPoint> { return STORY_BEDROOM; }
   get canRide(): boolean { return bikeOwned(this.state); }
   get canOrderBicycle(): boolean { return this.state.phase === 'return-home' && this.state.bikeOrderReady === true && !this.state.bikeChoice; }
   get needsClassCheck(): boolean { return this.state.schoolOnboarding === true && !this.state.classConfirmed && this.state.phase === 'stage' && this.currentStep?.eventId === 'story.jh.entrance'; }
+  get awaitingClubDay(): boolean { return this.state.schoolOnboarding === true && !this.state.clubDayReady && this.currentStep?.eventId === 'story.jh.club'; }
   get errandsDone(): readonly string[] { return this.state.errandsDone; }
   /** 最初の説明中だけ、すでに台詞に出た用事を返す。通常の再開時は全件を案内する。 */
   get errandsRevealed(): readonly string[] | undefined {
@@ -195,6 +236,7 @@ export class StoryDirector implements MapEventSink {
       };
     }
     if (s.phase === 'return-home') return { pending: [STORY_HOME_FACILITY], done: STORY_ERRANDS.map(e => e.facilityId) };
+    if (this.awaitingClubDay) return { pending: [STORY_HOME_FACILITY], done: [] };
     if (s.phase === 'milestone') return { pending: [this.milestoneTarget.id], done: [] };
     const step = this.currentStep;
     if (step?.trigger.kind === 'place' && step.trigger.place.facilityId) return { pending: [step.trigger.place.facilityId], done: [] };
@@ -207,9 +249,14 @@ export class StoryDirector implements MapEventSink {
   }
 
   private placeClosedLine(portalId: string): string | undefined {
+    if (portalId === 'school-enter' && ['meet-mother', 'errands', 'return-home'].includes(this.state.phase))
+      return '入学式はまだ先だ。今日は外から通学路を確認しておこう。';
     const access = STORY_PLACE_ACCESS.find(item => item.portalId === portalId);
     if (!access) return;
     const s = this.state;
+    // The post-school employment route uses the university save stage ID but starts at the office.
+    if (portalId === 'office-enter' && this.experiences && this.stage.id === 'university' &&
+        (s.phase === 'stage' || s.phase === 'milestone') && highSchoolRoute(this.lifeEvents.state) === 'employment') return;
     if ((s.phase === 'stage' || s.phase === 'milestone') && access.stageIds.includes(this.stage.id)) return;
     const index = s.phase === 'finished' ? STORY_STAGES.length : s.phase === 'stage' || s.phase === 'milestone' ? s.stageIndex : -1;
     const allowed = STORY_STAGES.flatMap((stage, i) => access.stageIds.includes(stage.id) ? [i] : []);
@@ -233,10 +280,11 @@ export class StoryDirector implements MapEventSink {
         const step = this.currentStep;
         if (this.needsClassCheck) return { title: stageTitle, detail: '学校の玄関でクラス案内を確認しよう' };
         if (step?.eventId === 'story.jh.entrance') return { title: stageTitle, detail: '1年1組の教室へ行こう' };
+        if (this.awaitingClubDay) return { title: stageTitle, detail: '入学式が終わった。自分で帰宅し、自室のベッドで休もう' };
         if (step?.eventId === 'story.jh.club' && s.schoolOnboarding) return { title: stageTitle, detail: '学校で担任の先生と話し、部活動を選ぼう' };
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう` : '自由に過ごそう（そのうち連絡が来る）';
         const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
-        return { title: stageTitle, detail: hint || detail };
+        return { title: stageTitle, detail: hint || this.highSchoolInteractionTarget?.hint || detail };
       }
       case 'milestone': return { title: stageTitle, detail: this.milestoneDetail };
       case 'finished': return { title: 'おしまい', detail: '町を自由に歩ける' };
@@ -244,12 +292,40 @@ export class StoryDirector implements MapEventSink {
   }
 
   onMapEvent(e: MapEvent): { speaker?: string; lines: string[] } | void {
+    const phase = this.state.phase;
+    const response = this.handleMapEvent(e);
+    if (e.type !== 'interact' || !this.host?.exchangeFriendContact) return response;
+    const haru = e.eventKey === 'park.friend' && (phase === 'errands' ||
+      (phase === 'stage' && this.stage.id === 'junior-high'));
+    const aoi = phase === 'stage' && (
+      (this.stage.id === 'junior-high' && this.state.stepsDone.includes('story.jh.entrance') &&
+        (e.eventKey === 'school.classmate' || e.eventKey === 'story.jh.gift.aoi')) ||
+      (this.stage.id === 'high-school' && e.eventKey === 'school.high.friend' && response?.speaker === 'アオイ'));
+    if (haru && this.host.exchangeFriendContact('haru')) {
+      return { speaker: 'ハル', lines: [...(response?.lines ?? ['やあ、久しぶり！']),
+        'スマホをもらったんだ！ 連絡先交換しようよ。', 'これからはトークで待ち合わせの相談ができるね。'] };
+    }
+    if (aoi && this.host.exchangeFriendContact('aoi')) {
+      return { speaker: 'アオイ', lines: [...(response?.lines ?? ['同じクラスだね。私はアオイ。']),
+        'よかったら連絡先を交換しよう。', 'あとでトークでも話そうね。'] };
+    }
+    return response;
+  }
+
+  private handleMapEvent(e: MapEvent): { speaker?: string; lines: string[] } | void {
     const s = this.state;
     if (e.type === 'portal-blocked' && e.portalId === STORY_HOME_EXIT_PORTAL && s.phase === 'meet-mother') {
       return { speaker: STORY_MOTHER_NAME, lines: ['ちょっと待って！ 出かける前に、こっちに来て。'] };
     }
     if (e.type === 'portal-blocked' && e.portalId === 'neighbor-home-enter') {
       return { speaker: STORY_SELF_NAME, lines: ['まだこの部屋には住んでいない。'] };
+    }
+    if (e.type === 'portal-blocked' && e.portalId === 'school-enter' && s.phase === 'errands') {
+      const route = STORY_ERRANDS.find(item => item.id === 'school')!;
+      if (!s.errandsDone.includes(route.id)) {
+        this.completeErrand(route);
+        return { speaker: route.speaker, lines: [...route.lines] };
+      }
     }
     if (e.type === 'portal-blocked') {
       const line = this.placeClosedLine(e.portalId);
@@ -271,6 +347,12 @@ export class StoryDirector implements MapEventSink {
     if (e.eventKey === 'school.class-list' && this.needsClassCheck) {
       s.classConfirmed = true;
       return { speaker: STORY_SELF_NAME, lines: ['クラス案内に自分の名前があった！', '1年1組。1階の左側の教室に向かおう。'] };
+    }
+    if (e.eventKey === STORY_BED_KEY && e.areaId === STORY_BEDROOM.areaId && this.awaitingClubDay) {
+      s.clubDayReady = true;
+      this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '入学式から1週間後', detail: '授業が始まり、部活動の見学期間も過ごした' } },
+        { speaker: STORY_SELF_NAME, lines: ['今日は部活の入部届を出す日だ。学校へ行って先生に話そう。'] });
+      return { speaker: STORY_SELF_NAME, lines: ['入学式の一日が終わった。今日はゆっくり休もう。'] };
     }
     if (e.eventKey === 'school.teacher' && this.currentStep?.eventId === 'story.jh.club' && s.schoolOnboarding && s.clubDayReady && !this.lifeEvents.pending) {
       const begun = this.lifeEvents.begin('story.jh.club', { areaId: e.areaId });
@@ -333,7 +415,7 @@ export class StoryDirector implements MapEventSink {
       ];
       const lines = [
         ...greeting,
-        ...STORY_ERRANDS.map(e => e.id === 'park' ? `そういえば、ハルも公園にいるかもしれないね。（${e.place}）` : e.id === 'station' ? `これから電車で出かけることも増えるし、${e.place}のもいいね。` : `${e.place}、お願いできる？`),
+        ...STORY_ERRANDS.map(e => e.id === 'school' ? '入学前に通学路を確認するのもいいね。学校の正門まで歩いてみよう。' : e.id === 'park' ? `そういえば、ハルも公園にいるかもしれないね。（${e.place}）` : e.id === 'station' ? `これから電車で出かけることも増えるし、${e.place}のもいいね。` : `${e.place}、お願いできる？`),
         `買い物のお金も渡しておくね。（${STORY_ERRAND_ALLOWANCE_YEN}円もらった）`,
         '気をつけていってらっしゃい。終わったら帰ってきてね。',
       ];
@@ -520,7 +602,7 @@ export class StoryDirector implements MapEventSink {
   }
 
   observeExperiencePhone(signal: ExperienceSignal): void {
-    if (!this.experiences || signal.type === 'interact' || signal.type === 'chat') return;
+    if (!this.experiences || signal.type === 'interact' || (signal.type === 'chat' && this.currentStep?.eventId !== 'story.jh.first-account')) return;
     const entry = findExperienceScene(STORY_EXPERIENCES.scenes, this.experiencePosition, this.lifeEvents.state, signal);
     if (entry && (entry.mode === 'required' || this.phoneScene?.mode !== 'required')) this.phoneScene = entry;
   }
@@ -585,6 +667,18 @@ export class StoryDirector implements MapEventSink {
       else next.after?.();
       return;
     }
+    // The gate is the gap in the perimeter fence, not the classroom portal.
+    // Reaching it on foot fulfils the route check without entering the grounds.
+    const position = host.playerPosition?.();
+    if (this.state.phase === 'errands' && !this.state.errandsDone.includes('school') &&
+        position?.areaId === 'town-main' &&
+        Math.abs(Math.floor(position.x / TILE) - LANDMARKS.schoolGate.x) <= 1 &&
+        Math.floor((position.y - 4) / TILE) === LANDMARKS.schoolGate.y) {
+      const route = STORY_ERRANDS.find(item => item.id === 'school')!;
+      this.queue.push({ speaker: route.speaker, lines: [...route.lines] });
+      this.completeErrand(route);
+      return;
+    }
     const bought = this.boughtErrand();
     if (bought?.buy) {
       this.queue.push({ speaker: STORY_SELF_NAME, lines: bought.buy.done });
@@ -616,16 +710,8 @@ export class StoryDirector implements MapEventSink {
       if (scene) return;
     }
     if (this.needsClassCheck) return;
-    if (s.schoolOnboarding && step.eventId === 'story.jh.club') {
-      if (!s.clubDayReady && !this.clubDayQueued) {
-        this.clubDayQueued = true;
-        this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '入学式から1週間後', detail: '部活動の見学期間が終わった' }, after: () => {
-          s.clubDayReady = true; this.host?.warp(STORY_BEDROOM);
-          this.queue.push({ speaker: STORY_SELF_NAME, lines: ['今日は部活の入部届を出す日だ。学校へ行って先生に話そう。'] });
-        } });
-      }
-      return;
-    }
+    // The first school day ends only when the player returns home and rests.
+    if (s.schoolOnboarding && step.eventId === 'story.jh.club') return;
     if (step.notice && !this.delivered.has(step.eventId)) {
       this.delivered.add(step.eventId);
       host.deliverMail(`story.${step.eventId}`, step.notice);
@@ -640,9 +726,17 @@ export class StoryDirector implements MapEventSink {
 }
 
 function experienceHint(id: string): string | undefined {
-  if (id === 'story.jh.admissions.application') return '受信トレイの入試案内を読み、ウェブで高校のコースを確かめよう。';
+  if (id === 'story.jh.gift.prepare') return '教室でクラスメイトに話しかけよう。今日は自分の予定を選んでも大丈夫。';
+  if (id === 'story.jh.gift') return '贈り物を買うなら本屋へ。教室でアオイに声をかければ、言葉だけでもお祝いできる。';
+  if (id === 'story.jh.first-account') return 'スマホのトークでハルからの誘いを確認しよう。';
+  if (id === 'story.jh.admissions.application') return '中学校の担任と進路相談。学校Webで比較し、教卓の対策プリントなどで準備できる。';
+  if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
+  if (id === 'story.jh.admissions.reception') return '隣町高校の教室で受付の先生に受験票を見せよう。';
+  if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '高校の教室の後ろ、左から2列目の空席のマークを調べよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
+  if (id === 'story.work.welcome') return '隣町の喫茶店で待っている同期に話しかけよう。';
+  if (id === 'story.work.first-day') return '会社に出勤し、オフィスの奥にいる先輩に話しかけよう。';
   if (id === 'story.work.usb') return '会社の会議室で見つけたものを調べよう。';
   if (id === 'story.work.invoice') return '会社で後輩に話を聞き、スマホで請求書と台帳を確かめよう。';
   if (id === 'story.work.account-frozen' || id === 'story.work.invoice-aftermath' || id === 'story.later.refund-aftermath')

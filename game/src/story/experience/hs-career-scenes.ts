@@ -26,7 +26,7 @@ export const HS_STUDY: ExperienceScene = {
     id: HS_STUDY_ID, title: '放課後の進路準備', category: 'daily',
     trigger: { eventKey: HS_STUDY_ID }, speaker: 'アオイ',
     intro: ['それぞれ次にやりたいことを考える時期か。私、面接で何を話すか一緒に考えてくれるとうれしいな。'],
-    prompt: '今日はどう準備する？',
+    prompt: '今日はどう準備する？', showWallet: true,
     choices: [
       { id: 'use-book', label: '参考書を開いて練習問題を解く', result: ['苦手だった問題にしるしを付けて解き直した。アオイが別の解き方を見せてくれた。'],
         effects: [{ kind: 'ability', ability: 'study', gain: 'medium', reason: '購入した参考書で復習した' },
@@ -40,6 +40,8 @@ export const HS_STUDY: ExperienceScene = {
             memory: { id: 'hs.study.with-aoi', label: '高校の放課後、勉強や面接の話をした' } },
           { kind: 'flag', flag: HS_PREPARATION.group }], score: { growth: 1, ties: 1 },
         memory: '受験勉強は友達と教え合って乗り切った。' },
+      { id: 'prepare-book', label: '本屋で参考書を探してから戻る', defer: true,
+        result: ['隣町の本屋にあるよ。無理に買わなくても、進路相談はできるからね。'] },
       { id: 'ready', label: '今できているところから進路を考える', result: ['まだ空欄もある。今の考えを持って、担任と次の春の話をすることにした。'] },
     ],
   },

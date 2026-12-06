@@ -55,6 +55,13 @@ export function viewSize(cssW: number, cssH: number, pixelRatio = 1): ViewSize {
   return { w, h, scale };
 }
 
+/** C案の縦画面は幅を基準に論理画面を作り、長い画面でも黒帯を作らない。 */
+export function portraitOpeningView(cssW: number, cssH: number): ViewSize | undefined {
+  if (cssW <= 0 || cssH <= 0 || cssW / cssH > 0.85) return;
+  const w = 288, scale = cssW / w;
+  return { w, h: Math.ceil(cssH / scale), scale };
+}
+
 export interface LetterSlot { ch: string; line: 0 | 1; x: number; y: number; size: number }
 export const TOP_SIZE = 44, BOTTOM_SIZE = 26;
 /** 2 行のロゴの文字位置（各文字の中心。ロゴ全体の中心が原点）。安全幅 240 に収まる。 */

@@ -15,6 +15,8 @@ import { LATER_REGISTRATION } from './later-registration';
 import { LATER_FATHER_EXPERIENCE, LATER_FATHER_LEGACY_INSERTIONS } from './later-father';
 import { parkProjectRegistration } from './jh-park-project';
 import type { ExperienceRegistration } from './registry';
+import { JH_ACCOUNT_REGISTRATION } from './jh-account';
+import { JH_CLUB_REGISTRATION } from './jh-club';
 
 const OLD_CAREER = 'story.jh.career';
 const OLD_EXAM = 'story.jh.exam';
@@ -28,7 +30,7 @@ function replaceSteps(base: readonly StoryStep[], registration: ExperienceRegist
 
 export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: StoryPlace; bookstore: StoryPlace }, legacyStages: readonly StoryStage[]) {
   const junior = jhAdmissionsRegistration(places);
-  const gift = juniorHighGiftRegistration(places.bookstore);
+  const gift = juniorHighGiftRegistration(places.juniorHigh);
   const seniorSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
   const stages = legacyStages.map(stage => {
     switch (stage.id) {
@@ -56,7 +58,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     }
   });
   const registrations: readonly ExperienceRegistration[] = [
-    junior, gift, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
+    junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
     LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, parkProjectRegistration(stages),
   ];
   const layout: StorySaveLayout = { stages, legacyStages, insertions: [
@@ -86,6 +88,7 @@ const univRecovery = new Set<string>([UNIV_CAREER.review, UNIV_CAREER.retry, UNI
 export function experienceStepApplies(id: string, story: StorySave, life: LifeState,
   meetsConditions: (eventId: string) => boolean): boolean {
   const legacyAdmissions = story.stepsDone.includes(OLD_CAREER) || story.stepsDone.includes(OLD_EXAM) || OLD_CAREER in story.choices;
+  if (id === JH_GIFT_ID && ['chat', 'skip'].includes(story.choices[JH_GIFT_PREPARE_ID])) return false;
   if (id === OLD_EXAM) return legacyAdmissions;
   if (id.startsWith('story.jh.admissions.')) return !legacyAdmissions && meetsConditions(id);
   if (id.startsWith('story.hs.arrival.')) return meetsConditions(id);

@@ -6,9 +6,9 @@ export const MAIN_STATION_LAYOUT = {
   townHeight: 96,
   trackY: 82,
   trackRows: 2,
-  building: { x: 12, y: 84, w: 33, h: 5 },
-  entrance: { x: 28, y: 88 },
-  front: { x: 28, y: 89 },
+  building: { x: 62, y: 84, w: 12, h: 5 },
+  entrance: { x: 68, y: 88 },
+  front: { x: 68, y: 89 },
 } as const;
 
 /**

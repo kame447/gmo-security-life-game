@@ -101,7 +101,7 @@ try {
     await page.evaluate(() => { window.__slg.game.player = { areaId: 'town-main', x: 30 * 16 + 8, y: 30 * 16 + 15, facing: 'down' }; });
     await page.waitForFunction(() => document.querySelector('#minimap-button canvas')?.dataset.goalPending?.split(' ').length === 4);
     await shot(page, '05a-minimap-errands');
-    for (const key of ['school.teacher', 'park.friend', 'station.staff']) {
+    for (const key of ['school.route', 'park.friend', 'station.staff']) {
       await face(page, key);
       await page.keyboard.press('KeyZ');
       await readAll(page);
@@ -135,6 +135,9 @@ try {
     assert.equal(await page.evaluate(() => window.__slg.game.phone.chatThreads.some(t => t.id === 'mother')), false);
     await readAll(page);
     await page.locator('#btn-phone').click();
+    // First acquisition offers PIN setup. This scenario chooses to defer it and continues the original purchase flow.
+    await page.locator('[data-phone-pin="setup"]').waitFor();
+    await page.locator('[data-pin-later]').click();
     await page.locator('[data-app="web"]').click();
     await page.locator('.phone-web-input').fill('自転車');
     await page.locator('.phone-web-input').press('Enter');
@@ -168,7 +171,7 @@ try {
     await page.waitForSelector('#dialog-log:not([hidden])');
     const text = await page.locator('#dialog-log').textContent();
     assert.match(text, /入学の準備/);
-    assert.match(text, /学校で先生にプリントを渡す/);
+    assert.match(text, /通学路を確認する/);
     assert.match(text, /▶ CYCLE SELECTで自転車を注文/);
     assert.match(text, /所在地や連絡先、支払い方法/);
     assert.match(text, /未配送や連絡不能/);

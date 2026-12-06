@@ -30,6 +30,8 @@ export interface ChatSave { v: 1; contacts: Contact[]; threads: ChatThreadSave[]
 export interface ChatReply { text: string; delayMs: number }
 export interface ChatThreadContent {
   id: string;
+  /** False keeps a reply template dormant until contact exchange. */
+  initiallyPresent?: boolean;
   contactId: string;
   initialMessages: ChatMessage[];
   /** Ordered fixed replies, one consumed per send. No text generation or matching. */

@@ -3,7 +3,7 @@ import { WORK_PARTNER_INVITATION } from '../../data/work-partner';
 import type { StoryEventDef } from '../score';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
 import { WORK_BANK_FRAUD, WORK_ENCOUNTER_SENIOR, WORK_FIRST_DAY, WORK_JOB_FATHER, WORK_JOB_OFFER, WORK_MISTAKE, WORK_USB,
-  WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_PICKUP, WORK_USB_SUPPORT } from './work-followups';
+  WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_PICKUP, WORK_USB_SUPPORT, WORK_WELCOME, WORK_WELCOME_ACTOR } from './work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING } from './work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS } from './work-partner';
 
@@ -14,6 +14,19 @@ const partner = at(WORK_PARTNER.event.id);
 const invoice = at(WORK_INVOICE.event.id);
 const usb = at(WORK_USB.id);
 const job = at(WORK_JOB_OFFER.event.id);
+
+const accountSale = {
+  id: 'story.work.account-sale', title: '給与口座の手続き', category: 'security', speaker: '自分',
+  trigger: { eventKey: 'story.work.account-sale' },
+  intro: ['人事担当と同じ名前のアカウントから、給与口座についてのメッセージが届いた。', '次の給与日が近い。会社の案内と見比べて、必要な手続きを考えよう。'],
+  prompt: '給与口座の案内を確認する',
+  choices: [
+    { id: 'check', label: '社内の連絡先から問い合わせる', result: ['社内の連絡先から人事に回収手順を問い合わせると、変更も回収も案内していないと言われた。', '差出人の名前が一致していても、口座を使える物を相手に渡す理由にはならなかった。'],
+      score: { judgment: 'safe' }, memory: 'SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。' },
+    { id: 'send', label: '案内された回収先へ発送する', result: ['案内の回収対象に書かれた通帳とキャッシュカードを、指定先へ発送した。'],
+      score: { judgment: 'risky', damage: true }, memory: 'SNSで届いた給与口座の変更案内を受け、指定の回収先に通帳とキャッシュカードを発送した。' },
+  ],
+} satisfies StoryEventDef;
 
 const accountFrozen = {
   id: 'story.work.account-frozen', title: '口座の取引を確かめる', category: 'security', speaker: '警察',
@@ -68,14 +81,12 @@ const invoiceAftermathMail = {
 
 export const WORK_REGISTRATION = {
   events: [
-    WORK_FIRST_DAY, WORK_MISTAKE.event, WORK_USB_PICKUP.event, WORK_USB, WORK_BANK_FRAUD, WORK_JOB_FATHER.event, WORK_JOB_OFFER.event,
+    WORK_FIRST_DAY, accountSale, WORK_WELCOME.event, WORK_MISTAKE.event, WORK_USB_PICKUP.event, WORK_USB, WORK_BANK_FRAUD, WORK_JOB_FATHER.event, WORK_JOB_OFFER.event,
     WORK_PARTNER_GREETING.event, WORK_PARTNER_PLANS.event, WORK_PARTNER.event,
     WORK_INVOICE_BRIEFING.event, WORK_INVOICE.event, accountFrozen, invoiceAftermath,
   ],
   steps: [
-    { eventId: WORK_FIRST_DAY.id, trigger: { kind: 'place', place: office },
-      notice: { from: '総務部', fromAddress: 'soumu@company.example', subject: '配属初日のご案内',
-        body: '配属初日は隣町のオフィスにお越しください。先輩が仕事の流れをご案内します。' } },
+    { eventId: WORK_FIRST_DAY.id, trigger: { kind: 'place', place: office } },
     { eventId: WORK_INVOICE.event.id, trigger: { kind: 'place', place: office } },
     { eventId: WORK_JOB_OFFER.event.id, trigger: { kind: 'place', place: cafe } },
     { eventId: accountFrozen.id, trigger: { kind: 'anywhere', afterSeconds: 0 },
@@ -84,10 +95,13 @@ export const WORK_REGISTRATION = {
       when: { eventId: WORK_INVOICE.event.id, choiceIds: ['pay'] } },
   ],
   scenes: [
+    { scene: { event: WORK_FIRST_DAY, trigger: { type: 'interact', areaIds: office.areaIds, eventKey: 'office.mentor' } },
+      mode: 'required', at: at(WORK_FIRST_DAY.id) },
+    { scene: WORK_WELCOME, mode: 'required', at: at(WORK_WELCOME.event.id) },
     { scene: WORK_MISTAKE, mode: 'required', at: at(WORK_MISTAKE.event.id) },
     { scene: WORK_USB_PICKUP, mode: 'preparation', at: usb },
-    ...[WORK_USB_PC, WORK_USB_SUPPORT].map(actor => ({
-      scene: { event: WORK_USB, trigger: { type: 'interact' as const, areaIds: office.areaIds, eventKey: actor.eventKey } },
+    ...([[WORK_USB_SUPPORT, ['report', 'back']], [WORK_USB_PC, ['plug', 'back']]] as const).map(([actor, choiceIds]) => ({
+      scene: { event: WORK_USB, choiceIds, trigger: { type: 'interact' as const, areaIds: office.areaIds, eventKey: actor.eventKey } },
       mode: 'required' as const, at: usb,
     })),
     { scene: WORK_JOB_FATHER, mode: 'preparation', at: job },
@@ -101,8 +115,15 @@ export const WORK_REGISTRATION = {
     { scene: { event: invoiceAftermath, trigger: { type: 'mail', target: invoiceAftermathMail.id } }, mode: 'required', at: invoiceAftermathMail.at },
   ],
   webPages: WORK_INVOICE_WEB_PAGES,
-  mail: [...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
+  mail: [{ id: 'story.story.work.first-day', from: '総務部', fromAddress: 'soumu@company.example',
+    subject: '配属初日のご案内', body: '配属初日は隣町のオフィスへお越しください。入ったら奥の先輩に声をかけてください。',
+    at: at(WORK_FIRST_DAY.id) }, {
+      id: 'work-welcome-invitation', from: '同期', fromAddress: 'colleague@company.example',
+      subject: '歓迎会のお知らせ', body: '仕事が終わったら隣町の喫茶店で歓迎会をしよう。店の奥で待っているね。',
+      at: at(WORK_WELCOME.event.id),
+    }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
   placements: [
+    { at: at(WORK_WELCOME.event.id), areaId: cafe.areaIds[0], interaction: WORK_WELCOME_ACTOR },
     { at: partner, areaId: cafe.areaIds[0], interaction: WORK_PARTNER_ACTOR },
     { at: invoice, areaId: office.areaIds[0], interaction: WORK_INVOICE_ACTOR },
     { at: job, areaId: cafe.areaIds[0], interaction: WORK_ENCOUNTER_SENIOR },

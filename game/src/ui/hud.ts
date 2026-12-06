@@ -2,6 +2,7 @@
 import { pxToTile } from '../core/coords';
 import type { Game } from '../session/game';
 import { districtAt } from '../world';
+import { interactionDisplayName } from '../world/named-friends';
 import { $ } from './dom';
 
 const TOAST_MS = 2400;
@@ -20,6 +21,8 @@ export class Hud {
   constructor(private readonly game: Game, onDialogClick: () => void) {
     this.dialog.setAttribute('role', 'button');
     this.dialog.setAttribute('aria-label', 'はなしをすすめる');
+    $<HTMLElement>('.next', this.dialog).innerHTML =
+      '<span class="choice-key-help">▼ Z / Space</span><span class="choice-touch-help">タップして進む ▼</span>';
     const dialogPointers = new Set<number>();
     const insideDialog = (x: number, y: number) => {
       const rect = this.dialog.getBoundingClientRect();
@@ -63,7 +66,7 @@ export class Hud {
     const target = game.facingInteraction();
     this.hint.hidden = !!game.dialog;
     const idle = game.riding ? RIDING_HINT : game.area.def.kind === 'outdoor' && game.canRide ? `${IDLE_HINT}　B：じてんしゃ` : IDLE_HINT;
-    this.hint.textContent = target ? `${target.name}　Z / Space / Enter：しらべる・はなす` : idle;
+    this.hint.textContent = target ? `${interactionDisplayName(target)}　Z / Space / Enter：しらべる・はなす` : idle;
     if (now >= this.toastUntil) this.toast.hidden = true;
   }
 }

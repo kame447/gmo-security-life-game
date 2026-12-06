@@ -1,0 +1,300 @@
+export const STORE_APP_IDS = ['picdays', 'class-puzzle'] as const;
+export type StoreAppId = typeof STORE_APP_IDS[number];
+export const isStoreApp = (id: unknown): id is StoreAppId => STORE_APP_IDS.some(app => app === id);
+
+export const SOCIAL_TOPICS = [
+  { id: 'park', title: '公園', caption: '公園でひと休み。' },
+  { id: 'town', title: '街並み', caption: '街を歩いてきたよ！' },
+  { id: 'study', title: '勉強', caption: '今日の勉強、ひと区切り。' },
+  { id: 'food', title: 'ごはん', caption: '今日のお昼ごはん。' },
+  { id: 'cafe', title: 'カフェ', caption: 'お気に入りのカフェで休憩。' },
+  { id: 'sky', title: '空', caption: 'きれいな空だった。' },
+  { id: 'train', title: '電車', caption: '電車でお出かけ。' },
+  { id: 'sports', title: '運動', caption: '体を動かしてきた！' },
+  { id: 'pet', title: 'ペット', caption: '今日も元気。' },
+  { id: 'books', title: '本', caption: 'ゆっくり読書。' },
+  { id: 'sea', title: '海', caption: '海を見に行った。' },
+  { id: 'flowers', title: '花', caption: '道ばたの花を見つけた。' },
+] as const;
+export type TopicId = typeof SOCIAL_TOPICS[number]['id'];
+export type Audience = 'public' | 'friends' | 'private';
+const isTopic = (id: unknown): id is TopicId => SOCIAL_TOPICS.some(topic => topic.id === id);
+export const isAudience = (value: unknown): value is Audience => value === 'public' || value === 'friends' || value === 'private';
+export interface FeedPost { id: string; authorId?: string; author: string; avatar: string; topic: TopicId; caption: string; likes: number; seed: number; time: string }
+const authors = ['そらの日記','まち歩き日記','ことり','放課後ノート','ミナ','ひなた','さくら写真部','たくみ','ゆうの散歩','まどか','おやつ時間','青空便り','りく','なつき','小さな旅','アキ','もも','晴れの日'] as const;
+const captions: Record<TopicId, readonly string[]> = {
+  park: ['ベンチでぼーっとしていたら日が暮れた','散歩の途中でいつもの公園へ','ブランコの音が懐かしい','木陰が気持ちよかった','公園で新しい道を見つけた','芝生でお昼を食べた'],
+  town: ['商店街で気になるお店を発見','帰り道を少し遠回り','今日の街角、好きな色','小さなお店の看板がかわいい','通りの向こうまで歩いた','休日の街はにぎやか'],
+  study: ['ノートを新しくした','問題集を少しだけ進めた','机を片付けたら集中できた','難しいところがやっと分かった','明日の準備が終わった','勉強の合間にひと休み'],
+  food: ['今日のお弁当はお気に入り','初めて作ったら意外とおいしい','お腹がすいてあっという間に完食','盛り付けを変えてみた','あたたかいうちにいただきます','家でゆっくりごはん'],
+  cafe: ['窓際の席が空いていた','気になっていた飲み物を注文','香りに癒やされた','ケーキを一切れだけ','読書しながら休憩','また来たいお店を見つけた'],
+  sky: ['雲の形が面白かった','夕焼けがきれいで立ち止まった','空を見上げると気分が変わる','雲の間から光が差した','今日の空の色を残しておく','風が気持ちいい'],
+  train: ['窓から見える景色が好き','いつもと違う駅までお出かけ','ホームで電車を待つ時間','帰りの電車で一息','乗り換えがうまくいった','次はどこへ行こうかな'],
+  sports: ['久しぶりに走ったら気分爽快','少しずつ上達してきた','みんなで体を動かすのは楽しい','練習の後の水がおいしい','今日は無理せず軽めに','新しいシューズで運動'],
+  pet: ['ひなたで眠っていた','散歩が待ちきれないみたい','おもちゃを持ってきた','今日もよく食べてよく寝る','いつもの場所でくつろいでいる','かわいい表情が撮れた'],
+  books: ['本屋で偶然見つけた一冊','続きが気になって夜まで読んだ','しおりを新しくした','静かな時間を過ごせた','また読み返したい話','図書館で借りてきた'],
+  sea: ['波の音を聞いていた','水平線がきれいに見えた','砂浜をゆっくり歩いた','海風が気持ちよかった','貝殻を見つけた','帰りたくなくなる景色'],
+  flowers: ['小さな花が咲いていた','色の組み合わせが好き','季節が変わってきたね','花壇が満開だった','散歩中に一枚','つぼみもたくさん見つけた'],
+};
+const contexts = ['朝のひとこま。','放課後の記録。','休日の思い出。','夕方のひとこま。','今日の写真。'];
+const generated: FeedPost[] = [];
+for (let round = 0; round < 30; round++) for (let index = 0; index < SOCIAL_TOPICS.length; index++) {
+  const topic = SOCIAL_TOPICS[(index * 5 + round) % SOCIAL_TOPICS.length];
+  const seed = round * SOCIAL_TOPICS.length + index + 1;
+  const author = authors[(round * 3 + index * 7) % authors.length];
+  generated.push({id: 'feed-' + seed, author, avatar: author[0], topic: topic.id,
+    caption: contexts[Math.floor(round / 6)] + captions[topic.id][round % 6] + '。',
+    likes: 2 + (seed * 37 % 147), seed, time: round < 4 ? (index + 1) + '時間前' : (round + 1) + '日前'});
+}
+export const FRIEND_ACCOUNTS = [
+  { id:'haru', contactId:'review-friend', name:'ハル', handle:'haru_days', bio:'公園とゲームが好き。気軽に遊ぼう！', avatar:'ハ', puzzleMemory:8 },
+  { id:'aoi', contactId:'school.junior-high.classmate', name:'アオイ', handle:'aoi_notes', bio:'本と写真が好き。日々の記録。', avatar:'ア', puzzleMemory:6 },
+] as const;
+export type FriendAccount = typeof FRIEND_ACCOUNTS[number];
+export const RANDOM_OPPONENTS = [
+  {id:'random-sora',name:'そら',handle:'sora_22',avatar:'そ',puzzleMemory:5},
+  {id:'random-riku',name:'りく',handle:'riku_play',avatar:'り',puzzleMemory:7},
+  {id:'random-mikan',name:'みかん',handle:'mikan88',avatar:'み',puzzleMemory:4},
+  {id:'random-nagi',name:'なぎ',handle:'nagi_cards',avatar:'な',puzzleMemory:8},
+] as const;
+export type PuzzleOpponent = FriendAccount | typeof RANDOM_OPPONENTS[number];
+export const FRIEND_POSTS: readonly FeedPost[] = [
+  {id:'haru-park',authorId:'haru',author:'ハル',avatar:'ハ',topic:'park',caption:'いつもの公園で遊んできた！',likes:8,seed:371,time:'1時間前'},
+  {id:'haru-sports',authorId:'haru',author:'ハル',avatar:'ハ',topic:'sports',caption:'今日は思い切り体を動かした。',likes:5,seed:372,time:'2日前'},
+  {id:'haru-town',authorId:'haru',author:'ハル',avatar:'ハ',topic:'town',caption:'帰り道に気になる店を見つけた。',likes:6,seed:373,time:'4日前'},
+  {id:'aoi-books',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'books',caption:'本屋で見つけた一冊。続きが楽しみ。',likes:9,seed:374,time:'2時間前'},
+  {id:'aoi-flowers',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'flowers',caption:'道ばたの花を撮ってみた。',likes:12,seed:375,time:'2日前'},
+  {id:'aoi-sky',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'sky',caption:'夕方の空が好き。',likes:7,seed:376,time:'5日前'},
+];
+export const FEED: readonly FeedPost[] = [
+  { id: 'town-park', author: '町の広報', avatar: '町', topic: 'park', caption: '公園の花壇がきれいに咲きました。散歩にどうぞ。', likes: 24, seed: 361, time: '1時間前' },
+  { id: 'town-walk', author: 'まち歩き日記', avatar: '歩', topic: 'town', caption: '商店街でお気に入りのお店を発見！', likes: 16, seed: 362, time: '2時間前' },
+  { id: 'study-club', author: '勉強ノート', avatar: '学', topic: 'study', caption: '少しずつ続けるのが目標。', likes: 8, seed: 363, time: '3時間前' },
+  ...generated,
+];
+export const STORY_FEED = [...new Map(generated.slice(0, 90).map(post => [post.author, post])).values()].slice(0, 18);
+type FeedId = string;
+const feedIds = new Set([...FEED,...FRIEND_POSTS].map(post => post.id));
+const isFeedId = (value: unknown): value is FeedId => typeof value === 'string' && feedIds.has(value);
+export interface SocialPrivacy { privateAccount: boolean; posts: Audience; stories: Audience }
+export const DEFAULT_PRIVACY: Readonly<SocialPrivacy> = Object.freeze({privateAccount:false,posts:'public',stories:'public'});
+export interface SocialStory { id: number; topic: TopicId; audience: Audience; at: number }
+export type PuzzleOutcome = 'win' | 'lose' | 'draw';
+export interface AppAccount { token: string }
+export const isAccountToken = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+export interface SocialPost { id: number; topic: TopicId; audience: Audience }
+export interface InstalledAppsSave {
+  v: 1;
+  installed: StoreAppId[];
+  likes: FeedId[];
+  following: FeedId[];
+  posts: SocialPost[];
+  puzzle: { completed: number; bestMoves: number | null };
+  privacy?: SocialPrivacy;
+  stories?: SocialStory[];
+  accounts?: Partial<Record<StoreAppId, AppAccount>>;
+  matches?: { win: number; lose: number; draw: number };
+}
+const empty = (): InstalledAppsSave => ({ v: 1, installed: [], likes: [], following: [], posts: [], puzzle: { completed: 0, bestMoves: null } });
+const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+const unique = <T>(value: unknown, isValid: (item: unknown) => item is T): T[] =>
+  Array.isArray(value) ? [...new Set(value.filter(isValid))] : [];
+const boundedInt = (value: unknown, min: number, max: number): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+
+export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined {
+  const value = record(raw);
+  if (value.v !== 1) return undefined;
+  const state = empty();
+  state.installed = unique(value.installed, isStoreApp);
+  if (state.installed.includes('picdays')) {
+    state.likes = unique(value.likes, isFeedId);
+    state.following = unique(value.following, isFeedId);
+    const ids = new Set<number>();
+    if (Array.isArray(value.posts)) for (const rawPost of value.posts.slice(0, 40)) {
+      const p = record(rawPost);
+      if (!boundedInt(p.id, 1, Number.MAX_SAFE_INTEGER - 1) || ids.has(p.id) || !isTopic(p.topic) || !isAudience(p.audience)) continue;
+      ids.add(p.id); state.posts.push({ id: p.id, topic: p.topic, audience: p.audience });
+    }
+  }
+  if (state.installed.includes('picdays')) {
+    const privacy = record(value.privacy);
+    if (typeof privacy.privateAccount === 'boolean' && isAudience(privacy.posts) && isAudience(privacy.stories))
+      state.privacy = {privateAccount:privacy.privateAccount,posts:privacy.posts,stories:privacy.stories};
+    const stories: SocialStory[] = [];
+    const storyIds = new Set<number>();
+    if (Array.isArray(value.stories)) for (const rawStory of value.stories.slice(0, 40)) {
+      const story = record(rawStory);
+      if (!boundedInt(story.id,1,Number.MAX_SAFE_INTEGER-1) || storyIds.has(story.id) || !isTopic(story.topic) ||
+          !isAudience(story.audience) || !boundedInt(story.at,0,Number.MAX_SAFE_INTEGER)) continue;
+      storyIds.add(story.id); stories.push({id:story.id,topic:story.topic,audience:story.audience,at:story.at});
+    }
+    if (stories.length) state.stories = stories;
+  }
+  const accounts = record(value.accounts);
+  for (const id of state.installed) {
+    const account = record(accounts[id]);
+    if (isAccountToken(account.token)) (state.accounts ??= {})[id] = {token:account.token};
+  }
+  if (state.installed.includes('class-puzzle')) {
+    const puzzle = record(value.puzzle);
+    if (boundedInt(puzzle.completed, 0, 1_000_000)) state.puzzle.completed = puzzle.completed;
+    if (state.puzzle.completed && boundedInt(puzzle.bestMoves, 6, 10_000)) state.puzzle.bestMoves = puzzle.bestMoves;
+    const matches = record(value.matches);
+    if (boundedInt(matches.win,0,1_000_000) && boundedInt(matches.lose,0,1_000_000) && boundedInt(matches.draw,0,1_000_000))
+      state.matches = {win:matches.win,lose:matches.lose,draw:matches.draw};
+  }
+  return state;
+}
+
+/** Game-local state; no real accounts, arbitrary personal information or passwords. */
+export class InstalledApps {
+  private state: InstalledAppsSave;
+  constructor(saved?: InstalledAppsSave) { this.state = parseInstalledApps(saved) ?? empty(); }
+  snapshot(): InstalledAppsSave { return structuredClone(this.state); }
+  save(): InstalledAppsSave | undefined { return this.state.installed.length ? this.snapshot() : undefined; }
+  has(id: StoreAppId): boolean { return this.state.installed.includes(id); }
+  install(id: unknown): boolean {
+    if (!isStoreApp(id) || this.has(id)) return false;
+    this.state.installed.push(id); return true;
+  }
+  toggleLike(id: unknown): boolean {
+    if (!this.has('picdays') || !isFeedId(id)) return false;
+    this.state.likes = this.state.likes.includes(id) ? this.state.likes.filter(like => like !== id) : [...this.state.likes, id];
+    return true;
+  }
+  toggleFollow(id: unknown): boolean {
+    if (!this.has('picdays') || !isFeedId(id)) return false;
+    this.state.following = this.state.following.includes(id) ? this.state.following.filter(follow => follow !== id) : [...this.state.following, id];
+    return true;
+  }
+  publish(topic: unknown, audience: unknown): boolean {
+    if (!this.has('picdays') || !isTopic(topic) || !isAudience(audience)) return false;
+    const id = Math.max(0, ...this.state.posts.map(post => post.id)) + 1;
+    if (id >= Number.MAX_SAFE_INTEGER) return false;
+    this.state.posts = [{ id, topic, audience }, ...this.state.posts].slice(0, 40);
+    return true;
+  }
+  changeAudience(id: number, audience: unknown): boolean {
+    if (!this.has('picdays') || !isAudience(audience)) return false;
+    const post = this.state.posts.find(p => p.id === id);
+    if (!post || post.audience === audience) return false;
+    post.audience = audience; return true;
+  }
+  deletePost(id: number): boolean {
+    if (!this.has('picdays') || !this.state.posts.some(p => p.id === id)) return false;
+    this.state.posts = this.state.posts.filter(p => p.id !== id); return true;
+  }
+  get privacy(): SocialPrivacy { return {...DEFAULT_PRIVACY, ...this.state.privacy}; }
+  setPrivacy(privacy: SocialPrivacy): boolean {
+    if (!this.has('picdays') || typeof privacy.privateAccount !== 'boolean' || !isAudience(privacy.posts) || !isAudience(privacy.stories)) return false;
+    this.state.privacy = {...privacy}; return true;
+  }
+  effectiveAudience(audience: Audience): Audience { return this.privacy.privateAccount && audience === 'public' ? 'friends' : audience; }
+  publishStory(topic: unknown, at: number): boolean {
+    if (!this.has('picdays') || !isTopic(topic) || !boundedInt(at,0,Number.MAX_SAFE_INTEGER)) return false;
+    const current = this.activeStories(at);
+    const id = Math.max(0,...current.map(story=>story.id)) + 1;
+    if (!boundedInt(id,1,Number.MAX_SAFE_INTEGER-1)) return false;
+    this.state.stories = [{id,topic,audience:this.privacy.stories,at},...current].slice(0,40); return true;
+  }
+  activeStories(at: number): SocialStory[] { return (this.state.stories ?? []).filter(story=>at >= story.at && at-story.at < 86_400_000).map(story=>({...story})); }
+  accountToken(id: StoreAppId): string | undefined { return this.state.accounts?.[id]?.token; }
+  setAccount(id: StoreAppId, token: string): boolean {
+    if (!this.has(id) || !isAccountToken(token)) return false;
+    (this.state.accounts ??= {})[id] = {token}; return true;
+  }
+  completePuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
+    if (!this.has('class-puzzle') || !boundedInt(moves, 6, 10_000)) return false;
+    const record = this.state.puzzle;
+    record.completed = Math.min(1_000_000, record.completed + 1);
+    record.bestMoves = record.bestMoves === null ? moves : Math.min(record.bestMoves, moves);
+    if (outcome === 'win' || outcome === 'lose' || outcome === 'draw') {
+      const matches = this.state.matches ??= {win:0,lose:0,draw:0};
+      matches[outcome] = Math.min(1_000_000,matches[outcome]+1);
+    }
+    return true;
+  }
+}
+
+/** Local matching game. A round counts once, and mismatched cards stay visible until the next turn. */
+export class PairPuzzle {
+  readonly tiles: readonly number[];
+  private first?: number;
+  private mismatch: number[] = [];
+  private matches = new Set<number>();
+  private turns = 0;
+  constructor(random: () => number = Math.random) {
+    const tiles = Array.from({ length: 12 }, (_, i) => i % 6);
+    for (let i = tiles.length - 1; i > 0; i--) {
+      const j = Math.max(0, Math.min(i, Math.floor(random() * (i + 1))));
+      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    }
+    this.tiles = Object.freeze(tiles);
+  }
+  get moves(): number { return this.turns; }
+  get pairs(): number { return this.matches.size / 2; }
+  get completed(): boolean { return this.matches.size === this.tiles.length; }
+  visible(i: number): boolean { return this.matches.has(i) || this.first === i || this.mismatch.includes(i); }
+  matched(i: number): boolean { return this.matches.has(i); }
+  flip(i: number): boolean {
+    if (!boundedInt(i, 0, this.tiles.length - 1) || this.completed || this.matches.has(i) || this.first === i) return false;
+    this.mismatch = [];
+    if (this.first === undefined) { this.first = i; return true; }
+    const first = this.first; this.first = undefined; this.turns++;
+    if (this.tiles[i] === this.tiles[first]) { this.matches.add(first); this.matches.add(i); }
+    else this.mismatch = [first, i];
+    return true;
+  }
+}
+
+
+export type PuzzleTurn = 'player' | 'npc';
+/** NPC remembers only cards that have actually been exposed, with bounded memory. */
+export class OpponentPuzzle {
+  readonly tiles: readonly number[];
+  private owners = new Map<number,PuzzleTurn>();
+  private memory = new Map<number,number>();
+  private first?: number;
+  private shown: number[] = [];
+  private current: PuzzleTurn = 'player';
+  private turns = 0;
+  constructor(private readonly random:()=>number = Math.random, private readonly memoryLimit=8) { this.tiles = new PairPuzzle(random).tiles; }
+  get turn(): PuzzleTurn { return this.current; }
+  get moves(): number { return this.turns; }
+  get completed(): boolean { return this.owners.size === 12; }
+  get playerScore(): number { return [...this.owners.values()].filter(owner=>owner==='player').length/2; }
+  get npcScore(): number { return [...this.owners.values()].filter(owner=>owner==='npc').length/2; }
+  get outcome(): PuzzleOutcome { return this.playerScore===this.npcScore?'draw':this.playerScore>this.npcScore?'win':'lose'; }
+  get firstCard(): number | undefined { return this.first; }
+  visible(i:number):boolean { return this.owners.has(i)||this.first===i||this.shown.includes(i); }
+  owner(i:number):PuzzleTurn|undefined { return this.owners.get(i); }
+  flip(i:number, actor:PuzzleTurn):boolean {
+    if (!boundedInt(i,0,11)||this.completed||actor!==this.current||this.owners.has(i)||this.first===i) return false;
+    this.shown = [];
+    const value = this.tiles[i];
+    this.memory.delete(i); this.memory.set(i,value);
+    if (this.memory.size>Math.max(2,Math.min(12,this.memoryLimit))) this.memory.delete(this.memory.keys().next().value!);
+    if (this.first===undefined) { this.first=i; return true; }
+    const first=this.first; this.first=undefined; this.turns++;
+    if (this.tiles[first]===value) { this.owners.set(first,actor); this.owners.set(i,actor); this.memory.delete(first); this.memory.delete(i); }
+    else {this.shown=[first,i]; this.current=actor==='player'?'npc':'player';}
+    return true;
+  }
+  chooseNpcCard():number|undefined {
+    if(this.current!=='npc'||this.completed)return;
+    const available=Array.from({length:12},(_,i)=>i).filter(i=>!this.owners.has(i)&&i!==this.first);
+    const pick=(values:number[])=>values[Math.min(values.length-1,Math.max(0,Math.floor(this.random()*values.length)))];
+    if(this.first!==undefined){
+      const value=this.memory.get(this.first);
+      const matching=available.filter(i=>this.memory.has(i)&&this.memory.get(i)===value);
+      if(matching.length)return pick(matching);
+    } else {
+      const known=available.filter(i=>this.memory.has(i));
+      const pairs=known.filter(i=>known.some(j=>j!==i&&this.memory.get(j)===this.memory.get(i)));
+      if(pairs.length)return pick(pairs);
+    }
+    const unknown=available.filter(i=>!this.memory.has(i));
+    return pick(unknown.length?unknown:available);
+  }
+}

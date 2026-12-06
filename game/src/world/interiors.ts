@@ -73,7 +73,7 @@ export function createHomeUpstairs(): AreaDef {
 export function createKonbini(): AreaDef {
   const a = room('shop-konbini-interior', 'コンビニ', 14, T.FLOOR_CLASS, 10);
   furnish(a, 'shop-floor', 1, 1, 12, 8, false, 'tile');
-  furnish(a, 'shop-rug', 5, 7, 4, 1, false, 'konbini');
+  furnish(a, 'shop-rug', 5, a.height - 2, 4, 1, false, 'konbini');
   furnish(a, 'konbini-cooler', 1, 1, 4, 1, true, 'drinks');
   furnish(a, 'konbini-cooler', 5, 1, 4, 1, true, 'chilled-food');
   furnish(a, 'konbini-magazine', 9, 1, 4, 1);

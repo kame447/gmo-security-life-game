@@ -1,6 +1,7 @@
 import type { MinimapGoals, MinimapTarget } from '../minimap/goals';
-import { STORY_ERRANDS, STORY_HOME_FACILITY, STORY_MOTHER_KEY } from './config';
+import { STORY_BED_KEY, STORY_ERRANDS, STORY_HOME_FACILITY, STORY_MOTHER_KEY } from './config';
 import type { StoryDirector } from './director';
+import { JH_ADMISSIONS } from './experience/jh-admissions';
 
 /** 進行側の施設IDを保ち、地図に表示する相手・場所の情報だけを補う。 */
 export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | undefined {
@@ -21,8 +22,29 @@ export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | 
     return { ...goals, targets: [{ id: STORY_HOME_FACILITY, eventKey: STORY_MOTHER_KEY }, ...errands] };
   }
   if (story.phase === 'milestone') return { ...goals, targets: [story.milestoneTarget] };
+  if (story.awaitingClubDay) return { ...goals, targets: [{ id: STORY_HOME_FACILITY, eventKey: STORY_BED_KEY }] };
   if (story.needsClassCheck) return { ...goals, targets: [{ id: 'school', eventKey: 'school.class-list' }] };
   const step = story.currentStep;
+  // During admissions the building alone is insufficient: point to the actual
+  // person or seat, including the route from another floor or town.
+  if (step?.trigger.kind === 'place' && step.trigger.place.facilityId && step.eventId.startsWith('story.jh.admissions.')) {
+    const eventKey = step.eventId === JH_ADMISSIONS.application || step.eventId === JH_ADMISSIONS.ticket
+      ? 'school.teacher'
+      : step.eventId === JH_ADMISSIONS.exam || step.eventId === JH_ADMISSIONS.retryExam
+        ? 'school.high.exam-seat' : 'school.high.teacher';
+    return { ...goals, targets: [{ id: step.trigger.place.facilityId, eventKey }] };
+  }
+
+  if (step?.trigger.kind === 'place' && step.trigger.place.facilityId && step.eventId.startsWith('story.hs.arrival.')) {
+    // The first-day classmate is a temporary actor, not the station itself.
+    const eventKey = step.eventId.endsWith('.meet') ? step.eventId : 'school.high.teacher';
+    return { ...goals, targets: [{ id: step.trigger.place.facilityId, eventKey }] };
+  }
+
+  const interaction = story.highSchoolInteractionTarget;
+  if (interaction && step?.trigger.kind === 'place' && step.trigger.place.facilityId) {
+    return { ...goals, targets: [{ id: step.trigger.place.facilityId, eventKey: interaction.eventKey }] };
+  }
   if (step?.trigger.kind === 'place' && step.trigger.place.facilityId) {
     return { ...goals, targets: [{ id: step.trigger.place.facilityId, areaIds: step.trigger.place.areaIds }] };
   }

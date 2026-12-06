@@ -34,6 +34,7 @@ let reviewChoices = {};
 let lastChoice;
 const sendReviewChat = ({ threadId, id, text }) => {
   if (threadId === 'aoi') game.phone.ensureChatThread('aoi', { id: 'aoi', name: 'アオイ', icon: 'friend' });
+  if (threadId === 'friend') game.phone.ensureChatThread('friend', { id: 'review-friend', name: 'ハル', icon: 'friend' });
   const contact = game.phone.chatThreads.find(thread => thread.id === threadId)?.contact;
   if (contact) game.phone.deliverChatMessage(threadId, { id, from: contact.id, text, atMs: Date.now() });
 };
@@ -246,6 +247,17 @@ try {
     const usbTarget = mobile ? 'story.work.usb-support' : 'story.work.usb-pc';
     await talk(office, usbTarget);
     await read();
+    await page.locator('#life-choice').waitFor({ state: 'visible' });
+    assert.deepEqual(await page.locator('#life-choice [data-choice-id]').evaluateAll(nodes => nodes.map(node => node.dataset.choiceId)), [mobile ? 'report' : 'plug', 'back']);
+    await screenshot(page, 'work-usb-target', name);
+    await choose('back');
+    await read();
+    await usbInBag(1);
+    await talk(office, mobile ? 'story.work.usb-pc' : 'story.work.usb-support');
+    await read();
+    await page.locator('#life-choice').waitFor({ state: 'visible' });
+    assert.deepEqual(await page.locator('#life-choice [data-choice-id]').evaluateAll(nodes => nodes.map(node => node.dataset.choiceId)), [mobile ? 'plug' : 'report', 'back']);
+    await screenshot(page, 'work-usb-target', name + '-other');
     await choose('back');
     await read();
     await usbInBag(1);

@@ -8,9 +8,9 @@ import { $ } from './dom';
 import './story.css';
 
 const ERRAND_ACTIONS: Readonly<Record<string, string>> = {
-  school: '先生にプリントを渡す',
+  school: '通学路を確認する',
   konbini: 'コンビニでノートを買う',
-  park: '公園の友達に会う',
+  park: '公園でハルに会う',
   station: '交通系ICカードを作る',
 };
 
@@ -58,13 +58,16 @@ export class StoryHud {
   update(): void {
     this.root.hidden = this.story.phase === 'errands' && this.story.errandsRevealed?.length === 0;
     const status = this.story.status();
-    const tasks = storyTasks(this.story);
-    const text = JSON.stringify([status, tasks]);
+    const preparation = this.story.admissionPreparationTasks;
+    const tasks = preparation.length ? preparation : storyTasks(this.story);
+    const text = JSON.stringify([status, tasks, Boolean(preparation.length)]);
     if (text !== this.text) {
       this.text = text;
       this.title.textContent = status.title;
       this.detail.textContent = status.detail;
-      this.detail.hidden = tasks.length > 0;
+      this.detail.hidden = tasks.length > 0 && !preparation.length;
+      if (preparation.length) this.detail.textContent = '担任と進路相談・以下は任意';
+      this.tasks.setAttribute('aria-label', preparation.length ? '入試の準備（任意）' : '今日の予定');
       this.tasks.hidden = tasks.length === 0;
       this.tasks.replaceChildren(...tasks.map(task => {
         const row = document.createElement('li');

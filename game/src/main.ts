@@ -23,7 +23,7 @@ import { Renderer } from './render/renderer';
 import { PHONE_INITIAL_OWNED } from './phone/config';
 import { PHONE_BUDGET_PROTOTYPE } from './phone/budget-config';
 import { Game } from './session/game';
-import { TRAIN_NETWORK } from './travel/network';
+import { TRAIN_NETWORK, TRAVEL_STATIONS } from './travel/network';
 import { TrainTravelPanel } from './travel/panel';
 import { AvatarPanel } from './ui/avatar-panel';
 import { HotbarPanel } from './ui/bag-hotbar/panel';
@@ -55,6 +55,9 @@ import { HS_REFERENCE_OFFER } from './story/experience/hs-career-scenes';
 import { deliverHighSchoolTripReply } from './story/experience/hs-photo';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
 import { renderParkChoiceContent } from './story/experience/jh-park-controls';
+import { renderAccountChoiceContent } from './story/experience/jh-account-controls';
+import { deliverJuniorHighAccountInvite } from './story/experience/jh-account';
+import { renderClubChoiceContent } from './story/experience/jh-club-controls';
 import { recordUnivWebVisit } from './story/experience/univ-registration';
 import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
@@ -227,7 +230,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose) || renderAccountChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }) : undefined;
@@ -248,7 +251,9 @@ story?.attach({
   say: (speaker, lines) => game.say(speaker, lines),
   warp: spawn => game.warp(spawn),
   areaId: () => game.player.areaId,
-  setPhoneOwned: owned => game.phone.setOwned(owned),
+  playerPosition: () => game.player,
+  setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
+  exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   changeMoney: delta => game.assets.changeMoney(delta).ok,
   addItem: id => game.assets.addItem(id, 1).ok,
   money: () => game.assets.moneyYen,
@@ -281,6 +286,7 @@ function syncStoryExperiences(): void {
   if (chatStep !== position.stepId) {
     chatStep = position.stepId;
     deliverHighSchoolChat(position, game.phone, Date.now());
+    deliverJuniorHighAccountInvite(position, game.phone, Date.now());
     for (const chat of [WORK_PARTNER_CHAT, LATER_REUNION_CHAT]) {
       if (experienceWindowOpen(chat.at, position, lifeState)) deliverStoryChat(chat);
     }
@@ -325,14 +331,21 @@ if (!review.temporary) {
 }
 
 const playfield = new PlayfieldViewport($<HTMLElement>('#stage'), $<HTMLElement>('.bag-quick-hud'),
-  (width, height, density) => renderer.resize(width, height, density));
-playfield.update(game.area.def.kind === 'indoor');
+  (width, height, density, tilesAcross, top) => {
+    canvas.style.top = `${top}px`;
+    renderer.resize(width, height, density, tilesAcross);
+  });
+// Train choreography calculates its entry/exit positions for the 26-tile camera.
+const railwayAreas = new Set(TRAVEL_STATIONS.flatMap(station => [station.boarding.areaId, station.arrival.areaId]));
+const updatePlayfield = () => playfield.update(game.area.def.kind === 'indoor', railwayAreas.has(game.area.def.id));
+updatePlayfield();
 
 const loop = startLoop({
-  beforeFrame: () => playfield.update(game.area.def.kind === 'indoor'),
+  beforeFrame: updatePlayfield,
   input: () => ui.movementInput(),
   update: (dt, input) => {
     syncStoryExperiences();
+    game.advanceAmbient(dt);
     if (!minimap.isOpen) game.update(dt, input);
     if (!localEventReview?.freezeProgress) story?.tick(dt, ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
   },
@@ -340,7 +353,7 @@ const loop = startLoop({
     const seconds = now / 1000;
     renderer.lifeStage = story?.stage.id;
     renderer.draw(game, seconds);
-    ambientTraffic.draw(game, seconds, renderer.stats);
+    ambientTraffic.draw(game, game.ambientLife, renderer.stats);
   },
   measuring: () => frames.recording,
   afterFrame: (now, frame, input) => {

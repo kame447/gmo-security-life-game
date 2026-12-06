@@ -47,8 +47,8 @@ export const STORY_ERRAND_ALLOWANCE_YEN = 200;
 
 /** お使いの行き先（仮）。順番は自由。 */
 export const STORY_ERRANDS: readonly StoryErrand[] = [
-  { id: 'school', place: '学校で先生にプリントを渡す', eventKey: 'school.teacher', facilityId: 'school', speaker: '先生',
-    lines: ['お母さんからのプリントね。届けてくれてありがとう。', '入学式の日には、玄関のクラス案内を見て教室へ来てね。'] },
+  { id: 'school', place: '通学路を確認する', eventKey: 'school.route', facilityId: 'school', speaker: '自分',
+    lines: ['ここが春から通う中学校だ。家からの道も確認できた。', '入学式の日は迷わず来られそうだ。'] },
   { id: 'konbini', place: 'コンビニでノートを買う', eventKey: 'shopping.konbini.clerk', facilityId: 'shop-konbini', speaker: '店員',
     buy: { itemId: 'notebook', catalogId: 'konbini', done: ['ノートを買えた。入学の準備が一つできた。'] },
     lines: ['いらっしゃいませ。', 'お金が足りないみたいだね。'] },
