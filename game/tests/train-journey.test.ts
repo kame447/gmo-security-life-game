@@ -7,6 +7,7 @@ import { TrainTravelSession } from '../src/travel/session';
 import { buildWorld, findPath, getStationFlow, LANDMARKS, STATION_ACCESS } from '../src/world';
 import { toRuntime } from '../src/world/runtime';
 import { createNeighborStation, createNeighborTown, NEIGHBOR_FACILITIES, NEIGHBOR_STATION_ACCESS } from '../src/world/towns/neighbor';
+import { NEIGHBOR_PLAN } from '../src/world/towns/neighbor-plan';
 import { giveStationTicket } from './station-ticket-test-helpers';
 
 const feetTile = (game: Game) => ({ x: pxToTile(game.player.x), y: pxToTile(game.player.y - 4) });
@@ -60,7 +61,7 @@ it('walks from home to the real station, takes both trains and walks back after 
   expect(feetTile(game)).toEqual({ x: neighborFlow.gate.outside.x, y: neighborFlow.gate.outside.y });
   walk(game, world.areas.get(NEIGHBOR_STATION_ACCESS.boarding.areaId)!.def.portals[0].from);
   expect(game.player.areaId).toBe('town-neighbor');
-  walk(game, { x: 43, y: 12 });
+  walk(game, NEIGHBOR_PLAN.landmarks.riverPark);
   const saved = game.serialize();
   game = new Game(world, { save: saved, sink });
   travel = new TrainTravelSession(game, TRAIN_NETWORK);

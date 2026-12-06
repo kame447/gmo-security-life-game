@@ -1,5 +1,6 @@
 import { DIR, type Facing } from '../core/coords.ts';
 import type { AreaDef, DistrictDef, FacilityDef, InteractionDef, ObjectDef, PortalDef, SpawnPoint, VariantDef } from '../core/types.ts';
+import { objectGroundFootprint } from '../core/object-geometry.ts';
 import { T, isSolidGround } from './tiles.ts';
 
 /** 年代差分を適用し、衝突・出入口・調査対象をタイル索引にした実行時のエリア。 */
@@ -96,7 +97,7 @@ export function toRuntime(def: AreaDef): AreaRuntime {
       }
     }
   };
-  for (const o of a.objects) if (o.solid) occupy(o, i => { a.solid[i] = 1; });
+  for (const o of a.objects) if (o.solid) occupy(objectGroundFootprint(o), i => { a.solid[i] = 1; });
   for (const o of a.interactions) occupy(o, i => { a.interactionAt.set(i, o); if (o.solid) a.solid[i] = 1; });
   // Carve active doors last. A disabled door retains its building/wall collision.
   for (const p of def.portals) occupy(p.from, i => { a.portalAt.set(i, p); a.solid[i] = 0; });
@@ -114,7 +115,7 @@ function isShopCounterTile(area: AreaRuntime, tx: number, ty: number): boolean {
   if (area.ground[index] !== T.VOID && isSolidGround(area.ground[index])) return false;
   let hasCounter = false;
   for (const object of area.objects) {
-    if (!object.solid || !coversTile(object, tx, ty)) continue;
+    if (!object.solid || !coversTile(objectGroundFootprint(object), tx, ty)) continue;
     if (object.kind !== 'counter' && !object.kind.endsWith('-counter')) return false;
     hasCounter = true;
   }

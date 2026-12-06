@@ -246,6 +246,31 @@ function touchSetup(minimap?: Minimap, travel?: () => ModalPanel) {
 }
 
 describe('bicycle touch acceleration', () => {
+  it('keeps hold-to-run in screen directions while outdoor movement uses the inverse ground projection', () => {
+    const { ui, game, right, at, controls } = touchSetup();
+    Object.assign(game, { area: { def: { kind: 'outdoor' } } });
+    right.fire('pointerdown', pointer());
+    const first = ui.movementInput();
+    expect(first.dir).toBe('up');
+    expect(first.vector?.x).toBeCloseTo(1 / Math.sqrt(2));
+    expect(first.vector?.y).toBeCloseTo(-1 / Math.sqrt(2));
+    expect(first.run).toBe(false);
+    // The projected world direction is up/right, but the hold uses the same rightward screen gesture.
+    at(700); expect(ui.movementInput().run).toBe(true);
+    right.fire('pointerup', pointer());
+    expect(ui.movementInput()).toEqual({ dir: null, run: false });
+    expect(controls.state()).toEqual({ dir: null, run: false });
+  });
+
+  it('re-evaluates the indoor/outdoor projection when the same key survives an area transition', () => {
+    const { ui, game, controls } = touchSetup();
+    Object.assign(game, { area: { def: { kind: 'outdoor' } } });
+    controls.press('ArrowUp', 'up');
+    expect(ui.movementInput().vector).toBeDefined();
+    Object.assign(game, { area: { def: { kind: 'indoor' } } });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: false });
+  });
+
   it('starts at 300 ms and restarts after all fingers leave', () => {
     const { ui, direction, bicycle, at } = touchSetup();
     bicycle.fire('pointerdown', pointer(10));

@@ -54,17 +54,19 @@ describe('map persistence evaluation CLI', () => {
       [...world.areas.values()].flatMap(area => area.def.objects).length);
     const second = run('inventory'); assert.equal(second.stdout, json.stdout);
     const table = run('inventory', '--markdown'); assert.equal(table.status, 0, table.stderr);
-    assert.match(table.stdout, /town-main \| 12\/0 \| 272\/0/);
+    const town = world.areas.get('town-main');
+    const facilities = [...world.facilities.values()].filter(facility => facility.areaId === 'town-main').length;
+    assert.ok(table.stdout.includes(`| town-main | ${facilities}/0 | ${town.def.objects.length}/0 |`));
   });
   it('reports raw reconstruction and strict-backend refusal as separate measurements', async () => {
     const result = run('roundtrip'); assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(result.stdout);
     assert.equal(report.measurementOnly, true); assert.equal(report.backendAccepted, false);
-    const source = evaluationDocument(await loadEvaluationWorld());
+    const world = await loadEvaluationWorld(), source = evaluationDocument(world);
     assert.ok(report.backendIssues.length > 0);
     assert.deepEqual(report.backendIssues, validateDocument(source));
     assert.equal(report.variantEqual, false);
-    assert.equal(report.areas.find(a => a.areaId === 'town-main').lostDistricts, 4);
+    assert.equal(report.areas.find(a => a.areaId === 'town-main').lostDistricts, world.areas.get('town-main').def.districts.length);
   });
   it('refuses actual source incompatibilities with exit 2 and no candidate', () => {
     const result = run('dry-run', requestPath, scopePath); assert.equal(result.status, 2, result.stderr);

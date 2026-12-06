@@ -1,4 +1,5 @@
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { startWorldDirection } from './lib/world-input.mjs';
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
@@ -30,7 +31,8 @@ export function inspectFrames(frames, areas, view) {
   };
   for (let i = 0; i < frames.length; i++) {
     const f = frames[i], p = frames[i - 1];
-    if (![f.camX, f.camY, view.viewW, view.viewH, view.zoom].every(Number.isInteger)) add('nonIntegerCamera', f);
+    const currentView = { viewW: f.viewW ?? view.viewW, viewH: f.viewH ?? view.viewH, zoom: f.zoom ?? view.zoom };
+    if (![f.camX, f.camY, currentView.viewW, currentView.viewH, currentView.zoom].every(Number.isInteger)) add('nonIntegerCamera', f);
     if ((f.chunksCached ?? 0) > 24) add('cacheLimit', f);
     if (!p || p.areaId !== f.areaId) { stopped = 0; continue; }
     const dx = f.px - p.px, dy = f.py - p.py;
@@ -55,22 +57,29 @@ export function inspectFrames(frames, areas, view) {
       if (stopped >= 2) add('heldInputStopped', { i, frame: f });
     } else if (!f.dir) stopped = 0;
     if (!area) { add('unknownArea', f); continue; }
-    for (const [coord, camera, delta, size, viewport, offset] of [
-      ['px', 'camX', dx, area.width * 16, view.viewW, 0],
-      ['py', 'camY', dy, area.height * 16, view.viewH, 8],
+    const isometric = f.projection === 'isometric';
+    if (isometric && ![f.projectedX, f.projectedY, p.projectedX, p.projectedY].every(Number.isFinite)) {
+      add('missingProjectionSample', f); continue;
+    }
+    const sameView = f.projection === p.projection && currentView.viewW === (p.viewW ?? view.viewW)
+      && currentView.viewH === (p.viewH ?? view.viewH) && currentView.zoom === (p.zoom ?? view.zoom);
+    for (const [coord, screen, camera, size, viewport, offset, min, anchor] of [
+      [isometric ? 'projectedX' : 'px', 'screenPx', 'camX', area.width * 16, f.cameraViewW ?? currentView.viewW, 0, 0, 0.5],
+      [isometric ? 'projectedY' : 'py', 'screenPy', 'camY', area.height * 16, f.cameraViewH ?? currentView.viewH, 8, -(area.northOverhang ?? 0), 0.58],
     ]) {
-      const max = size - viewport;
-      const following = max > 0 && f[camera] > 0 && f[camera] < max && p[camera] > 0 && p[camera] < max;
+      const max = size - viewport, delta = f[coord] - p[coord];
+      const following = sameView && (isometric || (max > min && f[camera] > min && f[camera] < max && p[camera] > min && p[camera] < max));
       if (following && Math.abs((f[camera] - p[camera]) - delta) > 1.000001) add('cameraDiscontinuity', { i, coord, before: p, after: f });
       if (following && f.dir === p.dir && f.run === p.run && f.dir && f.moving && p.moving) {
-        const previousPixel = Math.round(p[coord]) - p[camera];
-        const pixel = Math.round(f[coord]) - f[camera];
+        const previousPixel = p[screen] ?? Math.round(p[coord]) - p[camera];
+        const pixel = f[screen] ?? Math.round(f[coord]) - f[camera];
         if (pixel !== previousPixel) add('renderedPlayerJitter', { i, coord, previousPixel, pixel,
           rawBefore: p[coord] - p[camera], rawAfter: f[coord] - f[camera] });
       }
       // Also check clamped/centered positions against the renderer's public rule.
-      const expectedCamera = size < viewport ? Math.round((size - viewport) / 2)
-        : Math.max(0, Math.min(max, Math.round(f[coord] - offset) - Math.floor(viewport / 2)));
+      const expectedCamera = isometric ? Math.round(f[coord]) - Math.floor(viewport * anchor)
+        : size - min <= viewport ? Math.min(min, area.kind === 'indoor' ? Math.floor((size - viewport) / 2) : Math.round((size - viewport) / 2))
+          : Math.max(min, Math.min(max, Math.round(f[coord] - offset) - Math.floor(viewport / 2)));
       if (f[camera] !== expectedCamera) add('cameraPosition', { i, coord, expectedCamera, actual: f[camera] });
     }
   }
@@ -101,12 +110,14 @@ async function measureMode(config, mode) {
     await discovery.goto(gameplayUrl(config.url));
     await discovery.waitForFunction(() => !!window.__slg?.frames);
     const data = await discovery.evaluate(async () => {
-      const [{ PERF_ROUTES }, { LANDMARKS }] = await Promise.all([import('/tests/fixtures/perf-routes.ts'), import('/src/world/index.ts')]);
+      const [{ PERF_ROUTES }, { LANDMARKS }, { IndoorOcclusion }] = await Promise.all([
+        import('/tests/fixtures/perf-routes.ts'), import('/src/world/index.ts'), import('/src/render/indoor-occlusion.ts')]);
       const g = window.__slg.game;
       const c = document.createElement('canvas'), gl = c.getContext('webgl');
       const debug = gl?.getExtension('WEBGL_debug_renderer_info');
       return { routes: PERF_ROUTES, landmarks: LANDMARKS, variantId: g.world.variant.id,
-        areas: Object.fromEntries([...g.world.areas].map(([id, a]) => [id, { width: a.width, height: a.height, solid: Array.from(a.solid) }])),
+        areas: Object.fromEntries([...g.world.areas].map(([id, a]) => [id, { width: a.width, height: a.height,
+          kind: a.def.kind, northOverhang: a.def.kind === 'indoor' ? new IndoorOcclusion(a).northOverhang : 0, solid: Array.from(a.solid) }])),
         environment: { userAgent: navigator.userAgent, devicePixelRatio,
           webglRenderer: gl ? gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : null } };
     });
@@ -149,16 +160,31 @@ async function measureMode(config, mode) {
       const page = await context.newPage();
       const pageErrors = [];
       page.on('pageerror', e => pageErrors.push(String(e)));
-      let samples = [], timingSamples = [], heldKey = null;
+      let samples = [], timingSamples = [], heldDirection = null, releaseHeld = null;
       let scenarioError = null, speed = null, view = null;
       let captureTask = Promise.resolve([]);
       const state = () => page.evaluate(() => ({ ...window.__slg.game.player }));
-      async function switchKey(key) {
-        if (heldKey === key) return;
-        // Last-key priority allows a direction change while another key remains held.
-        if (key) await page.keyboard.down(key);
-        if (heldKey) await page.keyboard.up(heldKey);
-        heldKey = key;
+      const heldKeys = new Map();
+      const aliases = Object.fromEntries(Object.keys(KEYS.arrows).map(dir => [KEYS.arrows[dir], KEYS[scenario.keys][dir]]));
+      const inputPage = { evaluate: page.evaluate.bind(page), keyboard: {
+        async down(arrow) {
+          const key = aliases[arrow], count = heldKeys.get(key) ?? 0;
+          if (!count) await page.keyboard.down(key);
+          heldKeys.set(key, count + 1);
+        },
+        async up(arrow) {
+          const key = aliases[arrow], count = heldKeys.get(key) ?? 0;
+          if (count <= 1) { await page.keyboard.up(key); heldKeys.delete(key); }
+          else heldKeys.set(key, count - 1);
+        },
+      } };
+      async function switchDirection(direction) {
+        if (heldDirection === direction) return;
+        // Keep shared chord keys down through a turn, including an outdoor/indoor transition.
+        const releasePrevious = releaseHeld;
+        releaseHeld = direction ? await startWorldDirection(inputPage, direction) : null;
+        heldDirection = direction;
+        await releasePrevious?.();
       }
       async function travel(target) {
         const path = await page.evaluate(async target => {
@@ -177,14 +203,13 @@ async function measureMode(config, mode) {
               const tileCoordinate = axis === 'x' ? Math.floor(p.x / 16) : Math.floor((p.y - 4) / 16);
               if (Math.abs(delta) <= 2.5 || tileCoordinate === corner[axis]) break;
               const dir = axis === 'x' ? delta > 0 ? 'right' : 'left' : delta > 0 ? 'down' : 'up';
-              const key = KEYS[scenario.keys][dir];
               const running = scenario.run && Math.abs(delta) > 32;
               if (running) await page.keyboard.down('Shift'); else await page.keyboard.up('Shift');
-              await switchKey(key);
+              await switchDirection(dir);
               await page.waitForFunction(({ axis, goal, sign, near }) =>
                 (goal - window.__slg.game.player[axis]) * sign <= near,
               { axis, goal, sign: Math.sign(delta), near: running ? 24 : 1.5 }, { polling: 'raf', timeout: 30000 });
-              await switchKey(null);
+              await switchDirection(null);
               await page.keyboard.up('Shift');
             }
             const arrived = await state();
@@ -197,15 +222,25 @@ async function measureMode(config, mode) {
         await page.goto(gameplayUrl(config.url));
         await page.waitForFunction(() => !!window.__slg?.frames && typeof window.__slg.game.update === 'function');
         await page.locator('#view').focus();
-        view = await page.evaluate(() => {
+        view = await page.evaluate(async () => {
+          const { projectWorld } = await import('/src/core/projection.ts');
           const { game, renderer } = window.__slg;
+          const canvas = document.querySelector('#view');
+          const xScale = canvas.width / canvas.clientWidth, yScale = canvas.height / canvas.clientHeight;
           if (game.player.areaId !== 'town-main') throw new Error('Invalid performance fixture');
           renderer.measureTimings = true;
           window.__perfDrawSamples = [];
           const draw = renderer.draw.bind(renderer);
           renderer.draw = (...args) => {
             draw(...args);
-            window.__perfDrawSamples.push({ t: performance.now(), timings: { ...renderer.stats.timings }, chunksCached: renderer.stats.chunksCached });
+            const { projection, viewW, viewH, zoom, chunksCached } = renderer.stats;
+            const point = projection === 'isometric' ? projectWorld(game.player.x, game.player.y) : game.player;
+            const screen = renderer.areaToScreen(game.player.x, game.player.y);
+            window.__perfDrawSamples.push({ t: performance.now(), timings: { ...renderer.stats.timings },
+              projection, viewW, viewH, zoom, chunksCached, projectedX: point.x, projectedY: point.y,
+              cameraViewW: renderer.stats.indoor ? Math.floor(canvas.width / zoom) : viewW,
+              cameraViewH: renderer.stats.indoor ? Math.floor(canvas.height / zoom) : viewH,
+              screenPx: Math.round(screen.x * xScale / zoom), screenPy: Math.round(screen.y * yScale / zoom) });
           };
           window.__slg.frames.start();
           return { viewW: renderer.stats.viewW, viewH: renderer.stats.viewH, zoom: renderer.stats.zoom };
@@ -227,9 +262,9 @@ async function measureMode(config, mode) {
           // Audit wall-clock speed on an unobstructed road, independent of navigation tolerance.
           if (scenario.run) await page.keyboard.down('Shift');
           const before = await page.evaluate(() => ({ t: performance.now(), ...window.__slg.game.player }));
-          await switchKey(KEYS[scenario.keys].right);
+          await switchDirection('right');
           await page.waitForTimeout(4500);
-          await switchKey(null);
+          await switchDirection(null);
           await page.keyboard.up('Shift');
           const after = await page.evaluate(() => ({ t: performance.now(), ...window.__slg.game.player }));
           const seconds = (after.t - before.t) / 1000;
@@ -240,16 +275,16 @@ async function measureMode(config, mode) {
             candidateTolerance: 0.05, pass: Math.abs(measured - expected) / expected <= 0.05 };
           if (after.areaId !== before.areaId) throw new Error('Speed audit crossed an area boundary');
         } else {
-          await switchKey('ArrowUp');
+          await switchDirection('up');
           await page.waitForFunction(id => window.__slg.game.player.areaId === id, scenario.areaId, { polling: 'raf', timeout: 15000 });
           // Switch direction before releasing the previous key, keeping actual input held.
-          await switchKey('ArrowDown');
+          await switchDirection('down');
           await page.waitForFunction(() => window.__slg.game.player.areaId === 'town-main', null, { polling: 'raf', timeout: 15000 });
-          await switchKey(null);
+          await switchDirection(null);
         }
       } catch (error) { scenarioError = String(error); }
       finally {
-        await switchKey(null).catch(() => {});
+        await switchDirection(null).catch(() => {});
         await page.keyboard.up('Shift').catch(() => {});
         await captureTask.catch(e => { scenarioError ??= String(e); });
         const recorded = await page.evaluate(() => ({ frames: window.__slg.frames.stop(), draws: window.__perfDrawSamples })).catch(() => null);
@@ -257,7 +292,7 @@ async function measureMode(config, mode) {
         // Draw and FrameSample are recorded in the same frame, in identical order.
         samples.forEach((f, i) => {
           const draw = timingSamples[i];
-          if (draw) Object.assign(f, { timings: draw.timings, chunksCached: draw.chunksCached });
+          if (draw) { const { t, ...sample } = draw; Object.assign(f, sample); }
         });
         // Do not replace the authoritative rAF timestamp with the timing wrapper's wall timestamp.
         const continuity = view ? inspectFrames(samples, data.areas, view) : { count: 1, violations: { unmeasured: 1 } };
@@ -326,22 +361,16 @@ const RUNTIME_DEVICES = [
 ];
 const RUNTIME_SCENES = [
   { id: 'town', tile: [51, 37], direction: 'right' },
-  { id: 'station', tile: [68, 89], direction: 'up', destination: 'station-main-interior' },
-  { id: 'store', tile: [63, 73], direction: 'up', destination: 'shop-konbini-interior' },
+  { id: 'station', direction: 'up', destination: 'station-main-interior' },
+  { id: 'store', direction: 'up', destination: 'shop-konbini-interior' },
   { id: 'phone', tile: [35, 32], button: '#btn-phone' },
   { id: 'editor', button: '#zoom-in' },
 ];
 
 async function runtimeAction(page, cdp, touch, { direction, button, destination, editor = false }) {
-  const selector = button ?? (touch ? `#touch [data-dir="${direction}"]` : '#view');
+  const selector = button ?? (touch ? '#touch-stick' : '#view');
   const target = page.locator(selector);
   if (!touch && !button) await target.focus();
-  let point;
-  if (touch && !button) {
-    const box = await target.boundingBox();
-    if (!box) throw new Error(`Missing touch control ${selector}`);
-    point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  }
   await page.evaluate(({ selector, eventType, destination, editor, button }) => {
     const player = window.__slg?.game.player;
     const start = player && { x: player.x, y: player.y };
@@ -385,14 +414,9 @@ async function runtimeAction(page, cdp, touch, { direction, button, destination,
     await (touch ? target.tap() : target.click());
     return page.evaluate(() => window.__runtimeInput);
   }
-  const key = KEYS.arrows[direction];
-  if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-  else await page.keyboard.down(key);
+  const release = await startWorldDirection(page, direction, { touch, editor, cdp });
   try { return await page.evaluate(() => window.__runtimeInput); }
-  finally {
-    if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    else await page.keyboard.up(key);
-  }
+  finally { await release(); }
 }
 
 async function runtimeProfileSummary(profile) {
@@ -527,7 +551,8 @@ async function measureRuntime() {
   if (!cases.length) throw new Error('SLG_RUNTIME_SCENARIO must name a valid device/scene pair');
   const out = process.env.SLG_OUT;
   if (out) await mkdir(out, { recursive: true });
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true,
+    ...(process.env.SLG_EXECUTABLE ? { executablePath: process.env.SLG_EXECUTABLE } : {}) });
   const environment = { browser: browser.version(), node: process.version, machine: process.env.SLG_MACHINE,
     os: `${platform()} ${release()}`, cpu: cpus()[0]?.model, devices: RUNTIME_DEVICES, scenario: only ?? null, repeats, profile };
   console.log(`Runtime environment ${JSON.stringify(environment)}`);
@@ -535,6 +560,19 @@ async function measureRuntime() {
   const errors = [];
   const fmt = value => Number.isFinite(value) ? value.toFixed(2) : '—';
   try {
+    const fronts = {};
+    for (const [target, url] of Object.entries(urls)) {
+      const discovery = await browser.newPage();
+      try {
+        await discovery.goto(gameplayUrl(url));
+        await discovery.waitForFunction(() => !!window.__slg?.game.world);
+        fronts[target] = await discovery.evaluate(scenes => Object.fromEntries(scenes.filter(scene => scene.destination).map(scene => {
+          const exit = window.__slg.game.world.areas.get(scene.destination)?.def.portals.find(portal => portal.to.areaId === 'town-main');
+          if (!exit) throw new Error(`No public return portal for ${scene.destination}`);
+          return [scene.id, [exit.to.x, exit.to.y]];
+        })), RUNTIME_SCENES);
+      } finally { await discovery.close(); }
+    }
     for (let repeat = 0; repeat < repeats; repeat++) {
       const targets = Object.entries(urls);
       if (repeat % 2) targets.reverse();
@@ -543,7 +581,8 @@ async function measureRuntime() {
         try {
           const profileDir = profile && out ? join(out, target) : null;
           if (profileDir) await mkdir(profileDir, { recursive: true });
-          const sample = await runtimeScene(browser, url, device, scene, profile, profileDir);
+          const locatedScene = fronts[target][scene.id] ? { ...scene, tile: fronts[target][scene.id] } : scene;
+          const sample = await runtimeScene(browser, url, device, locatedScene, profile, profileDir);
           results.push({ target, device: device.id, scene: scene.id, repeat: repeat + 1, ...sample });
           console.log(`${label} frame p50/p95=${fmt(sample.frameMs.median)}/${fmt(sample.frameMs.p95)} ms; input=${fmt(sample.inputMs)} ms; startup=${fmt(sample.startupMs)} ms; transition=${fmt(sample.transitionMs)} ms; heap=${fmt(sample.heapMiB)} MiB`);
         } catch (error) {

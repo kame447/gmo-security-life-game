@@ -143,7 +143,7 @@ describe('six store modules: movement, displays, greetings and save/resume', () 
     expect(validateStoreContacts(world, STORE_CONTACTS)).toEqual([]);
     expect(STORE_CONTACTS).toHaveLength(7);
     expect(world.areas.get('town-main')!.objects.find(item => item.id === 'town-shop-60-59'))
-      .toMatchObject({ kind: 'apartment', style: '0', facilityId: undefined });
+      .toMatchObject({ kind: 'apartment', style: 'apartment-ochre-gallery', facilityId: undefined });
   });
 
   it.each(SHOP_INTERIORS)('walks into $name, reaches its displays and clerk, saves inside and returns', definition => {

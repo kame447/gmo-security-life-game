@@ -86,8 +86,9 @@ export class UiController implements ModalPanelHost {
   movementInput(): InputState {
     const blocked = this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen;
     if (!this.canHoldDirection()) this.clearStick();
-    const current = blocked ? NO_INPUT : this.controls.state();
-    return this.syncStickHold(current.dir) ? { ...current, run: true } : current;
+    const screenInput = blocked ? NO_INPUT : this.controls.state();
+    const current = blocked ? NO_INPUT : this.controls.state(this.game.area?.def.kind === 'outdoor' ? 'isometric' : 'orthographic');
+    return this.syncStickHold(screenInput.dir) ? { ...current, run: true } : current;
   }
 
   /** Decide / talk / advance: shared by keys, the dialog box and the touch A button. */
@@ -228,7 +229,7 @@ export class UiController implements ModalPanelHost {
     if (previous && !previous.direction && sample.direction) this.stickPointers.delete(event.pointerId);
     this.stickPointers.set(event.pointerId, sample);
     const source = `pointer-${event.pointerId}`;
-    if (sample.direction) this.controls.press(source, sample.direction);
+    if (sample.direction) this.controls.pressVector(source, sample.direction, sample.x, sample.y);
     else this.controls.release(source);
     this.syncStickHold();
     this.drawStick();

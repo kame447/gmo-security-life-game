@@ -15,7 +15,7 @@ import { PlayerAssets } from '../src/state/assets';
 import { Game } from '../src/session/game';
 import {
   JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_APPLICATION_ADDRESS, JH_CHECK_ID, JH_COURSES, JH_COURSE_GUIDE_ADDRESS, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, JH_HIGH_SCHOOL_TEACHER_ID,
-  jhAdmissionResultNotice, jhCourseAddress, jhEnrolledCourse, jhRevealedAdmission,
+  jhAdmissionResultNotice, jhCourseAddress, jhEnrolledCourse, jhEnrollmentFlag, jhRevealedAdmission,
 } from '../src/story/experience/jh-admissions';
 import {
   JH_ADMISSIONS_EVENTS, JH_ADMISSIONS_OPERATIONS, JH_APPLICATION, JH_EXAM, JH_NEXT_OPPORTUNITY, JH_ORIENTATION, JH_PREPARATION,
@@ -30,6 +30,8 @@ import { evaluateLife } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
 import { lifeCheckProbabilityLabel } from '../src/ui/life-check-preview';
 import { buildWorld, findPath } from '../src/world';
+import { positionAt } from '../src/map/explorer';
+import { NEIGHBOR_STATION_ACCESS } from '../src/world/towns/neighbor';
 import { SCHOOL_CLASSROOM } from '../src/world/school-layout';
 
 describe('admissions review fixtures', () => {
@@ -314,15 +316,30 @@ describe('junior-high admissions scene definitions', () => {
   it('places each course meeting on a walkable route from the station to the same high school', () => {
     const registration = jhAdmissionsRegistration(STORY_PLACES);
     const { start } = registration.firstCommute;
-    const town = buildWorld().areas.get(start.areaId)!;
-    const schoolPortal = town.def.portals.find(portal => portal.facilityId === STORY_PLACES.highSchool.facilityId)!;
-    const entry = { x: schoolPortal.from.x, y: schoolPortal.from.y + 1 };
-    const meetings = registration.placements.filter(placement => placement.at.stageId === 'high-school');
-    expect(new Set(meetings.map(({ interaction }) => interaction.name)).size).toBe(3);
-    for (const { interaction } of meetings) {
-      expect(findPath(town, start, interaction)).not.toBeNull();
-      expect(findPath(town, interaction, entry)).not.toBeNull();
+    expect(start).toEqual(NEIGHBOR_STATION_ACCESS.townFront);
+    const world = buildWorld(), names = new Set<string>();
+    for (const course of JH_COURSES) {
+      const state = new LifeState(), stepId = `story.hs.arrival.${course.id}.meet`;
+      state.apply([{ kind: 'flag', flag: jhEnrollmentFlag(course.id) }]);
+      const meetings = activeExperiencePlacements(registration.placements, { stageId: 'high-school', stepId }, state);
+      expect(meetings.map(placement => placement.interaction?.id)).toEqual([stepId]);
+      const interaction = meetings[0].interaction!;
+      names.add(interaction.name);
+      const restore = installExperiencePlacements(world, meetings);
+      try {
+        const town = world.areas.get(start.areaId)!;
+        const schoolPortal = town.def.portals.find(portal => portal.facilityId === STORY_PLACES.highSchool.facilityId)!;
+        const entry = { x: schoolPortal.from.x, y: schoolPortal.from.y + 1 };
+        const game = new Game(world);
+        expect(findPath(town, start, interaction)).not.toBeNull();
+        expect(findPath(town, interaction, entry)).not.toBeNull();
+        const approach = { x: interaction.x, y: interaction.y + 1 };
+        expect(findPath(town, start, approach)).not.toBeNull();
+        game.player = positionAt({ areaId: start.areaId, ...approach, facing: 'up' });
+        expect(game.facingInteraction()?.id).toBe(interaction.id);
+      } finally { restore(); }
     }
+    expect(names.size).toBe(3);
   });
 });
 

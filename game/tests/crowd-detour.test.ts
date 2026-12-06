@@ -86,7 +86,11 @@ describe('live crowd recovery', () => {
 
 describe('passing lane at a waypoint', () => {
   it('continues past the centre waypoint when two opposing walkers have already separated laterally', () => {
-    const area = buildWorld().areas.get('town-neighbor')!;
+    const template = buildWorld().areas.get('town-neighbor')!.def;
+    const width = 12, height = 14, ground = new Uint8Array(width * height).fill(T.WALL);
+    // Keep the one-tile passing lane independent of authored town buildings.
+    for (let x = 1; x < width - 1; x++) ground[10 * width + x] = T.SIDEWALK;
+    const area = toRuntime({ ...template, width, height, ground, objects: [], interactions: [], portals: [], districts: [] });
     const journeys = new PedestrianJourneys(area);
     const route = [6, 7, 8, 9].map(x => feetAtTile(x, 10));
     const from: JourneyPlace = { id: 'left', kind: 'park', tile: { x: 6, y: 10 } };

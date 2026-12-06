@@ -1,0 +1,329 @@
+import { CHUNK_PX, CHUNK_TILES, TILE, feetAtTile, hash2, type Facing } from '../core/coords';
+import { isExteriorBuilding, objectGroundFootprint } from '../core/object-geometry';
+import { projectWorld, unprojectWorld, type Point } from '../core/projection';
+import type { AreaRuntime } from '../world';
+import { isRailGround, isRoad, T } from '../world/tiles';
+import { townTrainPaints } from '../town-train/render';
+import { stationScene } from '../town-train/station-scene';
+import { crossingState, getCrossings } from '../town-train/crossings';
+import { projectedCrossingGates, projectedTrainParts, drawProjectedCrossingStopLines } from '../town-train/isometric-render';
+import { makeCanvas, R, type C2D } from './draw';
+import { drawGroundTile } from './ground';
+import { characterSprite, facadeDoor, objectSprite, playerSprite, projectedObjectBuilding, type Sprite } from './sprites';
+import { projectedPropSprite } from './isometric-props';
+import { projectedTraffic } from './isometric-traffic';
+import { groundQuad, pixelLine, pixelPolygon } from './isometric-raster';
+import { RUN_CYCLE } from './player-sprite';
+import type { RenderCamera, Renderer, RenderView } from './renderer';
+
+export interface GroundRect { x: number; y: number; w: number; h: number }
+export interface IsometricItem {
+  sprite: Sprite; x: number; y: number; depth: number; footprint: GroundRect;
+  decal?: boolean; character?: boolean; opacity?: number;
+}
+interface Chunk { canvas: HTMLCanvasElement; x: number; y: number; water: {x:number;y:number;phase:number}[] }
+interface AreaIndex { items: IsometricItem[]; buckets: Map<string, IsometricItem[]> }
+const CACHE_LIMIT = 24;
+
+const overlaps = (a: IsometricItem, b: IsometricItem) => a.x < b.x+b.sprite.canvas.width &&
+  a.x+a.sprite.canvas.width > b.x && a.y < b.y+b.sprite.canvas.height && a.y+a.sprite.canvas.height > b.y;
+
+/** A long wall must not cover someone already beyond its near edge. */
+export function sortIsometricItems(items: readonly IsometricItem[]): IsometricItem[] {
+  const sorted = [...items].sort((a,b) => a.depth-b.depth || a.x-b.x);
+  const edges: number[][] = sorted.map(() => []), indegree = new Uint16Array(sorted.length);
+  for (let i=0;i<sorted.length;i++) for (let j=i+1;j<sorted.length;j++) {
+    if (!overlaps(sorted[i],sorted[j])) continue;
+    const a=sorted[i].footprint, b=sorted[j].footprint;
+    const before = a.x+a.w <= b.x+0.01 || a.y+a.h <= b.y+0.01;
+    const after = b.x+b.w <= a.x+0.01 || b.y+b.h <= a.y+0.01;
+    if (before === after) continue;
+    const from=before?i:j, to=before?j:i;
+    edges[from].push(to); indegree[to]++;
+  }
+  const out: IsometricItem[] = [], done = new Set<number>();
+  while (out.length < sorted.length) {
+    let index = sorted.findIndex((_,i) => !done.has(i) && indegree[i]===0);
+    // Overlapping irregular authored scenery can form a cycle; preserve stable ground depth there.
+    if (index<0) index=sorted.findIndex((_,i)=>!done.has(i));
+    done.add(index); out.push(sorted[index]);
+    for (const next of edges[index]) if (indegree[next]) indegree[next]--;
+  }
+  return out;
+}
+
+function placement(sprite: Sprite, worldX: number, worldY: number, footprint: GroundRect, decal=false): IsometricItem {
+  const p=projectWorld(worldX,worldY);
+  return { sprite, x:Math.round(p.x)+sprite.ox, y:Math.round(p.y)+sprite.oy,
+    depth: footprint.x+footprint.y+footprint.w+footprint.h, footprint, decal };
+}
+
+function onGround(sprite: Sprite): Sprite {
+  const w=sprite.canvas.width, h=sprite.canvas.height;
+  const [canvas,c]=makeCanvas(w+h,Math.ceil((w+h)/2));
+  c.setTransform(1,0.5,-1,0.5,h,0); c.drawImage(sprite.canvas,0,0);
+  const offset=projectWorld(sprite.ox,sprite.oy);
+  return {canvas,ox:Math.round(offset.x)-h,oy:Math.round(offset.y)};
+}
+
+/** Sprite fronts stay upright; only their feet follow the ground axes. */
+function spriteFacing(vector: Point | undefined, fallback: Facing): Facing {
+  if (!vector) return fallback;
+  const p=projectWorld(vector.x,vector.y);
+  return Math.abs(p.x)>Math.abs(p.y)*1.5 ? (p.x<0?'left':'right') : (p.y<0?'up':'down');
+}
+
+/** Outdoor world projection. Logical map, saves, pathfinding and train schedules remain ground coordinates. */
+export class IsometricRenderer {
+  private area?: AreaRuntime;
+  private readonly chunks = new Map<string,Chunk>();
+  private readonly fringeChunks = new Map<string,Chunk>();
+  private indices = new WeakMap<AreaRuntime,AreaIndex>();
+  private fadeAt: number|null=null;
+  private stageId?: string;
+  private inactive = true;
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly c: C2D) {}
+  leave():void { this.inactive = true; }
+
+  private ground(area: AreaRuntime,cx:number,cy:number): Chunk {
+    const key=`${cx},${cy}`, cached=this.chunks.get(key);
+    if(cached){this.chunks.delete(key);this.chunks.set(key,cached);return cached;}
+    const [flat,g]=makeCanvas(CHUNK_PX,CHUNK_PX);
+    const get=(x:number,y:number)=>x<0||y<0||x>=area.width||y>=area.height?T.GRASS:area.ground[y*area.width+x];
+    const water: Chunk['water'] = [];
+    for(let ly=0;ly<CHUNK_TILES;ly++)for(let lx=0;lx<CHUNK_TILES;lx++){
+      const tx=cx*CHUNK_TILES+lx,ty=cy*CHUNK_TILES+ly;
+      if(tx>=area.width||ty>=area.height)continue;
+      let tile=get(tx,ty);
+      if(tile===T.FENCE||tile===T.HEDGE||tile===T.RAIL_GUARD)tile=T.GRASS;
+      else if(tile===T.RAIL_FENCE)tile=T.PLATFORM;
+      drawGroundTile(g,tile,lx*TILE,ly*TILE,tx,ty,(dx,dy)=>get(tx+dx,ty+dy));
+      if(tile===T.WATER&&hash2(tx,ty,140)>0.66)water.push({x:tx*TILE+3+Math.floor(hash2(tx,ty,141)*9),y:ty*TILE+4+Math.floor(hash2(tx,ty,142)*8),phase:hash2(tx,ty,143)*Math.PI*2});
+    }
+    const [canvas,c]=makeCanvas(CHUNK_PX*2,CHUNK_PX);
+    c.setTransform(1,0.5,-1,0.5,CHUNK_PX,0);c.drawImage(flat,0,0);
+    const p=projectWorld(cx*CHUNK_PX,cy*CHUNK_PX),chunk={canvas,x:p.x-CHUNK_PX,y:p.y,water};
+    this.chunks.set(key,chunk);return chunk;
+  }
+
+  /** Distant scenery continues beyond the finite playable map without adding walkable tiles. */
+  private fringe(area: AreaRuntime,cx:number,cy:number): Chunk {
+    const key=`${cx},${cy}`,cached=this.fringeChunks.get(key);
+    if(cached){this.fringeChunks.delete(key);this.fringeChunks.set(key,cached);return cached;}
+    const outside=(x:number,y:number)=>x<0||y<0||x>=area.width||y>=area.height;
+    const get=(x:number,y:number):number=>{
+      const bx=Math.max(0,Math.min(area.width-1,x)),by=Math.max(0,Math.min(area.height-1,y));
+      const edge=area.ground[by*area.width+bx];
+      if(!outside(x,y))return edge;
+      if((x<0||x>=area.width)&&(y<0||y>=area.height))return T.GRASS;
+      const exitsX=x<0||x>=area.width;
+      // Only streets crossing the border continue outwards. A perimeter pavement must not fill the countryside.
+      if(isRoad(edge)||edge===T.SIDEWALK){
+        const lane=exitsX?T.LANE_H:T.LANE_V;
+        let crossingStreet=false;
+        for(let delta=-7;delta<=7;delta++){
+          const sx=bx+(exitsX?0:delta),sy=by+(exitsX?delta:0);
+          if(sx>=0&&sx<area.width&&sy>=0&&sy<area.height&&area.ground[sy*area.width+sx]===lane){crossingStreet=true;break;}
+        }
+        return crossingStreet?(edge===T.ZEBRA_H||edge===T.ZEBRA_V?T.ASPHALT:edge):T.GRASS;
+      }
+      if(edge===T.WATER||edge===T.BANK)return edge;
+      if(isRailGround(edge)&&exitsX)return T.RAIL;
+      return T.GRASS;
+    };
+    const [flat,g]=makeCanvas(CHUNK_PX,CHUNK_PX);
+    for(let ly=0;ly<CHUNK_TILES;ly++)for(let lx=0;lx<CHUNK_TILES;lx++){
+      const tx=cx*CHUNK_TILES+lx,ty=cy*CHUNK_TILES+ly;
+      if(outside(tx,ty))drawGroundTile(g,get(tx,ty),lx*TILE,ly*TILE,tx,ty,(dx,dy)=>get(tx+dx,ty+dy));
+    }
+    const headroom=40,[canvas,c]=makeCanvas(CHUNK_PX*2,CHUNK_PX+headroom);
+    c.setTransform(1,0.5,-1,0.5,CHUNK_PX,headroom);c.drawImage(flat,0,0);
+    c.setTransform(1,0,0,1,0,0);
+    const tree=objectSprite({kind:'tree',x:0,y:0,w:1,h:1,solid:false});
+    for(let diagonal=0;diagonal<CHUNK_TILES*2;diagonal++)for(let lx=2;lx<CHUNK_TILES;lx+=4){
+      const ly=diagonal-lx;if(ly<2||ly>=CHUNK_TILES||ly%4!==2)continue;
+      const tx=cx*CHUNK_TILES+lx,ty=cy*CHUNK_TILES+ly;
+      if(!outside(tx,ty)||get(tx,ty)!==T.GRASS||hash2(tx,ty,913)<0.56)continue;
+      const p=projectWorld(lx*TILE+8,ly*TILE+12);
+      c.drawImage(tree.canvas,Math.round(p.x)+CHUNK_PX-17,Math.round(p.y)+headroom-38);
+    }
+    const p=projectWorld(cx*CHUNK_PX,cy*CHUNK_PX),chunk={canvas,x:p.x-CHUNK_PX,y:p.y-headroom,water:[]};
+    this.fringeChunks.set(key,chunk);return chunk;
+  }
+
+  private terrain(area: AreaRuntime): IsometricItem[] {
+    const items:IsometricItem[]=[];
+    const get=(x:number,y:number)=>x<0||y<0||x>=area.width||y>=area.height?T.VOID:area.ground[y*area.width+x];
+    for(let ty=0;ty<area.height;ty++)for(let tx=0;tx<area.width;tx++){
+      const tile=get(tx,ty),segments:[number,number,number,number][]=[];
+      if(tile===T.FENCE||tile===T.RAIL_FENCE){
+        const vertical=get(tx,ty-1)===tile||get(tx,ty+1)===tile;
+        const horizontal=get(tx-1,ty)===tile||get(tx+1,ty)===tile||!vertical;
+        if(horizontal)segments.push([0,8,16,8]);if(vertical)segments.push([8,0,8,16]);
+      }else if(tile===T.BANK||tile===T.BRIDGE||tile===T.RAIL_GUARD){
+        const match=(t:number)=>tile===T.RAIL_GUARD?!(t===T.RAIL_GUARD||t===T.RAIL_FENCE||isRailGround(t)):t===T.WATER;
+        if(match(get(tx,ty-1)))segments.push([0,2,16,2]);
+        if(match(get(tx,ty+1)))segments.push([0,14,16,14]);
+        if(match(get(tx-1,ty)))segments.push([2,0,2,16]);
+        if(match(get(tx+1,ty)))segments.push([14,0,14,16]);
+      }
+      if(!segments.length&&tile!==T.HEDGE)continue;
+      const [canvas,c]=makeCanvas(36,40),offset={x:18,y:20};
+      const p=(x:number,y:number,z=0)=>{const point=projectWorld(x,y,z);return{x:point.x+offset.x,y:point.y+offset.y};};
+      if(tile===T.HEDGE){
+        pixelPolygon(c,[p(1,15),p(15,15),p(15,15,11),p(1,15,11)],'#487542');
+        pixelPolygon(c,[p(15,1),p(15,15),p(15,15,11),p(15,1,11)],'#375f38');
+        pixelPolygon(c,[p(1,1,11),p(15,1,11),p(15,15,11),p(1,15,11)],'#6c984a');
+        for(let n=0;n<9;n++){const at=p(2+hash2(tx+n,ty)*12,2+hash2(tx,ty+n)*12,12);R(c,n%2?'#86b663':'#588b44',Math.round(at.x),Math.round(at.y),2,1);}
+      }
+      for(const [x,y,xx,yy]of segments){
+        const metal=tile===T.RAIL_FENCE||tile===T.RAIL_GUARD;
+        for(const t of [0.1,0.6]){const px=x+(xx-x)*t,py=y+(yy-y)*t;pixelLine(c,p(px,py),p(px,py,13),'#4e6966');pixelLine(c,p(px+1,py),p(px+1,py,13),'#ced7bf');}
+        for(const z of [5,11]){pixelLine(c,p(x,y,z),p(xx,yy,z),metal?'#607975':'#708a78');pixelLine(c,p(x,y,z+1),p(xx,yy,z+1),'#dce3c9');}
+      }
+      items.push(placement({canvas,ox:-offset.x,oy:-offset.y},tx*TILE,ty*TILE,{x:tx*TILE,y:ty*TILE,w:TILE,h:TILE}));
+    }
+    return items;
+  }
+
+  private index(area:AreaRuntime):AreaIndex{
+    const cached=this.indices.get(area);if(cached)return cached;
+    const items=this.terrain(area);
+    for(const o of area.objects){
+      const ground=objectGroundFootprint(o),footprint={x:ground.x*TILE,y:ground.y*TILE,w:ground.w*TILE,h:ground.h*TILE};
+      if(isExteriorBuilding(o)){
+        const sprite=projectedObjectBuilding(o,facadeDoor(area,o));
+        if(sprite)items.push(placement(sprite,o.x*TILE,o.y*TILE,footprint));
+      }else{
+        const legacy=objectSprite(o);
+        if(o.layer==='decal')items.push(placement(onGround(legacy),o.x*TILE,o.y*TILE,footprint,true));
+        else{
+          const sprite=projectedPropSprite(o,legacy);
+          if(sprite)items.push(placement(sprite,o.x*TILE,o.y*TILE,footprint));
+          else items.push(placement({canvas:legacy.canvas,ox:legacy.ox-o.w*TILE/2,oy:legacy.oy-o.h*TILE},(o.x+o.w/2)*TILE,(o.y+o.h)*TILE,footprint));
+        }
+      }
+    }
+    for(const npc of area.interactions){
+      if(npc.kind!=='npc')continue;
+      const feet=feetAtTile(npc.x,npc.y),sprite=characterSprite(npc.sprite??'friend',npc.facing??'down',0,this.stageId);
+      const item=placement(sprite,feet.x,feet.y,{x:feet.x-4,y:feet.y-4,w:8,h:4});item.character=true;items.push(item);
+    }
+    const buckets=new Map<string,IsometricItem[]>();
+    for(const item of items)for(let cy=Math.floor(item.y/CHUNK_PX);cy<=Math.floor((item.y+item.sprite.canvas.height-1)/CHUNK_PX);cy++)for(let cx=Math.floor(item.x/CHUNK_PX);cx<=Math.floor((item.x+item.sprite.canvas.width-1)/CHUNK_PX);cx++){
+      const key=`${cx},${cy}`,list=buckets.get(key)??[];list.push(item);buckets.set(key,list);
+    }
+    const index={items,buckets};this.indices.set(area,index);return index;
+  }
+
+  draw(view:RenderView,time:number,zoom:number,stats:Renderer['stats'],stageId?:string,camera?:RenderCamera):void{
+    const area=view.area,profiling=!!stats.timings,start=profiling?performance.now():0,timing=stats.timings;
+    if(timing)for(const key of Object.keys(timing) as (keyof typeof timing)[])timing[key]=0;
+    let mark=start;
+    if(stageId!==this.stageId){this.stageId=stageId;this.indices=new WeakMap();}
+    if(this.area!==area||this.inactive){this.fadeAt=this.area?time:null;if(this.area!==area){this.chunks.clear();this.fringeChunks.clear();}this.area=area;this.inactive=false;}
+    if(view.instant||stationScene.isFadeSuppressed())this.fadeAt=null;
+    const c=this.c,viewW=Math.ceil(this.canvas.width/zoom),viewH=Math.ceil(this.canvas.height/zoom);
+    const scene=stationScene.get(area.def.id),actor=scene?.actor,focus=actor??view.player;
+    const center=projectWorld(camera?.centerX??focus.x,camera?.centerY??focus.y);
+    const camX=Math.round(center.x)-Math.floor(viewW/2),camY=Math.round(center.y)-(camera?Math.floor(viewH/2):Math.floor(viewH*0.58));
+    Object.assign(stats,{projection:'isometric',zoom,viewW,viewH,camX,camY,indoor:false,chunksBakedThisFrame:0,chunksDrawn:0,spritesDrawn:0});
+    stats.trains.length=0;stats.crossings.length=0;
+    const right=camX+viewW,bottom=camY+viewH;
+    const visible=(x:number,y:number,w:number,h:number)=>x<right&&x+w>camX&&y<bottom&&y+h>camY;
+    c.setTransform(1,0,0,1,0,0);R(c,'#8fbd70',0,0,this.canvas.width,this.canvas.height);
+    c.setTransform(zoom,0,0,zoom,-camX*zoom,-camY*zoom);c.imageSmoothingEnabled=false;
+    if(timing){const now=performance.now();timing.clearMs=now-mark;mark=now;}
+    const corners=[unprojectWorld(camX,camY),unprojectWorld(right,camY),unprojectWorld(right,bottom),unprojectWorld(camX,bottom)];
+    const rawMinCX=Math.floor(Math.min(...corners.map(p=>p.x))/CHUNK_PX),rawMaxCX=Math.floor(Math.max(...corners.map(p=>p.x))/CHUNK_PX);
+    const rawMinCY=Math.floor(Math.min(...corners.map(p=>p.y))/CHUNK_PX),rawMaxCY=Math.floor(Math.max(...corners.map(p=>p.y))/CHUNK_PX);
+    const fringeNeeded=new Set<string>();
+    for(let cy=rawMinCY;cy<=rawMaxCY+1;cy++)for(let cx=rawMinCX;cx<=rawMaxCX+1;cx++){
+      if(cx>=0&&cy>=0&&(cx+1)*CHUNK_TILES<=area.width&&(cy+1)*CHUNK_TILES<=area.height)continue;
+      const p=projectWorld(cx*CHUNK_PX,cy*CHUNK_PX);if(!visible(p.x-CHUNK_PX,p.y-40,CHUNK_PX*2,CHUNK_PX+40))continue;
+      const key=`${cx},${cy}`;fringeNeeded.add(key);
+      const before=timing?performance.now():0,baking=!this.fringeChunks.has(key),chunk=this.fringe(area,cx,cy);
+      if(timing&&baking)timing.bakeMs+=performance.now()-before;
+      c.drawImage(chunk.canvas,chunk.x,chunk.y);
+    }
+    const fringeLimit=Math.max(CACHE_LIMIT,fringeNeeded.size);
+    for(const key of this.fringeChunks.keys())if(this.fringeChunks.size>fringeLimit&&!fringeNeeded.has(key))this.fringeChunks.delete(key);
+    const minCX=Math.max(0,rawMinCX), maxCX=Math.min(Math.ceil(area.width/CHUNK_TILES)-1,rawMaxCX);
+    const minCY=Math.max(0,rawMinCY), maxCY=Math.min(Math.ceil(area.height/CHUNK_TILES)-1,rawMaxCY);
+    const needed=new Set<string>(),visibleChunks:Chunk[]=[];
+    for(let cy=minCY;cy<=maxCY;cy++)for(let cx=minCX;cx<=maxCX;cx++){
+      const p=projectWorld(cx*CHUNK_PX,cy*CHUNK_PX);if(!visible(p.x-CHUNK_PX,p.y,CHUNK_PX*2,CHUNK_PX))continue;
+      const key=`${cx},${cy}`,baking=!this.chunks.has(key);needed.add(key);if(baking)stats.chunksBakedThisFrame++;
+      const before=timing&&baking?performance.now():0,chunk=this.ground(area,cx,cy);
+      if(timing&&baking)timing.bakeMs+=performance.now()-before;
+      c.drawImage(chunk.canvas,chunk.x,chunk.y);stats.chunksDrawn++;visibleChunks.push(chunk);
+    }
+    const limit=Math.max(CACHE_LIMIT,needed.size);
+    for(const key of this.chunks.keys())if(this.chunks.size>limit&&!needed.has(key))this.chunks.delete(key);
+    stats.chunksCached=this.chunks.size;
+    if(timing){const now=performance.now();timing.groundMs=Math.max(0,now-mark-timing.bakeMs);mark=now;}
+    for(const chunk of visibleChunks)for(const point of chunk.water){
+      const wave=Math.sin(time*2.1+point.phase);if(wave<0.2)continue;
+      pixelLine(c,projectWorld(point.x,point.y),projectWorld(point.x+(wave>0.8?4:2),point.y),wave>0.8?'#def3de':'#9ad7df');
+    }
+    if(timing){const now=performance.now();timing.waterMs=now-mark;mark=now;}
+    const index=this.index(area),items:IsometricItem[]=[],seen=new Set<IsometricItem>();
+    for(let cy=Math.floor(camY/CHUNK_PX);cy<=Math.floor(bottom/CHUNK_PX);cy++)for(let cx=Math.floor(camX/CHUNK_PX);cx<=Math.floor(right/CHUNK_PX);cx++)for(const item of index.buckets.get(`${cx},${cy}`)??[]){
+      if(seen.has(item)||!visible(item.x,item.y,item.sprite.canvas.width,item.sprite.canvas.height))continue;seen.add(item);
+      if(item.decal){c.drawImage(item.sprite.canvas,item.x,item.y);stats.spritesDrawn++;}else items.push(item);
+    }
+    const push=(sprite:Sprite,x:number,y:number,footprint:GroundRect,opacity=1)=>{
+      const item=placement(sprite,x,y,footprint);item.opacity=opacity;
+      if(visible(item.x,item.y,sprite.canvas.width,sprite.canvas.height))items.push(item);
+    };
+    if(view.ambientLife){
+      for(const item of projectedTraffic(view.ambientLife)){
+        if(item.decal){const p=placement(item.sprite,item.worldX,item.worldY,item.footprint,true);c.drawImage(p.sprite.canvas,p.x,p.y);}
+        else push(item.sprite,item.worldX,item.worldY,item.footprint);
+      }
+      for(const walker of view.ambientLife.journeys.walkers){
+        if(!walker.visible)continue;push(characterSprite(walker.sprite,walker.facing,walker.frame),walker.x,walker.y,{x:walker.x-4,y:walker.y-4,w:8,h:4});
+      }
+    }
+    for(const train of townTrainPaints(area,time)){
+      const f=train.frame;
+      for(const item of projectedTrainParts(f,train.layout))push(item.sprite,item.worldX,item.worldY,item.footprint);
+      stats.trains.push({x:f.x,y:f.footY-f.height,w:f.length,h:f.height,areaId:area.def.id,heading:f.heading,doorOpen:0,direction:f.direction});
+    }
+    const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for(const crossing of getCrossings(area)){
+      const state=crossingState(area,crossing,time);drawProjectedCrossingStopLines(c,crossing);
+      for(const item of projectedCrossingGates(crossing,state,time,reduced))push(item.sprite,item.worldX,item.worldY,item.footprint);
+      stats.crossings.push({id:crossing.id,left:crossing.left,right:crossing.right,northWaitY:crossing.northWaitY,southWaitY:crossing.southWaitY,northGateY:crossing.northGateY,southGateY:crossing.southGateY,time,state});
+    }
+    const moving=actor?actor.walking:view.moving,running=!actor&&!view.riding&&!!view.running;
+    const frame=!moving?0:running?RUN_CYCLE[Math.floor(view.walkTime/0.09)%RUN_CYCLE.length]:(Math.floor((actor?time:view.walkTime)/0.15)%2+1)as 1|2;
+    if(!view.hidePlayer&&(!actor||actor.visible)){
+      const facing=actor?actor.facing:spriteFacing(view.facingVector,view.player.facing);
+      push(playerSprite(view.appearance,facing,frame,view.riding,stageId),focus.x,focus.y,{x:focus.x-5,y:focus.y-4,w:10,h:4});
+    }
+    if(timing){const now=performance.now();timing.gatherMs=now-mark;mark=now;}
+    const sorted=sortIsometricItems(items);
+    if(timing){const now=performance.now();timing.sortMs=now-mark;mark=now;}
+    for(const item of sorted){
+      c.globalAlpha=item.opacity??1;c.drawImage(item.sprite.canvas,Math.round(item.x),Math.round(item.y));stats.spritesDrawn++;
+    }c.globalAlpha=1;
+    if(timing){const now=performance.now();timing.spritesMs=now-mark;mark=now;}
+    for(const portal of area.def.portals){
+      const x=(portal.from.x+(portal.from.w??1)/2)*TILE,y=(portal.from.y+1)*TILE+4,p=projectWorld(x,y);
+      if(!visible(p.x-4,p.y-7,9,12))continue;
+      groundQuad(c,x-3,y-3,6,6,'#526d6a');groundQuad(c,x-2,y-2,4,4,'#fff1bf');
+    }
+    if(!view.dialog)for(const interaction of area.interactions){
+      const feet=feetAtTile(interaction.x,interaction.y);if(Math.hypot(feet.x-view.player.x,feet.y-view.player.y)>3*TILE)continue;
+      const p=projectWorld(feet.x,feet.y,interaction.kind==='npc'?39:24),x=Math.round(p.x),y=Math.round(p.y);
+      R(c,'#526d6a',x-5,y,10,7);R(c,'#fff1db',x-4,y+1,8,5);R(c,'#526d6a',x-1,y+7,2,2);
+      for(const dx of [-2,0,2])R(c,'#526d6a',x+dx,y+3,1,1);
+    }
+    c.setTransform(1,0,0,1,0,0);
+    if(timing){const now=performance.now();timing.markersMs=now-mark;mark=now;}
+    const fade=this.fadeAt===null?0:Math.max(0,Math.min(1,1-(time-this.fadeAt)/0.2));stats.fading=fade>0;
+    if(fade)R(c,`rgba(0,0,0,${fade})`,0,0,this.canvas.width,this.canvas.height);else this.fadeAt=null;
+    if(timing){const now=performance.now();timing.fadeMs=now-mark;timing.totalMs=now-start;}
+  }
+}
