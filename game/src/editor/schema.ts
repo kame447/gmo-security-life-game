@@ -1,7 +1,8 @@
-import { isAccessible } from '../world/runtime.ts';
+import { isAccessible, trappedIndoorArrivals } from '../world/runtime.ts';
 import { T, isSolidGround } from '../world/tiles.ts';
 import { furnitureById, furnitureVariant } from '../render/furniture/catalog.ts';
 import type { ObjectDef } from '../core/types.ts';
+import { objectGroundFootprint } from '../core/object-geometry.ts';
 import { assembleEditorWorld } from './runtime.ts';
 import { EDITOR_TABLES, EditorValidationError, type EditorDocument, type EditorEntity, type EditorTable, type EditorValidationContext, type ValidationIssue } from './types.ts';
 
@@ -360,7 +361,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
       return x < baseline.width && y < baseline.height && a.ground[index] === baseline.ground[y * baseline.width + x];
     };
     const solids = new Map<number, string[]>(), interactions = new Set<number>(), portals = new Set<number>();
-    for (const o of (objectsByArea.get(a.id) ?? []).filter(o => o.solid)) for (const index of cells(o, a.width)) {
+    for (const o of (objectsByArea.get(a.id) ?? []).filter(o => o.solid)) for (const index of cells(objectGroundFootprint(o), a.width)) {
       const overlapping = solids.get(index) ?? [];
       const newGroundOverlap = isSolidGround(a.ground[index]) && !(originalObject(o.id) && originalGround(index));
       const newObjectOverlap = overlapping.some(id => !(originalObject(id) && originalObject(o.id)));
@@ -441,6 +442,9 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   for (const p of d.portals) if (!cells(p.from, areas.get(p.areaId)!.width).some(index => reached.get(p.areaId)!.has(index))) error(`portals.${p.id}`, 'unreachable', 'Portal is unreachable from start');
   for (const i of d.interactions) {
     if (!isAccessible(world.areas.get(i.areaId)!, i, reached.get(i.areaId)!)) error(`interactions.${i.id}`, 'unreachable', 'Interaction cannot be approached from start');
+  }
+  for (const portal of trappedIndoorArrivals(world, context?.railLinks)) {
+    error(`portals.${portal.id}.to`, 'unreachable', 'Arrival cannot reach an exit in its destination area');
   }
   return errors;
 }

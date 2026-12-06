@@ -347,6 +347,8 @@ const STAGE_LOOKS: Readonly<Record<string, StageLook>> = {
   // 中学は背丈・顔つきは子どものまま、中学校の生徒と同じ制服（長ズボン）を着る。
   'junior-high': { tall: 0, face: 0, blush: 1, longPants: true, outfit: 'jh-uniform', aged: false },
   'high-school': { tall: 1, face: 1, blush: 0, longPants: true, outfit: 'blazer', aged: false },
+  /** 高校生が学校の外にいるとき。背丈・顔つきは高校のまま、大学と同じ私服。 */
+  'high-school-casual': { tall: 1, face: 1, blush: 0, longPants: true, outfit: 'casual', aged: false },
   university: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'casual', aged: false },
   work: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'suit', aged: false },
   later: { tall: 2, face: 2, blush: 0.5, longPants: true, outfit: 'cardigan', aged: true },
@@ -483,6 +485,25 @@ function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boole
   } else {
     leg(5, step < 0 ? 1 : 0);
     leg(9, step > 0 ? 1 : 0);
+  }
+}
+
+/** Same appearance as the standing player, with a lowered torso and bent knees. */
+export function drawSeatedPlayer(c: C2D, a: PlayerAppearance, facing: Facing, look = YOUNG_LOOK): void {
+  const view = viewOf(facing), colors = lookPalette(palette(a), look);
+  const bottom = PLAYER_H + look.tall, shift = 4 + look.tall;
+  if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
+  const body = bodyGrid(view, a, look);
+  paint(c, head(view, a.hairStyle, look), colors, HEAD_X, shift);
+  paint(c, body.slice(0, 5), colors, 0, BODY_Y + shift);
+  const leg = bareLegs(a, look) ? 's' : 'p';
+  const lap = wearsSkirt(a, look) ? 'z' : 'p';
+  if (view === 'side') {
+    paint(c, ['ooooooo', 'o' + lap.repeat(5) + 'o', 'ooooo' + leg + 'o', '....oxo', '....okko', '....oooo'], colors, 7, bottom - 6);
+    paint(c, ['oSSSo', '.ooo.'], colors, 10, bottom - 7);
+  } else {
+    paint(c, ['oooooooooo', 'o' + lap.repeat(8) + 'o', 'oo' + leg.repeat(2) + 'oo' + leg.repeat(2) + 'oo',
+      '.oxx..xxo.', '.okkookko.', '.oooooooo.'], colors, 4, bottom - 6);
   }
 }
 

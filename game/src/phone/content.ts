@@ -62,8 +62,8 @@ export const PHONE_CONTENT: PhoneContent = {
       { id: 'feed', title: 'PicDays', subtitle: '', layout: 'list', paragraphs: [], links: [{ label: '設定', screenId: 'preferences' }] },
       { id: 'preferences', title: '設定', subtitle: '', layout: 'list', paragraphs: [], links: [] },
     ] },
-    { id: 'class-puzzle', label: 'クラスパズル', icon: 'game', tone: 'peach', caption: 'カード合わせ', downloadable: true, startScreenId: 'play', screens: [
-      { id: 'play', title: 'クラスパズル', subtitle: '', layout: 'page', paragraphs: [], links: [{ label: '設定', screenId: 'preferences' }] },
+    { id: 'class-puzzle', label: 'メモリンク', icon: 'game', tone: 'peach', caption: '記憶と駆け引きのカード対戦', downloadable: true, startScreenId: 'play', screens: [
+      { id: 'play', title: 'メモリンク', subtitle: '', layout: 'page', paragraphs: [], links: [{ label: '設定', screenId: 'preferences' }] },
       { id: 'preferences', title: '設定', subtitle: '', layout: 'list', paragraphs: [], links: [] },
     ] },
   ],

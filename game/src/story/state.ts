@@ -4,6 +4,7 @@
  */
 import { sanitizePlayerName } from '../core/player-name';
 import { STORY_ERRANDS, STORY_STAGES, type StoryStage } from './config';
+import { UNIV_CARD_FIRST_DEBIT_YEN } from './experience/univ-security';
 import { isSchoolEntrance, type SchoolEntranceId } from './experience/school-entrance';
 
 export type StoryPhase =
@@ -72,6 +73,8 @@ export interface StorySave {
   stepsDone: string[];
   /** 現在の必須イベントが解放されてからの探索の時間（秒）。その場で始まる出来事に使う。 */
   stepElapsed: number;
+  /** カード不正利用の最初の引き落としで、実際に所持金から減った額。旧セーブは未設定。 */
+  univCardDebitYen?: number;
   /** ストーリーの出来事で選んだ選択肢（イベント id → 選択肢 id）。後のステージの分岐と振り返りに使う。 */
   choices: Record<string, string>;
   /** 新しく始めるときに入力した主人公の名前（無害化済み）。旧セーブでは未設定。 */
@@ -149,6 +152,7 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
   const stage = stages[stageIndex];
   const stepsDone = restoreStepsDone(s, stage, layout);
   const stepElapsed = typeof s.stepElapsed === 'number' && Number.isFinite(s.stepElapsed) ? Math.max(s.stepElapsed, 0) : 0;
+  const cardDebit = s.univCardDebitYen;
   return {
     v: 2,
     phase: phase as StoryPhase,
@@ -167,6 +171,8 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     ...(phase === 'stage' && isHomeReturnEvent(s.pendingHomeReturn) && stepsDone.includes(s.pendingHomeReturn)
       ? { pendingHomeReturn: s.pendingHomeReturn } : {}),
     stepElapsed: s.v === 1 ? 0 : stepElapsed,
+    ...(typeof cardDebit === 'number' && Number.isSafeInteger(cardDebit) && cardDebit >= 0 &&
+        cardDebit <= UNIV_CARD_FIRST_DEBIT_YEN ? { univCardDebitYen: cardDebit } : {}),
     choices: choices(s.choices),
     ...(sanitizePlayerName(s.playerName) ? { playerName: sanitizePlayerName(s.playerName) } : {}),
   };

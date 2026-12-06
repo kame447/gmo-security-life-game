@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { pressWorldDirection } from './world-input.mjs';
 
 /** Keep real key input active through a scheduled rail closure. */
 export async function gameWaypointWaiter(page) {
@@ -83,7 +84,7 @@ export async function walkGameTo(page, target) {
       if (Math.abs(delta) <= 2) { reached = true; break; }
       const key = axis === 'x' ? (delta > 0 ? 'ArrowRight' : 'ArrowLeft') : (delta > 0 ? 'ArrowDown' : 'ArrowUp');
       // Short, feedback-controlled input avoids overshoot on a slow CI runner.
-      await page.keyboard.press(key, { delay: Math.min(65, Math.max(16, (Math.abs(delta) - 1) / 72 * 1000)) });
+      await pressWorldDirection(page, key, Math.min(65, Math.max(16, (Math.abs(delta) - 1) / 72 * 1000)));
     }
     assert.ok(reached, 'Game walk stalled: ' + JSON.stringify({ tile, axis, target, player: await page.evaluate(() => window.__slg.game.player) }));
   }

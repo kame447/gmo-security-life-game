@@ -13,7 +13,7 @@ import './phone-chat.css';
 import './phone-mail.css';
 import './phone-web.css';
 import { renderAppStore, renderPicDays, ClassPuzzleView } from './phone-social-apps';
-import { renderPhoneSettings, renderAppPassword, renderAppSettings, renderSoftwareUpdate, renderClassPuzzleSetup } from './phone-settings';
+import { renderPhoneSettings, renderAppPassword, renderAppSettings, renderSoftwareUpdate } from './phone-settings';
 import { SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
 import { isStoreApp } from '../phone/installed-apps';
 
@@ -276,8 +276,9 @@ export class Smartphone {
     if (isStoreApp(app.id) && this.model.appNeedsLogin(app.id)) {
       this.body.append(renderAppPassword(this.model,app.id,'login',()=>this.render(),()=>this.model.home()));return;
     }
-    if (app.id === 'class-puzzle' && !this.model.appHasAccount('class-puzzle')) {
-      this.body.append(renderClassPuzzleSetup(this.model)); return;
+    if (isStoreApp(app.id) && !this.model.appHasAccount(app.id) &&
+        (app.id === 'class-puzzle' || this.model.appRegistrationOpen(app.id))) {
+      this.body.append(renderAppPassword(this.model,app.id,'create',()=>this.render(),()=>this.model.home()));return;
     }
     if (isStoreApp(app.id) && screen.id==='preferences') { this.body.append(renderAppSettings(this.model,app.id));return; }
     if (app.id === 'store') { this.body.append(renderAppStore(this.model)); return; }
@@ -375,7 +376,7 @@ export class Smartphone {
     if (current) this.body.append(renderMailDetail(view(current), href => {
       if (!this.model.openMailLink(href)) this.showNetworkError(this.body);
     }));
-    else this.body.append(renderMailList(this.model.mails.map(view), id => { this.model.openMail(id); }));
+    else this.body.append(renderMailList(this.model.mails.map(view), id => { this.model.openMail(id); }, this.model));
   }
 
   private renderWeb(): void {

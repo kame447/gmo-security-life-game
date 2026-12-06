@@ -1,12 +1,13 @@
 /** Procedural pixel art with optional school furniture PNGs. */
 import type { ObjectDef } from '../core/types';
 import { TILE, hash2, type Facing } from '../core/coords';
+import { isExteriorBuilding } from '../core/object-geometry';
 import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppearance } from '../core/appearance';
 import { makeCanvas, R, type C2D } from './draw';
 import type { AreaRuntime } from '../world/runtime';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
-import { drawPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
+import { drawPlayer, drawSeatedPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
 import { agedNpcId } from './family-aging';
 import { drawCar } from './car-sprite';
@@ -18,6 +19,10 @@ import { furnitureSprite } from './furniture/sprites';
 import { legacyFurnitureSprite } from './furniture/legacy-art';
 import { drawShopExterior, storeFurnishingSprite } from './stores';
 import { effectiveObjectFacing } from './stores/rotation';
+import { buildingDesign } from './buildings/designs';
+import { drawDesignedBuilding } from './buildings/exteriors';
+import { isometricBuildingSprite } from './buildings/isometric';
+import { drawBikeRack, drawPlanter } from './buildings/props';
 
 export interface Sprite { canvas: HTMLCanvasElement; ox: number; oy: number }
 const objects = new Map<string, Sprite>();
@@ -89,6 +94,7 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
   };
   const style = o.style ?? '0', index = Number(style) || 0;
   const topColor = buildingRepresentativeColor(o)!;
+  if (drawDesignedBuilding(c, o, w, h, { topColor, label, glass, door: drawDoor }, entry)) return;
   const wall = ['#ead9b8', '#e5d6c6', '#dadbc6', '#e3c8ac', '#dad9d4'][index % 5];
   box(c, 3, 5, w - 6, h - 5, wall);
   R(c, '#b5aa95', 4, h - 5, w - 8, 4); R(c, '#bcb19c', w - 8, 9, 4, h - 14);
@@ -348,6 +354,8 @@ function furnishing(c: C2D, kind: string, w: number, h: number): boolean {
 }
 
 function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
+  if (o.kind === 'bike-rack') { drawBikeRack(c, w, h); return; }
+  if (o.kind === 'planter') { drawPlanter(c, w, h); return; }
   if (furnishing(c, o.kind, w, h)) return;
   switch (o.kind) {
     case 'school-toilet':
@@ -378,8 +386,32 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
       R(c, '#548784', w / 2 - 5, 12, 6, 1);
       return;
     case 'school-label': {
+      if (o.style === 'toilet-boys' || o.style === 'toilet-girls') {
+        const female = o.style === 'toilet-girls';
+        const color = female ? '#814852' : '#315c7a';
+        box(c, 0, 1, w, h - 2, '#f0f1e6', color);
+        R(c, color, 5, 3, 3, 3);
+        R(c, color, 3, 7, 7, 2);
+        if (female) { R(c, color, 4, 9, 5, 2); R(c, color, 3, 11, 7, 1); }
+        else R(c, color, 5, 8, 3, 4);
+        R(c, color, 4, 12, 2, 1); R(c, color, 7, 12, 2, 1);
+        const glyph = female
+          ? ['...#....', '...#....', '..#.....', '########', '.#...#..', '#...#...', '.###....', '...##...', '..#..#..', '##....#.']
+          : ['#######.', '#..#..#.', '#######.', '#..#..#.', '#######.', '...#....', '########', '...#...#', '..#....#', '##...##.'];
+        for (let y = 0; y < glyph.length; y++) for (let x = 0; x < glyph[y].length; x++) {
+          if (glyph[y][x] === '#') R(c, color, 13 + x, 3 + y, 1, 1);
+        }
+        if (w >= 32) {
+          const wc = ['#.#.###', '#.#.#..', '#.#.#..', '###.#..', '.#..###'];
+          for (let y = 0; y < wc.length; y++) for (let x = 0; x < wc[y].length; x++) {
+            if (wc[y][x] === '#') R(c, color, w - 9 + x, 6 + y, 1, 1);
+          }
+        }
+        return;
+      }
       const [type, grade, section] = (o.style ?? '').split('-');
       const text = type === 'entrance' ? '玄関' : type === 'class' ? `${grade}-${section}`
+        : o.style === 'staff-room' ? '職員室' : type === 'gym' ? '体育館'
         : `${type === 'up' ? '↑' : type === 'down' ? '↓' : ''}${grade}F`;
       box(c, 0, 1, w, h - 2, '#e7eee0', '#62786b');
       // ドット文字（玄関）は 10 ドットの高さがあるので、枠の内側に収まるよう上に寄せる。
@@ -507,12 +539,12 @@ export function objectSprite(o: ObjectDef, entry?: FacadeDoor): Sprite {
   if (furniture) return furniture;
   const candidate = furnitureAsset(o);
   const asset = candidate?.file.startsWith('school/') ? candidate : undefined;
-  const key = JSON.stringify([o.kind, o.w, o.h, o.style ?? '', effectiveObjectFacing(o), asset?.id ?? '', entry?.x, entry?.width]);
+  const key = JSON.stringify([o.kind, o.w, o.h, o.style ?? '', effectiveObjectFacing(o), asset?.id ?? '', buildingDesign(o)?.id ?? '', entry?.x, entry?.width]);
   const cached = objects.get(key); if (cached) return cached;
   const store = storeFurnishingSprite(o);
   if (store) { objects.set(key, store); return store; }
   const tree = o.kind === 'tree';
-  const oy = tree ? -24 : o.kind === 'lamp' ? -20 : o.kind === 'school-gatepost' ? -10 : 0;
+  const oy = tree ? -24 : o.kind === 'lamp' ? -20 : o.kind === 'bike-rack' ? -14 : o.kind === 'planter' ? -8 : o.kind === 'school-gatepost' ? -10 : 0;
   const w = o.w * TILE, h = o.h * TILE;
   const [canvas, c] = makeCanvas(tree ? 34 : w, tree ? 40 : h - oy);
   if (buildingRepresentativeColor(o)) building(c, o, w, h, entry);
@@ -527,6 +559,17 @@ export function objectSprite(o: ObjectDef, entry?: FacadeDoor): Sprite {
   return sprite;
 }
 
+/** Exterior geometry shares the ground projection; ordinary objectSprite remains the editor's plan view. */
+export function projectedObjectBuilding(o: ObjectDef, entry?: FacadeDoor): Sprite | undefined {
+  if (!isExteriorBuilding(o)) return;
+  const key = `isometric:${JSON.stringify([o.kind, o.w, o.h, o.style ?? '', o.facilityId ?? '', entry?.x, entry?.width])}`;
+  const cached = objects.get(key); if (cached) return cached;
+  const sprite = isometricBuildingSprite(o, { topColor: buildingRepresentativeColor(o)!, label, glass, door }, entry,
+    (context, width, height) => building(context, o, width, height, entry));
+  if (sprite) objects.set(key, sprite);
+  return sprite;
+}
+
 function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
   const [canvas, c] = makeCanvas(NPC_W, NPC_H);
   drawNpc(c, name, facing, frame);
@@ -534,7 +577,7 @@ function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
 }
 
 /** stage は人生の段階 id。段階ごとの背・頬の赤み・白髪としわ（player-sprite.ts の stageLook）を反映する。 */
-export function playerSprite(a: PlayerAppearance, facing: Facing, frame: PlayerFrame, riding = false, stage?: string): Sprite {
+export function playerSprite(a: PlayerAppearance, facing: Facing, frame: PlayerFrame, riding = false, stage?: string, seated = false): Sprite {
   const normalized = normalizeAppearance(a), look = stageLook(stage);
   const key = `${appearanceKey(normalized)}|${look.tall}:${look.face}:${look.blush}:${look.longPants}:${look.outfit ?? ''}:${look.aged}`;
   let frames = avatars.get(key);
@@ -542,12 +585,13 @@ export function playerSprite(a: PlayerAppearance, facing: Facing, frame: PlayerF
   else frames = new Map<string, Sprite>();
   avatars.set(key, frames);
   if (avatars.size > 8) avatars.delete(avatars.keys().next().value!);
-  const frameKey = `${facing}:${frame}:${riding ? 'bike' : 'walk'}`;
+  const frameKey = `${facing}:${seated ? 0 : frame}:${riding ? 'bike' : seated ? 'seat' : 'walk'}`;
   let sprite = frames.get(frameKey);
   if (!sprite) {
     const [w, h] = riding ? [RIDER_W, RIDER_H] : [PLAYER_W, PLAYER_H + look.tall];
     const [canvas, c] = makeCanvas(w, h);
     if (riding) drawRider(c, normalized, facing, frame > 2 ? 0 : frame as 0 | 1 | 2, look);
+    else if (seated) drawSeatedPlayer(c, normalized, facing, look);
     else drawPlayer(c, normalized, facing, frame, look);
     sprite = { canvas, ox: -w / 2, oy: -h };
     frames.set(frameKey, sprite);

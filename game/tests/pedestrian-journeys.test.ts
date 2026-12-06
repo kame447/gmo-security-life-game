@@ -139,7 +139,10 @@ describe('destination-based town pedestrians', () => {
   it('keeps the walk from school into the bookstore clear at the world editor regression point', () => {
     const schoolExit = world.areas.get('school-corridor-1f')!.def.portals.find(portal => portal.id === 'school-exit')!;
     const game = new Game(world, { start: schoolExit.to });
-    const from = { x: 647.4, y: 878.2 }, next = { x: 647.4, y: 877.6 };
+    const door = town.def.portals.find(portal => portal.id === 'bookstore-enter')!;
+    const entrance = feetAtTile(door.from.x, door.from.y);
+    const from = { x: entrance.x - 0.6, y: entrance.y + 2 * TILE + 0.2 };
+    const next = { x: from.x, y: from.y - 0.6 };
     expect(canStand(game.area, from.x, from.y)).toBe(true);
     expect(canStand(game.area, next.x, next.y)).toBe(true);
     let longestWait = 0, consecutive = 0, firstBlocked = 0;
@@ -155,7 +158,6 @@ describe('destination-based town pedestrians', () => {
     const walking = new Game(world, { start: schoolExit.to });
     for (let tick = 0; tick < firstBlocked; tick++) walking.advanceAmbient(1 / 60);
     walking.player = { areaId: 'town-main', ...from, facing: 'up' };
-    const door = town.def.portals.find(portal => portal.id === 'bookstore-enter')!;
     const walkTicks = Math.ceil(60 * (from.y - feetAtTile(door.from.x, door.from.y).y) / WALK_SPEED);
     for (let tick = 0; tick < walkTicks + MAX_PASSING_TICKS && walking.player.areaId === 'town-main'; tick++) {
       walking.advanceAmbient(1 / 60);

@@ -29,6 +29,7 @@ export class Game {
   private ambientArea?: AreaRuntime;
   private ambient?: AmbientLife;
   private readonly dialogs = new DialogController();
+  private seatExit?: PlayerPosition;
   private readonly sink?: MapEventSink;
   private readonly listeners = new Set<(e: MapEvent) => void>();
   /** New-game and reset position. Defaults to the world start; the story starts in the upstairs bedroom. */
@@ -68,7 +69,8 @@ export class Game {
   }
 
   get player(): PlayerPosition { return this.explorer.player; }
-  set player(p: PlayerPosition) { this.phone.tick(this.phoneLocation(p.areaId)); this.explorer.player = p; }
+  set player(p: PlayerPosition) { this.seatExit = undefined; this.phone.tick(this.phoneLocation(p.areaId)); this.explorer.player = p; }
+  get seated(): boolean { return this.seatExit !== undefined; }
   get area(): AreaRuntime { return this.explorer.area; }
   get ambientLife(): AmbientLife {
     if (this.ambientArea !== this.area || !this.ambient) {
@@ -82,6 +84,7 @@ export class Game {
   }
   advanceAmbient(dt: number): void { this.ambientLife.advanceBy(dt, this.player); }
   get moving(): boolean { return this.explorer.moving; }
+  get facingVector(): Readonly<{ x: number; y: number }> { return this.explorer.facingVector; }
   get walkTime(): number { return this.explorer.walkTime; }
   get running(): boolean { return this.explorer.running; }
   get riding(): boolean { return this.explorer.riding; }
@@ -131,6 +134,13 @@ export class Game {
   /** Movement pauses while a dialog is open. */
   update(dt: number, input: InputState): void {
     if (this.dialogs.current) { this.explorer.halt(); return; }
+    if (this.seatExit) {
+      if (!input.dir) return;
+      // Return to the clear approach tile before normal collision-aware movement.
+      const exit = this.seatExit;
+      this.seatExit = undefined;
+      this.explorer.player = exit;
+    }
     this.explorer.update(dt, input);
   }
 
@@ -157,8 +167,17 @@ export class Game {
   action(): void {
     if (this.dialogs.current) { this.dialogs.advance(); return; }
     const target = this.explorer.facingInteraction();
-    if (!target) return;
+    if (!target || this.seated) return;
     const response = this.emit({ type: 'interact', areaId: this.player.areaId, interactionId: target.id, eventKey: target.eventKey });
+    const chair = response?.seat && target.kind === 'object' ? this.area.objects.find(o =>
+      o.kind === 'chair-wood' && o.w === 1 && o.h === 1 && o.x >= target.x && o.y >= target.y
+      && o.x < target.x + (target.w ?? 1) && o.y < target.y + (target.h ?? 1)
+      && !this.area.interactions.some(actor => actor.kind === 'npc' && actor.x === o.x && actor.y === o.y)) : undefined;
+    if (chair) {
+      this.seatExit = { ...this.player };
+      this.explorer.player = positionAt({ areaId: this.player.areaId, x: chair.x, y: chair.y, facing: chair.facing ?? 'up' });
+      this.explorer.halt();
+    }
     const lines = response ? response.lines : this.ordinaryDialogue?.(target, this.player.areaId) ?? target.lines;
     if (this.dialogs.open(response?.speaker ?? this.actorName(target), lines, response?.sources)) this.explorer.halt();
   }
@@ -192,6 +211,7 @@ export class Game {
 
   /** Back to the start point. Appearance, money and inventory are kept. */
   reset(): void {
+    this.seatExit = undefined;
     this.explorer.reset(positionAt(this.start));
     this.updatePhoneLocation();
     this.dialogs.close();
@@ -200,6 +220,6 @@ export class Game {
 
   serialize(): SaveData {
     this.updatePhoneLocation();
-    return createSave(this.world, this.player, this.appearance, this.assets.snapshot(), this.phone.save(), this.phoneDataConfig);
+    return createSave(this.world, this.seatExit ?? this.player, this.appearance, this.assets.snapshot(), this.phone.save(), this.phoneDataConfig);
   }
 }

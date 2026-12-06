@@ -1,6 +1,7 @@
 import './style.css';
 import { DEFAULT_APPEARANCE } from '../core/appearance';
 import { feetAtTile } from '../core/coords';
+import { isExteriorBuilding, objectGroundFootprint } from '../core/object-geometry';
 import type { EditorDocument, EditorObject, EditorInteraction } from '../editor/types';
 import { canonicalJSON } from '../editor/schema';
 import { Controls, DIRECTION_KEYS } from '../input/controls';
@@ -64,8 +65,8 @@ function local(e: { clientX: number; clientY: number }) { const r = workspace.ge
 function screenArea(x:number,y:number){return renderer.screenToArea((x-canvasView.x)/canvasView.scale,(y-canvasView.y)/canvasView.scale);}
 function areaPoint(e: { clientX: number; clientY: number }) { const p = local(e); return screenArea(p.x,p.y); }
 function toScreen(x: number, y: number) {
-  const origin = renderer.screenToArea(0,0), unit = renderer.screenToArea(1,1);
-  return { x:(x-origin.x)/(unit.x-origin.x)*canvasView.scale+canvasView.x, y:(y-origin.y)/(unit.y-origin.y)*canvasView.scale+canvasView.y };
+  const point = renderer.areaToScreen(x,y);
+  return { x:point.x*canvasView.scale+canvasView.x, y:point.y*canvasView.scale+canvasView.y };
 }
 function inside(e: { clientX: number; clientY: number }) { const p=local(e);return p.x>=0&&p.y>=0&&p.x<workspace.clientWidth&&p.y<workspace.clientHeight; }
 function refresh() { world=viewWorld();ghost=undefined;npcGhost=undefined;paint=undefined;update(); }
@@ -190,7 +191,10 @@ function update() {
   $('#building-properties').hidden=!o||activeArea!==TOWN_AREA||(!o.facilityId&&outdoorForObject(o)?.category!=='building');
   if (o) {
     $('#object-name').textContent = objectName(o, model.document.facilities);
-    $('#object-position').textContent=`位置 ${o.x}, ${o.y}　足元 ${o.w}×${o.h}`+(activeArea===TOWN_AREA?'':`　向き ${o.facing ?? 'down'}`);
+    const ground = objectGroundFootprint(o);
+    $('#object-position').textContent = isExteriorBuilding(o)
+      ? `位置 ${o.x}, ${o.y}　描画 ${o.w}×${o.h}　接地 ${ground.w}×${ground.h}（下側）`
+      : `位置 ${o.x}, ${o.y}　足元 ${o.w}×${o.h}`+(activeArea===TOWN_AREA?'':`　向き ${o.facing ?? 'down'}`);
     $('#object-id').textContent=`ID ${o.id}（変更できません）`;
     $('#object-json').textContent=canonicalJSON(o);
     const pending=placement?.id===o.id,moveReason=pending?'':objectMoveReason(o.id),reason=pending?'':objectDeleteReason(o.id);
@@ -527,7 +531,17 @@ function overlays() {
   if(layers.has('grid')){c.strokeStyle='#e4f3ec33';c.lineWidth=1;for(let x=0;x<=area.width;x++){const a=toScreen(x*16,0),b=toScreen(x*16,area.height*16);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}for(let y=0;y<=area.height;y++){const a=toScreen(0,y*16),b=toScreen(area.width*16,y*16);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}}
   if(layers.has('ids')){c.font='11px system-ui';for(const item of [...area.interactions,...area.def.portals.map(p=>({id:p.id,...p.from}))]){const p=toScreen(item.x*16,item.y*16);c.fillStyle='#20303be6';c.fillRect(p.x,p.y-14,c.measureText(item.id).width+8,16);c.fillStyle='#ffe5a0';c.fillText(item.id,p.x+4,p.y-2);}}
   const o=ghost?.object??(selected?objectAt(selected):undefined);
-  if(o){box(o.x,o.y,o.w,o.h,ghost?(ghost.valid?'#3bc87866':'#e15e5266'):'#ffffff18');const p=toScreen(o.x*16,o.y*16),q=toScreen((o.x+o.w)*16,(o.y+o.h)*16);c.strokeStyle=ghost?(ghost.valid?'#6bff9c':'#ff857b'):'#fff';c.lineWidth=2;c.setLineDash([5,3]);c.strokeRect(p.x,p.y,q.x-p.x,q.y-p.y);c.setLineDash([]);}
+  if(o){
+    const ground=objectGroundFootprint(o);
+    box(ground.x,ground.y,ground.w,ground.h,ghost?(ghost.valid?'#3bc87866':'#e15e5266'):'#ffffff18');
+    const p=toScreen(o.x*16,o.y*16),q=toScreen((o.x+o.w)*16,(o.y+o.h)*16);
+    c.strokeStyle=ghost?(ghost.valid?'#6bff9c':'#ff857b'):'#fff';c.lineWidth=2;c.setLineDash([5,3]);
+    c.strokeRect(p.x,p.y,q.x-p.x,q.y-p.y);c.setLineDash([]);
+    if(isExteriorBuilding(o)){
+      const a=toScreen(ground.x*16,ground.y*16),b=toScreen((ground.x+ground.w)*16,(ground.y+ground.h)*16);
+      c.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
+    }
+  }
   const npc=npcGhost?.npc??(selectedNpc?npcAt(selectedNpc):undefined);
   if(npc){box(npc.x,npc.y,1,1,npcGhost?(npcGhost.valid?'#3bc87866':'#e15e5266'):'#ffffff18');const p=toScreen(npc.x*16,npc.y*16),q=toScreen((npc.x+1)*16,(npc.y+1)*16);c.strokeStyle=npcGhost?(npcGhost.valid?'#6bff9c':'#ff857b'):'#fff';c.lineWidth=2;c.setLineDash([5,3]);c.strokeRect(p.x,p.y,q.x-p.x,q.y-p.y);c.setLineDash([]);}
   if(referenceEntry?.bounds){const b=referenceEntry.bounds;box(b.x,b.y,b.w,b.h,'#3eb6ed55');const p=toScreen(b.x*16,b.y*16),q=toScreen((b.x+b.w)*16,(b.y+b.h)*16);c.strokeStyle='#86e0ff';c.lineWidth=2;c.strokeRect(p.x,p.y,q.x-p.x,q.y-p.y);}
@@ -555,9 +569,9 @@ function resize(){
 new ResizeObserver(resize).observe(workspace);resize();
 let previous=performance.now(),accumulator=0;
 function frame(now:number){accumulator+=Math.min(.25,(now-previous)/1000);previous=now;
-  while(accumulator>=1/120){if(game)game.update(1/120,controls.state());accumulator-=1/120;}
+  while(accumulator>=1/120){if(game)game.update(1/120,controls.state(game.area.def.kind==='outdoor'?'isometric':'orthographic'));accumulator-=1/120;}
   const view=game?{area:game.area,player:game.player,appearance:game.appearance,moving:game.moving,walkTime:game.walkTime,dialog:game.dialog,
-    camera:{centerX:game.player.x,centerY:game.player.y,zoom:camera.zoom},instant:true}:{area:world.areas.get(activeArea)!,player:{...feetAtTile(0,0),facing:'down' as const},appearance:DEFAULT_APPEARANCE,moving:false,walkTime:0,dialog:{},camera,hidePlayer:true,instant:true};
+    facingVector:game.facingVector,camera:{centerX:game.player.x,centerY:game.player.y,zoom:camera.zoom},instant:true}:{area:world.areas.get(activeArea)!,player:{...feetAtTile(0,0),facing:'down' as const},appearance:DEFAULT_APPEARANCE,moving:false,walkTime:0,dialog:{},camera,hidePlayer:true,instant:true,projection:'orthographic' as const};
   renderer.draw(view,now/1000);overlays();
   $('#walk-dialog').hidden=!game?.dialog;if(game?.dialog){$('#walk-dialog strong').textContent=game.dialog.speaker;$('#walk-dialog p').textContent=game.dialog.lines[game.dialog.index];}
   requestAnimationFrame(frame);

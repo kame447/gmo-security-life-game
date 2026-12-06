@@ -1,4 +1,5 @@
 import type { EditorDocument, EditorObject } from '../../editor/types';
+import { objectGroundFootprint, type ObjectRect } from '../../core/object-geometry';
 import { assembleEditorWorld } from '../../editor/runtime';
 import { outdoorForObject, outdoorReadOnlyReason } from '../../render/outdoor/catalog';
 import { LANDMARKS } from '../../world';
@@ -9,7 +10,7 @@ import { isPlacedNpc, npcIssue } from '../npc';
 import type { OutdoorEditContext } from './types';
 
 const fixed = (a: unknown, b: unknown, reason: string) => { if (!equal(a, b)) throw new Error(reason); };
-const contains = (o: EditorObject, x: number, y: number) => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h;
+const contains = (o: ObjectRect, x: number, y: number) => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h;
 const attributes = ({ id: _, x: __, y: ___, ...o }: EditorObject) => o;
 const fixedPoints = () => [LANDMARKS.schoolGate, LANDMARKS.stationFront, LANDMARKS.parkPlaza, LANDMARKS.shoppingStreet];
 
@@ -70,9 +71,10 @@ export function assertOutdoorEdit(before: EditorDocument, after: EditorDocument,
       if (!equal(attributes(object), shape) && !previous.some(source => !outdoorProtectedReason(before, source) && equal(attributes(source), attributes(object))))
         throw new Error('新しい物は一覧の大きさと属性、複製は元の物の大きさと属性を使ってください');
     }
-    if (points.some(p => contains(object, p.x, p.y))) throw new Error('目印の場所をふさぐことはできません');
+    const footprint = objectGroundFootprint(object);
+    if (points.some(p => contains(footprint, p.x, p.y))) throw new Error('目印の場所をふさぐことはできません');
     if (old && equal(old, object)) continue; // Keep untouched source overlaps, never extend their exemption.
-    for (let y = object.y; y < object.y + object.h; y++) for (let x = object.x; x < object.x + object.w; x++) {
+    for (let y = footprint.y; y < footprint.y + footprint.h; y++) for (let x = footprint.x; x < footprint.x + footprint.w; x++) {
       const tile = nextArea.ground[y * nextArea.width + x];
       if (isRoad(tile) || tile === T.BRIDGE || tile === T.CROSSING) throw new Error('車道・横断歩道・橋・踏切の上には置けません');
       if (object.solid && outdoorForObject(object)?.category === 'building' && tile === T.SIDEWALK)

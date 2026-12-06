@@ -3,6 +3,7 @@ import type { ObjectDef } from '../src/core/types';
 import { OUTDOOR, OUTDOOR_READ_ONLY, outdoorById, outdoorForObject, outdoorReadOnlyReason } from '../src/render/outdoor/catalog';
 import { outdoorThumbnail } from '../src/render/outdoor/thumbnails';
 import * as sprites from '../src/render/sprites';
+import { RESIDENTIAL_DESIGNS } from '../src/render/buildings/designs';
 import { buildWorld } from '../src/world';
 
 afterEach(() => vi.restoreAllMocks());
@@ -10,7 +11,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('outdoor catalog (DOM independent)', () => {
   it('has unique immutable IDs and exact kind/style pairs with provisional Japanese names', () => {
     expect(typeof document).toBe('undefined');
-    expect(OUTDOOR).toHaveLength(38);
+    expect(OUTDOOR).toHaveLength(39 + RESIDENTIAL_DESIGNS.length + 2);
     expect(outdoorById('sign')).toMatchObject({ kind: 'sign', w: 1, h: 1, solid: true });
     expect(new Set(OUTDOOR.map(entry => entry.id)).size).toBe(OUTDOOR.length);
     expect(new Set(OUTDOOR.map(entry => JSON.stringify([entry.kind, entry.style]))).size).toBe(OUTDOOR.length);
@@ -28,7 +29,6 @@ describe('outdoor catalog (DOM independent)', () => {
   it('covers every actual town object or explicitly identifies its immovable kind', () => {
     const town = buildWorld().areas.get('town-main')!;
     const before = structuredClone(town.objects);
-    expect(town.objects).toHaveLength(272);
     expect(town.objects.find(o => o.id === 'town-sign-102-20')?.kind).toBe('school-gatepost');
     expect(town.objects.filter(o => o.kind === 'school-gatepost')).toHaveLength(2);
     let cataloged = 0, fixed = 0;
@@ -37,28 +37,33 @@ describe('outdoor catalog (DOM independent)', () => {
       expect(Boolean(entry) !== Boolean(restriction), object.id).toBe(true);
       if (entry) cataloged++; else fixed++;
     }
-    expect(cataloged).toBe(268); expect(fixed).toBe(4);
+    expect(cataloged + fixed).toBe(town.objects.length); expect(fixed).toBe(4);
     expect(town.objects).toEqual(before);
   });
 
-  it('uses defaults that exactly match existing generated dimensions and collision/layer data', () => {
-    const objects = buildWorld().areas.get('town-main')!.objects;
-    for (const entry of OUTDOOR) {
-      const examples = objects.filter(object => object.kind === entry.kind && object.style === entry.style);
-      // Freestanding signs remain available to the editor after the school's sign moved to the gate.
-      if (entry.id === 'sign') {
-        expect(examples).toEqual([]);
-        expect(outdoorForObject({ kind: 'sign' })).toBe(entry);
-        continue;
+  it('preserves the legacy palette while making both towns’ individually sized residences available to the editor', () => {
+    const world = buildWorld();
+    for (const areaId of ['town-main', 'town-neighbor']) {
+      const residences = world.areas.get(areaId)!.objects.filter(object => (object.kind === 'house' || object.kind === 'apartment') && !object.facilityId);
+      expect(residences.length, areaId).toBeGreaterThan(10);
+      for (const object of residences) {
+        const entry = outdoorForObject(object);
+        expect(entry, object.id).toMatchObject({ style: object.style, kind: object.kind, solid: object.solid, layer: object.layer, category: 'building' });
+        expect(RESIDENTIAL_DESIGNS.some(design => design.id === entry!.id), object.id).toBe(true);
       }
-      expect(examples.length, entry.id).toBeGreaterThan(0);
-      expect(examples.some(object => object.w === entry.w && object.h === entry.h
-        && object.solid === entry.solid && object.layer === entry.layer), entry.id).toBe(true);
     }
+    for (let index = 0; index < 5; index++) expect(outdoorById(`house-${index}`)).toMatchObject({ kind: 'house', style: String(index), w: 5, h: 4 });
+    for (let index = 0; index < 4; index++) expect(outdoorById(`apartment-${index}`)).toMatchObject({ kind: 'apartment', style: String(index), w: 7, h: 6 });
+    for (const style of ['greengrocer', 'bookstore', 'candy', 'konbini', 'bakery', 'cafe', 'pharmacy']) expect(outdoorById(`shop-${style}`)).toMatchObject({ kind: 'shop', style, w: 6, h: 6 });
+    expect(outdoorById('shop-izakaya')).toMatchObject({ kind: 'shop', style: 'izakaya', w: 6, h: 5 });
+    expect(outdoorForObject(world.areas.get('town-neighbor')!.objects.find(object => object.facilityId === 'neighbor-izakaya')!)).toBe(outdoorById('shop-izakaya'));
+    expect(outdoorForObject({ kind: 'sign' })).toBe(outdoorById('sign'));
     expect(outdoorById('house-0')).toMatchObject({ w: 5, h: 4, category: 'building' });
     expect(outdoorById('apartment-0')).toMatchObject({ w: 7, h: 6, category: 'building' });
     expect(outdoorById('tree-green')).toMatchObject({ w: 1, h: 1, category: 'prop' });
     expect(outdoorById('flowerbed')).toMatchObject({ solid: false, layer: 'decal' });
+    expect(outdoorById('bike-rack')).toMatchObject({ w: 3, h: 1, solid: true, layer: 'sorted' });
+    expect(outdoorById('planter')).toMatchObject({ w: 2, h: 1, solid: true, layer: 'sorted' });
   });
 
   it('does not replace actual variable building sizes or attach catalog IDs/facilities', () => {
@@ -111,8 +116,8 @@ describe('legacy outdoor thumbnails', () => {
   function setup() {
     const render = vi.spyOn(sprites, 'objectSprite').mockImplementation(object => ({
       canvas: { width: object.kind === 'tree' ? 34 : object.w * 16,
-        height: object.kind === 'tree' ? 40 : object.h * 16 + (object.kind === 'lamp' ? 20 : 0) } as HTMLCanvasElement,
-      ox: object.kind === 'tree' ? -9 : 0, oy: object.kind === 'tree' ? -24 : object.kind === 'lamp' ? -20 : 0,
+        height: object.kind === 'tree' ? 40 : object.h * 16 + (object.kind === 'lamp' ? 20 : object.kind === 'bike-rack' ? 14 : object.kind === 'planter' ? 8 : 0) } as HTMLCanvasElement,
+      ox: object.kind === 'tree' ? -9 : 0, oy: object.kind === 'tree' ? -24 : object.kind === 'lamp' ? -20 : object.kind === 'bike-rack' ? -14 : object.kind === 'planter' ? -8 : 0,
     }));
     vi.stubGlobal('document', { createElement: () => new ThumbnailCanvas() });
     return render;

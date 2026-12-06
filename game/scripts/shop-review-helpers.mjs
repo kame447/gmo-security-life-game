@@ -82,9 +82,14 @@ export async function assertFits(page) {
     const regions = ['.shop-wallet', '.shop-list', '#shop-conversation']
       .map(selector => root.querySelector(selector)).filter(visible).map(element => ({ id: element.id || element.classList[1], ...box(element) }));
     // The drawn room on screen, from the renderer camera and scale.
-    const canvas = document.querySelector('#view'), view = canvas.getBoundingClientRect(), stats = window.__slg.renderer.stats, area = window.__slg.game.area;
+    const canvas = document.querySelector('#view'), view = canvas.getBoundingClientRect(), renderer = window.__slg.renderer,
+      stats = renderer.stats, area = window.__slg.game.area;
     const unit = stats.zoom * view.width / canvas.width;
-    const room = { x: view.x - stats.camX * unit, y: view.y - stats.camY * unit, width: area.width * 16 * unit, height: area.height * 16 * unit };
+    const corners = [[0, 0], [area.width * 16, 0], [0, area.height * 16], [area.width * 16, area.height * 16]]
+      .map(([x, y]) => renderer.areaToScreen(x, y));
+    const left = Math.min(...corners.map(point => point.x)), top = Math.min(...corners.map(point => point.y));
+    const room = { x: view.x + left, y: view.y + top, width: Math.max(...corners.map(point => point.x)) - left,
+      height: Math.max(...corners.map(point => point.y)) - top };
     const hits = [...root.querySelectorAll('button')].filter(element => visible(element) && !element.disabled).map(element => {
       const r = element.getBoundingClientRect();
       const points = [[r.x + r.width / 2, r.y + r.height / 2], [r.x + 4, r.y + 4], [r.right - 4, r.y + 4],
@@ -138,9 +143,11 @@ export async function assertFits(page) {
   // The clerk and the player stay visible beside the three boxes (feet and head points, from the renderer camera).
   const actors = await page.evaluate(async () => {
     const { feetAtTile } = await import('/src/core/coords.ts');
-    const game = window.__slg.game, stats = window.__slg.renderer.stats, view = document.querySelector('#view').getBoundingClientRect();
-    const scale = view.width / (stats.viewW * stats.zoom), up = 26 * stats.zoom * scale;
-    const at = feet => { const x = view.x + (feet.x - stats.camX) * stats.zoom * scale, y = view.y + (feet.y - stats.camY) * stats.zoom * scale; return [{ x, y }, { x, y: y - up }]; };
+    const game = window.__slg.game, renderer = window.__slg.renderer, view = document.querySelector('#view').getBoundingClientRect();
+    const at = feet => [0, 26].map(height => {
+      const point = renderer.areaToScreen(feet.x, feet.y, height);
+      return { x: view.x + point.x, y: view.y + point.y };
+    });
     const clerk = game.facingInteraction(), tile = game.world.areas.get(game.player.areaId).interactions.find(item => item.eventKey === clerk?.eventKey);
     return { player: at(game.player), clerk: tile && at(feetAtTile(tile.x, tile.y)) };
   });

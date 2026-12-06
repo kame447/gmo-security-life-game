@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { useGameRegistrationFixture, registerGameFixture } from './lib/game-registration-fixture.mjs';
 
 const base = new URL(process.env.SLG_URL || 'http://127.0.0.1:5173');
 const url = gameplayUrl(new URL('/?localReview=event-jh-app-permission', base));
@@ -16,10 +17,14 @@ try {
     const viewport = mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 };
     const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile });
     try {
+      await useGameRegistrationFixture(context, base);
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      const press = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
+      const press = target => {
+        const element = typeof target === 'string' ? page.locator(target) : target;
+        return mobile ? element.tap() : element.click();
+      };
       const choice = () => page.evaluate(id => window.__slgStory.choices[id], event);
       const shot = stage => shots && page.screenshot({ path: `${shots}/${name}-${stage}.png` });
       await page.goto(url);
@@ -38,7 +43,7 @@ try {
       await press('[data-store-app="class-puzzle"]');
       await press('[data-app="class-puzzle"]');
       // #182 adds account registration to this application before app settings are available.
-      if (await page.locator('[data-puzzle-setup]').count()) await press('[data-puzzle-register]');
+      if (await page.locator('[data-puzzle-setup]').count()) await registerGameFixture(page, press, 'class-puzzle', 'fictional-permission-demo');
       await press('[data-app-preferences="class-puzzle"]');
       await press('[data-puzzle-permissions-open]');
       await press('[data-permission-mode="allow"]');
@@ -114,7 +119,7 @@ try {
           await press('[data-app="store"]');
           await press('[data-store-app="class-puzzle"]');
           await press('[data-app="class-puzzle"]');
-          if (await page.locator('[data-puzzle-setup]').count()) await press('[data-puzzle-register]');
+          if (await page.locator('[data-puzzle-setup]').count()) await registerGameFixture(page, press, 'class-puzzle', 'fictional-permission-demo');
           await press('[data-app-preferences="class-puzzle"]');
           assert.match(await page.locator('[data-app-settings="class-puzzle"]').innerText(), /権限を許可済み/);
           await press('[data-puzzle-permissions-open]');

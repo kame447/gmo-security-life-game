@@ -1,5 +1,6 @@
 import { gameplayUrl } from './lib/gameplay-url.mjs';
 import { gameWaypointWaiter } from './lib/walk-game.mjs';
+import { startWorldDirection, pressWorldDirection } from './lib/world-input.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -12,7 +13,9 @@ const shots = process.env.SLG_SHOTS;
 const wallClipping = process.argv.includes('--wall-clipping');
 if (shots) await mkdir(shots, { recursive: true });
 // Functional checks use unrestricted headless frames; perf.mjs also tests the default low-rate mode.
-const browser = await chromium.launch({ headless: true, args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] });
+const browser = await chromium.launch({ headless: true,
+  ...(process.env.SLG_BROWSER_PATH ? { executablePath: process.env.SLG_BROWSER_PATH } : {}),
+  args: process.env.SLG_BROWSER_ARGS ? JSON.parse(process.env.SLG_BROWSER_ARGS) : ['--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', error => errors.push(String(error)));
@@ -32,30 +35,56 @@ async function writeCanvasShots(captures) {
   }
 }
 async function walkTo(target) {
-  const route = await page.evaluate(async target => {
+  const plan = async () => page.evaluate(async target => {
     const { findPath } = await import('/src/world/index.ts');
     const game = window.__slg.game;
     return findPath(game.area, { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) }, target);
   }, target);
+  let route = await plan();
   assert.ok(route, `No walkable route to ${JSON.stringify(target)}`);
   // Follow the BFS route with real keyboard events. No player teleporting.
   const waypoints = await gameWaypointWaiter(page);
+  let index = 0, replans = 0, firstAxis = 'x';
   try {
     await page.keyboard.down('Shift');
-    for (const tile of route) {
-      for (const axis of ['x', 'y']) {
+    while (index < route.length) {
+      const tile = route[index], axes = index === 0 ? [firstAxis, firstAxis === 'x' ? 'y' : 'x'] : ['x', 'y'];
+      let replanned = false;
+      for (const axis of axes) {
         const value = tile[axis] * 16 + (axis === 'x' ? 8 : 14);
         const before = await state();
         const delta = value - before[axis];
         if (Math.abs(delta) < 2.5) continue;
         const key = axis === 'x' ? (delta > 0 ? 'ArrowRight' : 'ArrowLeft') : (delta > 0 ? 'ArrowDown' : 'ArrowUp');
-        await page.keyboard.down(key);
+        const release = await startWorldDirection(page, key);
+        let failure;
         try {
           await waypoints.wait(axis, value, Math.sign(delta), before.areaId, 1.5);
-        } finally { await page.keyboard.up(key); }
-        if ((await state()).areaId !== before.areaId) return;
+        } catch (cause) {
+          failure = cause;
+        } finally { await release(); }
+        const after = await state();
+        if (after.areaId !== before.areaId) return;
+        if (failure) {
+          const across = axis === 'x' ? 'y' : 'x', center = tile[across] * 16 + (across === 'x' ? 8 : 14);
+          if (/Walking stalled/.test(String(failure)) && Math.abs(after[across] - center) >= 2.5 && replans < 3) {
+            // NPC passing can shift the player sideways. Return to the current
+            // tile's centre with real input, then follow a fresh collision route.
+            // Reversing the stalled axis first leaves room beside the obstacle.
+            route = await plan();
+            assert.ok(route, `No recovery route from ${JSON.stringify(after)} to ${JSON.stringify(target)}`);
+            console.log('REPLAN displaced route', JSON.stringify({ target, tile, axis, before, after, via: route.slice(0, 3) }));
+            index = 0; firstAxis = axis; replans++; replanned = true;
+            break;
+          }
+          throw new Error(`Route input failed: ${JSON.stringify({ target, tile, axis, before, after })}`, { cause: failure });
+        }
       }
+      if (!replanned) index++;
     }
+    const arrived = await state();
+    assert.equal(Math.floor(arrived.x / 16), target.x, 'Route reaches the target column');
+    assert.equal(Math.floor((arrived.y - 4) / 16), target.y, 'Route reaches the target row');
   } finally {
     await page.keyboard.up('Shift');
     await waypoints.dispose();
@@ -68,14 +97,12 @@ async function portalTo(destination) {
   await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
 }
 async function hold(key, ms) {
-  await page.keyboard.down(key);
-  await page.waitForTimeout(ms);
-  await page.keyboard.up(key);
+  await pressWorldDirection(page, key, ms);
 }
 async function untilKey(key, predicate, arg) {
-  await page.keyboard.down(key);
+  const release = await startWorldDirection(page, key);
   try { await page.waitForFunction(predicate, arg, { polling: 'raf', timeout: 10000 }); }
-  finally { await page.keyboard.up(key); }
+  finally { await release(); }
 }
 async function enter(key, areaId) {
   await untilKey(key, areaId => window.__slg.game.player.areaId === areaId, areaId);
@@ -85,11 +112,13 @@ async function enter(key, areaId) {
 async function blackOutside() {
   const points = await page.evaluate(() => {
     const canvas = document.querySelector('#view'), c = canvas.getContext('2d');
-    const { stats } = window.__slg.renderer;
+    const { renderer } = window.__slg;
     const w = canvas.width, h = canvas.height;
     const samples = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
-    if (stats.camX < 0) samples.push([Math.floor(-stats.camX * stats.zoom / 2), Math.floor(h / 2)]);
-    if (stats.camY < 0) samples.push([Math.floor(w / 2), Math.floor(-stats.camY * stats.zoom / 2)]);
+    const origin = renderer.areaToScreen(0, 0);
+    const densityX = canvas.width / parseFloat(canvas.style.width), densityY = canvas.height / parseFloat(canvas.style.height);
+    if (origin.x > 0) samples.push([Math.floor(origin.x * densityX / 2), Math.floor(h / 2)]);
+    if (origin.y > 0) samples.push([Math.floor(w / 2), Math.floor(origin.y * densityY / 2)]);
     return samples.map(([x, y]) => ({ x, y, rgba: [...c.getImageData(x, y, 1, 1).data] }));
   });
   for (const p of points) assert.deepEqual(p.rgba, [0, 0, 0, 255], `Black indoor exterior at ${p.x},${p.y}`);
@@ -143,10 +172,13 @@ async function characterPixels() {
   return page.evaluate(async () => {
     const { playerSprite, characterSprite } = await import('/src/render/sprites.ts');
     const { game, renderer } = window.__slg, s = renderer.stats;
-    const c = document.querySelector('#view').getContext('2d');
+    const canvas = document.querySelector('#view'), c = canvas.getContext('2d');
+    const densityX = canvas.width / parseFloat(canvas.style.width), densityY = canvas.height / parseFloat(canvas.style.height);
     const hash = (sprite, x, y) => {
-      const sx = (Math.round(x) + sprite.ox - s.camX) * s.zoom;
-      const sy = (Math.round(y) + sprite.oy - s.camY) * s.zoom;
+      const anchor = renderer.areaToScreen(x, y);
+      // Renderer rounds the projected foot position before adding the upright sprite's pixel offsets.
+      const sx = (Math.round(anchor.x * densityX / s.zoom) + sprite.ox) * s.zoom;
+      const sy = (Math.round(anchor.y * densityY / s.zoom) + sprite.oy) * s.zoom;
       const bytes = c.getImageData(sx, sy, sprite.canvas.width * s.zoom, sprite.canvas.height * s.zoom).data;
       let value = 2166136261;
       for (const byte of bytes) value = Math.imul(value ^ byte, 16777619);
@@ -230,11 +262,14 @@ async function renderInvariants() {
     // Hide only the player for background comparisons so the wall art stays fixed.
     const view = (x, y, hidePlayer = false, area = home) => ({ area, player: { x, y, facing: 'up' },
       appearance: game.appearance, moving: false, walkTime: 0, dialog: {}, instant: true, hidePlayer });
-    const imageAt = (x, y, w, h) => c.getImageData((x - renderer.stats.camX) * renderer.stats.zoom,
-      (y - renderer.stats.camY) * renderer.stats.zoom, w * renderer.stats.zoom, h * renderer.stats.zoom);
     const sprite = playerSprite(game.appearance, 'up', 0);
     const inPartition = (x, y) => x >= 7 * 16 && x < 8 * 16 && y >= 16 && y < 5 * 16;
-    const spriteImage = (x, y, art = sprite) => imageAt(x + art.ox, y + art.oy, art.canvas.width, art.canvas.height);
+    const spriteImage = (x, y, art = sprite) => {
+      const anchor = renderer.areaToScreen(x, y), { zoom } = renderer.stats;
+      const densityX = canvas.width / parseFloat(canvas.style.width), densityY = canvas.height / parseFloat(canvas.style.height);
+      return c.getImageData((Math.round(anchor.x * densityX / zoom) + art.ox) * zoom,
+        (Math.round(anchor.y * densityY / zoom) + art.oy) * zoom, art.canvas.width * zoom, art.canvas.height * zoom);
+    };
     const checkInk = (x, y, include = () => true, background, art = sprite) => {
       const ink = art.canvas.getContext('2d').getImageData(0, 0, art.canvas.width, art.canvas.height);
       const actual = spriteImage(x, y, art), zoom = renderer.stats.zoom;
@@ -434,7 +469,13 @@ async function lateWallArtwork(realPng = false) {
       const { TILE } = await import('/src/core/coords.ts');
       const { game } = window.__slg;
       const school = createClassroom();
-      const art = school.objects.filter(o => o.kind === 'blackboard' || o.kind === 'window');
+      // Exercise the north-wall PNG cache independently of the live classroom's orientation.
+      const board = school.objects.find(o => o.kind === 'blackboard');
+      const windows = school.objects.filter(o => o.kind === 'window').slice(0, 2);
+      const art = [
+        { ...board, x: 5, y: 0, w: 8, h: 1, facing: 'down' },
+        ...windows.map((o, index) => ({ ...o, x: index ? 14 : 2, y: 0, w: 2, h: 1, facing: 'down' })),
+      ];
       const partition = art.map(o => ({ ...o, y: 5 }));
       const ground = school.ground.slice(), cells = new Uint8Array(ground.length);
       for (const o of partition) {
@@ -476,11 +517,12 @@ async function lateWallArtwork(realPng = false) {
           const partitionImage = capture ? canvas.toDataURL() : undefined;
           emptyRenderer.draw({ ...view, area: emptyPartition }, 1);
           const empty = emptyCanvas.getContext('2d');
-          const { zoom, camX, camY } = renderer.stats;
+          const { zoom } = emptyRenderer.stats;
+          const densityX = emptyCanvas.width / parseFloat(emptyCanvas.style.width), densityY = emptyCanvas.height / parseFloat(emptyCanvas.style.height);
           for (const o of partition) {
-            const sprite = objectSprite(o);
-            empty.drawImage(sprite.canvas, (o.x * TILE + sprite.ox - camX) * zoom,
-              (o.y * TILE + sprite.oy - camY) * zoom, sprite.canvas.width * zoom, sprite.canvas.height * zoom);
+            const sprite = objectSprite(o), anchor = emptyRenderer.areaToScreen(o.x * TILE, o.y * TILE);
+            empty.drawImage(sprite.canvas, anchor.x * densityX + sprite.ox * zoom,
+              anchor.y * densityY + sprite.oy * zoom, sprite.canvas.width * zoom, sprite.canvas.height * zoom);
           }
           const expected = read(emptyCanvas);
           const correct = updated.every((value, index) => value === expected[index]);
@@ -553,10 +595,14 @@ async function checkCollision(kind) {
   assert.ok(fixture, `Reachable collision fixture: ${kind}`);
   await walkTo(fixture);
   const before = await state();
-  await hold(fixture.key, 600);
-  const blocked = await state();
-  await hold(fixture.key, 600);
-  assert.deepEqual(await state(), blocked, `${kind}: held input remains blocked`);
+  const release = await startWorldDirection(page, fixture.key);
+  let blocked;
+  try {
+    await page.waitForTimeout(600);
+    blocked = await state();
+    await page.waitForTimeout(600);
+    assert.deepEqual(await state(), blocked, `${kind}: held input remains blocked`);
+  } finally { await release(); }
   assert.ok(Math.hypot(blocked.x - before.x, blocked.y - before.y) <= 14, `${kind}: cannot pass through obstacle`);
   assert.equal(await page.evaluate(() => {
     const g = window.__slg.game, p = g.player, a = g.area;

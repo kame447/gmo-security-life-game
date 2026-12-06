@@ -56,6 +56,7 @@ const FACADES: Record<string, string> = {
   konbini: '#eef1ea',
   bakery: '#ebd09a',
   cafe: '#bfa688',
+  izakaya: '#6b4a33',
   pharmacy: '#e2efe9',
 };
 
@@ -66,6 +67,7 @@ const SIGNS: Record<string, [string, string, string]> = {
   konbini: ['コンビニ', '#2f7f78', '#489b8d'],
   bakery: ['パン', '#9c662e', '#cc8842'],
   cafe: ['カフェ', '#6f4e37', '#3f765a'],
+  izakaya: ['いざかや', '#4a2418', '#2c3e63'],
   pharmacy: ['くすり', '#3d7c63', '#529b7e'],
 };
 
@@ -80,7 +82,7 @@ function drawAwning(c: C2D, x0: number, x1: number, y: number, col1: string, col
 }
 
 function drawUpperWindows(c: C2D, w: number, h: number, style: string, helpers: ExteriorHelpers): void {
-  const count = style === 'bookstore' || style === 'cafe' ? 2 : style === 'konbini' ? 4 : 3;
+  const count = style === 'bookstore' || style === 'cafe' || style === 'izakaya' ? 2 : style === 'konbini' ? 4 : 3;
   const winW = count === 2 ? 23 : count === 4 ? 14 : 18;
   const y = h < 6 * TILE ? 17 : 22;
   const winH = Math.min(style === 'cafe' ? 12 : 16, h - 54 - y - 2);
@@ -89,7 +91,11 @@ function drawUpperWindows(c: C2D, w: number, h: number, style: string, helpers: 
   for (let i = 0; i < count; i++) {
     const x = Math.round(11 + (i * (w - 22 - winW)) / (count - 1));
     helpers.glass(c, x, y, winW, winH, warm);
-    if (style === 'cafe') {
+    if (style === 'izakaya') {
+      // 木の格子窓。
+      for (let xx = x + 3; xx < x + winW; xx += 4) R(c, WOOD_DARK, xx, y, 1, winH);
+      R(c, WOOD_DARK, x, y + Math.floor(winH / 2), winW, 1);
+    } else if (style === 'cafe') {
       R(c, WOOD_MID, x - 3, y, 3, winH);
       R(c, WOOD_MID, x + winW, y, 3, winH);
     } else if (style === 'bakery' || style === 'greengrocer') {
@@ -235,7 +241,11 @@ export function drawShopExterior(
     }
   }
 
-  if (style === 'bakery' || style === 'cafe') {
+  if (style === 'izakaya') {
+    // 瓦屋根と、壁の木の縦板。
+    helpers.roof(c, w, 0, 17, '#47474f');
+    for (let x = 8; x < w - 6; x += 7) R(c, '#5b3e2a', x, 18, 1, h - 74);
+  } else if (style === 'bakery' || style === 'cafe') {
     helpers.roof(c, w, 0, 17, helpers.topColor);
   } else {
     box(c, 2, 1, w - 4, style === 'konbini' ? 10 : 15, helpers.topColor);
@@ -266,6 +276,8 @@ export function drawShopExterior(
     R(c, '#f7f8f4', 4, h - 33, w - 8, 2);
     R(c, '#ea823a', 4, h - 29, w - 8, 2);
     R(c, INK, 4, h - 27, w - 8, 1);
+  } else if (style === 'izakaya') {
+    drawNoren(c, w, h, awningCol);
   } else {
     drawAwning(c, 4, w - 4, h - 37, awningCol, style === 'cafe' ? '#dfcfb1' : '#f7ebd0');
   }
@@ -275,8 +287,14 @@ export function drawShopExterior(
   const rightX = center + 12;
   const rightW = Math.max(14, w - center - 22);
   const winY = h - 26;
-  helpers.glass(c, leftX, winY, leftW, 15, style === 'cafe' || style === 'bakery');
-  helpers.glass(c, rightX, winY, rightW, 15, style === 'cafe' || style === 'bakery');
+  const warmGlass = style === 'cafe' || style === 'bakery' || style === 'izakaya';
+  helpers.glass(c, leftX, winY, leftW, 15, warmGlass);
+  helpers.glass(c, rightX, winY, rightW, 15, warmGlass);
+  if (style === 'izakaya') {
+    for (const [x0, width] of [[leftX, leftW], [rightX, rightW]] as const) {
+      for (let x = x0 + 3; x < x0 + width; x += 4) R(c, WOOD_DARK, x, winY, 1, 15);
+    }
+  }
   drawShowcaseWindowGoods(c, style, leftX, leftW, rightX, rightW, winY);
 
   helpers.door(c, center, h);
@@ -284,5 +302,28 @@ export function drawShopExterior(
     R(c, '#95d4c2', center - 8, h - 22, 16, 2);
   }
 
+  if (style === 'izakaya') {
+    drawLantern(c, center - 19, h - 34);
+    drawLantern(c, center + 14, h - 34);
+  }
+
   drawSidewalkProps(c, style, w, h, center);
+}
+
+/** 居酒屋の入口ののれん：紺の布を細く切り分けて下げ、まん中に白い「酒」の印を入れる。 */
+function drawNoren(c: C2D, w: number, h: number, color: string): void {
+  R(c, WOOD_DARK, 4, h - 38, w - 8, 2);
+  for (let x = 6; x < w - 6; x += 9) R(c, color, x, h - 36, 8, 10);
+  const mid = Math.round(w / 2);
+  R(c, CREAM, mid - 2, h - 34, 4, 1); R(c, CREAM, mid - 1, h - 33, 2, 4); R(c, CREAM, mid - 2, h - 29, 4, 1);
+}
+
+/** 赤ちょうちん。 */
+function drawLantern(c: C2D, x: number, y: number): void {
+  R(c, INK, x + 2, y - 2, 1, 2);
+  R(c, '#2a1c18', x + 1, y, 4, 1);
+  R(c, '#d8442f', x, y + 1, 6, 8);
+  R(c, '#f07a4e', x + 1, y + 2, 1, 6);
+  R(c, '#2a1c18', x + 1, y + 9, 4, 1);
+  R(c, CREAM, x + 2, y + 4, 2, 1);
 }

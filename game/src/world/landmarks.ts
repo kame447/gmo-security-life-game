@@ -1,14 +1,14 @@
 import type { SpawnPoint } from '../core/types';
 import { getStationFlow, STATION_FLOW_PLATFORMS } from './station-flow';
 
-/** Provisional geometry; keep entrance, front and track connected when the map changes. */
+/** The station sits between the shopping street and the southern neighborhood. */
 export const MAIN_STATION_LAYOUT = {
   townHeight: 96,
-  trackY: 82,
+  trackY: 60,
   trackRows: 2,
-  building: { x: 62, y: 84, w: 12, h: 5 },
-  entrance: { x: 68, y: 88 },
-  front: { x: 68, y: 89 },
+  building: { x: 62, y: 62, w: 12, h: 6 },
+  entrance: { x: 68, y: 67 },
+  front: { x: 68, y: 68 },
 } as const;
 
 /**
@@ -18,8 +18,8 @@ export const MAIN_STATION_LAYOUT = {
 export const LANDMARKS = {
   homeFront: { x: 35, y: 32 }, schoolGate: { x: 101, y: 36 },
   schoolDoorFront: { x: 103, y: 20 }, stationFront: MAIN_STATION_LAYOUT.front,
-  parkPlaza: { x: 98, y: 60 }, shoppingStreet: { x: 47, y: 53 },
-  konbiniDoorFront: { x: 63, y: 73 },
+  parkPlaza: { x: 98, y: 70 }, shoppingStreet: { x: 47, y: 53 },
+  konbiniDoorFront: { x: 46, y: 73 },
 };
 
 /** 新規開始・「じたくへ」で戻る位置（ストーリーでは homePoint を使う）。 */

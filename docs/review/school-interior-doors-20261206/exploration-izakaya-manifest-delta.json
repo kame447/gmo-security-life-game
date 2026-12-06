@@ -1,0 +1,17 @@
+{
+  "previousManifest": "exploration-map-manifest.json",
+  "latestManifest": "exploration-map-manifest-latest.json",
+  "previousCommit": "60809d9353403e1e6a6c26420445e84c238bff7c",
+  "latestCommit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+  "addedAreas": [
+    "neighbor-izakaya-interior"
+  ],
+  "removedAreas": [],
+  "addedPortals": [
+    "neighbor-izakaya-enter",
+    "neighbor-izakaya-exit"
+  ],
+  "removedPortals": [],
+  "changedExistingPortals": [],
+  "unchangedExistingPortals": 190
+}

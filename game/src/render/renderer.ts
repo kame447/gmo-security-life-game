@@ -1,4 +1,6 @@
 import { CHUNK_PX, CHUNK_TILES, TILE, chunkId, feetAtTile, hash2, type Facing } from '../core/coords';
+import { objectGroundFootprint } from '../core/object-geometry';
+import { projectWorld, unprojectWorld, type WorldProjection } from '../core/projection';
 import type { PlayerAppearance } from '../core/appearance';
 import type { AreaRuntime } from '../world';
 import { T } from '../world/tiles';
@@ -15,6 +17,7 @@ import { characterSprite, facadeDoor, objectSprite, playerSprite, type Sprite } 
 import { PLAYER_H, RUN_CYCLE } from './player-sprite';
 import { IndoorOcclusion } from './indoor-occlusion';
 import { drawSurfaceTile, SURFACES } from './surfaces';
+import { IsometricRenderer } from './isometric';
 
 const CACHE_LIMIT = 24;
 interface Chunk { canvas: HTMLCanvasElement; water: { x: number; y: number; phase: number }[] }
@@ -36,12 +39,16 @@ export interface RenderView {
   readonly walkTime: number;
   readonly running?: boolean;
   readonly riding?: boolean;
+  readonly seated?: boolean;
   readonly ambientLife?: AmbientLife;
   /** While a dialog is open, interaction markers are hidden. */
   readonly dialog: object | null;
   readonly camera?: RenderCamera;
   readonly hidePlayer?: boolean;
   readonly instant?: boolean;
+  /** Map editors may request an orthographic plan; outdoor play uses the shared isometric ground. */
+  readonly projection?: WorldProjection;
+  readonly facingVector?: { readonly x: number; readonly y: number };
 }
 export interface RenderTimings {
   totalMs: number; clearMs: number; groundMs: number; bakeMs: number;
@@ -51,7 +58,9 @@ export interface RenderTimings {
 /** Static terrain is baked lazily; only the visible sprite buckets are visited each frame. */
 export class Renderer {
   private readonly c: C2D;
+  private readonly isometric: IsometricRenderer;
   private readonly chunks = new Map<string, Chunk>();
+  private chunkCacheLimit = CACHE_LIMIT;
   private indices = new WeakMap<AreaRuntime, AreaIndex>();
   private activeArea?: AreaRuntime;
   private fadeStartedAt: number | null = null;
@@ -69,14 +78,14 @@ export class Renderer {
   private viewH = 1;
   private cssW = 1;
   private cssH = 1;
-  private lastProjection?: { camX: number; camY: number; xScale: number; yScale: number };
+  private lastProjection?: { camX: number; camY: number; xScale: number; yScale: number; kind: WorldProjection };
   private readonly decals: Item[] = [];
   private readonly sorted: Item[] = [];
   private readonly visibleChunks: Chunk[] = [];
   /** Opt in only while profiling; ordinary draws never call performance.now(). */
   measureTimings = false;
   private readonly timings: RenderTimings = { totalMs: 0, clearMs: 0, groundMs: 0, bakeMs: 0, gatherMs: 0, sortMs: 0, spritesMs: 0, waterMs: 0, markersMs: 0, fadeMs: 0 };
-  readonly stats = { chunksCached: 0, chunksDrawn: 0, spritesDrawn: 0, zoom: 1, viewW: 1, viewH: 1, indoor: false, fading: false, camX: 0, camY: 0, chunksBakedThisFrame: 0, timings: null as RenderTimings | null,
+  readonly stats = { projection: 'orthographic' as WorldProjection, chunksCached: 0, chunksDrawn: 0, spritesDrawn: 0, zoom: 1, viewW: 1, viewH: 1, indoor: false, fading: false, camX: 0, camY: 0, chunksBakedThisFrame: 0, timings: null as RenderTimings | null,
     /** この1フレームに描いた列車（足元の y を含む箱）。E2E が線路の上にあることを確かめる。 */
     trains: [] as { x: number; y: number; w: number; h: number; areaId: string; heading: string; doorOpen: number; direction?: string }[],
     crossings: [] as { id: string; left: number; right: number; northWaitY: number; southWaitY: number; northGateY: number; southGateY: number; time: number; state: CrossingState }[] };
@@ -85,6 +94,7 @@ export class Renderer {
     const c = canvas.getContext('2d');
     if (!c) throw new Error('Canvas 2D is unavailable');
     this.c = c;
+    this.isometric = new IsometricRenderer(canvas, c);
     this.resize(canvas.clientWidth || 640, canvas.clientHeight || 480, 1);
   }
 
@@ -133,7 +143,7 @@ export class Renderer {
     }
     const chunk = { canvas, water };
     this.chunks.set(key, chunk);
-    if (this.chunks.size > CACHE_LIMIT) {
+    if (this.chunks.size > this.chunkCacheLimit) {
       const oldest = this.chunks.keys().next().value;
       if (oldest !== undefined) this.chunks.delete(oldest);
     }
@@ -154,7 +164,16 @@ export class Renderer {
   screenToArea(cssX: number, cssY: number): { x: number; y: number } {
     const projection = this.lastProjection;
     if (!projection) throw new Error('Draw before converting screen coordinates');
-    return { x: projection.camX + cssX * projection.xScale, y: projection.camY + cssY * projection.yScale };
+    const x = projection.camX + cssX * projection.xScale, y = projection.camY + cssY * projection.yScale;
+    return projection.kind === 'isometric' ? unprojectWorld(x, y) : { x, y };
+  }
+
+  /** Ground or elevated world point to CSS pixels, using exactly the displayed camera. */
+  areaToScreen(x: number, y: number, z = 0): { x: number; y: number } {
+    const projection = this.lastProjection;
+    if (!projection) throw new Error('Draw before converting area coordinates');
+    const point = projection.kind === 'isometric' ? projectWorld(x, y, z) : { x, y: y - z };
+    return { x: (point.x - projection.camX) / projection.xScale, y: (point.y - projection.camY) / projection.yScale };
   }
 
   /** Read editor overrides once, keeping the gameplay projection available for the next frame. */
@@ -187,7 +206,13 @@ export class Renderer {
         list.push(item);
       }
     };
-    for (const o of area.objects) insert(objectSprite(o, facadeDoor(area, o)), o.x * TILE, o.y * TILE, (o.y + o.h) * TILE, o.layer === 'decal');
+    for (const o of area.objects) {
+      const ground = objectGroundFootprint(o);
+      // Sort at the wall's ground edge; the roof's projected area stays in the visual buckets above.
+      insert(objectSprite(o, facadeDoor(area, o)), o.x * TILE, o.y * TILE,
+        o.style === 'school-seat' ? o.y * TILE + 8 : (ground.y + ground.h) * TILE,
+        o.layer === 'decal' && o.style !== 'school-seat');
+    }
     for (const npc of area.interactions) {
       if (npc.kind !== 'npc') continue;
       const feet = feetAtTile(npc.x, npc.y);
@@ -215,6 +240,19 @@ export class Renderer {
   draw(game: RenderView, timeSec: number): void {
     const overrides = this.beginView(game);
     try {
+    if (game.area.def.kind === 'outdoor' && game.projection !== 'orthographic') {
+      this.stats.timings = this.measureTimings ? this.timings : null;
+      // A diamond is twice as wide as a logical tile. Show a neighborhood, while preserving integer device pixels.
+      const zoom = overrides.camera?.zoom ?? Math.max(1, Math.round(this.zoom * 0.67));
+      this.isometric.draw(game, timeSec, zoom, this.stats, this.lifeStage, overrides.camera);
+      if (this.activeArea !== game.area) this.chunks.clear();
+      this.activeArea = game.area;
+      this.lastProjection = { camX: this.stats.camX, camY: this.stats.camY,
+        xScale: this.canvas.width / this.cssW / zoom, yScale: this.canvas.height / this.cssH / zoom, kind: 'isometric' };
+      return;
+    }
+    this.stats.projection = 'orthographic';
+    this.isometric.leave();
     const profiling = this.measureTimings;
     let mark = profiling ? performance.now() : 0;
     const started = mark, timing = this.timings;
@@ -251,14 +289,17 @@ export class Renderer {
     // A room that fits with its headroom stays fixed. In a tighter viewport
     // the camera can reach both the north headroom and the south edge.
     const northLimit = 0 - (index.occlusion?.northOverhang ?? 0);
-    const camX = camera(focus.x, mapW, this.viewW), camY = camera(focus.y - 8, mapH, this.viewH, northLimit);
+    // Culling covers partial pixels with ceil; edge clamping uses only complete pixels so exits stay visible.
+    const cameraW = indoor ? Math.floor(this.canvas.width / this.zoom) : this.viewW;
+    const cameraH = indoor ? Math.floor(this.canvas.height / this.zoom) : this.viewH;
+    const camX = camera(focus.x, mapW, cameraW), camY = camera(focus.y - 8, mapH, cameraH, northLimit);
     const frameCamera = overrides.camera ? {
       camX: Math.round(overrides.camera.centerX) - Math.floor(this.viewW / 2),
       camY: Math.round(overrides.camera.centerY) - Math.floor(this.viewH / 2),
     } : { camX, camY };
     {
     const { camX, camY } = frameCamera;
-    this.lastProjection = { camX, camY,
+    this.lastProjection = { camX, camY, kind: 'orthographic',
       xScale: this.canvas.width / this.cssW / this.zoom, yScale: this.canvas.height / this.cssH / this.zoom };
     Object.assign(this.stats, { zoom: this.zoom, viewW: this.viewW, viewH: this.viewH });
     this.stats.camX = camX;
@@ -274,11 +315,21 @@ export class Renderer {
     if (profiling) { const now = performance.now(); timing.clearMs = now - mark; mark = now; }
     const minCX = Math.floor(camX / CHUNK_PX), maxCX = Math.floor((right - 1) / CHUNK_PX);
     const minCY = Math.floor(camY / CHUNK_PX), maxCY = Math.floor((bottom - 1) / CHUNK_PX);
+    const groundMinCX = Math.max(0, minCX), groundMaxCX = Math.min(Math.ceil(area.width / CHUNK_TILES) - 1, maxCX);
+    const groundMinCY = Math.max(0, minCY), groundMaxCY = Math.min(Math.ceil(area.height / CHUNK_TILES) - 1, maxCY);
+    // Whole-town views can need more than 24 chunks at once. Retain that visible
+    // working set, then return to the ordinary LRU budget when the view shrinks.
+    const visibleGroundCount = Math.max(0, groundMaxCX - groundMinCX + 1) * Math.max(0, groundMaxCY - groundMinCY + 1);
+    this.chunkCacheLimit = Math.max(CACHE_LIMIT, visibleGroundCount);
+    for (const key of this.chunks.keys()) {
+      if (this.chunks.size <= this.chunkCacheLimit) break;
+      this.chunks.delete(key);
+    }
     this.stats.chunksDrawn = 0;
     this.stats.spritesDrawn = 0;
     this.visibleChunks.length = 0;
-    for (let cy = Math.max(0, minCY); cy <= Math.min(Math.ceil(area.height / CHUNK_TILES) - 1, maxCY); cy++) {
-      for (let cx = Math.max(0, minCX); cx <= Math.min(Math.ceil(area.width / CHUNK_TILES) - 1, maxCX); cx++) {
+    for (let cy = groundMinCY; cy <= groundMaxCY; cy++) {
+      for (let cx = groundMinCX; cx <= groundMaxCX; cx++) {
         const chunk = this.ground(area, cx, cy);
         c.drawImage(chunk.canvas, cx * CHUNK_PX, cy * CHUNK_PX);
         this.visibleChunks.push(chunk);
@@ -375,7 +426,7 @@ export class Renderer {
     const running = !actor && !game.riding && !!game.running;
     const frame = !moving ? 0 : running ? RUN_CYCLE[Math.floor(game.walkTime / 0.09) % RUN_CYCLE.length]
       : (Math.floor((actor ? timeSec : game.walkTime) / 0.15) % 2 + 1) as 1 | 2;
-    const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding, this.lifeStage);
+    const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding, this.lifeStage, !actor && game.seated);
     const hidden = actor ? !actor.visible : false;
     let playerDrawn = false;
     const drawPlayer = () => {

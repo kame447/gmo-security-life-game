@@ -58,9 +58,10 @@ describe('トーク：送った言葉と年代で返事を選ぶ（ハル・ア�
 
   it('explains what the class puzzle is when Haru is asked about it', () => {
     const haru = threadOf('review-friend');
-    const explain = HARU_TOPICS.find(topic => topic.keywords.includes('クラスパズル'))!.replies;
+    const explain = HARU_TOPICS.find(topic => topic.keywords.includes('メモリンク'))!.replies;
     expect(explain[0]).toContain('同じ絵柄を2枚そろえる');
-    for (const [cursor, text] of ['クラスパズルってなに？', 'くらすぱずるって何', 'ねえ、クラスパズルのゲームって？'].entries()) {
+    expect(explain).not.toContain(chooseChatReply(haru, 'メモリンクの怪しいSMSが届いた', 0)!.text);
+    for (const [cursor, text] of ['メモリンクってなに？', 'めもりんくって何', 'ねえ、メモリンクのゲームって？', 'クラスパズルって何？', 'ＭｅｍｏＬｉｎｋって？'].entries()) {
       expect(explain, text).toContain(chooseChatReply(haru, text, cursor)!.text);
     }
   });

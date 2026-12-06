@@ -3,6 +3,7 @@ import type { LifeChange } from '../life';
 import type { LifeEvaluation } from '../story/score';
 import type { ModalPanel } from './modal-panels';
 import './story-result.css';
+import { personalize } from '../core/player-name';
 
 type ResultAxis = 'daily' | 'security';
 const AXES: readonly ResultAxis[] = ['daily', 'security'];
@@ -12,7 +13,7 @@ const SCROLL_STEP = 64;
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   node.className = className;
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) node.textContent = personalize(text);
   return node;
 }
 

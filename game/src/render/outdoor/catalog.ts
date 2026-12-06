@@ -1,4 +1,5 @@
 import type { ObjectDef } from '../../core/types';
+import { RESIDENTIAL_DESIGNS } from '../buildings/designs';
 
 /** Existing artwork and default footprints, not permission to edit a particular object. */
 export interface OutdoorEntry {
@@ -22,6 +23,8 @@ const props: OutdoorEntry[] = [
     solid: true, layer: 'sorted', category: 'prop',
   })),
   { id: 'bench', name: 'ベンチ', kind: 'bench', w: 2, h: 1, solid: true, layer: 'sorted', category: 'prop' },
+  { id: 'bike-rack', name: '駐輪場', kind: 'bike-rack', w: 3, h: 1, solid: true, layer: 'sorted', category: 'prop' },
+  { id: 'planter', name: 'プランター', kind: 'planter', w: 2, h: 1, solid: true, layer: 'sorted', category: 'prop' },
   { id: 'lamp', name: '街灯', kind: 'lamp', w: 1, h: 1, solid: true, layer: 'sorted', category: 'prop' },
   // Both styles occur in the generator, even though the existing lamp painter ignores style.
   { id: 'lamp-cherry', name: '街灯', kind: 'lamp', style: 'cherry', w: 1, h: 1, solid: true, layer: 'sorted', category: 'prop' },
@@ -37,6 +40,11 @@ const props: OutdoorEntry[] = [
 ];
 
 const buildings: OutdoorEntry[] = [
+  ...RESIDENTIAL_DESIGNS.map((design): OutdoorEntry => ({
+    id: design.id, name: design.name, kind: design.kind, style: design.id,
+    w: design.kind === 'house' ? 6 : 8, h: design.kind === 'house' ? 6 : 7,
+    solid: true, layer: 'sorted', category: 'building',
+  })),
   ...['青屋根', '茶屋根', '灰屋根', '緑屋根', '紫屋根'].map((color, index): OutdoorEntry => ({
     id: `house-${index}`, name: `家（${color}）`, kind: 'house', style: String(index), w: 5, h: 4,
     solid: true, layer: 'sorted', category: 'building',
@@ -48,8 +56,9 @@ const buildings: OutdoorEntry[] = [
   ...[
     ['greengrocer', 'やおや'], ['bookstore', 'ほんや'], ['candy', 'だがしや'],
     ['konbini', 'コンビニ'], ['bakery', 'パンや'], ['cafe', 'カフェ'], ['pharmacy', 'くすりや'],
+    ['izakaya', '居酒屋'],
   ].map(([style, name]): OutdoorEntry => ({
-    id: `shop-${style}`, name, kind: 'shop', style, w: 6, h: 6,
+    id: `shop-${style}`, name, kind: 'shop', style, w: 6, h: style === 'izakaya' ? 5 : 6,
     solid: true, layer: 'sorted', category: 'building',
   })),
   { id: 'school', name: '学校', kind: 'school', w: 20, h: 7, solid: true, layer: 'sorted', category: 'building' },

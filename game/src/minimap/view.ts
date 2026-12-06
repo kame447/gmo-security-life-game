@@ -1,7 +1,6 @@
-import type { Facing } from '../core/coords';
 import type { Game } from '../session/game';
 import type { AreaRuntime } from '../world';
-import { AreaMapCache, fitProjection, localProjection, playerMapPoint, projectPoint, type AreaMap, type MapProjection } from './model';
+import { AreaMapCache, fitProjection, localProjection, playerMapAngle, playerMapPoint, projectPoint, type AreaMap, type MapProjection } from './model';
 import { drawGoalMark, layoutGoalMarks, type GoalLocation, type MinimapGoals } from './goals';
 import { resolveGoalLocations } from './targets';
 import { namedFriendName } from '../world/named-friends';
@@ -27,8 +26,6 @@ function friendPoints(game: Game, area: AreaRuntime, known: (name: string) => bo
   }
   return points;
 }
-
-const ANGLES: Record<Facing, number> = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
 
 /** The canvases display only data from the current runtime area; no separate map is stored. */
 export class Minimap {
@@ -61,7 +58,8 @@ export class Minimap {
     this.button = document.createElement('button');
     this.button.id = 'minimap-button';
     this.button.type = 'button';
-    this.button.setAttribute('aria-label', '周辺地図を開く');
+    this.button.setAttribute('aria-label', '周辺地図を開く（北が上）');
+    this.button.title = '北が上の平面図';
     this.button.setAttribute('aria-haspopup', 'dialog');
     this.button.setAttribute('aria-expanded', 'false');
     this.mini = document.createElement('canvas');
@@ -134,10 +132,10 @@ export class Minimap {
       this.image = this.raster(area, this.map);
       this.button.dataset.areaId = this.map.areaId;
       this.full.dataset.areaId = this.map.areaId;
-      this.button.setAttribute('aria-label', `${area.def.name}の周辺地図を開く`);
-      this.full.setAttribute('aria-label', `${area.def.name}の全体地図と現在地。${this.map.markers.map(marker => marker.name).join('、')}`);
+      this.button.setAttribute('aria-label', `${area.def.name}の周辺地図を開く（北が上）`);
+      this.full.setAttribute('aria-label', `${area.def.name}の全体地図と現在地。北が上の平面図。${this.map.markers.map(marker => marker.name).join('、')}`);
       this.full.dataset.markerCount = String(this.map.markers.length);
-      this.overlay.querySelector<HTMLElement>('#full-map-title')!.textContent = area.def.name;
+      this.overlay.querySelector<HTMLElement>('#full-map-title')!.textContent = `${area.def.name}（北が上）`;
       this.lastFrame = '';
     }
     this.button.disabled = this.opened || !this.canOpen();
@@ -152,10 +150,11 @@ export class Minimap {
       }
     }
     const player = this.game.player;
+    const angle = playerMapAngle(player.facing, this.game.facingVector);
     const goals = this.goals();
     const locations = resolveGoalLocations(this.game.world, area, this.map!.markers, goals);
     const targets = locations.map(point => `${point.id},${point.x},${point.y}`).join(';');
-    const frame = `${player.areaId}:${player.x}:${player.y}:${player.facing}:${this.opened}:${goals?.pending.join(',')}:${goals?.done.join(',')}:${targets}`;
+    const frame = `${player.areaId}:${player.x}:${player.y}:${angle}:${this.opened}:${goals?.pending.join(',')}:${goals?.done.join(',')}:${targets}`;
     if (frame === this.lastFrame) return;
     this.lastFrame = frame;
     const position = playerMapPoint(player);
@@ -163,7 +162,7 @@ export class Minimap {
     const projection = this.opened
       ? fitProjection(this.map!.width, this.map!.height, canvas.width, canvas.height, 18)
       : localProjection(this.map!.width, this.map!.height, canvas.width, canvas.height, position);
-    this.draw(canvas, projection, position.x, position.y, player.facing, locations, goals);
+    this.draw(canvas, projection, position.x, position.y, angle, locations, goals);
   }
 
   private raster(area: AreaRuntime, map: AreaMap): HTMLCanvasElement {
@@ -184,7 +183,7 @@ export class Minimap {
     return image;
   }
 
-  private draw(canvas: HTMLCanvasElement, projection: MapProjection, x: number, y: number, facing: Facing, locations: readonly GoalLocation[], goals?: MinimapGoals): void {
+  private draw(canvas: HTMLCanvasElement, projection: MapProjection, x: number, y: number, angle: number, locations: readonly GoalLocation[], goals?: MinimapGoals): void {
     const context = canvas.getContext('2d')!;
     context.fillStyle = '#243034';
     context.fillRect(0, 0, canvas.width, canvas.height);
@@ -242,7 +241,7 @@ export class Minimap {
     canvas.dataset.goalDone = marks.filter(m => m.state === 'done').map(m => m.id).join(' ');
     context.save();
     context.translate(point.x, point.y);
-    context.rotate(ANGLES[facing]);
+    context.rotate(angle);
     context.beginPath();
     context.moveTo(0, -radius);
     context.lineTo(radius * .75, radius * .75);

@@ -1,0 +1,1503 @@
+{
+  "commit": "4885ac3fc89d80fa6b2ff3715252c26cff97a4f2",
+  "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedAt": "2026-12-06T13:34:18.086Z",
+  "mode": "free exploration, real keyboard and touch events",
+  "setup": "One warp to the exterior entry per campus; no warps between rooms.",
+  "devices": [
+    "desktop"
+  ],
+  "campuses": [
+    "school"
+  ],
+  "worldAudit": {
+    "areas": [
+      {
+        "id": "town-main",
+        "kind": "outdoor",
+        "portals": 10,
+        "arrivals": 10,
+        "interactions": 11,
+        "reachableFromEachArrival": null
+      },
+      {
+        "id": "home-family-interior",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 109
+      },
+      {
+        "id": "home-family-2f",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 33
+      },
+      {
+        "id": "school-corridor-1f",
+        "kind": "indoor",
+        "portals": 12,
+        "arrivals": 12,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 606
+      },
+      {
+        "id": "school-classroom-interior",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 13,
+        "reachableFromEachArrival": true,
+        "walkableCells": 282
+      },
+      {
+        "id": "school-classroom-1-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-classroom-1-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-staff-room-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 125
+      },
+      {
+        "id": "school-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "school-girls-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "school-gym-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 20,
+        "reachableFromEachArrival": true,
+        "walkableCells": 420
+      },
+      {
+        "id": "school-corridor-2f",
+        "kind": "indoor",
+        "portals": 10,
+        "arrivals": 10,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 466
+      },
+      {
+        "id": "school-classroom-2-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-classroom-2-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 12,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-classroom-2-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "school-girls-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "school-corridor-3f",
+        "kind": "indoor",
+        "portals": 9,
+        "arrivals": 9,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 464
+      },
+      {
+        "id": "school-classroom-3-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 11,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "school-classroom-3-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 8,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "school-classroom-3-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "school-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "school-girls-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "shop-konbini-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 4,
+        "reachableFromEachArrival": true,
+        "walkableCells": 58
+      },
+      {
+        "id": "shop-greengrocer-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 7,
+        "reachableFromEachArrival": true,
+        "walkableCells": 104
+      },
+      {
+        "id": "shop-bookstore-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 122
+      },
+      {
+        "id": "shop-candy-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 73
+      },
+      {
+        "id": "shop-bakery-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 8,
+        "reachableFromEachArrival": true,
+        "walkableCells": 104
+      },
+      {
+        "id": "shop-cafe-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 155
+      },
+      {
+        "id": "shop-pharmacy-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 5,
+        "reachableFromEachArrival": true,
+        "walkableCells": 109
+      },
+      {
+        "id": "station-main-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 5,
+        "reachableFromEachArrival": true,
+        "walkableCells": 394
+      },
+      {
+        "id": "town-neighbor",
+        "kind": "outdoor",
+        "portals": 8,
+        "arrivals": 8,
+        "interactions": 5,
+        "reachableFromEachArrival": null
+      },
+      {
+        "id": "station-neighbor-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 5,
+        "reachableFromEachArrival": true,
+        "walkableCells": 317
+      },
+      {
+        "id": "high-school-interior",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 14,
+        "reachableFromEachArrival": true,
+        "walkableCells": 282
+      },
+      {
+        "id": "university-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 265
+      },
+      {
+        "id": "office-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 188
+      },
+      {
+        "id": "high-school-corridor-1f",
+        "kind": "indoor",
+        "portals": 12,
+        "arrivals": 12,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 606
+      },
+      {
+        "id": "high-school-classroom-1-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-classroom-1-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-staff-room-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 125
+      },
+      {
+        "id": "high-school-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "high-school-girls-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "high-school-gym-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 20,
+        "reachableFromEachArrival": true,
+        "walkableCells": 420
+      },
+      {
+        "id": "high-school-corridor-2f",
+        "kind": "indoor",
+        "portals": 10,
+        "arrivals": 10,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 466
+      },
+      {
+        "id": "high-school-classroom-2-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-classroom-2-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 12,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-classroom-2-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "high-school-girls-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "high-school-corridor-3f",
+        "kind": "indoor",
+        "portals": 9,
+        "arrivals": 9,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 464
+      },
+      {
+        "id": "high-school-classroom-3-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 11,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "high-school-classroom-3-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 8,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "high-school-classroom-3-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "high-school-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "high-school-girls-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "neighbor-shop-cafe-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 155
+      },
+      {
+        "id": "neighbor-shop-bookstore-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 122
+      },
+      {
+        "id": "neighbor-shop-konbini-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 4,
+        "reachableFromEachArrival": true,
+        "walkableCells": 58
+      },
+      {
+        "id": "neighbor-home-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 62
+      }
+    ],
+    "errors": [],
+    "normalAreas": 59,
+    "indoorAreas": 57,
+    "portals": 150,
+    "interactions": 368
+  },
+  "runs": [
+    {
+      "device": "desktop",
+      "campus": "school",
+      "visitedAreas": [
+        "school-corridor-1f",
+        "school-corridor-2f",
+        "school-classroom-1-3",
+        "school-gym-interior",
+        "school-girls-toilets-interior",
+        "school-classroom-1-2",
+        "school-toilets-interior",
+        "school-classroom-interior",
+        "school-staff-room-interior",
+        "school-corridor-3f",
+        "school-classroom-2-3",
+        "school-girls-toilets-2f-interior",
+        "school-classroom-2-2",
+        "school-toilets-2f-interior",
+        "school-classroom-2-1",
+        "school-classroom-3-3",
+        "school-girls-toilets-3f-interior",
+        "school-classroom-3-2",
+        "school-toilets-3f-interior",
+        "school-classroom-3-1"
+      ],
+      "traversedPortals": [
+        {
+          "id": "school-enter",
+          "from": "town-main",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 356.30000000074506,
+            "afterFadeMs": 181.69999999925494,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-1f-stairs-up",
+          "from": "school-corridor-1f",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 391.69999999925494,
+            "afterFadeMs": 200.59999999776483,
+            "distancePx": 21.3333333333334,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-stairs-down",
+          "from": "school-corridor-2f",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 397.9000000022352,
+            "afterFadeMs": 201.30000000074506,
+            "distancePx": 21.3333333333334,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-3-rear",
+          "from": "school-corridor-1f",
+          "to": "school-classroom-1-3",
+          "heldInput": {
+            "arrivalArea": "school-classroom-1-3",
+            "durationMs": 378.19999999925494,
+            "afterFadeMs": 181,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-1-3-door",
+          "from": "school-classroom-1-3",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 375.5,
+            "afterFadeMs": 179.80000000074506,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-3",
+          "from": "school-corridor-1f",
+          "to": "school-classroom-1-3",
+          "heldInput": {
+            "arrivalArea": "school-classroom-1-3",
+            "durationMs": 394.30000000074506,
+            "afterFadeMs": 200,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-1-3-door-rear",
+          "from": "school-classroom-1-3",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 377.5,
+            "afterFadeMs": 180.90000000223517,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-gym-interior-enter",
+          "from": "school-corridor-1f",
+          "to": "school-gym-interior",
+          "heldInput": {
+            "arrivalArea": "school-gym-interior",
+            "durationMs": 380,
+            "afterFadeMs": 184.10000000149012,
+            "distancePx": 49.066666666666606,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-gym-interior-exit",
+          "from": "school-gym-interior",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 374.8999999985099,
+            "afterFadeMs": 182.5,
+            "distancePx": 49.066666666666514,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-girls-toilets-interior-enter",
+          "from": "school-corridor-1f",
+          "to": "school-girls-toilets-interior",
+          "heldInput": {
+            "arrivalArea": "school-girls-toilets-interior",
+            "durationMs": 396.3999999985099,
+            "afterFadeMs": 200.80000000074506,
+            "distancePx": 17.06666666666672,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-girls-toilets-interior-exit",
+          "from": "school-girls-toilets-interior",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 378.5,
+            "afterFadeMs": 184.19999999925494,
+            "distancePx": 49.066666666666514,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-2-rear",
+          "from": "school-corridor-1f",
+          "to": "school-classroom-1-2",
+          "heldInput": {
+            "arrivalArea": "school-classroom-1-2",
+            "durationMs": 397.9000000022352,
+            "afterFadeMs": 201.30000000074506,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-1-2-door",
+          "from": "school-classroom-1-2",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 375.4000000022352,
+            "afterFadeMs": 181.30000000074506,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-2",
+          "from": "school-corridor-1f",
+          "to": "school-classroom-1-2",
+          "heldInput": {
+            "arrivalArea": "school-classroom-1-2",
+            "durationMs": 381.79999999701977,
+            "afterFadeMs": 183.5,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-1-2-door-rear",
+          "from": "school-classroom-1-2",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 376.30000000074506,
+            "afterFadeMs": 180.30000000074506,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-toilets-interior-enter",
+          "from": "school-corridor-1f",
+          "to": "school-toilets-interior",
+          "heldInput": {
+            "arrivalArea": "school-toilets-interior",
+            "durationMs": 405,
+            "afterFadeMs": 201.80000000074506,
+            "distancePx": 17.06666666666672,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-toilets-interior-exit",
+          "from": "school-toilets-interior",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 375.6000000014901,
+            "afterFadeMs": 181.89999999850988,
+            "distancePx": 49.066666666666514,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-1-rear",
+          "from": "school-corridor-1f",
+          "to": "school-classroom-interior",
+          "heldInput": {
+            "arrivalArea": "school-classroom-interior",
+            "durationMs": 398.19999999925494,
+            "afterFadeMs": 200.09999999776483,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-interior-door",
+          "from": "school-classroom-interior",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 377.0999999977648,
+            "afterFadeMs": 180.39999999850988,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-staff-room-interior-enter",
+          "from": "school-corridor-1f",
+          "to": "school-staff-room-interior",
+          "heldInput": {
+            "arrivalArea": "school-staff-room-interior",
+            "durationMs": 400,
+            "afterFadeMs": 200.69999999925494,
+            "distancePx": 33.06666666666666,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-staff-room-interior-exit",
+          "from": "school-staff-room-interior",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 375.4000000022352,
+            "afterFadeMs": 180.40000000223517,
+            "distancePx": 49.066666666666514,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-1",
+          "from": "school-corridor-1f",
+          "to": "school-classroom-interior",
+          "heldInput": {
+            "arrivalArea": "school-classroom-interior",
+            "durationMs": 397.70000000298023,
+            "afterFadeMs": 201.20000000298023,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-interior-door-rear",
+          "from": "school-classroom-interior",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 372.5,
+            "afterFadeMs": 179.10000000149012,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-1f-stairs-up",
+          "from": "school-corridor-1f",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 398.6000000014901,
+            "afterFadeMs": 200.60000000149012,
+            "distancePx": 21.3333333333334,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-stairs-up",
+          "from": "school-corridor-2f",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 397.8999999985099,
+            "afterFadeMs": 202.60000000149012,
+            "distancePx": 21.3333333333334,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-3f-stairs-down",
+          "from": "school-corridor-3f",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 396.30000000074506,
+            "afterFadeMs": 200.80000000074506,
+            "distancePx": 21.3333333333334,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-3-rear",
+          "from": "school-corridor-2f",
+          "to": "school-classroom-2-3",
+          "heldInput": {
+            "arrivalArea": "school-classroom-2-3",
+            "durationMs": 377.3999999985099,
+            "afterFadeMs": 181.79999999701977,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-2-3-door",
+          "from": "school-classroom-2-3",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 376.19999999925494,
+            "afterFadeMs": 180.80000000074506,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-3",
+          "from": "school-corridor-2f",
+          "to": "school-classroom-2-3",
+          "heldInput": {
+            "arrivalArea": "school-classroom-2-3",
+            "durationMs": 398.1000000014901,
+            "afterFadeMs": 200.19999999925494,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-2-3-door-rear",
+          "from": "school-classroom-2-3",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 377.69999999925494,
+            "afterFadeMs": 182.5,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-girls-toilets-2f-interior-enter",
+          "from": "school-corridor-2f",
+          "to": "school-girls-toilets-2f-interior",
+          "heldInput": {
+            "arrivalArea": "school-girls-toilets-2f-interior",
+            "durationMs": 393.5,
+            "afterFadeMs": 200.40000000223517,
+            "distancePx": 17.06666666666672,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-girls-toilets-2f-interior-exit",
+          "from": "school-girls-toilets-2f-interior",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 374.5,
+            "afterFadeMs": 182.5,
+            "distancePx": 49.066666666666514,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-2-rear",
+          "from": "school-corridor-2f",
+          "to": "school-classroom-2-2",
+          "heldInput": {
+            "arrivalArea": "school-classroom-2-2",
+            "durationMs": 400.19999999925494,
+            "afterFadeMs": 202.19999999925494,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-2-2-door",
+          "from": "school-classroom-2-2",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 379.80000000074506,
+            "afterFadeMs": 184.19999999925494,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-2",
+          "from": "school-corridor-2f",
+          "to": "school-classroom-2-2",
+          "heldInput": {
+            "arrivalArea": "school-classroom-2-2",
+            "durationMs": 381.8999999985099,
+            "afterFadeMs": 182.39999999850988,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-2-2-door-rear",
+          "from": "school-classroom-2-2",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 376,
+            "afterFadeMs": 182.59999999776483,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-toilets-2f-interior-enter",
+          "from": "school-corridor-2f",
+          "to": "school-toilets-2f-interior",
+          "heldInput": {
+            "arrivalArea": "school-toilets-2f-interior",
+            "durationMs": 399.9000000022352,
+            "afterFadeMs": 201.90000000223517,
+            "distancePx": 17.06666666666672,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-toilets-2f-interior-exit",
+          "from": "school-toilets-2f-interior",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 376.80000000074506,
+            "afterFadeMs": 183.89999999850988,
+            "distancePx": 49.066666666666514,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-1-rear",
+          "from": "school-corridor-2f",
+          "to": "school-classroom-2-1",
+          "heldInput": {
+            "arrivalArea": "school-classroom-2-1",
+            "durationMs": 398.9000000022352,
+            "afterFadeMs": 200.30000000074506,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-2-1-door",
+          "from": "school-classroom-2-1",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 379,
+            "afterFadeMs": 182.89999999850988,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-1",
+          "from": "school-corridor-2f",
+          "to": "school-classroom-2-1",
+          "heldInput": {
+            "arrivalArea": "school-classroom-2-1",
+            "durationMs": 381.0999999977648,
+            "afterFadeMs": 180.30000000074506,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-2-1-door-rear",
+          "from": "school-classroom-2-1",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 376.5,
+            "afterFadeMs": 182.59999999776483,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-stairs-up",
+          "from": "school-corridor-2f",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 392.80000000074506,
+            "afterFadeMs": 201.5,
+            "distancePx": 21.3333333333334,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-3-rear",
+          "from": "school-corridor-3f",
+          "to": "school-classroom-3-3",
+          "heldInput": {
+            "arrivalArea": "school-classroom-3-3",
+            "durationMs": 378.70000000298023,
+            "afterFadeMs": 183.70000000298023,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-3-3-door",
+          "from": "school-classroom-3-3",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 372.69999999925494,
+            "afterFadeMs": 178.5,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-3",
+          "from": "school-corridor-3f",
+          "to": "school-classroom-3-3",
+          "heldInput": {
+            "arrivalArea": "school-classroom-3-3",
+            "durationMs": 398.8999999985099,
+            "afterFadeMs": 201.09999999776483,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-3-3-door-rear",
+          "from": "school-classroom-3-3",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 374.4000000022352,
+            "afterFadeMs": 181,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-girls-toilets-3f-interior-enter",
+          "from": "school-corridor-3f",
+          "to": "school-girls-toilets-3f-interior",
+          "heldInput": {
+            "arrivalArea": "school-girls-toilets-3f-interior",
+            "durationMs": 394.1000000014901,
+            "afterFadeMs": 201.89999999850988,
+            "distancePx": 17.06666666666672,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-girls-toilets-3f-interior-exit",
+          "from": "school-girls-toilets-3f-interior",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 378.79999999701977,
+            "afterFadeMs": 184.39999999850988,
+            "distancePx": 49.066666666666514,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-2-rear",
+          "from": "school-corridor-3f",
+          "to": "school-classroom-3-2",
+          "heldInput": {
+            "arrivalArea": "school-classroom-3-2",
+            "durationMs": 399.30000000074506,
+            "afterFadeMs": 200.60000000149012,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-3-2-door",
+          "from": "school-classroom-3-2",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 376.1000000014901,
+            "afterFadeMs": 183.20000000298023,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-2",
+          "from": "school-corridor-3f",
+          "to": "school-classroom-3-2",
+          "heldInput": {
+            "arrivalArea": "school-classroom-3-2",
+            "durationMs": 381.8999999985099,
+            "afterFadeMs": 182.09999999776483,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-3-2-door-rear",
+          "from": "school-classroom-3-2",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 344.80000000074506,
+            "afterFadeMs": 178.70000000298023,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-toilets-3f-interior-enter",
+          "from": "school-corridor-3f",
+          "to": "school-toilets-3f-interior",
+          "heldInput": {
+            "arrivalArea": "school-toilets-3f-interior",
+            "durationMs": 397.80000000074506,
+            "afterFadeMs": 201.10000000149012,
+            "distancePx": 17.06666666666672,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-toilets-3f-interior-exit",
+          "from": "school-toilets-3f-interior",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 377.1000000014901,
+            "afterFadeMs": 182.60000000149012,
+            "distancePx": 49.066666666666514,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-1-rear",
+          "from": "school-corridor-3f",
+          "to": "school-classroom-3-1",
+          "heldInput": {
+            "arrivalArea": "school-classroom-3-1",
+            "durationMs": 398.5999999977648,
+            "afterFadeMs": 201.59999999776483,
+            "distancePx": 37.3333333333332,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-3-1-door",
+          "from": "school-classroom-3-1",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 378.0999999977648,
+            "afterFadeMs": 180.29999999701977,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-1",
+          "from": "school-corridor-3f",
+          "to": "school-classroom-3-1",
+          "heldInput": {
+            "arrivalArea": "school-classroom-3-1",
+            "durationMs": 379.5,
+            "afterFadeMs": 182.20000000298023,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-classroom-3-1-door-rear",
+          "from": "school-classroom-3-1",
+          "to": "school-corridor-3f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-3f",
+            "durationMs": 376,
+            "afterFadeMs": 181.80000000074506,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-3f-stairs-down",
+          "from": "school-corridor-3f",
+          "to": "school-corridor-2f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-2f",
+            "durationMs": 396.30000000074506,
+            "afterFadeMs": 200.5,
+            "distancePx": 21.3333333333334,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-corridor-2f-stairs-down",
+          "from": "school-corridor-2f",
+          "to": "school-corridor-1f",
+          "heldInput": {
+            "arrivalArea": "school-corridor-1f",
+            "durationMs": 398.5,
+            "afterFadeMs": 201.20000000298023,
+            "distancePx": 21.3333333333334,
+            "maxDistancePx": 48
+          }
+        },
+        {
+          "id": "school-exit",
+          "from": "school-corridor-1f",
+          "to": "town-main",
+          "heldInput": {
+            "arrivalArea": "town-main",
+            "durationMs": 365.5,
+            "afterFadeMs": 181.5,
+            "distancePx": 49.06666666666649,
+            "maxDistancePx": 48
+          }
+        }
+      ],
+      "screenshots": [
+        "exploration-desktop-school-corridor-1f-arrival.png",
+        "exploration-desktop-school-corridor-1f.png",
+        "exploration-desktop-school-corridor-1f-hall-5.png",
+        "exploration-desktop-school-corridor-1f-hall-27.png",
+        "exploration-desktop-school-corridor-1f-hall-49.png",
+        "exploration-desktop-school-corridor-1f-hall-71.png",
+        "exploration-desktop-school-corridor-2f-arrival.png",
+        "exploration-desktop-school-corridor-2f.png",
+        "exploration-desktop-school-corridor-2f-hall-5.png",
+        "exploration-desktop-school-corridor-2f-hall-27.png",
+        "exploration-desktop-school-corridor-2f-hall-49.png",
+        "exploration-desktop-school-corridor-2f-hall-71.png",
+        "exploration-desktop-school-classroom-1-3-front.png",
+        "exploration-desktop-school-classroom-1-3-doors.png",
+        "exploration-desktop-school-gym-interior.png",
+        "exploration-desktop-school-gym-interior-north.png",
+        "exploration-desktop-school-gym-interior-south.png",
+        "exploration-desktop-school-girls-toilets-interior.png",
+        "exploration-desktop-school-classroom-1-2-front.png",
+        "exploration-desktop-school-classroom-1-2-doors.png",
+        "exploration-desktop-school-toilets-interior.png",
+        "exploration-desktop-school-classroom-interior-front.png",
+        "exploration-desktop-school-classroom-interior-doors.png",
+        "exploration-desktop-school-staff-room-interior.png",
+        "exploration-desktop-school-corridor-3f-arrival.png",
+        "exploration-desktop-school-corridor-3f.png",
+        "exploration-desktop-school-corridor-3f-hall-5.png",
+        "exploration-desktop-school-corridor-3f-hall-27.png",
+        "exploration-desktop-school-corridor-3f-hall-49.png",
+        "exploration-desktop-school-corridor-3f-hall-71.png",
+        "exploration-desktop-school-classroom-2-3-front.png",
+        "exploration-desktop-school-classroom-2-3-doors.png",
+        "exploration-desktop-school-girls-toilets-2f-interior.png",
+        "exploration-desktop-school-classroom-2-2-front.png",
+        "exploration-desktop-school-classroom-2-2-doors.png",
+        "exploration-desktop-school-toilets-2f-interior.png",
+        "exploration-desktop-school-classroom-2-1-front.png",
+        "exploration-desktop-school-classroom-2-1-doors.png",
+        "exploration-desktop-school-classroom-3-3-front.png",
+        "exploration-desktop-school-classroom-3-3-doors.png",
+        "exploration-desktop-school-girls-toilets-3f-interior.png",
+        "exploration-desktop-school-classroom-3-2-front.png",
+        "exploration-desktop-school-classroom-3-2-doors.png",
+        "exploration-desktop-school-toilets-3f-interior.png",
+        "exploration-desktop-school-classroom-3-1-front.png",
+        "exploration-desktop-school-classroom-3-1-doors.png"
+      ],
+      "consoleErrors": [],
+      "result": "passed"
+    }
+  ],
+  "errors": [],
+  "normalAreaCoverage": {
+    "expected": [
+      "high-school-classroom-1-2",
+      "high-school-classroom-1-3",
+      "high-school-classroom-2-1",
+      "high-school-classroom-2-2",
+      "high-school-classroom-2-3",
+      "high-school-classroom-3-1",
+      "high-school-classroom-3-2",
+      "high-school-classroom-3-3",
+      "high-school-corridor-1f",
+      "high-school-corridor-2f",
+      "high-school-corridor-3f",
+      "high-school-girls-toilets-2f-interior",
+      "high-school-girls-toilets-3f-interior",
+      "high-school-girls-toilets-interior",
+      "high-school-gym-interior",
+      "high-school-interior",
+      "high-school-staff-room-interior",
+      "high-school-toilets-2f-interior",
+      "high-school-toilets-3f-interior",
+      "high-school-toilets-interior",
+      "home-family-2f",
+      "home-family-interior",
+      "neighbor-home-interior",
+      "neighbor-shop-bookstore-interior",
+      "neighbor-shop-cafe-interior",
+      "neighbor-shop-konbini-interior",
+      "office-interior",
+      "school-classroom-1-2",
+      "school-classroom-1-3",
+      "school-classroom-2-1",
+      "school-classroom-2-2",
+      "school-classroom-2-3",
+      "school-classroom-3-1",
+      "school-classroom-3-2",
+      "school-classroom-3-3",
+      "school-classroom-interior",
+      "school-corridor-1f",
+      "school-corridor-2f",
+      "school-corridor-3f",
+      "school-girls-toilets-2f-interior",
+      "school-girls-toilets-3f-interior",
+      "school-girls-toilets-interior",
+      "school-gym-interior",
+      "school-staff-room-interior",
+      "school-toilets-2f-interior",
+      "school-toilets-3f-interior",
+      "school-toilets-interior",
+      "shop-bakery-interior",
+      "shop-bookstore-interior",
+      "shop-cafe-interior",
+      "shop-candy-interior",
+      "shop-greengrocer-interior",
+      "shop-konbini-interior",
+      "shop-pharmacy-interior",
+      "station-main-interior",
+      "station-neighbor-interior",
+      "town-main",
+      "town-neighbor",
+      "university-interior"
+    ],
+    "visited": [
+      "school-classroom-1-2",
+      "school-classroom-1-3",
+      "school-classroom-2-1",
+      "school-classroom-2-2",
+      "school-classroom-2-3",
+      "school-classroom-3-1",
+      "school-classroom-3-2",
+      "school-classroom-3-3",
+      "school-classroom-interior",
+      "school-corridor-1f",
+      "school-corridor-2f",
+      "school-corridor-3f",
+      "school-girls-toilets-2f-interior",
+      "school-girls-toilets-3f-interior",
+      "school-girls-toilets-interior",
+      "school-gym-interior",
+      "school-staff-room-interior",
+      "school-toilets-2f-interior",
+      "school-toilets-3f-interior",
+      "school-toilets-interior"
+    ],
+    "missing": [
+      "high-school-classroom-1-2",
+      "high-school-classroom-1-3",
+      "high-school-classroom-2-1",
+      "high-school-classroom-2-2",
+      "high-school-classroom-2-3",
+      "high-school-classroom-3-1",
+      "high-school-classroom-3-2",
+      "high-school-classroom-3-3",
+      "high-school-corridor-1f",
+      "high-school-corridor-2f",
+      "high-school-corridor-3f",
+      "high-school-girls-toilets-2f-interior",
+      "high-school-girls-toilets-3f-interior",
+      "high-school-girls-toilets-interior",
+      "high-school-gym-interior",
+      "high-school-interior",
+      "high-school-staff-room-interior",
+      "high-school-toilets-2f-interior",
+      "high-school-toilets-3f-interior",
+      "high-school-toilets-interior",
+      "home-family-2f",
+      "home-family-interior",
+      "neighbor-home-interior",
+      "neighbor-shop-bookstore-interior",
+      "neighbor-shop-cafe-interior",
+      "neighbor-shop-konbini-interior",
+      "office-interior",
+      "shop-bakery-interior",
+      "shop-bookstore-interior",
+      "shop-cafe-interior",
+      "shop-candy-interior",
+      "shop-greengrocer-interior",
+      "shop-konbini-interior",
+      "shop-pharmacy-interior",
+      "station-main-interior",
+      "station-neighbor-interior",
+      "town-main",
+      "town-neighbor",
+      "university-interior"
+    ]
+  },
+  "finishedAt": "2026-12-06T13:38:13.812Z"
+}

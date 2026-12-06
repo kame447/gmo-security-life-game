@@ -43,6 +43,7 @@ import { StoryHud } from './ui/story-hud';
 import { StoryGuidePanel } from './ui/story-guide';
 import { PlayfieldViewport } from './ui/playfield-viewport';
 import { StoryResultPanel } from './ui/story-result-panel';
+import { lookStageFor } from './story/look-stage';
 import { DialogLogPanel } from './ui/dialog-log-panel';
 import { SavePanel } from './ui/save-panel';
 import { LocalCloudReviewPanel } from './ui/local-cloud-review-panel';
@@ -79,11 +80,24 @@ import { highSchoolRoute } from './story/experience/hs-career';
 import { buildWorld } from './world';
 import { interactionDisplayName, namedFriendName } from './world/named-friends';
 import { setChatReplyStage } from './phone/chat/model';
+import { setPostSchoolRoute } from './core/player-name';
+import { renderAppChoiceContent } from './story/experience/app-screens';
 
 const review = bagReviewOptions(window.location.search);
 const params = new URLSearchParams(window.location.search);
 const schoolReview = review.temporary ? schoolReviewOptions(params.get('schoolReview')) : undefined;
 const world = buildWorld(undefined, schoolReview);
+// Town review links use the existing temporary session and its authored, walkable entrance fronts.
+const townReviewId = review.temporary && params.get('townReview');
+const townReviewArea = townReviewId === 'main' ? world.areas.get('town-main')
+  : townReviewId === 'neighbor' ? world.areas.get('town-neighbor') : undefined;
+const townReviewPortal = townReviewArea?.def.portals.find(portal =>
+  portal.facilityId === (townReviewId === 'main' ? 'shop-bookstore' : 'university'));
+const townReviewStart = townReviewArea && townReviewPortal ? {
+  areaId: townReviewArea.def.id,
+  x: townReviewPortal.from.x + Math.floor((townReviewPortal.from.w ?? 1) / 2),
+  y: townReviewPortal.from.y + 1, facing: 'down' as const,
+} : undefined;
 let train: TrainTravelPanel | undefined;
 const bicycleReview = review.temporary && new URLSearchParams(window.location.search).get('bicycleReview') === '1';
 let shopEvents: MapEventSink | undefined;
@@ -123,7 +137,7 @@ const ambientSeed = selectAmbientSeed({
   requested: params.get('ambientSeed'),
 });
 const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !storySaved ? undefined : saved,
-  start: schoolReview?.start,
+  start: schoolReview?.start ?? townReviewStart,
   storyWebPages: story ? [...(useExperiences ? STORY_EXPERIENCES.webPages : []), PICDAYS_RECOVERY_PAGE, PICDAYS_ACTIVITY_PAGE] : undefined,
   actorName: actor => {
     const role = story && schoolConversationName(actor, dialogueContext());
@@ -260,7 +274,7 @@ shopEvents = clerkEvents(game, ui, context => {
   } else shop.open(context, clerkFeet);
 });
 const hud = new Hud(game, () => ui.primaryAction());
-installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
+const bgm = installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
 const dialogLog = new DialogLog();
 const dialogLogPanel = new DialogLogPanel(dialogLog, $<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
 ui.registerPanel({ id: 'log', panel: dialogLogPanel, open: () => { dialogLog.observe(game.dialog); dialogLogPanel.open(); }, button: dialogLogPanel.button, shortcut: 'KeyL', allowDuringDialog: true });
@@ -295,8 +309,9 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) || renderAppChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
+  bgm.setEnding(false);
   controls.clear(); ui.update(); ui.focusMap();
 }, () => {
   // 人生を終えたあと、保存してからタイトル画面（オープニング）を開き直す。
@@ -306,7 +321,8 @@ const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () =>
   location.assign(url.href);
 }) : undefined;
 if (storyResult && story) {
-  ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate(), lifeState.changeHistory()),
+  // 振り返り画面（エンディング）を開いている間はエンディングの曲を流す。
+  ui.registerPanel({ id: 'result', panel: storyResult, open: () => { bgm.setEnding(true); storyResult.open(story.evaluate(), lifeState.changeHistory()); },
     shortcut: 'KeyR', canOpen: () => story.phase === 'finished' });
 }
 const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
@@ -352,7 +368,7 @@ story?.attach({
   deliverMail: (id, mail) => { game.phone.deliverMail({ ...mail, links: mail.links?.map(link => ({ ...link })), id, atMs: Date.now() }); },
   showResult: evaluation => {
     save();
-    if (storyResult) ui.openPanel('result', () => storyResult.open(evaluation, lifeState.changeHistory()));
+    if (storyResult) ui.openPanel('result', () => { bgm.setEnding(true); storyResult.open(evaluation, lifeState.changeHistory()); });
   },
 });
 let currentPlacements: ExperiencePlacement[] = [];
@@ -443,8 +459,10 @@ const loop = startLoop({
   },
   draw: now => {
     const seconds = now / 1000;
-    renderer.lifeStage = story?.lookStageId;
+    // 制服は学校の建物の中だけ。序章と学校の外は私服。
+    renderer.lifeStage = lookStageFor(story, game.area.def.id);
     setChatReplyStage(story?.stage.id);
+    setPostSchoolRoute(story?.postSchoolRoute);
     renderer.draw(game, seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
   },

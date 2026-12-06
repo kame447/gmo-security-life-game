@@ -3,29 +3,18 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { browserOutputDirectory } from './browser-output.mjs';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { withWorldDirection } from './lib/world-input.mjs';
 
 const origin = process.env.SLG_URL ?? 'http://127.0.0.1:5531';
 const shots = process.env.SLG_SHOTS ?? browserOutputDirectory('e2e-school-signs');
 const baseline = process.env.SLG_BASELINE === '1';
-const keys = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
 const position = page => page.evaluate(() => ({ ...window.__slg.game.player }));
 const dialog = page => page.evaluate(() => window.__slg.game.dialog);
 const tap = (locator, touch) => touch ? locator.tap() : locator.click();
 await mkdir(shots, { recursive: true });
 
 async function hold(page, touch, direction, move) {
-  if (!touch) {
-    await page.keyboard.down(keys[direction]);
-    try { await move(); } finally { await page.keyboard.up(keys[direction]); }
-    return;
-  }
-  const arrow = await page.locator(`#touch [data-dir="${direction}"]`).boundingBox();
-  assert.ok(arrow);
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart',
-    touchPoints: [{ x: arrow.x + arrow.width / 2, y: arrow.y + arrow.height / 2 }] });
-  try { await move(); } finally {
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  }
+  return withWorldDirection(page, direction, move, { touch: !!touch, cdp: touch || undefined });
 }
 
 async function walk(page, touch, target, destination) {

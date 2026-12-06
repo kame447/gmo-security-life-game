@@ -11,6 +11,7 @@ import { TRAIN_NETWORK } from '../src/travel/network';
 import { buildWorld, findPath, isSolidTile, validateWorld } from '../src/world';
 import { isAccessible, interactionFacing, neighbors, toRuntime } from '../src/world/runtime';
 import { getStationFlow, STATION_FLOW_IDS } from '../src/world/station-flow';
+import { NEIGHBOR_PLACES } from '../src/world/towns/neighbor-plan';
 
 const world = buildWorld();
 const buildings = [...world.areas.values()].filter(area => area.def.kind === 'outdoor').flatMap(town =>
@@ -18,9 +19,10 @@ const buildings = [...world.areas.values()].filter(area => area.def.kind === 'ou
     .map(entry => ({ id: entry.id, town, entry })));
 
 describe('building entrances in both towns', () => {
-  it('exercises all 18 enterable buildings', () => {
+  it('exercises all 19 enterable buildings', () => {
     expect(buildings.filter(row => row.town.def.id === 'town-main')).toHaveLength(10);
-    expect(buildings.filter(row => row.town.def.id === 'town-neighbor')).toHaveLength(8);
+    // Includes the izakaya south of the neighbor station (welcome party).
+    expect(buildings.filter(row => row.town.def.id === 'town-neighbor')).toHaveLength(9);
   });
 
   it.each(buildings)('$id matches the façade door, entry tiles, interior frame and mat', ({ town, entry }) => {
@@ -39,14 +41,18 @@ describe('building entrances in both towns', () => {
     const exit = room.def.portals.find(portal => portal.facilityId === entry.facilityId && portal.to.areaId === town.def.id);
     expect(exit).toBeDefined();
     expect(exit!.from.y).toBe(room.height - 1);
-    expect(entry.to).toMatchObject({ x: exit!.from.x, y: exit!.from.y - 1, facing: 'up' });
+    expect(entry.to).toMatchObject({ x: exit!.from.x, facing: 'up' });
+    const arrivalDistance = exit!.from.y - entry.to.y;
+    expect(arrivalDistance).toBeGreaterThanOrEqual(1);
+    expect(room.portalAt.has(entry.to.y * room.width + entry.to.x)).toBe(false);
     expect(exit!.to).toMatchObject({ x: first, y: entry.from.y + 1, facing: 'down' });
     for (let x = 0; x < room.width; x++) {
       const insideDoor = x >= exit!.from.x && x < exit!.from.x + (exit!.from.w ?? 1);
       expect(interiorEntranceTile(room, x, exit!.from.y)).toBe(insideDoor ? 'frame' : undefined);
-      expect(interiorEntranceTile(room, x, entry.to.y)).toBe(insideDoor ? 'mat' : undefined);
+      expect(interiorEntranceTile(room, x, exit!.from.y - 1)).toBe(insideDoor ? 'mat' : undefined);
       if (insideDoor) {
         expect(isSolidTile(room, x, exit!.from.y)).toBe(false);
+        expect(isSolidTile(room, x, exit!.from.y - 1)).toBe(false);
         expect(isSolidTile(room, x, entry.to.y)).toBe(false);
       }
     }
@@ -56,7 +62,7 @@ describe('building entrances in both towns', () => {
       game.player = positionAt({ ...exit!.to, x, facing: 'up' });
       game.update(TILE / RUN_SPEED, { dir: 'up', run: true });
       expect(game.player).toEqual(positionAt(entry.to));
-      game.update(TILE / RUN_SPEED, { dir: 'down', run: true });
+      game.update(arrivalDistance * TILE / RUN_SPEED, { dir: 'down', run: true });
       expect(game.player).toEqual(positionAt(exit!.to));
     }
   });
@@ -65,7 +71,7 @@ describe('building entrances in both towns', () => {
     const town = world.areas.get('town-neighbor')!;
     const building = town.objects.find(object => object.facilityId === 'neighbor-shop-bookstore')!;
     const entry = town.def.portals.find(portal => portal.facilityId === building.facilityId)!;
-    expect(entry.from.x).toBe(31);
+    expect(entry.from).toEqual(NEIGHBOR_PLACES.bookstore.door);
     expect(entry.from.x).toBe(building.x + Math.floor(building.w / 2));
     expect(isSolidTile(town, entry.from.x, entry.from.y + 1)).toBe(false);
   });

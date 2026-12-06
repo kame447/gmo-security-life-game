@@ -12,12 +12,14 @@ import type { ChoiceScore, StoryEventDef, StoryChoiceDef } from './score';
 import type { LifeState } from '../events/life-state';
 import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
+import { SPECIFIC_CLUB_CHOICES } from './experience/jh-club';
 import { juniorHighAccountEvaluationEvents } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
 import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
 import { activeUnivExperienceEvent } from './experience/univ-registration';
+import { UNIV_CARD_RESPONSE_MEMORY } from './experience/univ-security';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
@@ -96,6 +98,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['放課後は部活動を体験できるよ。', '興味がある活動を選んで、これからの放課後の過ごし方を考えよう。'],
     prompt: 'どの部活に入る？',
     choices: [
+      ...SPECIFIC_CLUB_CHOICES,
       { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。初めての練習が楽しみだ。'], score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。' },
       { id: 'culture', label: '文化部', result: ['文化部に入部届を出した。これから好きなことに取り組めそうだ。'], score: { ties: 2 }, memory: '中学では文化部で、好きなことを仲間と深めた。' },
       { id: 'none', label: '帰宅部', result: ['部活には入らず、放課後は自分の時間を大切にすることにした。'], score: { growth: 1 }, memory: '中学では放課後に町を歩き回った。' },
@@ -376,7 +379,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['大学、隣町でしょう。一人暮らしする？ それとも家から通う？'],
     prompt: 'どうする？',
     choices: [
-      { id: 'alone', label: '一人暮らしをする（引っ越し代 150,000円）', result: ['隣町で一人暮らしを始めた。料理も洗濯も自分でやるのは大変だ。'], score: { growth: 2, moneyYen: -150_000 }, memory: '大学で一人暮らしを始め、自分で暮らす大変さを知った。' },
+      { payUpToBalance: true, id: 'alone', label: '一人暮らしをする（引っ越し代 150,000円）', result: ['隣町で一人暮らしを始めた。料理も洗濯も自分でやるのは大変だ。'], score: { growth: 2, moneyYen: -150_000 }, memory: '大学で一人暮らしを始め、自分で暮らす大変さを知った。' },
       { id: 'home', label: '家から電車で通う', result: ['家から通うことにした。電車の中は勉強の時間だ。'], score: { ties: 1 } },
     ],
   }),
@@ -487,7 +490,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
       { id: 'leave', label: '窓口への連絡は待ち、次の明細と照合する', result: ['次の明細を待つことにして、カードの窓口にはまだ連絡しなかった。', 'カードを使える状態が続き、翌月も5万円の買い物が見つかった。'],
         score: { response: false, moneyYen: -50_000 }, memory: 'カードの明細の確認を優先して窓口への連絡を待ち、不正利用が続いてしまった。' },
       { id: 'call', label: 'カードの窓口に、利用停止と明細の調査を相談する', result: ['カード会社に利用停止と調査を依頼し、警察にも相談した。', 'このケースでは調査の後、3万円が戻ってきた。'],
-        score: { response: true, moneyYen: 30_000 }, memory: '不正利用に気づいてすぐカード会社に連絡し、一部を取り戻した。' },
+        score: { response: true, moneyYen: 30_000 }, memory: UNIV_CARD_RESPONSE_MEMORY },
     ],
   }),
   event({
@@ -631,7 +634,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['（カフェで、長く付き合ってきた大切な人と向かい合っている。）', 'これからのこと、ちゃんと話したくて。'],
     prompt: 'どうする？',
     choices: [
-      { id: 'marry', label: '結婚しよう', result: ['二人で新しい家族を作ることにした。'], score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
+      { payUpToBalance: true, id: 'marry', label: '結婚しよう', result: ['二人で新しい家族を作ることにした。'], score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
       { id: 'career', label: '今はお互いの仕事を大切にしたい', result: ['よく話し合って、それぞれの道を歩むことにした。'], score: { growth: 1 }, memory: '仕事と自分の時間を大切に生きることにした。' },
     ],
   }),
@@ -725,7 +728,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['（長く暮らせる家が欲しくなった。銀行で住宅ローンの相談をした。）'],
     prompt: 'どうする？',
     choices: [
-      { id: 'build', label: 'ローンを組んで家を建てる', result: ['ローンの審査に通り、家を建てた（頭金 -1,000,000円）。家族が集まる場所ができた。'], score: { ties: 2, moneyYen: -1_000_000 }, memory: '住宅ローンを組んで家を建てた。' },
+      { payUpToBalance: true, id: 'build', label: 'ローンを組んで家を建てる', result: ['ローンの審査に通り、家を建てた（頭金 -1,000,000円）。家族が集まる場所ができた。'], score: { ties: 2, moneyYen: -1_000_000 }, memory: '住宅ローンを組んで家を建てた。' },
       { id: 'rent', label: '今の家に住み続ける', result: ['住み慣れた家で暮らし続けることにした。貯金は老後のために取っておく。'], score: { growth: 1 } },
     ],
   }),
@@ -739,7 +742,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     prompt: 'どうする？',
     choices: [
       { id: 'give-up', label: '今の住まいを続け、住宅の購入は見送る', result: ['この物件の購入は見送り、今の住まいで暮らし続けることにした。'], memory: '取引の記録の確認が購入期限に間に合わず、その時の住宅購入を見送った。' },
-      { id: 'save', label: '購入時期を延ばし、貯金で買える物件を探す', result: ['購入時期を延ばし、貯金と物件探しを続けた。', '数年後、予算に合う小さな中古の家を現金で購入した（-1,500,000円）。'], score: { ties: 1, moneyYen: -1_500_000 }, memory: '住宅購入の計画を見直し、貯金を続けて予算に合う中古の家を買った。' },
+      { payUpToBalance: true, id: 'save', label: '購入時期を延ばし、貯金で買える物件を探す', result: ['購入時期を延ばし、貯金と物件探しを続けた。', '数年後、予算に合う小さな中古の家を現金で購入した（-1,500,000円）。'], score: { ties: 1, moneyYen: -1_500_000 }, memory: '住宅購入の計画を見直し、貯金を続けて予算に合う中古の家を買った。' },
     ],
   }),
   event({
@@ -747,8 +750,8 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['最近、足が弱ってきてね。一人で買い物に行くのも大変になってきたよ。'],
     prompt: 'どうする？',
     choices: [
-      { id: 'together', label: '一緒に暮らす', result: ['一緒に暮らすことにした。にぎやかな毎日になった。'], score: { ties: 2, moneyYen: -100_000 }, memory: '年老いた母と一緒に暮らした。' },
-      { id: 'service', label: '介護サービスを相談する', result: ['地域の窓口に相談して、ヘルパーさんに来てもらうことにした。週末は顔を見に行く。'], score: { ties: 1, moneyYen: -300_000 }, memory: '介護サービスを使いながら、週末は母に会いに行った。' },
+      { payUpToBalance: true, id: 'together', label: '一緒に暮らす', result: ['一緒に暮らすことにした。にぎやかな毎日になった。'], score: { ties: 2, moneyYen: -100_000 }, memory: '年老いた母と一緒に暮らした。' },
+      { payUpToBalance: true, id: 'service', label: '介護サービスを相談する', result: ['地域の窓口に相談して、ヘルパーさんに来てもらうことにした。週末は顔を見に行く。'], score: { ties: 1, moneyYen: -300_000 }, memory: '介護サービスを使いながら、週末は母に会いに行った。' },
     ],
   }),
   event({
@@ -796,6 +799,42 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
+    id: 'story.univ.confession', title: 'アオイとの約束', category: 'daily', speaker: 'アオイ',
+    intro: [
+      '（カフェでアオイと待ち合わせた。中学からの付き合いで、最近は二人で会うことが増えていた。）',
+      '卒業したら、会える日も減っちゃうね。……あのね、私たち、付き合ってみない？',
+    ],
+    prompt: 'どう答える？',
+    choices: [
+      { id: 'date', label: '「うん、付き合おう」', result: ['アオイがほっとしたように笑った。帰り道、次に会う日を二人で決めた。'],
+        score: { ties: 2 }, memory: '大学を卒業する前に、アオイと付き合い始めた。' },
+      { id: 'friends', label: '「今は、友達のままでいたい」', result: ['アオイは少し驚いて、それから「分かった。これからもよろしくね」と言った。'],
+        score: { ties: 1 }, memory: 'アオイとは、これからも友達でいることにした。' },
+    ],
+  }),
+  event({
+    id: 'story.work.newlife', title: '二人の新生活', category: 'daily', speaker: 'アオイ',
+    intro: ['（結婚して、二人の暮らしが始まった。）', 'お互い帰りが遅い日もあるし、家のこと、どう分けようか？'],
+    prompt: 'どうする？',
+    choices: [
+      { id: 'share', label: '家事を曜日で分担する', result: ['冷蔵庫に分担表を貼った。忙しい週はお互いに声をかけて交代することにした。'],
+        score: { ties: 2 }, memory: '結婚して、家のことを二人で分け合って暮らした。' },
+      { id: 'weekend', label: '平日は簡単に済ませて、週末に一緒に料理する', result: ['週末は二人で市場に行き、作り置きを作るのが楽しみになった。'],
+        score: { ties: 1, growth: 1 }, memory: '週末に二人で料理するのが楽しみになった。' },
+    ],
+  }),
+  event({
+    id: 'story.later.partner-time', title: '結婚記念日', category: 'daily', speaker: 'アオイ',
+    intro: ['今年で結婚して二十五年だね。最近、二人でゆっくり話す時間が少なかったね。', '今度の記念日、どう過ごそうか？'],
+    prompt: '記念日をどう過ごす？',
+    choices: [
+      { payUpToBalance: true, id: 'travel', label: '二人で温泉に旅行する（50,000円）', result: ['温泉の町を歩き、結婚したころの話をたくさんした。', '帰りの電車で「また来ようね」と約束した。'],
+        score: { ties: 2, moneyYen: -50_000 }, memory: '結婚記念日に、二人で旅行に出かけた。' },
+      { id: 'cook', label: '家で一緒に料理をする', result: ['二人で台所に立ち、昔よく食べた料理を作った。', '失敗した卵焼きも、笑いながら食べた。'],
+        score: { ties: 1 }, memory: '結婚記念日に、家で二人で料理をした。' },
+    ],
+  }),
+  event({
     id: 'story.later.grandchild', title: '孫とスマホ', category: 'daily', speaker: '孫',
     intro: ['ねえ、スマホの使い方を教えて！ 初めて自分のスマホを買ってもらったんだ。'],
     prompt: '何を伝える？',
@@ -819,9 +858,9 @@ export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.ma
   if (event.id === STORY_BIKE.eventId) return { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] };
   if (event.id === CONTACT_SPAM_EVENT_ID) return { ...event, choices: [...(event.choices ?? []),
     { id: CONTACT_SPAM_UNANSWERED, label: '権限を取り消さなかった', result: ['アプリがSMSを送り続け、リンクを開いた友達もいた。'],
-      score: CONTACT_SPAM_IGNORE_SCORE, memory: 'クラスパズルの権限を許可したままにして、友達への迷惑SMSを止められなかった。リンクを開いた友達もいた。' },
+      score: CONTACT_SPAM_IGNORE_SCORE, memory: 'メモリンクの権限を許可したままにして、友達への迷惑SMSを止められなかった。リンクを開いた友達もいた。' },
     { id: CONTACT_SPAM_REVOKED, label: 'アプリの設定で権限を取り消した', result: ['追加機能の権限を取り消し、それ以上の送信を止めた。'],
-      score: CONTACT_SPAM_FIX_SCORE, memory: '迷惑SMSが届いたと分かり、クラスパズルの追加機能の権限を取り消して、それ以上の送信を止めた。' },
+      score: CONTACT_SPAM_FIX_SCORE, memory: '迷惑SMSが届いたと分かり、メモリンクの追加機能の権限を取り消して、それ以上の送信を止めた。' },
   ] };
   if (event.id !== 'story.jh.os-update') return event;
   return { ...event, choices: [...(event.choices ?? []),

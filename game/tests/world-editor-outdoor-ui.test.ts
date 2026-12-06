@@ -18,15 +18,18 @@ describe('屋外と部屋を表示するruntime',()=>{
   it('自宅の未保存変更と建物/入口/室内の戻り先の候補を、同じworldへ全部反映する',()=>{
     const model=new WorldEditorModel(buildWorld()),candidate=model.document;
     const plant=candidate.objects.find(o=>o.id==='home-family-interior-plant-14-10')!;plant.x--;
-    const shop=candidate.objects.find(o=>o.facilityId==='shop-konbini')!;shop.x--;
+    const shop=candidate.objects.find(o=>o.facilityId==='shop-konbini')!,originalShopX=shop.x;
+    const originalEntranceX=candidate.portals.find(p=>p.id==='konbini-enter')!.from.x;
+    const originalReturnX=candidate.portals.find(p=>p.id==='konbini-exit')!.to.x;
+    shop.x--;
     candidate.portals.find(p=>p.id==='konbini-enter')!.from.x--;
     candidate.portals.find(p=>p.id==='konbini-exit')!.to.x--;
     const derived=withDerived(candidate,model.context),areas=[...new Set([HOME_AREA,...changedAreaIds(model.initial,derived)])],world=model.runtime(derived,areas);
     expect(areas).toEqual([HOME_AREA,'shop-konbini-interior','town-main']);
     expect(world.areas.get(HOME_AREA)!.objects.find(o=>o.id===plant.id)!.x).toBe(13);
-    expect(world.areas.get('town-main')!.objects.find(o=>o.id===shop.id)!.x).toBe(59);
-    expect(world.areas.get('town-main')!.def.portals.find(p=>p.id==='konbini-enter')!.from.x).toBe(62);
-    expect(world.areas.get('shop-konbini-interior')!.def.portals.find(p=>p.id==='konbini-exit')!.to.x).toBe(62);
+    expect(world.areas.get('town-main')!.objects.find(o=>o.id===shop.id)!.x).toBe(originalShopX-1);
+    expect(world.areas.get('town-main')!.def.portals.find(p=>p.id==='konbini-enter')!.from.x).toBe(originalEntranceX-1);
+    expect(world.areas.get('shop-konbini-interior')!.def.portals.find(p=>p.id==='konbini-exit')!.to.x).toBe(originalReturnX-1);
     expect(world.areas.get('school-classroom-interior')).toBeDefined();
     expect(world.areas.get('school-classroom-interior')).toEqual(model.context.baselineWorld.areas.get('school-classroom-interior'));
     expect(model.document).toEqual(model.initial);expect(model.dirty).toBe(0);

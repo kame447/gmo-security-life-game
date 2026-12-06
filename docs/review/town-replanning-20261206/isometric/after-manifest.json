@@ -1,0 +1,672 @@
+{
+  "phase": "after",
+  "projection": "isometric",
+  "maps": [
+    {
+      "id": "town-main",
+      "width": 128,
+      "height": 96,
+      "imageWidth": 3616,
+      "imageHeight": 1867,
+      "projection": "isometric",
+      "buildings": [
+        {
+          "id": "town-north-veranda",
+          "kind": "house",
+          "style": "house-garden-veranda",
+          "x": 2,
+          "y": 1,
+          "w": 7,
+          "h": 5
+        },
+        {
+          "id": "town-north-walkup",
+          "kind": "apartment",
+          "style": "apartment-walkup",
+          "x": 13,
+          "y": 1,
+          "w": 10,
+          "h": 6
+        },
+        {
+          "id": "town-timber-cottage",
+          "kind": "house",
+          "style": "house-timber-cottage",
+          "x": 32,
+          "y": 1,
+          "w": 8,
+          "h": 6
+        },
+        {
+          "id": "town-north-balconies",
+          "kind": "apartment",
+          "style": "apartment-balcony",
+          "x": 48,
+          "y": 1,
+          "w": 10,
+          "h": 6
+        },
+        {
+          "id": "town-cream-attic",
+          "kind": "house",
+          "style": "house-cream-dormer",
+          "x": 66,
+          "y": 1,
+          "w": 10,
+          "h": 6
+        },
+        {
+          "id": "town-blue-bay",
+          "kind": "house",
+          "style": "house-blue-bay",
+          "x": 2,
+          "y": 12,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "id": "town-modern-shed",
+          "kind": "house",
+          "style": "house-modern-shed",
+          "x": 14,
+          "y": 13,
+          "w": 8,
+          "h": 6
+        },
+        {
+          "id": "town-white-cube",
+          "kind": "house",
+          "style": "house-white-cube",
+          "x": 31,
+          "y": 13,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "id": "town-courtyard-flats",
+          "kind": "apartment",
+          "style": "apartment-courtyard",
+          "x": 48,
+          "y": 12,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "id": "town-red-brick",
+          "kind": "house",
+          "style": "house-red-brick",
+          "x": 66,
+          "y": 12,
+          "w": 9,
+          "h": 6
+        },
+        {
+          "id": "town-split-level",
+          "kind": "house",
+          "style": "house-split-level",
+          "x": 2,
+          "y": 26,
+          "w": 8,
+          "h": 6
+        },
+        {
+          "id": "town-brick-lofts",
+          "kind": "apartment",
+          "style": "apartment-brick-lofts",
+          "x": 14,
+          "y": 27,
+          "w": 10,
+          "h": 7
+        },
+        {
+          "id": "town-courtyard-house",
+          "kind": "house",
+          "style": "house-courtyard",
+          "x": 48,
+          "y": 27,
+          "w": 10,
+          "h": 7
+        },
+        {
+          "id": "town-stone-gable",
+          "kind": "house",
+          "style": "house-stone-gable",
+          "x": 66,
+          "y": 27,
+          "w": 10,
+          "h": 6
+        },
+        {
+          "id": "town-school-student-flats",
+          "kind": "apartment",
+          "style": "apartment-student",
+          "x": 91,
+          "y": 1,
+          "w": 9,
+          "h": 6
+        },
+        {
+          "id": "town-school-terrace",
+          "kind": "house",
+          "style": "house-terrace",
+          "x": 103,
+          "y": 1,
+          "w": 8,
+          "h": 6
+        },
+        {
+          "id": "town-school-roofdeck",
+          "kind": "house",
+          "style": "house-roofdeck",
+          "x": 114,
+          "y": 1,
+          "w": 8,
+          "h": 6
+        },
+        {
+          "id": "town-market-townhouse",
+          "kind": "house",
+          "style": "house-narrow-townhouse",
+          "x": 2,
+          "y": 43,
+          "w": 5,
+          "h": 7
+        },
+        {
+          "id": "town-market-corner",
+          "kind": "apartment",
+          "style": "apartment-corner",
+          "x": 18,
+          "y": 43,
+          "w": 6,
+          "h": 8
+        },
+        {
+          "id": "town-station-garden-flats",
+          "kind": "apartment",
+          "style": "apartment-garden",
+          "x": 2,
+          "y": 65,
+          "w": 9,
+          "h": 8
+        },
+        {
+          "id": "town-station-terrace-flats",
+          "kind": "apartment",
+          "style": "apartment-roof-terrace",
+          "x": 30,
+          "y": 65,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "id": "town-south-cedar",
+          "kind": "house",
+          "style": "house-cedar-wing",
+          "x": 2,
+          "y": 81,
+          "w": 8,
+          "h": 7
+        },
+        {
+          "id": "town-south-sunroom",
+          "kind": "house",
+          "style": "house-sunroom",
+          "x": 14,
+          "y": 81,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "id": "town-south-ceramic",
+          "kind": "house",
+          "style": "house-ceramic-hip",
+          "x": 31,
+          "y": 81,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "id": "town-south-ochre",
+          "kind": "house",
+          "style": "house-ochre-porch",
+          "x": 44,
+          "y": 81,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "id": "town-shop-60-59",
+          "kind": "apartment",
+          "style": "apartment-ochre-gallery",
+          "x": 60,
+          "y": 82,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "id": "town-house-70-59",
+          "kind": "house",
+          "style": "house-slate-attic",
+          "x": 70,
+          "y": 82,
+          "w": 7,
+          "h": 7
+        },
+        {
+          "id": "town-river-olive",
+          "kind": "house",
+          "style": "house-olive-deck",
+          "x": 86,
+          "y": 81,
+          "w": 10,
+          "h": 8
+        },
+        {
+          "id": "town-apartment-70-66",
+          "kind": "apartment",
+          "style": "apartment-slate-stairs",
+          "x": 98,
+          "y": 81,
+          "w": 8,
+          "h": 6
+        },
+        {
+          "id": "town-river-brick-bay",
+          "kind": "house",
+          "style": "house-brick-bay",
+          "x": 108,
+          "y": 81,
+          "w": 6,
+          "h": 7
+        },
+        {
+          "id": "town-house-32-27",
+          "kind": "house",
+          "facilityId": "home-family",
+          "style": "1",
+          "x": 32,
+          "y": 27,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "id": "town-shop-30-47",
+          "kind": "shop",
+          "facilityId": "shop-greengrocer",
+          "style": "greengrocer",
+          "x": 8,
+          "y": 44,
+          "w": 8,
+          "h": 6
+        },
+        {
+          "id": "town-shop-37-47",
+          "kind": "shop",
+          "facilityId": "shop-bookstore",
+          "style": "bookstore",
+          "x": 30,
+          "y": 43,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "id": "town-shop-44-47",
+          "kind": "shop",
+          "facilityId": "shop-candy",
+          "style": "candy",
+          "x": 44,
+          "y": 47,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-shop-58-47",
+          "kind": "shop",
+          "facilityId": "shop-bakery",
+          "style": "bakery",
+          "x": 61,
+          "y": 44,
+          "w": 7,
+          "h": 7
+        },
+        {
+          "id": "town-shop-65-47",
+          "kind": "shop",
+          "facilityId": "shop-cafe",
+          "style": "cafe",
+          "x": 14,
+          "y": 67,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "id": "town-shop-72-47",
+          "kind": "shop",
+          "facilityId": "shop-pharmacy",
+          "style": "pharmacy",
+          "x": 70,
+          "y": 44,
+          "w": 7,
+          "h": 8
+        },
+        {
+          "id": "town-shop-51-47",
+          "kind": "shop",
+          "facilityId": "shop-konbini",
+          "style": "konbini",
+          "x": 42,
+          "y": 67,
+          "w": 9,
+          "h": 6
+        },
+        {
+          "id": "town-station-12-59",
+          "kind": "station",
+          "facilityId": "station",
+          "x": 62,
+          "y": 62,
+          "w": 12,
+          "h": 6
+        },
+        {
+          "id": "town-school-94-13",
+          "kind": "school",
+          "facilityId": "school",
+          "x": 94,
+          "y": 13,
+          "w": 20,
+          "h": 7
+        },
+        {
+          "id": "town-gym-115-14",
+          "kind": "gym",
+          "facilityId": "school-gym",
+          "x": 115,
+          "y": 14,
+          "w": 6,
+          "h": 7
+        }
+      ]
+    },
+    {
+      "id": "town-neighbor",
+      "width": 104,
+      "height": 80,
+      "imageWidth": 2976,
+      "imageHeight": 1531,
+      "projection": "isometric",
+      "buildings": [
+        {
+          "id": "high-school-gym-building",
+          "kind": "gym",
+          "facilityId": "high-school-gym",
+          "style": "high-school",
+          "x": 25,
+          "y": 5,
+          "w": 7,
+          "h": 8
+        },
+        {
+          "id": "neighbor-house",
+          "kind": "house",
+          "style": "house-river-patio",
+          "x": 96,
+          "y": 3,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "id": "neighbor-campus-court",
+          "kind": "apartment",
+          "style": "apartment-campus-court",
+          "x": 79,
+          "y": 3,
+          "w": 6,
+          "h": 8
+        },
+        {
+          "id": "neighbor-maple-walkup",
+          "kind": "apartment",
+          "style": "apartment-maple-walkup",
+          "x": 79,
+          "y": 16,
+          "w": 6,
+          "h": 9
+        },
+        {
+          "id": "neighbor-corner-gable",
+          "kind": "house",
+          "style": "house-corner-gable",
+          "x": 96,
+          "y": 17,
+          "w": 7,
+          "h": 7
+        },
+        {
+          "id": "neighbor-laneway-studio",
+          "kind": "house",
+          "style": "house-laneway-studio",
+          "x": 5,
+          "y": 35,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "id": "neighbor-campus-lofts",
+          "kind": "apartment",
+          "style": "apartment-campus-lofts",
+          "x": 5,
+          "y": 52,
+          "w": 7,
+          "h": 8
+        },
+        {
+          "id": "neighbor-pale-tile",
+          "kind": "house",
+          "style": "house-pale-tile",
+          "x": 14,
+          "y": 52,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "id": "neighbor-station-brick",
+          "kind": "apartment",
+          "style": "apartment-station-brick",
+          "x": 5,
+          "y": 70,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "id": "neighbor-urban-stairs",
+          "kind": "apartment",
+          "style": "apartment-urban-stairs",
+          "x": 19,
+          "y": 70,
+          "w": 10,
+          "h": 7
+        },
+        {
+          "id": "neighbor-river-balcony",
+          "kind": "apartment",
+          "style": "apartment-river-balcony",
+          "x": 79,
+          "y": 35,
+          "w": 6,
+          "h": 8
+        },
+        {
+          "id": "neighbor-canal-veranda",
+          "kind": "house",
+          "style": "house-canal-veranda",
+          "x": 96,
+          "y": 35,
+          "w": 7,
+          "h": 7
+        },
+        {
+          "id": "neighbor-glass-corner",
+          "kind": "apartment",
+          "style": "apartment-glass-corner",
+          "x": 79,
+          "y": 53,
+          "w": 6,
+          "h": 8
+        },
+        {
+          "id": "neighbor-canal-gallery",
+          "kind": "apartment",
+          "style": "apartment-canal-gallery",
+          "x": 96,
+          "y": 53,
+          "w": 7,
+          "h": 8
+        },
+        {
+          "id": "neighbor-urban-cube",
+          "kind": "house",
+          "style": "house-urban-cube",
+          "x": 96,
+          "y": 70,
+          "w": 7,
+          "h": 7
+        },
+        {
+          "id": "neighbor-south-court",
+          "kind": "apartment",
+          "style": "apartment-south-court",
+          "x": 42,
+          "y": 70,
+          "w": 10,
+          "h": 7
+        },
+        {
+          "id": "neighbor-white-terrace",
+          "kind": "apartment",
+          "style": "apartment-white-terrace",
+          "x": 66,
+          "y": 70,
+          "w": 6,
+          "h": 7
+        },
+        {
+          "id": "neighbor-station-building",
+          "kind": "station",
+          "facilityId": "station-neighbor",
+          "x": 44,
+          "y": 48,
+          "w": 16,
+          "h": 6
+        },
+        {
+          "id": "high-school-building",
+          "kind": "school",
+          "facilityId": "high-school",
+          "style": "high-school",
+          "x": 5,
+          "y": 4,
+          "w": 18,
+          "h": 8
+        },
+        {
+          "id": "university-building",
+          "kind": "university",
+          "facilityId": "university",
+          "x": 43,
+          "y": 4,
+          "w": 24,
+          "h": 9
+        },
+        {
+          "id": "office-building",
+          "kind": "office",
+          "facilityId": "office",
+          "x": 61,
+          "y": 51,
+          "w": 10,
+          "h": 10
+        },
+        {
+          "id": "neighbor-shop-cafe-building",
+          "kind": "shop",
+          "facilityId": "neighbor-shop-cafe",
+          "style": "cafe",
+          "x": 42,
+          "y": 35,
+          "w": 9,
+          "h": 8
+        },
+        {
+          "id": "neighbor-shop-bookstore-building",
+          "kind": "shop",
+          "facilityId": "neighbor-shop-bookstore",
+          "style": "bookstore",
+          "x": 55,
+          "y": 35,
+          "w": 12,
+          "h": 8
+        },
+        {
+          "id": "neighbor-shop-konbini-building",
+          "kind": "shop",
+          "facilityId": "neighbor-shop-konbini",
+          "style": "konbini",
+          "x": 23,
+          "y": 53,
+          "w": 10,
+          "h": 7
+        },
+        {
+          "id": "neighbor-home-building",
+          "kind": "apartment",
+          "facilityId": "neighbor-home",
+          "style": "2",
+          "x": 19,
+          "y": 35,
+          "w": 10,
+          "h": 7
+        },
+        {
+          "id": "neighbor-izakaya-building",
+          "kind": "shop",
+          "facilityId": "neighbor-izakaya",
+          "style": "cafe",
+          "x": 54,
+          "y": 70,
+          "w": 10,
+          "h": 7
+        }
+      ]
+    },
+    {
+      "id": "neighbor-shop-cafe-interior",
+      "width": 20,
+      "height": 15,
+      "imageWidth": 320,
+      "imageHeight": 240,
+      "projection": "orthographic",
+      "buildings": []
+    },
+    {
+      "id": "neighbor-shop-bookstore-interior",
+      "width": 21,
+      "height": 14,
+      "imageWidth": 336,
+      "imageHeight": 224,
+      "projection": "orthographic",
+      "buildings": []
+    },
+    {
+      "id": "neighbor-shop-konbini-interior",
+      "width": 17,
+      "height": 12,
+      "imageWidth": 272,
+      "imageHeight": 192,
+      "projection": "orthographic",
+      "buildings": []
+    }
+  ],
+  "errors": []
+}

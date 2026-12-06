@@ -12,7 +12,7 @@ const CUSTOMERS: Readonly<Record<string, readonly Customer[]>> = {
   bakery: [{ id: 'bread', name: 'パンを選ぶ人', x: 3, y: 6, facing: 'up', sprite: 'mother', lines: ['焼きたての香りに誘われて来ちゃった。家族へのお土産も選ぼうかな。'] }],
   cafe: [
     { id: 'reader', name: '読書中の客', x: 5, y: 4, facing: 'left', sprite: 'grandma-reading-seated', lines: ['窓際のこの席で本を読むのが楽しみなの。少しずつ、ゆっくり読んでいるのよ。'] },
-    { id: 'friend', name: 'カフェの友達', x: 10, y: 8, facing: 'left', sprite: 'friend-seated', eventKey: 'optional.cafe.friend', lines: ['ここ、落ち着くね。席に座って、ひと息ついていたんだ。よかったら近況を聞かせて。'] },
+    { id: 'friend', name: 'カフェの友達', x: 10, y: 8, facing: 'left', sprite: 'haru-seated', eventKey: 'optional.cafe.friend', lines: ['ここ、落ち着くね。席に座って、ひと息ついていたんだ。よかったら近況を聞かせて。'] },
   ],
   pharmacy: [{ id: 'care', name: '日用品を選ぶ人', x: 4, y: 6, facing: 'down', sprite: 'guard', lines: ['家の日用品を補充しに来たんだ。必要なものをメモしておくと、買い忘れが減るね。'] }],
 };

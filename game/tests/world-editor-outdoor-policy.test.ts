@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildWorld } from '../src/world';
 import { LANDMARKS } from '../src/world';
 import { T } from '../src/world/tiles';
+import { objectGroundFootprint } from '../src/core/object-geometry';
 import { withDerived } from '../src/editor/changes';
 import { WorldEditorModel } from '../src/world-editor/model';
 import { assertWorldEdit } from '../src/world-editor/world-policy';
@@ -31,7 +32,9 @@ describe('屋外の編集方針', () => {
   });
   it('建物は歩道を拒否し、小さい物は歩道を方針として許す（規則7）', () => {
     const { before, after, outdoor } = fixture(), point = tile(after, T.SIDEWALK);
-    after.objects.push({ ...outdoor.create('house-0'), ...point });
+    const house = { ...outdoor.create('house-0'), ...point };
+    house.y -= objectGroundFootprint(house).y - house.y;
+    after.objects.push(house);
     expect(() => assertOutdoorEdit(before, after, { areaId: 'town-main' })).toThrow('歩道');
     after.objects.pop(); after.objects.push({ ...outdoor.create('lamp'), ...point });
     expect(() => assertOutdoorEdit(before, after, { areaId: 'town-main' })).not.toThrow();

@@ -69,6 +69,13 @@ async function readDialogue(page, touch) {
       const dialog = window.__slg.game.dialog;
       return dialog && { index: dialog.index, line: dialog.lines[dialog.index] };
     });
+    // A queued clip can open on either of those frames without opening a dialog.
+    const cutscene = page.locator('#story-cutscene');
+    if (await cutscene.isVisible()) {
+      await select(cutscene.locator('[data-cutscene-skip]'), touch);
+      await cutscene.waitFor({ state: 'hidden' });
+      continue;
+    }
     if (!previous || await choicePanel(page).isVisible()) return;
     await select(page.locator('#dialog'), touch);
     await page.waitForFunction(before => {
@@ -81,7 +88,7 @@ async function readDialogue(page, touch) {
 }
 
 /** Position near the actor only. The interaction itself goes through the game controls. */
-async function talk(page, touch, eventKey, insideCurrentArea = false) {
+async function talk(page, touch, eventKey, insideCurrentArea = false, afterAction) {
   const faced = await page.evaluate(async ({ eventKey, insideCurrentArea }) => {
     const { positionAt } = await import('/src/map/explorer.ts');
     const { crossingContains, getCrossings } = await import('/src/town-train/crossings.ts');
@@ -110,7 +117,41 @@ async function talk(page, touch, eventKey, insideCurrentArea = false) {
   await readDialogue(page, touch);
   if (touch) await page.locator('#touch [data-act]').tap();
   else { await page.locator('#view').focus(); await page.keyboard.press('KeyZ'); }
+  await afterAction?.();
   await readDialogue(page, touch);
+}
+
+async function checkSeatedPlayer(page, eventKey, captureName) {
+  await page.waitForFunction(() => window.__slg.game.seated);
+  const state = await page.evaluate(async key => {
+    const { feetAtTile } = await import('/src/core/coords.ts');
+    const game = window.__slg.game;
+    const seat = game.area.interactions.find(actor => actor.eventKey === key);
+    const chair = seat && game.area.objects.find(object => object.kind === 'chair-wood' &&
+      object.x >= seat.x && object.x < seat.x + (seat.w ?? 1) &&
+      object.y >= seat.y && object.y < seat.y + (seat.h ?? 1));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return { player: { ...game.player }, chair,
+      expected: chair && { areaId: game.area.def.id, ...feetAtTile(chair.x, chair.y), facing: chair.facing } };
+  }, eventKey);
+  assert.ok(state.chair, `${eventKey} has a real chair`);
+  assert.deepEqual(state.player, state.expected, `${eventKey}: the player sits on the chair facing the same direction`);
+  if (shots && captureName) await page.screenshot({ path: `${shots}/${captureName}.png` });
+}
+
+async function finishEntranceCeremony(page, touch) {
+  for (let n = 0; n < 20; n++) {
+    const next = await page.waitForFunction(() => {
+      if (window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.friend') return 'done';
+      const cutscene = document.querySelector('#story-cutscene');
+      return window.__slg.game.dialog || (cutscene && !cutscene.hidden) ? 'read' : false;
+    });
+    const state = await next.jsonValue();
+    await next.dispose();
+    if (state === 'done') return;
+    await readDialogue(page, touch);
+  }
+  assert.fail('Entrance ceremony did not reach the return-to-classroom step');
 }
 
 /** From reception to the exam seat: movement and action must be real input.
@@ -137,8 +178,10 @@ async function walkToExamSeat(page, touch) {
   try {
     const route = await page.evaluate(async key => {
       const { findPath } = await import('/src/world/path.ts');
+      const { SCHOOL_CLASSROOM } = await import('/src/world/school-layout.ts');
       const game = window.__slg.game, area = game.area;
-      const actor = area.interactions.find(item => item.eventKey === key);
+      const found = area.interactions.find(item => item.eventKey === key);
+      const actor = found && { ...found, ...SCHOOL_CLASSROOM.examSeat };
       if (!actor || area.solid[actor.y * area.width + actor.x] || area.portalAt.has(actor.y * area.width + actor.x)) return null;
       const start = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
       const approaches = [[0,1,'up'],[1,0,'left'],[0,-1,'down'],[-1,0,'right']].flatMap(([dx,dy,facing]) => {
@@ -238,7 +281,7 @@ async function compareSchoolGuide(page, touch, capture) {
   assert.equal(await page.locator('.phone-web-address-full').innerText(), guide + '/technical');
   await select(address, touch);
   await select(webLink(page, voices + '/technical'), touch);
-  assert.match(await article.innerText(), /凪・1年/);
+  assert.match(await article.innerText(), /ナギ・1年/);
   assert.equal(await address.textContent(), voices + '/technical');
   await select(page.locator('#phone-back'), touch);
   assert.equal(await address.textContent(), guide + '/technical');
@@ -461,14 +504,22 @@ async function runCase(scenario) {
     await talk(page, touch, teacher);
     await waitStep(page, schoolStep + '.classroom');
     await talk(page, touch, 'high-school.class-list');
-    await talk(page, touch, 'school.high.classroom.seat');
+    const captureSeat = place => ['normal-pass', 'review-pass'].includes(scenario.name)
+      ? `${touch ? 'mobile' : 'desktop'}-${place}-seated` : undefined;
+    await talk(page, touch, 'school.high.classroom.seat', false,
+      () => checkSeatedPlayer(page, 'school.high.classroom.seat', captureSeat('classroom')));
     await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), schoolStep + '.classroom');
     await waitStep(page, 'story.hs.entrance');
     await page.waitForFunction(() => window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.gym.seat');
+    await talk(page, touch, 'school.high.gym.seat', false,
+      () => checkSeatedPlayer(page, 'school.high.gym.seat', captureSeat('gym')));
+    await finishEntranceCeremony(page, touch);
+    await talk(page, touch, 'school.high.friend');
+    await page.waitForFunction(() => window.__slgStory.stepsDone.includes('story.hs.entrance'));
     if (scenario.review) assert.equal(await checkpoint(page, saveKey), null);
     assert.deepEqual(errors, []);
     assert.deepEqual(outgoing, []);
-    console.log(`PASS ${scenario.name} ${scenario.width}×${scenario.height}: ${(performance.now() - start).toFixed(0)} ms to first day (position assistance)`);
+    console.log(`PASS ${scenario.name} ${scenario.width}×${scenario.height}: ${(performance.now() - start).toFixed(0)} ms through seated homeroom, ceremony and classmate (position assistance)`);
   } finally { await context.close(); }
 }
 

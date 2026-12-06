@@ -1,9 +1,10 @@
-import { hash2 } from '../core/coords';
 import type { AreaDef, FacilityDef, ObjectDef } from '../core/types';
 import { INTERIOR_ENTRIES } from './interiors';
-import { LANDMARKS, MAIN_STATION_LAYOUT } from './landmarks';
+import { MAIN_STATION_LAYOUT } from './landmarks';
 import { SHOP_ENTRANCES } from './shops';
-import { isRoad, isSolidGround, T } from './tiles';
+import { isRoad, T } from './tiles';
+import { MAIN_RESIDENTIAL_PLOTS, MAIN_SHOP_PLOTS, mainShopBuildings, mainShopDoor } from './towns/main-plan';
+import { layBuildingWalkways } from './towns/building-grounds';
 import { applyRailSwitches, townRailLayout } from './rail-layout';
 import { applyRailProtection } from './rail-protection';
 
@@ -34,163 +35,143 @@ export function createTown(): AreaDef {
     objects.push({ id, kind, x, y, w, h, style, solid, facilityId,
       layer: solid ? 'sorted' : 'decal' });
   };
-  const horizontal = [[9, 2, 128], [23, 2, 82], [38, 3, 128], [55, 3, 82], [76, 3, 128]];
-  const vertical = [[26, 3, 0, 58], [44, 2, 9, 41], [62, 2, 9, 41], [79, 3, 9, height], [56, 2, 55, height], [125, 3, 0, height]];
-  horizontal.forEach(([y, h, w]) => rect(0, y, w, h, T.ASPHALT));
-  vertical.forEach(([x, w, y, end]) => rect(x, y, w, end - y, T.ASPHALT));
+  // The wider east–west avenue carries the existing traffic scene. Local streets
+  // feed it from residential blocks; the station has its own smaller access loop.
+  const horizontal = [
+    { x: 0, y: 9, w: 128, h: 2 }, { x: 0, y: 23, w: 82, h: 2 },
+    { x: 0, y: 38, w: 128, h: 3 }, { x: 0, y: 55, w: 82, h: 3 },
+    { x: 0, y: 76, w: 128, h: 3 }, { x: 0, y: 90, w: 58, h: 2 },
+    { x: 79, y: 92, w: 37, h: 2 },
+  ];
+  const vertical = [
+    { x: 26, y: 0, w: 3, h: height }, { x: 44, y: 9, w: 2, h: 32 },
+    { x: 62, y: 9, w: 2, h: 32 }, { x: 79, y: 9, w: 3, h: height - 9 },
+    { x: 56, y: 55, w: 2, h: height - 55 }, { x: 125, y: 0, w: 3, h: height },
+  ];
+  for (const r of [...horizontal, ...vertical]) rect(r.x, r.y, r.w, r.h, T.ASPHALT);
   const roadMask = ground.slice();
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     if (at(x, y) !== T.GRASS) continue;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      if (x + dx >= 0 && x + dx < width && y + dy >= 0 && y + dy < height && roadMask[(y + dy) * width + x + dx] === T.ASPHALT) ground[y * width + x] = T.SIDEWALK;
+      if (x + dx >= 0 && x + dx < width && y + dy >= 0 && y + dy < height &&
+          roadMask[(y + dy) * width + x + dx] === T.ASPHALT) ground[y * width + x] = T.SIDEWALK;
     }
   }
-  // Markings stop at junctions; crossings flank each junction instead of painting its center.
-  horizontal.forEach(([y, h, w]) => {
-    if (h === 3) for (let x = 0; x < w; x++) {
-      if (!vertical.some(([vx, vw, vy, end]) => x >= vx - 1 && x <= vx + vw && y >= vy && y < end)) rect(x, y + 1, 1, 1, T.LANE_H);
+  for (const r of horizontal) if (r.h === 3) for (let x = r.x; x < r.x + r.w; x++) {
+    if (!vertical.some(v => x >= v.x - 1 && x <= v.x + v.w && r.y >= v.y && r.y < v.y + v.h)) rect(x, r.y + 1, 1, 1, T.LANE_H);
+  }
+  for (const v of vertical) {
+    if (v.w === 3) for (let y = v.y; y < v.y + v.h; y++) {
+      if (!horizontal.some(r => y >= r.y - 1 && y <= r.y + r.h && v.x >= r.x && v.x < r.x + r.w)) rect(v.x + 1, y, 1, 1, T.LANE_V);
     }
-  });
-  vertical.forEach(([x, w, y, end]) => {
-    if (w === 3) for (let yy = y; yy < end; yy++) {
-      if (!horizontal.some(([hy, hh, hw]) => yy >= hy - 1 && yy <= hy + hh && x < hw)) rect(x + 1, yy, 1, 1, T.LANE_V);
+    for (const r of horizontal) {
+      if (r.y < v.y || r.y >= v.y + v.h || v.x < r.x || v.x >= r.x + r.w) continue;
+      if (v.x > r.x) rect(v.x - 1, r.y, 1, r.h, T.ZEBRA_H);
+      if (v.x + v.w < r.x + r.w) rect(v.x + v.w, r.y, 1, r.h, T.ZEBRA_H);
+      if (r.y > v.y) rect(v.x, r.y - 1, v.w, 1, T.ZEBRA_V);
+      if (r.y + r.h < v.y + v.h) rect(v.x, r.y + r.h, v.w, 1, T.ZEBRA_V);
     }
-    horizontal.forEach(([hy, hh, hw]) => {
-      if (hy < y || hy >= end || x >= hw) return;
-      if (x > 0) rect(x - 1, hy, 1, hh, T.ZEBRA_H);
-      if (x + w < hw) rect(x + w, hy, 1, hh, T.ZEBRA_H);
-      if (hy > y) rect(x, hy - 1, w, 1, T.ZEBRA_V);
-      if (hy + hh < end) rect(x, hy + hh, w, 1, T.ZEBRA_V);
-    });
-  });
+  }
+  // A continuous southern footway serves the deeper plots behind the station.
+  rect(58, 94, 21, 1, T.PARKPATH);
+  rect(56, 94, 2, 1, T.ZEBRA_V);
+  rect(79, 94, 3, 1, T.ZEBRA_V);
+
   const water = (x: number, y: number, w: number, h: number) => {
     for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
-      ground[yy * width + xx] = isRoad(at(xx, yy)) || at(xx, yy) === T.BRIDGE ? T.BRIDGE : T.WATER;
+      ground[yy * width + xx] = isRoad(at(xx, yy)) ? T.BRIDGE : T.WATER;
     }
   };
   water(84, 0, 5, 46); water(84, 44, 37, 5); water(116, 44, 5, height - 44);
-  rect(100, 41, 2, 14, T.PARKPATH); rect(100, 44, 2, 5, T.BRIDGE);
-  for (let y = MAIN_STATION_LAYOUT.trackY; y < MAIN_STATION_LAYOUT.trackY + MAIN_STATION_LAYOUT.trackRows; y++) for (let x = 0; x < width; x++) {
-    // The same ground tile controls rendering and collision. Include the public sidewalks in each crossing.
-    const previous = at(x, y);
-    ground[y * width + x] = previous === T.WATER ? T.RAIL_BRIDGE
-      : isRoad(previous) || previous === T.SIDEWALK ? T.CROSSING : T.RAIL;
-  }
-  // 駅の区間は北の行の1線。両端のポイントを経て、外側は上下線の2線。
-  applyRailSwitches(ground, width, townRailLayout(MAIN_STATION_LAYOUT));
-  // Signal posts stand on blocked railway land, preserving the public door fronts alongside it.
-  for (const y of [MAIN_STATION_LAYOUT.trackY, MAIN_STATION_LAYOUT.trackY + MAIN_STATION_LAYOUT.trackRows - 1]) for (let x = 0; x < width; x++) {
-    if (at(x, y) === T.RAIL && ((x > 0 && at(x - 1, y) === T.CROSSING) || (x + 1 < width && at(x + 1, y) === T.CROSSING))) {
-      ground[y * width + x] = T.CROSSING_SIGNAL;
+  // Road bridges keep a pedestrian edge on both sides of the carriageway.
+  for (const y of [8, 11, 37, 41]) rect(83, y, 7, 1, T.BRIDGE);
+  for (const y of [75, 79]) rect(115, y, 7, 1, T.BRIDGE);
+  // This footbridge and the protected level crossing continue the school-to-park route.
+  rect(100, 41, 2, 34, T.PARKPATH); rect(100, 44, 2, 5, T.BRIDGE);
+
+  for (const plot of MAIN_RESIDENTIAL_PLOTS) {
+    const { id, kind, x, y, w, h, style, streetY, yard } = plot;
+    const front = y + h, doorX = x + Math.floor(w / 2);
+    // The building sprite has transparent margins: keep the surrounding lawn under it.
+    rect(x, y, w, h, T.GRASS);
+    rect(x, front, w, streetY - front, yard === 'court' ? T.PLAZA : T.GARDEN);
+    rect(doorX, front, 1, streetY - front, T.PARKPATH);
+    object(kind, x, y, w, h, style, true, undefined, id);
+    if (yard === 'drive') {
+      rect(x, front, 3, streetY - front, T.PARKING);
+      object('car', x, front, 2, 1, style.includes('white') ? '0' : '2', true, undefined, `${id}-car`);
+    } else if (yard === 'bikes') {
+      const rackX = w >= 9 ? x + w - 3 : x;
+      rect(rackX, front, 3, 1, T.PLAZA);
+      object('bike-rack', rackX, front, 3, 1, undefined, true, undefined, `${id}-bikes`);
+    } else if (yard === 'tree') {
+      object('tree', x, front, 1, 1, style.includes('cedar') ? 'dark' : 'green', true, undefined, `${id}-tree`);
+    } else if (yard === 'flowers') {
+      object('flowerbed', x, front, 2, 1, undefined, false, undefined, `${id}-flowers`);
+    } else if (streetY - front >= 2) {
+      object('bench', x, front + 1, 2, 1, undefined, true, undefined, `${id}-bench`);
     }
   }
 
-  // Two rows share a narrow garden/lane in deep blocks. Short frontages remain one row.
-  const blocks = [
-    ...[[1, 7], [12, 21], [26, 36]].flatMap(([y, end]) => [[1, 24], [30, 42], [47, 60], [65, 77]].map(([x, right]) => [x, y, right, end])),
-    [90, 1, 123, 7], [1, 42, 24, 53], [30, 42, 77, 45],
-  ];
-  for (const [left, top, right, bottom] of blocks) {
-    const depth = bottom - top + 1;
-    const rows = depth >= 10 ? [top, bottom - 3] : [top];
-    for (let row = 0; row < rows.length; row++) {
-      const rowTop = rows[row], maxH = rows.length === 2 ? (row === 0 ? 5 : 4) : Math.min(6, depth);
-      let x = left + (row === 1 ? Math.floor(hash2(left, top, 42) * 2) : 0);
-      while (x + 4 <= right) {
-        const r = hash2(x, rowTop, 5);
-        // Tall northern rows compensate for the four-tile southern rows, which fit houses only.
-        const apartment = maxH >= 5 && r >= 0.45 && r < 0.85;
-        const w = apartment ? 6 + Math.floor(hash2(x, rowTop, 3) * 2) : 5 + Math.floor(hash2(x, rowTop, 9) * 2);
-        const h = apartment ? Math.min(6, maxH) : Math.min(maxH, 4 + Math.floor(hash2(x, rowTop, 8) * 2));
-        if (x + w - 1 > right) break;
-        // Reserve the entire home garden independently of procedural neighbors.
-        if (top === 26 && x <= 39 && x + w > 31) { x = 40; continue; }
-        const y = rowTop;
-        if (r < 0.85) {
-          object(apartment ? 'apartment' : 'house', x, y, w, h, String(Math.floor(hash2(x, y, 13) * (apartment ? 4 : 5))));
-          // Leave the shop-back lane and street sidewalks intact at the block edge.
-          if (y + h <= bottom) rect(x, y + h, w, 1, T.GARDEN);
-          const door = x + Math.floor(w / 2);
-          const pathEnd = rows.length === 2 ? rows[1] - 1 : bottom + 1;
-          for (let yy = y + h; yy <= Math.min(bottom, pathEnd); yy++) rect(door, yy, 1, 1, T.PARKPATH);
-          if (y + h <= bottom && y + h !== rows[1] - 1 && w >= 6 && hash2(x, y, 21) < 0.5) object('car', x, y + h, 2, 1, String(Math.floor(hash2(x, y) * 4)));
-        } else {
-          rect(x, rowTop, w, maxH, T.GARDEN);
-          if (r <= 0.93) {
-            rect(x, rowTop, w, 2, T.PARKING);
-            object('car', x + 1, rowTop + 1, 2, 1, String(Math.floor(hash2(x, rowTop) * 4)));
-          }
-          else object('tree', x + 1, rowTop + 1, 1, 1, 'green');
-        }
-        // One-tile breaks and irregular hedge fragments soften the street grid.
-        if (x + w <= right) {
-          rect(x + w, rowTop + 1, 1, Math.max(1, h - 2), T.HEDGE);
-          object('tree', x + w, rowTop, 1, 1, hash2(x, rowTop) > 0.7 ? 'dark' : 'green');
-        }
-        x += w + 1;
-      }
-    }
-    if (rows.length === 2) {
-      for (let x = left; x <= right; x++) {
-        if (top === 26 && x >= 31 && x <= 39) continue;
-        rect(x, rows[1] - 1, 1, 1, T.PARKPATH);
-      }
-    }
-  }
+  // The family garden and neighborhood interactions stay at their familiar address.
   rect(31, 26, 9, 11, T.GARDEN);
   rect(31, 26, 9, 1, T.HEDGE); rect(31, 36, 9, 1, T.HEDGE);
   rect(31, 26, 1, 11, T.HEDGE); rect(39, 26, 1, 11, T.HEDGE);
-  // Inset the neighborhood notice board cleanly along the front hedge line without overlapping HEDGE tiles.
-  rect(37, 36, 2, 1, T.GRASS);
-  rect(35, 32, 1, 5, T.PARKPATH);
+  rect(37, 36, 2, 1, T.GRASS); rect(35, 32, 1, 5, T.PARKPATH);
   object('house', 32, 27, 6, 5, '1', true, 'home-family');
   object('flowerbed', 32, 34, 2, 1, undefined, false);
-  // Slivers beside the reserved family lot are neighboring gardens, not broad vacant grass.
   rect(30, 26, 1, 8, T.GARDEN); rect(40, 26, 3, 10, T.GARDEN);
   object('tree', 30, 27, 1, 1, 'green'); object('tree', 30, 31, 1, 1, 'dark');
   object('tree', 41, 27, 1, 1, 'green'); object('tree', 42, 30, 1, 1, 'green');
+  object('tree', 15, 34, 1, 1, 'green');
   object('flowerbed', 40, 31, 2, 1, undefined, false);
+  object('board', 37, 36, 2, 1); object('postbox', 41, 36, 1, 1);
 
-  rect(30, 46, 48, 1, T.PARKPATH);
-  shops.forEach(([style], i) => {
-    if (style !== 'konbini') object('shop', 30 + i * 7, 47, 6, 6, style, true, `shop-${style}`);
-  });
-  // Turn the former konbini lot (51,47) into a shopping-street pocket plaza while keeping x=51 and x=56 open.
-  object('tree', 52, 48, 1, 1, 'green');
-  object('flowerbed', 53, 48, 2, 1);
-  object('tree', 55, 48, 1, 1, 'green');
-  object('bench', 53, 50, 2, 1);
-  object('lamp', 52, 52, 1, 1);
-  object('lamp', 55, 52, 1, 1);
-  // The one-tile gaps between shop footprints are paved alleys connecting both sides.
-  rect(30, 47, 48, 7, T.PLAZA);
-  rect(2, 59, 53, 9, T.PLAZA);
-  // The station faces south; its north side adjoins the railway in the new southern area.
+  // Individually sized shops open onto generous aprons along the market street.
+  // Stable object IDs preserve existing inventory and editor references after the move.
+  for (const plot of MAIN_SHOP_PLOTS) {
+    // Only the frontage is paved; do not expose a rectangular dirt foundation behind the roof.
+    rect(plot.x, plot.y, plot.w, plot.h, T.GRASS);
+    rect(plot.x, plot.y + plot.h, plot.w, plot.streetY - plot.y - plot.h, T.PLAZA);
+  }
+  objects.push(...mainShopBuildings());
+  // A two-tile passage and planted edges replace the oversized isolated paved strip.
+  // The small north court connects the low candy shop to the taller bookshop block.
+  rect(38, 43, 6, 11, T.GARDEN); rect(40, 42, 2, 12, T.PARKPATH);
+  rect(43, 43, 8, 4, T.GARDEN); rect(43, 43, 8, 1, T.PARKPATH);
+  rect(49, 43, 2, 7, T.PARKPATH);
+  object('flowerbed', 38, 44, 2, 1, undefined, false, undefined, 'town-bookshop-side-flowers');
+  object('flowerbed', 42, 44, 2, 1, undefined, false, undefined, 'town-market-lane-flowers');
+  object('flowerbed', 45, 44, 2, 1, undefined, false, undefined, 'town-candy-court-flowers');
+  object('bench', 45, 45, 2, 1, undefined, true, undefined, 'town-candy-court-bench');
+  rect(51, 43, 9, 11, T.PLAZA);
+  object('tree', 52, 48, 1, 1, 'green'); object('tree', 55, 48, 1, 1, 'green');
+  object('flowerbed', 53, 48, 2, 1, undefined, false);
+  object('bench', 53, 50, 2, 1); object('lamp', 52, 52, 1, 1); object('lamp', 55, 52, 1, 1);
+  object('bench', 30, 52, 2, 1); object('flowerbed', 14, 52, 2, 1, undefined, false);
+  object('bench', 61, 53, 2, 1); object('flowerbed', 66, 53, 2, 1, undefined, false);
+  object('bike-rack', 70, 53, 3, 1); object('vending', 50, 53, 1, 1);
+
   const station = MAIN_STATION_LAYOUT.building;
-  rect(station.x - 3, station.y, station.w + 6, height - station.y, T.PLAZA);
-  // Connect the station forecourt to the two existing level crossings.
-  rect(58, station.y + station.h, 20, 2, T.PARKPATH);
-  // Keep the old object ID even though the building moved.
+  rect(58, 64, 4, 11, T.PLAZA); rect(74, 64, 5, 11, T.PLAZA);
+  rect(62, 68, 12, 7, T.PLAZA);
+  // Two approaches enter a small drop-off loop; the station door opens onto a separate forecourt.
+  rect(58, 70, 21, 4, T.ASPHALT); rect(64, 71, 8, 2, T.GARDEN);
+  rect(58, 70, 2, 4, T.ZEBRA_H); rect(77, 70, 2, 4, T.ZEBRA_H);
+  rect(58, 74, 21, 1, T.PARKPATH);
   object('station', station.x, station.y, station.w, station.h, undefined, true, 'station', 'town-station-12-59');
-  object('busstop', 72, 91, 1, 1);
-  object('vending', 50, 53, 1, 1);
-  object('board', 37, 36, 2, 1);
-  object('postbox', 41, 36, 1, 1);
-  // The old cafe lot is a background residence, separate from the six linked shops.
-  // Keep its stable ID so saved editor layouts continue to refer to the same object.
-  objects.push({ id: 'town-shop-60-59', kind: 'apartment', x: 60, y: 59, w: 6, h: 6, style: '0',
-    solid: true, facilityId: undefined, layer: 'sorted' });
-  object('house', 70, 59, 5, 4, '3');
-  object('apartment', 70, 66, 6, 5, '2');
-  // Retain #69's relocated konbini, shop ID, front plaza, paths, and parking.
-  object('shop', 60, 67, 6, 6, 'konbini', true, 'shop-konbini', 'town-shop-51-47');
-  rect(59, 73, 8, 2, T.PLAZA);
-  rect(67, 70, 3, 5, T.PARKING);
-  rect(59, 65, 7, 1, T.PARKPATH);
-  rect(72, 63, 6, 1, T.PARKPATH);
-  rect(73, 71, 1, 4, T.PARKPATH);
-  object('car', 67, 71, 2, 1, '2');
+  object('bike-rack', 59, 65, 3, 1); object('bench', 60, 69, 2, 1);
+  object('tree', 65, 71, 1, 1, 'green'); object('flowerbed', 68, 71, 3, 1, undefined, false);
+  object('busstop', 76, 69, 1, 1, undefined, true, undefined, 'town-busstop-72-91');
+  object('lamp', 74, 68, 1, 1);
+  // The convenience store has a short loading/parking bay. The cafe has a quiet terrace.
+  rect(41, 73, 12, 2, T.PLAZA); rect(51, 69, 4, 4, T.PARKING);
+  object('car', 52, 70, 2, 1, '2'); object('tree', 53, 66, 1, 1, 'green');
+  rect(13, 65, 11, 2, T.PLAZA); rect(13, 74, 11, 1, T.PLAZA);
+  object('bike-rack', 16, 65, 3, 1); object('bench', 14, 74, 2, 1);
+  object('flowerbed', 21, 74, 2, 1, undefined, false);
 
+  // A fenced school campus keeps the field intact and routes pedestrians around it.
   rect(90, 12, 33, 1, T.HEDGE);
   rect(90, 13, 1, 23, T.FENCE); rect(122, 13, 1, 23, T.FENCE);
   rect(90, 35, 33, 1, T.FENCE); rect(100, 35, 3, 2, T.SIDEWALK);
@@ -200,74 +181,77 @@ export function createTown(): AreaDef {
   object('school-gatepost', 103, 35, 2, 1);
   rect(91, 21, 31, 14, T.DIRT);
   object('school', 94, 13, 20, 7, undefined, true, 'school');
-  rect(103, 20, 2, 1, T.PARKPATH);
   object('gym', 115, 14, 6, 7, undefined, true, 'school-gym');
+  rect(101, 20, 5, 1, T.PLAZA); rect(96, 21, 26, 2, T.PLAZA);
+  rect(96, 23, 2, 12, T.PARKPATH); rect(96, 33, 7, 2, T.PARKPATH);
   object('track', 98, 23, 16, 9, undefined, false);
   object('goal', 94, 26, 1, 2); object('goal', 118, 26, 1, 2);
   object('tree', 92, 17, 1, 1, 'cherry'); object('tree', 92, 33, 1, 1, 'cherry');
-  object('tree', 120, 22, 1, 1, 'cherry'); object('tree', 120, 33, 1, 1, 'cherry');
+  object('tree', 120, 23, 1, 1, 'cherry', true, undefined, 'town-tree-120-22');
+  object('tree', 120, 33, 1, 1, 'cherry');
+  object('bike-rack', 91, 22, 3, 1);
 
-  rect(83, 58, 10, 2, T.PARKPATH); rect(93, 55, 11, 8, T.PARKPATH);
-  rect(104, 61, 8, 7, T.SAND);
-  object('gazebo', 96, 56, 4, 3, undefined, true, 'park');
-  object('slide', 106, 64, 2, 2); object('swing', 106, 61, 3, 1);
-  object('bench', 92, 63, 2, 1); object('bench', 102, 58, 2, 1);
-  object('lamp', 92, 57, 1, 1); object('lamp', 103, 62, 1, 1);
-  for (let x = 86; x <= 113; x += 3) for (const y of [51, 68]) {
-    if (x === 101) continue;
-    object('tree', x, y, 1, 1, hash2(x, y, 11) > 0.7 ? 'cherry' : 'green');
-  }
-  for (let y = 53; y <= 66; y += 3) {
-    if (y < 58 || y > 59) object('tree', 85, y, 1, 1, 'green');
-    object('tree', 113, y, 1, 1, 'cherry');
-  }
-  // Sparse roadside trees: avoid roads, sidewalks, bridges and the walking landmarks.
-  for (let x = 1; x < 125; x += 3) if (at(x, 0) === T.GRASS) object('tree', x, 0, 1, 1, 'dark');
+  // River greenway: a quiet lookout north of the tracks, a play area south of them.
+  rect(91, 52, 20, 2, T.PARKPATH); rect(93, 54, 5, 3, T.PLAZA);
+  object('bench', 94, 55, 2, 1); object('flowerbed', 96, 54, 2, 1, undefined, false);
+  rect(83, 69, 12, 3, T.PARKPATH); rect(94, 69, 11, 6, T.PLAZA);
+  rect(104, 68, 9, 7, T.SAND); rect(113, 64, 2, 12, T.PARKPATH);
+  rect(90, 72, 4, 2, T.PLAZA); rect(104, 74, 9, 1, T.PARKPATH);
+  object('gazebo', 96, 66, 4, 3, undefined, true, 'park', 'town-gazebo-96-56');
+  object('slide', 106, 72, 2, 2, undefined, true, undefined, 'town-slide-106-64');
+  object('swing', 106, 69, 3, 1, undefined, true, undefined, 'town-swing-106-61');
+  object('bench', 91, 73, 2, 1, undefined, true, undefined, 'town-bench-92-63');
+  object('bench', 102, 67, 2, 1, undefined, true, undefined, 'town-bench-102-58');
+  object('lamp', 92, 68, 1, 1, undefined, true, undefined, 'town-lamp-92-57');
+  object('lamp', 103, 73, 1, 1, undefined, true, undefined, 'town-lamp-103-62');
+  object('bike-rack', 93, 65, 3, 1);
+  for (const [x, y, style] of [
+    [86, 51, 'green'], [89, 54, 'cherry'], [92, 50, 'green'], [105, 50, 'green'],
+    [110, 51, 'cherry'], [113, 55, 'green'], [85, 65, 'green'], [89, 67, 'cherry'],
+    [93, 64, 'green'], [102, 65, 'cherry'], [109, 65, 'green'], [111, 73, 'cherry'],
+    [85, 74, 'green'], [88, 73, 'cherry'], [11, 2, 'dark'], [24, 3, 'green'],
+    [41, 3, 'green'], [59, 2, 'dark'], [76, 3, 'green'], [123, 4, 'cherry'],
+    [123, 17, 'cherry'], [123, 31, 'cherry'], [83, 51, 'green'],
+  ] as const) object('tree', x, y, 1, 1, style);
+
   const beforeBank = ground.slice();
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     if (at(x, y) !== T.GRASS && at(x, y) !== T.SIDEWALK) continue;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      if (x + dx >= 0 && x + dx < width && y + dy >= 0 && y + dy < height && beforeBank[(y + dy) * width + x + dx] === T.WATER) ground[y * width + x] = T.BANK;
+      if (x + dx >= 0 && x + dx < width && y + dy >= 0 && y + dy < height &&
+          beforeBank[(y + dy) * width + x + dx] === T.WATER) ground[y * width + x] = T.BANK;
     }
   }
-  const buildings = objects.filter(o => ['house', 'apartment', 'shop', 'school', 'gym', 'station'].includes(o.kind));
-  const doorFront = (x: number, y: number, w = 1) => buildings.some(b => y === b.y + b.h && x <= b.x + Math.floor(b.w / 2) && x + w > b.x + Math.floor(b.w / 2));
-  // Decorations stay off door fronts, roadways, sidewalks, crosswalks, paths, parking and bridges.
-  const decorate = (kind: string, x: number, y: number, w = 1, style?: string) => {
-    if (doorFront(x, y, w) || Object.values(LANDMARKS).some(p => p.y === y && p.x >= x && p.x < x + w)) return;
-    for (let xx = x; xx < x + w; xx++) {
-      const g = at(xx, y);
-      if (isSolidGround(g) || isRoad(g) || g === T.SIDEWALK || g === T.PARKPATH || g === T.BRIDGE || g === T.PARKING || objects.some(o => o.solid && xx >= o.x && xx < o.x + o.w && y >= o.y && y < o.y + o.h)) return;
+  // Passage ground belongs to the plot, while the wall only occupies its lower half.
+  // Lay it before railway protection so a rear lane can never punch a hole in the verge.
+  layBuildingWalkways(ground, width, height, objects);
+  // Rail is laid after the street plan, so its marked crossings and protection band
+  // follow the exact walking network instead of leaving passable gaps in the fence.
+  for (let y = MAIN_STATION_LAYOUT.trackY; y < MAIN_STATION_LAYOUT.trackY + MAIN_STATION_LAYOUT.trackRows; y++) for (let x = 0; x < width; x++) {
+    const previous = at(x, y);
+    ground[y * width + x] = previous === T.WATER ? T.RAIL_BRIDGE
+      : isRoad(previous) || previous === T.SIDEWALK || previous === T.PARKPATH ? T.CROSSING : T.RAIL;
+  }
+  applyRailSwitches(ground, width, townRailLayout(MAIN_STATION_LAYOUT));
+  for (const y of [MAIN_STATION_LAYOUT.trackY, MAIN_STATION_LAYOUT.trackY + MAIN_STATION_LAYOUT.trackRows - 1]) for (let x = 0; x < width; x++) {
+    if (at(x, y) === T.RAIL && ((x > 0 && at(x - 1, y) === T.CROSSING) || (x + 1 < width && at(x + 1, y) === T.CROSSING))) {
+      ground[y * width + x] = T.CROSSING_SIGNAL;
     }
-    object(kind, x, y, w, 1, style);
-  };
-  for (let x = 3; x < 78; x += 7) {
-    decorate('tree', x, 36, 1, 'green'); decorate('tree', x + 2, 42, 1, 'green');
-    decorate('tree', x, 59, 1, hash2(x, 59) > 0.75 ? 'cherry' : 'green');
   }
-  for (const x of [30, 44, 58, 72]) decorate('lamp', x, 53);
-  decorate('bench', 38, 53, 2);
-  for (const [x, y] of [[5, 61], [8, 66], [48, 66], [53, 60], [67, 61], [77, 67]]) decorate('tree', x, y, 1, 'green');
-  decorate('bench', 4, 65, 2); decorate('bench', 41, 66, 2);
-  decorate('lamp', 9, 64); decorate('lamp', 46, 66);
-  for (let y = 14; y < 68; y += 8) {
-    decorate(y % 3 === 0 ? 'lamp' : 'tree', 83, y, 1, 'cherry');
-    decorate('tree', 123, y + 1, 1, 'cherry');
-  }
-  for (const x of [88, 95, 103, 111]) decorate(x === 103 ? 'lamp' : 'tree', x, 69, 1, 'cherry');
   applyRailProtection(ground, width, height, townRailLayout(MAIN_STATION_LAYOUT));
   return {
     id: 'town-main', name: 'いつもの町', kind: 'outdoor', width, height, ground, objects,
     districts: [
       { id: 'town-residential-west', name: '住宅街', x: 0, y: 0, w: 84, h: 41 },
-      { id: 'town-center', name: '駅前・商店街', x: 0, y: 41, w: 84, h: height - 41 },
+      { id: 'town-center', name: '駅前・商店街', x: 0, y: 41, w: 84, h: 38 },
       { id: 'town-school-north', name: '学校の周り', x: 84, y: 0, w: 44, h: 42 },
-      { id: 'town-riverside-park', name: '川沿い公園', x: 84, y: 42, w: 44, h: 38 },
+      { id: 'town-riverside-park', name: '川沿い公園', x: 84, y: 42, w: 44, h: 37 },
+      { id: 'town-residential-south', name: '駅南の住宅街', x: 0, y: 79, w: 128, h: height - 79 },
     ],
     portals: [
       { id: 'home-enter', from: { x: 35, y: 31 }, to: { ...INTERIOR_ENTRIES.home }, facilityId: 'home-family' },
       { id: 'school-enter', from: { x: 103, y: 19, w: 2 }, to: { ...INTERIOR_ENTRIES.classroom }, facilityId: 'school' },
-      { id: 'konbini-enter', from: { x: 63, y: 72 }, to: { ...INTERIOR_ENTRIES.konbini }, facilityId: 'shop-konbini' },
+      { id: 'konbini-enter', from: mainShopDoor('konbini'), to: { ...INTERIOR_ENTRIES.konbini }, facilityId: 'shop-konbini' },
       ...SHOP_ENTRANCES,
       { id: 'station-enter', from: { ...MAIN_STATION_LAYOUT.entrance }, to: { ...INTERIOR_ENTRIES.station }, facilityId: 'station' },
     ],
@@ -277,12 +261,12 @@ export function createTown(): AreaDef {
       { id: 'neighborhood-cat', kind: 'npc', name: 'ねこ', x: 42, y: 36, sprite: 'cat', facing: 'down', solid: true, eventKey: 'neighborhood.cat', lines: ['にゃあ。日なたでのんびりしている。'] },
       { id: 'school-route-sign', kind: 'sign', name: '中学校の正門', ...gateNameplate, solid: true, eventKey: 'school.route', lines: ['中学校の正門だ。'] },
       { id: 'school-guard', kind: 'npc', name: '見守りの人', x: 104, y: 36, sprite: 'guard', facing: 'left', solid: true, eventKey: 'school.guard', lines: ['おはよう！ 車をよく見て渡ろうね。'] },
-      { id: 'park-friend', kind: 'npc', name: '友達', x: 100, y: 61, sprite: 'friend', facing: 'left', solid: true, eventKey: 'park.friend', lines: ['一緒に遊ぼう！ 何をして遊ぶ？'] },
-      { id: 'park-slide', kind: 'object', name: '滑り台', x: 106, y: 64, w: 2, h: 2, solid: true, eventKey: 'park.slide', lines: ['てっぺんから、川と電車が見えるよ。'] },
+      { id: 'park-friend', kind: 'npc', name: '友達', x: 100, y: 71, sprite: 'haru', facing: 'left', solid: true, eventKey: 'park.friend', lines: ['一緒に遊ぼう！ 何をして遊ぶ？'] },
+      { id: 'park-slide', kind: 'object', name: '滑り台', x: 106, y: 72, w: 2, h: 2, solid: true, eventKey: 'park.slide', lines: ['てっぺんから、川と電車が見えるよ。'] },
       { id: 'candy-shopkeeper', kind: 'npc', name: '駄菓子屋の店主', x: 48, y: 53, sprite: 'shopkeeper', facing: 'down', solid: true, eventKey: 'shopping.candy', lines: ['いらっしゃい。今日のおやつはどれにする？'] },
       { id: 'shopping-vending', kind: 'object', name: '自動販売機', x: 50, y: 53, solid: true, eventKey: 'shopping.vending', lines: ['冷たい飲み物が並んでいる。どれにしようかな。'] },
       { id: 'neighborhood-postbox', kind: 'object', name: 'ポスト', x: 41, y: 36, solid: true, eventKey: 'neighborhood.postbox', lines: ['手紙はここから旅に出るんだね。'] },
-      { id: 'station-busstop', kind: 'sign', name: 'バス停', x: 72, y: 91, solid: true, eventKey: 'station.busstop', lines: ['次のバスは、駅から図書館まで行くんだって。'] },
+      { id: 'station-busstop', kind: 'sign', name: 'バス停', x: 76, y: 69, solid: true, eventKey: 'station.busstop', lines: ['次のバスは、駅から図書館まで行くんだって。'] },
     ],
   };
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MapExplorer, canStand, positionAt } from '../src/map/explorer';
 import { buildWorld, findPath, isSolidTile } from '../src/world';
 import { T } from '../src/world/tiles';
+import { SCHOOL_HALL } from '../src/world/school-layout';
 
 describe('掲示板の衝突と案内', () => {
   it('中高の校内とプレビューにある全掲示が壁の上にあり、幅全体から読める', () => {
@@ -14,7 +15,8 @@ describe('掲示板の衝突と案内', () => {
         const label = `${area.def.id} (${board.x},${board.y})`;
         const boardInteraction = area.interactions.find(item => item.kind === 'sign' &&
           item.x === board.x && item.y === board.y && (item.w ?? 1) === board.w);
-        const decorativePreviewList = area.def.id === 'school-preview-high-school-corridor-1f' && board.y === 4;
+        const decorativePreviewList = area.def.id === 'school-preview-high-school-corridor-1f'
+          && board.x === SCHOOL_HALL.classList.x && board.y === SCHOOL_HALL.classList.y;
         if (!decorativePreviewList) expect(boardInteraction, label).toBeDefined();
         for (const fixture of area.objects.filter(object => object.kind === 'window' || object.kind === 'blackboard')) {
           const overlaps = board.x < fixture.x + fixture.w && board.x + board.w > fixture.x

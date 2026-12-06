@@ -28,6 +28,8 @@ export interface ChoiceScore {
 
 export interface StoryChoiceDef extends LifeChoiceDef {
   score?: ChoiceScore;
+  /** 人生の節目の支出（引っ越し・結婚・介護・住まい）。手持ちの範囲で払い、足りなくても選べる。 */
+  payUpToBalance?: true;
   /** 最後の振り返りに出す一文（あのとき何を選び、どうなったか）。 */
   memory?: string;
 }
@@ -42,6 +44,7 @@ export interface StoryEventDef extends LifeEventDef {
  */
 export function voluntaryCostYen(choice: LifeChoiceDef): number {
   const score = (choice as StoryChoiceDef).score;
+  if ((choice as StoryChoiceDef).payUpToBalance) return 0;
   if (!score || score.damage !== undefined || score.response !== undefined || score.judgment !== undefined) return 0;
   return typeof score.moneyYen === 'number' && score.moneyYen < 0 ? -score.moneyYen : 0;
 }
