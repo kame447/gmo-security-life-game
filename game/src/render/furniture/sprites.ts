@@ -3,7 +3,7 @@ import type { ObjectDef } from '../../core/types';
 import { makeCanvas, R } from '../draw';
 import type { Sprite } from '../sprites';
 import { furnitureVariant } from './catalog';
-import { drawChair, drawRug, drawSofa } from './art';
+import { drawChair, drawRug, drawSofa, drawSofaLong } from './art';
 import { drawHomeFurniture } from './home-art';
 
 const sprites = new Map<string, Sprite>();
@@ -19,6 +19,7 @@ export function furnitureSprite(o: Pick<ObjectDef, 'catalogId' | 'facing'>): Spr
   switch (o.catalogId) {
     case 'chair-wood': drawChair(c, variant.facing); break;
     case 'sofa-2seat': drawSofa(c, variant.facing); break;
+    case 'sofa-3seat': drawSofaLong(c); break;
     case 'rug-large': drawRug(c, canvas.width, canvas.height); break;
     default: if (!drawHomeFurniture(c, o.catalogId, variant)) return undefined;
   }
