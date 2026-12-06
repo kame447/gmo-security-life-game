@@ -31,7 +31,7 @@ export const WORK_FIRST_DAY = {
 } satisfies StoryEventDef;
 
 export const WORK_WELCOME_ACTOR = {
-  id: 'work-welcome-colleague', kind: 'npc', name: '同期', sprite: 'friend',
+  id: 'work-welcome-colleague', kind: 'npc', name: '同期', sprite: 'office-worker-2',
   x: 11, y: 7, facing: 'left', solid: true, eventKey: 'story.work.welcome-colleague',
   lines: ['お疲れさま。みんな待ってるよ。'],
 } satisfies InteractionDef;
@@ -142,7 +142,7 @@ export function finishWorkUsbHandoff(assets: Pick<PlayerAssets, 'removeItem'>,
 }
 
 export const WORK_ENCOUNTER_SENIOR = {
-  id: 'work-career-senior', kind: 'npc', name: '進路の先輩', sprite: 'friend',
+  id: 'work-career-senior', kind: 'npc', name: '進路の先輩', sprite: 'office-worker-2',
   x: 11, y: 7, facing: 'left', solid: true, eventKey: 'story.work.career-senior',
   lines: ['久しぶり。新しい仕事の話で少し相談してもいい？'],
 } satisfies InteractionDef;
