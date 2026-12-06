@@ -90,6 +90,13 @@ function editableNpcAreaIds() {
   return initial.areas.filter(area => isEditableArea(initial, area.id)).map(area => area.id);
 }
 
+// Keep every actor covered, but isolate tests per NPC instead of forcing the
+// entire newly populated classroom into the old single 15-second timeout.
+const regressionWorld = buildWorld();
+const regressionInitial = new WorldEditorModel(regressionWorld).initial;
+const npcCases = regressionInitial.interactions.filter(i => i.kind === 'npc' &&
+  isEditableArea(regressionInitial, i.areaId)).map(i => ({ areaId: i.areaId, npcId: i.id }));
+
 describe('実ワールド全エリアの既存NPC回帰（N1）', () => {
   it('実ワールドから全NPCを数え、編集対象と読み取り専用屋外の境界を保つ（N1）', () => {
     const world = buildWorld(), initial = new WorldEditorModel(world).initial;
@@ -117,14 +124,13 @@ describe('実ワールド全エリアの既存NPC回帰（N1）', () => {
     expect(editableNpcAreaIds()).toEqual(initial.areas.filter(area => isEditableArea(initial, area.id)).map(area => area.id));
   });
 
-  it.each(editableNpcAreaIds())('%s の全実NPCで5種類の編集・Undo/Redo・保護・不正入力拒否・保存キー不変が通る', areaId => {
-    const world = buildWorld(), initial = new WorldEditorModel(world).initial;
-    const editableAreas = initial.areas.filter(area => isEditableArea(initial, area.id));
-    expect(editableAreas.length).toBe(initial.areas.length - 1);
-    const area = editableAreas.find(area => area.id === areaId)!;
+  it.each(npcCases)('$areaId / $npcId の5種類の編集・Undo/Redo・保護・不正入力拒否が通る', ({ areaId, npcId }) => {
+    const world = regressionWorld, initial = regressionInitial;
+    const area = initial.areas.find(candidate => candidate.id === areaId && isEditableArea(initial, candidate.id))!;
     expect(area).toBeDefined();
-    const people = initial.interactions.filter(item => item.areaId === area.id && item.kind === 'npc');
-    for (const original of people) {
+    const original = initial.interactions.find(item => item.id === npcId && item.areaId === areaId && item.kind === 'npc')!;
+    expect(original).toBeDefined();
+    {
       const model = new WorldEditorModel(world), moved = legalNearbyMove(model, original);
       model.updateNpc(original.id, moved, area.id);
       model.rotateNpc(original.id, area.id);
@@ -189,10 +195,13 @@ describe('実ワールド全エリアの既存NPC回帰（N1）', () => {
       }
     }
 
-    const keyModel = new WorldEditorModel(world);
+  }, 15000);
+
+  it('人物編集の保存キーを変えない', () => {
+    const keyModel = new WorldEditorModel(regressionWorld);
     keyModel.updateNpc('home-mother', { name: '鍵の比較', lines: ['通常会話'] }, HOME_AREA);
     const beforeLayout = areaLayout(HOME_AREA)!;
-    const afterLayout = JSON.parse(prepareSave({ changes: keyModel.session.exportChanges() }, world).text);
+    const afterLayout = JSON.parse(prepareSave({ changes: keyModel.session.exportChanges() }, regressionWorld).text);
     const keyShape = (layout: typeof beforeLayout) => ({
       root: Object.keys(layout).sort(),
       area: Object.keys(layout.area).sort(),

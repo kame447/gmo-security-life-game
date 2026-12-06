@@ -133,7 +133,11 @@ export class LifeEventPanel {
       if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check)));
       button.dataset.choiceId = choice.id;
       button.addEventListener('click', () => this.choose(choice.id));
-      button.addEventListener('pointerenter', () => this.select(i));
+      // Do not move the selected row when closing an overlay reveals a button
+      // beneath a stationary pointer (or when a touch synthesizes hover).
+      button.addEventListener('pointermove', event => {
+        if (event.pointerType === 'mouse' && !this.isHistoryOpen() && this.selected !== i) this.select(i);
+      });
       return button;
     });
     this.list.replaceChildren(...this.buttons.filter((_, i) => !hasDefer || !choices[i].defer));

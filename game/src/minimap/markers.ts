@@ -154,21 +154,31 @@ export function layoutFacilityLabels(markers: readonly FacilityMarker[], project
       }
       if (best) { labels.push({ ...best, marker, anchor }); occupied.push(best); crossings += bestCrossings; totalScore += bestVisualCost; }
     }
-    return { labels, crossings, totalScore };
+    const marginLabels = map ? labels.filter(label =>
+      label.x + label.width <= map.x || label.x >= map.x + map.width ||
+      label.y + label.height <= map.y || label.y >= map.y + map.height).length : 0;
+    return { labels, crossings, totalScore, marginLabels };
   };
   // Repack deterministically when a greedy placement leaves a name out; prefer
   // all names, then fewer crossings, then shorter and less obtrusive leaders.
   const presets = options ? [[width < 600 ? 180 : 60, 500, 12], [90, 100, 12], [0, 100, 12],
     [180, 0, 12], [60, 0, 12], [0, 0, 12], [180, 100, 6], [60, 0, 6],
     [300, 500, 6], [300, 0, 6], [0, 0, 6], [90, 300, 6], [0, 500, 6]] : [[0, 0, 12]];
+  // On a portrait full map with usable top/bottom margins, prefer a complete
+  // layout that leaves most of the map uncovered, allowing at most one leader
+  // crossing. Collision checks against the player, labels and icons still apply.
+  const portraitMargins = !!map && height > width && map.y >= 52 &&
+    height - map.y - map.height >= 52;
   const attempt = (ordered: typeof points) => {
     let best: ReturnType<typeof arrange> | undefined;
     for (const [coverWeight, crossWeight, step] of presets) {
       const candidate = arrange(ordered, coverWeight, crossWeight, step);
+      if (portraitMargins && candidate.labels.length === points.length &&
+          candidate.marginLabels > points.length / 2 && candidate.crossings <= 1) return candidate;
       if (!best || candidate.labels.length > best.labels.length ||
           candidate.labels.length === best.labels.length && candidate.crossings < best.crossings ||
           candidate.labels.length === best.labels.length && candidate.crossings === best.crossings && candidate.totalScore < best.totalScore) best = candidate;
-      if (best.labels.length === points.length && best.crossings === 0) break;
+      if (best.labels.length === points.length && best.crossings === 0 && !portraitMargins) break;
     }
     return best!;
   };

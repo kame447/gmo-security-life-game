@@ -353,6 +353,9 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
     case 'board':
       R(c, wood, 3, 7, 3, 9); R(c, wood, w - 6, 7, 3, 9); box(c, 1, 0, w - 2, 13, '#697f69', wood);
       for (const x of [5, 14, 22]) { R(c, '#f4e4bb', x, 3, 5, 7); R(c, '#aa8a73', x + 1, 5, 3, 1); } return;
+    case 'sign':
+      R(c, wood, 7, 8, 3, 8); box(c, 1, 0, 14, 10, '#f0e6bf', '#527d8b');
+      R(c, '#526a73', 4, 3, 8, 1); R(c, '#526a73', 4, 6, 6, 1); return;
     case 'busstop':
       R(c, '#657a7b', 7, 8, 2, 8); box(c, 2, 0, 12, 9, '#f0e6bf', '#527d8b'); R(c, '#b66752', 4, 2, 8, 2); R(c, '#6b8a92', 5, 6, 6, 1); R(c, ink, 4, 15, 8, 1); return;
     case 'car': drawCar(c, Number(o.style) || 0); return;

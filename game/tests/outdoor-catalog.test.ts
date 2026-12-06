@@ -10,7 +10,8 @@ afterEach(() => vi.restoreAllMocks());
 describe('outdoor catalog (DOM independent)', () => {
   it('has unique immutable IDs and exact kind/style pairs with provisional Japanese names', () => {
     expect(typeof document).toBe('undefined');
-    expect(OUTDOOR).toHaveLength(37);
+    expect(OUTDOOR).toHaveLength(38);
+    expect(outdoorById('sign')).toMatchObject({ kind: 'sign', w: 1, h: 1, solid: true });
     expect(new Set(OUTDOOR.map(entry => entry.id)).size).toBe(OUTDOOR.length);
     expect(new Set(OUTDOOR.map(entry => JSON.stringify([entry.kind, entry.style]))).size).toBe(OUTDOOR.length);
     expect(Object.isFrozen(OUTDOOR)).toBe(true);
@@ -27,14 +28,15 @@ describe('outdoor catalog (DOM independent)', () => {
   it('covers every actual town object or explicitly identifies its immovable kind', () => {
     const town = buildWorld().areas.get('town-main')!;
     const before = structuredClone(town.objects);
-    expect(town.objects).toHaveLength(270);
+    expect(town.objects).toHaveLength(271);
+    expect(town.objects.find(o => o.id === 'town-sign-102-20')?.kind).toBe('sign');
     let cataloged = 0, fixed = 0;
     for (const object of town.objects) {
       const entry = outdoorForObject(object), restriction = outdoorReadOnlyReason(object.kind);
       expect(Boolean(entry) !== Boolean(restriction), object.id).toBe(true);
       if (entry) cataloged++; else fixed++;
     }
-    expect(cataloged).toBe(268); expect(fixed).toBe(2);
+    expect(cataloged).toBe(269); expect(fixed).toBe(2);
     expect(town.objects).toEqual(before);
   });
 

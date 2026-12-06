@@ -74,7 +74,10 @@ async function play(page, touch, gender) {
   for (const key of ['school.route', 'park.friend', 'station.staff']) { await talk(key); await read(); }
   await talk('shopping.konbini.clerk');
   const notebook = page.locator('.shop-product').filter({ hasText: 'ノート' });
-  await select(notebook); await select(notebook);
+  await select(notebook);
+  // Touch opens confirmation on the first tap; mouse selection retains its preview.
+  if (!touch && !await page.locator('#shop-checkout').isVisible()) await select(notebook);
+  await page.locator('#shop-checkout').waitFor({ state: 'visible' });
   await select(page.locator('#shop-confirm'));
   await select(page.locator('#shop-exit'));
   await page.waitForFunction(() => window.__slgStory.phase === 'return-home');
@@ -171,6 +174,7 @@ async function play(page, touch, gender) {
     }
     if (normal.eventId || await page.locator('#dialog').isVisible() || await page.locator('#story-guide').isVisible()) continue;
     if (await page.evaluate(() => window.__slgStory.needsClassCheck)) { await talk('school.class-list'); continue; }
+    if (await page.evaluate(() => window.__slgStory.awaitingClubDay)) { await talk('home.bed', ['home-family-2f']); continue; }
     if (normal.step?.eventId === 'story.jh.club' && await page.evaluate(() => window.__slgStory.save().clubDayReady)) { await talk('school.teacher'); continue; }
     if (normal.phase === 'milestone') { await talk('home.bed'); continue; }
     if (normal.trigger?.type === 'interact') { await talk(normal.trigger.eventKey, normal.trigger.areaIds); continue; }

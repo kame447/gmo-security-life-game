@@ -1,3 +1,4 @@
+import { walkGameTo } from './lib/walk-game.mjs';
 import assert from 'node:assert/strict';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
 
@@ -75,32 +76,7 @@ export async function connections(page) {
 }
 
 /** Real walking at normal speed; observations never assign player coordinates or replace game methods. */
-export async function walkTo(page, targetTile) {
-  const route = await page.evaluate(async targetTile => {
-    const { findPath } = await import('/src/world/index.ts');
-    const game = window.__slg.game;
-    return findPath(game.area, { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) }, targetTile);
-  }, targetTile);
-  assert.ok(route, `No walking route to ${JSON.stringify(targetTile)}`);
-  for (const tile of route) for (const axis of ['x', 'y']) {
-    const value = tile[axis] * 16 + (axis === 'x' ? 8 : 14), before = await state(page), delta = value - before[axis];
-    if (Math.abs(delta) < 4) continue;
-    const key = axis === 'x' ? (delta > 0 ? 'ArrowRight' : 'ArrowLeft') : (delta > 0 ? 'ArrowDown' : 'ArrowUp');
-    await page.keyboard.down(key);
-    try {
-      await page.waitForFunction(({ axis, value, sign, areaId }) => {
-        const player = window.__slg.game.player;
-        return player.areaId !== areaId || (player[axis] - value) * sign >= -4;
-      }, { axis, value, sign: Math.sign(delta), areaId: before.areaId }, { polling: 'raf', timeout: 4000 });
-    } finally { await page.keyboard.up(key); }
-    if ((await state(page)).areaId !== before.areaId) {
-      await page.waitForFunction(() => !window.__slg.renderer.stats.fading); return;
-    }
-    const after = await state(page);
-    const actualTile = Math.floor((after[axis] - (axis === 'y' ? 4 : 0)) / 16);
-    assert.equal(actualTile, tile[axis], `Walk overshot ${axis} waypoint: ${JSON.stringify({ tile, after })}`);
-  }
-}
+export async function walkTo(page, targetTile) { return walkGameTo(page, targetTile); }
 
 export async function approach(page, eventKey) {
   const found = await page.evaluate(async eventKey => {

@@ -147,7 +147,7 @@ function patchMain(source) {
     ? [`${panelRenderer}, `, `${panelRenderer}, univMode ? renderFixtureChoice : `]
     : [`${panelRenderer});`, `${panelRenderer}, univMode ? renderFixtureChoice : undefined);`];
   const changes = [
-    ['const world = buildWorld();', fixtureImports + '\nconst world = buildWorld();'],
+    ['const world = buildWorld(undefined, schoolReview);', fixtureImports + '\nconst world = buildWorld(undefined, schoolReview);'],
     ['const lifeState = ', "const lifeState = univMode ? new LifeState({ rollSeed: Number(reviewParams.get('univSeed') || 1) }) : "],
     ['const lifeEvents = new LifeEventDirector(', `const lifeEvents = univMode
       ? new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
@@ -155,7 +155,7 @@ function patchMain(source) {
           activeUnivExperienceEvent(event.id, univRoute) ?? event)], lifeState)
       : new LifeEventDirector(`],
     ['onMapEvent: event => (typeof story', "onMapEvent: event => (event.type === 'interact' ? univFixture?.start(event, event) : undefined) ?? (typeof story"],
-    ['if (review.temporary) applyBagReviewFixture(game.assets);', 'if (review.temporary && !univMode) applyBagReviewFixture(game.assets);\n' + fixtureSetup],
+    ['if (review.temporary && !schoolReview) applyBagReviewFixture(game.assets);', 'if (review.temporary && !schoolReview && !univMode) applyBagReviewFixture(game.assets);\n' + fixtureSetup],
     ['const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {',
       'const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {\n  univFixture?.finish(outcome);'],
     rendererChange,

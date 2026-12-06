@@ -101,7 +101,7 @@ try{
     await p.locator('#shop-exit').click();await read(p,platform+'-notebook');
     assert.equal(await p.evaluate(()=>window.__slgStory.phase),'return-home');
     await face(p,'home.mother');await p.locator('#view').focus();await p.keyboard.press('KeyZ');await read(p,platform+'-return');
-    await p.locator('#btn-phone').click();await p.locator('[data-app="web"]').click();await p.locator('.phone-web-input').fill('自転車 価格比較');await p.locator('.phone-web-input').press('Enter');
+    await p.locator('#btn-phone').click();await p.locator('[data-phone-pin="setup"]').waitFor();await p.locator('[data-pin-later]').click();await p.locator('[data-app="web"]').click();await p.locator('.phone-web-input').fill('自転車 価格比較');await p.locator('.phone-web-input').press('Enter');
     await p.locator('[data-web-result="https://kuchikomi-note.example/bicycles/compare"]').click();await p.locator('[data-bike-reputation="comparison"]').waitFor();
     await p.screenshot({path:`${output}/${platform}-reviews.png`});
     assert.equal(await p.locator('.bike-rating-count').count(),4);

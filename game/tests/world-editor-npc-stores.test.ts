@@ -78,12 +78,21 @@ describe('N1.5 店を含む全エリアの人物確認', () => {
     const counts = Object.fromEntries(editableAreas.map(area => [area.id, areaNpcs(initial, area.id).length]));
     expect(counts['town-main']).toBe(5);
     expect(counts['home-family-interior']).toBe(2);
-    expect(counts['school-classroom-interior']).toBe(2);
+    const juniorClass = areaNpcs(initial, 'school-classroom-interior');
+    expect(juniorClass.map(person => person.id)).toEqual(expect.arrayContaining(['school-teacher', 'school-classmate']));
+    expect(juniorClass.some(person => person.sprite?.endsWith('-seated'))).toBe(true);
     for (const store of STORE_CONTACTS) {
       expect(editableAreas.some(area => area.id === store.interiorAreaId)).toBe(true);
       expect(counts[store.interiorAreaId]).toBe(store.catalogId === 'cafe' ? 3 : 2);
     }
-    expect(counts['high-school-interior']).toBe(3);
+    const seniorClass = areaNpcs(initial, 'high-school-interior');
+    expect(seniorClass.map(person => person.id)).toEqual(expect.arrayContaining(['high-school-teacher', 'high-school-classmate', 'high-school-clubmate']));
+    expect(seniorClass.some(person => person.sprite?.endsWith('-seated'))).toBe(true);
+    // Compare the exact per-area identities, not merely the aggregate NPC count.
+    for (const area of editableAreas) {
+      const source = world.areas.get(area.id)!.def.interactions.filter(item => item.kind === 'npc');
+      expect(areaNpcs(initial, area.id).map(item => item.id).sort()).toEqual(source.map(item => item.id).sort());
+    }
     expect(counts['university-interior']).toBe(3);
     expect(counts['office-interior']).toBe(2);
     expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(
