@@ -4,6 +4,7 @@ import type { Game } from '../session/game';
 import { districtAt } from '../world';
 import { dialogLineSource } from '../events/dialog';
 import { $ } from './dom';
+import { personalize } from '../core/player-name';
 
 const TOAST_MS = 2400;
 const IDLE_HINT = 'やじるし / WASD：あるく　Shift：はしる　Z / Space / Enter：しらべる';
@@ -62,8 +63,8 @@ export class Hud {
     if (game.dialog) {
       const source = dialogLineSource(game.dialog);
       this.dialog.dataset.voice = source.voice;
-      this.speaker.textContent = source.speaker;
-      this.line.textContent = game.dialog.lines[game.dialog.index] ?? '';
+      this.speaker.textContent = personalize(source.speaker);
+      this.line.textContent = personalize(game.dialog.lines[game.dialog.index] ?? '');
     }
     const target = game.facingInteraction();
     this.hint.hidden = !!game.dialog;

@@ -52,7 +52,7 @@ describe('the café promise', () => {
     const outcome = life.choose(choice);
     expect(outcome?.choice.id).toBe(choice);
     expect(life.state.relationship('school.junior-high.classmate').memories).toEqual([
-      { id: 'work.cafe-promise', label: '喫茶店でこれからのことを話した' },
+      { id: 'work.cafe-promise', label: 'カフェでこれからのことを話した' },
     ]);
     expect(life.state.ability('communication')).toBeGreaterThan(0);
     expect(WORK_PARTNER.event.choices[0].effects).toEqual(WORK_PARTNER.event.choices[1].effects);
@@ -117,7 +117,14 @@ it('keeps pre-slice money deltas and re-evaluates existing choices without chang
 it('uses clear tiles in the existing café and office', () => {
   const world = buildWorld();
   for (const { areaId, interaction: actor } of WORK_REGISTRATION.placements) {
-    expect(isSolidTile(world.areas.get(areaId)!, actor.x, actor.y), actor.id).toBe(false);
+    const area = world.areas.get(areaId)!;
+    if ('sprite' in actor && actor.sprite.endsWith('-seated')) {
+      // A seated person sits on a chair tile; someone must be able to stand next to them to talk.
+      const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !isSolidTile(area, actor.x + dx, actor.y + dy));
+      expect(sides.length, actor.id).toBeGreaterThan(0);
+      continue;
+    }
+    expect(isSolidTile(area, actor.x, actor.y), actor.id).toBe(false);
   }
 });
 
@@ -189,7 +196,7 @@ it.each(['university', 'vocational', 'employment'] as const)('selects and re-eva
     expect(evaluation.responses).toBe(legacy.responses);
     expect(active.choices?.find(choice => choice.id === id)?.score)
       .toEqual(WORK_BANK_FRAUD.choices.find(choice => choice.id === legacyChoiceId)?.score);
-    expect(evaluation.securityMemories.join(' ')).toMatch(onUniversityRoute ? /大学で無料Wi-Fi/ : /以前、喫茶店の無料Wi-Fi/);
+    expect(evaluation.securityMemories.join(' ')).toMatch(onUniversityRoute ? /大学で無料Wi-Fi/ : /以前、カフェの無料Wi-Fi/);
     if (onUniversityRoute) expect(evaluation).toEqual(legacy);
   }
 });
@@ -250,11 +257,12 @@ describe('welcome party', () => {
   it.each(['speech', 'short'])('requires talking to the colleague and preserves the old choice (%s)', choice => {
     const id = WORK_WELCOME.event.id;
     const life = new LifeEventDirector(definitions);
-    expect(workInteraction(life, id, 'office-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
-    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', 'shopping.cafe.clerk')).toBeNull();
-    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', WORK_WELCOME_ACTOR.eventKey)?.id).toBe(id);
-    expect(life.choose(choice)?.choice).toMatchObject({ id: choice, score: { ties: choice === 'speech' ? 2 : 1 } });
+    // The party is held at an izakaya after work; the colleague invites the player at the office, not at a cafe.
     expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
+    expect(workInteraction(life, id, 'office-interior', 'office.mentor')).toBeNull();
+    expect(workInteraction(life, id, 'office-interior', WORK_WELCOME_ACTOR.eventKey)?.id).toBe(id);
+    expect(life.choose(choice)?.choice).toMatchObject({ id: choice, score: { ties: choice === 'speech' ? 2 : 1 } });
+    expect(workInteraction(life, id, 'office-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
     expect(WORK_REGISTRATION.placements.some(p => p.interaction === WORK_WELCOME_ACTOR && p.at.stepIds?.includes(id))).toBe(true);
     expect(WORK_REGISTRATION.mail.some(m => m.id === 'work-welcome-invitation' && m.at.stepIds?.includes(id))).toBe(true);
   });

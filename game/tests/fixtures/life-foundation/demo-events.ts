@@ -16,10 +16,10 @@ export const admissionCheck: LifeCheckDef = {
   reveal: 'later',
 };
 
-/** Browser fixture for the life panel and save migration. It uses an actor without a contact introduction. */
+/** Browser fixture: uses the real park NPC interaction and life panel; it is not registered in the normal game. */
 export const foundationDemoEvents: readonly LifeEventDef[] = [
   {
-    id: 'fixture.prepare', category: 'daily', title: '公園で試験対策', trigger: { eventKey: 'neighborhood.grandma' },
+    id: 'fixture.prepare', category: 'daily', title: '公園で試験対策', trigger: { eventKey: 'park.friend' },
     intro: ['練習問題を持ってきたよ。'], prompt: '一緒に勉強してみる？',
     choices: [
       { id: 'study', label: 'アオイと勉強する', result: ['問題の解き方を教え合った。'], effects: [
@@ -31,7 +31,7 @@ export const foundationDemoEvents: readonly LifeEventDef[] = [
     ],
   },
   {
-    id: 'fixture.application', category: 'daily', title: '高校への出願', trigger: { eventKey: 'neighborhood.grandma' },
+    id: 'fixture.application', category: 'daily', title: '高校への出願', trigger: { eventKey: 'park.friend' },
     when: [{ kind: 'experienced', eventId: 'fixture.prepare' }],
     intro: ['そろそろどの進路に出願するか決めようか。'], prompt: 'どの進路に出願する？', showWallet: true,
     choices: [
@@ -46,7 +46,7 @@ export const foundationDemoEvents: readonly LifeEventDef[] = [
     ],
   },
   {
-    id: 'fixture.retry', category: 'daily', title: '次の募集', trigger: { eventKey: 'neighborhood.grandma' },
+    id: 'fixture.retry', category: 'daily', title: '次の募集', trigger: { eventKey: 'park.friend' },
     when: [{ kind: 'check-route', checkId: CHECK_ID, routeId: 'general', succeeded: false }],
     intro: ['次の募集が始まったよ。'], prompt: 'もう一度挑戦する？',
     choices: [

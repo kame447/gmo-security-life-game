@@ -17,6 +17,7 @@ import { parkProjectRegistration } from './jh-park-project';
 import type { ExperienceRegistration } from './registry';
 import { JH_ACCOUNT_REGISTRATION } from './jh-account';
 import { JH_CLUB_REGISTRATION } from './jh-club';
+import { LIFE_CHANGES_REGISTRATION } from './life-changes';
 
 const OLD_CAREER = 'story.jh.career';
 const OLD_EXAM = 'story.jh.exam';
@@ -59,7 +60,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
   });
   const registrations: readonly ExperienceRegistration[] = [
     junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
-    LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, parkProjectRegistration(stages),
+    LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, parkProjectRegistration(stages), LIFE_CHANGES_REGISTRATION,
   ];
   const layout: StorySaveLayout = { stages, legacyStages, insertions: [
     { stageId: JH_STAGE, beforeEventId: OLD_CAREER, stepIds: junior.steps.map(step => step.eventId) },
