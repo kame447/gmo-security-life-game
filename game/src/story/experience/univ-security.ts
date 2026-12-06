@@ -196,7 +196,7 @@ export const UNIV_PC_INFECTED = event({
 });
 
 export const UNIV_WIFI = event({
-  id: UNIV_SECURITY.wifi, title: '喫茶店の無料Wi-Fi', speaker: '喫茶店のマスター',
+  id: UNIV_SECURITY.wifi, title: 'カフェの無料Wi-Fi', speaker: 'カフェのマスター',
   intro: ['休憩していく？ お店のWi-Fiも使えるよ。詳しい案内はメニューボードにも書いてある。', '飲み物を待つ間に、口座の残高を見たい。'],
   prompt: 'どの入口で残高を確認する？',
   choices: [
