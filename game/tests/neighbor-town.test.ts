@@ -91,6 +91,30 @@ describe('provisional neighboring town', () => {
     }
   });
 
+  it('draws the izakaya as a distinct shop rather than reusing the cafe facade', () => {
+    const shops = createNeighborTown().objects.filter(object => object.kind === 'shop');
+    const render = (style: string) => {
+      const shop = shops.find(object => object.style === style)!;
+      const colors = new Set<string>();
+      const roofs: string[] = [];
+      const signs: string[] = [];
+      const context = { fillStyle: '', fillRect() { colors.add(context.fillStyle); } };
+      const c = context as unknown as C2D;
+      drawShopExterior(c, shop, shop.w * TILE, shop.h * TILE, {
+        wall: '#ead9b8', topColor: '#6f7779', label(_context, text) { signs.push(text); },
+        door() {}, roof(_context, _width, _y, _height, color) { roofs.push(color); }, glass() {},
+      });
+      return { colors, roofs, signs };
+    };
+    const izakaya = render('izakaya'), cafe = render('cafe');
+    expect(izakaya.signs).toEqual(['いざかや']);
+    expect(cafe.signs).toEqual(['カフェ']);
+    expect(izakaya.roofs).toEqual(['#47474f']);
+    expect(cafe.roofs).toEqual(['#6f7779']);
+    expect(izakaya.colors.has('#d8442f')).toBe(true);
+    expect(cafe.colors.has('#d8442f')).toBe(false);
+  });
+
   it('has different geography, a walkable bridge and reachable exploration targets', () => {
     const town = toRuntime(createNeighborTown());
     expect(town.def.id).toBe('town-neighbor');
