@@ -405,8 +405,8 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['今日からよろしくね。シフトはどれくらい入れる？'],
     prompt: 'どうする？',
     choices: [
-      { id: 'many', label: '週5日入る', result: ['よく働いた。貯金が増えた（+200,000円）。でも授業中に眠くなる日もあった。'], score: { moneyYen: 200_000 } },
-      { id: 'few', label: '週2日にして、勉強や友達との時間も大切にする', result: ['常連さんと顔見知りになった（+80,000円）。'], score: { moneyYen: 80_000, ties: 1 }, memory: 'カフェのアルバイトで、常連さんと仲良くなった。' },
+      { id: 'many', label: '週5日入る', result: ['数か月、週5日のシフトで働き、バイト代が貯まった（+200,000円）。でも授業中に眠くなる日もあった。'], score: { moneyYen: 200_000 } },
+      { id: 'few', label: '週2日にして、勉強や友達との時間も大切にする', result: ['数か月、週2日のシフトで働き、バイト代を少しずつ貯めた（+80,000円）。常連さんとも顔見知りになった。'], score: { moneyYen: 80_000, ties: 1 }, memory: 'カフェのアルバイトで、常連さんと仲良くなった。' },
     ],
   }),
   event({
@@ -485,9 +485,10 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.footprint', title: '面接で言われたこと', category: 'security', speaker: '面接官', // SEC-003 の結果
+    id: 'story.univ.footprint', title: '学内面談で言われたこと', category: 'security', speaker: '企業の人事担当者', // SEC-003 の結果
     intro: [
-      'SNSで、あなたの高校時代の写真を見かけましたよ。修学旅行ですか？ 寝顔まで載っていましたね。',
+      '（大学の学内企業説明会。気になっていた会社の人事担当者と、面談室で個別に話すことになった。）',
+      '志望の理由、よく分かりました。ところで……SNSで、あなたの高校時代の写真を見かけましたよ。修学旅行ですか？ 寝顔まで載っていましたね。',
       '（あのとき、友達に消してもらわなかった写真だ。名前で検索すると、今でも出てくる……。）',
     ],
     prompt: 'どうする？',
@@ -559,7 +560,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.work.welcome', title: '歓迎会', category: 'daily', speaker: '同期',
-    intro: ['（カフェを貸し切って、新人の歓迎会が開かれた。）', '一言あいさつ、よろしく！'],
+    intro: ['（終業後、部署のみんなで駅前の居酒屋に移動した。新人の歓迎会だ。）', '一言あいさつ、よろしく！'],
     prompt: 'どうする？',
     choices: [
       { id: 'speech', label: '趣味の話で場を盛り上げる', result: ['意外な趣味が受けて、先輩と話が弾んだ。'], score: { ties: 2 }, memory: '歓迎会で、職場の人たちと打ち解けた。' },

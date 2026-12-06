@@ -5,6 +5,7 @@
 import type { DialogLog } from '../events/dialog-log';
 import type { ModalPanel } from './modal-panels';
 import './dialog-log.css';
+import { personalize } from '../core/player-name';
 
 const SCROLL_STEP = 48;
 
@@ -89,7 +90,7 @@ export class DialogLogPanel implements ModalPanel {
       const item = document.createElement('li');
       item.className = `dialog-log-${entry.kind}`;
       if (entry.kind === 'choice') {
-        item.textContent = `▶ ${entry.text}`;
+        item.textContent = `▶ ${personalize(entry.text)}`;
         return item;
       }
       // A speaker label only where the speaker changes, as in the dialog box.
@@ -97,10 +98,10 @@ export class DialogLogPanel implements ModalPanel {
       if (entry.speaker && (previous?.kind !== 'line' || previous.speaker !== entry.speaker)) {
         const who = document.createElement('div');
         who.className = 'who';
-        who.textContent = entry.speaker;
+        who.textContent = personalize(entry.speaker);
         item.append(who);
       }
-      item.append(entry.text);
+      item.append(personalize(entry.text));
       return item;
     }));
   }

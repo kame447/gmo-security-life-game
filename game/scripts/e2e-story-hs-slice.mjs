@@ -141,7 +141,7 @@ async function playCareer(page, tap, name) {
   if (!(await page.locator('#shop-checkout').isVisible())) await tap(book);
   await tap(page.locator('#shop-confirm'));
   assert.equal(await wallet(), before - 2_000);
-  await tap(page.getByRole('button', { name: '店を出る' }));
+  await tap(page.getByRole('button', { name: 'やめておく' }));
 
   await visitScene(page, 'story.hs.study');
   assert.equal(await page.locator('[data-choice-id="prepare-book"]').isDisabled(), true);

@@ -185,7 +185,7 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
         {
           id: employed ? 'help-often' : 'many', label: employed ? '店が忙しい日に手伝う' : '週5日入る',
           result: employed ? ['休みの日に店が忙しい時間を手伝った。仕事のある日は自分の時間も確保する。'] :
-            ['何度も接客に入って20万円を貯めた。授業がある日は、前の晩に持ち物を用意することにした。'],
+            ['それから数か月、週5日のシフトに入り、バイト代を20万円貯めた。授業がある日は、前の晩に持ち物を用意することにした。'],
           score: employed ? { growth: 1 } : { moneyYen: 200_000 },
           effects: [
             { kind: 'ability', ability: 'fitness', gain: 'small', reason: '店が立て込む時間に接客した' },
@@ -196,7 +196,7 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
         {
           id: employed ? 'help-sometimes' : 'few', label: employed ? '空いた休日にときどき手伝う' : '週2日にして、授業や友達との時間を取る',
           result: employed ? ['空いた休日に顔を出して常連と話した。マスターから「自分の時間も大切に」と声をかけられた。'] :
-            ['常連の話を聞きながら働いて8万円を貯めた。授業や友達との予定も組めた。'],
+            ['それから数か月、週2日のシフトに入り、バイト代を8万円貯めた。常連の話を聞くうちに顔なじみになり、授業や友達との予定も組めた。'],
           score: employed ? { ties: 1 } : { moneyYen: 80_000, ties: 1 },
           effects: [
             { kind: 'ability', ability: 'communication', gain: 'small', reason: '常連の注文を聞いて案内した' },

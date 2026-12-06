@@ -119,11 +119,11 @@ export const WORK_REGISTRATION = {
     subject: '配属初日のご案内', body: '配属初日は隣町のオフィスへお越しください。入ったら奥の先輩に声をかけてください。',
     at: at(WORK_FIRST_DAY.id) }, {
       id: 'work-welcome-invitation', from: '同期', fromAddress: 'colleague@company.example',
-      subject: '歓迎会のお知らせ', body: '仕事が終わったら隣町の喫茶店で歓迎会をしよう。店の奥で待っているね。',
+      subject: '歓迎会のお知らせ', body: '今日は新人の歓迎会です。仕事が終わったらオフィスで声をかけてね。みんなで駅前の居酒屋に移動しよう。',
       at: at(WORK_WELCOME.event.id),
     }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
   placements: [
-    { at: at(WORK_WELCOME.event.id), areaId: cafe.areaIds[0], interaction: WORK_WELCOME_ACTOR },
+    { at: at(WORK_WELCOME.event.id), areaId: office.areaIds[0], interaction: WORK_WELCOME_ACTOR },
     { at: partner, areaId: cafe.areaIds[0], interaction: WORK_PARTNER_ACTOR },
     { at: invoice, areaId: office.areaIds[0], interaction: WORK_INVOICE_ACTOR },
     { at: job, areaId: cafe.areaIds[0], interaction: WORK_ENCOUNTER_SENIOR },

@@ -250,11 +250,12 @@ describe('welcome party', () => {
   it.each(['speech', 'short'])('requires talking to the colleague and preserves the old choice (%s)', choice => {
     const id = WORK_WELCOME.event.id;
     const life = new LifeEventDirector(definitions);
-    expect(workInteraction(life, id, 'office-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
-    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', 'shopping.cafe.clerk')).toBeNull();
-    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', WORK_WELCOME_ACTOR.eventKey)?.id).toBe(id);
-    expect(life.choose(choice)?.choice).toMatchObject({ id: choice, score: { ties: choice === 'speech' ? 2 : 1 } });
+    // The party is held at an izakaya after work; the colleague invites the player at the office, not at a cafe.
     expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
+    expect(workInteraction(life, id, 'office-interior', 'office.mentor')).toBeNull();
+    expect(workInteraction(life, id, 'office-interior', WORK_WELCOME_ACTOR.eventKey)?.id).toBe(id);
+    expect(life.choose(choice)?.choice).toMatchObject({ id: choice, score: { ties: choice === 'speech' ? 2 : 1 } });
+    expect(workInteraction(life, id, 'office-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
     expect(WORK_REGISTRATION.placements.some(p => p.interaction === WORK_WELCOME_ACTOR && p.at.stepIds?.includes(id))).toBe(true);
     expect(WORK_REGISTRATION.mail.some(m => m.id === 'work-welcome-invitation' && m.at.stepIds?.includes(id))).toBe(true);
   });

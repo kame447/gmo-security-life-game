@@ -38,9 +38,12 @@ import type { ExperienceSignal } from './experience/scene';
 import { finishWorkUsbHandoff, workUsbHeld, WORK_USB_ID } from './experience/work-followups';
 import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-partner';
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
+import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
+import { securityReport, type SecurityReport } from './security-report';
 
 /** ストーリーが操作するゲーム側の窓口。 */
-export type StoryPresentation = { kind: 'guide' | 'phone' | 'bike' | 'ic' } | { kind: 'time'; title: string; detail?: string };
+export type StoryPresentation = { kind: 'guide' | 'phone' | 'bike' | 'ic' } | { kind: 'time'; title: string; detail?: string }
+  | { kind: 'security'; report: SecurityReport };
 export interface StoryHost {
   present?(presentation: StoryPresentation): boolean;
   experienceAssets?: Pick<PlayerAssets, 'addItem' | 'removeItem' | 'quantity'>;
@@ -101,14 +104,17 @@ export class StoryDirector implements MapEventSink {
 
   private constructor(state: StorySave, private readonly lifeEvents: LifeEventDirector, fresh: boolean) {
     this.state = state;
+    setPlayerName(state.playerName);
     if (fresh) this.queue.push({ speaker: STORY_SELF_NAME, lines: WAKE_LINES }, { speaker: '', lines: [], presentation: { kind: 'guide' } });
     if (state.phase === 'return-home' && state.bikeChoice) this.queueBicycleDelivery(state.bikeChoice);
   }
 
   /** 「はじめから」：2階の自室で目覚めるところから始める。 */
-  static newGame(lifeEvents: LifeEventDirector, experiences = false, onboarding = false): StoryDirector {
+  static newGame(lifeEvents: LifeEventDirector, experiences = false, onboarding = false, name?: string): StoryDirector {
     const state = experiences ? newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout) : newStoryState();
     if (onboarding) state.schoolOnboarding = true;
+    const playerName = sanitizePlayerName(name);
+    if (playerName) state.playerName = playerName;
     return new StoryDirector(state, lifeEvents, true);
   }
 
@@ -265,6 +271,14 @@ export class StoryDirector implements MapEventSink {
 
   save(): StorySave { return structuredClone(this.state); }
 
+  /** 見た目に使う段階。中年・老後でも定年の出来事までは働いているので、杖をつかずスーツのまま。 */
+  get lookStageId(): string {
+    const id = this.stage.id;
+    if (id !== 'later' || this.state.phase === 'finished' || this.state.phase === 'milestone' ||
+        this.state.stepsDone.includes('story.later.retire')) return id;
+    return 'later-working';
+  }
+
   status(): StoryStatus {
     const s = this.state;
     const stageTitle = `${this.stage.name}（${s.stageIndex + 1}/${STORY_STAGES.length}）`;
@@ -408,7 +422,7 @@ export class StoryDirector implements MapEventSink {
       this.host?.setPhoneOwned(true);
       this.host?.changeMoney(STORY_ERRAND_ALLOWANCE_YEN);
       const greeting = [
-        'おはよう。入学式までもうすぐだね。',
+        `おはよう、${PLAYER_NAME_TOKEN}。入学式までもうすぐだね。`,
         'はい、これ。入学のお祝いにスマホを用意したよ。',
         'スマホを手に入れた！ Pキー、または右上の「スマホ」から開けるよ。',
         '今日は入学の準備をしておこうか。',
@@ -472,6 +486,8 @@ export class StoryDirector implements MapEventSink {
       const paid = offer && offer.priceYen <= STORY_BIKE.budgetYen ? offer.priceYen : STORY_BIKE.fairPriceYen;
       this.host?.changeMoney(damaged ? 0 : STORY_BIKE.budgetYen - paid);
       this.queueBicycleDelivery(outcome.choice.id);
+      const bikeReport = outcome.replayed ? undefined : securityReport(outcome.event, outcome.choice as StoryChoiceDef);
+      if (bikeReport) this.queue.push({ speaker: '', lines: [], presentation: { kind: 'security', report: bikeReport } });
       return;
     }
     if (id === STORY_ADVANCE_EVENT) {
@@ -482,8 +498,18 @@ export class StoryDirector implements MapEventSink {
     if (id !== this.inProgress) return;
     if (this.experiences && id === WORK_USB_ID && this.host?.experienceAssets) finishWorkUsbHandoff(this.host.experienceAssets, outcome);
     s.choices[id] = outcome.choice.id;
+    const report = outcome.replayed ? undefined : securityReport(outcome.event, outcome.choice as StoryChoiceDef);
+    if (report) this.queue.push({ speaker: '', lines: [], presentation: { kind: 'security', report } });
     const money = (outcome.choice as StoryChoiceDef).score?.moneyYen;
-    if (money && !outcome.replayed) this.addMoney(money);
+    if (money && !outcome.replayed) {
+      const applied = this.addMoney(money);
+      // 手元より多い額は失えない。結果の文に書いた額との違いを、その場で説明する。
+      if (money < 0 && applied > money) {
+        this.queue.push({ speaker: STORY_SELF_NAME, lines: [applied === 0
+          ? '（手元にお金が残っていなかったので、実際に出ていくお金は無かった。それでも、起きた出来事の記録は人生に残る。）'
+          : `（手元にあった${(-applied).toLocaleString('ja-JP')}円を失った。それ以上のお金は手元に無かった。）`] });
+      }
+    }
     const preparation = this.preparationInProgress;
     this.preparationInProgress = false;
     if (preparation || isOptionalEvent(id)) { this.inProgress = null; return; }
@@ -496,12 +522,13 @@ export class StoryDirector implements MapEventSink {
     if (id === 'story.univ.living' && this.livesInNeighbor) this.host?.warp(NEIGHBOR_HOME_START);
   }
 
-  /** Money can be lost only down to zero. */
-  private addMoney(deltaYen: number): void {
+  /** Money can be lost only down to zero. Returns the change actually applied. */
+  private addMoney(deltaYen: number): number {
     const host = this.host;
-    if (!host) return;
+    if (!host) return deltaYen;
     const delta = Math.max(deltaYen, -host.money());
     if (delta) host.changeMoney(delta);
+    return delta;
   }
 
   /** 人生の評価（Issue #62）。保存せず、選択の履歴と所持金から都度計算する。 */
