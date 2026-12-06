@@ -1,3 +1,5 @@
+import type { PhoneModel } from '../phone/model';
+import { copyGameMailAddress } from './phone-mail-clipboard';
 import type { MailLink } from '../phone/mail/types';
 import { personalize } from '../core/player-name';
 
@@ -24,9 +26,32 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, 
 const subjectText = (mail: MailView) => mail.subject || '（件名なし）';
 
 /** Inbox in the order a mail app reads: sender and time, subject, then a one-line preview. */
-export function renderMailList(mails: readonly MailView[], open: (id: string) => void): HTMLElement {
+export function renderMailList(mails: readonly MailView[], open: (id: string) => void, model: PhoneModel): HTMLElement {
   const view = make('section', 'phone-mail-list');
   view.append(make('h1', 'phone-mail-title', '受信トレイ'));
+  const account = make('div', 'phone-mail-account');
+  const toggle = make('button', 'phone-mail-account-toggle', 'アカウント情報');
+  toggle.type = 'button'; toggle.dataset.mailAccountOpen = ''; toggle.setAttribute('aria-expanded', 'false');
+  const info = make('div', 'phone-mail-account-info');
+  info.hidden = true;
+  const ownAddress = make('p', 'phone-mail-own-address', model.gameMailAddress);
+  ownAddress.dataset.mailOwnAddress = '';
+  const card = make('div', 'phone-mail-account-card');
+  const accountLabel = make('p', 'phone-mail-account-label', '自分のメールアドレス');
+  card.append(accountLabel, ownAddress);
+  const copy = make('button', 'social-button phone-mail-copy', 'メールアドレスをコピー');
+  copy.type = 'button'; copy.dataset.mailAddressCopy = '';
+  const status = make('p', 'phone-mail-copy-status');
+  status.setAttribute('role', 'status');
+  copy.addEventListener('click', () => {
+    copyGameMailAddress(model);
+    status.textContent = 'コピーしました';
+  });
+  info.append(card, copy, status);
+  toggle.addEventListener('click', () => {
+    info.hidden = !info.hidden; toggle.setAttribute('aria-expanded', String(!info.hidden));
+  });
+  account.append(toggle, info); view.append(account);
   if (!mails.length) view.append(make('p', 'phone-mail-empty', 'メールはありません'));
   const rows = make('div', 'phone-mail-rows');
   for (const mail of mails) {
