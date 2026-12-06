@@ -1,3 +1,4 @@
+import { GAME_MAIL_ADDRESS } from './account-auth';
 import { isPuzzlePermissionChoice, type PuzzlePermissionChoice } from './puzzle-permissions';
 
 export const STORE_APP_IDS = ['picdays', 'class-puzzle'] as const;
@@ -82,7 +83,7 @@ export interface SocialPrivacy { privateAccount: boolean; posts: Audience; stori
 export const DEFAULT_PRIVACY: Readonly<SocialPrivacy> = Object.freeze({privateAccount:false,posts:'public',stories:'public'});
 export interface SocialStory { id: number; topic: TopicId; audience: Audience; at: number }
 export type PuzzleOutcome = 'win' | 'lose' | 'draw';
-export interface AppAccount { token: string; rememberSignIn?: true }
+export interface AppAccount { token: string; email?: string; twoStep?: boolean; signedIn?: boolean }
 export const isAccountToken = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 export interface SocialPost { id: number; topic: TopicId; audience: Audience }
 export interface InstalledAppsSave {
@@ -137,10 +138,13 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
   const accounts = record(value.accounts);
   for (const id of state.installed) {
     const account = record(accounts[id]);
-    if (isAccountToken(account.token)) (state.accounts ??= {})[id] = {
-      token: account.token,
-      ...(id === 'class-puzzle' && account.rememberSignIn === true ? { rememberSignIn: true } : {}),
-    };
+    if (isAccountToken(account.token)) {
+      const validEmail = account.email === GAME_MAIL_ADDRESS;
+      const legacyRemembered = id === 'class-puzzle' && account.email === undefined && account.rememberSignIn === true;
+      (state.accounts ??= {})[id] = {token:account.token,
+        ...(validEmail ? {email:GAME_MAIL_ADDRESS, twoStep:account.twoStep===true, signedIn:account.signedIn===true}
+          : legacyRemembered ? {email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true} : {})};
+    }
   }
   if (state.installed.includes('class-puzzle')) {
     if (isPuzzlePermissionChoice(value.puzzlePermissions)) state.puzzlePermissions = value.puzzlePermissions;
@@ -206,18 +210,26 @@ export class InstalledApps {
     this.state.stories = [{id,topic,audience:this.privacy.stories,at},...current].slice(0,40); return true;
   }
   activeStories(at: number): SocialStory[] { return (this.state.stories ?? []).filter(story=>at >= story.at && at-story.at < 86_400_000).map(story=>({...story})); }
-  accountToken(id: StoreAppId): string | undefined { return this.state.accounts?.[id]?.token; }
   get puzzlePermissions(): PuzzlePermissionChoice | undefined { return this.state.puzzlePermissions; }
   setPuzzlePermissions(choice: PuzzlePermissionChoice): boolean {
     if (!this.has('class-puzzle') || !isPuzzlePermissionChoice(choice)) return false;
     this.state.puzzlePermissions = choice;
     return true;
   }
-  remembersSignIn(id: StoreAppId): boolean { return this.state.accounts?.[id]?.rememberSignIn === true; }
-  setAccount(id: StoreAppId, token: string, rememberSignIn = false): boolean {
+  account(id: StoreAppId): Readonly<AppAccount> | undefined { return this.state.accounts?.[id]; }
+  accountToken(id: StoreAppId): string | undefined { return this.account(id)?.token; }
+  setAccount(id: StoreAppId, token: string): boolean {
     if (!this.has(id) || !isAccountToken(token)) return false;
-    (this.state.accounts ??= {})[id] = { token, ...(id === 'class-puzzle' && rememberSignIn ? { rememberSignIn: true } : {}) };
+    (this.state.accounts ??= {})[id] = {token, email:GAME_MAIL_ADDRESS, twoStep:this.account(id)?.twoStep===true, signedIn:true};
     return true;
+  }
+  setAccountSession(id: StoreAppId, signedIn: boolean): boolean {
+    const account=this.state.accounts?.[id]; if(!account)return false;
+    this.state.accounts![id]={...account,email:GAME_MAIL_ADDRESS,twoStep:account.twoStep===true,signedIn}; return true;
+  }
+  setAccountTwoStep(id: StoreAppId, twoStep: boolean): boolean {
+    const account=this.state.accounts?.[id]; if(!account || account.signedIn!==true)return false;
+    this.state.accounts![id]={...account,twoStep}; return true;
   }
   completePuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
     if (!this.has('class-puzzle') || !boundedInt(moves, 6, 10_000)) return false;
