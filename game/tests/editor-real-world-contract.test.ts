@@ -135,6 +135,7 @@ describe('trusted real-world editor contract', () => {
       .toEqual(new Map(sourceObjects.map(o => [o.id, o.style])));
     expect(new Map(loaded.facilities.map(f => [f.id, f.kind])))
       .toEqual(new Map([...world.facilities.values()].map(f => [f.id, f.kind])));
+    expect(loaded.facilities.find(f => f.id === 'neighbor-izakaya')?.kind).toBe('cafe');
     const rebuilt = assembleEditorWorld(loaded);
     expect(rebuilt.variant).toEqual(world.variant);
     for (const [id, area] of world.areas) {

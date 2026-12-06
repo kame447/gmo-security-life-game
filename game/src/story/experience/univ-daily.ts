@@ -34,7 +34,7 @@ export const UNIV_LIVING: ExperienceScene = {
     id: UNIV_DAILY.living, title: 'これから住むところ', speaker: '母', showWallet: true,
     intro: [
       '通う先は隣町だね。部屋を借りるか、ここから通うか、一緒に見積もりを見てみよう。',
-      '部屋の初期費用は入居手続き10万円と引っ越し5万円。手持ちから出せる分をお願い。足りない分は私が払うよ。',
+      '部屋の初期費用は入居手続き10万円と引っ越し5万円。高校のアルバイトで貯めた分など、手持ちから出せる分をお願い。足りない分は私が払うよ。',
       '毎月は、部屋なら家賃と光熱費で約55,000円を自分で払う目安。実家なら家の費用は私が払うから、定期代の約6,000円をお願いね。',
     ],
     prompt: 'どこから通う？',
@@ -42,7 +42,7 @@ export const UNIV_LIVING: ExperienceScene = {
       {
         ...movingByRoute.university, label: '隣町に住む（手持ちから最大150,000円）',
         result: ['隣町の部屋を借りた。初期費用は出せる分を自分で払い、足りない分を母が払った。', '母と月の支出を書き出して、家賃の支払日をカレンダーに入れた。'],
-        score: { growth: 2, moneyYen: -150_000 },
+        score: { growth: 2, moneyYen: -150_000 }, payUpToBalance: true,
         effects: [
           { kind: 'ability', ability: 'living', gain: 'medium', reason: '初期費用と月々の支出を分けて見積もった' },
           { kind: 'relationship', personId: home, gain: 'small', reason: '引っ越しの費用を母と相談した' },
@@ -97,13 +97,16 @@ const universityEntrance: EventCopy = {
 };
 
 const vocationalEntrance: EventCopy = {
-  title: '初めての実習　町の案内を作る', speaker: '指導の先生',
-  intro: ['実習室を借りて、町を初めて訪ねる人向けの案内を作ろう。ひとまず「どこで迷うか」を試しに書き出してみて。アオイが実際に読む役を引き受けてくれたよ。'],
-  prompt: '案内に何を描く？',
+  title: '初めての実習　町の案内マップ作り', speaker: '実習の先生',
+  intro: [
+    '今日の実習は、駅に置く「町の案内マップ」作りだよ。初めてこの町に来た人が、迷わずに歩けるかどうかが大事なんだ。',
+    '実際に使ってもらうと分かりやすいからね。アオイさんが、できたマップを持って駅から歩いてみてくれるって。',
+  ],
+  prompt: 'マップをどう作る？',
   choices: [
     {
-      id: 'draw', label: 'アオイが迷った曲がり角を絵にする',
-      result: ['アオイに絵を見せて、交差点から見える建物を一つ足した。現地で絵を見ながら同じ道を見つけられた。'],
+      id: 'draw', label: 'アオイが迷った曲がり角に、目印の絵を描き足す',
+      result: ['アオイが迷った交差点に、角のパン屋の絵を描き足した。', 'もう一度歩いてもらうと、今度は迷わずに着けた。'],
       score: { ties: 1, growth: 1 },
       effects: [
         { kind: 'ability', ability: 'creativity', gain: 'medium', reason: '実際に使う人の意見を案内図に反映した' },
@@ -112,8 +115,8 @@ const vocationalEntrance: EventCopy = {
       memory: '専門学校の実習で、アオイと案内図を試して直した。',
     },
     {
-      id: 'directions', label: '初めて来る人向けに、目印を順に書く',
-      result: ['アオイは一つ目の目印で迷った。「改札を出た正面」を書き足すと、二人の思い浮かべる入口がそろった。'],
+      id: 'directions', label: '駅からの道順を、目印ごとに番号を振って書く',
+      result: ['「①改札を出て正面の階段を下りる」のように、番号を振って道順を書いた。', '最初の目印でアオイが迷ったので、どの改札か分かるように書き直した。'],
       score: { growth: 2 },
       effects: [{ kind: 'ability', ability: 'living', gain: 'medium', reason: '実習で使う人に伝わる手順を用意した' }],
       memory: '専門学校の実習で、初めての人がたどれる案内を書いた。',
@@ -221,8 +224,8 @@ const finalProjects: Record<PostSchoolRoute, { title: string; intro: string; dee
     deep: '一つの出来事について、前後の時期の資料を読み比べる', team: 'アオイとお互いの原稿を読み、分かりにくい箇所を伝え合う', speaker: '指導の先生',
   },
   vocational: {
-    title: '卒業制作の展示', intro: '案内図を展示しよう。初めて見る人が、途中で迷わずに使えるか確かめたいね。',
-    deep: '自分でたどり直し、印が足りない所を直す', team: 'アオイに案内を渡して、たどる順を横で聞く', speaker: '指導の先生',
+    title: '卒業制作の展示', intro: '卒業制作の案内マップを展示しよう。その前に、初めて見る人でも迷わず使えるか確かめておきたいね。',
+    deep: '自分でマップのとおりに歩いて、分かりにくい所を直す', team: 'アオイにマップで歩いてもらい、迷った所を聞く', speaker: '実習の先生',
   },
   employment: {
     title: '次の担当への引継ぎ', intro: '最初に作った引継ぎメモ、よく使っているよ。次に使う人のために、もう少し見やすくしようか。',
@@ -238,14 +241,14 @@ export function univFinalProject(route: PostSchoolRoute): StoryEventDef {
     choices: [
       {
         id: route === 'university' ? 'deep' : route === 'vocational' ? 'test-drawing' : 'clarify-handoff', label: final.deep,
-        result: ['手順を追いながら見直して、読み手が最初に知りたいことを分かる場所に足した。'],
+        result: ['実際に順番どおりに確かめて、分かりにくかった所を直した。'],
         score: { growth: 2 },
         ...(route === 'university' ? { memory: '卒業論文を、とことん調べて書き上げた。' } : {}),
         effects: [{ kind: 'ability', ability: route === 'university' ? 'study' : 'creativity', gain: 'small', reason: '読み手に伝わるように資料を見直した' }],
       },
       {
         id: route === 'university' ? 'team' : route === 'vocational' ? 'show-drawing' : 'share-handoff', label: final.team,
-        result: ['一人ずつ読んだところを話すと、分かりやすいと思っていた箇所が人によって違った。出た意見を加えて仕上げた。'],
+        result: ['ほかの人に見てもらうと、自分では分かりやすいと思っていた所でつまずいていた。もらった意見を取り入れて仕上げた。'],
         score: { growth: 1, ties: 1 },
         effects: [{ kind: 'ability', ability: 'communication', gain: 'small', reason: '相手の話を聞いて資料を直した' }],
       },

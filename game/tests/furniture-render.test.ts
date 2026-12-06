@@ -145,7 +145,7 @@ function view(kind: 'indoor' | 'outdoor' = 'outdoor'): RenderView {
   const def: AreaDef = { id: 'test-area', name: 'Test', kind, width: 64, height: 48,
     ground: new Uint8Array(64 * 48).fill(T.FLOOR_WOOD), portals: [], interactions: [], objects: [] };
   return { area: toRuntime(def), player: { x: 600.4, y: 480.6, facing: 'down' },
-    appearance: DEFAULT_APPEARANCE, moving: false, walkTime: 0, dialog: null };
+    appearance: DEFAULT_APPEARANCE, moving: false, walkTime: 0, dialog: null, projection: 'orthographic' };
 }
 function renderer() {
   const canvas = new Canvas();

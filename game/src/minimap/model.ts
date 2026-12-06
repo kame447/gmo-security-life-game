@@ -1,4 +1,4 @@
-import { TILE } from '../core/coords';
+import { DIR, TILE, type Facing } from '../core/coords';
 import type { FacilityDef, FacilityKind } from '../core/types';
 import { objectGroundFootprint } from '../core/object-geometry';
 import type { PlayerPosition } from '../map/explorer';
@@ -88,6 +88,15 @@ export interface MapPoint { x: number; y: number }
 /** The player's position is the foot position, consistent with exploration collision. */
 export function playerMapPoint(player: PlayerPosition): MapPoint {
   return { x: player.x / TILE, y: (player.y - 4) / TILE };
+}
+
+/** The map remains north-up: use the actual world heading, rather than the screen arrow key. */
+export function playerMapAngle(facing: Facing, vector?: Readonly<MapPoint>): number {
+  if (vector && Number.isFinite(vector.x) && Number.isFinite(vector.y) && Math.hypot(vector.x, vector.y) > 1e-9) {
+    return Math.atan2(vector.x, -vector.y);
+  }
+  const { dx, dy } = DIR[facing];
+  return Math.atan2(dx, -dy);
 }
 
 export function fitProjection(mapWidth: number, mapHeight: number, canvasWidth: number, canvasHeight: number, padding: number): MapProjection {

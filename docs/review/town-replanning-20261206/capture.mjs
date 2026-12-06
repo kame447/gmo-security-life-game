@@ -9,6 +9,8 @@ const arg = name => process.argv.includes(name) ? process.argv[process.argv.inde
 const root = path.resolve(arg('--root') ?? path.join(here, '../../..'));
 const output = path.resolve(arg('--out') ?? here);
 const phase = arg('--phase') ?? 'after';
+const projection = arg('--projection') ?? 'orthographic';
+if (!['orthographic', 'isometric'].includes(projection)) throw new Error(`Unknown projection: ${projection}`);
 const gameRoot = path.join(root, 'game');
 const require = createRequire(path.join(gameRoot, 'package.json'));
 const { createServer } = await import(pathToFileURL(require.resolve('vite')));
@@ -28,26 +30,51 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(`${origin}/?review=1&skipOpening=1`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.__slg?.game);
-  const manifest = { phase, maps: [], errors };
+  const manifest = { phase, projection, maps: [], errors };
   const areaIds = ['town-main', 'town-neighbor', ...(phase === 'after' ?
     ['neighbor-shop-cafe-interior', 'neighbor-shop-bookstore-interior', 'neighbor-shop-konbini-interior'] : [])];
   for (const areaId of areaIds) {
-    const result = await page.evaluate(async areaId => {
+    const result = await page.evaluate(async ({ areaId, projection }) => {
       const { Renderer } = await import('/src/render/renderer.ts');
-      const { objectSprite, facadeDoor } = await import('/src/render/sprites.ts');
+      const { objectSprite, facadeDoor, projectedObjectBuilding } = await import('/src/render/sprites.ts');
       const { game } = window.__slg;
       const area = game.world.areas.get(areaId);
+      const isometric = projection === 'isometric' && area.def.kind === 'outdoor';
       const canvas = document.createElement('canvas');
       const renderer = new Renderer(canvas);
-      renderer.resize(area.width * 16, area.height * 16, 1, area.width);
+      let imageWidth = area.width * 16, imageHeight = area.height * 16;
+      let centerX = area.width * 8, centerY = area.height * 8;
+      if (isometric) {
+        const { projectWorld, unprojectWorld, projectedMapBounds } = await import('/src/core/projection.ts');
+        const ground = projectedMapBounds(area.width * 16, area.height * 16);
+        let left = ground.x, top = ground.y, right = ground.x + ground.w, bottom = ground.y + ground.h;
+        for (const object of area.objects) {
+          const sprite = projectedObjectBuilding?.(object, facadeDoor(area, object));
+          if (!sprite) continue;
+          const at = projectWorld(object.x * 16, object.y * 16);
+          left = Math.min(left, at.x + sprite.ox); top = Math.min(top, at.y + sprite.oy);
+          right = Math.max(right, at.x + sprite.ox + sprite.canvas.width);
+          bottom = Math.max(bottom, at.y + sprite.oy + sprite.canvas.height);
+        }
+        left = Math.floor(left) - 16; top = Math.floor(top) - 16;
+        right = Math.ceil(right) + 16; bottom = Math.ceil(bottom) + 16;
+        imageWidth = right - left; imageHeight = bottom - top;
+        const center = unprojectWorld(left + imageWidth / 2, top + imageHeight / 2);
+        centerX = center.x; centerY = center.y;
+      }
+      renderer.resize(imageWidth, imageHeight, 1, imageWidth / 16);
       renderer.draw({ area, player: game.player, appearance: game.appearance, moving: false,
-        walkTime: 0, dialog: {}, camera: { centerX: area.width * 8, centerY: area.height * 8, zoom: 1 },
-        hidePlayer: true, instant: true }, 0);
+        walkTime: 0, dialog: {}, camera: { centerX, centerY, zoom: 1 },
+        hidePlayer: true, instant: true, projection: isometric ? 'isometric' : 'orthographic' }, 0);
       const buildings = area.objects.filter(o => ['house', 'apartment', 'shop', 'school', 'university', 'gym', 'station', 'office'].includes(o.kind));
       const sheets = [];
       for (const [group, objects] of [['facilities', buildings.filter(o => o.facilityId)], ['homes', buildings.filter(o => !o.facilityId)]]) {
         for (let offset = 0; offset < objects.length; offset += 12) {
-          const slice = objects.slice(offset, offset + 12), cellW = 420, cellH = 280;
+          const slice = objects.slice(offset, offset + 12);
+          const sprites = slice.map(object => (isometric ? projectedObjectBuilding?.(object, facadeDoor(area, object)) : undefined)
+            ?? objectSprite(object, facadeDoor(area, object)));
+          const cellW = isometric ? Math.max(420, ...sprites.map(sprite => sprite.canvas.width + 36)) : 420;
+          const cellH = isometric ? Math.max(280, ...sprites.map(sprite => sprite.canvas.height + 80)) : 280;
           const sheet = document.createElement('canvas');
           sheet.width = cellW * 3; sheet.height = 56 + cellH * Math.ceil(slice.length / 3);
           const c = sheet.getContext('2d'); c.imageSmoothingEnabled = false;
@@ -55,7 +82,7 @@ try {
           c.fillStyle = '#1f393b'; c.font = '22px sans-serif';
           c.fillText(`${areaId} / ${group} / ${offset + 1}–${offset + slice.length}`, 20, 35);
           slice.forEach((o, index) => {
-            const sprite = objectSprite(o, facadeDoor(area, o));
+            const sprite = sprites[index];
             const x = index % 3 * cellW, y = 56 + Math.floor(index / 3) * cellH;
             const scale = Math.max(1, Math.min(2, Math.floor((cellW - 36) / sprite.canvas.width), Math.floor((cellH - 75) / sprite.canvas.height)));
             c.fillStyle = '#dce6ce'; c.fillRect(x + 10, y + 8, cellW - 20, cellH - 62);
@@ -68,13 +95,14 @@ try {
           sheets.push({ name: `${areaId}-${group}-${offset / 12 + 1}`, png: sheet.toDataURL() });
         }
       }
-      return { id: areaId, width: area.width, height: area.height, png: canvas.toDataURL(), sheets,
+      return { id: areaId, width: area.width, height: area.height, imageWidth, imageHeight, projection: isometric ? 'isometric' : 'orthographic', png: canvas.toDataURL(), sheets,
         buildings: buildings.map(({ id, kind, facilityId, style, x, y, w, h }) => ({ id, kind, facilityId, style, x, y, w, h })) };
-    }, areaId);
+    }, { areaId, projection });
     await saveImage(`${phase}-${areaId}.png`, result.png);
     console.log(`Captured ${phase} ${areaId}`);
     if (phase === 'after') for (const sheet of result.sheets) await saveImage(`${phase}-${sheet.name}.png`, sheet.png);
-    manifest.maps.push({ id: result.id, width: result.width, height: result.height, buildings: result.buildings });
+    manifest.maps.push({ id: result.id, width: result.width, height: result.height,
+      imageWidth: result.imageWidth, imageHeight: result.imageHeight, projection: result.projection, buildings: result.buildings });
   }
   for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile', { width: 390, height: 844 }]]) {
     const context = await browser.newContext({ viewport, hasTouch: device === 'mobile', isMobile: device === 'mobile' });
@@ -82,6 +110,7 @@ try {
     view.on('pageerror', error => errors.push(error.message));
     await view.goto(`${origin}/?review=1&skipOpening=1`, { waitUntil: 'networkidle' });
     await view.waitForFunction(() => !!window.__slg?.game);
+    await view.evaluate(projection => { window.__slg.game.projection = projection; }, projection);
     for (const [name, areaId, facilityId] of [
       ['main-station', 'town-main', 'station'], ['main-home', 'town-main', 'home-family'],
       ['main-shops', 'town-main', 'shop-bookstore'], ['neighbor-station', 'town-neighbor', 'station-neighbor'],

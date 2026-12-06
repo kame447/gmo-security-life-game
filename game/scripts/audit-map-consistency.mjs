@@ -566,7 +566,7 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
         // Keep genuine solid-object and trigger overlaps subject to the usual audit.
         if (o.solid === false && o.layer === 'decal' && o.kind === 'shop-floor') continue;
         // Seated cafe customers intentionally occupy the corresponding chair, not an arbitrary solid object.
-        if (o.kind === 'cafe-chair' && o.layer === 'decal' && inter.kind === 'npc' &&
+        if ((o.kind === 'cafe-chair' || (o.kind === 'chair-wood' && o.style === 'school-seat' && !o.solid)) && o.layer === 'decal' && inter.kind === 'npc' &&
             /-seated$/.test(inter.sprite ?? '') && sameRect(o, inter) && o.facing === inter.facing) continue;
         if (inter.kind !== 'npc' && (sameRect(o, inter) || (!o.solid && o.kind === 'rug'))) continue;
         addFinding({
@@ -1218,13 +1218,14 @@ async function captureScreenshots(gameDir, findings, outDir) {
           document.body.appendChild(overlay);
           document.body.appendChild(badge);
         }
-        const { camX, camY, zoom } = renderer.stats;
-        const dpr = window.devicePixelRatio || 1;
-        const scale = zoom / dpr;
-        overlay.style.left = `${(x * 16 - camX) * scale}px`;
-        overlay.style.top = `${(y * 16 - camY) * scale}px`;
-        overlay.style.width = `${(w ?? 1) * 16 * scale}px`;
-        overlay.style.height = `${(h ?? 1) * 16 * scale}px`;
+        const canvas = document.querySelector('#view').getBoundingClientRect();
+        const corners = [[x, y], [x + (w ?? 1), y], [x, y + (h ?? 1)], [x + (w ?? 1), y + (h ?? 1)]]
+          .map(([tx, ty]) => renderer.areaToScreen(tx * 16, ty * 16));
+        const left = Math.min(...corners.map(p => p.x)), top = Math.min(...corners.map(p => p.y));
+        overlay.style.left = `${canvas.left + left}px`;
+        overlay.style.top = `${canvas.top + top}px`;
+        overlay.style.width = `${Math.max(...corners.map(p => p.x)) - left}px`;
+        overlay.style.height = `${Math.max(...corners.map(p => p.y)) - top}px`;
         document.getElementById('__audit_badge').textContent = label;
       }, { ...f, label: `[${f.tree}] #${f.seq} ${f.owner} | ${f.category} | ${f.areaId} (${f.x},${f.y})` });
       await page.waitForTimeout(80);

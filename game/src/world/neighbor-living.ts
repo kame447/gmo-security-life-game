@@ -7,6 +7,10 @@ export const NEIGHBOR_HOME_ID = 'neighbor-home';
 export const NEIGHBOR_HOME_AREA = 'neighbor-home-interior';
 export const NEIGHBOR_HOME_BED_KEY = 'neighbor.home.bed';
 export const NEIGHBOR_HOME_START: Readonly<SpawnPoint> = { areaId: NEIGHBOR_HOME_AREA, x: 3, y: 3, facing: 'down' };
+export const NEIGHBOR_IZAKAYA_ID = 'neighbor-izakaya';
+export const NEIGHBOR_IZAKAYA_AREA = 'neighbor-izakaya-interior';
+/** 歓迎会で到着する位置（座敷の手前）。 */
+export const NEIGHBOR_IZAKAYA_START: Readonly<SpawnPoint> = { areaId: NEIGHBOR_IZAKAYA_AREA, x: 7, y: 8, facing: 'up' };
 
 const shops = [
   { kind: 'cafe', name: 'カフェ', ...NEIGHBOR_PLACES.cafe.building, doorX: NEIGHBOR_PLACES.cafe.door.x },
@@ -14,12 +18,14 @@ const shops = [
   { kind: 'konbini', name: 'コンビニ', ...NEIGHBOR_PLACES.konbini.building, doorX: NEIGHBOR_PLACES.konbini.door.x },
 ] as const;
 const home = { kind: 'home', name: 'アパート', ...NEIGHBOR_PLACES.home.building, doorX: NEIGHBOR_PLACES.home.door.x } as const;
-const places = [...shops, home];
+/** The evening venue uses its reserved station-south plot, away from the relocated railway. */
+const izakaya = { kind: 'izakaya', name: '居酒屋', ...NEIGHBOR_PLACES.izakaya.building, doorX: NEIGHBOR_PLACES.izakaya.door.x } as const;
+const places = [...shops, home, izakaya];
 type Place = typeof places[number];
-const facilityId = (place: Place) => place.kind === 'home' ? NEIGHBOR_HOME_ID : `neighbor-shop-${place.kind}`;
+const facilityId = (place: Place) => place.kind === 'home' ? NEIGHBOR_HOME_ID : place.kind === 'izakaya' ? NEIGHBOR_IZAKAYA_ID : `neighbor-shop-${place.kind}`;
 
 export const NEIGHBOR_LIVING_FACILITIES: readonly FacilityDef[] = places.map(place => ({
-  id: facilityId(place), name: place.name, kind: place.kind, areaId: 'town-neighbor', interior: 'full', state: 'open',
+  id: facilityId(place), name: place.name, kind: place.kind === 'izakaya' ? 'cafe' : place.kind, areaId: 'town-neighbor', interior: 'full', state: 'open',
 }));
 export const NEIGHBOR_LIVING_BUILDINGS: readonly ObjectDef[] = places.map(place => ({
   id: `${facilityId(place)}-building`, kind: place.kind === 'home' ? 'apartment' : 'shop', style: place.kind === 'home' ? '2' : place.kind,
@@ -136,8 +142,28 @@ function shopRoom(place: typeof shops[number]): AreaDef {
     })),
     portals: [exit(place, source.portals[0].from)] };
 }
+function izakayaRoom(): AreaDef {
+  const width = 16, height = 11, ground = new Uint8Array(width * height).fill(T.FLOOR_WOOD);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (!y) ground[y * width + x] = T.WALL;
+    else if (!x || x === width - 1 || y === height - 1) ground[y * width + x] = T.WALL_TOP;
+  }
+  for (const x of [7, 8]) ground[(height - 1) * width + x] = T.MAT;
+  const area: AreaDef = {
+    id: NEIGHBOR_IZAKAYA_AREA, name: '隣町の居酒屋', kind: 'indoor', width, height, ground,
+    portals: [exit(izakaya, { x: 7, y: height - 1, w: 2 })], interactions: [], objects: [],
+  };
+  const furnish = (kind: string, x: number, y: number, w = 1, h = 1, solid = true) =>
+    area.objects.push({ id: `${area.id}-${kind}-${x}-${y}`, kind, x, y, w, h, solid, layer: solid ? 'sorted' : 'decal' });
+  // 奥にカウンターと厨房、手前に座敷の長机。
+  furnish('kitchen', 1, 1, 5); furnish('fridge', 6, 1); furnish('kitchen', 10, 1, 5);
+  furnish('rug', 2, 4, 12, 4, false); furnish('lowtable', 3, 5, 4); furnish('lowtable', 9, 5, 4);
+  area.interactions.push({ id: 'neighbor-izakaya-staff', kind: 'npc', name: '店員さん', x: 8, y: 2, solid: true, sprite: 'shopkeeper',
+    facing: 'down', eventKey: 'izakaya.clerk', lines: ['いらっしゃいませ！ 奥の座敷へどうぞ。'] });
+  return area;
+}
 export const NEIGHBOR_LIVING_AREA_FACTORIES: readonly (() => AreaDef)[] = [
-  ...shops.map(place => () => shopRoom(place)), apartment,
+  ...shops.map(place => () => shopRoom(place)), apartment, izakayaRoom,
 ];
 export const NEIGHBOR_LIVING_ENTRANCES: readonly PortalDef[] = places.map((place, index) => {
   const area = NEIGHBOR_LIVING_AREA_FACTORIES[index]();

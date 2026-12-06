@@ -34,6 +34,11 @@ export const PEOPLE: readonly PersonEntry[] = Object.freeze(([
   { id: 'office-worker-2', name: '会社員２' },
   { id: 'office-junior', name: '会社の後輩' },
   { id: 'office-senior', name: '会社の先輩' },
+  // アオイとハル。年代に合わせて子ども・大人・白髪交じりの姿に変わる（render/family-aging.ts）。
+  { id: 'aoi', name: 'アオイ' },
+  { id: 'aoi-seated', name: '席に座るアオイ' },
+  { id: 'haru', name: 'ハル' },
+  { id: 'haru-seated', name: '席に座るハル' },
   // characterSprite('player', ...) uses the existing default player appearance.
   { id: 'player', name: '主人公' },
 ] satisfies PersonEntry[]).map(entry => Object.freeze(entry)));

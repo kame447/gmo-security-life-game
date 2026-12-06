@@ -34,7 +34,7 @@ function frame(row: number, camera = { centerX: 320, centerY: 240, zoom: 1 }) {
   const canvas = new Canvas(), renderer = new Renderer(canvas as unknown as HTMLCanvasElement);
   renderer.resize(640, 480, 1);
   const view: RenderView = { area, player: { ...feetAtTile(10, row), facing: 'down' }, appearance: DEFAULT_APPEARANCE,
-    moving: false, walkTime: 0, dialog: {}, camera, instant: true,
+    moving: false, walkTime: 0, dialog: {}, camera, instant: true, projection: 'orthographic',
     ambientLife: { journeys: { walkers: [
       { ...feetAtTile(14, row), sprite: 'friend', facing: 'down', frame: 0, visible: true },
     ] } } as unknown as RenderView['ambientLife'],

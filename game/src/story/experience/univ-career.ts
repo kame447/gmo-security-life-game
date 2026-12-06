@@ -75,7 +75,7 @@ export const UNIV_CAREER_MAIL = {
 
 const openingByRoute: Record<PostSchoolRoute, string> = {
   university: 'ここに通い始めた頃は、仕事のことなんて考えられなかったよね。今日は、どんな一日になるかを会社の人に聞いてみよう。',
-  vocational: '実習で作ったものを、誰がどう使うか考えたでしょう。仕事でも同じ問いを持って会社の人と話してみるといいよ。',
+  vocational: '実習の案内マップみたいに、「使う人のことを考える」のは仕事でも同じだよ。会社の人にも、そこを聞いてみるといい。',
   employment: '働き始めて覚えたことを、次にどう使いたい？ 今の職場で続ける話も、ほかの職場の話も、ここで聞けるよ。',
 };
 

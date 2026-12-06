@@ -1,12 +1,18 @@
 import { expect, it } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
+import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { Game } from '../src/session/game';
 import { STORY_PLACES } from '../src/story/config';
+import { StoryDirector } from '../src/story/director';
+import { storyExperienceEvents } from '../src/story/events';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
 import { jhAdmissionsRegistration } from '../src/story/experience/jh-registration';
 import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
-import { buildWorld } from '../src/world';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
+import { buildWorld, findPath } from '../src/world';
+import { SCHOOL_CLASSROOM, SCHOOL_HALL } from '../src/world/school-layout';
 
 const module = jhAdmissionsRegistration({ juniorHigh: STORY_PLACES.juniorHigh, highSchool: STORY_PLACES.highSchool });
 const room = STORY_PLACES.highSchool.areaIds[0];
@@ -24,8 +30,35 @@ function at(stepId: string) {
 
 it('seats the candidate from the seat facing the desk and from the aisle facing the seat', () => {
   const face = at(JH_ADMISSIONS.exam);
-  expect(face(6, 9, 'up')?.eventKey).toBe('school.high.exam-seat');
-  expect(face(6, 10, 'up')?.eventKey).toBe('school.high.exam-seat');
+  const { x, y, facing } = SCHOOL_CLASSROOM.examSeat;
+  expect(face(x, y, facing)?.eventKey).toBe('school.high.exam-seat');
+  expect(face(x + 1, y, facing)?.eventKey).toBe('school.high.exam-seat');
+});
+
+it('starts the real exam while seated sideways on its chair and saves a safe standing position', () => {
+  const state = new LifeState(), world = buildWorld();
+  const steps = STORY_EXPERIENCES.layout.stages[0].steps.map(step => step.eventId);
+  const events = new LifeEventDirector(storyExperienceEvents(state), state);
+  const story = StoryDirector.resume({
+    ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage',
+    stepsDone: steps.slice(0, steps.indexOf(JH_ADMISSIONS.exam)),
+  }, events);
+  expect(story.currentStep?.eventId).toBe(JH_ADMISSIONS.exam);
+  installExperiencePlacements(world, activeExperiencePlacements(module.placements!, story.experiencePosition, state));
+  const seat = SCHOOL_CLASSROOM.examSeat;
+  const start = { areaId: room, x: seat.x + 1, y: seat.y, facing: seat.facing };
+  const game = new Game(world, { start, sink: { onMapEvent: event => story.onMapEvent(event) } });
+  story.attach({
+    experienceAssets: game.assets, say: () => true, warp: () => true, areaId: () => game.player.areaId,
+    setPhoneOwned: () => {}, changeMoney: amount => game.assets.changeMoney(amount).ok, money: () => game.assets.moneyYen,
+    addItem: id => game.assets.addItem(id, 1).ok, itemCount: id => game.assets.quantity(id), notice: () => {}, deliverMail: () => {},
+  });
+  game.action();
+  expect(events.pending?.event.id).toBe(JH_ADMISSIONS.exam);
+  expect(game.seated).toBe(true);
+  expect(game.player).toEqual({ areaId: room, ...feetAtTile(seat.x, seat.y), facing: seat.facing });
+  const resumed = new Game(world, { save: game.serialize() });
+  expect(resumed.player).toEqual({ areaId: room, ...feetAtTile(start.x, start.y), facing: start.facing });
 });
 
 it('puts the receptionist just inside the high school building entrance during the admissions steps only', () => {
@@ -37,7 +70,9 @@ it('puts the receptionist just inside the high school building entrance during t
     const w = buildWorld();
     installExperiencePlacements(w, activeExperiencePlacements(module.placements!, { stageId: 'junior-high', stepId }, new LifeState()));
     const game = new Game(w);
-    game.player = { areaId: hall, ...feetAtTile(14, 6), facing: 'right' };
+    const { x, y } = SCHOOL_HALL.reception;
+    expect(findPath(w.areas.get(hall)!, arrival, { x: x - 1, y }), stepId).not.toBeNull();
+    game.player = { areaId: hall, ...feetAtTile(x - 1, y), facing: 'right' };
     return game.facingInteraction();
   };
   for (const stepId of [JH_ADMISSIONS.reception, JH_ADMISSIONS.exam, JH_ADMISSIONS.nextOpportunity]) {

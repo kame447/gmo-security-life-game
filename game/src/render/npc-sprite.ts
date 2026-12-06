@@ -731,11 +731,32 @@ const RECIPES: Record<string, Recipe> = {
     adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.cardigan, legs: 'p',
     colors: { h: '#5a3f30', H: '#7d5f4e', d: '#3e2b20', c: '#33415c', C: '#273247', p: '#8a7d68', P: '#6d6252' },
   },
+  // 一生を通して登場する友人。子どものころは classmate / friend と同じ図案で、大人になると背丈と服を変える。
+  'aoi-adult': {
+    adult: true, head: ADULT_HEADS.long, body: ADULT_BODIES.skirt, hem: LONG_HEM, legs: 's',
+    colors: { h: '#2e2c3f', H: '#4b4862', d: '#1e1c2b', c: '#e889a6', C: '#c76b88', z: '#3d4f7a', Z: '#2f3d60' },
+  },
+  'aoi-senior': {
+    adult: true, head: ADULT_HEADS.bun, body: ADULT_BODIES['cardigan-skirt'], legs: 'q',
+    colors: { h: '#2e2c3f', H: '#4b4862', d: '#1e1c2b', c: '#d98aa2', C: '#b56e84', z: '#5d5f78', Z: '#474a5c', q: '#7a6f6a' },
+  },
+  'haru-adult': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.coat, legs: 'p',
+    colors: { h: '#4e3a2c', H: '#6f5646', d: '#33251c', c: '#e07b39', C: '#b85e25', p: '#5b6f8a', P: '#46566d' },
+  },
+  'haru-senior': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.cardigan, legs: 'p',
+    colors: { h: '#4e3a2c', H: '#6f5646', d: '#33251c', c: '#c9874f', C: '#a46a38', p: '#5b6f8a', P: '#46566d' },
+  },
   'office-senior': {
     adult: true, head: ADULT_HEADS.ponytail, body: ADULT_BODIES.tie, legs: 'p',
     colors: { h: '#3b2d2b', H: '#5d4a47', d: '#28201e', c: '#30394a', C: '#242b39', r: '#8c3d58', W: '#e9e6dc', p: '#30394a', P: '#242b39' },
   },
 };
+
+// 年代を渡さずに描くとき（エディタ・単体の描画）は子どものころの姿。年代ごとの姿は family-aging.ts で選ぶ。
+RECIPES.aoi = RECIPES.classmate;
+RECIPES.haru = RECIPES.friend;
 
 /** 配置データに知らない名前があっても描けるように、特徴の少ない大人を使う。 */
 const FALLBACK: Recipe = {
@@ -748,6 +769,12 @@ export const SEATED_NPC_SPRITES: Readonly<Record<string, { base: string; reading
   'grandma-reading-seated': { base: 'grandma', reading: true },
   'friend-seated': { base: 'friend', reading: false },
   'classmate-seated': { base: 'classmate', reading: false },
+  'aoi-seated': { base: 'aoi', reading: false },
+  'haru-seated': { base: 'haru', reading: false },
+  'aoi-adult-seated': { base: 'aoi-adult', reading: false },
+  'aoi-senior-seated': { base: 'aoi-senior', reading: false },
+  'haru-adult-seated': { base: 'haru-adult', reading: false },
+  'haru-senior-seated': { base: 'haru-senior', reading: false },
   'school-student-short-seated': { base: 'school-student-short', reading: false },
   'school-student-bob-seated': { base: 'school-student-bob', reading: false },
   'school-student-tied-seated': { base: 'school-student-tied', reading: false },

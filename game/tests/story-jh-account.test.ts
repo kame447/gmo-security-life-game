@@ -26,7 +26,7 @@ describe('junior high account registration', () => {
     for (const id of ['friend-play', 'guest-skip'] as const) {
       scene.onSent!({ id: 'x', from: 'self', text: JH_ACCOUNT_ANSWERS[id].outgoing, atMs: 0, read: true });
     }
-    scene.onSent!({ id: 'y', from: 'self', text: 'クラスパズルってなに？', atMs: 0, read: true });
+    scene.onSent!({ id: 'y', from: 'self', text: 'メモリンクってなに？', atMs: 0, read: true });
     expect(chosen).toEqual(['friend-play', 'guest-skip']);
     expect(juniorHighInviteChatScene('other-thread', position, life, () => {})).toBeUndefined();
     expect(juniorHighInviteChatScene(JH_ACCOUNT_THREAD, { stageId: 'junior-high', stepId: 'story.jh.club' }, life, () => {})).toBeUndefined();

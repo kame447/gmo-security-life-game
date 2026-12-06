@@ -261,7 +261,7 @@ export function createTown(): AreaDef {
       { id: 'neighborhood-cat', kind: 'npc', name: 'ねこ', x: 42, y: 36, sprite: 'cat', facing: 'down', solid: true, eventKey: 'neighborhood.cat', lines: ['にゃあ。日なたでのんびりしている。'] },
       { id: 'school-route-sign', kind: 'sign', name: '中学校の正門', ...gateNameplate, solid: true, eventKey: 'school.route', lines: ['中学校の正門だ。'] },
       { id: 'school-guard', kind: 'npc', name: '見守りの人', x: 104, y: 36, sprite: 'guard', facing: 'left', solid: true, eventKey: 'school.guard', lines: ['おはよう！ 車をよく見て渡ろうね。'] },
-      { id: 'park-friend', kind: 'npc', name: '友達', x: 100, y: 71, sprite: 'friend', facing: 'left', solid: true, eventKey: 'park.friend', lines: ['一緒に遊ぼう！ 何をして遊ぶ？'] },
+      { id: 'park-friend', kind: 'npc', name: '友達', x: 100, y: 71, sprite: 'haru', facing: 'left', solid: true, eventKey: 'park.friend', lines: ['一緒に遊ぼう！ 何をして遊ぶ？'] },
       { id: 'park-slide', kind: 'object', name: '滑り台', x: 106, y: 72, w: 2, h: 2, solid: true, eventKey: 'park.slide', lines: ['てっぺんから、川と電車が見えるよ。'] },
       { id: 'candy-shopkeeper', kind: 'npc', name: '駄菓子屋の店主', x: 48, y: 53, sprite: 'shopkeeper', facing: 'down', solid: true, eventKey: 'shopping.candy', lines: ['いらっしゃい。今日のおやつはどれにする？'] },
       { id: 'shopping-vending', kind: 'object', name: '自動販売機', x: 50, y: 53, solid: true, eventKey: 'shopping.vending', lines: ['冷たい飲み物が並んでいる。どれにしようかな。'] },

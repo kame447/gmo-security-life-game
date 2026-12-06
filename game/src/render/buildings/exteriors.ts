@@ -1,6 +1,7 @@
 import type { ObjectDef } from '../../core/types';
 import { TILE } from '../../core/coords';
 import { R, type C2D } from '../draw';
+import { drawSignText } from '../sign-font';
 import { drawBaguette, drawCabbage, drawCoffeeCup, drawCroissant, drawMikan, drawOnigiri, drawShortcake } from '../stores/goods-food';
 import { drawCandyJar, drawCoverBook, drawCross, drawMedBox, drawRamuneBottle, drawSpineRow } from '../stores/goods-retail';
 import { buildingDesign, isResidentialDesign, type BuildingDesign, type ResidentialDesign, type RoofForm, type WallMaterial } from './designs';
@@ -10,6 +11,8 @@ const INK = '#39464a', CREAM = '#eee7d2', SHADOW = '#33434740';
 
 export interface DesignedFacadeHelpers {
   readonly topColor: string;
+  /** A 3D roof painter places equipment on its actual upper surfaces. */
+  readonly projectedRoof?: boolean;
   door(c: C2D, center: number, bottom: number, width?: number): void;
   glass(c: C2D, x: number, y: number, w: number, h: number, warm?: boolean): void;
   label(c: C2D, text: string, center: number, y: number, color?: string): void;
@@ -191,7 +194,7 @@ function residential(c: C2D, d: ResidentialDesign, w: number, h: number, center:
       for (let xx = wingX + 8; xx < wingX + wingW - 3; xx += 7) R(c, CREAM, xx, roofH + 19, 1, h - roofH - 28);
     }
   }
-  roofDetails(c, d, mainX, 1, mainW, roofH);
+  if (!helpers.projectedRoof) roofDetails(c, d, mainX, 1, mainW, roofH);
   const stairsW = d.stairs === 'none' ? 0 : 15;
   const left = Math.max(12, mainX + 6) + (d.stairs === 'left' ? stairsW : 0);
   const right = Math.min(w - 12, mainX + mainW - 6) - (d.stairs === 'right' ? stairsW : 0);
@@ -318,11 +321,13 @@ function shop(c: C2D, o: ObjectDef, id: string, w: number, h: number, center: nu
     // The main convenience store is a broad, single-storey roadside shop.
     // The former transparent band showed the dirt foundation instead of the roof.
     roof(c, 1, 2, w - 2, Math.max(14, signY - 8), 'flat', helpers.topColor);
-    const unitY = Math.max(5, Math.floor((signY - 8) / 3));
-    box(c, w - 35, unitY, 22, 11, '#b1bfbb');
-    R(c, '#e2e3d5', w - 33, unitY + 1, 18, 2);
-    R(c, '#71877f', w - 32, unitY + 4, 16, 4);
-    for (let x = w - 31; x < w - 16; x += 3) R(c, '#b9c6bc', x, unitY + 4, 1, 4);
+    if (!helpers.projectedRoof) {
+      const unitY = Math.max(5, Math.floor((signY - 8) / 3));
+      box(c, w - 35, unitY, 22, 11, '#b1bfbb');
+      R(c, '#e2e3d5', w - 33, unitY + 1, 18, 2);
+      R(c, '#71877f', w - 32, unitY + 4, 16, 4);
+      for (let x = w - 31; x < w - 16; x += 3) R(c, '#b9c6bc', x, unitY + 4, 1, 4);
+    }
   }
   const signColors: Record<string, string> = { greengrocer: '#527b4b', bookstore: '#3f647c', candy: '#a45e4b', konbini: '#4e9988', bakery: '#a57543', cafe: '#557e68', pharmacy: '#559b7e' };
   const signs: Record<string, string> = { greengrocer: 'やおや', bookstore: 'ほん', candy: 'だがし', konbini: 'コンビニ', bakery: 'パン', cafe: 'カフェ', pharmacy: 'くすり' };
@@ -383,6 +388,72 @@ function clock(c: C2D, cx: number, cy: number, radius: number): void {
     if (square <= radius * radius) R(c, square > (radius - 2) ** 2 ? INK : '#f5ecd1', cx + x, cy + y, 1, 1);
   }
   R(c, INK, cx, cy - Math.max(3, radius - 4), 1, Math.max(4, radius - 3)); R(c, INK, cx, cy, Math.max(3, radius - 4), 1);
+}
+
+function lantern(c: C2D, center: number, top: number): void {
+  R(c, '#514237', center, top - 6, 1, 6);
+  for (let row = 0; row < 16; row++) {
+    const inset = row < 2 || row > 13 ? 2 : row < 4 || row > 11 ? 1 : 0;
+    R(c, '#684337', center - 5 + inset, top + row, 10 - inset * 2, 1);
+    R(c, row % 4 === 0 ? '#a44738' : '#bd5b45', center - 4 + inset, top + row, 8 - inset * 2, 1);
+    if (row > 2 && row < 13) R(c, '#e79d72', center - 3, top + row, 1, 1);
+  }
+  R(c, '#473e34', center - 3, top, 6, 2); R(c, '#473e34', center - 3, top + 15, 6, 2);
+  R(c, '#f0d5aa', center - 1, top + 5, 2, 7); R(c, '#f0d5aa', center - 2, top + 8, 4, 1);
+}
+
+/** A timber-fronted evening venue, with its own sign, lattice, noren and paper lanterns. */
+function izakaya(c: C2D, w: number, h: number, center: number, doorWidth: number, helpers: DesignedFacadeHelpers): void {
+  const roofH = Math.min(34, Math.round(h * 0.31)), roofBottom = roofH + 1;
+  box(c, 4, roofBottom - 2, w - 8, h - roofBottom + 2, '#ceb993');
+  R(c, '#e7d8b8', 6, roofBottom, w - 12, 17);
+  R(c, '#795740', 5, roofBottom + 17, w - 10, h - roofBottom - 17);
+  material(c, 6, roofBottom + 18, w - 12, h - roofBottom - 22, 'timber');
+  wallDepth(c, 4, roofBottom - 2, w - 8, h - roofBottom + 2);
+  roof(c, 1, 1, w - 2, roofH, 'hip', helpers.topColor);
+  R(c, '#70563c', 6, roofBottom + 15, w - 12, 3);
+  for (const x of [8, Math.floor(w * 0.28), Math.floor(w * 0.73), w - 11]) {
+    R(c, '#886445', x, roofBottom + 1, 3, h - roofBottom - 3);
+    R(c, '#c0a277', x, roofBottom + 1, 1, h - roofBottom - 3);
+  }
+  const signW = Math.min(64, w - 24), signY = Math.max(roofBottom + 4, h - 70);
+  box(c, Math.round(w / 2 - signW / 2), signY, signW, 19, '#d5af79', '#5b4330');
+  R(c, '#ebc992', Math.round(w / 2 - signW / 2) + 2, signY + 2, signW - 4, 1);
+  drawSignText(c, '居酒屋', Math.round(w / 2), signY + 5, '#67442d', { ink: '#493327', bold: false });
+
+  const windowY = Math.max(h - 42, signY + 21), windowH = Math.min(29, h - windowY - 13);
+  for (const panel of [{ x: 12, end: center - doorWidth / 2 - 23 }, { x: center + doorWidth / 2 + 22, end: w - 12 }]) {
+    const width = Math.floor(panel.end - panel.x);
+    if (width < 12) continue;
+    helpers.glass(c, panel.x, windowY, width, windowH, true);
+    for (let x = panel.x + 5; x < panel.end - 2; x += 7) R(c, '#684a34', x, windowY + 1, 2, windowH - 1);
+    R(c, '#684a34', panel.x, windowY + 12, width, 2);
+    R(c, '#b89564', panel.x - 1, windowY + windowH + 2, width + 2, 3);
+    for (let x = panel.x + 5; x < panel.end - 4; x += 11) {
+      R(c, '#687952', x, windowY + windowH - 8, 4, 7); R(c, '#91a070', x + 1, windowY + windowH - 11, 2, 3);
+      R(c, '#e7d9ae', x, windowY + windowH - 5, 4, 3);
+    }
+  }
+  helpers.door(c, center, h, doorWidth);
+  const norenW = doorWidth + 14, norenX = Math.round(center - norenW / 2), norenY = h - 37;
+  R(c, '#4c4234', norenX - 2, norenY, norenW + 4, 3);
+  for (let i = 0; i < 3; i++) {
+    const x = norenX + Math.floor(i * norenW / 3), next = norenX + Math.floor((i + 1) * norenW / 3);
+    R(c, i === 1 ? '#ece1c5' : '#ded1b0', x, norenY + 3, next - x - 1, 11);
+    R(c, '#baac8e', x, norenY + 12, next - x - 1, 2);
+  }
+  R(c, '#715c47', center - 2, norenY + 6, 4, 4);
+  const lanternY = Math.max(h - 48, signY + 21);
+  lantern(c, Math.round(center - doorWidth / 2 - 13), lanternY);
+  if (center + doorWidth / 2 + 19 < w) lantern(c, Math.round(center + doorWidth / 2 + 13), lanternY);
+
+  box(c, 11, h - 17, 13, 15, '#ab8556'); R(c, '#344a40', 13, h - 15, 9, 11);
+  for (const y of [h - 13, h - 10, h - 7]) R(c, '#e4d7af', 15, y, y === h - 10 ? 4 : 6, 1);
+  const barrelX = w - 24;
+  box(c, barrelX, h - 15, 16, 14, '#b18b59', '#775b3f');
+  for (let x = barrelX + 3; x < barrelX + 14; x += 4) R(c, '#d8b47d', x, h - 14, 1, 12);
+  R(c, '#645b44', barrelX + 1, h - 12, 14, 2); R(c, '#645b44', barrelX + 1, h - 5, 14, 2);
+  R(c, '#eadab7', barrelX + 5, h - 11, 6, 8); R(c, '#746347', barrelX + 7, h - 9, 2, 4);
 }
 
 function campus(c: C2D, id: string, w: number, h: number, center: number, doorWidth: number, helpers: DesignedFacadeHelpers): void {
@@ -483,12 +554,15 @@ function gym(c: C2D, high: boolean, w: number, h: number, center: number, doorWi
   R(c, '#9eaa96', 5, h - 29, w - 10, 3); helpers.door(c, center, h, doorWidth);
 }
 
-function shellFor(design: BuildingDesign, o: ObjectDef, w: number, h: number, roofColor: string): ObliqueShell {
+export function buildingElevationProfile(design: BuildingDesign, o: ObjectDef, w: number, h: number, roofColor: string): ObliqueShell {
   let form: RoofForm | 'barrel' = 'flat', top = 1, roofH = 24;
   let wall = '#dedbd0', material: WallMaterial = 'tile', floors = 2;
   if (isResidentialDesign(design)) {
     form = design.roof; roofH = residentialRoofHeight(design, h);
     wall = design.wall; material = design.material; floors = design.floors;
+  } else if (design.id === 'neighbor-izakaya') {
+    form = 'hip'; roofH = Math.min(34, Math.round(h * 0.31));
+    wall = '#ceb993'; material = 'timber'; floors = 1;
   } else if (design.kind === 'shop') {
     const signY = h - 53, id = design.id, style = o.style;
     wall = style === 'bookstore' ? '#b78269' : style === 'candy' ? '#d7be99' : style === 'cafe' ? '#c6b498' : style === 'greengrocer' ? '#d7dcb7' : style === 'bakery' ? '#ecd2aa' : '#e5ebe0';
@@ -541,17 +615,12 @@ function shellFor(design: BuildingDesign, o: ObjectDef, w: number, h: number, ro
   return { roofline, eave, wall, roof: roofColor, material, floors };
 }
 
-/** Authored facades retain their doors, while connected roof and side planes supply real depth. */
-export function drawDesignedBuilding(c: C2D, o: ObjectDef, w: number, h: number, helpers: DesignedFacadeHelpers, entry?: Entrance): boolean {
+/** Paint the authored facade in elevation coordinates, before any world projection. */
+export function drawBuildingElevation(c: C2D, o: ObjectDef, w: number, h: number, helpers: DesignedFacadeHelpers, entry?: Entrance): boolean {
   const design = buildingDesign(o);
   if (!design) return false;
   const center = entry ? entry.x + entry.width / 2 : (Math.floor(o.w / 2) + 0.5) * TILE;
   const width = entry?.width ?? (o.kind === 'school' || o.kind === 'station' || o.kind === 'university' || o.kind === 'gym' ? TILE * 2 : TILE);
-  const perspective = buildingPerspective(w, h, center, width);
-  const groundContext = c;
-  drawObliqueShell(c, perspective, shellFor(design, o, perspective.frontage, perspective.height, helpers.topColor));
-  c = raisedFacadeContext(c, perspective.rise);
-  w = perspective.frontage; h = perspective.height;
   const plain = helpers;
   helpers = {
     ...plain,
@@ -570,14 +639,32 @@ export function drawDesignedBuilding(c: C2D, o: ObjectDef, w: number, h: number,
         R(ctx, '#eee5ce80', left - 2, bottom - 25, 1, 24);
         R(ctx, '#26394170', left - 2, bottom - 25, doorWidth + 4, 2);
       }
-      plain.door(groundContext, doorCenter, bottom + perspective.rise, doorWidth);
+      plain.door(ctx, doorCenter, bottom, doorWidth);
     },
   };
   if (isResidentialDesign(design)) residential(c, design, w, h, center, width, helpers);
+  else if (design.id === 'neighbor-izakaya') izakaya(c, w, h, center, width, helpers);
   else if (design.kind === 'shop') shop(c, o, design.id, w, h, center, width, helpers);
   else if (design.kind === 'school' || design.kind === 'university') campus(c, design.id, w, h, center, width, helpers);
   else if (design.kind === 'station') station(c, design.id === 'neighbor-station', w, h, center, width, helpers);
   else if (design.kind === 'office') office(c, w, h, center, width, helpers);
   else if (design.kind === 'gym') gym(c, design.id === 'neighbor-gym', w, h, center, width, helpers);
   return true;
+}
+
+/** Orthographic editor previews retain the earlier compact, oblique facade. */
+export function drawDesignedBuilding(c: C2D, o: ObjectDef, w: number, h: number, helpers: DesignedFacadeHelpers, entry?: Entrance): boolean {
+  const design = buildingDesign(o);
+  if (!design) return false;
+  const center = entry ? entry.x + entry.width / 2 : (Math.floor(o.w / 2) + 0.5) * TILE;
+  const width = entry?.width ?? (['school', 'station', 'university', 'gym'].includes(o.kind) ? TILE * 2 : TILE);
+  const perspective = buildingPerspective(w, h, center, width);
+  drawObliqueShell(c, perspective, buildingElevationProfile(design, o, perspective.frontage, perspective.height, helpers.topColor));
+  const groundContext = c, original = helpers;
+  return drawBuildingElevation(raisedFacadeContext(c, perspective.rise), o, perspective.frontage, perspective.height, {
+    ...helpers,
+    door(_context, doorCenter, bottom, doorWidth) {
+      original.door(groundContext, doorCenter, bottom + perspective.rise, doorWidth);
+    },
+  }, entry);
 }

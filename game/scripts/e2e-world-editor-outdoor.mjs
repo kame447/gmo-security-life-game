@@ -1,6 +1,7 @@
 /** Native UI regression. Every save and restart uses a disposable game copy. */
 import assert from 'node:assert/strict';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { pressWorldDirection } from './lib/world-input.mjs';
 import {spawn} from 'node:child_process';
 import {cp,mkdir,mkdtemp,readdir,readFile,realpath,rm,symlink} from 'node:fs/promises';
 import path from 'node:path';
@@ -90,8 +91,7 @@ async function save(s,areaIds){const expected=await doc(s.page),previewResponse=
  for(const id of areaIds)JSON.parse(await readFile(path.join(root,directory,`${id}.json`),'utf8'));return targets;
 }
 async function restart(s,expected){await close(s);await stop();await start();const fresh=await session({width:1280,height:800});await ready(fresh);assert.deepEqual(await doc(fresh.page),expected);return fresh;}
-async function press(s,key,delay){if(!s.touch)return s.page.keyboard.press(key,{delay});const direction={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[key],r=await s.page.locator(`[data-direction="${direction}"]`).boundingBox();
- await s.fingers('touchStart',[{x:r.x+r.width/2,y:r.y+r.height/2}]);await s.page.waitForTimeout(delay);await s.fingers('touchEnd',[]);}
+async function press(s,key,delay){await pressWorldDirection(s.page,key,delay,{touch:s.touch,editor:true,cdp:s.cdp});}
 async function walk(s,target){const route=await s.page.evaluate(async target=>{const game=window.__worldEditor.game,{findPath}=await import('/src/world/index.ts');return findPath(game.area,{x:Math.floor(game.player.x/16),y:Math.floor((game.player.y-4)/16)},target);},target);assert.ok(route,`No path to ${JSON.stringify(target)}`);
  for(const tile of route)for(const axis of ['x','y']){const value=tile[axis]*16+(axis==='x'?8:14);let reached=false;
   for(let n=0;n<45;n++){const p=await s.page.evaluate(()=>({...window.__worldEditor.game.player}));if(p.areaId!==target.areaId)return;const delta=value-p[axis];if(Math.abs(delta)<=2){reached=true;break;}
@@ -133,7 +133,7 @@ try{
  let s=await session({width:1280,height:800});await ready(s);await enterTown(s);
  const catalog=await s.page.evaluate(async()=>{const{OUTDOOR}=await import('/src/render/outdoor/catalog.ts');return{props:OUTDOOR.filter(e=>e.category==='prop').length,buildings:OUTDOOR.filter(e=>e.category==='building').length};});
  assert.equal(await s.page.locator('[data-outdoor-id]').count(),catalog.props);assert.equal(await s.page.locator('[data-outdoor-id="sign"]').count(),1);assert.equal(await s.page.locator('[data-outdoor-id="bike-rack"]').count(),1);
- await s.click('#buildings-tab');assert.equal(await s.page.locator('[data-outdoor-id]').count(),catalog.buildings);assert.equal(await s.page.locator('[data-outdoor-id="house-garden-veranda"]').count(),1);assert.equal(await s.page.locator('[data-outdoor-id="apartment-campus-court"]').count(),1);await s.click('#props-tab');pass('S2-1: every outdoor catalog entry renders a thumbnail, including individual house designs and bicycle racks');
+ await s.click('#buildings-tab');assert.equal(await s.page.locator('[data-outdoor-id]').count(),catalog.buildings);assert.equal(await s.page.locator('[data-outdoor-id="house-garden-veranda"]').count(),1);assert.equal(await s.page.locator('[data-outdoor-id="apartment-campus-court"]').count(),1);assert.equal(await s.page.locator('[data-outdoor-id="shop-izakaya"]').count(),1);await s.click('#props-tab');pass('S2-1: every outdoor catalog entry renders a thumbnail, including individual house designs, the izakaya and bicycle racks');
  await s.click('#overview');await frames(s.page);const full=await s.page.evaluate(()=>{const app=window.__worldEditor,c=document.querySelector('#scene'),w=document.querySelector('#workspace'),r=c.getBoundingClientRect(),box=w.getBoundingClientRect();return{overview:app.overview,width:c.width,height:c.height,inside:r.x>=box.x-1&&r.y>=box.y-1&&r.right<=box.right+1&&r.bottom<=box.bottom+1,chunks:app.renderer.stats.chunksDrawn};});
  assert.equal(full.overview,true);assert.ok(full.width>=2048&&full.height>=1280&&full.inside&&full.chunks>0);await s.page.screenshot({path:path.join(output,'desktop-town-overview.png')});await s.click('#zoom-in');await frames(s.page);pass('whole-town view keeps the game Renderer and maps its full canvas into the workspace');
  const beforeTree=await object(s.page,treeId);assert.deepEqual([beforeTree.x,beforeTree.y],[15,34]);await drag(s,treeId,17,34);assert.equal((await object(s.page,treeId)).id,treeId);

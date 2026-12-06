@@ -1,0 +1,40 @@
+[
+  {
+    "label": "main",
+    "query": "?review=1&townReview=main",
+    "expected": "town-main",
+    "projection": "isometric",
+    "before": {
+      "areaId": "town-main",
+      "x": 552,
+      "y": 830,
+      "facing": "down"
+    },
+    "after": {
+      "areaId": "town-main",
+      "x": 572.3646752981749,
+      "y": 850.3646752981749,
+      "facing": "down"
+    },
+    "errors": []
+  },
+  {
+    "label": "neighbor",
+    "query": "?review=1&townReview=neighbor",
+    "expected": "town-neighbor",
+    "projection": "isometric",
+    "before": {
+      "areaId": "town-neighbor",
+      "x": 888,
+      "y": 222,
+      "facing": "down"
+    },
+    "after": {
+      "areaId": "town-neighbor",
+      "x": 906.667619023327,
+      "y": 240.6676190233245,
+      "facing": "down"
+    },
+    "errors": []
+  }
+]

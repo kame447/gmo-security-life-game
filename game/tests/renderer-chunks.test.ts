@@ -21,7 +21,7 @@ function fixture() {
   const area = toRuntime({ id: 'chunk-cache-town', name: 'Cache town', kind: 'outdoor', width: 128, height: 96,
     ground: new Uint8Array(128 * 96).fill(T.GRASS), objects: [], interactions: [], portals: [] });
   const view: RenderView = { area, player: { x: 600, y: 700, facing: 'down' }, appearance: DEFAULT_APPEARANCE,
-    moving: false, walkTime: 0, dialog: null, hidePlayer: true, instant: true };
+    moving: false, walkTime: 0, dialog: null, hidePlayer: true, instant: true, projection: 'orthographic' };
   const canvas = new Canvas(), renderer = new Renderer(canvas as unknown as HTMLCanvasElement);
   return { canvas, renderer, view };
 }

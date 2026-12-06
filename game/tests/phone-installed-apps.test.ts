@@ -5,7 +5,7 @@ import { PhoneModel } from '../src/phone/model';
 import { GAME_MAIL_ADDRESS } from '../src/phone/account-auth';
 import { deliverJuniorHighAccountInvite,JH_ACCOUNT_ID } from '../src/story/experience/jh-account';
 import { HS_AOI_CONTACT, HS_AOI_THREAD } from '../src/data/hs-phone';
-import { PairPuzzle, OpponentPuzzle, FEED, STORY_FEED, RANDOM_OPPONENTS, parseInstalledApps } from '../src/phone/installed-apps';
+import { InstalledApps, PairPuzzle, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, FRIEND_PUZZLE_TUNING, FRIEND_ACCOUNTS, FEED, STORY_FEED, RANDOM_OPPONENTS, parseInstalledApps } from '../src/phone/installed-apps';
 
 /** いいね・フォロー・投稿は PicDays のアカウントを作ってから。設定で作成して投稿一覧へ戻る。 */
 const ACCOUNT = 'c'.repeat(64);
@@ -16,6 +16,22 @@ function createPicDaysAccount(phone: PhoneModel): void {
 }
 
 describe('installed phone apps', () => {
+  it('persists completion or skip of the tutorial without adding a match', () => {
+    const phone = new PhoneModel(PHONE_CONTENT,{initialOwned:true});
+    expect(phone.markMemoLinkTutorialSeen()).toBe(false);
+    phone.open();phone.launch('store');phone.installApp('class-puzzle');phone.launch('class-puzzle');
+    expect(phone.markMemoLinkTutorialSeen()).toBe(false);
+    expect(registerGameAccount(phone,'class-puzzle',ACCOUNT)).toBe(true);
+    expect(phone.installedAppState.memoLinkTutorialSeen).toBeUndefined();
+    expect(phone.markMemoLinkTutorialSeen()).toBe(true);
+    const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
+    expect(restored.installedAppState.memoLinkTutorialSeen).toBe(true);
+    expect(restored.installedAppState.puzzle.completed).toBe(0);
+    expect(restored.installedAppState.matches).toBeUndefined();
+    expect(parseInstalledApps({v:1,installed:['picdays'],memoLinkTutorialSeen:true})?.memoLinkTutorialSeen).toBeUndefined();
+    expect(parseInstalledApps({v:1,installed:['class-puzzle'],memoLinkTutorialSeen:'true'})?.memoLinkTutorialSeen).toBeUndefined();
+  });
+
   it('requires the store and installation before launch; keeps existing home apps', () => {
     const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
     expect(phone.content.apps.map(a => a.id)).toEqual(['messages','mail','web','life','store','data','settings']);
@@ -219,6 +235,126 @@ describe('NPC memory duel', () => {
     expect(match.flip(chosen!,'npc')).toBe(true);
     expect(match.flip(chosen!,'npc')).toBe(false);
   });
+  it('preserves old saves and stores records separately by board size', () => {
+    const apps=new InstalledApps();
+    apps.install('class-puzzle');
+    expect(apps.completePuzzle(7,'win')).toBe(true);
+    expect(apps.completePuzzle(10,'win',{size:12,points:17})).toBe(true);
+    expect(apps.completePuzzle(12,'win',{size:16,points:21})).toBe(true);
+    expect(apps.completePuzzle(12,'lose',{size:24,points:7})).toBe(true);
+    expect(apps.completePuzzle(6,'win',{size:24,points:100})).toBe(false);
+    expect(apps.completePuzzle(40,'win',{size:48,points:40})).toBe(true);
+    const restored=new InstalledApps(apps.save()).snapshot();
+    expect(restored.puzzle.bestMoves).toBe(7);
+    expect(restored.matches).toEqual({win:4,lose:1,draw:0});
+    expect(restored.memoLink).toEqual({streak:1,bestStreak:2,bestPoints:{12:17,16:21,24:7,48:40}});
+  });
+  it('scores gold, combos and a successful charge, consuming the charge only once', () => {
+    const match=new OpponentPuzzle(()=>0.37);
+    const gold=match.tiles.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+    expect(match.charge('npc')).toBe(false);
+    expect(match.charge('player')).toBe(true);
+    expect(match.charge('player')).toBe(false);
+    for(const i of gold)expect(match.flip(i,'player')).toBe(true);
+    expect(match.playerPoints).toBe(6);
+    expect(match.chargeActor).toBeUndefined();
+    expect(match.chargeAvailable('player')).toBe(false);
+    for(const i of match.tiles.map((v,i)=>v===1?i:-1).filter(i=>i>=0))match.flip(i,'player');
+    expect(match.playerPoints).toBe(9);
+    expect(match.combo('player')).toBe(2);
+    expect(match.playerScore).toBe(2);
+  });
+  it('awards the opponent points on a failed charge and blocks a charge during review', () => {
+    const match=new OpponentPuzzle(()=>0.37);
+    match.charge('player');
+    match.flip(0,'player');
+    match.flip(match.tiles.findIndex(v=>v!==match.tiles[0]),'player');
+    expect(match.npcPoints).toBe(2);
+    expect(match.playerPoints).toBe(0);
+    expect(match.canCharge('npc')).toBe(false);
+    match.hideMismatch();
+    expect(match.canCharge('npc')).toBe(true);
+  });
+  it('can misremember a previously seen match even when the matching card is known', () => {
+    let queue:number[]=[];
+    const match=new OpponentPuzzle(()=>queue.shift()??0.37,16,24,{recall:0.48,charge:0.2});
+    const first=0, other=match.tiles.findIndex(v=>v!==match.tiles[first]);
+    const mate=match.tiles.findIndex((v,i)=>i!==first&&v===match.tiles[first]);
+    match.flip(first,'player');match.flip(other,'player');match.hideMismatch();
+    match.flip(mate,'npc');
+    queue=[0.1,0.1];
+    expect(match.chooseNpcCard()).toBe(first);
+    const available=match.tiles.map((_,i)=>i).filter(i=>i!==mate);
+    queue=[0.99,(available.indexOf(other)+0.5)/available.length];
+    expect(match.chooseNpcCard()).toBe(other);
+    expect(match.flip(other,'npc')).toBe(true);
+    expect(match.hasMismatch).toBe(true);
+    expect(match.turn).toBe('player');
+  });
+  it('expert always uses a known matching card even at a high random roll', () => {
+    let queue:number[]=[];
+    const expert=RANDOM_PUZZLE_LEVELS.at(-1)!;
+    const match=new OpponentPuzzle(()=>queue.shift()??0.37,expert.memory,expert.size,expert);
+    const first=0, other=match.tiles.findIndex(v=>v!==match.tiles[first]);
+    const mate=match.tiles.findIndex((v,i)=>i!==first&&v===match.tiles[first]);
+    match.flip(first,'player');match.flip(other,'player');match.hideMismatch();
+    match.flip(mate,'npc');
+    queue=[0.999999,0.999999];
+    expect(match.chooseNpcCard()).toBe(first);
+  });
+  it('sets distinct memory, recall and board sizes for random difficulty and weaker friends', () => {
+    expect(RANDOM_PUZZLE_LEVELS.map(level=>level.size)).toEqual([24,30,36,48]);
+    for(let i=1;i<RANDOM_PUZZLE_LEVELS.length;i++){
+      const low=RANDOM_PUZZLE_LEVELS[i-1],high=RANDOM_PUZZLE_LEVELS[i];
+      expect(high.memory).toBeGreaterThan(low.memory);
+      expect(high.recall).toBeGreaterThan(low.recall);
+      expect(high.charge).toBeGreaterThan(low.charge);
+    }
+    expect(RANDOM_PUZZLE_LEVELS.at(-1)!.recall).toBe(1);
+    expect(RANDOM_PUZZLE_LEVELS.slice(0,-1).every(level=>level.recall<1)).toBe(true);
+    expect(FRIEND_PUZZLE_SIZE).toBe(24);
+    expect(FRIEND_PUZZLE_TUNING.recall).toBeLessThan(RANDOM_PUZZLE_LEVELS[0].recall);
+    expect(FRIEND_ACCOUNTS.every(friend=>friend.puzzleMemory<=4)).toBe(true);
+  });
+  it('all four random levels and both friend profiles finish seeded matches without invalid moves', () => {
+    const profiles=[...RANDOM_PUZZLE_LEVELS,...FRIEND_ACCOUNTS.map(friend=>({size:FRIEND_PUZZLE_SIZE,memory:friend.puzzleMemory,...FRIEND_PUZZLE_TUNING}))];
+    for(const profile of profiles)for(let seed=1;seed<=10;seed++){
+      let state=seed;const rng=()=>((state=(state*1664525+1013904223)>>>0)/2**32);
+      const match=new OpponentPuzzle(rng,profile.memory,profile.size,profile);
+      expect(match.tiles.length).toBe(profile.size);
+      expect(new Set(match.tiles).size).toBe(profile.size/2);
+      let flips=0;
+      while(!match.completed&&flips++<10000){
+        if(match.hasMismatch)match.hideMismatch();
+        if(match.shouldNpcCharge())expect(match.charge('npc')).toBe(true);
+        const side=match.turn,available=match.tiles.map((_,i)=>i).filter(i=>!match.owner(i)&&match.firstCard!==i);
+        const index=side==='npc'?match.chooseNpcCard()!:available[Math.floor(rng()*available.length)];
+        expect(match.flip(index,side)).toBe(true);
+      }
+      expect(match.completed).toBe(true);
+      expect(match.playerScore+match.npcScore).toBe(profile.size/2);
+    }
+  });
+  it('uses only known cards for an NPC charge and finishes all board sizes', () => {
+    for(const size of [12,16,24] as const){
+      let state=7;const rng=()=>((state=(state*1664525+1013904223)>>>0)/2**32);
+      const match=new OpponentPuzzle(rng,8,size);
+      expect(match.tiles.length).toBe(size);
+      expect(match.shouldNpcCharge()).toBe(false);
+      let flips=0;
+      while(!match.completed&&flips++<2000){
+        if(match.hasMismatch)match.hideMismatch();
+        const side=match.turn;
+        if(match.shouldNpcCharge())expect(match.charge('npc')).toBe(true);
+        const available=match.tiles.map((_,i)=>i).filter(i=>!match.owner(i)&&match.firstCard!==i);
+        const i=side==='npc'?match.chooseNpcCard()!:available[Math.floor(rng()*available.length)];
+        expect(match.flip(i,side)).toBe(true);
+      }
+      expect(match.completed).toBe(true);
+      expect(match.playerScore+match.npcScore).toBe(size/2);
+      expect(match.playerPoints+match.npcPoints).toBeGreaterThanOrEqual(size+1);
+    }
+  });
   it('plays many seeded matches to a result, with six pairs distributed exactly once', () => {
     for(let seed=1;seed<=20;seed++){
       let state=seed;const rng=()=>((state=(state*1664525+1013904223)>>>0)/2**32);
@@ -231,7 +367,7 @@ describe('NPC memory duel', () => {
       }
       expect(match.completed).toBe(true);
       expect(match.playerScore+match.npcScore).toBe(6);
-      expect(match.outcome).toBe(match.playerScore===match.npcScore?'draw':match.playerScore>match.npcScore?'win':'lose');
+      expect(match.outcome).toBe(match.playerPoints===match.npcPoints?'draw':match.playerPoints>match.npcPoints?'win':'lose');
     }
   });
 });

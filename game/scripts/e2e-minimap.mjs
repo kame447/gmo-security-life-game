@@ -1,4 +1,5 @@
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { startWorldDirection } from './lib/world-input.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -66,9 +67,9 @@ try {
         const before = await mini.locator('canvas').evaluate(canvas => canvas.toDataURL());
         const y = await page.evaluate(() => window.__slg.game.player.y);
         await page.locator('#view').focus();
-        await page.keyboard.down('ArrowDown');
+        const release = await startWorldDirection(page, 'down');
         try { await page.waitForFunction(start => window.__slg.game.player.y > start + 5, y, { timeout: 8000 }); }
-        finally { await page.keyboard.up('ArrowDown'); }
+        finally { await release(); }
         await page.waitForFunction(previous => document.querySelector('#minimap-button canvas').toDataURL() !== previous, before);
         await page.locator('#btn-reset').click();
       });
@@ -119,9 +120,9 @@ try {
       await check(`${name}: real portal changes the map and returns outside`, async () => {
         const town = await mini.locator('canvas').evaluate(canvas => canvas.toDataURL());
         await page.locator('#view').focus();
-        await page.keyboard.down('ArrowUp');
+        const releaseEntry = await startWorldDirection(page, 'up');
         try { await page.waitForFunction(() => window.__slg.game.player.areaId === 'home-family-interior', null, { timeout: 10000 }); }
-        finally { await page.keyboard.up('ArrowUp'); }
+        finally { await releaseEntry(); }
         await page.waitForFunction(() => document.querySelector('#minimap-button')?.dataset.areaId === 'home-family-interior');
         assert.notEqual(await mini.locator('canvas').evaluate(canvas => canvas.toDataURL()), town);
         if (touch) await mini.tap(); else await mini.click();
@@ -131,9 +132,9 @@ try {
         assert.equal(await page.locator('#full-map-canvas').getAttribute('data-label-count'), '0');
         assert.ok(!(await page.locator('#full-map-canvas').getAttribute('aria-label')).includes('中学校'));
         await page.locator('#full-map-close').click();
-        await page.keyboard.down('ArrowDown');
+        const releaseExit = await startWorldDirection(page, 'down');
         try { await page.waitForFunction(() => window.__slg.game.player.areaId === 'town-main', null, { timeout: 10000 }); }
-        finally { await page.keyboard.up('ArrowDown'); }
+        finally { await releaseExit(); }
         await page.waitForFunction(() => document.querySelector('#minimap-button')?.dataset.areaId === 'town-main');
       });
 

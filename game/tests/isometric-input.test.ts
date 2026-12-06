@@ -1,0 +1,221 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { DIR, type Facing } from '../src/core/coords';
+import { projectWorld, screenVectorToWorld } from '../src/core/projection';
+import type { AreaDef, InteractionDef, MapEvent } from '../src/core/types';
+import { Controls } from '../src/input/controls';
+import { sampleStick } from '../src/input/touch-stick';
+import { canStand, HITBOX, MapExplorer, positionAt, RUN_SPEED, WALK_SPEED, type InputState } from '../src/map/explorer';
+import { playerMapAngle } from '../src/minimap/model';
+import { Game } from '../src/session/game';
+import { advanceCrossingClock, clearCrossingClock } from '../src/town-train/crossing-clock';
+import { crossingContains, crossingState, getCrossings } from '../src/town-train/crossings';
+import { buildWorld, type World } from '../src/world';
+import { toRuntime } from '../src/world/runtime';
+import { T } from '../src/world/tiles';
+
+afterEach(clearCrossingClock);
+
+function fixture(interactions: InteractionDef[] = []): World {
+  const def: AreaDef = { id: 'input-yard', name: '入力テスト', kind: 'outdoor', width: 32, height: 32,
+    ground: new Uint8Array(32 * 32).fill(T.SIDEWALK), objects: [], portals: [], interactions };
+  const inside = { ...def, id: 'input-room', kind: 'indoor' as const, interactions: [] };
+  return { areas: new Map([[def.id, toRuntime(def)], [inside.id, toRuntime(inside)]]), facilities: new Map(),
+    start: { areaId: def.id, x: 10, y: 10, facing: 'down' }, variant: { id: 'childhood', stage: 'childhood' } };
+}
+
+const keyFor: Record<Facing, string> = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+function screenInput(direction: Facing): InputState {
+  const controls = new Controls(); controls.press(keyFor[direction], direction);
+  return controls.state('isometric');
+}
+
+describe('isometric input boundary', () => {
+  it.each(['up', 'down', 'left', 'right'] as const)('moves a single %s arrow in that exact screen direction at unchanged ground speed', direction => {
+    for (const run of [false, true]) {
+      const world = fixture(), explorer = new MapExplorer(world, positionAt(world.start), () => {});
+      const before = { ...explorer.player }, input = { ...screenInput(direction), run };
+      explorer.update(.25, input);
+      const dx = explorer.player.x - before.x, dy = explorer.player.y - before.y;
+      const projected = projectWorld(dx, dy), expected = DIR[direction];
+      expect(Math.hypot(dx, dy)).toBeCloseTo((run ? RUN_SPEED : WALK_SPEED) * .25, 8);
+      if (expected.dx) { expect(projected.y).toBeCloseTo(0, 8); expect(Math.sign(projected.x)).toBe(expected.dx); }
+      else { expect(projected.x).toBeCloseTo(0, 8); expect(Math.sign(projected.y)).toBe(expected.dy); }
+      expect(canStand(explorer.area, explorer.player.x, explorer.player.y)).toBe(true);
+    }
+  });
+
+  it.each([
+    ['up', 'up', 'right'], ['right', 'right', 'down'], ['down', 'down', 'left'], ['left', 'left', 'up'],
+  ] as const)('uses two arrows for the exact world %s road axis', (worldDirection, first, second) => {
+    const controls = new Controls(); controls.press(keyFor[first], first); controls.press(keyFor[second], second);
+    const state = controls.state('isometric');
+    expect(state.dir).toBe(worldDirection);
+    expect(state.vector!.x).toBeCloseTo(DIR[worldDirection].dx, 12);
+    expect(state.vector!.y).toBeCloseTo(DIR[worldDirection].dy, 12);
+    const world = fixture(), explorer = new MapExplorer(world, positionAt(world.start), () => {}), before = { ...explorer.player };
+    explorer.update(.1, state);
+    expect(explorer.player.x - before.x).toBeCloseTo(DIR[worldDirection].dx * WALK_SPEED * .1);
+    expect(explorer.player.y - before.y).toBeCloseTo(DIR[worldDirection].dy * WALK_SPEED * .1);
+    controls.release(keyFor[second]);
+    expect(controls.state('isometric')).toEqual(screenInput(first));
+  });
+
+  it('cancels opposing keys, ignores duplicate W/Up votes and clears released input', () => {
+    const controls = new Controls(); controls.press('ArrowUp', 'up'); controls.press('KeyW', 'up'); controls.press('ArrowRight', 'right');
+    expect(controls.state('isometric').vector).toEqual({ x: 0, y: -1 });
+    controls.release('ArrowRight'); controls.press('ArrowDown', 'down');
+    expect(controls.state('isometric')).toEqual({ dir: null, run: false });
+    controls.pressRun('ShiftLeft'); controls.clear();
+    expect(controls.state('isometric')).toEqual({ dir: null, run: false });
+  });
+
+  it('uses the exact stick angle without diagonal gain, and returns to held keys when the pointer is released', () => {
+    const controls = new Controls(); controls.press('ArrowUp', 'up');
+    for (const [x, y] of [[1, .2], [1, .5], [-.4, -.9], [.1, 1]]) {
+      const sample = sampleStick(x, y);
+      controls.pressVector('pointer-1', sample.direction!, sample.x, sample.y);
+      const vector = controls.state('isometric').vector!, screen = projectWorld(vector.x, vector.y);
+      expect(Math.hypot(vector.x, vector.y)).toBeCloseTo(1, 12);
+      expect(screen.x * y - screen.y * x).toBeCloseTo(0, 12);
+      expect(screen.x * x + screen.y * y).toBeGreaterThan(0);
+    }
+    controls.release('pointer-1');
+    expect(controls.state('isometric')).toEqual(screenInput('up'));
+    controls.pressVector('pointer-2', 'down', Infinity, 0);
+    expect(controls.state('isometric')).toEqual(screenInput('up'));
+  });
+
+  it('allows two editor touch buttons to follow a road and preserves legacy indoor/cardinal callers', () => {
+    const controls = new Controls(); controls.press('touch-1', 'up'); controls.press('touch-2', 'left');
+    expect(controls.state('isometric')).toEqual({ dir: 'left', run: false, vector: { x: -1, y: 0 } });
+    expect(controls.state()).toEqual({ dir: 'left', run: false });
+    expect(controls.state('orthographic')).toEqual({ dir: 'left', run: false });
+  });
+});
+
+describe('vector movement keeps existing collision and interaction rules', () => {
+  it('normalizes incoming vectors and ignores invalid vectors', () => {
+    const world = fixture(), explorer = new MapExplorer(world, positionAt(world.start), () => {}), before = { ...explorer.player };
+    explorer.update(.25, { dir: 'right', run: false, vector: { x: 100, y: 100 } });
+    expect(Math.hypot(explorer.player.x - before.x, explorer.player.y - before.y)).toBeCloseTo(WALK_SPEED * .25, 8);
+    const stopped = { ...explorer.player };
+    for (const vector of [{ x: NaN, y: 1 }, { x: 0, y: Infinity }, { x: 0, y: 0 }]) {
+      explorer.update(10, { dir: 'right', run: true, vector });
+      expect(explorer.player).toEqual(stopped); expect(explorer.moving).toBe(false); expect(explorer.running).toBe(false);
+    }
+  });
+
+  it('slides along the real wall while every attempted diagonal substep stays within one pixel', () => {
+    const world = fixture(), area = world.areas.get(world.start.areaId)!;
+    for (let y = 0; y < area.height; y++) area.solid[y * area.width + 12] = 1;
+    const explorer = new MapExplorer(world, { areaId: world.start.areaId, x: 12 * 16 - HITBOX.halfW, y: 200, facing: 'right' }, () => {});
+    const attempts: number[] = [];
+    explorer.dynamicBlocked = (from, to) => { attempts.push(Math.hypot(to.x - from.x, to.y - from.y)); return false; };
+    const before = { ...explorer.player };
+    for (let i = 0; i < 50; i++) {
+      explorer.update(1 / WALK_SPEED, { dir: 'right', run: false, vector: { x: 1, y: -1 } });
+      expect(explorer.player.x).toBe(before.x); expect(canStand(area, explorer.player.x, explorer.player.y)).toBe(true);
+    }
+    expect(explorer.player.y).toBeCloseTo(before.y - 50 / Math.sqrt(2), 8);
+    expect(Math.max(...attempts)).toBeLessThanOrEqual(1 + 1e-9);
+  });
+
+  it('cannot cut a closed corner or slip through a dynamic actor', () => {
+    const world = fixture(), area = world.areas.get(world.start.areaId)!;
+    for (let y = 0; y < area.height; y++) area.solid[y * area.width + 12] = 1;
+    for (let x = 0; x < area.width; x++) area.solid[11 * area.width + x] = 1;
+    const explorer = new MapExplorer(world, { areaId: world.start.areaId, x: 12 * 16 - HITBOX.halfW, y: 12 * 16 + HITBOX.h, facing: 'up' }, () => {});
+    const corner = { ...explorer.player };
+    explorer.update(1, { dir: 'up', run: true, vector: { x: 1, y: -1 } });
+    expect(explorer.player).toEqual(corner);
+    explorer.player = positionAt({ ...world.start, x: 7, y: 16 });
+    const boundary = explorer.player.x + 8;
+    explorer.dynamicBlocked = (_from, to) => to.x > boundary;
+    for (let i = 0; i < 120; i++) {
+      explorer.update(1 / 120, { dir: 'right', run: true, vector: { x: 1, y: 1 } });
+      expect(explorer.player.x).toBeLessThanOrEqual(boundary);
+      expect(canStand(area, explorer.player.x, explorer.player.y)).toBe(true);
+    }
+  });
+
+  it.each([true, false])('applies diagonal portal entry and the existing guard exactly once (allowed=%s)', allowed => {
+    const world = fixture(), original = world.areas.get(world.start.areaId)!.def;
+    world.start = { ...world.start, x: 9, y: 10 };
+    world.areas.set(original.id, toRuntime({ ...original, portals: [{ id: 'entry', from: { x: 10, y: 9 },
+      to: { areaId: 'input-room', x: 2, y: 2, facing: 'down' } }] }));
+    const events: MapEvent[] = [], explorer = new MapExplorer(world, positionAt(world.start), event => events.push(event));
+    explorer.portalGuard = () => allowed;
+    explorer.update(10, screenInput('right'));
+    if (allowed) {
+      expect(explorer.player).toEqual(positionAt({ areaId: 'input-room', x: 2, y: 2, facing: 'down' }));
+      expect(events.map(event => event.type)).toEqual(['portal', 'area-enter']);
+      expect(explorer.facingVector).toEqual({ x: 0, y: 1 });
+    } else {
+      expect(explorer.player.areaId).toBe(original.id);
+      const before = { ...explorer.player }; explorer.update(10, screenInput('right'));
+      expect(explorer.player).toEqual(before);
+      expect(events.map(event => event.type)).toEqual(['portal-blocked']);
+      expect(canStand(explorer.area, explorer.player.x, explorer.player.y)).toBe(true);
+    }
+  });
+
+  it('can address either forward-adjacent NPC from a diagonal without addressing an actor behind', () => {
+    const npc = (id: string, x: number, y: number): InteractionDef => ({ id, x, y, kind: 'npc', solid: true,
+      name: id, eventKey: `input.${id}`, lines: ['こんにちは'] });
+    const world = fixture([npc('west', 9, 10), npc('east', 11, 10)]), game = new Game(world);
+    game.update(.001, screenInput('up'));
+    expect(game.facingInteraction()?.id).toBe('west');
+    game.action(); expect(game.dialog?.speaker).toBe('west');
+  });
+
+  it('keeps a north-up map heading consistent with screen movement, pause, legacy movement and warp', () => {
+    const world = fixture(), game = new Game(world);
+    game.update(.05, screenInput('up'));
+    const heading = game.facingVector;
+    expect(playerMapAngle(game.player.facing, heading)).toBeCloseTo(-Math.PI / 4);
+    game.update(.05, { dir: null, run: false });
+    expect(game.facingVector).toEqual(heading);
+    game.update(.01, { dir: 'right', run: false });
+    expect(game.facingVector).toEqual({ x: 1, y: 0 });
+    expect(playerMapAngle(game.player.facing, game.facingVector)).toBeCloseTo(Math.PI / 2);
+    expect(game.warp({ areaId: 'input-room', x: 2, y: 2, facing: 'up' })).toBe(true);
+    expect(game.facingVector).toEqual({ x: 0, y: -1 });
+    expect(playerMapAngle('left', { x: NaN, y: 1 })).toBeCloseTo(-Math.PI / 2);
+  });
+});
+
+describe('isometric controls at the real railway crossings', () => {
+  const world = buildWorld();
+  for (const areaId of ['town-main', 'town-neighbor']) {
+    const area = world.areas.get(areaId)!;
+    it.each(getCrossings(area))('$id rejects diagonal entry while the gate is closed', crossing => {
+      const time = Array.from({ length: 600 }, (_, index) => index / 10)
+        .find(value => crossingState(area, crossing, value).phase === 'closed')!;
+      expect(time).toBeDefined(); clearCrossingClock(); advanceCrossingClock(time);
+      for (const north of [true, false]) {
+        const explorer = new MapExplorer(world, { areaId, x: (crossing.left + crossing.right) / 2,
+          y: north ? crossing.northWaitY : crossing.southWaitY, facing: north ? 'down' : 'up' }, () => {});
+        for (let i = 0; i < 30; i++) {
+          explorer.update(1 / 120, screenInput(north ? 'down' : 'up'));
+          expect(crossingContains(crossing, explorer.player.x, explorer.player.y)).toBe(false);
+          expect(canStand(area, explorer.player.x, explorer.player.y)).toBe(true);
+        }
+      }
+    });
+  }
+
+  it('uses the requested vector exit during automatic retreat without moving sideways into the railway', () => {
+    const area = world.areas.get('town-main')!, crossing = getCrossings(area)[0];
+    const time = Array.from({ length: 6000 }, (_, index) => index / 100)
+      .find(value => crossingState(area, crossing, value).phase === 'closing')! + .01;
+    clearCrossingClock(); advanceCrossingClock(time - .01);
+    const explorer = new MapExplorer(world, { areaId: area.def.id, x: (crossing.left + crossing.right) / 2,
+      y: crossing.bottom - 4, facing: 'left' }, () => {}), before = { ...explorer.player };
+    const vector = screenVectorToWorld(0, 1), input = { dir: 'left' as const, run: false, vector };
+    advanceCrossingClock(time, input); explorer.update(1 / 120, input);
+    expect(explorer.player.x).toBe(before.x); expect(explorer.player.y).toBeGreaterThan(before.y);
+    expect(explorer.player.y - before.y).toBeCloseTo(.01 * WALK_SPEED, 8);
+    expect(explorer.facingVector).toEqual({ x: 0, y: 1 });
+    expect(canStand(area, explorer.player.x, explorer.player.y)).toBe(true);
+  });
+});

@@ -1,0 +1,86 @@
+{
+  "source": "Real game, keyboard and native touch; no substituted artwork",
+  "checks": [
+    {
+      "device": "pc",
+      "areaId": "town-main",
+      "facilityId": "shop-bookstore",
+      "rearCrossing": true,
+      "wallBlocked": true,
+      "hiddenPixels": 0,
+      "frontPixels": 972,
+      "entered": true
+    },
+    {
+      "device": "pc",
+      "areaId": "town-main",
+      "facilityId": "shop-konbini",
+      "rearCrossing": true,
+      "wallBlocked": true,
+      "hiddenPixels": 0,
+      "frontPixels": 1000,
+      "entered": false
+    },
+    {
+      "device": "pc",
+      "areaId": "town-neighbor",
+      "facilityId": "neighbor-shop-bookstore",
+      "rearCrossing": true,
+      "wallBlocked": true,
+      "hiddenPixels": 0,
+      "frontPixels": 1100,
+      "entered": true
+    },
+    {
+      "device": "pc",
+      "areaId": "town-neighbor",
+      "facilityId": "university",
+      "rearCrossing": true,
+      "wallBlocked": true,
+      "hiddenPixels": 0,
+      "frontPixels": 1000,
+      "entered": false
+    },
+    {
+      "device": "mobile",
+      "areaId": "town-main",
+      "facilityId": "shop-bookstore",
+      "rearCrossing": true,
+      "wallBlocked": true,
+      "hiddenPixels": 0,
+      "frontPixels": 972,
+      "entered": true
+    },
+    {
+      "device": "mobile",
+      "areaId": "town-main",
+      "facilityId": "shop-konbini",
+      "rearCrossing": true,
+      "wallBlocked": true,
+      "hiddenPixels": 0,
+      "frontPixels": 1000,
+      "entered": false
+    },
+    {
+      "device": "mobile",
+      "areaId": "town-neighbor",
+      "facilityId": "neighbor-shop-bookstore",
+      "rearCrossing": true,
+      "wallBlocked": true,
+      "hiddenPixels": 0,
+      "frontPixels": 948,
+      "entered": true
+    },
+    {
+      "device": "mobile",
+      "areaId": "town-neighbor",
+      "facilityId": "university",
+      "rearCrossing": true,
+      "wallBlocked": true,
+      "hiddenPixels": 0,
+      "frontPixels": 1000,
+      "entered": false
+    }
+  ],
+  "errors": []
+}

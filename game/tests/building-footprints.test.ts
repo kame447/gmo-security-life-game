@@ -43,10 +43,10 @@ function editorFixture(): EditorDocument {
 }
 
 describe('building ground footprints', () => {
-  it('covers all 66 authored buildings in both towns', () => {
-    expect(buildings).toHaveLength(66);
+  it('covers all 67 authored buildings in both towns', () => {
+    expect(buildings).toHaveLength(67);
     expect(buildings.filter(row => row.area.def.id === 'town-main')).toHaveLength(41);
-    expect(buildings.filter(row => row.area.def.id === 'town-neighbor')).toHaveLength(25);
+    expect(buildings.filter(row => row.area.def.id === 'town-neighbor')).toHaveLength(26);
   });
 
   it.each(buildings)('$id keeps its rear walkable and its base solid, with only active doors carved out', ({ area: source, building }) => {

@@ -11,7 +11,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('outdoor catalog (DOM independent)', () => {
   it('has unique immutable IDs and exact kind/style pairs with provisional Japanese names', () => {
     expect(typeof document).toBe('undefined');
-    expect(OUTDOOR).toHaveLength(38 + RESIDENTIAL_DESIGNS.length + 2);
+    expect(OUTDOOR).toHaveLength(39 + RESIDENTIAL_DESIGNS.length + 2);
     expect(outdoorById('sign')).toMatchObject({ kind: 'sign', w: 1, h: 1, solid: true });
     expect(new Set(OUTDOOR.map(entry => entry.id)).size).toBe(OUTDOOR.length);
     expect(new Set(OUTDOOR.map(entry => JSON.stringify([entry.kind, entry.style]))).size).toBe(OUTDOOR.length);
@@ -55,6 +55,8 @@ describe('outdoor catalog (DOM independent)', () => {
     for (let index = 0; index < 5; index++) expect(outdoorById(`house-${index}`)).toMatchObject({ kind: 'house', style: String(index), w: 5, h: 4 });
     for (let index = 0; index < 4; index++) expect(outdoorById(`apartment-${index}`)).toMatchObject({ kind: 'apartment', style: String(index), w: 7, h: 6 });
     for (const style of ['greengrocer', 'bookstore', 'candy', 'konbini', 'bakery', 'cafe', 'pharmacy']) expect(outdoorById(`shop-${style}`)).toMatchObject({ kind: 'shop', style, w: 6, h: 6 });
+    expect(outdoorById('shop-izakaya')).toMatchObject({ kind: 'shop', style: 'izakaya', w: 6, h: 5 });
+    expect(outdoorForObject(world.areas.get('town-neighbor')!.objects.find(object => object.facilityId === 'neighbor-izakaya')!)).toBe(outdoorById('shop-izakaya'));
     expect(outdoorForObject({ kind: 'sign' })).toBe(outdoorById('sign'));
     expect(outdoorById('house-0')).toMatchObject({ w: 5, h: 4, category: 'building' });
     expect(outdoorById('apartment-0')).toMatchObject({ w: 7, h: 6, category: 'building' });

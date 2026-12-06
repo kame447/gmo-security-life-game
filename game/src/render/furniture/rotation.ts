@@ -46,6 +46,12 @@ const FLOOR_RULE: RotationRule = Object.freeze({
   reason: '',
 });
 
+const ORIENTED_WALL_RULE: RotationRule = Object.freeze({
+  placement: 'wall',
+  directions: FOUR_DIRECTIONS,
+  reason: '',
+});
+
 /** Kind-keyed rotation contract shared with legacy rooms and upcoming store fixtures. */
 export const LEGACY_ROTATION_RULES: ReadonlyMap<string, RotationRule> = new Map<string, RotationRule>([
   ['tdesk', FLOOR_RULE],
@@ -87,13 +93,13 @@ export const LEGACY_ROTATION_RULES: ReadonlyMap<string, RotationRule> = new Map<
   ['copier', FLOOR_RULE],
   ['rug', RUG_RULE],
   ['rug-large', RUG_RULE],
-  ['blackboard', WALL_RULE],
+  ['blackboard', ORIENTED_WALL_RULE],
   ['window', WALL_RULE],
   ['window-wall', WALL_RULE],
   ['school-label', WALL_RULE],
-  ['school-door', WALL_RULE],
+  ['school-door', ORIENTED_WALL_RULE],
   ['school-bulletin', WALL_RULE],
-  ['school-toilet', WALL_RULE],
+  ['school-toilet', FLOOR_RULE],
   ['school-court-line', WALL_RULE],
   ['whiteboard', WALL_RULE],
   ['screen', WALL_RULE],

@@ -7,6 +7,7 @@ import { buildingPerspective } from '../src/render/buildings/oblique';
 import { buildingRepresentativeColor } from '../src/render/building-colors';
 import { outdoorById, outdoorForObject } from '../src/render/outdoor/catalog';
 import { facadeDoor, objectSprite } from '../src/render/sprites';
+import { glyphDots, hasGlyphs } from '../src/render/sign-font';
 import { buildWorld } from '../src/world';
 
 type Paint = { color: string; x: number; y: number; w: number; h: number };
@@ -129,7 +130,24 @@ describe('authored building elevations', () => {
         count++;
       }
     }
-    expect(count).toBeGreaterThanOrEqual(66);
+    expect(count).toBeGreaterThanOrEqual(67);
+  });
+
+  it('gives the izakaya its own timber facade and readable pixel sign instead of a cafe repaint', () => {
+    const town = buildWorld().areas.get('town-neighbor')!;
+    const building = town.objects.find(o => o.facilityId === 'neighbor-izakaya')!;
+    expect(building).toMatchObject({ kind: 'shop', style: 'izakaya', w: 10, h: 7 });
+    expect(buildingDesign(building)?.id).toBe('neighbor-izakaya');
+    expect(buildingRepresentativeColor(building)).toBe('#596468');
+    const izakaya = objectSprite(building, facadeDoor(town, building));
+    const cafe = objectSprite({ ...building, style: 'cafe', facilityId: 'neighbor-shop-cafe' }, facadeDoor(town, building));
+    expect(paintOf(izakaya.canvas)).not.toEqual(paintOf(cafe.canvas));
+    expect(paintOf(izakaya.canvas).some(p => p.color === '#bd5b45')).toBe(true);
+    expect(paintOf(izakaya.canvas).some(p => p.color === '#493327')).toBe(true);
+    expect(hasGlyphs('居酒屋')).toBe(true);
+    const glyphs = [...'居酒屋'].map(ch => glyphDots(ch)!);
+    expect(new Set(glyphs.map(glyph => JSON.stringify(glyph.body))).size).toBe(3);
+    expect(glyphs.every(glyph => glyph.body.every(([x, y]) => x >= 0 && x < 10 && y >= 0 && y < 10))).toBe(true);
   });
 
   it('fills the rear of the main convenience-store footprint with an actual roof plane', () => {

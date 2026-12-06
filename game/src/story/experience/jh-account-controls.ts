@@ -55,7 +55,7 @@ export function renderPermissionSettings(container: HTMLElement, choose: (id: Pu
   puzzle.append(puzzleStatus, tiles);
   preview.addEventListener('click', () => { puzzle.hidden = !puzzle.hidden; preview.textContent = puzzle.hidden ? '基本パズルを試す' : 'パズルを閉じる'; });
   submit.addEventListener('click', () => { if (selected && !committed) { committed = true; choose(selected); } });
-  root.append(text('h3', app ? '追加機能の権限' : 'クラスパズル / 初回設定'),
+  root.append(text('h3', app ? '追加機能の権限' : 'メモリンク / 初回設定'),
     text('p', app ? '追加機能が使う情報を確認できます。' : '参加コードは受け取り済み。基本パズルと追加機能を選べます。'),
     features, options, status, preview, puzzle, submit);
   container.replaceChildren(root); return true;

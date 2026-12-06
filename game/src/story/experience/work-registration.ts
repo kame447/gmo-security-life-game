@@ -3,7 +3,7 @@ import { WORK_PARTNER_INVITATION } from '../../data/work-partner';
 import type { StoryEventDef } from '../score';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
 import { WORK_BANK_FRAUD, WORK_ENCOUNTER_SENIOR, WORK_FIRST_DAY, WORK_JOB_FATHER, WORK_JOB_OFFER, WORK_MISTAKE, WORK_USB,
-  WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_PICKUP, WORK_USB_SUPPORT, WORK_WELCOME, WORK_WELCOME_ACTOR } from './work-followups';
+  WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_PICKUP, WORK_USB_SUPPORT, WORK_WELCOME, WORK_WELCOME_ACTOR, WORK_WELCOME_GUESTS, WORK_WELCOME_GUIDE } from './work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING } from './work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS } from './work-partner';
 
@@ -119,11 +119,13 @@ export const WORK_REGISTRATION = {
     subject: '配属初日のご案内', body: '配属初日は隣町のオフィスへお越しください。入ったら奥の先輩に声をかけてください。',
     at: at(WORK_FIRST_DAY.id) }, {
       id: 'work-welcome-invitation', from: '同期', fromAddress: 'colleague@company.example',
-      subject: '歓迎会のお知らせ', body: '今日は新人の歓迎会です。仕事が終わったらオフィスで声をかけてね。みんなで駅前の居酒屋に移動しよう。',
+      subject: '歓迎会のお知らせ', body: '今日は新人の歓迎会です。仕事が終わったらオフィスで声をかけてね。みんなで隣町の駅の南にある居酒屋に行こう。',
       at: at(WORK_WELCOME.event.id),
     }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
   placements: [
-    { at: at(WORK_WELCOME.event.id), areaId: office.areaIds[0], interaction: WORK_WELCOME_ACTOR },
+    { at: at(WORK_WELCOME.event.id), areaId: office.areaIds[0], interaction: WORK_WELCOME_GUIDE },
+    { at: at(WORK_WELCOME.event.id), areaId: 'neighbor-izakaya-interior', interaction: WORK_WELCOME_ACTOR },
+    ...WORK_WELCOME_GUESTS.map(interaction => ({ at: at(WORK_WELCOME.event.id), areaId: 'neighbor-izakaya-interior', interaction })),
     { at: partner, areaId: cafe.areaIds[0], interaction: WORK_PARTNER_ACTOR },
     { at: invoice, areaId: office.areaIds[0], interaction: WORK_INVOICE_ACTOR },
     { at: job, areaId: cafe.areaIds[0], interaction: WORK_ENCOUNTER_SENIOR },

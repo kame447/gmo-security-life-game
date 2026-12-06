@@ -43,3 +43,5 @@
 [新規開始のプロフィールと性格による能力差](0019-life-personality.md)
 
 [駅を中心とする両町の再配置と建物ごとの外観](0021-realistic-town-replanning.md)
+
+[校舎を側面入室と共通の配置契約で組み立てる](school-campus-side-entry.md)

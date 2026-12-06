@@ -120,6 +120,7 @@ const facilityDesigns: Readonly<Record<string, BuildingDesign>> = {
   'neighbor-shop-cafe': { id: 'neighbor-cafe', name: '大学通りのカフェ', kind: 'shop', roofColor: '#7c6d58' },
   'neighbor-shop-bookstore': { id: 'neighbor-bookstore', name: '大学通りの本屋', kind: 'shop', roofColor: '#796862' },
   'neighbor-shop-konbini': { id: 'neighbor-konbini', name: '駅前のコンビニ', kind: 'shop', roofColor: '#a1b3b8' },
+  'neighbor-izakaya': { id: 'neighbor-izakaya', name: '駅南の居酒屋', kind: 'shop', roofColor: '#596468' },
   school: { id: 'main-school', name: '中学校', kind: 'school', roofColor: '#9baead' },
   'high-school': { id: 'neighbor-school', name: '隣町高校', kind: 'school', roofColor: '#819aa6' },
   university: { id: 'neighbor-university', name: '隣町大学', kind: 'university', roofColor: '#976b59' },
