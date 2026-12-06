@@ -2,7 +2,11 @@ import { expect, test } from 'vitest';
 import { DIR } from '../src/core/coords';
 import type { SpawnPoint } from '../src/core/types';
 import { canStand, MapExplorer, positionAt } from '../src/map/explorer';
-import { buildWorld, stationGateLinks, type AreaRuntime } from '../src/world';
+import { STORY_PLACES } from '../src/story/config';
+import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
+import { jhAdmissionsRegistration } from '../src/story/experience/jh-registration';
+import { installExperiencePlacements } from '../src/story/experience/registry';
+import { buildWorld, findPath, stationGateLinks, type AreaRuntime } from '../src/world';
 import { inside, neighbors, type Point } from '../src/world/runtime';
 import { HIGH_SCHOOL_PREVIEW_ENTRY } from '../src/world/school-campus';
 import { isSolidGround, T } from '../src/world/tiles';
@@ -158,4 +162,46 @@ test('every indoor area has valid footprints and usable routes from its arrivals
   }
 
   expect(errors).toEqual([]);
+});
+
+test('the school arrivals can reach the temporary admissions interactions', () => {
+  const world = buildWorld();
+  const classrooms = new Set<string>([...STORY_PLACES.juniorHigh.areaIds, ...STORY_PLACES.highSchool.areaIds]);
+  const arrivals = [...world.areas.values()].flatMap(area => area.def.portals.map(portal => portal.to));
+  const placements = jhAdmissionsRegistration(STORY_PLACES).placements.filter(placement => classrooms.has(placement.areaId));
+  expect(placements.some(placement => placement.at.stepIds.includes(JH_ADMISSIONS.exam))).toBe(true);
+
+  for (const placement of placements) {
+    const { areaId, interaction } = placement;
+    const restore = installExperiencePlacements(world, [placement]);
+    try {
+      const area = world.areas.get(areaId)!;
+      const entries = arrivals.filter(entry => entry.areaId === areaId);
+      expect(entries.length, areaId).toBeGreaterThan(0);
+      const solid = area.solid.slice();
+      for (const tile of area.portalAt.keys()) solid[tile] = 1;
+      const explorer = new MapExplorer(world, positionAt(entries[0]), () => {});
+      const approaches: Point[] = [];
+      for (const cell of cells(interaction)) {
+        for (const facing of Object.keys(DIR) as SpawnPoint['facing'][]) {
+          const { dx, dy } = DIR[facing];
+          const point = { x: cell.x - dx, y: cell.y - dy };
+          explorer.player = positionAt({ areaId, ...point, facing });
+          if (canStand(area, explorer.player.x, explorer.player.y) && explorer.facingInteraction()?.id === interaction.id) {
+            approaches.push(point);
+          }
+        }
+      }
+      if (placement.at.stepIds.includes(JH_ADMISSIONS.exam)) {
+        const seat = positionAt({ ...interaction, areaId, facing: 'up' });
+        expect(canStand(area, seat.x, seat.y), interaction.id).toBe(true);
+      }
+      for (const entry of entries) {
+        expect(approaches.some(point => findPath({ ...area, solid }, entry, point)),
+          `${interaction.id} from ${areaId} (${entry.x}, ${entry.y})`).toBe(true);
+      }
+    } finally {
+      restore();
+    }
+  }
 });
