@@ -111,8 +111,8 @@ export function renderPhoneSettings(model:PhoneModel,onPin:()=>void):HTMLElement
     const lock=el('section','settings-group');lock.append(el('h2','','画面ロック'));
     const configured=model.screenPinStatus==='configured';
     const pin=button(configured?'暗証番号を変更':'暗証番号を設定',onPin,'settings-row');pin.dataset.pinConfigure='';
+    // 手動のロックボタンは置かない。暗証番号を設定すると、閉じて60秒後と再読み込み時に自動でロックされる。
     lock.append(pin);
-    if(configured){const b=button('画面をロック',()=>model.lockScreen(),'settings-row');b.dataset.pinLock='';lock.append(b);}
     const mail=el('section','settings-group');mail.append(el('h2','','ゲーム内メールアドレス'),el('p','',model.gameMailAddress));
     root.append(lock,mail);
     const software = el('section', 'settings-group');
