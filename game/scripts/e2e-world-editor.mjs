@@ -45,9 +45,16 @@ async function session(viewport,touch=false){const context=await browser.newCont
  return {context,page,errors,blocked};}
 async function point(page,id){return page.evaluate(async id=>{
  const app=window.__worldEditor,o=app.model.object(id,undefined,app.activeArea);if(!o)throw new Error(`Missing ${id}`);
- const{objectSprite}=await import('/src/render/sprites.ts'),s=objectSprite(o),data=s.canvas.getContext('2d').getImageData(0,0,s.canvas.width,s.canvas.height).data;
- let best;for(let y=0;y<s.canvas.height;y++)for(let x=0;x<s.canvas.width;x++)if(data[(y*s.canvas.width+x)*4+3]){
-  const score=Math.abs(x-s.canvas.width/2)+Math.abs(y-(s.canvas.height-7));if(!best||score<best.score)best={x,y,score};}
+ const{objectSprite}=await import('/src/render/sprites.ts'),{hitItem}=await import('/src/world-editor/hit-test.ts');
+ const s=objectSprite(o),data=s.canvas.getContext('2d').getImageData(0,0,s.canvas.width,s.canvas.height).data;
+ const area=app.model.runtime(app.model.document,[app.activeArea]).areas.get(app.activeArea);
+ const candidates=[];for(let y=0;y<s.canvas.height;y++)for(let x=0;x<s.canvas.width;x++)if(data[(y*s.canvas.width+x)*4+3]){
+  candidates.push({x,y,score:Math.abs(x-s.canvas.width/2)+Math.abs(y-(s.canvas.height-7))});}
+ const best=candidates.sort((a,b)=>a.score-b.score).find(({x,y})=>{
+  const hit=hitItem(area,o.x*16+s.ox+x+.5,o.y*16+s.oy+y+.5);
+  return hit?.table==='objects'&&hit.id===id;
+ });
+ if(!best)throw new Error('No exposed sprite pixel for '+id);
  const p=app.toScreen(o.x*16+s.ox+best.x+.5,o.y*16+s.oy+best.y+.5),rect=document.querySelector('#workspace').getBoundingClientRect();
  return {...p,x:p.x+rect.x,y:p.y+rect.y,object:o};
  },id);}

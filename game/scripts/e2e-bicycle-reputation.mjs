@@ -170,7 +170,9 @@ try {
     await backToSearch();
     await search('CYCLE SELECT 口コミ');
     await click('[data-web-result="https://kuchikomi-note.example/shops/cycle-select"]');
-    assert.equal(await page.locator('.bike-rating-number').innerText(),'1.5');
+    const lowRating = Number(await page.locator('.bike-rating-number').innerText());
+    assert.equal(lowRating, 1.6, 'The displayed mean matches the expanded 36-review fixture');
+    assert.ok(lowRating < 2, 'The low-rated shop remains visibly suspicious');
     await shot('obvious-low-rating');
     await backToSearch();
     results.push({device:name,comparison:true,reviews:true,directory:true,ok:true});
