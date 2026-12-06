@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
+import { objectGroundFootprint } from '../src/core/object-geometry';
 import { canStand, positionAt } from '../src/map/explorer';
 import { buildAreaMap } from '../src/minimap/model';
 import { Game } from '../src/session/game';
@@ -34,9 +35,10 @@ describe('station geography', () => {
     }
     expect(town.objects.some(o => o.kind === 'train')).toBe(false);
     const map = buildAreaMap(town, world.facilities.values());
+    const footprint = objectGroundFootprint(station);
     expect(map.height).toBe(layout.townHeight);
     expect(map.markers).toContainEqual(expect.objectContaining({
-      id: facilityId, kind: 'station', x: station.x + station.w / 2, y: station.y + station.h / 2,
+      id: facilityId, kind: 'station', x: footprint.x + footprint.w / 2, y: footprint.y + footprint.h / 2,
     }));
     expect(findPath(town, front, entry.from)).not.toBeNull();
   });

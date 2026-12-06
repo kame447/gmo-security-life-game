@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { feetAtTile, TILE, type Facing } from '../src/core/coords';
+import { objectGroundFootprint } from '../src/core/object-geometry';
 import { RUN_SPEED } from '../src/map/explorer';
 import { Game } from '../src/session/game';
 import { parseSave, type SaveData } from '../src/state/save';
@@ -87,7 +88,11 @@ describe('station-neighborhood konbini', () => {
       areaId: 'town-main', ...feetAtTile(x, y), facing: 'down' }, world)!;
     const preserved = oldSave(54, 53);
     expect({ x: preserved.x, y: preserved.y }).toEqual(feetAtTile(54, 53));
-    const recovered = oldSave(46, 69);
+    const behindRoof = oldSave(46, 69);
+    expect({ x: behindRoof.x, y: behindRoof.y }).toEqual(feetAtTile(46, 69));
+    const shop = world.areas.get('town-main')!.objects.find(o => o.facilityId === 'shop-konbini')!;
+    const footprint = objectGroundFootprint(shop);
+    const recovered = oldSave(footprint.x + Math.floor(footprint.w / 2), footprint.y);
     expect({ x: recovered.x, y: recovered.y }).toEqual(feetAtTile(world.start.x, world.start.y));
   });
 

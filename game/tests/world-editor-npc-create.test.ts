@@ -11,6 +11,7 @@ import type {EditorInteraction} from '../src/editor/types';
 import {prepareSave} from '../src/world-editor/persistence';
 import {Game} from '../src/session/game';
 import {feetAtTile} from '../src/core/coords';
+import {objectGroundFootprint} from '../src/core/object-geometry';
 
 function fixture(){const world=buildWorld();return{world,model:new WorldEditorModel(world)};}
 function put(model:WorldEditorModel,areaId:string,sprite='friend',x=4,y=7){
@@ -159,7 +160,7 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
 
     const targets: [string, { x: number; y: number } | undefined][] = [
       ['wall', wall],
-      ['solid-object', solidObject],
+      ['solid-object', solidObject && objectGroundFootprint(solidObject)],
       ['portal', portal],
       ['arrival', arrival],
     ];

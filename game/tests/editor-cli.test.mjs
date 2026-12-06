@@ -22,6 +22,7 @@ beforeEach(() => {
   for (const part of ['src/editor', 'src/core', 'src/world', 'src/render/furniture', 'scripts', 'data']) mkdirSync(join(directory, part), { recursive: true });
   cpSync(join(source, 'src/editor'), join(directory, 'src/editor'), { recursive: true });
   cpSync(join(source, 'src/core/coords.ts'), join(directory, 'src/core/coords.ts'));
+  cpSync(join(source, 'src/core/object-geometry.ts'), join(directory, 'src/core/object-geometry.ts'));
   cpSync(join(source, 'src/world/runtime.ts'), join(directory, 'src/world/runtime.ts'));
   cpSync(join(source, 'src/world/tiles.ts'), join(directory, 'src/world/tiles.ts'));
   cpSync(join(source, 'src/render/furniture/catalog.ts'), join(directory, 'src/render/furniture/catalog.ts'));

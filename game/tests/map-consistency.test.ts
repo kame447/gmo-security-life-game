@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { buildWorld, findPath, isSolidTile, LANDMARKS } from '../src/world';
 import { isRoad, T } from '../src/world/tiles';
 import { TRAIN_NETWORK } from '../src/travel/network';
+import { objectGroundFootprint } from '../src/core/object-geometry';
 
 interface AuditFinding {
   id: string;
@@ -59,9 +60,10 @@ describe('map consistency audit and placement invariants', () => {
     const town = buildWorld().areas.get('town-main')!;
     for (const obj of town.objects) {
       if (!obj.solid || obj.kind === 'train') continue;
-      for (let dy = 0; dy < obj.h; dy++) {
-        for (let dx = 0; dx < obj.w; dx++) {
-          const tile = town.ground[(obj.y + dy) * town.width + (obj.x + dx)];
+      const footprint = objectGroundFootprint(obj);
+      for (let dy = 0; dy < footprint.h; dy++) {
+        for (let dx = 0; dx < footprint.w; dx++) {
+          const tile = town.ground[(footprint.y + dy) * town.width + (footprint.x + dx)];
           expect(isRoad(tile), `${obj.id} on road tile`).toBe(false);
           expect(tile, `${obj.id} on sidewalk`).not.toBe(T.SIDEWALK);
           expect(tile, `${obj.id} on bridge`).not.toBe(T.BRIDGE);
