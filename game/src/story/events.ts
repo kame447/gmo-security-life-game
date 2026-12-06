@@ -21,6 +21,7 @@ import { activeWorkExperienceEvent } from './experience/work-followups';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
 import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED } from '../phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID } from '../data/picdays-recovery';
 
 const yen = (value: number) => `${value.toLocaleString('ja-JP')}円`;
 const CONTACT_SPAM_IGNORE_SCORE = { response: false, damage: true, ties: -1 } satisfies ChoiceScore;
@@ -354,10 +355,10 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.secret-question', title: '奪われたSNS', category: 'security', speaker: STORY_SELF_NAME, // SEC-010 の結果
+    id: PICDAYS_RECOVERY_EVENT_ID, title: '奪われたSNS', category: 'security', speaker: STORY_SELF_NAME, // SEC-010 の結果
     intro: [
       '（SNSにログインできない。「パスワードは秘密の質問で再設定されました」という通知が残っている。）',
-      '（秘密の質問は「ペットの名前は？」。高校のころ、プロフィールに愛犬「モモ」の名前を公開していた……。）',
+      '（秘密の質問は「ペットの名前は？」。高校のころ、プロフィールに愛犬「コムギ」の名前を公開していた……。）',
       '（自分のアカウントから、友達に「お金を貸して」というメッセージが送られている。）',
     ],
     prompt: 'どうする？',

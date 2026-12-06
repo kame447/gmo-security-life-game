@@ -25,6 +25,7 @@ import { buildWorld } from '../src/world';
 import { LANDMARKS } from '../src/world/landmarks';
 import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN } from '../src/phone/software-update';
 import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, PUZZLE_PERMISSIONS_EVENT_ID } from '../src/phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID } from '../src/data/picdays-recovery';
 
 function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false, rollSeed?: number) {
   const progress = rollSeed === undefined ? undefined : new LifeState({ rollSeed });
@@ -600,6 +601,42 @@ describe('story flow', () => {
     }
     expect(t.game.phone.softwareUpdate).toEqual(phone.softwareUpdate);
     expect(t.story.currentStep?.eventId).toBe(next);
+  });
+
+  it.each(['all', 'public-pet'])('delivers the PicDays incident for %s and continues before a recovery request', profile => {
+    const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: 2,
+      stepsDone: ['story.univ.living', 'story.univ.entrance'], choices: { 'story.hs.sns-profile': profile } });
+    expect(t.story.currentStep?.eventId).toBe(PICDAYS_RECOVERY_EVENT_ID);
+    t.tick(14);
+    expect(t.story.requestPicDaysRecovery()).toBe(false);
+    expect(t.story.evaluate().damages).toBe(0);
+    t.tick(1);
+    expect(t.mails).toEqual([`story.${PICDAYS_RECOVERY_EVENT_ID}`]);
+    expect(t.story.picDaysRecoveryStatus).toBe('available');
+    expect(t.life.pending).toBeNull();
+    expect(t.game.dialog).toBeNull();
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 0, ties: -2 });
+    expect(t.story.choices[PICDAYS_RECOVERY_EVENT_ID]).toBeUndefined();
+    t.goTo('university-interior');
+    t.tick();
+    expect(t.life.pending?.event.id).toBe('story.univ.shared-pc');
+
+    expect(t.story.requestPicDaysRecovery()).toBe(true);
+    expect(t.story.requestPicDaysRecovery()).toBe(false);
+    expect(t.story.picDaysRecoveryStatus).toBe('submitted');
+    expect(t.story.choices[PICDAYS_RECOVERY_EVENT_ID]).toBe('recover');
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 1, ties: 0 });
+  });
+
+  it.each(['abandon', 'recover'])('keeps the original PicDays choice %s from a save', choice => {
+    const t = setup(parseStorySave({ ...newStoryState(), phase: 'stage', stageIndex: 2,
+      stepsDone: ['story.univ.living', 'story.univ.entrance', PICDAYS_RECOVERY_EVENT_ID],
+      choices: { 'story.hs.sns-profile': 'all', [PICDAYS_RECOVERY_EVENT_ID]: choice } })!);
+    t.tick(15);
+    expect(t.mails).not.toContain(`story.${PICDAYS_RECOVERY_EVENT_ID}`);
+    expect(t.story.requestPicDaysRecovery()).toBe(false);
+    expect(t.story.choices[PICDAYS_RECOVERY_EVENT_ID]).toBe(choice);
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: choice === 'recover' ? 1 : 0 });
   });
 
   it('waits at the milestone until the player chooses to move on at the bed', () => {

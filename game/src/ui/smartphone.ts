@@ -4,7 +4,7 @@ import { CHAT_SELF } from '../phone/chat/types';
 import { chatWebLinks } from '../phone/chat/links';
 import type { MailMessage } from '../phone/mail/types';
 import { renderMailDetail, renderMailList, type MailView } from './phone-mail';
-import { renderWeb } from './phone-web';
+import { renderWeb, type PicDaysRecovery } from './phone-web';
 import { renderChatConversation, renderChatList, renderChatMessages, renderChatQuickReplies, type ChatMessageView,
   type ChatScene, type ChatThreadView } from './phone-chat';
 import './smartphone.css';
@@ -61,6 +61,7 @@ export class Smartphone {
   private readonly closeButton = make('button', 'smartphone-nav-button', '×');
   private readonly chatDrafts = new Map<string, string>();
   private chatScenes?: (threadId: string) => ChatScene | undefined;
+  private picDaysRecovery?: () => PicDaysRecovery | undefined;
   private chatSceneView?: ReturnType<typeof renderChatConversation>;
   private scrollChatToEnd = false;
   private visible = false;
@@ -117,6 +118,10 @@ export class Smartphone {
   setChatScenes(provider: (threadId: string) => ChatScene | undefined): void {
     this.chatScenes = provider;
     this.sync();
+  }
+
+  setPicDaysRecovery(provider: () => PicDaysRecovery | undefined): void {
+    this.picDaysRecovery = provider;
   }
 
   /** Refresh just the changing numbers so focus and navigation are not rebuilt every frame. */
@@ -362,6 +367,7 @@ export class Smartphone {
   }
 
   private renderWeb(): void {
+    const recovery = this.picDaysRecovery?.();
     const view = renderWeb(this.model.webView, {
       search: query => { if (!this.model.webSearch(query)) this.showNetworkError(view); },
       lucky: query => {
@@ -370,6 +376,11 @@ export class Smartphone {
         if (results.kind === 'results' && results.results[0]) this.model.webOpen(results.results[0].address);
       },
       open: href => { if (!this.model.webOpen(href)) this.showNetworkError(view); },
+      picDaysRecovery: recovery && { status: recovery.status, submit: () => {
+        if (!recovery.submit()) return false;
+        this.render();
+        return true;
+      } },
     }, { quote: this.model.webOrderQuote, purchase: address => this.model.webPurchase(address) });
     this.body.append(view);
   }
