@@ -176,6 +176,7 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   onOpen: () => { controls.clear(); save(); ui.update(); },
   onPurchase: save,
   canSpend: amount => story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0 || game.assets.moneyYen - amount >= 160,
+  allowFareSupport: () => story?.phase === 'stage' || story?.phase === 'milestone',
   onClose: () => { controls.clear(); save(); ui.update(); ui.focusMap(); },
   arrive: destination => game.arriveByTrain(destination),
 });
