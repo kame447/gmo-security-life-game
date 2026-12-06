@@ -1,6 +1,6 @@
 /** 外見変更パネル。開いている間は編集前の外見を保持し、決定で確定・取消で元に戻す。 */
 import { APPEARANCE_FIELDS, APPEARANCE_OPTIONS, type AppearanceField, type PlayerAppearance } from '../core/appearance';
-import { playerSprite } from '../render/sprites';
+import { projectedPlayerSprite } from '../render/people/isometric';
 import type { Game } from '../session/game';
 import { $ } from './dom';
 
@@ -24,7 +24,8 @@ export class AvatarPanel {
   private original: PlayerAppearance | null = null;
   private selected = 0;
 
-  constructor(private readonly game: Game, private readonly onClose: (commit: boolean) => void) {
+  constructor(private readonly game: Game, private readonly onClose: (commit: boolean) => void,
+    private readonly stageId: () => string | undefined = () => undefined) {
     this.rows = EDITABLE_FIELDS.map((field, index) => this.createRow(field, index));
     $('#avatar-ok').addEventListener('click', () => this.close(true));
     $('#avatar-cancel').addEventListener('click', () => this.close(false));
@@ -74,10 +75,12 @@ export class AvatarPanel {
     c.imageSmoothingEnabled = false;
     c.fillStyle = '#384650';
     c.fillRect(0, 0, this.preview.width, this.preview.height);
-    const walking = (Math.floor(now / 180) % 2 + 1) as 1 | 2;
-    for (const [x, facing, step] of [[40, 'down', 0], [110, 'right', walking]] as const) {
-      const sprite = playerSprite(this.game.appearance, facing, step);
-      c.drawImage(sprite.canvas, x + sprite.ox * 3, 72 + sprite.oy * 3, sprite.canvas.width * 3, sprite.canvas.height * 3);
+    const walking = Math.floor(now / 140) % 4;
+    for (const [x, heading, action, frame] of [[40, 'sw', 'idle', 0], [110, 'ne', 'walk', walking]] as const) {
+      const sprite = projectedPlayerSprite(this.game.appearance, { heading, action, frame, stage: this.stageId() });
+      const scale = Math.max(1, Math.min(3, Math.floor((this.preview.height - 6) / -sprite.oy)));
+      const feet = this.preview.height - 4;
+      c.drawImage(sprite.canvas, x + sprite.ox * scale, feet + sprite.oy * scale, sprite.canvas.width * scale, sprite.canvas.height * scale);
     }
   }
 

@@ -23,6 +23,8 @@ const baselineSeconds = {
   "e2e-dialog-touch.mjs": 15,
   "e2e-editor.mjs": 4,
   "e2e-family-father.mjs": 7,
+  // Real-input title-to-ending acceptance, including walking and rail journeys.
+  "e2e-full-life.mjs": 900,
   "e2e-hud-narrow.mjs": 75,
   "e2e-inventory.mjs": 15,
   "e2e-jh-admissions.mjs": 46,

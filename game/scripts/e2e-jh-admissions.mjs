@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { chromium } from 'playwright';
+import { startWorldDirection } from './lib/world-input.mjs';
 
 // Slice branches are tested before the story and review entry points have been integrated.
 if (process.env.GITHUB_ACTIONS === 'true' && !existsSync(new URL('../src/story/experience/integration.ts', import.meta.url))) {
@@ -30,7 +31,9 @@ const cases = [
   { name: 'review-retry', width: 390, height: 844, outcome: 'retry', review: 'jh-admissions-retry' },
 ];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  ...(process.env.SLG_BROWSER_PATH ? { executablePath: process.env.SLG_BROWSER_PATH } : {}),
+});
 if (shots) await mkdir(shots, { recursive: true });
 
 const select = (locator, touch) => touch ? locator.tap() : locator.click();
@@ -158,22 +161,12 @@ async function finishEntranceCeremony(page, touch) {
  * Read-only map data supplies a short route, without warping or changing story state. */
 async function walkToExamSeat(page, touch) {
   const position = () => page.evaluate(() => ({ ...window.__slg.game.player, fading: window.__slg.renderer.stats.fading }));
-  const directions = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
   const cdp = touch ? await page.context().newCDPSession(page) : null;
   await page.locator('#view').focus();
   async function hold(dir, until) {
-    let points;
-    if (cdp) {
-      const b = await page.locator('#touch [data-dir="' + dir + '"]').boundingBox();
-      assert.ok(b, 'Touch movement button is visible');
-      points = [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }];
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points });
-    } else await page.keyboard.down(directions[dir]);
+    const release = await startWorldDirection(page, dir, { touch, cdp });
     try { await until(); }
-    finally {
-      if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      else await page.keyboard.up(directions[dir]);
-    }
+    finally { await release(); }
   }
   try {
     const route = await page.evaluate(async key => {

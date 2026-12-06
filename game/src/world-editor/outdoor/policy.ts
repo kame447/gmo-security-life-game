@@ -23,18 +23,25 @@ export function outdoorProtectedReason(document: EditorDocument, object: EditorO
 function assertLandmarkAccess(document: EditorDocument, areaId: string): void {
   const world = assembleEditorWorld(document), visited = new Map([...world.areas].map(([id, a]) => [id, new Uint8Array(a.width * a.height)]));
   const queue: { areaId: string; x: number; y: number }[] = [];
+  const target = world.areas.get(areaId)!;
+  const remaining = new Set(fixedPoints().map(p => p.y * target.width + p.x));
   const add = (id: string, x: number, y: number) => {
     const a = world.areas.get(id);
     if (!a || isSolidTile(a, x, y)) return;
     const seen = visited.get(id)!, index = y * a.width + x;
-    if (!seen[index]) { seen[index] = 1; queue.push({ areaId: id, x, y }); }
+    if (!seen[index]) {
+      seen[index] = 1; queue.push({ areaId: id, x, y });
+      if (id === areaId) remaining.delete(index);
+    }
   };
   add(document.start.areaId, document.start.x, document.start.y);
-  for (let index = 0; index < queue.length; index++) {
+  // This policy only asks whether the fixed landmarks are reachable.
+  // Once all are reached, the full document validator still checks every portal and interaction.
+  for (let index = 0; index < queue.length && remaining.size; index++) {
     const p = queue[index], a = world.areas.get(p.areaId)!;
     const door = a.portalAt.get(p.y * a.width + p.x);
     if (door) add(door.to.areaId, door.to.x, door.to.y);
-    else for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) add(p.areaId, p.x + dx, p.y + dy);
+    else { add(p.areaId, p.x, p.y - 1); add(p.areaId, p.x + 1, p.y); add(p.areaId, p.x, p.y + 1); add(p.areaId, p.x - 1, p.y); }
   }
   const a = world.areas.get(areaId)!;
   if (fixedPoints().some(p => !visited.get(areaId)![p.y * a.width + p.x]) ||
@@ -51,6 +58,7 @@ export function assertOutdoorEdit(before: EditorDocument, after: EditorDocument,
   fixed(before.variant, after.variant, '年代の設定は変更できません');
   const previous = before.objects.filter(o => o.areaId === areaId), current = after.objects.filter(o => o.areaId === areaId);
   const byId = new Map(current.map(o => [o.id, o]));
+  const previousById = new Map(previous.map(o => [o.id, o]));
   const points = [...fixedPoints(), ...(after.start.areaId === areaId ? [after.start] : [])];
   for (const old of previous) {
     const next = byId.get(old.id), reason = outdoorReadOnlyReason(old.kind);
@@ -61,7 +69,7 @@ export function assertOutdoorEdit(before: EditorDocument, after: EditorDocument,
     } else fixed(attributes(old), attributes(next), '屋外の物は大きさ・種類・属性を保って移動します');
   }
   for (const object of current) {
-    const old = previous.find(o => o.id === object.id);
+    const old = previousById.get(object.id);
     if (!old) {
       const entry = outdoorForObject(object);
       if (!entry || object.catalogId || object.facilityId || !new RegExp(`^${areaId}-${object.kind}-[1-9][0-9]*$`).test(object.id))

@@ -1,0 +1,802 @@
+[
+  {
+    "file": "people/001-neighbor-grandma-prologue.png",
+    "identity": "neighbor-grandma",
+    "status": "pass",
+    "notes": "白髪の結い髪、前屈した肩、長いスカートを全8方向で確認。歩行・走行の裾と靴、座位・読書時の腰、自転車の手足の接続に欠けなし。",
+    "sha256": "4131f5535e0a530e544ee498f79177ae3e120086441f309bde4435d64aee7d40",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/002-town-cat-prologue.png",
+    "identity": "town-cat",
+    "status": "pass",
+    "notes": "最終再生成した原本を確認。8方向×停止・歩行4コマ・走行4コマの計72コマで、耳・鼻先・尾・四肢が欠けず、北向きを含む足運びが変化する。",
+    "sha256": "af36901add3773b7ce5028a01b417828527dea748babb96227fc07191ab1d42e",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/003-school-guard-prologue.png",
+    "identity": "school-guard",
+    "status": "pass",
+    "notes": "帽子のつばと反射ベストを側面・背面でも識別できる。全160コマで手足・靴・自転車・本に欠けなし。",
+    "sha256": "b4ad5067dbda894de695f52a7fe382fc97711cb9ebe911f51d2f4c7aee9ae62f",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/004-haru-prologue.png",
+    "identity": "haru",
+    "status": "pass",
+    "notes": "若いハルの帽子と短髪、オレンジの上着を維持。全方向・全姿勢で顔の向きと足運びに破綻なし。",
+    "sha256": "43467a0ae52d11b9f953b515fbd71f95aafc57a5fa184e00859a847e8965a74a",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/005-haru-university.png",
+    "identity": "haru",
+    "status": "pass",
+    "notes": "成人ハルの髪型と体格を確認。全160コマで手足・靴・自転車・本に欠けなし。",
+    "sha256": "a6ac89c6a78cf33cd27c18a371ef00817e75bd29143bdcb69420108aace3c47c",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/006-haru-later-working.png",
+    "identity": "haru",
+    "status": "pass",
+    "notes": "年長ハルの白髪、眼鏡、穏やかな顔を確認。全160コマで姿勢と小物の接続に破綻なし。",
+    "sha256": "e1be82226939dafa70de7721883095c5c8d04be42509da39df5c8ce63a001dea",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/007-candy-owner-prologue.png",
+    "identity": "candy-owner",
+    "status": "pass",
+    "notes": "駄菓子店主のエプロンと眼鏡を全方向で確認。横向きの袖・膝、読書姿勢と自転車に欠けなし。",
+    "sha256": "9b2aa5ed106211fb9e9f9b6c70c14afef7fedc1e01d6b8d4f2d20b504cd72db0",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/008-journey-town-main-21-prologue.png",
+    "identity": "journey-town-main-21",
+    "status": "pass",
+    "notes": "鞄の肩掛け、髪の分け目、スーツの前後を確認。全160コマで足運びと手の接続に破綻なし。",
+    "sha256": "f2b909ada7720024f03006ed49c7e5c5e1df3f7661d9fbd7d4125ca76f56cc43",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/009-journey-town-main-22-prologue.png",
+    "identity": "journey-town-main-22",
+    "status": "pass",
+    "notes": "ボブの後頭部と前髪、ピンクの服を全方向で確認。全160コマで髪・腕・靴の欠けなし。",
+    "sha256": "0d3901e2d17e44e762ee0bd029fab003872fc8e7f6db1cb7545d9960516f371f",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/010-journey-town-main-23-prologue.png",
+    "identity": "journey-town-main-23",
+    "status": "pass",
+    "notes": "帽子と肩掛け鞄を持つ歩行者として識別できる。全160コマで向き、座位、自転車の手足に破綻なし。",
+    "sha256": "0e9272a09244e5071232cd8a82951e76c718e2f2ea21f9d6fbd8dd3ba7c8034f",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/011-journey-town-main-24-prologue.png",
+    "identity": "journey-town-main-24",
+    "status": "pass",
+    "notes": "長髪の前側が顔・襟を隠さず、後ろ側はまとまった髪として読める。全160コマで靴・手足・読書に欠けなし。",
+    "sha256": "a6f8e0f00c11318ff11a4974327085131f95aa732b3becd6fe7e53d315d1e3f7",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/012-journey-town-main-25-prologue.png",
+    "identity": "journey-town-main-25",
+    "status": "pass",
+    "notes": "結い髪と細身の体格を確認。長い裾が全方向で立体を保ち、走行と自転車で足元が破綻しない。",
+    "sha256": "c7b9341055abd2608628e477b211dc325c75265ae778ea64bf9cb1a9209e1425",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/013-journey-town-main-26-prologue.png",
+    "identity": "journey-town-main-26",
+    "status": "pass",
+    "notes": "丸い髪、襟のある淡色上着、厚い胴体を確認。全160コマで手足・顔・自転車の接続に破綻なし。",
+    "sha256": "c01c6b40b80980c30eaeb05ae7da8daa64b3a4ace08dde091bcd2c82a39f8faf",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/014-ambient-town-main-0-prologue.png",
+    "identity": "ambient-town-main-0",
+    "status": "pass",
+    "notes": "犬連れ歩行者の結んだ髪と紫の上着を確認。歩行・走行・着席の全方向で髪と手が欠けない。",
+    "sha256": "31027f6a1ff495655b0a81141b66fa445e6ce219f078e746d58ff1592962194d",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/015-mother-prologue.png",
+    "identity": "mother",
+    "status": "pass",
+    "notes": "母親の長髪と長いスカートを確認。横向きの裾、走行の靴、自転車で曲げた膝が読める。",
+    "sha256": "d0620a5f6108d3868cb9f269f5ec528033fcc3e970a4dba2b630d845f9e7fc85",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/016-mother-university.png",
+    "identity": "mother",
+    "status": "pass",
+    "notes": "母親の加齢段階でも顔・髪の連続性を保持。全160コマで長いスカートと足元の欠けなし。",
+    "sha256": "9280c135aae41e792203c283c3df65ad6d9147bce044dd254524b2d257432f9b",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/017-mother-work.png",
+    "identity": "mother",
+    "status": "pass",
+    "notes": "母親の白髪交じりの髪と顔を確認。全160コマで袖・靴・長い裾・読書姿勢に破綻なし。",
+    "sha256": "57be56707b421085a97800070ad8e4c66428c37b9612a32aee7ff661c920ad74",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/018-mother-later-working.png",
+    "identity": "mother",
+    "status": "pass",
+    "notes": "年長の母親の白髪と顔を確認。座位の腰を保ち、全方向の裾と自転車の手足に欠けなし。",
+    "sha256": "e1ec2ddad7a4dd7fbf0f987166c71bc0eae2d1c0e582330ddeff011f0eb77cba",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/019-father-prologue.png",
+    "identity": "father",
+    "status": "pass",
+    "notes": "父親の広い肩と横分け短髪を全方向で確認。全160コマで腕・靴・自転車・本に欠けなし。",
+    "sha256": "7fd3038f183b6923ba9d256e207c65d90827ed33ebb9d14a35510e78f4e784a4",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/020-father-university.png",
+    "identity": "father",
+    "status": "pass",
+    "notes": "父親の加齢段階の髪と顔を確認。全160コマで動作、着席、手足の接続に破綻なし。",
+    "sha256": "a8a84238895aa154bf15e7ea94a1987d3482a225cb5f90a94646ff64dbfb9357",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/021-father-work.png",
+    "identity": "father",
+    "status": "pass",
+    "notes": "父親の白髪交じりの髪と広い肩を確認。全160コマで手足・靴・着席の形に破綻なし。",
+    "sha256": "564a6012046ceff487d3575b3dc7ac29511021d793fdbcfeb9a14aa8af927795",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/022-father-later-working.png",
+    "identity": "father",
+    "status": "pass",
+    "notes": "年長の父親の白髪と顔を確認。全方向で手足、自転車、読書の小物に欠けなし。",
+    "sha256": "87ba724175174402c955dd4043831450a832427e2c8372159075195833d78213",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/023-junior-form-teacher-prologue.png",
+    "identity": "junior-form-teacher",
+    "status": "pass",
+    "notes": "担任の眼鏡、分け目、細身のスーツを全方向で確認。全160コマで顔と手足の接続に破綻なし。",
+    "sha256": "a43016d7444f9a637878cad5101a4ca905eb19447c19a6d0ba72ca1e901d13f7",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/024-aoi-prologue.png",
+    "identity": "aoi",
+    "status": "pass",
+    "notes": "学生アオイのまとめ髪と飾り、制服を確認。全方向で裾を保ち、自転車と座位の靴・膝が読める。",
+    "sha256": "629fc164e0202a81e71c00947f9b4108582d866946be8e349c1a4e9a1d01009e",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/025-aoi-university.png",
+    "identity": "aoi",
+    "status": "pass",
+    "notes": "成人アオイの長髪と髪飾りを確認。全160コマで髪が顔や腕を不自然に覆わず、裾と靴に欠けなし。",
+    "sha256": "93dcf4512c4b299cc4d75003870b2d1a755e777b1edcaf9397349303dd1489e3",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/026-aoi-later-working.png",
+    "identity": "aoi",
+    "status": "pass",
+    "notes": "年長アオイの白髪・眼鏡・髪飾りを確認。全160コマで曲げた膝、靴、読書と自転車に破綻なし。",
+    "sha256": "e02d81e2929817d995cb555b9b1103c72a14e628e37934f110121c866c309bae",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/027-junior-pupil-1-1-0-prologue.png",
+    "identity": "junior-pupil-1-1-0",
+    "status": "pass",
+    "notes": "立った短髪と細身の生徒。着席指定のidleを含む全160コマで顔、足運び、小物の接続に欠けなし。",
+    "sha256": "222a0e954488173a9fe8b7c2c0a151c857124fa3cae4109dbc91793be3c9aca8",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/028-junior-pupil-1-1-1-prologue.png",
+    "identity": "junior-pupil-1-1-1",
+    "status": "pass",
+    "notes": "丸いボブと柔らかい目の生徒。全160コマで髪・靴・着席・読書に破綻なし。",
+    "sha256": "0a802e9542cfdbcc115f05e84e547b01335088691cfb536e936f22980b2358b9",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/029-junior-pupil-1-1-2-prologue.png",
+    "identity": "junior-pupil-1-1-2",
+    "status": "pass",
+    "notes": "まとめ髪と青い制服の生徒。全160コマで横向きの裾、着席の膝、自転車の手足に欠けなし。",
+    "sha256": "acb169a837bb799a1752875d18c56b95f38e93fd9641ab69227f66f1e7955c70",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/030-junior-pupil-1-1-4-prologue.png",
+    "identity": "junior-pupil-1-1-4",
+    "status": "pass",
+    "notes": "丸い短髪と広めの肩の生徒。読書指定のidleを含む全160コマで腕・本・靴・自転車に破綻なし。",
+    "sha256": "0d37612a9ae954843fdddb64c49de194e8fef308eccf83be2cf821adff45ac55",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/031-junior-pupil-1-1-5-prologue.png",
+    "identity": "junior-pupil-1-1-5",
+    "status": "pass",
+    "notes": "眼鏡とボブの生徒。全160コマで眼鏡・髪・腕に欠けなく、着席と自転車の膝が読める。",
+    "sha256": "d30b38ff3d6173ece3201c90a4154918f32622b7666db7605ba71089a231ed6d",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/032-junior-pupil-1-1-8-prologue.png",
+    "identity": "junior-pupil-1-1-8",
+    "status": "pass",
+    "notes": "小さな後ろ結びとふっくらした頬の生徒。全160コマで髪・裾・靴・手の接続に破綻なし。",
+    "sha256": "68a530ee5f33a2b8a682b9a654e65a74820d2802e38909307ad6ad2c05aea97d",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/033-junior-pupil-1-1-9-prologue.png",
+    "identity": "junior-pupil-1-1-9",
+    "status": "pass",
+    "notes": "短い丸い髪と丸顔の生徒。全160コマで座位、歩行、走行、自転車に欠けなし。",
+    "sha256": "f8503f15022ae66e09a87610404149df974de1bda9c2980b0115b308d786b95c",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/034-junior-pupil-1-1-10-prologue.png",
+    "identity": "junior-pupil-1-1-10",
+    "status": "pass",
+    "notes": "細長い顔と切りそろえた髪の生徒。全方向で髪と制服の側面が読め、手足や読書姿勢に破綻なし。",
+    "sha256": "6870c1eb8eb9f0580ab08a0469738f4d41744d68b40519fa15ebb4ac2ad46bc3",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/035-junior-pupil-1-1-12-prologue.png",
+    "identity": "junior-pupil-1-1-12",
+    "status": "pass",
+    "notes": "横へ流した前髪と小さな結び髪の生徒。全160コマで顔、裾、靴、自転車に欠けなし。",
+    "sha256": "f686e107b366487c36f8cc123027b226b9df96b969114eba3d9fa2088188212f",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/036-junior-pupil-1-2-13-prologue.png",
+    "identity": "junior-pupil-1-2-13",
+    "status": "pass",
+    "notes": "短髪と角のある頬の生徒。全160コマで肩・靴・腰・自転車の接続に破綻なし。",
+    "sha256": "d3004568ba09ae338e40c8b6cc029258315c4950bbce9a6e1de53bf80060af40",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/037-junior-pupil-1-2-0-prologue.png",
+    "identity": "junior-pupil-1-2-0",
+    "status": "pass",
+    "notes": "明るめのボブと眼鏡の生徒。全方向・全姿勢で髪、眼鏡、手足、読書に欠けなし。",
+    "sha256": "a818394b71dc2fe7d6a7fcf6e9f9f93fd43ebbf9c2d7e7dc82e14269471b8bd8",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/038-junior-pupil-1-2-1-prologue.png",
+    "identity": "junior-pupil-1-2-1",
+    "status": "pass",
+    "notes": "深い分け目と結び髪の生徒。全160コマで後ろ髪、足運び、座位、自転車に破綻なし。",
+    "sha256": "2a82a3cb21626f080c37d37e8bacab63f80b3f65dd4fb5082b6bcaaf943f8417",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/039-junior-pupil-1-2-3-prologue.png",
+    "identity": "junior-pupil-1-2-3",
+    "status": "pass",
+    "notes": "短い巻き髪と眼鏡の生徒。全160コマで顔・靴・手足・小物に欠けなし。",
+    "sha256": "81c4f5cdb8062dbd3cb0b20b5a34d02c22d7c19514aaf4137aebd75628512d1d",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/040-junior-pupil-1-2-4-prologue.png",
+    "identity": "junior-pupil-1-2-4",
+    "status": "pass",
+    "notes": "丸みのあるボブと広めの肩の生徒。全方向で上体の厚みを保ち、全160コマに欠けなし。",
+    "sha256": "6a7d9c8cd95ebac5a3ce42ae1f96e1a3d0127b817a0b28c0c58b2745f297d4d3",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/041-junior-pupil-1-2-5-prologue.png",
+    "identity": "junior-pupil-1-2-5",
+    "status": "pass",
+    "notes": "横分けのまとめ髪と細身の体格の生徒。全160コマで裾・腕・座位の膝・自転車に欠けなし。",
+    "sha256": "657339c33e6dc8debb64d9ef9f25bf74b08df2856bde3eee2fb45b312b4beb43",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/042-junior-pupil-1-2-7-prologue.png",
+    "identity": "junior-pupil-1-2-7",
+    "status": "pass",
+    "notes": "立った短髪と大きめの眼鏡の生徒。全160コマで顔の向き、着席、手足の接続に破綻なし。",
+    "sha256": "bbbb93dbaf759ba9d41709bc781ebde4dd24519c2e2c7f17387ced308846e8d6",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/043-junior-pupil-1-2-8-prologue.png",
+    "identity": "junior-pupil-1-2-8",
+    "status": "pass",
+    "notes": "赤い髪飾りのあるボブの生徒。全方向で飾りと後頭部が読め、全姿勢で手足に欠けなし。",
+    "sha256": "0c441fca3a797696667a821668038498772919b46f8e14633bda06cf36197a2c",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/044-junior-pupil-1-3-13-prologue.png",
+    "identity": "junior-pupil-1-3-13",
+    "status": "pass",
+    "notes": "丸い短髪と丸眼鏡の生徒。全160コマで顔・肩・靴・読書に破綻なし。",
+    "sha256": "febf66349192e787ad10dead653263965020ef70ab98fc7a776bff838264d636",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/045-junior-pupil-1-3-0-prologue.png",
+    "identity": "junior-pupil-1-3-0",
+    "status": "pass",
+    "notes": "丸顔と斜めの前髪、小さな結び髪の生徒。全160コマで裾、靴、自転車、座位に欠けなし。",
+    "sha256": "82ebd32605b72351e69b835fb71a4852ae8c80b5b357ba1c38c1bcf5d679b083",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/046-junior-pupil-1-3-2-prologue.png",
+    "identity": "junior-pupil-1-3-2",
+    "status": "pass",
+    "notes": "広い肩と角張った短髪、眼鏡の生徒。全160コマで手足・本・自転車の接続に破綻なし。",
+    "sha256": "77f2ad8523ea98fb2ddc0f704319e4972e8fe676b3b68f3f41a17b1a5155f5ae",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/047-junior-pupil-1-3-3-prologue.png",
+    "identity": "junior-pupil-1-3-3",
+    "status": "pass",
+    "notes": "細身で前髪をそろえたボブの生徒。全160コマで頭・腕・靴・読書に欠けなし。",
+    "sha256": "5e0b6d2f435fc67734554540ec777664e92492d93799a19f9043cf953cb51c60",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/048-junior-pupil-1-3-4-prologue.png",
+    "identity": "junior-pupil-1-3-4",
+    "status": "pass",
+    "notes": "横へ下がる結び髪と丸い頬の生徒。全160コマで髪と顔の向き、靴、座位に破綻なし。",
+    "sha256": "b9fee21833587d7f1d150ba3c0643715745f11ccdc0baf5b23b94c139dd236bd",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/049-junior-pupil-1-3-6-prologue.png",
+    "identity": "junior-pupil-1-3-6",
+    "status": "pass",
+    "notes": "長めに立った短髪の生徒。全160コマで髪、制服、手足、自転車に欠けなし。",
+    "sha256": "861c2db02779babfaede5da5dbfc33afbb044527418857516821aa2788e3af0a",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/050-junior-pupil-1-3-7-prologue.png",
+    "identity": "junior-pupil-1-3-7",
+    "status": "pass",
+    "notes": "長めのボブと眼鏡、広めの肩の生徒。全160コマで顔・手・靴・座位の接続に破綻なし。",
+    "sha256": "856f5338e6ec325506ff5374e9f5e92aa496d3d3ce3e4b28bed3537d0e7fcacd",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/051-junior-pupil-1-3-8-prologue.png",
+    "identity": "junior-pupil-1-3-8",
+    "status": "pass",
+    "notes": "細い髪留めと低い結び髪の生徒。全160コマで頭・制服の側面・裾・靴が欠けない。",
+    "sha256": "dc71051e19599c1180cecc12544adacf1b309931ff181333544a8c18b96ab7f3",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/052-junior-pupil-1-3-10-prologue.png",
+    "identity": "junior-pupil-1-3-10",
+    "status": "pass",
+    "notes": "縦に長い顔と短い分け髪の生徒。全160コマで首、腕、着席の膝、自転車に破綻なし。",
+    "sha256": "6f510f82c2ffde120b2d1b9095bf39285b859901ca10967f5b1ac498e13cfe56",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/053-junior-pupil-3-1-0-prologue.png",
+    "identity": "junior-pupil-3-1-0",
+    "status": "pass",
+    "notes": "高学年の短髪の生徒。全方向で頭と肩の厚みが読め、全160コマで靴と小物に欠けなし。",
+    "sha256": "50fe98fadd41a421fa0c5524337276b27a2bfd7b88199dac4f71c070feed6c10",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/054-junior-pupil-3-1-1-prologue.png",
+    "identity": "junior-pupil-3-1-1",
+    "status": "pass",
+    "notes": "高学年の長髪の生徒。全160コマで前髪・顔・腕を識別でき、裾と自転車に破綻なし。",
+    "sha256": "8692ede6c26cda1d0c1a31ebaf61d9af7fb1e741f124330b84e6cf06836691b6",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/055-junior-pupil-3-2-0-prologue.png",
+    "identity": "junior-pupil-3-2-0",
+    "status": "pass",
+    "notes": "茶色の丸い短髪の高学年生徒。全160コマで手足、座位、読書、自転車に欠けなし。",
+    "sha256": "06f7a2fc356738bd3e602cf0d515c86b56b9784c520a7b3e270f635df6c62143",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/056-junior-pupil-3-2-1-prologue.png",
+    "identity": "junior-pupil-3-2-1",
+    "status": "pass",
+    "notes": "長めのボブと細長い顔の高学年生徒。全160コマで頭、制服、靴、小物の接続に破綻なし。",
+    "sha256": "097806c933d1dfbc27d3eb59232c000816e5fe89b8f976b7aeed062b5255abd6",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/057-junior-pupil-3-3-0-prologue.png",
+    "identity": "junior-pupil-3-3-0",
+    "status": "pass",
+    "notes": "肩幅のあるまとめ髪の高学年生徒。全160コマで上体・膝・裾・自転車に欠けなし。",
+    "sha256": "c66b5ffac180d419fbe7e147380fe65fc994c2e36b160c05152076b83ac06138",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/058-junior-pupil-3-3-1-prologue.png",
+    "identity": "junior-pupil-3-3-1",
+    "status": "pass",
+    "notes": "茶色の横分け短髪の高学年生徒。全160コマで顔、靴、着席、読書に破綻なし。",
+    "sha256": "432e9b42f3fe1afd54caa3f075df960e2551ea1d716a081103c3046f4e2cac2c",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/059-junior-pupil-3-1-4-prologue.png",
+    "identity": "junior-pupil-3-1-4",
+    "status": "pass",
+    "notes": "広めの肩と丸顔の高学年生徒。全160コマで手足、制服、自転車に欠けなし。",
+    "sha256": "dd5a4b3b864f4d2e335fa6a4cc4f1b87c553a620e3a96fb17f75dcd8e69544c1",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/060-junior-pupil-3-1-5-prologue.png",
+    "identity": "junior-pupil-3-1-5",
+    "status": "pass",
+    "notes": "青黒い整えた短髪の高学年生徒。全160コマで横顔、裾、靴、着席の腰に破綻なし。",
+    "sha256": "75d172b550bdafb5b0c527fa3dd8d74a6fd351155c817893f95caaef1f48e35e",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/061-junior-pupil-3-2-4-prologue.png",
+    "identity": "junior-pupil-3-2-4",
+    "status": "pass",
+    "notes": "長髪と眼鏡の高学年生徒。全160コマで前髪・顔・腕を読み分けられ、靴と読書に欠けなし。",
+    "sha256": "8afdd6a03f8a3e5257b0a4f1067f8c5539221e3b00437de6b91b269d656378ba",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/062-junior-pupil-3-2-5-prologue.png",
+    "identity": "junior-pupil-3-2-5",
+    "status": "pass",
+    "notes": "小柄で角のあるボブの高学年生徒。全160コマで横顔、制服、着席の膝に破綻なし。",
+    "sha256": "377a0577de20c2ce85527728426a2e4b6f64db65217cfd2572724fa3dc7e9cd2",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/063-junior-pupil-3-3-4-prologue.png",
+    "identity": "junior-pupil-3-3-4",
+    "status": "pass",
+    "notes": "後ろ結びと丸顔の高学年生徒。全160コマで髪・裾・靴・自転車に欠けなし。",
+    "sha256": "00dcdcb62a53fa0e04769982e5e04b7356a0d93e72f16e70fab745cf82dba0af",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/064-junior-pupil-3-3-5-prologue.png",
+    "identity": "junior-pupil-3-3-5",
+    "status": "pass",
+    "notes": "細身で短い横分け髪の高学年生徒。全160コマで首、腕、靴、小物の接続に破綻なし。",
+    "sha256": "d3fbc4b916551f571bc829cb3e05b9c6c31e4e2eeffb682dde957ed2c786955e",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/065-junior-pupil-3-1-8-prologue.png",
+    "identity": "junior-pupil-3-1-8",
+    "status": "pass",
+    "notes": "角のある短髪と眼鏡の高学年生徒。全160コマで頭、肩、手足、自転車に欠けなし。",
+    "sha256": "618d91abdb17bba372612fcadef7ff09ce12daa496659dc22b1e0fa24dbc6931",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/066-junior-pupil-3-1-9-prologue.png",
+    "identity": "junior-pupil-3-1-9",
+    "status": "pass",
+    "notes": "高い結い髪と広めの肩の高学年生徒。全160コマで髪・顔・裾・座位に破綻なし。",
+    "sha256": "6038c498d78286055ad977d025f847749f6a61aa0888732f61ebe54958727809",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/067-junior-pupil-3-2-8-prologue.png",
+    "identity": "junior-pupil-3-2-8",
+    "status": "pass",
+    "notes": "緩く波打つ短髪の高学年生徒。全160コマで顔の向き、足運び、自転車に欠けなし。",
+    "sha256": "1a32b7a9188b58f6b8a1700f5132832016a172e41a11c59c61f5026f9456e5bd",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/068-junior-pupil-3-2-9-prologue.png",
+    "identity": "junior-pupil-3-2-9",
+    "status": "pass",
+    "notes": "高い結い髪と赤い髪飾りの高学年生徒。全方向で髪飾りと顔を識別でき、全姿勢の手足に破綻なし。",
+    "sha256": "8176801734042122247741022c9f4fc146e97d37745e18b57c6760c416664dff",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/069-junior-pupil-3-3-8-prologue.png",
+    "identity": "junior-pupil-3-3-8",
+    "status": "pass",
+    "notes": "低い結び髪の細身の高学年生徒。全160コマで裾、靴、着席、読書の接続に欠けなし。",
+    "sha256": "f3ee3a3cfb4357b889b886dcbc2a5597e09b9515c1d9508a8b38020fad2e237d",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/070-junior-pupil-3-3-9-prologue.png",
+    "identity": "junior-pupil-3-3-9",
+    "status": "pass",
+    "notes": "茶色の短い巻き髪と眼鏡の高学年生徒。全160コマで髪・顔・手足・自転車に破綻なし。",
+    "sha256": "e99c0a8653a5c20dd9dca40745f3be6742527bddfb1cbdfd77f1e0ae11a1d3c7",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/071-school-gym-interior-principal-prologue.png",
+    "identity": "school-gym-interior-principal",
+    "status": "pass",
+    "notes": "校長の眼鏡と濃色の上着、太めの胴を確認。全160コマで肩・顔・靴・自転車に欠けなし。",
+    "sha256": "4dee65d4de62304cc1579f3e414cb95c7a6e15253e69818f5e0fd1fd7038a517",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/072-school-classroom-2-1-speaker-prologue.png",
+    "identity": "school-classroom-2-1-speaker",
+    "status": "pass",
+    "notes": "教員のボブと淡色のスーツを確認。生徒の制服と区別でき、全160コマで顔・腕・靴に破綻なし。",
+    "sha256": "5e0acc6dc3c917da31cbf0c02ddccc8ee429a7a5d8627cb6b1df3c59bfbd5d98",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/073-junior-pupil-2-1-1-prologue.png",
+    "identity": "junior-pupil-2-1-1",
+    "status": "pass",
+    "notes": "額を見せる短髪の2年生。全160コマで首、手足、着席、読書に欠けなし。",
+    "sha256": "ec8ecda3ed1dc0f450d7cc20856fff03756279aa9723132d33f027f1c75f6147",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/074-junior-pupil-2-1-2-prologue.png",
+    "identity": "junior-pupil-2-1-2",
+    "status": "pass",
+    "notes": "茶色のボブと眼鏡の2年生。全160コマで顔・髪・靴・自転車に破綻なし。",
+    "sha256": "dc6c7a42f10a9560c8e9965bd693f468492d57858f55157e5938da3477d17dce",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/075-junior-pupil-2-1-3-prologue.png",
+    "identity": "junior-pupil-2-1-3",
+    "status": "pass",
+    "notes": "肩幅のある結び髪の2年生。全160コマで側面の裾、座位の膝、手足に欠けなし。",
+    "sha256": "e7aafed247a2055c07ba3b16fec37e0d06f8898bbb4c55a9b38b2f2b38c92d3e",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/076-junior-pupil-2-1-5-prologue.png",
+    "identity": "junior-pupil-2-1-5",
+    "status": "pass",
+    "notes": "丸い頬と短い横分け髪の2年生。全160コマで顔の向き、靴、自転車に破綻なし。",
+    "sha256": "6fdf965c0a0fb42243694e96d6cfe37645a706efe037f84de1fa6ffbf38ff824",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/077-junior-pupil-2-1-6-prologue.png",
+    "identity": "junior-pupil-2-1-6",
+    "status": "pass",
+    "notes": "茶色のボブと大きめの目の2年生。全160コマで髪・顔・手足・読書に欠けなし。",
+    "sha256": "bf4b6df41497f486445ec6cf0d108c2383802c2ec38a3f697ad47d1d416d7ce3",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/078-junior-pupil-2-1-7-prologue.png",
+    "identity": "junior-pupil-2-1-7",
+    "status": "pass",
+    "notes": "深い分け目と後ろ結びの2年生。全160コマで後頭部、裾、靴、座位に破綻なし。",
+    "sha256": "4f6cb98be4b3868d8e7f8bb3438a32838f8946755ff495676805680c96ab5265",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/079-junior-pupil-2-1-9-prologue.png",
+    "identity": "junior-pupil-2-1-9",
+    "status": "pass",
+    "notes": "長く立った短髪の2年生。全160コマで髪、制服、足運び、自転車に欠けなし。",
+    "sha256": "20e72202656fe6817519c1faaf54d2a688e8f7b2b226cf904b6a6c2d88c18496",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/080-junior-pupil-2-2-13-prologue.png",
+    "identity": "junior-pupil-2-2-13",
+    "status": "pass",
+    "notes": "茶色の立った短髪と細身の体格の2年生。全160コマで首・靴・着席・読書に破綻なし。",
+    "sha256": "f300d6f8680e2f7f44904116d99db433d9c4f3e8089f2a1af1afc734e70d0153",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/081-junior-pupil-2-2-0-prologue.png",
+    "identity": "junior-pupil-2-2-0",
+    "status": "pass",
+    "notes": "明るいボブと丸い目の2年生。全160コマで顔の向き、髪、手足、小物に欠けなし。",
+    "sha256": "f45bc18dce646bab5510901919d2163ac76deb1d23b7ec4be637fd7af5b52c10",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/082-junior-pupil-2-2-1-prologue.png",
+    "identity": "junior-pupil-2-2-1",
+    "status": "pass",
+    "notes": "青黒い低い結び髪と丸顔の2年生。全160コマで側面の裾、座位、靴に破綻なし。",
+    "sha256": "69efcafabdf22f37ee6e475e59472cab443ad567d2d080b3c8c48155c90a6dfe",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/083-junior-pupil-2-2-2-prologue.png",
+    "identity": "junior-pupil-2-2-2",
+    "status": "pass",
+    "notes": "太めの胴と乱れた短髪の2年生。全160コマで肩、袖、靴、自転車に欠けなし。",
+    "sha256": "096762d33a2f89bfa0c9c13cff9a4921734a65a443e3aea23e629a78010238be",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/084-junior-pupil-2-2-4-prologue.png",
+    "identity": "junior-pupil-2-2-4",
+    "status": "pass",
+    "notes": "細長い顔と長めのボブの2年生。全160コマで首、顔、手足、読書に破綻なし。",
+    "sha256": "ac9967f61b39d1d47f69e213b8832a7a9fd89b2e8735e2ee0199184d07da0126",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/085-junior-pupil-2-2-5-prologue.png",
+    "identity": "junior-pupil-2-2-5",
+    "status": "pass",
+    "notes": "後ろ結びと髪留めの2年生。全160コマで髪・顔・裾・靴・自転車に欠けなし。",
+    "sha256": "09423de06bb018fa82a4d12207521e3336ba3141d99ad7faeff2010afb895bcf",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/086-junior-pupil-2-2-6-prologue.png",
+    "identity": "junior-pupil-2-2-6",
+    "status": "pass",
+    "notes": "丸い頬と丸い短髪の2年生。全160コマで手足、着席の膝、読書に破綻なし。",
+    "sha256": "824b78de2fd07880967defcf37ad7daf361a1e8be17a5021f4295445728c953f",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/087-junior-pupil-2-2-8-prologue.png",
+    "identity": "junior-pupil-2-2-8",
+    "status": "pass",
+    "notes": "広めの肩と明るいボブの2年生。全方向で上体の厚みを保ち、全160コマの手足に欠けなし。",
+    "sha256": "ade81cf459c499d16e6103579bbd1b2687449bb9fc90a90d9ad22c7e6921364d",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/088-junior-pupil-2-2-9-prologue.png",
+    "identity": "junior-pupil-2-2-9",
+    "status": "pass",
+    "notes": "短い前髪と低い結び髪の2年生。全160コマで首、裾、靴、自転車に破綻なし。",
+    "sha256": "7e7e44dcdd2edf395f5ee8bd377e4ca89a19a68a8aaa28798487784a883a801c",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/089-junior-pupil-2-2-10-prologue.png",
+    "identity": "junior-pupil-2-2-10",
+    "status": "pass",
+    "notes": "眼鏡と縦に長い顔、短髪の2年生。全160コマで頭、腕、靴、着席に欠けなし。",
+    "sha256": "578751f9c65979e8f34fbfe2f026411a9ba84681bd84f9b6e635f3d2aaa13d25",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/090-junior-pupil-2-2-12-prologue.png",
+    "identity": "junior-pupil-2-2-12",
+    "status": "pass",
+    "notes": "長めのボブと細長い顔、広い肩の2年生。全160コマで制服、手足、読書、自転車に破綻なし。",
+    "sha256": "06aeb8bbcaeef59e257616fa8c710b05a3397189cf17fc2540c3965bbb51765f",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/091-junior-pupil-2-3-13-prologue.png",
+    "identity": "junior-pupil-2-3-13",
+    "status": "pass",
+    "notes": "青黒い短髪と長めの顔の2年生。全160コマで頭、制服、裾、靴、小物に欠けなし。",
+    "sha256": "5937fe6e82418905b92425ce8c53802130c106039c44cfa6b475b6af56e534d5",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/092-junior-pupil-2-3-0-prologue.png",
+    "identity": "junior-pupil-2-3-0",
+    "status": "pass",
+    "notes": "後ろへ垂らした結び髪の2年生。全160コマで髪の向き、座位の膝、手足に破綻なし。",
+    "sha256": "22f757d841975a91336e64f794d22cd92b8caf1d18452e589e8d5d4bcf86c2ba",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/093-junior-pupil-2-3-1-prologue.png",
+    "identity": "junior-pupil-2-3-1",
+    "status": "pass",
+    "notes": "立った短髪と細身の体格の2年生。全160コマで首、腕、靴、自転車に欠けなし。",
+    "sha256": "a4f0bad4535b570aabcb7f49f9b09bb72f5aeb2f0a944da9cb6463d16b169bb0",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/094-junior-pupil-2-3-3-prologue.png",
+    "identity": "junior-pupil-2-3-3",
+    "status": "pass",
+    "notes": "長いボブと眼鏡の2年生。全160コマで顔・髪・靴・着席・読書に破綻なし。",
+    "sha256": "6c82b7aa18ed5245f6d352fca04051a7a8da8ee83aeae10d16d64489a105ea0a",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/095-junior-pupil-2-3-4-prologue.png",
+    "identity": "junior-pupil-2-3-4",
+    "status": "pass",
+    "notes": "広めの肩と低い結び髪の2年生。全160コマで制服の側面、裾、靴に欠けなし。",
+    "sha256": "a8cd825dfba8344f6fa49ff56031ba94c8eeb067f70674bb6643992b34f37893",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/096-junior-pupil-2-3-5-prologue.png",
+    "identity": "junior-pupil-2-3-5",
+    "status": "pass",
+    "notes": "丸顔と丸い短髪の2年生。全160コマで顔の向き、手足、着席、自転車に破綻なし。",
+    "sha256": "174085b4892bdbbc7cd803243ec30c8b06322ec08a21d218a88787a5780ef5d8",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/097-junior-pupil-2-3-7-prologue.png",
+    "identity": "junior-pupil-2-3-7",
+    "status": "pass",
+    "notes": "明るいボブと穏やかな目の2年生。全160コマで髪・顔・靴・小物に欠けなし。",
+    "sha256": "8fcf70e9cc18d207bb9137f414fdbde20d93ac723e31d32a07b58e8dde6475b7",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/098-junior-pupil-2-3-8-prologue.png",
+    "identity": "junior-pupil-2-3-8",
+    "status": "pass",
+    "notes": "高い結い髪と細身の体格の2年生。全160コマで頭、裾、足運び、座位に破綻なし。",
+    "sha256": "3dcc31145012569ca35a333ce50362fac565943bcdadd0d2dc3286ebe02fbe46",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/099-junior-pupil-2-3-9-prologue.png",
+    "identity": "junior-pupil-2-3-9",
+    "status": "pass",
+    "notes": "丸い短髪と丸眼鏡の2年生。全160コマで顔・袖・靴・自転車に欠けなし。",
+    "sha256": "06088445a9be198d4504bf2ce1bdc2f9fd3c588119f07183af3a6a61a307b048",
+    "reviewer": "oblique_art"
+  },
+  {
+    "file": "people/100-school-classroom-3-1-speaker-prologue.png",
+    "identity": "school-classroom-3-1-speaker",
+    "status": "pass",
+    "notes": "背の高い教員の横分け髪、肩掛け鞄、淡色スーツを確認。生徒と区別でき、全160コマで手足と小物の接続に破綻なし。",
+    "sha256": "bfd5a0ae6f1c17d66d209731c80e2e0afd25bbd4bedde57837b31d0acd52e87b",
+    "reviewer": "oblique_art"
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "count": 47360,
+    "sha256": "29f73c11515a77f410a2581945092a10464a1cc535273f29e2af9555a75eda3a"
+  },
+  "current": {
+    "count": 47360,
+    "sha256": "29f73c11515a77f410a2581945092a10464a1cc535273f29e2af9555a75eda3a"
+  },
+  "unchanged": true,
+  "purpose": "Confirm the scene-only write gesture does not alter any existing human atlas frame.",
+  "catalog": "manifest.json",
+  "humanSheets": 296,
+  "headings": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "actions": {
+    "idle": 1,
+    "walk": 4,
+    "run": 4,
+    "ride": 4,
+    "seated": 1,
+    "reading": 2,
+    "dog-walk": 4
+  },
+  "seat": {
+    "offsetX": 0,
+    "offsetY": -6,
+    "height": 8
+  },
+  "comparison": "SHA-256 of ordered JSON-serialized native pixel arrays, before and after adding gesture write; only human profiles with a color palette are included."
+}
