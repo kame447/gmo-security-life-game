@@ -146,12 +146,14 @@ async function bundleAndLoadWorld(gameDir) {
   try {
     const worldEntry = path.join(gameDir, 'src/world/index.ts');
     const networkEntry = path.join(gameDir, 'src/travel/network.ts');
+    const runtimeEntry = path.join(gameDir, 'src/world/runtime.ts');
     const stationFlowEntry = path.join(gameDir, 'src/world/station-flow.ts');
     const hasNetwork = existsSync(networkEntry);
     const hasStationFlow = existsSync(stationFlowEntry);
     const wrapperPath = path.join(workTmp, 'entry.ts');
     const wrapperLines = [
       `export * as worldMod from ${JSON.stringify(worldEntry)};`,
+      existsSync(runtimeEntry) ? `export * as runtimeMod from ${JSON.stringify(runtimeEntry)};` : 'export const runtimeMod = null;',
       hasNetwork ? `export * as networkMod from ${JSON.stringify(networkEntry)};` : `export const networkMod = null;`,
       hasStationFlow ? `export * as stationFlowMod from ${JSON.stringify(stationFlowEntry)};` : `export const stationFlowMod = null;`,
     ];
@@ -166,7 +168,7 @@ async function bundleAndLoadWorld(gameDir) {
       logLevel: 'silent',
     });
     const mod = await import(pathToFileURL(outFile).href);
-    return { worldMod: mod.worldMod, networkMod: mod.networkMod, stationFlowMod: mod.stationFlowMod };
+    return mod;
   } finally {
     await rm(workTmp, { recursive: true, force: true });
   }
@@ -210,7 +212,7 @@ function classifyOwner(areaId, x, y, w = 1, h = 1, context = {}) {
 }
 
 export async function auditGameDir(gameDir, label = 'working-tree') {
-  const { worldMod, networkMod, stationFlowMod } = await bundleAndLoadWorld(gameDir);
+  const { worldMod, runtimeMod, networkMod, stationFlowMod } = await bundleAndLoadWorld(gameDir);
   const world = worldMod.buildWorld();
   const railLinks = networkMod?.TRAIN_NETWORK?.railLinks ? networkMod.TRAIN_NETWORK.railLinks() : undefined;
   const validateErrors = worldMod.validateWorld(world, railLinks ? { railLinks } : undefined);
@@ -1063,19 +1065,13 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
 
     // 6. Interaction accessibility
     for (const inter of area.interactions) {
-      let accessible = false;
-      for (const t of rectTiles(inter)) {
-        for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
-          const nx = t.x + dx, ny = t.y + dy;
-          if (nx < 0 || ny < 0 || nx >= area.width || ny >= area.height) continue;
-          const idx = ny * area.width + nx;
-          if (!area.solid[idx] && !area.portalAt.has(idx) && areaReach.has(idx)) {
-            accessible = true;
-            break;
-          }
-        }
-        if (accessible) break;
-      }
+      // Past revisions without the shared rule still use their adjacent-tile behavior.
+      const accessible = runtimeMod?.isAccessible?.(area, inter, areaReach) ?? rectTiles(inter).some(({ x, y }) =>
+        [[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => {
+          const nx = x + dx, ny = y + dy, idx = ny * area.width + nx;
+          return nx >= 0 && ny >= 0 && nx < area.width && ny < area.height &&
+            !area.solid[idx] && !area.portalAt.has(idx) && areaReach.has(idx);
+        }));
       if (!accessible) {
         addFinding({
           id: `${areaId}:interaction-unreachable:${inter.id}`,
@@ -1084,7 +1080,7 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
           category: 'entrance-access',
           owner: classifyOwner(areaId, inter.x, inter.y, inter.w, inter.h, { interactionId: inter.id }),
           x: inter.x, y: inter.y, w: inter.w ?? 1, h: inter.h ?? 1,
-          summary: `Interaction ${inter.id} (${inter.name}) has no reachable adjacent tile`,
+          summary: `Interaction ${inter.id} (${inter.name}) cannot be used from a reachable tile`,
           evidence: `interaction=${inter.id}`,
         });
       }

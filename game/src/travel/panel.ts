@@ -15,6 +15,7 @@ export interface TrainTravelPanelHooks {
   onOpen(): void;
   onPurchase(): void;
   canSpend?(amount: number): boolean;
+  allowFareSupport?(): boolean;
   onClose(result?: TravelResult): void;
   arrive?: TravelArrival;
 }
@@ -35,7 +36,7 @@ export class TrainTravelPanel {
   private result: TravelResult | undefined;
 
   constructor(private readonly game: Game, railway: RailwayNetwork, private readonly stage: HTMLElement, private readonly hooks: TrainTravelPanelHooks) {
-    this.session = new TrainTravelSession(game, railway, hooks.arrive, undefined, undefined, hooks.canSpend);
+    this.session = new TrainTravelSession(game, railway, hooks.arrive, undefined, undefined, hooks.canSpend, hooks.allowFareSupport);
     this.root.id = 'train-travel-panel';
     this.root.hidden = true;
     this.stage.append(this.root);
@@ -64,10 +65,10 @@ export class TrainTravelPanel {
     if (this.animating) { event.preventDefault(); return; }
     if (event.code === 'Escape') { event.preventDefault(); if (!event.repeat) this.back(); return; }
     const buttons = [...this.root.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
-    if (event.code === 'Tab' || ['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(event.code)) {
+    if (event.code === 'Tab' || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(event.code)) {
       event.preventDefault();
       if (!buttons.length) return;
-      const direction = event.code === 'ArrowUp' || event.code === 'KeyW' || (event.code === 'Tab' && event.shiftKey) ? -1 : 1;
+      const direction = ['ArrowUp', 'KeyW', 'ArrowLeft', 'KeyA'].includes(event.code) || (event.code === 'Tab' && event.shiftKey) ? -1 : 1;
       const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
       buttons[(current + direction + buttons.length) % buttons.length].focus({ preventScroll: true });
       return;
@@ -112,8 +113,8 @@ export class TrainTravelPanel {
     this.hooks.onClose(result);
   }
 
-  private confirm(): void {
-    const confirmation = this.session.confirm();
+  private confirm(useFareSupport = false): void {
+    const confirmation = this.session.confirm(useFareSupport);
     if (confirmation?.kind === 'ride') { this.play(confirmation.ride); return; }
     if (confirmation?.kind === 'buy' && confirmation.result.ok) this.hooks.onPurchase();
     if (this.session.isOpen) this.render();
@@ -233,7 +234,9 @@ export class TrainTravelPanel {
       prompt.textContent = buying ? `${state.origin.name}からの行き先を選んでください。` : '使う切符の行き先を選んでください。';
       for (const destination of state.destinations) {
         const fare = stationFare(state.origin.id, destination.id);
-        const label = buying ? `${destination.name} ${fare!.priceYen}円` : destination.name;
+        const support = buying && this.session.canReceiveFareSupport(state.origin.id, destination.id);
+        const fareLabel = support ? '移動用の切符' : `${fare!.priceYen}円`;
+        const label = buying ? `${destination.name} ${fareLabel}` : destination.name;
         actions.append(this.makeButton(label, 'select', () => { if (this.session.choose(destination.id)) this.render(); }, destination.id));
       }
       if (buying && this.session.hasICCard) {
@@ -245,9 +248,14 @@ export class TrainTravelPanel {
       const destination = state.destination.name;
       const fare = stationFare(state.origin.id, state.destination.id);
       const ic = !buying && this.session.paymentFor(state.origin.id, state.destination.id) === 'ic';
-      prompt.textContent = buying ? `${destination}までの切符を1枚買いますか？ 運賃 ${fare!.priceYen}円 ／ 所持金 ${this.game.assets.moneyYen}円`
-        : ic ? `ICカードで${destination}まで乗りますか？ 運賃${fare!.priceYen}円／残高${this.session.icBalance}円` : `${destination}までの切符を1枚使って、電車に乗りますか？`;
-      actions.append(this.makeButton(buying ? '切符を買う' : ic ? 'ICカードで乗る' : '切符を使って乗る', 'confirm', () => this.confirm()));
+      if (buying && this.session.canReceiveFareSupport(state.origin.id, state.destination.id)) {
+        prompt.textContent = `現金とIC残高が運賃に足りません。${destination}までの移動用の切符を無料で1枚受け取りますか？`;
+        actions.append(this.makeButton('切符を受け取る', 'confirm', () => this.confirm(true)));
+      } else {
+        prompt.textContent = buying ? `${destination}までの切符を1枚買いますか？ 運賃 ${fare!.priceYen}円 ／ 所持金 ${this.game.assets.moneyYen}円`
+          : ic ? `ICカードで${destination}まで乗りますか？ 運賃${fare!.priceYen}円／残高${this.session.icBalance}円` : `${destination}までの切符を1枚使って、電車に乗りますか？`;
+        actions.append(this.makeButton(buying ? '切符を買う' : ic ? 'ICカードで乗る' : '切符を使って乗る', 'confirm', () => this.confirm()));
+      }
     }
     actions.append(this.makeButton(state.step === 'notice' ? '閉じる' : 'もどる', 'back', () => this.back()));
     card.append(title, prompt, actions);

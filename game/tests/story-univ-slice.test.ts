@@ -8,14 +8,16 @@ import { MailModel } from '../src/phone/mail/model';
 import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_STAGES } from '../src/story/config';
-import { meetsCondition } from '../src/story/director';
+import { meetsCondition, StoryDirector, type StoryHost } from '../src/story/director';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene, type ExperiencePosition } from '../src/story/experience/registry';
 import { UNIV_CAREER, UNIV_COMPARISON_EFFECT, nextUnivCareerEvent } from '../src/story/experience/univ-career';
 import { UNIV_DAILY, UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY, UNIV_CAFE_COUNTER_KEY, univLivingUsesNeighborHome } from '../src/story/experience/univ-daily';
 import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, UNIV_RESPONSE_EPISODES, univStage } from '../src/story/experience/univ-registration';
 import { UNIV_SECURITY, UNIV_SHARED_PC_EXIT, univSharedPcExitChoice } from '../src/story/experience/univ-security';
 import { evaluateLife } from '../src/story/score';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 
 const areaId = 'university-interior';
 const position = (stepId: string): ExperiencePosition => ({ stageId: 'university', stepId });
@@ -49,6 +51,63 @@ describe('post-school experience', () => {
     expect(find(UNIV_DAILY.partTime, UNIV_CAFE_CUSTOMER_KEY)).toBeUndefined();
     expect(find(UNIV_DAILY.partTime, UNIV_CAFE_COUNTER_KEY, 'shop-cafe-interior')).toBeUndefined();
     expect(find(UNIV_DAILY.partTime, UNIV_CAFE_COUNTER_KEY)?.scene.event.id).toBe(UNIV_DAILY.partTime);
+  });
+
+  it('lets a working player decline the shift and still visit the café for optional Wi-Fi after reload', () => {
+    const life = new LifeState();
+    life.apply([{ kind: 'flag', flag: 'hs.route.employment' }]);
+    life.record(UNIV_DAILY.cafeOrder, 'tea');
+    const work = univStage(baseStage, 'employment');
+    const cafeIndex = work.steps.findIndex(step => step.eventId === UNIV_DAILY.partTime);
+    const savedStory = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout),
+      phase: 'stage' as const, stageIndex: 2, stepsDone: work.steps.slice(0, cafeIndex).map(step => step.eventId) };
+    const assets = new PlayerAssets({ moneyYen: 180_000, items: [] });
+    const host: StoryHost = {
+      experienceAssets: assets, say: () => true, warp: () => true, areaId: () => UNIV_CAFE_AREA,
+      setPhoneOwned: () => {}, changeMoney: delta => assets.changeMoney(delta).ok, money: () => assets.moneyYen,
+      addItem: id => assets.addItem(id, 1).ok, itemCount: id => assets.quantity(id), notice: () => {}, deliverMail: () => {},
+    };
+    const clerk = { type: 'interact', areaId: UNIV_CAFE_AREA, interactionId: 'clerk', eventKey: UNIV_CAFE_COUNTER_KEY } as const;
+    const director = new LifeEventDirector(storyExperienceEvents(life), life);
+    const story = StoryDirector.resume(savedStory, director);
+    story.attach(host);
+    const evaluation = story.evaluate();
+    const progress = life.toJSON().progress;
+    expect(story.onMapEvent(clerk)?.lines).toBeTruthy();
+    const declined = director.choose('decline')!;
+    expect(declined).toMatchObject({ choice: { id: 'decline' } });
+    story.onLifeOutcome(declined);
+    expect(story.currentStep?.eventId).toBe(UNIV_SECURITY.captcha);
+    expect(story.evaluate()).toEqual(evaluation);
+    expect(life.toJSON().progress).toEqual(progress);
+
+    const restoredLife = LifeState.from(life.toJSON());
+    const restoredDirector = new LifeEventDirector(storyExperienceEvents(restoredLife), restoredLife);
+    const restoredStory = StoryDirector.resume(parseStorySave(story.save(), STORY_EXPERIENCES.layout)!, restoredDirector);
+    restoredStory.attach(host);
+    expect(restoredStory.currentStep?.eventId).toBe(UNIV_SECURITY.captcha);
+    expect(restoredStory.choices[UNIV_DAILY.partTime]).toBe('decline');
+    expect(restoredStory.onMapEvent(clerk)).toBeUndefined();
+    const menu = { ...clerk, interactionId: 'menu', eventKey: 'shopping.cafe.menu-board' };
+    expect(restoredStory.onMapEvent({ ...menu, areaId: 'shop-cafe-interior' })).toBeUndefined();
+    expect(restoredStory.onMapEvent(menu)?.lines).toBeTruthy();
+    expect(restoredDirector.pending?.event.id).toBe(UNIV_SECURITY.wifi);
+  });
+
+  it('keeps the student schedules and the existing employment choices and rewards', () => {
+    for (const route of ['university', 'vocational'] as const) {
+      const choices = activeUnivExperienceEvent(UNIV_DAILY.partTime, route)?.choices;
+      expect(choices?.map(choice => [choice.id, choice.score])).toEqual([
+        ['many', { moneyYen: 200_000 }], ['few', { moneyYen: 80_000, ties: 1 }],
+      ]);
+    }
+    const employed = activeUnivExperienceEvent(UNIV_DAILY.partTime, 'employment')!;
+    expect(employed.choices?.map(choice => [choice.id, choice.score])).toEqual([
+      ['help-often', { growth: 1 }], ['help-sometimes', { ties: 1 }], ['decline', undefined],
+    ]);
+    for (const choice of employed.choices?.filter(choice => choice.id !== 'decline') ?? []) {
+      expect(choice.effects).toContainEqual(expect.objectContaining({ kind: 'relationship', gain: 'small' }));
+    }
   });
 
   it('uses the existing Web search and gives each business its own work, schedule and orientation page', () => {

@@ -135,3 +135,10 @@
   .character-create td { padding-block: 2px; }
   .character-create__footer .character-create__primary { max-width: none; }
 }
+
+.character-create__name { display: grid; gap: 6px; font-weight: 600; }
+.character-create__name input {
+  box-sizing: border-box; width: min(100%, 320px); padding: 8px 10px; border: 2px solid #e3cea2; border-radius: 8px;
+  background: #f9eed9; color: #1d1b28; font: inherit; font-size: 18px;
+}
+.character-create__name input:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
