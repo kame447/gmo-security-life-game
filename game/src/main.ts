@@ -1,4 +1,4 @@
-import { sessionAmbientSeed } from './world/ambient-variation';
+import { selectAmbientSeed } from './world/ambient-variation';
 /** 起動：各部品を組み立てて接続するだけ。個別の処理は app/・ui/・input/ 以下に置く。 */
 import { exposeDebug, FrameRecorder } from './app/debug';
 import { startLoop } from './app/loop';
@@ -96,10 +96,7 @@ const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
   ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true) : undefined;
-const ambientOverride = import.meta.env.DEV ? params.get('ambientSeed') : null;
-const fixedAmbientSeed = ambientOverride === null ? NaN : Number(ambientOverride);
-const ambientSeed = ambientOverride === 'classic' ? undefined
-  : Number.isSafeInteger(fixedAmbientSeed) ? fixedAmbientSeed : sessionAmbientSeed();
+const ambientSeed = selectAmbientSeed(import.meta.env.DEV, params.get('ambientSeed'));
 const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
   storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,

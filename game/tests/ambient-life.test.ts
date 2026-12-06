@@ -10,6 +10,7 @@ import {
 } from '../src/world/ambient-life';
 import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
+import { selectAmbientSeed } from '../src/world/ambient-variation';
 
 const world = buildWorld();
 const town = world.areas.get('town-main')!;
@@ -236,6 +237,20 @@ describe('ambient life in the residential avenue', () => {
 
 
 describe('seeded outdoor life', () => {
+  it('defaults development to classic while production uses time and session entropy', () => {
+    const start = new Date('2026-12-06T09:00:00Z'), later = new Date('2026-12-06T10:00:00Z');
+    const first = () => 0.25, another = () => 0.75;
+    const production = selectAmbientSeed(false, null, start, first);
+    expect(production).toEqual(expect.any(Number));
+    expect(selectAmbientSeed(false, 'classic', start, first)).toBe(production);
+    expect(selectAmbientSeed(false, '101', start, first)).toBe(production);
+    expect(selectAmbientSeed(false, null, start, another)).not.toBe(production);
+    expect(selectAmbientSeed(false, null, later, first)).not.toBe(production);
+    expect(selectAmbientSeed(true, null, start, first)).toBeUndefined();
+    expect(selectAmbientSeed(true, '101', start, first)).toBe(101);
+    expect(selectAmbientSeed(true, 'random', start, first)).toBe(production);
+  });
+
   it('replays a seed and varies departures, destinations, route choices, and appearances across three seeds', () => {
     const summaries = [];
     for (const seed of [101, 202, 303]) {

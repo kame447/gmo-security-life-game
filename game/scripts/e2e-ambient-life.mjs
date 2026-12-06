@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { gameplayUrl, recordAmbientSeed } from './lib/gameplay-url.mjs';
 
 const url = new URL(gameplayUrl(process.env.SLG_URL || 'http://127.0.0.1:5173'));
-url.searchParams.set('ambientSeed', 'classic');
 const shots = process.env.SLG_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const browser = await chromium.launch();
@@ -24,6 +23,7 @@ async function check(name, mobile) {
   try {
     await page.goto(url.href);
     await page.waitForFunction(() => !!window.__slg?.game && !!window.__slg?.renderer);
+    assert.equal(await page.evaluate(() => window.__slg.game.ambientSeed), 'classic');
     let elapsed = 0;
     const run = async ms => { await page.clock.runFor(ms); elapsed += ms; };
     await run(64);
@@ -230,8 +230,11 @@ async function checkSeed(seed, mobile) {
   await page.clock.pauseAt(new Date(start.getTime() + 1000));
   const position = () => page.evaluate(() => ({ ...window.__slg.game.player }));
   try {
-    await page.goto(target.href);
+    await page.goto(gameplayUrl(target.href));
     await page.waitForFunction(() => !!window.__slg?.game);
+    const usedSeed = await page.evaluate(() => window.__slg.game.ambientSeed);
+    recordAmbientSeed(usedSeed);
+    assert.equal(usedSeed, seed);
     if (process.argv.includes('--measure')) {
       const results = await measureEntrances(page, seed);
       for (const { peak, longestPause, overlaps } of results) {

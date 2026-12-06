@@ -35,7 +35,7 @@ export class Game {
   /** New-game and reset position. Defaults to the world start; the story starts in the upstairs bedroom. */
   private readonly start: Readonly<SpawnPoint>;
   private readonly rideAllowed: () => boolean;
-  private readonly ambientSeed?: number;
+  readonly ambientSeed: number | 'classic';
   private readonly outdoorLife = new WeakMap<AreaRuntime, AmbientLife>();
 
   constructor(world: World, opts?: { save?: unknown; ambientSeed?: number; sink?: MapEventSink; initialPhoneOwned?: boolean;
@@ -43,7 +43,7 @@ export class Game {
     storyWebPages?: readonly WebPage[];
     start?: Readonly<SpawnPoint>; portalGuard?: (portal: PortalDef) => boolean; canRide?: () => boolean }) {
     this.world = world;
-    this.ambientSeed = opts?.ambientSeed;
+    this.ambientSeed = opts?.ambientSeed ?? 'classic';
     this.sink = opts?.sink;
     this.start = opts?.start ?? world.start;
     this.rideAllowed = opts?.canRide ?? (() => true);
@@ -70,7 +70,8 @@ export class Game {
     if (this.ambientArea !== this.area || !this.ambient) {
       const area = this.area;
       this.ambientArea = area;
-      this.ambient = this.outdoorLife.get(area) ?? new AmbientLife(area, this.ambientSeed);
+      const seed = this.ambientSeed === 'classic' ? undefined : this.ambientSeed;
+      this.ambient = this.outdoorLife.get(area) ?? new AmbientLife(area, seed);
       if (area.def.kind === 'outdoor') this.outdoorLife.set(area, this.ambient);
     }
     return this.ambient;

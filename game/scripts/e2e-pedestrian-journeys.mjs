@@ -4,7 +4,6 @@ import { chromium } from 'playwright';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
 
 const url = new URL(gameplayUrl(process.env.SLG_URL || 'http://127.0.0.1:5173'));
-url.searchParams.set('ambientSeed', 'classic');
 const shots = process.env.SLG_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const browser = await chromium.launch();
