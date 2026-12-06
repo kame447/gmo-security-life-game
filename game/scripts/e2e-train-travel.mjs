@@ -13,6 +13,7 @@ const shots = process.env.SLG_OUTPUT || process.env.SLG_SHOTS || process.env.RUN
   ? browserOutputDirectory('e2e-train-travel') : fileURLToPath(new URL('../../docs/review/station-tickets-20261129/', import.meta.url));
 const errors = [], blocked = [], passed = [];
 const browser = await chromium.launch({ headless: true, args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] });
+const touchSessions = new WeakMap();
 let page;
 const player = page => page.evaluate(() => ({ ...window.__slg.game.player }));
 const frame = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -44,19 +45,19 @@ async function contextFor(size, save, extra = {}) {
     blocked.push(url.origin); void socket.close();
   });
   const page = await context.newPage(); observe(page);
-  await page.goto(gameplayUrl(base.href), { waitUntil: 'networkidle' }); await ready(page);
+  if (size.touch) touchSessions.set(page, await context.newCDPSession(page));
+  await page.goto(gameplayUrl(base.href), { waitUntil: 'domcontentloaded' }); await ready(page);
   return { context, page };
 }
 async function holdDirection(page, direction, touch, until) {
   if (touch) {
     const button = page.locator(`#touch [data-dir="${direction}"]`), box = await button.boundingBox();
     assert.ok(box, `Missing touch direction ${direction}`);
-    const cdp = await page.context().newCDPSession(page);
-    try {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
-      try { await until(); }
-      finally { await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
-    } finally { await cdp.detach(); }
+    const cdp = touchSessions.get(page);
+    assert.ok(cdp, 'Touch input requires an active page session');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+    try { await until(); }
+    finally { await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
     return;
   }
   const key = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[direction];
@@ -71,10 +72,13 @@ async function walkTo(page, target, touch = false) {
     return findPath(game.area, { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) }, target);
   }, target);
   assert.ok(route, `No walkable path to ${JSON.stringify(target)}`);
+  // Identical straight paths can use one continuous input until the next turn.
+  const waypoints = route.filter((_, index) => index === 0 || index === route.length - 1 ||
+    (route[index - 1].x !== route[index + 1].x && route[index - 1].y !== route[index + 1].y));
   await page.locator('#view').focus();
   if (!touch) await page.keyboard.down('Shift');
   try {
-    for (const tile of route) for (const axis of ['x', 'y']) {
+    for (const tile of waypoints) for (const axis of ['x', 'y']) {
       const value = tile[axis] * 16 + (axis === 'x' ? 8 : 14), before = await player(page), delta = value - before[axis];
       if (Math.abs(delta) < 2.5) continue;
       const direction = axis === 'x' ? (delta > 0 ? 'right' : 'left') : (delta > 0 ? 'down' : 'up');
@@ -82,7 +86,7 @@ async function walkTo(page, target, touch = false) {
         await page.waitForFunction(({ axis, value, sign, areaId }) => {
           const p = window.__slg.game.player;
           return p.areaId !== areaId || (p[axis] - value) * sign >= -1.5;
-        }, { axis, value, sign: Math.sign(delta), areaId: before.areaId }, { polling: 'raf', timeout: 5000 });
+        }, { axis, value, sign: Math.sign(delta), areaId: before.areaId }, { polling: 'raf', timeout: 5000 + Math.abs(delta) * 20 });
       });
       if ((await player(page)).areaId !== before.areaId) return;
     }
@@ -228,7 +232,7 @@ async function ride(page, prefix, hooks = {}) {
   }
   await panel(page).waitFor({ state: 'hidden', timeout: 20000 });
   await page.waitForFunction(() => window.__phases.includes('done'), null, { timeout: 20000, polling: 'raf' });
-  await page.waitForTimeout(400);
+  await frame(page);
   const log = await page.evaluate(() => {
     cancelAnimationFrame(window.__rideProbe);
     return window.__log;
@@ -372,8 +376,13 @@ try {
         const before = await rest();
         await decide(page, outbound, false);
         const spent = await assets(page);
-        if (stopAt === 'depart') { await waitPhase(page, 'origin'); await page.waitForTimeout(2900); } else await waitPhase(page, 'destination');
-        await page.waitForTimeout(300);
+        if (stopAt === 'depart') {
+          await page.waitForFunction(() => document.querySelector('#train-travel-panel')?.dataset.rideStage === 'origin' &&
+            window.__slg.renderer.stats.trains.some(train => train.doorOpen > 0.9));
+        } else {
+          await waitPhase(page, 'destination');
+          await waitSavedArea(page, neighbor.arrival.areaId);
+        }
         await page.reload(); await ready(page);
         const after = await player(page);
         if (stopAt === 'depart') { assert.equal(after.areaId, access.areaId); assert.deepEqual(tileOf(after), mainSouth); }
