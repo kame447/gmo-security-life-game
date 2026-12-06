@@ -18,6 +18,7 @@ import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
 import { activeUnivExperienceEvent } from './experience/univ-registration';
+import { UNIV_CARD_RESPONSE_MEMORY } from './experience/univ-security';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
@@ -487,7 +488,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
       { id: 'leave', label: '窓口への連絡は待ち、次の明細と照合する', result: ['次の明細を待つことにして、カードの窓口にはまだ連絡しなかった。', 'カードを使える状態が続き、翌月も5万円の買い物が見つかった。'],
         score: { response: false, moneyYen: -50_000 }, memory: 'カードの明細の確認を優先して窓口への連絡を待ち、不正利用が続いてしまった。' },
       { id: 'call', label: 'カードの窓口に、利用停止と明細の調査を相談する', result: ['カード会社に利用停止と調査を依頼し、警察にも相談した。', 'このケースでは調査の後、3万円が戻ってきた。'],
-        score: { response: true, moneyYen: 30_000 }, memory: '不正利用に気づいてすぐカード会社に連絡し、一部を取り戻した。' },
+        score: { response: true, moneyYen: 30_000 }, memory: UNIV_CARD_RESPONSE_MEMORY },
     ],
   }),
   event({

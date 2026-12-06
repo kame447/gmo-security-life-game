@@ -40,6 +40,7 @@ import { JH_CLUB_ID } from './experience/jh-club';
 import { highSchoolRoute } from './experience/hs-career';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
+import { UNIV_CARD_REFUND_YEN, UNIV_SECURITY, univCardRefundLine } from './experience/univ-security';
 import { beginExperienceScene, experienceWindowOpen, findExperienceScene, type RegisteredExperienceScene } from './experience/registry';
 import type { ExperienceSignal } from './experience/scene';
 import { finishWorkUsbHandoff, workUsbHeld, WORK_FIRST_DAY_ID, WORK_USB_ID } from './experience/work-followups';
@@ -51,7 +52,6 @@ import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED, P
   type PuzzlePermissionChoice } from '../phone/puzzle-permissions';
 import { PICDAYS_RECOVERY_EVENT_ID } from '../data/picdays-recovery';
 import { PICDAYS_ACTIVITY_ACTIONS, PICDAYS_ACTIVITY_FLAGS, type PicDaysActivityAction } from '../data/picdays-shared-pc';
-import { UNIV_SECURITY } from './experience/univ-security';
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId } from './experience/school-entrance';
 import type { StoryCutsceneId } from '../scenes/library';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
@@ -760,16 +760,24 @@ export class StoryDirector implements MapEventSink {
     s.choices[id] = outcome.choice.id;
     const report = outcome.replayed ? undefined : securityReport(outcome.event, outcome.choice as StoryChoiceDef);
     if (report) this.queue.push({ speaker: '', lines: [], presentation: { kind: 'security', report } });
-    const money = (outcome.choice as StoryChoiceDef).score?.moneyYen;
-    if (money && !outcome.replayed) {
-      const applied = this.addMoney(money);
+    const cardResponse = this.experiences && id === UNIV_SECURITY.cardFraud;
+    const refund = cardResponse && outcome.choice.id === 'call'
+      ? Math.min(s.univCardDebitYen ?? UNIV_CARD_REFUND_YEN, UNIV_CARD_REFUND_YEN) : undefined;
+    const money = refund ?? (outcome.choice as StoryChoiceDef).score?.moneyYen;
+    if (!outcome.replayed) {
+      const applied = money ? this.addMoney(money) : 0;
+      if (this.experiences && id === UNIV_SECURITY.phishing && outcome.choice.id === 'link') {
+        s.univCardDebitYen = Math.abs(applied);
+      }
       // 手元より多い額は失えない。結果の文に書いた額との違いを、その場で説明する。
-      if (money < 0 && applied > money) {
+      if (money !== undefined && money < 0 && applied > money) {
         this.queue.push({ speaker: STORY_SELF_NAME, lines: [applied === 0
           ? '（手元にお金が残っていなかったので、実際に出ていくお金は無かった。それでも、起きた出来事の記録は人生に残る。）'
           : `（手元にあった${(-applied).toLocaleString('ja-JP')}円を失った。それ以上のお金は手元に無かった。）`] });
       }
+      if (refund !== undefined) this.queue.push({ speaker: STORY_SELF_NAME, lines: [univCardRefundLine(applied)] });
     }
+    if (cardResponse) delete s.univCardDebitYen;
     const preparation = this.preparationInProgress;
     this.preparationInProgress = false;
     if (preparation || isOptionalEvent(id)) { this.inProgress = null; return; }
@@ -789,10 +797,9 @@ export class StoryDirector implements MapEventSink {
   /** Money can be lost only down to zero. Returns the change actually applied. */
   private addMoney(deltaYen: number): number {
     const host = this.host;
-    if (!host) return deltaYen;
+    if (!host) return 0;
     const delta = Math.max(deltaYen, -host.money());
-    if (delta) host.changeMoney(delta);
-    return delta;
+    return delta && host.changeMoney(delta) ? delta : 0;
   }
 
   /** 人生の評価（Issue #62）。保存せず、選択の履歴と所持金から都度計算する。 */
