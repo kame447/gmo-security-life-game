@@ -70,10 +70,10 @@ describe('building entrances in both towns', () => {
     expect(isSolidTile(town, entry.from.x, entry.from.y + 1)).toBe(false);
   });
 
-  it('calls both shop facilities and their rooms 喫茶店', () => {
+  it('calls both shop facilities and their rooms カフェ', () => {
     for (const contact of ALL_STORE_CONTACTS.filter(store => store.catalogId === 'cafe')) {
-      expect(world.facilities.get(contact.storeId)?.name).toBe('喫茶店');
-      expect(world.areas.get(contact.interiorAreaId)?.def.name).toMatch(/喫茶店$/);
+      expect(world.facilities.get(contact.storeId)?.name).toBe('カフェ');
+      expect(world.areas.get(contact.interiorAreaId)?.def.name).toMatch(/カフェ$/);
     }
   });
 });

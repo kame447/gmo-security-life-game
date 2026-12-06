@@ -47,7 +47,7 @@ const buildings: OutdoorEntry[] = [
   })),
   ...[
     ['greengrocer', 'やおや'], ['bookstore', 'ほんや'], ['candy', 'だがしや'],
-    ['konbini', 'コンビニ'], ['bakery', 'パンや'], ['cafe', '喫茶店'], ['pharmacy', 'くすりや'],
+    ['konbini', 'コンビニ'], ['bakery', 'パンや'], ['cafe', 'カフェ'], ['pharmacy', 'くすりや'],
   ].map(([style, name]): OutdoorEntry => ({
     id: `shop-${style}`, name, kind: 'shop', style, w: 6, h: 6,
     solid: true, layer: 'sorted', category: 'building',

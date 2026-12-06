@@ -9,7 +9,7 @@ import { applyRailProtection } from './rail-protection';
 
 const shops = [
   ['greengrocer', '八百屋'], ['bookstore', '本屋'], ['candy', '駄菓子屋'],
-  ['konbini', 'コンビニ'], ['bakery', 'パン屋'], ['cafe', '喫茶店'], ['pharmacy', '薬局'],
+  ['konbini', 'コンビニ'], ['bakery', 'パン屋'], ['cafe', 'カフェ'], ['pharmacy', '薬局'],
 ] as const;
 
 export const FACILITIES: FacilityDef[] = [

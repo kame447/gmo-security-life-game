@@ -103,7 +103,7 @@ export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
     ],
   },
   {
-    id: 'cafe', name: '喫茶店', width: 18, height: 14, floor: T.FLOOR_WOOD, doorX: 8,
+    id: 'cafe', name: 'カフェ', width: 18, height: 14, floor: T.FLOOR_WOOD, doorX: 8,
     outdoorDoor: { x: 68, y: 52 },
     clerk: { name: '店員さん', sprite: 'clerk', x: 14, y: 1, facing: 'down', line: 'いらっしゃいませ。ひきたてのコーヒーとケーキをどうぞ。' },
     furnishings: [

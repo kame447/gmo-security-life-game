@@ -65,7 +65,7 @@ const SIGNS: Record<string, [string, string, string]> = {
   candy: ['だがし', '#a64d47', '#ce695c'],
   konbini: ['コンビニ', '#2f7f78', '#489b8d'],
   bakery: ['パン', '#9c662e', '#cc8842'],
-  cafe: ['喫茶店', '#6f4e37', '#3f765a'],
+  cafe: ['カフェ', '#6f4e37', '#3f765a'],
   pharmacy: ['くすり', '#3d7c63', '#529b7e'],
 };
 

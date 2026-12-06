@@ -79,4 +79,4 @@ SLG_URL=http://127.0.0.1:5173 SLG_VIDEOS=/private/tmp/slg-audit/ui-review/shop-u
 
 撮影は3サイズで開いた直後・カーソル移動・確認・取消後・不足・購入結果の18枚。録画は3サイズで、店員への1操作からカーソル移動・不足・確定・同じ店内への復帰までを残す。書き込みは指定の出力ディレクトリのみとする。
 
-全店舗の取引は `tests/all-stores-commerce.test.ts` で確認する。店員からの開始、全商品の購入と保存・再読込、残高不足と個数上限を検査する。
+本町7店舗の検証では、`tests/all-stores-commerce.test.ts` が実ワールドでの店員の役割、全商品の購入・保存・再読込、残高不足と個数上限を確認する。`tests/building-service-layout.test.ts` は、隣町を含む10店舗でカウンター越しの接客と店内の通行を確認する。
