@@ -79,7 +79,7 @@ export const HS_CONSULTATION: ExperienceScene = {
       { id: 'compare-routines', label: 'それぞれの進路の一日を聞く', result: ['授業、実習、働き始める日の時間割を並べた。来年の暮らしを考えやすくなった。'],
         effects: [teacherConsulted('担任と進路ごとの一日を比較した')],
         score: { growth: 1 }, memory: '高校で、大学・専門学校・就職の一日を担任と比べた。' },
-      { id: 'bring-questions', label: 'アオイと質問を考えてから先生に相談する', result: ['アオイと気になることをメモして先生に見せた。学校と職場のどちらでも聞ける質問を一緒に考えた。'],
+      { id: 'bring-questions', label: 'アオイと質問を考えてから先生に相談する', result: ['アオイと気になることをメモして先生に見せた。学校と職場のどちらでも聞ける質問を一緒に書き足した。'],
         effects: [teacherConsulted('担任に準備した質問を持って行った')],
         score: { growth: 1, ties: 1 }, memory: 'アオイと考えた進路の質問を持って、担任と話した。' },
       { id: 'skip', label: '今日は自分で考える', result: ['困ったら話しに来て、と先生が言ってくれた。'] },

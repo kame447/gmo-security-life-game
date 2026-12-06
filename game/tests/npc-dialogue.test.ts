@@ -149,7 +149,11 @@ describe('teachers and background school NPCs follow the actual visit', () => {
 
   it.each([JH_ADMISSIONS.exam, JH_ADMISSIONS.retryExam, JH_ADMISSIONS.legacyExam])('keeps ordinary students and staff in exam context (%s)', stepId => {
     const context = { stage: 'junior-high', stepId, stepsDone: [], life: life() };
-    expect(line(pupil, classroom.def.id, 'junior-high', stepId)).toMatch(/受験番号/);
+    const dialogue = new NpcDialogue();
+    const examLines = Array.from({ length: 3 }, () => dialogue.next(pupil, classroom.def.id, context)?.[0] ?? '');
+    expect(examLines.join(' ')).toMatch(/受験番号/);
+    expect(examLines.join(' ')).not.toMatch(/部活|次の授業|文化祭|放課後/);
+    expect(new Set(examLines).size).toBe(3);
     expect(line(staffTeacher, staff.def.id, 'junior-high', stepId)).toMatch(/入試/);
     expect(schoolConversationName(pupil, context)).toBe('受験生');
     expect(schoolConversationName(teacher, context)).toBe('試験監督');
