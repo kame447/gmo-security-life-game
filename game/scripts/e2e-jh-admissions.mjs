@@ -245,6 +245,14 @@ async function openApplication(page, touch) {
 }
 
 async function resultMail(page, touch, subject, expectedText) {
+  // The exam is followed by a "days later" scene before the result mail is read.
+  const later = page.locator('#story-guide[data-kind="time"]');
+  await later.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  if (await later.isVisible()) {
+    assert.match(await later.innerText(), /数日後/);
+    await select(later.locator('.story-guide-primary'), touch);
+    await later.waitFor({ state: 'hidden' });
+  }
   await openPhoneApp(page, touch, 'mail');
   await select(page.getByRole('button', { name: subject }), touch);
   assert.match(await page.locator('.phone-mail-body').innerText(), expectedText);
@@ -376,6 +384,8 @@ async function runCase(scenario) {
     await talk(page, touch, 'high-school.class-list');
     await talk(page, touch, 'school.high.classroom.seat');
     await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), schoolStep + '.classroom');
+    await waitStep(page, 'story.hs.entrance');
+    await page.waitForFunction(() => window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.gym.seat');
     if (scenario.review) assert.equal(await checkpoint(page, saveKey), null);
     assert.deepEqual(errors, []);
     assert.deepEqual(outgoing, []);

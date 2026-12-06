@@ -26,7 +26,7 @@ test('every discovered scenario is assigned exactly once, including new scripts'
   const shards = planShards(names, 5);
   const assigned = shards.flatMap(shard => shard.scripts);
   assert.deepEqual(assigned.sort(), expandScenarios(names).sort());
-  assert.equal(new Set(assigned).size, names.length + 2);
+  assert.equal(new Set(assigned).size, expandScenarios(names).length);
   assert.ok(shards.every(shard => shard.scripts.length > 0));
   assert.deepEqual(planShards([...names].reverse(), 5), shards);
 });
