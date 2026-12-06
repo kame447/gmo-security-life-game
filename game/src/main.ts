@@ -117,7 +117,7 @@ const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? und
     const name = namedFriendName(actor);
     return name && !knownFriendName(name) ? actor.name : interactionDisplayName(actor);
   },
-  ordinaryDialogue: (actor, areaId) => npcDialogue.next(actor, areaId, dialogueContext()),
+  ordinaryDialogue: (actor, areaId) => story && npcDialogue.next(actor, areaId, dialogueContext()),
   ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
   // clerk-event-routing.test.ts evaluates this expression with only shopEvents and lifeEvents bound.
