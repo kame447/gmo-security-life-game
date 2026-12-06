@@ -108,8 +108,8 @@ export function keyAction(code: string): OpeningAction | undefined {
   switch (code) {
     case 'KeyZ': case 'Space': case 'Enter': return 'confirm';
     case 'Escape': return 'cancel';
-    case 'ArrowUp': case 'KeyW': return 'up';
-    case 'ArrowDown': case 'KeyS': return 'down';
+    case 'ArrowUp': case 'KeyW': case 'ArrowLeft': case 'KeyA': return 'up';
+    case 'ArrowDown': case 'KeyS': case 'ArrowRight': case 'KeyD': return 'down';
     default: return undefined;
   }
 }

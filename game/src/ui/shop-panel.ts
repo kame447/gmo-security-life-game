@@ -142,7 +142,7 @@ export class ShopPanel {
     };
     context.catalog.offers.forEach((offer, index) =>
       addRow('product', getItemDefinition(offer.itemId)?.name ?? offer.itemId, yen(offer.priceYen), index));
-    addRow('close', '店を出る', '');
+    addRow('close', 'やめておく', '');
     this.clerkFeet = clerkFeet;
     this.root.hidden = false; this.render(); this.follow(); this.root.focus();
   }
