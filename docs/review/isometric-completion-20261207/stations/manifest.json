@@ -1,0 +1,178 @@
+[
+  {
+    "areaId": "station-main-interior",
+    "heading": "left",
+    "doorOpen": 0,
+    "feet": {
+      "x": 296,
+      "y": 78
+    },
+    "train": [
+      {
+        "x": 182,
+        "y": 24,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-main-interior",
+        "heading": "left",
+        "doorOpen": 0,
+        "direction": "up"
+      }
+    ],
+    "file": "station-left-closed.png"
+  },
+  {
+    "areaId": "station-main-interior",
+    "heading": "left",
+    "doorOpen": 1,
+    "feet": {
+      "x": 296,
+      "y": 78
+    },
+    "train": [
+      {
+        "x": 182,
+        "y": 24,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-main-interior",
+        "heading": "left",
+        "doorOpen": 1,
+        "direction": "up"
+      }
+    ],
+    "file": "station-left-open.png"
+  },
+  {
+    "areaId": "station-main-interior",
+    "heading": "right",
+    "doorOpen": 0,
+    "feet": {
+      "x": 296,
+      "y": 78
+    },
+    "train": [
+      {
+        "x": 214,
+        "y": 24,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-main-interior",
+        "heading": "right",
+        "doorOpen": 0,
+        "direction": "down"
+      }
+    ],
+    "file": "station-right-closed.png"
+  },
+  {
+    "areaId": "station-main-interior",
+    "heading": "right",
+    "doorOpen": 1,
+    "feet": {
+      "x": 296,
+      "y": 78
+    },
+    "train": [
+      {
+        "x": 214,
+        "y": 24,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-main-interior",
+        "heading": "right",
+        "doorOpen": 1,
+        "direction": "down"
+      }
+    ],
+    "file": "station-right-open.png"
+  },
+  {
+    "areaId": "station-neighbor-interior",
+    "heading": "left",
+    "doorOpen": 0,
+    "feet": {
+      "x": 264,
+      "y": 62
+    },
+    "train": [
+      {
+        "x": 150,
+        "y": 8,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-neighbor-interior",
+        "heading": "left",
+        "doorOpen": 0,
+        "direction": "up"
+      }
+    ],
+    "file": "station-neighbor-left-closed.png"
+  },
+  {
+    "areaId": "station-neighbor-interior",
+    "heading": "left",
+    "doorOpen": 1,
+    "feet": {
+      "x": 264,
+      "y": 62
+    },
+    "train": [
+      {
+        "x": 150,
+        "y": 8,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-neighbor-interior",
+        "heading": "left",
+        "doorOpen": 1,
+        "direction": "up"
+      }
+    ],
+    "file": "station-neighbor-left-open.png"
+  },
+  {
+    "areaId": "station-neighbor-interior",
+    "heading": "right",
+    "doorOpen": 0,
+    "feet": {
+      "x": 264,
+      "y": 62
+    },
+    "train": [
+      {
+        "x": 182,
+        "y": 8,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-neighbor-interior",
+        "heading": "right",
+        "doorOpen": 0,
+        "direction": "down"
+      }
+    ],
+    "file": "station-neighbor-right-closed.png"
+  },
+  {
+    "areaId": "station-neighbor-interior",
+    "heading": "right",
+    "doorOpen": 1,
+    "feet": {
+      "x": 264,
+      "y": 62
+    },
+    "train": [
+      {
+        "x": 182,
+        "y": 8,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-neighbor-interior",
+        "heading": "right",
+        "doorOpen": 1,
+        "direction": "down"
+      }
+    ],
+    "file": "station-neighbor-right-open.png"
+  }
+]

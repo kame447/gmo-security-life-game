@@ -1,19 +1,23 @@
-import { CHUNK_PX, CHUNK_TILES, TILE, feetAtTile, hash2, type Facing } from '../core/coords';
+import { CHUNK_PX, CHUNK_TILES, TILE, feetAtTile, hash2 } from '../core/coords';
 import { isExteriorBuilding, objectGroundFootprint } from '../core/object-geometry';
-import { projectWorld, unprojectWorld, type Point } from '../core/projection';
+import { facingToHeading, projectWorld, unprojectWorld, worldVectorToHeading } from '../core/projection';
 import type { AreaRuntime } from '../world';
 import { isRailGround, isRoad, T } from '../world/tiles';
 import { townTrainPaints } from '../town-train/render';
-import { stationScene } from '../town-train/station-scene';
+import { stationScene, stationTrackRow, trainHeading } from '../town-train/station-scene';
+import { TRAIN_HEIGHT_PX, TRAIN_LENGTH_PX } from '../town-train/car';
+import type { TrainFrame } from '../town-train/service';
 import { crossingState, getCrossings } from '../town-train/crossings';
 import { projectedCrossingGates, projectedTrainParts, drawProjectedCrossingStopLines } from '../town-train/isometric-render';
 import { makeCanvas, R, type C2D } from './draw';
 import { drawGroundTile } from './ground';
-import { characterSprite, facadeDoor, objectSprite, playerSprite, projectedObjectBuilding, type Sprite } from './sprites';
-import { projectedPropSprite } from './isometric-props';
+import { facadeDoor, objectSprite, projectedObjectBuilding, type Sprite } from './sprites';
+import { projectedPropSprite, type ProjectedItem } from './isometric-props';
 import { projectedTraffic } from './isometric-traffic';
 import { groundQuad, pixelLine, pixelPolygon } from './isometric-raster';
-import { RUN_CYCLE } from './player-sprite';
+import { projectedCharacterSprite, projectedPlayerSprite } from './people/isometric';
+import { projectedInteriorFurniture } from './furniture/isometric';
+import { drawInteriorGroundTile, interiorProjectedBounds, projectedInteriorTerrain, seatedInteriorPose } from './isometric-interior';
 import type { RenderCamera, Renderer, RenderView } from './renderer';
 
 export interface GroundRect { x: number; y: number; w: number; h: number }
@@ -58,6 +62,31 @@ function placement(sprite: Sprite, worldX: number, worldY: number, footprint: Gr
     depth: footprint.x+footprint.y+footprint.w+footprint.h, footprint, decal };
 }
 
+function placedPart(part: ProjectedItem): IsometricItem {
+  return { ...placement(part.sprite,part.worldX,part.worldY,part.footprint,part.decal),
+    depth:part.depth,character:part.character };
+}
+
+type AnimatedSprite = Sprite & { animation?: { frames:readonly HTMLCanvasElement[];frameSeconds:number } };
+function spriteCanvas(sprite: Sprite, time: number): HTMLCanvasElement {
+  const animation=(sprite as AnimatedSprite).animation;
+  if(!animation?.frames.length||animation.frameSeconds<=0)return sprite.canvas;
+  return animation.frames[Math.max(0,Math.floor(time/animation.frameSeconds))%animation.frames.length];
+}
+
+/** Animation keeps a common anchor even when the native frames have different cropped bounds. */
+function animatedSprite(frames: readonly Sprite[], frameSeconds: number): AnimatedSprite {
+  const ox=Math.min(...frames.map(s=>s.ox)),oy=Math.min(...frames.map(s=>s.oy));
+  const w=Math.max(...frames.map(s=>s.ox+s.canvas.width))-ox,h=Math.max(...frames.map(s=>s.oy+s.canvas.height))-oy;
+  const canvases=frames.map(s=>{const[canvas,c]=makeCanvas(w,h);c.drawImage(s.canvas,s.ox-ox,s.oy-oy);return canvas;});
+  return{canvas:canvases[0],ox,oy,animation:{frames:canvases,frameSeconds}};
+}
+
+function characterGround(x:number,y:number,seat?:{offsetX:number;offsetY:number}):GroundRect{
+  const cx=x+(seat?.offsetX??0),cy=y+(seat?.offsetY??0);
+  return{x:cx-3,y:cy-3,w:6,h:4};
+}
+
 function onGround(sprite: Sprite): Sprite {
   const w=sprite.canvas.width, h=sprite.canvas.height;
   const [canvas,c]=makeCanvas(w+h,Math.ceil((w+h)/2));
@@ -66,14 +95,7 @@ function onGround(sprite: Sprite): Sprite {
   return {canvas,ox:Math.round(offset.x)-h,oy:Math.round(offset.y)};
 }
 
-/** Sprite fronts stay upright; only their feet follow the ground axes. */
-function spriteFacing(vector: Point | undefined, fallback: Facing): Facing {
-  if (!vector) return fallback;
-  const p=projectWorld(vector.x,vector.y);
-  return Math.abs(p.x)>Math.abs(p.y)*1.5 ? (p.x<0?'left':'right') : (p.y<0?'up':'down');
-}
-
-/** Outdoor world projection. Logical map, saves, pathfinding and train schedules remain ground coordinates. */
+/** Shared world projection. Logical maps, saves, pathfinding and train schedules remain ground coordinates. */
 export class IsometricRenderer {
   private area?: AreaRuntime;
   private readonly chunks = new Map<string,Chunk>();
@@ -89,7 +111,8 @@ export class IsometricRenderer {
     const key=`${cx},${cy}`, cached=this.chunks.get(key);
     if(cached){this.chunks.delete(key);this.chunks.set(key,cached);return cached;}
     const [flat,g]=makeCanvas(CHUNK_PX,CHUNK_PX);
-    const get=(x:number,y:number)=>x<0||y<0||x>=area.width||y>=area.height?T.GRASS:area.ground[y*area.width+x];
+    const indoor=area.def.kind==='indoor';
+    const get=(x:number,y:number)=>x<0||y<0||x>=area.width||y>=area.height?(indoor?T.VOID:T.GRASS):area.ground[y*area.width+x];
     const water: Chunk['water'] = [];
     for(let ly=0;ly<CHUNK_TILES;ly++)for(let lx=0;lx<CHUNK_TILES;lx++){
       const tx=cx*CHUNK_TILES+lx,ty=cy*CHUNK_TILES+ly;
@@ -97,7 +120,8 @@ export class IsometricRenderer {
       let tile=get(tx,ty);
       if(tile===T.FENCE||tile===T.HEDGE||tile===T.RAIL_GUARD)tile=T.GRASS;
       else if(tile===T.RAIL_FENCE)tile=T.PLATFORM;
-      drawGroundTile(g,tile,lx*TILE,ly*TILE,tx,ty,(dx,dy)=>get(tx+dx,ty+dy));
+      if(indoor)drawInteriorGroundTile(g,area,tx,ty,lx*TILE,ly*TILE);
+      else drawGroundTile(g,tile,lx*TILE,ly*TILE,tx,ty,(dx,dy)=>get(tx+dx,ty+dy));
       if(tile===T.WATER&&hash2(tx,ty,140)>0.66)water.push({x:tx*TILE+3+Math.floor(hash2(tx,ty,141)*9),y:ty*TILE+4+Math.floor(hash2(tx,ty,142)*8),phase:hash2(tx,ty,143)*Math.PI*2});
     }
     const [canvas,c]=makeCanvas(CHUNK_PX*2,CHUNK_PX);
@@ -189,7 +213,12 @@ export class IsometricRenderer {
   private index(area:AreaRuntime):AreaIndex{
     const cached=this.indices.get(area);if(cached)return cached;
     const items=this.terrain(area);
+    if(area.def.kind==='indoor')items.push(...projectedInteriorTerrain(area).map(placedPart));
     for(const o of area.objects){
+      if(area.def.kind==='indoor'){
+        const parts=projectedInteriorFurniture(o);
+        if(parts){items.push(...parts.map(placedPart));continue;}
+      }
       const ground=objectGroundFootprint(o),footprint={x:ground.x*TILE,y:ground.y*TILE,w:ground.w*TILE,h:ground.h*TILE};
       if(isExteriorBuilding(o)){
         const sprite=projectedObjectBuilding(o,facadeDoor(area,o));
@@ -206,8 +235,12 @@ export class IsometricRenderer {
     }
     for(const npc of area.interactions){
       if(npc.kind!=='npc')continue;
-      const feet=feetAtTile(npc.x,npc.y),sprite=characterSprite(npc.sprite??'friend',npc.facing??'down',0,this.stageId);
-      const item=placement(sprite,feet.x,feet.y,{x:feet.x-4,y:feet.y-4,w:8,h:4});item.character=true;items.push(item);
+      const feet=feetAtTile(npc.x,npc.y),id=npc.sprite??'friend',seated=id.split('@')[0].endsWith('-seated');
+      const seat=seated?seatedInteriorPose(area,feet.x,feet.y):undefined;
+      const pose={heading:facingToHeading(npc.facing??'down'),action:'idle' as const,frame:0,stage:this.stageId,actorId:npc.id,areaId:area.def.id,seat};
+      const first=projectedCharacterSprite(id,pose);
+      const sprite=id.includes('-reading-')?animatedSprite([first,projectedCharacterSprite(id,{...pose,frame:1})],.7):first;
+      const item=placement(sprite,feet.x,feet.y,characterGround(feet.x,feet.y,seat));item.character=true;items.push(item);
     }
     const buckets=new Map<string,IsometricItem[]>();
     for(const item of items)for(let cy=Math.floor(item.y/CHUNK_PX);cy<=Math.floor((item.y+item.sprite.canvas.height-1)/CHUNK_PX);cy++)for(let cx=Math.floor(item.x/CHUNK_PX);cx<=Math.floor((item.x+item.sprite.canvas.width-1)/CHUNK_PX);cx++){
@@ -217,7 +250,7 @@ export class IsometricRenderer {
   }
 
   draw(view:RenderView,time:number,zoom:number,stats:Renderer['stats'],stageId?:string,camera?:RenderCamera):void{
-    const area=view.area,profiling=!!stats.timings,start=profiling?performance.now():0,timing=stats.timings;
+    const area=view.area,indoor=area.def.kind==='indoor',profiling=!!stats.timings,start=profiling?performance.now():0,timing=stats.timings;
     if(timing)for(const key of Object.keys(timing) as (keyof typeof timing)[])timing[key]=0;
     let mark=start;
     if(stageId!==this.stageId){this.stageId=stageId;this.indices=new WeakMap();}
@@ -226,19 +259,25 @@ export class IsometricRenderer {
     const c=this.c,viewW=Math.ceil(this.canvas.width/zoom),viewH=Math.ceil(this.canvas.height/zoom);
     const scene=stationScene.get(area.def.id),actor=scene?.actor,focus=actor??view.player;
     const center=projectWorld(camera?.centerX??focus.x,camera?.centerY??focus.y);
-    const camX=Math.round(center.x)-Math.floor(viewW/2),camY=Math.round(center.y)-(camera?Math.floor(viewH/2):Math.floor(viewH*0.58));
-    Object.assign(stats,{projection:'isometric',zoom,viewW,viewH,camX,camY,indoor:false,chunksBakedThisFrame:0,chunksDrawn:0,spritesDrawn:0});
+    let camX=Math.round(center.x)-Math.floor(viewW/2),camY=Math.round(center.y)-(camera?Math.floor(viewH/2):Math.floor(viewH*0.58));
+    if(indoor&&!camera){
+      const bounds=interiorProjectedBounds(area);
+      const clamp=(value:number,min:number,size:number,viewport:number)=>size<=viewport?
+        Math.floor(min+(size-viewport)/2):Math.max(min,Math.min(min+size-viewport,value));
+      camX=clamp(camX,bounds.x,bounds.width,viewW);camY=clamp(camY,bounds.y,bounds.height,viewH);
+    }
+    Object.assign(stats,{projection:'isometric',zoom,viewW,viewH,camX,camY,indoor,chunksBakedThisFrame:0,chunksDrawn:0,spritesDrawn:0});
     stats.trains.length=0;stats.crossings.length=0;
     const right=camX+viewW,bottom=camY+viewH;
     const visible=(x:number,y:number,w:number,h:number)=>x<right&&x+w>camX&&y<bottom&&y+h>camY;
-    c.setTransform(1,0,0,1,0,0);R(c,'#8fbd70',0,0,this.canvas.width,this.canvas.height);
+    c.setTransform(1,0,0,1,0,0);R(c,indoor?'#000000':'#8fbd70',0,0,this.canvas.width,this.canvas.height);
     c.setTransform(zoom,0,0,zoom,-camX*zoom,-camY*zoom);c.imageSmoothingEnabled=false;
     if(timing){const now=performance.now();timing.clearMs=now-mark;mark=now;}
     const corners=[unprojectWorld(camX,camY),unprojectWorld(right,camY),unprojectWorld(right,bottom),unprojectWorld(camX,bottom)];
     const rawMinCX=Math.floor(Math.min(...corners.map(p=>p.x))/CHUNK_PX),rawMaxCX=Math.floor(Math.max(...corners.map(p=>p.x))/CHUNK_PX);
     const rawMinCY=Math.floor(Math.min(...corners.map(p=>p.y))/CHUNK_PX),rawMaxCY=Math.floor(Math.max(...corners.map(p=>p.y))/CHUNK_PX);
     const fringeNeeded=new Set<string>();
-    for(let cy=rawMinCY;cy<=rawMaxCY+1;cy++)for(let cx=rawMinCX;cx<=rawMaxCX+1;cx++){
+    if(!indoor)for(let cy=rawMinCY;cy<=rawMaxCY+1;cy++)for(let cx=rawMinCX;cx<=rawMaxCX+1;cx++){
       if(cx>=0&&cy>=0&&(cx+1)*CHUNK_TILES<=area.width&&(cy+1)*CHUNK_TILES<=area.height)continue;
       const p=projectWorld(cx*CHUNK_PX,cy*CHUNK_PX);if(!visible(p.x-CHUNK_PX,p.y-40,CHUNK_PX*2,CHUNK_PX+40))continue;
       const key=`${cx},${cy}`;fringeNeeded.add(key);
@@ -270,47 +309,66 @@ export class IsometricRenderer {
     const index=this.index(area),items:IsometricItem[]=[],seen=new Set<IsometricItem>();
     for(let cy=Math.floor(camY/CHUNK_PX);cy<=Math.floor(bottom/CHUNK_PX);cy++)for(let cx=Math.floor(camX/CHUNK_PX);cx<=Math.floor(right/CHUNK_PX);cx++)for(const item of index.buckets.get(`${cx},${cy}`)??[]){
       if(seen.has(item)||!visible(item.x,item.y,item.sprite.canvas.width,item.sprite.canvas.height))continue;seen.add(item);
-      if(item.decal){c.drawImage(item.sprite.canvas,item.x,item.y);stats.spritesDrawn++;}else items.push(item);
+      if(item.decal){c.drawImage(spriteCanvas(item.sprite,time),item.x,item.y);stats.spritesDrawn++;}else items.push(item);
     }
-    const push=(sprite:Sprite,x:number,y:number,footprint:GroundRect,opacity=1)=>{
-      const item=placement(sprite,x,y,footprint);item.opacity=opacity;
+    const push=(sprite:Sprite,x:number,y:number,footprint:GroundRect,character=false,depth?:number)=>{
+      const item=placement(sprite,x,y,footprint);item.character=character;if(depth!==undefined)item.depth=depth;
       if(visible(item.x,item.y,sprite.canvas.width,sprite.canvas.height))items.push(item);
     };
+    const pushPart=(part:ProjectedItem)=>push(part.sprite,part.worldX,part.worldY,part.footprint,part.character,part.depth);
     if(view.ambientLife){
-      for(const item of projectedTraffic(view.ambientLife)){
+      for(const item of projectedTraffic(view.ambientLife,{areaId:area.def.id,stage:stageId})){
         if(item.decal){const p=placement(item.sprite,item.worldX,item.worldY,item.footprint,true);c.drawImage(p.sprite.canvas,p.x,p.y);}
-        else push(item.sprite,item.worldX,item.worldY,item.footprint);
+        else pushPart(item);
       }
       for(const walker of view.ambientLife.journeys.walkers){
-        if(!walker.visible)continue;push(characterSprite(walker.sprite,walker.facing,walker.frame),walker.x,walker.y,{x:walker.x-4,y:walker.y-4,w:8,h:4});
+        if(!walker.visible)continue;
+        const vector=walker.facingVector,heading=vector?worldVectorToHeading(vector.x,vector.y,facingToHeading(walker.facing)):facingToHeading(walker.facing);
+        const walking=walker.frame>0,sprite=projectedCharacterSprite(walker.sprite,{heading,action:walking?'walk':'idle',
+          frame:walking?Math.floor((walker.walkTime??0)/.12)%4:0,stage:stageId,actorId:walker.id,areaId:area.def.id});
+        push(sprite,walker.x,walker.y,characterGround(walker.x,walker.y),true);
       }
     }
     for(const train of townTrainPaints(area,time)){
       const f=train.frame;
-      for(const item of projectedTrainParts(f,train.layout))push(item.sprite,item.worldX,item.worldY,item.footprint);
+      for(const item of projectedTrainParts(f,train.layout))pushPart(item);
       stats.trains.push({x:f.x,y:f.footY-f.height,w:f.length,h:f.height,areaId:area.def.id,heading:f.heading,doorOpen:0,direction:f.direction});
+    }
+    const trackRow=stationTrackRow(area.def.id);
+    if(trackRow!==null)for(const train of scene?.trains??[]){
+      const footY=(trackRow+1)*TILE,heading=trainHeading(train),x=Math.round(train.x);
+      const frame:TrainFrame={x,y:footY-TRAIN_HEIGHT_PX,length:TRAIN_LENGTH_PX,height:TRAIN_HEIGHT_PX,footY,heading,
+        direction:train.direction??(heading==='right'?'down':'up'),strip:{left:0,right:area.width*TILE,top:trackRow*TILE,bottom:footY}};
+      const parts=projectedTrainParts(frame,undefined,train.doorOpen);
+      for(const part of parts)pushPart(part);
+      if(parts.length)stats.trains.push({x,y:frame.y,w:frame.length,h:frame.height,areaId:area.def.id,heading,doorOpen:train.doorOpen,direction:frame.direction});
     }
     const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     for(const crossing of getCrossings(area)){
       const state=crossingState(area,crossing,time);drawProjectedCrossingStopLines(c,crossing);
-      for(const item of projectedCrossingGates(crossing,state,time,reduced))push(item.sprite,item.worldX,item.worldY,item.footprint);
+      for(const item of projectedCrossingGates(crossing,state,time,reduced))pushPart(item);
       stats.crossings.push({id:crossing.id,left:crossing.left,right:crossing.right,northWaitY:crossing.northWaitY,southWaitY:crossing.southWaitY,northGateY:crossing.northGateY,southGateY:crossing.southGateY,time,state});
     }
     const moving=actor?actor.walking:view.moving,running=!actor&&!view.riding&&!!view.running;
-    const frame=!moving?0:running?RUN_CYCLE[Math.floor(view.walkTime/0.09)%RUN_CYCLE.length]:(Math.floor((actor?time:view.walkTime)/0.15)%2+1)as 1|2;
+    const seated=!actor&&!!view.seated,seat=seated?seatedInteriorPose(area,focus.x,focus.y):undefined;
+    const vector=actor?actor.facingVector:view.visualFacingVector??view.facingVector;
+    const fallback=facingToHeading(actor?actor.facing:view.player.facing);
+    const heading=vector?worldVectorToHeading(vector.x,vector.y,fallback):fallback;
+    const frame=moving?Math.floor((actor?actor.walkTime??0:view.walkTime)/(running?.09:.12))%4:0;
     if(!view.hidePlayer&&(!actor||actor.visible)){
-      const facing=actor?actor.facing:spriteFacing(view.facingVector,view.player.facing);
-      push(playerSprite(view.appearance,facing,frame,view.riding,stageId),focus.x,focus.y,{x:focus.x-5,y:focus.y-4,w:10,h:4});
+      const sprite=projectedPlayerSprite(view.appearance,{heading,action:seated?'seated':!actor&&view.riding?'ride':moving?running?'run':'walk':'idle',
+        frame,stage:stageId,actorId:'player',areaId:area.def.id,seat});
+      push(sprite,focus.x,focus.y,characterGround(focus.x,focus.y,seat),true);
     }
     if(timing){const now=performance.now();timing.gatherMs=now-mark;mark=now;}
     const sorted=sortIsometricItems(items);
     if(timing){const now=performance.now();timing.sortMs=now-mark;mark=now;}
     for(const item of sorted){
-      c.globalAlpha=item.opacity??1;c.drawImage(item.sprite.canvas,Math.round(item.x),Math.round(item.y));stats.spritesDrawn++;
+      c.globalAlpha=item.opacity??1;c.drawImage(spriteCanvas(item.sprite,time),Math.round(item.x),Math.round(item.y));stats.spritesDrawn++;
     }c.globalAlpha=1;
     if(timing){const now=performance.now();timing.spritesMs=now-mark;mark=now;}
     for(const portal of area.def.portals){
-      const x=(portal.from.x+(portal.from.w??1)/2)*TILE,y=(portal.from.y+1)*TILE+4,p=projectWorld(x,y);
+      const x=(portal.from.x+(portal.from.w??1)/2)*TILE,y=indoor?portal.from.y*TILE+10:(portal.from.y+1)*TILE+4,p=projectWorld(x,y);
       if(!visible(p.x-4,p.y-7,9,12))continue;
       groundQuad(c,x-3,y-3,6,6,'#526d6a');groundQuad(c,x-2,y-2,4,4,'#fff1bf');
     }

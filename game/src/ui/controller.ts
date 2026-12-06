@@ -87,7 +87,7 @@ export class UiController implements ModalPanelHost {
     const blocked = this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen;
     if (!this.canHoldDirection()) this.clearStick();
     const screenInput = blocked ? NO_INPUT : this.controls.state();
-    const current = blocked ? NO_INPUT : this.controls.state(this.game.area?.def.kind === 'outdoor' ? 'isometric' : 'orthographic');
+    const current = blocked ? NO_INPUT : this.controls.state('isometric');
     return this.syncStickHold(screenInput.dir) ? { ...current, run: true } : current;
   }
 
