@@ -18,6 +18,8 @@ const ticket = 'story.jh.admissions.ticket';
 const reception = 'story.jh.admissions.reception';
 const checkId = 'story.jh.admissions.check';
 const guide = 'https://tonarimachi-hs.example/courses';
+const admissions = 'https://tonarimachi-hs.example/admissions';
+const voices = 'https://school-voices.example/tonarimachi';
 const teacher = 'school.high.teacher';
 const examSeat = 'school.high.exam-seat';
 
@@ -201,20 +203,42 @@ async function closePhone(page, touch) {
 async function searchGuide(page, touch) {
   await openPhoneApp(page, touch, 'web');
   await page.locator('.phone-web-input').fill('隣町 高校');
-  await page.locator('.phone-web-input').press('Enter');
+  if (touch) await page.locator('.phone-web-submit').tap();
+  else await page.locator('.phone-web-input').press('Enter');
+  await page.locator('[data-web-view="results"]').waitFor();
+  assert.deepEqual(await page.locator('[data-web-result]').evaluateAll(rows => rows.map(row => row.dataset.webResult)), [guide, voices]);
   await select(page.locator(`[data-web-result="${guide}"]`), touch);
 }
 
 async function compareSchoolGuide(page, touch, capture) {
   await searchGuide(page, touch);
   const article = page.locator('article.phone-web-page');
+  const address = page.locator('.phone-web-address');
+  assert.equal(await address.textContent(), guide);
   const body = await article.innerText();
   for (const course of ['普通科', '情報技術科', '総合実務科']) assert.ok(body.includes(course));
+  assert.deepEqual(await article.locator('tbody th').allTextContents(), ['授業', '部活の例', '隣町駅から', '入試で見る点']);
+  assert.equal(await article.evaluate(node => node.scrollWidth === node.clientWidth), true, 'the comparison fits the phone width');
   if (capture && shots) await page.screenshot({ path: `${shots}/desktop.png` });
   await select(webLink(page, guide + '/technical'), touch);
   assert.match(await article.innerText(), /プログラミング/);
-  await select(webLink(page, 'https://school-voices.example/tonarimachi/technical'), touch);
+  await select(address, touch);
+  assert.equal(await page.locator('.phone-web-address-full').innerText(), guide + '/technical');
+  await select(address, touch);
+  await select(webLink(page, voices + '/technical'), touch);
   assert.match(await article.innerText(), /凪・1年/);
+  assert.equal(await address.textContent(), voices + '/technical');
+  await select(page.locator('#phone-back'), touch);
+  assert.equal(await address.textContent(), guide + '/technical');
+  await select(webLink(page, admissions), touch);
+  assert.equal(await address.textContent(), admissions);
+  assert.match(await article.innerText(), /このページから出願はできません.*担任/s);
+  await select(page.locator('#phone-back'), touch);
+  assert.equal(await address.textContent(), guide + '/technical');
+  await select(page.locator('#phone-back'), touch);
+  assert.equal(await address.textContent(), guide);
+  await select(page.locator('#phone-back'), touch);
+  assert.equal(await page.locator('.phone-web-input').inputValue(), '隣町 高校');
   await closePhone(page, touch);
 }
 
@@ -222,7 +246,8 @@ async function openApplication(page, touch) {
   await talk(page, touch, 'school.teacher');
   await choicePanel(page).waitFor({ state: 'visible' });
   assert.equal(await choicePanel(page).locator('.life-check-total').count(), 3);
-  assert.match(await choicePanel(page).locator('[data-choice-id="academic"]').innerText(), /成功率.*%/s);
+  assert.match(await choicePanel(page).locator('[data-choice-id="academic"]').innerText(), /合格見込み.*%/s);
+  assert.match(await choicePanel(page).innerText(), /違うのは合格見込みです/);
   assert.match(await choicePanel(page).innerText(), /この出願の結果は、保存し直しても変わりません/);
   // Preparation must remain reachable even when the detailed previews overflow.
   const panel = choicePanel(page);
@@ -350,6 +375,7 @@ async function runCase(scenario) {
       } else {
         await choose(page, touch, 'conditions');
         await talk(page, touch, teacher);
+        assert.match(await choicePanel(page).locator('[data-choice-id="academic"]').innerText(), /合格見込み.*%/s);
         await choose(page, touch, enrolled);
         await walkToExamSeat(page, touch);
         await choose(page, touch, 'outline');

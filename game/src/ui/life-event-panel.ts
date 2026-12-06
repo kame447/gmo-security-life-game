@@ -8,7 +8,7 @@ import type { LifeEventDirector, LifeEventOutcome, PendingLifeChoice } from '../
 import { lifeChangeText } from '../life/progress';
 import type { Game } from '../session/game';
 import { $ } from './dom';
-import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, LIFE_CHECK_SHARED_NOTICE, lifeCheckDetails } from './life-check-preview';
+import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, lifeCheckDetails, lifeCheckSharedNotice } from './life-check-preview';
 import './life-event.css';
 import './life-check-preview.css';
 
@@ -108,8 +108,9 @@ export class LifeEventPanel {
     if (checks.length) {
       this.notes.hidden = false;
       const notices = [LIFE_CHECK_NOTICE];
-      if (checks.some((check, i) => checks.slice(0, i).some(other => other.id === check.id && (other.attempt ?? 1) === (check.attempt ?? 1)))) {
-        notices.push(LIFE_CHECK_SHARED_NOTICE);
+      const shared = checks.find((check, i) => checks.slice(0, i).some(other => other.id === check.id && (other.attempt ?? 1) === (check.attempt ?? 1)));
+      if (shared) {
+        notices.push(lifeCheckSharedNotice(shared.id));
       }
       notices.push(LIFE_CHECK_RETRY_NOTICE);
       for (const text of notices) {
@@ -130,7 +131,7 @@ export class LifeEventPanel {
       const label = document.createElement('span');
       label.textContent = choice.label;
       button.append(label);
-      if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check)));
+      if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check), choice.check.id));
       button.dataset.choiceId = choice.id;
       button.addEventListener('click', () => this.choose(choice.id));
       // Do not move the selected row when closing an overlay reveals a button

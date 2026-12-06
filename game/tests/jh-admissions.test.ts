@@ -14,7 +14,7 @@ import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { Game } from '../src/session/game';
 import {
-  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_APPLICATION_ADDRESS, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, JH_HIGH_SCHOOL_TEACHER_ID,
+  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_APPLICATION_ADDRESS, JH_CHECK_ID, JH_COURSES, JH_COURSE_GUIDE_ADDRESS, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, JH_HIGH_SCHOOL_TEACHER_ID,
   jhAdmissionResultNotice, jhCourseAddress, jhEnrolledCourse, jhRevealedAdmission,
 } from '../src/story/experience/jh-admissions';
 import {
@@ -111,9 +111,7 @@ describe('junior-high admissions web content', () => {
     const results = web.view;
     expect(results.kind).toBe('results');
     if (results.kind !== 'results') throw new Error('Expected web search results');
-    expect(results.results.map(page => page.address)).toEqual(expect.arrayContaining([
-      guide.href, ...JH_COURSES.map(course => jhCourseAddress(course.id)),
-    ]));
+    expect(results.results.map(page => page.address)).toEqual([guide.href, 'https://school-voices.example/tonarimachi']);
     expect(web.open(guide.href)).toBe(true);
     const comparison = web.view;
     expect(comparison.kind === 'page' && comparison.page?.links.map(link => link.href)).toEqual(expect.arrayContaining(
@@ -147,7 +145,10 @@ describe('admissions feedback: teacher-led flow', () => {
       const result = web.view;
       expect(result.kind === 'results' && result.results.length, query).toBeGreaterThan(0);
     }
-    expect(JH_ADMISSIONS_WEB_PAGES.every(page => page.links.every(link => link.href !== JH_APPLICATION_ADDRESS))).toBe(true);
+    expect(web.open(JH_COURSE_GUIDE_ADDRESS)).toBe(true);
+    expect(web.view).toMatchObject({ kind: 'page', page: {
+      links: expect.arrayContaining([{ label: '入試案内', href: JH_APPLICATION_ADDRESS }]),
+    } });
     expect(web.open(JH_APPLICATION_ADDRESS)).toBe(true); // old saved link remains informational
     expect(web.view.kind === 'page' && web.view.page?.paragraphs.join('')).toContain('このページから出願はできません');
   });

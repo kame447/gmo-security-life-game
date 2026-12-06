@@ -1,0 +1,136 @@
+import { JH_COURSE_COMPARISON } from '../data/jh-admissions-web';
+import type { WebPage } from '../phone/web/types';
+import {
+  JH_APPLICATION_ADDRESS, JH_COURSE_GUIDE_ADDRESS, JH_COURSES, jhCourseAddress, type JhCourse,
+} from '../story/experience/jh-admissions';
+import { webElement as el, webLink as link } from './phone-web-elements';
+
+function campusArt(): HTMLCanvasElement {
+  const canvas = el('canvas', 'school-campus-art');
+  canvas.width = 96;
+  canvas.height = 64;
+  canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const rect = (color: string, x: number, y: number, width: number, height: number) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, width, height);
+  };
+  rect('#d5e8ee', 0, 0, 96, 64);
+  rect('#fff9eb', 12, 8, 20, 4);
+  rect('#fff9eb', 17, 5, 9, 7);
+  rect('#fff9eb', 67, 12, 17, 3);
+  rect('#92b481', 0, 48, 96, 16);
+  rect('#5b7472', 17, 22, 62, 30);
+  rect('#c2cbcb', 19, 24, 58, 26);
+  rect('#718b84', 15, 20, 66, 5);
+  rect('#e5e8db', 34, 16, 28, 5);
+  for (const x of [23, 34, 54, 65]) {
+    for (const y of [29, 38]) {
+      rect('#45657a', x, y, 8, 6);
+      rect('#abcdd6', x + 1, y + 1, 6, 2);
+    }
+  }
+  rect('#45657a', 44, 38, 8, 12);
+  rect('#e2dfcd', 42, 50, 12, 14);
+  for (const x of [6, 82]) {
+    rect('#78694e', x + 3, 45, 3, 9);
+    rect('#527b57', x, 38, 9, 11);
+    rect('#71975f', x + 2, 35, 6, 7);
+  }
+  return canvas;
+}
+
+function schoolNav(address: string, open: (href: string) => void): HTMLElement {
+  const nav = el('nav', 'school-nav');
+  nav.setAttribute('aria-label', '隣町高校のサイト内ナビゲーション');
+  for (const [label, href] of [['コース一覧', JH_COURSE_GUIDE_ADDRESS], ['入試案内', JH_APPLICATION_ADDRESS]]) {
+    if (address === href) {
+      const current = el('span', 'school-nav-current', label);
+      current.setAttribute('aria-current', 'page');
+      nav.append(current);
+    } else {
+      nav.append(link(label, href, open));
+    }
+  }
+  return nav;
+}
+
+function comparison(open: (href: string) => void): HTMLTableElement {
+  const table = el('table', 'school-comparison');
+  table.createCaption().textContent = 'コース比較表';
+  const headings = table.createTHead().insertRow();
+  headings.append(el('td', '', '比較項目'));
+  for (const course of JH_COURSES) {
+    const cell = el('th', `school-course-${course.id}`);
+    cell.scope = 'col';
+    cell.append(link(course.name, jhCourseAddress(course.id), open));
+    headings.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [label, ...values] of JH_COURSE_COMPARISON) {
+    const row = body.insertRow();
+    const heading = el('th', '', label);
+    heading.scope = 'row';
+    row.append(heading, ...values.map(value => el('td', '', value)));
+  }
+  return table;
+}
+
+function courseSections(course: JhCourse): HTMLElement[] {
+  return [
+    ['授業', course.lessons], ['部活動', course.clubs], ['学校行事', course.event],
+    ['通学', course.commute], ['卒業後の進路例', course.paths], ['入試で見る点', course.examFocus],
+  ].map(([title, description]) => {
+    const section = el('section', 'school-course-section');
+    section.append(el('h2', '', title), el('p', '', description));
+    return section;
+  });
+}
+
+function admissions(page: WebPage, open: (href: string) => void): HTMLElement[] {
+  const steps = el('ol', 'school-admissions-steps');
+  for (const [index, title] of ['志望先の相談と出願', '受験票の受け取り', '当日の受付'].entries()) {
+    const step = el('li', '');
+    step.append(el('h3', '', title), el('p', '', page.paragraphs[index]));
+    steps.append(step);
+  }
+  const courses = el('ul', 'school-course-admissions');
+  for (const course of JH_COURSES) {
+    const item = el('li', '');
+    item.append(link(course.name, jhCourseAddress(course.id), open), el('p', '', course.examFocus));
+    courses.append(item);
+  }
+  return [el('h2', '', '出願から試験当日まで'), steps, el('h2', '', 'コース別の入試で見る点'), courses];
+}
+
+export function renderSchoolWebsite(page: WebPage, open: (href: string) => void): HTMLElement | null {
+  const isGuide = page.address === JH_COURSE_GUIDE_ADDRESS;
+  const isAdmissions = page.address === JH_APPLICATION_ADDRESS;
+  const course = JH_COURSES.find(course => jhCourseAddress(course.id) === page.address);
+  if (!isGuide && !isAdmissions && !course) return null;
+
+  const root = el('article', 'phone-web-page school-site');
+  const header = el('header', 'school-site-header');
+  header.append(el('p', 'school-name', page.site), schoolNav(page.address, open));
+  const hero = el('div', `school-hero${isGuide ? ' school-hero-guide' : ''}`);
+  const intro = el('div', '');
+  intro.append(el('h1', 'phone-web-title', course?.name ?? (isGuide ? '3コースの比較' : '入試案内')),
+    el('p', '', isGuide ? page.paragraphs[0] : page.summary));
+  hero.append(intro);
+  if (isGuide) hero.append(campusArt());
+
+  const body = el('div', 'school-site-body');
+  if (course) body.append(...courseSections(course));
+  else if (isGuide) body.append(comparison(open));
+  else body.append(...admissions(page, open));
+
+  const independent = page.links.find(item => new URL(item.href).origin !== new URL(page.address).origin);
+  if (independent) {
+    const aside = el('aside', 'school-independent');
+    aside.append(el('h2', '', 'まちの学校だより'), link(independent.label, independent.href, open));
+    body.append(aside);
+  }
+  root.append(header, hero, body);
+  return root;
+}
