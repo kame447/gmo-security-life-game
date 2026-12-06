@@ -10,7 +10,7 @@ export const NEIGHBOR_HOME_START: Readonly<SpawnPoint> = { areaId: NEIGHBOR_HOME
 
 const shops = [
   { kind: 'cafe', name: 'カフェ', x: 26, y: 3, w: 6, h: 6, doorX: 29 },
-  { kind: 'bookstore', name: '本屋', x: 28, y: 15, w: 7, h: 5, doorX: 30 },
+  { kind: 'bookstore', name: '本屋', x: 28, y: 15, w: 7, h: 5, doorX: 31 },
   { kind: 'konbini', name: 'コンビニ', x: 3, y: 29, w: 7, h: 6, doorX: 6 },
 ] as const;
 const home = { kind: 'home', name: 'アパート', x: 15, y: 15, w: 7, h: 6, doorX: 18 } as const;

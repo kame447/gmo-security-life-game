@@ -3,6 +3,7 @@ import type { ObjectDef } from '../core/types';
 import { TILE, hash2, type Facing } from '../core/coords';
 import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppearance } from '../core/appearance';
 import { makeCanvas, R, type C2D } from './draw';
+import type { AreaRuntime } from '../world/runtime';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
 import { drawPlayer, PLAYER_H, PLAYER_W, stageLook } from './player-sprite';
@@ -35,14 +36,14 @@ function glass(c: C2D, x: number, y: number, w = 12, h = 12, lit = false): void 
   R(c, '#dce6df', x + Math.floor(w / 2), y + 1, 1, h - 2);
   R(c, '#f4edcf', x - 1, y + h, w + 2, 2);
 }
-function door(c: C2D, center: number, bottom: number, wide = false): void {
-  const w = wide ? 26 : 12, x = center - w / 2;
-  box(c, x - 2, bottom - 23, w + 4, 23, '#e9d7b6');
-  box(c, x, bottom - 21, w, 20, '#557f91');
-  R(c, '#a6ced3', x + 2, bottom - 19, w - 4, 10);
+function door(c: C2D, center: number, bottom: number, w = TILE): void {
+  const x = center - w / 2;
+  box(c, x, bottom - 23, w, 23, '#e9d7b6');
+  box(c, x + 2, bottom - 21, w - 4, 20, '#557f91');
+  R(c, '#a6ced3', x + 4, bottom - 19, w - 8, 10);
   R(c, '#dce6df', center, bottom - 20, 1, 18);
-  R(c, '#e3ca79', x + w - 3, bottom - 9, 1, 3);
-  R(c, '#d2c5a8', x - 3, bottom - 1, w + 6, 1);
+  R(c, '#e3ca79', x + w - 5, bottom - 9, 1, 3);
+  R(c, '#d2c5a8', x, bottom - 1, w, 1);
 }
 /**
  * Sign text. Known words use the hand-drawn sign font; anything else falls back to rasterising a local font once,
@@ -68,9 +69,24 @@ function roof(c: C2D, w: number, y: number, h: number, color: string): void {
   R(c, '#d0d7cd', 7, y, w - 14, 2); R(c, ink, 1, y + h - 1, w - 2, 3);
 }
 
-function building(c: C2D, o: ObjectDef, w: number, h: number): void {
-  // Door centre follows the tile contract, including even-width houses.
+interface FacadeDoor { x: number; width: number }
+
+export function facadeDoor(area: AreaRuntime, building: ObjectDef): FacadeDoor | undefined {
+  if (area.def.kind !== 'outdoor' || !building.facilityId || !buildingRepresentativeColor(building)) return;
+  const y = building.y + building.h - 1;
+  for (let x = building.x; x < building.x + building.w; x++) {
+    const portal = area.portalAt.get(y * area.width + x);
+    if (portal?.facilityId === building.facilityId) {
+      return { x: (portal.from.x - building.x) * TILE, width: (portal.from.w ?? 1) * TILE };
+    }
+  }
+}
+
+function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor): void {
   const center = (Math.floor(o.w / 2) + 0.5) * TILE;
+  const drawDoor = (ctx: C2D, defaultCenter: number, bottom: number, defaultWidth = TILE) => {
+    door(ctx, entry ? entry.x + entry.width / 2 : defaultCenter, bottom, entry?.width ?? defaultWidth);
+  };
   const style = o.style ?? '0', index = Number(style) || 0;
   const topColor = buildingRepresentativeColor(o)!;
   const wall = ['#ead9b8', '#e5d6c6', '#dadbc6', '#e3c8ac', '#dad9d4'][index % 5];
@@ -82,7 +98,7 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
     for (let x = 12; x < w - 15; x += 24) glass(c, x, top, 16, 12);
     R(c, '#b6a58c', 5, h - 29, w - 10, 2);
     glass(c, 11, h - 22, 14, 12); glass(c, w - 25, h - 22, 14, 12);
-    door(c, center, h); R(c, ink, center - 12, h - 26, 24, 3);
+    drawDoor(c, center, h); R(c, ink, center - 12, h - 26, 24, 3);
     R(c, '#a9b3ad', 7, h - 12, 8, 6); R(c, '#7e8c87', 8, h - 10, 6, 1);
     return;
   }
@@ -94,11 +110,11 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
       R(c, '#73818b', 6, y + 13, w - 12, 5); R(c, '#e5e5d8', 6, y + 12, w - 12, 1);
       for (let x = 8; x < w - 6; x += 4) R(c, '#c8d0c9', x, y + 13, 1, 4);
     }
-    door(c, center, h); R(c, '#666e78', center - 17, h - 26, 34, 4);
+    drawDoor(c, center, h); R(c, '#666e78', center - 17, h - 26, 34, 4);
     glass(c, 10, h - 20, 15, 12); return;
   }
   if (o.kind === 'shop') {
-    drawShopExterior(c, o, w, h, { topColor, wall, label, glass, door, roof });
+    drawShopExterior(c, o, w, h, { topColor, wall, label, glass, door: drawDoor, roof });
     return;
   }
   if (o.kind === 'school' && o.style === 'university') {
@@ -125,7 +141,7 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
     for (const x of [cx - 33, cx - 24, cx + 19, cx + 28]) {
       R(c, ink, x - 1, 31, 7, h - 37); R(c, '#fbf6e8', x, 31, 5, h - 38); R(c, '#d9cfb8', x + 3, 31, 2, h - 38);
     }
-    door(c, cx, h - 4, true);
+    drawDoor(c, cx, h - 4, 2 * TILE);
     R(c, '#d8d0bd', cx - 40, h - 5, 80, 2); R(c, '#c6bda8', cx - 44, h - 3, 88, 3); R(c, ink, cx - 44, h - 1, 88, 1);
     return;
   }
@@ -147,7 +163,7 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
       const d = xx * xx + yy * yy; if (d <= 100) R(c, d > 77 ? ink : '#fff3d6', cx + xx, cy + yy, 1, 1);
     }
     R(c, ink, cx, cy - 6, 1, 7); R(c, ink, cx, cy, 6, 1);
-    glass(c, cx - 10, 45, 20, 16); door(c, cx, h, true);
+    glass(c, cx - 10, 45, 20, 16); drawDoor(c, cx, h, 2 * TILE);
     R(c, '#8c9b9d', cx - 25, h - 28, 50, 4); R(c, '#f4e7c6', cx - 24, h - 30, 48, 2);
     if (showPlaque) {
       box(c, plaqueCenter - 14, h - 31, 28, 15, '#dfc998');
@@ -163,7 +179,7 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
     }
     R(c, '#e8daba', 4, 62, w - 8, h - 64);
     for (let x = 12; x < w - 15; x += 22) glass(c, x, 69, 16, 12);
-    door(c, center, h, true); return;
+    drawDoor(c, center, h, 2 * TILE); return;
   }
   if (o.kind === 'station') {
     roof(c, w, 0, 32, topColor);
@@ -171,7 +187,7 @@ function building(c: C2D, o: ObjectDef, w: number, h: number): void {
     R(c, '#536678', 6, 59, w - 12, 4);
     for (let x = 13; x < w - 9; x += 39) R(c, '#c4bba1', x, 61, 4, h - 62);
     box(c, center - 25, 30, 50, 17, '#fbefcf'); label(c, 'えき', center, 32);
-    door(c, center, h, true); return;
+    drawDoor(c, center, h, 2 * TILE); return;
   }
   // Open wooden gazebo, with no opaque wall behind its posts.
   c.clearRect(0, 0, w, h);
@@ -300,6 +316,23 @@ function furnishing(c: C2D, kind: string, w: number, h: number): boolean {
 function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
   if (furnishing(c, o.kind, w, h)) return;
   switch (o.kind) {
+    case 'counter-side-panel':
+      box(c, 1, 2, w - 2, h - 2, '#a18d71', '#605744');
+      R(c, '#d8c5a7', 2, 3, w - 4, 3);
+      return;
+    case 'ticket-window-side':
+      box(c, 0, 0, w, h, '#d2e2dc', '#4c696b');
+      R(c, '#93b6ad', 2, 2, w - 4, h - 7);
+      R(c, '#f0f5df', 2, 2, w - 4, 2);
+      return;
+    case 'ticket-window-counter':
+      box(c, 0, 2, w, h - 2, '#d4e5dd', '#4c696b');
+      R(c, '#f6f2d9', 1, 3, w - 2, 3);
+      R(c, '#548784', 1, 7, w - 2, 2);
+      box(c, w / 2 - 9, 7, 18, 9, '#f9ecc1', '#4c696b');
+      R(c, '#548784', w / 2 - 5, 9, 10, 1);
+      R(c, '#548784', w / 2 - 5, 12, 6, 1);
+      return;
     case 'school-label': {
       const [type, grade, section] = (o.style ?? '').split('-');
       const text = type === 'entrance' ? '玄関' : type === 'class' ? `${grade}-${section}`
@@ -424,12 +457,12 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
   }
 }
 
-export function objectSprite(o: ObjectDef): Sprite {
+export function objectSprite(o: ObjectDef, entry?: FacadeDoor): Sprite {
   const furniture = furnitureSprite(o) ?? legacyFurnitureSprite(o);
   if (furniture) return furniture;
   const candidate = furnitureAsset(o);
   const asset = candidate?.file.startsWith('school/') ? candidate : undefined;
-  const key = JSON.stringify([o.kind, o.w, o.h, o.style ?? '', effectiveObjectFacing(o), asset?.id ?? '']);
+  const key = JSON.stringify([o.kind, o.w, o.h, o.style ?? '', effectiveObjectFacing(o), asset?.id ?? '', entry?.x, entry?.width]);
   const cached = objects.get(key); if (cached) return cached;
   const store = storeFurnishingSprite(o);
   if (store) { objects.set(key, store); return store; }
@@ -437,7 +470,7 @@ export function objectSprite(o: ObjectDef): Sprite {
   const oy = tree ? -24 : o.kind === 'lamp' ? -20 : o.kind === 'school-gatepost' ? -10 : 0;
   const w = o.w * TILE, h = o.h * TILE;
   const [canvas, c] = makeCanvas(tree ? 34 : w, tree ? 40 : h - oy);
-  if (buildingRepresentativeColor(o)) building(c, o, w, h);
+  if (buildingRepresentativeColor(o)) building(c, o, w, h, entry);
   else prop(c, o, w, tree ? h : h - oy);
   const sprite = { canvas, ox: tree ? -9 : 0, oy };
   objects.set(key, sprite);

@@ -12,13 +12,14 @@ import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAI
   HS_PREPARATION, highSchoolRoute, nextHighSchoolCareerEvent } from '../src/story/experience/hs-career';
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER,
   HS_STUDY_ID, HS_PRACTICE_ID, HS_PRACTICE } from '../src/story/experience/hs-career-scenes';
-import { HS_FESTIVAL_PHOTO_ID, HS_LEAK_NOTICE_ID, HS_TRIP_PHOTO_ID, deliverHighSchoolTripReply } from '../src/story/experience/hs-photo';
+import { HS_FESTIVAL_PHOTO_ID, HS_LEAK_NOTICE_ID, HS_PHOTO_FOLLOWUP_ID, HS_TRIP_PHOTO_ID, deliverHighSchoolTripReply } from '../src/story/experience/hs-photo';
 import { bindHighSchoolHistory, highSchoolBookFundingHint, deliverHighSchoolChat, highSchoolChatScene, highSchoolEvaluationEvents,
   HS_REGISTRATION } from '../src/story/experience/hs-registration';
 import { experienceEventDefinitions, experienceWindowOpen, findExperienceScene } from '../src/story/experience/registry';
 import { STORY_EVALUATION_EVENTS } from '../src/story/events';
 import { STORY_STAGES } from '../src/story/config';
 import { meetsCondition } from '../src/story/director';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { evaluateLife, type StoryChoiceDef } from '../src/story/score';
 import { festivalBoardPlan, HS_FESTIVAL_ID } from '../src/story/experience/hs-daily';
@@ -234,7 +235,32 @@ describe('high school photo and history compatibility', () => {
     for (const id of ['public', 'public-partial']) {
       const choice = photo.choices!.find(choice => choice.id === id)!;
       expect(choice.result.join('')).toContain('公開範囲は全体');
-      expect(choice.score).toMatchObject({ judgment: 'risky', damage: true });
+      expect(choice.score).toMatchObject({ judgment: 'risky' });
+      expect(choice.score?.damage).toBeUndefined();
+    }
+  });
+
+  it('keeps exposure as a choice and counts one harm only after the later response', () => {
+    for (const stages of [STORY_STAGES, STORY_EXPERIENCES.layout.stages]) {
+      const steps = stages.find(stage => stage.id === 'high-school')!.steps.map(step => step.eventId);
+      expect(steps.indexOf(HS_STUDY_ID)).toBeGreaterThan(steps.indexOf(HS_FESTIVAL_PHOTO_ID));
+      expect(steps.indexOf(HS_PHOTO_FOLLOWUP_ID)).toBeGreaterThan(steps.indexOf(HS_STUDY_ID));
+    }
+    for (const [events, exposed] of [
+      [HS_REGISTRATION.events, ['public', 'public-partial']],
+      [STORY_EVALUATION_EVENTS, ['public']],
+    ] as const) {
+      for (const choiceId of exposed) {
+        const published = { [HS_FESTIVAL_PHOTO_ID]: choiceId };
+        expect(evaluateLife(published, 0, events)).toMatchObject({ damages: 0, judgments: { risky: 1 } });
+        expect(evaluateLife({ ...published, [HS_PHOTO_FOLLOWUP_ID]: 'consult' }, 0, events)).toMatchObject({ damages: 1, responses: 1 });
+        expect(evaluateLife({ ...published, [HS_PHOTO_FOLLOWUP_ID]: 'ignore' }, 0, events)).toMatchObject({ damages: 1, responses: 0 });
+      }
+    }
+    for (const choiceId of ['friends', 'friends-visible', 'public-covered']) {
+      const followup = HS_REGISTRATION.steps.find(step => step.eventId === HS_PHOTO_FOLLOWUP_ID)!;
+      expect(meetsCondition(followup.when!, { [HS_FESTIVAL_PHOTO_ID]: choiceId })).toBe(false);
+      expect(evaluateLife({ [HS_FESTIVAL_PHOTO_ID]: choiceId }, 0, HS_REGISTRATION.events).damages).toBe(0);
     }
   });
 
@@ -246,6 +272,26 @@ describe('high school photo and history compatibility', () => {
     expect([none, some, both].map(regions => festivalPhotoChoice('friends', regions))).toEqual(['friends-visible', 'friends-visible', 'friends']);
     expect(profileChoice('public', { birthday: false, pet: true, school: false })).toBe('public-pet');
     expect(profileChoice('friends', { birthday: false, pet: false, school: false })).toBe('minimal');
+  });
+
+  it('links either public pet-name choice to the later account recovery', () => {
+    for (const stages of [STORY_STAGES, STORY_EXPERIENCES.layout.stages]) {
+      const when = stages.find(stage => stage.id === 'university')!.steps.find(step => step.eventId === 'story.univ.secret-question')!.when!;
+      const choice = (id: string) => meetsCondition(when, { 'story.hs.sns-profile': id });
+      expect(['all', 'public-pet'].map(choice)).toEqual([true, true]);
+      expect(['public-basic', 'friends-extra', 'minimal'].map(choice)).toEqual([false, false, false]);
+    }
+  });
+
+  it('keeps the trip-photo condition and puts the festival follow-up after the study scene', () => {
+    for (const stages of [STORY_STAGES, STORY_EXPERIENCES.layout.stages]) {
+      const steps = stages.find(stage => stage.id === 'high-school')!.steps;
+      const photo = steps.find(step => step.eventId === 'story.hs.photo')!;
+      expect(meetsCondition(photo.when!, { [HS_TRIP_PHOTO_ID]: 'ask' })).toBe(true);
+      expect(meetsCondition(photo.when!, { [HS_TRIP_PHOTO_ID]: 'leave' })).toBe(false);
+      expect(steps.findIndex(step => step.eventId === 'story.hs.photo-followup'))
+        .toBeGreaterThan(steps.findIndex(step => step.eventId === 'story.hs.study'));
+    }
   });
 
   it.each(['ask', 'leave'] as const)('keeps %s in the old saved friend thread, without a sample reply', choice => {
@@ -295,7 +341,8 @@ describe('high school photo and history compatibility', () => {
           .toEqual({ id: choice.id, score: choice.score, memory: choice.memory });
       }
     }
-    const oldChoices = { [HS_CAREER_CHECK]: 'econ', [HS_STUDY_ID]: 'book', [HS_FESTIVAL_PHOTO_ID]: 'public', [HS_TRIP_PHOTO_ID]: 'leave' };
+    const oldChoices = { [HS_CAREER_CHECK]: 'econ', [HS_STUDY_ID]: 'book', [HS_FESTIVAL_PHOTO_ID]: 'public',
+      [HS_PHOTO_FOLLOWUP_ID]: 'ignore', [HS_TRIP_PHOTO_ID]: 'leave' };
     const oldLife = LifeState.from({ v: 1, stats: {}, flags: {}, history:
       Object.entries(oldChoices).map(([eventId, choiceId]) => ({ eventId, choiceId })) });
     const report = evaluateLife(oldChoices, 3_000, updated);
