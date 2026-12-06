@@ -52,6 +52,10 @@ it('recognizes all club choices and has a fallback for a save without one', () =
   const life = new LifeState();
   const lines = ['sports', 'culture', 'none', ''].map(value => laterHaruGreeting(life, { 'story.jh.club': value }));
   expect(new Set(lines).size).toBe(4);
+  expect(lines[0]).toContain('運動部だった');
+  expect(lines[1]).toContain('文化部だった');
+  expect(lines[2]).toContain('帰宅部だった');
+  expect(lines.join(' ')).not.toMatch(/公園で待っていた|発表のとき|よくこの辺を歩いた|前に待ち合わせた/);
   expect(lines.every(line => line.length > 20)).toBe(true);
   expect(LATER_REUNION.choices.map(choice => choice.id)).toEqual(['talk', 'phone']);
 });

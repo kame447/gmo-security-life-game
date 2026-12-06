@@ -85,15 +85,15 @@ function schoolLines(actor: InteractionDef, context: DialogueContext): readonly 
     case 'entrance': return ['今日からこの学校だね。まず自分のクラスを確かめよう。', 'まだ教室の場所を覚えてないんだ。案内を見ながら歩こう。'];
     case 'after-school': return actor.eventKey === 'school.high.club'
       ? ['放課後は部活を少し見てから帰るつもり。駅で会えたら一緒に帰ろう。', '帰りの電車、一本遅らせようかな。まだ見てない部があるんだ。']
-      : ['今日は授業が終わったから、図書室に寄って帰るんだ。', '昇降口に新しい部活の案内が出てたよ。帰りに見ていかない？'];
-    case 'visit': return ['今は授業の時間じゃないから、廊下も静かだね。', '用事の前に、玄関の掲示だけ見て帰るつもりだよ。'];
+      : ['放課後に時間があったら、図書室に寄ってみない？', '部活の案内は昇降口にあるよ。興味があったら一緒に見よう。'];
+    case 'visit': return ['授業の時間じゃないと、廊下も静かになるよ。', '学校の案内は玄関の掲示で見られるよ。'];
     default:
       if (context.stepsDone.includes('story.hs.festival-materials')) {
         return ['文化祭の掲示、外すのがちょっと惜しいね。写真で残しておこうかな。', '文化祭が終わって静かになったね。図書室に寄って帰るんだ。'];
       }
       return actor.eventKey === 'school.high.club'
         ? ['次の教室はこっちだっけ。時間割をもう一度見ておこうかな。', '休み時間に、部の新しい掲示を見てきたよ。']
-        : ['この学校の図書室、窓際に席があるんだ。今度一緒に行こうよ。', 'お昼、外のベンチが空いてたら行かない？'];
+        : ['この学校の図書室、窓際に席があるんだ。今度一緒に行こうよ。', '外のベンチ、天気がいい日に座ると気持ちいいよ。'];
   }
 }
 
@@ -106,35 +106,40 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
     case 'home.mother':
       if (actor.id !== 'home-mother') return;
       if (stage === 'junior-high' || stage === 'high-school') {
-        return ['おかえり。今日は学校で何か面白いことがあった？', 'お茶をいれたところよ。帰ってからひと息つけるといいね。'];
+        return ['学校はどう？ 何か面白いことあった？', 'お茶でもいれようか。少し休んでいったら？'];
       }
       if (stage === 'work' || stage === 'later') {
         return ['顔を見せてくれてうれしいよ。お茶でもいれようか。', 'この前、押し入れから昔の写真が出てきたの。今度、一緒に見ようね。'];
       }
-      return [...actor.lines, 'もうすぐお昼ね。出かけるなら、帰る時間だけ教えてね。'];
+      return [...actor.lines, '出かけるなら、何時ごろ帰るか教えてね。'];
     case 'home.father':
       if (actor.id !== 'home-father') return;
       if (stage === 'high-school' || stage === 'university' || stage === 'vocational') {
-        return ['朝は駅前が混むぞ。帰ってくる時間が分かったら教えてな。', '新しい場所に慣れるまでは、疲れるもんだ。家ではゆっくりしていけ。'];
+        return ['駅前は混むから気をつけてな。', '疲れてたら、家ではゆっくりしていいんだぞ。'];
       }
-      return [...actor.lines, '台所の時計、やっと直ったよ。電池を替えるだけだったみたいだ。'];
+      return [...actor.lines, '何か困ったことがあったら、遠慮せずに話してな。'];
     case 'school.classmate':
       if (actor.id !== 'school-classmate') return;
       if (life.experienced('story.jh.gift')) {
         return ['今度、図書室でそれぞれ好きな本を探してみない？', 'またゆっくり話せてうれしいな。'];
       }
       if (relationshipMeetsLevel(life.relationship(AOI), 'familiar')) {
-        return ['この間話した本、図書室にあったよ。もう一冊、好きそうなのも見つけたんだ。', '次の休み時間もここにいるよ。時間があったら話そう。'];
+        return ['図書室に気になる本があったんだ。今度一緒に見に行かない？', '休み時間にでも、またゆっくり話そうね。'];
       }
       return ['廊下の掲示、見た？ 図書室に新しい本が入ったみたい。', 'ここ、午後になると窓の近くがあったかいんだ。'];
     case 'park.friend':
       if (actor.id !== 'park-friend') return;
-      if (life.relationship(HARU).memories.some(memory => memory.id === 'jh.exam.friend')) {
-        return ['部活の見学で何を聞くか、この前一緒に考えたよね。帰りの電車で話したいな。', '今日は池の向こうまで行こうかな。前に話した近道、覚えてる？'];
+      if (stage === 'junior-high' && life.relationship(HARU).memories.some(memory => memory.id === 'jh.exam.friend')) {
+        const eventId = 'story.jh.admissions.ask-friend';
+        const chose = (choice: string) => life.chose(eventId, choice) || context.choices?.[eventId] === choice;
+        if (chose('listen')) return ['この前、部活の見学で何を聞くか一緒に考えたね。僕は練習の日が気になるな。', 'ベンチで少し休んでいかない？'];
+        if (chose('walk')) return ['この前は一緒に歩けて楽しかったよ。高校でも、たまにはこうして話そうね。', 'また池の周りを一周してみない？'];
+        // Old saves may retain the common memory without the actual choice.
+        return ['高校のこと、少しずつ考えていこうね。', '少し散歩していかない？'];
       }
-      return stage === 'high-school'
-        ? ['高校が始まっても、ここに来ると落ち着くよ。', '今度この公園で待ち合わせて、駅まで歩かない？']
-        : ['池のほう、風が気持ちいいよ。ベンチも空いてた。', '今日は遊具の向こう側まで散歩しようかな。'];
+      if (stage === 'high-school') return ['高校が始まっても、ここに来ると落ち着くよ。', '今度この公園で待ち合わせて、駅まで歩かない？'];
+      if (stage !== 'junior-high' && stage !== 'childhood') return ['ここで会うと、昔のことを思い出すよ。', 'よかったら池のほうまで一緒に歩かない？'];
+      return ['池のほう、風が気持ちいいよ。ベンチも空いてた。', '今日は遊具の向こう側まで散歩しようかな。'];
     case 'neighborhood.grandma':
       if (actor.id !== 'neighbor-grandma' || areaId !== 'town-main') return;
       return stage === 'later' ? ['この道の木も大きくなったわね。ずいぶん日陰が増えたでしょう。', '急ぐ用事もないから、橋のところまでゆっくり歩いてくるわ。']

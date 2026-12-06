@@ -41,9 +41,49 @@ describe('ordinary NPC dialogue', () => {
     expect(dialogue.next(aoi, jh.def.id, context)?.join()).toMatch(/掲示/);
     state.apply([{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'large', reason: '昼休みを一緒に過ごした' }]);
     expect(state.relationship('school.junior-high.classmate').points).toBe(LIFE_TUNING.relationship.familiar);
-    expect(dialogue.next(aoi, jh.def.id, context)?.join()).toMatch(/次の休み時間/);
+    expect(dialogue.next(aoi, jh.def.id, context)?.join()).toMatch(/休み時間/);
     expect(dialogue.next(friend, classroom.def.id, { ...context, stage: 'high-school',
       stepsDone: ['story.hs.festival-materials'] })?.join()).toMatch(/文化祭/);
+  });
+});
+
+describe('conversation references only events the player experienced', () => {
+  const park = world.areas.get('town-main')!;
+  const haru = park.interactions.find(item => item.eventKey === 'park.friend')!;
+  const talk = (state: LifeState, stage = 'junior-high', choices?: Record<string, string>) => {
+    const dialogue = new NpcDialogue();
+    const context = { stage, stepsDone: [], life: state, choices };
+    return Array.from({ length: 2 }, () => dialogue.next(haru, park.def.id, context)?.join() ?? '').join(' ');
+  };
+
+  it.each(['walk', 'listen', undefined] as const)('matches the actual preparation choice (%s)', choice => {
+    const state = life();
+    state.apply([{ kind: 'relationship', personId: 'town.park.friend', gain: 'small', reason: '受験の準備',
+      memory: { id: 'jh.exam.friend', label: '受験の準備' } }]);
+    if (choice) state.record('story.jh.admissions.ask-friend', choice);
+    const line = talk(state);
+    if (choice === 'listen') expect(line).toContain('部活の見学で何を聞くか');
+    else expect(line).not.toContain('部活の見学で何を聞くか');
+    if (choice === 'walk') expect(line).toContain('一緒に歩けて');
+    expect(line).not.toContain('近道、覚えてる');
+    expect(talk(state, 'later')).not.toMatch(/高校でも|部活の見学|練習の日/);
+  });
+
+  it('accepts a legacy saved choice without inventing a different shared memory', () => {
+    const state = life();
+    state.apply([{ kind: 'relationship', personId: 'town.park.friend', gain: 'small', reason: '受験の準備',
+      memory: { id: 'jh.exam.friend', label: '受験の準備' } }]);
+    expect(talk(state, 'junior-high', { 'story.jh.admissions.ask-friend': 'walk' })).toContain('一緒に歩けて');
+  });
+
+  it('does not treat a high relationship score as proof of discussing a particular book', () => {
+    const state = life();
+    const jh = world.areas.get('school-classroom-interior')!;
+    const aoi = jh.interactions.find(item => item.eventKey === 'school.classmate')!;
+    state.apply([{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'large', reason: '昼休みの交流' }]);
+    const dialogue = new NpcDialogue();
+    const context = { stage: 'junior-high', stepsDone: [], life: state };
+    expect(dialogue.next(aoi, jh.def.id, context)?.join()).not.toMatch(/この間話した本|もう一冊/);
   });
 });
 

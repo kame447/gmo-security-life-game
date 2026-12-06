@@ -65,7 +65,7 @@ export const JH_PREPARATION: readonly PreparationScene[] = [
   preparation('school.classmate', 'school.junior-high.classmate', 'jh.exam.study-together', {
     id: 'story.jh.admissions.study-together', title: 'アオイと出題し合う', speaker: 'アオイ',
     intro: [
-      '割合の問題、私が作ってきたよ。「120人のうち30人が電車通学。電車通学の人は何パーセント？」',
+      '一緒に受験勉強しない？ 割合の問題を作ってきたよ。「120人のうち30人が電車通学。電車通学の人は何パーセント？」',
       '答えに丸をつけるだけだと私も分からないままだから、どう考えたか教えて。次は私が、あなたの苦手な問題を説明するね。',
     ],
     prompt: 'アオイにどう説明する？',
@@ -106,7 +106,7 @@ export const JH_PREPARATION: readonly PreparationScene[] = [
         result: ['歩くうちに体が温まった。ハルは「一緒のコースじゃなくても、帰りの電車で最近のことを話せるよ」と笑った。'],
         memory: '受験前、ハルと歩きながら高校の放課後を想像した。' },
       { id: 'listen', label: 'ベンチでお互いの気になる部活を話す', abilities: [['communication', 'medium']],
-        result: ['ハルは話を聞いて「見学で聞きたいことが一つ決まったね。私は練習の日を聞こうかな」とメモした。'],
+        result: ['ハルは話を聞いて「見学で聞きたいことが一つ決まったね。僕は練習の日を聞こうかな」とメモした。'],
         memory: 'ハルと部活の見学で尋ねたいことを考えた。' },
     ],
   }),
