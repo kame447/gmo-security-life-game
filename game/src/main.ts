@@ -59,6 +59,8 @@ import { renderParkChoiceContent } from './story/experience/jh-park-controls';
 import { renderAccountChoiceContent } from './story/experience/jh-account-controls';
 import { deliverJuniorHighAccountInvite } from './story/experience/jh-account';
 import { renderClubChoiceContent } from './story/experience/jh-club-controls';
+import { CutscenePanel } from './scenes/cutscene';
+import { storyCutscene } from './scenes/library';
 import { recordUnivWebVisit } from './story/experience/univ-registration';
 import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
@@ -237,7 +239,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose) || renderAccountChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }, () => {
@@ -253,12 +255,16 @@ if (storyResult && story) {
 }
 const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
 ui.registerPanel({ id: 'story-guide', panel: guide, open: () => guide.open({ kind: 'guide' }), shortcut: 'KeyF', allowDuringDialog: true });
+const cutscene = new CutscenePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
+ui.registerPanel({ id: 'story-cutscene', panel: cutscene, allowDuringDialog: true });
 const helpButton = document.createElement('button');
 helpButton.type = 'button'; helpButton.className = 'panel story-guide-help'; helpButton.textContent = '操作方法'; helpButton.setAttribute('aria-label', '操作方法をもう一度見る');
 helpButton.addEventListener('click', () => ui.openPanel('story-guide'));
 $<HTMLElement>('#stage').append(helpButton);
 story?.attach({
-  present: presentation => ui.openPanel('story-guide', () => guide.open(presentation)),
+  present: presentation => presentation.kind === 'cutscene'
+    ? ui.openPanel('story-cutscene', () => cutscene.open(presentation.scene, storyCutscene(presentation.scene, game.appearance, story.stage.id)))
+    : ui.openPanel('story-guide', () => guide.open(presentation)),
   experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
   say: (speaker, lines) => game.say(speaker, lines),

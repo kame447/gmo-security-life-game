@@ -39,6 +39,7 @@ const DWELL = 4;
 const PATH_ORDER = 8;
 
 const STEP = 1 / 60;
+const YIELD_RETREAT_SECONDS = 1.2;
 // The porch and the first tile from which the player approaches it.
 const DOOR_APPROACH_DEPTH = 2;
 const WALKABLE = new Set<number>([T.SIDEWALK, T.ZEBRA_H, T.ZEBRA_V, T.PARKPATH, T.PLAZA, T.DIRT]);
@@ -302,9 +303,10 @@ export class PedestrianJourneys {
         const overlap = pedestrianOverlap(p, person);
         return overlap > 1e-8 && overlap >= pedestrianOverlap(w, person) - 1e-8;
       };
+      const blockedByPlayer = (p: Point) => approaching(p, player);
       const blocked = (p: Point) => (yieldingAtDoor && this.network.doorApproach(w) !== playerDoor &&
           this.network.doorApproach(p) === playerDoor) || obstacle(p, w) ||
-        approaching(p, player) || others.some(person => approaching(p, person));
+        blockedByPlayer(p) || others.some(person => approaching(p, person));
       if (!w.visible) {
         // Wait behind the door until there is room to take the first step out.
         const doorstep = trip.from.threshold ? trip.points[1] : w;
@@ -337,12 +339,19 @@ export class PedestrianJourneys {
         const bx = back.x - w.x, by = back.y - w.y, distance = Math.hypot(bx, by);
         if (distance <= 1e-8) { state.segment--; state.retreating = false; return true; }
         const amount = Math.min(distance, shift);
-        const p = { x: w.x + bx / distance * amount, y: w.y + by / distance * amount };
-        if (blocked(p)) return false;
+        let p = amount === distance ? back : { x: w.x + bx / distance * amount, y: w.y + by / distance * amount };
+        if (blocked(p)) {
+          if (!blockedByPlayer(p) || !bx || !by) return false;
+          // Rejoining the path diagonally can lead into the player. Move along the sidewalk first.
+          p = Math.abs(bx) >= Math.abs(by)
+            ? { x: w.x + Math.sign(bx) * Math.min(Math.abs(bx), shift), y: w.y }
+            : { x: w.x, y: w.y + Math.sign(by) * Math.min(Math.abs(by), shift) };
+          if (!this.network.safeFootprint(p) || blocked(p)) return false;
+        }
         w.facing = face(w, p);
         Object.assign(w, p);
         w.frame = 1;
-        state.retreating = distance > amount + 1e-8;
+        state.retreating = !same(p, back);
         if (!state.retreating) state.segment--;
         return true;
       };
@@ -375,6 +384,8 @@ export class PedestrianJourneys {
       if (Math.abs(longitudinal) > 1e-8 && this.network.safeFootprint(forward) && !blocked(forward)) {
         Object.assign(w, forward); w.frame = 1; continue;
       }
+      // Repeated sidesteps can keep a walker animating without clearing a narrow approach.
+      if (state.blocked > YIELD_RETREAT_SECONDS && blockedByPlayer(candidate) && retreat()) continue;
       for (const sign of [side, -side]) {
         // Try one adjoining clear tile when the current path is too narrow
         // for two bodies. Safe footprints still exclude roads and crossings.
@@ -393,7 +404,7 @@ export class PedestrianJourneys {
       }
       // If a one-tile vertical corridor cannot be shared, retreat along the
       // already traversed path instead of oscillating around the obstacle.
-      if (state.blocked > 1.2 && w.frame === 0) retreat();
+      if (state.blocked > YIELD_RETREAT_SECONDS && w.frame === 0) retreat();
     }
   }
 }
