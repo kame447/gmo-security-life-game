@@ -236,6 +236,8 @@ describe('story flow', () => {
         t.talk('school.classmate');
         continue;
       }
+      // ハルのクラスパズルの誘いには、スマホのトークの返事ボタンで答える。
+      if (step.eventId === 'story.jh.first-account' && t.story.completeJuniorHighInvite('friend-play')) { passed.add(step.eventId); continue; }
       const position = t.story.experiencePosition;
       const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, t.life.state);
       if (active.length !== installed.length || active.some((item, index) => item !== installed[index])) {

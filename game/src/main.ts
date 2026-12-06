@@ -64,7 +64,7 @@ import { PUZZLE_PERMISSIONS_EVENT_ID } from './phone/puzzle-permissions';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
 import { renderParkChoiceContent } from './story/experience/jh-park-controls';
 import { renderAccountChoiceContent } from './story/experience/jh-account-controls';
-import { deliverJuniorHighAccountInvite } from './story/experience/jh-account';
+import { deliverJuniorHighAccountInvite, deliverJuniorHighInviteReply, juniorHighInviteChatScene } from './story/experience/jh-account';
 import { renderClubChoiceContent } from './story/experience/jh-club-controls';
 import { CutscenePanel } from './scenes/cutscene';
 import { storyCutscene } from './scenes/library';
@@ -224,6 +224,10 @@ if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene
   const outcome = story.completeTripPhoto(choice);
   if (!outcome) return;
   deliverHighSchoolTripReply(game.phone, choice, Date.now());
+  save();
+}) ?? juniorHighInviteChatScene(threadId, story.experiencePosition, lifeState, choice => {
+  if (!story.completeJuniorHighInvite(choice)) return;
+  deliverJuniorHighInviteReply(game.phone, choice, Date.now());
   save();
 }));
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
