@@ -1,4 +1,4 @@
-// PR #243 のスクリーンショット：高校受験の日の教室（入口のそばの受付係と、受験番号の席）。開発サーバーを起動してから実行する。
+// PR #243 のスクリーンショット：高校受験の日の高校の入口（受付係）と教室（受験番号の席）。開発サーバーを起動してから実行する。
 // 受験の当日の配置（ストーリーの体験の placements）を入れてから、教室の入口から入った位置で撮る。
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -20,8 +20,11 @@ await page.evaluate(async () => {
   const module = jhAdmissionsRegistration({ juniorHigh: STORY_PLACES.juniorHigh, highSchool: STORY_PLACES.highSchool });
   const placements = activeExperiencePlacements(module.placements, { stageId: 'junior-high', stepId: JH_ADMISSIONS.exam }, new LifeState());
   installExperiencePlacements(window.__slg.game.world, placements);
-  window.__slg.game.warp({ areaId: STORY_PLACES.highSchool.areaIds[0], x: 9, y: 12, facing: 'up' });
+  window.__slg.game.warp({ areaId: 'high-school-corridor-1f', x: 12, y: 6, facing: 'up' });
 });
+await page.waitForTimeout(700);
+await page.screenshot({ path: path.join(out, `${prefix}entrance.png`) });
+await page.evaluate(() => window.__slg.game.warp({ areaId: 'high-school-interior', x: 9, y: 12, facing: 'up' }));
 await page.waitForTimeout(700);
 await page.screenshot({ path: path.join(out, `${prefix}exam-room.png`) });
 await browser.close();
