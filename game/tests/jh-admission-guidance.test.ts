@@ -35,7 +35,7 @@ describe('admissions guidance', () => {
     const story = atStep(JH_ADMISSIONS.schoolLife);
     expect(story.admissionPreparationTasks).toEqual([]);
     expect(story.status().detail).toContain('班の発表');
-    expect(storyMapGoals(story)?.targets?.[0]?.eventKey).toBe('school.teacher');
+    expect(storyMapGoals(story)?.targets?.[0]).toMatchObject({ eventKey: 'school.teacher' });
     const life = new LifeState();
     life.record(JH_ADMISSIONS.orientation, null);
     const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), life));
