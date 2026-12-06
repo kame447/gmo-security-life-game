@@ -7,7 +7,7 @@
 #story-guide button{min-height:40px;font:inherit;padding:8px 13px;background:#383e49;color:#fff;border:1px solid #bfb9a9;border-radius:6px;cursor:pointer}
 #story-guide button:disabled{opacity:.45;cursor:default}#story-guide .story-guide-primary{background:#ffe08a;color:#29251b;border-color:#ffe08a;font-weight:600}
 #story-guide .story-guide-skip{background:transparent;border-color:transparent;color:#c8c5bd}
-#story-guide .story-guide-item{display:grid;place-items:center;margin:4px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#d9bd683b 0%,#242a31 72%);animation:guide-item-in .3s ease-out}
+#story-guide .story-guide-item{display:grid;place-items:center;margin:4px auto;width:150px;height:150px;border-radius:50%;box-sizing:border-box;border:3px solid #ffe08a;background:radial-gradient(circle,#d8c79f 0%,#a8946a 100%);animation:guide-item-in .3s ease-out}
 .story-guide-item svg{width:100px;height:100px;image-rendering:pixelated}
 #story-guide[data-kind=time]{background:#000;animation:story-time-in .55s ease-out}
 #story-guide[data-kind=time] .story-guide-card{background:transparent;border:0;width:min(420px,100%);gap:24px}
