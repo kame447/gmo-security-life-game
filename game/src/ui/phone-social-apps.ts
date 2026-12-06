@@ -11,6 +11,11 @@ const action = (label: string, onClick: () => void, cls = 'social-button') => {
   const button = el('button', cls, label); button.type = 'button'; button.addEventListener('click', onClick); return button;
 };
 const audienceLabels: Record<Audience, string> = { public: '全員', friends: '友達だけ', private: '自分だけ' };
+const audienceDetails: Record<Audience, string> = {
+  public: '知らない人も閲覧でき、写真を保存・共有できます。',
+  friends: '友達が保存・共有すると、ほかの人に届くことがあります。',
+  private: '閲覧できるのは自分だけです。',
+};
 const topic = (id: TopicId) => SOCIAL_TOPICS.find(item => item.id === id)!;
 const icon = (id: string) => el('span', 'store-art ' + id, id === 'picdays' ? '◎' : '▦');
 
@@ -90,6 +95,7 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
   let selectedFriend:FriendAccount|undefined;
   let tab:'feed'|'mine'|'following'|'friends'='feed', composer:'post'|'story'|null=null, limit=12;
   let storyIndex=-1, ownStory=false, signup=false;
+  let receipt = '';
   // アカウントがないうちは見るだけ。いいね・フォロー・投稿を押したらアカウント作成を案内する。
   const member=(run:()=>void)=>()=>{if(model.appHasAccount('picdays'))run();else{signup=true;render();}};
   const storyRows=()=>ownStory?model.socialStories.map(story=>({author:'自分',topic:story.topic,seed:story.id,caption:topic(story.topic).caption,time:'あなたのストーリー',audience:model.socialAudience(story.audience)})):
@@ -110,7 +116,7 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       controls.append(prev,next);view.append(controls);root.append(view);return;
     }
     const top=el('header','social-heading');
-    const post=action('＋',member(()=>{composer='post';render();}),'sns-icon-button');post.setAttribute('aria-label','新しい投稿');
+    const post=action('＋',member(()=>{receipt='';composer='post';render();}),'sns-icon-button');post.setAttribute('aria-label','新しい投稿');
     const settings=action('⚙',()=>model.navigate('preferences'),'sns-icon-button');settings.setAttribute('aria-label','PicDaysの設定');settings.dataset.appPreferences='picdays';
     top.append(el('h1','picdays-logo','PicDays'),post,settings);root.append(top);
     if(signup){
@@ -121,6 +127,8 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
     }
     if(composer){
       const kind=composer;
+      const audience = model.socialAudience(model.socialPrivacy[kind === 'story' ? 'stories' : 'posts']);
+      const visibility = '公開範囲：' + audienceLabels[audience] + '。' + audienceDetails[audience];
       const form=el('section','social-compose');form.dataset.socialComposer=kind;
       form.append(el('h2','',kind==='story'?'ストーリーを作成':'新しい投稿'));
       let selected:TopicId='park';
@@ -133,9 +141,20 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       renderPreview();
       const send=action(kind==='story'?'ストーリーに追加':'投稿する',()=>{
         const ok=kind==='story'?model.publishSocialStory(selected):model.publishDefaultSocialPost(selected);
-        if(ok){composer=null;tab=kind==='story'?'feed':'mine';render();}
+        if(ok){
+          receipt = (kind === 'story' ? 'ストーリーに追加しました。' : '投稿しました。') + visibility;
+          composer=null;tab=kind==='story'?'feed':'mine';render();
+        }
       },'social-primary');send.dataset.socialPublish='';
-      form.append(choose,preview,send,action('キャンセル',()=>{composer=null;render();}));root.append(form);return;
+      const details = el('p', 'sns-audience', visibility);
+      details.dataset.socialAudiencePreview = audience;
+      form.append(choose,preview,details,send,action('キャンセル',()=>{composer=null;render();}));root.append(form);return;
+    }
+    if(receipt){
+      const status = el('p', 'sns-publication', receipt);
+      status.dataset.socialPublication = '';
+      status.setAttribute('role', 'status');
+      root.append(status);
     }
     if(selectedFriend){
       const friend=selectedFriend;
@@ -155,7 +174,7 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
     }
     if(tab==='feed'){
       const stories=el('div','sns-stories');stories.dataset.storyStrip='';
-      const add=action('＋',member(()=>{composer='story';render();}),'story-add');add.dataset.storyAdd='';
+      const add=action('＋',member(()=>{receipt='';composer='story';render();}),'story-add');add.dataset.storyAdd='';
       const own=el('div','story-item');own.append(add,el('span','','ストーリー'));stories.append(own);
       if(model.socialStories.length){
         const mine=el('div','story-item'), circle=action('自',()=>{ownStory=true;storyIndex=0;render();},'story-ring');circle.dataset.ownStory='';
@@ -214,7 +233,7 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
     }
     const tabs=el('nav','sns-nav');
     for(const [id,label,symbol] of [['feed','ホーム','⌂'],['following','フォロー中','♡'],['friends','友達','♧'],['mine','プロフィール','●']] as const){
-      const b=action('',()=>{tab=id;selectedFriend=undefined;limit=12;render();});b.dataset.socialTab=id;b.setAttribute('aria-pressed',String(tab===id));b.append(el('span','',symbol),el('small','',label));tabs.append(b);
+      const b=action('',()=>{tab=id;selectedFriend=undefined;limit=12;receipt='';render();});b.dataset.socialTab=id;b.setAttribute('aria-pressed',String(tab===id));b.append(el('span','',symbol),el('small','',label));tabs.append(b);
     }
     root.append(tabs);
   };
@@ -222,31 +241,47 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
 }
 
 const symbols=['★','●','▲','◆','☀','♥'] as const;
+const PUZZLE_PACING_MS = { beforeFirstCard: 750, beforeSecondCard: 1100, reviewMismatch: 1400 };
+
 export class ClassPuzzleView {
   private round=new OpponentPuzzle();
   private opponent?:PuzzleOpponent;
   private mode:'random'|'friend'='random';
   private lobby:'main'|'friends'='main';
   private savedRound=false;
+  private timer?: number;
+
+  pause(): void {
+    window.clearTimeout(this.timer);
+    this.timer = undefined;
+  }
+
   render(model:PhoneModel):HTMLElement{
     const root=el('section','social-app puzzle-app');root.dataset.puzzleApp='';
-    let timer:number|undefined;
     const schedule=()=>{
-      if(timer!==undefined)window.clearTimeout(timer);
-      if(!this.opponent||this.round.turn!=='npc'||this.round.completed)return;
+      this.pause();
+      if(!this.opponent||this.round.completed)return;
       const round=this.round;
-      timer=window.setTimeout(()=>{
-        timer=undefined;
-        if(!root.isConnected||this.round!==round||!this.opponent||model.currentApp?.id!=='class-puzzle'||model.currentScreen?.id!=='play'||model.appNeedsLogin('class-puzzle'))return;
+      if(!round.hasMismatch&&round.turn!=='npc')return;
+      const delay = round.hasMismatch ? PUZZLE_PACING_MS.reviewMismatch
+        : round.firstCard === undefined ? PUZZLE_PACING_MS.beforeFirstCard : PUZZLE_PACING_MS.beforeSecondCard;
+      this.timer=window.setTimeout(()=>{
+        this.timer=undefined;
+        if(!root.isConnected||this.round!==round||!this.opponent||!model.isOpen||
+            model.currentApp?.id!=='class-puzzle'||model.currentScreen?.id!=='play'||model.appNeedsLogin('class-puzzle'))return;
+        if(round.hasMismatch){round.hideMismatch();draw();return;}
         const next=round.chooseNpcCard();
         if(next!==undefined){round.flip(next,'npc');draw();}
-      },600);
+      },delay);
     };
     const start=(opponent:PuzzleOpponent,mode:'random'|'friend')=>{
       this.opponent=opponent;this.mode=mode;this.round=new OpponentPuzzle(Math.random,opponent.puzzleMemory);this.savedRound=false;draw();
     };
     const draw=()=>{
       const stats=model.installedAppState;
+      const focused = document.activeElement;
+      const restoreBoardFocus = focused instanceof HTMLElement && root.contains(focused) && !!focused.closest('.puzzle-board');
+      const focusedTile = restoreBoardFocus ? focused.dataset.puzzleTile : undefined;
       root.replaceChildren();
       const heading=el('header','duel-heading');heading.append(el('h1','','クラスパズル'));
       const settings=action('⚙',()=>model.navigate('preferences'),'sns-icon-button');settings.setAttribute('aria-label','クラスパズルの設定');settings.dataset.appPreferences='class-puzzle';heading.append(settings);root.append(heading);
@@ -270,31 +305,40 @@ export class ClassPuzzleView {
         }
         const matches=stats.matches??{win:0,lose:0,draw:0};
         root.append(el('p','social-muted','対戦成績　'+matches.win+'勝 '+matches.lose+'敗 '+matches.draw+'分'));
-        if(!model.appHasAccount('class-puzzle'))root.append(action('アカウントを作成',()=>model.navigate('preferences')));
         schedule();return;
       }
       const puzzle=this.round;
+      const reviewing = puzzle.hasMismatch;
+      const visibleTurn = reviewing ? (puzzle.turn === 'player' ? 'npc' : 'player') : puzzle.turn;
+      const activeName = visibleTurn === 'player' ? 'あなた' : opponent.name;
       if(puzzle.completed&&!this.savedRound)this.savedRound=model.recordPuzzle(puzzle.moves,puzzle.outcome);
       const current=model.installedAppState;
       root.append(el('p','social-muted',this.mode==='random'?'ランダムマッチ':'フレンドマッチ'));
       const scores=el('div','duel-scores');
       for(const [side,name,score] of [['player','あなた',puzzle.playerScore],['npc',opponent.name,puzzle.npcScore]] as const){
-        const card=el('div','duel-score '+side+(puzzle.turn===side&&!puzzle.completed?' active':''));
+        const card=el('div','duel-score '+side+(visibleTurn===side&&!puzzle.completed?' active':''));
         if(side==='npc')card.dataset.opponent=opponent.id;
         card.append(el('span','',name),el('strong','',String(score)),el('small','','組'));scores.append(card);
       }
       root.append(scores);
-      const turn=el('p','duel-turn',puzzle.completed?({win:'あなたの勝ち！',lose:opponent.name+'の勝ち！',draw:'引き分け！'}[puzzle.outcome]):puzzle.turn==='player'?'あなたの番':opponent.name+'の番…');
-      turn.dataset.puzzleTurn=puzzle.completed?'finished':puzzle.turn;turn.setAttribute('role','status');root.append(turn);
+      const turn=el('p','duel-turn',puzzle.completed?({win:'あなたの勝ち！',lose:opponent.name+'の勝ち！',draw:'引き分け！'}[puzzle.outcome])
+        : reviewing ? activeName + 'のカード：絵柄が違います' : activeName + 'の番');
+      turn.dataset.puzzleTurn=puzzle.completed?'finished':reviewing?'review':puzzle.turn;
+      turn.setAttribute('role','status');root.append(turn);
       const board=el('div','puzzle-board');
+      board.tabIndex=-1;
       puzzle.tiles.forEach((value,i)=>{
         const owner=puzzle.owner(i),visible=puzzle.visible(i);
-        const tile=action(visible?symbols[value]:'？',()=>{if(puzzle.flip(i,'player'))draw();},'puzzle-tile'+(visible?' revealed':'')+(owner?' matched '+owner:''));
+        const tile=action(visible?symbols[value]:'？',()=>{if(!reviewing&&puzzle.flip(i,'player'))draw();},'puzzle-tile'+(visible?' revealed':'')+(owner?' matched '+owner:''));
         tile.dataset.puzzleTile=String(i);if(owner)tile.dataset.owner=owner;
-        tile.disabled=!!owner||puzzle.turn!=='player'||puzzle.firstCard===i||puzzle.completed;
+        tile.disabled=!!owner||reviewing||puzzle.turn!=='player'||puzzle.firstCard===i||puzzle.completed;
         tile.setAttribute('aria-label',visible?'カード '+(i+1)+'：'+symbols[value]:'カード '+(i+1)+' をめくる');board.append(tile);
       });
       root.append(board);
+      if(restoreBoardFocus){
+        const available = [...board.querySelectorAll<HTMLButtonElement>('button:enabled')];
+        (available.find(tile => tile.dataset.puzzleTile === focusedTile) ?? available[0] ?? board).focus({preventScroll:true});
+      }
       if(puzzle.completed){
         const rematch=action('もう一度対戦',()=>start(opponent,this.mode),'social-primary');rematch.dataset.puzzleRestart='';root.append(rematch);
       }

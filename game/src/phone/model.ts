@@ -59,6 +59,7 @@ export class PhoneModel {
     const saved = parsePhoneSave(opts.saved, opts.initialOwned, config);
     this.owned = saved.owned;
     this.downloaded = new InstalledApps(saved.installedApps);
+    if (this.downloaded.remembersSignIn('class-puzzle')) this.signedInApps.add('class-puzzle');
     this.screenPin = saved.screenPin;
     this.locked = isScreenPinId(saved.screenPin);
     this.environment = opts.environment ?? { areaId: '', areaKind: 'outdoor', paused: false, visible: true };
@@ -106,7 +107,10 @@ export class PhoneModel {
   publishSocialPost(topic: string, audience: string): boolean { return this.socialAction(() => this.downloaded.publish(topic, audience)); }
   changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
   deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
-  recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean { return this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves,outcome)); }
+  recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
+    return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
+      this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome));
+  }
   get friendAccounts(): readonly FriendAccount[] {
     const contacts = this.chatThreads.map(thread => thread.contact);
     return FRIEND_ACCOUNTS.filter(friend => contacts.some(contact => contact.id === friend.contactId && contact.name === friend.name));
@@ -129,20 +133,31 @@ export class PhoneModel {
   get socialStories() { return this.downloaded.activeStories(this.epochClock()); }
   appHasAccount(id: StoreAppId): boolean { return !!this.downloaded.accountToken(id); }
   appNeedsLogin(id: StoreAppId): boolean { return this.appHasAccount(id) && !this.signedInApps.has(id); }
+  registerClassPuzzle(token: string): boolean {
+    const id = 'class-puzzle';
+    if (!this.opened || this.locked || this.app?.id !== id || this.currentScreen?.id !== 'play' ||
+        this.appHasAccount(id) || !isAccountToken(token) || !this.downloaded.setAccount(id, token, true)) return false;
+    this.signedInApps.add(id);
+    this.changed();
+    return true;
+  }
   setAppPassword(id: StoreAppId, token: string, previous?: string): boolean {
     if (!this.opened || this.locked || !this.downloaded.has(id) || !isAccountToken(token) ||
         !this.isAppPreferences(id)) return false;
     const old = this.downloaded.accountToken(id);
-    if (old && old !== previous) return false;
-    if (!this.downloaded.setAccount(id,token)) return false;
+    if (old ? old !== previous : id === 'class-puzzle') return false;
+    if (!this.downloaded.setAccount(id,token,id === 'class-puzzle')) return false;
     this.signedInApps.add(id); this.changed(); return true;
   }
   signInApp(id: StoreAppId, token: string): boolean {
     if (!this.opened || this.locked || this.app?.id !== id || !isAccountToken(token) || this.downloaded.accountToken(id)!==token) return false;
+    if (id === 'class-puzzle') this.downloaded.setAccount(id, token, true);
     this.signedInApps.add(id); this.changed(); return true;
   }
   signOutApp(id: StoreAppId): boolean {
-    if (!this.isAppPreferences(id) || !this.appHasAccount(id)) return false;
+    const token = this.downloaded.accountToken(id);
+    if (!this.isAppPreferences(id) || !token) return false;
+    if (id === 'class-puzzle') this.downloaded.setAccount(id, token);
     this.signedInApps.delete(id); this.changed(); return true;
   }
   get isOwned(): boolean { return this.owned; }
@@ -324,6 +339,7 @@ export class PhoneModel {
     this.syncUsage();
     const current = this.currentScreen;
     if (!this.opened || !this.app || (this.app.requiresNetwork && !this.networkAllowed) ||
+        (this.app.id === 'class-puzzle' && !this.appHasAccount('class-puzzle')) ||
         !current?.links.some(link => link.screenId === screenId) ||
         !this.app.screens.some(screen => screen.id === screenId)) return false;
     this.history.push(screenId);

@@ -19,6 +19,8 @@ export interface ExperienceWindow {
   stageId: string;
   stepIds: readonly string[];
   when?: readonly LifeCondition[];
+  /** Open throughout the stage (including after its required steps), not only at stepIds. */
+  anyStep?: boolean;
 }
 
 export interface RegisteredExperienceScene {
@@ -32,8 +34,10 @@ export type ExperienceMail = MailTextInput & { id: string; at: ExperienceWindow 
 export interface ExperiencePlacement {
   at: ExperienceWindow;
   areaId: string;
-  interaction: InteractionDef;
+  interaction?: InteractionDef;
   object?: ObjectDef;
+  /** Interactions taken out of the area while the window is open (someone who moved away, an old company's staff). */
+  removeInteractionIds?: readonly string[];
 }
 
 export interface ExperienceRegistration {
@@ -83,8 +87,9 @@ export function experienceEventDefinitions(base: readonly StoryEventDef[],
 
 export function experienceWindowOpen(window: ExperienceWindow, position: ExperiencePosition,
   state: Pick<LifeState, 'meets'>): boolean {
-  return window.stageId === position.stageId && position.stepId !== undefined &&
-    window.stepIds.includes(position.stepId) && state.meets(window.when);
+  return window.stageId === position.stageId &&
+    (window.anyStep === true || (position.stepId !== undefined && window.stepIds.includes(position.stepId))) &&
+    state.meets(window.when);
 }
 
 function sceneAvailable(entry: RegisteredExperienceScene, position: ExperiencePosition, state: ExperienceState): boolean {
@@ -138,17 +143,20 @@ export function installExperiencePlacements(world: Pick<World, 'areas'>,
   const originals = new Map<string, AreaRuntime>();
   const replacements = new Map<string, AreaRuntime>();
   for (const placement of placements) {
-    const { areaId, interaction, object } = placement;
+    const { areaId, interaction, object, removeInteractionIds } = placement;
     const area = replacements.get(areaId) ?? world.areas.get(areaId);
     if (!area) throw new Error(`Unknown experience area: ${areaId}`);
     if (!originals.has(areaId)) originals.set(areaId, area);
-    if (area.interactions.some(item => item.id === interaction.id) ||
+    // Removal happens first, so a placement can replace someone with a new version of the same id.
+    const kept = removeInteractionIds?.length
+      ? area.interactions.filter(item => !removeInteractionIds.includes(item.id)) : area.interactions;
+    if ((interaction && kept.some(item => item.id === interaction.id)) ||
         (object && area.objects.some(item => item.id === object.id))) {
-      throw new Error(`Duplicate experience placement in ${areaId}: ${interaction.id}`);
+      throw new Error(`Duplicate experience placement in ${areaId}: ${interaction?.id ?? object?.id}`);
     }
     replacements.set(areaId, toRuntime({
       ...area.def,
-      interactions: [...area.interactions, interaction],
+      interactions: interaction ? [...kept, interaction] : kept,
       objects: object ? [...area.objects, object] : area.objects,
     }));
   }

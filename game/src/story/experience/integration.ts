@@ -17,6 +17,7 @@ import { parkProjectRegistration } from './jh-park-project';
 import type { ExperienceRegistration } from './registry';
 import { JH_ACCOUNT_REGISTRATION } from './jh-account';
 import { JH_CLUB_REGISTRATION } from './jh-club';
+import { LIFE_CHANGES_REGISTRATION } from './life-changes';
 
 const OLD_CAREER = 'story.jh.career';
 const OLD_EXAM = 'story.jh.exam';
@@ -59,7 +60,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
   });
   const registrations: readonly ExperienceRegistration[] = [
     junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
-    LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, parkProjectRegistration(stages),
+    LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, parkProjectRegistration(stages), LIFE_CHANGES_REGISTRATION,
   ];
   const layout: StorySaveLayout = { stages, legacyStages, insertions: [
     { stageId: JH_STAGE, beforeEventId: OLD_CAREER, stepIds: junior.steps.map(step => step.eventId) },
@@ -86,13 +87,13 @@ const univRecovery = new Set<string>([UNIV_CAREER.review, UNIV_CAREER.retry, UNI
 
 /** Branch conditions decide which required step exists. Scene conditions can still require preparation. */
 export function experienceStepApplies(id: string, story: StorySave, life: LifeState,
-  meetsConditions: (eventId: string) => boolean): boolean {
+  meetsConditions: (eventId: string) => boolean, hasHighSchoolCeremony = false): boolean {
   const legacyAdmissions = story.stepsDone.includes(OLD_CAREER) || story.stepsDone.includes(OLD_EXAM) || OLD_CAREER in story.choices;
   if (id === JH_GIFT_ID && ['chat', 'skip'].includes(story.choices[JH_GIFT_PREPARE_ID])) return false;
   if (id === OLD_EXAM) return legacyAdmissions;
   if (id.startsWith('story.jh.admissions.')) return !legacyAdmissions && meetsConditions(id);
   if (id.startsWith('story.hs.arrival.')) return meetsConditions(id);
-  if (id === 'story.hs.entrance') return !JH_COURSES.some(course => life.flag(jhEnrollmentFlag(course.id)));
+  if (id === 'story.hs.entrance') return hasHighSchoolCeremony || !JH_COURSES.some(course => life.flag(jhEnrollmentFlag(course.id)));
   if (highSchoolRecovery.has(id)) return nextHighSchoolCareerEvent(life) === id;
   if (univRecovery.has(id)) return nextUnivCareerEvent(life) === id;
   return true;

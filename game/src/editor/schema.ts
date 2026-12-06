@@ -1,3 +1,4 @@
+import { isAccessible } from '../world/runtime.ts';
 import { T, isSolidGround } from '../world/tiles.ts';
 import { furnitureById, furnitureVariant } from '../render/furniture/catalog.ts';
 import type { ObjectDef } from '../core/types.ts';
@@ -439,13 +440,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   for (const a of d.areas) if (!reached.get(a.id)!.size) error(`areas.${a.id}`, 'unreachable', 'Area is unreachable from start');
   for (const p of d.portals) if (!cells(p.from, areas.get(p.areaId)!.width).some(index => reached.get(p.areaId)!.has(index))) error(`portals.${p.id}`, 'unreachable', 'Portal is unreachable from start');
   for (const i of d.interactions) {
-    const a = areas.get(i.areaId)!;
-    const accessible = cells(i, a.width).some(index => {
-      const x = index % a.width, y = Math.floor(index / a.width);
-      return [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].some(([nx, ny]) => nx >= 0 && nx < a.width && ny >= 0 && ny < a.height &&
-        reached.get(a.id)!.has(ny * a.width + nx) && !world.areas.get(a.id)!.portalAt.has(ny * a.width + nx));
-    });
-    if (!accessible) error(`interactions.${i.id}`, 'unreachable', 'Interaction cannot be approached from start');
+    if (!isAccessible(world.areas.get(i.areaId)!, i, reached.get(i.areaId)!)) error(`interactions.${i.id}`, 'unreachable', 'Interaction cannot be approached from start');
   }
   return errors;
 }
