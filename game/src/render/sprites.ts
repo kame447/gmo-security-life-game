@@ -191,8 +191,9 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     glass(c, cx - 10, 45, 20, 16); drawDoor(c, cx, h, 2 * TILE);
     R(c, '#8c9b9d', cx - 25, h - 28, 50, 4); R(c, '#f4e7c6', cx - 24, h - 30, 48, 2);
     if (showPlaque) {
-      box(c, plaqueCenter - 14, h - 31, 28, 15, '#dfc998');
-      drawSignText(c, '高校', plaqueCenter, h - 28, '#856339');
+      // 白い銘板に黒の文字。太さは中学校の「中学」と同じ太字。
+      box(c, plaqueCenter - 14, h - 31, 28, 15, '#f4ecd6');
+      drawSignText(c, '高校', plaqueCenter, h - 28, '#f4ecd6', { ink: '#2b2118' });
     }
     return;
   }

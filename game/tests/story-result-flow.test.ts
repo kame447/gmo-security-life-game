@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
+import { LifeState } from '../src/events/life-state';
 import { STORY_ADVANCE_GO, STORY_BED_KEY, STORY_BEDROOM, STORY_STAGES } from '../src/story/config';
 import { StoryDirector, type StoryHost } from '../src/story/director';
-import { STORY_EVENTS } from '../src/story/events';
+import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { evaluateLife, type LifeEvaluation } from '../src/story/score';
 import { newStoryState, parseStorySave, type StorySave } from '../src/story/state';
 
@@ -11,7 +13,8 @@ function setup(saved?: StorySave) {
     ...newStoryState(), phase: 'milestone' as const, stageIndex: STORY_STAGES.length - 1,
     bikeChoice: 'site-a', choices: { 'story.jh.club': 'culture', 'story.work.usb': 'report' },
   };
-  const life = new LifeEventDirector(STORY_EVENTS);
+  const progress = new LifeState();
+  const life = new LifeEventDirector(state.stepLayout ? storyExperienceEvents(progress) : STORY_EVENTS, progress);
   const story = StoryDirector.resume(state, life);
   let dialog = false;
   let money = 600_000;
@@ -28,7 +31,7 @@ function setup(saved?: StorySave) {
     expect(outcome).not.toBeNull();
     story.onLifeOutcome(outcome!);
   };
-  return { story, showResult, host, chooseAtBed, tick: () => story.tick(0, !dialog),
+  return { story, life, showResult, host, chooseAtBed, tick: () => story.tick(0, !dialog),
     closeDialog: () => { dialog = false; }, get dialog() { return dialog; } };
 }
 
@@ -90,5 +93,64 @@ describe('dedicated life reflection flow', () => {
     resumed.host.changeMoney(-10_000);
     expect(resumed.story.evaluate().moneyYen).toBe(590_000);
     expect(resumed.story.evaluate().dailyMemories).toEqual(t.story.evaluate().dailyMemories);
+  });
+});
+
+
+describe('the last later-life step after reunion', () => {
+  const grandchild = 'story.later.grandchild';
+  const stageIndex = STORY_STAGES.findIndex(stage => stage.id === 'later');
+
+  function resumeAfterReunion(partner: 'career' | 'marry', alreadyMetGrandchild = false) {
+    const oldSave = {
+      ...newStoryState(), phase: 'stage', stageIndex,
+      stepsDone: ['story.later.promotion', partner === 'career' ? 'story.later.nephew-game' : 'story.later.child-game',
+        'story.later.parents', 'story.later.retire', 'story.later.refund-call', 'story.later.reunion',
+        ...(alreadyMetGrandchild ? [grandchild] : [])],
+      choices: { 'story.work.partner': partner, 'story.later.refund-call': 'family', 'story.later.reunion': 'talk',
+        ...(alreadyMetGrandchild ? { [grandchild]: 'safety' } : {}) },
+    };
+    return setup(parseStorySave(oldSave, STORY_EXPERIENCES.layout)!);
+  }
+
+  it('reaches the final milestone with no grandchild entry after choosing separate lives', () => {
+    const t = resumeAfterReunion('career');
+    const expected = evaluateLife(t.story.choices, 600_000, STORY_EXPERIENCE_EVALUATION);
+    t.tick();
+    expect(t.life.pending).toBeNull();
+    expect(t.story.phase).toBe('milestone');
+    expect(t.story.choices).not.toHaveProperty([grandchild]);
+    t.tick();
+    t.closeDialog();
+    t.chooseAtBed(STORY_ADVANCE_GO);
+    t.tick();
+    t.closeDialog();
+    t.tick();
+    expect(t.story.phase).toBe('finished');
+    expect(t.showResult).toHaveBeenCalledExactlyOnceWith(expected);
+    expect(expected.judgments).toEqual({ safe: 1, normal: 0, risky: 0 });
+  });
+
+  it('keeps the old grandchild choice and evaluation without replaying the event', () => {
+    const t = resumeAfterReunion('career', true);
+    t.tick();
+    expect(t.story.phase).toBe('milestone');
+    expect(t.life.pending).toBeNull();
+    expect(t.story.choices[grandchild]).toBe('safety');
+    expect(t.story.evaluate()).toEqual(evaluateLife(t.story.choices, 600_000, STORY_EVENTS));
+    expect(t.story.evaluate().dailyMemories).toContain('孫に、自分の経験から怪しいメールやサイトの見分け方を教えた。');
+  });
+
+  it('keeps the grandchild step required after choosing marriage', () => {
+    const t = resumeAfterReunion('marry');
+    expect(t.story.currentStep?.eventId).toBe(grandchild);
+    t.tick();
+    expect(t.story.phase).toBe('stage');
+    expect(t.life.pending?.event.id).toBe(grandchild);
+    const outcome = t.life.choose('safety')!;
+    t.story.onLifeOutcome(outcome);
+    t.closeDialog();
+    t.tick();
+    expect(t.story.phase).toBe('milestone');
   });
 });
