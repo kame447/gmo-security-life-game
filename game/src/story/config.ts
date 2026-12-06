@@ -180,7 +180,12 @@ const school = (from: string, subject: string, body: string): StoryNotice =>
 const office = (from: string, subject: string, body: string): StoryNotice =>
   ({ from, fromAddress: 'soumu@company.example', subject, body: `${PLAYER_NAME_TOKEN}さん\n${body}` });
 const place = (p: StoryPlace): StoryStepTrigger => ({ kind: 'place', place: p });
-const after = (seconds: number): StoryStepTrigger => ({ kind: 'anywhere', afterSeconds: seconds });
+/**
+ * その場で起きる出来事までの待ち時間の上限（秒）。試遊で「時間差のタイミングがつかめない・間が長い」と指摘があり、
+ * 定義上の秒数（10〜20秒）を短く切り詰める。残り秒数は画面左上の案内に出す。
+ */
+export const ANYWHERE_DELAY_MAX_SECONDS = 5;
+const after = (seconds: number): StoryStepTrigger => ({ kind: 'anywhere', afterSeconds: Math.min(seconds, ANYWHERE_DELAY_MAX_SECONDS) });
 const chose = (eventId: string, ...choiceIds: string[]): StoryCondition => ({ eventId, choiceIds });
 
 const UNLOCKED = ['この時期にやるべきことは、ひととおり終わった。', 'まだ町で過ごしてもいいし、自室のベッドで休めば次の時期へ進める。'];
@@ -227,7 +232,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
         notice: { from: 'ゲームステーション運営', fromAddress: 'no-reply@gamestation.example', subject: '【重要】不正アクセスによるパスワード流出のお知らせ',
           body: '当社のサーバーが不正アクセスを受け、一部のお客様のメールアドレスとパスワードが流出した可能性があります。\nこのメールにリンクはありません。公式アプリの「設定」からパスワードを変更してください。\n同じパスワードを他のサービスで使っている場合は、そちらも変更してください。\n詳しくは公式サイトのお知らせをご覧ください。' } },
       { eventId: 'story.hs.festival', trigger: place(STORY_PLACES.highSchool) },
-      { eventId: 'story.hs.photo', trigger: after(15) },                  // SEC-012
+      // 写真の出来事が続きすぎないよう、修学旅行の写真を放置した人（大学で結果が返る）には出さない。
+      { eventId: 'story.hs.photo', when: chose('story.hs.trip-photo', 'ask'), trigger: after(15) }, // SEC-012
       { eventId: 'story.hs.photo-followup', when: chose('story.hs.photo', 'public'), trigger: after(15) },
       { eventId: 'story.hs.study', trigger: place(STORY_PLACES.neighborBookstore) },
       { eventId: 'story.hs.career', trigger: place(STORY_PLACES.highSchool),

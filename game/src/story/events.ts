@@ -160,7 +160,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.jh.exam', title: '高校入試', category: 'daily', speaker: '試験監督',
-    intro: ['（隣町の高校に着いた。いよいよ入試だ。）', 'それでは、始めてください。'],
+    intro: ['（隣町の高校に着いた。いよいよ入試だ。）', '（受験票と同じ番号の席に座った。）', 'それでは、始めてください。'],
     prompt: '試験の最中、分からない問題が出た。',
     choices: [
       { id: 'skip', label: '飛ばして、解ける問題から解く', result: ['解ける問題を先に片づけて、最後に戻って考えた。手ごたえはまずまずだ。'], score: { growth: 1 } },

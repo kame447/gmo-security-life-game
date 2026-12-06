@@ -236,7 +236,8 @@ describe('junior-high admissions scene definitions', () => {
     expect(applyExperienceHandoff(restored, reception.handoff)).toEqual({ ok: true });
     expect(restored.quantity(EXAM_TICKET_ITEM_ID)).toBe(1);
     expect(director.begin(JH_ADMISSIONS.reception, { areaId })?.lines.join('\n')).toContain('受験票を確認しました');
-    expect(director.begin(JH_ADMISSIONS.exam, { areaId })?.lines[0]).toBe('始めてください。');
+    // The candidate takes the numbered seat before the proctor starts the exam.
+    expect(director.begin(JH_ADMISSIONS.exam, { areaId })?.lines.slice(0, 2)).toEqual(['（受験票と同じ番号の席に座り、筆記用具を机に並べた。）', '始めてください。']);
     expect(director.pending?.event.id).toBe(JH_ADMISSIONS.exam);
   });
 
