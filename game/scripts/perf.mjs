@@ -348,9 +348,17 @@ async function runtimeAction(page, cdp, touch, { direction, button, destination,
     const zoom = window.__worldEditor?.camera.zoom;
     window.__runtimeInput = new Promise((resolve, reject) => {
       const deadline = setTimeout(() => reject(new Error(`No response to ${eventType} on ${selector}`)), 5000);
+      let pointerAt = null;
+      function pointerDown(event) {
+        if (event.isTrusted && event.target.closest?.(selector)) pointerAt = event.timeStamp;
+      }
       function input(event) {
         if (!event.isTrusted || !event.target.closest?.(selector)) return;
         window.removeEventListener(eventType, input, true);
+        window.removeEventListener('pointerdown', pointerDown, true);
+        const eventAtMs = event.timeStamp;
+        const queueMs = performance.now() - eventAtMs;
+        const pointerToEventMs = pointerAt === null ? null : eventAtMs - pointerAt;
         let inputMs;
         function frame() {
           const current = window.__slg?.game.player;
@@ -360,11 +368,13 @@ async function runtimeAction(page, cdp, touch, { direction, button, destination,
           if (changed) inputMs ??= performance.now() - event.timeStamp;
           if (inputMs !== undefined && (!destination || (current.areaId === destination && !window.__slg.renderer.stats.fading))) {
             clearTimeout(deadline);
-            resolve({ inputMs, transitionMs: destination || button ? performance.now() - event.timeStamp : null });
+            resolve({ inputMs, eventAtMs, queueMs, pointerToEventMs,
+              transitionMs: destination || button ? performance.now() - eventAtMs : null });
           } else if (performance.now() - event.timeStamp < 5000) requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
       }
+      if (button) window.addEventListener('pointerdown', pointerDown, true);
       window.addEventListener(eventType, input, true);
     });
     // The driver awaits the promise after dispatch. Suppress early unhandled-rejection events.
@@ -497,7 +507,9 @@ async function runtimeScene(browser, url, device, scene, profileEnabled, profile
       ({ path: new URL(name).pathname, initiatorType, duration, transferSize })));
     if (errors.length) throw new Error(errors.join('\n'));
     const frameMs = statistics(samples.intervals);
-    return { startupMs, inputMs: action.inputMs, transitionMs: editor ? null : action.transitionMs, heapMiB: usedSize / 2 ** 20, frameMs,
+    return { startupMs, inputMs: action.inputMs, inputQueueMs: action.queueMs, pointerToEventMs: action.pointerToEventMs,
+      firstFrameToInputMs: action.eventAtMs - startupMs, navToResponseMs: action.eventAtMs + action.inputMs,
+      transitionMs: editor ? null : action.transitionMs, heapMiB: usedSize / 2 ** 20, frameMs,
       updateMs: statistics(samples.frames.map(frame => frame.updateMs)), drawMs: statistics(samples.frames.map(frame => frame.drawMs)),
       framesWithTrain: samples.trainFrames, state, resources, startupProfile, steadyProfile };
   } finally { await context.close(); }
@@ -508,11 +520,15 @@ async function measureRuntime() {
   const profile = process.argv.includes('--profile');
   const repeats = profile ? 1 : Number(process.env.SLG_RUNTIME_REPEATS ?? 3);
   if (!Number.isInteger(repeats) || repeats < 1) throw new Error('SLG_RUNTIME_REPEATS must be a positive integer');
+  const only = process.env.SLG_RUNTIME_SCENARIO;
+  const cases = RUNTIME_DEVICES.flatMap(device => RUNTIME_SCENES.map(scene => ({ device, scene })))
+    .filter(({ device, scene }) => !only || only === `${device.id}/${scene.id}`);
+  if (!cases.length) throw new Error('SLG_RUNTIME_SCENARIO must name a valid device/scene pair');
   const out = process.env.SLG_OUT;
   if (out) await mkdir(out, { recursive: true });
   const browser = await chromium.launch({ headless: true });
   const environment = { browser: browser.version(), node: process.version, machine: process.env.SLG_MACHINE,
-    os: `${platform()} ${release()}`, cpu: cpus()[0]?.model, devices: RUNTIME_DEVICES, repeats, profile };
+    os: `${platform()} ${release()}`, cpu: cpus()[0]?.model, devices: RUNTIME_DEVICES, scenario: only ?? null, repeats, profile };
   console.log(`Runtime environment ${JSON.stringify(environment)}`);
   const results = [];
   const errors = [];
@@ -521,7 +537,7 @@ async function measureRuntime() {
     for (let repeat = 0; repeat < repeats; repeat++) {
       const targets = Object.entries(urls);
       if (repeat % 2) targets.reverse();
-      for (const device of RUNTIME_DEVICES) for (const scene of RUNTIME_SCENES) for (const [target, url] of targets) {
+      for (const { device, scene } of cases) for (const [target, url] of targets) {
         const label = `${target} ${device.id} ${scene.id} #${repeat + 1}`;
         try {
           const profileDir = profile && out ? join(out, target) : null;
@@ -540,7 +556,7 @@ async function measureRuntime() {
     '| Target | Device | Scene | Runs | Frame p50 / p95 (ms) | Update p50 (ms) | Draw p50 (ms) | Input (ms) | Startup (ms) | Transition (ms) | JS heap (MiB) |',
     '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
   ];
-  for (const target of Object.keys(urls)) for (const device of RUNTIME_DEVICES) for (const scene of RUNTIME_SCENES) {
+  for (const target of Object.keys(urls)) for (const { device, scene } of cases) {
     const rows = results.filter(row => row.target === target && row.device === device.id && row.scene === scene.id);
     const median = select => fmt(statistics(rows.map(select))?.median);
     table.push(`| ${target} | ${device.id} | ${scene.id} | ${rows.length} | ${median(r => r.frameMs.median)} / ${median(r => r.frameMs.p95)} | ${median(r => r.updateMs?.median)} | ${median(r => r.drawMs?.median)} | ${median(r => r.inputMs)} | ${median(r => r.startupMs)} | ${median(r => r.transitionMs)} | ${median(r => r.heapMiB)} |`);
