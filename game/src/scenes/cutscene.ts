@@ -35,8 +35,20 @@ export function playCutscene(container: HTMLElement, scene: Cutscene, onEnd: () 
   canvas.width = scene.size?.width ?? CUTSCENE_WIDTH;
   canvas.height = scene.size?.height ?? CUTSCENE_HEIGHT;
   canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.setProperty('--cutscene-ratio', String(canvas.width / canvas.height));
   const ctx = canvas.getContext('2d');
   if (ctx) ctx.imageSmoothingEnabled = false;
+  // Reserve the tallest caption at this viewport width before the first frame.
+  // The invisible copies are excluded from the accessibility tree.
+  const captions = document.createElement('div');
+  captions.className = 'pixel-cutscene-captions';
+  for (const shot of scene.shots) {
+    const reserve = document.createElement('p');
+    reserve.className = 'pixel-cutscene-caption-reserve';
+    reserve.setAttribute('aria-hidden', 'true');
+    reserve.textContent = shot.caption;
+    captions.append(reserve);
+  }
   const caption = document.createElement('p');
   caption.className = 'pixel-cutscene-caption';
   caption.setAttribute('aria-live', 'polite');
@@ -45,7 +57,8 @@ export function playCutscene(container: HTMLElement, scene: Cutscene, onEnd: () 
   skip.dataset.cutsceneSkip = '';
   skip.textContent = options.skipLabel ?? '映像をスキップ';
   if (options.choiceId) skip.dataset.choiceId = options.choiceId;
-  view.append(title, canvas, caption, skip);
+  captions.append(caption);
+  view.append(title, canvas, captions, skip);
   container.replaceChildren(view);
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
