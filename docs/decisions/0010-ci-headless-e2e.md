@@ -39,6 +39,122 @@
 - 画面の定義はテストと分割プランで共有し、不正な画面指定はエラーとします。CIは全画面を1回ずつ実行し、失敗を集約します。ログと画像は画面別のディレクトリに保存します。
 - 第1段階の計測で時間の重みを更新し、5グループの最長推定は326秒（34スクリプト、36実行単位、準備・ランナー待機を除く）となりました。第2段階の実測は別途確認します。
 
+## 2026-12-06: 69実行単位の再計測
+
+[#164](https://github.com/kame447/gmo-security-life-game/issues/164) の基準。main は `2fc4e0a9`、PR E2E は統合修正の `2c0d2257`。下表は Actions API のジョブ・ステップ時間と `timings.tsv` の秒数。経過時間は run 作成から完了、runner 時間は実行されたジョブの合計。キューは各ジョブの作成から開始まで（集約ジョブや plan の依存待ちは別）。API の秒単位への丸めと終端処理により、各ステップの合計とジョブ時間には差が出る。
+
+| CI ジョブ | main キュー / 準備 / 処理 / 合計（秒） | PR キュー / 準備 / 処理 / 合計（秒） |
+| --- | --- | --- |
+| docs | 2 / 6 / 空白1・リンク1 / 11 | 2 / 7 / 空白0・リンク1 / 10 |
+| game | 2 / 9 / プラン検証1・npm ci 2・build 8・test 268 / 289 | 2 / 7 / プラン検証0・npm ci 1・build 6・test 191 / 206 |
+| terraform | 2 / 8 / fmt 2・init と validate 11 / 23 | 2 / 10 / fmt 2・init と validate 16 / 31 |
+| terraform-lint | 2 / 7 / init 1・lint 1 / 11 | 2 / 10 / init 2・lint 1 / 16 |
+| terraform-security | 2 / 7 / HIGH 5・CRITICAL 3 / 18 | 2 / 8 / HIGH 6・CRITICAL 3 / 19 |
+| terraform-plan | 実行条件を満たさず | 実行条件を満たさず |
+
+[main CI](https://github.com/kame447/gmo-security-life-game/actions/runs/47618147495) は経過292秒、runner 352秒。[成功したPR CI](https://github.com/kame447/gmo-security-life-game/actions/runs/47618930862) は経過210秒、runner 282秒。この PR CI は開始時の空コミットを検証した。同一 PR の更新で、進行中の [CI](https://github.com/kame447/gmo-security-life-game/actions/runs/47619405609) と [E2E](https://github.com/kame447/gmo-security-life-game/actions/runs/47614392347) が中止されたことも確認した。
+
+| E2E | シャード | キュー | 準備 | npm ci | Chromium・OS依存 | シナリオ実行ステップ | artifact | ジョブ合計 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| main | 1 | 2 | 8 | 2 | 16 | 347 | 1 | 375 |
+| main | 2 | 2 | 15 | 2 | 30 | 528 | 3 | 581 |
+| main | 3 | 2 | 8 | 1 | 14 | 540 | 1 | 566 |
+| main | 4 | 3 | 10 | 2 | 24 | 598 | 3 | 641 |
+| main | 5 | 3 | 13 | 1 | 26 | 463 | 2 | 507 |
+| PR | 1 | 2 | 13 | 2 | 25 | 345 | 3 | 391 |
+| PR | 2 | 2 | 10 | 2 | 20 | 572 | 3 | 610 |
+| PR | 3 | 2 | 12 | 2 | 18 | 619 | 2 | 656 |
+| PR | 4 | 2 | 10 | 2 | 19 | 588 | 3 | 626 |
+| PR | 5 | 2 | 9 | 2 | 20 | 497 | 1 | 532 |
+
+[main E2E](https://github.com/kame447/gmo-security-life-game/actions/runs/47618147492) は経過650秒、runner 2,674秒（集約ジョブはキュー2秒・実行4秒）。[PR E2E](https://github.com/kame447/gmo-security-life-game/actions/runs/47617878992) は経過663秒、runner 2,818秒（集約ジョブはキュー1秒・実行3秒）。両方とも `e2e-bicycle-reputation.mjs` と `e2e-world-editor.mjs` が失敗し、69実行単位すべての結果が出た。CI の game ジョブがビルドと単体テストを担当している。E2E はソースモジュールを直接読み込むシナリオと、Vite の開発サーバーで保存後を検証するシナリオを含む。
+
+既存の5分割におけるシナリオの積算は main が 346 / 527 / 539 / 597 / 462 秒、PR が 344 / 570 / 617 / 586 / 496 秒。今回の重みで配分し直すと、同じ時間データを使った積算は main が 482 / 500 / 493 / 497 / 499 秒、PR が 513 / 521 / 529 / 529 / 521 秒。独立した旧PRの [全件実行](https://github.com/kame447/gmo-security-life-game/actions/runs/47614667838) では推計最長が522秒から526秒に増えた。負荷の偏りは実行ごとに再評価する。新規シナリオには60秒を割り当てる。
+
+Chromium は Playwright の既定ヘッドレス実行に必要なヘッドレスシェルと FFmpeg を導入する。Linux のシステム依存は引き続き導入する。従来のステップではフル版 Chromium の取得と展開も行い、main のシャード4ではこのアーカイブに197.8 MiB と約4秒を使っていた。
+
+### 差分選択の観測
+
+利用できた [直近8件のプレビュー](https://github.com/kame447/gmo-security-life-game/actions/workflows/e2e-selection-shadow.yml) はすべて全件を選択し、7件で同一 SHA の E2E を確認できた。そのうち4件は全件を完走して既存の失敗を報告し、3件は同じ PR の更新で中止された。選択範囲を絞った実運用のデータが得られるまで、shadow で観測を続ける。
+
+<details>
+<summary>基準に使った全シナリオの実測秒数</summary>
+
+| 実行単位（scripts/ 配下） | main | PR |
+| --- | ---: | ---: |
+| `e2e-all-stores-commerce.mjs` | 25 | 23 |
+| `e2e-ambient-life.mjs` | 10 | 11 |
+| `e2e-bag-hotbar.mjs` | 16 | 16 |
+| `e2e-bag-inventory.mjs` | 12 | 15 |
+| `e2e-bicycle-reputation.mjs` | 15（失敗） | 15（失敗） |
+| `e2e-bicycle-touch.mjs` | 15 | 17 |
+| `e2e-bicycle.mjs` | 6 | 6 |
+| `e2e-character-create.mjs` | 5 | 5 |
+| `e2e-crossing-gates.mjs` | 71 | 71 |
+| `e2e-dialog-log-during-dialog.mjs` | 4 | 3 |
+| `e2e-dialog-touch.mjs` | 14 | 16 |
+| `e2e-editor.mjs` | 4 | 4 |
+| `e2e-family-father.mjs` | 7 | 6 |
+| `e2e-hud-narrow.mjs` | 64 | 86 |
+| `e2e-inventory.mjs` | 15 | 14 |
+| `e2e-jh-admissions.mjs` | 45 | 46 |
+| `e2e-life-events.mjs` | 4 | 5 |
+| `e2e-life-foundation.mjs` | 11 | 11 |
+| `e2e-local-cloud-review.mjs` | 5 | 5 |
+| `e2e-local-commerce.mjs` | 9 | 11 |
+| `e2e-local-review-hub.mjs` | 101 | 109 |
+| `e2e-local-world-story.mjs` | 20 | 19 |
+| `e2e-map-editor.mjs` | 6 | 7 |
+| `e2e-minimap.mjs` | 10 | 10 |
+| `e2e-mobile-choice.mjs` | 9 | 9 |
+| `e2e-mobile-room.mjs` | 10 | 11 |
+| `e2e-modal-layout.mjs` | 3 | 5 |
+| `e2e-named-friends.mjs` | 4 | 5 |
+| `e2e-opening-entry.mjs` | 2 | 3 |
+| `e2e-pedestrian-journeys.mjs` | 2 | 3 |
+| `e2e-phone-chat.mjs` | 15 | 16 |
+| `e2e-phone-contacts.mjs` | 24 | 25 |
+| `e2e-phone-mail.mjs` | 5 | 7 |
+| `e2e-phone-screen-pin.mjs` | 9 | 9 |
+| `e2e-phone-simple.mjs` | 11 | 12 |
+| `e2e-phone-social-apps.mjs` | 38 | 34 |
+| `e2e-phone-web.mjs` | 7 | 7 |
+| `e2e-prologue-onboarding.mjs` | 25 | 24 |
+| `e2e-rail-structure.mjs#desktop` | 163 | 162 |
+| `e2e-rail-structure.mjs#landscape` | 96 | 103 |
+| `e2e-rail-structure.mjs#portrait` | 96 | 103 |
+| `e2e-review-gesture.mjs` | 3 | 3 |
+| `e2e-rich-life.mjs` | 82 | 84 |
+| `e2e-school-campus.mjs` | 70 | 71 |
+| `e2e-shop.mjs` | 18 | 22 |
+| `e2e-station-main-integration.mjs` | 17 | 22 |
+| `e2e-station-staff-preview.mjs` | 5 | 5 |
+| `e2e-store-contract.mjs` | 17 | 16 |
+| `e2e-store-customers-review.mjs` | 14 | 16 |
+| `e2e-store-interiors.mjs` | 129 | 140 |
+| `e2e-storefront-review.mjs` | 7 | 8 |
+| `e2e-story-hs-father.mjs` | 4 | 4 |
+| `e2e-story-hs-slice.mjs` | 18 | 19 |
+| `e2e-story-jh-park-project.mjs` | 14 | 13 |
+| `e2e-story-result.mjs` | 17 | 17 |
+| `e2e-story-univ-slice.mjs` | 31 | 34 |
+| `e2e-story-usability.mjs` | 49 | 52 |
+| `e2e-story-work-slice.mjs` | 16 | 17 |
+| `e2e-story.mjs` | 16 | 16 |
+| `e2e-touch-stick.mjs` | 10 | 10 |
+| `e2e-town-train.mjs` | 63 | 63 |
+| `e2e-train-travel.mjs` | 181 | 178 |
+| `e2e-world-editor-entity-list.mjs` | 27 | 36 |
+| `e2e-world-editor-npc-four-areas.mjs` | 200 | 215 |
+| `e2e-world-editor-npc.mjs` | 61 | 70 |
+| `e2e-world-editor-outdoor.mjs` | 133 | 127 |
+| `e2e-world-editor-panel-input.mjs` | 15 | 18 |
+| `e2e-world-editor.mjs` | 166（失敗） | 186（失敗） |
+| `e2e.mjs` | 75 | 82 |
+
+</details>
+
+
 ## 要検証・見直し条件
 
 30 分のジョブ上限と artifact の保存期間は仮置きです。シナリオが増えたときの実行時間・使用量や、ランナーの負荷、描画・操作タイミングによる不安定さを継続して確認します。失敗はログと画像で原因を調べ、実際の不具合と環境による揺れを区別します。検証を黙って無効化したり成功扱いにしたりしません。必要ならシナリオ分割・待機方法・時間上限を見直します。
