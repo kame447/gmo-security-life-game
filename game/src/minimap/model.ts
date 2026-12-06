@@ -1,5 +1,6 @@
 import { TILE } from '../core/coords';
 import type { FacilityDef, FacilityKind } from '../core/types';
+import { objectGroundFootprint } from '../core/object-geometry';
 import type { PlayerPosition } from '../map/explorer';
 import { buildingRepresentativeColor } from '../render/building-colors';
 import type { AreaRuntime } from '../world';
@@ -39,8 +40,9 @@ export function buildAreaMap(area: AreaRuntime, facilities: Iterable<FacilityDef
   for (const object of area.objects) {
     const color = buildingRepresentativeColor(object);
     if (!object.solid || !color) continue;
-    for (let y = Math.max(0, object.y); y < Math.min(height, object.y + object.h); y++) {
-      for (let x = Math.max(0, object.x); x < Math.min(width, object.x + object.w); x++) buildings[y * width + x] = color;
+    const footprint = objectGroundFootprint(object);
+    for (let y = Math.max(0, footprint.y); y < Math.min(height, footprint.y + footprint.h); y++) {
+      for (let x = Math.max(0, footprint.x); x < Math.min(width, footprint.x + footprint.w); x++) buildings[y * width + x] = color;
     }
   }
   const cells = new Uint8Array(width * height);
@@ -61,8 +63,9 @@ export function buildAreaMap(area: AreaRuntime, facilities: Iterable<FacilityDef
     if (facility.areaId !== area.def.id) continue;
     const object = area.objects.find(item => item.facilityId === facility.id);
     if (!object) continue;
+    const footprint = objectGroundFootprint(object);
     markers.push({ id: facility.id, name: facility.name, kind: facility.kind ?? 'facility',
-      x: object.x + object.w / 2, y: object.y + object.h / 2 });
+      x: footprint.x + footprint.w / 2, y: footprint.y + footprint.h / 2 });
   }
   return { areaId: area.def.id, width, height, cells, colors, markers };
 }

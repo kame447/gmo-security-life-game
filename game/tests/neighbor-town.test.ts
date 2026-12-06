@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIR, feetAtTile, TILE } from '../src/core/coords';
+import { objectGroundFootprint } from '../src/core/object-geometry';
 import { canStand, MapExplorer, positionAt } from '../src/map/explorer';
 import { buildAreaMap } from '../src/minimap/model';
 import { findPath } from '../src/world/path';
@@ -30,7 +31,8 @@ describe('neighboring station and university town', () => {
       const building = town.objects.find(object => object.facilityId === facility.id)!;
       expect(building.kind).toBe(facility.kind);
       expect(map.markers).toContainEqual(expect.objectContaining(facility));
-      colors.add(map.colors[building.y * town.width + building.x]);
+      const footprint = objectGroundFootprint(building);
+      colors.add(map.colors[footprint.y * town.width + footprint.x]);
     }
     expect(colors.size).toBe(facilities.length);
     expect(map.markers.filter(marker => marker.kind === 'school').map(marker => marker.id)).toEqual(['high-school']);
@@ -156,7 +158,7 @@ describe('neighboring station and university town', () => {
     expect(town.objects.find(object => object.id === 'neighbor-station-building')?.facilityId).toBe(stop.stationId);
     expect(town.def.portals[0].facilityId).toBe(stop.stationId);
     expect(station.portals[0].facilityId).toBe(stop.stationId);
-    const building = layout.building;
+    const building = objectGroundFootprint({ ...layout.building, kind: 'station' });
     expect(buildAreaMap(town, NEIGHBOR_FACILITIES).markers).toContainEqual(expect.objectContaining({
       id: stop.stationId, kind: 'station', x: building.x + building.w / 2, y: building.y + building.h / 2,
     }));

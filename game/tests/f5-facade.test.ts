@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { objectGroundFootprint } from '../src/core/object-geometry';
 import { canonicalJSON } from '../src/editor/schema';
 import { buildAreaMap } from '../src/minimap/model';
 import { buildingRepresentativeColor } from '../src/render/building-colors';
@@ -57,14 +58,14 @@ describe('F5 background residence', () => {
   it('changes the map building color to residential without adding a name or marker', () => {
     const area = createTown(), map = buildAreaMap(toRuntime(area), FACILITIES);
     const previous = buildAreaMap(toRuntime(oldTown()), FACILITIES);
-    const object = target(), color = buildingRepresentativeColor(object);
+    const object = target(), color = buildingRepresentativeColor(object), ground = objectGroundFootprint(object);
     expect(color).toBe('#86735b');
     expect(buildingRepresentativeColor(target(oldTown()))).toBe('#64776a');
     expect(map.markers).toEqual(previous.markers);
     expect(map.markers.some(m => m.id === ID)).toBe(false);
     expect(map.cells).toEqual(previous.cells);
     for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
-      const inside = x >= object.x && x < object.x + object.w && y >= object.y && y < object.y + object.h;
+      const inside = x >= ground.x && x < ground.x + ground.w && y >= ground.y && y < ground.y + ground.h;
       expect(map.colors[y * map.width + x]).toBe(inside ? color : previous.colors[y * map.width + x]);
     }
   });

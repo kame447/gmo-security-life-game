@@ -3,6 +3,7 @@ import type { ObjectDef } from '../src/core/types';
 import { TILE } from '../src/core/coords';
 import { buildingDesign, RESIDENTIAL_DESIGNS } from '../src/render/buildings/designs';
 import { drawDesignedBuilding, type DesignedFacadeHelpers } from '../src/render/buildings/exteriors';
+import { buildingPerspective } from '../src/render/buildings/oblique';
 import { buildingRepresentativeColor } from '../src/render/building-colors';
 import { outdoorById, outdoorForObject } from '../src/render/outdoor/catalog';
 import { facadeDoor, objectSprite } from '../src/render/sprites';
@@ -90,7 +91,7 @@ describe('authored building elevations', () => {
     expect(count).toBeGreaterThanOrEqual(18);
   });
 
-  it('keeps designed map facades inside their unchanged footprint and paints their minimap roof color', () => {
+  it('keeps designed map facades inside their visual bounds and paints their minimap roof color', () => {
     const world = buildWorld();
     const failures: { id?: string; outside: Paint[] }[] = [];
     for (const area of world.areas.values()) {
@@ -106,6 +107,29 @@ describe('authored building elevations', () => {
       }
     }
     expect(failures).toEqual([]);
+  });
+
+  it('gives every town building a receding right wall with an exposed ground corner below it', () => {
+    const covered = (paint: Paint[], x: number, y: number) => paint.some(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h);
+    let count = 0;
+    for (const area of buildWorld().areas.values()) {
+      if (area.def.kind !== 'outdoor') continue;
+      for (const sample of area.objects.filter(buildingDesign)) {
+        const entry = facadeDoor(area, sample), sprite = objectSprite(sample, entry), paint = paintOf(sprite.canvas);
+        const center = entry ? entry.x + entry.width / 2 : (Math.floor(sample.w / 2) + 0.5) * TILE;
+        const doorWidth = entry?.width ?? (['school', 'station', 'university', 'gym'].includes(sample.kind) ? 32 : 16);
+        const p = buildingPerspective(sprite.canvas.width, sprite.canvas.height, center, doorWidth);
+        expect(p.depth, sample.id).toBeGreaterThanOrEqual(12);
+        expect(p.rise, sample.id).toBeGreaterThanOrEqual(6);
+        // A raised rear footing is visible at the right side, rather than a rectangular front wall.
+        expect(covered(paint, sprite.canvas.width - 7, sprite.canvas.height - p.rise - 8), sample.id).toBe(true);
+        expect(covered(paint, sprite.canvas.width - 7, sprite.canvas.height - 1), sample.id).toBe(false);
+        expect(covered(paint, center, sprite.canvas.height - 1), sample.id).toBe(true);
+        expect(paint.every(row => [row.x, row.y, row.w, row.h].every(Number.isInteger)), sample.id).toBe(true);
+        count++;
+      }
+    }
+    expect(count).toBeGreaterThanOrEqual(66);
   });
 
   it('fills the rear of the main convenience-store footprint with an actual roof plane', () => {

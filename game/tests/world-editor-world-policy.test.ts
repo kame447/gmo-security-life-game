@@ -12,9 +12,9 @@ const fixture = () => {
 };
 const testPolicies = { ...AREA_EDIT_POLICIES, 'town-main': () => {} };
 function moveShop(document: EditorDocument) {
-  document.objects.find(o => o.facilityId === 'shop-konbini')!.x--;
-  document.portals.find(p => p.id === 'konbini-enter')!.from.x--;
-  document.portals.find(p => p.id === 'konbini-exit')!.to.x--;
+  document.objects.find(o => o.facilityId === 'shop-konbini')!.y++;
+  document.portals.find(p => p.id === 'konbini-enter')!.from.y++;
+  document.portals.find(p => p.id === 'konbini-exit')!.to.y++;
 }
 
 describe('ワールド全体の編集方針', () => {

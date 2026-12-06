@@ -1,4 +1,5 @@
 import { CHUNK_PX, CHUNK_TILES, TILE, chunkId, feetAtTile, hash2, type Facing } from '../core/coords';
+import { objectGroundFootprint } from '../core/object-geometry';
 import type { PlayerAppearance } from '../core/appearance';
 import type { AreaRuntime } from '../world';
 import { T } from '../world/tiles';
@@ -188,7 +189,11 @@ export class Renderer {
         list.push(item);
       }
     };
-    for (const o of area.objects) insert(objectSprite(o, facadeDoor(area, o)), o.x * TILE, o.y * TILE, (o.y + o.h) * TILE, o.layer === 'decal');
+    for (const o of area.objects) {
+      const ground = objectGroundFootprint(o);
+      // Sort at the wall's ground edge; the roof's projected area stays in the visual buckets above.
+      insert(objectSprite(o, facadeDoor(area, o)), o.x * TILE, o.y * TILE, (ground.y + ground.h) * TILE, o.layer === 'decal');
+    }
     for (const npc of area.interactions) {
       if (npc.kind !== 'npc') continue;
       const feet = feetAtTile(npc.x, npc.y);

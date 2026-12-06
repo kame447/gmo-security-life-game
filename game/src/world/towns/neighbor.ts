@@ -6,6 +6,7 @@ import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, NEIGHBOR_FLOW_PLATFORMS, stationA
 import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
 import { NEIGHBOR_LIVING_BUILDINGS, NEIGHBOR_LIVING_ENTRANCES } from '../neighbor-living';
 import { NEIGHBOR_PLAN, NEIGHBOR_PLACES, NEIGHBOR_RESIDENTIAL_PLOTS } from './neighbor-plan';
+import { layBuildingWalkways } from './building-grounds';
 
 /** Shared geometry keeps railway switches, the façade and arrival coordinates aligned. */
 export const NEIGHBOR_STATION_LAYOUT = {
@@ -131,9 +132,13 @@ export function createNeighborTown(): AreaDef {
 
   // The café and bookshop share a station-side lane, with different frontage depths and pockets.
   rect(40, 34, 2, 10, T.SIDEWALK); rect(51, 34, 4, 10, T.SIDEWALK); rect(67, 34, 5, 10, T.SIDEWALK);
+  // The wide shared apron has a narrow planted margin, keeping a clear two-tile walk.
+  rect(53, 35, 1, 7, T.GARDEN); rect(71, 35, 1, 7, T.GARDEN);
   rect(15, 35, 3, 8, T.GARDEN); rect(18, 35, 1, 9, T.SIDEWALK);
   object('neighbor-bookshop-bikes', 'bike-rack', 68, 39, 3, 1);
   object('neighbor-cafe-planter', 'planter', 51, 38, 1, 2);
+  object('neighbor-cafe-lane-flowers', 'flowerbed', 53, 36, 1, 2, false);
+  object('neighbor-bookshop-lane-flowers', 'flowerbed', 71, 36, 1, 2, false);
   rect(23, 60, 10, 2, T.SIDEWALK);
   rect(23, 51, 10, 2, T.PARKING);
   object('neighbor-konbini-delivery', 'car', 24, 51, 2, 1, true, '2');
@@ -186,6 +191,10 @@ export function createNeighborTown(): AreaDef {
     rect(building.x, building.y, building.w, building.h, paved ? T.SIDEWALK : T.GRASS);
   }
   for (const building of NEIGHBOR_LIVING_BUILDINGS) rect(building.x, building.y + building.h, building.w, 1, T.SIDEWALK);
+
+  // Rear access uses small paths around the ground footprint, never a whole paved lot.
+  // Railway protection below retains final ownership of the station's northern edge.
+  layBuildingWalkways(ground, width, height, objects);
 
   // Railway geometry is painted last: only the two street crossings cross its protected verge.
   for (let y = NEIGHBOR_STATION_LAYOUT.trackY; y < NEIGHBOR_STATION_LAYOUT.trackY + NEIGHBOR_STATION_LAYOUT.trackRows; y++) {

@@ -140,8 +140,9 @@ try{
  let expected=await doc(s.page);const treeTargets=await save(s,[town]);assert.match(treeTargets[0],/新しく作る/);s=await restart(s,expected);pass('S2-2: tree moves two tiles, saves and reloads with its stable ID');
  await s.page.goto(gameplayUrl(`${origin}/`));await s.page.waitForFunction(()=>!!window.__slg?.game);assert.equal(await s.page.evaluate(id=>window.__slg.game.area.objects.find(o=>o.id===id).x,treeId),17);await ready(s);await enterTown(s);pass('normal game uses the saved outdoor tree');
  const beforeShop=await doc(s.page),originalShop=beforeShop.objects.find(o=>o.id===shopId);
- const movedEntry={...beforeShop.portals.find(p=>p.id==='konbini-enter').from},movedReturn={...beforeShop.portals.find(p=>p.id==='konbini-exit').to};movedEntry.x--;movedReturn.x--;
- await drag(s,shopId,originalShop.x-1,originalShop.y);let moved=await doc(s.page);assert.deepEqual(moved.portals.find(p=>p.id==='konbini-enter').from,movedEntry);assert.deepEqual(moved.portals.find(p=>p.id==='konbini-exit').to,movedReturn);
+ const movedEntry={...beforeShop.portals.find(p=>p.id==='konbini-enter').from},movedReturn={...beforeShop.portals.find(p=>p.id==='konbini-exit').to};movedEntry.y++;movedReturn.y++;
+ // The west edge is now a through alley; move onto the existing front apron instead.
+ await drag(s,shopId,originalShop.x,originalShop.y+1);let moved=await doc(s.page);assert.deepEqual(moved.portals.find(p=>p.id==='konbini-enter').from,movedEntry);assert.deepEqual(moved.portals.find(p=>p.id==='konbini-exit').to,movedReturn);
  await s.click('#undo');assert.deepEqual(await doc(s.page),beforeShop);await s.click('#redo');assert.deepEqual(await doc(s.page),moved);pass('S2-3: one building drag moves entry/return and one undo restores the entire group');
  await s.page.screenshot({path:path.join(output,'desktop-building-linked.png')});
  await roomRoundtrip(s,shopId,true);pass('S2-10: double-click room entry and return preserve building selection, view and unsaved history');
@@ -179,7 +180,7 @@ try{
  for(const[name,viewport]of[['portrait',{width:390,height:844}],['landscape',{width:844,height:390}]]){
   const mobile=await session(viewport,true);await ready(mobile);assert.deepEqual(await doc(mobile.page),finalDocument);await enterTown(mobile);await mobile.click('#zoom-out');await mobile.click('#zoom-out');await frames(mobile.page);
   await drag(mobile,treeId,15,34);const treeChanged=await doc(mobile.page);assert.equal(treeChanged.objects.find(o=>o.id===treeId).x,15);pass(`${name} S2-2/S2-15: native two-finger navigation and one-finger two-tile tree drag`);
-  await drag(mobile,shopId,originalShop.x-1,originalShop.y);const changed=await doc(mobile.page);assert.deepEqual(changed.portals.find(p=>p.id==='konbini-enter').from,movedEntry);assert.deepEqual(changed.portals.find(p=>p.id==='konbini-exit').to,movedReturn);
+  await drag(mobile,shopId,originalShop.x,originalShop.y+1);const changed=await doc(mobile.page);assert.deepEqual(changed.portals.find(p=>p.id==='konbini-enter').from,movedEntry);assert.deepEqual(changed.portals.find(p=>p.id==='konbini-exit').to,movedReturn);
   await mobile.click('#undo');assert.deepEqual(await doc(mobile.page),treeChanged);await mobile.click('#redo');assert.deepEqual(await doc(mobile.page),changed);pass(`${name} S2-3/S2-15: touch building drag and atomic undo/redo preserve the tree edit`);
   await roomRoundtrip(mobile,shopId);await mobile.page.screenshot({path:path.join(output,`${name}-town-edited.png`)});pass(`${name} S2-10: room button and return keep the selected building and view`);
   await visitShop(mobile,movedEntry,movedReturn);assert.equal(await mobile.page.locator('#save').isDisabled(),true);await mobile.page.screenshot({path:path.join(output,`${name}-town-after-walk.png`)});pass(`${name}: touch trial walk uses the moved shop entry and return`);

@@ -6,6 +6,8 @@ import { createNeighborTown } from '../src/world/towns/neighbor';
 import { isSolidTile, toRuntime } from '../src/world/runtime';
 import { findPath } from '../src/world/path';
 import { isRoad, T } from '../src/world/tiles';
+import { isExteriorBuilding, objectGroundFootprint } from '../src/core/object-geometry';
+import { PedestrianNetwork } from '../src/world/pedestrian-journeys';
 
 const buildingKinds = new Set(['house', 'apartment', 'shop', 'station', 'school', 'gym']);
 const walkingSurface = new Set<number>([T.SIDEWALK, T.PARKPATH, T.PLAZA, T.BRIDGE, T.CROSSING, T.ZEBRA_H, T.ZEBRA_V]);
@@ -29,6 +31,37 @@ describe('building foundations', () => {
         for (let x = building.x; x < building.x + building.w; x++) {
           expect(town.ground[y * town.width + x], building.id).not.toBe(T.DIRT);
         }
+      }
+    }
+  });
+
+  it.each([createTown, createNeighborTown])('connects every rear lane to the public frontage for both player and NPC (%s)', (create) => {
+    const town = toRuntime(create()), walkers = new PedestrianNetwork(town);
+    const pedestrianGround = { ...town, solid: town.solid.slice() };
+    for (let i = 0; i < pedestrianGround.solid.length; i++) {
+      if (!walkingSurface.has(town.ground[i])) pedestrianGround.solid[i] = 1;
+    }
+    for (const building of town.objects.filter(isExteriorBuilding)) {
+      const foot = objectGroundFootprint(building);
+      const rear = { x: building.x + Math.floor(building.w / 2), y: foot.y - 1 };
+      const front = { x: rear.x, y: foot.y + foot.h };
+      expect(walkingSurface.has(town.ground[rear.y * town.width + rear.x]), `${building.id} rear surface`).toBe(true);
+      const route = findPath(pedestrianGround, front, rear);
+      expect(route, `${building.id} rear lane must join the existing front walk`).not.toBeNull();
+      expect(walkers.path(front, rear), `${building.id} NPC rear lane`).not.toBeNull();
+      expect(route!.some(p => p.x < foot.x || p.x >= foot.x + foot.w), `${building.id} route must go around a side wall`).toBe(true);
+      const acrossRear = walkers.path({ x: foot.x, y: rear.y }, { x: foot.x + foot.w - 1, y: rear.y });
+      expect(acrossRear, `${building.id} rear lane must cross the whole building width`).toHaveLength(foot.w);
+    }
+  });
+
+  it('keeps the real school playing fields and railway protection independent of rear lanes', () => {
+    const main = createTown(), neighbor = createNeighborTown();
+    expect(main.ground[25 * main.width + 105]).toBe(T.DIRT);
+    expect(neighbor.ground[20 * neighbor.width + 18]).toBe(T.DIRT);
+    for (const [town, trackY] of [[main, 60], [neighbor, 46]] as const) {
+      for (const y of [trackY - 2, trackY - 1, trackY + 2, trackY + 3]) {
+        expect(town.ground[y * town.width + 10], `${town.id} railway buffer`).toBe(T.RAIL_GUARD);
       }
     }
   });

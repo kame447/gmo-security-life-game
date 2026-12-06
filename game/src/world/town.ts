@@ -4,6 +4,7 @@ import { MAIN_STATION_LAYOUT } from './landmarks';
 import { SHOP_ENTRANCES } from './shops';
 import { isRoad, T } from './tiles';
 import { MAIN_RESIDENTIAL_PLOTS, MAIN_SHOP_PLOTS, mainShopBuildings, mainShopDoor } from './towns/main-plan';
+import { layBuildingWalkways } from './towns/building-grounds';
 import { applyRailSwitches, townRailLayout } from './rail-layout';
 import { applyRailProtection } from './rail-protection';
 
@@ -134,7 +135,15 @@ export function createTown(): AreaDef {
     rect(plot.x, plot.y + plot.h, plot.w, plot.streetY - plot.y - plot.h, T.PLAZA);
   }
   objects.push(...mainShopBuildings());
-  rect(39, 43, 4, 11, T.PARKPATH);
+  // A two-tile passage and planted edges replace the oversized isolated paved strip.
+  // The small north court connects the low candy shop to the taller bookshop block.
+  rect(38, 43, 6, 11, T.GARDEN); rect(40, 42, 2, 12, T.PARKPATH);
+  rect(43, 43, 8, 4, T.GARDEN); rect(43, 43, 8, 1, T.PARKPATH);
+  rect(49, 43, 2, 7, T.PARKPATH);
+  object('flowerbed', 38, 44, 2, 1, undefined, false, undefined, 'town-bookshop-side-flowers');
+  object('flowerbed', 42, 44, 2, 1, undefined, false, undefined, 'town-market-lane-flowers');
+  object('flowerbed', 45, 44, 2, 1, undefined, false, undefined, 'town-candy-court-flowers');
+  object('bench', 45, 45, 2, 1, undefined, true, undefined, 'town-candy-court-bench');
   rect(51, 43, 9, 11, T.PLAZA);
   object('tree', 52, 48, 1, 1, 'green'); object('tree', 55, 48, 1, 1, 'green');
   object('flowerbed', 53, 48, 2, 1, undefined, false);
@@ -213,6 +222,9 @@ export function createTown(): AreaDef {
           beforeBank[(y + dy) * width + x + dx] === T.WATER) ground[y * width + x] = T.BANK;
     }
   }
+  // Passage ground belongs to the plot, while the wall only occupies its lower half.
+  // Lay it before railway protection so a rear lane can never punch a hole in the verge.
+  layBuildingWalkways(ground, width, height, objects);
   // Rail is laid after the street plan, so its marked crossings and protection band
   // follow the exact walking network instead of leaving passable gaps in the fence.
   for (let y = MAIN_STATION_LAYOUT.trackY; y < MAIN_STATION_LAYOUT.trackY + MAIN_STATION_LAYOUT.trackRows; y++) for (let x = 0; x < width; x++) {
