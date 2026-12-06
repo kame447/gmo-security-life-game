@@ -139,7 +139,8 @@ jobs:
           retention-days: 7
 
   browser-e2e:
-    if: always()
+    # Preserve failure reporting while allowing superseded PR runs to stop.
+    if: ${{ !cancelled() }}
     needs: [browser-plan, browser-scenarios]
     runs-on: ubuntu-latest
     steps:
