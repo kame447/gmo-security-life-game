@@ -165,12 +165,12 @@ describe('Issue #24 全屋内エリアの編集・回転・重なり・将来統
     model.updateNpc('konbini-clerk', { lines: ['いらっしゃいませ、棚も動かせます。'] }, konbini);
 
     // 3) Home edit alongside classroom & konbini -> 3-area save plan
-    model.move('home-family-interior-plant-14-9', 13, 9, HOME_AREA);
+    model.move('home-family-interior-plant-14-10', 13, 9, HOME_AREA);
 
     // Undo / Redo preserves cross-area state cleanly
     const snapshot = model.document;
     model.session.undo();
-    expect(model.object('home-family-interior-plant-14-9', undefined, HOME_AREA)?.x).toBe(14);
+    expect(model.object('home-family-interior-plant-14-10', undefined, HOME_AREA)?.x).toBe(14);
     model.session.redo();
     expect(model.document).toEqual(snapshot);
 

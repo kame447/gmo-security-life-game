@@ -3,7 +3,7 @@
  * 会話欄に出た台詞だけを記録するので、まだ読んでいない先の台詞は載らない。
  * 記録はその回のプレイの間だけで、保存はしない（試作）。
  */
-import type { DialogState } from './dialog';
+import { dialogLineSource, type DialogState } from './dialog';
 
 export interface DialogLogEntry {
   speaker: string;
@@ -30,7 +30,9 @@ export class DialogLog {
     if (dialog !== this.seenDialog) { this.seenDialog = dialog; this.seenIndex = -1; }
     const index = Math.min(dialog.index, dialog.lines.length - 1);
     // Lines skipped in one frame are still recorded, in order.
-    for (let i = this.seenIndex + 1; i <= index; i++) this.push({ speaker: dialog.speaker, text: dialog.lines[i], kind: 'line' });
+    for (let i = this.seenIndex + 1; i <= index; i++) {
+      this.push({ speaker: dialogLineSource(dialog, i).speaker, text: dialog.lines[i], kind: 'line' });
+    }
     this.seenIndex = Math.max(this.seenIndex, index);
   }
 

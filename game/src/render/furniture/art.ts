@@ -82,3 +82,18 @@ export function drawRug(c: C2D, width: number, height: number): void {
     R(c, '#cda28a', x, y - 1, 1, 3); R(c, '#cda28a', x - 1, y, 3, 1);
   }
 }
+
+/** 三人がけソファ（正面向き）。二人がけと同じ形で、座面を 3 つ並べる。 */
+export function drawSofaLong(c: C2D): void {
+  const r = (color: string, x: number, y: number, w: number, h: number) => R(c, color, x, y, w, h);
+  r('#00000026', 3, 31, 42, 1);
+  r(ink, 2, 7, 44, 23); r(fabric, 3, 8, 42, 20);
+  r(ink, 4, 4, 40, 4); r(fabricLight, 5, 5, 38, 2);
+  for (const x of [4, 17, 30]) {
+    r(fabricShade, x, 9, 13, 12); r(fabricLight, x + 1, 10, 11, 8); r(fabric, x + 1, 12, 11, 7);
+    r(ink, x, 21, 13, 7); r(fabricLight, x + 1, 22, 11, 3); r(fabric, x + 1, 25, 11, 2);
+  }
+  r(ink, 1, 15, 4, 14); r(fabricLight, 2, 16, 2, 3); r(fabricShade, 2, 19, 2, 9);
+  r(ink, 43, 15, 4, 14); r(fabric, 44, 16, 2, 12);
+  r(ink, 4, 30, 3, 2); r(wood, 5, 30, 1, 2); r(ink, 41, 30, 3, 2); r(wood, 42, 30, 1, 2);
+}

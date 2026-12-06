@@ -9,6 +9,8 @@ import {
 import { STORY_EVENTS } from '../src/story/events';
 import { evaluateLife } from '../src/story/score';
 import { buildWorld, isSolidTile } from '../src/world';
+import { Game } from '../src/session/game';
+import { feetAtTile } from '../src/core/coords';
 
 // #135 supplies the catalog entry once the age branches are integrated.
 vi.mock(import('../src/life/people'), async importOriginal => {
@@ -68,6 +70,9 @@ it('uses the dining table in the one new step before the existing visit', () => 
   expect(isSolidTile(room, prop.x, prop.y)).toBe(true);
   expect(isSolidTile(room, prop.x, prop.y + 1)).toBe(false);
   const restore = installExperiencePlacements(world, module.placements);
+  const game = new Game(world);
+  game.player = { areaId, ...feetAtTile(prop.x, prop.y + 1), facing: 'up' };
+  expect(game.facingInteraction()?.id).toBe(toolbox.interactionId);
   expect(world.areas.get(areaId)?.interactions.find(actor => actor.id === toolbox.interactionId)).toEqual(prop);
   restore();
   expect(world.areas.get(areaId)).toBe(room);

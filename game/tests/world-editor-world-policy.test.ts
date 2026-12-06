@@ -41,7 +41,7 @@ describe('ワールド全体の編集方針', () => {
   });
   it('自宅の家具と同じ施設の屋外移動をまとめて通し、3エリアを求める', () => {
     const { before, after, context } = fixture();
-    after.objects.find(o => o.id === 'home-family-interior-plant-14-9')!.x--;
+    after.objects.find(o => o.id === 'home-family-interior-plant-14-10')!.x--;
     moveShop(after);
     expect(() => assertWorldEdit(before, after, context, testPolicies)).not.toThrow();
     expect(changedAreaIds(before, after)).toEqual([HOME_AREA, 'shop-konbini-interior', 'town-main']);

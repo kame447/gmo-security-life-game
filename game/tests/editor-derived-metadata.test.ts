@@ -105,7 +105,7 @@ describe('信頼済みの宣言による開始位置とNPCイベントキー',()
     ]){const candidate=structuredClone(document);mutate(candidate);expect(()=>diffDocuments(document,candidate,context)).toThrow();}
   });
   it('モデルの候補から導出して検証・確定・Undo・保存下書き・再読込を通す',()=>{
-    const{world}=fixture(),model=new WorldEditorModel(world),id='home-family-interior-plant-14-9';
+    const{world}=fixture(),model=new WorldEditorModel(world),id='home-family-interior-plant-14-10';
     const candidate=model.candidate({...model.object(id)!,x:13});
     candidate.start={areaId:'home-family-interior',x:0,y:0,facing:'up'};candidate.catalogs.eventKeys=[];
     expect(model.issues(candidate)).toEqual([]);model.commit(candidate);

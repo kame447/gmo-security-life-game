@@ -110,13 +110,14 @@ describe('legacy and indoor rotation contract', () => {
         }
 
         if (rule.directions.length <= 1) {
-          expect(rule.directions).toEqual(['down']);
+          expect(rule.directions).toHaveLength(1);
+          expect(rule.directions).toContain(o.facing ?? 'down');
           expect(canRotateObject(o)).toBe(false);
           expect(objectRotationReason(o)).toBe(rule.reason);
           expect(objectRotationRestrictionReason(o)).toBe(rule.reason);
           expect(() => model.rotate(o.id, areaId)).toThrow(rule.reason);
 
-          for (const badFacing of ['left', 'up', 'right'] as const) {
+          for (const badFacing of FOUR_DIRECTIONS.filter(facing => !rule.directions.includes(facing))) {
             target.facing = badFacing;
             expect(() => assertInteriorEdit(model.initial, doc, areaId)).toThrow(rule.reason);
           }
@@ -176,9 +177,9 @@ describe('legacy and indoor rotation contract', () => {
     const world = buildWorld(), model = new WorldEditorModel(world);
     const factories = new Map(AREA_FACTORIES.map(create => { const def = create(); return [def.id, def]; }));
     const cycleTargets: [string, string][] = [
-      ['home-family-interior', 'home-family-interior-toybox-1-5'],
-      ['home-family-interior', 'home-family-interior-plant-14-9'],
-      ['home-family-interior', 'home-family-interior-lowtable-5-8'],
+      ['home-family-interior', 'home-family-interior-toybox-1-10'],
+      ['home-family-interior', 'home-family-interior-plant-14-10'],
+      ['home-family-interior', 'home-family-interior-bookshelf-4-1'],
       ['school-classroom-interior', 'school-classroom-interior-tdesk-8-2'],
       ['school-classroom-interior', 'school-classroom-interior-sdesk-2-8'],
       ['school-classroom-interior', 'school-classroom-interior-shelf-1-10'],
@@ -242,13 +243,18 @@ describe('legacy and indoor rotation contract', () => {
     }
   }, 90000);
 
-  it('keeps home catalog floor furniture 4-directional and window-wall explained', () => {
+  it('keeps supported home directions and explains fixed furniture and wall items', () => {
     for (const entry of FURNITURE) {
       const dummy: ObjectDef = {
         id: `test-${entry.id}`, kind: entry.id, catalogId: entry.id,
         x: 1, y: 1, w: entry.variants[0].w, h: entry.variants[0].h, solid: entry.solid, layer: entry.layer,
       };
-      if (entry.placement === 'floor') {
+      if (entry.placement === 'floor' && ['sofa-3seat','table-dining-long','kitchen-sink-long','tv-stand-wide'].includes(entry.id)) {
+        expect(entry.variants.map(v => v.facing), entry.id).toEqual([entry.id === 'tv-stand-wide' ? 'up' : 'down']);
+        expect(canRotateObject(dummy)).toBe(false);
+        expect(objectRotationReason(dummy)).toBe('この家具は向きを変えられません');
+        expect(objectRotationRestrictionReason(dummy)).toBe(objectRotationReason(dummy));
+      } else if (entry.placement === 'floor') {
         expect(entry.variants.map(v => v.facing), entry.id).toEqual(FOUR_DIRECTIONS);
         expect(objectRotationReason(dummy)).toBe('');
         expect(objectRotationRestrictionReason(dummy)).toBe('');

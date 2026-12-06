@@ -3,7 +3,7 @@ import type { ObjectDef } from '../../core/types';
 import { makeCanvas, R } from '../draw';
 import type { Sprite } from '../sprites';
 import { furnitureVariant } from './catalog';
-import { drawChair, drawRug, drawSofa } from './art';
+import { drawChair, drawRug, drawSofa, drawSofaLong } from './art';
 import { drawHomeFurniture } from './home-art';
 
 const sprites = new Map<string, Sprite>();
@@ -19,6 +19,7 @@ export function furnitureSprite(o: Pick<ObjectDef, 'catalogId' | 'facing'>): Spr
   switch (o.catalogId) {
     case 'chair-wood': drawChair(c, variant.facing); break;
     case 'sofa-2seat': drawSofa(c, variant.facing); break;
+    case 'sofa-3seat': drawSofaLong(c); break;
     case 'rug-large': drawRug(c, canvas.width, canvas.height); break;
     default: if (!drawHomeFurniture(c, o.catalogId, variant)) return undefined;
   }
@@ -27,14 +28,15 @@ export function furnitureSprite(o: Pick<ObjectDef, 'catalogId' | 'facing'>): Spr
   return sprite;
 }
 
-/** The thumbnail reuses the game sprite at a fitting integer scale, centered in the frame. */
+/** Reuse the game sprite at an integer zoom or reciprocal reduction, centered in the frame. */
 export function furnitureThumbnail(id: string, size = 48, background = '#d8b384'): HTMLCanvasElement {
   if (!Number.isSafeInteger(size) || size < 1) throw new RangeError('Thumbnail size must be a positive integer');
   const sprite = furnitureSprite({ catalogId: id });
   if (!sprite) throw new Error(`Unknown furniture: ${id}`);
   const [canvas, c] = makeCanvas(size, size);
   R(c, background, 0, 0, size, size);
-  const zoom = Math.max(1, Math.min(2, Math.floor(size / Math.max(sprite.canvas.width, sprite.canvas.height))));
+  const fit = size / Math.max(sprite.canvas.width, sprite.canvas.height);
+  const zoom = fit >= 1 ? Math.min(2, Math.floor(fit)) : 1 / Math.ceil(1 / fit);
   const width = sprite.canvas.width * zoom, height = sprite.canvas.height * zoom;
   c.drawImage(sprite.canvas, Math.floor((size - width) / 2), Math.floor((size - height) / 2), width, height);
   return canvas;

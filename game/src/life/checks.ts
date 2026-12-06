@@ -1,5 +1,5 @@
 import { LIFE_TUNING } from './tuning';
-import { ABILITY_LABELS, type AbilityId, type LifeCheckContribution, type LifeCheckDef, type LifeCheckPreview,
+import { ABILITY_LABELS, type AbilityId, type FriendshipLevel, type LifeCheckContribution, type LifeCheckDef, type LifeCheckPreview,
   type PersonId, type RelationshipSnapshot } from './types';
 
 export interface LifeCheckInputs {
@@ -32,8 +32,12 @@ export function deterministicPercent(rollSeed: number, id: string, attempt = 1):
   return hash(JSON.stringify([rollSeed, id, attempt])) % 100;
 }
 
-export function relationshipPoints(level: RelationshipSnapshot['level']): number {
+export function relationshipPoints(level: FriendshipLevel): number {
   return LIFE_TUNING.relationship[level];
+}
+
+export function relationshipMeetsLevel(relationship: RelationshipSnapshot, level: FriendshipLevel): boolean {
+  return relationship.level === 'family' || relationship.points >= relationshipPoints(level);
 }
 
 export function previewLifeCheck(def: LifeCheckDef, inputs: LifeCheckInputs): LifeCheckPreview {
@@ -48,7 +52,7 @@ export function previewLifeCheck(def: LifeCheckDef, inputs: LifeCheckInputs): Li
   let helpRemaining = tuning.helpMaximum as number;
   for (const help of def.help ?? []) {
     const relationship = inputs.relationship(help.personId);
-    const levelMet = relationship.points >= relationshipPoints(help.minLevel ?? (help.memoryId ? 'unmet' : 'met'));
+    const levelMet = relationshipMeetsLevel(relationship, help.minLevel ?? (help.memoryId ? 'unmet' : 'met'));
     const memoryMet = !help.memoryId || relationship.memories.some(memory => memory.id === help.memoryId);
     const points = levelMet && memoryMet ? Math.min(helpRemaining, tuning.helpBonus) : 0;
     helpRemaining -= points;
