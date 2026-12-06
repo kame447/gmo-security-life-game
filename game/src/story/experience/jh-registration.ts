@@ -11,7 +11,7 @@ import {
 } from './jh-admissions';
 import {
   JH_ADMISSIONS_EVENTS, JH_ADMISSIONS_OPERATIONS, JH_ADMITTED_ENROLLMENTS, JH_ALTERNATIVE_ENROLLMENTS,
-  JH_EXAM, JH_NEXT_OPPORTUNITY, JH_ORIENTATION_ACTOR, JH_PREPARATION, JH_RECEPTION_ACTOR, JH_TEACHER_PRACTICE_ACTOR, JH_RETRY_APPLICATION, JH_RETRY_EXAM, JH_RETRY_PRACTICE,
+  JH_EXAM, JH_NEXT_OPPORTUNITY, JH_ORIENTATION_ACTOR, JH_PREPARATION, JH_RECEPTION_ACTOR, JH_TEACHER_PRACTICE_ACTOR, JH_RETRY_APPLICATION, JH_RETRY_EXAM, JH_RETRY_PRACTICE, JH_SCHOOL_LIFE,
 } from './jh-admissions-scenes';
 import type { ExperienceScene } from './scene';
 
@@ -107,6 +107,7 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
   const firstRoundEnrollments = [...JH_ADMITTED_ENROLLMENTS, ...JH_ALTERNATIVE_ENROLLMENTS].filter(entry => entry.attempt === 1);
   const secondRoundEnrollments = [...JH_ADMITTED_ENROLLMENTS, ...JH_ALTERNATIVE_ENROLLMENTS].filter(entry => entry.attempt === 2);
   const required = [
+    withActor(JH_SCHOOL_LIFE, JH_ORIENTATION_ACTOR, juniorHigh.areaIds),
     withActor(application.event, JH_ORIENTATION_ACTOR, juniorHigh.areaIds), ticket, reception,
     withActor(JH_EXAM, EXAM_SEAT_KEY, highSchool.areaIds),
     withActor(JH_NEXT_OPPORTUNITY, JH_RECEPTION_ACTOR, highSchool.areaIds),
@@ -117,7 +118,6 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
     ...secondRoundEnrollments.map(({ event }) => withActor(event, JH_RECEPTION_ACTOR, highSchool.areaIds)),
   ];
   const prepare: ExperienceScene[] = [
-    orientation,
     ...JH_PREPARATION.map(entry => entry.trigger.type === 'interact' && entry.trigger.eventKey === JH_ORIENTATION_ACTOR
       ? { ...entry, trigger: { type: 'interact' as const, eventKey: JH_TEACHER_PRACTICE_ACTOR, areaIds: juniorHigh.areaIds } } : entry),
     ...[JH_COURSE_GUIDE_ADDRESS, ...JH_COURSES.map(course => jhCourseAddress(course.id))].map(target =>
@@ -136,11 +136,12 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
 
   return {
     events: [...JH_ADMISSIONS_EVENTS, reviewGuide, ...commute.events],
-    steps: required.map(({ event }) => step(event.id, event.id === JH_ADMISSIONS.application || event.id === JH_ADMISSIONS.ticket ? juniorHigh : highSchool)),
+    steps: required.map(({ event }) => step(event.id, event.id === JH_ADMISSIONS.schoolLife || event.id === JH_ADMISSIONS.application || event.id === JH_ADMISSIONS.ticket ? juniorHigh : highSchool)),
     scenes: [
       ...required.map(scene => ({ scene, mode: 'required' as const, at: windowAt([scene.event.id], scene.event.id === JH_ADMISSIONS.application
         ? [{ kind: 'experienced', eventId: orientation.event.id }] : undefined) })),
-      ...prepare.map(scene => ({ scene, mode: 'preparation' as const, at: windowAt(FIRST_APPLICATION) })),
+      { scene: orientation, mode: 'preparation' as const, at: windowAt(FIRST_APPLICATION) },
+      ...prepare.map(scene => ({ scene, mode: 'preparation' as const, at: windowAt(FIRST_APPLICATION, [{ kind: 'experienced', eventId: orientation.event.id }]) })),
       ...commute.scenes,
     ],
     webPages: JH_ADMISSIONS_WEB_PAGES,
@@ -152,7 +153,7 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
         noticeAt(jhAdmissionResultNotice({ attempt, succeeded: true, choiceId: course.id }), [event.id])),
     ],
     placements: [
-      ...(juniorHigh.areaIds[0] ? [{ at: windowAt(FIRST_APPLICATION), areaId: juniorHigh.areaIds[0], interaction: practice }] : []),
+      ...(juniorHigh.areaIds[0] ? [{ at: windowAt(FIRST_APPLICATION, [{ kind: 'experienced', eventId: orientation.event.id }]), areaId: juniorHigh.areaIds[0], interaction: practice }] : []),
       ...(examRoom ? [{ at: windowAt([JH_ADMISSIONS.exam, JH_ADMISSIONS.retryExam]), areaId: examRoom, interaction: examSeat }] : []),
       ...commute.placements,
     ],
