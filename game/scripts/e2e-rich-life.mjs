@@ -39,6 +39,14 @@ async function play(page, touch, gender) {
   const select = locator => touch ? locator.tap() : locator.click();
   const button = name => page.getByRole('button', { name, exact: true });
   const choices = page.locator('#life-choice');
+  const cutscene = page.locator('#story-cutscene');
+  const seenScenes = new Set();
+  async function skipClip(root) {
+    const skip = root.locator('[data-cutscene-skip]');
+    if (touch) await skip.tap();
+    else { await skip.focus(); await page.keyboard.press('Escape'); }
+    await skip.waitFor({ state: 'hidden' });
+  }
   const action = async () => {
     if (touch) await select(page.locator('#touch [data-act]'));
     else { await page.locator('#view').focus(); await page.keyboard.press('KeyZ'); }
@@ -47,6 +55,14 @@ async function play(page, touch, gender) {
   const read = async () => {
     for (let lines = 0; lines < 35; lines++) {
       await frame(page);
+      if (await cutscene.isVisible()) {
+        const id = await cutscene.getAttribute('data-scene');
+        assert.ok(!seenScenes.has(id), `Repeated story clip ${id}`);
+        seenScenes.add(id);
+        assert.ok(await cutscene.locator('canvas').isVisible());
+        await skipClip(cutscene);
+        continue;
+      }
       if (await page.locator('#story-guide').isVisible()) { await select(page.locator('#story-guide .story-guide-primary')); continue; }
       if (await choices.isVisible() || !(await page.locator('#dialog').isVisible())) return;
       await select(page.locator('#dialog'));
@@ -127,6 +143,31 @@ async function play(page, touch, gender) {
         const items = route === 'map' ? ['川沿いの道', 'ベンチ'] : ['お絵描き', '鬼ごっこ', 'ひと休み'];
         for (const item of items) await select(choices.locator(`[data-park-item="${item}"]`));
         await select(choices.locator(`[data-choice-id="${route}"]`));
+      } else if (normal.eventId === 'story.jh.club') {
+        const clubState = () => page.evaluate(() => {
+          const s = window.__slgStory;
+          return { choice: s.save().choices['story.jh.club'], life: s.lifeEvents.state.toJSON() };
+        });
+        const before = await clubState();
+        const trialResult = { soccer: 'ゴール', basketball: 'ネットを通った', drawing: '完成', music: '一曲' };
+        for (const [kind, result] of Object.entries(trialResult)) {
+          await select(choices.locator(`[data-club-trial="${kind}"]`));
+          const clip = choices.locator('.pixel-cutscene');
+          assert.ok(await clip.locator('canvas').isVisible());
+          if (kind === (touch ? 'music' : 'soccer')) await clip.waitFor({ state: 'hidden' });
+          else await skipClip(clip);
+          assert.match(await choices.getByRole('status').innerText(), new RegExp(result));
+        }
+        assert.deepEqual(await clubState(), before);
+        const club = touch ? 'culture' : 'sports';
+        await select(choices.locator(`[data-choice-id="${club}"]`));
+        await read();
+        assert.equal((await clubState()).choice, club);
+        await page.reload();
+        await select(page.locator('#opening-menu [data-id="continue"]'));
+        await page.waitForFunction(() => !!window.__slgStory && !window.__slg.renderer.stats.fading);
+        assert.equal((await clubState()).choice, club);
+        assert.equal(await cutscene.isVisible(), false);
       } else if (normal.eventId === 'story.jh.first-account') {
         await select(choices.locator('[data-choice-id="friend-play"]'));
       } else if (normal.eventId === 'story.jh.app-permission') {
@@ -199,6 +240,7 @@ async function play(page, touch, gender) {
     }
   }
   assert.equal(normal?.phase, 'finished', JSON.stringify(normal));
+  assert.deepEqual([...seenScenes], ['class-lesson', 'university-lecture', 'first-workday']);
   assert.deepEqual([...stages], ['junior-high', 'high-school', 'university', 'work', 'later']);
   await page.locator('#story-result').waitFor({ state: 'visible' });
   assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).life.profile.gender, saveKey), gender);
