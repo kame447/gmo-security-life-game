@@ -291,6 +291,7 @@ async function resultMail(page, touch, subject, expectedText) {
     await select(later.locator('.story-guide-primary'), touch);
     await later.waitFor({ state: 'hidden' });
   }
+  await page.waitForFunction(() => window.__slg.game.player.areaId === 'home-family-interior' && !window.__slg.renderer.stats.fading);
   await openPhoneApp(page, touch, 'mail');
   await select(page.getByRole('button', { name: subject }), touch);
   assert.match(await page.locator('.phone-mail-body').innerText(), expectedText);
