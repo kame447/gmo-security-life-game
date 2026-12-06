@@ -39,8 +39,8 @@ describe('PicDays visual identity and feed',()=>{
   });
   it('draws Haru and Aoi from their in-game NPC head, at twice the detail, across photos and avatars',()=>{
     for(const [key,name,npc] of [['haru','ハル','friend'],['aoi','アオイ','classmate']] as const){
-      // ゲームの頭（13 行）で使っている色。写真の顔は、これに瞳の色を足しただけの色で描く。
-      const colors=new Set<string>(['#5a3b2e']);
+      // ゲームの頭（13 行）で使っている色。写真の顔は、これに瞳の色と口の中の明るい赤を足しただけの色で描く。
+      const colors=new Set<string>(['#5a3b2e','#ef8d84']);
       const ctx={fillStyle:'',fillRect(_x:number,y:number,_w:number,h:number){if(y<13||y+h<=13)colors.add(this.fillStyle);}};
       drawNpc(ctx as unknown as C2D,npc,'down',0);
       const face=(svg:string)=>{
