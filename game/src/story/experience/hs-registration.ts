@@ -280,6 +280,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
   note.textContent = `候補を選んでも、応募はまだ確定しません。 ${LIFE_CHECK_NOTICE} ${LIFE_CHECK_RETRY_NOTICE}`;
   const routes = [['university', '大学'], ['vocational', '専門学校'], ['employment', '就職']] as const;
   const groupButtons = routes.map(([route, label]) => {
+    const probabilityLabel = route === 'employment' ? '成功率' : '合格見込み';
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label;
@@ -303,7 +304,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           description.textContent = experience;
           option.append(description);
         }
-        option.append(lifeCheckDetails(life.previewCheck(choice.check)));
+        option.append(lifeCheckDetails(life.previewCheck(choice.check), probabilityLabel));
         option.addEventListener('click', () => {
           // Selecting a candidate is only a preview. A distinct confirmation commits the draw.
           const summary = document.createElement('section');
@@ -329,7 +330,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           confirm.dataset.careerConfirm = choice.id;
           confirm.textContent = 'この進路に応募する';
           confirm.addEventListener('click', () => { confirm.disabled = true; choose(choice.id); });
-          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(choice.check!)), warning, back, confirm);
+          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(choice.check!), probabilityLabel), warning, back, confirm);
           details.replaceChildren(summary);
           back.focus({ preventScroll: true });
         });

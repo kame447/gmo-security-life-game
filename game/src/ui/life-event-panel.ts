@@ -8,7 +8,7 @@ import type { LifeEventDirector, LifeEventOutcome, PendingLifeChoice } from '../
 import { lifeChangeText } from '../life/progress';
 import type { Game } from '../session/game';
 import { $ } from './dom';
-import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, lifeCheckDetails, lifeCheckSharedNotice } from './life-check-preview';
+import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, lifeCheckDetails, lifeCheckProbabilityLabel, lifeCheckSharedNotice } from './life-check-preview';
 import './life-event.css';
 import './life-check-preview.css';
 
@@ -131,7 +131,7 @@ export class LifeEventPanel {
       const label = document.createElement('span');
       label.textContent = choice.label;
       button.append(label);
-      if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check), choice.check.id));
+      if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check), lifeCheckProbabilityLabel(choice.check.id)));
       button.dataset.choiceId = choice.id;
       button.addEventListener('click', () => this.choose(choice.id));
       // Do not move the selected row when closing an overlay reveals a button
