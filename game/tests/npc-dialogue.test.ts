@@ -118,7 +118,7 @@ describe('high school conversation follows the visit', () => {
     expect(line(friend, 'high-school', 'story.hs.entrance')).toMatch(/今日から/);
     expect(line(friend, 'high-school', 'story.hs.sns-profile')).toMatch(/図書室/);
     expect(line(club, 'high-school', 'story.hs.club-sports')).toMatch(/放課後/);
-    expect(line(club, 'high-school', undefined, 'milestone')).toMatch(/授業の時間じゃない/);
+    expect(line(club, 'high-school', undefined, 'milestone')).toMatch(/部活の予定/);
   });
 });
 
@@ -225,5 +225,44 @@ describe('conversation after major life decisions', () => {
     state.record('story.later.retire', 'retire');
     expect(new NpcDialogue().next(colleague, office.def.id, context)?.join()).toContain('お疲れさま');
     expect(new NpcDialogue().next(mentor, office.def.id, context)?.join()).toContain('一緒に働けて');
+  });
+});
+
+describe('roles match the current school and living situation', () => {
+  it('treats the player as an alumnus when returning to junior high', () => {
+    const school = world.areas.get('school-classroom-interior')!;
+    const actor = school.interactions.find(item => item.eventKey === 'school.classmate')!;
+    const context = { stage: 'work', stepsDone: [], life: life() };
+    const dialogue = new NpcDialogue();
+    expect(schoolConversationName(actor, context)).toBe('中学校の生徒');
+    const replies = Array.from({ length: 9 }, () => dialogue.next(actor, school.def.id, context)?.join() ?? '').join(' ');
+    expect(replies).toContain('学校に何かご用');
+    expect(replies).not.toMatch(/好きなの|休み時間にでも|同じクラス/);
+  });
+
+  it('does not rename non-exam-room staff as invigilators', () => {
+    const room = world.areas.get('high-school-staff-room-interior')!;
+    const actor = room.interactions.find(item => item.eventKey.endsWith('.teacher'))!;
+    expect(schoolConversationName(actor, { stage: 'junior-high', stepId: JH_ADMISSIONS.exam, stepsDone: [], life: life() })).toBe('入試係');
+  });
+
+  it('uses vocational-school names and dialogue rather than treating enrolled students as visitors', () => {
+    const campus = world.areas.get('university-interior')!;
+    const actor = campus.interactions.find(item => item.eventKey === 'school.university.teacher')!;
+    const context = { stage: 'vocational', stepsDone: [], life: life() };
+    expect(schoolConversationName(actor, context)).toBe('実習の先生');
+    expect(new NpcDialogue().next(actor, campus.def.id, context)?.join()).toContain('実習');
+  });
+
+  it('does not greet a student who has not yet graduated as a visitor', () => {
+    expect(schoolConversationName(friend, { stage: 'high-school', phase: 'milestone', stepsDone: [], life: life() })).toBeUndefined();
+  });
+
+  it('distinguishes living together from returning to the family home', () => {
+    const home = world.areas.get('home-family-interior')!;
+    const mother = home.interactions.find(item => item.eventKey === 'home.mother')!;
+    const context = { stage: 'work', stepsDone: [], life: life() };
+    expect(new NpcDialogue().next(mother, home.def.id, { ...context, choices: { 'story.univ.living': 'home' } })?.join()).not.toContain('顔を見せて');
+    expect(new NpcDialogue().next(mother, home.def.id, { ...context, choices: { 'story.univ.living': 'alone' } })?.join()).toContain('顔を見せて');
   });
 });

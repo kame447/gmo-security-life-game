@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { laterHaruGreeting } from '../src/story/experience/later-reunion';
+import { LifeState } from '../src/events/life-state';
 import { dialogLineSource, dialogReply } from '../src/events/dialog';
 import { LATER_CHILD_GAME, LATER_NEPHEW_GAME } from '../src/story/experience/later-game';
 import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
@@ -79,5 +81,16 @@ describe('further dialogue checks on different life choices', () => {
     expect(intro(HS_STUDY.event)[0].text).toContain('一緒に準備しない');
     const choice = HS_CONSULTATION.event.choices?.find(choice => choice.id === 'bring-questions');
     expect(choice?.label).toContain('質問を考えてから');
+  });
+});
+
+describe('specific club routes', () => {
+  it.each([
+    ['sports', '運動部'], ['soccer', '運動部'], ['basketball', '運動部'],
+    ['culture', '文化部'], ['drawing', '文化部'], ['music', '文化部'], ['none', '帰宅部'],
+  ])('recalls only the verified club decision (%s)', (id, label) => {
+    const greeting = laterHaruGreeting(LifeState.fresh(), { 'story.jh.club': id });
+    expect(greeting).toContain(label + 'だった');
+    expect(greeting).not.toMatch(/公園で待っていた|発表、見に行った|よくこの辺を歩いた/);
   });
 });

@@ -33,7 +33,6 @@ function schoolVisit(context: DialogueContext) {
     return 'prospective';
   }
   if (stepId === 'story.hs.entrance' || stepId?.startsWith('story.hs.arrival.')) return 'entrance';
-  if (phase === 'milestone') return 'visit';
   if (stepId === 'story.hs.festival' || stepId === 'story.hs.festival-materials') return 'festival-prep';
   if (stepId?.startsWith('story.hs.club-')) return 'after-school';
   return 'class';
@@ -41,8 +40,20 @@ function schoolVisit(context: DialogueContext) {
 
 export function schoolConversationName(actor: InteractionDef, context: DialogueContext): string | undefined {
   if (actor.kind !== 'npc') return;
+  if (actor.eventKey === 'school.classmate' && context.stage !== 'junior-high' && context.stage !== 'prologue') return '中学校の生徒';
+  if (context.stage === 'vocational') {
+    if (actor.eventKey === 'school.university.teacher') return '実習の先生';
+    if (actor.eventKey === 'school.university.friend') return '実習仲間';
+    if (actor.eventKey === 'school.university.circle') return '専門学校の生徒';
+  }
   const visit = schoolVisit(context);
-  if (!SCHOOL_ACTORS.includes(actor.eventKey)) return backgroundSchoolName(actor, visit === 'festival-prep' ? 'class' : visit);
+  if (!SCHOOL_ACTORS.includes(actor.eventKey)) {
+    if (actor.eventKey.startsWith('high-school-interior.pupil.') && ['exam', 'reception', 'results'].includes(visit)) return '受験生';
+    if (isBackgroundHighSchool(actor) && ['exam', 'reception', 'results'].includes(visit)) {
+      return /先生|teacher|principal/.test(actor.name + (actor.sprite ?? '')) ? '入試係' : '高校の生徒';
+    }
+    return backgroundSchoolName(actor, visit === 'festival-prep' ? 'class' : visit);
+  }
   if (actor.eventKey === 'school.high.teacher') {
     if (visit === 'exam') return '試験監督';
     if (visit === 'reception' || visit === 'results') return '入試受付';
@@ -180,17 +191,22 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
         return ['学校はどう？ 何か面白いことあった？', 'お茶でもいれようか。少し休んでいったら？'];
       }
       if (stage === 'work' || stage === 'later') {
-        return ['顔を見せてくれてうれしいよ。お茶でもいれようか。', 'この前、押し入れから昔の写真が出てきたの。今度、一緒に見ようね。'];
+        const moved = ['alone', 'move-for-school', 'move-for-work'].some(choice => chose('story.univ.living', choice));
+        return [moved ? '顔を見せてくれてうれしいよ。お茶でもいれようか。' : '今日はどう？ 少しお茶でも飲もうか。', '昔の写真、今度一緒に見ようね。'];
       }
       return [...actor.lines, '出かけるなら、何時ごろ帰るか教えてね。'];
     case 'home.father':
       if (actor.id !== 'home-father') return;
-      if (stage === 'high-school' || stage === 'university' || stage === 'vocational') {
+      if (stage === 'high-school' || stage === 'university' || stage === 'vocational' || stage === 'employment') {
         return ['駅前は混むから気をつけてな。', '疲れてたら、家ではゆっくりしていいんだぞ。'];
+      }
+      if (stage === 'work' || stage === 'later') {
+        return ['最近はどうだ？ 困ったことがあれば話してくれ。', '時間が合ったら、お茶でも飲みながら話そう。'];
       }
       return [...actor.lines, '何か困ったことがあったら、遠慮せずに話してな。'];
     case 'school.classmate':
       if (actor.id !== 'school-classmate') return;
+      if (stage !== 'junior-high' && stage !== 'prologue') return ['こんにちは。学校に何かご用ですか？', '職員室なら1階の案内を見てみてください。'];
       if (life.experienced('story.jh.gift')) {
         return ['今度、図書室でそれぞれ好きな本を探してみない？', 'またゆっくり話せてうれしいな。'];
       }
@@ -222,15 +238,21 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
     case 'school.university.teacher':
       return stage === 'university'
         ? ['最近の講義で、気になったテーマはあるかな？', '資料の探し方で困ったら、いつでも相談してください。']
-        : ['大学の見学でしたら、講義の案内が玄関にありますよ。', '図書資料の公開については、入口の案内を見てください。'];
+        : stage === 'vocational'
+          ? ['実習で分からないことがあれば、遠慮せず質問してね。', '作ったものを見直すときは、使う人の立場から考えてみよう。']
+          : ['大学の見学でしたら、講義の案内が玄関にありますよ。', '図書資料の公開については、入口の案内を見てください。'];
     case 'school.university.friend':
       return stage === 'university'
         ? ['面白そうな講義があったら教えてね。', '空き時間に、交流スペースで話さない？']
-        : ['見学の人かな？ 奥に掲示があるから、どんな講義か見てみて。', '建物の案内なら玄関にあるよ。'];
+        : stage === 'vocational'
+          ? ['実習の作品、どんなふうに作ろうか考えてるんだ。', '分からないところがあったら、一緒に考えようよ。']
+          : ['見学の人かな？ 奥に掲示があるから、どんな講義か見てみて。', '建物の案内なら玄関にあるよ。'];
     case 'school.university.circle':
       return stage === 'university'
         ? ['サークルの活動に興味があったら、見に来てね。', '空いている日に、また話そうよ。']
-        : ['サークルの紹介は入口に置いてあるよ。興味があったら持っていって。', '見学なら、次の公開日も案内に載ってるよ。'];
+        : stage === 'vocational'
+          ? ['休み時間には交流スペースで話せるよ。', '作品を見せ合うのも面白そうだね。']
+          : ['サークルの紹介は入口に置いてあるよ。興味があったら持っていって。', '見学なら、次の公開日も案内に載ってるよ。'];
     case 'office.colleague':
       if (retired) return ['長いあいだお疲れさまでした。また顔を見せてくださいね。', 'お茶でもどうですか。時間があるときは、いつでも寄ってください。'];
       if (stage === 'work' || stage === 'later') {
@@ -257,6 +279,7 @@ function repeatLines(actor: InteractionDef, context: DialogueContext): readonly 
     return ['話しかけすぎ！ でも、話すのは楽しいね。', 'また来た！ 今日はよく会うなあ。', 'ほかの人とも話してきたら？ またあとでね！'];
   }
   if (eventKey === 'school.classmate' && id === 'school-classmate') {
+    if (context.stage !== 'junior-high' && context.stage !== 'prologue') return ['また会いましたね。何かお探しですか？', '学校のことであれば、先生に聞いてみてくださいね。'];
     const familiar = relationshipMeetsLevel(context.life.relationship(AOI), 'familiar');
     return ['あれ、また来てくれたの？', familiar ? 'もしかして、わたしのこと好きなの？ ……なんてね。' : 'そんなにわたしと話したいの？', 'ふふっ、今日はいっぱい話したね。またあとで話そう。'];
   }
