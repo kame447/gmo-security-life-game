@@ -1,4 +1,4 @@
-import { characterLine, narrationLine } from '../../events/dialog';
+import { characterLine, narrationLine, systemLine } from '../../events/dialog';
 import type { LifeCondition, LifeEffect } from '../../events/life-events';
 import type { AbilityId, GrowthAmount, LifeCheckDef } from '../../life';
 import { EXAM_TICKET_ITEM_ID } from '../../data/items';
@@ -20,8 +20,8 @@ export const JH_RECEPTION_ACTOR = 'school.high.teacher';
 export const JH_ORIENTATION = scene({
   id: JH_ADMISSIONS.orientation, title: '進路の準備', speaker: '担任の先生',
   intro: [
-    `通うとしたら、授業のあとに何をして過ごしたい？ スマホで「${JH_COURSE_SEARCH}」を検索すると、在校生の話も読めるよ。`,
-    '教卓の対策プリントや、アオイたちとの勉強で準備できるよ。志望先を決めたくなったら、また私に話しかけてね。',
+    `そろそろ高校のことを考える時期だね。気になっている学校はあるかな？ スマホで「${JH_COURSE_SEARCH}」を検索すると、在校生の話も読めるよ。`,
+    '教卓に入試対策のプリントを置いておくね。友達と勉強してもいいよ。志望先が決まったら、また相談に来てね。',
   ],
 });
 
@@ -164,14 +164,14 @@ export const JH_TICKET = scene({
 
 export const JH_RECEPTION = scene({
   id: JH_ADMISSIONS.reception, title: '受験票を見せる', speaker: '受付係',
-  intro: ['受験票を確認しました。教室の後ろ、左から2列目の空席があなたの席です。席のマークを調べて試験を始めてください。スマホは電源を切って、かばんへ。'],
+  intro: ['受験票を確認しました。教室の後ろ、左から2列目の空席があなたの席です。スマホの電源を切って、かばんにしまってください。', systemLine('指定の席を調べて試験を始めましょう。')],
 });
 
 export const JH_EXAM_WAITING_LINES = ['まもなく試験が始まります。席で静かにお待ちください。'];
 
 export const JH_EXAM = scene({
   id: JH_ADMISSIONS.exam, title: '高校入試', speaker: '試験監督',
-  intro: ['（受験票と同じ番号の席に座り、筆記用具を机に並べた。）', '始めてください。', '最初のページに、解き方がすぐに思いつかない問題があった。'],
+  intro: [narrationLine('受験票と同じ番号の席に座り、筆記用具を机に並べた。'), '始めてください。', narrationLine('最初のページに、解き方がすぐに思いつかない問題があった。')],
   prompt: '何から手をつける？',
   choices: [
     { id: 'mark', label: '印をつけて、次の問題を先に読む',
@@ -249,7 +249,7 @@ export const JH_RETRY_APPLICATION = scene({
 export const JH_RETRY_EXAM = scene({
   id: JH_ADMISSIONS.retryExam, title: '二次募集の試験', speaker: '試験監督',
   when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.retryApplication }],
-  intro: ['（二次募集の受験番号の席に座った。）', 'では問題を配ります。まず、三つの場面から説明しやすいものを一つ選んでください。'],
+  intro: [narrationLine('二次募集の受験番号の席に座った。'), 'では問題を配ります。三つの場面から、説明しやすいものを一つ選んでください。'],
   prompt: '最初の一行に何を書く？',
   choices: [
     { id: 'outline', label: '気づいた違いを並べ、最初に話すことを決める', result: ['一つずつ比べて書き、最後に自分の結論をまとめて提出した。'] },

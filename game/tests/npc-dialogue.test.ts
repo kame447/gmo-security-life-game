@@ -5,6 +5,8 @@ import { NpcDialogue, schoolConversationName } from '../src/life/npc-dialogue';
 import { LIFE_TUNING } from '../src/life/tuning';
 import { STORY_STAGES } from '../src/story/config';
 import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
+import { JH_EXAM, JH_RECEPTION, JH_RETRY_EXAM } from '../src/story/experience/jh-admissions-scenes';
+import { dialogReply } from '../src/events/dialog';
 import { parseStorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
 
@@ -120,9 +122,68 @@ describe('high school conversation follows the visit', () => {
   });
 });
 
+describe('teachers and background school NPCs follow the actual visit', () => {
+  const middle = world.areas.get('school-classroom-interior')!;
+  const juniorTeacher = middle.interactions.find(item => item.eventKey === 'school.teacher')!;
+  const gym = world.areas.get('school-gym-interior')!;
+  const principal = gym.interactions.find(item => item.eventKey.endsWith('.principal'))!;
+  const staff = world.areas.get('high-school-staff-room-interior')!;
+  const staffTeacher = staff.interactions.find(item => item.eventKey.endsWith('.teacher'))!;
+  const pupil = classroom.interactions.find(item => item.eventKey.startsWith('high-school-interior.pupil.'))!;
+  const line = (npc: InteractionDef, areaId: string, stage: string, stepId?: string, stepsDone: string[] = []) =>
+    new NpcDialogue().next(npc, areaId, { stage, stepId, stepsDone, life: life() })?.join() ?? '';
+
+  it('separates a teacher greeting before admission, on the first day, during classes and after graduation', () => {
+    expect(line(juniorTeacher, middle.def.id, 'prologue')).toMatch(/もうすぐ入学/);
+    expect(line(juniorTeacher, middle.def.id, 'junior-high', 'story.jh.entrance')).toMatch(/入学おめでとう/);
+    expect(line(juniorTeacher, middle.def.id, 'junior-high', 'story.jh.club', ['story.jh.entrance'])).toMatch(/部活/);
+    expect(line(juniorTeacher, middle.def.id, 'junior-high', 'story.jh.first-account')).not.toMatch(/おはよう|進路|入学おめでとう/);
+    expect(line(juniorTeacher, middle.def.id, 'work')).toMatch(/ご用件/);
+  });
+
+  it('does not replay ceremony instructions from the principal after entrance', () => {
+    expect(line(principal, gym.def.id, 'junior-high', 'story.jh.entrance')).toMatch(/入学おめでとう/);
+    expect(line(principal, gym.def.id, 'junior-high', 'story.jh.club', ['story.jh.entrance'])).not.toMatch(/入学おめでとう|式に来た|クラスごとの席/);
+    expect(line(principal, gym.def.id, 'later')).toMatch(/ようこそ/);
+  });
+
+  it.each([JH_ADMISSIONS.exam, JH_ADMISSIONS.retryExam, JH_ADMISSIONS.legacyExam])('keeps ordinary students and staff in exam context (%s)', stepId => {
+    const context = { stage: 'junior-high', stepId, stepsDone: [], life: life() };
+    expect(line(pupil, classroom.def.id, 'junior-high', stepId)).toMatch(/受験番号/);
+    expect(line(staffTeacher, staff.def.id, 'junior-high', stepId)).toMatch(/入試/);
+    expect(schoolConversationName(pupil, context)).toBe('受験生');
+    expect(schoolConversationName(teacher, context)).toBe('試験監督');
+    expect(line(pupil, classroom.def.id, 'high-school', 'story.hs.sns-profile')).not.toMatch(/受験番号|試験が始まる/);
+  });
+
+  it('uses preparation language until the festival is finished', () => {
+    expect(line(teacher, classroom.def.id, 'high-school', 'story.hs.festival-materials')).toMatch(/文化祭の準備/);
+    expect(line(friend, classroom.def.id, 'high-school', 'story.hs.festival-materials')).not.toMatch(/終わった|外す/);
+    expect(line(friend, classroom.def.id, 'high-school', 'story.hs.study', ['story.hs.festival-materials'])).toMatch(/文化祭/);
+  });
+
+  it('keeps a variety of replies among ordinary classroom pupils', () => {
+    const pupils = classroom.interactions.filter(item => item.eventKey.startsWith('high-school-interior.pupil.'));
+    const lines = pupils.map(item => line(item, classroom.def.id, 'high-school', 'story.hs.sns-profile'));
+    expect(lines.length).toBeGreaterThan(3);
+    expect(new Set(lines).size).toBeGreaterThan(3);
+    expect(lines.every(Boolean)).toBe(true);
+  });
+
+  it('does not make the exam teacher speak system controls or narration', () => {
+    const reception = dialogReply(JH_RECEPTION.speaker, JH_RECEPTION.intro);
+    expect(reception.sources?.at(-1)?.voice).toBe('system');
+    const exam = dialogReply(JH_EXAM.speaker, JH_EXAM.intro);
+    expect(exam.sources?.[0]?.voice).toBe('narration');
+    expect(exam.sources?.[2]?.voice).toBe('narration');
+    const retry = dialogReply(JH_RETRY_EXAM.speaker, JH_RETRY_EXAM.intro);
+    expect(retry.sources?.[0]?.voice).toBe('narration');
+  });
+});
+
 describe('office dialogue after the retirement choice', () => {
   it.each([
-    ['office.colleague', /長いあいだお疲れさまでした/, /お茶をいれてくる/],
+    ['office.colleague', /長いあいだお疲れさまでした/, /少し休憩/],
     ['office.mentor', /一緒に働けてよかった/, /今日のうちに決めたいこと/],
   ] as const)('uses the saved decision for %s', (key, retiredGreeting, workGreeting) => {
     const office = world.areas.get('office-interior')!;
