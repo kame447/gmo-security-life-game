@@ -221,6 +221,24 @@ async function openApplication(page, touch) {
   assert.equal(await choicePanel(page).locator('.life-check-total').count(), 3);
   assert.match(await choicePanel(page).locator('[data-choice-id="academic"]').innerText(), /成功率.*%/s);
   assert.match(await choicePanel(page).innerText(), /この出願の結果は、保存し直しても変わりません/);
+  // Preparation must remain reachable even when the detailed previews overflow.
+  const panel = choicePanel(page);
+  const defer = panel.locator('[data-choice-id="prepare-more"]');
+  assert.equal(await defer.evaluate(button => button.parentElement.classList.contains('life-choice-defer')), true);
+  for (const position of ['top', 'bottom']) {
+    await panel.locator('.life-choice-scroll').evaluate((scroll, position) => {
+      scroll.scrollTop = position === 'top' ? 0 : scroll.scrollHeight;
+    }, position);
+    const reachable = await defer.evaluate(button => {
+      const outer = button.closest('#life-choice').getBoundingClientRect();
+      const rect = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return rect.top >= outer.top && rect.bottom <= outer.bottom &&
+        rect.top >= 0 && rect.bottom <= innerHeight && button.contains(hit);
+    });
+    assert.equal(reachable, true, 'Preparation action remains visible and clickable at ' + position);
+  }
+  await panel.locator('.life-choice-scroll').evaluate(scroll => { scroll.scrollTop = 0; });
 }
 
 async function resultMail(page, touch, subject, expectedText) {
