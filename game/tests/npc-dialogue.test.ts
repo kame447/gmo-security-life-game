@@ -80,10 +80,10 @@ describe('high school conversation follows the visit', () => {
   });
 });
 
-describe('visiting the office after the retirement choice', () => {
+describe('office dialogue after the retirement choice', () => {
   it.each([
-    ['office.colleague', /久しぶり/, /お茶をいれてくる/],
-    ['office.mentor', /お久しぶり/, /今日のうちに決めたいこと/],
+    ['office.colleague', /長いあいだお疲れさまでした/, /お茶をいれてくる/],
+    ['office.mentor', /一緒に働けてよかった/, /今日のうちに決めたいこと/],
   ] as const)('uses the saved decision for %s', (key, retiredGreeting, workGreeting) => {
     const office = world.areas.get('office-interior')!;
     const staff = office.interactions.find(entry => entry.eventKey === key)!;
