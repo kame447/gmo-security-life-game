@@ -6,6 +6,7 @@
 import type { SpawnPoint } from '../core/types';
 import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_NOTICE } from '../phone/software-update';
 import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_NOTICE, PUZZLE_PERMISSIONS_EVENT_ID, PUZZLE_PERMISSIONS_NOTICE } from '../phone/puzzle-permissions';
+import { PLAYER_NAME_TOKEN } from '../core/player-name';
 
 /** 新しく始めたとき・ステージが始まるときの位置：2階の自室、ベッドの横。 */
 export const STORY_BEDROOM: Readonly<SpawnPoint> = { areaId: 'home-family-2f', x: 3, y: 2, facing: 'down' };
@@ -177,12 +178,18 @@ export interface StoryStage {
   milestone: readonly string[];
 }
 
+// 本物の学校・会社からの連絡は名前で呼びかける（なりすましの「お客様」と見比べる手がかりにもなる）。
 const school = (from: string, subject: string, body: string): StoryNotice =>
-  ({ from, fromAddress: 'info@school.example', subject, body });
+  ({ from, fromAddress: 'info@school.example', subject, body: `${PLAYER_NAME_TOKEN}さん\n${body}` });
 const office = (from: string, subject: string, body: string): StoryNotice =>
-  ({ from, fromAddress: 'soumu@company.example', subject, body });
+  ({ from, fromAddress: 'soumu@company.example', subject, body: `${PLAYER_NAME_TOKEN}さん\n${body}` });
 const place = (p: StoryPlace): StoryStepTrigger => ({ kind: 'place', place: p });
-const after = (seconds: number): StoryStepTrigger => ({ kind: 'anywhere', afterSeconds: seconds });
+/**
+ * その場で起きる出来事までの待ち時間の上限（秒）。試遊で「時間差のタイミングがつかめない・間が長い」と指摘があり、
+ * 定義上の秒数（10〜20秒）を短く切り詰める。残り秒数は画面左上の案内に出す。
+ */
+export const ANYWHERE_DELAY_MAX_SECONDS = 5;
+const after = (seconds: number): StoryStepTrigger => ({ kind: 'anywhere', afterSeconds: Math.min(seconds, ANYWHERE_DELAY_MAX_SECONDS) });
 const chose = (eventId: string, ...choiceIds: string[]): StoryCondition => ({ eventId, choiceIds });
 
 const UNLOCKED = ['この時期にやるべきことは、ひととおり終わった。', 'まだ町で過ごしてもいいし、自室のベッドで休めば次の時期へ進める。'];
@@ -230,7 +237,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
         notice: { from: 'ゲームステーション運営', fromAddress: 'no-reply@gamestation.example', subject: '【重要】不正アクセスによるパスワード流出のお知らせ',
           body: '当社のサーバーが不正アクセスを受け、一部のお客様のメールアドレスとパスワードが流出した可能性があります。\nこのメールにリンクはありません。公式アプリの「設定」からパスワードを変更してください。\n同じパスワードを他のサービスで使っている場合は、そちらも変更してください。\n詳しくは公式サイトのお知らせをご覧ください。' } },
       { eventId: 'story.hs.festival', trigger: place(STORY_PLACES.highSchool) },
-      { eventId: 'story.hs.photo', trigger: after(15) },                  // SEC-012
+      // 写真の出来事が続きすぎないよう、修学旅行の写真を放置した人（大学で結果が返る）には出さない。
+      { eventId: 'story.hs.photo', when: chose('story.hs.trip-photo', 'ask'), trigger: after(15) }, // SEC-012
       { eventId: 'story.hs.photo-followup', when: chose('story.hs.photo', 'public'), trigger: after(15) },
       { eventId: 'story.hs.study', trigger: place(STORY_PLACES.neighborBookstore) },
       { eventId: 'story.hs.career', trigger: place(STORY_PLACES.highSchool),
@@ -259,7 +267,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
           links: [{ label: 'https://www.card.example/login', href: 'https://card-security-check.example/login' }] } },
       { eventId: 'story.univ.card-fraud', when: chose('story.univ.phishing', 'link'), trigger: after(15),
         notice: { from: 'カード会社', fromAddress: 'info@card.example', subject: 'ご利用明細のお知らせ', body: '今月のご利用明細ができました。\nカード会社の公式アプリから確認してください。' } },
-      { eventId: 'story.univ.footprint', when: chose('story.hs.trip-photo', 'leave'), trigger: place(STORY_PLACES.university) },
+      { eventId: 'story.univ.footprint', when: chose('story.hs.trip-photo', 'leave'), trigger: place(STORY_PLACES.university),
+        notice: school('キャリアセンター', '学内企業説明会のご案内', '学内で企業説明会を開きます。\n希望者は大学の面談室で、企業の人事担当者と個別に話せます。') },
       { eventId: 'story.univ.job-hunt', trigger: place(STORY_PLACES.university) },
       { eventId: 'story.univ.thesis', trigger: place(STORY_PLACES.neighborBookstore) },
     ],
@@ -274,7 +283,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
         notice: office('総務部', '初出社のご案内', '入社おめでとうございます。\n初日は隣町の本社に来てください。') },
       { eventId: 'story.work.account-sale', trigger: after(15) },          // SEC-013
       { eventId: 'story.work.account-frozen', when: chose('story.work.account-sale', 'send'), trigger: after(15) },
-      { eventId: 'story.work.welcome', trigger: place(STORY_PLACES.neighborCafe) },
+      { eventId: 'story.work.welcome', trigger: place(STORY_PLACES.office) },
       { eventId: 'story.work.account-takeover', trigger: after(15),        // SEC-014（中学の使い回し × 高校の流出通知を放置）
         when: { all: [chose('story.jh.first-account', 'reuse'), chose('story.hs.leak-notice', 'ignore')] } },
       { eventId: 'story.work.bank-fraud', when: chose('story.univ.free-wifi', 'login'), trigger: after(15) },

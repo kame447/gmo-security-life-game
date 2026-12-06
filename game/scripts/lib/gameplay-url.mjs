@@ -2,5 +2,7 @@
 export function gameplayUrl(raw) {
   const url = new URL(raw);
   url.searchParams.set('skipOpening', '1');
+  // Trains run every 90 s in play; browser checks use a 30 s timetable so waits for a train stay short.
+  url.searchParams.set('trainInterval', process.env.SLG_TRAIN_INTERVAL || '30');
   return url.href;
 }
