@@ -12,21 +12,25 @@
  */
 import type { Grid, Palette, View } from './player-sprite';
 
-export type StageOutfit = 'blazer' | 'casual' | 'suit' | 'cardigan';
+export type StageOutfit = 'jh-uniform' | 'blazer' | 'casual' | 'suit' | 'cardigan';
 
 /** 正面の胴（幅 18 × 9 行）。n・N はネクタイ、y は校章、q はかばんのひも、v・V はベストの柄。 */
+const BLAZER_FRONT: Grid = [
+  '....oocwwwwcoo....',
+  '...occcwnnwccco...',
+  '..occoywNNwCocco..',
+  '..occoCcnncCocco..',
+  '..oCcoCcNNcCocCo..',
+  '..oCcoCcnncCocCo..',
+  '..osooCCCCCCooso..',
+  '..ossopppppposso..',
+  '....oppPPppppo....',
+];
+
 export const STAGE_OUTFIT_FRONT: Readonly<Record<StageOutfit, Grid>> = {
-  blazer: [
-    '....oocwwwwcoo....',
-    '...occcwnnwccco...',
-    '..occoywNNwCocco..',
-    '..occoCcnncCocco..',
-    '..oCcoCcNNcCocCo..',
-    '..oCcoCcnncCocCo..',
-    '..osooCCCCCCooso..',
-    '..ossopppppposso..',
-    '....oppPPppppo....',
-  ],
+  // 中学の制服は高校のブレザーと同じ形で、色だけ中学校の生徒と同じ青みがかったグレー（stageOutfitColors）。
+  'jh-uniform': BLAZER_FRONT,
+  blazer: BLAZER_FRONT,
   casual: [
     '....oocwsswcoo....',
     '...occLwwwwLqco...',
@@ -70,6 +74,12 @@ function mix(hex: string, target: string, t: number): string {
 
 /** 服の色。上着（c・C・L）・ズボン（p・P）・靴（k）・靴下（x）を塗り替え、ネクタイやベストの色を足す。 */
 export function stageOutfitColors(outfit: StageOutfit, colors: Palette): Palette {
+  if (outfit === 'jh-uniform') {
+    return {
+      c: '#5b6b91', C: '#3e4b6a', L: '#7684a8', n: '#3e4b6a', N: '#dad8be', y: '#dad8be',
+      p: '#454b5a', P: '#303543', k: '#3b2a24', x: '#2f3448',
+    };
+  }
   if (outfit === 'blazer') {
     return {
       c: '#34477a', C: '#25335a', L: '#4d6299', n: '#b2393f', N: '#e8d8a8', y: '#e0b44a',
@@ -99,7 +109,7 @@ export function stageOutfitColors(outfit: StageOutfit, colors: Palette): Palette
  */
 export function drawStageProp(paint: (grid: Grid, x: number, y: number) => void, outfit: StageOutfit,
   view: View, hands: readonly [number, number], bottom: number): void {
-  if (outfit === 'blazer') return;
+  if (outfit === 'blazer' || outfit === 'jh-uniform') return;
   if (outfit === 'casual') {
     const x = view === 'side' ? 4 : view === 'front' ? hands[1] : hands[0] - 3;
     paint(['oooo', 'oqqo', 'oqqo', 'oooo'], x, 19);

@@ -344,6 +344,8 @@ export const YOUNG_LOOK: StageLook = { tall: 0, face: 0, blush: 1, longPants: fa
  * 中年・老後はカーディガンと杖、白髪としわ。中学生だけは利用者の選んだ服のまま。
  */
 const STAGE_LOOKS: Readonly<Record<string, StageLook>> = {
+  // 中学は背丈・顔つきは子どものまま、中学校の生徒と同じ制服（長ズボン）を着る。
+  'junior-high': { tall: 0, face: 0, blush: 1, longPants: true, outfit: 'jh-uniform', aged: false },
   'high-school': { tall: 1, face: 1, blush: 0, longPants: true, outfit: 'blazer', aged: false },
   university: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'casual', aged: false },
   work: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'suit', aged: false },
