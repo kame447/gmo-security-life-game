@@ -40,6 +40,7 @@ import { JH_CLUB_ID } from './experience/jh-club';
 import { highSchoolRoute } from './experience/hs-career';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
+import { UNIV_CARD_REFUND_YEN, UNIV_SECURITY, univCardRefundLine } from './experience/univ-security';
 import { beginExperienceScene, experienceWindowOpen, findExperienceScene, type RegisteredExperienceScene } from './experience/registry';
 import type { ExperienceSignal } from './experience/scene';
 import { finishWorkUsbHandoff, workUsbHeld, WORK_FIRST_DAY_ID, WORK_USB_ID } from './experience/work-followups';
@@ -51,7 +52,6 @@ import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED, P
   type PuzzlePermissionChoice } from '../phone/puzzle-permissions';
 import { PICDAYS_RECOVERY_EVENT_ID } from '../data/picdays-recovery';
 import { PICDAYS_ACTIVITY_ACTIONS, PICDAYS_ACTIVITY_FLAGS, type PicDaysActivityAction } from '../data/picdays-shared-pc';
-import { UNIV_SECURITY } from './experience/univ-security';
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId } from './experience/school-entrance';
 import type { StoryCutsceneId } from '../scenes/library';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
@@ -116,6 +116,9 @@ const DAY_CARDS: Readonly<Record<string, {
   before?: { title: string; detail: string };
   after?: { title: string; detail: string; lines?: readonly string[] };
 }>> = {
+  [JH_ADMISSIONS.schoolLife]: {
+    after: { title: '中学3年生の秋', detail: '授業や学校行事を重ね、進路について考える時期になった' },
+  },
   'story.hs.trip': {
     before: { title: '修学旅行の朝', detail: '2泊3日の旅に出発する。隣町の駅に班のみんなが集まった' },
     after: { title: '3日後', detail: '修学旅行から帰ってきた', lines: ['（家族にお土産を配った。スマホには班のみんなとの写真がたくさん増えた。）'] },
@@ -135,6 +138,7 @@ export class StoryDirector implements MapEventSink {
   private readonly queue: Narration[] = [];
   private pendingAfter?: () => void;
   private phoneGuideShown = false;
+  private careerOrientationSpeaking = false;
   private errandIntroduction?: { lines: readonly string[]; firstTaskLine: number; shown: number };
   /** A story event whose choices are still open. */
   private inProgress: string | null = null;
@@ -206,8 +210,9 @@ export class StoryDirector implements MapEventSink {
   get admissionPreparationTasks(): readonly { id: string; label: string; done: boolean }[] {
     if (!this.experiences || this.currentStep?.eventId !== JH_ADMISSIONS.application) return [];
     const life = this.lifeEvents.state;
+    if (this.careerOrientationSpeaking || !life.experienced(JH_ADMISSIONS.orientation)) return [];
     return [
-      { id: 'guide', label: 'スマホWeb：コース比較', done: life.flag(JH_GUIDE_READ_FLAG) },
+      { id: 'guide', label: 'Webで高校の授業・部活を比較', done: life.flag(JH_GUIDE_READ_FLAG) },
       { id: 'teacher', label: '教卓の対策プリントを調べる', done: life.experienced('story.jh.admissions.ask-teacher') },
       { id: 'classmate', label: this.knowsFriend('aoi') ? '教室のアオイ：学力・会話' : '教室のクラスメイト：学力・会話',
         done: life.experienced('story.jh.admissions.study-together') },
@@ -450,6 +455,8 @@ export class StoryDirector implements MapEventSink {
         if (step?.eventId === 'story.jh.entrance') return { title: stageTitle, detail: '1年1組の教室へ行こう' };
         if (this.awaitingClubDay) return { title: stageTitle, detail: '入学式が終わった。自分で帰宅し、自室のベッドで休もう' };
         if (step?.eventId === 'story.jh.club' && s.schoolOnboarding) return { title: stageTitle, detail: '学校で担任の先生と話し、部活動を選ぼう' };
+        if (step?.eventId === JH_ADMISSIONS.application) return { title: stageTitle, detail: this.admissionPreparationTasks.length
+          ? '志望先が決まったら担任に相談しよう' : '放課後、教室で担任の先生に話しかけよう' };
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう`
           : step ? anywhereDetail(step, s.stepElapsed) : '自由に過ごそう';
         const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
@@ -753,16 +760,24 @@ export class StoryDirector implements MapEventSink {
     s.choices[id] = outcome.choice.id;
     const report = outcome.replayed ? undefined : securityReport(outcome.event, outcome.choice as StoryChoiceDef);
     if (report) this.queue.push({ speaker: '', lines: [], presentation: { kind: 'security', report } });
-    const money = (outcome.choice as StoryChoiceDef).score?.moneyYen;
-    if (money && !outcome.replayed) {
-      const applied = this.addMoney(money);
+    const cardResponse = this.experiences && id === UNIV_SECURITY.cardFraud;
+    const refund = cardResponse && outcome.choice.id === 'call'
+      ? Math.min(s.univCardDebitYen ?? UNIV_CARD_REFUND_YEN, UNIV_CARD_REFUND_YEN) : undefined;
+    const money = refund ?? (outcome.choice as StoryChoiceDef).score?.moneyYen;
+    if (!outcome.replayed) {
+      const applied = money ? this.addMoney(money) : 0;
+      if (this.experiences && id === UNIV_SECURITY.phishing && outcome.choice.id === 'link') {
+        s.univCardDebitYen = Math.abs(applied);
+      }
       // 手元より多い額は失えない。結果の文に書いた額との違いを、その場で説明する。
-      if (money < 0 && applied > money) {
+      if (money !== undefined && money < 0 && applied > money) {
         this.queue.push({ speaker: STORY_SELF_NAME, lines: [applied === 0
           ? '（手元にお金が残っていなかったので、実際に出ていくお金は無かった。それでも、起きた出来事の記録は人生に残る。）'
           : `（手元にあった${(-applied).toLocaleString('ja-JP')}円を失った。それ以上のお金は手元に無かった。）`] });
       }
+      if (refund !== undefined) this.queue.push({ speaker: STORY_SELF_NAME, lines: [univCardRefundLine(applied)] });
     }
+    if (cardResponse) delete s.univCardDebitYen;
     const preparation = this.preparationInProgress;
     this.preparationInProgress = false;
     if (preparation || isOptionalEvent(id)) { this.inProgress = null; return; }
@@ -782,10 +797,9 @@ export class StoryDirector implements MapEventSink {
   /** Money can be lost only down to zero. Returns the change actually applied. */
   private addMoney(deltaYen: number): number {
     const host = this.host;
-    if (!host) return deltaYen;
+    if (!host) return 0;
     const delta = Math.max(deltaYen, -host.money());
-    if (delta) host.changeMoney(delta);
-    return delta;
+    return delta && host.changeMoney(delta) ? delta : 0;
   }
 
   /** 人生の評価（Issue #62）。保存せず、選択の履歴と所持金から都度計算する。 */
@@ -898,7 +912,7 @@ export class StoryDirector implements MapEventSink {
 
   private presentEventCutscene(eventId: string): void {
     let scene: StoryCutsceneId;
-    if (eventId === JH_CLUB_ID) scene = 'class-lesson';
+    if (eventId === JH_CLUB_ID || eventId === JH_ADMISSIONS.schoolLife) scene = 'class-lesson';
     else if (eventId === 'story.optional.hs.study') scene = 'high-school-lesson';
     else if (eventId === WORK_FIRST_DAY_ID) scene = 'first-workday';
     else if (eventId === UNIV_DAILY.entrance) {
@@ -948,6 +962,7 @@ export class StoryDirector implements MapEventSink {
       } else if (entry.mode === 'required') this.finishStep(entry.scene.event.id);
       const life = this.lifeEvents.state;
       const id = entry.scene.event.id;
+      if (id === JH_ADMISSIONS.orientation) this.careerOrientationSpeaking = true;
       this.presentEventCutscene(id);
       if (id === WORK_PARTNER_GREETING.event.id) {
         const choice = this.choices[JH_GIFT_ID] ?? life.history.find(entry => entry.eventId === JH_GIFT_ID)?.choiceId ?? undefined;
@@ -962,6 +977,17 @@ export class StoryDirector implements MapEventSink {
       }
     }
     return result.dialogue;
+  }
+
+  /** ハルのクラスパズルの誘いに、スマホのトークの返事ボタンで答える（会話の選択肢は出さない）。 */
+  completeJuniorHighInvite(choiceId: string): LifeEventOutcome | null {
+    if (!this.experiences || this.currentStep?.eventId !== 'story.jh.first-account' || !this.host || this.lifeEvents.pending) return null;
+    const id = this.currentStep.eventId;
+    if (!this.lifeEvents.meetsConditions(id) || !this.lifeEvents.begin(id, { areaId: this.host.areaId() })) return null;
+    this.inProgress = id;
+    const outcome = this.lifeEvents.choose(choiceId);
+    if (outcome) this.onLifeOutcome(outcome);
+    return outcome;
   }
 
   completeTripPhoto(choiceId: string): LifeEventOutcome | null {
@@ -981,6 +1007,7 @@ export class StoryDirector implements MapEventSink {
   tick(dt: number, exploring: boolean): void {
     const host = this.host;
     if (!host || !exploring) return;
+    this.careerOrientationSpeaking = false;
     // An event cancelled before choosing (e.g. "じたくへ") will start again.
     if (this.inProgress && !this.lifeEvents.pending) { this.inProgress = null; this.preparationInProgress = false; }
     if (this.pendingAfter) { const after = this.pendingAfter; this.pendingAfter = undefined; after(); }
@@ -1046,6 +1073,10 @@ export class StoryDirector implements MapEventSink {
       return;
     }
     if (this.experiences) {
+      if (step.eventId === JH_ADMISSIONS.schoolLife && !this.announced.has(step.eventId)) {
+        this.announced.add(step.eventId);
+        if (host.present?.({ kind: 'time', title: '中学2年生', detail: '学校にも慣れ、友達と授業や放課後を過ごす日々が続いた' })) return;
+      }
       for (const mail of STORY_EXPERIENCES.mail) {
         if (this.delivered.has(mail.id) || !experienceWindowOpen(mail.at, this.experiencePosition, this.lifeEvents.state)) continue;
         this.delivered.add(mail.id);
@@ -1094,8 +1125,8 @@ function anywhereDetail(step: StoryStep, elapsed: number): string {
 }
 
 function experienceHint(id: string): string | undefined {
-  if (id === 'story.jh.first-account') return 'スマホのトークでハルからの誘いを確認しよう。';
-  if (id === 'story.jh.admissions.application') return '中学校の担任と進路相談。学校Webで比較し、教卓の対策プリントなどで準備できる。';
+  if (id === 'story.jh.first-account') return 'スマホのトークで、ハルからの誘いに返事をしよう。';
+  if (id === JH_ADMISSIONS.schoolLife) return '学校で担任に話し、班の発表を準備しよう。';
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
   if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';
   if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '高校の教室の後ろ、左から2列目の空席のマークを調べよう。';

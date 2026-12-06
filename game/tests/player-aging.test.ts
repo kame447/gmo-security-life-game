@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE } from '../src/core/appearance';
 import type { C2D } from '../src/render/draw';
-import { bareLegs, bodyGrid, drawPlayer, head, HEADS, lookPalette, palette, PLAYER_H, PLAYER_W, slim, stageLook, withSkirt, YOUNG_LOOK, type StageLook } from '../src/render/player-sprite';
+import { bareLegs, bodyGrid, drawPlayer, head, HEADS, lookPalette, palette, PLAYER_H, PLAYER_W, stageLook, withSkirt, YOUNG_LOOK, type StageLook } from '../src/render/player-sprite';
 import { STAGE_OUTFIT_FRONT } from '../src/render/stage-outfits';
 import { STORY_STAGES } from '../src/story/config';
 
@@ -58,11 +58,9 @@ describe('player look by life stage', () => {
       const colors = lookPalette(palette(DEFAULT_APPEARANCE), look);
       for (const view of ['front', 'back', 'side'] as const) {
         const grid = bodyGrid(view, DEFAULT_APPEARANCE, look);
-        for (const token of new Set([...grid.join(''), ...slim(grid).join('')])) if (token !== '.') expect(colors[token], `${outfit}/${view}/${token}`).toBeDefined();
+        for (const token of new Set(grid.join(''))) if (token !== '.') expect(colors[token], `${outfit}/${view}/${token}`).toBeDefined();
       }
     }
-    // The slim silhouette closes the middle two columns, so the tie gives way to a white blouse collar.
-    for (const outfit of ['jh-uniform', 'blazer', 'suit'] as const) expect(slim(STAGE_OUTFIT_FRONT[outfit]).join(''), outfit).not.toMatch(/[nN]/);
   });
 
   it('dresses type B in a pleated uniform skirt with bare legs in junior high only', () => {

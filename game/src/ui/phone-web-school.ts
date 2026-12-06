@@ -4,6 +4,7 @@ import {
   JH_APPLICATION_ADDRESS, JH_COURSE_GUIDE_ADDRESS, JH_COURSES, jhCourseAddress, type JhCourse,
 } from '../story/experience/jh-admissions';
 import { webElement as el, webLink as link } from './phone-web-elements';
+import { schoolCourseArt, SCHOOL_COURSE_ART_LABELS } from './phone-web-school-art';
 
 function campusArt(): HTMLCanvasElement {
   const canvas = el('canvas', 'school-campus-art');
@@ -56,7 +57,7 @@ function schoolNav(address: string, open: (href: string) => void): HTMLElement {
   return nav;
 }
 
-function comparison(open: (href: string) => void): HTMLTableElement {
+function comparison(): HTMLTableElement {
   const table = el('table', 'school-comparison');
   table.createCaption().textContent = 'コース比較表';
   const headings = table.createTHead().insertRow();
@@ -64,7 +65,7 @@ function comparison(open: (href: string) => void): HTMLTableElement {
   for (const course of JH_COURSES) {
     const cell = el('th', `school-course-${course.id}`);
     cell.scope = 'col';
-    cell.append(link(course.name, jhCourseAddress(course.id), open));
+    cell.textContent = course.name;
     headings.append(cell);
   }
   const body = table.createTBody();
@@ -75,6 +76,17 @@ function comparison(open: (href: string) => void): HTMLTableElement {
     row.append(heading, ...values.map(value => el('td', '', value)));
   }
   return table;
+}
+
+function courseHighlights(open: (href: string) => void): HTMLElement {
+  const list = el('div', 'school-course-highlights');
+  for (const course of JH_COURSES) {
+    const button = link(course.name, jhCourseAddress(course.id), open, 'school-course-highlight');
+    button.prepend(schoolCourseArt(course.id, true));
+    button.setAttribute('aria-label', course.name + 'の詳しい案内');
+    list.append(button);
+  }
+  return list;
 }
 
 function courseSections(course: JhCourse): HTMLElement[] {
@@ -120,11 +132,17 @@ export function renderSchoolWebsite(page: WebPage, open: (href: string) => void)
   intro.append(el('h1', 'phone-web-title', course?.name ?? (isGuide ? '3コースの比較' : '入試案内')),
     el('p', '', isGuide ? page.paragraphs[0] : page.summary));
   hero.append(intro);
-  if (isGuide) hero.append(campusArt());
+  if (isGuide || isAdmissions) hero.append(campusArt());
+  if (isAdmissions) hero.classList.add('school-hero-guide');
+  if (course) {
+    const photo = el('figure', 'school-course-photo');
+    photo.append(schoolCourseArt(course.id), el('figcaption', '', SCHOOL_COURSE_ART_LABELS[course.id]));
+    hero.append(photo);
+  }
 
   const body = el('div', 'school-site-body');
   if (course) body.append(...courseSections(course));
-  else if (isGuide) body.append(comparison(open));
+  else if (isGuide) body.append(courseHighlights(open), comparison());
   else body.append(...admissions(page, open));
   body.append(schoolSection('通学・アクセス', JH_SCHOOL_ACCESS));
 
