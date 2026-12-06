@@ -145,8 +145,7 @@ const paintThreshold = (area: AreaDef, from: Required<PortalDef['from']>) => {
   area.ground.fill(T.MAT, start, start + from.w);
 };
 
-function bulletin(area: AreaDef, x: number, y: number, name: string, lines: string[]) {
-  const width = 4;
+function bulletin(area: AreaDef, x: number, y: number, width: number, name: string, lines: string[]) {
   furnish(area, 'school-bulletin', x, y, width, 1, false);
   area.interactions.push({ id: `${area.id}-notice`, kind: 'sign', name, x, y, w: width,
     solid: false, eventKey: `${area.id}.notice`, lines });
@@ -166,7 +165,7 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
   furnish(a, 'window', 1, 7, 2, 1, false);
   furnish(a, 'plant', 1, 6, 1, 1);
   if (grade !== 1) furnish(a, 'bench', 16, 6, 3, 1);
-  bulletin(a, 1, 3, `${campus.name} 校舎案内`, [
+  bulletin(a, 7, 1, 3, `${campus.name} 校舎案内`, [
     '1階は1年生、2階は2年生、3階は3年生の教室です。',
     '各階の教室は左から1組、2組、3組。右手の階段で上下の階へ移動できます。',
     campus.exterior ? '昇降口から左右の廊下へ進むと教室です。1階の手前には職員室・トイレ・体育館への扉があります。' : 'ここは高校の校内プレビューです。昇降口から左右の廊下を見渡せます。',
@@ -249,10 +248,11 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
   }
   furnish(a, 'shelf', 1, 10, 2, 1);
   furnish(a, rearStorage, 14, 10, 2, 1);
-  furnish(a, 'window', windowLeft, 0, 2, 1, false);
+  // Keep the equipment layout's ID for PNG bindings and saved editor selections.
+  a.objects.push({ id: `${a.id}-window-${windowLeft}-0`, kind: 'window', x: 1, y: 0, w: 2, h: 1, solid: false, layer: 'decal' });
   furnish(a, 'window', windowRight, 0, 2, 1, false);
   furnish(a, cornerSupply, 16, 2, 1, 1);
-  bulletin(a, 12, 2, profile.board, [profile.notice]);
+  bulletin(a, 3, 0, 2, profile.board, [profile.notice]);
   if (!legacy && section === 1) furnish(a, 'bookshelf', 1, 2, 1, 1);
 
   a.portals = [{ id: `${a.id}-door`, from: { ...CLASS_DOOR },
@@ -325,7 +325,7 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number]): Are
       }
       for (const x of [2, 5, 9]) furnish(area, 'school-toilet', x, 2, 1, 1);
       furnish(area, 'kitchen-sink', 2, 6, 2, 1);
-      bulletin(area, 1, 0, 'トイレ', ['使ったあとには、手を洗おう。']);
+      bulletin(area, 1, 0, 2, 'トイレ', ['使ったあとには、手を洗おう。']);
       break;
     }
     case 'gym':
