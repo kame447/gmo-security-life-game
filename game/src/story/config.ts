@@ -226,8 +226,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
           body: '当社のサーバーが不正アクセスを受け、一部のお客様のメールアドレスとパスワードが流出した可能性があります。\nこのメールにリンクはありません。公式アプリの「設定」からパスワードを変更してください。\n同じパスワードを他のサービスで使っている場合は、そちらも変更してください。\n詳しくは公式サイトのお知らせをご覧ください。' } },
       { eventId: 'story.hs.festival', trigger: place(STORY_PLACES.highSchool) },
       { eventId: 'story.hs.photo', trigger: after(15) },                  // SEC-012
-      { eventId: 'story.hs.photo-followup', when: chose('story.hs.photo', 'public'), trigger: after(15) },
       { eventId: 'story.hs.study', trigger: place(STORY_PLACES.neighborBookstore) },
+      { eventId: 'story.hs.photo-followup', when: chose('story.hs.photo', 'public'), trigger: after(15) },
       { eventId: 'story.hs.career', trigger: place(STORY_PLACES.highSchool),
         notice: school('担任の先生', '進路希望調査', '大学で何を学ぶか決める時期です。\n放課後、教室で面談をします。') },
     ],
@@ -241,7 +241,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.univ.living', trigger: place(STORY_PLACES.home) },
       { eventId: 'story.univ.entrance', trigger: place(STORY_PLACES.university),
         notice: school('大学', '入学ガイダンスのお知らせ', '入学おめでとうございます。\n隣町の大学でガイダンスを行います。') },
-      { eventId: 'story.univ.secret-question', when: chose('story.hs.sns-profile', 'all'), trigger: after(15) },
+      { eventId: 'story.univ.secret-question', when: chose('story.hs.sns-profile', 'all', 'public-pet'), trigger: after(15) },
       { eventId: 'story.univ.shared-pc', trigger: place(STORY_PLACES.university) },   // SEC-006
       { eventId: 'story.univ.shared-pc-aftermath', when: chose('story.univ.shared-pc', 'leave'), trigger: after(15) },
       { eventId: 'story.univ.part-time', trigger: place(STORY_PLACES.neighborCafe) },

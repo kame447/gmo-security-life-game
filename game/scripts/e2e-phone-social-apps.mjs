@@ -9,11 +9,12 @@ if(shots)await mkdir(shots,{recursive:true});
 const browser=await chromium.launch();
 try{
   for(const mobile of [false,true]){
-    const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile});
+    const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:mobile?'reduce':'no-preference'});
     const page=await context.newPage(),errors=[],external=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});
-    const press=async s=>mobile?page.locator(s).tap():page.locator(s).click();
+    const activate=async target=>mobile?target.tap():target.click();
+    const press=async s=>activate(page.locator(s));
     const shot=async name=>{if(shots)await page.screenshot({path:shots+'/'+(mobile?'mobile':'desktop')+'-'+name+'.png'});};
     const open=async()=>{await page.waitForFunction(()=>!!window.__slg?.game);await press('#btn-phone');await page.locator('#phone-device').waitFor();};
     const install=async id=>{await press('[data-app="store"]');await press('[data-store-app="'+id+'"]');await page.locator('[data-app="'+id+'"][data-just-installed]').waitFor();await shot('install-'+id);await page.waitForTimeout(520);};
@@ -30,7 +31,13 @@ try{
     await press('[data-social-follow="town-park"]');await press('[data-social-tab="following"]');assert.equal(await page.locator('[data-feed-post]').count(),1);
     await press('[data-social-tab="feed"]');await press('[data-feed-more]');assert.equal(await page.locator('[data-feed-post]').count(),24);
     await page.getByRole('button',{name:'新しい投稿',exact:true}).click();
-    await press('[data-topic="town"]');await shot('sns-compose');await press('[data-social-publish]');
+    const publication = page.locator('[data-social-publication]');
+    await press('[data-topic="town"]');await shot('sns-compose');
+    assert.match(await page.locator('[data-social-audience-preview="public"]').innerText(), /知らない人も閲覧/);
+    await press('[data-social-publish]');
+    assert.match(await publication.innerText(), /投稿しました。公開範囲：全員。知らない人も閲覧/);
+    assert.doesNotMatch(await publication.innerText(), /流出|漏えい/);
+    await shot('public-receipt');
     assert.equal(await page.locator('[data-post-id]').first().getAttribute('data-effective-audience'),'public');
     await press('[data-social-tab="feed"]');await press('[data-story-add]');await press('[data-topic="sky"]');await press('[data-social-publish]');
     await page.locator('[data-own-story]').waitFor();await press('[data-own-story]');await shot('own-story');await page.getByRole('button',{name:'×',exact:true}).click();
@@ -44,7 +51,19 @@ try{
     assert.equal(await page.locator('[data-post-id]').first().getAttribute('data-effective-audience'),'friends');
     await page.getByRole('button',{name:'新しい投稿',exact:true}).click();await press('[data-topic="food"]');await press('[data-social-publish]');
     assert.equal(await page.locator('[data-post-id]').first().getAttribute('data-effective-audience'),'friends');
-    await press('#phone-home');await press('[data-app="class-puzzle"]');await shot('match-menu');
+    assert.match(await publication.innerText(), /公開範囲：友達だけ/);
+    await press('#phone-home');await press('[data-app="class-puzzle"]');
+    await page.locator('[data-puzzle-setup]').waitFor();
+    assert.equal(await page.locator('[data-match-random], [data-match-friends], [data-puzzle-tile], .game-password').count(),0);
+    await shot('first-setup');
+    await press('#phone-home');await press('[data-app="class-puzzle"]');
+    const puzzlePassword = await page.locator('[data-puzzle-setup-password]').innerText();
+    assert.match(puzzlePassword, /^lime-cloud-\d{6}$/);
+    await press('[data-puzzle-register]');
+    await page.locator('[data-match-random]').waitFor();
+    await press('#phone-home');await press('[data-app="class-puzzle"]');
+    assert.equal(await page.locator('[data-puzzle-setup]').count(),0);
+    await shot('match-menu');
     await press('[data-match-friends]');assert.equal(await page.locator('[data-match-friend="haru"]').count(),0);
     await page.getByRole('button',{name:'‹ 戻る',exact:true}).click();
     await press('[data-match-random]');await shot('game');
@@ -53,18 +72,25 @@ try{
     let turns=0,npcSeen=false;
     while(turns++<100){
       const turn=page.locator('[data-puzzle-turn]');
-      await page.waitForFunction(()=>document.querySelector('[data-puzzle-turn]')?.getAttribute('data-puzzle-turn')!=='npc');
+      await page.waitForFunction(()=>['player','finished'].includes(document.querySelector('[data-puzzle-turn]')?.getAttribute('data-puzzle-turn')));
       if(await turn.getAttribute('data-puzzle-turn')==='finished')break;
       const enabled=page.locator('[data-puzzle-tile]:not(:disabled)');
-      await enabled.first().click();
-      if(await turn.getAttribute('data-puzzle-turn')==='player')await enabled.first().click();
-      if(await turn.getAttribute('data-puzzle-turn')==='npc'){
-        if(!npcSeen){await shot('npc-turn');npcSeen=true;}
-        await page.waitForFunction(()=>document.querySelector('[data-puzzle-turn]')?.getAttribute('data-puzzle-turn')!=='npc');
+      await activate(enabled.first());
+      if(await turn.getAttribute('data-puzzle-turn')==='player')await activate(enabled.first());
+      if(!npcSeen && await turn.getAttribute('data-puzzle-turn')==='review'){
+        assert.equal(await enabled.count(),0);
+        await page.locator('[data-puzzle-turn="npc"]').waitFor();
+        const revealed = page.locator('.puzzle-tile.revealed:not([data-owner])');
+        await revealed.waitFor();
+        assert.equal(await revealed.count(),1);
+        assert.equal(await enabled.count(),0);
+        await shot('npc-turn');
+        npcSeen=true;
       }
     }
     assert.equal(await page.locator('[data-puzzle-turn]').getAttribute('data-puzzle-turn'),'finished');
     assert.equal(await page.locator('[data-owner]').count(),12);await shot('game-result');
+    assert.equal(npcSeen,true);
     await press('[data-puzzle-restart]');assert.equal(await page.locator('[data-owner]').count(),0);
     await press('[data-match-lobby]');
     for(const id of ['picdays','class-puzzle']){
@@ -74,6 +100,7 @@ try{
       assert.equal(await page.locator('[data-pin-configure]').count(),0);
       assert.equal(await page.locator('[data-privacy-account]').count(),id==='picdays'?1:0);
       await press('[data-setting-password="'+id+'"]');
+      if(id==='class-puzzle')await page.locator('[data-password-field="old"]').fill(puzzlePassword);
       await page.locator('[data-password-field="new"]').fill('fictional-demo-704');
       await page.locator('[data-password-field="confirm"]').fill('fictional-demo-704');
       await shot('account-'+id);await press('[data-password-submit]');await page.locator('[data-setting-password="'+id+'"]').waitFor();
@@ -81,6 +108,7 @@ try{
     const saved=await page.evaluate(()=>window.__slg.game.phone.save().installedApps);
     assert.equal(saved.accounts.picdays.token,saved.accounts['class-puzzle'].token);
     assert.ok(!JSON.stringify(saved).includes('fictional-demo-704'));
+    assert.ok(!JSON.stringify(saved).includes(puzzlePassword));
     assert.equal(saved.puzzle.completed,1);
     assert.equal(saved.stories[0].audience,'public');
     await press('#phone-close');await page.reload();await open();
@@ -89,9 +117,14 @@ try{
     assert.equal(await page.locator('[data-social-like="town-park"]').getAttribute('aria-pressed'),'true');
     await press('[data-social-tab="mine"]');assert.equal(await page.locator('[data-post-id]').count(),2);
     assert.equal(await page.locator('[data-post-id]').first().getAttribute('data-effective-audience'),'friends');
-    await press('#phone-home');await press('[data-app="class-puzzle"]');await page.locator('[data-app-password="login"]').waitFor();
+    await press('#phone-home');await press('[data-app="class-puzzle"]');await page.locator('[data-match-random]').waitFor();
+    assert.equal(await page.locator('[data-puzzle-setup]').count(),0);
+    assert.equal(await page.locator('[data-app-password="login"]').count(),0);
+    assert.match(await page.locator('.puzzle-app .social-muted').last().innerText(),/対戦成績.*(?:1勝 0敗 0分|0勝 1敗 0分|0勝 0敗 1分)/);
+    await shot('puzzle-resume');
+    await press('[data-app-preferences="class-puzzle"]');await press('[data-app-logout="class-puzzle"]');
+    await page.locator('[data-app-password="login"]').waitFor();
     await page.locator('[data-password-field="new"]').fill('fictional-demo-704');await press('[data-password-submit]');await page.locator('[data-puzzle-app]').waitFor();
-    assert.match(await page.locator('.puzzle-app .social-muted').last().innerText(),/対戦成績/);
     // Isolated contact fixture: exercise the exact in-game contact API, never the user's save.
     // The unit test separately uses the actual junior-high story invitation.
     await page.evaluate(()=>{

@@ -54,8 +54,9 @@ export const HS_REGISTRATION = {
     step(HS_TRIP_ID, NEIGHBOR_STATION), step(HS_TRIP_PHOTO_ID),
     step(HS_LEAK_NOTICE_ID, HIGH_SCHOOL, { eventId: JH_ACCOUNT_ID, choiceIds: LEGACY_GAME_ACCOUNT_CHOICES }),
     step(HS_FESTIVAL_ID), step(HS_FESTIVAL_MATERIALS_ID), step(HS_FESTIVAL_PHOTO_ID),
+    step(HS_STUDY_ID),
     step(HS_PHOTO_FOLLOWUP_ID, HIGH_SCHOOL, { eventId: HS_FESTIVAL_PHOTO_ID, choiceIds: ['public', 'public-partial'] }),
-    step(HS_STUDY_ID), step(HS_CAREER_CHECK), ...HS_CAREER_RECOVERY.map(event => step(event.id)),
+    step(HS_CAREER_CHECK), ...HS_CAREER_RECOVERY.map(event => step(event.id)),
   ],
   scenes: [
     required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club')),
@@ -82,7 +83,7 @@ export const HS_REGISTRATION = {
   mail: [
     { id: 'story.hs.photo-followup.notice', from: 'ひよこSNS', fromAddress: 'notice@hiyoko.example',
       subject: '新しいメッセージが届きました',
-      body: '知らないアカウントからのメッセージ：文化祭の写真を見たよ。今度会えない？\n\n心当たりのない連絡は、返信せずに周りの人に相談することもできます。',
+      body: '知らないアカウントからのメッセージ：文化祭の写真を見たよ。写り込んでいたものを手がかりに、このアカウントを見つけたよ。今度会えない？\n\n心当たりのない連絡は、返信せずに周りの人に相談することもできます。',
       at: { stageId: STAGE, stepIds: [HS_PHOTO_FOLLOWUP_ID] } },
     { ...HS_CAREER_MAIL, id: 'story.story.hs.career', at: { stageId: STAGE, stepIds: [HS_STUDY_ID, HS_CAREER_CHECK] } },
     { ...HS_LEAK_MAIL, id: 'story.story.hs.leak-notice', at: { stageId: STAGE, stepIds: [HS_LEAK_NOTICE_ID] } },
