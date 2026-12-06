@@ -2,11 +2,11 @@ import {describe,expect,it} from 'vitest';
 import {buildWorld} from '../src/world';
 import {HOME_AREA,WorldEditorModel} from '../src/world-editor/model';
 
-const sofa='home-family-interior-sofa-1-9';
+const sofa='home-family-interior-sofa-3seat-3-4';
 describe('エリア引数と従来の自宅操作の互換',()=>{
   it('引数なしと明示した自宅で、家具の移動・複製・削除・履歴が全文一致する',()=>{
     const legacy=new WorldEditorModel(buildWorld()),explicit=new WorldEditorModel(buildWorld());
-    legacy.move(sofa,2,9);explicit.move(sofa,2,9,HOME_AREA);
+    legacy.move(sofa,2,5);explicit.move(sofa,2,5,HOME_AREA);
     expect(explicit.duplicate(sofa,HOME_AREA)).toEqual(legacy.duplicate(sofa));
     legacy.remove(sofa);explicit.remove(sofa,HOME_AREA);expect(explicit.document).toEqual(legacy.document);
     legacy.session.undo();explicit.session.undo();expect(explicit.document).toEqual(legacy.document);
@@ -22,9 +22,9 @@ describe('エリア引数と従来の自宅操作の互換',()=>{
     expect(()=>unsafe.removeNpc('home-mother')).toThrow('エリア');
     expect(()=>unsafe.updateNpc('home-mother',{y:6})).toThrow('エリア');
     expect(()=>unsafe.rotateNpc('home-mother')).toThrow('エリア');
-    model.updateNpc('home-mother',{y:6},HOME_AREA);
+    model.updateNpc('home-mother',{y:5},HOME_AREA);
     model.rotateNpc('home-mother',HOME_AREA);
-    expect(model.npc('home-mother',undefined,HOME_AREA)).toMatchObject({y:6,facing:'up'});
+    expect(model.npc('home-mother',undefined,HOME_AREA)).toMatchObject({y:5,facing:'left'});
     expect(model.npcProtectedReason('home-mother',HOME_AREA)).toContain('消せません');
     const created={...model.createNpc('friend',HOME_AREA),x:4,y:7};
     model.commit(model.npcCandidate(created,true));

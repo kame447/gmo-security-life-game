@@ -40,4 +40,4 @@ export function bicycleReviewState(): StorySave {
 }
 
 /** The review starts before the real face-to-face report, not with an opened phone. */
-export const BICYCLE_REVIEW_START: Readonly<SpawnPoint> = { areaId: 'home-family-interior', x: 12, y: 4, facing: 'right' };
+export const BICYCLE_REVIEW_START: Readonly<SpawnPoint> = { areaId: 'home-family-interior', x: 13, y: 2, facing: 'left' };

@@ -17,7 +17,7 @@ describe('屋外と部屋を表示するruntime',()=>{
   });
   it('自宅の未保存変更と建物/入口/室内の戻り先の候補を、同じworldへ全部反映する',()=>{
     const model=new WorldEditorModel(buildWorld()),candidate=model.document;
-    const plant=candidate.objects.find(o=>o.id==='home-family-interior-plant-14-9')!;plant.x--;
+    const plant=candidate.objects.find(o=>o.id==='home-family-interior-plant-14-10')!;plant.x--;
     const shop=candidate.objects.find(o=>o.facilityId==='shop-konbini')!;shop.x--;
     candidate.portals.find(p=>p.id==='konbini-enter')!.from.x--;
     candidate.portals.find(p=>p.id==='konbini-exit')!.to.x--;

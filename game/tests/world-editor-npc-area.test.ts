@@ -21,7 +21,7 @@ describe('部屋の局所方針と全体ガードの移行',()=>{
       expect(()=>check(before,changed,HOME_AREA)).toThrow();}
   });
   it('保護家具の削除・リンク変更は両方が拒否し、家具/調べる足元の同時移動は通す',()=>{
-    const{before}=fixture(),id='home-family-interior-lowtable-5-8';
+    const{before}=fixture(),id='home-family-interior-table-dining-long-10-7';
     for(const check of checks){
       const removed=structuredClone(before);removed.objects=removed.objects.filter(o=>o.id!==id);
       expect(()=>check(before,removed,HOME_AREA)).toThrow();
@@ -29,7 +29,7 @@ describe('部屋の局所方針と全体ガードの移行',()=>{
       expect(()=>check(before,unlinked,HOME_AREA)).toThrow();
       const moved=structuredClone(before);moved.objects.find(o=>o.id===id)!.y++;moved.interactions.find(i=>i.objectId===id)!.y++;
       expect(()=>check(before,moved,HOME_AREA)).not.toThrow();
-      const ordinary=structuredClone(before);ordinary.objects=ordinary.objects.filter(o=>o.id!=='home-family-interior-sofa-1-9');
+      const ordinary=structuredClone(before);ordinary.objects=ordinary.objects.filter(o=>o.id!=='home-family-interior-sofa-3seat-3-4');
       expect(()=>check(before,ordinary,HOME_AREA)).not.toThrow();
     }
   });

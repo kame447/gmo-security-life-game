@@ -109,7 +109,7 @@ if (process.argv[2] === '--fault') {
       const registry = { ...AREA_EDIT_POLICIES, 'town-main': () => {} };
       const plan = (home, shop) => {
         const after = model.document;
-        if (home) after.objects.find(o => o.id === `${HOME}-plant-14-9`).x--;
+        if (home) after.objects.find(o => o.id === `${HOME}-plant-14-10`).x--;
         if (shop) {
           after.objects.find(o => o.facilityId === 'shop-konbini').x--;
           after.portals.find(p => p.id === 'konbini-enter').from.x--;

@@ -20,7 +20,7 @@ describe('実ワールドの既存NPCの編集',()=>{
     const model=new WorldEditorModel(buildWorld()),source=model.npc(id,undefined,HOME_AREA)!;
     model.updateNpc(id,{y:source.y+2},HOME_AREA);model.rotateNpc(id,HOME_AREA);
     model.updateNpc(id,{name:'検証用の表示名',lines:['編集したふだんの会話です。','2行目も保ちます。']},HOME_AREA);
-    expect(model.npc(id,undefined,HOME_AREA)).toMatchObject({id,eventKey:'home.mother',kind:'npc',solid:true,x:13,y:6,facing:'up',name:'検証用の表示名'});
+    expect(model.npc(id,undefined,HOME_AREA)).toMatchObject({id,eventKey:'home.mother',kind:'npc',solid:true,x:source.x,y:source.y+2,facing:'left',name:'検証用の表示名'});
     expect(model.npc(id,undefined,HOME_AREA)!.lines).toEqual(['編集したふだんの会話です。','2行目も保ちます。']);
     expect(validateWorld(model.runtime(),{railLinks:TRAIN_NETWORK.railLinks()})).toEqual([]);
     model.session.undo();expect(model.npc(id,undefined,HOME_AREA)!.lines).toEqual(source.lines);model.session.redo();expect(model.npc(id,undefined,HOME_AREA)!.name).toBe('検証用の表示名');
@@ -37,7 +37,7 @@ describe('実ワールドの既存NPCの編集',()=>{
   });
   it('壁/家具/調べる場所/入口/到着位置、不正な名前/会話/見た目への変更は履歴も不変',()=>{
     const model=new WorldEditorModel(buildWorld()),before=model.document;
-    for(const[x,y]of [[0,2],[10,3],[5,8],[7,11],[7,10]]){
+    for(const[x,y]of [[0,2],[10,3],[10,7],[7,11],[7,10]]){
       expect(()=>model.updateNpc(id,{x,y},HOME_AREA)).toThrow();expect(model.document).toEqual(before);expect(model.session.canUndo).toBe(false);
     }
     for(const patch of [{name:''},{lines:[]},{lines:[' ']},{sprite:'player'},{sprite:'unregistered-person'}]){
@@ -51,7 +51,7 @@ describe('実ワールドの既存NPCの編集',()=>{
     expect(model.document.portals).toEqual(before.portals);expect(validateWorld(model.runtime(),{railLinks:TRAIN_NETWORK.railLinks()})).toEqual([]);
   });
   it('試し歩きは編集した通常会話、実イベントの条件前/1回目/後は既存の分岐どおり',()=>{
-    const model=new WorldEditorModel(buildWorld());model.updateNpc(id,{y:6,name:'検証用の表示名',lines:['編集したふだんの会話です。']},HOME_AREA);
+    const model=new WorldEditorModel(buildWorld());model.updateNpc(id,{x:13,y:5,name:'検証用の表示名',lines:['編集したふだんの会話です。']},HOME_AREA);
     const world=model.runtime(),mother=model.npc(id,undefined,HOME_AREA)!,events=npcEvents(mother),definitions=structuredClone(CHILDHOOD_SAMPLE_EVENTS);
     expect(events).toHaveLength(2);
     const talk=(director?:LifeEventDirector)=>{
