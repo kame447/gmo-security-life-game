@@ -70,7 +70,6 @@ npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 ```sh
 SLG_URL=http://127.0.0.1:5173 node scripts/e2e-shop.mjs
-SLG_URL=http://127.0.0.1:5173 SLG_SHOTS=/private/tmp/slg-all-store-purchase node scripts/e2e-all-stores-commerce.mjs
 SLG_URL=http://127.0.0.1:5173 node scripts/e2e.mjs
 SLG_URL=http://127.0.0.1:5173 SLG_SHOTS=/private/tmp/slg-audit/ui-review/shop-ui/HEAD node scripts/shots-shop.mjs
 SLG_URL=http://127.0.0.1:5173 SLG_VIDEOS=/private/tmp/slg-audit/ui-review/shop-ui/video node scripts/video-shop.mjs
@@ -80,4 +79,4 @@ SLG_URL=http://127.0.0.1:5173 SLG_VIDEOS=/private/tmp/slg-audit/ui-review/shop-u
 
 撮影は3サイズで開いた直後・カーソル移動・確認・取消後・不足・購入結果の18枚。録画は3サイズで、店員への1操作からカーソル移動・不足・確定・同じ店内への復帰までを残す。書き込みは指定の出力ディレクトリのみとする。
 
-全7店舗の検証では、`tests/all-stores-commerce.test.ts` が実ワールドでの店員の役割、全商品の購入・保存・再読込、残高不足と個数上限を確認する。`scripts/e2e-all-stores-commerce.mjs` はPC（1280×800）とモバイル縦（390×844）で全店の購入画面、支払額と所持品、レビュー前に用意したテスト用セーブの保持、通常購入の保存・復帰、外部への通信がないことを確認する。`SLG_SHOTS` を指定した場合は各店舗の商品一覧も撮影する。
+全店舗の取引は `tests/all-stores-commerce.test.ts` で確認する。店員からの開始、全商品の購入と保存・再読込、残高不足と個数上限を検査する。

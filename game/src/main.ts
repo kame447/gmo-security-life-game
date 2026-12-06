@@ -66,6 +66,7 @@ import { LATER_REUNION } from './story/experience/later-reunion';
 import { HS_AOI_CONTACT, HS_TRIP_CONTACT } from './data/hs-phone';
 import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
+import { setChatReplyStage } from './phone/chat/model';
 
 const review = bagReviewOptions(window.location.search);
 const params = new URLSearchParams(window.location.search);
@@ -94,7 +95,7 @@ let giftBookQuantity = () => 0;
 const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
   ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
-  : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true) : undefined;
+  : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true, character?.name) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
   storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
@@ -233,6 +234,12 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose) || renderAccountChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
+}, () => {
+  // 人生を終えたあと、保存してからタイトル画面（オープニング）を開き直す。
+  save();
+  const url = new URL(location.href);
+  for (const key of ['skipOpening', 'story']) url.searchParams.delete(key);
+  location.assign(url.href);
 }) : undefined;
 if (storyResult && story) {
   ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate(), lifeState.changeHistory()),
@@ -305,7 +312,9 @@ if (storyResult) {
   $<HTMLElement>('#story-hud').append(storyResult.button);
   storyResult.button.addEventListener('click', () => { ui.openPanel('result'); });
 }
-ui.bind({ onReset: () => { game.reset(); save(); } });
+// 「じたくへ」：ストーリー中は今の住まい（一人暮らしなら隣町のアパート）へ戻る。
+// reset で会話・選択を閉じてから、必要なら今の住まいへ移す。
+ui.bind({ onReset: () => { game.reset(); if (story) game.warp(story.homePoint); save(); } });
 window.addEventListener('keydown', event => bag.handleHudKey(event, ui.mode === 'explore'));
 exposeDebug(game, renderer, frames);
 // Verification hook for scripts/e2e-story.mjs (read-only use; does not change the game).
@@ -351,7 +360,8 @@ const loop = startLoop({
   },
   draw: now => {
     const seconds = now / 1000;
-    renderer.lifeStage = story?.stage.id;
+    renderer.lifeStage = story?.lookStageId;
+    setChatReplyStage(story?.stage.id);
     renderer.draw(game, seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
   },
