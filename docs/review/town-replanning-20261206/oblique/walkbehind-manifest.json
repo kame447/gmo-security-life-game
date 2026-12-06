@@ -1,0 +1,95 @@
+{
+  "source": "Live game renderer and real keyboard/touch input",
+  "camera": "Fixed on the reviewed building to compare occlusion",
+  "checks": [
+    {
+      "device": "pc",
+      "areaId": "town-main",
+      "facilityId": "shop-bookstore",
+      "rear": {
+        "fromX": 472,
+        "toX": 619.0000000000056,
+        "y": 750
+      },
+      "wallBlocked": true
+    },
+    {
+      "device": "pc",
+      "areaId": "town-main",
+      "facilityId": "shop-konbini",
+      "rear": {
+        "fromX": 664,
+        "toX": 824.8000000000061,
+        "y": 1118
+      },
+      "wallBlocked": true
+    },
+    {
+      "device": "pc",
+      "areaId": "town-neighbor",
+      "facilityId": "neighbor-shop-bookstore",
+      "rear": {
+        "fromX": 872,
+        "toX": 1085.5999999999965,
+        "y": 622
+      },
+      "wallBlocked": true
+    },
+    {
+      "device": "pc",
+      "areaId": "town-neighbor",
+      "facilityId": "university",
+      "rear": {
+        "fromX": 680,
+        "toX": 1084.400000000004,
+        "y": 126
+      },
+      "wallBlocked": true
+    },
+    {
+      "device": "mobile",
+      "areaId": "town-main",
+      "facilityId": "shop-bookstore",
+      "rear": {
+        "fromX": 472,
+        "toX": 645.7333333333409,
+        "y": 750
+      },
+      "wallBlocked": true
+    },
+    {
+      "device": "mobile",
+      "areaId": "town-main",
+      "facilityId": "shop-konbini",
+      "rear": {
+        "fromX": 664,
+        "toX": 852.2666666666748,
+        "y": 1118
+      },
+      "wallBlocked": true
+    },
+    {
+      "device": "mobile",
+      "areaId": "town-neighbor",
+      "facilityId": "neighbor-shop-bookstore",
+      "rear": {
+        "fromX": 872,
+        "toX": 1110.7999999999986,
+        "y": 622
+      },
+      "wallBlocked": true
+    },
+    {
+      "device": "mobile",
+      "areaId": "town-neighbor",
+      "facilityId": "university",
+      "rear": {
+        "fromX": 680,
+        "toX": 1093.8666666666786,
+        "y": 126
+      },
+      "wallBlocked": true
+    }
+  ],
+  "errors": []
+}
