@@ -13,7 +13,7 @@ export interface JourneyWalker extends Point {
   to: JourneyPlace;
 }
 type Trip = { from: JourneyPlace; to: JourneyPlace; points: Point[] };
-type State = { walker: JourneyWalker; trips: Trip[]; trip: number; segment: number; delay: number; elapsed: number; speed: number; blocked: number };
+type State = { walker: JourneyWalker; trips: Trip[]; trip: number; segment: number; delay: number; elapsed: number; speed: number; blocked: number; retreating: boolean };
 
 const STEP = 1 / 60;
 // The porch and the first tile from which the player approaches it.
@@ -227,15 +227,12 @@ export class PedestrianJourneys {
         ...first.points[0], facing: face(first.points[0], first.points[1]), frame: 0, visible: false, from, to: first.to };
       this.walkers.push(walker);
       this.states.push({ walker, trips, trip: 0, segment: 1, delay: this.states.length * 2.7 + 0.5,
-        elapsed: 0, speed: 22 + seed % 7, blocked: 0 });
+        elapsed: 0, speed: 22 + seed % 7, blocked: 0, retreating: false });
       if (from.kind === 'home') residents++; else visitors++;
     }
   }
 
   blocksPlayer(from: Point, to: Point): boolean {
-    // The protagonist has right of way through real portals and their narrow
-    // approaches. Walls, the portal guard, and traffic still have collision.
-    if (this.network.doorApproach(from) || this.network.doorApproach(to)) return false;
     return this.walkers.some(w => {
       if (!w.visible) return false;
       const next = pedestrianOverlap(to, w);
@@ -254,15 +251,17 @@ export class PedestrianJourneys {
         .some(a => pedestrianOverlap(p, a) > 1e-8 && pedestrianOverlap(p, a) >= pedestrianOverlap(w, a) - 1e-8);
       if (state.delay > 0) { state.delay -= STEP; w.frame = 0; continue; }
       if (!w.visible) {
-        // Never materialize on top of the protagonist or another pedestrian.
-        if (playerDoor === trip.from.id || obstacle(w, w) || pedestrianOverlap(w, player) > 0 ||
-            this.walkers.some(a => a !== w && a.visible && pedestrianOverlap(w, a) > 0)) continue;
+        // Wait behind the door until there is room to take the first step out.
+        const doorstep = trip.from.threshold ? trip.points[1] : w;
+        if (playerDoor === trip.from.id || obstacle(w, w) || obstacle(doorstep, w) || pedestrianOverlap(w, player) > 0 ||
+            this.walkers.some(a => a !== w && a.visible &&
+              (pedestrianOverlap(w, a) > 0 || pedestrianOverlap(doorstep, a) > 0))) continue;
         w.visible = true;
       }
       const target = trip.points[state.segment];
       if (!target) {
         const next = (state.trip + 1) % state.trips.length;
-        state.trip = next; state.segment = 1; state.blocked = 0;
+        state.trip = next; state.segment = 1; state.blocked = 0; state.retreating = false;
         w.from = state.trips[next].from; w.to = state.trips[next].to;
         // Park visitors pause in view; buildings and map edges are the only
         // hidden destinations. The next trip starts at the same threshold.
@@ -271,6 +270,23 @@ export class PedestrianJourneys {
         w.frame = 0;
         continue;
       }
+      const shift = state.speed * STEP;
+      const retreat = () => {
+        if (state.segment <= 1) return false;
+        const back = trip.points[state.segment - 2];
+        const bx = back.x - w.x, by = back.y - w.y, distance = Math.hypot(bx, by);
+        if (distance <= 1e-8) { state.segment--; state.retreating = false; return true; }
+        const amount = Math.min(distance, shift);
+        const p = { x: w.x + bx / distance * amount, y: w.y + by / distance * amount };
+        if (blocked(p)) return false;
+        w.facing = face(w, p);
+        Object.assign(w, p);
+        w.frame = 1;
+        state.retreating = distance > amount + 1e-8;
+        if (!state.retreating) state.segment--;
+        return true;
+      };
+      if (state.retreating && retreat()) continue;
       const dx = target.x - w.x, dy = target.y - w.y, distance = Math.hypot(dx, dy);
       const amount = Math.min(distance, state.speed * STEP);
       const candidate = distance ? { x: w.x + dx / distance * amount, y: w.y + dy / distance * amount } : target;
@@ -278,6 +294,7 @@ export class PedestrianJourneys {
         if (distance > 1e-8) w.facing = face(w, candidate);
         Object.assign(w, candidate);
         if (distance <= amount + 1e-8) state.segment++;
+        state.retreating = false;
         state.blocked = 0; state.elapsed += STEP;
         w.frame = (Math.floor(state.elapsed / 0.16) % 2 + 1) as 1 | 2;
         continue;
@@ -292,7 +309,6 @@ export class PedestrianJourneys {
         .sort((a,b) => Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y));
       const nearest = nearby[0];
       const side = nearest ? horizontal ? (w.y <= nearest.y ? -1 : 1) : (w.x <= nearest.x ? -1 : 1) : (horizontal ? 1 : -1);
-      const shift = state.speed * STEP;
       const longitudinal = horizontal ? dx : dy;
       const forward = { x: w.x + (horizontal ? Math.sign(dx) * Math.min(Math.abs(dx), shift) : 0),
         y: w.y + (horizontal ? 0 : Math.sign(dy) * Math.min(Math.abs(dy), shift)) };
@@ -302,7 +318,11 @@ export class PedestrianJourneys {
       for (const sign of [side, -side]) {
         const row = Math.floor((w.y - 4) / TILE);
         const col = Math.floor(w.x / TILE);
-        const p = { x: horizontal ? w.x : Math.max(col * TILE + 5, Math.min((col + 1) * TILE - 5, w.x + sign * shift)),
+        // At an occupied doorway, an open tile beside the approach offers
+        // more clearance than the two halves of a narrow doorstep.
+        const doorSide = playerDoor !== undefined && this.network.doorApproach(w) === playerDoor;
+        const x = doorSide ? w.x + sign * shift : Math.max(col * TILE + 5, Math.min((col + 1) * TILE - 5, w.x + sign * shift));
+        const p = { x: horizontal ? w.x : x,
           y: horizontal ? Math.max(row * TILE + 8, Math.min((row + 1) * TILE, w.y + sign * shift)) : w.y };
         if (same(w, p)) continue;
         if (this.network.safeFootprint(p) && !blocked(p)) {
@@ -312,14 +332,7 @@ export class PedestrianJourneys {
       }
       // If a one-tile vertical corridor cannot be shared, retreat along the
       // already traversed path instead of oscillating around the obstacle.
-      if (state.blocked > 1.2 && w.frame === 0 && state.segment > 1) {
-        const back = trip.points[state.segment - 2];
-        const bx = back.x - w.x, by = back.y - w.y, d = Math.hypot(bx, by);
-        if (d > 0) {
-          const a = Math.min(d, shift), p = { x: w.x + bx / d * a, y: w.y + by / d * a };
-          if (!blocked(p)) { w.facing = face(w, p); Object.assign(w, p); w.frame = 1; if (d <= a + 1e-8) state.segment--; }
-        }
-      }
+      if (state.blocked > 1.2 && w.frame === 0) retreat();
     }
   }
 }

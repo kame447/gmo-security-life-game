@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { feetAtTile, TILE } from '../src/core/coords';
+import { canStand, HITBOX, WALK_SPEED } from '../src/map/explorer';
+import { Game } from '../src/session/game';
 import { buildWorld } from '../src/world';
 import { AmbientLife, carBlocks } from '../src/world/ambient-life';
-import { PedestrianNetwork, pedestrianOverlap } from '../src/world/pedestrian-journeys';
+import { PedestrianJourneys, PedestrianNetwork, pedestrianOverlap } from '../src/world/pedestrian-journeys';
 import { T } from '../src/world/tiles';
 
 const world = buildWorld();
 const town = world.areas.get('town-main')!;
 const away = { x: -100, y: -100 };
+// Measure persistent stalls beyond the time a single pedestrian's feet take to pass.
+const MAX_PASSING_TICKS = Math.ceil(60 * HITBOX.halfW * 2 / 22);
 describe('destination-based town pedestrians', () => {
   it('connects actual homes and map edges to reachable destinations using safe cardinal paths', () => {
     const network = new PedestrianNetwork(town);
@@ -105,28 +109,75 @@ describe('destination-based town pedestrians', () => {
     const homes = life.journeys.network.places.filter(place => place.kind === 'home')
       .map(place => ({ id: place.id, foot: feetAtTile(place.tile.x, place.tile.y) }));
     const doorsteps = [...entrances, ...homes];
+    const stopped = new Map<string, number>();
     let peak = 0;
-    let blockedSteps = 0;
+    let longestStop = 0;
     for (let tick = 0; tick < 60 * 360; tick++) {
+      const before = life.journeys.walkers.map(({ x, y, visible }) => ({ x, y, visible }));
       life.advanceBy(1 / 60, away);
       const active = life.journeys.walkers.filter(walker => walker.visible);
       for (const entrance of doorsteps) {
         const nearby = active.filter(walker => Math.hypot(walker.x - entrance.foot.x, walker.y - entrance.foot.y) <= 2 * TILE);
         peak = Math.max(peak, nearby.length);
       }
-      for (const { foot: { x, y } } of entrances) {
-        if (!active.some(walker => Math.abs(walker.x - x) < 10 && Math.abs(walker.y - y) < 3 * TILE)) continue;
-        for (let dy = -TILE; dy <= TILE; dy++) {
-          const current = { x, y: y + dy };
-          const next = { x, y: current.y + 1 };
-          if (life.blocksPlayer(current, next) || life.blocksPlayer(next, current)) blockedSteps++;
-        }
-      }
+      life.journeys.walkers.forEach((walker, i) => {
+        const previous = before[i];
+        const stayed = walker.visible && previous.visible && walker.x === previous.x && walker.y === previous.y
+          && doorsteps.some(({ foot }) => Math.hypot(walker.x - foot.x, walker.y - foot.y) <= 2 * TILE);
+        const ticks = stayed ? (stopped.get(walker.id) ?? 0) + 1 : 0;
+        stopped.set(walker.id, ticks);
+        longestStop = Math.max(longestStop, ticks);
+      });
     }
     expect(peak).toBeGreaterThan(0);
     expect(peak).toBeLessThanOrEqual(2);
-    expect(blockedSteps).toBe(0);
+    expect(longestStop).toBeLessThanOrEqual(MAX_PASSING_TICKS);
   }, 20_000);
+
+  it('keeps the walk from school into the bookstore clear at the world editor regression point', () => {
+    const schoolExit = world.areas.get('school-corridor-1f')!.def.portals.find(portal => portal.id === 'school-exit')!;
+    const game = new Game(world, { start: schoolExit.to });
+    const from = { x: 647.4, y: 878.2 }, next = { x: 647.4, y: 877.6 };
+    expect(canStand(game.area, from.x, from.y)).toBe(true);
+    expect(canStand(game.area, next.x, next.y)).toBe(true);
+    let longestWait = 0, consecutive = 0, firstBlocked = 0;
+    for (let tick = 0; tick < 90 * 60; tick++) {
+      game.advanceAmbient(1 / 60);
+      consecutive = game.ambientLife.blocksPlayer(from, next) ? consecutive + 1 : 0;
+      if (consecutive && !firstBlocked) firstBlocked = tick + 1;
+      longestWait = Math.max(longestWait, consecutive);
+    }
+    expect(longestWait).toBeGreaterThan(0); // The pedestrian still has collision.
+    expect(longestWait).toBeLessThanOrEqual(MAX_PASSING_TICKS);
+
+    const walking = new Game(world, { start: schoolExit.to });
+    for (let tick = 0; tick < firstBlocked; tick++) walking.advanceAmbient(1 / 60);
+    walking.player = { areaId: 'town-main', ...from, facing: 'up' };
+    const door = town.def.portals.find(portal => portal.id === 'bookstore-enter')!;
+    const walkTicks = Math.ceil(60 * (from.y - feetAtTile(door.from.x, door.from.y).y) / WALK_SPEED);
+    for (let tick = 0; tick < walkTicks + MAX_PASSING_TICKS && walking.player.areaId === 'town-main'; tick++) {
+      walking.advanceAmbient(1 / 60);
+      walking.update(1 / 60, { dir: 'up', run: false });
+    }
+    expect(walking.player.areaId).toBe(door.to.areaId);
+  });
+
+  it('waits inside the bookstore while the first step out is occupied', () => {
+    const journeys = new PedestrianJourneys(town);
+    const visitor = journeys.walkers.find(walker => walker.to.id === 'bookstore-enter')!;
+    for (let tick = 0; tick < 90 * 60 && visitor.from.id !== 'bookstore-enter'; tick++) journeys.step(away, () => false);
+    expect(visitor.from.id).toBe('bookstore-enter');
+    expect(visitor.visible).toBe(false);
+    const porch = feetAtTile(visitor.from.tile.x, visitor.from.tile.y);
+    const entrance = { x: visitor.x, y: visitor.y };
+    for (let tick = 0; tick < 15 * 60; tick++) {
+      journeys.step(away, point => pedestrianOverlap(porch, point) > 0);
+      expect(visitor.visible).toBe(false);
+    }
+    for (let tick = 0; tick < 30; tick++) journeys.step(away, () => false);
+    expect(visitor.visible).toBe(true);
+    expect(visitor.y).toBeGreaterThan(entrance.y);
+  });
 
   it('only creates journeys on outdoor maps', () => {
     for (const area of world.areas.values()) if (area.def.kind === 'indoor') expect(new AmbientLife(area).journeys.walkers).toHaveLength(0);
