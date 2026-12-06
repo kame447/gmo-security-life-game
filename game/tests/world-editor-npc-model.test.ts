@@ -1,4 +1,4 @@
-import {describe,expect,it} from 'vitest';
+import {assert,describe,expect,it} from 'vitest';
 import {WorldEditorModel,HOME_AREA} from '../src/world-editor/model';
 import {assertInteriorEdit} from '../src/world-editor/policy';
 import {areaNpcs,EDITABLE_PEOPLE,npcBadges,npcEvents} from '../src/world-editor/npc';
@@ -131,7 +131,35 @@ describe('実ワールド全エリアの既存NPC回帰（N1）', () => {
     const original = initial.interactions.find(item => item.id === npcId && item.areaId === areaId && item.kind === 'npc')!;
     expect(original).toBeDefined();
     {
-      const model = new WorldEditorModel(world), moved = legalNearbyMove(model, original);
+      const model = new WorldEditorModel(world), before = model.document;
+      for (const patch of [
+        { id: `${original.id}-tamper` },
+        { eventKey: 'tampered.event' },
+        { eventKey: `npc.${original.id}` },
+        { kind: 'object' },
+        { w: 2 },
+        { h: 2 },
+        { solid: false },
+      ]) {
+        const tampered = model.document;
+        Object.assign(tampered.interactions.find(item => item.id === original.id)!, patch);
+        expect(() => model.commit(tampered), `${original.id} ${JSON.stringify(patch)}`).toThrow();
+        assert.deepEqual(model.document, before);
+        expect(model.session.canUndo).toBe(false);
+      }
+      expect(model.npcProtectedReason(original.id, area.id)).toContain('消せません');
+      expect(() => model.removeNpc(original.id, area.id)).toThrow(/消せません/);
+      assert.deepEqual(model.document, before);
+      expect(model.session.canUndo).toBe(false);
+
+      for (const invalid of [{ name: '' }, { lines: [] }, { lines: [' '] }, { sprite: 'player' }, { sprite: 'unregistered-person' }]) {
+        expect(() => model.updateNpc(original.id, invalid, area.id)).toThrow();
+        assert.deepEqual(model.document, before);
+        expect(model.session.canUndo).toBe(false);
+      }
+      expect(model.session.canRedo).toBe(false);
+
+      const moved = legalNearbyMove(model, original);
       model.updateNpc(original.id, moved, area.id);
       model.rotateNpc(original.id, area.id);
       const appearance = EDITABLE_PEOPLE.find(person => person.id !== original.sprite)!.id;
@@ -166,36 +194,21 @@ describe('実ワールド全エリアの既存NPC回帰（N1）', () => {
       model.session.redo();
       model.session.redo();
       expect(model.npc(original.id, undefined, area.id)).toEqual(edited);
-
-      const guard = new WorldEditorModel(world), before = guard.document;
-      for (const patch of [
-        { id: `${original.id}-tamper` },
-        { eventKey: 'tampered.event' },
-        { eventKey: `npc.${original.id}` },
-        { kind: 'object' },
-        { w: 2 },
-        { h: 2 },
-        { solid: false },
-      ]) {
-        const tampered = guard.document;
-        Object.assign(tampered.interactions.find(item => item.id === original.id)!, patch);
-        expect(() => guard.commit(tampered), `${original.id} ${JSON.stringify(patch)}`).toThrow();
-        expect(guard.document).toEqual(before);
-        expect(guard.session.canUndo).toBe(false);
-      }
-      expect(guard.npcProtectedReason(original.id, area.id)).toContain('消せません');
-      expect(() => guard.removeNpc(original.id, area.id)).toThrow(/消せません/);
-      expect(guard.document).toEqual(before);
-      expect(guard.session.canUndo).toBe(false);
-
-      for (const invalid of [{ name: '' }, { lines: [] }, { lines: [' '] }, { sprite: 'player' }, { sprite: 'unregistered-person' }]) {
-        expect(() => guard.updateNpc(original.id, invalid, area.id)).toThrow();
-        expect(guard.document).toEqual(before);
-        expect(guard.session.canUndo).toBe(false);
-      }
     }
 
   }, 15000);
+
+  it('文書比較はキー順を問わず、NPCの台詞の改変を検出する', () => {
+    const document = new WorldEditorModel(regressionWorld).document;
+    const { areas, start, ...fields } = document;
+    const { x, ...position } = start;
+    const reordered = { ...fields, start: { ...position, x }, areas };
+    assert.deepEqual(reordered, document);
+
+    const tampered = structuredClone(reordered);
+    tampered.interactions.find(npc => npc.id === id)!.lines[0] += '改変';
+    expect(() => assert.deepEqual(tampered, document)).toThrow();
+  });
 
   it('人物編集の保存キーを変えない', () => {
     const keyModel = new WorldEditorModel(regressionWorld);
