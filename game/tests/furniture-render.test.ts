@@ -114,13 +114,15 @@ describe('furniture pixel artwork', () => {
     }
   });
 
-  it('makes fitted integer thumbnails from the exact game sprites', () => {
+  it('fits exact game sprites using integer zoom or reciprocal reduction', () => {
     for (const entry of FURNITURE) {
       const thumbnail = raster(furnitureThumbnail(entry.id));
       expect(thumbnail.width).toBe(48); expect(thumbnail.height).toBe(48);
       const draw = thumbnail.context.images[0];
       expect(draw.image).toBe(furnitureSprite({ catalogId: entry.id })!.canvas);
-      expect(Number.isInteger(draw.w / draw.image.width)).toBe(true);
+      const scale = draw.w / draw.image.width;
+      expect(scale).toBeGreaterThan(0);
+      expect(Number.isInteger(scale >= 1 ? scale : 1 / scale)).toBe(true);
       expect(draw.w / draw.image.width).toBe(draw.h / draw.image.height);
       expect(draw.x >= 0 && draw.y >= 0 && draw.x + draw.w <= 48 && draw.y + draw.h <= 48).toBe(true);
     }

@@ -1,3 +1,4 @@
+import { characterLine } from '../../events/dialog';
 import type { StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
 import type { PostSchoolRoute } from './univ-career';
@@ -162,11 +163,11 @@ export const UNIV_CAFE_ORDER: ExperienceScene = {
     choices: [
       {
         id: 'tea', label: '温かい紅茶 ×1',
-        result: ['温かい紅茶を一つ、だね。カウンターのマスターに伝えてもらえる？'],
+        result: [characterLine('温かい紅茶を一つ、だね。カウンターのマスターに伝えてもらえる？')],
       },
       {
         id: 'iced', label: 'アイスティー ×1',
-        result: ['ごめん、今日は温かい紅茶のほうだよ。注文票を直して、カウンターのマスターに伝えてもらえる？'],
+        result: [characterLine('ごめん、今日は温かい紅茶のほうだよ。注文票を直して、カウンターのマスターに伝えてもらえる？')],
       },
     ],
   }),
@@ -180,7 +181,7 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
       id: UNIV_DAILY.partTime, title: employed ? 'カフェの手伝い' : 'カフェのアルバイト', speaker: 'カフェのマスター',
       when: [{ kind: 'experienced', eventId: UNIV_DAILY.cafeOrder }],
       intro: ['注文票を持ってきてくれてありがとう。温かい紅茶を一つだね。こちらで用意して席へ届けるよ。', '助かったよ。よかったら、これからも空いている日に店を手伝ってみない？'],
-      prompt: 'これからどれくらい手伝う？',
+      prompt: employed ? '手伝いの誘いにどう答える？' : 'これからどれくらい手伝う？',
       choices: [
         {
           id: employed ? 'help-often' : 'many', label: employed ? '店が忙しい日に手伝う' : '週5日入る',
@@ -204,6 +205,11 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
           ],
           memory: employed ? 'カフェの接客を手伝い、常連と顔なじみになった。' : 'カフェのアルバイトで、常連さんと仲良くなった。',
         },
+        ...(employed ? [{
+          id: 'decline',
+          label: '今の仕事を優先して、今回は見送る',
+          result: ['分かったよ。今日は注文を伝えてくれて助かった。またお客さんとして寄ってね。'],
+        }] : []),
       ],
     }),
   };

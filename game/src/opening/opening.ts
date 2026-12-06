@@ -30,7 +30,7 @@ export interface OpeningOptions {
   onSelect(id: MenuItemId): void;
   onPhase?(phase: Phase): void;
 }
-export interface OpeningHandle { skip(): void; replay(): void; destroy(): void; art: Art }
+export interface OpeningHandle { skip(): void; replay(): void; destroy(): void; elapsedSeconds(): number; art: Art }
 
 let artPromise: Promise<Art> | undefined;
 
@@ -139,7 +139,7 @@ export async function startOpening(o: OpeningOptions): Promise<OpeningHandle> {
   setPhase('playing');
   raf = requestAnimationFrame(frame);
   return {
-    skip, replay, art,
+    skip, replay, art, elapsedSeconds: () => t,
     destroy(): void {
       alive = false;
       cancelAnimationFrame(raf);

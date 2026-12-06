@@ -1,3 +1,7 @@
+import { FEATURED_POSTS, insertFeaturedPosts } from './picdays-catalog';
+import { GAME_MAIL_ADDRESS } from './account-auth';
+import { isPuzzlePermissionChoice, type PuzzlePermissionChoice } from './puzzle-permissions';
+
 export const STORE_APP_IDS = ['picdays', 'class-puzzle'] as const;
 export type StoreAppId = typeof STORE_APP_IDS[number];
 export const isStoreApp = (id: unknown): id is StoreAppId => STORE_APP_IDS.some(app => app === id);
@@ -62,17 +66,17 @@ export const FRIEND_POSTS: readonly FeedPost[] = [
   {id:'haru-park',authorId:'haru',author:'ハル',avatar:'ハ',topic:'park',caption:'いつもの公園で遊んできた！',likes:8,seed:371,time:'1時間前'},
   {id:'haru-sports',authorId:'haru',author:'ハル',avatar:'ハ',topic:'sports',caption:'今日は思い切り体を動かした。',likes:5,seed:372,time:'2日前'},
   {id:'haru-town',authorId:'haru',author:'ハル',avatar:'ハ',topic:'town',caption:'帰り道に気になる店を見つけた。',likes:6,seed:373,time:'4日前'},
-  {id:'aoi-books',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'books',caption:'本屋で見つけた一冊。続きが楽しみ。',likes:9,seed:374,time:'2時間前'},
+  {id:'aoi-books',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'books',caption:'本屋で見つけた一冊。本と一緒に写真を撮ってもらったよ。',likes:9,seed:374,time:'2時間前'},
   {id:'aoi-flowers',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'flowers',caption:'道ばたの花を撮ってみた。',likes:12,seed:375,time:'2日前'},
   {id:'aoi-sky',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'sky',caption:'夕方の空が好き。',likes:7,seed:376,time:'5日前'},
 ];
-export const FEED: readonly FeedPost[] = [
+export const FEED: readonly FeedPost[] = insertFeaturedPosts([
   { id: 'town-park', author: '町の広報', avatar: '町', topic: 'park', caption: '公園の花壇がきれいに咲きました。散歩にどうぞ。', likes: 24, seed: 361, time: '1時間前' },
   { id: 'town-walk', author: 'まち歩き日記', avatar: '歩', topic: 'town', caption: '商店街でお気に入りのお店を発見！', likes: 16, seed: 362, time: '2時間前' },
   { id: 'study-club', author: '勉強ノート', avatar: '学', topic: 'study', caption: '少しずつ続けるのが目標。', likes: 8, seed: 363, time: '3時間前' },
   ...generated,
-];
-export const STORY_FEED = [...new Map(generated.slice(0, 90).map(post => [post.author, post])).values()].slice(0, 18);
+]);
+export const STORY_FEED = [...new Map([...FEATURED_POSTS.slice(0, 4), ...generated.slice(0, 90)].reverse().map(post => [post.author, post])).values()].reverse().slice(0, 18);
 type FeedId = string;
 const feedIds = new Set([...FEED,...FRIEND_POSTS].map(post => post.id));
 const isFeedId = (value: unknown): value is FeedId => typeof value === 'string' && feedIds.has(value);
@@ -80,7 +84,7 @@ export interface SocialPrivacy { privateAccount: boolean; posts: Audience; stori
 export const DEFAULT_PRIVACY: Readonly<SocialPrivacy> = Object.freeze({privateAccount:false,posts:'public',stories:'public'});
 export interface SocialStory { id: number; topic: TopicId; audience: Audience; at: number }
 export type PuzzleOutcome = 'win' | 'lose' | 'draw';
-export interface AppAccount { token: string }
+export interface AppAccount { token: string; email?: string; twoStep?: boolean; signedIn?: boolean }
 export const isAccountToken = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 export interface SocialPost { id: number; topic: TopicId; audience: Audience }
 export interface InstalledAppsSave {
@@ -93,6 +97,7 @@ export interface InstalledAppsSave {
   privacy?: SocialPrivacy;
   stories?: SocialStory[];
   accounts?: Partial<Record<StoreAppId, AppAccount>>;
+  puzzlePermissions?: PuzzlePermissionChoice;
   matches?: { win: number; lose: number; draw: number };
 }
 const empty = (): InstalledAppsSave => ({ v: 1, installed: [], likes: [], following: [], posts: [], puzzle: { completed: 0, bestMoves: null } });
@@ -134,9 +139,16 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
   const accounts = record(value.accounts);
   for (const id of state.installed) {
     const account = record(accounts[id]);
-    if (isAccountToken(account.token)) (state.accounts ??= {})[id] = {token:account.token};
+    if (isAccountToken(account.token)) {
+      const validEmail = account.email === GAME_MAIL_ADDRESS;
+      const legacyRemembered = id === 'class-puzzle' && account.email === undefined && account.rememberSignIn === true;
+      (state.accounts ??= {})[id] = {token:account.token,
+        ...(validEmail ? {email:GAME_MAIL_ADDRESS, twoStep:account.twoStep===true, signedIn:account.signedIn===true}
+          : legacyRemembered ? {email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true} : {})};
+    }
   }
   if (state.installed.includes('class-puzzle')) {
+    if (isPuzzlePermissionChoice(value.puzzlePermissions)) state.puzzlePermissions = value.puzzlePermissions;
     const puzzle = record(value.puzzle);
     if (boundedInt(puzzle.completed, 0, 1_000_000)) state.puzzle.completed = puzzle.completed;
     if (state.puzzle.completed && boundedInt(puzzle.bestMoves, 6, 10_000)) state.puzzle.bestMoves = puzzle.bestMoves;
@@ -199,10 +211,26 @@ export class InstalledApps {
     this.state.stories = [{id,topic,audience:this.privacy.stories,at},...current].slice(0,40); return true;
   }
   activeStories(at: number): SocialStory[] { return (this.state.stories ?? []).filter(story=>at >= story.at && at-story.at < 86_400_000).map(story=>({...story})); }
-  accountToken(id: StoreAppId): string | undefined { return this.state.accounts?.[id]?.token; }
+  get puzzlePermissions(): PuzzlePermissionChoice | undefined { return this.state.puzzlePermissions; }
+  setPuzzlePermissions(choice: PuzzlePermissionChoice): boolean {
+    if (!this.has('class-puzzle') || !isPuzzlePermissionChoice(choice)) return false;
+    this.state.puzzlePermissions = choice;
+    return true;
+  }
+  account(id: StoreAppId): Readonly<AppAccount> | undefined { return this.state.accounts?.[id]; }
+  accountToken(id: StoreAppId): string | undefined { return this.account(id)?.token; }
   setAccount(id: StoreAppId, token: string): boolean {
     if (!this.has(id) || !isAccountToken(token)) return false;
-    (this.state.accounts ??= {})[id] = {token}; return true;
+    (this.state.accounts ??= {})[id] = {token, email:GAME_MAIL_ADDRESS, twoStep:this.account(id)?.twoStep===true, signedIn:true};
+    return true;
+  }
+  setAccountSession(id: StoreAppId, signedIn: boolean): boolean {
+    const account=this.state.accounts?.[id]; if(!account)return false;
+    this.state.accounts![id]={...account,email:GAME_MAIL_ADDRESS,twoStep:account.twoStep===true,signedIn}; return true;
+  }
+  setAccountTwoStep(id: StoreAppId, twoStep: boolean): boolean {
+    const account=this.state.accounts?.[id]; if(!account || account.signedIn!==true)return false;
+    this.state.accounts![id]={...account,twoStep}; return true;
   }
   completePuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
     if (!this.has('class-puzzle') || !boundedInt(moves, 6, 10_000)) return false;
@@ -267,6 +295,8 @@ export class OpponentPuzzle {
   get npcScore(): number { return [...this.owners.values()].filter(owner=>owner==='npc').length/2; }
   get outcome(): PuzzleOutcome { return this.playerScore===this.npcScore?'draw':this.playerScore>this.npcScore?'win':'lose'; }
   get firstCard(): number | undefined { return this.first; }
+  get hasMismatch(): boolean { return this.shown.length > 0; }
+  hideMismatch(): void { this.shown = []; }
   visible(i:number):boolean { return this.owners.has(i)||this.first===i||this.shown.includes(i); }
   owner(i:number):PuzzleTurn|undefined { return this.owners.get(i); }
   flip(i:number, actor:PuzzleTurn):boolean {

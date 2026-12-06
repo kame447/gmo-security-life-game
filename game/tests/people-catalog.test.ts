@@ -11,7 +11,10 @@ describe('existing people catalog (DOM independent)', () => {
   it('offers unique, immutable IDs with short Japanese labels', () => {
     expect(typeof document).toBe('undefined');
     expect(PEOPLE.map(person => person.id)).toEqual([
-      'cat', 'classmate', 'classmate-seated', 'clerk', 'father', 'friend', 'friend-seated', 'grandma', 'grandma-reading-seated', 'guard', 'mother', 'shopkeeper', 'staff', 'teacher', 'player',
+      'cat', 'classmate', 'classmate-seated', 'clerk', 'father', 'friend', 'friend-seated', 'grandma', 'grandma-reading-seated', 'guard', 'mother', 'shopkeeper', 'staff', 'teacher',
+      'school-student-short', 'school-student-bob', 'school-student-tied', 'school-student-short-seated', 'school-student-bob-seated', 'school-student-tied-seated',
+      'hs-student', 'hs-student-girl', 'hs-student-seated', 'hs-student-girl-seated', 'hs-teacher',
+      'univ-student', 'univ-student-girl', 'professor', 'office-worker', 'office-worker-2', 'office-junior', 'office-senior', 'player',
     ]);
     expect(new Set(PEOPLE.map(person => person.id)).size).toBe(PEOPLE.length);
     expect(Object.isFrozen(PEOPLE)).toBe(true);

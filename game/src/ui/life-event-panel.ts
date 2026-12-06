@@ -9,7 +9,7 @@ import { lifeChangeText } from '../life/progress';
 import { voluntaryCostYen } from '../story/score';
 import type { Game } from '../session/game';
 import { $ } from './dom';
-import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, LIFE_CHECK_SHARED_NOTICE, lifeCheckDetails } from './life-check-preview';
+import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, lifeCheckDetails, lifeCheckProbabilityLabel, lifeCheckSharedNotice } from './life-check-preview';
 import './life-event.css';
 import './life-check-preview.css';
 
@@ -88,7 +88,8 @@ export class LifeEventPanel {
     this.speaker = pending.speaker ?? event.speaker ?? this.game.world.areas.get(pending.areaId)?.interactions
       .find(i => i.id === pending.interactionId)?.name ?? '';
     // Reuse the existing dialog box for the question; this also keeps the player still.
-    this.game.dialog = { speaker: this.speaker, lines: [event.prompt ?? ''], index: 0 };
+    this.game.dialog = { speaker: this.speaker, lines: [event.prompt ?? ''], index: 0,
+      sources: [{ voice: 'system', speaker: '選択' }] };
     this.list.setAttribute('aria-label', event.prompt ?? event.title);
     this.notes.hidden = true;
     this.wallet.hidden = !event.showWallet;
@@ -110,8 +111,9 @@ export class LifeEventPanel {
     if (checks.length) {
       this.notes.hidden = false;
       const notices = [LIFE_CHECK_NOTICE];
-      if (checks.some((check, i) => checks.slice(0, i).some(other => other.id === check.id && (other.attempt ?? 1) === (check.attempt ?? 1)))) {
-        notices.push(LIFE_CHECK_SHARED_NOTICE);
+      const shared = checks.find((check, i) => checks.slice(0, i).some(other => other.id === check.id && (other.attempt ?? 1) === (check.attempt ?? 1)));
+      if (shared) {
+        notices.push(lifeCheckSharedNotice(shared.id));
       }
       notices.push(LIFE_CHECK_RETRY_NOTICE);
       for (const text of notices) {
@@ -144,7 +146,7 @@ export class LifeEventPanel {
         note.textContent = `お金が足りない（所持金 ${money.toLocaleString('ja-JP')}円）`;
         button.append(note);
       }
-      if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check)));
+      if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check), lifeCheckProbabilityLabel(choice.check.id)));
       button.dataset.choiceId = choice.id;
       button.addEventListener('click', () => this.choose(choice.id));
       // Do not move the selected row when closing an overlay reveals a button
@@ -201,7 +203,10 @@ export class LifeEventPanel {
     const speaker = this.speaker;
     if (!outcome) return;
     this.close();
-    this.game.dialog = { speaker, lines: [...outcome.lines, ...(outcome.changes ?? []).map(lifeChangeText)], index: 0 };
+    const changes = outcome.changes ?? [];
+    const sources = [...(outcome.sources ?? outcome.lines.map(() => undefined)),
+      ...changes.map(() => ({ voice: 'system' as const, speaker: '成長の記録' }))];
+    this.game.dialog = { speaker, lines: [...outcome.lines, ...changes.map(lifeChangeText)], index: 0, sources };
     this.canvas.focus({ preventScroll: true });
     this.onResolved?.(outcome);
   }

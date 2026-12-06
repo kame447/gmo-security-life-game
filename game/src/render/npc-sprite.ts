@@ -540,61 +540,53 @@ export const LONG_HEM: Views = {
   side: ['.....ozzzzzzzo....', '....ozzzzzzZZzo...', '....ooooooooooo...'],
 };
 
-/** ねこ：正面・背面は幅 12 × 14 行で x=3・y=10、横向きは幅 16 × 12 行で x=1・y=12 から置く。頭を大きく、目を光らせて丸みを出す。脚としっぽは別に描く。 */
+/**
+ * ねこ：茶トラと白。散歩中の犬（横 14 × 縦 7）と並んで不自然でない大きさにする。
+ * 正面・背面は幅 13 × 11 行で、座ってしっぽを横に巻き上げた姿（利用者の参考画像 cat_36x36.png の配色と特徴：
+ * ピンクの耳、白い顔と胸、しま模様）。横向きは幅 15 × 8 行の体に 4 本の脚を足し、しっぽを立てて歩く。
+ * 目は光を入れない黒い点だけにする。
+ */
 export const CAT: Views = {
   front: [
-    '.oo......oo.',
-    'oppo....oppo',
-    'ohpho..ohpho',
-    'ohhhoooohhho',
-    'ohhhdhhdhhho',
-    'ohEehhhhEeho',
-    'oheehhhheeho',
-    'obhhhnnhhhbo',
-    '.ohhmhhmhho.',
-    '..oohhhhoo..',
-    '..ohLLLLho..',
-    '.ohhLLLLhho.',
-    '.ohhhLLhhho.',
-    '.oohhhhhhoo.',
+    '.o.....o.....',
+    'opo...opo....',
+    'ohdhhhdho....',
+    'ohhhdhhho....',
+    'oheLhLeho....',
+    'oLLLnLLLo.oo.',
+    '.oLLLLLo.oLo.',
+    '.ohLLLho.oho.',
+    'ohhLLLhho.odo',
+    'ohdLLLdhhhdo.',
+    'oLLoLoLLoooo.',
   ],
   back: [
-    '.oo......oo.',
-    'oHho....ohHo',
-    'ohhho..ohhho',
-    'ohhhoooohhho',
-    'ohhhdhhdhhho',
-    'ohhhhddhhhho',
-    'ohhhhhhhhhho',
-    'ohhhhhhhhhho',
-    '.ohhhhhhhho.',
-    '..oohhhhoo..',
-    '..ohhdhhho..',
-    '.ohhhhhhhho.',
-    '.ohhdhhdhho.',
-    '.oohhhhhhoo.',
+    '.o.....o.....',
+    'oho...oho....',
+    'ohdhhhdho....',
+    'ohhdhdhho....',
+    'ohhhhhhho....',
+    '.ohhdhho..oo.',
+    '.ohhhhho.oLo.',
+    'ohdhhhdho.oho',
+    'ohhdhdhhoodo.',
+    'ohhhhhhhhhdo.',
+    'ooooooooooo..',
   ],
   side: [
-    '.......oo....oo.',
-    '.oo...oho...opho',
-    'odo...ohhoooohho',
-    'oho...ohhhhhhhho',
-    '.oho..ohhdhdhhho',
-    '.oho..ohhhhhhEeo',
-    '..ooooohhhhhhheo',
-    '..ohhhohbhhhhhhn',
-    '.ohdhdhohhhhhmho',
-    '.ohhhhhhoooooo..',
-    '.ohhhhhhLLo.....',
-    '..oooooooo......',
+    '...........o.o.',
+    'oo........opoho',
+    'odo.......ohdho',
+    '.oho......oheLn',
+    '..ooooooooLLLLo',
+    '..ohdhhdhhhLLo.',
+    '..ohhdhhdhLLLo.',
+    '..oooooooooooo.',
   ],
 };
 
-/** 正面のしっぽ（体の後ろ、右側）と背面のしっぽ（体の手前、まんなか）。 */
-const CAT_TAIL: Record<'front' | 'back', Grid> = {
-  front: ['..oo', '.oho', '.oho', 'ohho', 'oho.', 'ohho', '.ooo'],
-  back: ['.oo.', 'oddo', 'ohho', 'ohho', 'oho.'],
-};
+/** 横向きの脚（2 × 3）。上の 1 行は体の下の輪郭に重なる。 */
+const CAT_LEG: Grid = ['ho', 'ho', 'oo'];
 
 interface Recipe {
   adult: boolean;
@@ -682,6 +674,67 @@ const RECIPES: Record<string, Recipe> = {
       W: '#fbe6ee', p: '#3d4f7a', P: '#2f3d60',
     },
   },
+  'school-student-short': {
+    adult: false, head: { front: HEADS.front.short, back: HEADS.back.short, side: HEADS.side.short },
+    body: { front: BODIES.front.jacket, back: BODIES.back.jacket, side: BODIES.side.jacket },
+    legs: 'p',
+    colors: { h: '#342823', H: '#574234', d: '#201a17', c: '#5b6b91', C: '#3e4b6a', L: '#dad8be', p: '#454b5a', P: '#303543',
+      g: '#516285', G: '#3e4b6a', u: '#516285', U: '#3e4b6a', Y: '#f1e9dc' },
+  },
+  'school-student-bob': {
+    adult: false, head: { front: HEADS.front.bob, back: HEADS.back.bob, side: HEADS.side.bob },
+    body: { front: BODIES.front.jacket, back: BODIES.back.jacket, side: BODIES.side.jacket },
+    legs: 'p',
+    colors: { h: '#573c2b', H: '#7b5c46', d: '#3f2c25', c: '#797688', C: '#565463', L: '#dedacb', p: '#514a61', P: '#393549',
+      g: '#6c687f', G: '#565463', u: '#6c687f', U: '#565463', Y: '#f1e9dc' },
+  },
+  'school-student-tied': {
+    adult: false, head: { front: HEADS.front.tied, back: HEADS.back.tied, side: HEADS.side.tied },
+    body: { front: BODIES.front.shirt, back: BODIES.back.shirt, side: BODIES.side.shirt },
+    legs: 's',
+    colors: { h: '#292b3b', H: '#46495d', d: '#1d202c', r: '#a58e79', R: '#806656', c: '#64778c', C: '#4b5b6f', W: '#eee9db', p: '#41475a', P: '#303445' },
+  },
+  // 高校・大学・会社の人物。子どもの図案を使い回さず、大人の背丈で場所に合う服を着せる。
+  'hs-student': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.tie, legs: 'p',
+    colors: { h: '#26232c', H: '#45404d', d: '#17151b', c: '#28365a', C: '#1d2843', r: '#b8343f', W: '#d9b54c', p: '#6e7179', P: '#56585f' },
+  },
+  'hs-student-girl': {
+    adult: true, head: ADULT_HEADS.long, body: ADULT_BODIES.skirt, legs: 's',
+    colors: { h: '#3a2a26', H: '#5b4640', d: '#271c19', c: '#28365a', C: '#1d2843', z: '#5d6176', Z: '#474a5c' },
+  },
+  'hs-teacher': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.tie, legs: 'p',
+    colors: { h: '#4a4038', H: '#6c6057', d: '#332c26', c: '#7c7466', C: '#615a4e', r: '#3f6b5a', W: '#ece6d6', p: '#575a60', P: '#43464b' },
+  },
+  'univ-student': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.stripe, legs: 'p',
+    colors: { h: '#6a4a33', H: '#8d6a50', d: '#4a3322', c: '#4f8072', C: '#3d6559', L: '#ece8d8', n: '#ece8d8', p: '#40587c', P: '#31455f' },
+  },
+  'univ-student-girl': {
+    adult: true, head: ADULT_HEADS.bun, body: ADULT_BODIES.cardigan, legs: 'p',
+    colors: { h: '#3f2f2a', H: '#625049', d: '#2a1f1b', c: '#cf9a4f', C: '#a9793a', p: '#5f6a52', P: '#4a5340' },
+  },
+  professor: {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.coat, legs: 'p',
+    colors: { h: '#aaa79d', H: '#cfccc3', d: '#7f7c73', c: '#7a5f49', C: '#5d4836', p: '#4d5157', P: '#3b3e43' },
+  },
+  'office-worker': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.tie, legs: 'p',
+    colors: { h: '#2b2a30', H: '#4a4952', d: '#1c1b20', c: '#555b66', C: '#42474f', r: '#3d69a6', W: '#e9e6dc', p: '#4f545d', P: '#3d4148' },
+  },
+  'office-worker-2': {
+    adult: true, head: ADULT_HEADS.long, body: ADULT_BODIES.skirt, legs: 'q',
+    colors: { h: '#4b3b35', H: '#6e5b54', d: '#332824', c: '#5a5560', C: '#46424b', z: '#3e3a44', Z: '#2f2c34', q: '#5c524d' },
+  },
+  'office-junior': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.cardigan, legs: 'p',
+    colors: { h: '#5a3f30', H: '#7d5f4e', d: '#3e2b20', c: '#33415c', C: '#273247', p: '#8a7d68', P: '#6d6252' },
+  },
+  'office-senior': {
+    adult: true, head: ADULT_HEADS.ponytail, body: ADULT_BODIES.tie, legs: 'p',
+    colors: { h: '#3b2d2b', H: '#5d4a47', d: '#28201e', c: '#30394a', C: '#242b39', r: '#8c3d58', W: '#e9e6dc', p: '#30394a', P: '#242b39' },
+  },
 };
 
 /** 配置データに知らない名前があっても描けるように、特徴の少ない大人を使う。 */
@@ -695,6 +748,11 @@ export const SEATED_NPC_SPRITES: Readonly<Record<string, { base: string; reading
   'grandma-reading-seated': { base: 'grandma', reading: true },
   'friend-seated': { base: 'friend', reading: false },
   'classmate-seated': { base: 'classmate', reading: false },
+  'school-student-short-seated': { base: 'school-student-short', reading: false },
+  'school-student-bob-seated': { base: 'school-student-bob', reading: false },
+  'school-student-tied-seated': { base: 'school-student-tied', reading: false },
+  'hs-student-seated': { base: 'hs-student', reading: false },
+  'hs-student-girl-seated': { base: 'hs-student-girl', reading: false },
 };
 
 /** 図案を持つ NPC の ID（ねこと着席ポーズを含む）。 */
@@ -709,15 +767,14 @@ function recipeFor(name: string): Recipe {
 
 /** NPC の色と図案。テストで記号の定義漏れや主人公との重なりを確かめるために使う。 */
 export function npcParts(name: string): { colors: Palette; grids: Grid[] } {
-  if (name === 'cat') return { colors: CAT_COLORS, grids: [...Object.values(CAT), ...Object.values(CAT_TAIL)] };
+  if (name === 'cat') return { colors: CAT_COLORS, grids: [...Object.values(CAT), CAT_LEG] };
   const recipe = recipeFor(name);
   const grids = [recipe.head, recipe.body, ...(recipe.hem ? [recipe.hem] : []), ...(recipe.hats ?? []).map(hat => HATS[hat])].flatMap(views => Object.values(views));
   return { colors: { ...BASE, ...recipe.colors, p: recipe.colors.p ?? recipe.colors.z, P: recipe.colors.P ?? recipe.colors.Z }, grids };
 }
 
 const CAT_COLORS: Palette = {
-  o: '#4a2c1e', h: '#f0b77a', H: '#f8d6a8', d: '#c98545', L: '#fbf1df', p: '#f2a7a0', b: '#f6a9a3',
-  n: '#e3867f', e: '#2b1a14', E: '#ffffff', m: '#7a4a3a',
+  o: '#5a2e1a', h: '#f2a04e', d: '#d4702c', L: '#fbf0e2', n: '#ec8f8f', e: '#2b1a14', p: '#f4a6a6',
 };
 
 /**
@@ -740,16 +797,17 @@ function legs(c: C2D, view: View, step: number, colors: Palette, token: string, 
 }
 
 function drawCat(c: C2D, view: View, step: number): void {
-  const paw = (x: number, lift: number) => paint(c, ['oLLo', 'oooo'], CAT_COLORS, x, 24 - lift);
   if (view === 'side') {
-    paw(3 - step, step === 0 ? 0 : 1); paw(8 + step, 0);
-    paint(c, CAT.side, CAT_COLORS, 1, 12);
+    const top = NPC_H - CAT.side.length - 2;
+    // 後ろ足と前足を 1 本ずつ組にして、歩くときは組ごとに交互に 1 ドット上げる。
+    for (const [x, pair] of [[2, 0], [4, 1], [9, 1], [11, 0]] as const) {
+      const lift = step !== 0 && (pair === 0) === (step > 0) ? 1 : 0;
+      paint(c, CAT_LEG.slice(lift), CAT_COLORS, 2 + x, top + CAT.side.length - 1);
+    }
+    paint(c, CAT.side, CAT_COLORS, 2, top);
     return;
   }
-  if (view === 'front') paint(c, CAT_TAIL.front, CAT_COLORS, 12, 16);
-  paw(5, step < 0 ? 1 : 0); paw(9, step > 0 ? 1 : 0);
-  paint(c, CAT[view], CAT_COLORS, 3, 10);
-  if (view === 'back') paint(c, CAT_TAIL.back, CAT_COLORS, 7, 20);
+  paint(c, CAT[view], CAT_COLORS, 4, NPC_H - CAT[view].length);
 }
 
 function drawSeated(c: C2D, recipe: Recipe, view: View, reading: boolean): void {

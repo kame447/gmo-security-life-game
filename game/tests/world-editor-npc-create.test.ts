@@ -17,9 +17,14 @@ function put(model:WorldEditorModel,areaId:string,sprite='friend',x=4,y=7){
   const npc={...model.createNpc(sprite,areaId),x,y};model.commit(model.npcCandidate(npc,true));return npc;
 }
 describe('実ワールドに置く人物と保存の境界',()=>{
-  it('父親・着席人物を含む14種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
-    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(14);
-    expect(EDITABLE_PEOPLE.map(person=>person.id)).toContain('father');
+  it('父親・中高/大学/会社の人物を含む32種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
+    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(32);
+    expect(EDITABLE_PEOPLE.map(person=>person.id)).toEqual(expect.arrayContaining([
+      'father', 'hs-student', 'hs-student-girl', 'hs-student-seated', 'hs-student-girl-seated', 'hs-teacher',
+      'univ-student', 'univ-student-girl', 'professor', 'office-worker', 'office-worker-2', 'office-junior', 'office-senior',
+      'school-student-short','school-student-bob','school-student-tied',
+      'school-student-short-seated','school-student-bob-seated','school-student-tied-seated',
+    ]));
     for(const person of EDITABLE_PEOPLE)expect(model.document.catalogs.sprites).toContain(person.id);
     expect(EDITABLE_PEOPLE.some(person=>person.id==='player')).toBe(false);
     for(const sprite of ['player','unknown-person']){
@@ -58,7 +63,7 @@ describe('実ワールドに置く人物と保存の境界',()=>{
   });
   it('壁/固い家具/人/調べる場所/入口/到着位置を拒否し、通れる敷物は許す',()=>{
     const{model}=fixture(),before=model.document,npc=model.createNpc('cat',HOME_AREA);
-    for(const[x,y]of [[0,2],[10,3],[13,4],[5,8],[7,11],[7,10]]){
+    for(const[x,y]of [[0,2],[10,3],[12,2],[10,7],[7,11],[7,10]]){
       expect(()=>model.commit(model.npcCandidate({...npc,x,y},true))).toThrow();expect(model.document).toEqual(before);
     }
     model.commit(model.npcCandidate({...npc,x:4,y:7},true));expect(validateWorld(model.runtime(),{railLinks:TRAIN_NETWORK.railLinks()})).toEqual([]);

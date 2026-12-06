@@ -12,7 +12,7 @@ describe('explicit opt-in protects unmigrated world artwork', () => {
     const lookup = vi.spyOn(catalog, 'furnitureVariant').mockReturnValue({ facing: 'down', w: 1, h: 1, overhang: 16 });
     const objects = AREA_FACTORIES.flatMap(create => create().objects);
     const before = objects.map(object => ({ ...object }));
-    expect(objects.find(object => object.id === 'home-family-interior-toybox-1-5')).toBeDefined();
+    expect(objects.find(object => object.id === 'home-family-interior-toybox-1-10')).toBeDefined();
     expect(objects.find(object => object.id === 'home-family-interior-fridge-14-1')).toBeDefined();
     for (const object of objects) {
       expect(object.catalogId).toBeUndefined();

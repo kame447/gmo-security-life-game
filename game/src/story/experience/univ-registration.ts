@@ -1,4 +1,5 @@
 import { UNIV_CARD_MAIL, UNIV_CARD_WEB_PAGES } from '../../data/univ-card-mail';
+import { PICDAYS_ACTIVITY_NOTICE } from '../../data/picdays-shared-pc';
 import { UNIV_CAREER_WEB_PAGES } from '../../data/univ-career-web';
 import type { LifeState } from '../../events/life-state';
 import type { StoryPlace, StoryStage, StoryStep } from '../config';
@@ -44,8 +45,10 @@ const univRequired = {
   living: here(UNIV_DAILY.living, home),
   firstMeeting: here(UNIV_DAILY.entrance, campus),
   sharedPc: here(UNIV_SECURITY.sharedPc, campus),
-  sharedPcAftermath: next(UNIV_SECURITY.sharedPcAftermath,
-    afterChoice(UNIV_SECURITY.sharedPc, ...UNIV_SHARED_PC_SNS_EXPOSURE_CHOICES)),
+  sharedPcAftermath: {
+    ...next(UNIV_SECURITY.sharedPcAftermath, afterChoice(UNIV_SECURITY.sharedPc, ...UNIV_SHARED_PC_SNS_EXPOSURE_CHOICES)),
+    notice: PICDAYS_ACTIVITY_NOTICE, noticeOnly: true as const,
+  },
   order: here(UNIV_DAILY.cafeOrder, cafe),
   partTime: here(UNIV_DAILY.partTime, cafe),
   phishing: next(UNIV_SECURITY.phishing),
@@ -228,7 +231,7 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
     {
       at: campusCareer, areaId: UNIV_CAREER_VENUE.areaId,
       interaction: {
-        id: UNIV_CAREER_VENUE.eventKey, kind: 'npc', sprite: 'friend', name: UNIV_CAREER_VENUE.name,
+        id: UNIV_CAREER_VENUE.eventKey, kind: 'npc', sprite: 'office-worker-2', name: UNIV_CAREER_VENUE.name,
         x: 15, y: 12, facing: 'down', solid: true, eventKey: UNIV_CAREER_VENUE.eventKey,
         lines: ['専攻や仕事が違っても、同じ会場で仕事の話を聞けるよ。'],
       },

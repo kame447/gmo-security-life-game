@@ -13,6 +13,7 @@ export interface LocalEventReviewScene {
   eventKey?: string;
   afterSeconds: number;
   requiredChoices: Readonly<Record<string, string>>;
+  noticeOnly?: true;
 }
 
 const STAGE_AREAS = ['school-classroom-interior', 'high-school-interior', 'university-interior', 'office-interior', 'shop-cafe-interior'];
@@ -41,6 +42,7 @@ export const LOCAL_EVENT_REVIEW_SCENES: readonly LocalEventReviewScene[] = [
         : event.id === 'story.univ.free-wifi' ? 'shop-cafe-interior' : STAGE_AREAS[stageIndex],
       afterSeconds: step.trigger.kind === 'anywhere' ? step.trigger.afterSeconds : 0,
       requiredChoices: choicesFor(step.when),
+      ...(step.noticeOnly ? { noticeOnly: true as const } : {}),
     }];
   })),
 ];

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LocalSaveStore, SAVE_KEY } from '../src/app/local-save';
 import { createJhAdmissionsReviewSave, isJhAdmissionsReview } from '../src/app/jh-admissions-review';
 import { EXAM_TICKET_ITEM_ID } from '../src/data/items';
-import { JH_ADMISSIONS_WEB_PAGES } from '../src/data/jh-admissions-web';
+import { JH_ADMISSIONS_GUIDE_ADDRESS, JH_ADMISSIONS_WEB_PAGES, JH_SCHOOL_ACCESS } from '../src/data/jh-admissions-web';
 import { WEB_PROTOTYPE } from '../src/data/web-prototype';
 import { LifeEventDirector } from '../src/events/director';
 import { validateLifeEvents } from '../src/events/life-events';
@@ -14,7 +14,7 @@ import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { Game } from '../src/session/game';
 import {
-  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_APPLICATION_ADDRESS, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, JH_HIGH_SCHOOL_TEACHER_ID,
+  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_APPLICATION_ADDRESS, JH_CHECK_ID, JH_COURSES, JH_COURSE_GUIDE_ADDRESS, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, JH_HIGH_SCHOOL_TEACHER_ID,
   jhAdmissionResultNotice, jhCourseAddress, jhEnrolledCourse, jhRevealedAdmission,
 } from '../src/story/experience/jh-admissions';
 import {
@@ -25,9 +25,10 @@ import { applyExperienceHandoff, experiencePhoneSignal, matchesExperienceTrigger
 import { findExperienceScene, beginExperienceScene, activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { jhAdmissionsRegistration } from '../src/story/experience/jh-registration';
 import { STORY_PLACES } from '../src/story/config';
-import { STORY_EVENTS } from '../src/story/events';
+import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION } from '../src/story/events';
 import { evaluateLife } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
+import { lifeCheckProbabilityLabel } from '../src/ui/life-check-preview';
 import { buildWorld, findPath } from '../src/world';
 
 describe('admissions review fixtures', () => {
@@ -111,9 +112,7 @@ describe('junior-high admissions web content', () => {
     const results = web.view;
     expect(results.kind).toBe('results');
     if (results.kind !== 'results') throw new Error('Expected web search results');
-    expect(results.results.map(page => page.address)).toEqual(expect.arrayContaining([
-      guide.href, ...JH_COURSES.map(course => jhCourseAddress(course.id)),
-    ]));
+    expect(results.results.map(page => page.address)).toEqual([guide.href, 'https://school-voices.example/tonarimachi']);
     expect(web.open(guide.href)).toBe(true);
     const comparison = web.view;
     expect(comparison.kind === 'page' && comparison.page?.links.map(link => link.href)).toEqual(expect.arrayContaining(
@@ -126,7 +125,7 @@ describe('junior-high admissions web content', () => {
     expect(web.open(jhCourseAddress(course.id))).toBe(true);
     const official = web.view;
     if (official.kind !== 'page' || !official.page) throw new Error('Expected a course page');
-    expect(official.page.paragraphs.join('\n')).toContain(course.commute);
+    expect(official.page.paragraphs.join('\n')).toContain(JH_SCHOOL_ACCESS);
     expect(official.page.paragraphs.join('\n')).toContain(course.examFocus);
     expect(web.open(official.page.links[0].href)).toBe(true);
     const voices = web.view;
@@ -140,6 +139,11 @@ describe('junior-high admissions web content', () => {
 });
 
 describe('admissions feedback: teacher-led flow', () => {
+  it('keeps the general success-rate label for other life checks', () => {
+    expect(lifeCheckProbabilityLabel(JH_CHECK_ID)).toBe('合格見込み');
+    expect(lifeCheckProbabilityLabel('story.univ.job-hunt')).toBe('成功率');
+  });
+
   it('opens course comparisons for natural searches without an online application', () => {
     const web = new WebModel({ pages: JH_ADMISSIONS_WEB_PAGES });
     for (const query of ['隣町高校', 'となりまち高校', 'となりまちこうこう', '普通科', '情報技術科', '総合実務科']) {
@@ -147,6 +151,11 @@ describe('admissions feedback: teacher-led flow', () => {
       const result = web.view;
       expect(result.kind === 'results' && result.results.length, query).toBeGreaterThan(0);
     }
+    expect(web.open(JH_COURSE_GUIDE_ADDRESS)).toBe(true);
+    expect(web.view).toMatchObject({ kind: 'page', page: {
+      paragraphs: expect.arrayContaining([JH_SCHOOL_ACCESS]),
+      links: expect.arrayContaining([{ label: '入試案内', href: JH_ADMISSIONS_GUIDE_ADDRESS }]),
+    } });
     expect(JH_ADMISSIONS_WEB_PAGES.every(page => page.links.every(link => link.href !== JH_APPLICATION_ADDRESS))).toBe(true);
     expect(web.open(JH_APPLICATION_ADDRESS)).toBe(true); // old saved link remains informational
     expect(web.view.kind === 'page' && web.view.page?.paragraphs.join('')).toContain('このページから出願はできません');
@@ -161,6 +170,7 @@ describe('admissions feedback: teacher-led flow', () => {
     const find = () => findExperienceScene(registration.scenes, position, life.state, actor)!;
     expect(find().scene.event.id).toBe(JH_ADMISSIONS.orientation);
     expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_APPLICATION_ADDRESS })).toBeUndefined();
+    expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_ADMISSIONS_GUIDE_ADDRESS })).toBeUndefined();
     expect(beginExperienceScene(find(), position, life, bag, actor).kind).toBe('started');
     expect(find().scene.event.id).toBe(JH_ADMISSIONS.application);
     expect(beginExperienceScene(find(), position, life, bag, actor).kind).toBe('started');
@@ -215,13 +225,53 @@ describe('junior-high admissions scene definitions', () => {
     expect(JH_ORIENTATION.intro.join('\n')).not.toContain(JH_ADMISSIONS_NOTICE.body);
   });
 
-  it.each(JH_PREPARATION)('can play $event.title and retain the shared memory', ({ event, personId, memoryId }) => {
+  it.each(JH_PREPARATION)('can play $event.title and retain the shared memory', ({ event, personId, memoryId, choiceIds }) => {
     const director = new LifeEventDirector(JH_ADMISSIONS_EVENTS);
-    director.begin(event.id, { areaId: 'review' });
-    const choice = event.choices[0];
-    expect(director.choose(choice.id)?.lines.slice(0, choice.result.length)).toEqual(choice.result);
+    director.begin(event.id, { areaId: 'review', choiceIds });
+    const choice = event.choices.find(choice => choice.id === (choiceIds?.[0] ?? event.choices[0].id))!;
+    const outcome = director.choose(choice.id);
+    expect(outcome?.lines.slice(0, choice.result.length)).toEqual(choice.result.map(line => typeof line === 'string' ? line : line.text));
+    if (event.id === 'story.jh.admissions.study-together') {
+      expect(outcome?.sources?.map(source => source?.voice)).toEqual(['character', 'narration']);
+    }
     expect(director.state.chose(event.id, choice.id)).toBe(true);
     expect(director.state.relationship(personId).memories).toContainEqual({ id: memoryId, label: event.title });
+  });
+
+  it('allows leaving the optional family consultation without changing progress or awarding preparation', () => {
+    const registration = jhAdmissionsRegistration(STORY_PLACES);
+    const life = new LifeEventDirector(registration.events);
+    const assets = new PlayerAssets();
+    const position = { stageId: 'junior-high', stepId: JH_ADMISSIONS.application };
+    const signal = { type: 'interact', areaId: 'home-family-interior', interactionId: 'home-mother', eventKey: 'home.mother' } as const;
+    const before = life.state.toJSON();
+    const entry = findExperienceScene(registration.scenes, position, life.state, signal)!;
+    expect(entry.mode).toBe('preparation');
+    expect(beginExperienceScene(entry, position, life, assets, signal).kind).toBe('started');
+    expect(life.pending?.event.choices?.map(choice => choice.id)).toEqual(['travel-help', 'question', 'leave']);
+    expect(life.choose('leave')?.deferred).toBe(true);
+    expect(life.state.toJSON()).toEqual(before);
+    expect(findExperienceScene(registration.scenes, position, life.state, signal)).toBe(entry);
+    expect(findExperienceScene(registration.scenes, { ...position, stepId: JH_ADMISSIONS.reception }, life.state, signal)).toBeUndefined();
+  });
+
+  it('keeps the old route choice and its help contribution when a completed consultation is restored', () => {
+    const registration = jhAdmissionsRegistration(STORY_PLACES);
+    const eventId = 'story.jh.admissions.ask-mother';
+    const beforeSave = new LifeState();
+    beforeSave.record(eventId, 'route');
+    beforeSave.apply([{ kind: 'relationship', personId: 'family.mother', gain: 'small',
+      memory: { id: 'jh.exam.family', label: '母と受験の日を確認' }, reason: '母と受験の日を確認' }]);
+    const restored = LifeState.from(beforeSave.toJSON());
+    const position = { stageId: 'junior-high', stepId: JH_ADMISSIONS.application };
+    const signal = { type: 'interact', areaId: 'home-family-interior', interactionId: 'home-mother', eventKey: 'home.mother' } as const;
+    expect(restored.chose(eventId, 'route')).toBe(true);
+    expect(findExperienceScene(registration.scenes, position, restored, signal)).toBeUndefined();
+    const preview = restored.previewCheck(JH_APPLICATION.choices![0].check!);
+    const help = preview.contributions.find(row => row.kind === 'help' && row.label === '受験前に母へ相談');
+    expect(help?.points).toBeGreaterThan(0);
+    expect(evaluateLife({ [eventId]: 'route' }, 0, STORY_EXPERIENCE_EVALUATION).dailyMemories)
+      .toContain('母と、駅から受験会場までの道を地図で確かめた。');
   });
 
   it('receives the registered ticket, restores it from saved assets, and shows it without consuming it', () => {

@@ -60,8 +60,125 @@ async function check(name, fn) {
   console.log(`PASS ${name}`);
 }
 
+const cutsceneCases = [
+  { scene: 'class-lesson', eventId: 'story.jh.club', stageIndex: 0, areaId: 'school-classroom-interior', actor: 'school-teacher' },
+  { scene: 'first-workday', eventId: 'story.work.first-day', stageIndex: 3, areaId: 'office-interior', actor: 'office-mentor' },
+];
+
+async function cutsceneFixtures(page) {
+  return page.evaluate(async cases => {
+    const { newStoryState, EXPERIENCE_STEP_LAYOUT } = await import('/src/story/state.ts');
+    const { STORY_EXPERIENCES: { layout } } = await import('/src/story/experience/integration.ts');
+    return cases.map(({ eventId, stageIndex }) => {
+      const save = window.__slg.game.serialize();
+      const stage = layout.stages[stageIndex];
+      const at = stage.steps.findIndex(step => step.eventId === eventId);
+      if (at < 0) throw new Error('Missing story step ' + eventId);
+      save.story = {
+        ...newStoryState(EXPERIENCE_STEP_LAYOUT, layout), phase: 'stage', stageIndex, bikeChoice: 'site-a',
+        stepsDone: stage.steps.slice(0, at).map(step => step.eventId),
+        ...(stageIndex === 0 ? { schoolOnboarding: true, classConfirmed: true, clubDayReady: true } : {}),
+      };
+      return { cookies: [], origins: [{ origin: location.origin,
+        localStorage: [{ name: 'slg-map-save-v1', value: JSON.stringify(save) }] }] };
+    });
+  }, cutsceneCases);
+}
+
+async function readCutsceneDialogue(page, select) {
+  for (let i = 0; i < 16; i++) {
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const guide = page.locator('#story-guide .story-guide-primary');
+    if (await guide.isVisible()) await select(guide);
+    else if (await choice(page).isVisible() || await dialogText(page) === null) return;
+    else await select(page.locator('#dialog'));
+  }
+  throw new Error('Story dialogue did not finish');
+}
+
+async function checkStoryCutscene(settings, scenario, storageState) {
+  const { viewport, hasTouch } = settings;
+  const { scene, eventId, areaId, actor } = scenario;
+  const club = scene === 'class-lesson';
+  const page = await openPage({ ...settings, reducedMotion: 'reduce', storageState });
+  const select = button => hasTouch ? button.tap() : button.click();
+  const act = () => hasTouch ? select(page.locator('#touch [data-act]')) : page.keyboard.press('KeyZ');
+  const cutscene = page.locator('#story-cutscene');
+  const storyState = () => page.evaluate(id => {
+    const story = window.__slgStory;
+    const life = story.lifeEvents.state;
+    return { choice: story.save().choices[id], life: life.toJSON(), times: life.history.filter(entry => entry.eventId === id).length };
+  }, eventId);
+  async function enableTouch() {
+    if (hasTouch && !await page.locator('#touch').evaluate(node => node.classList.contains('on'))) {
+      await select(page.locator('#btn-touch'));
+    }
+  }
+  async function skip(view) {
+    const button = view.locator('[data-cutscene-skip]');
+    const box = await button.boundingBox();
+    assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= viewport.width &&
+      box.y >= 0 && box.y + box.height <= viewport.height);
+    if (hasTouch) await select(button);
+    else { await button.focus(); await page.keyboard.press('Escape'); }
+    await button.waitFor({ state: 'hidden' });
+  }
+  async function startCutscene() {
+    await act();
+    await cutscene.waitFor();
+    assert.equal(await cutscene.getAttribute('data-scene'), scene);
+    assert.ok(await cutscene.locator('canvas').isVisible());
+  }
+  try {
+    await enableTouch();
+    await standNextTo(page, areaId, actor);
+    await startCutscene();
+    if (club) {
+      await page.reload();
+      await page.waitForFunction(() => !!window.__slgStory);
+      await enableTouch();
+      assert.equal((await storyState()).choice, undefined);
+      await page.locator('#view').focus();
+      await startCutscene();
+    }
+    await skip(cutscene);
+    await readCutsceneDialogue(page, select);
+    await choice(page).waitFor();
+    const before = await storyState();
+    if (club) {
+      const results = { soccer: 'ゴール', basketball: 'ネットを通った', drawing: '完成', music: '一曲' };
+      for (const [trial, result] of Object.entries(results)) {
+        await select(choice(page).locator(`[data-club-trial="${trial}"]`));
+        const clip = choice(page).locator('.pixel-cutscene');
+        assert.ok(await clip.locator('canvas').isVisible());
+        if (trial === (hasTouch ? 'music' : 'soccer')) await clip.waitFor({ state: 'hidden' });
+        else await skip(clip);
+        assert.match(await choice(page).getByRole('status').innerText(), new RegExp(result));
+      }
+      assert.deepEqual(await storyState(), before);
+    }
+    const answer = club ? (hasTouch ? 'culture' : 'sports') : 'ask';
+    await select(choice(page).locator(`[data-choice-id="${answer}"]`));
+    await choice(page).waitFor({ state: 'hidden' });
+    await readCutsceneDialogue(page, select);
+    const after = await storyState();
+    assert.equal(after.choice, answer);
+    assert.equal(after.times, 1);
+    await select(page.locator('#btn-save'));
+    await select(page.locator('#save-panel [data-save-action="title"]'));
+    await select(page.locator('#opening-menu [data-id="continue"]'));
+    await page.waitForFunction(() => !!window.__slgStory);
+    assert.deepEqual(await storyState(), after);
+    assert.equal(await cutscene.isVisible(), false);
+  } finally {
+    await page.context().close();
+  }
+}
+
 try {
   const page = await openPage({ viewport: { width: 1280, height: 800 } });
+  // Keep story fixtures independent of the positions and encounters in the sample checks.
+  const fixtures = await cutsceneFixtures(page);
   const home = 'home-family-interior';
 
   await check('security sample: intro → choices → result, with movement and dialog advance blocked', async () => {
@@ -163,6 +280,20 @@ try {
     assert.match(await dialogText(phone), /だまそうとする広告/);
     await finishDialog(phone);
   });
+
+
+  await page.context().close();
+  await phone.context().close();
+
+  for (const settings of [
+    { viewport: { width: 1280, height: 800 }, hasTouch: false },
+    { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+  ]) {
+    for (const [index, scenario] of cutsceneCases.entries()) {
+      await check(`${settings.viewport.width}px: ${scenario.scene} playback, skip and save resume`,
+        () => checkStoryCutscene(settings, scenario, fixtures[index]));
+    }
+  }
 
   assert.deepEqual(errors, [], 'no page errors');
   console.log('PASS no page errors');

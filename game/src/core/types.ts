@@ -11,7 +11,7 @@ export type AgeStage = 'childhood' | 'student' | 'adult' | 'middle' | 'senior';
 
 export type FacilityInterior = 'full' | 'interaction' | 'background';
 export type FacilityState = 'open' | 'closed';
-export type FacilityKind = 'home' | 'school' | 'gym' | 'station' | 'park' | 'greengrocer' | 'bookstore' | 'candy' | 'konbini' | 'bakery' | 'cafe' | 'pharmacy';
+export type FacilityKind = 'home' | 'school' | 'university' | 'office' | 'gym' | 'station' | 'park' | 'greengrocer' | 'bookstore' | 'candy' | 'konbini' | 'bakery' | 'cafe' | 'pharmacy';
 
 export interface FacilityDef {
   id: string;
@@ -132,5 +132,5 @@ export type MapEvent =
 
 /** イベント管理側が実装する受け口。会話を差し替えたいときは lines を返す。 */
 export interface MapEventSink {
-  onMapEvent(e: MapEvent): { speaker?: string; lines: string[] } | void;
+  onMapEvent(e: MapEvent): import('../events/dialog').DialogReply | void;
 }

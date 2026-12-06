@@ -41,7 +41,7 @@ describe('ワールド全体の編集方針', () => {
   });
   it('自宅の家具と同じ施設の屋外移動をまとめて通し、3エリアを求める', () => {
     const { before, after, context } = fixture();
-    after.objects.find(o => o.id === 'home-family-interior-plant-14-9')!.x--;
+    after.objects.find(o => o.id === 'home-family-interior-plant-14-10')!.x--;
     moveShop(after);
     expect(() => assertWorldEdit(before, after, context, testPolicies)).not.toThrow();
     expect(changedAreaIds(before, after)).toEqual([HOME_AREA, 'shop-konbini-interior', 'town-main']);
@@ -56,7 +56,7 @@ describe('ワールド全体の編集方針', () => {
     const { before, after, context } = fixture(); moveShop(after);
     expect(() => assertWorldEdit(before, after, context, testPolicies)).not.toThrow();
     const desynced = structuredClone(after);
-    desynced.objects.find(o => o.areaId === 'shop-konbini-interior')!.x++;
+    desynced.objects.find(o => o.id === 'shop-konbini-interior-konbini-cooler-1-1')!.x++;
     expect(() => assertWorldEdit(before, desynced, context, testPolicies)).toThrow('飲み物のケース');
     const chair = new WorldEditorModel(buildWorld()).create('chair-wood', 'shop-konbini-interior');
     after.objects.push({ ...chair, x: 4, y: 6 });
