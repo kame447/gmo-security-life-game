@@ -35,32 +35,56 @@ async function writeCanvasShots(captures) {
   }
 }
 async function walkTo(target) {
-  const route = await page.evaluate(async target => {
+  const plan = async () => page.evaluate(async target => {
     const { findPath } = await import('/src/world/index.ts');
     const game = window.__slg.game;
     return findPath(game.area, { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) }, target);
   }, target);
+  let route = await plan();
   assert.ok(route, `No walkable route to ${JSON.stringify(target)}`);
   // Follow the BFS route with real keyboard events. No player teleporting.
   const waypoints = await gameWaypointWaiter(page);
+  let index = 0, replans = 0, firstAxis = 'x';
   try {
     await page.keyboard.down('Shift');
-    for (const tile of route) {
-      for (const axis of ['x', 'y']) {
+    while (index < route.length) {
+      const tile = route[index], axes = index === 0 ? [firstAxis, firstAxis === 'x' ? 'y' : 'x'] : ['x', 'y'];
+      let replanned = false;
+      for (const axis of axes) {
         const value = tile[axis] * 16 + (axis === 'x' ? 8 : 14);
         const before = await state();
         const delta = value - before[axis];
         if (Math.abs(delta) < 2.5) continue;
         const key = axis === 'x' ? (delta > 0 ? 'ArrowRight' : 'ArrowLeft') : (delta > 0 ? 'ArrowDown' : 'ArrowUp');
         const release = await startWorldDirection(page, key);
+        let failure;
         try {
           await waypoints.wait(axis, value, Math.sign(delta), before.areaId, 1.5);
         } catch (cause) {
-          throw new Error(`Route input failed: ${JSON.stringify({ target, tile, axis, before, after: await state() })}`, { cause });
+          failure = cause;
         } finally { await release(); }
-        if ((await state()).areaId !== before.areaId) return;
+        const after = await state();
+        if (after.areaId !== before.areaId) return;
+        if (failure) {
+          const across = axis === 'x' ? 'y' : 'x', center = tile[across] * 16 + (across === 'x' ? 8 : 14);
+          if (/Walking stalled/.test(String(failure)) && Math.abs(after[across] - center) >= 2.5 && replans < 3) {
+            // NPC passing can shift the player sideways. Return to the current
+            // tile's centre with real input, then follow a fresh collision route.
+            // Reversing the stalled axis first leaves room beside the obstacle.
+            route = await plan();
+            assert.ok(route, `No recovery route from ${JSON.stringify(after)} to ${JSON.stringify(target)}`);
+            console.log('REPLAN displaced route', JSON.stringify({ target, tile, axis, before, after, via: route.slice(0, 3) }));
+            index = 0; firstAxis = axis; replans++; replanned = true;
+            break;
+          }
+          throw new Error(`Route input failed: ${JSON.stringify({ target, tile, axis, before, after })}`, { cause: failure });
+        }
       }
+      if (!replanned) index++;
     }
+    const arrived = await state();
+    assert.equal(Math.floor(arrived.x / 16), target.x, 'Route reaches the target column');
+    assert.equal(Math.floor((arrived.y - 4) / 16), target.y, 'Route reaches the target row');
   } finally {
     await page.keyboard.up('Shift');
     await waypoints.dispose();
