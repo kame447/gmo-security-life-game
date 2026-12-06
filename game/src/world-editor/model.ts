@@ -25,7 +25,7 @@ export class WorldEditorModel {
     for (const list of [this.initial.objects,this.initial.interactions,this.initial.portals]) for (const item of list) this.used.add(item.id);
   }
   get document() { return this.session.document; }
-  get dirty() { return this.session.exportChanges().operations.length; }
+  get dirty() { return this.session.changeCount; }
   object(id: string, document = this.document, areaId = HOME_AREA) { return document.objects.find(o => o.id === id && o.areaId === areaId); }
   npc(id: string, document = this.document, areaId: string) {
     requireAreaId(areaId);

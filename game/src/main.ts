@@ -6,6 +6,7 @@ import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
+import { feetAtTile } from './core/coords';
 import type { MapEventSink } from './core/types';
 import { LocalSaveStore, saveFailureMessage, type SaveFailure, type SaveResult } from './app/local-save';
 import { activeSaveKey } from './app/save-slot';
@@ -199,7 +200,7 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   arrive: destination => game.arriveByTrain(destination),
 });
 const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap(); }, save,
-  () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x }),
+  () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x, playerY: game.player.y }),
   (catalog, item, quantity, remaining) => {
     if (story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0) return;
     if (catalog === 'konbini' && item !== 'notebook') return 'あっ、お母さんに頼まれたのはノートだった。先にノートを買おう。';
@@ -208,10 +209,12 @@ const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap();
   });
 ui.registerPanel({ id: 'shop', panel: shop });
 shopEvents = clerkEvents(game, ui, context => {
+  const clerk = game.facingInteraction();
+  const clerkFeet = clerk && feetAtTile(clerk.x, clerk.y);
   if (useExperiences && story?.stage.id === 'high-school' && game.area.def.id === 'neighbor-shop-bookstore-interior') {
     const catalog = { ...context.catalog, offers: [...context.catalog.offers, HS_REFERENCE_OFFER] };
-    shop.open({ ...context, catalog });
-  } else shop.open(context);
+    shop.open({ ...context, catalog }, clerkFeet);
+  } else shop.open(context, clerkFeet);
 });
 const hud = new Hud(game, () => ui.primaryAction());
 installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
