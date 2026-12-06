@@ -18,6 +18,7 @@ function event(def: Omit<StoryEventDef, 'category' | 'trigger'>): StoryEventDef 
 
 export const UNIV_CARD_FIRST_DEBIT_YEN = 50_000;
 export const UNIV_CARD_REFUND_YEN = 30_000;
+export const UNIV_CARD_RESPONSE_MEMORY = '不正利用に気づいてすぐカード会社に連絡し、利用停止と調査を依頼した。';
 
 export function univCardRefundLine(refundedYen: number): string {
   return refundedYen > 0
@@ -80,7 +81,7 @@ export const UNIV_CARD_FRAUD = event({
       id: 'call', label: 'カード裏面の窓口に利用停止と調査を相談する',
       result: ['利用を止めて覚えのない明細を伝え、調査を依頼した。警察にも相談した。'],
       score: { response: true, moneyYen: UNIV_CARD_REFUND_YEN },
-      memory: '不正利用に気づいてすぐカード会社に連絡し、一部を取り戻した。',
+      memory: UNIV_CARD_RESPONSE_MEMORY,
     },
   ],
 });
