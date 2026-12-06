@@ -580,6 +580,7 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.admissions.application') return '受信トレイの入試案内を読み、ウェブで高校のコースを確かめよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
+  if (id === 'story.work.welcome') return '隣町の喫茶店で待っている同期に話しかけよう。';
   if (id === 'story.work.first-day') return '会社に出勤し、オフィスの奥にいる先輩に話しかけよう。';
   if (id === 'story.work.usb') return '会社の会議室で見つけたものを調べよう。';
   if (id === 'story.work.invoice') return '会社で後輩に話を聞き、スマホで請求書と台帳を確かめよう。';

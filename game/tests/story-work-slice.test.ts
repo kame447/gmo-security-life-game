@@ -9,7 +9,7 @@ import { PlayerAssets } from '../src/state/assets';
 import { STORY_EVENTS } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
 import { activeWorkExperienceEvent, finishWorkUsbHandoff, WORK_BANK_FRAUD, WORK_FIRST_DAY, WORK_USB, WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_SUPPORT,
-  workUsbHeld } from '../src/story/experience/work-followups';
+  workUsbHeld, WORK_WELCOME, WORK_WELCOME_ACTOR } from '../src/story/experience/work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING, markWorkInvoiceEvidence, workInvoiceReviewed } from '../src/story/experience/work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS, workPartnerGreeting } from '../src/story/experience/work-partner';
 import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
@@ -243,4 +243,19 @@ it('preserves payroll branch IDs, scores and memories when displaying the new co
     expect(life.begin(id, { areaId: 'office-interior' })).toBeTruthy();
     expect(life.choose(choice)?.choice.id).toBe(choice);
   }
+});
+
+
+describe('welcome party', () => {
+  it.each(['speech', 'short'])('requires talking to the colleague and preserves the old choice (%s)', choice => {
+    const id = WORK_WELCOME.event.id;
+    const life = new LifeEventDirector(definitions);
+    expect(workInteraction(life, id, 'office-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
+    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', 'shopping.cafe.clerk')).toBeNull();
+    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', WORK_WELCOME_ACTOR.eventKey)?.id).toBe(id);
+    expect(life.choose(choice)?.choice).toMatchObject({ id: choice, score: { ties: choice === 'speech' ? 2 : 1 } });
+    expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
+    expect(WORK_REGISTRATION.placements.some(p => p.interaction === WORK_WELCOME_ACTOR && p.at.stepIds?.includes(id))).toBe(true);
+    expect(WORK_REGISTRATION.mail.some(m => m.id === 'work-welcome-invitation' && m.at.stepIds?.includes(id))).toBe(true);
+  });
 });

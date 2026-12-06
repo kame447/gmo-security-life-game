@@ -3,7 +3,7 @@ import { WORK_PARTNER_INVITATION } from '../../data/work-partner';
 import type { StoryEventDef } from '../score';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
 import { WORK_BANK_FRAUD, WORK_ENCOUNTER_SENIOR, WORK_FIRST_DAY, WORK_JOB_FATHER, WORK_JOB_OFFER, WORK_MISTAKE, WORK_USB,
-  WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_PICKUP, WORK_USB_SUPPORT } from './work-followups';
+  WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_PICKUP, WORK_USB_SUPPORT, WORK_WELCOME, WORK_WELCOME_ACTOR } from './work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING } from './work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS } from './work-partner';
 
@@ -81,7 +81,7 @@ const invoiceAftermathMail = {
 
 export const WORK_REGISTRATION = {
   events: [
-    WORK_FIRST_DAY, accountSale, WORK_MISTAKE.event, WORK_USB_PICKUP.event, WORK_USB, WORK_BANK_FRAUD, WORK_JOB_FATHER.event, WORK_JOB_OFFER.event,
+    WORK_FIRST_DAY, accountSale, WORK_WELCOME.event, WORK_MISTAKE.event, WORK_USB_PICKUP.event, WORK_USB, WORK_BANK_FRAUD, WORK_JOB_FATHER.event, WORK_JOB_OFFER.event,
     WORK_PARTNER_GREETING.event, WORK_PARTNER_PLANS.event, WORK_PARTNER.event,
     WORK_INVOICE_BRIEFING.event, WORK_INVOICE.event, accountFrozen, invoiceAftermath,
   ],
@@ -97,6 +97,7 @@ export const WORK_REGISTRATION = {
   scenes: [
     { scene: { event: WORK_FIRST_DAY, trigger: { type: 'interact', areaIds: office.areaIds, eventKey: 'office.mentor' } },
       mode: 'required', at: at(WORK_FIRST_DAY.id) },
+    { scene: WORK_WELCOME, mode: 'required', at: at(WORK_WELCOME.event.id) },
     { scene: WORK_MISTAKE, mode: 'required', at: at(WORK_MISTAKE.event.id) },
     { scene: WORK_USB_PICKUP, mode: 'preparation', at: usb },
     ...([[WORK_USB_SUPPORT, ['report', 'back']], [WORK_USB_PC, ['plug', 'back']]] as const).map(([actor, choiceIds]) => ({
@@ -116,8 +117,13 @@ export const WORK_REGISTRATION = {
   webPages: WORK_INVOICE_WEB_PAGES,
   mail: [{ id: 'story.story.work.first-day', from: '総務部', fromAddress: 'soumu@company.example',
     subject: '配属初日のご案内', body: '配属初日は隣町のオフィスへお越しください。入ったら奥の先輩に声をかけてください。',
-    at: at(WORK_FIRST_DAY.id) }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
+    at: at(WORK_FIRST_DAY.id) }, {
+      id: 'work-welcome-invitation', from: '同期', fromAddress: 'colleague@company.example',
+      subject: '歓迎会のお知らせ', body: '仕事が終わったら隣町の喫茶店で歓迎会をしよう。店の奥で待っているね。',
+      at: at(WORK_WELCOME.event.id),
+    }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
   placements: [
+    { at: at(WORK_WELCOME.event.id), areaId: cafe.areaIds[0], interaction: WORK_WELCOME_ACTOR },
     { at: partner, areaId: cafe.areaIds[0], interaction: WORK_PARTNER_ACTOR },
     { at: invoice, areaId: office.areaIds[0], interaction: WORK_INVOICE_ACTOR },
     { at: job, areaId: cafe.areaIds[0], interaction: WORK_ENCOUNTER_SENIOR },
