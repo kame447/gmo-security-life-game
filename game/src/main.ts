@@ -73,6 +73,7 @@ import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
 import { setChatReplyStage } from './phone/chat/model';
 import { setPostSchoolRoute } from './core/player-name';
+import { renderAppChoiceContent } from './story/experience/app-screens';
 
 const review = bagReviewOptions(window.location.search);
 const params = new URLSearchParams(window.location.search);
@@ -246,7 +247,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) || renderAppChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }, () => {
