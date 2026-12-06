@@ -792,6 +792,42 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
+    id: 'story.univ.confession', title: 'アオイとの約束', category: 'daily', speaker: 'アオイ',
+    intro: [
+      '（カフェでアオイと待ち合わせた。中学からの付き合いで、最近は二人で会うことが増えていた。）',
+      '卒業したら、会える日も減っちゃうね。……あのね、私たち、付き合ってみない？',
+    ],
+    prompt: 'どう答える？',
+    choices: [
+      { id: 'date', label: '「うん、付き合おう」', result: ['アオイがほっとしたように笑った。帰り道、次に会う日を二人で決めた。'],
+        score: { ties: 2 }, memory: '大学を卒業する前に、アオイと付き合い始めた。' },
+      { id: 'friends', label: '「今は、友達のままでいたい」', result: ['アオイは少し驚いて、それから「分かった。これからもよろしくね」と言った。'],
+        score: { ties: 1 }, memory: 'アオイとは、これからも友達でいることにした。' },
+    ],
+  }),
+  event({
+    id: 'story.work.newlife', title: '二人の新生活', category: 'daily', speaker: 'アオイ',
+    intro: ['（結婚して、二人の暮らしが始まった。）', 'お互い帰りが遅い日もあるし、家のこと、どう分けようか？'],
+    prompt: 'どうする？',
+    choices: [
+      { id: 'share', label: '家事を曜日で分担する', result: ['冷蔵庫に分担表を貼った。忙しい週はお互いに声をかけて交代することにした。'],
+        score: { ties: 2 }, memory: '結婚して、家のことを二人で分け合って暮らした。' },
+      { id: 'weekend', label: '平日は簡単に済ませて、週末に一緒に料理する', result: ['週末は二人で市場に行き、作り置きを作るのが楽しみになった。'],
+        score: { ties: 1, growth: 1 }, memory: '週末に二人で料理するのが楽しみになった。' },
+    ],
+  }),
+  event({
+    id: 'story.later.partner-time', title: '結婚記念日', category: 'daily', speaker: 'アオイ',
+    intro: ['今年で結婚して二十五年だね。最近、二人でゆっくり話す時間が少なかったね。', '今度の記念日、どう過ごそうか？'],
+    prompt: '記念日をどう過ごす？',
+    choices: [
+      { payUpToBalance: true, id: 'travel', label: '二人で温泉に旅行する（50,000円）', result: ['温泉の町を歩き、結婚したころの話をたくさんした。', '帰りの電車で「また来ようね」と約束した。'],
+        score: { ties: 2, moneyYen: -50_000 }, memory: '結婚記念日に、二人で旅行に出かけた。' },
+      { id: 'cook', label: '家で一緒に料理をする', result: ['二人で台所に立ち、昔よく食べた料理を作った。', '失敗した卵焼きも、笑いながら食べた。'],
+        score: { ties: 1 }, memory: '結婚記念日に、家で二人で料理をした。' },
+    ],
+  }),
+  event({
     id: 'story.later.grandchild', title: '孫とスマホ', category: 'daily', speaker: '孫',
     intro: ['ねえ、スマホの使い方を教えて！ 初めて自分のスマホを買ってもらったんだ。'],
     prompt: '何を伝える？',

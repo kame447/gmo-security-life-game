@@ -254,7 +254,7 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
     {
       at: at(UNIV_DAILY.cafeOrder, UNIV_DAILY.partTime), areaId: UNIV_CAFE_AREA,
       interaction: {
-        id: UNIV_CAFE_CUSTOMER_KEY, kind: 'npc', sprite: 'classmate', name: 'アオイ', x: 6, y: 7, facing: 'down',
+        id: UNIV_CAFE_CUSTOMER_KEY, kind: 'npc', sprite: 'aoi', name: 'アオイ', x: 6, y: 7, facing: 'down',
         solid: true, eventKey: UNIV_CAFE_CUSTOMER_KEY, lines: ['注文票をカウンターのマスターに渡してね。'],
       },
     },

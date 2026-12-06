@@ -13,7 +13,7 @@ describe('existing people catalog (DOM independent)', () => {
     expect(PEOPLE.map(person => person.id)).toEqual([
       'cat', 'classmate', 'classmate-seated', 'clerk', 'father', 'friend', 'friend-seated', 'grandma', 'grandma-reading-seated', 'guard', 'mother', 'shopkeeper', 'staff', 'teacher',
       'hs-student', 'hs-student-girl', 'hs-student-seated', 'hs-student-girl-seated', 'hs-teacher',
-      'univ-student', 'univ-student-girl', 'professor', 'office-worker', 'office-worker-2', 'office-junior', 'office-senior', 'player',
+      'univ-student', 'univ-student-girl', 'professor', 'office-worker', 'office-worker-2', 'office-junior', 'office-senior', 'aoi', 'aoi-seated', 'haru', 'haru-seated', 'player',
     ]);
     expect(new Set(PEOPLE.map(person => person.id)).size).toBe(PEOPLE.length);
     expect(Object.isFrozen(PEOPLE)).toBe(true);

@@ -12,7 +12,7 @@ const plansId = WORK_PARTNER_ID + '.plans';
 
 export const WORK_PARTNER_ACTOR = {
   // 通路に立たせず、南西のテーブルの空いた椅子に座らせる（試遊の指摘：席に座らない・見当たらない）。
-  id: 'work-partner-aoi', kind: 'npc', name: 'アオイ', sprite: 'classmate-seated',
+  id: 'work-partner-aoi', kind: 'npc', name: 'アオイ', sprite: 'aoi-seated',
   x: 5, y: 8, facing: 'left', solid: true, eventKey: 'story.work.aoi',
   lines: ['こっちの席だよ。予定を並べてみよう。'],
 } satisfies InteractionDef;
