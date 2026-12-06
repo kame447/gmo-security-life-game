@@ -30,3 +30,9 @@
 | 施設移動と出入口の連動 | 保存後の実ゲーム |
 |---|---|
 | ![](0249-desktop-building-linked.png) | ![](0249-desktop-game-new-start.png) |
+
+追加の実操作: PC・スマホ縦390×844・横844×390で木の移動・Undo/Redo・配置・削除がすべて成功（独立したブラウザ試験）。iPhone実機は未検証。
+
+| PC | スマホ縦 | スマホ横 |
+|---|---|---|
+| ![](0252-desktop-placement.png) | ![](0252-portrait-placement.png) | ![](0252-landscape-placement.png) |
