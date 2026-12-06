@@ -192,7 +192,7 @@ describe('story flow', () => {
     const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;
     const t = setup(resumed, undefined, false, 6);
     expect(t.story.currentStep?.eventId).toBe('story.later.retire');
-    expect(resumed.stepRevision).toBe(3);
+    expect(resumed.stepRevision).toBe(4);
     expect(resumed.choices).toEqual(previous.choices);
     expect(t.life.state.experienced(LATER_FATHER_EXPERIENCE.steps[0].eventId)).toBe(false);
   });
