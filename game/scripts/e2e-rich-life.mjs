@@ -78,7 +78,8 @@ async function walkSchool(page, touch, destination) {
       while (i + 1 < route.path.length && route.path[i + 1][axis] - route.path[i][axis] === sign) i++;
       const goal = route.path[i][axis] * 16 + (axis === 'x' ? 8 : 12);
       const mustEnter = i === route.path.length - 1 && typeof destination === 'string';
-      for (let pulse = 0; pulse <= 50; pulse++) {
+      const maxPulses = mustEnter ? 90 : 50;
+      for (let pulse = 0; pulse <= maxPulses; pulse++) {
         const actual = await position();
         if (actual.areaId !== route.areaId) {
           assert.equal(actual.areaId, destination, 'Only the selected school doorway may trigger');
@@ -87,10 +88,11 @@ async function walkSchool(page, touch, destination) {
         }
         const delta = goal - actual[axis];
         if (!mustEnter && Math.abs(delta) <= 3) break;
-        assert.ok(pulse < 50, 'School movement stalled: ' + JSON.stringify({ destination, actual, next: route.path[i] }));
+        assert.ok(pulse < maxPulses, 'School movement stalled: ' + JSON.stringify({ destination, actual, next: route.path[i] }));
         const positive = mustEnter ? sign > 0 : delta > 0;
         const dir = axis === 'x' ? (positive ? 'right' : 'left') : (positive ? 'down' : 'up');
-        await hold(dir, Math.max(24, Math.min(150, Math.abs(delta) / 72 * 1000 - 30)));
+        // A long input can enter the room and immediately leave through the door behind the landing.
+        await hold(dir, Math.max(24, Math.min(mustEnter ? 24 : 150, Math.abs(delta) / 72 * 1000 - 30)));
       }
     }
   } finally { await cdp?.detach(); }
