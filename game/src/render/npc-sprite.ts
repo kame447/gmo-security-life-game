@@ -540,61 +540,53 @@ export const LONG_HEM: Views = {
   side: ['.....ozzzzzzzo....', '....ozzzzzzZZzo...', '....ooooooooooo...'],
 };
 
-/** ねこ：正面・背面は幅 12 × 14 行で x=3・y=10、横向きは幅 16 × 12 行で x=1・y=12 から置く。頭を大きく、目を光らせて丸みを出す。脚としっぽは別に描く。 */
+/**
+ * ねこ：茶トラと白。散歩中の犬（横 14 × 縦 7）と並んで不自然でない大きさにする。
+ * 正面・背面は幅 13 × 11 行で、座ってしっぽを横に巻き上げた姿（利用者の参考画像 cat_36x36.png の配色と特徴：
+ * ピンクの耳、白い顔と胸、しま模様）。横向きは幅 15 × 8 行の体に 4 本の脚を足し、しっぽを立てて歩く。
+ * 目は光を入れない黒い点だけにする。
+ */
 export const CAT: Views = {
   front: [
-    '.oo......oo.',
-    'oppo....oppo',
-    'ohpho..ohpho',
-    'ohhhoooohhho',
-    'ohhhdhhdhhho',
-    'ohEehhhhEeho',
-    'oheehhhheeho',
-    'obhhhnnhhhbo',
-    '.ohhmhhmhho.',
-    '..oohhhhoo..',
-    '..ohLLLLho..',
-    '.ohhLLLLhho.',
-    '.ohhhLLhhho.',
-    '.oohhhhhhoo.',
+    '.o.....o.....',
+    'opo...opo....',
+    'ohdhhhdho....',
+    'ohhhdhhho....',
+    'oheLhLeho....',
+    'oLLLnLLLo.oo.',
+    '.oLLLLLo.oLo.',
+    '.ohLLLho.oho.',
+    'ohhLLLhho.odo',
+    'ohdLLLdhhhdo.',
+    'oLLoLoLLoooo.',
   ],
   back: [
-    '.oo......oo.',
-    'oHho....ohHo',
-    'ohhho..ohhho',
-    'ohhhoooohhho',
-    'ohhhdhhdhhho',
-    'ohhhhddhhhho',
-    'ohhhhhhhhhho',
-    'ohhhhhhhhhho',
-    '.ohhhhhhhho.',
-    '..oohhhhoo..',
-    '..ohhdhhho..',
-    '.ohhhhhhhho.',
-    '.ohhdhhdhho.',
-    '.oohhhhhhoo.',
+    '.o.....o.....',
+    'oho...oho....',
+    'ohdhhhdho....',
+    'ohhdhdhho....',
+    'ohhhhhhho....',
+    '.ohhdhho..oo.',
+    '.ohhhhho.oLo.',
+    'ohdhhhdho.oho',
+    'ohhdhdhhoodo.',
+    'ohhhhhhhhhdo.',
+    'ooooooooooo..',
   ],
   side: [
-    '.......oo....oo.',
-    '.oo...oho...opho',
-    'odo...ohhoooohho',
-    'oho...ohhhhhhhho',
-    '.oho..ohhdhdhhho',
-    '.oho..ohhhhhhEeo',
-    '..ooooohhhhhhheo',
-    '..ohhhohbhhhhhhn',
-    '.ohdhdhohhhhhmho',
-    '.ohhhhhhoooooo..',
-    '.ohhhhhhLLo.....',
-    '..oooooooo......',
+    '...........o.o.',
+    'oo........opoho',
+    'odo.......ohdho',
+    '.oho......oheLn',
+    '..ooooooooLLLLo',
+    '..ohdhhdhhhLLo.',
+    '..ohhdhhdhLLLo.',
+    '..oooooooooooo.',
   ],
 };
 
-/** 正面のしっぽ（体の後ろ、右側）と背面のしっぽ（体の手前、まんなか）。 */
-const CAT_TAIL: Record<'front' | 'back', Grid> = {
-  front: ['..oo', '.oho', '.oho', 'ohho', 'oho.', 'ohho', '.ooo'],
-  back: ['.oo.', 'oddo', 'ohho', 'ohho', 'oho.'],
-};
+/** 横向きの脚（2 × 3）。上の 1 行は体の下の輪郭に重なる。 */
+const CAT_LEG: Grid = ['ho', 'ho', 'oo'];
 
 interface Recipe {
   adult: boolean;
@@ -732,15 +724,14 @@ function recipeFor(name: string): Recipe {
 
 /** NPC の色と図案。テストで記号の定義漏れや主人公との重なりを確かめるために使う。 */
 export function npcParts(name: string): { colors: Palette; grids: Grid[] } {
-  if (name === 'cat') return { colors: CAT_COLORS, grids: [...Object.values(CAT), ...Object.values(CAT_TAIL)] };
+  if (name === 'cat') return { colors: CAT_COLORS, grids: [...Object.values(CAT), CAT_LEG] };
   const recipe = recipeFor(name);
   const grids = [recipe.head, recipe.body, ...(recipe.hem ? [recipe.hem] : []), ...(recipe.hats ?? []).map(hat => HATS[hat])].flatMap(views => Object.values(views));
   return { colors: { ...BASE, ...recipe.colors, p: recipe.colors.p ?? recipe.colors.z, P: recipe.colors.P ?? recipe.colors.Z }, grids };
 }
 
 const CAT_COLORS: Palette = {
-  o: '#4a2c1e', h: '#f0b77a', H: '#f8d6a8', d: '#c98545', L: '#fbf1df', p: '#f2a7a0', b: '#f6a9a3',
-  n: '#e3867f', e: '#2b1a14', E: '#ffffff', m: '#7a4a3a',
+  o: '#5a2e1a', h: '#f2a04e', d: '#d4702c', L: '#fbf0e2', n: '#ec8f8f', e: '#2b1a14', p: '#f4a6a6',
 };
 
 /**
@@ -763,16 +754,17 @@ function legs(c: C2D, view: View, step: number, colors: Palette, token: string, 
 }
 
 function drawCat(c: C2D, view: View, step: number): void {
-  const paw = (x: number, lift: number) => paint(c, ['oLLo', 'oooo'], CAT_COLORS, x, 24 - lift);
   if (view === 'side') {
-    paw(3 - step, step === 0 ? 0 : 1); paw(8 + step, 0);
-    paint(c, CAT.side, CAT_COLORS, 1, 12);
+    const top = NPC_H - CAT.side.length - 2;
+    // 後ろ足と前足を 1 本ずつ組にして、歩くときは組ごとに交互に 1 ドット上げる。
+    for (const [x, pair] of [[2, 0], [4, 1], [9, 1], [11, 0]] as const) {
+      const lift = step !== 0 && (pair === 0) === (step > 0) ? 1 : 0;
+      paint(c, CAT_LEG.slice(lift), CAT_COLORS, 2 + x, top + CAT.side.length - 1);
+    }
+    paint(c, CAT.side, CAT_COLORS, 2, top);
     return;
   }
-  if (view === 'front') paint(c, CAT_TAIL.front, CAT_COLORS, 12, 16);
-  paw(5, step < 0 ? 1 : 0); paw(9, step > 0 ? 1 : 0);
-  paint(c, CAT[view], CAT_COLORS, 3, 10);
-  if (view === 'back') paint(c, CAT_TAIL.back, CAT_COLORS, 7, 20);
+  paint(c, CAT[view], CAT_COLORS, 4, NPC_H - CAT[view].length);
 }
 
 function drawSeated(c: C2D, recipe: Recipe, view: View, reading: boolean): void {
