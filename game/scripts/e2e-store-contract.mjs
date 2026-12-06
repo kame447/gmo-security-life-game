@@ -83,16 +83,17 @@ try {
 
   const approach = await page.evaluate(async eventKey => {
     const { findPath } = await import('/src/world/index.ts');
+    const { interactionFacing } = await import('/src/world/runtime.ts');
     const game = window.__slg.game;
     const clerk = game.area.interactions.find(item => item.kind === 'npc' && item.eventKey === eventKey);
+    if (!clerk) return;
     const from = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
-    for (const [dx, dy, facing, key] of [[0, 1, 'up', 'ArrowUp'], [-1, 0, 'right', 'ArrowRight'],
-      [0, -1, 'down', 'ArrowDown'], [1, 0, 'left', 'ArrowLeft']]) {
-      const tile = { x: clerk.x + dx, y: clerk.y + dy };
-      if (findPath(game.area, from, tile)) return { ...tile, facing, key, clerk };
+    const front = { x: clerk.x, y: clerk.y + 2 };
+    if (findPath(game.area, from, front) && interactionFacing(game.area, front.x, front.y, 'up') === clerk) {
+      return { ...front, facing: 'up', key: 'ArrowUp', clerk };
     }
   }, connection.store.clerkEventKey);
-  assert.ok(approach, 'The clerk has a reachable adjacent tile');
+  assert.ok(approach, 'The clerk can be reached from the customer side of the register');
   await walkTo(approach);
   if ((await state()).facing !== approach.facing) {
     await page.keyboard.down(approach.key);

@@ -86,8 +86,9 @@ export function createKonbini(): AreaDef {
   furnish(a, 'konbini-ice-freezer', 11, 6, 2, 1);
   furnish(a, 'konbini-counter', 8, 3, 3, 1);
   furnish(a, 'konbini-counter', 11, 3, 2, 1, true, 'side');
-  a.objects.push(...counterSides(a.id, 10, 2));
-  furnish(a, 'counter-side-panel', 12, 2, 1, 1);
+  a.objects.push(...counterSides(a.id, 10, 2), {
+    id: `${a.id}-side-12`, kind: 'counter-side-panel', x: 12, y: 2, w: 1, h: 1, solid: true, layer: 'sorted',
+  });
   a.portals = [{ id: 'konbini-exit', from: { x: 6, y: 9, w: 2 }, to: toTown(LANDMARKS.konbiniDoorFront), facilityId: 'shop-konbini' }];
   a.interactions = [
     { id: 'konbini-clerk', kind: 'npc', name: '店員さん', x: 10, y: 2, sprite: 'clerk', facing: 'down', solid: true, eventKey: 'shopping.konbini.clerk', lines: ['いらっしゃいませ。おやつも飲み物もあるよ。ゆっくり見てね。'] },

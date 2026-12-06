@@ -12,6 +12,7 @@ const browser = await chromium.launch({ headless: true });
 
 async function inspect(page, store) {
   return page.evaluate(async store => {
+    const { interactionFacing } = await import('/src/world/runtime.ts');
     const { game } = window.__slg, area = game.area;
     const entry = [...game.world.areas.values()].flatMap(room => room.def.portals)
       .find(portal => portal.id === `${store}-enter`);
@@ -56,7 +57,9 @@ async function inspect(page, store) {
         { seated: topPixel('friend-seated'), standing: topPixel('friend') },
       ];
     }
-    return { areaId: area.def.id, clerkReachable: !!clerk && touches(clerk), exitReachable: reached.has(key(area.def.portals[0].from.x, area.def.portals[0].from.y)),
+    const clerkReachable = clerk && reached.has(key(clerk.x, clerk.y + 2)) &&
+      interactionFacing(area, clerk.x, clerk.y + 2, 'up') === clerk;
+    return { areaId: area.def.id, clerkReachable: !!clerkReachable, exitReachable: reached.has(key(area.def.portals[0].from.x, area.def.portals[0].from.y)),
       visits, sittingPixels, save: localStorage.getItem('slg-map-save-v1'), shopOpen: !!document.querySelector('#shop-panel:not([hidden])') };
   }, store);
 }
