@@ -281,7 +281,7 @@ async function compareSchoolGuide(page, touch, capture) {
   assert.equal(await page.locator('.phone-web-address-full').innerText(), guide + '/technical');
   await select(address, touch);
   await select(webLink(page, voices + '/technical'), touch);
-  assert.match(await article.innerText(), /凪・1年/);
+  assert.match(await article.innerText(), /ナギ・1年/);
   assert.equal(await address.textContent(), voices + '/technical');
   await select(page.locator('#phone-back'), touch);
   assert.equal(await address.textContent(), guide + '/technical');
