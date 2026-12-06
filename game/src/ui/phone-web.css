@@ -333,3 +333,84 @@
 .phone-web-payment-options { flex-basis:100%; display:flex; gap:6px; }
 .phone-web-order-actions .phone-web-payment-choice { flex:1 1 0; min-width:0; background:#fff; color:#334d65; border-color:#c9d5df; }
 .phone-web-order-actions .phone-web-payment-choice[aria-pressed="true"] { background:#e8f0f9; color:#233e58; border-color:#557b9b; box-shadow:inset 0 0 0 1px #557b9b; }
+
+.school-site {
+  --school-ink: #202e39;
+  --school-accent: #214f66;
+  --school-line: #cddbe0;
+  --school-paper: #f2f7f7;
+  color: var(--school-ink);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.school-site p { margin: 0; }
+.school-site .phone-web-link { min-height: 44px; color: var(--school-accent); }
+.school-site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--school-line);
+}
+.school-site .school-name {
+  padding: 6px 0;
+  color: var(--school-accent);
+  font-size: 19px;
+  font-weight: 760;
+}
+.school-nav { display: flex; gap: 4px; }
+.school-nav .phone-web-link, .school-nav-current {
+  display: grid;
+  min-height: 44px;
+  box-sizing: border-box;
+  place-items: center;
+  margin: 0;
+  padding: 0 5px;
+  font-weight: 650;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.school-nav-current { color: var(--school-accent); box-shadow: inset 0 -3px var(--school-accent); }
+.school-hero { padding: 14px 12px; background: var(--school-paper); }
+.school-hero-guide { display: grid; grid-template-columns: 1fr 33%; align-items: center; gap: 8px; }
+.school-site .phone-web-title { margin: 0 0 6px; color: var(--school-ink); font-size: 22px; }
+.school-campus-art { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.school-site-body { padding: 12px 10px 20px; }
+.school-site h2 { margin: 0 0 5px; color: var(--school-accent); font-size: 15px; line-height: 1.5; }
+.school-comparison {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.school-comparison caption { margin: 0 0 7px; color: var(--school-accent); text-align: left; font-size: 15px; font-weight: 700; }
+.school-comparison th, .school-comparison td { border: 1px solid var(--school-line); padding: 6px 4px; }
+.school-comparison thead td { width: 19%; font-weight: 650; }
+.school-comparison thead th { padding: 0; }
+.school-comparison .phone-web-link {
+  width: 100%;
+  margin: 0;
+  padding: 2px;
+  font-weight: 700;
+  text-align: center;
+  text-underline-offset: 3px;
+}
+.school-comparison .school-course-academic { background: #e5eff5; }
+.school-comparison .school-course-technical { background: #e5f1ed; }
+.school-comparison .school-course-applied { background: #f6efe3; }
+.school-comparison thead td, .school-comparison tbody th { background: var(--school-paper); }
+
+.school-course-section { padding: 10px 2px; border-top: 1px solid var(--school-line); }
+.school-course-section:first-child { border-top: 0; padding-top: 0; }
+.school-independent { margin-top: 14px; padding: 9px 10px 0; background: var(--school-paper); border-left: 3px solid #8fa8b3; }
+.school-independent .phone-web-link, .school-course-admissions .phone-web-link { margin: 0; }
+.school-admissions-steps { margin: 0 0 18px; padding-inline-start: 24px; }
+.school-admissions-steps li + li { margin-top: 9px; }
+.school-admissions-steps h3 { margin: 0; font-size: 13px; }
+.school-course-admissions { margin: 0; padding: 0; list-style: none; }
+.school-course-admissions li { padding: 0 2px 8px; border-top: 1px solid var(--school-line); }

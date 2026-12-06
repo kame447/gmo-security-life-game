@@ -24,6 +24,8 @@ export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | 
   if (story.phase === 'milestone') return { ...goals, targets: [story.milestoneTarget] };
   if (story.awaitingClubDay) return { ...goals, targets: [{ id: STORY_HOME_FACILITY, eventKey: STORY_BED_KEY }] };
   if (story.needsClassCheck) return { ...goals, targets: [{ id: 'school', eventKey: 'school.class-list' }] };
+  const entrance = story.schoolEntranceTarget;
+  if (entrance) return { ...goals, targets: [entrance] };
   const step = story.currentStep;
   // During admissions the building alone is insufficient: point to the actual
   // person or seat, including the route from another floor or town.

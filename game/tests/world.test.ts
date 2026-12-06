@@ -1,3 +1,5 @@
+import { DIR, type Facing } from '../src/core/coords';
+import { interactionFacing } from '../src/world/runtime';
 import { describe, expect, it } from 'vitest';
 import { chunkId, CHUNK_TILES, hash2, tileToChunk } from '../src/core/coords';
 import { buildWorld, CHILDHOOD_VARIANT, districtAt, findPath, isSolidTile, LANDMARKS, validateWorld } from '../src/world';
@@ -173,8 +175,14 @@ describe('childhood world', () => {
     expect(shop.width).toBe(14); expect(shop.height).toBe(10);
     for (const interaction of shop.interactions) {
       let reachable = false;
-      for (const delta of [{ x: -1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }, { x: 0, y: -1 }]) {
-        if (findPath(shop, { x: 6, y: 8 }, { x: interaction.x + delta.x, y: interaction.y + delta.y })) reachable = true;
+      for (const facing of Object.keys(DIR) as Facing[]) {
+        const { dx, dy } = DIR[facing];
+        for (const distance of [1, 2]) {
+          const x = interaction.x - dx * distance, y = interaction.y - dy * distance;
+          if (interactionFacing(shop, x, y, facing) === interaction && findPath(shop, { x: 6, y: 8 }, { x, y })) {
+            reachable = true;
+          }
+        }
       }
       expect(reachable, interaction.id).toBe(true);
     }

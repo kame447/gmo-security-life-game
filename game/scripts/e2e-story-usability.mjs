@@ -116,6 +116,8 @@ async function alignColumn(page, tileX) {
   assert.fail('could not align with station column ' + tileX);
 }
 async function settle(page) {
+  // Let the direct position assignment reach a rendered frame first; polling straight away was flaky.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.waitForFunction(() => window.__slg.renderer.stats.indoor === (window.__slg.game.area.def.kind === 'indoor') &&
     document.querySelector('#minimap-button')?.dataset.areaId === window.__slg.game.player.areaId);
   await page.waitForTimeout(120);

@@ -97,9 +97,11 @@ describe('destination-based town pedestrians', () => {
     expect(overlaps).toBe(0);
   }, 20_000);
 
-  it.each(['town-main', 'town-neighbor'])('keeps entrances clear over six simulated minutes in %s', id => {
+  const entranceRuns = ['town-main', 'town-neighbor'].flatMap(id =>
+    [undefined, 101, 202, 303].map(seed => ({ id, seed })));
+  it.each(entranceRuns)('keeps entrances clear over six minutes in $id with seed $seed', ({ id, seed }) => {
     const area = world.areas.get(id)!;
-    const life = new AmbientLife(area);
+    const life = new AmbientLife(area, seed);
     const entrances = area.def.portals.flatMap(portal =>
       Array.from({ length: portal.from.w ?? 1 }, (_, column) => ({
         id: portal.id,
@@ -160,6 +162,30 @@ describe('destination-based town pedestrians', () => {
       walking.update(1 / 60, { dir: 'up', run: false });
     }
     expect(walking.player.areaId).toBe(door.to.areaId);
+  });
+
+  it.each([
+    { player: { x: 1257, y: 600 }, next: { x: 1257, y: 601 } },
+    { player: { x: 1239.6, y: 605.2 }, next: { x: 1238.6, y: 605.2 } },
+  ])('yields on the north sidewalk of the eastern crossing from $player', ({ player, next }) => {
+    const life = new AmbientLife(town);
+    expect(canStand(town, player.x, player.y)).toBe(true);
+    expect(canStand(town, next.x, next.y)).toBe(true);
+    let consecutive = 0;
+    let longestWait = 0;
+    let overlap = 0;
+    for (let tick = 0; tick < 90 * 60; tick++) {
+      life.advanceBy(1 / 60, player);
+      consecutive = life.journeys.blocksPlayer(player, next) ? consecutive + 1 : 0;
+      longestWait = Math.max(longestWait, consecutive);
+      for (const walker of life.journeys.walkers) if (walker.visible) {
+        overlap = Math.max(overlap, pedestrianOverlap(player, walker));
+      }
+    }
+    expect(longestWait).toBeGreaterThan(0);
+    // The existing yield delay plus time to move back through one pavement tile.
+    expect(longestWait).toBeLessThanOrEqual(2 * 60);
+    expect(overlap).toBeLessThan(1e-7);
   });
 
   it('waits inside the bookstore while the first step out is occupied', () => {
