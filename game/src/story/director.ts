@@ -12,6 +12,7 @@
 import type { InteractionDef, MapEvent, MapEventSink, PortalDef, SpawnPoint } from '../core/types';
 import { TILE } from '../core/coords';
 import { LANDMARKS } from '../world/landmarks';
+import { INTERIOR_ENTRIES } from '../world/interiors';
 import { dialogReply, systemLine, type DialogLine, type DialogReply, type DialogState } from '../events/dialog';
 import { shopCatalog } from '../data/shop-catalogs';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
@@ -810,7 +811,8 @@ export class StoryDirector implements MapEventSink {
     const failure = offer && offer.fulfillment !== 'delivered';
     const elapsed = failure && offer?.fulfillment !== 'misdescribed' ? '10日後' : '4日後';
     this.queue.push({ speaker: STORY_SELF_NAME, lines: ['注文を済ませた。届くのが楽しみだ。'] },
-      { speaker: '', lines: [], presentation: { kind: 'time', title: elapsed, detail: '入学式が近づいてきた' } });
+      { speaker: '', lines: [], presentation: { kind: 'time', title: elapsed, detail: '入学式が近づいてきた' },
+        after: () => { this.host?.warp(INTERIOR_ENTRIES.home); } });
     if (failure) {
       const missing = offer.fulfillment === 'missing';
       const wrong = offer.fulfillment === 'misdescribed';
