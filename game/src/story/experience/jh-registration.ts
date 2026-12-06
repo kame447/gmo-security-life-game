@@ -128,9 +128,10 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
     name: '受験番号の席', lines: ['受験番号の席だ。ここに座ると試験が始まる。'],
   };
 
+  // 教卓（教室の (8, 2) から 2 マス）の上に置く。教卓の前に立って上を向くと調べられる。
   const practice: InteractionDef = {
     id: 'jh-admissions-practice', eventKey: JH_TEACHER_PRACTICE_ACTOR, kind: 'object', solid: false,
-    x: 8, y: 3, name: '担任の対策プリント', lines: ['入試の対策プリントだ。先生に練習をお願いできる。'],
+    x: 8, y: 2, w: 2, name: '担任の対策プリント', lines: ['入試の対策プリントだ。先生に練習をお願いできる。'],
   };
 
   return {
