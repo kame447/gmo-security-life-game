@@ -270,3 +270,16 @@ describe('roles match the current school and living situation', () => {
     expect(new NpcDialogue().next(mother, home.def.id, { ...context, choices: { 'story.univ.living': 'alone' } })?.join()).toContain('顔を見せて');
   });
 });
+
+
+describe('Haru in later life', () => {
+  it.each(['university', 'vocational', 'employment', 'work', 'later'])('does not assume a particular family or home history (%s)', stage => {
+    const park = world.areas.get('town-main')!;
+    const actor = park.interactions.find(item => item.eventKey === 'park.friend')!;
+    const dialogue = new NpcDialogue();
+    const context = { stage, stepsDone: [], life: life() };
+    const lines = Array.from({ length: 9 }, () => dialogue.next(actor, park.def.id, context)?.join() ?? '');
+    expect(lines.join(' ')).not.toMatch(/孫|一人暮らし|部活の帰り/);
+    expect(new Set(lines).size).toBeGreaterThan(2);
+  });
+});

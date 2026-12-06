@@ -130,14 +130,6 @@ const DAY_CARDS: Readonly<Record<string, {
   },
 };
 
-/** 公園のハルの年代ごとの話（中学より後）。 */
-const HARU_PARK_LINES: Readonly<Record<string, readonly string[]>> = {
-  'high-school': ['部活の帰りにここで休むのが日課なんだ。', 'テスト前は、ここのベンチで単語帳を見てるよ。'],
-  university: ['久しぶり！ 今は隣町で一人暮らしの準備中なんだ。', 'たまにここに来ると、中学のころを思い出すよ。'],
-  work: ['仕事帰りにちょっと寄ったんだ。この公園、変わらないね。', '今度、昔のみんなで飲みに行こうよ。'],
-  later: ['朝の散歩が日課でね。ここを一周すると体の調子がいいんだ。', '孫を連れてきたときは、あの滑り台で一緒に遊んだよ。'],
-};
-
 const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', systemLine('階段は部屋の右上です。')];
 const INCIDENT_NOTICES = new Set<string>([CONTACT_SPAM_EVENT_ID, PICDAYS_RECOVERY_EVENT_ID, UNIV_SECURITY.sharedPcAftermath]);
 
@@ -581,7 +573,7 @@ export class StoryDirector implements MapEventSink {
         const begun = this.lifeEvents.begin(birthday, e);
         if (begun) { this.inProgress = birthday; this.preparationInProgress = true; return begun; }
       }
-      const optional = availableOptionalEvent(this.stage.id, e.areaId, e.eventKey, s.choices);
+      const optional = availableOptionalEvent(this.stage.id, e.areaId, e.eventKey, s.choices, highSchoolRoute(this.lifeEvents.state));
       if (this.experiences && optional?.event.id === 'story.optional.jh.lunch' &&
           s.phase === 'stage' && !s.stepsDone.includes('story.jh.entrance')) return;
       if (optional && !(entrance && optional.areaId === SCHOOL_ENTRANCES[entrance].classroom) &&
@@ -600,9 +592,7 @@ export class StoryDirector implements MapEventSink {
         after: () => { this.host?.warp(NEIGHBOR_IZAKAYA_START); } });
       return { speaker: '同期', lines: ['お疲れさま！ 今日は新人の歓迎会だよ。', 'みんな先に行ってるから、一緒に駅前の居酒屋に行こう。'] };
     }
-    // 公園のハルは年代に合った話をする（老後に子どもの遊びに誘わない）。
-    const haruLines = e.eventKey === 'park.friend' && s.phase !== 'errands' && s.stageIndex >= 1 ? HARU_PARK_LINES[this.stage.id] : undefined;
-    if (haruLines) return { speaker: 'ハル', lines: [...haruLines] };
+    // Ordinary park conversation is selected by NpcDialogue, including repeated interactions.
     if (s.phase !== 'errands') return;
     const errand = STORY_ERRANDS.find(item => item.eventKey === e.eventKey && !s.errandsDone.includes(item.id));
     if (!errand) return;

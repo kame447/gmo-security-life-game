@@ -160,6 +160,8 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
         return ['高校のこと、少しずつ考えていこうね。', '少し散歩していかない？'];
       }
       if (stage === 'high-school') return ['高校が始まっても、ここに来ると落ち着くよ。', '今度この公園で待ち合わせて、駅まで歩かない？'];
+      if (stage === 'work') return ['この公園に来ると、学生のころを思い出すよ。', '時間が合ったら、今度ゆっくり話そうよ。'];
+      if (stage === 'later') return ['ここをゆっくり歩くの、気持ちいいね。', 'あそこのベンチで少し休んでいかない？'];
       if (stage !== 'junior-high' && stage !== 'prologue') return ['ここで会うと、昔のことを思い出すよ。', 'よかったら池のほうまで一緒に歩かない？'];
       return ['池のほう、風が気持ちいいよ。ベンチも空いてた。', '今日は遊具の向こう側まで散歩しようかな。'];
     case 'neighborhood.grandma':

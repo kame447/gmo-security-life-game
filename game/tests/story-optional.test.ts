@@ -5,7 +5,7 @@ import { lifeChangeText } from '../src/life/progress';
 import { STORY_PLACES, STORY_STAGES } from '../src/story/config';
 import { StoryDirector } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
-import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
+import { OPTIONAL_STORY_EVENTS, availableOptionalEvent } from '../src/story/optional';
 import { newStoryState, parseStorySave, type StorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
 
@@ -142,5 +142,28 @@ describe('dedicated life-stage buildings', () => {
     t.goTo(place.areaIds[0]); t.story.tick(0, true);
     expect(t.said.length).toBeGreaterThan(0);
     expect(t.life.pending?.event.id === eventId || t.story.stepsDone.includes(eventId)).toBe(true);
+  });
+});
+
+
+describe('optional event route consistency', () => {
+  const universityEvents = OPTIONAL_STORY_EVENTS.filter(item => item.event.id.startsWith('story.optional.univ.'));
+  it.each(['university', 'vocational', 'employment'] as const)('offers university-specific events only on the corresponding route (%s)', route => {
+    for (const item of universityEvents) {
+      const result = availableOptionalEvent('university', item.areaId, item.eventKey, {}, route);
+      expect(result?.event.id, item.event.id).toBe(route === 'university' ? item.event.id : undefined);
+    }
+    expect(availableOptionalEvent('university', 'shop-bookstore-interior', 'optional.bookstore.friend', {}, route)?.event.id).toBe('story.optional.bookshare');
+  });
+  it.each(['vocational', 'employment'] as const)('does not begin an incompatible campus event via the director (%s)', route => {
+    const t = setup({ ...newStoryState(), phase: 'milestone', stageIndex: 2 });
+    t.life.state.apply([{ kind: 'flag', flag: 'hs.route.' + route }]);
+    expect(t.talk('university-interior', 'school.university.teacher')).toBeUndefined();
+    expect(t.life.pending).toBeNull();
+  });
+  it('uses the cafe friend, not the elderly reading customer, for a university trip', () => {
+    expect(availableOptionalEvent('university', 'shop-cafe-interior', 'customer.cafe.reader', {})).toBeUndefined();
+    expect(availableOptionalEvent('university', 'shop-cafe-interior', 'optional.cafe.friend', {})?.event.id).toBe('story.optional.univ.trip');
+    expect(availableOptionalEvent('work', 'shop-cafe-interior', 'customer.cafe.reader', {})?.event.speaker).toBe('読書中の客');
   });
 });
