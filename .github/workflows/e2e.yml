@@ -3,13 +3,7 @@ name: Browser E2E
 on:
   push:
     branches: [main]
-    paths:
-      - 'game/**'
-      - '.github/workflows/e2e.yml'
   pull_request:
-    paths:
-      - 'game/**'
-      - '.github/workflows/e2e.yml'
 
 # A new commit supersedes only the same PR, never another PR or a main push.
 concurrency:
@@ -20,21 +14,46 @@ permissions:
   contents: read
 
 jobs:
+  browser-plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.select.outputs.mode }}
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test selection and shard rules
+        run: node --test game/scripts/ci/*.test.mjs
+      - name: Plan browser scenarios
+        id: select
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: node game/scripts/ci/browser-test-plan.mjs
+
   browser-scenarios:
     name: browser-e2e (${{ matrix.shard }})
+    needs: browser-plan
+    if: needs.browser-plan.outputs.mode == 'full' || needs.browser-plan.outputs.mode == 'targeted'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5]
+      matrix: ${{ fromJSON(needs.browser-plan.outputs.matrix) }}
     defaults:
       run:
         working-directory: game
         shell: bash
     env:
-      SLG_E2E_SHARD: ${{ strategy.job-index }}
-      SLG_E2E_SHARD_COUNT: ${{ strategy.job-total }}
+      SLG_E2E_SHARD: ${{ matrix.shard }}
+      SLG_E2E_TASKS: ${{ matrix.tasks }}
       SLG_URL: http://127.0.0.1:5173
       # e2e-editor.mjs starts its own isolated server; do not reuse 5173.
       SLG_EDITOR_PORT: 5186
@@ -48,12 +67,19 @@ jobs:
           cache: npm
           cache-dependency-path: game/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # Scenarios launch the default headless shell. Keep the system dependencies.
+      - run: npx playwright install --with-deps --only-shell chromium
       - name: Run browser scenarios
         run: |
           set -euo pipefail
           output_dir="$RUNNER_TEMP/slg-e2e"
           mkdir -p "$output_dir"
+          if [[ -z "$SLG_E2E_TASKS" ]]; then
+            echo 'No browser scenarios selected' >&2
+            exit 1
+          fi
+          printf '%s\n' "$SLG_E2E_TASKS" > "$output_dir/selected.txt"
+          mapfile -t selected < "$output_dir/selected.txt"
           node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > "$output_dir/vite.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
@@ -76,13 +102,6 @@ jobs:
             exit 1
           fi
 
-          # Materialize the plan before reading it so a planner failure cannot be masked.
-          node scripts/ci/e2e-shards.mjs "$SLG_E2E_SHARD" "$SLG_E2E_SHARD_COUNT" > "$output_dir/selected.txt"
-          mapfile -t selected < "$output_dir/selected.txt"
-          if (( ${#selected[@]} == 0 )); then
-            echo 'No browser scenarios selected' >&2
-            exit 1
-          fi
           echo "Running ${#selected[@]} scenarios in shard $SLG_E2E_SHARD"
           printf 'scenario\tseconds\tresult\n' > "$output_dir/timings.tsv"
           failed=0
@@ -121,10 +140,28 @@ jobs:
 
   browser-e2e:
     if: always()
-    needs: browser-scenarios
+    needs: [browser-plan, browser-scenarios]
     runs-on: ubuntu-latest
     steps:
-      - name: Require every scenario shard to succeed
+      - name: Require successful shards or an explicit skip
         env:
+          PLAN_RESULT: ${{ needs.browser-plan.result }}
+          PLAN_MODE: ${{ needs.browser-plan.outputs.mode }}
           SCENARIOS_RESULT: ${{ needs.browser-scenarios.result }}
-        run: test "$SCENARIOS_RESULT" = success
+        run: |
+          if [[ "$PLAN_RESULT" != success ]]; then
+            echo "Browser E2E planning result: $PLAN_RESULT" >&2
+            exit 1
+          fi
+          case "$PLAN_MODE:$SCENARIOS_RESULT" in
+            skip:skipped)
+              echo 'Browser scenarios skipped by the selection plan.'
+              ;;
+            full:success|targeted:success)
+              echo "All scheduled browser shards succeeded ($PLAN_MODE)."
+              ;;
+            *)
+              echo "Browser E2E mode: $PLAN_MODE. Shard result: $SCENARIOS_RESULT." >&2
+              exit 1
+              ;;
+          esac
