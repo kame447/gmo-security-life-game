@@ -3,7 +3,8 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
 
-const url = gameplayUrl(process.env.SLG_URL || 'http://127.0.0.1:5173');
+const url = new URL(gameplayUrl(process.env.SLG_URL || 'http://127.0.0.1:5173'));
+url.searchParams.set('ambientSeed', 'classic');
 const shots = process.env.SLG_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const browser = await chromium.launch();
@@ -21,7 +22,7 @@ async function check(name, mobile) {
   await page.clock.pauseAt(new Date(start.getTime() + 1000));
 
   try {
-    await page.goto(url);
+    await page.goto(url.href);
     await page.waitForFunction(() => !!window.__slg?.game && !!window.__slg?.renderer);
     let elapsed = 0;
     const run = async ms => { await page.clock.runFor(ms); elapsed += ms; };

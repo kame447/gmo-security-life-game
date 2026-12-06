@@ -25,6 +25,23 @@ export const CAR_BODY: Grid = [
   '.oooooooooooooooooooooooooooooo.',
 ];
 
+// Taller rear and a separate cab: the same footprint as the low car.
+const VAN_BODY: Grid = [
+  '...ooooooooooooooo..............',
+  '..oLLLLLLLLLLLLLLLoo............',
+  '..oLLLLLLLLLLLLLLLLLoooo........',
+  '..ogwwgggggggogwggggggggo.......',
+  '..oggggggggggoggggggggggo.......',
+  '.oLccccccccccocccccccccccoLLLo..',
+  'oLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLo',
+  'occcccccccccccccocccccccccccccyo',
+  'orccccccccccccccocccccccccccccco',
+  'oCCCCCCCCCCCCCCCoCCCCCCCCCCCCCCo',
+  'oCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCo',
+  'oDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDo',
+  '.oooooooooooooooooooooooooooooo.',
+];
+
 /** タイヤ：幅 6 × 5 行。車体の下端に重ねる。 */
 export const CAR_WHEEL: Grid = [
   '.oooo.',
@@ -50,11 +67,11 @@ export function carPalette(style: number): Palette {
   return { ...FIXED, ...CAR_COLORS[((style % CAR_COLORS.length) + CAR_COLORS.length) % CAR_COLORS.length] };
 }
 
-export function drawCar(c: C2D, style: number): void {
+export function drawCar(c: C2D, style: number, body: 0 | 1 = 0): void {
   c.fillStyle = '#1d24301f';
   c.fillRect(3, 14, CAR_W - 6, 2);
   const colors = carPalette(style);
-  paint(c, CAR_BODY, colors, 0, 0);
+  paint(c, body === 1 ? VAN_BODY : CAR_BODY, colors, 0, 0);
   paint(c, CAR_WHEEL, colors, 4, 11);
   paint(c, CAR_WHEEL, colors, CAR_W - 10, 11);
 }

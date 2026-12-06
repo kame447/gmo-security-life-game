@@ -1,6 +1,7 @@
 import { TILE, feetAtTile, hash2, type Facing } from '../core/coords';
 import { inside, neighbors, type AreaRuntime, type Point } from './runtime';
 import { T } from './tiles';
+import type { AmbientChoice } from './ambient-variation';
 
 export type JourneyPlace = { id: string; kind: 'home' | 'building' | 'edge' | 'park'; tile: Point; threshold?: Point };
 export interface JourneyWalker extends Point {
@@ -13,7 +14,27 @@ export interface JourneyWalker extends Point {
   to: JourneyPlace;
 }
 type Trip = { from: JourneyPlace; to: JourneyPlace; points: Point[] };
-type State = { walker: JourneyWalker; trips: Trip[]; trip: number; segment: number; delay: number; elapsed: number; speed: number; blocked: number };
+type State = {
+  walker: JourneyWalker;
+  plans: Trip[][];
+  circuit: number;
+  trip: number;
+  segment: number;
+  delay: number;
+  elapsed: number;
+  speed: number;
+  blocked: number;
+};
+
+const DEPARTURE_JITTER = 2;
+const WALK_SPEED_MIN = 22;
+const WALK_SPEED_SPREAD = 6;
+const DWELL_JITTER = 4;
+const ROUTE_TIE_BREAKS = 4;
+const ITINERARY = 1;
+const DEPARTURE = 2;
+const WALK_PACE = 3;
+const DWELL = 4;
 
 const STEP = 1 / 60;
 // The porch and the first tile from which the player approaches it.
@@ -112,16 +133,18 @@ export class PedestrianNetwork {
     if (inside(this.area, x, y)) return this.doorApproaches.get(y * this.area.width + x);
   }
 
-  path(from: Point, to: Point): Point[] | null {
+  path(from: Point, to: Point, order = 0): Point[] | null {
     if (!this.open(from) || !this.open(to)) return null;
     const { width, height } = this.area;
-    const start = from.y * width + from.x, end = to.y * width + to.x, key = `${start}:${end}`;
+    const start = from.y * width + from.x, end = to.y * width + to.x, key = `${start}:${end}:${order}`;
     if (this.cache.has(key)) return this.cache.get(key)!;
     const prev = new Int32Array(width * height).fill(-1), queue = [start];
     prev[start] = start;
     for (let i = 0; i < queue.length && prev[end] < 0; i++) {
       const at = queue[i];
-      for (const p of neighbors({ x: at % width, y: Math.floor(at / width) })) {
+      const adjacent = neighbors({ x: at % width, y: Math.floor(at / width) });
+      for (let direction = 0; direction < adjacent.length; direction++) {
+        const p = adjacent[(direction + order) % adjacent.length];
         if (!this.open(p)) continue;
         const n = p.y * width + p.x;
         if (prev[n] !== -1) continue;
@@ -138,12 +161,14 @@ export class PedestrianNetwork {
       result.reverse();
     }
     this.cache.set(key, result);
+    // Searching the reverse of an already found route adds no new geography.
+    if (order) this.cache.set(`${end}:${start}:${order}`, result && [...result].reverse());
     return result;
   }
 
-  trip(from: JourneyPlace, to: JourneyPlace): Trip | null {
+  trip(from: JourneyPlace, to: JourneyPlace, order = 0): Trip | null {
     if (same(from.tile, to.tile)) return null;
-    const path = this.path(from.tile, to.tile);
+    const path = this.path(from.tile, to.tile, order);
     if (!path || path.length < 6) return null;
     const points = path.map(foot);
     if (from.threshold) points.unshift(from.threshold);
@@ -163,7 +188,7 @@ export class PedestrianNetwork {
   }
 }
 
-function makeTrips(network: PedestrianNetwork, from: JourneyPlace, targets: JourneyPlace[], seed: number): Trip[] {
+function makeTrips(network: PedestrianNetwork, from: JourneyPlace, targets: JourneyPlace[], seed: number, order = 0): Trip[] {
   // Prefer useful destinations (shopping, school, park) rather than immediately
   // walking back out of town. The hash varies the choice by actor.
   const rank = (a: JourneyPlace, b: JourneyPlace) => {
@@ -173,8 +198,8 @@ function makeTrips(network: PedestrianNetwork, from: JourneyPlace, targets: Jour
   const choose = (current: JourneyPlace, options: JourneyPlace[]) => {
     const ordered = [...options].sort((a,b) => rank(current,a) - rank(current,b));
     for (const to of ordered) {
-      const trip = network.trip(current, to);
-      if (trip && network.trip(to, from)) return trip;
+      const trip = network.trip(current, to, order);
+      if (trip && network.trip(to, from, order)) return trip;
     }
     return null;
   };
@@ -185,7 +210,7 @@ function makeTrips(network: PedestrianNetwork, from: JourneyPlace, targets: Jour
   const trips = [first];
   const second = choose(first.to, from.kind === 'edge' ? edges : destinations.filter(p => p.id !== first.to.id));
   if (second) trips.push(second);
-  const back = network.trip(trips[trips.length - 1].to, from);
+  const back = network.trip(trips[trips.length - 1].to, from, order);
   return back ? [...trips, back] : [];
 }
 
@@ -193,7 +218,7 @@ export class PedestrianJourneys {
   readonly walkers: JourneyWalker[] = [];
   readonly network: PedestrianNetwork;
   private readonly states: State[] = [];
-  constructor(area: AreaRuntime) {
+  constructor(area: AreaRuntime, private readonly choose?: AmbientChoice) {
     this.network = new PedestrianNetwork(area);
     if (area.def.kind !== 'outdoor') return;
     const { places } = this.network;
@@ -208,7 +233,12 @@ export class PedestrianJourneys {
     edges.sort((a, b) => near(a, anchor) - near(b, anchor));
     const candidates = [...homes.slice(0, 12), ...edges.slice(0, 12)];
     const sprites = ['teacher', 'classmate', 'friend', 'clerk', 'grandma', 'shopkeeper'];
-    const assignedStops = new Set<string>();
+    const assignedStops = new Map<string, JourneyWalker>();
+    const reserveStops = (trips: Trip[], walker: JourneyWalker) => {
+      for (const { to } of trips) {
+        if (to.kind === 'building' || to.kind === 'park') assignedStops.set(tileKey(to.tile), walker);
+      }
+    };
     let residents = 0, visitors = 0;
     for (const from of candidates) {
       if (from.kind === 'home' ? residents >= 3 : visitors >= 3) continue;
@@ -217,18 +247,35 @@ export class PedestrianJourneys {
       // destination when an itinerary already uses that physical stop.
       const available = destinations.filter(place => !assignedStops.has(tileKey(place.tile)));
       const targets = [...available, ...edges];
-      const trips = makeTrips(this.network, from, targets, seed);
+      const trips = makeTrips(this.network, from, targets,
+        choose ? Math.floor(choose(seed, 0, ITINERARY) * 0x1_0000_0000) : seed);
       if (!trips.length) continue;
-      for (const { to } of trips) {
-        if (to.kind === 'building' || to.kind === 'park') assignedStops.add(tileKey(to.tile));
-      }
       const first = trips[0];
       const walker: JourneyWalker = { id: `journey-${area.def.id}-${seed}`, sprite: sprites[this.states.length],
         ...first.points[0], facing: face(first.points[0], first.points[1]), frame: 0, visible: false, from, to: first.to };
+      reserveStops(trips, walker);
       this.walkers.push(walker);
-      this.states.push({ walker, trips, trip: 0, segment: 1, delay: this.states.length * 2.7 + 0.5,
-        elapsed: 0, speed: 22 + seed % 7, blocked: 0 });
+      this.states.push({ walker, plans: [trips], circuit: 0, trip: 0, segment: 1,
+        delay: this.states.length * 2.7 + 0.5 + (choose ? choose(seed, 0, DEPARTURE) * DEPARTURE_JITTER : 0),
+        elapsed: 0, speed: choose ? WALK_SPEED_MIN + choose(seed, 0, WALK_PACE) * WALK_SPEED_SPREAD : 22 + seed % 7, blocked: 0 });
       if (from.kind === 'home') residents++; else visitors++;
+    }
+    if (!choose) return;
+    // Allocate everyone's first trip before offering alternatives, so the
+    // first residents do not take all the useful destinations.
+    for (const [actor, state] of this.states.entries()) {
+      const { walker } = state;
+      const available = destinations.filter(place => {
+        const owner = assignedStops.get(tileKey(place.tile));
+        return owner === undefined || owner === walker;
+      });
+      const rankSeed = Math.floor(choose(actor, 1, ITINERARY) * 0x1_0000_0000);
+      const order = 1 + Math.floor(choose(actor, 1, ITINERARY + 8) * (ROUTE_TIE_BREAKS - 1));
+      const alternate = makeTrips(this.network, walker.from, [...available, ...edges], rankSeed, order);
+      if (alternate.length) {
+        reserveStops(alternate, walker);
+        state.plans.push(alternate);
+      }
     }
   }
 
@@ -245,29 +292,41 @@ export class PedestrianJourneys {
 
   step(player: Point, obstacle: (p: Point, from: Point) => boolean, otherPedestrians: readonly Point[] = []): void {
     const playerDoor = this.network.doorApproach(player);
-    for (const state of this.states) {
+    for (const [actor, state] of this.states.entries()) {
       const { walker: w } = state;
-      const trip = state.trips[state.trip];
+      const plan = state.plans[state.circuit % state.plans.length];
+      const trip = plan[state.trip];
+      const others = this.walkers.filter(a => a !== w && a.visible);
       const yieldingAtDoor = playerDoor !== undefined && playerDoor === trip.to.id;
+      const approaching = (p: Point, person: Point) => {
+        const overlap = pedestrianOverlap(p, person);
+        return overlap > 1e-8 && overlap >= pedestrianOverlap(w, person) - 1e-8;
+      };
       const blocked = (p: Point) => (yieldingAtDoor && this.network.doorApproach(w) !== playerDoor &&
-          this.network.doorApproach(p) === playerDoor) || obstacle(p, w) || [player, ...this.walkers.filter(a => a !== w && a.visible)]
-        .some(a => pedestrianOverlap(p, a) > 1e-8 && pedestrianOverlap(p, a) >= pedestrianOverlap(w, a) - 1e-8);
+          this.network.doorApproach(p) === playerDoor) || obstacle(p, w) ||
+        approaching(p, player) || others.some(person => approaching(p, person));
       if (state.delay > 0) { state.delay -= STEP; w.frame = 0; continue; }
       if (!w.visible) {
         // Never materialize on top of the protagonist or another pedestrian.
         if (playerDoor === trip.from.id || obstacle(w, w) || pedestrianOverlap(w, player) > 0 ||
-            this.walkers.some(a => a !== w && a.visible && pedestrianOverlap(w, a) > 0)) continue;
+            others.some(a => pedestrianOverlap(w, a) > 0)) continue;
         w.visible = true;
       }
       const target = trip.points[state.segment];
       if (!target) {
-        const next = (state.trip + 1) % state.trips.length;
-        state.trip = next; state.segment = 1; state.blocked = 0;
-        w.from = state.trips[next].from; w.to = state.trips[next].to;
+        const dwell = trip.to.kind === 'edge' ? 5 + state.speed % 7 : trip.to.kind === 'park' ? 3 : 7 + state.speed % 5;
+        state.trip = (state.trip + 1) % plan.length;
+        if (state.trip === 0) {
+          state.circuit++;
+          if (this.choose) state.speed = WALK_SPEED_MIN + this.choose(actor, state.circuit, WALK_PACE) * WALK_SPEED_SPREAD;
+        }
+        const next = state.plans[state.circuit % state.plans.length][state.trip];
+        state.segment = 1; state.blocked = 0;
+        w.from = next.from; w.to = next.to;
         // Park visitors pause in view; buildings and map edges are the only
         // hidden destinations. The next trip starts at the same threshold.
         w.visible = trip.to.kind === 'park';
-        state.delay = trip.to.kind === 'edge' ? 5 + state.speed % 7 : trip.to.kind === 'park' ? 3 : 7 + state.speed % 5;
+        state.delay = dwell + (this.choose ? this.choose(actor, state.circuit, DWELL + state.trip) * DWELL_JITTER : 0);
         w.frame = 0;
         continue;
       }
@@ -287,7 +346,7 @@ export class PedestrianJourneys {
       // destination and resume the route after the other person has passed.
       const previous = trip.points[state.segment - 1];
       const horizontal = Math.abs(target.x - previous.x) >= Math.abs(target.y - previous.y);
-      const nearby = [player, ...otherPedestrians, ...this.walkers.filter(a => a !== w && a.visible)]
+      const nearby = [player, ...otherPedestrians, ...others]
         .filter(a => Math.hypot(a.x-w.x,a.y-w.y) < 24)
         .sort((a,b) => Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y));
       const nearest = nearby[0];
