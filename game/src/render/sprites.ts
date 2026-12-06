@@ -306,6 +306,16 @@ function furnishing(c: C2D, kind: string, w: number, h: number): boolean {
 function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
   if (furnishing(c, o.kind, w, h)) return;
   switch (o.kind) {
+    case 'school-toilet':
+      box(c, 3, 1, 10, 6, '#e9f2ef', '#7e9693');
+      box(c, 4, 6, 8, 9, '#e9f2ef', '#7e9693');
+      box(c, 6, 8, 4, 5, '#a6c5cb', '#d1e1db');
+      R(c, '#718481', 5, 3, 2, 1);
+      return;
+    case 'school-court-line':
+      if (w > h) R(c, '#f5eccd', 0, h / 2, w, 1);
+      else R(c, '#f5eccd', w / 2, 0, 1, h);
+      return;
     case 'counter-side-panel':
       box(c, 1, 2, w - 2, h - 2, '#a18d71', '#605744');
       R(c, '#d8c5a7', 2, 3, w - 4, 3);
