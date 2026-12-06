@@ -15,12 +15,12 @@ export const JH_CLUB_VISIT: StoryEventDef = {
     { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。アオイと次の練習で会う約束をした。'],
       score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。', effects: [
         { kind: 'ability', ability: 'fitness', gain: 'small', reason: '運動部に入って放課後に練習した' },
-        { kind: 'relationship', personId: CLASSMATE, gain: 'small', reason: '運動部でアオイと練習した' },
+        { kind: 'relationship', personId: CLASSMATE, gain: 'small', reason: 'アオイと次の練習で会う約束をした' },
       ] },
-    { id: 'culture', label: '文化部', result: ['文化部に入部届を出した。アオイとまた作品を作ったり、演奏したりしよう。'],
+    { id: 'culture', label: '文化部', result: ['文化部に入部届を出した。アオイと次に作る作品や演奏する曲を話し合った。'],
       score: { ties: 2 }, memory: '中学では文化部で、好きなことを仲間と深めた。', effects: [
         { kind: 'ability', ability: 'creativity', gain: 'small', reason: '文化部に入って作品や演奏に取り組んだ' },
-        { kind: 'relationship', personId: CLASSMATE, gain: 'small', reason: '文化部でアオイと活動した' },
+        { kind: 'relationship', personId: CLASSMATE, gain: 'small', reason: '文化部で次にしたい活動をアオイと話し合った' },
       ] },
     { id: 'none', label: '帰宅部', result: ['放課後は部活に入らず、自分の時間を過ごすことにした。'], score: { growth: 1 }, memory: '中学では放課後に町を歩き回った。' },
   ],

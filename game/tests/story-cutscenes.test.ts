@@ -12,7 +12,7 @@ import { newStoryState, type StorySave } from '../src/story/state';
 
 describe('story cutscenes', () => {
   it('uses the same deterministic three-shot timeline for story scenes and club trials', () => {
-    const ids: StoryCutsceneId[] = ['entrance-ceremony', 'class-lesson', 'university-lecture', 'vocational-lesson',
+    const ids: StoryCutsceneId[] = ['entrance-ceremony', 'class-lesson', 'high-school-lesson', 'university-lecture', 'vocational-lesson',
       'first-workday', 'soccer', 'basketball', 'drawing', 'music'];
     for (const id of ids) {
       const scene = storyCutscene(id, DEFAULT_APPEARANCE);
@@ -62,6 +62,18 @@ describe('story cutscenes', () => {
     story.onLifeOutcome(events.choose('ask')!);
     expect(story.save().stepsDone).toContain(WORK_FIRST_DAY_ID);
     expect(story.save().choices[WORK_FIRST_DAY_ID]).toBe('ask');
+    const resumed = attach(story.save(), 'office-interior', true);
+    resumed.story.tick(0, true);
+    expect(resumed.presentations).toEqual([]);
+  });
+
+  it('plays the high-school lesson from the optional study interaction', () => {
+    const areaId = 'high-school-interior';
+    const { events, story, presentations } = attach({ ...newStoryState(), phase: 'stage', stageIndex: 1 }, areaId, true);
+    const talk = { type: 'interact', eventKey: 'school.high.teacher', areaId, interactionId: 'high-school-teacher' } as const;
+    expect(story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
+    expect(events.pending?.event.id).toBe('story.optional.hs.study');
+    expect(presentations).toEqual([{ kind: 'cutscene', scene: 'high-school-lesson' }]);
   });
 });
 

@@ -30,12 +30,13 @@ import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START } from '..
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
 import { JH_ADMISSIONS, JH_COURSES, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
 import { JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
+import { JH_CLUB_ID } from './experience/jh-club';
 import { highSchoolRoute } from './experience/hs-career';
-import { univLivingUsesNeighborHome } from './experience/univ-daily';
+import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
 import { beginExperienceScene, experienceWindowOpen, findExperienceScene, type RegisteredExperienceScene } from './experience/registry';
 import type { ExperienceSignal } from './experience/scene';
-import { finishWorkUsbHandoff, workUsbHeld, WORK_USB_ID } from './experience/work-followups';
+import { finishWorkUsbHandoff, workUsbHeld, WORK_FIRST_DAY_ID, WORK_USB_ID } from './experience/work-followups';
 import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-partner';
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
 import type { StoryCutsceneId } from '../scenes/library';
@@ -369,7 +370,11 @@ export class StoryDirector implements MapEventSink {
       const optional = availableOptionalEvent(this.stage.id, e.areaId, e.eventKey, s.choices);
       if (optional && (!this.experiences || !STORY_EXPERIENCES.scenes.some(entry => entry.scene.event.id === optional.event.id))) {
         const begun = this.lifeEvents.begin(optional.event.id, { areaId: e.areaId, interactionId: e.interactionId });
-        if (begun) { this.inProgress = optional.event.id; return begun; }
+        if (begun) {
+          this.inProgress = optional.event.id;
+          this.presentEventCutscene(this.inProgress);
+          return begun;
+        }
       }
     }
     if (s.phase !== 'errands') return;
@@ -599,9 +604,10 @@ export class StoryDirector implements MapEventSink {
 
   private presentEventCutscene(eventId: string): void {
     let scene: StoryCutsceneId;
-    if (eventId === 'story.jh.club') scene = 'class-lesson';
-    else if (eventId === 'story.work.first-day') scene = 'first-workday';
-    else if (eventId === 'story.univ.entrance') {
+    if (eventId === JH_CLUB_ID) scene = 'class-lesson';
+    else if (eventId === 'story.optional.hs.study') scene = 'high-school-lesson';
+    else if (eventId === WORK_FIRST_DAY_ID) scene = 'first-workday';
+    else if (eventId === UNIV_DAILY.entrance) {
       const route = this.experiences ? highSchoolRoute(this.lifeEvents.state) : 'university';
       scene = route === 'employment' ? 'first-workday' : route === 'vocational' ? 'vocational-lesson' : 'university-lecture';
     } else return;

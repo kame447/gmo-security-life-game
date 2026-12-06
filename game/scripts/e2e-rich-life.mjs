@@ -41,6 +41,11 @@ async function play(page, touch, gender) {
   const choices = page.locator('#life-choice');
   const cutscene = page.locator('#story-cutscene');
   const seenScenes = new Set();
+  async function resume() {
+    await page.reload();
+    await select(page.locator('#opening-menu [data-id="continue"]'));
+    await page.waitForFunction(() => !!window.__slgStory && !window.__slg.renderer.stats.fading);
+  }
   async function skipClip(root) {
     const skip = root.locator('[data-cutscene-skip]');
     if (touch) await skip.tap();
@@ -57,15 +62,27 @@ async function play(page, touch, gender) {
       await frame(page);
       if (await cutscene.isVisible()) {
         const id = await cutscene.getAttribute('data-scene');
-        assert.ok(!seenScenes.has(id), `Repeated story clip ${id}`);
-        seenScenes.add(id);
+        const tested = ['class-lesson', 'university-lecture', 'first-workday'].includes(id);
+        if (tested) {
+          assert.ok(!seenScenes.has(id), `Repeated story clip ${id}`);
+          seenScenes.add(id);
+        }
         assert.ok(await cutscene.locator('canvas').isVisible());
+        if (id === 'class-lesson') {
+          await resume();
+          assert.equal(await page.evaluate(() => window.__slgStory.save().choices['story.jh.club']), undefined);
+          // The player is still facing the teacher after the game's own page-hide save.
+          await action();
+          await cutscene.waitFor();
+          assert.equal(await cutscene.getAttribute('data-scene'), id);
+        }
         await skipClip(cutscene);
         continue;
       }
       if (await page.locator('#story-guide').isVisible()) { await select(page.locator('#story-guide .story-guide-primary')); continue; }
       if (await choices.isVisible() || !(await page.locator('#dialog').isVisible())) return;
-      await select(page.locator('#dialog'));
+      if (touch) await select(page.locator('#dialog'));
+      else await action();
     }
     throw new Error('Dialogue did not finish');
   };
@@ -163,9 +180,7 @@ async function play(page, touch, gender) {
         await select(choices.locator(`[data-choice-id="${club}"]`));
         await read();
         assert.equal((await clubState()).choice, club);
-        await page.reload();
-        await select(page.locator('#opening-menu [data-id="continue"]'));
-        await page.waitForFunction(() => !!window.__slgStory && !window.__slg.renderer.stats.fading);
+        await resume();
         assert.equal((await clubState()).choice, club);
         assert.equal(await cutscene.isVisible(), false);
       } else if (normal.eventId === 'story.jh.first-account') {

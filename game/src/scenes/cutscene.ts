@@ -82,6 +82,11 @@ export function playCutscene(container: HTMLElement, scene: Cutscene, onEnd: () 
   skip.addEventListener('click', finish);
   // The rest of the game must not also consume the key that skips a clip.
   view.addEventListener('keydown', event => {
+    if (event.code === 'Tab') {
+      event.preventDefault();
+      skip.focus({ preventScroll: true });
+      return;
+    }
     if (!SKIP_KEYS.has(event.code)) return;
     event.preventDefault();
     event.stopPropagation();
