@@ -13,7 +13,7 @@ const temp=await realpath(await mkdtemp(path.join(os.tmpdir(),'slg-outdoor-edito
 const output=process.env.SLG_SHOTS||path.join(temp,'shots');assert.ok(path.isAbsolute(output));await mkdir(output,{recursive:true});
 const port=Number(process.env.SLG_OUTDOOR_EDITOR_PORT||5382);assert.ok(Number.isSafeInteger(port)&&port>1023&&port<65536);
 const origin=`http://127.0.0.1:${port}`,directory='data/world/areas',town='town-main',home='home-family-interior';
-const treeId='town-tree-15-34',shopId='town-shop-51-47',houseId='town-house-32-27',plantId='home-family-interior-plant-14-9';
+const treeId='town-tree-15-34',shopId='town-shop-51-47',houseId='town-house-32-27',plantId='home-family-interior-plant-14-10';
 const original=new Map();for(const name of await readdir(path.join(source,directory)))if(name.endsWith('.json'))original.set(name,await readFile(path.join(source,directory,name),'utf8'));
 await cp(source,root,{recursive:true,filter:file=>!['node_modules','dist'].some(name=>{const p=path.relative(source,file);return p===name||p.startsWith(`${name}/`);})});
 await symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');

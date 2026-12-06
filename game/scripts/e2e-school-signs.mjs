@@ -76,11 +76,11 @@ async function goThrough(page, touch, portalId) {
   await walk(page, touch, portal.from, portal.to.areaId);
 }
 
-async function approach(page, touch, key) {
+async function approach(page, touch, key, offset = { x: 0, y: 1, facing: 'up' }) {
   const sign = await page.evaluate(key => window.__slg.game.area.interactions.find(item => item.eventKey === key), key);
   assert.ok(sign, key);
-  await walk(page, touch, { x: sign.x, y: sign.y + 1 });
-  await hold(page, touch, 'up', () => page.clock.runFor(32));
+  await walk(page, touch, { x: sign.x + offset.x, y: sign.y + offset.y });
+  await hold(page, touch, offset.facing, () => page.clock.runFor(32));
   assert.equal(await page.evaluate(() => window.__slg.game.facingInteraction()?.eventKey), key);
 }
 
@@ -141,7 +141,7 @@ try {
           const downstairs = await page.evaluate(() => window.__slg.game.area.def.portals
             .find(portal => portal.to.areaId === 'home-family-interior').id);
           await goThrough(page, touch, downstairs);
-          await approach(page, touch, 'home.mother');
+          await approach(page, touch, 'home.mother', { x: 1, y: 0, facing: 'left' });
           await interact(page, touch);
           await readAll(page, touch);
           await goThrough(page, touch, 'home-exit');

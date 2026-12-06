@@ -267,6 +267,18 @@ function furnishing(c: C2D, kind: string, w: number, h: number): boolean {
       for (let x = 44; x < 76; x += 8) { R(c, '#aebfa6', x, 4, 5, 1); R(c, '#aebfa6', x + 2, 3, 1, 7); }
       R(c, '#d7b983', 0, h - 3, w, 3); R(c, '#f3edce', w - 19, h - 4, 5, 2); R(c, '#9f7162', w - 10, h - 5, 6, 3); return true;
     case 'stairs':
+      if (h > TILE) {
+        // 縦長の階段：上の壁へ向かって上る。手前ほど明るい踏み面と、影になる蹴込み、両側の側板と手すり。
+        const steps = Math.floor(h / 5);
+        for (let i = 0; i < steps; i++) {
+          const y = i * 5, light = ['#8a6446', '#9a7050', '#aa7d59', '#b98a62', '#c79a6e', '#d4a97a'][Math.min(5, Math.floor(i * 6 / steps))];
+          R(c, light, 2, y, w - 4, 3); R(c, '#e6c296', 2, y, w - 4, 1); R(c, '#5c4130', 2, y + 3, w - 4, 2);
+        }
+        R(c, '#4a3426', 0, 0, 2, h); R(c, '#4a3426', w - 2, 0, 2, h);
+        R(c, '#6e4d36', w - 3, 0, 1, h); R(c, '#e6c296', 1, 0, 1, h);
+        for (let y = 4; y < h - 2; y += 10) R(c, '#3a2a20', w - 2, y, 2, 3);
+        return true;
+      }
       // Steps rising toward the top wall: darker treads further up.
       for (let i = 0; i < 4; i++) { R(c, ['#7d5a3f', '#946c4b', '#ab815b', '#c0976c'][i], 0, i * 4, w, 4); R(c, '#5c4130', 0, i * 4 + 3, w, 1); }
       R(c, '#5c4130', 0, 0, 1, h); R(c, '#5c4130', w - 1, 0, 1, h); return true;
