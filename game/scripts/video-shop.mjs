@@ -79,12 +79,13 @@ async function record(name, width, height) {
       assert.equal(await page.evaluate(() => window.__slg.game.dialog), null);
     });
     await step('select notebook', async () => {
-      if (mobile) await page.locator('.shop-product').nth(1).tap(); else await page.keyboard.press('ArrowDown');
+      if (mobile) await page.locator('.shop-product').nth(1).tap();
+      else { await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); }
       assert.equal(await page.locator('.shop-product.is-selected .shop-product-name').innerText(), 'ノート');
       assert.deepEqual(await assets(page), initial);
     });
     await step('review item and quantity', async () => {
-      if (mobile) await page.locator('.shop-product').nth(1).tap(); else await page.keyboard.press('KeyZ');
+      if (!mobile) await page.keyboard.press('KeyZ');
       assert.equal(await phase(page), 'confirm');
     });
     await step('two items: insufficient funds', async () => {
