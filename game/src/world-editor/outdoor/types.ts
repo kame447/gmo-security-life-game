@@ -3,6 +3,7 @@ import type { EditorDocument, EditorObject, EditorValidationContext } from '../.
 /** Existing world model owns the one session/history shared by town and rooms. */
 export interface OutdoorHost {
   readonly initial: EditorDocument;
+  /** An independent mutable snapshot on each read, as returned by EditorSession.document. */
   readonly document: EditorDocument;
   readonly context: EditorValidationContext;
   commit(candidate: EditorDocument): void;

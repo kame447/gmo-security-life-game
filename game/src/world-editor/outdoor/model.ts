@@ -1,4 +1,4 @@
-import { cloneDocument, withDerivedView } from '../../editor/changes';
+import { withDerivedView } from '../../editor/changes';
 import { validateDocument } from '../../editor/schema';
 import type { EditorDocument, EditorObject } from '../../editor/types';
 import { outdoorById, outdoorReadOnlyReason } from '../../render/outdoor/catalog';
@@ -24,7 +24,7 @@ export class OutdoorModel implements OutdoorModelApi {
   rotationReason(_id: string) { return '屋外の物には回転用の絵がないため回せません'; }
   rotate(id: string): never { throw new Error(this.rotationReason(id)); }
   candidate(object: EditorObject, adding = false): EditorDocument {
-    const next = cloneDocument(this.host.document), old = this.object(object.id, next);
+    const next = this.host.document, old = this.object(object.id, next);
     if (object.areaId !== this.areaId) throw new Error('同じまちの中で移動してください');
     if (adding) {
       if (next.objects.some(o => o.id === object.id)) throw new Error('識別子が重複しています');
@@ -57,7 +57,8 @@ export class OutdoorModel implements OutdoorModelApi {
     } catch (error) { return [(error as Error).message]; }
   }
   private id(kind: string) {
-    for (const list of [this.host.document.areas, this.host.document.facilities, this.host.document.objects, this.host.document.interactions, this.host.document.portals])
+    const document = this.host.document;
+    for (const list of [document.areas, document.facilities, document.objects, document.interactions, document.portals])
       for (const item of list) this.used.add(item.id);
     let n = 1; while (this.used.has(`${this.areaId}-${kind}-${n}`)) n++;
     const id = `${this.areaId}-${kind}-${n}`; this.used.add(id); return id;
@@ -77,6 +78,6 @@ export class OutdoorModel implements OutdoorModelApi {
   }
   remove(id: string) {
     const reason = this.protectedReason(id); if (reason) throw new Error(reason);
-    const next = structuredClone(this.host.document); next.objects = next.objects.filter(o => o.id !== id); this.host.commit(next);
+    const next = this.host.document; next.objects = next.objects.filter(o => o.id !== id); this.host.commit(next);
   }
 }

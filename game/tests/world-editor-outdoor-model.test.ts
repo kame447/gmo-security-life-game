@@ -91,6 +91,20 @@ describe('屋外の操作モデルと共有履歴', () => {
     expect(outdoor.issues(replacement)).toEqual([]);
     host.commit(replacement);
   });
+  it('未確定の配置候補を変更しても元の文書や別の候補に漏れない', () => {
+    const { host, outdoor } = fixture(), before = host.document;
+    const tree = outdoor.create('tree-green');
+    const first = outdoor.candidate({ ...tree, x: 15, y: 34 }, true);
+    const second = outdoor.candidate({ ...tree, x: 17, y: 34 }, true);
+    first.objects.find(o => o.id === tree.id)!.x = 1;
+    first.areas[0].ground[0] = T.WATER;
+    first.interactions[0].lines.push('preview only');
+    expect(second.objects.find(o => o.id === tree.id)!.x).toBe(17);
+    expect(second.areas[0].ground).toEqual(before.areas[0].ground);
+    expect(second.interactions).toEqual(before.interactions);
+    expect(host.document).toEqual(before);
+    expect(host.session.canUndo).toBe(false);
+  });
   it('水・別の物・出入口との重なりを既存検証で拒否する', () => {
     const { host, outdoor } = fixture(), before = host.document, area = before.areas.find(a => a.id === 'town-main')!;
     const tree = outdoor.create('tree-green'), water = area.ground.indexOf(T.WATER);
