@@ -24,6 +24,7 @@ import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/st
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 import { LANDMARKS } from '../src/world/landmarks';
+import { INTERIOR_ENTRIES } from '../src/world/interiors';
 import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN } from '../src/phone/software-update';
 import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, PUZZLE_PERMISSIONS_EVENT_ID } from '../src/phone/puzzle-permissions';
 import { PICDAYS_RECOVERY_EVENT_ID } from '../src/data/picdays-recovery';
@@ -398,6 +399,28 @@ describe('story flow', () => {
     expect(t.story.phase).toBe('stage');
     expect(t.story.stage.id).toBe(STORY_STAGES[0].id);
     expect(t.story.canRide).toBe(true);
+  });
+
+  it.each([
+    ['site-a', '玄関に自転車が届いた'],
+    ['site-j', '傷があるし'],
+    [STORY_BIKE.fakeChoiceId, 'まだ自転車が届かない'],
+    ['site-i', '予定を過ぎても届かない'],
+  ])('returns home after the delivery time skip for %s, preserving the outcome', (choice, result) => {
+    const t = setup({ ...newStoryState(), phase: 'return-home', bikeChoice: choice });
+    t.goTo('town-main');
+    t.tick(0);
+    expect(t.game.player.areaId).toBe('town-main');
+    t.closeDialogs();
+    t.tick(0); // time card
+    expect(t.game.player.areaId).toBe('town-main');
+    t.tick(0); // after the time card closes, before the result dialogue
+    const entry = INTERIOR_ENTRIES.home;
+    expect(t.game.player).toMatchObject({ areaId: entry.areaId, ...feetAtTile(entry.x, entry.y), facing: entry.facing });
+    expect(t.game.dialog?.lines.join()).toContain(result);
+    t.settle();
+    expect(t.story.canRide).toBe(true);
+    expect(t.story.phase).toBe('stage');
   });
 
   it('still gets the bicycle after the fake site, with the warning signs explained and no money left over', () => {
