@@ -148,8 +148,18 @@ describe('school campus maps', () => {
 
   it.each(['school', 'high-school'])('routes the %s entrance hall to the classrooms on either side of the shoe lockers', prefix => {
     const area = buildWorld().areas.get(`${prefix}-corridor-1f`)!;
-    expect(area.def.interactions.find(item => item.id === `${prefix}-class-list`)).toMatchObject({ x: 10, y: 4, w: 4 });
+    const classList = area.def.interactions.find(item => item.id === `${prefix}-class-list`)!;
+    expect(classList).toMatchObject({ x: 11, y: 4, w: 4 });
     const lobby = { x: 12, y: 6 };
+    for (let x = classList.x; x < classList.x + (classList.w ?? 1); x++) {
+      const cell = classList.y * area.width + x;
+      expect(isSolidGround(area.ground[cell])).toBe(true);
+      expect(area.interactionAt.get(cell)?.id).toBe(classList.id);
+      const front = { x, y: classList.y + 1 };
+      const feet = feetAtTile(front.x, front.y);
+      expect(canStand(area, feet.x, feet.y)).toBe(true);
+      expect(findPath(area, lobby, front)).not.toBeNull();
+    }
     for (const [section, crossesHall] of [[1, (x: number) => x < 9], [3, (x: number) => x > 15]] as const) {
       const portal = area.def.portals.find(item => item.id === `${area.def.id}-class-${section}`)!;
       const path = findPath(area, lobby, portal.from)!;
