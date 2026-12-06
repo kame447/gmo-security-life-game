@@ -283,6 +283,17 @@ describe('high school photo and history compatibility', () => {
     }
   });
 
+  it('keeps the trip-photo condition and puts the festival follow-up after the study scene', () => {
+    for (const stages of [STORY_STAGES, STORY_EXPERIENCES.layout.stages]) {
+      const steps = stages.find(stage => stage.id === 'high-school')!.steps;
+      const photo = steps.find(step => step.eventId === 'story.hs.photo')!;
+      expect(meetsCondition(photo.when!, { [HS_TRIP_PHOTO_ID]: 'ask' })).toBe(true);
+      expect(meetsCondition(photo.when!, { [HS_TRIP_PHOTO_ID]: 'leave' })).toBe(false);
+      expect(steps.findIndex(step => step.eventId === 'story.hs.photo-followup'))
+        .toBeGreaterThan(steps.findIndex(step => step.eventId === 'story.hs.study'));
+    }
+  });
+
   it.each(['ask', 'leave'] as const)('keeps %s in the old saved friend thread, without a sample reply', choice => {
     const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true, epochClock: () => 2_000 });
     const savedBefore = phone.chatMessages('friend');
@@ -345,9 +356,10 @@ describe('high school photo and history compatibility', () => {
 describe('high school event balance', () => {
   it.each([
     { risky: false, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 4 } },
-    { risky: true, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 7 } },
+    // A player who left the trip photo up does not also get the festival photo (and its follow-up) in the same stage.
+    { risky: true, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 5 } },
     { risky: false, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 3 } },
-    { risky: true, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 6 } },
+    { risky: true, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 4 } },
   ])('records a representative route (risky=$risky, old registration=$registered)', ({ risky, registered, optional, expected }) => {
     const base = [...STORY_EVALUATION_EVENTS, ...OPTIONAL_STORY_EVENTS.map(item => item.event)];
     const events = experienceEventDefinitions(base, [HS_REGISTRATION]);

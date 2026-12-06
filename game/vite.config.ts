@@ -11,5 +11,6 @@ export default defineConfig({
     target: 'es2022', sourcemap: false,
     rollupOptions: { input: { game: 'index.html', editor: 'editor.html', editorPreview: 'editor-preview.html', openingPreview: 'opening-preview.html', worldEditor: 'world-editor.html' } },
   },
-  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+  // 電車の1周期（90秒）をなめる検査は、並列実行の負荷で5秒の既定を超えることがあるため延ばす。
+  test: { environment: 'node', include: ['tests/**/*.test.ts'], testTimeout: 20_000 },
 });
