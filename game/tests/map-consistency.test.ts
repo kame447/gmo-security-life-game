@@ -72,7 +72,7 @@ describe('map consistency audit and placement invariants', () => {
     // Specific fixed corridors remain open and walkable
     for (const [x, y] of [
       [26, 42], [45, 36], [82, 14], [82, 22], [82, 30], [82, 38],
-      [82, 46], [82, 54], [82, 62], [85, 58], [85, 59], [123, 39],
+      [82, 46], [82, 54], [82, 62], [85, 70], [85, 71], [123, 39],
     ] as const) {
       expect(isSolidTile(town, x, y), `(${x},${y}) walkable`).toBe(false);
     }
@@ -96,20 +96,23 @@ describe('map consistency audit and placement invariants', () => {
       expect(overlapsGym, `${tree.id} overlaps gym`).toBe(false);
     }
 
-    // Paved entrances for school, cafe, southeast house and apartment
-    expect(town.ground[20 * town.width + 103]).toBe(T.PARKPATH);
-    expect(town.ground[20 * town.width + 104]).toBe(T.PARKPATH);
-    expect(town.ground[65 * town.width + 63]).toBe(T.PARKPATH);
-    expect(town.ground[63 * town.width + 72]).toBe(T.PARKPATH);
-    expect(town.ground[71 * town.width + 73]).toBe(T.PARKPATH);
+    // The school has a paved forecourt; moved homes and the cafe retain connected approaches.
+    expect(town.ground[20 * town.width + 103]).toBe(T.PLAZA);
+    expect(town.ground[20 * town.width + 104]).toBe(T.PLAZA);
+    for (const id of ['town-shop-65-47', 'town-shop-60-59', 'town-house-70-59', 'town-apartment-70-66']) {
+      const building = town.objects.find(o => o.id === id)!;
+      const front = { x: building.x + Math.floor(building.w / 2), y: building.y + building.h };
+      expect([T.SIDEWALK, T.PLAZA, T.PARKPATH], `${id} paved front`).toContain(town.ground[front.y * town.width + front.x]);
+      expect(findPath(town, LANDMARKS.homeFront, front), `${id} connected approach`).not.toBeNull();
+    }
   });
 
   it('preserves konbini, shopping street, station and rail navigation invariants', () => {
     const world = buildWorld();
     const town = world.areas.get('town-main')!;
     const konbini = town.objects.find(o => o.facilityId === 'shop-konbini');
-    expect(konbini).toMatchObject({ id: 'town-shop-51-47', x: 60, y: 67, w: 6, h: 6 });
-    expect(town.def.portals.find(p => p.id === 'konbini-enter')?.from).toEqual({ x: 63, y: 72 });
+    expect(konbini).toMatchObject({ id: 'town-shop-51-47', x: 42, y: 67, w: 9, h: 6 });
+    expect(town.def.portals.find(p => p.id === 'konbini-enter')?.from).toEqual({ x: 46, y: 72 });
     expect(findPath(town, LANDMARKS.homeFront, LANDMARKS.konbiniDoorFront)).not.toBeNull();
     expect(town.interactions.find(i => i.id === 'shopping-vending')).toMatchObject({ x: 50, y: 53 });
     expect(TRAIN_NETWORK.railLinks().length).toBeGreaterThan(0);

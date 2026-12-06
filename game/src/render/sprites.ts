@@ -18,6 +18,9 @@ import { furnitureSprite } from './furniture/sprites';
 import { legacyFurnitureSprite } from './furniture/legacy-art';
 import { drawShopExterior, storeFurnishingSprite } from './stores';
 import { effectiveObjectFacing } from './stores/rotation';
+import { buildingDesign } from './buildings/designs';
+import { drawDesignedBuilding } from './buildings/exteriors';
+import { drawBikeRack, drawPlanter } from './buildings/props';
 
 export interface Sprite { canvas: HTMLCanvasElement; ox: number; oy: number }
 const objects = new Map<string, Sprite>();
@@ -89,6 +92,7 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
   };
   const style = o.style ?? '0', index = Number(style) || 0;
   const topColor = buildingRepresentativeColor(o)!;
+  if (drawDesignedBuilding(c, o, w, h, { topColor, label, glass, door: drawDoor }, entry)) return;
   const wall = ['#ead9b8', '#e5d6c6', '#dadbc6', '#e3c8ac', '#dad9d4'][index % 5];
   box(c, 3, 5, w - 6, h - 5, wall);
   R(c, '#b5aa95', 4, h - 5, w - 8, 4); R(c, '#bcb19c', w - 8, 9, 4, h - 14);
@@ -347,6 +351,8 @@ function furnishing(c: C2D, kind: string, w: number, h: number): boolean {
 }
 
 function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
+  if (o.kind === 'bike-rack') { drawBikeRack(c, w, h); return; }
+  if (o.kind === 'planter') { drawPlanter(c, w, h); return; }
   if (furnishing(c, o.kind, w, h)) return;
   switch (o.kind) {
     case 'school-toilet':
@@ -505,12 +511,12 @@ export function objectSprite(o: ObjectDef, entry?: FacadeDoor): Sprite {
   if (furniture) return furniture;
   const candidate = furnitureAsset(o);
   const asset = candidate?.file.startsWith('school/') ? candidate : undefined;
-  const key = JSON.stringify([o.kind, o.w, o.h, o.style ?? '', effectiveObjectFacing(o), asset?.id ?? '', entry?.x, entry?.width]);
+  const key = JSON.stringify([o.kind, o.w, o.h, o.style ?? '', effectiveObjectFacing(o), asset?.id ?? '', buildingDesign(o)?.id ?? '', entry?.x, entry?.width]);
   const cached = objects.get(key); if (cached) return cached;
   const store = storeFurnishingSprite(o);
   if (store) { objects.set(key, store); return store; }
   const tree = o.kind === 'tree';
-  const oy = tree ? -24 : o.kind === 'lamp' ? -20 : o.kind === 'school-gatepost' ? -10 : 0;
+  const oy = tree ? -24 : o.kind === 'lamp' ? -20 : o.kind === 'bike-rack' ? -14 : o.kind === 'planter' ? -8 : o.kind === 'school-gatepost' ? -10 : 0;
   const w = o.w * TILE, h = o.h * TILE;
   const [canvas, c] = makeCanvas(tree ? 34 : w, tree ? 40 : h - oy);
   if (buildingRepresentativeColor(o)) building(c, o, w, h, entry);

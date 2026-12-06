@@ -44,7 +44,7 @@ describe.each(towns)('%s crossing schedule', areaId => {
   });
   it('covers every walking crossing, both track rows, and no indoor track', () => {
     const crossings = getCrossings(area), layout = TOWN_RAIL_LAYOUTS[areaId];
-    expect(crossings).toHaveLength(areaId === 'town-main' ? 3 : 2);
+    expect(crossings).toHaveLength(areaId === 'town-main' ? 5 : 2);
     for (let i = 0; i < area.ground.length; i++) if (area.ground[i] === T.CROSSING) {
       const x = (i % area.width) * TILE + 8, y = Math.floor(i / area.width) * TILE + 14;
       expect(crossings.filter(c => crossingContains(c, x, y))).toHaveLength(1);

@@ -30,6 +30,8 @@ import { evaluateLife } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
 import { lifeCheckProbabilityLabel } from '../src/ui/life-check-preview';
 import { buildWorld, findPath } from '../src/world';
+import { positionAt } from '../src/map/explorer';
+import { NEIGHBOR_STATION_ACCESS } from '../src/world/towns/neighbor';
 
 describe('admissions review fixtures', () => {
   it.each([['jh-admissions-pass', true], ['jh-admissions-retry', false]] as const)(
@@ -303,15 +305,24 @@ describe('junior-high admissions scene definitions', () => {
   it('places each course meeting on a walkable route from the station to the same high school', () => {
     const registration = jhAdmissionsRegistration(STORY_PLACES);
     const { start } = registration.firstCommute;
-    const town = buildWorld().areas.get(start.areaId)!;
+    expect(start).toEqual(NEIGHBOR_STATION_ACCESS.townFront);
+    const world = buildWorld();
+    const meetings = registration.placements.filter(placement => placement.at.stageId === 'high-school');
+    const restore = installExperiencePlacements(world, meetings);
+    const town = world.areas.get(start.areaId)!;
     const schoolPortal = town.def.portals.find(portal => portal.facilityId === STORY_PLACES.highSchool.facilityId)!;
     const entry = { x: schoolPortal.from.x, y: schoolPortal.from.y + 1 };
-    const meetings = registration.placements.filter(placement => placement.at.stageId === 'high-school');
+    const game = new Game(world);
     expect(new Set(meetings.map(({ interaction }) => interaction.name)).size).toBe(3);
     for (const { interaction } of meetings) {
       expect(findPath(town, start, interaction)).not.toBeNull();
       expect(findPath(town, interaction, entry)).not.toBeNull();
+      const approach = { x: interaction.x, y: interaction.y + 1 };
+      expect(findPath(town, start, approach)).not.toBeNull();
+      game.player = positionAt({ areaId: start.areaId, ...approach, facing: 'up' });
+      expect(game.facingInteraction()?.id).toBe(interaction.id);
     }
+    restore();
   });
 });
 

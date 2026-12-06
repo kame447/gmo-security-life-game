@@ -62,7 +62,7 @@ describe('read-only inventory and fidelity measurements', () => {
       expect(area).toMatchObject({ groundEqual: true, solidMaskEqual: true, portalIndexEqual: true,
         interactionIndexEqual: true, interactionsEqual: true, portalsEqual: true, objectsEqualIgnoringAddedDisplayIds: true, addedDisplayIds: 0 });
     }
-    expect(report.areas.find(a => a.areaId === 'town-main')!.lostDistricts).toBe(4);
+    expect(report.areas.find(a => a.areaId === 'town-main')!.lostDistricts).toBe(5);
     expect(report.variantEqual).toBe(false);
     expect(report.variantAfter).toEqual({ id: 'evaluation-map-document', stage: 'childhood' });
     expect(report.startEqualWhenProvidedFromSource).toBe(true);

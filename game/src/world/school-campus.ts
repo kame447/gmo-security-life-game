@@ -2,6 +2,7 @@ import type { AreaDef, PortalDef, SpawnPoint } from '../core/types';
 import { furnish, room } from './indoor-room';
 import { LANDMARKS } from './landmarks';
 import { T } from './tiles';
+import { NEIGHBOR_PLACES } from './towns/neighbor-plan';
 
 const GRADES = [1, 2, 3] as const;
 type Grade = (typeof GRADES)[number];
@@ -116,7 +117,7 @@ const JUNIOR_HIGH: Campus = {
 // The review prefix is reserved for #100. #86 can choose the permanent identifiers and outside connection.
 const HIGH_SCHOOL: Campus = {
   prefix: 'high-school', name: '隣町高校', profiles: HIGH_SCHOOL_PROFILES,
-  exterior: { portalId: 'high-school-exit', facilityId: 'high-school', to: { areaId: 'town-neighbor', x: 7, y: 25, facing: 'down' } },
+  exterior: { portalId: 'high-school-exit', facilityId: 'high-school', to: { areaId: 'town-neighbor', ...NEIGHBOR_PLACES.highSchool.front, facing: 'down' } },
 };
 
 const HIGH_SCHOOL_PREVIEW: Campus = {

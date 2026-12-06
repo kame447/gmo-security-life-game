@@ -121,16 +121,24 @@ try {
       for (const label of ['隣町高校', '隣町大学', '会社']) assert.ok(accessibility.includes(label), label);
       await shot('map');
       await tap(page.locator('#full-map-close'), touch);
-      for (const point of [{ x: 13, y: 45 }, { x: 13, y: 36 }, { x: 13, y: 25 }, { x: 7, y: 25 }]) {
+      const routes = baseline ? {
+        school: [{ x: 13, y: 45 }, { x: 13, y: 36 }, { x: 13, y: 25 }, { x: 7, y: 25 }],
+        university: [], river: [],
+      } : await page.evaluate(async () => {
+        const { NEIGHBOR_PLAN: plan, NEIGHBOR_PLACES: places } = await import('/src/world/towns/neighbor-plan.ts');
+        const x = plan.landmarks.westCrossing.x;
+        return {
+          school: [{ x, y: plan.rail.y + plan.rail.rows + 3 }, { x, y: plan.rail.y - 3 }, places.highSchool.front],
+          university: [plan.landmarks.schoolGate, { x, y: plan.avenues[0] - 1 }, plan.landmarks.universityGate],
+          river: [plan.landmarks.riverBridge, plan.landmarks.riverPark],
+        };
+      });
+      for (const point of routes.school) {
         await walk(page, touch, point);
       }
       await through(page, touch, 'high-school-enter');
       await through(page, touch, 'high-school-exit');
-      if (!baseline) {
-        // Take the zebra crossing on the west side of the avenue to reach the university.
-        await walk(page, touch, { x: 13, y: 14 });
-        await walk(page, touch, { x: 13, y: 10 });
-      }
+      for (const point of routes.university) await walk(page, touch, point);
       await readPlaque(page, touch, 'university', () => shot('university'));
       await readPlaque(page, touch, 'office', () => shot('office'));
       const bookstore = await page.evaluate(() => window.__slg.game.area.def.portals
@@ -138,9 +146,7 @@ try {
       await walk(page, touch, { x: bookstore.from.x, y: bookstore.from.y + 1 });
       await shot('bookstore');
       if (!baseline) {
-        await walk(page, touch, { x: 36, y: 14 });
-        await walk(page, touch, { x: 41, y: 14 });
-        await walk(page, touch, { x: 44, y: 22 });
+        for (const point of routes.river) await walk(page, touch, point);
         await shot('river');
       }
       const before = await position(page);

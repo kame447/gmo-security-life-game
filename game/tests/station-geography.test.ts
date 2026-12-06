@@ -8,6 +8,7 @@ import { buildWorld, findPath, isSolidTile, LANDMARKS } from '../src/world';
 import { MAIN_STATION_LAYOUT } from '../src/world/landmarks';
 import { isRailGround, T } from '../src/world/tiles';
 import { NEIGHBOR_STATION_ACCESS, NEIGHBOR_STATION_LAYOUT } from '../src/world/towns/neighbor';
+import { NEIGHBOR_PLAN } from '../src/world/towns/neighbor-plan';
 
 describe('station geography', () => {
   it.each([
@@ -40,7 +41,7 @@ describe('station geography', () => {
     expect(findPath(town, front, entry.from)).not.toBeNull();
   });
 
-  it.each([12, 13, 34, 35])('walks across the neighboring track in both directions at x=%i', x => {
+  it.each([33, 34, 77, 78])('walks across the neighboring track in both directions at x=%i', x => {
     const world = buildWorld(), town = world.areas.get('town-neighbor')!;
     const { trackY, trackRows } = NEIGHBOR_STATION_LAYOUT;
     for (let y = trackY; y < trackY + trackRows; y++) {
@@ -66,12 +67,14 @@ describe('station geography', () => {
   it('keeps the neighboring railway bridge solid and the original walking bridge open', () => {
     const town = buildWorld().areas.get('town-neighbor')!;
     const { trackY, trackRows } = NEIGHBOR_STATION_LAYOUT;
-    for (let y = trackY; y < trackY + trackRows; y++) for (let x = 37; x <= 40; x++) {
+    const river = NEIGHBOR_PLAN.river.find(segment => trackY >= segment.y && trackY < segment.y + segment.h)!;
+    for (let y = trackY; y < trackY + trackRows; y++) for (let x = river.x; x < river.x + river.w; x++) {
       expect(town.ground[y * town.width + x]).toBe(T.RAIL_BRIDGE);
       const feet = feetAtTile(x, y);
       expect(canStand(town, feet.x, feet.y)).toBe(false);
     }
-    expect(town.ground[12 * town.width + 38]).toBe(T.BRIDGE);
-    expect(findPath(town, NEIGHBOR_STATION_ACCESS.townFront, { x: 43, y: 12 })).not.toBeNull();
+    const bridge = NEIGHBOR_PLAN.landmarks.riverBridge;
+    expect(town.ground[bridge.y * town.width + bridge.x]).toBe(T.BRIDGE);
+    expect(findPath(town, NEIGHBOR_STATION_ACCESS.townFront, NEIGHBOR_PLAN.landmarks.riverPark)).not.toBeNull();
   });
 });
