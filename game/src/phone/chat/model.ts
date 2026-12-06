@@ -7,9 +7,14 @@ let replyStage: string | undefined;
 /** The current life stage, so fallback replies match it (e.g. no school talk after graduation). */
 export function setChatReplyStage(stageId: string | undefined): void { replyStage = stageId; }
 
-/** Fixed replies first; then the stage-matching fallback replies in turn, so friends keep answering. */
-function replyFor(content: ChatThreadContent | undefined, cursor: number): ChatReply | undefined {
+/**
+ * A keyword topic answers first when the sent text matches one (ハル). Otherwise fixed replies first,
+ * then the stage-matching fallback replies in turn, so friends keep answering.
+ */
+function replyFor(content: ChatThreadContent | undefined, cursor: number, text = ''): ChatReply | undefined {
   if (!content) return undefined;
+  const topic = topicReply(content, text, cursor);
+  if (topic) return topic;
   if (cursor < content.replies.length) return content.replies[cursor];
   const pool = (content.fallbackReplies ?? []).filter(item => !item.stages || (replyStage !== undefined && item.stages.includes(replyStage)));
   return pool.length ? pool[(cursor - content.replies.length) % pool.length] : undefined;
@@ -72,7 +77,7 @@ export class ChatModel implements ChatApi {
     const cleaned = cleanChatText(text);
     if (!cleaned.trim()) return { ok: false, reason: 'empty-text' };
     const reply = defaultReply ? replyFor(this.content.threads.find(item => item.id === threadId && item.contactId === thread.contactId),
-      thread.replyCursor) : undefined;
+      thread.replyCursor, cleaned) : undefined;
     const replyText = reply && cleanChatText(reply.text);
     const willReply = !!replyText?.trim();
     if (willReply && thread.pending.length >= CHAT_LIMITS.pendingPerThread) return { ok: false, reason: 'queue-full' };
@@ -138,4 +143,22 @@ export class ChatModel implements ChatApi {
     if (count) this.changed();
     return count;
   }
+}
+
+const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
+
+/**
+ * The first topic for the current stage whose keyword appears in the NFKC-normalized, lower-cased text.
+ * Its lines rotate with the reply cursor.
+ */
+function topicReply(content: ChatThreadContent, text: string, cursor: number): ChatReply | undefined {
+  const sent = normalize(text);
+  const lines = sent ? content.topics?.find(topic => (!topic.stages || (replyStage !== undefined && topic.stages.includes(replyStage))) &&
+    topic.keywords.some(keyword => sent.includes(normalize(keyword))))?.replies : undefined;
+  return lines?.length ? { text: lines[cursor % lines.length], delayMs: content.topicDelayMs ?? content.replies[0]?.delayMs ?? 800 } : undefined;
+}
+
+/** The reply a sent text receives, without sending it. */
+export function chooseChatReply(content: ChatThreadContent, text: string, cursor: number): ChatReply | undefined {
+  return replyFor(content, cursor, text);
 }

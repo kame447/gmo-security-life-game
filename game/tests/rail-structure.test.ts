@@ -79,7 +79,7 @@ describe('station, crossings and railway bridge', () => {
     walk(game, STATION_ACCESS.outdoorEntrance);
     expect(game.player).toEqual(positionAt(STATION_ACCESS.entry));
     const staff = game.area.interactions.find(item => item.eventKey === 'station.staff')!;
-    walk(game, { x: staff.x, y: staff.y + 1 });
+    walk(game, { x: staff.x, y: staff.y + 2 });
     game.update(1 / 120, { dir: 'up', run: false });
     expect(game.facingInteraction()?.id).toBe(staff.id);
     game.action();

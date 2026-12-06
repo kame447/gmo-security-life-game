@@ -34,6 +34,12 @@ const STAIRS_RULE: RotationRule = Object.freeze({
   reason: '階段は出入口と重なるため回せません',
 });
 
+const SERVICE_WINDOW_RULE: RotationRule = Object.freeze({
+  placement: 'floor',
+  directions: Object.freeze(['down'] as Facing[]),
+  reason: '接客口はお客側に向けて固定しています',
+});
+
 const FLOOR_RULE: RotationRule = Object.freeze({
   placement: 'floor',
   directions: FOUR_DIRECTIONS,
@@ -49,6 +55,9 @@ export const LEGACY_ROTATION_RULES: ReadonlyMap<string, RotationRule> = new Map<
   ['cooler', FLOOR_RULE],
   ['magazine', FLOOR_RULE],
   ['counter', FLOOR_RULE],
+  ['counter-side-panel', SERVICE_WINDOW_RULE],
+  ['ticket-window-counter', SERVICE_WINDOW_RULE],
+  ['ticket-window-side', SERVICE_WINDOW_RULE],
   ['bench', FLOOR_RULE],
   ['bed', FLOOR_RULE],
   ['desk', FLOOR_RULE],
@@ -84,6 +93,8 @@ export const LEGACY_ROTATION_RULES: ReadonlyMap<string, RotationRule> = new Map<
   ['school-label', WALL_RULE],
   ['school-door', WALL_RULE],
   ['school-bulletin', WALL_RULE],
+  ['school-toilet', WALL_RULE],
+  ['school-court-line', WALL_RULE],
   ['whiteboard', WALL_RULE],
   ['screen', WALL_RULE],
   ['noticeboard', WALL_RULE],

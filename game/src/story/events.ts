@@ -8,20 +8,26 @@
  * 中身・金額は試作。
  */
 import { STORY_ADVANCE_EVENT, STORY_ADVANCE_GO, STORY_BIKE, STORY_MOTHER_NAME, STORY_SELF_NAME } from './config';
-import type { StoryEventDef, StoryChoiceDef } from './score';
+import type { ChoiceScore, StoryEventDef, StoryChoiceDef } from './score';
 import type { LifeState } from '../events/life-state';
 import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
 import { juniorHighAccountEvaluationEvents } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
+import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
 import { activeUnivExperienceEvent } from './experience/univ-registration';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
+import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED } from '../phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID } from '../data/picdays-recovery';
+import { SCHOOL_ENTRANCES } from './experience/school-entrance';
 
 const yen = (value: number) => `${value.toLocaleString('ja-JP')}円`;
+const CONTACT_SPAM_IGNORE_SCORE = { response: false, damage: true, ties: -1 } satisfies ChoiceScore;
+const CONTACT_SPAM_FIX_SCORE = { response: true, damage: true, growth: 1 } satisfies ChoiceScore;
 function event(def: Omit<StoryEventDef, 'trigger'>): StoryEventDef {
   const choices = def.choices;
   if (def.category !== 'security' || !choices || choices.length < 2 || def.id === STORY_BIKE.eventId) {
@@ -83,11 +89,11 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   // ── 中学生 ──
   event({
     id: 'story.jh.entrance', title: '中学校の入学式', category: 'daily', speaker: '校長先生',
-    intro: ['新入生のみなさん、入学おめでとう。', '新しい友達と、たくさんのことを学んでください。', '入学式を終え、教室に戻った。', '担任の先生「1年1組のみなさん、はじめまして。今日からよろしくね。明日の持ち物を確認しましょう。」', '近くの席の友達とあいさつをして、初めてのホームルームが終わった。'],
+    intro: [...SCHOOL_ENTRANCES['story.jh.entrance'].address, '入学式を終え、教室に戻った。', '担任の先生「1年1組のみなさん、はじめまして。今日からよろしくね。明日の持ち物を確認しましょう。」', '近くの席の友達とあいさつをして、初めてのホームルームが終わった。'],
   }),
   event({
     id: 'story.jh.club', title: '部活を決める', category: 'daily', speaker: '担任の先生',
-    intro: ['入学してからしばらくたち、部活動の見学期間が終わった。', '今日は部活の入部届を出す日だよ。興味がある活動を選ぼう。'],
+    intro: ['放課後は部活動を体験できるよ。', '興味がある活動を選んで、これからの放課後の過ごし方を考えよう。'],
     prompt: 'どの部活に入る？',
     choices: [
       { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。初めての練習が楽しみだ。'], score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。' },
@@ -171,10 +177,10 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   // ── 高校生 ──
   event({
     id: 'story.hs.entrance', title: '高校の入学式', category: 'daily', speaker: '校長先生',
-    intro: ['入学おめでとう。高校の3年間はあっという間です。', '自分が何をしたいのか、考えながら過ごしてください。'],
+    intro: [...SCHOOL_ENTRANCES['story.hs.entrance'].address],
   }),
   event({
-    id: 'story.hs.contact-spam', title: '自分の番号から届いたSMS', category: 'security', speaker: '中学からの友達', // SEC-011 の結果
+    id: CONTACT_SPAM_EVENT_ID, title: '自分の番号から届いたSMS', category: 'security', speaker: '中学からの友達', // SEC-011 の結果
     intro: [
       '友達から「当選のSMS、送ってくれた？ あなたの番号になってるよ」と連絡が来た。',
       '自分の送信履歴にも同じ文面が残っている。中学で入れたパズルには、SMSと連絡先の許可が付いたままだ。',
@@ -182,23 +188,23 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     prompt: 'どうする？',
     choices: [
       { id: 'ignore', label: '送った覚えはないと返し、端末の様子を見る', result: ['送っていないと返事をしたが、アプリはその後も別の友達にSMSを送り続けた。', '最初の友達への説明だけでは送信を止められず、リンクを開いた人も出てしまった。'],
-        score: { response: false, damage: true, ties: -1 }, memory: '自分では送っていないと返事したが、アプリからのSMS送信を止められなかった。' },
+        score: CONTACT_SPAM_IGNORE_SCORE, memory: '自分では送っていないと返事したが、アプリからのSMS送信を止められなかった。' },
       { id: 'fix', label: '友達へ連絡を回し、SMSの許可を確認する', result: ['アプリを消して、他のアプリの許可も見直した。', '友達には「リンクは開かないで」と知らせて謝った。'],
-        score: { response: true, damage: true, growth: 1 }, memory: '抜き取られた連絡先のせいで迷惑SMSが届き、すぐアプリを消して友達に知らせた。' },
+        score: CONTACT_SPAM_FIX_SCORE, memory: '抜き取られた連絡先のせいで迷惑SMSが届き、すぐアプリを消して友達に知らせた。' },
     ],
   }),
   event({
     id: 'story.hs.phone-hijack', title: 'おかしくなったスマホ', category: 'security', speaker: STORY_SELF_NAME, // SEC-009 の結果
     intro: [
       'スマホが熱くなり、電池がすぐ減る。見覚えのないアプリも一つ増えていた。',
-      'ニュースに、今のOSの古い版に関する修正のお知らせが出ている。設定を見ると更新を保留したままだった。',
+      '設定を見た。前に入れたアプリが、古いバージョンの端末で勝手に動くことがあるらしい。端末の更新はまだ済んでいなかった。',
       '明日の待ち合わせにも使うので、連絡先や写真を失わずに使える状態へ戻したい。',
     ],
     prompt: 'どうする？',
     choices: [
       { id: 'keep', label: '使っていないアプリを閉じ、電池の様子を見る', result: ['使っていないアプリを閉じて使い続けたが、SNSに広告が投稿されるようになった。', '電池の対処だけでは、見覚えのないアプリや更新の問題を解決できていなかった。'],
         score: { response: false, damage: true, ties: -1 }, memory: 'アップデートを怠ったスマホを乗っ取られ、そのまま使い続けた。' },
-      { id: 'reset', label: '家族と連絡手段を用意してから、端末を復旧する', result: ['家族に相談して、データを移してから初期化し、最新にした。', 'これからは通知が来たらすぐ更新することにした。'],
+      { id: 'reset', label: '家族と連絡手段を用意してから、端末を復旧する', result: ['家族に相談して、必要なデータを移してから端末を初期化した。', '落ち着いたら、設定でアップデートを確認しよう。'],
         score: { response: true, damage: true }, memory: 'アップデートを怠ってスマホを乗っ取られ、家族と初期化して立て直した。' },
     ],
   }),
@@ -300,8 +306,8 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
     prompt: 'どうする？',
     choices: [
-      { id: 'public', label: '会場の雰囲気が伝わる写真を、全体に投稿する', result: ['写真にはたくさん反応が付いた。', '数日後、知らない人から学校と名前を添えたメッセージが来た。背景や名札から分かることまで考えていなかった。'],
-        score: { judgment: 'risky', damage: true }, memory: '名札が写った写真を全体公開にしてしまい、知らない人に学校と名前を知られた。' },
+      { id: 'public', label: '会場の雰囲気が伝わる写真を、全体に投稿する', result: ['写真を投稿した。公開範囲は全体。知らない人も写真を見られ、名札や背景から名前や学校が分かることがある。'],
+        score: { judgment: 'risky' }, memory: '名札と校門が写った文化祭の写真を全体に公開した。' },
       { id: 'friends', label: '人物と名札を整えて、つながっている相手に投稿する', result: ['名札を隠し、写っている人に確認して友達向けに投稿した。', '思い出を共有しながら、名前や学校が誰に伝わるかも決められた。'],
         score: { judgment: 'safe', ties: 1 }, memory: '写真は公開範囲を友達だけにし、名札を隠して載せた。' },
     ],
@@ -309,15 +315,15 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   event({
     id: 'story.hs.photo-followup', title: '知らない人からのメッセージ', category: 'security', speaker: '知らない人',
     intro: [
-      '写真を見た人から「土曜に駅前で会えない？ 写真の場所は知っているよ」と、また連絡が来た。',
+      '文化祭の写真を投稿して数日後、知らない人から、名札と校門で名前と学校が分かったというメッセージが届いた。「土曜に駅前で会えない？」',
       'プロフィールには同じ学校の卒業生とあるが、知っている友達はいない。返事をするか迷う。',
     ],
     prompt: 'どうする？',
     choices: [
       { id: 'ignore', label: '返信や相談はせず、追加の連絡が来るか様子を見る', result: ['放っておいたら、通学の電車で見られている気がするようになった。', '怖くて、しばらく友達と出かけられなくなった。'],
-        score: { response: false, ties: -1 }, memory: '知らない人からの誘いを誰にも言えず、しばらく出かけるのが怖くなった。' },
+        score: { damage: true, response: false, ties: -1 }, memory: '公開した文化祭の写真を見た知らない人から誘われ、誰にも言えず、しばらく出かけるのが怖くなった。' },
       { id: 'consult', label: 'メッセージを残して、先生や家族に見せる', result: ['先生と家族に相談した。投稿を消して相手をブロックし、SNSに報告した。', 'それきり連絡は来なくなった。'],
-        score: { response: true, ties: 1 }, memory: '知らない人からの誘いは、先生と家族に相談して止められた。' },
+        score: { damage: true, response: true, ties: 1 }, memory: '公開した文化祭の写真を見た知らない人からの誘いを、先生と家族に相談して止められた。' },
     ],
   }),
   event({
@@ -351,10 +357,10 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.secret-question', title: '奪われたSNS', category: 'security', speaker: STORY_SELF_NAME, // SEC-010 の結果
+    id: PICDAYS_RECOVERY_EVENT_ID, title: '奪われたSNS', category: 'security', speaker: STORY_SELF_NAME, // SEC-010 の結果
     intro: [
       '（SNSにログインできない。「パスワードは秘密の質問で再設定されました」という通知が残っている。）',
-      '（秘密の質問は「ペットの名前は？」。高校のころ、プロフィールに愛犬「モモ」の名前を公開していた……。）',
+      '（秘密の質問は「ペットの名前は？」。高校のころ、プロフィールに愛犬「' + HS_PROFILE_PET_NAME + '」の名前を公開していた……。）',
       '（自分のアカウントから、友達に「お金を貸して」というメッセージが送られている。）',
     ],
     prompt: 'どうする？',
@@ -809,8 +815,22 @@ const retiredBicycleChoices: StoryChoiceDef[] = [
     score: { judgment: 'risky', damage: true, response: true },
     memory: '高評価の多い通販で商品が届かず、母に相談した。口コミの内容や低評価も調べる大切さを知った。' },
 ];
-export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event =>
-  event.id === STORY_BIKE.eventId ? { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] } : event);
+export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event => {
+  if (event.id === STORY_BIKE.eventId) return { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] };
+  if (event.id === CONTACT_SPAM_EVENT_ID) return { ...event, choices: [...(event.choices ?? []),
+    { id: CONTACT_SPAM_UNANSWERED, label: '権限を取り消さなかった', result: ['アプリがSMSを送り続け、リンクを開いた友達もいた。'],
+      score: CONTACT_SPAM_IGNORE_SCORE, memory: 'クラスパズルの権限を許可したままにして、友達への迷惑SMSを止められなかった。リンクを開いた友達もいた。' },
+    { id: CONTACT_SPAM_REVOKED, label: 'アプリの設定で権限を取り消した', result: ['追加機能の権限を取り消し、それ以上の送信を止めた。'],
+      score: CONTACT_SPAM_FIX_SCORE, memory: '迷惑SMSが届いたと分かり、クラスパズルの追加機能の権限を取り消して、それ以上の送信を止めた。' },
+  ] };
+  if (event.id !== 'story.jh.os-update') return event;
+  return { ...event, choices: [...(event.choices ?? []),
+    { id: 'settings-updated', label: '設定で更新する', result: ['アップデートが完了した。'],
+      score: { judgment: 'safe' }, memory: '端末の設定で更新内容を確認し、アップデートを済ませた。' },
+    { id: 'settings-deferred', label: '設定で更新を延期する', result: ['更新を延期した。'],
+      score: { judgment: 'normal' }, memory: '端末の設定で更新を確認し、その日は延期した。' },
+  ] };
+});
 
 export const STORY_EXPERIENCE_EVALUATION = juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
   experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS);
