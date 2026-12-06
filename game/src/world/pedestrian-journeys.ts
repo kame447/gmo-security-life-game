@@ -489,6 +489,29 @@ export class PedestrianJourneys {
       const nearest = nearby[0];
       const side = nearest ? horizontal ? (w.y <= nearest.y ? -1 : 1) : (w.x <= nearest.x ? -1 : 1) : (horizontal ? 1 : -1);
       const longitudinal = horizontal ? dx : dy;
+      // A walker can reach the next route point's longitudinal coordinate
+      // while still on its lateral passing lane. Do not require rejoining
+      // the occupied centre line at every tile boundary. Continue on that
+      // lane only if the next segment goes straight and its first step is safe.
+      const onward = trip.points[state.segment + 1];
+      if (Math.abs(longitudinal) < EPSILON && onward) {
+        const along = horizontal ? target.x - previous.x : target.y - previous.y;
+        const nextAlong = horizontal ? onward.x - target.x : onward.y - target.y;
+        const nextAcross = horizontal ? onward.y - target.y : onward.x - target.x;
+        if (along * nextAlong > 0 && Math.abs(nextAcross) < EPSILON) {
+          const delta = Math.sign(nextAlong) * Math.min(Math.abs(nextAlong), shift);
+          const p = { x: w.x + (horizontal ? delta : 0), y: w.y + (horizontal ? 0 : delta) };
+          if (this.network.safeFootprint(p) && !blocked(p)) {
+            w.facing = face(w, p);
+            Object.assign(w, p);
+            state.segment++;
+            state.blocked = 0;
+            state.elapsed += STEP;
+            w.frame = (Math.floor(state.elapsed / 0.16) % 2 + 1) as 1 | 2;
+            continue;
+          }
+        }
+      }
       const forward = { x: w.x + (horizontal ? Math.sign(dx) * Math.min(Math.abs(dx), shift) : 0),
         y: w.y + (horizontal ? 0 : Math.sign(dy) * Math.min(Math.abs(dy), shift)) };
       if (Math.abs(longitudinal) > 1e-8 && this.network.safeFootprint(forward) && !blocked(forward)) {
