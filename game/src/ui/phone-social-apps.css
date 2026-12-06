@@ -121,6 +121,15 @@
 .match-mode.random {background:#426b9b;}
 .match-mode.friends {background:#43816e;}
 .puzzle-app [data-match-lobby] {margin:12px 4px 4px;}
+
+/* Account identity is stable across the timeline, story ring and profile. */
+.picdays-avatar{overflow:hidden;flex:none;padding:0;}
+.picdays-avatar svg{width:100%;height:100%;display:block;}
+.story-ring .picdays-avatar{width:100%;height:100%;border:2px solid white;box-sizing:border-box;}
+.picdays-author-identity{min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.35;}
+.picdays-author-identity small{font-size:9px;font-weight:400;}
+.picdays .social-photo svg{object-fit:cover;}
+.story-header .picdays-avatar{width:24px;height:24px;}
 .sns-guest { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 9px 10px; background: #eef3fa; border: 1px solid #c9d6e8; border-radius: 10px; font-size: 12px; color: #273343; }
 .sns-guest p { flex: 1; margin: 0; line-height: 1.5; }
 .sns-guest .social-primary { flex: none; }
