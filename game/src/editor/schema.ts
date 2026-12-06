@@ -1,5 +1,5 @@
 import { isAccessible } from '../world/runtime.ts';
-import { officeLiftConnections } from '../world/office-lift-network.ts';
+import { officeLiftConnections, officeLobbyArrivalIssues } from '../world/office-lift-network.ts';
 import { T, isSolidGround } from '../world/tiles.ts';
 import { furnitureById, furnitureVariant } from '../render/furniture/catalog.ts';
 import type { ObjectDef } from '../core/types.ts';
@@ -443,6 +443,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   for (const i of d.interactions) {
     if (!isAccessible(world.areas.get(i.areaId)!, i, reached.get(i.areaId)!)) error(`interactions.${i.id}`, 'unreachable', 'Interaction cannot be approached from start');
   }
+  for (const message of officeLobbyArrivalIssues(world)) error('areas.office-lobby', 'unreachable', message);
   return errors;
 }
 

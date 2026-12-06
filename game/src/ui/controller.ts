@@ -11,7 +11,7 @@ import type { Minimap } from '../minimap/view';
 import type { Game } from '../session/game';
 import type { TrainTravelPanel } from '../travel/panel';
 import { $ } from './dom';
-import { ElevatorPanel } from './elevator-panel';
+import type { ElevatorPanel } from './elevator-panel';
 import { ModalPanels, type ModalPanelHost, type ModalPanelId, type ModalPanelRegistration, type UiMode as PanelUiMode } from './modal-panels';
 
 export type UiMode = PanelUiMode | 'map' | 'travel';
@@ -25,7 +25,7 @@ export class UiController implements ModalPanelHost {
   private readonly stage = $<HTMLElement>('#stage');
   private readonly menu = $<HTMLElement>('#menu');
   private readonly panels: ModalPanels;
-  private readonly elevator: ElevatorPanel;
+  private elevator?: ElevatorPanel;
   private previousPanel?: ModalPanelId;
   private readonly stickPointers = new Map<number, StickSample>();
   private readonly manualRunPointers = new Set<number>();
@@ -40,8 +40,12 @@ export class UiController implements ModalPanelHost {
     private readonly travel?: () => Pick<TrainTravelPanel, 'isOpen' | 'handleKey'> | undefined,
   ) {
     this.panels = new ModalPanels(() => !!this.game.dialog, () => this.clearInput());
-    this.elevator = new ElevatorPanel(game, this.stage, () => { this.clearInput(); this.update(); this.focusMap(); });
-    this.registerPanel({ id: 'office-elevator', panel: this.elevator, open: () => this.elevator.open(), canOpen: () => this.elevator.canOpen() });
+
+  }
+
+  installElevator(elevator: ElevatorPanel): void {
+    this.elevator = elevator;
+    this.registerPanel({ id: 'office-elevator', panel: elevator, open: () => elevator.open(), canOpen: () => elevator.canOpen() });
   }
 
   get mode(): UiMode { return this.minimap?.isOpen ? 'map' : this.travel?.()?.isOpen ? 'travel' : this.panels.mode; }
@@ -97,7 +101,7 @@ export class UiController implements ModalPanelHost {
   /** Decide / talk / advance: shared by keys, the dialog box and the touch A button. */
   primaryAction(): void {
     if (!this.panels.active && !this.minimap?.isOpen && !this.travel?.()?.isOpen) {
-      if (!this.game.dialog && this.elevator.canOpen()) this.openPanel('office-elevator');
+      if (!this.game.dialog && this.elevator?.canOpen()) this.openPanel('office-elevator');
       else this.game.action();
     }
     this.update();

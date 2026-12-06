@@ -112,7 +112,18 @@ export function rotatedDimensions(object: Pick<ObjectDef, 'facing' | 'w' | 'h'>,
   return isSidewaysFacing(target) ? { w: base.h, h: base.w } : base;
 }
 
-export function objectRotationRule(object: Pick<ObjectDef, 'catalogId' | 'kind'>): RotationRule | undefined {
+const OFFICE_FIXED_KINDS = new Set([
+  'office-lift-door', 'office-lift-exit', 'office-lift-panel', 'office-lift-mirror', 'office-lift-rail',
+  'office-digital-directory', 'office-reception-counter', 'office-dining-counter', 'office-workstation',
+  'office-chair', 'office-sofa', 'office-meeting-table', 'office-training-table', 'office-executive-desk',
+  'office-cafeteria-table', 'office-partition', 'office-server', 'office-menu-screen',
+]);
+type RotationObject = Pick<ObjectDef, 'catalogId' | 'kind' | 'facing'>;
+
+export function objectRotationRule(object: RotationObject): RotationRule | undefined {
+  if (OFFICE_FIXED_KINDS.has(object.kind)) return {
+    placement: 'floor', directions: [object.facing ?? 'down'], reason: '会社の設備は座席・動線に合わせた向きで固定しています',
+  };
   if (object.catalogId) {
     const entry = furnitureById(object.catalogId);
     if (!entry) return undefined;
@@ -124,13 +135,13 @@ export function objectRotationRule(object: Pick<ObjectDef, 'catalogId' | 'kind'>
   return LEGACY_ROTATION_RULES.get(object.kind) ?? STORE_ROTATION_RULES.get(object.kind);
 }
 
-export function objectRotationReason(object: Pick<ObjectDef, 'catalogId' | 'kind'>): string {
+export function objectRotationReason(object: RotationObject): string {
   const rule = objectRotationRule(object);
   if (!rule) return UNKNOWN_ROTATION_REASON;
   return rule.directions.length <= 1 ? rule.reason : '';
 }
 
-export function objectRotationTargetReason(object: Pick<ObjectDef, 'catalogId' | 'kind'>, target: Facing): string {
+export function objectRotationTargetReason(object: RotationObject, target: Facing): string {
   const rule = objectRotationRule(object);
   if (!rule) return UNKNOWN_ROTATION_REASON;
   if (rule.directions.length <= 1) return rule.reason;
@@ -138,7 +149,7 @@ export function objectRotationTargetReason(object: Pick<ObjectDef, 'catalogId' |
 }
 
 /** UI restriction notice covering both non-rotatable items and partial-direction rules like Type B. */
-export function objectRotationRestrictionReason(object: Pick<ObjectDef, 'catalogId' | 'kind'>): string {
+export function objectRotationRestrictionReason(object: RotationObject): string {
   const fixedReason = objectRotationReason(object);
   if (fixedReason) return fixedReason;
   const rule = objectRotationRule(object);
@@ -147,7 +158,7 @@ export function objectRotationRestrictionReason(object: Pick<ObjectDef, 'catalog
   return blocked ? objectRotationTargetReason(object, blocked) : '';
 }
 
-export function canRotateObject(object: Pick<ObjectDef, 'catalogId' | 'kind'>): boolean {
+export function canRotateObject(object: RotationObject): boolean {
   return objectRotationReason(object) === '';
 }
 

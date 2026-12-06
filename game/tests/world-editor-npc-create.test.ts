@@ -17,11 +17,11 @@ function put(model:WorldEditorModel,areaId:string,sprite='friend',x=4,y=7){
   const npc={...model.createNpc(sprite,areaId),x,y};model.commit(model.npcCandidate(npc,true));return npc;
 }
 describe('実ワールドに置く人物と保存の境界',()=>{
-  it('父親・中高/大学/会社の人物を含む32種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
-    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(32);
+  it('父親・中高/大学/会社の人物を含む36種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
+    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(36);
     expect(EDITABLE_PEOPLE.map(person=>person.id)).toEqual(expect.arrayContaining([
       'father', 'hs-student', 'hs-student-girl', 'hs-student-seated', 'hs-student-girl-seated', 'hs-teacher',
-      'univ-student', 'univ-student-girl', 'professor', 'office-worker', 'office-worker-2', 'office-junior', 'office-senior',
+      'univ-student', 'univ-student-girl', 'professor', 'office-worker', 'office-worker-2', 'office-junior', 'office-senior', 'office-worker-seated', 'office-worker-2-seated', 'office-junior-seated', 'office-senior-seated',
       'school-student-short','school-student-bob','school-student-tied',
       'school-student-short-seated','school-student-bob-seated','school-student-tied-seated',
     ]));
@@ -159,10 +159,11 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
 
     const targets: [string, { x: number; y: number } | undefined][] = [
       ['wall', wall],
-      ['solid-object', solidObject],
       ['portal', portal],
       ['arrival', arrival],
     ];
+    if (solidObject) targets.push(['solid-object', solidObject]);
+    else expect(area.id).toMatch(/^office-elevator-/); // Lift equipment is wall-mounted.
     if (otherNpc) targets.push(['other-npc', otherNpc]);
     if (otherInteraction) targets.push(['other-interaction', otherInteraction]);
     if (area.kind === 'outdoor') {

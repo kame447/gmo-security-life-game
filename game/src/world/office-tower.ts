@@ -93,7 +93,8 @@ export function createOfficeFloor(floor: number, exterior: { x: number; y: numbe
       item(a, 'office-reception-counter', 4, 9, 5, 1);
       person(a, 'office-receptionist', '受付スタッフ', 6, 8, 'office-worker-2', ['おはようございます。ご用件をお伺いします。', '配属先の業務部は2階です。中央のエレベーターをご利用ください。']);
       item(a, 'office-digital-directory', 15, 3, 4, 2);
-      sign(a, 'directory', 'デジタル案内板', 15, 4, 4, OFFICE_FLOORS.map(f => `${f.floor}F：${f.name}`));
+      sign(a, 'directory', 'デジタル案内板', 15, 3, 4, OFFICE_FLOORS.map(f => `${f.floor}F：${f.name}`));
+      a.interactions.at(-1)!.h = 2;
       sofa(a, 15, 6, 4); item(a, 'lowtable', 16, 8, 2); sofa(a, 15, 10, 4, 'up');
       item(a, 'rug', 10, 10, 4, 2, false); item(a, 'plant', 2, 11); item(a, 'plant', 20, 11);
       item(a, 'plant', 2, 3); item(a, 'plant', 20, 3);
@@ -165,12 +166,12 @@ export function createOfficeFloor(floor: number, exterior: { x: number; y: numbe
       break;
     case 7:
       item(a, 'screen', 4, 2, 6, 1); item(a, 'tdesk', 6, 3, 2);
-      for (const y of [5, 8, 11]) for (const x of [3, 9, 15]) {
+      for (const y of [4, 7, 10]) for (const x of [3, 9, 15]) {
         item(a, 'office-training-table', x, y, 4, 1);
         chair(a, x + 1, y + 1); chair(a, x + 3, y + 1);
       }
       staff(a, '研修担当', 12, 3, ['今日は新入社員向けの情報管理研修を行います。'], 'office-senior');
-      const trainees = [[4,6], [10,6], [16,6], [6,9], [12,9], [18,9], [4,12], [16,12]];
+      const trainees = [[4,5], [10,5], [16,5], [6,8], [12,8], [18,8], [4,11], [16,11]];
       trainees.forEach(([x,y],i) => seated(a, `trainee-${i + 1}`, '研修中の社員', x, y,
         ['資料にメモを取っています。','今日の研修は実際の仕事にも役立ちそうです。','分からないところはあとで質問しようと思います。','個人情報の扱いには気をつけないと。'][i % 4],
         'up', ['office-worker', 'office-worker-2', 'office-junior'][i % 3]));
@@ -188,7 +189,7 @@ export function createOfficeFloor(floor: number, exterior: { x: number; y: numbe
       seated(a, 'waiting', '来訪者', 16, 10, '担当の方が来るのを待っています。', 'down', 'office-worker-2');
       break;
     case 9:
-      item(a, 'kitchen', 2, 2, 6); item(a, 'fridge', 9, 2); item(a, 'office-dining-counter', 2, 4, 7);
+      item(a, 'kitchen', 2, 2, 6); item(a, 'fridge', 2, 7); item(a, 'office-dining-counter', 2, 4, 7);
       item(a, 'office-menu-screen', 3, 0, 4, 2, false);
       for (const x of [12, 17]) for (const y of [4, 9]) {
         item(a, 'office-cafeteria-table', x, y, 2, 2);
@@ -199,7 +200,7 @@ export function createOfficeFloor(floor: number, exterior: { x: number; y: numbe
       item(a, 'plant', 19, 12);
       person(a, 'office-floor-9-staff', '食堂スタッフ', 5, 3, 'clerk', ['いらっしゃいませ。お好きな料理をどうぞ。']);
       a.interactions.at(-1)!.eventKey = CAFETERIA_CLERK_KEY;
-      employee(a, 'kitchen', '食堂スタッフ', 8, 3, '食器を補充しています。', 'shopkeeper');
+      employee(a, 'kitchen', '食堂スタッフ', 7, 6, '食器を補充しています。', 'shopkeeper');
       seated(a, 'diner-a', '昼休み中の社員', 12, 6, '今日の日替わり定食、おいしいですよ。', 'up', 'office-worker-2');
       seated(a, 'diner-b', '昼休み中の社員', 17, 6, '午後の会議まで少し休憩しています。');
       seated(a, 'diner-c', '昼休み中の社員', 12, 11, 'この時間はまだ空いていて助かります。', 'up', 'office-junior');
@@ -259,7 +260,7 @@ export function createOfficeLift(floor: number): AreaDef {
   item(a, 'office-lift-rail', 0, 2, 1, 3, false);
   item(a, 'office-lift-rail', 7, 2, 1, 3, false);
   item(a, 'office-lift-exit', 2, 5, 3, 2, false);
-  a.interactions.push({ id: `office-lift-panel-${floor}`, kind: 'object', name: 'エレベーター操作盤', x: 3, y: 1, w: 2, solid: false,
+  a.interactions.push({ id: `office-lift-panel-${floor}`, kind: 'object', name: 'エレベーター操作盤', x: 3, y: 0, w: 2, h: 2, solid: false,
     eventKey: OFFICE_LIFT_KEY, lines: ['操作盤で行き先の階を選べます。'] });
   a.portals.push({ id: `office-${floor}f-lift-exit`, from: { x: 2, y: 6, w: 3 },
     to: { areaId: officeFloorId(floor), x: LIFT_X + 1, y: LIFT_THRESHOLD + 1, facing: 'down' } });
