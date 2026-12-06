@@ -61,7 +61,15 @@ export function searchPages(pages: readonly WebPage[], query: string): WebPage[]
     }
     scored.push({ page, score, index });
   });
-  return scored.sort((a, b) => b.score - a.score || a.index - b.index).slice(0, WEB_LIMITS.results).map(item => item.page);
+  const byAddress = new Map(pages.map(page => [page.address, page]));
+  const results = new Set<WebPage>();
+  for (const { page } of scored.sort((a, b) => b.score - a.score || a.index - b.index)) {
+    const representative = page.searchRepresentative && byAddress.get(page.searchRepresentative);
+    const sameSite = representative && new URL(representative.address).origin === new URL(page.address).origin;
+    results.add(sameSite ? representative : page);
+    if (results.size === WEB_LIMITS.results) break;
+  }
+  return [...results];
 }
 
 function cleanPages(content: WebContent): WebPage[] {
@@ -75,8 +83,10 @@ function cleanPages(content: WebContent): WebPage[] {
       return href && label ? [{ label, href }] : [];
     });
     const site = cleanChatText(page.site ?? '', 30).trim() || new URL(address).hostname;
+    const searchRepresentative = cleanMailHref(page.searchRepresentative);
     pages.push({ address, title, site, summary: cleanChatText(page.summary, 80).trim(), keywords: page.keywords.map(word => cleanChatText(word, 40)),
       ...(page.exactQueries && { exactQueries: page.exactQueries.map(word => cleanChatText(word, 40)) }),
+      ...(searchRepresentative && { searchRepresentative }),
       paragraphs: page.paragraphs.map(text => cleanChatText(text, 400)), links });
     seen.add(address);
   }
