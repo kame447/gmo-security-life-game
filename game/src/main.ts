@@ -260,7 +260,7 @@ shopEvents = clerkEvents(game, ui, context => {
   } else shop.open(context, clerkFeet);
 });
 const hud = new Hud(game, () => ui.primaryAction());
-installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
+const bgm = installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
 const dialogLog = new DialogLog();
 const dialogLogPanel = new DialogLogPanel(dialogLog, $<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
 ui.registerPanel({ id: 'log', panel: dialogLogPanel, open: () => { dialogLog.observe(game.dialog); dialogLogPanel.open(); }, button: dialogLogPanel.button, shortcut: 'KeyL', allowDuringDialog: true });
@@ -297,6 +297,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
   renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
+  bgm.setEnding(false);
   controls.clear(); ui.update(); ui.focusMap();
 }, () => {
   // 人生を終えたあと、保存してからタイトル画面（オープニング）を開き直す。
@@ -306,7 +307,8 @@ const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () =>
   location.assign(url.href);
 }) : undefined;
 if (storyResult && story) {
-  ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate(), lifeState.changeHistory()),
+  // 振り返り画面（エンディング）を開いている間はエンディングの曲を流す。
+  ui.registerPanel({ id: 'result', panel: storyResult, open: () => { bgm.setEnding(true); storyResult.open(story.evaluate(), lifeState.changeHistory()); },
     shortcut: 'KeyR', canOpen: () => story.phase === 'finished' });
 }
 const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
@@ -352,7 +354,7 @@ story?.attach({
   deliverMail: (id, mail) => { game.phone.deliverMail({ ...mail, links: mail.links?.map(link => ({ ...link })), id, atMs: Date.now() }); },
   showResult: evaluation => {
     save();
-    if (storyResult) ui.openPanel('result', () => storyResult.open(evaluation, lifeState.changeHistory()));
+    if (storyResult) ui.openPanel('result', () => { bgm.setEnding(true); storyResult.open(evaluation, lifeState.changeHistory()); });
   },
 });
 let currentPlacements: ExperiencePlacement[] = [];

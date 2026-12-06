@@ -237,5 +237,25 @@ export const OPENING_THEME: Song = (() => {
   };
 })();
 
+/**
+ * エンディング（人生の振り返り画面）の曲。ニ長調・4拍子・テンポ76。Claude による作曲で、外部の素材は使っていない。
+ * 長い音のメロディを丸い音色（50%）で鳴らし、伴奏は和音を1音ずつ上り下りさせる。ドラムは小節の頭のキックと
+ * 3拍目の軽いハイハットだけにする。8小節ずつ「始まりの旋律」「高まって振り返る中間」「始まりの旋律に戻って主音で終わる」。
+ */
+export const ENDING_THEME: Song = buildSong({
+  id: 'ending', title: 'ふりかえりの道', mood: 'ゆったり・今までの人生を振り返る', bpm: 76, stepsPerBar: 8, leadDuty: 0.5,
+  melody: `
+    F#5:4 E5:2 D5:2 | E5:4 C#5:2 A4:2 | D5:4 B4:2 D5:2 | C#5:6 A4:2 |
+    B4:3 C#5:1 D5:2 G5:2 | F#5:3 E5:1 D5:2 A4:2 | B4:2 D5:2 G5:2 F#5:2 | E5:6 R:2 |
+    D5:2 G5:2 B5:3 A5:1 | A5:4 E5:2 C#5:2 | C#5:2 F#5:2 A5:3 G5:1 | F#5:6 D5:2 |
+    G5:3 F#5:1 E5:2 B4:2 | A5:3 G5:1 F#5:2 C#5:2 | D5:2 G5:2 B5:2 D6:2 | C#6:6 R:2 |
+    F#5:4 E5:2 D5:2 | E5:4 C#5:2 A4:2 | D5:4 B4:2 D5:2 | C#5:4 F#5:2 A5:2 |
+    B5:3 A5:1 G5:2 B4:2 | A5:3 F#5:1 D5:2 F#5:2 | E5:4 C#5:2 E5:2 | D5:8`,
+  chords: 'D A Bm F#m G D G A G A F#m Bm Em F#m G A D A Bm F#m G D A D',
+  bass: 'root:4 fifth:4',
+  harmony: 'root:1 third:1 fifth:1 octave:1 R:1 fifth:1 third:1 fifth:1',
+  drums: { groove: 'k...h...', fill: 'k...h.h.' },
+});
+
 /** 試聴ページで聴ける全候補。 */
 export const SONGS: readonly Song[] = [BRIGHT_THEME, WALTZ_THEME, STREET_THEME];
