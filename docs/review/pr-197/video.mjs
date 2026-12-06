@@ -37,7 +37,7 @@ await record('run-closeup', { width: 720, height: 600 }, async page => {
     document.body.style.cssText = 'margin:0;background:#e9e3d3';
     const c = document.getElementById('v').getContext('2d');
     c.imageSmoothingEnabled = false;
-    const rows = [['歩き', 0.15, [1, 2]], ['走り', 0.13, RUN_CYCLE], ['走り（ゆっくり）', 0.4, RUN_CYCLE]];
+    const rows = [['歩き', 0.15, [1, 2]], ['走り', 0.09, RUN_CYCLE], ['走り（ゆっくり）', 0.4, RUN_CYCLE]];
     const start = performance.now();
     const draw = now => {
       const t = (now - start) / 1000;
