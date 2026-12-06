@@ -5,9 +5,17 @@ import { fileURLToPath } from 'node:url';
 const scriptsDir = new URL('../', import.meta.url);
 const smoke = 'e2e.mjs';
 const dialogLog = [
+  'e2e-bicycle-touch.mjs',
+  'e2e-bicycle.mjs',
   'e2e-dialog-log-during-dialog.mjs',
   'e2e-dialog-touch.mjs',
+  'e2e-hud-narrow.mjs',
+  'e2e-minimap.mjs',
+  'e2e-mobile-room.mjs',
+  'e2e-modal-layout.mjs',
   'e2e-phone-simple.mjs',
+  'e2e-prologue-onboarding.mjs',
+  'e2e-story-hs-slice.mjs',
   'e2e-story.mjs',
   'e2e-story-usability.mjs',
 ];

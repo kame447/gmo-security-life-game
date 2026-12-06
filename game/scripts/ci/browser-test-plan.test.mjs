@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { discoverScripts, parseChanges, planSelection, readPrChanges } from './browser-test-plan.mjs';
 
 const scripts = [
-  'e2e-dialog-log-during-dialog.mjs', 'e2e-dialog-touch.mjs', 'e2e-phone-simple.mjs',
-  'e2e-rail-structure.mjs', 'e2e-story.mjs',
+  'e2e-bicycle-touch.mjs', 'e2e-bicycle.mjs', 'e2e-dialog-log-during-dialog.mjs',
+  'e2e-dialog-touch.mjs', 'e2e-hud-narrow.mjs', 'e2e-minimap.mjs', 'e2e-mobile-room.mjs',
+  'e2e-modal-layout.mjs', 'e2e-phone-simple.mjs', 'e2e-prologue-onboarding.mjs',
+  'e2e-rail-structure.mjs', 'e2e-story-hs-slice.mjs', 'e2e-story.mjs',
   'e2e-story-usability.mjs', 'e2e-world-editor.mjs', 'e2e.mjs',
 ];
 const change = (path, status = 'M') => ({ path, status });
@@ -17,9 +20,26 @@ test('dialogue history presentation selects dialogue, phone, story and common sm
   const plan = planSelection([change('game/src/ui/dialog-log-panel.ts'), change('game/src/ui/dialog-log.css')], scripts);
   assert.equal(plan.mode, 'targeted');
   assert.deepEqual(plan.scripts, [
-    'e2e-dialog-log-during-dialog.mjs', 'e2e-dialog-touch.mjs', 'e2e-phone-simple.mjs',
+    'e2e-bicycle-touch.mjs', 'e2e-bicycle.mjs', 'e2e-dialog-log-during-dialog.mjs',
+    'e2e-dialog-touch.mjs', 'e2e-hud-narrow.mjs', 'e2e-minimap.mjs', 'e2e-mobile-room.mjs',
+    'e2e-modal-layout.mjs', 'e2e-phone-simple.mjs', 'e2e-prologue-onboarding.mjs', 'e2e-story-hs-slice.mjs',
     'e2e-story-usability.mjs', 'e2e-story.mjs', 'e2e.mjs',
   ]);
+});
+
+test('dialogue history changes include real scenarios referencing the panel or its menu', () => {
+  const repo = new URL('../../../', import.meta.url);
+  const directory = new URL('../', import.meta.url);
+  const actual = discoverScripts(readdirSync(directory));
+  const relevant = actual.filter(name =>
+    /\b(?:btn-log|dialog-log)\b|#menu\b/.test(readFileSync(new URL(name, directory), 'utf8')));
+  assert.ok(relevant.length > 0);
+  for (const path of ['game/src/ui/dialog-log-panel.ts', 'game/src/ui/dialog-log.css']) {
+    assert.match(readFileSync(new URL(path, repo), 'utf8'), /\bbtn-log\b/);
+    const plan = planSelection([change(path)], actual);
+    assert.equal(plan.mode, 'targeted');
+    assert.deepEqual(relevant.filter(name => !plan.scripts.includes(name)), [], path);
+  }
 });
 
 test('several known test scripts are unioned with smoke and deduplicated', () => {
