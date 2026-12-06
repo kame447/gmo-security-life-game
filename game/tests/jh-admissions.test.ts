@@ -169,9 +169,12 @@ describe('admissions feedback: teacher-led flow', () => {
     const actor = { type: 'interact', areaId: STORY_PLACES.juniorHigh.areaIds[0], eventKey: 'school.teacher', interactionId: 'teacher' } as const;
     const find = () => findExperienceScene(registration.scenes, position, life.state, actor)!;
     expect(find().scene.event.id).toBe(JH_ADMISSIONS.orientation);
+    expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_COURSE_GUIDE_ADDRESS })).toBeUndefined();
+    expect(findExperienceScene(registration.scenes, position, life.state, { ...actor, eventKey: 'school.admissions.practice' })).toBeUndefined();
     expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_APPLICATION_ADDRESS })).toBeUndefined();
     expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_ADMISSIONS_GUIDE_ADDRESS })).toBeUndefined();
     expect(beginExperienceScene(find(), position, life, bag, actor).kind).toBe('started');
+    expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_COURSE_GUIDE_ADDRESS })?.scene.event.id).toBe('story.jh.admissions.guide-read');
     expect(find().scene.event.id).toBe(JH_ADMISSIONS.application);
     expect(beginExperienceScene(find(), position, life, bag, actor).kind).toBe('started');
     expect(life.choose('prepare-more')?.deferred).toBe(true);
@@ -193,7 +196,8 @@ describe('admissions feedback: teacher-led flow', () => {
     const position = { stageId: 'junior-high', stepId };
     const placement = activeExperiencePlacements(registration.placements, position, state).find(item => item.interaction?.eventKey === 'school.high.exam-seat')!;
     const area = world.areas.get(placement.areaId)!;
-    const { x, y } = placement.interaction!;
+    // 調べる場所は机と席の 2 マス。座る席（下のマス）が空いた床であること。
+    const { x, h = 1 } = placement.interaction!, y = placement.interaction!.y + h - 1;
     expect(area.solid[y * area.width + x]).toBe(0);
     expect(area.interactionAt.has(y * area.width + x)).toBe(false);
     expect(area.portalAt.has(y * area.width + x)).toBe(false);
@@ -242,6 +246,7 @@ describe('junior-high admissions scene definitions', () => {
     const registration = jhAdmissionsRegistration(STORY_PLACES);
     const life = new LifeEventDirector(registration.events);
     const assets = new PlayerAssets();
+    life.state.record(JH_ADMISSIONS.orientation, null);
     const position = { stageId: 'junior-high', stepId: JH_ADMISSIONS.application };
     const signal = { type: 'interact', areaId: 'home-family-interior', interactionId: 'home-mother', eventKey: 'home.mother' } as const;
     const before = life.state.toJSON();

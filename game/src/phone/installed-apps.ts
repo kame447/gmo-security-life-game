@@ -245,9 +245,9 @@ export class InstalledApps {
   }
   account(id: StoreAppId): Readonly<AppAccount> | undefined { return this.state.accounts?.[id]; }
   accountToken(id: StoreAppId): string | undefined { return this.account(id)?.token; }
-  setAccount(id: StoreAppId, token: string): boolean {
+  setAccount(id: StoreAppId, token: string, twoStep = this.account(id)?.twoStep === true): boolean {
     if (!this.has(id) || !isAccountToken(token)) return false;
-    (this.state.accounts ??= {})[id] = {token, email:GAME_MAIL_ADDRESS, twoStep:this.account(id)?.twoStep===true, signedIn:true};
+    (this.state.accounts ??= {})[id] = {token, email:GAME_MAIL_ADDRESS, twoStep, signedIn:true};
     return true;
   }
   setAccountSession(id: StoreAppId, signedIn: boolean): boolean {

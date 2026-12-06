@@ -345,7 +345,12 @@ export class AmbientLife {
       }
       this.journeys.step(player, (p, from) => this.cars.some(car => carBlocks(car, from, p)) ||
         this.walkers.some(w => walkerBlocks(w, from, p)),
-        this.walkers.flatMap(w => [w, { x: w.x + DOG_LEAD, y: w.y }]));
+        this.walkers.flatMap(w => [w, { x: w.x + DOG_LEAD, y: w.y }]),
+        p => p.x >= 3 * TILE && p.x <= (this.journeys.network.area.width - 3) * TILE &&
+          !this.cars.some(car => {
+            const top = carTop(car.lane);
+            return p.y > top && p.y - 8 < top + CAR_HEIGHT && Math.abs(p.x - car.x) < CAR_HALF + 96;
+          }));
       for (const walker of this.walkers) {
         const currentTime = this.walkClocks.get(walker) ?? 0;
         const direction = this.walkDirections.get(walker) ?? 1;

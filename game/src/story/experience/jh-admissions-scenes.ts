@@ -17,10 +17,26 @@ export const JH_ORIENTATION_ACTOR = 'school.teacher';
 export const JH_TEACHER_PRACTICE_ACTOR = 'school.admissions.practice';
 export const JH_RECEPTION_ACTOR = 'school.high.teacher';
 
+export const JH_SCHOOL_LIFE = scene({
+  id: JH_ADMISSIONS.schoolLife, title: '班で発表の準備', speaker: '担任の先生',
+  intro: ['もうすぐ2年生の学年発表会です。班で身近な町について調べたことを発表してもらいます。',
+    'どんな役割なら班のみんなと協力できそうかな？'],
+  prompt: '発表の準備で何を担当する？',
+  choices: [
+    { id: 'research', label: '資料を集めて内容を整理する', result: ['班のみんなと資料を読み、発表に必要な情報を整理した。'],
+      effects: [{ kind: 'ability', ability: 'study', gain: 'small', reason: '班の発表資料を整理した' }], memory: '中学2年生で班の発表資料をまとめた。' },
+    { id: 'design', label: '発表用のポスターを作る', result: ['みんなの意見を聞いて、写真や図の位置を工夫した。'],
+      effects: [{ kind: 'ability', ability: 'creativity', gain: 'small', reason: '発表ポスターを工夫した' }], memory: '中学2年生で発表ポスターを制作した。' },
+    { id: 'present', label: '班の発表を担当する', result: ['班のみんなと練習し、当日は落ち着いて発表できた。'],
+      effects: [{ kind: 'ability', ability: 'communication', gain: 'small', reason: '班の発表を担当した' }], memory: '中学2年生で班の発表を担当した。' },
+  ],
+});
+
 export const JH_ORIENTATION = scene({
   id: JH_ADMISSIONS.orientation, title: '進路の準備', speaker: '担任の先生',
   intro: [
-    `通うとしたら、授業のあとに何をして過ごしたい？ スマホで「${JH_COURSE_SEARCH}」を検索すると、在校生の話も読めるよ。`,
+    '3年生になって半年ほど経ったね。そろそろ高校のことを考え始めようか。まだ志望先を決めていなくても大丈夫。',
+    `隣町高校には3つのコースがあるよ。授業や部活の違いを、スマホで「${JH_COURSE_SEARCH}」と検索して調べてみよう。学校の公式サイトや在校生の話が参考になるよ。`,
     '教卓の対策プリントや、アオイたちとの勉強で準備できるよ。志望先を決めたくなったら、また私に話しかけてね。',
   ],
 });
@@ -294,7 +310,7 @@ export const JH_ADMISSIONS_OPERATIONS = [
 
 /** Those registering the experience can add these to the existing story event catalogue. */
 export const JH_ADMISSIONS_EVENTS = [
-  JH_ORIENTATION, ...JH_PREPARATION.map(entry => entry.event), JH_APPLICATION, JH_TICKET, JH_RECEPTION, JH_EXAM,
+  JH_SCHOOL_LIFE, JH_ORIENTATION, ...JH_PREPARATION.map(entry => entry.event), JH_APPLICATION, JH_TICKET, JH_RECEPTION, JH_EXAM,
   JH_NEXT_OPPORTUNITY, JH_RETRY_PRACTICE, JH_RETRY_APPLICATION, JH_RETRY_EXAM,
   ...JH_ADMITTED_ENROLLMENTS.map(entry => entry.event),
   ...JH_ALTERNATIVE_ENROLLMENTS.map(entry => entry.event),

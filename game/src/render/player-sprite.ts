@@ -347,6 +347,8 @@ const STAGE_LOOKS: Readonly<Record<string, StageLook>> = {
   // 中学は背丈・顔つきは子どものまま、中学校の生徒と同じ制服（長ズボン）を着る。
   'junior-high': { tall: 0, face: 0, blush: 1, longPants: true, outfit: 'jh-uniform', aged: false },
   'high-school': { tall: 1, face: 1, blush: 0, longPants: true, outfit: 'blazer', aged: false },
+  /** 高校生が学校の外にいるとき。背丈・顔つきは高校のまま、大学と同じ私服。 */
+  'high-school-casual': { tall: 1, face: 1, blush: 0, longPants: true, outfit: 'casual', aged: false },
   university: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'casual', aged: false },
   work: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'suit', aged: false },
   later: { tall: 2, face: 2, blush: 0.5, longPants: true, outfit: 'cardigan', aged: true },
@@ -365,7 +367,10 @@ export function bareLegs(a: PlayerAppearance, look: StageLook): boolean {
   return wearsSkirt(a, look) || (a.outfit !== 'overalls' && !look.longPants);
 }
 
-/** 中学の制服は、タイプB ならスカート（脚は素足）。 */
+/**
+ * 中学の制服は、女の子ならスカート（脚は素足）。体の形は 1 つだけで、保存の `silhouette` は
+ * 主人公作成の性別を表す印としてだけ残す（女の子は 'type-b'。main.ts で性別に合わせる）。
+ */
 export function wearsSkirt(a: PlayerAppearance, look: StageLook): boolean {
   return look.outfit === 'jh-uniform' && a.silhouette === 'type-b';
 }
@@ -433,10 +438,6 @@ export function viewOf(facing: Facing): View {
   return facing === 'up' ? 'back' : facing === 'down' ? 'front' : 'side';
 }
 
-/** タイプB は正面・背面で胴の中央 2 列を詰め、肩幅を 2 ドット細くする。横向きは厚みを保つ。 */
-export function slim(grid: Grid): Grid {
-  return grid.map(row => `.${row.slice(0, 8)}${row.slice(10)}.`);
-}
 
 export function paint(c: C2D, grid: Grid, colors: Palette, x0: number, y0: number): void {
   grid.forEach((row, y) => {
@@ -496,10 +497,9 @@ export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: P
   const bob = frame === 3 || frame === 5 ? 1 : 0, lean = frame >= 3 && view === 'side' ? 1 : 0;
   if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
   legs(c, view, step, colors, bareLegs(a, look), look.tall, frame);
-  const thin = a.silhouette === 'type-b' && view !== 'side';
   const body = wearsSkirt(a, look) ? withSkirt(bodyGrid(view, a, look)) : bodyGrid(view, a, look);
-  paint(c, thin ? slim(body) : body, colors, 0, BODY_Y + bob);
+  paint(c, body, colors, 0, BODY_Y + bob);
   paint(c, head(view, a.hairStyle, look), colors, HEAD_X + lean, bob);
-  // 手は胴の 7 行目の両端。細いかたちは中央を詰めるので、右の手が 1 ドット内側になる。
-  if (look.outfit) drawStageProp((grid, x, y) => paint(c, grid, colors, x, y), look.outfit, view, thin ? [4, 13] : [3, 14], PLAYER_H + look.tall - 1);
+  // 手は胴の 7 行目の両端。
+  if (look.outfit) drawStageProp((grid, x, y) => paint(c, grid, colors, x, y), look.outfit, view, [3, 14], PLAYER_H + look.tall - 1);
 }

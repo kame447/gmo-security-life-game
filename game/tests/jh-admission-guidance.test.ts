@@ -27,10 +27,32 @@ function atStep(stepId: string, life = new LifeState({rollSeed: 15}), stageIndex
 }
 
 describe('admissions guidance', () => {
+  it('includes ordinary school life before career consultation and does not replay it after consultation', () => {
+    const stage = STORY_EXPERIENCES.layout.stages[0];
+    const order = stage.steps.map(step => step.eventId);
+    expect(order.indexOf(JH_ADMISSIONS.schoolLife)).toBeGreaterThan(order.indexOf('story.jh.os-update'));
+    expect(order.indexOf(JH_ADMISSIONS.schoolLife) + 1).toBe(order.indexOf(JH_ADMISSIONS.application));
+    const story = atStep(JH_ADMISSIONS.schoolLife);
+    expect(story.admissionPreparationTasks).toEqual([]);
+    expect(story.status().detail).toContain('班の発表');
+    expect(storyMapGoals(story)?.targets?.[0]).toMatchObject({ eventKey: 'school.teacher' });
+    const life = new LifeState();
+    life.record(JH_ADMISSIONS.orientation, null);
+    const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), life));
+    expect(resumed.currentStep?.eventId).toBe(JH_ADMISSIONS.application);
+    const old = { ...atStep(JH_ADMISSIONS.ticket).save(), stepRevision: 3,
+      stepsDone: atStep(JH_ADMISSIONS.ticket).stepsDone.filter(id => id !== JH_ADMISSIONS.schoolLife) };
+    expect(parseStorySave(old, STORY_EXPERIENCES.layout)?.stepsDone).toContain(JH_ADMISSIONS.schoolLife);
+  });
+
   it('reports only actual preparation history without modifying scores or rolling an exam', () => {
     const life = new LifeState({rollSeed: 15});
     const story = atStep(JH_ADMISSIONS.application, life);
+    expect(story.admissionPreparationTasks).toEqual([]);
+    expect(story.status().detail).not.toContain('Web');
+    life.record(JH_ADMISSIONS.orientation, null);
     expect(story.admissionPreparationTasks.map(t => t.id)).toEqual(['guide', 'teacher', 'classmate', 'friend']);
+    expect(story.admissionPreparationTasks.find(t => t.id === 'teacher')?.label).toBe('教卓の対策プリントを調べる');
     expect(story.admissionPreparationTasks.every(t => !t.done)).toBe(true);
     life.apply([{kind:'flag', flag:JH_GUIDE_READ_FLAG}]);
     life.record('story.jh.admissions.ask-teacher','evidence');
@@ -119,7 +141,7 @@ describe('first commute guidance', () => {
 describe('high school interaction guidance', () => {
   it.each([
     ['story.hs.club-sports', 'sports', 'school.high.club', 'ハル', '部活の友達', 'haru'],
-    ['story.hs.club-culture', 'culture', 'school.high.club', 'ハル', '部活の友達', 'haru'],
+    ['story.hs.club-culture', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
     ['story.hs.sns-profile', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
     ['story.hs.festival', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
     ['story.hs.study', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
