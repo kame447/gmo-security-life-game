@@ -53,6 +53,15 @@ async function readLine(page, touch) {
   }, before);
 }
 
+async function readDialogue(page, touch) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  for (let line = 0; line < 20; line++) {
+    if (await page.locator('#life-choice').isVisible() || !await page.locator('#dialog').isVisible()) return;
+    await readLine(page, touch);
+  }
+  throw new Error('Dialogue did not finish');
+}
+
 try {
   for (const [width, height] of [[1280, 800], [390, 844]]) {
     const touch = width < 500;
@@ -79,9 +88,9 @@ try {
         await shot(page, `${scene.id}-${width}-room`);
         const npcCount = await page.evaluate(() => window.__slg.game.area.interactions.filter(item => item.kind === 'npc').length);
         assert.ok(npcCount >= 2, 'room has conversational people');
-        await face(page, scene.key); await action(page, touch);
+        await face(page, scene.key); await readDialogue(page, touch); await action(page, touch);
         await page.waitForFunction(() => !!window.__slg.game.dialog);
-        await readLine(page, touch);
+        await readDialogue(page, touch);
         await page.locator('#life-choice').waitFor({ state: 'visible' });
         assert.equal(await page.locator('#life-choice button').count(), 3);
         const box = await page.locator('#life-choice').boundingBox();

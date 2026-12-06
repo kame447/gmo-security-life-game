@@ -43,7 +43,11 @@ async function play(page, touch, gender) {
     if (touch) await select(page.locator('#touch [data-act]'));
     else { await page.locator('#view').focus(); await page.keyboard.press('KeyZ'); }
   };
-  const talk = async (key, areas) => { await face(page, key, areas); await action(); };
+  const talk = async (key, areas) => {
+    await face(page, key, areas);
+    await frame(page);
+    if (!await page.locator('#dialog').isVisible()) await action();
+  };
   const read = async () => {
     for (let lines = 0; lines < 35; lines++) {
       await frame(page);

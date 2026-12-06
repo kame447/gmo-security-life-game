@@ -59,6 +59,11 @@ try{
       },key);
       assert.ok(found,'reachable interaction '+key);await page.waitForTimeout(160);
     };
+    const talk = async (key, capture) => {
+      await face(key);
+      if (!await page.locator('#dialog').isVisible()) await act();
+      await read(capture);
+    };
     const openPhone=async()=>{await press('#btn-phone');if(await page.locator('[data-pin-later]').count())await press('[data-pin-later]');};
     const messages=async(expected)=>{
       await openPhone();await press('[data-app="messages"]');
@@ -68,15 +73,15 @@ try{
     await read();
     if(mobile&&!await page.locator('#touch').evaluate(el=>el.classList.contains('on')))await press('#btn-touch');
     assert.equal(await page.locator('#btn-phone').isHidden(),true);
-    await face('home.mother');await act();await read();
+    await talk('home.mother');
     await messages(['お父さん','お母さん']);await shot('initial-parents');
     await press('#phone-close');
-    await face('park.friend');await act();await read('haru-exchange');
+    await talk('park.friend','haru-exchange');
     await messages(['お父さん','お母さん','ハル']);await shot('haru-added');
     await press('[data-chat-thread="friend"]');
     assert.match(await page.locator('.phone-chat-conversation-name').innerText(),/ハル/);
     assert.equal(await page.locator('[data-chat-message="contact-exchanged-haru"]').count(),1);await shot('haru-chat');
-    await press('#phone-close');await face('park.friend');await act();await read();
+    await press('#phone-close');await talk('park.friend');
     await messages(['お父さん','お母さん','ハル']);
     await press('[data-chat-thread="friend"]');
     assert.equal(await page.locator('[data-chat-message="contact-exchanged-haru"]').count(),1);
@@ -95,7 +100,7 @@ try{
     await page.goto(base.href);await page.waitForFunction(()=>!!window.__slgStory);await read();
     if(mobile&&!await page.locator('#touch').evaluate(el=>el.classList.contains('on')))await press('#btn-touch');
     await messages(['お父さん','お母さん','ハル']);await press('#phone-close');
-    await face('school.classmate');await act();await read('aoi-exchange');
+    await talk('school.classmate','aoi-exchange');
     // Close the existing optional lunch choice through its ordinary skip button.
     const skip=page.locator('[data-choice-id="skip"]');
     if(await skip.isVisible()){if(mobile)await skip.tap();else await skip.click();await read();}

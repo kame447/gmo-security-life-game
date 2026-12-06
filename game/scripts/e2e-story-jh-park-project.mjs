@@ -74,6 +74,7 @@ try {
       };
       const talk = async (areaId, eventKey) => {
         await face(areaId, eventKey);
+        await read();
         if (mobile) await select(page.locator('#touch [data-act]'));
         else { await page.locator('#view').focus(); await page.keyboard.press('KeyZ'); }
         await read();

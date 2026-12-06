@@ -20,11 +20,11 @@ const errors = [];
 let passed = 0;
 const pass = (profile, description) => { passed++; console.log(`PASS ${profile}: ${description}`); };
 
-async function talkToFriend(page) {
+async function talkToFixtureActor(page) {
   const faced = await page.evaluate(() => {
     const game = window.__slg.game;
     const area = game.world.areas.get('town-main');
-    const target = area.interactions.find(item => item.eventKey === 'park.friend');
+    const target = area.interactions.find(item => item.eventKey === 'neighborhood.grandma');
     const sides = [
       { dx: 0, dy: -1, facing: 'down' }, { dx: 1, dy: 0, facing: 'left' },
       { dx: 0, dy: 1, facing: 'up' }, { dx: -1, dy: 0, facing: 'right' },
@@ -118,7 +118,7 @@ try {
       assert.deepEqual(old.story.choices, fixture.story.choices);
       pass(profile.name, 'old story resumes with funds, phone, history and a reserved seed');
 
-      await talkToFriend(page);
+      await talkToFixtureActor(page);
       const minimap = page.locator('#minimap-button');
       await minimap.waitFor({ state: 'hidden' });
       if (hasTouch) {
@@ -163,7 +163,7 @@ try {
       await panel.getByRole('button', { name: '閉じる' }).click();
       pass(profile.name, 'abilities, reasoned growth, relationship level and memory fit');
 
-      await talkToFriend(page);
+      await talkToFixtureActor(page);
       const choicePanel = page.locator('#life-choice');
       const options = choicePanel.locator('.life-choice-option');
       assert.equal(await options.count(), 3);
@@ -193,7 +193,7 @@ try {
       await (hasTouch ? defer.tap() : defer.click());
       assert.deepEqual((await saved(page)).life, before.life);
       await finishDialogue(page);
-      await talkToFriend(page);
+      await talkToFixtureActor(page);
       pass(profile.name, 'returning to preparation leaves completion, effects and the result unset');
 
       // Read localStorage in the same JS task as the choice-click handler. No interval or pagehide can save first.
@@ -219,7 +219,7 @@ try {
 
       if (!result.succeeded) {
         assert.equal(result.routeId, 'general');
-        await talkToFriend(page);
+        await talkToFixtureActor(page);
         assert.match(await choicePanel.innerText(), /普通科に進む/);
         await choicePanel.getByRole('button', { name: /次の募集に応募する/ }).click();
         const attempts = (await saved(page)).life.progress.checks;
