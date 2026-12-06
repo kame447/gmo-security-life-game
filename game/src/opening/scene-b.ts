@@ -75,7 +75,7 @@ function draw(env: SceneEnv, time: number): void {
   const quake = seg(t, CRACK_FROM + 0.1, PIT_FROM) * (1 - seg(t, PIT_TO - 0.15, PIT_TO + 0.15));
   if (quake > 0) c.translate(Math.round((hash(Math.floor(t * 40)) - 0.5) * 3 * quake), 0);
 
-  c.translate(Math.round(cx), Math.round(cy + ROAD_TOP));
+  c.translate(Math.round(cx + (env.portrait ? 48 : 0)), Math.round(cy + ROAD_TOP));
   c.scale(WORLD_SCALE, WORLD_SCALE);
   c.imageSmoothingEnabled = false;
   c.drawImage(bakeTown(), -GROUND_ORIGIN.x, -GROUND_ORIGIN.y);

@@ -60,14 +60,23 @@ export class FullLifeControls {
     await this.read();
     await this.unseat();
     const start = await this.state();
-    const plan = () => page.evaluate(async target => {
+    const plan = (correctionAxis = 'x') => page.evaluate(async ({ target, correctionAxis }) => {
       const { findPath } = await import('/src/world/path.ts');
       const { ROAD_SCENE } = await import('/src/world/ambient-life.ts');
-      const game = window.__slg.game, area = game.area;
+      const game = window.__slg.game, area = game.area, life = game.ambientLife;
       const from = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
-      let planned = area;
+      // A snapshot for this driver's route only. The live collision grid and
+      // every actor remain unchanged while real keys follow the proposed path.
+      const occupied = area.solid.slice();
+      for (let y = 0; y < area.height; y++) for (let x = 0; x < area.width; x++) {
+        if (!occupied[y * area.width + x] && life.blocksPlayer(game.player, { x: x * 16 + 8, y: y * 16 + 14 })) occupied[y * area.width + x] = 1;
+      }
+      const occupiedStart = !!occupied[from.y * area.width + from.x];
+      occupied[from.y * area.width + from.x] = area.solid[from.y * area.width + from.x];
+      const open = { ...area, solid: occupied };
+      let planned = open;
       if (area.def.id === 'town-main') {
-        const solid = area.solid.slice();
+        const solid = occupied.slice();
         const north = Math.min(...ROAD_SCENE.lanes.map(l => l.row));
         const south = Math.max(...ROAD_SCENE.lanes.map(l => l.row));
         for (let y = north; y <= south; y++) for (let x = 0; x < area.width; x++) {
@@ -76,10 +85,15 @@ export class FullLifeControls {
         }
         planned = { ...area, solid };
       }
-      return findPath(planned, from, target) ?? findPath(area, from, target);
-    }, target);
-    let route = await plan(), index = 0, replans = 0, firstAxis = 'x';
+      const points = findPath(planned, from, target) ?? findPath(open, from, target);
+      // The player can share a tile with the edge of an actor without their
+      // feet overlapping. Leave that tile instead of steering into its centre.
+      const firstAxis = occupiedStart && points?.[1] ? points[1].x !== from.x ? 'x' : 'y' : correctionAxis;
+      return { route: occupiedStart ? points?.slice(1) : points, firstAxis, occupiedStart };
+    }, { target, correctionAxis });
+    let { route, firstAxis } = await plan(), index = 0, replans = 0;
     assert.ok(route, 'No route: ' + JSON.stringify({ start, target }));
+    this.record('route-plan', { from: start, target, firstAxis, via: route.slice(0, 6) });
     const rules = await page.evaluateHandle(async () => {
       const { canTakeCrossingStep, crossingState, getCrossings } = await import('/src/town-train/crossings.ts');
       const { crossingTime } = await import('/src/town-train/crossing-clock.ts');
@@ -117,7 +131,14 @@ export class FullLifeControls {
               const elapsed = Math.min(now - (step.lastFrame ?? now), rules.frameCap); step.lastFrame = now;
               if (progress > step.best || rules.railBlocked(game, step.axis, step.sign)) { step.best = Math.max(step.best, progress); step.stalled = 0; }
               else step.stalled += elapsed;
-              if (step.stalled >= 4000) throw new Error('Walking stalled: ' + JSON.stringify({ player: p, axis: step.axis, value: step.value }));
+              if (step.stalled >= 4000) {
+                const life = game.ambientLife, nearby = actor => Math.abs(actor.x - p.x) < 48 && Math.abs(actor.y - p.y) < 48;
+                throw new Error('Walking stalled: ' + JSON.stringify({ player: p, axis: step.axis, value: step.value,
+                  dynamicBlocked: life.blocksPlayer(p, { ...p, [step.axis]: p[step.axis] + step.sign * 2 }),
+                  pedestrians: life.journeys.walkers.filter(actor => actor.visible && nearby(actor)),
+                  walkers: life.walkers.filter(nearby),
+                  cars: life.cars.filter(car => Math.abs(car.x - p.x) < 64 && Math.abs(car.lane.row * 16 - p.y) < 48) }));
+              }
               return false;
             }, { rules, step: { areaId: before.areaId, axis, value, sign: Math.sign(delta), best: -Infinity, lastFrame: null, stalled: 0 } },
             { polling: 'raf', timeout });
@@ -133,14 +154,16 @@ export class FullLifeControls {
           if (result === 'dialog') {
             const mode = await this.read();
             if (mode !== 'exploring') return;
-            route = await plan(); assert.ok(route); index = 0; firstAxis = axis; replan = true; break;
+            ({ route, firstAxis } = await plan(axis)); assert.ok(route); index = 0; replan = true; break;
           }
           if (failure) {
             const across = axis === 'x' ? 'y' : 'x', center = tile[across] * 16 + (across === 'x' ? 8 : 14);
-            if (/Walking stalled/.test(String(failure)) && Math.abs(after[across] - center) >= 2.5 && replans < 4) {
-              route = await plan(); assert.ok(route);
+            const actorBlocked = /"dynamicBlocked":true/.test(String(failure));
+            if (/Walking stalled/.test(String(failure)) && (actorBlocked || Math.abs(after[across] - center) >= 2.5) && replans < 4) {
+              ({ route, firstAxis } = await plan(across)); assert.ok(route);
               this.record('route-replan', { target, tile, axis, before, after, via: route.slice(0, 3) });
-              index = 0; firstAxis = axis; replans++; replan = true; break;
+              // Restore the lateral lane before retrying the blocked forward step.
+              index = 0; replans++; replan = true; break;
             }
             throw new Error('Real-input route failed: ' + JSON.stringify({ target, tile, axis, before, after }), { cause: failure });
           }
@@ -210,7 +233,8 @@ export class FullLifeControls {
       const from = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) }, options = [];
       for (const target of targets) for (let y = Math.max(0, target.y - 4); y < Math.min(area.height, target.y + (target.h ?? 1) + 4); y++) {
         for (let x = Math.max(0, target.x - 4); x < Math.min(area.width, target.x + (target.w ?? 1) + 4); x++) {
-          if (area.portalAt.has(y * area.width + x) || !canStand(area, x * 16 + 8, y * 16 + 14)) continue;
+          if (area.portalAt.has(y * area.width + x) || !canStand(area, x * 16 + 8, y * 16 + 14) ||
+              game.ambientLife.blocksPlayer(game.player, { x: x * 16 + 8, y: y * 16 + 14 })) continue;
           for (const facing of ['up', 'right', 'down', 'left']) {
             if (interactionFacing(area, x, y, facing)?.id !== target.id) continue;
             const route = findPath(area, from, { x, y });

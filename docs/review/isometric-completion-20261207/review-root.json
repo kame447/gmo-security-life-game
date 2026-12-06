@@ -1,0 +1,2032 @@
+[
+  {
+    "file": "people/101-junior-pupil-3-1-2-prologue.png",
+    "identity": "junior-pupil-3-1-2",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "875e038b13c81d43c8137505d35aecae40d6a01b0ad650b25dc57ea3dd0cc9c0"
+  },
+  {
+    "file": "people/102-junior-pupil-3-1-3-prologue.png",
+    "identity": "junior-pupil-3-1-3",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "202bfef8effefd74c6446ec83006cca150a2e7da7db52260b5e1139af2f26185"
+  },
+  {
+    "file": "people/103-junior-pupil-3-1-6-prologue.png",
+    "identity": "junior-pupil-3-1-6",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "8088b85425e8fac64e1f2cc7ab4d96aa2efcb088a1d95335f44661749a1cf453"
+  },
+  {
+    "file": "people/104-junior-pupil-3-1-7-prologue.png",
+    "identity": "junior-pupil-3-1-7",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "4465876a81b80ae777b672de9fbd965d25e9219b091ce98bf55db34a9649d11f"
+  },
+  {
+    "file": "people/105-junior-pupil-3-1-10-prologue.png",
+    "identity": "junior-pupil-3-1-10",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "aa15a611e620b47f4e991073f8e98df6b73e27f73e2fa1f24a189e3a1dfa0fc5"
+  },
+  {
+    "file": "people/106-junior-pupil-3-1-11-prologue.png",
+    "identity": "junior-pupil-3-1-11",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "985aeee20a972a2f1b052cda9d998456057f359a00bf2ab880785ee86a4c41b0"
+  },
+  {
+    "file": "people/107-junior-pupil-3-2-13-prologue.png",
+    "identity": "junior-pupil-3-2-13",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "4dea890cc8dff3b6447bf81ec423b585492160e4f254c43690b2a5bd0eeaef0c"
+  },
+  {
+    "file": "people/108-junior-pupil-3-2-1-prologue.png",
+    "identity": "junior-pupil-3-2-1",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "0b4b285e1c230c15977d6cc095673a14b2b78d44138cb00aaca4b5bb271fd07b"
+  },
+  {
+    "file": "people/109-junior-pupil-3-2-2-prologue.png",
+    "identity": "junior-pupil-3-2-2",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "993547695b3d0335bc1e30cc5d9db62ce04ce3c03961f25cb12c9f6b84bbe877"
+  },
+  {
+    "file": "people/110-junior-pupil-3-2-3-prologue.png",
+    "identity": "junior-pupil-3-2-3",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "319943798b65075081df66dd0753f3c04cfad1180a3959ce0698e09decc6710c"
+  },
+  {
+    "file": "people/111-junior-pupil-3-2-5-prologue.png",
+    "identity": "junior-pupil-3-2-5",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "45989de9dd6c2d4e5d248097ca361bec5ab9cc0d122b25f3383718700b1e4075"
+  },
+  {
+    "file": "people/112-junior-pupil-3-2-6-prologue.png",
+    "identity": "junior-pupil-3-2-6",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "dd49bbd341d21059f4d684c7341cb59816ca1df752d308126af186bda199be5a"
+  },
+  {
+    "file": "people/113-junior-pupil-3-2-7-prologue.png",
+    "identity": "junior-pupil-3-2-7",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "0eef86515b78d8fa686109eae33717abd453488df5557cc07a16c4417b387b3e"
+  },
+  {
+    "file": "people/114-junior-pupil-3-3-13-prologue.png",
+    "identity": "junior-pupil-3-3-13",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "9c8ebbd6d8aeefb1940517e2ba038aaee6a37e22af8a6fd7073b126c241ad848"
+  },
+  {
+    "file": "people/115-junior-pupil-3-3-1-prologue.png",
+    "identity": "junior-pupil-3-3-1",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "d4910a9d68f8a0bf03cea4d7745bd29f5cd449176dd17ed56edc4da0b892e375"
+  },
+  {
+    "file": "people/116-junior-pupil-3-3-2-prologue.png",
+    "identity": "junior-pupil-3-3-2",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "db48871f87771161e36c1dcbb5ad5e49346290f70abace14dfd4847bd25c9a9d"
+  },
+  {
+    "file": "people/117-junior-pupil-3-3-5-prologue.png",
+    "identity": "junior-pupil-3-3-5",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "9eccf7891605fa9eef030b1353360e2786dac5476450597868012d5be0bc0dbe"
+  },
+  {
+    "file": "people/118-junior-pupil-3-3-6-prologue.png",
+    "identity": "junior-pupil-3-3-6",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "dc2ccfa46b4b0438e1500f22c3335486de7ab24b4a10725347e736c693123d33"
+  },
+  {
+    "file": "people/119-junior-pupil-3-3-9-prologue.png",
+    "identity": "junior-pupil-3-3-9",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。制服を共有する生徒も髪形・輪郭・眼鏡・体格を確認。",
+    "issues": [],
+    "sha256": "779b5239ee0f65a474d2548ac278d43946e865b6a7b6b4c9c659090511c636c9"
+  },
+  {
+    "file": "people/120-konbini-clerk-prologue.png",
+    "identity": "konbini-clerk",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "ef2fef3fcfbd25b6dcd270370e96572f53f450c089142702920f0f1218ead7fd"
+  },
+  {
+    "file": "people/121-konbini-customer-after-school-prologue.png",
+    "identity": "konbini-customer-after-school",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "6b355c235edbfd0d73e169c49403cb31313accd5fb1f2204f3a6a439cd39f156"
+  },
+  {
+    "file": "people/122-greengrocer-indoor-clerk-prologue.png",
+    "identity": "greengrocer-indoor-clerk",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "a3b75327f6ff8084145a666321ea6a8823478c73bab4f011451540b4c9473216"
+  },
+  {
+    "file": "people/123-greengrocer-customer-dinner-prologue.png",
+    "identity": "greengrocer-customer-dinner",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "74f8eb42c843dbd737f30e550ba10abf7394dca144320860b03723c3213618fd"
+  },
+  {
+    "file": "people/124-greengrocer-customer-dinner-university.png",
+    "identity": "greengrocer-customer-dinner",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "21772976d765472a2214854062035c8f425eb2250daaaf67b585fb793c152fbf"
+  },
+  {
+    "file": "people/125-greengrocer-customer-dinner-work.png",
+    "identity": "greengrocer-customer-dinner",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "3dab26884f339772146e60beda9c2e9da5982d84f83ffcfd76b43d155fcee3a1"
+  },
+  {
+    "file": "people/126-greengrocer-customer-dinner-later-working.png",
+    "identity": "greengrocer-customer-dinner",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "22ac1c272e10c2aff43695ee8341e09644227d05470a2ef62076a0c0a08e9279"
+  },
+  {
+    "file": "people/127-bookstore-indoor-clerk-prologue.png",
+    "identity": "bookstore-indoor-clerk",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "dd748ef8e24530b886c6c56d72e32e5430acdc728ba72d38b6b55d1d6472eceb"
+  },
+  {
+    "file": "people/128-bookstore-customer-reader-prologue.png",
+    "identity": "bookstore-customer-reader",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "3ad2e4013036610f0f9d2af2a76b9d77f01ac39601a8a44bc47381d37c1eb573"
+  },
+  {
+    "file": "people/129-candy-customer-snack-prologue.png",
+    "identity": "candy-customer-snack",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "c6ae19e6f6cef8e68d74680ee11aa960346f58cf4b2912014f40b2a2a7155bc3"
+  },
+  {
+    "file": "people/130-bakery-indoor-clerk-prologue.png",
+    "identity": "bakery-indoor-clerk",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "579cc6e25548ef493f8905190bcc57009c9e0027f1e526b7a6887bf5c5c2764c"
+  },
+  {
+    "file": "people/131-bakery-customer-bread-prologue.png",
+    "identity": "bakery-customer-bread",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "162a357812f0818b33ee325dfe88909c72b349f29425f7323ecc5e8370c6dd62"
+  },
+  {
+    "file": "people/132-bakery-customer-bread-university.png",
+    "identity": "bakery-customer-bread",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "176cf66a4b20b36dd1e7ae7086115f64594d9c993c092cfdf2d3b1cf8c4544e6"
+  },
+  {
+    "file": "people/133-bakery-customer-bread-work.png",
+    "identity": "bakery-customer-bread",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "bbd9061120b61a75927e9c8c656401b5727e0a71895a8ad7e9ad00721b265c0b"
+  },
+  {
+    "file": "people/134-bakery-customer-bread-later-working.png",
+    "identity": "bakery-customer-bread",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "6456082690a38434b05a8c6934ead87923a5a8b2fcd0e785c004704e450b0f72"
+  },
+  {
+    "file": "people/135-cafe-indoor-clerk-prologue.png",
+    "identity": "cafe-indoor-clerk",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "63a71a39ca0fc79639f2b65454747e87e808600b2d1f7d6b1d9d7c4f1691c599"
+  },
+  {
+    "file": "people/136-cafe-customer-reader-prologue.png",
+    "identity": "cafe-customer-reader",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "d5c3a18fbcf68c66ddc4b0191585fa51f0b80d83b30a6f5777be512a8122165c"
+  },
+  {
+    "file": "people/137-pharmacy-indoor-clerk-prologue.png",
+    "identity": "pharmacy-indoor-clerk",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "525055a68cdbdb5a579fc4c058999bce887f4a17885acea037e5a6c6ed426193"
+  },
+  {
+    "file": "people/138-pharmacy-customer-care-prologue.png",
+    "identity": "pharmacy-customer-care",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "bcb7b96583dd9c7b5b714c831ad0c91db1a4d940a7fe64904405f22580da0ecf"
+  },
+  {
+    "file": "people/139-station-staff-prologue.png",
+    "identity": "station-staff",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "d017b93a12c77544470af01009e71de5a331fe03bb082c725f4eafa42a76b9a4"
+  },
+  {
+    "file": "people/140-neighbor-town-friend-prologue.png",
+    "identity": "neighbor-town-friend",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "79dbb6a700af9e01d5c3bec1d48ba4ea89cd81bcf972081f1982b6594c9e1ca8"
+  },
+  {
+    "file": "people/141-journey-town-neighbor-21-prologue.png",
+    "identity": "journey-town-neighbor-21",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "87839a48447ffc25cd39062195c5ca6561810f0358a69c3118a73b11cd5a386c"
+  },
+  {
+    "file": "people/142-journey-town-neighbor-22-prologue.png",
+    "identity": "journey-town-neighbor-22",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "29ea874bcb07eb96dd265e390ddc3127459584f7c0aa5730e5999701a494a464"
+  },
+  {
+    "file": "people/143-journey-town-neighbor-23-prologue.png",
+    "identity": "journey-town-neighbor-23",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "36fe3b0f3d3323117381b29207104e5202abe80983099b2c85a050910f99b92b"
+  },
+  {
+    "file": "people/144-journey-town-neighbor-24-prologue.png",
+    "identity": "journey-town-neighbor-24",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "8af8a6691c414651d2fbdb77bf8b333de7b198f2a2b99d43ad9e082bec3f5aa3"
+  },
+  {
+    "file": "people/145-journey-town-neighbor-25-prologue.png",
+    "identity": "journey-town-neighbor-25",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "c14e1f70721a8a729c493d26cb4c35c796deefd79a07462e530045ff45096f88"
+  },
+  {
+    "file": "people/146-journey-town-neighbor-26-prologue.png",
+    "identity": "journey-town-neighbor-26",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "daf5dc59a6a81f7d831667ce20f91292045ea96747085882a3e2d4edeeac50b2"
+  },
+  {
+    "file": "people/147-neighbor-station-staff-prologue.png",
+    "identity": "neighbor-station-staff",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "497ed329caabd92041ac0b3a9da57e5d99fe88681f2363bd9e6c0d3a8c487a42"
+  },
+  {
+    "file": "people/148-high-form-teacher-prologue.png",
+    "identity": "high-form-teacher",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。店員・客・高齢者・駅員それぞれの服装と、長い裾・白髪・杖・帽子・鞄の向きを確認。",
+    "issues": [],
+    "sha256": "c350753024fd69101e9317ca82e7ff0d88905334b8bb3bdcc79c8e8d27fb313a"
+  },
+  {
+    "file": "people/149-high-school-classmate-prologue.png",
+    "identity": "high-school-classmate",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "6c6bea8ed75be98748f4d0e872f9c434e62858fd8cf26ec113b9f338df49ba14"
+  },
+  {
+    "file": "people/150-high-school-clubmate-prologue.png",
+    "identity": "high-school-clubmate",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "d0d14b433962ca6e204f07c8c932b05e65d2436761b9528da06637bd65afab7e"
+  },
+  {
+    "file": "people/151-high-pupil-1-1-0-prologue.png",
+    "identity": "high-pupil-1-1-0",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "d9f4ab3bafcdb58baa858795fc637cbc6e2c014407d52bc6d7194d188ccb804a"
+  },
+  {
+    "file": "people/152-high-pupil-1-1-1-prologue.png",
+    "identity": "high-pupil-1-1-1",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "45647a14be6d98e375eca25c2acadd1e1a04691c7a670228bb083cad26726a56"
+  },
+  {
+    "file": "people/153-high-pupil-1-1-4-prologue.png",
+    "identity": "high-pupil-1-1-4",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "1bbb5953b280afbeb12278a5c8eb4f277ef10dd0ea374eadd90f719206b03d9a"
+  },
+  {
+    "file": "people/154-high-pupil-1-1-5-prologue.png",
+    "identity": "high-pupil-1-1-5",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "cca6899003728c2f7552c9346538e792582b85a5aea219d8083e3ae5ce9c416d"
+  },
+  {
+    "file": "people/155-high-pupil-1-1-8-prologue.png",
+    "identity": "high-pupil-1-1-8",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "67c48fef65c560f72e73ec71c57f8721155a651b128c284f7a2a26d052d83dab"
+  },
+  {
+    "file": "people/156-high-pupil-1-1-9-prologue.png",
+    "identity": "high-pupil-1-1-9",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "a2033bab62d5dded5a4a80dfce1a5e962472dc3f89c6fc19a74aa8b5d0bb9a24"
+  },
+  {
+    "file": "people/157-high-pupil-1-1-10-prologue.png",
+    "identity": "high-pupil-1-1-10",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "7785aa5665da4ee7eb6233f326babc44e0e46610f70a1977eb681f71aae63162"
+  },
+  {
+    "file": "people/158-high-pupil-1-1-12-prologue.png",
+    "identity": "high-pupil-1-1-12",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "e13ff5aee0bbcf233b26dd8a3d30d15896340f5fd8704f98500bffc8e20d3859"
+  },
+  {
+    "file": "people/159-high-pupil-1-1-13-prologue.png",
+    "identity": "high-pupil-1-1-13",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校生の制服、長髪・短髪・結び髪と顔の違いを確認。",
+    "issues": [],
+    "sha256": "a2bd5e2c362370179d8a62a06d7961ace26c12091bca84ed1296d275d9be4443"
+  },
+  {
+    "file": "people/160-university-professor-prologue.png",
+    "identity": "university-professor",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。大学教員・学生・会社員の年齢、髪形と服装を確認。",
+    "issues": [],
+    "sha256": "8457f0177fae44bdba0cb17f39f8c1e0d18af43f4d7836a661d3759f59eb43d6"
+  },
+  {
+    "file": "people/161-university-classmate-prologue.png",
+    "identity": "university-classmate",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。大学教員・学生・会社員の年齢、髪形と服装を確認。",
+    "issues": [],
+    "sha256": "405f0792bb600c990baaff475919bcfa25a9af53a0634bda52e0df44e3749414"
+  },
+  {
+    "file": "people/162-university-circlemate-prologue.png",
+    "identity": "university-circlemate",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。大学教員・学生・会社員の年齢、髪形と服装を確認。",
+    "issues": [],
+    "sha256": "b46522213d1d7b7e132bcad02064efe4fd207a6f88b63ae77b03eea9dc7c28bc"
+  },
+  {
+    "file": "people/163-office-colleague-prologue.png",
+    "identity": "office-colleague",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。大学教員・学生・会社員の年齢、髪形と服装を確認。",
+    "issues": [],
+    "sha256": "bdcf125ec1ee0a1156f7f050b0e9452fdf56595109b8dd9784c2219f6724ea03"
+  },
+  {
+    "file": "people/164-office-mentor-prologue.png",
+    "identity": "office-mentor",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。大学教員・学生・会社員の年齢、髪形と服装を確認。",
+    "issues": [],
+    "sha256": "3cbb47391112c40a4c8ac85bbe420c8def5afa8aed6c5ea1b6f41655dc99f078"
+  },
+  {
+    "file": "people/165-high-pupil-1-2-13-prologue.png",
+    "identity": "high-pupil-1-2-13",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校の各生徒の座位、髪形・顔と自転車を確認。",
+    "issues": [],
+    "sha256": "faa8d1d40644711980d685f92b0059491a232c8764b7c81aeca613d997e54d21"
+  },
+  {
+    "file": "people/166-high-pupil-1-2-0-prologue.png",
+    "identity": "high-pupil-1-2-0",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校の各生徒の座位、髪形・顔と自転車を確認。",
+    "issues": [],
+    "sha256": "1b52f20b943bbc0d68b058a700685129f8907a6590edc0d9081bf91f47e4cdc7"
+  },
+  {
+    "file": "people/167-high-pupil-1-2-1-prologue.png",
+    "identity": "high-pupil-1-2-1",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校の各生徒の座位、髪形・顔と自転車を確認。",
+    "issues": [],
+    "sha256": "247364f0f4ad51d6b34acf1fe06bba1431542e29850765c6640920f549ccdade"
+  },
+  {
+    "file": "people/168-high-pupil-1-2-3-prologue.png",
+    "identity": "high-pupil-1-2-3",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校の各生徒の座位、髪形・顔と自転車を確認。",
+    "issues": [],
+    "sha256": "15df4914196f96b70e5778ce638fdb766dd1703f65fda483e09686a8e14b33f1"
+  },
+  {
+    "file": "people/169-high-pupil-1-2-4-prologue.png",
+    "identity": "high-pupil-1-2-4",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校の各生徒の座位、髪形・顔と自転車を確認。",
+    "issues": [],
+    "sha256": "8bd4d5fe44f47ab16c5a571fddbd4f283b68c223df5dcda3117c044a7e60ba1c"
+  },
+  {
+    "file": "people/170-high-pupil-1-2-5-prologue.png",
+    "identity": "high-pupil-1-2-5",
+    "status": "reviewed",
+    "reviewer": "root",
+    "frames": 160,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "actions": [
+      "idle",
+      "walk",
+      "run",
+      "ride",
+      "seated",
+      "reading",
+      "dog-walk"
+    ],
+    "notes": "全8方向・160コマを個別に目視。歩行・走行の交互の手足、停止、手とハンドル・足とペダルの接続、着席・読書、犬の散歩の腕、輪郭と足元を確認。高校の各生徒の座位、髪形・顔と自転車を確認。",
+    "issues": [],
+    "sha256": "3084e19eba95c1c0e70c7d96ff82796bf8ef7eebe4c4d596ce16e2892f760c74"
+  }
+]

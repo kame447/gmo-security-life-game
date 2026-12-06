@@ -26,7 +26,7 @@ function cached(key:string,pose:PersonPose,paint:()=>PersonPixels):PersonSprite{
 }
 
 function normalized(pose:PersonPose):PersonPose{
-  const n=PERSON_FRAME_COUNTS[pose.action];
+  const n=pose.gesture==='write'?2:PERSON_FRAME_COUNTS[pose.action];
   return {...pose,frame:Number.isFinite(pose.frame)?((Math.floor(pose.frame)%n)+n)%n:0};
 }
 

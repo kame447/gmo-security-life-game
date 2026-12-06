@@ -1,0 +1,109 @@
+[
+  {
+    "file": "scenes/ceremony-junior-high.png",
+    "frames": 27,
+    "sha256": "03e74c69047aeb65d2523267a5fdec649ec510931be6d3d88bd432d438220dd0",
+    "status": "pass",
+    "observations": [
+      "全27コマを確認。登壇する人物の足元、椅子と着席者、壇上と看板の前後関係が一貫する。",
+      "入学式の看板に必要なひらがなを追加した版を再確認し、文字の欠落と幅の不足を解消。"
+    ]
+  },
+  {
+    "file": "scenes/lesson-junior-high.png",
+    "frames": 27,
+    "sha256": "5f573e0872066b33ba4130673848080ee02b72f6578e1099c5c0e7bb94363892",
+    "status": "pass",
+    "observations": [
+      "全27コマを再確認。机・椅子・着席した腰と足の接続を確認。",
+      "筆記時は右手と鉛筆が2コマで動き、机上の紙へ届く。教卓と最前列の机の重なりを解消。"
+    ]
+  },
+  {
+    "file": "scenes/lesson-high-school.png",
+    "frames": 27,
+    "sha256": "d1a86e7dac78c383203863cc0d43322a0d0e82cb8a3f0590f6533df927214025",
+    "status": "pass",
+    "observations": [
+      "全27コマを再確認。高校の制服・個人ごとの髪と顔を維持し、座席の足元と家具の前後関係を確認。",
+      "筆記時の右手・鉛筆・紙の位置と、提出場面の紙の移動を確認。"
+    ]
+  },
+  {
+    "file": "scenes/lesson-university.png",
+    "frames": 27,
+    "sha256": "820cc8a004be78a87cccc6af3adc82b6a80da26f03105f842068d0c760f9e5e3",
+    "status": "pass",
+    "observations": [
+      "全27コマを再確認。大学生4人の個別の服装・顔を用い、空席を不自然な複製人物で埋めていない。",
+      "筆記する手と紙、椅子・机との接続、および教師と教卓の前後関係を確認。"
+    ]
+  },
+  {
+    "file": "scenes/office-work.png",
+    "frames": 27,
+    "sha256": "911545d3d5fb7375aca08986935517d14dd2c718ee3b8fe7f78f44d6563f873d",
+    "status": "pass",
+    "observations": [
+      "全27コマを確認。個別の社員の着席姿勢と机・PCの位置、書類の受け渡し時の前後関係を確認。"
+    ]
+  },
+  {
+    "file": "scenes/graduation-junior-high.png",
+    "frames": 27,
+    "sha256": "0c5235103cee8a9a1abb262190d94e3633c2769d723203173789a4459477f521",
+    "status": "pass",
+    "observations": [
+      "全27コマを確認。中学校の人物の着席・登壇と、壇上の接地を確認。",
+      "卒業式の看板は字形追加と幅調整後の画像を再確認済み。"
+    ]
+  },
+  {
+    "file": "scenes/graduation-high-school.png",
+    "frames": 27,
+    "sha256": "6edce41b9ceb1a0490bc4ab295078b37c34b6241f81a9e42b2d58cb86db761bd",
+    "status": "pass",
+    "observations": [
+      "全27コマを確認。高校の制服と個別人物を維持し、着席者・椅子・壇上の前後関係を確認。",
+      "看板の文字欠けを修正した版を再確認。これは描画の互換検証であり、未統合イベントの通しプレイを示すものではない。"
+    ]
+  },
+  {
+    "file": "scenes/graduation-university.png",
+    "frames": 27,
+    "sha256": "56850f48d43ae8c2bd02475e350f9678be9628b50165c770e0f59228f9ac4e3b",
+    "status": "pass",
+    "observations": [
+      "全27コマを確認。成人の外見、式典での着席と登壇、看板と台の高さを確認。",
+      "看板修正後の画像を再確認。これは描画の互換検証であり、未統合イベントの通しプレイを示すものではない。"
+    ]
+  },
+  {
+    "file": "scenes/graduation-vocational.png",
+    "frames": 27,
+    "sha256": "a1ad20d4b8ec4544356765b2a445d907d5c4ce9487d3d9a252e7ce143a841578",
+    "status": "pass",
+    "observations": [
+      "全27コマを確認。専門学校段階の外見と式典の着席・登壇、物体の前後関係を確認。",
+      "看板修正後の画像を再確認。これは描画の互換検証であり、未統合イベントの通しプレイを示すものではない。"
+    ]
+  },
+  {
+    "file": "scenes/trip-plan-high-school.png",
+    "frames": 27,
+    "sha256": "28aa43f9928081c9d5cb459d887445786a277d94788b4ae146f62e8e594d09b1",
+    "status": "pass",
+    "observations": [
+      "全27コマを確認。待ち合わせの人物の向きと足元、周囲の家具・床の投影が一貫する。"
+    ]
+  },
+  {
+    "file": "scenes/trip-follow-high-school.png",
+    "frames": 27,
+    "sha256": "94ef2d658d235c34200350c39e2e4b402c9edb4f96df318e3cd4779856efc15c",
+    "status": "pass",
+    "observations": [
+      "全27コマを確認。同行する人物の8方向描画を用い、移動の足運びと人物の前後関係を確認。"
+    ]
+  }
+]

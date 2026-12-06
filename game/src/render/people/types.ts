@@ -14,7 +14,7 @@ export interface PersonPose {
   readonly action: PersonAction;
   readonly frame: number;
   /** A scene-only upper-body pose; the usual movement / seated frames are unchanged. */
-  readonly gesture?: 'trumpet' | 'clarinet' | 'paint' | 'shoot';
+  readonly gesture?: 'trumpet' | 'clarinet' | 'paint' | 'shoot' | 'write';
   readonly stage?: string;
   /** Persistent person / placement identity, not a random palette seed. */
   readonly actorId?: string;
@@ -32,7 +32,7 @@ export interface PersonAnchors {
   leashHand: PixelPoint;
   head: PixelPoint;
   mouth?: PixelPoint;
-  /** Instrument mouthpiece, brush grip or the centre of the held basketball. */
+  /** Instrument mouthpiece, brush / pencil grip or the centre of the held basketball. */
   prop?: PixelPoint;
   leftFoot?: PixelPoint;
   rightFoot?: PixelPoint;

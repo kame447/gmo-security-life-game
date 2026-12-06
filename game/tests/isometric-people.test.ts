@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_APPEARANCE, APPEARANCE_OPTIONS } from '../src/core/appearance';
 import { projectWorld } from '../src/core/projection';
 import { buildWorld } from '../src/world';
 import { NPC_IDS } from '../src/render/npc-sprite';
 import { humanPixels } from '../src/render/people/human';
+import { projectedPlayerSprite } from '../src/render/people/isometric';
 import { animalPixels } from '../src/render/people/animals';
 import { characterProfile, hasAuthoredCharacter, playerProfile } from '../src/render/people/profiles';
 import { PERSON_ACTIONS, PERSON_FRAME_COUNTS, PERSON_HEADINGS, type PersonPose } from '../src/render/people/types';
@@ -113,6 +114,37 @@ describe('isometric character artwork', () => {
       if (gesture === 'shoot') expect(a.prop!.y).toBe(Math.round((a.leftHand.y + a.rightHand.y) / 2) - 3);
       expect(image(drawing)).not.toBe(image(humanPixels(profile, { heading, action: 'idle', frame: 0 })));
     }
+  });
+
+  it('moves the writing wrist over the desk while keeping the seated hips and supporting hand still', () => {
+    const profile = playerProfile(DEFAULT_APPEARANCE, 'junior-high');
+    const seat = { offsetX: 0, offsetY: -6, height: 8 };
+    for (const heading of PERSON_HEADINGS) {
+      const poses = [0, 1].map(frame => humanPixels(profile, { heading, action: 'seated', frame, gesture: 'write', seat }));
+      expect(poses[0].anchors.hip).toEqual(projectWorld(seat.offsetX, seat.offsetY, seat.height));
+      expect(poses[0].anchors.hip).toEqual(poses[1].anchors.hip);
+      expect(poses[0].anchors.leftHand).toEqual(poses[1].anchors.leftHand);
+      expect(poses[0].anchors.rightHand, `${heading} writing stroke`).not.toEqual(poses[1].anchors.rightHand);
+      expect(image(poses[0]), `${heading} visible stroke`).not.toBe(image(poses[1]));
+      for (const drawing of poses) {
+        expect(drawing.anchors.prop).toEqual(drawing.anchors.rightHand);
+        for (const hand of [drawing.anchors.leftHand, drawing.anchors.rightHand]) {
+          const pixel = drawing.pixels.find(pixel => pixel.x === hand.x && pixel.y === hand.y);
+          expect([profile.colors.s, profile.colors.S]).toContain(pixel?.color);
+        }
+      }
+    }
+    const context = { imageSmoothingEnabled: false, fillStyle: '', fillRect() {} };
+    vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => context }) });
+    try {
+      const pose = { heading: 'ne', action: 'seated', frame: 0, gesture: 'write', seat } as const;
+      const first = projectedPlayerSprite(DEFAULT_APPEARANCE, pose);
+      const second = projectedPlayerSprite(DEFAULT_APPEARANCE, { ...pose, frame: 1 });
+      expect(first).not.toBe(second);
+      expect(first.frame).toBe(0); expect(second.frame).toBe(1);
+      expect(second.anchors.prop).not.toEqual(first.anchors.prop);
+      expect(projectedPlayerSprite(DEFAULT_APPEARANCE, { ...pose, frame: 3 })).toBe(second);
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it('draws the cat and dog at animal scale with eight headings, four strides, and a fixed collar attachment', () => {

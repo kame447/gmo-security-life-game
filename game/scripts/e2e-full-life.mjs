@@ -45,9 +45,23 @@ async function inspect() {
     const { STORY_EXPERIENCES } = await import('/src/story/experience/integration.ts');
     const { experienceWindowOpen } = await import('/src/story/experience/registry.ts');
     const life = story.lifeEvents.state;
-    const scenes = STORY_EXPERIENCES.scenes.filter(entry => entry.mode === 'required' &&
-      entry.scene.event.id === story.currentStep?.eventId && experienceWindowOpen(entry.at, story.experiencePosition, life) &&
-      life.meets(entry.scene.event.when));
+    const required = STORY_EXPERIENCES.scenes.filter(entry => entry.mode === 'required' &&
+      entry.scene.event.id === story.currentStep?.eventId && experienceWindowOpen(entry.at, story.experiencePosition, life));
+    const preparationFor = (entry, seen = new Set()) => {
+      if (seen.has(entry.scene.event.id)) return;
+      seen.add(entry.scene.event.id);
+      for (const condition of entry.scene.event.when ?? []) {
+        if (condition.kind !== 'experienced' || condition.value === false || life.experienced(condition.eventId)) continue;
+        const preparation = STORY_EXPERIENCES.scenes.find(candidate => candidate.mode === 'preparation' &&
+          candidate.scene.event.id === condition.eventId && experienceWindowOpen(candidate.at, story.experiencePosition, life));
+        if (preparation) return life.meets(preparation.scene.event.when) ? preparation : preparationFor(preparation, seen);
+      }
+    };
+    const scenes = required.filter(entry => life.meets(entry.scene.event.when));
+    if (!scenes.length) {
+      const preparation = required.map(entry => preparationFor(entry)).find(Boolean);
+      if (preparation) scenes.push(preparation);
+    }
     const current = story.currentStep;
     return { phase: story.phase, stage: story.stage.id, stageName: story.stage.name, step: current?.eventId,
       trigger: current?.trigger, scenes: scenes.map(entry => ({ trigger: entry.scene.trigger, handoff: entry.scene.handoff })),
@@ -315,16 +329,17 @@ try {
       const audit = await page.evaluate(() => window.__fullLifeAudit);
       if (!resume) assert.deepEqual(audit.stageTransitions.map(row => row.stage), ['junior-high', 'high-school', 'university', 'work', 'later']);
       assert.deepEqual(audit.invalid, [], 'Every normal gameplay frame stays on walkable ground');
-      assert.ok(audit.events.some(event => event.type === 'portal'), 'Actual portal traversal recorded');
-      assert.ok(log.some(row => row.kind === 'train'), 'Actual train UI journey recorded');
-      assert.ok(audit.seated > 0, 'Actual seating frames recorded');
       if (!resume) {
+        assert.ok(audit.events.some(event => event.type === 'portal'), 'Actual portal traversal recorded');
+        assert.ok(log.some(row => row.kind === 'train'), 'Actual train UI journey recorded');
+        assert.ok(audit.seated > 0, 'Actual seating frames recorded');
         assert.ok(audit.walking > 0 && audit.running > 0 && audit.riding > 0, 'Ordinary walk, run and bicycle frames recorded');
       }
       assert.deepEqual(errors, [], 'No browser errors');
-      record('finished', { durationMs: Date.now() - started, state: info, audit });
+      record('finished', { runMode: resume ? 'continued-diagnostic' : 'new-game', durationMs: Date.now() - started, state: info, audit });
       await checkpoint('finished');
-      console.log('PASS complete real-input life: title, errands, five stages, conversations, choices, rail travel, home milestones and final reflection');
+      console.log(resume ? 'PASS continued diagnostic reached the ending through real input (not a fresh full-life acceptance)'
+        : 'PASS complete real-input life: title, errands, five stages, conversations, choices, rail travel, home milestones and final reflection');
       break;
     }
     if (info.phase === 'meet-mother') await c.talk('home.mother', 'home-family-interior');

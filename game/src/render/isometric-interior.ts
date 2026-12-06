@@ -12,7 +12,7 @@ import { drawSurfaceTile, SURFACES } from './surfaces';
 const wall=(tile:number)=>tile===T.WALL||tile===T.WALL_TOP;
 
 /** Bounds include upright wall/furniture headroom, not only the floor diamond. */
-export function interiorProjectedBounds(area:AreaRuntime):{x:number;y:number;width:number;height:number}{
+export function interiorProjectedBounds(area:Pick<AreaRuntime,'width'|'height'>):{x:number;y:number;width:number;height:number}{
   const w=area.width*TILE,d=area.height*TILE,headroom=48;
   return{x:-d-4,y:-headroom,width:w+d+8,height:(w+d)/2+headroom+4};
 }

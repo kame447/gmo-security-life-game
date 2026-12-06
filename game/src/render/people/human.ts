@@ -10,7 +10,7 @@ const FORWARD: Readonly<Record<ViewHeading, readonly [number, number]>> = {
 export interface PersonPixels { pixels: readonly NativePixel[]; anchors: PersonAnchors; identity: string; frame: number }
 
 function motion(pose: PersonPose): number {
-  const count = PERSON_FRAME_COUNTS[pose.action];
+  const count = pose.gesture === 'write' ? 2 : PERSON_FRAME_COUNTS[pose.action];
   return ((Math.floor(pose.frame) % count) + count) % count;
 }
 
@@ -118,6 +118,10 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
       hand=side===1?p(shoulderWidth-1,7,shoulderZ+1):p(-3,4,hipZ+2);
     }else if(pose.gesture==='shoot'){
       elbow=p(across,2,shoulderZ+4);hand=p(side*3,3,shoulderZ+11);
+    }else if(pose.gesture==='write'){
+      elbow=p(side*4,3,hipZ+4);
+      // Two world pixels survive integer rounding in the diagonal seated view.
+      hand=side===1?p(2.5,9+frame*2,hipZ+7):p(-2.5,7,hipZ+6);
     }else if (riding) { elbow=p(side*4,3,shoulderZ-4);hand=p(side*3,7,13); }
     else if (seated) { elbow=p(side*4,2,hipZ+3);hand=p(side*2.5,pose.action==='reading'?6:4,hipZ+(pose.action==='reading'?4:1)); }
     else if (pose.action==='dog-walk'&&side===1) { elbow=p(across,1,hipZ+3);hand=p(across,4,hipZ+1); }
@@ -236,7 +240,7 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   }
   const left=arms.find(a=>a.side===-1)!.hand,rightHand=arms.find(a=>a.side===1)!.hand;
   const leftFoot=legs.find(leg=>leg.side===-1)!.foot,rightFoot=legs.find(leg=>leg.side===1)!.foot;
-  const prop=pose.gesture==='trumpet'||pose.gesture==='clarinet'?mouth:pose.gesture==='paint'?rightHand:
+  const prop=pose.gesture==='trumpet'||pose.gesture==='clarinet'?mouth:pose.gesture==='paint'||pose.gesture==='write'?rightHand:
     pose.gesture==='shoot'?{x:Math.round((left.x+rightHand.x)/2),y:Math.round((left.y+rightHand.y)/2)-3}:undefined;
   return {pixels:art.all(),identity:profile.identity,frame,anchors:{feet:{x:0,y:0},hip,leftHand:left,rightHand,
     leashHand:rightHand,head:{x:head.x,y:head.y-7},mouth,prop,leftFoot,rightFoot,

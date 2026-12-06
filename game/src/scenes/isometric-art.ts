@@ -1,5 +1,5 @@
 import { DEFAULT_APPEARANCE, type PlayerAppearance } from '../core/appearance';
-import { facingToHeading, projectWorld, type ViewHeading } from '../core/projection';
+import { facingToHeading, projectWorld, unprojectWorld, type ViewHeading } from '../core/projection';
 import { type Facing } from '../core/coords';
 import { R, type C2D } from '../render/draw';
 import { sortIsometricItems, type IsometricItem } from '../render/isometric';
@@ -107,7 +107,7 @@ function stage(s:Scene,label:string,color:string):void {
   s.art(`stage-${label}-${color}`,0,0,128,30,28,p=>{
     p.box(0,0,128,28,0,5,'#a57f59');
     for(const x of [0,112]){p.box(x,0,16,3,5,22,color);for(let n=2;n<16;n+=4)p.line([x+n,3,5],[x+n,3,27],'#c1948a');}
-    p.front(43,2,15,42,10,CREAM,INK);p.sign(label,46,2,22,36,'#684653');
+    p.front(29,2,14,70,13,CREAM,INK);p.sign(label,31,2,25,66,'#684653');
   },-100);
 }
 
@@ -125,17 +125,24 @@ export function ceremony(c:C2D,f:SceneFrame,label='にゅうがく'):void {
 export function lesson(c:C2D,f:SceneFrame):void {
   const s=new Scene(c,f,'class','#ded8c3');window(s,8);s.furniture(f.stage==='university'?'screen':'blackboard',54,0,56,4);
   s.furniture('bookshelf',2,19,16,16);
+  const writing=f.shot===1;
+  const pencil=(c:C2D,x:number,y:number,sprite:PersonSprite)=>{
+    const hand=sprite.anchors.prop??sprite.anchors.rightHand;
+    R(c,'#966e42',x+hand.x,y+hand.y-3,1,5);R(c,INK,x+hand.x,y+hand.y+2,1,1);
+  };
   const teacher=f.stage==='university'?'professor':f.stage==='high-school'?'hs-teacher':'teacher';
   s.npc(teacher,f.stage==='university'?'university-professor':f.stage==='high-school'?'high-school-teacher':'school-teacher',
-    72+(f.shot===0?12*f.progress:12),25,f.shot===0?'right':'down',f.shot===0?'walk':'idle');
-  s.furniture('tdesk',64,29,24,12);
+    72+(f.shot===0?12*f.progress:12),17,f.shot===0?'right':'down',f.shot===0?'walk':'idle');
+  s.furniture('tdesk',64,21,24,12);
   for(const [row,y] of [59,87].entries())[24,50,80,108].forEach((x,i)=>{
-    s.furniture(f.stage==='university'?'lecture-desk':'sdesk',x-8,y-31,17,13);seat(s,x,y);
-    if(row===1&&i===2)s.player(x,y,'up','seated');else schoolChild(s,x,y,row*4+i);
+    s.furniture(f.stage==='university'?'lecture-desk':'sdesk',x-8,y-21,17,13);seat(s,x,y);
+    if(row===1&&i===2)s.player(x,y,'up','seated',0,writing?pencil:undefined,writing?'write':undefined);else schoolChild(s,x,y,row*4+i);
   });
-  paper(s,74,61,13,1+f.shot);
-  if(f.shot===1){const step=Math.floor(f.progress*5);s.art(`pencil-${step}`,80,61,10,10,17,p=>p.line([step,0,14],[step+4,2,17],'#b97e4a'),152);}
-  if(f.shot===2)paper(s,48+20*f.progress,61,14,3);
+  const hand=projectedPlayerSprite(f.appearance,{heading:'ne',action:'seated',frame:0,stage:f.stage,
+    gesture:'write',seat:{offsetX:0,offsetY:-6,height:8}}).anchors.rightHand;
+  const note=unprojectWorld(hand.x,hand.y+13);
+  paper(s,80+note.x-4,87+note.y-1,13,1+f.shot);
+  if(f.shot===2)paper(s,48+20*f.progress,71,14,3);
   s.finish();
 }
 
@@ -230,8 +237,8 @@ export function drawing(c:C2D,f:SceneFrame):void {
     const hand=sprite.anchors.leftHand;R(c,'#c9a574',x+hand.x-3,y+hand.y,7,3);
     R(c,'#6991b3',x+hand.x-2,y+hand.y,2,1);R(c,'#8da966',x+hand.x+1,y+hand.y+1,2,1);
   };
-  s.player(40,70,f.shot===2?'right':'up','idle',0,painting?brush:undefined,painting?'paint':undefined);
-  s.npc('aoi','aoi',92,70,f.shot===2?'left':'up','idle',0,painting?brush:undefined,painting?'paint':undefined);
+  s.player(40,painting?64:70,f.shot===2?'right':'up','idle',0,painting?brush:undefined,painting?'paint':undefined);
+  s.npc('aoi','aoi',92,painting?64:70,f.shot===2?'left':'up','idle',0,painting?brush:undefined,painting?'paint':undefined);
   s.finish();
 }
 function instrument(kind:'trumpet'|'clarinet',raised:boolean){return(c:C2D,x:number,y:number,s:PersonSprite)=>{

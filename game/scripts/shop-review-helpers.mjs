@@ -70,7 +70,8 @@ export async function tabTo(page, id) {
 /** Measure actual painted boxes and hit targets; no scroll/DOM/CSS overrides. */
 export async function assertFits(page) {
   await afterPointer(page); // the renderer camera is only valid after a painted frame
-  const result = await page.evaluate(() => {
+  const result = await page.evaluate(async () => {
+    const { interiorProjectedBounds } = await import('/src/render/isometric-interior.ts');
     const root = document.querySelector('#shop-panel');
     const box = element => {
       const r = element.getBoundingClientRect();
@@ -85,11 +86,11 @@ export async function assertFits(page) {
     const canvas = document.querySelector('#view'), view = canvas.getBoundingClientRect(), renderer = window.__slg.renderer,
       stats = renderer.stats, area = window.__slg.game.area;
     const unit = stats.zoom * view.width / canvas.width;
-    const corners = [[0, 0], [area.width * 16, 0], [0, area.height * 16], [area.width * 16, area.height * 16]]
-      .map(([x, y]) => renderer.areaToScreen(x, y));
-    const left = Math.min(...corners.map(point => point.x)), top = Math.min(...corners.map(point => point.y));
-    const room = { x: view.x + left, y: view.y + top, width: Math.max(...corners.map(point => point.x)) - left,
-      height: Math.max(...corners.map(point => point.y)) - top };
+    // Include upright wall/furniture headroom in the same projected room bounds
+    // used by the camera. These are already projected pixels, not world tiles.
+    const bounds = interiorProjectedBounds(area);
+    const room = { x: view.x + (bounds.x - stats.camX) * unit, y: view.y + (bounds.y - stats.camY) * unit,
+      width: bounds.width * unit, height: bounds.height * unit };
     const hits = [...root.querySelectorAll('button')].filter(element => visible(element) && !element.disabled).map(element => {
       const r = element.getBoundingClientRect();
       const points = [[r.x + r.width / 2, r.y + r.height / 2], [r.x + 4, r.y + 4], [r.right - 4, r.y + 4],
@@ -97,10 +98,12 @@ export async function assertFits(page) {
       return { id: element.id || element.textContent, width: r.width, height: r.height, row: element.classList.contains('shop-product'),
         onTop: points.every(([x, y]) => { const top = document.elementFromPoint(x, y); return top === element || element.contains(top); }) };
     });
-    return { width: innerWidth, height: innerHeight, phase: root.dataset.phase, panel: box(root), items, regions, hits, room, unit, playfield: box(canvas),
+    return { width: innerWidth, height: innerHeight, phase: root.dataset.phase, projection: stats.projection,
+      panel: box(root), items, regions, hits, room, unit, playfield: box(canvas),
       stage: box(root.querySelector('.shop-stage')), touch: navigator.maxTouchPoints > 0, fontPx: parseFloat(getComputedStyle(root).fontSize),
       overflow: document.documentElement.scrollWidth > innerWidth };
   });
+  assert.equal(result.projection, 'isometric', 'The live shop follows the shared indoor projection');
   assert.equal(result.overflow, false);
   assert.equal(result.regions.length, 3, 'Wallet, product list and bar are three separate boxes');
   // The indoor canvas reserves space for the hotbar. Only its visible room, inset by 8px, is available to the shop.
@@ -143,13 +146,21 @@ export async function assertFits(page) {
   // The clerk and the player stay visible beside the three boxes (feet and head points, from the renderer camera).
   const actors = await page.evaluate(async () => {
     const { feetAtTile } = await import('/src/core/coords.ts');
+    const { facingToHeading, worldVectorToHeading } = await import('/src/core/projection.ts');
+    const { projectedPlayerSprite, projectedCharacterSprite } = await import('/src/render/people/isometric.ts');
     const game = window.__slg.game, renderer = window.__slg.renderer, view = document.querySelector('#view').getBoundingClientRect();
-    const at = feet => [0, 26].map(height => {
-      const point = renderer.areaToScreen(feet.x, feet.y, height);
-      return { x: view.x + point.x, y: view.y + point.y };
-    });
+    const unit = renderer.stats.zoom * view.width / document.querySelector('#view').width;
+    const at = (feet, sprite) => {
+      const point = renderer.areaToScreen(feet.x, feet.y), x = view.x + point.x, y = view.y + point.y;
+      return [{ x, y }, { x: x + (sprite.ox + sprite.canvas.width / 2) * unit, y: y + (sprite.oy + 1) * unit }];
+    };
     const clerk = game.facingInteraction(), tile = game.world.areas.get(game.player.areaId).interactions.find(item => item.eventKey === clerk?.eventKey);
-    return { player: at(game.player), clerk: tile && at(feetAtTile(tile.x, tile.y)) };
+    const vector = game.visualFacingVector ?? game.facingVector;
+    const heading = vector ? worldVectorToHeading(vector.x, vector.y, facingToHeading(game.player.facing)) : facingToHeading(game.player.facing);
+    const pose = { action: 'idle', frame: 0, stage: renderer.lifeStage, areaId: game.area.def.id };
+    return { player: at(game.player, projectedPlayerSprite(game.appearance, { ...pose, heading, actorId: 'player' })),
+      clerk: tile && at(feetAtTile(tile.x, tile.y), projectedCharacterSprite(tile.sprite,
+        { ...pose, heading: facingToHeading(tile.facing ?? 'down'), actorId: tile.id })) };
   });
   for (const [who, points] of Object.entries(actors)) for (const point of points ?? []) for (const box of result.regions) {
     const covered = point.x >= box.x && point.x <= box.right && point.y >= box.y && point.y <= box.bottom;
