@@ -174,7 +174,8 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
   }
   furnish(a, 'shelf', 1, 10, 2, 1);
   furnish(a, 'shelf', 14, 10, 2, 1);
-  furnish(a, 'window', 1, 0, 2, 1, false);
+  // The PNG binding and world editor use the window's ID from its original position.
+  a.objects.push({ id: `${a.id}-window-2-0`, kind: 'window', x: 1, y: 0, w: 2, h: 1, solid: false, layer: 'decal' });
   furnish(a, 'window', 14, 0, 2, 1, false);
   bulletin(a, 3, 0, 2, profile.board, [profile.notice]);
   if (!legacy) {
