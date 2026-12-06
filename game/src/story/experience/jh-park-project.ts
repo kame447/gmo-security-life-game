@@ -1,3 +1,4 @@
+import { characterLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
 import type { StoryStage } from '../config';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
@@ -133,4 +134,3 @@ export function parkProjectRegistration(stages: readonly StoryStage[]): Experien
     ],
   };
 }
-import { characterLine } from '../../events/dialog';

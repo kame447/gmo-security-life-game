@@ -1,4 +1,5 @@
 import type { ItemDefinition } from '../../data/items';
+import { characterLine } from '../../events/dialog';
 import type { ShopOffer } from '../../shop/purchase';
 import type { PlayerAssets } from '../../state/assets';
 import type { ExperienceScene } from './scene';
@@ -85,4 +86,3 @@ export const HS_CONSULTATION: ExperienceScene = {
     ],
   },
 };
-import { characterLine } from '../../events/dialog';

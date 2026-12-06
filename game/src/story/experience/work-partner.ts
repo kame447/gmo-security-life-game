@@ -1,4 +1,5 @@
 import type { InteractionDef } from '../../core/types';
+import { characterLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
 import type { LifeState } from '../../events/life-state';
 import type { StoryEventDef } from '../score';
@@ -85,4 +86,3 @@ export const WORK_PARTNER = {
   },
   trigger: { type: 'interact', eventKey: WORK_PARTNER_ACTOR.eventKey, areaIds: [cafe] },
 } satisfies ExperienceScene<StoryEventDef>;
-import { characterLine } from '../../events/dialog';

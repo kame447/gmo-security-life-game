@@ -150,8 +150,8 @@ export class StoryDirector implements MapEventSink {
       this.lifeEvents.meetsConditions(item.scene.event.id));
     if (!entry || entry.scene.trigger.type !== 'interact') return;
     const eventKey = entry.scene.trigger.eventKey;
-    const person = eventKey === 'school.high.club' ? 'ハル（部活の友達）'
-      : eventKey === 'school.high.friend' ? 'アオイ（クラスメイト）'
+    const person = eventKey === 'school.high.club' ? (this.knowsFriend('haru') ? 'ハル' : '部活の友達')
+      : eventKey === 'school.high.friend' ? (this.knowsFriend('aoi') ? 'アオイ' : 'クラスメイト')
         : eventKey === 'school.high.teacher' ? '担任の先生' : undefined;
     if (!person) return;
     return { eventKey, hint: `高校の教室で${person}に話そう（${entry.scene.event.title}）` };
@@ -164,9 +164,11 @@ export class StoryDirector implements MapEventSink {
     return [
       { id: 'guide', label: 'スマホWeb：コース比較', done: life.flag(JH_GUIDE_READ_FLAG) },
       { id: 'teacher', label: '教卓：学力・創造力', done: life.experienced('story.jh.admissions.ask-teacher') },
-      { id: 'classmate', label: '教室のアオイ：学力・会話', done: life.experienced('story.jh.admissions.study-together') },
+      { id: 'classmate', label: this.knowsFriend('aoi') ? '教室のアオイ：学力・会話' : '教室のクラスメイト：学力・会話',
+        done: life.experienced('story.jh.admissions.study-together') },
       { id: 'mother', label: '自宅の母：生活力・会話', done: life.experienced('story.jh.admissions.ask-mother') },
-      { id: 'friend', label: '公園のハル：体力・会話', done: life.experienced('story.jh.admissions.ask-friend') },
+      { id: 'friend', label: this.knowsFriend('haru') ? '公園のハル：体力・会話' : '公園の友達：体力・会話',
+        done: life.experienced('story.jh.admissions.ask-friend') },
     ];
   }
 

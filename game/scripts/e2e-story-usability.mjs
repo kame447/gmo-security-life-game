@@ -62,6 +62,8 @@ async function readErrandIntroduction(page, touch, label) {
         hud.querySelectorAll('.story-tasks li').length === count &&
         JSON.stringify(points.map(point => point.id).sort()) === JSON.stringify([...expected].sort());
     }, { count, expected });
+    const speaker = current.line.startsWith('スマホを手に入れた！') || current.line.startsWith('お使いのお金を') ? 'お知らせ' : '母';
+    await page.waitForFunction(speaker => document.querySelector('#dialog .who')?.textContent === speaker, speaker);
     if (task === 0) await shot(page, label + '-first-errand-dialog');
     if (touch) await click(page, '#dialog', true);
     else await page.keyboard.press('KeyZ');
@@ -139,7 +141,7 @@ async function checklistLayout(page, width, height) {
   const list = page.locator('#story-hud .story-tasks li');
   assert.equal(await list.count(), 4);
   assert.deepEqual(await list.locator('.story-task-label').allTextContents(),
-    ['通学路を確認する', 'コンビニでノートを買う', '公園でハルに会う', '交通系ICカードを作る']);
+    ['通学路を確認する', 'コンビニでノートを買う', '公園で友達に会う', '交通系ICカードを作る']);
   const hud = await page.locator('#story-hud').boundingBox();
   assert.ok(hud && hud.x >= 0 && hud.y >= 0 && hud.x + hud.width <= width && hud.y + hud.height <= height);
   for (const selector of ['#menu', '#hud', '#minimap-button']) {

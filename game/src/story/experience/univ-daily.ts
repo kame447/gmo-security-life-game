@@ -1,3 +1,4 @@
+import { characterLine } from '../../events/dialog';
 import type { StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
 import type { PostSchoolRoute } from './univ-career';
@@ -246,4 +247,3 @@ export function univFinalProject(route: PostSchoolRoute): StoryEventDef {
     ],
   });
 }
-import { characterLine } from '../../events/dialog';
