@@ -271,6 +271,21 @@ describe('Phase 4-D2 indoor rendering', () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
+  it('keeps indoor exit edges inside a physical canvas that is not divisible by its integer zoom', async () => {
+    try {
+      const f = await fixture(), width = 74, height = 18;
+      const area = toRuntime({ ...f.view.area.def, width, height,
+        ground: new Uint8Array(width * height).fill(T.FLOOR_WOOD), objects: [], interactions: [], portals: [] });
+      f.renderer.resize(1280, 658, 1);
+      f.renderer.draw({ ...f.view, area, player: { ...f.view.player, x: width * TILE - 8, y: height * TILE - 8 } }, 1);
+      expect(f.renderer.stats).toMatchObject({ zoom: 3, viewW: 427, viewH: 220 });
+      const edge = f.renderer.areaToScreen(width * TILE, height * TILE);
+      expect(edge.x).toBeLessThanOrEqual(1280);
+      expect(edge.y).toBeLessThanOrEqual(658);
+      expect(edge.y).toBeGreaterThan(650);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   it('centers a 192px room consistently in a 195px view as the feet move off the north wall', async () => {
     try {
       const f = await fixture(), area = toRuntime(createHome());

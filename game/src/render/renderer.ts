@@ -289,7 +289,10 @@ export class Renderer {
     // A room that fits with its headroom stays fixed. In a tighter viewport
     // the camera can reach both the north headroom and the south edge.
     const northLimit = 0 - (index.occlusion?.northOverhang ?? 0);
-    const camX = camera(focus.x, mapW, this.viewW), camY = camera(focus.y - 8, mapH, this.viewH, northLimit);
+    // Culling covers partial pixels with ceil; edge clamping uses only complete pixels so exits stay visible.
+    const cameraW = indoor ? Math.floor(this.canvas.width / this.zoom) : this.viewW;
+    const cameraH = indoor ? Math.floor(this.canvas.height / this.zoom) : this.viewH;
+    const camX = camera(focus.x, mapW, cameraW), camY = camera(focus.y - 8, mapH, cameraH, northLimit);
     const frameCamera = overrides.camera ? {
       camX: Math.round(overrides.camera.centerX) - Math.floor(this.viewW / 2),
       camY: Math.round(overrides.camera.centerY) - Math.floor(this.viewH / 2),

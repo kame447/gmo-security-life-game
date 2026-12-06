@@ -64,8 +64,8 @@ export function inspectFrames(frames, areas, view) {
     const sameView = f.projection === p.projection && currentView.viewW === (p.viewW ?? view.viewW)
       && currentView.viewH === (p.viewH ?? view.viewH) && currentView.zoom === (p.zoom ?? view.zoom);
     for (const [coord, screen, camera, size, viewport, offset, min, anchor] of [
-      [isometric ? 'projectedX' : 'px', 'screenPx', 'camX', area.width * 16, currentView.viewW, 0, 0, 0.5],
-      [isometric ? 'projectedY' : 'py', 'screenPy', 'camY', area.height * 16, currentView.viewH, 8, -(area.northOverhang ?? 0), 0.58],
+      [isometric ? 'projectedX' : 'px', 'screenPx', 'camX', area.width * 16, f.cameraViewW ?? currentView.viewW, 0, 0, 0.5],
+      [isometric ? 'projectedY' : 'py', 'screenPy', 'camY', area.height * 16, f.cameraViewH ?? currentView.viewH, 8, -(area.northOverhang ?? 0), 0.58],
     ]) {
       const max = size - viewport, delta = f[coord] - p[coord];
       const following = sameView && (isometric || (max > min && f[camera] > min && f[camera] < max && p[camera] > min && p[camera] < max));
@@ -238,6 +238,8 @@ async function measureMode(config, mode) {
             const screen = renderer.areaToScreen(game.player.x, game.player.y);
             window.__perfDrawSamples.push({ t: performance.now(), timings: { ...renderer.stats.timings },
               projection, viewW, viewH, zoom, chunksCached, projectedX: point.x, projectedY: point.y,
+              cameraViewW: renderer.stats.indoor ? Math.floor(canvas.width / zoom) : viewW,
+              cameraViewH: renderer.stats.indoor ? Math.floor(canvas.height / zoom) : viewH,
               screenPx: Math.round(screen.x * xScale / zoom), screenPy: Math.round(screen.y * yScale / zoom) });
           };
           window.__slg.frames.start();
