@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
+import { LifeState } from '../src/events/life-state';
+import { lifeChangeText } from '../src/life/progress';
 import { STORY_PLACES, STORY_STAGES } from '../src/story/config';
 import { StoryDirector } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
@@ -68,10 +70,14 @@ describe('optional school and everyday activities', () => {
     const t = setup({ ...newStoryState(), phase: 'milestone', stageIndex });
     expect(t.life.state.ability('study')).toBe(0);
     t.talk(area, teacher);
-    expect(t.choose(choice).changes).toEqual([{ kind: 'ability', ability: 'study', delta: 1, reason }]);
+    const outcome = t.choose(choice);
+    expect(outcome.changes).toEqual([{ kind: 'ability', ability: 'study', delta: 1, reason }]);
+    expect(outcome.changes?.map(lifeChangeText)).toEqual(['学力 +1（' + reason + '）']);
     expect(t.life.state.ability('study')).toBe(1);
     expect(t.talk(area, teacher)).toBeUndefined();
-    expect(t.life.state.ability('study')).toBe(1);
+    const resumed = LifeState.from(JSON.parse(JSON.stringify(t.life.state.toJSON())));
+    expect(resumed.ability('study')).toBe(1);
+    expect(resumed.changeHistory().map(lifeChangeText)).toEqual(['学力 +1（' + reason + '）']);
   });
 
   it('grants no study ability when the player declines the lesson', () => {

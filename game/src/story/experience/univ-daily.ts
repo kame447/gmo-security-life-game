@@ -122,7 +122,7 @@ const vocationalEntrance: EventCopy = {
 
 const employmentEntrance: EventCopy = {
   title: '初めての担当仕事', speaker: '職場の先輩',
-  intro: ['初出勤おめでとう。今日から一緒に仕事を覚えていこう。ここが私たちの担当フロアだよ。', '隣町の喫茶店から、催しで使う備品の手配を頼まれたよ。店から来たメモには、受け取り希望日と品目が書いてある。あとの担当者も分かるように記録して渡そう。'],
+  intro: ['初出勤おめでとう。今日から一緒に仕事を覚えていこう。ここが私たちの担当フロアだよ。', '隣町のカフェから、催しで使う備品の手配を頼まれたよ。店から来たメモには、受け取り希望日と品目が書いてある。あとの担当者も分かるように記録して渡そう。'],
   prompt: '引継ぎメモをどう整える？',
   choices: [
     {
@@ -156,7 +156,7 @@ export function univEntrance(route: PostSchoolRoute): StoryEventDef {
 export const UNIV_CAFE_ORDER: ExperienceScene = {
   trigger: { type: 'interact', eventKey: UNIV_CAFE_CUSTOMER_KEY, areaIds: [UNIV_CAFE_AREA] },
   event: event({
-    id: UNIV_DAILY.cafeOrder, title: '喫茶店で注文を聞く', speaker: 'アオイ',
+    id: UNIV_DAILY.cafeOrder, title: 'カフェで注文を聞く', speaker: 'アオイ',
     intro: ['こんにちは。マスター、忙しそうだね。注文を伝えるのを手伝ってくれる？ 私はあったかい紅茶を一つお願い。'],
     prompt: '注文票に何を書く？',
     choices: [
@@ -177,7 +177,7 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
   return {
     trigger: { type: 'interact', eventKey: UNIV_CAFE_COUNTER_KEY, areaIds: [UNIV_CAFE_AREA] },
     event: event({
-      id: UNIV_DAILY.partTime, title: employed ? '喫茶店の手伝い' : '喫茶店のアルバイト', speaker: '喫茶店のマスター',
+      id: UNIV_DAILY.partTime, title: employed ? 'カフェの手伝い' : 'カフェのアルバイト', speaker: 'カフェのマスター',
       when: [{ kind: 'experienced', eventId: UNIV_DAILY.cafeOrder }],
       intro: ['注文票を持ってきてくれてありがとう。温かい紅茶を一つだね。こちらで用意して席へ届けるよ。', '助かったよ。よかったら、これからも空いている日に店を手伝ってみない？'],
       prompt: 'これからどれくらい手伝う？',
@@ -185,24 +185,24 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
         {
           id: employed ? 'help-often' : 'many', label: employed ? '店が忙しい日に手伝う' : '週5日入る',
           result: employed ? ['休みの日に店が忙しい時間を手伝った。仕事のある日は自分の時間も確保する。'] :
-            ['何度も接客に入って20万円を貯めた。授業がある日は、前の晩に持ち物を用意することにした。'],
+            ['それから数か月、週5日のシフトに入り、バイト代を20万円貯めた。授業がある日は、前の晩に持ち物を用意することにした。'],
           score: employed ? { growth: 1 } : { moneyYen: 200_000 },
           effects: [
             { kind: 'ability', ability: 'fitness', gain: 'small', reason: '店が立て込む時間に接客した' },
-            { kind: 'relationship', personId: UNIV_CAFE_MASTER, gain: 'small', reason: '喫茶店の接客を手伝った' },
+            { kind: 'relationship', personId: UNIV_CAFE_MASTER, gain: 'small', reason: 'カフェの接客を手伝った' },
           ],
           ...(employed ? { memory: 'マスターと役割を分けて、混み合う時間に店を手伝った。' } : {}),
         },
         {
           id: employed ? 'help-sometimes' : 'few', label: employed ? '空いた休日にときどき手伝う' : '週2日にして、授業や友達との時間を取る',
           result: employed ? ['空いた休日に顔を出して常連と話した。マスターから「自分の時間も大切に」と声をかけられた。'] :
-            ['常連の話を聞きながら働いて8万円を貯めた。授業や友達との予定も組めた。'],
+            ['それから数か月、週2日のシフトに入り、バイト代を8万円貯めた。常連の話を聞くうちに顔なじみになり、授業や友達との予定も組めた。'],
           score: employed ? { ties: 1 } : { moneyYen: 80_000, ties: 1 },
           effects: [
             { kind: 'ability', ability: 'communication', gain: 'small', reason: '常連の注文を聞いて案内した' },
-            { kind: 'relationship', personId: UNIV_CAFE_MASTER, gain: 'small', reason: '喫茶店の接客を手伝った' },
+            { kind: 'relationship', personId: UNIV_CAFE_MASTER, gain: 'small', reason: 'カフェの接客を手伝った' },
           ],
-          memory: employed ? '喫茶店の接客を手伝い、常連と顔なじみになった。' : 'カフェのアルバイトで、常連さんと仲良くなった。',
+          memory: employed ? 'カフェの接客を手伝い、常連と顔なじみになった。' : 'カフェのアルバイトで、常連さんと仲良くなった。',
         },
       ],
     }),
