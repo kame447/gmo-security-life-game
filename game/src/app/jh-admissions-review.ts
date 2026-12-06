@@ -50,7 +50,7 @@ export function createJhAdmissionsReviewSave(world: World, id: JhAdmissionsRevie
   save.story = {
     ...newStoryState(), phase: 'stage', stageIndex, bikeChoice: 'site-a',
     errandsDone: STORY_ERRANDS.map(errand => errand.id),
-    stepsDone: steps.slice(0, start).map(step => step.eventId),
+    stepsDone: [...steps.slice(0, start).map(step => step.eventId), JH_ADMISSIONS.schoolLife],
   } satisfies StorySave;
   save.life = new LifeState({ rollSeed: ROLL_SEEDS[id] }).toJSON();
   if (save.phone) save.phone.owned = true;

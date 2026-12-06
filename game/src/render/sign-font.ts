@@ -48,6 +48,30 @@ const BASE: Record<string, Glyph> = {
     '#.#####.#.',
     '#......##.',
   ],
+  '玄': [
+    '....#.....',
+    '#########.',
+    '....#.....',
+    '...#..#...',
+    '..#..#....',
+    '...##.....',
+    '...#...#..',
+    '..#...#...',
+    '.#######..',
+    '.......#..',
+  ],
+  '関': [
+    '####.####.',
+    '#..#.#..#.',
+    '####.####.',
+    '#..#.#..#.',
+    '#.#...#.#.',
+    '#.#####.#.',
+    '#...#...#.',
+    '#.#####.#.',
+    '#..#.#..#.',
+    '#.#...#.##',
+  ],
   '校': [
     '..#....#..',
     '..#..#####',
@@ -276,17 +300,18 @@ const BASE: Record<string, Glyph> = {
     '..#...##..',
     '...####...',
   ],
+  // 左の縦線を右の部分から離し、横線が左の線を突き抜けない形（「ば」の濁点が右上に入る）。
   'は': [
-    '.#....#...',
-    '.#....#...',
-    '.#....#...',
-    '.#..######',
-    '####..#...',
-    '.#....#...',
-    '.#....#.#.',
-    '.#....##.#',
-    '.#....#..#',
-    '.#.....##.',
+    '#.........',
+    '#.....#...',
+    '#..######.',
+    '#.....#...',
+    '#.....#...',
+    '#.....#...',
+    '#...####..',
+    '#..#..#.#.',
+    '#..#..#..#',
+    '#...##....',
   ],
   'り': [
     '.#....#...',
@@ -431,13 +456,16 @@ function darken(hex: string, factor: number): string {
  * Draw bold text centred on `center`, with the top of the 10-dot cell at `y` (marks rise up to 2 dots above it).
  * The colour is the sign's colour; the text is drawn darker than it.
  */
-export function drawSignText(c: C2D, text: string, center: number, y: number, color: string): void {
-  const ink = darken(color, INK);
+/** ink は文字の色（省略時は看板の色を暗くした色）。bold を false にすると点を横に広げず、画数の多い漢字がつぶれにくい。 */
+export interface SignTextStyle { readonly ink?: string; readonly bold?: boolean }
+
+export function drawSignText(c: C2D, text: string, center: number, y: number, color: string, style: SignTextStyle = {}): void {
+  const ink = style.ink ?? darken(color, INK), width = style.bold === false ? 1 : 2;
   let x = Math.round(center - signTextWidth(text) / 2);
   for (const ch of text) {
     const dots = glyphDots(ch);
     if (dots) {
-      for (const [dx, dy] of dots.body) R(c, ink, x + dx, y + dy, 2, 1);
+      for (const [dx, dy] of dots.body) R(c, ink, x + dx, y + dy, width, 1);
       for (const [dx, dy] of dots.marks) R(c, ink, x + dx, y + dy, 1, 1);
     }
     x += ADVANCE;

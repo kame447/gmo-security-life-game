@@ -2,6 +2,7 @@ import type { LifeState } from '../../events/life-state';
 import type { LifeCheckDef, LifeCheckResult } from '../../life';
 
 export const JH_ADMISSIONS = {
+  schoolLife: 'story.jh.admissions.school-life',
   orientation: 'story.jh.admissions.orientation',
   application: 'story.jh.admissions.application',
   ticket: 'story.jh.admissions.ticket',

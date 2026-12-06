@@ -67,7 +67,7 @@ export class StoryHud {
       this.title.textContent = personalize(status.title);
       this.detail.textContent = personalize(status.detail);
       this.detail.hidden = tasks.length > 0 && !preparation.length;
-      if (preparation.length) this.detail.textContent = '担任と進路相談・以下は任意';
+      if (preparation.length) this.detail.textContent = '準備（任意）・志望先が決まったら担任へ';
       this.tasks.setAttribute('aria-label', preparation.length ? '入試の準備（任意）' : '今日の予定');
       this.tasks.hidden = tasks.length === 0;
       this.tasks.replaceChildren(...tasks.map(task => {

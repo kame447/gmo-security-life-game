@@ -43,6 +43,7 @@ import { StoryHud } from './ui/story-hud';
 import { StoryGuidePanel } from './ui/story-guide';
 import { PlayfieldViewport } from './ui/playfield-viewport';
 import { StoryResultPanel } from './ui/story-result-panel';
+import { lookStageFor } from './story/look-stage';
 import { DialogLogPanel } from './ui/dialog-log-panel';
 import { SavePanel } from './ui/save-panel';
 import { LocalCloudReviewPanel } from './ui/local-cloud-review-panel';
@@ -64,7 +65,7 @@ import { PUZZLE_PERMISSIONS_EVENT_ID } from './phone/puzzle-permissions';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
 import { renderParkChoiceContent } from './story/experience/jh-park-controls';
 import { renderAccountChoiceContent } from './story/experience/jh-account-controls';
-import { deliverJuniorHighAccountInvite } from './story/experience/jh-account';
+import { deliverJuniorHighAccountInvite, deliverJuniorHighInviteReply, juniorHighInviteChatScene } from './story/experience/jh-account';
 import { renderClubChoiceContent } from './story/experience/jh-club-controls';
 import { CutscenePanel } from './scenes/cutscene';
 import { storyCutscene } from './scenes/library';
@@ -144,6 +145,9 @@ giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
 game.phone.restoreLegacySoftwareUpdate(story?.choices[SOFTWARE_UPDATE_EVENT_ID]);
 game.phone.restoreLegacyPuzzlePermissions(story?.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
 if (character) game.setAppearance(character.appearance);
+// 体の形（タイプA／B）は性別で決まる。みためでは変えられないので、以前に変えた保存も性別に合わせる。
+const genderSilhouette = lifeState.profile.gender === 'female' ? 'type-b' : lifeState.profile.gender === 'male' ? 'type-a' : undefined;
+if (story && genderSilhouette && game.appearance.silhouette !== genderSilhouette) game.setAppearance({ ...game.appearance, silhouette: genderSilhouette });
 if (review.temporary && !schoolReview) applyBagReviewFixture(game.assets);
 const shopReview = review.temporary && !schoolReview && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
 game.phone.setVisible(!document.hidden);
@@ -227,6 +231,10 @@ if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene
   if (!outcome) return;
   deliverHighSchoolTripReply(game.phone, choice, Date.now());
   save();
+}) ?? juniorHighInviteChatScene(threadId, story.experiencePosition, lifeState, choice => {
+  if (!story.completeJuniorHighInvite(choice)) return;
+  deliverJuniorHighInviteReply(game.phone, choice, Date.now());
+  save();
 }));
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
@@ -255,7 +263,7 @@ shopEvents = clerkEvents(game, ui, context => {
   } else shop.open(context, clerkFeet);
 });
 const hud = new Hud(game, () => ui.primaryAction());
-installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
+const bgm = installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
 const dialogLog = new DialogLog();
 const dialogLogPanel = new DialogLogPanel(dialogLog, $<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
 ui.registerPanel({ id: 'log', panel: dialogLogPanel, open: () => { dialogLog.observe(game.dialog); dialogLogPanel.open(); }, button: dialogLogPanel.button, shortcut: 'KeyL', allowDuringDialog: true });
@@ -292,6 +300,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
   renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) || renderAppChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
+  bgm.setEnding(false);
   controls.clear(); ui.update(); ui.focusMap();
 }, () => {
   // 人生を終えたあと、保存してからタイトル画面（オープニング）を開き直す。
@@ -301,7 +310,8 @@ const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () =>
   location.assign(url.href);
 }) : undefined;
 if (storyResult && story) {
-  ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate(), lifeState.changeHistory()),
+  // 振り返り画面（エンディング）を開いている間はエンディングの曲を流す。
+  ui.registerPanel({ id: 'result', panel: storyResult, open: () => { bgm.setEnding(true); storyResult.open(story.evaluate(), lifeState.changeHistory()); },
     shortcut: 'KeyR', canOpen: () => story.phase === 'finished' });
 }
 const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
@@ -347,7 +357,7 @@ story?.attach({
   deliverMail: (id, mail) => { game.phone.deliverMail({ ...mail, links: mail.links?.map(link => ({ ...link })), id, atMs: Date.now() }); },
   showResult: evaluation => {
     save();
-    if (storyResult) ui.openPanel('result', () => storyResult.open(evaluation, lifeState.changeHistory()));
+    if (storyResult) ui.openPanel('result', () => { bgm.setEnding(true); storyResult.open(evaluation, lifeState.changeHistory()); });
   },
 });
 let currentPlacements: ExperiencePlacement[] = [];
@@ -438,7 +448,8 @@ const loop = startLoop({
   },
   draw: now => {
     const seconds = now / 1000;
-    renderer.lifeStage = story?.lookStageId;
+    // 制服は学校の建物の中だけ。序章と学校の外は私服。
+    renderer.lifeStage = lookStageFor(story, game.area.def.id);
     setChatReplyStage(story?.stage.id);
     setPostSchoolRoute(story?.postSchoolRoute);
     renderer.draw(game, seconds);

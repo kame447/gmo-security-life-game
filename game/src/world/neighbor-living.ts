@@ -18,8 +18,11 @@ const shops = [
   { kind: 'konbini', name: 'コンビニ', x: 3, y: 29, w: 7, h: 6, doorX: 6 },
 ] as const;
 const home = { kind: 'home', name: 'アパート', x: 15, y: 15, w: 7, h: 6, doorX: 18 } as const;
-/** 駅の南にある居酒屋（社会人の歓迎会の場面）。 */
-const izakaya = { kind: 'izakaya', name: '居酒屋', x: 29, y: 45, w: 6, h: 5, doorX: 31 } as const;
+/**
+ * 駅の南西にある居酒屋（社会人の歓迎会の場面）。駅の南は駅前広場なので、広場の西どなりの草地に置く。
+ * 建物の下に敷く歩道が、そのまま駅前広場につながる。
+ */
+const izakaya = { kind: 'izakaya', name: '居酒屋', x: 6, y: 44, w: 6, h: 5, doorX: 8 } as const;
 const places = [...shops, home, izakaya];
 type Place = typeof places[number];
 const facilityId = (place: Place) => place.kind === 'home' ? NEIGHBOR_HOME_ID : place.kind === 'izakaya' ? NEIGHBOR_IZAKAYA_ID : `neighbor-shop-${place.kind}`;

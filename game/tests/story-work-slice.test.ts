@@ -258,7 +258,7 @@ describe('welcome party', () => {
   it.each(['speech', 'short'])('requires talking to the colleague and preserves the old choice (%s)', choice => {
     const id = WORK_WELCOME.event.id;
     const life = new LifeEventDirector(definitions);
-    // The party is held in the izakaya south of the neighbor station: the colleague there starts it, not at the office or a cafe.
+    // The party is held in the izakaya south-west of the neighbor station: the colleague there starts it, not at the office or a cafe.
     expect(workInteraction(life, id, 'neighbor-shop-cafe-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
     expect(workInteraction(life, id, 'office-interior', WORK_WELCOME_ACTOR.eventKey)).toBeNull();
     expect(workInteraction(life, id, 'neighbor-izakaya-interior', WORK_WELCOME_ACTOR.eventKey)?.id).toBe(id);

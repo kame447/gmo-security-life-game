@@ -184,7 +184,8 @@ test('the school arrivals can reach the temporary admissions interactions', () =
         }
       }
       if (placement.at.stepIds.includes(JH_ADMISSIONS.exam)) {
-        const seat = positionAt({ ...interaction, areaId, facing: 'up' });
+        // 調べる場所は机と席の 2 マス（下が座る席）。
+        const seat = positionAt({ ...interaction, y: interaction.y + (interaction.h ?? 1) - 1, areaId, facing: 'up' });
         expect(canStand(area, seat.x, seat.y), interaction.id).toBe(true);
       }
       for (const entry of entries) {
