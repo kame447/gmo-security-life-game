@@ -28,6 +28,12 @@ async function readAll(page, touch) {
   for (let i = 0, quiet = 0; i < 90; i++) {
     await page.waitForTimeout(80);
     if (await page.locator('#story-guide').isVisible()) {
+      if (touch && await page.locator('#story-guide[data-kind=guide]').isVisible()) {
+        const title = await page.locator('#story-guide-title').innerText();
+        const text = await page.locator('#story-guide .story-guide-card > p').innerText();
+        if (title === '移動する') { assert.match(text, /スライド/); assert.match(text, /指を離す/); }
+        if (title === '走る') assert.match(text, /倒したまま/);
+      }
       await click(page, '#story-guide .story-guide-primary', touch); quiet = 0; continue;
     }
     if (!(await page.evaluate(() => !!window.__slg.game.dialog))) {
