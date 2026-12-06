@@ -2,7 +2,7 @@ import type { AreaDef, FacilityDef, ObjectDef } from '../../core/types';
 import { isRoad, T } from '../tiles';
 import { applyRailSwitches, townRailLayout } from '../rail-layout';
 import { applyRailProtection } from '../rail-protection';
-import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, NEIGHBOR_FLOW_PLATFORMS, stationAlightingSign } from '../station-flow';
+import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, NEIGHBOR_FLOW_PLATFORMS, stationAlightingSign, stationStaffDesk } from '../station-flow';
 import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
 import { NEIGHBOR_LIVING_BUILDINGS, NEIGHBOR_LIVING_ENTRANCES } from '../neighbor-living';
 
@@ -134,12 +134,14 @@ export function createNeighborStation(): AreaDef {
   ground[alighting.y * width + alighting.x] = T.ALIGHTING_SIGN;
   ground[(height - 1) * width + f.gateXs[0]] = T.MAT;
   const { gate, machine } = getStationFlow('station-neighbor');
+  const staffDesk = stationStaffDesk(f, 'neighbor-station-staff', 'neighbor.station.staff');
   return {
     id: f.areaId, name: '隣町の駅', kind: 'indoor', width, height, ground,
-    objects: [{ id: 'neighbor-station-bench', kind: 'bench', x: 2, y: 5, w: 2, h: 1, solid: true }, { id: 'neighbor-station-bench-2', kind: 'bench', x: 24, y: 5, w: 2, h: 1, solid: true }, { ...machine.object }],
+    objects: [{ id: 'neighbor-station-bench', kind: 'bench', x: 2, y: 5, w: 2, h: 1, solid: true }, { id: 'neighbor-station-bench-2', kind: 'bench', x: 24, y: 5, w: 2, h: 1, solid: true }, { ...machine.object }, ...staffDesk.fixtures],
     portals: [{ id: 'neighbor-station-exit', from: { x: f.gateXs[0], y: height - 1 }, to: { ...NEIGHBOR_STATION_ACCESS.townFront }, facilityId: NEIGHBOR_STATION_ACCESS.stationId }],
     interactions: [
       { ...machine.interaction },
+      staffDesk.staff,
       { id: gate.interactionId, kind: 'object', name: '改札', x: gate.tile.x, y: gate.tile.y, w: 2, solid: true, eventKey: gate.eventKey,
         lines: ['切符を通すところだ。'] },
       ...NEIGHBOR_FLOW_PLATFORMS.slice(0, 1).map(p => ({ id: p.sign.interactionId, kind: 'sign' as const, name: '電車の案内', x: p.sign.x, y: p.sign.y,

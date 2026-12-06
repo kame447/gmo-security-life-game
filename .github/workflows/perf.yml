@@ -1,0 +1,89 @@
+name: Runtime performance
+
+on:
+  push:
+    branches: ['ci/runtime-perf-*']
+    paths:
+      - '.github/workflows/perf.yml'
+      - 'game/scripts/perf.mjs'
+      - 'game/src/**'
+      - 'game/tests/**'
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Baseline commit (defaults to the merge base with main)
+        required: false
+        type: string
+      suite:
+        description: Representative scenes or 20 trials of mobile phone input
+        type: choice
+        default: scenes
+        options:
+          - scenes
+          - mobile-phone
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-performance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run build -- --sourcemap
+      - name: Measure head and baseline on one runner
+        env:
+          BASELINE_INPUT: ${{ inputs.baseline }}
+          SLG_URL: http://127.0.0.1:4173/
+          SLG_TRAIN_INTERVAL: '90'
+          SLG_OUT: ${{ runner.temp }}/runtime-perf
+          SLG_MACHINE: ubuntu-24.04 GitHub-hosted runner
+          SUITE: ${{ inputs.suite || 'scenes' }}
+        run: |
+          set -euo pipefail
+          trap 'jobs -pr | xargs -r kill' EXIT
+          base="$(git rev-parse --verify --end-of-options "${BASELINE_INPUT:-$(git merge-base HEAD origin/main)}^{commit}")"
+          echo "Baseline: $base; head: $(git rev-parse HEAD)"
+          node node_modules/vite/bin/vite.js preview --strictPort --port 4173 &
+          if [ -n "$BASELINE_INPUT" ] || ! git diff --quiet "$base" HEAD -- . ':(exclude)scripts/perf.mjs' ':(exclude)tests'; then
+            git worktree add --detach "$RUNNER_TEMP/runtime-base" "$base"
+            (
+              cd "$RUNNER_TEMP/runtime-base/game"
+              npm ci
+              npm run build -- --sourcemap
+            )
+            export SLG_BASE_URL=http://127.0.0.1:4174/
+            (cd "$RUNNER_TEMP/runtime-base/game" && exec node node_modules/vite/bin/vite.js preview --strictPort --port 4174) &
+            curl --silent --show-error --fail --retry 20 --retry-connrefused "$SLG_BASE_URL" -o /dev/null
+          fi
+          curl --silent --show-error --fail --retry 20 --retry-connrefused "$SLG_URL" -o /dev/null
+          if [ "$SUITE" = mobile-phone ]; then
+            SLG_RUNTIME_REPEATS=20 SLG_RUNTIME_SCENARIO=mobile/phone npm run test:perf -- --runtime
+            exit 0
+          fi
+          npm run test:perf -- --runtime
+          if [ -z "${SLG_BASE_URL:-}" ]; then
+            SLG_OUT="$SLG_OUT/profile" npm run test:perf -- --runtime --profile
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runtime-performance-${{ inputs.suite || 'scenes' }}
+          path: ${{ runner.temp }}/runtime-perf
