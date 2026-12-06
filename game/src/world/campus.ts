@@ -8,7 +8,7 @@ import { addEntranceClassroomSeat, HIGH_SCHOOL_ENTRY, HIGH_SCHOOL_FIRST_ROOM_DOO
  * 大学と会社は、建物の見た目を高校と分け、屋内を白い床と壁にする（surfaces、当たり判定は変えない）。
  */
 export const CAMPUS_PLACES = [
-  { id: 'high-school', name: '隣町高校', areaId: 'high-school-interior', kind: 'school',
+  { id: 'high-school', name: '隣町高校', areaId: 'high-school-interior', kind: 'school', style: 'high-school',
     building: { x: 3, y: 18, w: 10, h: 7 }, door: { x: 7, y: 24, w: 2 }, entry: { x: 9, y: 12 }, width: 20, height: 14 },
   { id: 'university', name: '隣町大学', areaId: 'university-interior', kind: 'school', style: 'university', white: true,
     building: { x: 3, y: 2, w: 12, h: 7 }, door: { x: 8, y: 8, w: 2 }, entry: { x: 11, y: 14 }, width: 24, height: 16 },
@@ -33,7 +33,9 @@ export const CAMPUS_ENTRANCES: readonly PortalDef[] = CAMPUS_PLACES.map(place =>
 
 export const CAMPUS_SIGNS: readonly InteractionDef[] = CAMPUS_PLACES.map(place => ({
   id: `${place.id}-sign`, kind: 'sign', name: `${place.name}の案内`,
-  x: place.building.x - 1, y: place.building.y + place.building.h, solid: true,
+  ...(place.id === 'high-school'
+    ? { x: place.door.x + place.door.w, y: place.door.y, w: 2, solid: false }
+    : { x: place.building.x - 1, y: place.building.y + place.building.h, solid: true }),
   eventKey: `campus.${place.id}.sign`, lines: [`${place.name}。正面の入口から入れる。`,
     place.id === 'office' ? '仕事の合間に、同僚と話してみよう。' : '授業の合間や放課後には、先生や友達と話してみよう。'],
 }));
