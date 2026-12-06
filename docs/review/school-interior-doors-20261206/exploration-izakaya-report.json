@@ -1,0 +1,4301 @@
+{
+  "commit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+  "scriptSha256": "db6dd4146bc7539b47e21628bd5c895d1c9141c96d6e3bd6571f7d8740f9246d",
+  "startedAt": "2026-12-06T14:11:03.375Z",
+  "setup": "One warp to the authored exterior arrival from the neighbor station. All subsequent entry, floor inspection, clerk conversation and exit use actual keyboard input.",
+  "result": "passed",
+  "visitedAreas": [
+    "town-neighbor",
+    "neighbor-izakaya-interior"
+  ],
+  "traversedPortals": [
+    {
+      "id": "neighbor-izakaya-enter",
+      "from": "town-neighbor",
+      "to": "neighbor-izakaya-interior",
+      "portalEvent": {
+        "type": "portal",
+        "portalId": "neighbor-izakaya-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "neighbor-izakaya-interior",
+        "facilityId": "neighbor-izakaya"
+      }
+    },
+    {
+      "id": "neighbor-izakaya-exit",
+      "from": "neighbor-izakaya-interior",
+      "to": "town-neighbor",
+      "portalEvent": {
+        "type": "portal",
+        "portalId": "neighbor-izakaya-exit",
+        "fromAreaId": "neighbor-izakaya-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "neighbor-izakaya"
+      }
+    }
+  ],
+  "floorVisits": [
+    {
+      "x": 8,
+      "y": 3
+    },
+    {
+      "x": 7,
+      "y": 3
+    },
+    {
+      "x": 7,
+      "y": 2
+    },
+    {
+      "x": 7,
+      "y": 1
+    },
+    {
+      "x": 8,
+      "y": 1
+    },
+    {
+      "x": 9,
+      "y": 1
+    },
+    {
+      "x": 9,
+      "y": 2
+    },
+    {
+      "x": 9,
+      "y": 3
+    },
+    {
+      "x": 10,
+      "y": 3
+    },
+    {
+      "x": 10,
+      "y": 2
+    },
+    {
+      "x": 11,
+      "y": 2
+    },
+    {
+      "x": 11,
+      "y": 3
+    },
+    {
+      "x": 12,
+      "y": 3
+    },
+    {
+      "x": 12,
+      "y": 2
+    },
+    {
+      "x": 13,
+      "y": 2
+    },
+    {
+      "x": 13,
+      "y": 3
+    },
+    {
+      "x": 14,
+      "y": 3
+    },
+    {
+      "x": 14,
+      "y": 2
+    },
+    {
+      "x": 14,
+      "y": 4
+    },
+    {
+      "x": 13,
+      "y": 4
+    },
+    {
+      "x": 12,
+      "y": 4
+    },
+    {
+      "x": 11,
+      "y": 4
+    },
+    {
+      "x": 10,
+      "y": 4
+    },
+    {
+      "x": 9,
+      "y": 4
+    },
+    {
+      "x": 8,
+      "y": 4
+    },
+    {
+      "x": 7,
+      "y": 4
+    },
+    {
+      "x": 6,
+      "y": 4
+    },
+    {
+      "x": 6,
+      "y": 3
+    },
+    {
+      "x": 6,
+      "y": 2
+    },
+    {
+      "x": 5,
+      "y": 2
+    },
+    {
+      "x": 5,
+      "y": 3
+    },
+    {
+      "x": 5,
+      "y": 4
+    },
+    {
+      "x": 4,
+      "y": 4
+    },
+    {
+      "x": 4,
+      "y": 3
+    },
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 6
+    },
+    {
+      "x": 1,
+      "y": 6
+    },
+    {
+      "x": 1,
+      "y": 7
+    },
+    {
+      "x": 2,
+      "y": 7
+    },
+    {
+      "x": 3,
+      "y": 7
+    },
+    {
+      "x": 3,
+      "y": 6
+    },
+    {
+      "x": 4,
+      "y": 6
+    },
+    {
+      "x": 4,
+      "y": 7
+    },
+    {
+      "x": 5,
+      "y": 7
+    },
+    {
+      "x": 5,
+      "y": 6
+    },
+    {
+      "x": 6,
+      "y": 6
+    },
+    {
+      "x": 6,
+      "y": 7
+    },
+    {
+      "x": 7,
+      "y": 7
+    },
+    {
+      "x": 7,
+      "y": 6
+    },
+    {
+      "x": 7,
+      "y": 5
+    },
+    {
+      "x": 8,
+      "y": 5
+    },
+    {
+      "x": 8,
+      "y": 6
+    },
+    {
+      "x": 8,
+      "y": 7
+    },
+    {
+      "x": 9,
+      "y": 7
+    },
+    {
+      "x": 9,
+      "y": 6
+    },
+    {
+      "x": 10,
+      "y": 6
+    },
+    {
+      "x": 10,
+      "y": 7
+    },
+    {
+      "x": 11,
+      "y": 7
+    },
+    {
+      "x": 11,
+      "y": 6
+    },
+    {
+      "x": 12,
+      "y": 6
+    },
+    {
+      "x": 12,
+      "y": 7
+    },
+    {
+      "x": 13,
+      "y": 7
+    },
+    {
+      "x": 13,
+      "y": 6
+    },
+    {
+      "x": 13,
+      "y": 5
+    },
+    {
+      "x": 14,
+      "y": 5
+    },
+    {
+      "x": 14,
+      "y": 6
+    },
+    {
+      "x": 14,
+      "y": 7
+    },
+    {
+      "x": 14,
+      "y": 8
+    },
+    {
+      "x": 13,
+      "y": 8
+    },
+    {
+      "x": 12,
+      "y": 8
+    },
+    {
+      "x": 11,
+      "y": 8
+    },
+    {
+      "x": 10,
+      "y": 8
+    },
+    {
+      "x": 9,
+      "y": 8
+    },
+    {
+      "x": 8,
+      "y": 8
+    },
+    {
+      "x": 7,
+      "y": 8
+    },
+    {
+      "x": 6,
+      "y": 8
+    },
+    {
+      "x": 5,
+      "y": 8
+    },
+    {
+      "x": 4,
+      "y": 8
+    },
+    {
+      "x": 3,
+      "y": 8
+    },
+    {
+      "x": 2,
+      "y": 8
+    },
+    {
+      "x": 1,
+      "y": 8
+    },
+    {
+      "x": 1,
+      "y": 9
+    },
+    {
+      "x": 2,
+      "y": 9
+    },
+    {
+      "x": 3,
+      "y": 9
+    },
+    {
+      "x": 4,
+      "y": 9
+    },
+    {
+      "x": 5,
+      "y": 9
+    },
+    {
+      "x": 6,
+      "y": 9
+    },
+    {
+      "x": 7,
+      "y": 9
+    },
+    {
+      "x": 8,
+      "y": 9
+    },
+    {
+      "x": 9,
+      "y": 9
+    },
+    {
+      "x": 10,
+      "y": 9
+    },
+    {
+      "x": 11,
+      "y": 9
+    },
+    {
+      "x": 12,
+      "y": 9
+    },
+    {
+      "x": 13,
+      "y": 9
+    },
+    {
+      "x": 14,
+      "y": 9
+    }
+  ],
+  "screenshots": [
+    "exploration-desktop-neighbor-izakaya-exterior.png",
+    "exploration-desktop-neighbor-izakaya-clerk-dialogue.png",
+    "exploration-desktop-neighbor-izakaya-interior.png"
+  ],
+  "consoleErrors": [],
+  "errors": [],
+  "browser": {
+    "name": "Chromium",
+    "version": "158.0.8127.0",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "worldAudit": {
+    "areas": [
+      {
+        "id": "town-main",
+        "kind": "outdoor",
+        "portals": 10,
+        "arrivals": 10,
+        "interactions": 11,
+        "reachableFromEachArrival": null
+      },
+      {
+        "id": "home-family-interior",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 109
+      },
+      {
+        "id": "home-family-2f",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 33
+      },
+      {
+        "id": "school-corridor-1f",
+        "kind": "indoor",
+        "portals": 12,
+        "arrivals": 12,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 606
+      },
+      {
+        "id": "school-classroom-interior",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 13,
+        "reachableFromEachArrival": true,
+        "walkableCells": 282
+      },
+      {
+        "id": "school-classroom-1-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-classroom-1-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-staff-room-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 125
+      },
+      {
+        "id": "school-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "school-girls-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "school-gym-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 20,
+        "reachableFromEachArrival": true,
+        "walkableCells": 420
+      },
+      {
+        "id": "school-corridor-2f",
+        "kind": "indoor",
+        "portals": 10,
+        "arrivals": 10,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 466
+      },
+      {
+        "id": "school-classroom-2-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-classroom-2-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 12,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-classroom-2-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "school-girls-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "school-corridor-3f",
+        "kind": "indoor",
+        "portals": 9,
+        "arrivals": 9,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 464
+      },
+      {
+        "id": "school-classroom-3-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 11,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "school-classroom-3-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 8,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "school-classroom-3-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "school-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "school-girls-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "shop-konbini-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 4,
+        "reachableFromEachArrival": true,
+        "walkableCells": 58
+      },
+      {
+        "id": "shop-greengrocer-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 7,
+        "reachableFromEachArrival": true,
+        "walkableCells": 104
+      },
+      {
+        "id": "shop-bookstore-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 122
+      },
+      {
+        "id": "shop-candy-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 73
+      },
+      {
+        "id": "shop-bakery-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 8,
+        "reachableFromEachArrival": true,
+        "walkableCells": 104
+      },
+      {
+        "id": "shop-cafe-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 155
+      },
+      {
+        "id": "shop-pharmacy-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 5,
+        "reachableFromEachArrival": true,
+        "walkableCells": 109
+      },
+      {
+        "id": "station-main-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 5,
+        "reachableFromEachArrival": true,
+        "walkableCells": 394
+      },
+      {
+        "id": "town-neighbor",
+        "kind": "outdoor",
+        "portals": 9,
+        "arrivals": 9,
+        "interactions": 5,
+        "reachableFromEachArrival": null
+      },
+      {
+        "id": "station-neighbor-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 5,
+        "reachableFromEachArrival": true,
+        "walkableCells": 317
+      },
+      {
+        "id": "high-school-interior",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 14,
+        "reachableFromEachArrival": true,
+        "walkableCells": 282
+      },
+      {
+        "id": "university-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 265
+      },
+      {
+        "id": "office-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 188
+      },
+      {
+        "id": "high-school-corridor-1f",
+        "kind": "indoor",
+        "portals": 12,
+        "arrivals": 12,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 606
+      },
+      {
+        "id": "high-school-classroom-1-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-classroom-1-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-staff-room-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 125
+      },
+      {
+        "id": "high-school-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "high-school-girls-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "high-school-gym-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 20,
+        "reachableFromEachArrival": true,
+        "walkableCells": 420
+      },
+      {
+        "id": "high-school-corridor-2f",
+        "kind": "indoor",
+        "portals": 10,
+        "arrivals": 10,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 466
+      },
+      {
+        "id": "high-school-classroom-2-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-classroom-2-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 12,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-classroom-2-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "high-school-girls-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "high-school-corridor-3f",
+        "kind": "indoor",
+        "portals": 9,
+        "arrivals": 9,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 464
+      },
+      {
+        "id": "high-school-classroom-3-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 11,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "high-school-classroom-3-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 8,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "high-school-classroom-3-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "high-school-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "high-school-girls-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "neighbor-shop-cafe-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 155
+      },
+      {
+        "id": "neighbor-shop-bookstore-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 122
+      },
+      {
+        "id": "neighbor-shop-konbini-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 4,
+        "reachableFromEachArrival": true,
+        "walkableCells": 58
+      },
+      {
+        "id": "neighbor-home-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 62
+      },
+      {
+        "id": "neighbor-izakaya-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 108
+      }
+    ],
+    "errors": [],
+    "portalIds": [
+      "bakery-enter",
+      "bakery-exit",
+      "bookstore-enter",
+      "bookstore-exit",
+      "cafe-enter",
+      "cafe-exit",
+      "candy-enter",
+      "candy-exit",
+      "greengrocer-enter",
+      "greengrocer-exit",
+      "high-school-classroom-1-2-door",
+      "high-school-classroom-1-2-door-rear",
+      "high-school-classroom-1-3-door",
+      "high-school-classroom-1-3-door-rear",
+      "high-school-classroom-2-1-door",
+      "high-school-classroom-2-1-door-rear",
+      "high-school-classroom-2-2-door",
+      "high-school-classroom-2-2-door-rear",
+      "high-school-classroom-2-3-door",
+      "high-school-classroom-2-3-door-rear",
+      "high-school-classroom-3-1-door",
+      "high-school-classroom-3-1-door-rear",
+      "high-school-classroom-3-2-door",
+      "high-school-classroom-3-2-door-rear",
+      "high-school-classroom-3-3-door",
+      "high-school-classroom-3-3-door-rear",
+      "high-school-classroom-door",
+      "high-school-corridor-1f-class-1",
+      "high-school-corridor-1f-class-1-rear",
+      "high-school-corridor-1f-class-2",
+      "high-school-corridor-1f-class-2-rear",
+      "high-school-corridor-1f-class-3",
+      "high-school-corridor-1f-class-3-rear",
+      "high-school-corridor-1f-stairs-up",
+      "high-school-corridor-2f-class-1",
+      "high-school-corridor-2f-class-1-rear",
+      "high-school-corridor-2f-class-2",
+      "high-school-corridor-2f-class-2-rear",
+      "high-school-corridor-2f-class-3",
+      "high-school-corridor-2f-class-3-rear",
+      "high-school-corridor-2f-stairs-down",
+      "high-school-corridor-2f-stairs-up",
+      "high-school-corridor-3f-class-1",
+      "high-school-corridor-3f-class-1-rear",
+      "high-school-corridor-3f-class-2",
+      "high-school-corridor-3f-class-2-rear",
+      "high-school-corridor-3f-class-3",
+      "high-school-corridor-3f-class-3-rear",
+      "high-school-corridor-3f-stairs-down",
+      "high-school-enter",
+      "high-school-exit",
+      "high-school-girls-toilets-2f-interior-enter",
+      "high-school-girls-toilets-2f-interior-exit",
+      "high-school-girls-toilets-3f-interior-enter",
+      "high-school-girls-toilets-3f-interior-exit",
+      "high-school-girls-toilets-interior-enter",
+      "high-school-girls-toilets-interior-exit",
+      "high-school-gym-interior-enter",
+      "high-school-gym-interior-exit",
+      "high-school-interior-door-rear",
+      "high-school-staff-room-interior-enter",
+      "high-school-staff-room-interior-exit",
+      "high-school-toilets-2f-interior-enter",
+      "high-school-toilets-2f-interior-exit",
+      "high-school-toilets-3f-interior-enter",
+      "high-school-toilets-3f-interior-exit",
+      "high-school-toilets-interior-enter",
+      "high-school-toilets-interior-exit",
+      "home-enter",
+      "home-exit",
+      "home-stairs-down",
+      "home-stairs-up",
+      "konbini-enter",
+      "konbini-exit",
+      "neighbor-home-enter",
+      "neighbor-home-exit",
+      "neighbor-izakaya-enter",
+      "neighbor-izakaya-exit",
+      "neighbor-shop-bookstore-enter",
+      "neighbor-shop-bookstore-exit",
+      "neighbor-shop-cafe-enter",
+      "neighbor-shop-cafe-exit",
+      "neighbor-shop-konbini-enter",
+      "neighbor-shop-konbini-exit",
+      "neighbor-station-enter",
+      "neighbor-station-exit",
+      "office-enter",
+      "office-exit",
+      "pharmacy-enter",
+      "pharmacy-exit",
+      "school-classroom-1-2-door",
+      "school-classroom-1-2-door-rear",
+      "school-classroom-1-3-door",
+      "school-classroom-1-3-door-rear",
+      "school-classroom-2-1-door",
+      "school-classroom-2-1-door-rear",
+      "school-classroom-2-2-door",
+      "school-classroom-2-2-door-rear",
+      "school-classroom-2-3-door",
+      "school-classroom-2-3-door-rear",
+      "school-classroom-3-1-door",
+      "school-classroom-3-1-door-rear",
+      "school-classroom-3-2-door",
+      "school-classroom-3-2-door-rear",
+      "school-classroom-3-3-door",
+      "school-classroom-3-3-door-rear",
+      "school-classroom-interior-door",
+      "school-classroom-interior-door-rear",
+      "school-corridor-1f-class-1",
+      "school-corridor-1f-class-1-rear",
+      "school-corridor-1f-class-2",
+      "school-corridor-1f-class-2-rear",
+      "school-corridor-1f-class-3",
+      "school-corridor-1f-class-3-rear",
+      "school-corridor-1f-stairs-up",
+      "school-corridor-2f-class-1",
+      "school-corridor-2f-class-1-rear",
+      "school-corridor-2f-class-2",
+      "school-corridor-2f-class-2-rear",
+      "school-corridor-2f-class-3",
+      "school-corridor-2f-class-3-rear",
+      "school-corridor-2f-stairs-down",
+      "school-corridor-2f-stairs-up",
+      "school-corridor-3f-class-1",
+      "school-corridor-3f-class-1-rear",
+      "school-corridor-3f-class-2",
+      "school-corridor-3f-class-2-rear",
+      "school-corridor-3f-class-3",
+      "school-corridor-3f-class-3-rear",
+      "school-corridor-3f-stairs-down",
+      "school-enter",
+      "school-exit",
+      "school-girls-toilets-2f-interior-enter",
+      "school-girls-toilets-2f-interior-exit",
+      "school-girls-toilets-3f-interior-enter",
+      "school-girls-toilets-3f-interior-exit",
+      "school-girls-toilets-interior-enter",
+      "school-girls-toilets-interior-exit",
+      "school-gym-interior-enter",
+      "school-gym-interior-exit",
+      "school-staff-room-interior-enter",
+      "school-staff-room-interior-exit",
+      "school-toilets-2f-interior-enter",
+      "school-toilets-2f-interior-exit",
+      "school-toilets-3f-interior-enter",
+      "school-toilets-3f-interior-exit",
+      "school-toilets-interior-enter",
+      "school-toilets-interior-exit",
+      "station-enter",
+      "station-exit",
+      "university-enter",
+      "university-exit"
+    ],
+    "normalAreas": 60,
+    "indoorAreas": 58,
+    "portals": 152,
+    "interactions": 369
+  },
+  "manifest": [
+    {
+      "id": "town-main",
+      "kind": "outdoor",
+      "portals": [
+        {
+          "id": "home-enter",
+          "from": {
+            "x": 35,
+            "y": 31
+          },
+          "to": {
+            "areaId": "home-family-interior",
+            "x": 7,
+            "y": 10,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-enter",
+          "from": {
+            "x": 103,
+            "y": 19,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 37,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "konbini-enter",
+          "from": {
+            "x": 63,
+            "y": 72
+          },
+          "to": {
+            "areaId": "shop-konbini-interior",
+            "x": 6,
+            "y": 8,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "greengrocer-enter",
+          "from": {
+            "x": 33,
+            "y": 52
+          },
+          "to": {
+            "areaId": "shop-greengrocer-interior",
+            "x": 7,
+            "y": 10,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "bookstore-enter",
+          "from": {
+            "x": 40,
+            "y": 52
+          },
+          "to": {
+            "areaId": "shop-bookstore-interior",
+            "x": 8,
+            "y": 10,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "candy-enter",
+          "from": {
+            "x": 47,
+            "y": 52
+          },
+          "to": {
+            "areaId": "shop-candy-interior",
+            "x": 6,
+            "y": 8,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "bakery-enter",
+          "from": {
+            "x": 61,
+            "y": 52
+          },
+          "to": {
+            "areaId": "shop-bakery-interior",
+            "x": 7,
+            "y": 10,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "cafe-enter",
+          "from": {
+            "x": 68,
+            "y": 52
+          },
+          "to": {
+            "areaId": "shop-cafe-interior",
+            "x": 8,
+            "y": 12,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "pharmacy-enter",
+          "from": {
+            "x": 75,
+            "y": 52
+          },
+          "to": {
+            "areaId": "shop-pharmacy-interior",
+            "x": 7,
+            "y": 10,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "station-enter",
+          "from": {
+            "x": 68,
+            "y": 88
+          },
+          "to": {
+            "areaId": "station-main-interior",
+            "x": 17,
+            "y": 16,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-family-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "home-exit",
+          "from": {
+            "w": 2,
+            "x": 7,
+            "y": 11
+          },
+          "to": {
+            "areaId": "town-main",
+            "facing": "down",
+            "x": 35,
+            "y": 32
+          }
+        },
+        {
+          "id": "home-stairs-up",
+          "from": {
+            "x": 1,
+            "y": 1
+          },
+          "to": {
+            "areaId": "home-family-2f",
+            "facing": "left",
+            "x": 7,
+            "y": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-family-2f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "home-stairs-down",
+          "from": {
+            "x": 8,
+            "y": 1
+          },
+          "to": {
+            "areaId": "home-family-interior",
+            "x": 2,
+            "y": 1,
+            "facing": "right"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-corridor-1f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-corridor-1f-class-1",
+          "from": {
+            "x": 5,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-interior",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-1-rear",
+          "from": {
+            "x": 19,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-interior",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-2",
+          "from": {
+            "x": 27,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-1-2",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-2-rear",
+          "from": {
+            "x": 41,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-1-2",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-3",
+          "from": {
+            "x": 49,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-1-3",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-1f-class-3-rear",
+          "from": {
+            "x": 63,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-1-3",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-1f-stairs-up",
+          "from": {
+            "x": 75,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-exit",
+          "from": {
+            "x": 37,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-main",
+            "x": 103,
+            "y": 20,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-staff-room-interior-enter",
+          "from": {
+            "x": 7,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-staff-room-interior",
+            "x": 7,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-toilets-interior-enter",
+          "from": {
+            "x": 20,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-toilets-interior",
+            "x": 4,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-girls-toilets-interior-enter",
+          "from": {
+            "x": 56,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-girls-toilets-interior",
+            "x": 9,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-gym-interior-enter",
+          "from": {
+            "x": 65,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-gym-interior",
+            "x": 4,
+            "y": 2,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-classroom-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-classroom-interior-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 5,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-classroom-interior-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 19,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-classroom-1-2",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-classroom-1-2-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 27,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-classroom-1-2-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 41,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-classroom-1-3",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-classroom-1-3-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 49,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-classroom-1-3-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 63,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-staff-room-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-staff-room-interior-exit",
+          "from": {
+            "x": 7,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 7,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-toilets-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-toilets-interior-exit",
+          "from": {
+            "x": 4,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 20,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-girls-toilets-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-girls-toilets-interior-exit",
+          "from": {
+            "x": 9,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 56,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-gym-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-gym-interior-exit",
+          "from": {
+            "x": 4,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 65,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-corridor-2f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-corridor-2f-class-1",
+          "from": {
+            "x": 5,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-2-1",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-1-rear",
+          "from": {
+            "x": 19,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-2-1",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-2",
+          "from": {
+            "x": 27,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-2-2",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-2-rear",
+          "from": {
+            "x": 41,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-2-2",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-3",
+          "from": {
+            "x": 49,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-2-3",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-2f-class-3-rear",
+          "from": {
+            "x": 63,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-2-3",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-2f-stairs-down",
+          "from": {
+            "x": 70,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-1f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-corridor-2f-stairs-up",
+          "from": {
+            "x": 75,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-3f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-toilets-2f-interior-enter",
+          "from": {
+            "x": 20,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-toilets-2f-interior",
+            "x": 4,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-girls-toilets-2f-interior-enter",
+          "from": {
+            "x": 56,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-girls-toilets-2f-interior",
+            "x": 9,
+            "y": 2,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-classroom-2-1",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-classroom-2-1-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 5,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-classroom-2-1-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 19,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-classroom-2-2",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-classroom-2-2-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 27,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-classroom-2-2-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 41,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-classroom-2-3",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-classroom-2-3-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 49,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-classroom-2-3-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 63,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-toilets-2f-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-toilets-2f-interior-exit",
+          "from": {
+            "x": 4,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 20,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-girls-toilets-2f-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-girls-toilets-2f-interior-exit",
+          "from": {
+            "x": 9,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 56,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-corridor-3f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-corridor-3f-class-1",
+          "from": {
+            "x": 5,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-3-1",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-1-rear",
+          "from": {
+            "x": 19,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-3-1",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-2",
+          "from": {
+            "x": 27,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-3-2",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-2-rear",
+          "from": {
+            "x": 41,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-3-2",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-3",
+          "from": {
+            "x": 49,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-3-3",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-3f-class-3-rear",
+          "from": {
+            "x": 63,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-classroom-3-3",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-corridor-3f-stairs-down",
+          "from": {
+            "x": 70,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-2f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-toilets-3f-interior-enter",
+          "from": {
+            "x": 20,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-toilets-3f-interior",
+            "x": 4,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-girls-toilets-3f-interior-enter",
+          "from": {
+            "x": 56,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-girls-toilets-3f-interior",
+            "x": 9,
+            "y": 2,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-classroom-3-1",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-classroom-3-1-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-3f",
+            "x": 5,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-classroom-3-1-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-3f",
+            "x": 19,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-classroom-3-2",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-classroom-3-2-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-3f",
+            "x": 27,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-classroom-3-2-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-3f",
+            "x": 41,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-classroom-3-3",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-classroom-3-3-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-3f",
+            "x": 49,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-classroom-3-3-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-3f",
+            "x": 63,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-toilets-3f-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-toilets-3f-interior-exit",
+          "from": {
+            "x": 4,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-3f",
+            "x": 20,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-girls-toilets-3f-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-girls-toilets-3f-interior-exit",
+          "from": {
+            "x": 9,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-corridor-3f",
+            "x": 56,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-konbini-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "konbini-exit",
+          "from": {
+            "x": 6,
+            "y": 9,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-main",
+            "x": 63,
+            "y": 73,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-greengrocer-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "greengrocer-exit",
+          "from": {
+            "x": 7,
+            "y": 11,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-main",
+            "x": 33,
+            "y": 53,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-bookstore-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "bookstore-exit",
+          "from": {
+            "x": 8,
+            "y": 11,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-main",
+            "x": 40,
+            "y": 53,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-candy-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "candy-exit",
+          "from": {
+            "x": 6,
+            "y": 9,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-main",
+            "x": 47,
+            "y": 53,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-bakery-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "bakery-exit",
+          "from": {
+            "x": 7,
+            "y": 11,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-main",
+            "x": 61,
+            "y": 53,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-cafe-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "cafe-exit",
+          "from": {
+            "x": 8,
+            "y": 13,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-main",
+            "x": 68,
+            "y": 53,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-pharmacy-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "pharmacy-exit",
+          "from": {
+            "x": 7,
+            "y": 11,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-main",
+            "x": 75,
+            "y": 53,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "station-main-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "station-exit",
+          "from": {
+            "x": 17,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-main",
+            "x": 68,
+            "y": 89,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "town-neighbor",
+      "kind": "outdoor",
+      "portals": [
+        {
+          "id": "neighbor-station-enter",
+          "from": {
+            "x": 24,
+            "y": 44
+          },
+          "to": {
+            "areaId": "station-neighbor-interior",
+            "x": 6,
+            "y": 14,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-enter",
+          "from": {
+            "x": 7,
+            "y": 24,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 37,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "university-enter",
+          "from": {
+            "x": 8,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "university-interior",
+            "x": 11,
+            "y": 14,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "office-enter",
+          "from": {
+            "x": 31,
+            "y": 28
+          },
+          "to": {
+            "areaId": "office-interior",
+            "x": 10,
+            "y": 12,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "neighbor-shop-cafe-enter",
+          "from": {
+            "x": 29,
+            "y": 8
+          },
+          "to": {
+            "areaId": "neighbor-shop-cafe-interior",
+            "x": 8,
+            "y": 12,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "neighbor-shop-bookstore-enter",
+          "from": {
+            "x": 31,
+            "y": 19
+          },
+          "to": {
+            "areaId": "neighbor-shop-bookstore-interior",
+            "x": 8,
+            "y": 10,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "neighbor-shop-konbini-enter",
+          "from": {
+            "x": 6,
+            "y": 34
+          },
+          "to": {
+            "areaId": "neighbor-shop-konbini-interior",
+            "x": 6,
+            "y": 8,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "neighbor-home-enter",
+          "from": {
+            "x": 18,
+            "y": 20
+          },
+          "to": {
+            "areaId": "neighbor-home-interior",
+            "x": 5,
+            "y": 8,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "neighbor-izakaya-enter",
+          "from": {
+            "x": 8,
+            "y": 48
+          },
+          "to": {
+            "areaId": "neighbor-izakaya-interior",
+            "x": 7,
+            "y": 9,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "station-neighbor-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "neighbor-station-exit",
+          "from": {
+            "x": 6,
+            "y": 15
+          },
+          "to": {
+            "areaId": "town-neighbor",
+            "x": 24,
+            "y": 45,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-classroom-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 5,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-interior-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 19,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "university-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "university-exit",
+          "from": {
+            "x": 11,
+            "y": 15,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-neighbor",
+            "x": 8,
+            "y": 9,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "office-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "office-exit",
+          "from": {
+            "x": 10,
+            "y": 13,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-neighbor",
+            "x": 31,
+            "y": 29,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-corridor-1f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-corridor-1f-class-1",
+          "from": {
+            "x": 5,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-interior",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-1f-class-1-rear",
+          "from": {
+            "x": 19,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-interior",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-1f-class-2",
+          "from": {
+            "x": 27,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-1-2",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-1f-class-2-rear",
+          "from": {
+            "x": 41,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-1-2",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-1f-class-3",
+          "from": {
+            "x": 49,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-1-3",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-1f-class-3-rear",
+          "from": {
+            "x": 63,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-1-3",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-1f-stairs-up",
+          "from": {
+            "x": 75,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-exit",
+          "from": {
+            "x": 37,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-neighbor",
+            "x": 7,
+            "y": 25,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-staff-room-interior-enter",
+          "from": {
+            "x": 7,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-staff-room-interior",
+            "x": 7,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-toilets-interior-enter",
+          "from": {
+            "x": 20,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-toilets-interior",
+            "x": 4,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-girls-toilets-interior-enter",
+          "from": {
+            "x": 56,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-girls-toilets-interior",
+            "x": 9,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-gym-interior-enter",
+          "from": {
+            "x": 65,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-gym-interior",
+            "x": 4,
+            "y": 2,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-classroom-1-2",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-classroom-1-2-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 27,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-classroom-1-2-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 41,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-classroom-1-3",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-classroom-1-3-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 49,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-classroom-1-3-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 63,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-staff-room-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-staff-room-interior-exit",
+          "from": {
+            "x": 7,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 7,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-toilets-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-toilets-interior-exit",
+          "from": {
+            "x": 4,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 20,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-girls-toilets-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-girls-toilets-interior-exit",
+          "from": {
+            "x": 9,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 56,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-gym-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-gym-interior-exit",
+          "from": {
+            "x": 4,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 65,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-corridor-2f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-corridor-2f-class-1",
+          "from": {
+            "x": 5,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-2-1",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-2f-class-1-rear",
+          "from": {
+            "x": 19,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-2-1",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-2f-class-2",
+          "from": {
+            "x": 27,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-2-2",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-2f-class-2-rear",
+          "from": {
+            "x": 41,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-2-2",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-2f-class-3",
+          "from": {
+            "x": 49,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-2-3",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-2f-class-3-rear",
+          "from": {
+            "x": 63,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-2-3",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-2f-stairs-down",
+          "from": {
+            "x": 70,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-1f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-corridor-2f-stairs-up",
+          "from": {
+            "x": 75,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-3f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-toilets-2f-interior-enter",
+          "from": {
+            "x": 20,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-toilets-2f-interior",
+            "x": 4,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-girls-toilets-2f-interior-enter",
+          "from": {
+            "x": 56,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-girls-toilets-2f-interior",
+            "x": 9,
+            "y": 2,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-classroom-2-1",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-classroom-2-1-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 5,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-classroom-2-1-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 19,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-classroom-2-2",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-classroom-2-2-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 27,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-classroom-2-2-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 41,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-classroom-2-3",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-classroom-2-3-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 49,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-classroom-2-3-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 63,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-toilets-2f-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-toilets-2f-interior-exit",
+          "from": {
+            "x": 4,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 20,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-girls-toilets-2f-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-girls-toilets-2f-interior-exit",
+          "from": {
+            "x": 9,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 56,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-corridor-3f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-corridor-3f-class-1",
+          "from": {
+            "x": 5,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-3-1",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-3f-class-1-rear",
+          "from": {
+            "x": 19,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-3-1",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-3f-class-2",
+          "from": {
+            "x": 27,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-3-2",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-3f-class-2-rear",
+          "from": {
+            "x": 41,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-3-2",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-3f-class-3",
+          "from": {
+            "x": 49,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-3-3",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-3f-class-3-rear",
+          "from": {
+            "x": 63,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-classroom-3-3",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "high-school-corridor-3f-stairs-down",
+          "from": {
+            "x": 70,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-2f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-toilets-3f-interior-enter",
+          "from": {
+            "x": 20,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-toilets-3f-interior",
+            "x": 4,
+            "y": 2,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-girls-toilets-3f-interior-enter",
+          "from": {
+            "x": 56,
+            "y": 8,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-girls-toilets-3f-interior",
+            "x": 9,
+            "y": 2,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-classroom-3-1",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-classroom-3-1-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-3f",
+            "x": 5,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-classroom-3-1-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-3f",
+            "x": 19,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-classroom-3-2",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-classroom-3-2-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-3f",
+            "x": 27,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-classroom-3-2-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-3f",
+            "x": 41,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-classroom-3-3",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-classroom-3-3-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-3f",
+            "x": 49,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "high-school-classroom-3-3-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-3f",
+            "x": 63,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-toilets-3f-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-toilets-3f-interior-exit",
+          "from": {
+            "x": 4,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-3f",
+            "x": 20,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-school-girls-toilets-3f-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "high-school-girls-toilets-3f-interior-exit",
+          "from": {
+            "x": 9,
+            "y": 0,
+            "w": 2
+          },
+          "to": {
+            "areaId": "high-school-corridor-3f",
+            "x": 56,
+            "y": 6,
+            "facing": "up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neighbor-shop-cafe-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "neighbor-shop-cafe-exit",
+          "from": {
+            "x": 8,
+            "y": 13,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-neighbor",
+            "x": 29,
+            "y": 9,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neighbor-shop-bookstore-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "neighbor-shop-bookstore-exit",
+          "from": {
+            "x": 8,
+            "y": 11,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-neighbor",
+            "x": 31,
+            "y": 20,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neighbor-shop-konbini-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "neighbor-shop-konbini-exit",
+          "from": {
+            "x": 6,
+            "y": 9,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-neighbor",
+            "x": 6,
+            "y": 35,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neighbor-home-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "neighbor-home-exit",
+          "from": {
+            "x": 5,
+            "y": 9,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-neighbor",
+            "x": 18,
+            "y": 21,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neighbor-izakaya-interior",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "neighbor-izakaya-exit",
+          "from": {
+            "x": 7,
+            "y": 10,
+            "w": 2
+          },
+          "to": {
+            "areaId": "town-neighbor",
+            "x": 8,
+            "y": 49,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-corridor-1f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-corridor-1f-class-1",
+          "from": {
+            "x": 5,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-1-1",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-1f-class-1-rear",
+          "from": {
+            "x": 19,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-1-1",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-1f-class-2",
+          "from": {
+            "x": 27,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-1-2",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-1f-class-2-rear",
+          "from": {
+            "x": 41,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-1-2",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-1f-class-3",
+          "from": {
+            "x": 49,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-1-3",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-1f-class-3-rear",
+          "from": {
+            "x": 63,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-1-3",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-1f-stairs-up",
+          "from": {
+            "x": 75,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-2f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-classroom-1-1",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-classroom-1-1-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-1f",
+            "x": 5,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-classroom-1-1-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-1f",
+            "x": 19,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-classroom-1-2",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-classroom-1-2-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-1f",
+            "x": 27,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-classroom-1-2-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-1f",
+            "x": 41,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-classroom-1-3",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-classroom-1-3-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-1f",
+            "x": 49,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-classroom-1-3-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-1f",
+            "x": 63,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-corridor-2f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-corridor-2f-class-1",
+          "from": {
+            "x": 5,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-2-1",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-2f-class-1-rear",
+          "from": {
+            "x": 19,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-2-1",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-2f-class-2",
+          "from": {
+            "x": 27,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-2-2",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-2f-class-2-rear",
+          "from": {
+            "x": 41,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-2-2",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-2f-class-3",
+          "from": {
+            "x": 49,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-2-3",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-2f-class-3-rear",
+          "from": {
+            "x": 63,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-2-3",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-2f-stairs-down",
+          "from": {
+            "x": 70,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-1f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-2f-stairs-up",
+          "from": {
+            "x": 75,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-3f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-classroom-2-1",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-classroom-2-1-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-2f",
+            "x": 5,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-classroom-2-1-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-2f",
+            "x": 19,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-classroom-2-2",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-classroom-2-2-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-2f",
+            "x": 27,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-classroom-2-2-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-2f",
+            "x": 41,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-classroom-2-3",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-classroom-2-3-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-2f",
+            "x": 49,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-classroom-2-3-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-2f",
+            "x": 63,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-corridor-3f",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-corridor-3f-class-1",
+          "from": {
+            "x": 5,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-3-1",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-3f-class-1-rear",
+          "from": {
+            "x": 19,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-3-1",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-3f-class-2",
+          "from": {
+            "x": 27,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-3-2",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-3f-class-2-rear",
+          "from": {
+            "x": 41,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-3-2",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-3f-class-3",
+          "from": {
+            "x": 49,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-3-3",
+            "x": 4,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-3f-class-3-rear",
+          "from": {
+            "x": 63,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-classroom-3-3",
+            "x": 18,
+            "y": 15,
+            "facing": "up"
+          }
+        },
+        {
+          "id": "school-preview-high-school-corridor-3f-stairs-down",
+          "from": {
+            "x": 70,
+            "y": 1,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-2f",
+            "x": 73,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-classroom-3-1",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-classroom-3-1-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-3f",
+            "x": 5,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-classroom-3-1-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-3f",
+            "x": 19,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-classroom-3-2",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-classroom-3-2-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-3f",
+            "x": 27,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-classroom-3-2-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-3f",
+            "x": 41,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-preview-high-school-classroom-3-3",
+      "kind": "indoor",
+      "portals": [
+        {
+          "id": "school-preview-high-school-classroom-3-3-door",
+          "from": {
+            "x": 4,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-3f",
+            "x": 49,
+            "y": 3,
+            "facing": "down"
+          }
+        },
+        {
+          "id": "school-preview-high-school-classroom-3-3-door-rear",
+          "from": {
+            "x": 18,
+            "y": 17,
+            "w": 2
+          },
+          "to": {
+            "areaId": "school-preview-high-school-corridor-3f",
+            "x": 63,
+            "y": 3,
+            "facing": "down"
+          }
+        }
+      ]
+    }
+  ],
+  "initialSpawn": {
+    "areaId": "town-neighbor",
+    "x": 24,
+    "y": 45,
+    "facing": "down"
+  },
+  "clerkDialogue": {
+    "speaker": "店員さん",
+    "lines": [
+      "いらっしゃいませ！ 奥の座敷へどうぞ。"
+    ],
+    "index": 0
+  },
+  "floorCoverage": {
+    "walkableNonPortalCells": 106,
+    "visitedNonPortalCells": 106,
+    "unreachable": []
+  },
+  "finishedAt": "2026-12-06T14:11:38.766Z"
+}

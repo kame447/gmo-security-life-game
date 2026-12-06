@@ -3,7 +3,7 @@ import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './c
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
-import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
+import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type MemoLinkResult, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
 import { EmailLoginCodes, GAME_MAIL_ADDRESS, reusedPasswordServices, type AppLoginResult, type CodeResult } from './account-auth';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { legacySoftwareUpdate, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN, type SoftwareUpdateSave } from './software-update';
@@ -114,9 +114,13 @@ export class PhoneModel {
   publishSocialPost(topic: string, audience: string): boolean { return this.socialAction(() => this.downloaded.publish(topic, audience)); }
   changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
   deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
-  recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
+  markMemoLinkTutorialSeen(): boolean {
     return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
-      this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome));
+      this.appAction('class-puzzle', () => this.downloaded.markMemoLinkTutorialSeen());
+  }
+  recordPuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult): boolean {
+    return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
+      this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome, result));
   }
   get friendAccounts(): readonly FriendAccount[] {
     const contacts = this.chatThreads.map(thread => thread.contact);
@@ -207,7 +211,7 @@ export class PhoneModel {
   }
   private sendAppCode(id: StoreAppId, registering: boolean): boolean {
     const now = this.epochClock(), challenge = this.emailLoginCodes.issue(id, now);
-    const name = id === 'picdays' ? 'PicDays' : 'クラスパズル';
+    const name = id === 'picdays' ? 'PicDays' : 'メモリンク';
     const result = this.mailModel.deliver({id:challenge.mailId, atMs:now, from:name,
       fromAddress:'security@'+id+'.example', to:GAME_MAIL_ADDRESS,
       subject:registering ? 'アカウント登録認証コード' : 'ログイン認証コード',

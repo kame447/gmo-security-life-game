@@ -6,6 +6,7 @@ import { STORY_ERRANDS, type StoryErrand } from '../story/config';
 import type { StoryDirector } from '../story/director';
 import { $ } from './dom';
 import './story.css';
+import { personalize } from '../core/player-name';
 
 const ERRAND_ACTIONS: Readonly<Record<string, string>> = {
   school: '通学路を確認する',
@@ -63,8 +64,8 @@ export class StoryHud {
     const text = JSON.stringify([status, tasks, Boolean(preparation.length)]);
     if (text !== this.text) {
       this.text = text;
-      this.title.textContent = status.title;
-      this.detail.textContent = status.detail;
+      this.title.textContent = personalize(status.title);
+      this.detail.textContent = personalize(status.detail);
       this.detail.hidden = tasks.length > 0 && !preparation.length;
       if (preparation.length) this.detail.textContent = '準備（任意）・志望先が決まったら担任へ';
       this.tasks.setAttribute('aria-label', preparation.length ? '入試の準備（任意）' : '今日の予定');

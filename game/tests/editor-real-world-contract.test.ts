@@ -130,7 +130,8 @@ describe('trusted real-world editor contract', () => {
     // The company has a dedicated office exterior, replacing one numbered apartment style.
     expect(loaded.objects.filter(o => /^\d+$/.test(o.style ?? '')).length).toBe(64);
     // The university changes from school to university; the company gains its former missing kind.
-    expect(loaded.facilities.filter(f => f.kind).length).toBe(20);
+    // ...plus the izakaya south of the neighbor station.
+    expect(loaded.facilities.filter(f => f.kind).length).toBe(21);
     const rebuilt = assembleEditorWorld(loaded);
     expect(rebuilt.variant).toEqual(world.variant);
     for (const [id, area] of world.areas) {

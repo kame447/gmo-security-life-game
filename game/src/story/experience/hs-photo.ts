@@ -32,7 +32,7 @@ export const HS_FESTIVAL_PHOTO: StoryEventDef = {
 export const HS_TRIP_PHOTO: StoryEventDef = {
   id: HS_TRIP_PHOTO_ID, title: '修学旅行のアルバム', category: 'security',
   trigger: { eventKey: HS_TRIP_PHOTO_ID }, speaker: 'ハル',
-  intro: ['旅行の写真、アルバムに載せたよ。あの夜の写真も入ってる。'],
+  intro: ['修学旅行の写真、ひよこSNSのアルバムに載せたよ！ 誰でも見られる設定にしてある。', '夜に旅館で寝てるところも撮れたから入れといたよ（笑）'],
   prompt: 'ハルにどう伝える？',
   choices: [
     { id: 'leave', label: HS_TRIP_ANSWERS.leave.outgoing,

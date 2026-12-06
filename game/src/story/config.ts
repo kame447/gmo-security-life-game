@@ -276,6 +276,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
         notice: school('キャリアセンター', '学内企業説明会のご案内', '学内で企業説明会を開きます。\n希望者は大学の面談室で、企業の人事担当者と個別に話せます。') },
       { eventId: 'story.univ.job-hunt', trigger: place(STORY_PLACES.university) },
       { eventId: 'story.univ.thesis', trigger: place(STORY_PLACES.neighborBookstore) },
+      // 付き合うかどうか。結婚の話（社会人）はここで付き合った人だけに起きる。
+      { eventId: 'story.univ.confession', trigger: place(STORY_PLACES.neighborCafe) },
     ],
     unlocked: ['卒業論文を出し終えた。', ...UNLOCKED],
     milestone: ['……そして卒業式の日。', '大学を卒業した。春からは社会人だ。'],
@@ -294,7 +296,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.work.bank-fraud', when: chose('story.univ.free-wifi', 'login'), trigger: after(15) },
       { eventId: 'story.work.mistake', trigger: place(STORY_PLACES.office) },
       { eventId: 'story.work.usb', trigger: place(STORY_PLACES.office) },  // SEC-007
-      { eventId: 'story.work.partner', trigger: place(STORY_PLACES.neighborCafe) },
+      { eventId: 'story.work.partner', when: chose('story.univ.confession', 'date'), trigger: place(STORY_PLACES.neighborCafe) },
+      { eventId: 'story.work.newlife', when: chose('story.work.partner', 'marry'), trigger: place(STORY_PLACES.home) },
       { eventId: 'story.work.invoice', trigger: place(STORY_PLACES.office),
         notice: office('後輩', '振込先の件で相談です', '取引先から「振込先の口座が変わった」とメールが来ました。\n今日中に振り込んでほしいそうです。会社で相談させてください。') },
       { eventId: 'story.work.invoice-aftermath', when: chose('story.work.invoice', 'pay'), trigger: place(STORY_PLACES.office) },
@@ -310,7 +313,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.later.promotion', when: chose('story.work.usb', 'report'), trigger: place(STORY_PLACES.office) },
       { eventId: 'story.later.training', when: chose('story.work.usb', 'plug'), trigger: place(STORY_PLACES.office) },
       { eventId: 'story.later.child-game', when: chose('story.work.partner', 'marry'), trigger: place(STORY_PLACES.home) },   // SEC-015
-      { eventId: 'story.later.nephew-game', when: chose('story.work.partner', 'career'), trigger: place(STORY_PLACES.home) }, // SEC-015
+      { eventId: 'story.later.nephew-game', when: { any: [chose('story.work.partner', 'career'), chose('story.univ.confession', 'friends')] },
+        trigger: place(STORY_PLACES.home) }, // SEC-015
       { eventId: 'story.later.home', when: chose('story.work.account-sale', 'check'), trigger: place(STORY_PLACES.home) },
       { eventId: 'story.later.home-loan-denied', when: chose('story.work.account-sale', 'send'), trigger: place(STORY_PLACES.home) },
       { eventId: 'story.later.parents', trigger: place(STORY_PLACES.home) },
@@ -318,6 +322,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.later.refund-call', trigger: after(20) },
       { eventId: 'story.later.refund-aftermath', when: chose('story.later.refund-call', 'atm'), trigger: after(15) },
       { eventId: 'story.later.reunion', trigger: place(STORY_PLACES.neighborCafe) },
+      { eventId: 'story.later.partner-time', when: chose('story.work.partner', 'marry'), trigger: place(STORY_PLACES.home) },
       { eventId: 'story.later.grandchild', when: chose('story.work.partner', 'marry'), trigger: place(STORY_PLACES.home) },
     ],
     unlocked: ['やりたかったことは、ひととおりできた。', '自室のベッドで休むと、これまでの人生を振り返る。'],

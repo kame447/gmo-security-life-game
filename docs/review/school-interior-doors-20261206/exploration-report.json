@@ -35,7 +35,52 @@
       "game/src/world/validate.ts: calls the additional arrival validator, no geometry change",
       "game/src/render/player-sprite.ts: adds a high-school casual look for outside school, no school furniture or layout change"
     ],
-    "note": "School layout, collisions, portal definitions and furniture stayed unchanged across the captures. Actual portal IDs were additionally rechecked with the final script. Later phone UI, audio, documentation and test changes do not change these maps."
+    "note": "School layout, collisions, portal definitions and furniture stayed unchanged across the captures. Actual portal IDs were additionally rechecked with the final script. Later phone UI, audio, documentation and test changes do not change these maps.",
+    "latestVerifiedCommit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+    "incrementalUpdates": [
+      {
+        "commit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+        "report": "exploration-izakaya-report.json",
+        "manifest": "exploration-map-manifest-latest.json",
+        "delta": "exploration-izakaya-manifest-delta.json",
+        "addedAreas": [
+          "neighbor-izakaya-interior"
+        ],
+        "addedPortals": [
+          "neighbor-izakaya-enter",
+          "neighbor-izakaya-exit"
+        ],
+        "unchangedExistingPortalDefinitions": 190,
+        "note": "The new neighbor-living izakaya adds one building and one room. Existing school geometry is unchanged; older capture provenance remains scoped to its recorded verifiedThroughCommit."
+      }
+    ],
+    "finalLabelFix": {
+      "report": "exploration-izakaya-sign-fix-report.json",
+      "baseCommit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+      "sourceFiles": [
+        {
+          "path": "game/src/world/neighbor-living.ts",
+          "sha256": "ffba8891ebbf8cd2e7378b67e0b9b169c0bcc4728cdc54db7cde3d720bb59d25"
+        },
+        {
+          "path": "game/src/render/stores/exteriors.ts",
+          "sha256": "28439389d07a31dfdcc7b2a0afcd5745cc4c80716a2f11c5f6d81fe835920d0d"
+        },
+        {
+          "path": "game/src/render/building-colors.ts",
+          "sha256": "aa39c4ce84fc380be24d98601e0b4152ccbe5f470bd0ca05e266ed8ee8c4816c"
+        },
+        {
+          "path": "game/src/render/outdoor/catalog.ts",
+          "sha256": "34217ea797a283bc5cf964d503a2d04d78dff7be444fb3b93c4e60f99c5d6be7"
+        },
+        {
+          "path": "game/src/render/sign-font.ts",
+          "sha256": "f8a04cad805bb4351ca5023c936d65edac55231331faefd90c653634f630d506"
+        }
+      ],
+      "note": "Only the izakaya exterior variant, sign artwork, and associated catalog/color selection changed. Recorded source hashes identify the exact captured state before root commits."
+    }
   },
   "sources": [
     {
@@ -73,6 +118,19 @@
       "commit": "cf1b5e80bcc25d7dc8b83f3203535ef82d7a229a",
       "result": "passed",
       "scriptSha256": "fa7daf1aac0026b1fd1fe7baa1c5c2fae14176c905769cd1953bdb315658e9f5"
+    },
+    {
+      "report": "exploration-izakaya-report.json",
+      "commit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+      "result": "passed",
+      "scriptSha256": "db6dd4146bc7539b47e21628bd5c895d1c9141c96d6e3bd6571f7d8740f9246d"
+    },
+    {
+      "report": "exploration-izakaya-sign-fix-report.json",
+      "commit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+      "result": "passed",
+      "scriptSha256": "83c4421301e96549eb632752be9bbf84ebb56192b1b2e9c18e922f5a130b72e6",
+      "note": "Recorded source file hashes include the uncommitted label fix over this commit."
     }
   ],
   "previousFailures": [
@@ -384,8 +442,8 @@
       {
         "id": "town-neighbor",
         "kind": "outdoor",
-        "portals": 8,
-        "arrivals": 8,
+        "portals": 9,
+        "arrivals": 9,
         "interactions": 5,
         "reachableFromEachArrival": null
       },
@@ -631,13 +689,176 @@
         "interactions": 1,
         "reachableFromEachArrival": true,
         "walkableCells": 62
+      },
+      {
+        "id": "neighbor-izakaya-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 108
       }
     ],
     "errors": [],
-    "normalAreas": 59,
-    "indoorAreas": 57,
-    "portals": 150,
-    "interactions": 368
+    "portalIds": [
+      "bakery-enter",
+      "bakery-exit",
+      "bookstore-enter",
+      "bookstore-exit",
+      "cafe-enter",
+      "cafe-exit",
+      "candy-enter",
+      "candy-exit",
+      "greengrocer-enter",
+      "greengrocer-exit",
+      "high-school-classroom-1-2-door",
+      "high-school-classroom-1-2-door-rear",
+      "high-school-classroom-1-3-door",
+      "high-school-classroom-1-3-door-rear",
+      "high-school-classroom-2-1-door",
+      "high-school-classroom-2-1-door-rear",
+      "high-school-classroom-2-2-door",
+      "high-school-classroom-2-2-door-rear",
+      "high-school-classroom-2-3-door",
+      "high-school-classroom-2-3-door-rear",
+      "high-school-classroom-3-1-door",
+      "high-school-classroom-3-1-door-rear",
+      "high-school-classroom-3-2-door",
+      "high-school-classroom-3-2-door-rear",
+      "high-school-classroom-3-3-door",
+      "high-school-classroom-3-3-door-rear",
+      "high-school-classroom-door",
+      "high-school-corridor-1f-class-1",
+      "high-school-corridor-1f-class-1-rear",
+      "high-school-corridor-1f-class-2",
+      "high-school-corridor-1f-class-2-rear",
+      "high-school-corridor-1f-class-3",
+      "high-school-corridor-1f-class-3-rear",
+      "high-school-corridor-1f-stairs-up",
+      "high-school-corridor-2f-class-1",
+      "high-school-corridor-2f-class-1-rear",
+      "high-school-corridor-2f-class-2",
+      "high-school-corridor-2f-class-2-rear",
+      "high-school-corridor-2f-class-3",
+      "high-school-corridor-2f-class-3-rear",
+      "high-school-corridor-2f-stairs-down",
+      "high-school-corridor-2f-stairs-up",
+      "high-school-corridor-3f-class-1",
+      "high-school-corridor-3f-class-1-rear",
+      "high-school-corridor-3f-class-2",
+      "high-school-corridor-3f-class-2-rear",
+      "high-school-corridor-3f-class-3",
+      "high-school-corridor-3f-class-3-rear",
+      "high-school-corridor-3f-stairs-down",
+      "high-school-enter",
+      "high-school-exit",
+      "high-school-girls-toilets-2f-interior-enter",
+      "high-school-girls-toilets-2f-interior-exit",
+      "high-school-girls-toilets-3f-interior-enter",
+      "high-school-girls-toilets-3f-interior-exit",
+      "high-school-girls-toilets-interior-enter",
+      "high-school-girls-toilets-interior-exit",
+      "high-school-gym-interior-enter",
+      "high-school-gym-interior-exit",
+      "high-school-interior-door-rear",
+      "high-school-staff-room-interior-enter",
+      "high-school-staff-room-interior-exit",
+      "high-school-toilets-2f-interior-enter",
+      "high-school-toilets-2f-interior-exit",
+      "high-school-toilets-3f-interior-enter",
+      "high-school-toilets-3f-interior-exit",
+      "high-school-toilets-interior-enter",
+      "high-school-toilets-interior-exit",
+      "home-enter",
+      "home-exit",
+      "home-stairs-down",
+      "home-stairs-up",
+      "konbini-enter",
+      "konbini-exit",
+      "neighbor-home-enter",
+      "neighbor-home-exit",
+      "neighbor-izakaya-enter",
+      "neighbor-izakaya-exit",
+      "neighbor-shop-bookstore-enter",
+      "neighbor-shop-bookstore-exit",
+      "neighbor-shop-cafe-enter",
+      "neighbor-shop-cafe-exit",
+      "neighbor-shop-konbini-enter",
+      "neighbor-shop-konbini-exit",
+      "neighbor-station-enter",
+      "neighbor-station-exit",
+      "office-enter",
+      "office-exit",
+      "pharmacy-enter",
+      "pharmacy-exit",
+      "school-classroom-1-2-door",
+      "school-classroom-1-2-door-rear",
+      "school-classroom-1-3-door",
+      "school-classroom-1-3-door-rear",
+      "school-classroom-2-1-door",
+      "school-classroom-2-1-door-rear",
+      "school-classroom-2-2-door",
+      "school-classroom-2-2-door-rear",
+      "school-classroom-2-3-door",
+      "school-classroom-2-3-door-rear",
+      "school-classroom-3-1-door",
+      "school-classroom-3-1-door-rear",
+      "school-classroom-3-2-door",
+      "school-classroom-3-2-door-rear",
+      "school-classroom-3-3-door",
+      "school-classroom-3-3-door-rear",
+      "school-classroom-interior-door",
+      "school-classroom-interior-door-rear",
+      "school-corridor-1f-class-1",
+      "school-corridor-1f-class-1-rear",
+      "school-corridor-1f-class-2",
+      "school-corridor-1f-class-2-rear",
+      "school-corridor-1f-class-3",
+      "school-corridor-1f-class-3-rear",
+      "school-corridor-1f-stairs-up",
+      "school-corridor-2f-class-1",
+      "school-corridor-2f-class-1-rear",
+      "school-corridor-2f-class-2",
+      "school-corridor-2f-class-2-rear",
+      "school-corridor-2f-class-3",
+      "school-corridor-2f-class-3-rear",
+      "school-corridor-2f-stairs-down",
+      "school-corridor-2f-stairs-up",
+      "school-corridor-3f-class-1",
+      "school-corridor-3f-class-1-rear",
+      "school-corridor-3f-class-2",
+      "school-corridor-3f-class-2-rear",
+      "school-corridor-3f-class-3",
+      "school-corridor-3f-class-3-rear",
+      "school-corridor-3f-stairs-down",
+      "school-enter",
+      "school-exit",
+      "school-girls-toilets-2f-interior-enter",
+      "school-girls-toilets-2f-interior-exit",
+      "school-girls-toilets-3f-interior-enter",
+      "school-girls-toilets-3f-interior-exit",
+      "school-girls-toilets-interior-enter",
+      "school-girls-toilets-interior-exit",
+      "school-gym-interior-enter",
+      "school-gym-interior-exit",
+      "school-staff-room-interior-enter",
+      "school-staff-room-interior-exit",
+      "school-toilets-2f-interior-enter",
+      "school-toilets-2f-interior-exit",
+      "school-toilets-3f-interior-enter",
+      "school-toilets-3f-interior-exit",
+      "school-toilets-interior-enter",
+      "school-toilets-interior-exit",
+      "station-enter",
+      "station-exit",
+      "university-enter",
+      "university-exit"
+    ],
+    "normalAreas": 60,
+    "indoorAreas": 58,
+    "portals": 152,
+    "interactions": 369
   },
   "normalAreaCoverage": {
     "expected": [
@@ -664,6 +885,7 @@
       "home-family-2f",
       "home-family-interior",
       "neighbor-home-interior",
+      "neighbor-izakaya-interior",
       "neighbor-shop-bookstore-interior",
       "neighbor-shop-cafe-interior",
       "neighbor-shop-konbini-interior",
@@ -725,6 +947,7 @@
       "home-family-2f",
       "home-family-interior",
       "neighbor-home-interior",
+      "neighbor-izakaya-interior",
       "neighbor-shop-bookstore-interior",
       "neighbor-shop-cafe-interior",
       "neighbor-shop-konbini-interior",
@@ -762,7 +985,8 @@
       "town-neighbor",
       "university-interior"
     ],
-    "missing": []
+    "missing": [],
+    "incrementalEvidence": "Previous 59-area exploration plus the real keyboard visit to neighbor-izakaya-interior in exploration-izakaya-report.json. Previous areas were not rerun."
   },
   "normalDirectedPortalCoverage": {
     "expected": [
@@ -842,6 +1066,8 @@
       "konbini-exit",
       "neighbor-home-enter",
       "neighbor-home-exit",
+      "neighbor-izakaya-enter",
+      "neighbor-izakaya-exit",
       "neighbor-shop-bookstore-enter",
       "neighbor-shop-bookstore-exit",
       "neighbor-shop-cafe-enter",
@@ -994,6 +1220,8 @@
       "konbini-exit",
       "neighbor-home-enter",
       "neighbor-home-exit",
+      "neighbor-izakaya-enter",
+      "neighbor-izakaya-exit",
       "neighbor-shop-bookstore-enter",
       "neighbor-shop-bookstore-exit",
       "neighbor-shop-cafe-enter",
@@ -1070,7 +1298,8 @@
       "university-exit"
     ],
     "missing": [],
-    "evidence": "All 150 normal IDs match the recorded visits. School dual-door and stair identity is independently confirmed by the actual game portal events in exploration-portal-events-report.json; other building entry/exit destinations are unique and were traversed in the exterior entrance and other-map runs."
+    "evidence": "All 150 normal IDs match the recorded visits. School dual-door and stair identity is independently confirmed by the actual game portal events in exploration-portal-events-report.json; other building entry/exit destinations are unique and were traversed in the exterior entrance and other-map runs.",
+    "incrementalEvidence": "Previous 150 directed portals plus both actual game portal events for neighbor-izakaya-enter / neighbor-izakaya-exit. All previous 190 normal + preview portal definitions are unchanged in the manifest delta."
   },
   "rail": {
     "normalTrips": 2,
@@ -1761,7 +1990,35 @@
     ],
     "note": "Every overview is generated from exactly one screenshot per visited area. Detail screenshots retain their original viewport; mobile uses 390x844 emulation with real touch events.",
     "overviewConfirmedAt": "2026-12-06T13:54:57.027Z",
-    "overviewConfirmedBy": "map_exploration_audit: opened all seven final contact sheets after regeneration; no missing or duplicate area cards and no additional visual inconsistency found."
+    "overviewConfirmedBy": "map_exploration_audit: opened all seven final contact sheets after regeneration; no missing or duplicate area cards and no additional visual inconsistency found.",
+    "incrementalScreenshots": [
+      {
+        "file": "exploration-desktop-neighbor-izakaya-exterior.png",
+        "sha256": "0be4160923da2d38bfb84517bbb55572fdd3c4c7c28ad69cef813b950b87a3e6",
+        "reviewer": "map_exploration_audit",
+        "reviewedAt": "2026-12-06T14:14:47.748Z"
+      },
+      {
+        "file": "exploration-desktop-neighbor-izakaya-clerk-dialogue.png",
+        "sha256": "b76a0e05ef734cc3d810d1cf0980008b901e36ebaa3284556c32b1f8c2d9baa6",
+        "reviewer": "map_exploration_audit",
+        "reviewedAt": "2026-12-06T14:14:47.748Z"
+      },
+      {
+        "file": "exploration-desktop-neighbor-izakaya-interior.png",
+        "sha256": "a60568cb39094901bf34e36282cd8a096ca1f94d6e6dead3caa524543f765edd",
+        "reviewer": "map_exploration_audit",
+        "reviewedAt": "2026-12-06T14:14:47.748Z"
+      },
+      {
+        "file": "exploration-desktop-neighbor-izakaya-sign-fixed.png",
+        "sha256": "eed9cb1b57e51509accd5ca3cc9f11076b07515f38f58470724aa704b39ee15e",
+        "reviewer": "map_exploration_audit",
+        "reviewedAt": "2026-12-06T14:21:01.536Z",
+        "status": "resolved after image inspection"
+      }
+    ],
+    "incrementalNote": "Observed the original izakaya exterior incorrectly labelled カフェ. Root added a dedicated izakaya variant; the first kanji rendering used a dense font fallback, so the final sign uses hand-drawn いざかや glyphs. Re-captured the same exterior viewpoint and opened exploration-desktop-neighbor-izakaya-sign-fixed.png: the label is clearly readable and matches the izakaya. Resolved. Original before image, all 106-cell walking evidence, and the seven historical overview sheets remain unchanged."
   },
   "runs": [
     {
@@ -13683,6 +13940,137 @@
     "missing": [],
     "sourceReport": "exploration-portal-events-report.json"
   },
-  "finalizedAt": "2026-12-06T14:00:34.544Z",
-  "finalizedCommit": "cf1b5e80bcc25d7dc8b83f3203535ef82d7a229a"
+  "finalizedAt": "2026-12-06T14:21:01.536Z",
+  "finalizedCommit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+  "worldAuditHistory": [
+    {
+      "commit": "cf1b5e80bcc25d7dc8b83f3203535ef82d7a229a",
+      "normalAreas": 59,
+      "indoorAreas": 57,
+      "portals": 150,
+      "interactions": 368,
+      "reports": [
+        "exploration-world-report.json",
+        "exploration-entrances-report.json",
+        "exploration-portal-events-report.json"
+      ]
+    }
+  ],
+  "izakayaSupplement": {
+    "report": "exploration-izakaya-report.json",
+    "script": "exploration-izakaya-supplement.mjs",
+    "scriptSha256": "db6dd4146bc7539b47e21628bd5c895d1c9141c96d6e3bd6571f7d8740f9246d",
+    "commit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+    "startedAt": "2026-12-06T14:11:03.375Z",
+    "finishedAt": "2026-12-06T14:11:38.766Z",
+    "setup": "One warp to the authored exterior arrival from the neighbor station. All subsequent entry, floor inspection, clerk conversation and exit use actual keyboard input.",
+    "browser": {
+      "name": "Chromium",
+      "version": "158.0.8127.0",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    "visitedAreas": [
+      "town-neighbor",
+      "neighbor-izakaya-interior"
+    ],
+    "traversedPortals": [
+      {
+        "id": "neighbor-izakaya-enter",
+        "from": "town-neighbor",
+        "to": "neighbor-izakaya-interior",
+        "portalEvent": {
+          "type": "portal",
+          "portalId": "neighbor-izakaya-enter",
+          "fromAreaId": "town-neighbor",
+          "toAreaId": "neighbor-izakaya-interior",
+          "facilityId": "neighbor-izakaya"
+        }
+      },
+      {
+        "id": "neighbor-izakaya-exit",
+        "from": "neighbor-izakaya-interior",
+        "to": "town-neighbor",
+        "portalEvent": {
+          "type": "portal",
+          "portalId": "neighbor-izakaya-exit",
+          "fromAreaId": "neighbor-izakaya-interior",
+          "toAreaId": "town-neighbor",
+          "facilityId": "neighbor-izakaya"
+        }
+      }
+    ],
+    "floorCoverage": {
+      "walkableNonPortalCells": 106,
+      "visitedNonPortalCells": 106,
+      "unreachable": []
+    },
+    "clerkDialogue": {
+      "speaker": "店員さん",
+      "lines": [
+        "いらっしゃいませ！ 奥の座敷へどうぞ。"
+      ],
+      "index": 0
+    },
+    "screenshots": [
+      "exploration-desktop-neighbor-izakaya-exterior.png",
+      "exploration-desktop-neighbor-izakaya-clerk-dialogue.png",
+      "exploration-desktop-neighbor-izakaya-interior.png"
+    ],
+    "manifestDelta": {
+      "previousManifest": "exploration-map-manifest.json",
+      "latestManifest": "exploration-map-manifest-latest.json",
+      "previousCommit": "60809d9353403e1e6a6c26420445e84c238bff7c",
+      "latestCommit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+      "addedAreas": [
+        "neighbor-izakaya-interior"
+      ],
+      "removedAreas": [],
+      "addedPortals": [
+        "neighbor-izakaya-enter",
+        "neighbor-izakaya-exit"
+      ],
+      "removedPortals": [],
+      "changedExistingPortals": [],
+      "unchangedExistingPortals": 190
+    },
+    "result": "passed",
+    "note": "Added after the full 59-area audit when main merged a new izakaya. The original seven overview contact sheets and earlier successful/failed reports remain unchanged as historical evidence.",
+    "signFix": {
+      "report": "exploration-izakaya-sign-fix-report.json",
+      "script": "exploration-izakaya-sign-capture.mjs",
+      "scriptSha256": "83c4421301e96549eb632752be9bbf84ebb56192b1b2e9c18e922f5a130b72e6",
+      "commit": "bb117e754cd80fa07ca118ba90155ff27d613361",
+      "sourceStatus": "M game/src/render/building-colors.ts\n M game/src/render/outdoor/catalog.ts\n M game/src/render/sign-font.ts\n M game/src/render/stores/exteriors.ts\n M game/src/world/neighbor-living.ts",
+      "sourceFiles": [
+        {
+          "path": "game/src/world/neighbor-living.ts",
+          "sha256": "ffba8891ebbf8cd2e7378b67e0b9b169c0bcc4728cdc54db7cde3d720bb59d25"
+        },
+        {
+          "path": "game/src/render/stores/exteriors.ts",
+          "sha256": "28439389d07a31dfdcc7b2a0afcd5745cc4c80716a2f11c5f6d81fe835920d0d"
+        },
+        {
+          "path": "game/src/render/building-colors.ts",
+          "sha256": "aa39c4ce84fc380be24d98601e0b4152ccbe5f470bd0ca05e266ed8ee8c4816c"
+        },
+        {
+          "path": "game/src/render/outdoor/catalog.ts",
+          "sha256": "34217ea797a283bc5cf964d503a2d04d78dff7be444fb3b93c4e60f99c5d6be7"
+        },
+        {
+          "path": "game/src/render/sign-font.ts",
+          "sha256": "f8a04cad805bb4351ca5023c936d65edac55231331faefd90c653634f630d506"
+        }
+      ],
+      "screenshot": "exploration-desktop-neighbor-izakaya-sign-fixed.png",
+      "screenshotSha256": "eed9cb1b57e51509accd5ca3cc9f11076b07515f38f58470724aa704b39ee15e",
+      "observedLabel": "いざかや",
+      "result": "passed",
+      "note": "Label-only follow-up, captured from the same exterior position. No geometry or portal changes; the existing 106-cell traversal evidence remains applicable."
+    }
+  }
 }

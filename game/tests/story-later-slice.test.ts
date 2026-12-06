@@ -165,13 +165,15 @@ it('counts both USB choices as eligible for daily mentoring and training only af
 });
 
 it.each([
-  ['safe', [11, 5], [11, 5]], ['damage', [9, 12], [9, 9]],
+  ['safe', [13, 5], [13, 5]], ['damage', [8, 12], [8, 9]],
 ] as const)('counts the selected required events in a representative %s route', (route, separate, grouped) => {
   const bad = route === 'damage';
   const choices: Record<string, string> = {
     'story.jh.first-account': bad ? 'reuse' : 'unique',
     'story.hs.leak-notice': bad ? 'ignore' : 'change',
     'story.univ.free-wifi': bad ? 'login' : 'leave',
+    // Dating decides whether the marriage talk (and later couple events) happen at all.
+    'story.univ.confession': bad ? 'friends' : 'date',
   };
   const selected: Record<string, string> = {
     'story.work.account-sale': bad ? 'send' : 'check',

@@ -73,17 +73,19 @@ describe('provisional neighboring town', () => {
 
   it('fits each storefront’s upper windows and sill above its shop sign', () => {
     const shops = createNeighborTown().objects.filter(object => object.kind === 'shop');
-    const windowsPerStore = new Map([['bookstore', 2], ['cafe', 2], ['konbini', 4]]);
-    expect(shops).toHaveLength(windowsPerStore.size);
+    const windowsPerStore = new Map([['bookstore', 2], ['cafe', 2], ['konbini', 4], ['izakaya', 2]]);
+    expect(new Set(shops.map(shop => shop.style))).toEqual(new Set(windowsPerStore.keys()));
     for (const shop of shops) {
       const c = { fillRect() {} } as unknown as C2D;
       const windows: { y: number; height: number }[] = [];
+      const signs: string[] = [];
       drawShopExterior(c, shop, shop.w * TILE, shop.h * TILE, {
-        wall: '#ead9b8', topColor: '#6f7779', label() {}, door() {}, roof() {},
+        wall: '#ead9b8', topColor: '#6f7779', label(_context, text) { signs.push(text); }, door() {}, roof() {},
         glass(_context, _x, y, _width, height) { windows.push({ y, height: height! }); },
       });
       const signTop = shop.h * TILE - 54;
       const upper = windows.filter(window => window.y < signTop);
+      if (shop.style === 'izakaya') expect(signs).toEqual(['いざかや']);
       expect(upper, shop.id).toHaveLength(windowsPerStore.get(shop.style!)!);
       for (const window of upper) expect(window.y + window.height + 2, shop.id).toBeLessThanOrEqual(signTop);
     }

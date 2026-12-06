@@ -76,11 +76,11 @@ export const LATER_PARENTS = {
     choices: [
       { id: 'together', label: '一緒に暮らして、家のことを分担する', result: [
         '母と家の使い方を相談した。買い物は自分、得意な料理は母ができる日に引き受けることにした。',
-      ], effects: care, score: { ties: 2, moneyYen: -100_000 }, memory: '年老いた母と一緒に暮らした。' },
+      ], effects: care, payUpToBalance: true, score: { ties: 2, moneyYen: -100_000 }, memory: '年老いた母と一緒に暮らした。' },
       { id: 'service', label: '地域の窓口に相談し、今の家での暮らしを続ける', result: [
         '母と地域の窓口に相談し、出かけるのが難しい日はヘルパーさんに来てもらうことにした。',
         '週末は顔を見に行き、母の好きなお茶を一緒に飲むことにした。',
-      ], effects: care, score: { ties: 1, moneyYen: -300_000 }, memory: '介護サービスを使いながら、週末は母に会いに行った。' },
+      ], effects: care, payUpToBalance: true, score: { ties: 1, moneyYen: -300_000 }, memory: '介護サービスを使いながら、週末は母に会いに行った。' },
     ],
   },
   trigger: motherTrigger,
