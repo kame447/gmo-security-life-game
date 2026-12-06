@@ -1,6 +1,6 @@
 import type { PendingLifeChoice } from '../../events/director';
 import type { C2D } from '../../render/draw';
-import { playCutscene } from '../../scenes/cutscene';
+import { playCutscene, STORY_SHOT_MS } from '../../scenes/cutscene';
 import '../../ui/event-evidence.css';
 
 type TripChoice = 'plan' | 'follow';
@@ -73,7 +73,7 @@ export function renderHighSchoolTrip(pending: PendingLifeChoice, choose: (id: st
       choice === 'plan' ? '昼：資料館と公園を回り、予定どおり集合した。' : '昼：商店街でお菓子を分け、川沿いをみんなで歩いた。',
       '夜：旅館で一休み。撮っていいか聞かれ、記念写真を撮ってもらった。'];
     playCutscene(view, {
-      title: '修学旅行', shotMs: 2200, size: { width: 160, height: 90 },
+      title: '修学旅行', shotMs: STORY_SHOT_MS, size: { width: 160, height: 90 },
       shots: labels.map((caption, shot) => ({ caption, draw: c => tripPicture(c, shot, choice) })),
     }, () => choose(choice), {
       choiceId: choice, skipLabel: '旅行の場面をスキップ', onShot: shot => { view.dataset.tripScene = String(shot); },

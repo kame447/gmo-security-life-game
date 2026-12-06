@@ -108,6 +108,9 @@ export function graduation(c: C2D, f: SceneFrame, kind: GraduationKind): void {
     vocational: ['#775237', '#f0c391', '#b4be8f'],
   }[kind];
   const frame = { ...f, stage: higher ? 'university' : kind };
+  const teacher = higher ? 'professor' : kind === 'high-school' ? 'hs-teacher' : 'teacher';
+  const peers = higher ? ['univ-student-girl', 'univ-student'] : kind === 'high-school'
+    ? ['hs-student-girl', 'hs-student'] : ['classmate', 'friend'];
   if (f.shot < 2) {
     ground(c, T.FLOOR_WOOD);
     R(c, '#e5d8bd', 0, 0, W, 43);
@@ -123,7 +126,7 @@ export function graduation(c: C2D, f: SceneFrame, kind: GraduationKind): void {
     furnishing(c, 'plant', 38, 26);
     furnishing(c, 'plant', 140, 26);
     if (f.shot === 0) {
-      npc(c, 'teacher', 96, 34, 'down');
+      npc(c, teacher, 96, 34, 'down');
       furnishing(c, 'tdesk', 88, 32);
       for (const y of [65, 86, 106]) {
         [31, 52, 73, 119, 140, 161].forEach((x, i) => {
@@ -134,7 +137,7 @@ export function graduation(c: C2D, f: SceneFrame, kind: GraduationKind): void {
         });
       }
     } else {
-      npc(c, 'teacher', 119, 75, 'left');
+      npc(c, teacher, 119, 75, 'left');
       player(c, frame, 48 + 35 * Math.min(1, f.progress * 2), 75, 'right', f.progress < 0.5);
       const x = Math.round(107 - 16 * Math.max(0, (f.progress - 0.5) * 2));
       paper(c, x, 61, 3);
@@ -164,8 +167,8 @@ export function graduation(c: C2D, f: SceneFrame, kind: GraduationKind): void {
     }
   }
   player(c, frame, 96, 88, 'down');
-  npc(c, 'classmate', 72, 88, 'down');
-  npc(c, 'friend', 120, 88, 'down');
+  npc(c, peers[0], 72, 88, 'down');
+  npc(c, peers[1], 120, 88, 'down');
   paper(c, 90, 84, 2);
   if (kind === 'high-school' && f.progress > 0.8) {
     R(c, 'rgba(255,255,255,0.35)', 0, 0, W, H);

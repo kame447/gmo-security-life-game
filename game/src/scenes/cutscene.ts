@@ -13,6 +13,7 @@ export interface Cutscene {
   size?: { width: number; height: number };
 }
 
+export const STORY_SHOT_MS = 3000;
 export const CUTSCENE_WIDTH = 192;
 export const CUTSCENE_HEIGHT = 112;
 const FRAME_MS = 1000 / 24;

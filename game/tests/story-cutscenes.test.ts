@@ -3,7 +3,7 @@ import { DEFAULT_APPEARANCE } from '../src/core/appearance';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { cutsceneFrame } from '../src/scenes/cutscene';
-import { GRADUATION_SHOT_MS, STORY_SHOT_MS, storyCutscene, type StoryCutsceneId } from '../src/scenes/library';
+import { STORY_SHOT_MS, storyCutscene, type StoryCutsceneId } from '../src/scenes/library';
 import { STORY_ADVANCE_GO, STORY_BEDROOM, STORY_BED_KEY } from '../src/story/config';
 import { StoryDirector, type StoryPresentation } from '../src/story/director';
 import { JH_CLUB_ID, JH_CLUB_VISIT } from '../src/story/experience/jh-club';
@@ -19,7 +19,8 @@ describe('story cutscenes', () => {
       const scene = storyCutscene(id, DEFAULT_APPEARANCE);
       expect(scene.shots).toHaveLength(3);
       expect(new Set(scene.shots.map(shot => shot.caption)).size).toBe(3);
-      expect(scene.shotMs).toBe(id.endsWith('-graduation') ? GRADUATION_SHOT_MS : STORY_SHOT_MS);
+      expect(scene.shotMs).toBe(3000);
+      expect(scene.shotMs).toBe(STORY_SHOT_MS);
       expect(cutsceneFrame(0, scene.shotMs)).toEqual({ shot: 0, progress: 0 });
       expect(cutsceneFrame(scene.shotMs * 1.5, scene.shotMs)).toEqual({ shot: 1, progress: 0.5 });
       expect(scene.shots[cutsceneFrame(scene.shotMs * 3, scene.shotMs).shot]).toBeUndefined();

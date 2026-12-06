@@ -10,6 +10,8 @@ const cases = [
   ['entrance-ceremony', 'junior-high'], ['entrance-ceremony', 'high-school'],
   ['class-lesson', 'junior-high'], ['high-school-lesson', 'high-school'],
   ['university-lecture', 'university'], ['vocational-lesson', 'vocational'],
+  ['junior-high-graduation', 'junior-high'], ['high-school-graduation', 'high-school'],
+  ['university-graduation', 'university'], ['vocational-graduation', 'university'],
   ['first-workday', 'work'], ['soccer', 'junior-high'], ['basketball', 'junior-high'],
   ['drawing', 'junior-high'], ['music', 'junior-high'], ['trip-plan'], ['trip-follow'],
 ];
@@ -29,7 +31,7 @@ try {
     }));
     await page.goto(fixture);
     await page.evaluate(async () => {
-      const { CutscenePanel } = await import('/src/scenes/cutscene.ts');
+      const { CutscenePanel, STORY_SHOT_MS } = await import('/src/scenes/cutscene.ts');
       const { storyCutscene } = await import('/src/scenes/library.ts');
       const { DEFAULT_APPEARANCE } = await import('/src/core/appearance.ts');
       const { renderClubChoiceContent } = await import('/src/story/experience/jh-club-controls.ts');
@@ -47,7 +49,7 @@ try {
           list.replaceChildren(view);
           root.hidden = false;
           view.querySelector('[data-choice-id="' + id.slice(5) + '"]').click();
-          return 2200;
+          return STORY_SHOT_MS;
         }
         const scene = storyCutscene(id, DEFAULT_APPEARANCE, stage);
         if (['soccer', 'basketball', 'drawing', 'music'].includes(id)) {
@@ -61,6 +63,7 @@ try {
     await page.clock.install();
     for (const [id, stage] of cases) {
       const ms = await page.evaluate(([id, stage]) => window.startTestScene(id, stage), [id, stage]);
+      assert.equal(ms, 3000, id + ' duration');
       const frames = [];
       let initial;
       const name = id + (id === 'entrance-ceremony' ? '-' + stage : '');
@@ -107,7 +110,7 @@ try {
   }
   if (shots) {
     const page = await browser.newPage({ viewport: { width: 1020, height: 900 } });
-    for (const [name, rows] of [['school-and-work', art.slice(0, 7)], ['clubs-and-trip', art.slice(7)]]) {
+    for (const [name, rows] of [['school-and-work', art.slice(0, 11)], ['clubs-and-trip', art.slice(11)]]) {
       await page.setContent('<style>body{margin:12px;background:#242a31;color:white;font:16px sans-serif} section{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px} img{width:100%;image-rendering:pixelated} h2{font-size:14px;margin:4px}</style>');
       await page.evaluate(rows => {
         for (const row of rows) {
