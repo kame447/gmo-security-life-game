@@ -68,7 +68,7 @@ export function illustratedScene(scene:PicdaysScene,seed:number,caption:string,k
       }else if(scene==='park-picnic'){
         a+=P('M16 120 L85 88 L147 125 L96 158Z','#e9b7b5','#f5e4d3',1)+P('M33 113 L116 142 M54 103 L136 132 M35 133 L105 99 M54 145 L123 109','none','#f9d9ca',3)+G(73,126,.38,plate(0,0,1)+salad(0,0,1))+R(104,112,24,25,'#be9773',4)+P('M107 113 Q116 91 125 113','none','#a77e59',3);
       }else if(scene==='park-friends'){
-        a+=portrait(companion,109,42,.91,'laugh','#d5a86d')+portraitOf(57,33,1.01,'laugh');
+        a+=portrait(companion,116,46,.75,'laugh','#d5a86d')+portraitOf(49,34,.85,'laugh');
         a+=P('M9 151 Q24 120 39 122 L55 143 L39 160 H0Z',person.skin)+P('M13 134 Q31 124 36 135','none',person.shade,1.3);
       }else{
         a+=fullPerson(person,91,78,.43,'walk')+P('M2 152 Q20 132 46 147','none','#c9d5a1',2);
@@ -97,7 +97,7 @@ export function illustratedScene(scene:PicdaysScene,seed:number,caption:string,k
     case 'notebook':case 'desk':case 'study-class':case 'study-break':case 'book-close':case 'bookshelf':case 'book-library':case 'book-mark':case 'book-night':
       if(scene==='bookshelf'||scene==='book-library'){
         a=R(0,0,160,160,url('wall'))+shelf(2,9,75,135)+shelf(83,9,75,135)+P('M0 144 H160 V160 H0Z','#b5a190');
-        if(scene==='book-library')a+=portraitOf(103,66,.83,'calm','#a68a76')+book(108,136,.62,'#7a9e97',true,-10);
+        if(scene==='book-library')a+=portraitOf(91,32,1.03,'calm','#a68a76')+book(106,139,.56,'#7a9e97',true,-10);
       }else if(scene==='study-class'){
         a=room()+R(88,13,65,34,'#788c7d',3)+P('M97 22 H143 M97 29 H135 M97 36 H124','none','#dee3d4',1.5)+portraitOf(62,27,.96,'calm')+book(98,122,.67,accent,true,-5)+R(0,141,160,19,'#caac8b',2);
       }else if(scene==='study-break'){
@@ -152,7 +152,7 @@ export function illustratedScene(scene:PicdaysScene,seed:number,caption:string,k
     case 'football':case 'running':case 'gym':case 'sports-team':case 'sports-break':
       a=scene==='gym'||scene==='sports-break'?room()+R(98,18,49,50,'#8a969d',4)+N(5,i=>R(103+i*8,23,4,38,'#b9c4c7',2))+P('M0 120 H160 M80 92 V160','none','#fff1d8',1.8):stadium();
       if(scene==='football'||scene==='sports-team'){
-        a+=portrait(companion,116,49,.76,'laugh','#537a86')+portrait(personDesign(key+'-teammate'),23,50,.7,'smile','#537a86')+portraitOf(75,27,1.13,'smile','#357e87')+P('M53 122 L71 132 L93 121','none','#d8e9dd',3)+ball(112,136,.63);
+        a+=portrait(companion,133,61,.52,'laugh','#537a86')+portrait(personDesign(key+'-teammate'),27,61,.52,'smile','#537a86')+portraitOf(80,27,.86,'smile','#357e87')+P('M53 122 L71 132 L93 121','none','#d8e9dd',3)+ball(112,136,.63);
       }else if(scene==='running'){
         a+=P('M0 108 Q80 90 160 109 V160 H0Z','#be8377')+N(4,i=>P('M'+(i*42-12)+' 106 L'+(i*54-20)+' 160','none','#f5debf',1.5))+fullPerson(person,93,32,.65,'run','#729da8')+G(27,131,.75,P('M-23 1 Q-13 -11 -5 -11 L10 3 L27 7 Q35 13 24 17 H-23Z','#e9e7e0',stroke,.85)+P('M-20 12 H25 M-9 -2 L5 4 M-6 3 L8 8','none','#81949e',1.3),-12);
       }else if(scene==='sports-break')a+=portraitOf(70,22,1.02,'smile','#779da9')+R(117,97,18,52,'#a8cfd8',7)+R(121,91,10,9,'#e9e5d5',2)+R(119,110,14,11,'#e8eee6',2)+P('M108 123 Q117 116 124 128 L127 138 Q111 140 108 123Z',person.skin);
@@ -177,7 +177,7 @@ export function illustratedScene(scene:PicdaysScene,seed:number,caption:string,k
     case 'recording':
       a=R(0,0,160,160,url('stage'))+N(8,i=>R(i*21,0,16,88,i%2?'#807285':'#655b70',2))+window(9,12,76,57)+portraitOf(108,24,.93,'calm','#b09cba')+P('M0 109 Q80 99 160 109 V160 H0Z','#535d69')+N(12,i=>R(7+i*12,116,4,32,'#9da1a7',1)+R(5+i*12,120+(i*7)%23,8,4,palette[i%8],1))+P('M72 60 V112','none','#b5bbc0',3)+E(72,57,8,13,'#b3bcc6')+E(72,57,5,10,'#5f6876');break;
     case 'film':
-      a=room()+P('M0 18 Q81 -3 160 13 V86 Q80 67 0 87Z','#a8beb2')+E(30,36,18,20,'#e5d9c3')+P('M4 72 L41 23 L70 74Z','#93afa7')+portrait(companion,116,38,.75,'smile','#869aab')+portraitOf(61,23,1.05,'smile','#b8798b')+G(105,126,.92,R(-34,-16,68,35,'#3f4756',3)+P('M-34 -24 H34 V-16 H-34Z','#ece3d4')+N(6,i=>P('M'+(-33+i*12)+' -24 h6 l6 8 h-6Z','#47505c'))+N(3,i=>R(-25,-8+i*7,50-i*5,1.6,'#e9dfd1')),-8);break;
+      a=room()+P('M0 18 Q81 -3 160 13 V86 Q80 67 0 87Z','#a8beb2')+E(30,36,18,20,'#e5d9c3')+P('M4 72 L41 23 L70 74Z','#93afa7')+portrait(companion,126,45,.65,'smile','#869aab')+portraitOf(52,23,.87,'smile','#b8798b')+G(105,126,.92,R(-34,-16,68,35,'#3f4756',3)+P('M-34 -24 H34 V-16 H-34Z','#ece3d4')+N(6,i=>P('M'+(-33+i*12)+' -24 h6 l6 8 h-6Z','#47505c'))+N(3,i=>R(-25,-8+i*7,50-i*5,1.6,'#e9dfd1')),-8);break;
     case 'portrait':
       a=R(0,0,160,160,url('wall'))+window(0,8,52,102)+E(127,42,50,38,'#d2c3b0',.7)+N(6,i=>E(123+i%2*17,24+i*17,13,19,'#a3bd9f',.6))+portraitOf(85,13,1.25,'smile','#b46a82')+P('M111 137 Q129 121 139 134 L149 160 H100Z','#e5d6c8');break;
   }

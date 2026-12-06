@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FEED, FRIEND_POSTS, STORY_FEED, parseInstalledApps } from '../src/phone/installed-apps';
 import { FEATURED_POSTS, PUBLIC_ACCOUNTS, mixFriendPosts, picdaysScene, publicAccount, identityHash } from '../src/phone/picdays-catalog';
 import { accountAvatarSvg, picdaysPhotoSvg } from '../src/ui/picdays-art';
+import { drawNpc } from '../src/render/npc-sprite';
+import type { C2D } from '../src/render/draw';
 
 describe('PicDays visual identity and feed',()=>{
   it('preserves the original feed IDs and mixes fictional public figures without making them friends',()=>{
@@ -35,6 +37,40 @@ describe('PicDays visual identity and feed',()=>{
     expect(accountAvatarSvg('ハル','haru')).not.toBe(accountAvatarSvg('アオイ','aoi'));
     expect(new Set(PUBLIC_ACCOUNTS.map(a=>accountAvatarSvg(a.name))).size).toBe(8);
   });
+  it('uses the exact in-game NPC head pixels for Haru and Aoi across photos and avatars',()=>{
+    for(const [key,name,npc] of [['haru','ハル','friend'],['aoi','アオイ','classmate']] as const){
+      const expected=new Map<string,string>();
+      const ctx={fillStyle:'',fillRect(x:number,y:number,w:number,h:number){
+        for(let dy=0;dy<h;dy++)for(let dx=0;dx<w;dx++){
+          if(y+dy<13)expected.set((x+dx)+','+(y+dy),this.fillStyle);
+        }
+      }};
+      drawNpc(ctx as unknown as C2D,npc,'down',0);
+      const face=(svg:string)=>{
+        const match=svg.match(new RegExp('<g data-illustrated-face="'+identityHash(key)+'">([\\s\\S]*?)</g>'));
+        expect(match).not.toBeNull();
+        const pixels=new Map<string,string>();
+        for(const r of match![1].matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="1" fill="([^"]+)"\/>/g)){
+          for(let dx=0;dx<Number(r[3]);dx++)pixels.set((Number(r[1])+dx)+','+r[2],r[4]);
+        }
+        return pixels;
+      };
+      const avatar=accountAvatarSvg(name,key);
+      expect(avatar).toContain('data-game-sprite="'+npc+'"');
+      expect(face(avatar)).toEqual(expected);
+      const posts=FRIEND_POSTS.filter(p=>p.authorId===key);
+      let photos=0;
+      for(const post of posts){
+        const svg=picdaysPhotoSvg(post.topic,post.seed,post.caption,post.author,post.authorId);
+        if(svg.includes('data-illustrated-face="'+identityHash(key)+'"')){
+          expect(face(svg)).toEqual(expected);
+          photos++;
+        }
+      }
+      expect(photos).toBeGreaterThan(0);
+    }
+  });
+
   it('maps caption subjects to different compositions and renders every feed item',()=>{
     expect(picdaysScene('park',1,'ベンチで休憩')).toBe('park-bench');
     expect(picdaysScene('park',1,'ブランコで遊んだ')).toBe('park-play');

@@ -15,7 +15,7 @@ export function accountAvatarSvg(author:string,authorId?:string):string {
   const icon=account?.icon??'person';
   let foreground='';
   if(icon==='music'||icon==='sport'||icon==='person'){
-    return wrap(r(0,0,100,100,background)+e(50,38,41,38,'#ffffff25')+portrait(personDesign(key),50,7,1,'smile'),100);
+    return wrap(r(0,0,100,100,background)+e(50,38,41,38,'#ffffff25')+portrait(personDesign(key),50,6,.98,'smile'),100);
   }
   if(icon==='food')foreground=e(16,17,12,10,'#fff3df')+e(16,17,8,6,'#d59955')+repeat(4,i=>e(11+i*3,14+i%2*4,2,2,'#a54d45'));
   else if(icon==='camera')foreground=r(5,9,22,15,'#f3ecdc')+r(9,6,8,5,'#f3ecdc')+e(16,16,7,7,'#273e51')+e(16,16,4,4,'#82b6c7')+r(22,11,3,2,'#b58a50');

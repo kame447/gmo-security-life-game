@@ -63,7 +63,7 @@ export const FRIEND_POSTS: readonly FeedPost[] = [
   {id:'haru-park',authorId:'haru',author:'ハル',avatar:'ハ',topic:'park',caption:'いつもの公園で遊んできた！',likes:8,seed:371,time:'1時間前'},
   {id:'haru-sports',authorId:'haru',author:'ハル',avatar:'ハ',topic:'sports',caption:'今日は思い切り体を動かした。',likes:5,seed:372,time:'2日前'},
   {id:'haru-town',authorId:'haru',author:'ハル',avatar:'ハ',topic:'town',caption:'帰り道に気になる店を見つけた。',likes:6,seed:373,time:'4日前'},
-  {id:'aoi-books',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'books',caption:'本屋で見つけた一冊。続きが楽しみ。',likes:9,seed:374,time:'2時間前'},
+  {id:'aoi-books',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'books',caption:'本屋で見つけた一冊。本と一緒に写真を撮ってもらったよ。',likes:9,seed:374,time:'2時間前'},
   {id:'aoi-flowers',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'flowers',caption:'道ばたの花を撮ってみた。',likes:12,seed:375,time:'2日前'},
   {id:'aoi-sky',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'sky',caption:'夕方の空が好き。',likes:7,seed:376,time:'5日前'},
 ];

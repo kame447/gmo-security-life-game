@@ -56,7 +56,7 @@ try {
     const avatar=await haruRing.innerHTML();
     assert.equal(await haruPost.innerHTML(),avatar);
     const haruFace=await haruRing.locator('[data-illustrated-face]').getAttribute('data-illustrated-face');
-    assert.ok(await page.locator('[data-feed-post="haru-park"] [data-photo-scene] [data-illustrated-face="'+haruFace+'"]').count()>0);
+    assert.equal(await page.locator('[data-feed-post="haru-park"] [data-photo-scene] [data-illustrated-face="'+haruFace+'"]').innerHTML(),await haruRing.locator('[data-illustrated-face]').innerHTML());
     await haruPost.scrollIntoViewIfNeeded();await shot('friend-post');
     if(shots)await page.locator('[data-feed-post="haru-park"]').screenshot({path:shots+'/'+prefix+'-card-friend.png'});
     await press(page.locator('[data-story-index]').filter({has:page.locator('[data-account-avatar="haru"]')}));
@@ -70,6 +70,31 @@ try {
     await press(friend);
     assert.equal(await page.locator('[data-friend-profile="haru"] [data-account-avatar="haru"]').innerHTML(),avatar);
     await shot('friend-profile');
+    await press(page.getByRole('button',{name:'‹ 戻る',exact:true}));
+    await press(page.locator('[data-social-tab="feed"]'));
+    const aoiCard=page.locator('[data-feed-post="aoi-books"]');
+    for(let i=0;i<34&&!(await aoiCard.count());i++){
+      const more=page.locator('[data-feed-more]');
+      if(!(await more.count()))break;
+      await press(more);
+    }
+    assert.equal(await aoiCard.count(),1);
+    const aoiRing=page.locator('[data-story-index] [data-account-avatar="aoi"]');
+    const aoiAvatar=await aoiRing.innerHTML();
+    assert.equal(await aoiCard.locator('[data-account-avatar="aoi"]').innerHTML(),aoiAvatar);
+    const aoiFace=await aoiRing.locator('[data-illustrated-face]').innerHTML();
+    assert.equal(await aoiCard.locator('[data-photo-scene] [data-game-sprite="classmate"] [data-illustrated-face]').innerHTML(),aoiFace);
+    await aoiCard.scrollIntoViewIfNeeded();
+    if(shots)await aoiCard.screenshot({path:shots+'/'+prefix+'-card-aoi.png'});
+    await press(page.locator('[data-story-index]').filter({has:page.locator('[data-account-avatar="aoi"]')}));
+    assert.equal(await page.locator('.story-header [data-account-avatar="aoi"]').innerHTML(),aoiAvatar);
+    assert.equal(await page.locator('[data-story-viewer] [data-photo-scene] [data-game-sprite="classmate"] [data-illustrated-face]').innerHTML(),aoiFace);
+    await shot('aoi-story');
+    await press(page.getByRole('button',{name:'×',exact:true}));
+    await press(page.locator('[data-social-tab="friends"]'));
+    await press(page.locator('[data-friend-account="aoi"]'));
+    assert.equal(await page.locator('[data-friend-profile="aoi"] [data-account-avatar="aoi"]').innerHTML(),aoiAvatar);
+    await shot('aoi-profile');
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
     await context.close();
     console.log('PASS '+prefix+' public posts, subject-specific artwork, gated friends, stable avatar in four views, no external requests');

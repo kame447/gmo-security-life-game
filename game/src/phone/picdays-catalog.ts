@@ -136,7 +136,7 @@ export function picdaysScene(topic:TopicId, seed:number, caption=''):PicdaysScen
       if(/食べ/.test(caption))return 'pet-meal';
       return /おもちゃ|遊/.test(caption)?'pet-toy':variants.pet[seed%3];
     case 'books':
-      if(/図書館/.test(caption))return 'book-library';
+      if(/図書館|本と一緒/.test(caption))return 'book-library';
       if(/しおり/.test(caption))return 'book-mark';
       if(/夜まで/.test(caption))return 'book-night';
       return /本屋|棚/.test(caption)?'bookshelf':'book-close';
