@@ -93,8 +93,7 @@ const paintThreshold = (area: AreaDef, from: Required<PortalDef['from']>) => {
   area.ground.fill(T.MAT, start, start + from.w);
 };
 
-function bulletin(area: AreaDef, x: number, y: number, name: string, lines: string[]) {
-  const width = 4;
+function bulletin(area: AreaDef, x: number, y: number, width: number, name: string, lines: string[]) {
   furnish(area, 'school-bulletin', x, y, width, 1, false);
   area.interactions.push({ id: `${area.id}-notice`, kind: 'sign', name, x, y, w: width,
     solid: false, eventKey: `${area.id}.notice`, lines });
@@ -114,7 +113,7 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
   furnish(a, 'window', 3, 7, 2, 1, false);
   furnish(a, 'plant', 1, 6, 1, 1);
   furnish(a, 'bench', 17, 6, 3, 1);
-  bulletin(a, 1, 3, `${campus.name} 校舎案内`, [
+  bulletin(a, 7, 1, 3, `${campus.name} 校舎案内`, [
     '1階は1年生、2階は2年生、3階は3年生の教室です。',
     '各階の教室は左から1組、2組、3組。右手の階段で上下の階へ移動できます。',
     campus.exterior ? '外へ出るときは1階の玄関へ。' : 'ここは高校の校内プレビューです。玄関側から廊下を見渡せます。',
@@ -145,8 +144,9 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
   if (grade === 1) {
     if (campus === JUNIOR_HIGH || campus === HIGH_SCHOOL) {
       furnish(a, 'shelf', 7, 6, 3, 1);
-      furnish(a, 'school-bulletin', 8, 4, 4, 1, false);
-      a.interactions.push({ id: campus === JUNIOR_HIGH ? 'school-class-list' : 'high-school-class-list', kind: 'sign', name: '下駄箱・クラス案内', x: 8, y: 4, w: 4, solid: false, eventKey: campus === JUNIOR_HIGH ? 'school.class-list' : 'high-school.class-list', lines: ['新入生のクラス案内。1年1組は1階の左側の教室です。'] });
+      const classList = { x: 12, y: 1, w: 3 };
+      furnish(a, 'school-bulletin', classList.x, classList.y, classList.w, 1, false);
+      a.interactions.push({ id: campus === JUNIOR_HIGH ? 'school-class-list' : 'high-school-class-list', kind: 'sign', name: '下駄箱・クラス案内', ...classList, solid: false, eventKey: campus === JUNIOR_HIGH ? 'school.class-list' : 'high-school.class-list', lines: ['新入生のクラス案内。1年1組は1階の左側の教室です。'] });
     }
     furnish(a, 'school-label', ENTRY_DOOR.x + ENTRY_DOOR.w, ENTRY_DOOR.y, 3, 1, false, 'entrance');
     if (campus.exterior) {
@@ -174,9 +174,9 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
   }
   furnish(a, 'shelf', 1, 10, 2, 1);
   furnish(a, 'shelf', 14, 10, 2, 1);
-  furnish(a, 'window', 2, 0, 2, 1, false);
+  furnish(a, 'window', 1, 0, 2, 1, false);
   furnish(a, 'window', 14, 0, 2, 1, false);
-  bulletin(a, 12, 2, profile.board, [profile.notice]);
+  bulletin(a, 3, 0, 2, profile.board, [profile.notice]);
   if (!legacy) {
     const accent = [
       ['bookshelf', 1, 3], ['plant', 16, 3], ['bookshelf', 16, 5],
