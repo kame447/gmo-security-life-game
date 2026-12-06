@@ -84,13 +84,30 @@ try{
     assert.equal(saved.puzzle.completed,1);
     assert.equal(saved.stories[0].audience,'public');
     await press('#phone-close');await page.reload();await open();
-    await press('[data-app="picdays"]');await page.locator('[data-app-password="login"]').waitFor();
-    await page.locator('[data-password-field="new"]').fill('fictional-demo-704');await press('[data-password-submit]');await page.locator('[data-social-app]').waitFor();
+    await press('[data-app="picdays"]');await page.locator('[data-social-app]').waitFor();
+    await press('[data-app-preferences="picdays"]');
+    await press('[data-app-two-step="picdays"]');
+    assert.equal(await page.locator('[data-app-two-step="picdays"]').getAttribute('aria-pressed'),'true');
+    await press('[data-app-logout="picdays"]');
+    await page.locator('[data-app-password="login"]').waitFor();
+    await page.locator('[data-account-email]').fill('player@life-mail.example');
+    await page.locator('[data-password-field="new"]').fill('fictional-demo-704');await press('[data-password-submit]');
+    await page.locator('[data-app-password="code"]').waitFor();await shot('two-step-code');
+    await page.getByRole('button',{name:'メールを確認',exact:true}).click();
+    const mail=page.locator('[data-mail^="login-code-picdays-"]').first();
+    await mail.waitFor();await mail.click();await shot('two-step-mail');
+    const detail=await page.locator('[data-mail-detail]').innerText();
+    const code=detail.match(/認証コード：([0-9]{6})/)?.[1];assert.ok(code);
+    await press('#phone-home');await press('[data-app="picdays"]');
+    await page.locator('[data-login-code]').fill(code==='000000'?'000001':'000000');
+    await press('[data-code-submit]');
+    await page.getByRole('status').filter({hasText:'認証コードが違います。'}).waitFor();
+    await page.locator('[data-login-code]').fill(code);await press('[data-code-submit]');
+    await page.locator('[data-social-app]').waitFor();
     assert.equal(await page.locator('[data-social-like="town-park"]').getAttribute('aria-pressed'),'true');
     await press('[data-social-tab="mine"]');assert.equal(await page.locator('[data-post-id]').count(),2);
     assert.equal(await page.locator('[data-post-id]').first().getAttribute('data-effective-audience'),'friends');
-    await press('#phone-home');await press('[data-app="class-puzzle"]');await page.locator('[data-app-password="login"]').waitFor();
-    await page.locator('[data-password-field="new"]').fill('fictional-demo-704');await press('[data-password-submit]');await page.locator('[data-puzzle-app]').waitFor();
+    await press('#phone-home');await press('[data-app="class-puzzle"]');await page.locator('[data-puzzle-app]').waitFor();
     assert.match(await page.locator('.puzzle-app .social-muted').last().innerText(),/対戦成績/);
     // Isolated contact fixture: exercise the exact in-game contact API, never the user's save.
     // The unit test separately uses the actual junior-high story invitation.
@@ -112,7 +129,7 @@ try{
     await press('[data-friend-follow="haru"]');
     assert.equal(await page.locator('[data-friend-follow="haru"]').innerText(),'フォロー中');
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    console.log('PASS '+(mobile?'mobile':'desktop')+' home install, 363 SNS posts, stories, privacy, NPC duel, password and save');
+    console.log('PASS '+(mobile?'mobile':'desktop')+' home install, 363 SNS posts, stories, privacy, NPC duel, email/password, two-step code and session save');
     await context.close();
   }
 }finally{await browser.close();}

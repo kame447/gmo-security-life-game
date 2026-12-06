@@ -3,6 +3,7 @@ import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config'
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
 import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
+import { EmailLoginCodes, GAME_MAIL_ADDRESS, reusedPasswordServices, type AppLoginResult, type CodeResult } from './account-auth';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { CHAT_LIFE_CONTENT, migrateLifeChat } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
@@ -27,7 +28,7 @@ export class PhoneModel {
   private readonly downloaded: InstalledApps;
   private opened = false;
   private justInstalled?: StoreAppId;
-  private readonly signedInApps = new Set<StoreAppId>();
+  private readonly emailLoginCodes = new EmailLoginCodes<StoreAppId>();
   private screenPin?: ScreenPinSave;
   private locked = false;
   private closedAt?: number;
@@ -126,22 +127,49 @@ export class PhoneModel {
   publishSocialStory(topic: string): boolean { return this.appAction('picdays',()=>this.downloaded.publishStory(topic,this.epochClock())); }
   get socialStories() { return this.downloaded.activeStories(this.epochClock()); }
   appHasAccount(id: StoreAppId): boolean { return !!this.downloaded.accountToken(id); }
-  appNeedsLogin(id: StoreAppId): boolean { return this.appHasAccount(id) && !this.signedInApps.has(id); }
+  get gameMailAddress(): string { return GAME_MAIL_ADDRESS; }
+  appNeedsLogin(id: StoreAppId): boolean { return this.appHasAccount(id) && this.downloaded.account(id)?.signedIn !== true; }
+  appTwoStepEnabled(id: StoreAppId): boolean { return this.downloaded.account(id)?.twoStep === true; }
+  appLoginCodePending(id: StoreAppId): boolean { return this.appNeedsLogin(id) && this.emailLoginCodes.has(id); }
+  get appsWithReusedPasswords(): StoreAppId[] { return reusedPasswordServices<StoreAppId>(this.downloaded.snapshot().accounts ?? {}); }
+  setAppTwoStep(id: StoreAppId, enabled: boolean): boolean {
+    if (!this.isAppPreferences(id) || !this.downloaded.setAccountTwoStep(id,enabled)) return false;
+    this.emailLoginCodes.cancel(id); this.changed(); return true;
+  }
   setAppPassword(id: StoreAppId, token: string, previous?: string): boolean {
     if (!this.opened || this.locked || !this.downloaded.has(id) || !isAccountToken(token) ||
         !this.isAppPreferences(id)) return false;
     const old = this.downloaded.accountToken(id);
     if (old && old !== previous) return false;
     if (!this.downloaded.setAccount(id,token)) return false;
-    this.signedInApps.add(id); this.changed(); return true;
+    this.emailLoginCodes.cancel(id); this.changed(); return true;
   }
-  signInApp(id: StoreAppId, token: string): boolean {
-    if (!this.opened || this.locked || this.app?.id !== id || !isAccountToken(token) || this.downloaded.accountToken(id)!==token) return false;
-    this.signedInApps.add(id); this.changed(); return true;
+  signInApp(id: StoreAppId, token: string, email: string): AppLoginResult {
+    this.syncUsage();
+    if (!this.opened || this.locked || this.app?.id !== id || !this.networkAllowed || !this.appNeedsLogin(id)) return 'unavailable';
+    if (email.trim().toLowerCase()!==GAME_MAIL_ADDRESS || !isAccountToken(token) || this.downloaded.accountToken(id)!==token) return 'invalid';
+    if (!this.appTwoStepEnabled(id)) {
+      this.downloaded.setAccountSession(id,true); this.changed(); return 'authenticated';
+    }
+    const now=this.epochClock(), challenge=this.emailLoginCodes.issue(id,now);
+    const name=id==='picdays'?'PicDays':'クラスパズル';
+    const result=this.mailModel.deliver({id:challenge.mailId,atMs:now,from:name,
+      fromAddress:'security@'+id+'.example',to:GAME_MAIL_ADDRESS,subject:'ログイン認証コード',
+      body:'認証コード：'+challenge.code+'\n有効期限は5分です。心当たりがない場合はコードを共有しないでください。'});
+    if (!result.ok) { this.emailLoginCodes.cancel(id); this.changed(); return 'unavailable'; }
+    return 'code-sent';
   }
+  verifyAppLoginCode(id: StoreAppId, code: string): CodeResult {
+    this.syncUsage();
+    if (!this.opened || this.locked || this.app?.id!==id || !this.networkAllowed || !this.appNeedsLogin(id) || !this.appTwoStepEnabled(id)) return 'restart';
+    const result=this.emailLoginCodes.verify(id,code,this.epochClock());
+    if (result==='verified') { this.downloaded.setAccountSession(id,true); this.changed(); }
+    return result;
+  }
+  cancelAppLogin(id: StoreAppId): void { this.emailLoginCodes.cancel(id); }
   signOutApp(id: StoreAppId): boolean {
-    if (!this.isAppPreferences(id) || !this.appHasAccount(id)) return false;
-    this.signedInApps.delete(id); this.changed(); return true;
+    if (!this.isAppPreferences(id) || !this.downloaded.setAccountSession(id,false)) return false;
+    this.emailLoginCodes.cancel(id); this.changed(); return true;
   }
   get isOwned(): boolean { return this.owned; }
   get isOpen(): boolean { return this.opened; }
