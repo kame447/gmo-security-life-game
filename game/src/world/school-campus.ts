@@ -207,6 +207,7 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
         furnish(a, 'school-bulletin', service.signX, from.y, 1, 1, false);
         a.interactions.push({ id: `${id}-sign`, kind: 'sign', name: service.name, x: service.signX, y: from.y, solid: false,
           eventKey: `${id}.sign`, lines: [`「${service.name}」と書いてある。隣の扉から入れる。`] });
+        // Leave a free tile between the landing and the return portal for held touch input.
         a.portals.push({ id: `${id}-enter`, from, to: { areaId: id, x: service.width / 2 - 1, y: service.height - 3, facing: 'up' } });
       }
     }
