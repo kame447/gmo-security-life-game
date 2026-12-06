@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WEB_PROTOTYPE } from '../src/data/web-prototype';
+import { JH_ADMISSIONS_WEB_PAGES } from '../src/data/jh-admissions-web';
+import { JH_COURSE_GUIDE_ADDRESS } from '../src/story/experience/jh-admissions';
 import { PHONE_BUDGET_PROTOTYPE } from '../src/phone/budget-config';
 import { PHONE_CONTENT } from '../src/phone/content';
 import { PhoneModel } from '../src/phone/model';
@@ -54,6 +56,23 @@ describe('in-game web search', () => {
   it('caps the number of results', () => {
     const many = Array.from({ length: 30 }, (_, i) => page(`https://p${i}.example/`, `ページ${i}`));
     expect(searchPages(many, 'ページ')).toHaveLength(WEB_LIMITS.results);
+  });
+
+  it('finds one official school result and one independent school newsletter', () => {
+    const pages = [...WEB_PROTOTYPE.pages, ...JH_ADMISSIONS_WEB_PAGES];
+    const addresses = (query: string) => searchPages(pages, query).map(result => result.address);
+    expect(addresses('隣町 高校')).toEqual([JH_COURSE_GUIDE_ADDRESS, 'https://school-voices.example/tonarimachi']);
+    expect(addresses('隣町 高校 情報技術科')).toEqual(addresses('隣町 高校'));
+    expect(addresses('プログラミング')).toEqual([JH_COURSE_GUIDE_ADDRESS]);
+    expect(addresses('となりまちこうこう 出願')).toEqual([JH_COURSE_GUIDE_ADDRESS]);
+  });
+
+  it('groups results before applying the limit and only within the same site', () => {
+    const address = 'https://school.example/';
+    const representative = page(address, '学校案内');
+    const articles = Array.from({ length: 11 }, (_, i) => page(`${address}courses/${i}`, `授業${i}`, { searchRepresentative: address }));
+    const independent = page('https://review.example/', '授業の感想', { searchRepresentative: address });
+    expect(searchPages([representative, ...articles, independent], '授業')).toEqual([representative, independent]);
   });
 
   it('only keeps pages and links on reserved fictitious names', () => {

@@ -3,7 +3,7 @@ import { STORE_CONTACTS } from '../src/data/stores';
 import { TRAIN_NETWORK } from '../src/travel/network';
 import { buildWorld } from '../src/world';
 import { INTERIOR_ENTRIES } from '../src/world/interiors';
-import { isSolidTile, neighbors, type AreaRuntime, type Point } from '../src/world/runtime';
+import { isAccessible, isSolidTile, neighbors, type AreaRuntime, type Point } from '../src/world/runtime';
 import { validateWorld } from '../src/world/validate';
 
 const pointKey = (p: Point) => `${p.x},${p.y}`;
@@ -100,7 +100,7 @@ describe('store layout circulation and alignment', () => {
   it('leaves at most one short customer-side dead end in greengrocer with full loop access and no sprite overlap', () => {
     const world = buildWorld();
     const area = world.areas.get('shop-greengrocer-interior')!;
-    const { core, spurs } = analyzeCustomerCirculation(area);
+    const { core, reachable, spurs } = analyzeCustomerCirculation(area);
 
     const corridors = spurs.filter(s => s.length >= 2);
     expect(corridors).toHaveLength(1);
@@ -108,8 +108,12 @@ describe('store layout circulation and alignment', () => {
     expect(corridors[0].every(p => p.x <= 3 && p.y === 6)).toBe(true);
     expect(spurs.flat().some(p => p.x >= 12)).toBe(false);
 
+    const coreIndices = new Set([...core].map(key => {
+      const { x, y } = reachable.get(key)!;
+      return y * area.width + x;
+    }));
     for (const interaction of area.interactions) {
-      expect(touchesAny(core, interaction), interaction.id).toBe(true);
+      expect(isAccessible(area, interaction, coreIndices), interaction.id).toBe(true);
     }
     expect(touchesAny(core, area.def.portals[0].from)).toBe(true);
 

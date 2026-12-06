@@ -56,8 +56,9 @@ export const HS_REGISTRATION = {
     step(HS_FESTIVAL_ID), step(HS_FESTIVAL_MATERIALS_ID),
     // 写真の出来事が続きすぎないよう、修学旅行の写真を放置した人（大学で結果が返る）には文化祭の写真を出さない。
     step(HS_FESTIVAL_PHOTO_ID, undefined, { eventId: HS_TRIP_PHOTO_ID, choiceIds: ['ask'] }),
+    step(HS_STUDY_ID),
     step(HS_PHOTO_FOLLOWUP_ID, HIGH_SCHOOL, { eventId: HS_FESTIVAL_PHOTO_ID, choiceIds: ['public', 'public-partial'] }),
-    step(HS_STUDY_ID), step(HS_CAREER_CHECK), ...HS_CAREER_RECOVERY.map(event => step(event.id)),
+    step(HS_CAREER_CHECK), ...HS_CAREER_RECOVERY.map(event => step(event.id)),
   ],
   scenes: [
     required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club')),
@@ -84,7 +85,7 @@ export const HS_REGISTRATION = {
   mail: [
     { id: 'story.hs.photo-followup.notice', from: 'ひよこSNS', fromAddress: 'notice@hiyoko.example',
       subject: '新しいメッセージが届きました',
-      body: '知らないアカウントからのメッセージ：文化祭の写真を見たよ。今度会えない？\n\n心当たりのない連絡は、返信せずに周りの人に相談することもできます。',
+      body: '知らないアカウントからのメッセージ：文化祭の写真を見たよ。写り込んでいたものを手がかりに、このアカウントを見つけたよ。今度会えない？\n\n心当たりのない連絡は、返信せずに周りの人に相談することもできます。',
       at: { stageId: STAGE, stepIds: [HS_PHOTO_FOLLOWUP_ID] } },
     { ...HS_CAREER_MAIL, id: 'story.story.hs.career', at: { stageId: STAGE, stepIds: [HS_STUDY_ID, HS_CAREER_CHECK] } },
     { ...HS_LEAK_MAIL, id: 'story.story.hs.leak-notice', at: { stageId: STAGE, stepIds: [HS_LEAK_NOTICE_ID] } },
@@ -282,6 +283,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
   note.textContent = `候補を選んでも、応募はまだ確定しません。 ${LIFE_CHECK_NOTICE} ${LIFE_CHECK_RETRY_NOTICE}`;
   const routes = [['university', '大学'], ['vocational', '専門学校'], ['employment', '就職']] as const;
   const groupButtons = routes.map(([route, label]) => {
+    const probabilityLabel = route === 'employment' ? '成功率' : '合格見込み';
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label;
@@ -305,7 +307,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           description.textContent = experience;
           option.append(description);
         }
-        option.append(lifeCheckDetails(life.previewCheck(choice.check)));
+        option.append(lifeCheckDetails(life.previewCheck(choice.check), probabilityLabel));
         option.addEventListener('click', () => {
           // Selecting a candidate is only a preview. A distinct confirmation commits the draw.
           const summary = document.createElement('section');
@@ -331,7 +333,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           confirm.dataset.careerConfirm = choice.id;
           confirm.textContent = 'この進路に応募する';
           confirm.addEventListener('click', () => { confirm.disabled = true; choose(choice.id); });
-          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(choice.check!)), warning, back, confirm);
+          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(choice.check!), probabilityLabel), warning, back, confirm);
           details.replaceChildren(summary);
           back.focus({ preventScroll: true });
         });
