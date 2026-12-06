@@ -1,3 +1,4 @@
+import { DEFAULT_APPEARANCE, type PlayerAppearance } from '../../core/appearance';
 import { HS_AOI_CONTACT, HS_AOI_THREAD, HS_CAREER_MAIL, HS_LEAK_MAIL, HS_LEAK_WEB_PAGE,
   HS_TRIP_ANSWERS, HS_TRIP_MESSAGE, HS_TRIP_THREAD, type HighSchoolTripChoice } from '../../data/hs-phone';
 import type { PendingLifeChoice } from '../../events/director';
@@ -181,8 +182,9 @@ export function highSchoolBookFundingHint(assets: Pick<PlayerAssets, 'quantity' 
 }
 
 export function renderHighSchoolChoice(container: HTMLElement, pending: PendingLifeChoice, choose: (id: string) => void,
-  assets: Pick<PlayerAssets, 'quantity' | 'moneyYen'>, life: Pick<LifeState, 'flag' | 'previewCheck' | 'ability' | 'chose' | 'experienced'>): boolean {
-  if (renderEventEvidenceChoice(container, pending, choose)) return true;
+  assets: Pick<PlayerAssets, 'quantity' | 'moneyYen'>, life: Pick<LifeState, 'flag' | 'previewCheck' | 'ability' | 'chose' | 'experienced'>,
+  appearance: PlayerAppearance = DEFAULT_APPEARANCE): boolean {
+  if (renderEventEvidenceChoice(container, pending, choose, appearance)) return true;
   const { id, choices } = pending.event;
   if (id === HS_CAREER_CHECK || id === HS_CAREER_RETRY) {
     renderHighSchoolCareerOptions(container, choices as readonly StoryChoiceDef[], choose, life);

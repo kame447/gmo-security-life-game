@@ -1,0 +1,6 @@
+# Generated images are persisted in the private review Site.
+# Their manifests and SHA-256 review records remain versioned here.
+people/*.png
+interiors/*.png
+scenes/*.png
+stations/*.png

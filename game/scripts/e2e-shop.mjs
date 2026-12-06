@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { startWorldDirection } from './lib/world-input.mjs';
 import { afterPointer, assets, assertFits, closeShop, observe, openClerk, phase, position, ready, restrictNetwork, seed, shopUrl, tabTo, VIEWPORTS } from './shop-review-helpers.mjs';
 
 const browser = await chromium.launch({ headless: true });
@@ -285,10 +286,10 @@ try {
       const { feetAtTile } = await import('/src/core/coords.ts');
       window.__slg.game.player = { areaId: 'shop-konbini-interior', ...feetAtTile(10, 6), facing: 'down' };
     });
-    await page.keyboard.down('ArrowUp');
+    const release = await startWorldDirection(page, 'ArrowUp');
     try {
       await page.waitForFunction(() => window.__slg.game.facingInteraction()?.id === 'konbini-clerk', undefined, { polling: 'raf', timeout: 5000 });
-    } finally { await page.keyboard.up('ArrowUp'); }
+    } finally { await release(); }
     await afterPointer(page);
     await page.waitForFunction(() => { const hint = document.querySelector("#hint"); const target = window.__slg.game.facingInteraction(); return target?.id === "konbini-clerk" && !hint.hidden && hint.textContent === `${target.name}　Z / Space / Enter：しらべる・はなす`; });
     const counterPos = await position(page);

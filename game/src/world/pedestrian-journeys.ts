@@ -11,6 +11,9 @@ export interface JourneyWalker extends Point {
   sprite: string;
   facing: Facing;
   frame: 0 | 1 | 2;
+  /** Clock and exact ground heading for projected animation, including lateral passing. */
+  walkTime?: number;
+  facingVector?: Point;
   visible: boolean;
   from: JourneyPlace;
   to: JourneyPlace;
@@ -336,6 +339,8 @@ export class PedestrianJourneys {
     const playerDoor = this.network.doorApproach(player);
     for (const [actor, state] of this.states.entries()) {
       const { walker: w } = state;
+      const before = { x: w.x, y: w.y };
+      try {
       if (state.delay > 0) { state.delay -= STEP; w.frame = 0; continue; }
       const plan = state.plans[state.circuit % state.plans.length];
       const trip = plan[state.trip];
@@ -554,6 +559,16 @@ export class PedestrianJourneys {
           if (retreat()) continue;
         }
         if (state.blocked > YIELD_RETREAT_SECONDS) retreat();
+      }
+      } finally {
+        const dx = w.x - before.x, dy = w.y - before.y;
+        const distance = Math.hypot(dx, dy);
+        if (w.visible && distance > EPSILON) {
+          w.facing = face(before, w);
+          w.facingVector = { x: dx / distance, y: dy / distance };
+          w.walkTime = (w.walkTime ?? 0) + distance / state.speed;
+          w.frame = (Math.floor(w.walkTime / .16) % 2 + 1) as 1 | 2;
+        } else w.frame = 0;
       }
     }
   }
