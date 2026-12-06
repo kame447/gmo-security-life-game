@@ -4,7 +4,11 @@ import { trainEntryX, trainExitX, trainStopX, TRAIN_LENGTH_PX } from '../town-tr
 
 /** 乗車演出の振り付け（描画なし）。時刻 t（ミリ秒）から、列車・主人公の代役・位置の確定の瞬間を決める純粋な関数。画面を暗くする量は無い。 */
 export interface Pt { readonly x: number; readonly y: number }
-export interface ActorFrame { x: number; y: number; facing: Facing; walking: boolean; visible: boolean }
+export interface ActorFrame {
+  x: number; y: number; facing: Facing; walking: boolean; visible: boolean;
+  facingVector?: Pt;
+  walkTime?: number;
+}
 export interface TrainFrame { x: number; doorOpen: number }
 export interface Frame {
   /** 出発駅の場面／到着駅の場面／すべて終了。位置の確定は origin → destination の切れ目の1回。 */
@@ -41,11 +45,12 @@ function facingOf(from: Pt, to: Pt): Facing {
 }
 
 /** 経路の長さに沿った位置と向き。経路の外では端に止まる。 */
-export function walkAlong(points: readonly Pt[], distance: number, endFacing: Facing): { pt: Pt; facing: Facing; walking: boolean } {
+export function walkAlong(points: readonly Pt[], distance: number, endFacing: Facing): { pt: Pt; facing: Facing; walking: boolean; vector?: Pt } {
   let left = Math.max(0, distance);
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1], b = points[i], length = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
-    if (left < length) return { pt: { x: lerp(a.x, b.x, left / length), y: lerp(a.y, b.y, left / length) }, facing: facingOf(a, b), walking: true };
+    if (left < length) return { pt: { x: lerp(a.x, b.x, left / length), y: lerp(a.y, b.y, left / length) },
+      facing: facingOf(a, b), walking: true, vector: { x: b.x - a.x, y: b.y - a.y } };
     left -= length;
   }
   return { pt: points[points.length - 1], facing: endFacing, walking: false };
@@ -143,10 +148,12 @@ export class RideScript {
     let actor: ActorFrame;
     if (t < this.boardAt) {
       const w = walkAlong(b.path, t / 1000 * WALK_SPEED, b.doorFacing);
-      actor = { x: w.pt.x, y: w.pt.y, facing: w.walking ? w.facing : b.doorFacing, walking: w.walking, visible: true };
+      actor = { x: w.pt.x, y: w.pt.y, facing: w.walking ? w.facing : b.doorFacing, walking: w.walking, visible: true,
+        facingVector: w.vector, walkTime: Math.min(t, this.walkIn) / 1000 };
     } else if (t < stepEnd) {
       const p = (t - this.boardAt) / TIMING.step;
-      actor = { x: lerp(end.x, b.door.x, p), y: lerp(end.y, b.door.y, p), facing: b.doorFacing, walking: true, visible: true };
+      actor = { x: lerp(end.x, b.door.x, p), y: lerp(end.y, b.door.y, p), facing: b.doorFacing, walking: true, visible: true,
+        facingVector: { x: b.door.x - end.x, y: b.door.y - end.y }, walkTime: (this.walkIn + t - this.boardAt) / 1000 };
     } else actor = { x: b.door.x, y: b.door.y, facing: b.doorFacing, walking: false, visible: false };
     if (t >= stepEnd) door = 1 - smooth(clamp01((t - stepEnd) / TIMING.doorCloseMs));
     if (t >= departAt) {
@@ -183,10 +190,12 @@ export class RideScript {
     else if (t < stepAt) actor = { x: a.door.x, y: a.door.y, facing: a.doorFacing, walking: false, visible: false };
     else if (t < walkStart) {
       const p = (t - stepAt) / TIMING.step, first = a.path[0];
-      actor = { x: lerp(a.door.x, first.x, p), y: lerp(a.door.y, first.y, p), facing: a.doorFacing, walking: true, visible: true };
+      actor = { x: lerp(a.door.x, first.x, p), y: lerp(a.door.y, first.y, p), facing: a.doorFacing, walking: true, visible: true,
+        facingVector: { x: first.x - a.door.x, y: first.y - a.door.y }, walkTime: (t - stepAt) / 1000 };
     } else {
       const w = walkAlong(a.path, (t - walkStart) / 1000 * WALK_SPEED, a.alightFacing);
-      actor = { x: w.pt.x, y: w.pt.y, facing: w.walking ? w.facing : a.alightFacing, walking: w.walking, visible: true };
+      actor = { x: w.pt.x, y: w.pt.y, facing: w.walking ? w.facing : a.alightFacing, walking: w.walking, visible: true,
+        facingVector: w.vector, walkTime: (TIMING.step + Math.min(t - walkStart, this.walkOut)) / 1000 };
     }
     return { stage: 'destination', train, actor, control: t >= ctrlAt };
   }
@@ -199,5 +208,6 @@ export function exitPath(start: Pt, gate: StationGate): readonly Pt[] {
 }
 export function exitFrame(path: readonly Pt[], t: number): { actor: ActorFrame; done: boolean } {
   const w = walkAlong(path, t / 1000 * WALK_SPEED, 'down');
-  return { actor: { x: w.pt.x, y: w.pt.y, facing: w.walking ? w.facing : 'down', walking: w.walking, visible: true }, done: !w.walking };
+  return { actor: { x: w.pt.x, y: w.pt.y, facing: w.walking ? w.facing : 'down', walking: w.walking, visible: true,
+    facingVector: w.vector, walkTime: Math.min(t / 1000, pathLength(path) / WALK_SPEED) }, done: !w.walking };
 }

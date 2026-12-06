@@ -1,6 +1,10 @@
 import { DOG_LEAD, CAR_WIDTH, CAR_HEIGHT, carTop, signalPosition, stopLine, type AmbientLife, type SignalPhase } from '../world/ambient-life';
+import { projectWorld, worldVectorToHeading } from '../core/projection';
 import { makeIsoSprite, projectedCarSprite, projectedItem, type ProjectedItem } from './isometric-props';
-import { characterSprite, type Sprite } from './sprites';
+import type { Sprite } from './sprites';
+import { makeCanvas } from './draw';
+import { projectedCharacterSprite, projectedDogSprite, type PersonSprite } from './people/isometric';
+import { PixelArt } from './people/pixels';
 
 const signals = new Map<SignalPhase, Sprite>();
 function signal(phase: SignalPhase): Sprite {
@@ -24,29 +28,24 @@ function makeLazyStop(): () => Sprite {
   return () => sprite ??= makeIsoSprite(2, CAR_HEIGHT, 0, p => p.face([[0, 0, 0], [2, 0, 0], [2, CAR_HEIGHT, 0], [0, CAR_HEIGHT, 0]], '#f3ead1'));
 }
 
-const DOG = [
-  '..o.......o...', '.oto.....oto..', '.otoooooottto.', '..ottltlttceto', '..otttttttltto', '...ottttttlooo', '....oloollo...',
-];
-const DOG_COLORS: Record<string, string> = { o: '#59402e', t: '#bb8150', l: '#eed0a0', c: '#477e82', e: '#382d29' };
-const dogs = new Map<string, Sprite>();
-function dog(direction: 1 | -1, frame: 0 | 1 | 2): Sprite {
-  const key = `${direction}:${frame}`, old = dogs.get(key); if (old) return old;
-  const sprite = makeIsoSprite(14, 8, 11, p => {
-    p.face([[2, 2, 0], [13, 2, 0], [13, 7, 0], [2, 7, 0]], '#34483330');
-    DOG.forEach((row, y) => [...row].forEach((token, x) => {
-      const color = DOG_COLORS[token];
-      if (color) p.dot([direction === 1 ? x : 13 - x, 5, 10 - y], color);
-    }));
-    const stride = frame === 1 ? 1 : frame === 2 ? -1 : 0;
-    for (const x of [3 + stride, 10 - stride]) p.line([x, 5, 3], [x, 5, 0], '#694b32', 2);
-  });
-  dogs.set(key, sprite); return sprite;
+const leashes = new Map<string, Sprite>();
+function leashSprite(person: PersonSprite, dog: PersonSprite): Sprite {
+  // AmbientLife's dog is always x + DOG_LEAD in world coordinates, including turns.
+  const offset = projectWorld(DOG_LEAD, 0), collar = dog.anchors.collar!;
+  const end = { x: offset.x + collar.x, y: offset.y + collar.y };
+  const hands = [person.anchors.leftHand, person.anchors.rightHand];
+  const hand = hands.sort((a, b) => Math.hypot(end.x - a.x, end.y - a.y) - Math.hypot(end.x - b.x, end.y - b.y))[0];
+  const key = JSON.stringify([hand, end]), old = leashes.get(key); if (old) return old;
+  const art = new PixelArt(), middle = { x: (hand.x + end.x) / 2, y: (hand.y + end.y) / 2 + 2 };
+  art.line(hand, middle, '#655840'); art.line(middle, end, '#655840');
+  const pixels = art.all(), ox = Math.min(...pixels.map(p => p.x)) - 1, oy = Math.min(...pixels.map(p => p.y)) - 1;
+  const [canvas, c] = makeCanvas(Math.max(...pixels.map(p => p.x)) - ox + 2, Math.max(...pixels.map(p => p.y)) - oy + 2);
+  for (const pixel of pixels) { c.fillStyle = pixel.color; c.fillRect(pixel.x - ox, pixel.y - oy, 1, 1); }
+  const sprite = { canvas, ox, oy }; leashes.set(key, sprite); return sprite;
 }
 
-let leash: Sprite | undefined;
-
 /** Paint data only: timings, routes, vehicle collision and stop behaviour stay in AmbientLife. */
-export function projectedTraffic(life: AmbientLife): readonly ProjectedItem[] {
+export function projectedTraffic(life: AmbientLife, options: { areaId?: string; stage?: string } = {}): readonly ProjectedItem[] {
   const items: ProjectedItem[] = [];
   for (const lane of life.signalLanes) {
     const point = signalPosition(lane);
@@ -58,15 +57,22 @@ export function projectedTraffic(life: AmbientLife): readonly ProjectedItem[] {
     items.push(projectedItem(projectedCarSprite(car.color, car.body, car.lane.direction, car.braking),
       Math.round(car.x - CAR_WIDTH / 2), carTop(car.lane), CAR_WIDTH, CAR_HEIGHT));
   }
-  for (const walker of life.walkers) {
+  for (const [index, walker] of life.walkers.entries()) {
     const x = Math.round(walker.x), y = Math.round(walker.y);
-    const sprite = characterSprite(walker.route.sprite, walker.direction === 1 ? 'right' : 'left', walker.frame);
+    const heading = worldVectorToHeading(walker.facingVector?.x ?? walker.direction, walker.facingVector?.y ?? 0);
+    const moving = walker.frame !== 0, frame = moving ? Math.floor((walker.walkTime ?? 0) / .12) % 4 : 0;
+    const areaId = options.areaId ?? 'town-main';
+    const pose = { heading, action: moving ? walker.route.dog ? 'dog-walk' as const : 'walk' as const : 'idle' as const,
+      frame, stage: options.stage, actorId: `ambient-${areaId}-${index}`, areaId };
+    const sprite = projectedCharacterSprite(walker.route.sprite, pose);
     items.push({ sprite, worldX: x, worldY: y, depth: x + y,
       footprint: { x: x - 5, y: y - 8, w: 10, h: 8 }, character: true });
     if (!walker.route.dog) continue;
-    leash ??= makeIsoSprite(DOG_LEAD, 2, 13, p => p.line([0, 0, 10], [DOG_LEAD, 0, 7], '#655840'));
-    items.push({ ...projectedItem(leash, x, y, DOG_LEAD, 1), depth: x + y + DOG_LEAD - 1 });
-    items.push(projectedItem(dog(walker.direction, walker.frame), x + DOG_LEAD - 7, y - 4, 14, 8));
+    const dog = projectedDogSprite(pose);
+    items.push({ sprite: leashSprite(sprite, dog), worldX: x, worldY: y, depth: x + y + DOG_LEAD - 1,
+      footprint: { x, y: y - 1, w: DOG_LEAD, h: 2 } });
+    items.push({ sprite: dog, worldX: x + DOG_LEAD, worldY: y, depth: x + y + DOG_LEAD,
+      footprint: { x: x + DOG_LEAD - 6, y: y - 4, w: 12, h: 8 }, character: true });
   }
   return items;
 }

@@ -110,7 +110,9 @@ describe('surface palette integration without terrain edits', () => {
     const view = scene({ palette: ['floor-wood-dark', 'wall-stripe-green'], cells: Uint8Array.from([1, 2, 2, 1, 1]) });
     const before = structuredClone(view.area.def), solid = new Uint8Array(view.area.solid);
     render(view);
-    expect(paint.mock.calls.map(call => [call[1], call[4], call[5]])).toEqual([
+    // The floor is baked first and upright wallpaper joins the sorted wall pass.
+    // Check the selected cells independently from that intentional paint order.
+    expect(paint.mock.calls.slice().sort((a,b)=>a[4]-b[4]||a[5]-b[5]).map(call => [call[1], call[4], call[5]])).toEqual([
       ['floor-wood-dark', 0, 0], ['wall-stripe-green', 1, 0], ['floor-wood-dark', 3, 0],
     ]);
     expect(view.area.def).toEqual(before);

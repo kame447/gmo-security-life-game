@@ -1,6 +1,6 @@
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from '../render/draw';
-import { basketball, ceremony, drawing, lesson, music, office, soccer, type SceneFrame } from './art';
+import { basketball, ceremony, drawing, ISO_SCENE_SIZE, lesson, music, office, soccer, type SceneFrame } from './isometric-art';
 import type { Cutscene } from './cutscene';
 
 // Playback timing is a playtest proposal. Each new scene has three shots.
@@ -72,6 +72,7 @@ export function storyCutscene(id: StoryCutsceneId, appearance: PlayerAppearance,
   return {
     title: scene.title,
     shotMs: STORY_SHOT_MS,
+    size: ISO_SCENE_SIZE,
     shots: scene.captions.map((caption, shot) => ({ caption, draw: (c, progress) => scene.draw(c, { shot, progress, appearance, stage }) })),
   };
 }

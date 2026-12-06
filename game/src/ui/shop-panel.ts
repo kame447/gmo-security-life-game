@@ -1,10 +1,12 @@
 import { TILE } from '../core/coords';
+import { projectWorld, type WorldProjection } from '../core/projection';
 import { getItemDefinition } from '../data/items';
 import { ClerkFlow } from '../shop/clerk-flow';
 import { PointerOrigin } from '../shop/pointer-origin';
 import type { ClerkContext } from '../shop/clerk-visit';
 import type { ShopAssetsPort } from '../shop/purchase';
 import { PLAYER_H, PLAYER_W } from '../render/player-sprite';
+import { interiorProjectedBounds } from '../render/isometric-interior';
 import { itemIcon } from './bag-hotbar/icons';
 import './shop-panel.css';
 
@@ -14,7 +16,7 @@ const ACTION = new Set(['KeyZ', 'Enter', 'Space']);
 const GREETING_MS = 2000;
 
 export interface ShopScene {
-  stats: { zoom: number; camX: number; camY: number };
+  stats: { zoom: number; camX: number; camY: number; projection?: WorldProjection };
   area: { width: number; height: number };
   playerX: number;
   playerY?: number;
@@ -157,8 +159,12 @@ export class ShopPanel {
     const canvas = document.querySelector<HTMLCanvasElement>('#view')!, view = canvas.getBoundingClientRect();
     const origin = this.root.getBoundingClientRect(), { stats, area, playerX: worldPlayerX, playerY: worldPlayerY } = this.scene(), edge = 8;
     const unit = stats.zoom * view.width / canvas.width;
-    const room = { x: view.x - stats.camX * unit, y: view.y - stats.camY * unit, w: area.width * TILE * unit, h: area.height * TILE * unit };
-    const playerX = view.x + (worldPlayerX - stats.camX) * unit;
+    const isometric = stats.projection === 'isometric';
+    const bounds = isometric ? interiorProjectedBounds(area) : { x: 0, y: 0, width: area.width * TILE, height: area.height * TILE };
+    const room = { x: view.x + (bounds.x - stats.camX) * unit, y: view.y + (bounds.y - stats.camY) * unit,
+      w: bounds.width * unit, h: bounds.height * unit };
+    const player = isometric ? projectWorld(worldPlayerX, worldPlayerY ?? 0) : { x: worldPlayerX, y: worldPlayerY ?? 0 };
+    const playerX = view.x + (player.x - stats.camX) * unit;
     // The visible part of the room, grown around its centre to a usable minimum on small screens.
     const fit = (start: number, size: number, low: number, high: number, least: number) => {
       const from = Math.max(start, low), to = Math.min(start + size, high);
@@ -171,7 +177,7 @@ export class ShopPanel {
     const scale = Math.max(unit, Math.min(1.75, across.length / 224));
     const mirrored = playerX > across.start + across.length / 2;
     const key = [across.start, across.length, down.start, down.length, scale, mirrored,
-      unit, stats.camX, stats.camY, worldPlayerX, worldPlayerY ?? 0]
+      unit, isometric, stats.camX, stats.camY, worldPlayerX, worldPlayerY ?? 0]
       .map(value => Math.round(Number(value) * 100)).join();
     if (key === this.layoutKey) return;
     this.layoutKey = key;
@@ -182,6 +188,15 @@ export class ShopPanel {
     this.root.style.setProperty('--shop-line', `${Math.max(2, Math.round(scale))}px`);
     this.root.style.setProperty('--shop-bar', `${Math.round(down.length * .22)}px`);
     this.root.classList.toggle('is-mirrored', mirrored);
+    if (isometric && worldPlayerY !== undefined) {
+      // Wrapped purchase details can make the bottom bar taller on portrait
+      // screens. Use free space below the room before covering either actor.
+      const feet = [{ x: worldPlayerX, y: worldPlayerY }, ...(this.clerkFeet ? [this.clerkFeet] : [])];
+      const lowestFeet = Math.max(...feet.map(p => view.y + (projectWorld(p.x, p.y).y - stats.camY) * unit));
+      const frame = this.el('.shop-stage').getBoundingClientRect(), bar = this.el('#shop-conversation').getBoundingClientRect();
+      const shift = Math.min(view.bottom - edge - frame.bottom, Math.max(0, lowestFeet + unit * 3 - bar.top));
+      if (shift > 0) stage.top = `${Math.round(down.start + Math.ceil(shift) - origin.y)}px`;
+    }
     this.placeWallet(view, stats, unit, worldPlayerX, worldPlayerY);
     if (this.flow?.phase !== 'confirm') this.rows[this.cursor]?.scrollIntoView?.({ block: 'nearest' });
     this.markBelow();
@@ -276,7 +291,8 @@ export class ShopPanel {
     wallet.style.width = '';
     if (!this.clerkFeet || playerY === undefined) return;
     const actors = [{ x: playerX, y: playerY }, this.clerkFeet].map(feet => {
-      const x = view.left + (feet.x - stats.camX) * unit, y = view.top + (feet.y - stats.camY) * unit;
+      const point = stats.projection === 'isometric' ? projectWorld(feet.x, feet.y) : feet;
+      const x = view.left + (point.x - stats.camX) * unit, y = view.top + (point.y - stats.camY) * unit;
       const halfWidth = (PLAYER_W / 2 + 1) * unit;
       return { left: x - halfWidth, right: x + halfWidth, top: y - (PLAYER_H + 4) * unit, bottom: y + unit };
     });

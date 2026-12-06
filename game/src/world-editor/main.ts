@@ -569,9 +569,9 @@ function resize(){
 new ResizeObserver(resize).observe(workspace);resize();
 let previous=performance.now(),accumulator=0;
 function frame(now:number){accumulator+=Math.min(.25,(now-previous)/1000);previous=now;
-  while(accumulator>=1/120){if(game)game.update(1/120,controls.state(game.area.def.kind==='outdoor'?'isometric':'orthographic'));accumulator-=1/120;}
+  while(accumulator>=1/120){if(game)game.update(1/120,controls.state('isometric'));accumulator-=1/120;}
   const view=game?{area:game.area,player:game.player,appearance:game.appearance,moving:game.moving,walkTime:game.walkTime,dialog:game.dialog,
-    facingVector:game.facingVector,camera:{centerX:game.player.x,centerY:game.player.y,zoom:camera.zoom},instant:true}:{area:world.areas.get(activeArea)!,player:{...feetAtTile(0,0),facing:'down' as const},appearance:DEFAULT_APPEARANCE,moving:false,walkTime:0,dialog:{},camera,hidePlayer:true,instant:true,projection:'orthographic' as const};
+    facingVector:game.facingVector,visualFacingVector:game.visualFacingVector,camera:{centerX:game.player.x,centerY:game.player.y,zoom:camera.zoom},instant:true}:{area:world.areas.get(activeArea)!,player:{...feetAtTile(0,0),facing:'down' as const},appearance:DEFAULT_APPEARANCE,moving:false,walkTime:0,dialog:{},camera,hidePlayer:true,instant:true,projection:'orthographic' as const};
   renderer.draw(view,now/1000);overlays();
   $('#walk-dialog').hidden=!game?.dialog;if(game?.dialog){$('#walk-dialog strong').textContent=game.dialog.speaker;$('#walk-dialog p').textContent=game.dialog.lines[game.dialog.index];}
   requestAnimationFrame(frame);

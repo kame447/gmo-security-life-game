@@ -28,6 +28,12 @@ async function readAll(page, touch) {
   for (let i = 0, quiet = 0; i < 90; i++) {
     await page.waitForTimeout(80);
     if (await page.locator('#story-guide').isVisible()) {
+      if (touch && await page.locator('#story-guide[data-kind=guide]').isVisible()) {
+        const title = await page.locator('#story-guide-title').innerText();
+        const text = await page.locator('#story-guide .story-guide-card > p').innerText();
+        if (title === '移動する') { assert.match(text, /スライド/); assert.match(text, /指を離す/); }
+        if (title === '走る') assert.match(text, /倒したまま/);
+      }
       await click(page, '#story-guide .story-guide-primary', touch); quiet = 0; continue;
     }
     if (!(await page.evaluate(() => !!window.__slg.game.dialog))) {
@@ -161,7 +167,9 @@ async function camera(page) {
   });
 }
 async function indoorClearance(page) {
-  const data = await page.evaluate(() => {
+  const data = await page.evaluate(async () => {
+    const { projectedPlayerSprite } = await import('/src/render/people/isometric.ts');
+    const { facingToHeading, worldVectorToHeading } = await import('/src/core/projection.ts');
     const { game, renderer } = window.__slg;
     const view = document.querySelector('#view');
     const canvas = view.getBoundingClientRect();
@@ -177,18 +185,25 @@ async function indoorClearance(page) {
       return { x: left, y: top, width: Math.max(...corners.map(point => point.x)) - left,
         height: Math.max(...corners.map(point => point.y)) - top };
     };
-    const feet = project(game.player.x, game.player.y), head = project(game.player.x, game.player.y, 26);
-    // The character stays upright; its width is a sprite-pixel offset, not a projected ground rectangle.
+    const feet = project(game.player.x, game.player.y), vector = game.visualFacingVector ?? game.facingVector;
+    const heading = vector ? worldVectorToHeading(vector.x, vector.y, facingToHeading(game.player.facing)) : facingToHeading(game.player.facing);
+    const sprite = projectedPlayerSprite(game.appearance, { heading, action: 'idle', frame: 0,
+      stage: renderer.lifeStage, actorId: 'player', areaId: game.area.def.id });
+    // Upright native sprite bounds include the new hair/head silhouette. Ground
+    // corners project diagonally, while sprite-pixel offsets remain upright.
     const pixelWidth = renderer.stats.zoom * canvas.width / view.width;
     return { canvas: canvas.toJSON(), hotbar: hotbar.toJSON(),
       exit: groundRect(exit.from.x * 16, exit.from.y * 16, (exit.from.w ?? 1) * 16, (exit.from.h ?? 1) * 16),
-      player: { x: feet.x - 9 * pixelWidth, y: head.y, width: 18 * pixelWidth, height: feet.y - head.y } };
+      player: { x: feet.x + sprite.ox * pixelWidth, y: feet.y + sprite.oy * pixelWidth,
+        width: sprite.canvas.width * pixelWidth, height: sprite.canvas.height * pixelWidth } };
   });
   assert.ok(data.canvas.bottom <= data.hotbar.top - 8, 'canvas overlaps hotbar: ' + JSON.stringify(data));
   for (const key of ['exit', 'player']) {
     const rect = data[key];
     assert.ok(rect.y >= data.canvas.top && rect.y + rect.height <= data.canvas.bottom + 1,
       key + ' is clipped: ' + JSON.stringify(data));
+    assert.ok(rect.x >= data.canvas.left - 1 && rect.x + rect.width <= data.canvas.right + 1,
+      key + ' is clipped horizontally: ' + JSON.stringify(data));
     assert.ok(!overlaps(rect, data.hotbar), key + ' overlaps hotbar');
   }
 }
@@ -268,19 +283,19 @@ try {
         await checklistLayout(page, width, height);
         await indoorClearance(page);
         const indoor = await camera(page);
-        assert.equal(indoor.projection, 'orthographic');
+        assert.equal(indoor.projection, 'isometric');
         assert.equal(outdoor.projection, 'isometric');
         assert.equal(indoor.viewW, Math.ceil(indoor.width / indoor.zoom));
         assert.equal(outdoor.viewW, Math.ceil(outdoor.width / outdoor.zoom));
         if (touch && width <= 640 && width < height) {
-          // Portrait indoor exploration intentionally zooms in. Verify the new
-          // documented camera scale, rather than the superseded outdoor scale.
-          const expectedZoom = Math.max(1, Math.round(width / ((width <= 340 ? 14 : 12) * 16)));
+          // The portrait playfield retains its reserved space and field of view;
+          // both rooms and towns apply the same integer isometric pixel scale.
+          const baseZoom = Math.max(1, Math.round(indoor.width / ((width <= 340 ? 14 : 12) * 16)));
+          const expectedZoom = Math.max(1, Math.round(baseZoom * .67));
           assert.equal(indoor.zoom, expectedZoom);
           assert.ok(indoor.zoom >= outdoor.zoom);
         } else {
-          // The town's wider projected ground uses a smaller sprite scale than the room.
-          assert.equal(outdoor.zoom, Math.max(1, Math.round(indoor.zoom * .67)));
+          assert.equal(indoor.zoom, outdoor.zoom, 'Rooms and towns share the scene scale at the same field of view');
         }
         assert.ok(indoor.height < outdoor.height);
         await shot(page, label + '-school-exit-checklist');

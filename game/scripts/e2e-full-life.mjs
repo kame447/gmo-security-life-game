@@ -1,0 +1,363 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile, appendFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { FullLifeControls } from './lib/full-life-controls.mjs';
+
+// One real playthrough. No fabricated progress, player assignment, time scaling,
+// collision overrides, or calls to story/event completion methods are allowed.
+const url = process.env.SLG_URL ?? 'http://127.0.0.1:5173';
+const out = resolve(process.env.SLG_SHOTS ?? '/tmp/gmo-full-life');
+const resume = process.argv.includes('--continue');
+await mkdir(out, { recursive: true });
+const launch = { headless: true,
+  ...(process.env.SLG_BROWSER_PATH ? { executablePath: process.env.SLG_BROWSER_PATH } : {}),
+  args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] };
+const profile = process.env.SLG_LIFE_PROFILE;
+const browser = profile ? null : await chromium.launch(launch);
+const context = profile ? await chromium.launchPersistentContext(profile, { ...launch, viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  : await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+const page = await context.newPage();
+page.setDefaultTimeout(20000);
+const errors = [], log = [], started = Date.now();
+let lastStep, lastStage, iteration = 0, sameStepIterations = 0;
+page.on('pageerror', error => errors.push(error.stack ?? error.message));
+const record = (kind, details) => {
+  const row = { ms: Date.now() - started, kind, ...details };
+  log.push(row);
+  if (['step', 'choice', 'interact', 'portal', 'web', 'train', 'route-replan', 'finished', 'failure'].includes(kind)) console.log(kind.toUpperCase(), JSON.stringify(row));
+};
+const c = new FullLifeControls(page, record, { inputProjection: process.env.SLG_INPUT_PROJECTION });
+
+async function checkpoint(name) {
+  const safe = name.replace(/[^a-z0-9-]/gi, '-');
+  await page.screenshot({ path: resolve(out, safe + '.png') });
+  await writeFile(resolve(out, 'actions.json'), JSON.stringify(log, null, 2));
+  const snapshot = await page.evaluate(() => ({ saved: localStorage.getItem('slg-map-save-v1'),
+    story: window.__slgStory?.save(), player: window.__slg?.game.player,
+    audit: window.__fullLifeAudit }));
+  await writeFile(resolve(out, 'latest-state.json'), JSON.stringify(snapshot, null, 2));
+}
+
+async function inspect() {
+  return page.evaluate(async () => {
+    const story = window.__slgStory, game = window.__slg.game;
+    const { STORY_EXPERIENCES } = await import('/src/story/experience/integration.ts');
+    const { experienceWindowOpen } = await import('/src/story/experience/registry.ts');
+    const life = story.lifeEvents.state;
+    const required = STORY_EXPERIENCES.scenes.filter(entry => entry.mode === 'required' &&
+      entry.scene.event.id === story.currentStep?.eventId && experienceWindowOpen(entry.at, story.experiencePosition, life));
+    const preparationFor = (entry, seen = new Set()) => {
+      if (seen.has(entry.scene.event.id)) return;
+      seen.add(entry.scene.event.id);
+      for (const condition of entry.scene.event.when ?? []) {
+        if (condition.kind !== 'experienced' || condition.value === false || life.experienced(condition.eventId)) continue;
+        const preparation = STORY_EXPERIENCES.scenes.find(candidate => candidate.mode === 'preparation' &&
+          candidate.scene.event.id === condition.eventId && experienceWindowOpen(candidate.at, story.experiencePosition, life));
+        if (preparation) return life.meets(preparation.scene.event.when) ? preparation : preparationFor(preparation, seen);
+      }
+    };
+    const scenes = required.filter(entry => life.meets(entry.scene.event.when));
+    if (!scenes.length) {
+      const preparation = required.map(entry => preparationFor(entry)).find(Boolean);
+      if (preparation) scenes.push(preparation);
+    }
+    const current = story.currentStep;
+    return { phase: story.phase, stage: story.stage.id, stageName: story.stage.name, step: current?.eventId,
+      trigger: current?.trigger, scenes: scenes.map(entry => ({ trigger: entry.scene.trigger, handoff: entry.scene.handoff })),
+      classList: story.schoolClassListTarget, entrance: story.schoolEntranceTarget,
+      awaitingClubDay: story.awaitingClubDay, livesInNeighbor: story.livesInNeighbor,
+      admissionsOrientationDone: life.experienced('story.jh.admissions.orientation'),
+      errands: story.errandsDone, choices: story.choices, canOrderBicycle: story.canOrderBicycle,
+      pending: story.lifeEvents.pending && { id: story.lifeEvents.pending.event.id,
+        title: story.lifeEvents.pending.event.title, choices: story.lifeEvents.pending.event.choices?.map(choice => ({ id: choice.id, defer: choice.defer })) },
+      position: { ...game.player }, money: game.assets.moneyYen, status: story.status() };
+  });
+}
+
+const preferred = {
+  'story.advance': ['go'],
+  'story.jh.admissions.school-life': ['research'],
+  'story.jh.admissions.application': ['technical'],
+  'story.jh.admissions.exam': ['mark'],
+  'story.jh.admissions.next-opportunity': ['alternate'],
+  'story.hs.sns-profile': ['limited', 'private', 'nickname'],
+  'story.hs.trip-photo': ['ask'],
+  'story.hs.photo': ['private', 'limited', 'cover'],
+  'story.hs.study': ['group', 'library'],
+  'story.hs.career': ['apply-info'],
+  'story.hs.career-retry': ['apply-info'],
+  'story.univ.living': ['home'],
+  'story.univ.shared-pc': ['logout'],
+  'story.univ.captcha': ['close'],
+  'story.univ.phishing': ['check'],
+  'story.univ.confession': ['date'],
+  'story.work.account-sale': ['check'],
+  'story.work.usb': ['report'],
+  'story.work.partner': ['marry'],
+  'story.work.invoice': ['call', 'check'],
+  'story.later.retire': ['retire'],
+  'story.later.refund-call': ['consult', 'check', 'hang-up'],
+};
+
+async function choose(info) {
+  const id = info.pending?.id ?? info.step;
+  if (await page.locator('#life-choice [data-cutscene-skip]').isVisible()) {
+    await c.click('#life-choice [data-cutscene-skip]'); await c.read(); return;
+  }
+  const panel = page.locator('#life-choice');
+  const press = async label => {
+    await panel.getByRole('button', { name: label, exact: true }).click();
+    record('choice-control', { event: id, label });
+  };
+  if (await panel.getByRole('button', { name: 'メールのメニュー', exact: true }).isVisible()) {
+    for (const service of ['メール', 'SNS']) {
+      await press(`${service}のメニュー`); await press(`${service}からログアウト`);
+    }
+    await press('ブラウザを閉じて席を譲る'); await c.read(); return;
+  }
+  if (await panel.getByRole('button', { name: '店内の掲示を見る', exact: true }).isVisible()) {
+    await press('店内の掲示を見る'); await press('マスターに接続名を聞く');
+    await press('Wi-Fiを切り、いつもの銀行アプリを開く'); await c.read(); return;
+  }
+  if (await panel.getByRole('button', { name: '受け取り日から並べる', exact: true }).isVisible()) {
+    await press('受け取り日から並べる'); await press('このメモを先輩に渡す'); await c.read(); return;
+  }
+  if (await panel.getByRole('button', { name: '販売元を確かめる', exact: true }).isVisible()) {
+    await press('販売元を確かめる'); await press('公式の販売窓口を開く');
+    await press('この窓口で購入へ進む'); await c.read(); return;
+  }
+  if (await panel.getByRole('button', { name: '利用明細の詳細を開く', exact: true }).isVisible()) {
+    await press('利用明細の詳細を開く'); await press('カード裏面の窓口を確認する');
+    await press('利用停止と調査を依頼する'); await c.read(); return;
+  }
+  if (await panel.getByRole('button', { name: '社内ポータルを開く', exact: true }).isVisible()) {
+    await press('届いたメッセージを開く'); await press('社内ポータルを開く');
+    await press('登録済みの人事窓口に問い合わせる'); await c.read(); return;
+  }
+  if (await page.locator('#evidence-nickname').isVisible()) {
+    await page.locator('#evidence-nickname').fill('アキ');
+    await page.locator('#evidence-profile-audience').selectOption('friends');
+    await c.click('#life-choice .evidence-submit');
+    record('choice', { event: id, source: 'profile-form', audience: 'friends', optionalFields: [] });
+    await c.read(); return;
+  }
+  if (await page.locator('#evidence-audience').isVisible()) {
+    for (const region of await page.locator('#life-choice [data-region]').all()) await region.click();
+    await page.locator('#evidence-audience').selectOption('friends');
+    await c.click('#life-choice .evidence-submit');
+    record('choice', { event: id, source: 'photo-composer', audience: 'friends', covered: 'all offered regions' });
+    await c.read(); return;
+  }
+  if (await page.locator('#life-choice [data-club-choice]').count()) {
+    await c.click('#life-choice [data-club-choice="drawing"]');
+    await c.click('#life-choice [data-club-confirm]');
+    record('choice', { event: id, source: 'club-confirmation' });
+    await c.read(); return;
+  }
+  if (await page.locator('#life-choice [data-career-route="university"]').isVisible()) {
+    await c.click('#life-choice [data-career-route="university"]');
+  }
+  let options = await page.locator('#life-choice [data-choice-id]:visible').evaluateAll(nodes => nodes.map(node => ({
+    id: node.dataset.choiceId, disabled: node.disabled, text: node.textContent,
+  })));
+  const defer = new Set(info.pending?.choices?.filter(choice => choice.defer).map(choice => choice.id));
+  const allowed = options.filter(option => !option.disabled && !defer.has(option.id) && !['prepare-more', 'prepare-later', 'later'].includes(option.id));
+  const choice = (preferred[id] ?? []).map(key => allowed.find(option => option.id === key)).find(Boolean) ?? allowed[0];
+  assert.ok(choice, 'No actionable visible choice: ' + JSON.stringify({ info, options }));
+  await c.click(`#life-choice [data-choice-id="${choice.id}"]`);
+  if (await page.locator('#life-choice [data-career-confirm]').isVisible()) await c.click(`#life-choice [data-career-confirm="${choice.id}"]`);
+  record('choice', { event: id, id: choice.id, label: choice.text });
+  await c.read();
+}
+
+async function begin() {
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.locator(`#opening-menu [data-id="${resume ? 'continue' : 'new'}"]`).waitFor({ state: 'visible' });
+  await page.locator(`#opening-menu [data-id="${resume ? 'continue' : 'new'}"]`).click();
+  if (!resume) {
+    await page.locator('#character-name').fill('アキ');
+    const next = page.locator('#character-create').getByRole('button', { name: 'つぎへ' });
+    await next.click(); await next.click();
+    await page.locator('#character-create').getByRole('radio', { name: '好奇心旺盛' }).check();
+    await next.click();
+    await page.locator('#character-create').getByRole('button', { name: 'この主人公ではじめる' }).click();
+  }
+  await page.waitForFunction(() => !!window.__slg?.game && !!window.__slgStory);
+  await page.evaluate(async () => {
+    const { canStand } = await import('/src/map/explorer.ts');
+    const audit = { frames: 0, walking: 0, running: 0, riding: 0, seated: 0,
+      invalid: [], areas: [], events: [], stageTransitions: [], lastStage: null };
+    window.__fullLifeAudit = audit;
+    window.__slg.game.on(event => audit.events.push({ ...event, at: performance.now() }));
+    const sample = () => {
+      const game = window.__slg.game, story = window.__slgStory;
+      audit.frames++;
+      if (game.moving && !game.running && !game.riding) audit.walking++;
+      if (game.running) audit.running++;
+      if (game.riding) audit.riding++;
+      if (game.seated) audit.seated++;
+      if (!audit.areas.includes(game.player.areaId)) audit.areas.push(game.player.areaId);
+      if (story.stage.id !== audit.lastStage) { audit.stageTransitions.push({ stage: story.stage.id, at: performance.now() }); audit.lastStage = story.stage.id; }
+      if (!game.seated && !canStand(game.area, game.player.x, game.player.y) && audit.invalid.length < 40) {
+        audit.invalid.push({ ...game.player, phase: story.phase, stage: story.stage.id, step: story.currentStep?.eventId });
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  record('begin', { resume, state: await c.state() });
+  await c.read();
+}
+
+async function errands(info) {
+  const pending = ['school', 'konbini', 'park', 'station'].find(id => !info.errands.includes(id));
+  const keys = { school: 'school.route', konbini: 'shopping.konbini.clerk', park: 'park.friend', station: 'station.staff' };
+  assert.ok(pending, 'Errands must expose a remaining task');
+  await c.talk(keys[pending], pending === 'konbini' ? 'shop-konbini-interior' : undefined);
+  if (pending === 'konbini') {
+    const notebook = page.locator('.shop-product', { hasText: 'ノート' });
+    await notebook.click();
+    await page.keyboard.press('Enter');
+    await page.locator('#shop-confirm').waitFor({ state: 'visible' });
+    await c.click('#shop-confirm');
+    await page.keyboard.press('Escape');
+    if (await page.locator('#shop-panel').isVisible()) await page.keyboard.press('Escape');
+    await c.read();
+  }
+}
+
+async function orderBicycle(info) {
+  if (!info.canOrderBicycle) await c.talk('home.mother', 'home-family-interior');
+  await c.openPhone('web');
+  await page.locator('.phone-web-input').fill('自転車');
+  await page.locator('.phone-web-input').press('Enter');
+  const offers = await page.locator('[data-web-result]').evaluateAll(nodes => nodes.map(node => ({ address: node.dataset.webResult, text: node.textContent })));
+  const fair = offers.find(offer => offer.address === 'https://hayate-cycle.example/bicycle');
+  assert.ok(fair, 'Real bicycle search offers');
+  await c.click(`[data-web-result="${fair.address}"]`);
+  await c.click('.phone-web-order-start'); await c.click('.phone-web-order-confirm');
+  await c.closePhone();
+}
+
+async function exerciseLocomotion() {
+  await c.goTo('town-main');
+  const points = await page.evaluate(async () => {
+    const { findPath } = await import('/src/world/path.ts');
+    const { canStand } = await import('/src/map/explorer.ts');
+    const game = window.__slg.game, area = game.area;
+    const start = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
+    for (const [dx, dy] of [[3, 0], [0, 3], [-3, 0], [0, -3]]) {
+      const target = { x: start.x + dx, y: start.y + dy }, path = findPath(area, start, target);
+      if (path && path.length <= 5 && path.every(tile => !area.portalAt.has(tile.y * area.width + tile.x) &&
+          canStand(area, tile.x * 16 + 8, tile.y * 16 + 14))) return { start, target };
+    }
+    return null;
+  });
+  assert.ok(points, 'A real outdoor lane for walking, running and bicycle use');
+  await c.walk(points.target, { run: false });
+  await c.walk(points.start);
+  await page.keyboard.press('KeyB');
+  assert.equal((await c.state()).riding, true, 'B mounts the normally purchased bicycle');
+  await c.walk(points.target, { run: false });
+  await checkpoint('bicycle-real-input');
+  await page.keyboard.press('KeyB');
+  assert.equal((await c.state()).riding, false, 'B dismounts the bicycle');
+  record('locomotion', { points, state: await c.state() });
+}
+
+async function playStep(info) {
+  if (info.classList) { await c.talk(info.classList.eventKey); return; }
+  if (info.entrance) { await c.talk(info.entrance.eventKey); return; }
+  if (info.awaitingClubDay) { await c.talk('home.bed', 'home-family-2f'); return; }
+  if (info.step === 'story.jh.club') { await c.talk('school.teacher', 'school-classroom-interior'); return; }
+  if (info.step === 'story.jh.first-account') {
+    await c.openPhone('messages');
+    const thread = await page.evaluate(async () => (await import('/src/story/experience/jh-account.ts')).JH_ACCOUNT_THREAD);
+    await c.click(`[data-chat-thread="${thread}"]`);
+    await page.getByRole('button', { name: '今日は遊ばない', exact: true }).click();
+    await c.click('.phone-chat-send');
+    await c.closePhone(); return;
+  }
+  // The first teacher conversation unlocks the preparation period and application.
+  if (info.step === 'story.jh.admissions.application' && !info.admissionsOrientationDone) {
+    await c.talk('school.teacher', 'school-classroom-interior'); return;
+  }
+  // Read the actual public school guide before submitting the application.
+  if (info.step === 'story.jh.admissions.application' && !log.some(row => row.kind === 'web' && row.address?.endsWith('/courses'))) {
+    await c.web('https://tonarimachi-hs.example/courses'); return;
+  }
+  const scene = info.scenes.find(scene => scene.trigger.type === 'interact') ?? info.scenes[0];
+  if (scene) {
+    const trigger = scene.trigger;
+    if (trigger.type === 'interact') {
+      const areaId = await page.evaluate(trigger => {
+        const game = window.__slg.game;
+        return [game.area, ...game.world.areas.values()].find(area => (!trigger.areaIds || trigger.areaIds.includes(area.def.id)) &&
+          area.interactions.some(actor => actor.eventKey === trigger.eventKey))?.def.id;
+      }, trigger);
+      assert.ok(areaId, 'Missing active scene actor: ' + JSON.stringify({ info, trigger }));
+      await c.talk(trigger.eventKey, areaId); return;
+    }
+    if (trigger.type === 'web') { await c.web(trigger.target); return; }
+    if (trigger.type === 'mail') {
+      await c.openPhone('mail'); await c.click(`[data-mail="${trigger.target}"]`); await c.closePhone(); return;
+    }
+  }
+  if (info.trigger?.kind === 'place') {
+    await c.goTo(info.trigger.place.areaIds[0]); await c.read(); return;
+  }
+  await page.waitForTimeout(1000);
+}
+
+try {
+  await begin();
+  while (iteration++ < 600) {
+    const mode = await c.read(), info = await inspect();
+    const key = `${info.phase}/${info.stage}/${info.step ?? ''}`;
+    if (key !== lastStep) {
+      record('step', { phase: info.phase, stage: info.stage, name: info.stageName, step: info.step, position: info.position });
+      lastStep = key;
+      sameStepIterations = 0;
+      await appendFile(resolve(out, 'progress.jsonl'), JSON.stringify(log.at(-1)) + '\n');
+    }
+    assert.ok(++sameStepIterations <= 50, 'No story progress after 50 ordinary attempts: ' + JSON.stringify(info));
+    if (info.stage !== lastStage) { lastStage = info.stage; await checkpoint('stage-' + lastStage); }
+    if (mode === 'choice') { await choose(info); continue; }
+    if (info.phase === 'finished') {
+      await page.locator('#story-result').waitFor({ state: 'visible' });
+      const audit = await page.evaluate(() => window.__fullLifeAudit);
+      if (!resume) assert.deepEqual(audit.stageTransitions.map(row => row.stage), ['junior-high', 'high-school', 'university', 'work', 'later']);
+      assert.deepEqual(audit.invalid, [], 'Every normal gameplay frame stays on walkable ground');
+      if (!resume) {
+        assert.ok(audit.events.some(event => event.type === 'portal'), 'Actual portal traversal recorded');
+        assert.ok(log.some(row => row.kind === 'train'), 'Actual train UI journey recorded');
+        assert.ok(audit.seated > 0, 'Actual seating frames recorded');
+        assert.ok(audit.walking > 0 && audit.running > 0 && audit.riding > 0, 'Ordinary walk, run and bicycle frames recorded');
+      }
+      assert.deepEqual(errors, [], 'No browser errors');
+      record('finished', { runMode: resume ? 'continued-diagnostic' : 'new-game', durationMs: Date.now() - started, state: info, audit });
+      await checkpoint('finished');
+      console.log(resume ? 'PASS continued diagnostic reached the ending through real input (not a fresh full-life acceptance)'
+        : 'PASS complete real-input life: title, errands, five stages, conversations, choices, rail travel, home milestones and final reflection');
+      break;
+    }
+    if (info.phase === 'meet-mother') await c.talk('home.mother', 'home-family-interior');
+    else if (info.phase === 'errands') await errands(info);
+    else if (info.phase === 'return-home') await orderBicycle(info);
+    else if (info.phase === 'milestone') await c.talk(info.livesInNeighbor ? 'neighbor.home.bed' : 'home.bed', info.livesInNeighbor ? 'neighbor-home-interior' : 'home-family-2f');
+    else if (info.phase === 'stage') {
+      if (!resume && !log.some(row => row.kind === 'locomotion') && await page.evaluate(() => window.__slg.game.canRide)) await exerciseLocomotion();
+      else await playStep(info);
+    }
+    else throw new Error('Unknown story phase: ' + JSON.stringify(info));
+  }
+  assert.ok(iteration <= 600, 'The full playthrough must finish');
+} catch (error) {
+  record('failure', { error: String(error), cause: String(error.cause ?? ''), state: await c.state().catch(() => null), errors });
+  await checkpoint('failure').catch(() => {});
+  throw error;
+} finally {
+  await writeFile(resolve(out, 'actions.json'), JSON.stringify(log, null, 2));
+  await context.close(); await browser?.close();
+}
