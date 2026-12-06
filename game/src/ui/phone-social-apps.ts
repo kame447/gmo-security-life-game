@@ -1,5 +1,6 @@
 import type { PhoneModel } from '../phone/model';
 import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, type Audience, type StoreAppId, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
+import { renderAppPassword } from './phone-settings';
 import './phone-social-apps.css';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => {
@@ -166,8 +167,13 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       }
       root.append(friends);
     }else if(tab==='mine'){
-      const profile=el('section','sns-profile');profile.append(el('div','profile-avatar','自'),el('h2','','自分'),el('p','',state.posts.length+' 投稿　'+state.following.length+' フォロー中'),el('p','social-muted',model.socialPrivacy.privateAccount?'非公開アカウント':'公開アカウント'));
-      if(!model.appHasAccount('picdays'))profile.append(action('アカウントを作成',()=>model.navigate('preferences')));
+      const profile=el('section','sns-profile');profile.append(el('div','profile-avatar','自'),el('h2','','自分'),el('p','',state.posts.length+' 投稿　'+state.following.length+' フォロー中'));
+      if(!model.appHasAccount('picdays')){
+        const create=action('アカウントを作成',()=>{
+          root.replaceChildren(renderAppPassword(model,'picdays','create',()=>{tab='feed';render();},render));
+        },'social-primary');
+        create.dataset.socialRegister='';profile.append(create);
+      }
       root.append(profile);
       if(!state.posts.length)root.append(el('p','social-empty','まだ投稿がありません。'));
       for(const post of state.posts){

@@ -69,14 +69,26 @@ try{
     await press('[data-match-lobby]');
     for(const id of ['picdays','class-puzzle']){
       await press('#phone-home');await press('[data-app="'+id+'"]');
-      await press('[data-app-preferences="'+id+'"]');await shot('app-settings-'+id);
-      assert.equal(await page.locator('[data-setting-password]').count(),1);
-      assert.equal(await page.locator('[data-pin-configure]').count(),0);
-      assert.equal(await page.locator('[data-privacy-account]').count(),id==='picdays'?1:0);
-      await press('[data-setting-password="'+id+'"]');
+      if(id==='picdays'){
+        await press('[data-social-tab="mine"]');
+        assert.equal(await page.locator('[data-app-settings]').count(),0);
+        await press('[data-social-register]');
+        assert.equal(await page.locator('[data-privacy-account]').count(),0);
+      }else{
+        await press('[data-app-preferences="'+id+'"]');await shot('app-settings-'+id);
+        assert.equal(await page.locator('[data-setting-password]').count(),1);
+        assert.equal(await page.locator('[data-pin-configure]').count(),0);
+        assert.equal(await page.locator('[data-privacy-account]').count(),0);
+        await press('[data-setting-password="'+id+'"]');
+      }
       await page.locator('[data-password-field="new"]').fill('fictional-demo-704');
       await page.locator('[data-password-field="confirm"]').fill('fictional-demo-704');
-      await shot('account-'+id);await press('[data-password-submit]');await page.locator('[data-setting-password="'+id+'"]').waitFor();
+      await shot('account-'+id);await press('[data-password-submit]');
+      if(id==='picdays'){
+        await page.locator('[data-story-index]').first().waitFor();
+        assert.equal(await page.locator('[data-app-settings]').count(),0);
+        assert.equal(await page.locator('[data-privacy-account]').count(),0);
+      }else await page.locator('[data-setting-password="'+id+'"]').waitFor();
     }
     const saved=await page.evaluate(()=>window.__slg.game.phone.save().installedApps);
     assert.equal(saved.accounts.picdays.token,saved.accounts['class-puzzle'].token);

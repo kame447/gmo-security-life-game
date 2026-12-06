@@ -64,6 +64,21 @@ describe('game-local email codes',()=>{
   });
 });
 describe('phone authentication integration',()=>{
+  it('registers PicDays directly from the feed without visiting privacy settings',()=>{
+    const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:true});
+    phone.open();phone.launch('store');phone.installApp('picdays');phone.launch('picdays');
+    expect(phone.currentScreen?.id).toBe('feed');
+    expect(phone.setAppPassword('picdays',a)).toBe(true);
+    expect(phone.currentScreen?.id).toBe('feed');
+    expect(phone.appNeedsLogin('picdays')).toBe(false);
+    expect(phone.socialPrivacy).toEqual({privateAccount:false,posts:'public',stories:'public'});
+    expect(phone.setSocialPrivacy({privateAccount:true,posts:'friends',stories:'private'})).toBe(false);
+    expect(phone.setAppPassword('picdays',b,a)).toBe(false);
+    expect(phone.navigate('preferences')).toBe(true);
+    expect(phone.setSocialPrivacy({privateAccount:true,posts:'friends',stories:'private'})).toBe(true);
+    expect(phone.socialPrivacy.privateAccount).toBe(true);
+  });
+
   it('requires both credentials, then a correct code from the in-game inbox when enabled',()=>{
     const phone=fixture();
     expect(phone.appsWithReusedPasswords).toEqual(['picdays','class-puzzle']);

@@ -137,9 +137,11 @@ export class PhoneModel {
     this.emailLoginCodes.cancel(id); this.changed(); return true;
   }
   setAppPassword(id: StoreAppId, token: string, previous?: string): boolean {
-    if (!this.opened || this.locked || !this.downloaded.has(id) || !isAccountToken(token) ||
-        !this.isAppPreferences(id)) return false;
     const old = this.downloaded.accountToken(id);
+    const directSignup = id==='picdays' && !old && this.app?.id===id &&
+      this.currentScreen?.id==='feed' && this.networkAllowed;
+    if (!this.opened || this.locked || !this.downloaded.has(id) || !isAccountToken(token) ||
+        (!this.isAppPreferences(id) && !directSignup)) return false;
     if (old && old !== previous) return false;
     if (!this.downloaded.setAccount(id,token)) return false;
     this.emailLoginCodes.cancel(id); this.changed(); return true;
