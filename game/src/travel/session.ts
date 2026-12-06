@@ -6,7 +6,7 @@ import type { Game } from '../session/game';
 import { purchase, type PurchaseResult, type ShopAssetsPort } from '../shop/purchase';
 import { RailwayNetwork, type RailwayStation } from '../world/railway';
 import { directionBetween, type Direction, type Heading } from './direction';
-import { stationFare, STATION_FARES, TICKET_STATION_NAMES } from './fares';
+import { stationFare, STATION_FARES, TICKET_STATION_NAMES, type StationFare } from './fares';
 import { TravelMenu, type TravelMenuState } from './menu';
 import { TRAVEL_LINES } from './network';
 import { outsideOf, readStationFlows, type StationFlow, type StationGate, type StationPlatform } from './stations';
@@ -59,7 +59,9 @@ export class TrainTravelSession {
 
   constructor(private readonly game: Pick<Game, 'player' | 'world' | 'dialog' | 'facingInteraction'> & { readonly assets: ShopAssetsPort },
     private readonly railway: RailwayNetwork, private readonly arrive?: TravelArrival,
-    private readonly flows: readonly StationFlow[] = readStationFlows(), private readonly lineOrder: readonly string[] = TRAVEL_LINES[0].stations, private readonly canSpend: (amount: number) => boolean = () => true) {}
+    private readonly flows: readonly StationFlow[] = readStationFlows(), private readonly lineOrder: readonly string[] = TRAVEL_LINES[0].stations,
+    private readonly canSpend: (amount: number) => boolean = () => true,
+    private readonly allowFareSupport: () => boolean = () => false) {}
 
   get isOpen(): boolean { return this.mode !== 'closed'; }
   get isRiding(): boolean { return this.mode === 'riding' || this.mode === 'arriving'; }
@@ -99,6 +101,21 @@ export class TrainTravelSession {
     if (!fare) return;
     if (this.game.assets.quantity(fare.itemId) > 0) return 'ticket';
     if (this.hasICCard && this.icBalance >= fare.priceYen) return 'ic';
+  }
+  canReceiveFareSupport(originId: string, destinationId: string): boolean {
+    const fare = stationFare(originId, destinationId);
+    const available = this.game.assets.moneyYen + (this.hasICCard ? this.icBalance : 0);
+    return !!fare && this.allowFareSupport() && available < fare.priceYen && this.game.assets.quantity(fare.itemId) === 0;
+  }
+
+  private receiveFareSupport(fare: StationFare): PurchaseResult {
+    if (!this.canReceiveFareSupport(fare.originId, fare.destinationId) ||
+        !this.game.assets.apply({ moneyDeltaYen: 0, itemDeltas: [{ itemId: fare.itemId, quantityDelta: 1 }] }).ok) {
+      this.showNotice('buy', '移動用の切符を受け取れませんでした。所持金と持ち物を確認してください。');
+      return { ok: false, reason: 'unavailable' };
+    }
+    this.showNotice('buy', '移動用の切符を1枚受け取りました。改札で使ってください。');
+    return { ok: true, itemId: fare.itemId, paidYen: 0, balanceYen: this.game.assets.moneyYen, quantity: 1, boughtQuantity: 1 };
   }
   chargeCard(amount: number): boolean {
     if (this.mode !== 'buy' || this.menu.state.step !== 'destinations' || !this.hasICCard || ![500, 1000].includes(amount)) return false;
@@ -151,7 +168,7 @@ export class TrainTravelSession {
 
   choose(id: string): boolean { return this.menu.select(id); }
 
-  confirm(): TravelConfirmation | null {
+  confirm(useFareSupport = false): TravelConfirmation | null {
     const kind = this.mode;
     if (kind !== 'buy' && kind !== 'ride') return null;
     const journey = this.menu.confirm();
@@ -163,6 +180,7 @@ export class TrainTravelSession {
     if (kind === 'buy') {
       const { id, eventKey } = flow.machine.interaction;
       if (!this.facing(gate.areaId, id, eventKey)) return null;
+      if (useFareSupport) return { kind, result: this.receiveFareSupport(fare) };
       if (!this.canSpend(fare.priceYen)) {
         this.showNotice(kind, 'ノートを買うお金は残しておこう。');
         return { kind, result: { ok: false, reason: 'unavailable' } };

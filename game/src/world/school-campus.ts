@@ -194,22 +194,25 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
     );
   } else {
     const teacher = grade > 1 && section === 1;
-    const sprite = teacher ? 'teacher' : section === 2 ? 'friend' : 'classmate';
+    const high = campus !== JUNIOR_HIGH;
+    const sprite = teacher ? (high ? 'hs-teacher' : 'teacher')
+      : section === 2 ? (high ? 'hs-student' : 'friend') : (high ? 'hs-student-girl' : 'classmate');
     const at = teacher ? { x: 10, y: 2 } : [{ x: 6, y: 5 }, { x: 13, y: 7 }, { x: 4, y: 8 }][section - 1];
     a.interactions.push({ id: `${a.id}-speaker`, kind: 'npc', name: teacher ? '先生' : `${grade}年${section}組の生徒`,
       ...at, sprite, facing: 'down', solid: true, eventKey: `${a.id}.talk`, lines: [profile.talk] });
   }
-  seatSchoolPupils(a);
+  seatSchoolPupils(a, campus !== JUNIOR_HIGH);
   return a;
 }
 
-/** Seat pupils behind desks without blocking existing story actors or doorways. */
-export function seatSchoolPupils(a: AreaDef): void {
+/** Seat pupils behind desks without blocking existing story actors or doorways. High-school pupils wear the uniform. */
+export function seatSchoolPupils(a: AreaDef, high = false): void {
+  const seated = high ? ['hs-student-girl-seated', 'hs-student-seated'] : ['classmate-seated', 'friend-seated'];
   for (const [index, desk] of a.objects.filter(object => object.kind === 'sdesk').entries()) {
     if (index % 4 === 3) continue;
     const x = desk.x, y = desk.y + 1;
     if (a.interactions.some(npc => npc.x === x && npc.y === y) || a.objects.some(object => object.solid && x >= object.x && x < object.x + object.w && y >= object.y && y < object.y + object.h)) continue;
-    a.interactions.push({ id: `${a.id}-pupil-${index}`, kind: 'npc', name: 'クラスの生徒', x, y, sprite: index % 2 ? 'friend-seated' : 'classmate-seated', facing: 'up', solid: true,
+    a.interactions.push({ id: `${a.id}-pupil-${index}`, kind: 'npc', name: 'クラスの生徒', x, y, sprite: seated[index % 2], facing: 'up', solid: true,
       eventKey: `${a.id}.pupil.${index}`, lines: [index % 2 ? 'よろしくね。今日の授業、楽しみだね。' : '時間割を確認しているところだよ。'] });
   }
 }

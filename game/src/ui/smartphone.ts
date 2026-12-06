@@ -13,7 +13,7 @@ import './phone-chat.css';
 import './phone-mail.css';
 import './phone-web.css';
 import { renderAppStore, renderPicDays, ClassPuzzleView } from './phone-social-apps';
-import { renderPhoneSettings, renderAppPassword, renderAppSettings, renderSoftwareUpdate } from './phone-settings';
+import { renderPhoneSettings, renderAppPassword, renderAppSettings, renderSoftwareUpdate, renderClassPuzzleSetup } from './phone-settings';
 import { SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
 import { isStoreApp } from '../phone/installed-apps';
 
@@ -192,6 +192,7 @@ export class Smartphone {
 
   private sync(): void {
     if (!this.model.isOpen) {
+      this.puzzleApp.pause();
       if (this.visible) { this.visible = false; this.pinSetupExpanded = false; this.overlay.hidden = true; this.onClose(); }
       return;
     }
@@ -221,8 +222,11 @@ export class Smartphone {
     if (current !== 'settings') this.pinSetupExpanded = false;
     const preferences = this.model.currentScreen?.id === 'preferences';
     const loggedOut = isStoreApp(current) && this.model.appNeedsLogin(current);
+    const puzzleNeedsSetup = current === 'class-puzzle' && !this.model.appHasAccount('class-puzzle');
+    if (current !== 'class-puzzle' || preferences || loggedOut) this.puzzleApp.pause();
     if ((current === 'settings' && this.model.currentScreen?.id !== SOFTWARE_UPDATE_SCREEN &&
         !this.pinSetupExpanded && this.body.querySelector('[data-phone-settings]')) ||
+        (puzzleNeedsSetup && this.body.querySelector('[data-puzzle-setup]')) ||
         (!loggedOut && preferences && this.body.querySelector('[data-app-settings="'+current+'"]')) ||
         (!loggedOut && !preferences && current === 'picdays' && this.body.querySelector('[data-social-app]')) ||
         (!loggedOut && !preferences && current === 'class-puzzle' && this.body.querySelector('[data-puzzle-app]'))) { this.update(); return; }
@@ -261,6 +265,9 @@ export class Smartphone {
     }
     if (isStoreApp(app.id) && this.model.appNeedsLogin(app.id)) {
       this.body.append(renderAppPassword(this.model,app.id,'login',()=>this.render(),()=>this.model.home()));return;
+    }
+    if (app.id === 'class-puzzle' && !this.model.appHasAccount('class-puzzle')) {
+      this.body.append(renderClassPuzzleSetup(this.model)); return;
     }
     if (isStoreApp(app.id) && screen.id==='preferences') { this.body.append(renderAppSettings(this.model,app.id));return; }
     if (app.id === 'store') { this.body.append(renderAppStore(this.model)); return; }
