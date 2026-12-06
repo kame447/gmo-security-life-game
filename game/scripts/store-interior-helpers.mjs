@@ -81,14 +81,19 @@ export async function walkTo(page, targetTile) { return walkGameTo(page, targetT
 export async function approach(page, eventKey) {
   const found = await page.evaluate(async eventKey => {
     const { findPath } = await import('/src/world/index.ts');
+    const { interactionFacing } = await import('/src/world/runtime.ts');
     const game = window.__slg.game, item = game.area.interactions.find(item => item.eventKey === eventKey);
     if (!item) return null;
     const from = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
     for (let dy = 0; dy < (item.h ?? 1); dy++) for (let dx = 0; dx < (item.w ?? 1); dx++) {
       for (const [ox, oy, facing, key] of [[0, 1, 'up', 'ArrowUp'], [-1, 0, 'right', 'ArrowRight'],
         [0, -1, 'down', 'ArrowDown'], [1, 0, 'left', 'ArrowLeft']]) {
-        const tile = { x: item.x + dx + ox, y: item.y + dy + oy };
-        if (findPath(game.area, from, tile)) return { ...tile, facing, key, item };
+        for (const distance of item.kind === 'npc' ? [1, 2] : [1]) {
+          const tile = { x: item.x + dx + ox * distance, y: item.y + dy + oy * distance };
+          if (interactionFacing(game.area, tile.x, tile.y, facing)?.id === item.id && findPath(game.area, from, tile)) {
+            return { ...tile, facing, key, item };
+          }
+        }
       }
     }
   }, eventKey);

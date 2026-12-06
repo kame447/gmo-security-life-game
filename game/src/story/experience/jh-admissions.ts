@@ -97,7 +97,7 @@ export const JH_COURSES: readonly JhCourse[] = [
     firstDay: {
       meeting: { x: 34, y: 36, label: '東の踏切' },
       teacher: '佐伯先生', teacherLine: '情報技術科の佐伯です。最初は、駅からここまでの道を初めて来る人にどう案内するか考えてみましょう。',
-      classmate: '凪', classmateLine: 'こっちの踏切なら朝は空いてるよ。最初の授業、同じ班になったらよろしく。',
+      classmate: '凪', classmateLine: '明日もこの踏切で待ち合わせて、一緒に学校へ行かない？ 同じ班になったらよろしく。',
       clubLine: 'ものづくり部では段ボールのコースを走る車を作っています。気になった人は放課後に見に行ってみましょう。',
     },
   },

@@ -6,6 +6,7 @@ import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
+import { feetAtTile } from './core/coords';
 import type { MapEventSink } from './core/types';
 import { LocalSaveStore, saveFailureMessage, type SaveFailure, type SaveResult } from './app/local-save';
 import { activeSaveKey } from './app/save-slot';
@@ -58,6 +59,8 @@ import { renderParkChoiceContent } from './story/experience/jh-park-controls';
 import { renderAccountChoiceContent } from './story/experience/jh-account-controls';
 import { deliverJuniorHighAccountInvite } from './story/experience/jh-account';
 import { renderClubChoiceContent } from './story/experience/jh-club-controls';
+import { CutscenePanel } from './scenes/cutscene';
+import { storyCutscene } from './scenes/library';
 import { recordUnivWebVisit } from './story/experience/univ-registration';
 import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
@@ -181,7 +184,7 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   arrive: destination => game.arriveByTrain(destination),
 });
 const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap(); }, save,
-  () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x }),
+  () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x, playerY: game.player.y }),
   (catalog, item, quantity, remaining) => {
     if (story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0) return;
     if (catalog === 'konbini' && item !== 'notebook') return 'あっ、お母さんに頼まれたのはノートだった。先にノートを買おう。';
@@ -190,10 +193,12 @@ const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap();
   });
 ui.registerPanel({ id: 'shop', panel: shop });
 shopEvents = clerkEvents(game, ui, context => {
+  const clerk = game.facingInteraction();
+  const clerkFeet = clerk && feetAtTile(clerk.x, clerk.y);
   if (useExperiences && story?.stage.id === 'high-school' && game.area.def.id === 'neighbor-shop-bookstore-interior') {
     const catalog = { ...context.catalog, offers: [...context.catalog.offers, HS_REFERENCE_OFFER] };
-    shop.open({ ...context, catalog });
-  } else shop.open(context);
+    shop.open({ ...context, catalog }, clerkFeet);
+  } else shop.open(context, clerkFeet);
 });
 const hud = new Hud(game, () => ui.primaryAction());
 installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
@@ -231,7 +236,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose) || renderAccountChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }, () => {
@@ -247,17 +252,23 @@ if (storyResult && story) {
 }
 const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
 ui.registerPanel({ id: 'story-guide', panel: guide, open: () => guide.open({ kind: 'guide' }), shortcut: 'KeyF', allowDuringDialog: true });
+const cutscene = new CutscenePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
+ui.registerPanel({ id: 'story-cutscene', panel: cutscene, allowDuringDialog: true });
 const helpButton = document.createElement('button');
 helpButton.type = 'button'; helpButton.className = 'panel story-guide-help'; helpButton.textContent = '操作方法'; helpButton.setAttribute('aria-label', '操作方法をもう一度見る');
 helpButton.addEventListener('click', () => ui.openPanel('story-guide'));
 $<HTMLElement>('#stage').append(helpButton);
 story?.attach({
-  present: presentation => ui.openPanel('story-guide', () => guide.open(presentation)),
+  present: presentation => presentation.kind === 'cutscene'
+    ? ui.openPanel('story-cutscene', () => cutscene.open(presentation.scene, storyCutscene(presentation.scene, game.appearance, story.stage.id)))
+    : ui.openPanel('story-guide', () => guide.open(presentation)),
   experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
   say: (speaker, lines) => game.say(speaker, lines),
   warp: spawn => game.warp(spawn),
   areaId: () => game.player.areaId,
+  hasMapInteraction: (areaId, eventKey, kind) => game.world.areas.get(areaId)?.interactions.some(actor =>
+    actor.eventKey === eventKey && (!kind || actor.kind === kind)) ?? false,
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),

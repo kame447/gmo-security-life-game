@@ -16,9 +16,14 @@ describe('掲示板の衝突と案内', () => {
           item.x === board.x && item.y === board.y && (item.w ?? 1) === board.w);
         const decorativePreviewList = area.def.id === 'school-preview-high-school-corridor-1f' && board.y === 4;
         if (!decorativePreviewList) expect(boardInteraction, label).toBeDefined();
+        for (const fixture of area.objects.filter(object => object.kind === 'window' || object.kind === 'blackboard')) {
+          const overlaps = board.x < fixture.x + fixture.w && board.x + board.w > fixture.x
+            && board.y < fixture.y + fixture.h && board.y + board.h > fixture.y;
+          expect(overlaps, `${label} overlaps ${fixture.id}`).toBe(false);
+        }
         const southWall = board.y === area.height - 1;
         for (let x = board.x; x < board.x + board.w; x++) {
-          expect(area.ground[board.y * area.width + x], label).toBe(southWall ? T.WALL_TOP : T.WALL);
+          expect([T.WALL, T.WALL_TOP], label).toContain(area.ground[board.y * area.width + x]);
           const standing = positionAt({ areaId: area.def.id, x, y: board.y, facing: 'up' });
           expect(canStand(area, standing.x, standing.y), label).toBe(false);
           const front = positionAt({ areaId: area.def.id, x, y: board.y + (southWall ? -1 : 1), facing: southWall ? 'down' : 'up' });

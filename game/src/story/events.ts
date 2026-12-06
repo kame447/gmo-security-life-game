@@ -20,6 +20,7 @@ import { activeUnivExperienceEvent } from './experience/univ-registration';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
+import { SCHOOL_ENTRANCES } from './experience/school-entrance';
 
 const yen = (value: number) => `${value.toLocaleString('ja-JP')}円`;
 function event(def: Omit<StoryEventDef, 'trigger'>): StoryEventDef {
@@ -83,11 +84,11 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   // ── 中学生 ──
   event({
     id: 'story.jh.entrance', title: '中学校の入学式', category: 'daily', speaker: '校長先生',
-    intro: ['新入生のみなさん、入学おめでとう。', '新しい友達と、たくさんのことを学んでください。', '入学式を終え、教室に戻った。', '担任の先生「1年1組のみなさん、はじめまして。今日からよろしくね。明日の持ち物を確認しましょう。」', '近くの席の友達とあいさつをして、初めてのホームルームが終わった。'],
+    intro: [...SCHOOL_ENTRANCES['story.jh.entrance'].address, '入学式を終え、教室に戻った。', '担任の先生「1年1組のみなさん、はじめまして。今日からよろしくね。明日の持ち物を確認しましょう。」', '近くの席の友達とあいさつをして、初めてのホームルームが終わった。'],
   }),
   event({
     id: 'story.jh.club', title: '部活を決める', category: 'daily', speaker: '担任の先生',
-    intro: ['入学してからしばらくたち、部活動の見学期間が終わった。', '今日は部活の入部届を出す日だよ。興味がある活動を選ぼう。'],
+    intro: ['放課後は部活動を体験できるよ。', '興味がある活動を選んで、これからの放課後の過ごし方を考えよう。'],
     prompt: 'どの部活に入る？',
     choices: [
       { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。初めての練習が楽しみだ。'], score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。' },
@@ -171,7 +172,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   // ── 高校生 ──
   event({
     id: 'story.hs.entrance', title: '高校の入学式', category: 'daily', speaker: '校長先生',
-    intro: ['入学おめでとう。高校の3年間はあっという間です。', '自分が何をしたいのか、考えながら過ごしてください。'],
+    intro: [...SCHOOL_ENTRANCES['story.hs.entrance'].address],
   }),
   event({
     id: 'story.hs.contact-spam', title: '自分の番号から届いたSMS', category: 'security', speaker: '中学からの友達', // SEC-011 の結果
