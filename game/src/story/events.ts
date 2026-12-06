@@ -401,16 +401,16 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.part-time', title: '喫茶店のアルバイト', category: 'daily', speaker: '喫茶店のマスター',
+    id: 'story.univ.part-time', title: 'カフェのアルバイト', category: 'daily', speaker: 'カフェのマスター',
     intro: ['今日からよろしくね。シフトはどれくらい入れる？'],
     prompt: 'どうする？',
     choices: [
       { id: 'many', label: '週5日入る', result: ['よく働いた。貯金が増えた（+200,000円）。でも授業中に眠くなる日もあった。'], score: { moneyYen: 200_000 } },
-      { id: 'few', label: '週2日にして、勉強や友達との時間も大切にする', result: ['常連さんと顔見知りになった（+80,000円）。'], score: { moneyYen: 80_000, ties: 1 }, memory: '喫茶店のアルバイトで、常連さんと仲良くなった。' },
+      { id: 'few', label: '週2日にして、勉強や友達との時間も大切にする', result: ['常連さんと顔見知りになった（+80,000円）。'], score: { moneyYen: 80_000, ties: 1 }, memory: 'カフェのアルバイトで、常連さんと仲良くなった。' },
     ],
   }),
   event({
-    id: 'story.univ.free-wifi', title: '喫茶店の無料Wi-Fi', category: 'security', speaker: STORY_SELF_NAME, // SEC-004
+    id: 'story.univ.free-wifi', title: 'カフェの無料Wi-Fi', category: 'security', speaker: STORY_SELF_NAME, // SEC-004
     intro: [
       'アルバイト代を確認したい。今月のスマホの通信量は残りわずかで、喫茶店のWi-Fi一覧を開いた。',
       '自動で選ばれた接続先は「FREE_CAFE_WIFI」。テーブルのカードには「Kissa-Guest」と書かれている。',
@@ -559,7 +559,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.work.welcome', title: '歓迎会', category: 'daily', speaker: '同期',
-    intro: ['（喫茶店を貸し切って、新人の歓迎会が開かれた。）', '一言あいさつ、よろしく！'],
+    intro: ['（カフェを貸し切って、新人の歓迎会が開かれた。）', '一言あいさつ、よろしく！'],
     prompt: 'どうする？',
     choices: [
       { id: 'speech', label: '趣味の話で場を盛り上げる', result: ['意外な趣味が受けて、先輩と話が弾んだ。'], score: { ties: 2 }, memory: '歓迎会で、職場の人たちと打ち解けた。' },
@@ -585,7 +585,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     id: 'story.work.bank-fraud', title: '口座からの不正送金', category: 'security', speaker: '銀行', // SEC-004 の結果
     intro: [
       'お客さまの口座から、ネットバンキングで20万円が送金されています。お心当たりはありますか？',
-      '（大学のころ、喫茶店の鍵のないWi-Fiで、http の銀行サイトにログインしたことがある。あれから同じパスワードのままだ……。）',
+      '（大学のころ、カフェの鍵のないWi-Fiで、http の銀行サイトにログインしたことがある。あれから同じパスワードのままだ……。）',
     ],
     prompt: 'どうする？',
     choices: [
@@ -620,8 +620,8 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.work.partner', title: '喫茶店での約束', category: 'daily', speaker: '大切な人',
-    intro: ['（喫茶店で、長く付き合ってきた大切な人と向かい合っている。）', 'これからのこと、ちゃんと話したくて。'],
+    id: 'story.work.partner', title: 'カフェでの約束', category: 'daily', speaker: '大切な人',
+    intro: ['（カフェで、長く付き合ってきた大切な人と向かい合っている。）', 'これからのこと、ちゃんと話したくて。'],
     prompt: 'どうする？',
     choices: [
       { id: 'marry', label: '結婚しよう', result: ['二人で新しい家族を作ることにした。'], score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
@@ -781,7 +781,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.later.reunion', title: '昔の友達', category: 'daily', speaker: '昔の友達',
-    intro: ['（喫茶店で、中学のころの友達にばったり会った。）', '久しぶり！ 部活のころの話、覚えてる？'],
+    intro: ['（カフェで、中学のころの友達にばったり会った。）', '久しぶり！ 部活のころの話、覚えてる？'],
     prompt: 'どうする？',
     choices: [
       { id: 'talk', label: '昔話に花を咲かせる', result: ['気づけば日が暮れていた。来月また会う約束をした。'], score: { ties: 1 } },

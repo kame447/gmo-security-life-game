@@ -6,7 +6,7 @@ const markers: FacilityMarker[] = [
   { id: 'school', name: 'がっこう', kind: 'school', x: 10, y: 10 },
   { id: 'park', name: 'こうえん', kind: 'park', x: 100, y: 10 },
   { id: 'station', name: 'えき', kind: 'station', x: 20, y: 20 },
-  { id: 'shop-cafe', name: 'きっさてん', kind: 'cafe', x: 30, y: 30 },
+  { id: 'shop-cafe', name: 'カフェ', kind: 'cafe', x: 30, y: 30 },
 ];
 const projection = { scale: 2, left: 0, top: 0 };
 

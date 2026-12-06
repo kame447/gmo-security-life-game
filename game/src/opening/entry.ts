@@ -4,6 +4,8 @@ import { LocalSaveStore, saveDateLabel, saveFailureMessage } from '../app/local-
 import { activeSaveKey } from '../app/save-slot';
 import { seedLocalReview } from '../app/local-review-fixtures';
 import { requestStart, type StartRequest } from '../app/start-mode';
+import { OPENING_THEME } from '../audio/song';
+import { BgmPlayer } from '../audio/synth';
 import { PHONE_BUDGET_PROTOTYPE } from '../phone/budget-config';
 import { PHONE_INITIAL_OWNED } from '../phone/config';
 import { buildWorld } from '../world';
@@ -34,6 +36,10 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
   }
   let handle: OpeningHandle | undefined;
   let entering = false;
+  // オープニングの曲は演出の時刻に合わせてある（docs/features/bgm.md）。動きを減らす設定では演出が止まるため鳴らさない。
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bgm = new BgmPlayer(OPENING_THEME);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.suspend(); else bgm.resume(); });
 
   function enterGame(request: StartRequest): boolean {
     if (entering || blocked) return false;
@@ -50,6 +56,7 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
     }
     entering = true;
     requestStart(request);
+    bgm.stop();
     handle?.destroy();
     stage.hidden = true;
     void import('../main').catch(error => {
@@ -88,7 +95,8 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
     }
   } catch { /* An unreadable history is never rewritten by the title screen. */ }
 
-  void startOpening({
+  function begin(): void {
+    void startOpening({
     stage,
     canvas: document.getElementById('opening-view') as HTMLCanvasElement,
     skipButton: document.getElementById('opening-skip') as HTMLButtonElement,
@@ -96,12 +104,12 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
     variant: DEFAULT_VARIANT,
     hasSave,
     blockStart: blocked,
-    reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    reducedMotion,
     onSelect: mode => {
       if (mode === 'new') creation.open();
       else enterGame({ mode });
     },
-  }).then(started => { handle = started; })
+  }).then(started => { handle = started; if (!reducedMotion && !entering) bgm.play(); })
     .catch(error => {
       console.error('オープニングを読み込めませんでした', error);
       const menu = document.getElementById('opening-menu') as HTMLElement;
@@ -111,4 +119,15 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
       warning.hidden = false;
       (document.getElementById('opening-skip') as HTMLElement).hidden = true;
     });
+  }
+
+  // ブラウザは操作の前に音を出せないため、曲を鳴らすときは「タップで開始」を挟み、押したら演出と曲を同時に始める。
+  const tap = document.getElementById('opening-tap') as HTMLButtonElement;
+  if (reducedMotion) begin();
+  else {
+    (document.getElementById('opening-skip') as HTMLElement).hidden = true;
+    tap.hidden = false;
+    tap.addEventListener('click', () => { tap.hidden = true; begin(); }, { once: true });
+    tap.focus({ preventScroll: true });
+  }
 }

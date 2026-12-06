@@ -4,7 +4,7 @@ import { buildWorld, findPath, validateWorld } from '../src/world';
 import { shopCustomers } from '../src/world/shop-customers';
 import { TRAIN_NETWORK } from '../src/travel/network';
 
-describe('店内の客と喫茶店の着席', () => {
+describe('店内の客とカフェの着席', () => {
   it('すべての店で買い物客を配置し、店員と通路を保つ', () => {
     const world = buildWorld();
     expect(validateWorld(world, { railLinks: TRAIN_NETWORK.railLinks() })).toEqual([]);
