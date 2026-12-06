@@ -5,7 +5,7 @@ import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppe
 import { makeCanvas, R, type C2D } from './draw';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
-import { drawPlayer, PLAYER_H, PLAYER_W, stageLook } from './player-sprite';
+import { drawPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
 import { agedNpcId } from './family-aging';
 import { drawCar } from './car-sprite';
@@ -437,7 +437,7 @@ function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
 }
 
 /** stage は人生の段階 id。段階ごとの背・頬の赤み・白髪としわ（player-sprite.ts の stageLook）を反映する。 */
-export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false, stage?: string): Sprite {
+export function playerSprite(a: PlayerAppearance, facing: Facing, frame: PlayerFrame, riding = false, stage?: string): Sprite {
   const normalized = normalizeAppearance(a), look = stageLook(stage);
   const key = `${appearanceKey(normalized)}|${look.tall}:${look.face}:${look.blush}:${look.longPants}:${look.outfit ?? ''}:${look.aged}`;
   let frames = avatars.get(key);
@@ -450,7 +450,8 @@ export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 |
   if (!sprite) {
     const [w, h] = riding ? [RIDER_W, RIDER_H] : [PLAYER_W, PLAYER_H + look.tall];
     const [canvas, c] = makeCanvas(w, h);
-    (riding ? drawRider : drawPlayer)(c, normalized, facing, frame, look);
+    if (riding) drawRider(c, normalized, facing, frame > 2 ? 0 : frame as 0 | 1 | 2, look);
+    else drawPlayer(c, normalized, facing, frame, look);
     sprite = { canvas, ox: -w / 2, oy: -h };
     frames.set(frameKey, sprite);
   }
