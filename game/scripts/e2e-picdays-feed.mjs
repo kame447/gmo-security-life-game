@@ -27,7 +27,9 @@ try {
     assert.equal(await page.locator('[data-feed-post="featured-ren-match"] [data-photo-scene]').getAttribute('data-photo-scene'),'football');
     await shot('initial');
     for(const [id,name] of [['featured-yui-live','artist'],['featured-ren-match','athlete'],['featured-nana-film','actor'],['featured-kitchen-pasta','food']]){
-      const card=page.locator('[data-feed-post="'+id+'"]');await card.scrollIntoViewIfNeeded();
+      const card=page.locator('[data-feed-post="'+id+'"]');
+      if(!await card.count())await press(page.locator('[data-feed-more]'));
+      await card.scrollIntoViewIfNeeded();
       await shot(name);
       if(shots)await card.screenshot({path:shots+'/'+prefix+'-card-'+name+'.png'});
     }
