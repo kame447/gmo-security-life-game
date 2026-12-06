@@ -16,7 +16,7 @@ const SCENES = {
   'entrance-ceremony': { title: '入学式', draw: ceremony, captions: [
     '新入生が着席し、校長先生が登壇した。',
     '「新入生のみなさん、入学おめでとうございます。」',
-    '最後に、みんなで舞台へお辞儀をした。',
+    '式を終え、教室へ戻る案内を聞いた。',
   ] },
   'class-lesson': { title: '中学校の授業', draw: lesson, captions: [
     '先生が黒板に問題を書いた。',

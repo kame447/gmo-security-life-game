@@ -592,7 +592,7 @@ export class StoryDirector implements MapEventSink {
     return { speaker: errand.speaker, lines: [...errand.lines] };
   }
 
-  private handleSchoolFirstDay(e: Extract<MapEvent, { type: 'interact' }>): { speaker?: string; lines: string[] } | undefined {
+  private handleSchoolFirstDay(e: Extract<MapEvent, { type: 'interact' }>): DialogReply | undefined {
     const s = this.state;
     const guide = this.schoolClassListTarget;
     if (guide && e.eventKey === guide.eventKey) {
@@ -615,7 +615,7 @@ export class StoryDirector implements MapEventSink {
       }
       s.entranceHomeroom = entrance;
       this.queue.push({ speaker: '担任の先生', lines: school.homeroom });
-      return { speaker: STORY_SELF_NAME, lines: ['自分の席に座った。担任の先生が来た。'] };
+      return { speaker: STORY_SELF_NAME, lines: ['自分の席に座った。担任の先生が来た。'], seat: true };
     }
     if (e.areaId === school.classroom && modern && this.highSchoolFirstClassroomStep && e.eventKey === 'school.high.teacher') {
       return { speaker: '担任の先生', lines: [guide ? '昇降口のクラス案内を確認してね。' : '自分の席が分かったら座ってください。'] };
@@ -631,7 +631,7 @@ export class StoryDirector implements MapEventSink {
           if (modern) s.entranceCeremony = entrance;
           else this.finishSchoolEntrance(entrance, e);
         } });
-      return { speaker: STORY_SELF_NAME, lines: ['1年1組の席に座った。まもなく入学式が始まる。'] };
+      return { speaker: STORY_SELF_NAME, lines: ['1年1組の席に座った。まもなく入学式が始まる。'], seat: true };
     }
     if (e.areaId === school.classroom && e.eventKey === school.classmate && s.entranceCeremony === entrance) {
       this.finishSchoolEntrance(entrance, e);

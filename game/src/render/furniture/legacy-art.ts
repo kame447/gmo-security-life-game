@@ -299,6 +299,16 @@ export function legacyFurnitureSprite(o: ObjectDef): Sprite | undefined {
       drawDeskFamily(r, facing, o.kind, w, h); break;
     case 'bookshelf': case 'shelf': drawShelf(r, facing, w, h); break;
     case 'bench': drawBench(r, facing, w, h); break;
+    case 'chair-wood':
+      // Low rear backrest: from the north-facing player's viewpoint it is in
+      // front of the lower body, leaving the head and shoulders visible.
+      if (o.style !== 'school-seat' || facing !== 'up') { drawn = false; break; }
+      r(ink, 2, 8, 2, 7); r(ink, 12, 8, 2, 7);
+      r('#b5a18b', 3, 9, 1, 5); r('#b5a18b', 12, 9, 1, 5);
+      box(r, 2, 1, 12, 8, '#dfb883');
+      box(r, 1, 7, 14, 6, '#b88756');
+      r('#e3bd87', 2, 8, 12, 1);
+      break;
     case 'bed': drawBed(r, facing, w, h); break;
     case 'sofa': drawSofa(r, facing, w, h); break;
     case 'tv': drawTv(r, facing, w, h); break;

@@ -276,9 +276,14 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
   return a;
 }
 
+function schoolChair(a: AreaDef, x: number, y: number, occupied = false): void {
+  furnish(a, 'chair-wood', x, y, 1, 1, !occupied, 'school-seat');
+  a.objects[a.objects.length - 1].facing = 'up';
+}
+
 /** Seat pupils behind desks without blocking existing story actors or doorways. */
 export function addEntranceClassroomSeat(a: AreaDef, school: 'school' | 'school.high', x: number, y: number): void {
-  furnish(a, 'chair-wood', x, y, 1, 1);
+  schoolChair(a, x, y);
   a.interactions.push({ id: `${a.id}-own-seat`, kind: 'object', name: '自分の席', x, y, solid: false,
     eventKey: `${school}.classroom.seat`, lines: ['自分の名前が書かれた席だ。'] });
 }
@@ -294,9 +299,10 @@ export function seatSchoolPupils(a: AreaDef, school: keyof typeof PUPIL_REMARKS,
     if (a.interactions.some(npc => npc.x === x && npc.y === y) || a.objects.some(object => object.solid && x >= object.x && x < object.x + object.w && y >= object.y && y < object.y + object.h)) continue;
     if (pupilCount >= limit || (index + roomOffset) % 4 === 3) {
       // Leave a continuous aisle at the doors and behind the desks.
-      if (x > 2 && y < 9) furnish(a, 'chair-wood', x, y, 1, 1);
+      if (x > 2 && y < 9) schoolChair(a, x, y);
       continue;
     }
+    schoolChair(a, x, y, true);
     const sprite = studentSprites[(pupilCount + roomOffset) % studentSprites.length];
     a.interactions.push({ id: `${a.id}-pupil-${index}`, kind: 'npc', name: 'クラスの生徒', x, y, sprite: `${sprite}-seated`, facing: 'up', solid: true,
       eventKey: `${a.id}.pupil.${index}`, lines: [remarks[(roomOffset + pupilCount++) % remarks.length]] });
@@ -334,8 +340,16 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number]): Are
       furnish(area, 'tdesk', 9, 2, 2, 1);
       for (const y of [4, 10]) furnish(area, 'school-court-line', 2, y, 16, 1, false);
       for (const x of [2, 17]) furnish(area, 'school-court-line', x, 5, 1, 5, false);
-      for (const y of [6, 8]) for (const x of [3, 13]) furnish(area, 'bench', x, y, 4, 1);
-      furnish(area, 'chair-wood', 9, 8, 1, 1);
+      // Individual chairs with clear aisles, rather than unoccupied benches.
+      for (const y of [6, 8]) for (const x of [3, 5, 13, 15]) {
+        schoolChair(area, x, y, true);
+        const sprite = campus === JUNIOR_HIGH ? STUDENT_SPRITES[(x + y) % STUDENT_SPRITES.length]
+          : (x + y === 11 || x + y === 21 ? 'hs-student-girl' : 'hs-student');
+        area.interactions.push({ id: `${area.id}-pupil-${x}-${y}`, kind: 'npc', name: '新入生', x, y,
+          sprite: `${sprite}-seated`, facing: 'up', solid: true,
+          eventKey: `${area.id}.pupil.${x}.${y}`, lines: ['もうすぐ式が始まるね。'] });
+      }
+      schoolChair(area, 9, 8);
       area.interactions.push({ id: `${area.id}-principal`, kind: 'npc', name: '校長先生', x: 10, y: 1, solid: true,
         sprite: campus === JUNIOR_HIGH ? 'teacher' : 'hs-teacher', facing: 'down', eventKey: `${area.id}.principal`, lines: ['式に来たみなさんは、クラスごとの席を確認してくださいね。'] });
       area.interactions.push({ id: `${area.id}-seat`, kind: 'object', name: '1年1組の席', x: 9, y: 8, solid: false,
