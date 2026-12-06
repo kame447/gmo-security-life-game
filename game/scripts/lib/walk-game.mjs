@@ -15,15 +15,16 @@ export async function gameWaypointWaiter(page) {
         const from = game.player;
         const next = { ...from, [axis]: from[axis] + sign * 2 };
         return time !== null && getCrossings(game.area).some(crossing =>
-          !canTakeCrossingStep(crossing, crossingState(game.area, crossing, time), from, next));
+          !canTakeCrossingStep(crossing, { blocked: true }, from, next) &&
+          crossingState(game.area, crossing, time).blocked);
       },
     };
   });
   const timeout = await rules.evaluate(rules => rules.timeout);
 
   return {
-    async wait(axis, value, sign, areaId, tolerance) {
-      const result = await page.waitForFunction(({ rules, step }) => {
+    wait(axis, value, sign, areaId, tolerance) {
+      return page.waitForFunction(({ rules, step }) => {
         const { game } = window.__slg, player = game.player;
         const progress = (player[step.axis] - step.value) * step.sign;
         if (player.areaId !== step.areaId || progress >= -step.tolerance) return true;
@@ -34,18 +35,15 @@ export async function gameWaypointWaiter(page) {
         if (progress > step.best) {
           step.best = progress;
           step.stalled = 0;
+        } else if (rules.blocked(game, step.axis, step.sign)) {
+          step.stalled = 0;
         } else {
           step.stalled += interval;
         }
         if (step.stalled < 4000) return false;
-        if (rules.blocked(game, step.axis, step.sign)) {
-          step.stalled = 0;
-          return false;
-        }
         throw new Error(`Walking stalled at ${player.areaId} (${player.x}, ${player.y}) towards ${step.axis}=${step.value}`);
       }, { rules, step: { axis, value, sign, areaId, tolerance, best: -Infinity, lastFrame: null, stalled: 0 } },
       { polling: 'raf', timeout });
-      await result.dispose();
     },
     dispose: () => rules.dispose(),
   };
