@@ -191,7 +191,7 @@ describe('story flow', () => {
     const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;
     const t = setup(resumed, undefined, false, 6);
     expect(t.story.currentStep?.eventId).toBe('story.later.retire');
-    expect(resumed.stepRevision).toBe(3);
+    expect(resumed.stepRevision).toBe(4);
     expect(resumed.choices).toEqual(previous.choices);
     expect(t.life.state.experienced(LATER_FATHER_EXPERIENCE.steps[0].eventId)).toBe(false);
   });
@@ -236,6 +236,8 @@ describe('story flow', () => {
         t.talk('school.classmate');
         continue;
       }
+      // ハルのクラスパズルの誘いには、スマホのトークの返事ボタンで答える。
+      if (step.eventId === 'story.jh.first-account' && t.story.completeJuniorHighInvite('friend-play')) { passed.add(step.eventId); continue; }
       const position = t.story.experiencePosition;
       const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, t.life.state);
       if (active.length !== installed.length || active.some((item, index) => item !== installed[index])) {

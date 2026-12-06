@@ -31,7 +31,7 @@ export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | 
   // During admissions the building alone is insufficient: point to the actual
   // person or seat, including the route from another floor or town.
   if (step?.trigger.kind === 'place' && step.trigger.place.facilityId && step.eventId.startsWith('story.jh.admissions.')) {
-    const eventKey = step.eventId === JH_ADMISSIONS.application || step.eventId === JH_ADMISSIONS.ticket
+    const eventKey = step.eventId === JH_ADMISSIONS.schoolLife || step.eventId === JH_ADMISSIONS.application || step.eventId === JH_ADMISSIONS.ticket
       ? 'school.teacher'
       : step.eventId === JH_ADMISSIONS.exam || step.eventId === JH_ADMISSIONS.retryExam
         ? 'school.high.exam-seat' : 'school.high.teacher';
