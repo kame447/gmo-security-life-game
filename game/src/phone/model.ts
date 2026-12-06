@@ -105,7 +105,10 @@ export class PhoneModel {
   publishSocialPost(topic: string, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.publish(topic, audience)); }
   changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
   deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
-  recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean { return this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves,outcome)); }
+  recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
+    return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
+      this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome));
+  }
   get friendAccounts(): readonly FriendAccount[] {
     const contacts = this.chatThreads.map(thread => thread.contact);
     return FRIEND_ACCOUNTS.filter(friend => contacts.some(contact => contact.id === friend.contactId && contact.name === friend.name));
@@ -136,13 +139,20 @@ export class PhoneModel {
     if (!this.isAppPreferences(id) || !this.downloaded.setAccountTwoStep(id,enabled)) return false;
     this.emailLoginCodes.cancel(id); this.changed(); return true;
   }
+  registerClassPuzzle(token: string): boolean {
+    const id = 'class-puzzle';
+    if (!this.opened || this.locked || this.app?.id !== id || this.currentScreen?.id !== 'play' ||
+        this.appHasAccount(id) || !isAccountToken(token) || !this.downloaded.setAccount(id, token)) return false;
+    this.changed();
+    return true;
+  }
   setAppPassword(id: StoreAppId, token: string, previous?: string): boolean {
     const old = this.downloaded.accountToken(id);
     const directSignup = id==='picdays' && !old && this.app?.id===id &&
       this.currentScreen?.id==='feed' && this.networkAllowed;
     if (!this.opened || this.locked || !this.downloaded.has(id) || !isAccountToken(token) ||
         (!this.isAppPreferences(id) && !directSignup)) return false;
-    if (old && old !== previous) return false;
+    if (old ? old !== previous : id === 'class-puzzle') return false;
     if (!this.downloaded.setAccount(id,token)) return false;
     this.emailLoginCodes.cancel(id); this.changed(); return true;
   }
@@ -352,6 +362,7 @@ export class PhoneModel {
     this.syncUsage();
     const current = this.currentScreen;
     if (!this.opened || !this.app || (this.app.requiresNetwork && !this.networkAllowed) ||
+        (this.app.id === 'class-puzzle' && !this.appHasAccount('class-puzzle')) ||
         !current?.links.some(link => link.screenId === screenId) ||
         !this.app.screens.some(screen => screen.id === screenId)) return false;
     this.history.push(screenId);

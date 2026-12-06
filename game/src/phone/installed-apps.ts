@@ -138,8 +138,10 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
     const account = record(accounts[id]);
     if (isAccountToken(account.token)) {
       const validEmail = account.email === GAME_MAIL_ADDRESS;
+      const legacyRemembered = id === 'class-puzzle' && account.email === undefined && account.rememberSignIn === true;
       (state.accounts ??= {})[id] = {token:account.token,
-        ...(validEmail ? {email:GAME_MAIL_ADDRESS, twoStep:account.twoStep===true, signedIn:account.signedIn===true} : {})};
+        ...(validEmail ? {email:GAME_MAIL_ADDRESS, twoStep:account.twoStep===true, signedIn:account.signedIn===true}
+          : legacyRemembered ? {email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true} : {})};
     }
   }
   if (state.installed.includes('class-puzzle')) {
@@ -283,6 +285,8 @@ export class OpponentPuzzle {
   get npcScore(): number { return [...this.owners.values()].filter(owner=>owner==='npc').length/2; }
   get outcome(): PuzzleOutcome { return this.playerScore===this.npcScore?'draw':this.playerScore>this.npcScore?'win':'lose'; }
   get firstCard(): number | undefined { return this.first; }
+  get hasMismatch(): boolean { return this.shown.length > 0; }
+  hideMismatch(): void { this.shown = []; }
   visible(i:number):boolean { return this.owners.has(i)||this.first===i||this.shown.includes(i); }
   owner(i:number):PuzzleTurn|undefined { return this.owners.get(i); }
   flip(i:number, actor:PuzzleTurn):boolean {

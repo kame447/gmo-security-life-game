@@ -12,8 +12,9 @@ const fixture = (clock=()=>100_000) => {
     expect(phone.launch('store')).toBe(true);
     expect(phone.installApp(id)).toBe(true);
     expect(phone.launch(id)).toBe(true);
+    if(id==='class-puzzle') expect(phone.registerClassPuzzle(a)).toBe(true);
     expect(phone.navigate('preferences')).toBe(true);
-    expect(phone.setAppPassword(id,a)).toBe(true);
+    if(id==='picdays') expect(phone.setAppPassword(id,a)).toBe(true);
   }
   return phone;
 };
@@ -125,6 +126,20 @@ describe('phone authentication integration',()=>{
     const newCode=latestCode(restored);
     now+=EMAIL_CODE_TTL_MS;
     expect(restored.verifyAppLoginCode('class-puzzle',newCode)).toBe('restart');
+    expect(restored.appNeedsLogin('class-puzzle')).toBe(true);
+  });
+  it('preserves remembered Class Puzzle sessions from the previous save format',()=>{
+    const installedApps={v:1,installed:['picdays','class-puzzle'],accounts:{
+      picdays:{token:a,rememberSignIn:true},'class-puzzle':{token:b,rememberSignIn:true}
+    }};
+    const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:{v:1,owned:true,installedApps}});
+    phone.open();phone.launch('class-puzzle');
+    expect(phone.appNeedsLogin('class-puzzle')).toBe(false);
+    expect(phone.installedAppState.accounts?.['class-puzzle']).toEqual({token:b,email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true});
+    expect(phone.appNeedsLogin('picdays')).toBe(true);
+    phone.navigate('preferences');
+    expect(phone.signOutApp('class-puzzle')).toBe(true);
+    const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
     expect(restored.appNeedsLogin('class-puzzle')).toBe(true);
   });
   it('migrates token-only accounts on the first successful email/password login',()=>{

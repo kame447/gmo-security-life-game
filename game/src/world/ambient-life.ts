@@ -1,8 +1,9 @@
 import { TILE } from '../core/coords';
-import { CAR_W, CAR_H } from '../render/car-sprite';
+import { CAR_COLORS, CAR_W, CAR_H } from '../render/car-sprite';
 import type { AreaRuntime, Point } from './runtime';
 import { T } from './tiles';
 import { PedestrianJourneys } from './pedestrian-journeys';
+import { ambientChoice, type AmbientChoice } from './ambient-variation';
 
 // The avenue at the south edge of the residential blocks. The two lanes
 // continue off both map edges, using the existing road bridge at the river.
@@ -16,6 +17,21 @@ const STEPS_PER_SECOND = 60;
 const CAR_SPEED = 66;
 const ACCELERATION = 48;
 const BRAKING = 96;
+const VEHICLE_WAIT_MIN = 2;
+const VEHICLE_WAIT_SPREAD = 6;
+const DOG_TOP_SPEED_MIN = 17;
+const DOG_TOP_SPEED_SPREAD = 5;
+const DOG_OUTING_STOPS = 10;
+const DOG_STOP_WAIT_SPREAD = 4;
+const DOG_TURN_GUARD = 0.45;
+const OFF_MAP_DOG_TILE = -2;
+const CAR_ROUTE = 20;
+const CAR_DELAY = 21;
+const CAR_PALETTE = 22;
+const CAR_BODY = 23;
+const DOG_STOP = 30;
+const DOG_SPEED = 31;
+const DOG_PAUSE = 32;
 
 export const ROAD_SCENE = {
   leftTile: 0,
@@ -33,8 +49,14 @@ export const WALK_ROUTES = [
 ] as const;
 
 export type SignalPhase = 'green' | 'amber' | 'red';
-type Lane = (typeof ROAD_SCENE.lanes)[number];
-type WalkRoute = (typeof WALK_ROUTES)[number];
+type SignalLane = (typeof ROAD_SCENE.lanes)[number];
+type Lane = { direction: 1 | -1; row: number; insetY: number; signal?: SignalLane['signal'] };
+const OTHER_LANES: readonly Lane[] = [
+  { direction: 1, row: 9, insetY: 0 }, { direction: -1, row: 10, insetY: 0 },
+  { direction: 1, row: 76, insetY: 0 }, { direction: -1, row: 78, insetY: 0 },
+];
+type WalkRoute = { sprite: string; row: number; start: number; end: number; stops: readonly number[];
+  speed: number; offset: number; dog: boolean };
 type TileTest = (tile: number) => boolean;
 
 const road = (tile: number) => tile === T.ASPHALT || tile === T.ZEBRA_H || tile === T.BRIDGE;
@@ -91,7 +113,7 @@ export function stopLine(lane: Lane): number {
 
 export const SIGNAL_WIDTH = 17;
 export const SIGNAL_HEIGHT = 25;
-export function signalPosition(lane: Lane): { x: number; y: number; baseY: number } {
+export function signalPosition(lane: SignalLane): { x: number; y: number; baseY: number } {
   const baseY = lane.signal.tileY * TILE + (lane.direction === 1 ? TILE - 3 : 5);
   return { x: lane.signal.tileX * TILE + Math.floor((TILE - SIGNAL_WIDTH) / 2), y: baseY - SIGNAL_HEIGHT, baseY };
 }
@@ -111,19 +133,36 @@ export interface Walker {
   frame: 0 | 1 | 2;
 }
 
-// A circuit of destinations with different travel lengths and dwell times, not a two-point patrol.
-const walkSchedules = new Map(WALK_ROUTES.map(route => {
+function walkSchedule(route: WalkRoute, choose?: AmbientChoice) {
   const legs = route.stops.map((from, i) => {
     const to = route.stops[(i + 1) % route.stops.length];
     const travel = Math.abs(center(to) - center(from)) / route.speed;
-    return { from, to, travel, duration: travel + (i === 0 ? 0.8 : 1.5 + (i % 3) * 1.3) };
+    const wait = choose ? 1.5 + choose(0, i, DOG_PAUSE) * DOG_STOP_WAIT_SPREAD : i === 0 ? 0.8 : 1.5 + (i % 3) * 1.3;
+    return { from, to, travel, duration: travel + wait };
   });
-  return [route, { legs, period: legs.reduce((sum, leg) => sum + leg.duration, 0) }] as const;
-}));
+  return { legs, period: legs.reduce((sum, leg) => sum + leg.duration, 0) };
+}
 
-function walkAt(walker: Walker, seconds: number): void {
+function variedWalkRoute(area: AreaRuntime, route: WalkRoute, choose: AmbientChoice, doorColumns: readonly number[]): WalkRoute {
+  // Enter from the west immediately after loading. Check the whole swept
+  // sidewalk against live layout edits before extending the existing route.
+  const right = Math.floor((center(Math.max(...route.stops)) + DOG_LEAD + 7) / TILE);
+  const hasWestApproach = clearTiles(area, 0, route.row, right, route.row, walkableRouteTile);
+  const stops: number[] = hasWestApproach ? [OFF_MAP_DOG_TILE, OFF_MAP_DOG_TILE] : [route.start];
+  const candidates = Array.from({ length: Math.max(...route.stops) - route.start + 1 }, (_, i) => route.start + i)
+    .filter(x => area.ground[route.row * area.width + x] === T.SIDEWALK &&
+      !doorColumns.some(door => Math.abs(center(door) - center(x)) <= DOG_LEAD + TILE));
+  const stopsToVisit = candidates.length > 1 ? candidates : route.stops;
+  for (let i = 0; i < DOG_OUTING_STOPS; i++) {
+    const options = stopsToVisit.filter(stop => stop !== stops.at(-1));
+    stops.push(options[Math.floor(choose(0, i, DOG_STOP) * options.length)]);
+  }
+  return { ...route, stops, offset: 0, speed: DOG_TOP_SPEED_MIN + choose(0, 0, DOG_SPEED) * DOG_TOP_SPEED_SPREAD };
+}
+
+function walkAt(walker: Walker, seconds: number, schedule: ReturnType<typeof walkSchedule>): void {
   const { route } = walker;
-  const { legs, period } = walkSchedules.get(route)!;
+  const { legs, period } = schedule;
   let elapsed = ((seconds + route.offset) % period + period) % period;
   for (const leg of legs) {
     if (elapsed >= leg.duration) { elapsed -= leg.duration; continue; }
@@ -148,10 +187,25 @@ export function walkerBlocks(walker: Walker, from: Point, to: Point): boolean {
 }
 
 export interface Car {
-  readonly lane: Lane;
+  lane: Lane;
   x: number;
   speed: number;
   braking: boolean;
+  color: number;
+  body: 0 | 1;
+}
+
+type VehiclePlan = { routes: readonly Lane[]; trip: number; departure: number };
+
+function planCar(car: Car, plan: VehiclePlan, tick: number, choose: AmbientChoice): void {
+  const actor = car.lane.direction, trip = plan.trip++;
+  car.lane = plan.routes[trip % plan.routes.length];
+  car.color = Math.floor(choose(actor, trip, CAR_PALETTE) * CAR_COLORS.length);
+  car.body = choose(actor, trip, CAR_BODY) < 0.5 ? 0 : 1;
+  car.x = car.lane.direction === 1 ? -CAR_HALF : (ROAD_SCENE.rightTile + 1) * TILE + CAR_HALF;
+  car.speed = 0;
+  car.braking = false;
+  plan.departure = tick + Math.round((VEHICLE_WAIT_MIN + choose(actor, trip, CAR_DELAY) * VEHICLE_WAIT_SPREAD) * STEPS_PER_SECOND);
 }
 
 function stopCenter(lane: Lane): number {
@@ -169,10 +223,10 @@ export function carBlocks(car: Car, from: Point, to: Point): boolean {
   return next > 1e-8 && next >= carOverlap(car, from) - 1e-8;
 }
 
-function drive(car: Car, player: Point, phase: SignalPhase, pedestrians: readonly Point[]): void {
+function drive(car: Car, player: Point, phase: SignalPhase, pedestrians: readonly Point[]): boolean {
   const { lane } = car;
   const sign = lane.direction;
-  const signalDistance = (stopCenter(lane) - car.x) * sign;
+  const signalDistance = lane.signal ? (stopCenter(lane) - car.x) * sign : -Infinity;
   let distance = phase !== 'green' && signalDistance >= 0 ? signalDistance : Infinity;
   // After yielding near the line, a car may be past its regular stop point
   // while still outside the zebra. Hold there on red until the next green.
@@ -199,9 +253,7 @@ function drive(car: Car, player: Point, phase: SignalPhase, pedestrians: readonl
   if (advance === distance) { car.speed = 0; car.braking = true; }
 
   const right = (ROAD_SCENE.rightTile + 1) * TILE;
-  if (sign === 1 ? car.x - CAR_HALF >= right : car.x + CAR_HALF <= 0) {
-    car.x = sign === 1 ? -CAR_HALF : right + CAR_HALF;
-  }
+  return sign === 1 ? car.x - CAR_HALF >= right : car.x + CAR_HALF <= 0;
 }
 
 /** Fixed-tick, display-only motion. A suspended tab never fast-forwards through a crossing. */
@@ -209,22 +261,54 @@ export class AmbientLife {
   readonly cars: Car[] = [];
   readonly walkers: Walker[] = [];
   readonly journeys: PedestrianJourneys;
+  readonly signalLanes: readonly SignalLane[];
+  readonly trafficLanes: readonly Lane[];
+  private readonly choose?: AmbientChoice;
+  private readonly vehiclePlans = new Map<Car, VehiclePlan>();
+  private readonly dogSchedules = new Map<Walker, ReturnType<typeof walkSchedule>>();
+  private readonly dogTurnTicks = new Map<Walker, number>();
   private lastFrame?: number;
   private tick = Math.round(10 * STEPS_PER_SECOND);
   private remainder = 0;
   private readonly walkClocks = new Map<Walker, number>();
   private readonly walkDirections = new Map<Walker, 1 | -1>();
 
-  constructor(area: AreaRuntime) {
-    this.journeys = new PedestrianJourneys(area);
-    if (area.def.id !== 'town-main' || area.def.kind !== 'outdoor') return;
-    if (validRoadScene(area)) for (const lane of ROAD_SCENE.lanes) {
-      this.cars.push({ lane, x: stopCenter(lane) - lane.direction * 76, speed: CAR_SPEED, braking: false });
+  constructor(area: AreaRuntime, seed?: number) {
+    this.choose = seed === undefined ? undefined : ambientChoice(seed);
+    this.journeys = new PedestrianJourneys(area, this.choose);
+    const mainTown = area.def.id === 'town-main' && area.def.kind === 'outdoor';
+    this.signalLanes = mainTown && validRoadScene(area) ? ROAD_SCENE.lanes : [];
+    this.trafficLanes = this.choose && mainTown
+      ? [...this.signalLanes, ...OTHER_LANES.filter(lane => clearTiles(area, 0, lane.row, area.width - 1, lane.row, road))]
+      : this.signalLanes;
+    for (const direction of [1, -1] as const) {
+      const routes = this.trafficLanes.filter(lane => lane.direction === direction);
+      const lane = routes[0];
+      if (!lane) continue;
+      const car: Car = { lane, x: stopCenter(lane) - direction * 76, speed: CAR_SPEED, braking: false,
+        color: direction === 1 ? 1 : 2, body: 0 };
+      if (this.choose) {
+        // Shuffle once per direction so each usable exit is served before
+        // repeating a road. Waiting times and vehicles still vary per trip.
+        const choose = this.choose;
+        const orderedRoutes = [...routes].sort((a, b) => choose(direction, a.row, CAR_ROUTE) - choose(direction, b.row, CAR_ROUTE));
+        const plan = { routes: orderedRoutes, trip: 0, departure: 0 };
+        planCar(car, plan, this.tick, this.choose);
+        this.vehiclePlans.set(car, plan);
+      }
+      this.cars.push(car);
     }
-    for (const route of WALK_ROUTES) if (validWalkRoute(area, route)) {
+    if (!mainTown) return;
+    for (const base of WALK_ROUTES) if (validWalkRoute(area, base)) {
+      const doorColumns = this.journeys.network.places
+        .filter(place => place.threshold && place.kind !== 'edge' && place.tile.y === base.row)
+        .map(place => place.tile.x);
+      const route = this.choose ? variedWalkRoute(area, base, this.choose, doorColumns) : base;
+      const schedule = walkSchedule(route, this.choose);
       const walker: Walker = { route, y: (route.row + 1) * TILE - 2, x: center(route.start), direction: 1, frame: 0 };
-      walkAt(walker, 0);
+      walkAt(walker, 0, schedule);
       this.walkers.push(walker);
+      this.dogSchedules.set(walker, schedule);
       this.walkClocks.set(walker, 0);
       this.walkDirections.set(walker, 1);
     }
@@ -252,13 +336,20 @@ export class AmbientLife {
       this.tick++;
       const phase = this.phase;
       const people = this.journeys.walkers.filter(w => w.visible);
-      for (const car of this.cars) drive(car, player, phase, people);
+      for (const car of this.cars) {
+        const plan = this.vehiclePlans.get(car);
+        if (plan && this.tick < plan.departure) continue;
+        if (!drive(car, player, phase, people)) continue;
+        if (plan && this.choose) planCar(car, plan, this.tick, this.choose);
+        else car.x = car.lane.direction === 1 ? -CAR_HALF : (ROAD_SCENE.rightTile + 1) * TILE + CAR_HALF;
+      }
       this.journeys.step(player, (p, from) => this.cars.some(car => carBlocks(car, from, p)) ||
         this.walkers.some(w => walkerBlocks(w, from, p)),
         this.walkers.flatMap(w => [w, { x: w.x + DOG_LEAD, y: w.y }]));
       for (const walker of this.walkers) {
         const currentTime = this.walkClocks.get(walker) ?? 0;
         const direction = this.walkDirections.get(walker) ?? 1;
+        const schedule = this.dogSchedules.get(walker)!;
         const homeY = (walker.route.row + 1) * TILE - 2;
         // Two eight-pixel feet hitboxes can pass in a sixteen-pixel sidewalk.
         // Shift within the validated sidewalk instead of entering the road.
@@ -279,25 +370,30 @@ export class AmbientLife {
         const candidate = (sign: 1 | -1) => {
           const time = currentTime + sign / STEPS_PER_SECOND;
           const next = { ...walker };
-          walkAt(next, time);
+          walkAt(next, time, schedule);
           if (sign === -1) next.direction = next.direction === 1 ? -1 : 1;
           const overlap = walkerOverlap(player, next);
           return { time, next, allowed: (overlap <= 1e-8 || overlap < walkerOverlap(player, walker) - 1e-8) &&
             !people.some(p => walkerOverlap(p, next) > 1e-8 && walkerOverlap(p, next) >= walkerOverlap(p, walker) - 1e-8) };
         };
-        let chosen = candidate(direction);
-        let sign = direction;
+        const canTurn = !this.choose || this.tick - (this.dogTurnTicks.get(walker) ?? -Infinity) >= DOG_TURN_GUARD * STEPS_PER_SECOND;
+        // A short backward step is a yield. Resume the outing after the
+        // sidewalk clears, instead of retracing the whole day's route.
+        let sign = this.choose && !near && canTurn ? 1 : direction;
+        let chosen = candidate(sign);
         if (!chosen.allowed) {
           shift(targetY);
-          chosen = candidate(direction);
+          chosen = candidate(sign);
         }
         if (!chosen.allowed) {
           // A blocked NPC must not wait forever for a player who is also blocked.
           // Turn around along the same validated sidewalk; never teleport or overlap.
-          sign = direction === 1 ? -1 : 1;
+          if (!canTurn) { walker.frame = 0; continue; }
+          sign = sign === 1 ? -1 : 1;
           chosen = candidate(sign);
         }
         if (!chosen.allowed) { walker.frame = 0; continue; }
+        if (sign !== direction) this.dogTurnTicks.set(walker, this.tick);
         Object.assign(walker, chosen.next);
         this.walkClocks.set(walker, chosen.time);
         this.walkDirections.set(walker, sign);
