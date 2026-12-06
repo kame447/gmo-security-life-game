@@ -244,7 +244,17 @@ async function play(page, touch, gender) {
     const classRoom = middleSchool ? 'school-classroom-interior' : 'high-school-interior';
     const platform = touch ? 'touch' : 'desktop';
     if (normal.schoolClassList) {
-      await talk(normal.schoolClassList);
+      const entrance = schoolPrefix + '-corridor-1f';
+      const atFront = await page.evaluate(({ outdoor, entrance }) => {
+        const game = window.__slg.game;
+        const door = game.world.areas.get(outdoor).def.portals.find(portal => portal.to.areaId === entrance);
+        return game.warp({ areaId: outdoor, x: door.from.x, y: door.from.y + 1, facing: 'up' });
+      }, { outdoor: middleSchool ? 'town-main' : 'town-neighbor', entrance });
+      assert.ok(atFront, 'Stand outside the school before walking through its door');
+      await walkSchool(page, touch, entrance);
+      await walkSchool(page, touch, { x: 12, y: 5 }, 'up');
+      assert.equal(await page.evaluate(() => window.__slg.game.facingInteraction()?.eventKey), normal.schoolClassList);
+      await action();
       await page.locator('#dialog').filter({ hasText: 'クラス案内に自分の名前' }).waitFor();
       if (shots) await page.screenshot({ path: join(shots, `${platform}-${schoolPrefix}-class-list.png`) });
       await read();

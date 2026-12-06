@@ -98,6 +98,13 @@ async function visit({ highSchool, touch = false }) {
       await enter(page, input, corridor(1));
     }
     await shot(page, label + '-1f');
+    if (!highSchool) {
+      for (const facility of ['staff-room', 'toilets', 'gym']) {
+        await enter(page, input, `school-${facility}-interior`);
+        await shot(page, label + '-' + facility);
+        await enter(page, input, corridor(1));
+      }
+    }
 
     for (const grade of touch ? [1, 2] : grades) {
       if (grade > 1) await enter(page, input, corridor(grade));
@@ -105,7 +112,8 @@ async function visit({ highSchool, touch = false }) {
       for (const section of touch ? [1] : grades) {
         await enter(page, input, room(grade, section));
         assert.match(await page.locator('#hud').innerText(), new RegExp(`${grade}年${section}組`));
-        if ((grade === 1 && section === 1) || (grade === 3 && section === 3)) await shot(page, label + `-class-${grade}-${section}`);
+        if ((grade === 1 && section === 1) || (touch && grade === 2 && section === 1) ||
+            (grade === 3 && section === 3)) await shot(page, label + `-class-${grade}-${section}`);
         await enter(page, input, corridor(grade));
       }
     }
