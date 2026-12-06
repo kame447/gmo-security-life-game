@@ -2,7 +2,6 @@ import { DEFAULT_APPEARANCE } from '../core/appearance';
 import type { SpawnPoint } from '../core/types';
 import { canStand, positionAt } from '../map/explorer';
 import { createSave, type SaveData } from '../state/save';
-import { STATION_FLOW_LAYOUT, NEIGHBOR_FLOW_LAYOUT } from '../world/station-flow';
 import { STORY_ERRANDS, STORY_STAGES } from '../story/config';
 import { STORY_EVENTS } from '../story/events';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../story/state';
@@ -19,14 +18,6 @@ export const REVIEW_SCENES = {
   office: { title: '会社の休憩時間', areaId: 'office-interior', x: 10, y: 12, stageIndex: 3 },
   cafe: { title: '喫茶店で昔の友達と', areaId: 'shop-cafe-interior', x: 8, y: 12, stageIndex: 4 },
   ending: { title: '人生の振り返り', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 4 },
-  // 年代別の服装・家族の見た目の確認用（試作）。自宅1階でおかあさんの近くから始まる。
-  'age-junior-high': { title: '中学生の服装（自宅）', areaId: 'home-family-interior', x: 12, y: 4, stageIndex: 0 },
-  'age-high-school': { title: '高校生の服装（自宅）', areaId: 'home-family-interior', x: 12, y: 4, stageIndex: 1 },
-  'age-university': { title: '大学生の服装（自宅）', areaId: 'home-family-interior', x: 12, y: 4, stageIndex: 2 },
-  'age-work': { title: '社会人の服装（自宅）', areaId: 'home-family-interior', x: 12, y: 4, stageIndex: 3 },
-  'age-later': { title: '中年・老後の服装（自宅）', areaId: 'home-family-interior', x: 12, y: 4, stageIndex: 4 },
-  'station-sign-main': { title: '本町の駅・のりばとおりば', areaId: STATION_FLOW_LAYOUT.areaId, x: STATION_FLOW_LAYOUT.doorX, y: STATION_FLOW_LAYOUT.platformTop + 2, stageIndex: 0 },
-  'station-sign-neighbor': { title: '隣町の駅・のりばとおりば', areaId: NEIGHBOR_FLOW_LAYOUT.areaId, x: NEIGHBOR_FLOW_LAYOUT.doorX, y: NEIGHBOR_FLOW_LAYOUT.platformTop + 2, stageIndex: 0 },
   mail: { title: 'メールとWebの往復', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
   save: { title: '保存と復元', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
 } as const;

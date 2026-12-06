@@ -39,6 +39,3 @@
   .choice-touch-help { display: inline; }
   .life-choice-option { min-height: 44px; border-color: rgba(255,255,255,.25); }
 }
-
-.life-choice-wallet { font-size: 14px; color: #ffe08a; padding: 0 4px 2px; text-align: right; }
-.life-choice-wallet[hidden] { display: none; }

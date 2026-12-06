@@ -21,7 +21,6 @@ export { parsePhoneSave } from './save';
 export type { PhoneSave } from './save';
 
 type PhoneEnvironment = Omit<PhoneUsageContext, 'owned' | 'open'>;
-type WebReturn = { appId: 'mail' | 'messages'; id: string };
 export type PhoneChatResult = ChatResult | { ok: false; reason: 'network-unavailable' | 'not-open' };
 export class PhoneModel {
   private owned: boolean;
@@ -244,13 +243,6 @@ export class PhoneModel {
   replenishData(amountMb?: number): void {
     this.usage.replenish(this.clock(), { ...this.environment, owned: this.owned, open: this.opened }, amountMb);
     this.changed();
-  }
-
-  private clearAppView(): void {
-    this.chatThread = null;
-    this.mailOpen = null;
-    this.webModel.reset();
-    this.webReturn = null;
   }
 
   /** Future events can replace local display data without changing navigation or ownership. */

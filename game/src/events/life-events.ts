@@ -56,8 +56,6 @@ export interface LifeEventDef {
   showWallet?: boolean;
   /** 省略または空なら、導入だけで終わる会話イベント（経験と影響は記録する）。 */
   choices?: LifeChoiceDef[];
-  /** Show the current wallet only when money is part of the decision. */
-  showWallet?: boolean;
   /** 選択肢がないイベントの影響。 */
   effects?: LifeEffect[];
 }

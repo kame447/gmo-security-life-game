@@ -299,10 +299,6 @@ export class Smartphone {
       time: this.chatTime(message.atMs), outgoing: message.from === CHAT_SELF, links: chatWebLinks(message) }));
   }
 
-  private readonly openChatLink = (id: string, href: string): void => {
-    if (!this.model.openChatLink(id, href)) this.showNetworkError(this.body);
-  };
-
   private renderChat(): void {
     const threads: ChatThreadView[] = this.model.chatThreads.map(thread => ({ id: thread.id, name: thread.contact.name,
       preview: thread.lastMessage?.text ?? '', time: thread.lastMessage ? this.chatTime(thread.lastMessage.atMs) : '',

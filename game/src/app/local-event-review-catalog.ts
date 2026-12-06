@@ -7,7 +7,7 @@ export interface LocalEventReviewScene {
   id: LocalEventReviewId;
   eventId: string;
   title: string;
-  group: 'optional' | 'security' | 'daily';
+  group: 'optional' | 'security';
   stageIndex: number;
   areaId: string;
   eventKey?: string;
@@ -34,9 +34,9 @@ export const LOCAL_EVENT_REVIEW_SCENES: readonly LocalEventReviewScene[] = [
   })),
   ...STORY_STAGES.flatMap((stage, stageIndex) => stage.steps.flatMap(step => {
     const event = STORY_EVENTS.find(item => item.id === step.eventId);
-    if (!event?.choices?.length || (event.category !== 'security' && !event.showWallet)) return [];
+    if (event?.category !== 'security' || !event.choices?.length) return [];
     return [{
-      id: sceneId(event.id), eventId: event.id, title: event.title, group: event.category === 'security' ? 'security' as const : 'daily' as const, stageIndex,
+      id: sceneId(event.id), eventId: event.id, title: event.title, group: 'security' as const, stageIndex,
       areaId: step.trigger.kind === 'place' ? step.trigger.place.areaIds[0]
         : event.id === 'story.univ.free-wifi' ? 'shop-cafe-interior' : STAGE_AREAS[stageIndex],
       afterSeconds: step.trigger.kind === 'anywhere' ? step.trigger.afterSeconds : 0,

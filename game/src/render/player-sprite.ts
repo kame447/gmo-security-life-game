@@ -275,13 +275,6 @@ export const BODIES: Record<View, Record<string, Grid>> = {
   },
 };
 
-/** 段階の服（制服・スーツ）。正面だけ専用、背面・横向きは既存の上着・シャツを使う（appearance/outfits.ts）。 */
-for (const [id, front] of Object.entries(STAGE_OUTFIT_FRONT)) {
-  BODIES.front[id] = front;
-  BODIES.back[id] = BODIES.back.jacket;
-  BODIES.side[id] = BODIES.side.shirt;
-}
-
 export interface Palette { [token: string]: string }
 
 const HAIR: Record<string, string> = {
@@ -300,9 +293,8 @@ function shade(hex: string, factor: number): string {
 
 export function palette(a: PlayerAppearance): Palette {
   const hair = HAIR[a.hairColor] ?? HAIR.brown;
-  const stage = STAGE_COLORS[a.outfitColor];
-  const coat = stage?.coat ?? OUTFIT[a.outfitColor] ?? OUTFIT.blue;
-  const pants = stage?.pants ?? (a.outfit === 'overalls' ? coat : '#c9a062');
+  const coat = OUTFIT[a.outfitColor] ?? OUTFIT.blue;
+  const pants = a.outfit === 'overalls' ? coat : '#c9a062';
   return {
     o: '#3b2318',
     h: hair, H: shade(hair, 0.28), d: shade(hair, -0.3),
@@ -315,7 +307,6 @@ export function palette(a: PlayerAppearance): Palette {
     p: pants, P: shade(pants, -0.22),
     r: '#e2566a', R: '#b33a4c',
     x: '#f6f4ee', k: shade(coat, -0.1), K: '#f2f2ee',
-    j: stage?.tie ?? '#2c3f6e',
   };
 }
 

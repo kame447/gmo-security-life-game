@@ -18,6 +18,13 @@ export interface WebHandlers {
 /** In-game search engine name, a nod to "ググる". */
 export const SEARCH_ENGINE_NAME = 'Guguru';
 
+const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] => {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
 const SVG = 'http://www.w3.org/2000/svg';
 function icon(className: string, path: string): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
@@ -200,7 +207,11 @@ export function renderWeb(view: WebView, handlers: WebHandlers,
   } else {
     article.append(make('h1', 'phone-web-title', view.page.title));
     for (const text of view.page.paragraphs) article.append(make('p', '', text));
-    for (const link of view.page.links) article.append(webLink(link.label, link.href, handlers.open));
+    for (const link of view.page.links) {
+      const button = make('button', 'phone-web-link', link.label); button.type = 'button'; button.dataset.webLink = link.href;
+      button.addEventListener('click', () => handlers.open(link.href));
+      article.append(button);
+    }
     article.querySelector('.phone-web-link')?.setAttribute('data-focus-first', '');
     if (commerce?.quote) article.append(renderWebOrder(commerce.quote, () => commerce.purchase(view.address)));
   }
