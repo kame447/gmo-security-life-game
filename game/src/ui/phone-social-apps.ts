@@ -1,5 +1,6 @@
 import type { PhoneModel } from '../phone/model';
 import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, type Audience, type StoreAppId, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
+import { renderAppPassword } from './phone-settings';
 import './phone-social-apps.css';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => {
@@ -90,6 +91,10 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
   let selectedFriend:FriendAccount|undefined;
   let tab:'feed'|'mine'|'following'|'friends'='feed', composer:'post'|'story'|null=null, limit=12;
   let storyIndex=-1, ownStory=false, signup=false;
+  const openRegistration=()=>{
+    signup=false;
+    root.replaceChildren(renderAppPassword(model,'picdays','create',()=>{selectedFriend=undefined;tab='feed';render();},render));
+  };
   // アカウントがないうちは見るだけ。いいね・フォロー・投稿を押したらアカウント作成を案内する。
   const member=(run:()=>void)=>()=>{if(model.appHasAccount('picdays'))run();else{signup=true;render();}};
   const storyRows=()=>ownStory?model.socialStories.map(story=>({author:'自分',topic:story.topic,seed:story.id,caption:topic(story.topic).caption,time:'あなたのストーリー',audience:model.socialAudience(story.audience)})):
@@ -115,7 +120,7 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
     top.append(el('h1','picdays-logo','PicDays'),post,settings);root.append(top);
     if(signup){
       const card=el('section','social-compose sns-signup');card.dataset.socialSignup='';
-      const create=action('アカウントを作成',()=>{signup=false;model.navigate('preferences');},'social-primary');create.dataset.socialSignupCreate='';
+      const create=action('アカウントを作成',openRegistration,'social-primary');create.dataset.socialSignupCreate='';
       card.append(el('h2','','アカウントを作成しよう'),el('p','','いいね・フォロー・投稿は、自分のアカウントを作ってからできるよ。'),create,action('あとで',()=>{signup=false;render();}));
       root.append(card);return;
     }
@@ -150,7 +155,7 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
     }
     if(tab==='feed'&&!model.appHasAccount('picdays')){
       const guest=el('section','sns-guest');guest.dataset.socialGuest='';
-      const create=action('アカウントを作成',()=>model.navigate('preferences'),'social-primary');create.dataset.socialGuestCreate='';
+      const create=action('アカウントを作成',openRegistration,'social-primary');create.dataset.socialGuestCreate='';
       guest.append(el('p','','今は見るだけ。アカウントを作ると、いいね・フォロー・投稿ができるよ。'),create);root.append(guest);
     }
     if(tab==='feed'){
@@ -179,8 +184,11 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       }
       root.append(friends);
     }else if(tab==='mine'){
-      const profile=el('section','sns-profile');profile.append(el('div','profile-avatar','自'),el('h2','','自分'),el('p','',state.posts.length+' 投稿　'+state.following.length+' フォロー中'),el('p','social-muted',model.socialPrivacy.privateAccount?'非公開アカウント':'公開アカウント'));
-      if(!model.appHasAccount('picdays'))profile.append(action('アカウントを作成',()=>model.navigate('preferences')));
+      const profile=el('section','sns-profile');profile.append(el('div','profile-avatar','自'),el('h2','','自分'),el('p','',state.posts.length+' 投稿　'+state.following.length+' フォロー中'));
+      if(!model.appHasAccount('picdays')){
+        const create=action('アカウントを作成',openRegistration,'social-primary');
+        create.dataset.socialRegister='';profile.append(create);
+      }
       root.append(profile);
       if(!state.posts.length)root.append(el('p','social-empty','まだ投稿がありません。'));
       for(const post of state.posts){

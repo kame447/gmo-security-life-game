@@ -36,6 +36,11 @@ export interface ChatThreadContent {
   initialMessages: ChatMessage[];
   /** Ordered fixed replies, one consumed per send. No text generation or matching. */
   replies: ChatReply[];
+  /**
+   * Used in turn after the fixed replies run out, so a friend never goes silent.
+   * Entries with stages are only used while the story is in one of those stages.
+   */
+  fallbackReplies?: (ChatReply & { stages?: readonly string[] })[];
 }
 export interface ChatContent { contacts: Contact[]; threads: ChatThreadContent[] }
 export interface ChatThreadSummary {

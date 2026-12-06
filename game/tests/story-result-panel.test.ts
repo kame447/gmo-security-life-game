@@ -6,7 +6,7 @@ import { shopDom } from './fixtures/shop-review-dom';
 const evaluation = (): LifeEvaluation => ({
   moneyYen: 42000, ties: 9, growth: 13,
   daily: { total: 44, money: 24, ties: 45, growth: 65 },
-  judgments: { safe: 3, normal: 2, risky: 1 }, damages: 2, responses: 1,
+  judgments: { safe: 3, normal: 2, risky: 1 }, damages: 2, responses: 1, severeRisks: 1,
   security: { total: 61, judgment: 67, damage: 67, response: 50 },
   dailyMemories: ['友達と準備して、文化祭を楽しんだ。'],
   securityMemories: ['<img src=x onerror="alert(1)">というメールを確認した。'],

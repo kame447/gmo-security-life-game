@@ -7,6 +7,7 @@ import { BICYCLE_SEARCH_QUERIES, BICYCLE_WEB_OFFERS } from '../data/bicycle-web'
 import { BICYCLE_COMPARISON_QUERY } from '../data/bicycle-reputation';
 import { renderBicycleReputation } from './phone-web-reputation';
 import { renderTownWebsite } from './phone-web-town';
+import { renderSchoolWebsite } from './phone-web-school';
 
 export interface WebHandlers {
   search: (query: string) => void;
@@ -198,7 +199,8 @@ export function renderWeb(view: WebView, handlers: WebHandlers,
   }
   root.append(addressBar(view.address));
   if (view.page) {
-    const site = renderBicycleStorefront(view.page, handlers.open, commerce) ?? renderBicycleReputation(view.page, handlers.open) ?? renderTownWebsite(view.page, handlers.open);
+    const site = renderSchoolWebsite(view.page, handlers.open) ?? renderBicycleStorefront(view.page, handlers.open, commerce)
+      ?? renderBicycleReputation(view.page, handlers.open) ?? renderTownWebsite(view.page, handlers.open);
     if (site) { root.classList.add('phone-web-designed-page'); root.append(site); return root; }
   }
   const article = make('article', 'phone-web-page');
