@@ -13,6 +13,9 @@ import { parseStorySave, type StorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
 
 const world = buildWorld();
+const noticeReviews: Record<string, { subject: string; body: string }> = {
+  'event-jh-os-update': { subject: 'ソフトウェアアップデートのお知らせ', body: '「設定」から「ソフトウェアアップデート」' },
+};
 function setup(id: typeof LOCAL_EVENT_REVIEW_SCENES[number]['id'], savedState?: StorySave) {
   const saved = createReviewSave(world, id);
   if (savedState) saved.story = savedState;
@@ -23,7 +26,8 @@ function setup(id: typeof LOCAL_EVENT_REVIEW_SCENES[number]['id'], savedState?: 
     say: (speaker, lines) => game.say(speaker, lines), warp: spawn => game.warp(spawn),
     areaId: () => game.player.areaId, setPhoneOwned: owned => game.phone.setOwned(owned),
     changeMoney: amount => game.assets.changeMoney(amount).ok, addItem: () => true,
-    money: () => game.assets.moneyYen, itemCount: () => 0, notice: () => {}, deliverMail: () => {},
+    money: () => game.assets.moneyYen, itemCount: () => 0, notice: () => {},
+    deliverMail: (id, mail) => { game.phone.deliverMail({ ...mail, links: undefined, id, atMs: 1_000 }); },
   });
   return { game, life, story };
 }
@@ -40,7 +44,8 @@ describe('direct review of one event', () => {
     expect(localEventReviewScene('event-unknown')).toBeUndefined();
   });
 
-  it.each(LOCAL_EVENT_REVIEW_SCENES)('starts $title at its introduction and records the ordinary choice without walking or waiting', scene => {
+  it.each(LOCAL_EVENT_REVIEW_SCENES.filter(scene => !Object.hasOwn(noticeReviews, scene.id)))(
+    'starts $title at its introduction and records the ordinary choice without walking or waiting', scene => {
     const { game, life, story } = setup(scene.id);
     const position = { ...game.player }, elapsed = story.save().stepElapsed;
     expect(game.player.areaId).toBe(scene.areaId);
@@ -56,6 +61,23 @@ describe('direct review of one event', () => {
     const resumed = setup(scene.id, story.save());
     expect(beginLocalEventReview(resumed.game, resumed.story, scene)).toBe(false);
     expect(resumed.life.pending).toBeNull();
+  });
+
+  it('only skips the choice for the explicitly supported notice reviews', () => {
+    expect(LOCAL_EVENT_REVIEW_SCENES.filter(scene => scene.noticeOnly).map(scene => scene.id).sort())
+      .toEqual(Object.keys(noticeReviews).sort());
+    for (const [id, expected] of Object.entries(noticeReviews)) {
+      const scene = localEventReviewScene(id)!;
+      const { game, life, story } = setup(scene.id);
+      expect(beginLocalEventReview(game, story, scene)).toBe(true);
+      expect(life.pending).toBeNull();
+      expect(game.dialog).toBeNull();
+      expect(story.choices[scene.eventId]).toBeUndefined();
+      const notice = game.phone.mails.find(mail => mail.id === `story.${scene.eventId}`);
+      expect(notice).toMatchObject({ subject: expected.subject, read: false });
+      expect(notice?.body).toContain(expected.body);
+      expect(beginLocalEventReview(game, story, scene)).toBe(false);
+    }
   });
 
   it('can replay a different choice from a new review fixture while preserving the first scene data', () => {
