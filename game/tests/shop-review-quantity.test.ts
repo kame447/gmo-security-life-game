@@ -6,6 +6,7 @@ import { PlayerAssets } from '../src/state/assets';
 function setup(moneyYen = 5000) {
   const assets = new PlayerAssets({ moneyYen, items: [] });
   const flow = ClerkFlow.openShop(SHOP_CATALOGS[0], { speaker: '店員', lines: ['こんにちは。'] }, assets);
+  flow.selectOffer(0);
   return { assets, flow };
 }
 describe('quantity for the next purchase', () => {

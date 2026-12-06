@@ -43,6 +43,12 @@ import { finishWorkUsbHandoff, workUsbHeld, WORK_FIRST_DAY_ID, WORK_USB_ID } fro
 import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-partner';
 import { LATER_REFUND_CALL_ID } from './experience/later-refund-call';
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
+import { SOFTWARE_UPDATE_EVENT_ID, type SoftwareUpdateSave } from '../phone/software-update';
+import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED, PUZZLE_PERMISSIONS_EVENT_ID,
+  type PuzzlePermissionChoice } from '../phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID } from '../data/picdays-recovery';
+import { PICDAYS_ACTIVITY_ACTIONS, PICDAYS_ACTIVITY_FLAGS, type PicDaysActivityAction } from '../data/picdays-shared-pc';
+import { UNIV_SECURITY } from './experience/univ-security';
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId } from './experience/school-entrance';
 import type { StoryCutsceneId } from '../scenes/library';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
@@ -64,6 +70,7 @@ export interface StoryHost {
   /** Current player feet, for arrival-based objectives (never changes the position). */
   playerPosition?(): { areaId: string; x: number; y: number };
   setPhoneOwned(owned: boolean): void;
+  softwareUpdate?(): SoftwareUpdateSave | undefined;
   /** True only on a new, successful in-person exchange. */
   exchangeFriendContact?(id: 'haru' | 'aoi'): boolean;
   changeMoney(deltaYen: number): boolean;
@@ -114,6 +121,7 @@ const DAY_CARDS: Readonly<Record<string, {
 };
 
 const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', '（階段は部屋の右上。）'];
+const INCIDENT_NOTICES = new Set<string>([CONTACT_SPAM_EVENT_ID, PICDAYS_RECOVERY_EVENT_ID, UNIV_SECURITY.sharedPcAftermath]);
 
 export class StoryDirector implements MapEventSink {
   private state: StorySave;
@@ -196,7 +204,6 @@ export class StoryDirector implements MapEventSink {
       { id: 'guide', label: 'スマホWeb：コース比較', done: life.flag(JH_GUIDE_READ_FLAG) },
       { id: 'teacher', label: '教卓：学力・創造力', done: life.experienced('story.jh.admissions.ask-teacher') },
       { id: 'classmate', label: '教室のアオイ：学力・会話', done: life.experienced('story.jh.admissions.study-together') },
-      { id: 'mother', label: '自宅の母：生活力・会話', done: life.experienced('story.jh.admissions.ask-mother') },
       { id: 'friend', label: '公園のハル：体力・会話', done: life.experienced('story.jh.admissions.ask-friend') },
     ];
   }
@@ -270,6 +277,13 @@ export class StoryDirector implements MapEventSink {
   }
 
   private applies(step: StoryStep): boolean {
+    if (INCIDENT_NOTICES.has(step.eventId) &&
+        (this.state.choices[step.eventId] || this.lifeEvents.state.experienced(step.eventId))) return false;
+    if (step.eventId === 'story.hs.phone-hijack') {
+      const status = this.host?.softwareUpdate?.()?.status;
+      if (status === 'installed') return false;
+      if (status && this.state.choices[PUZZLE_PERMISSIONS_EVENT_ID] === 'allow') return true;
+    }
     return (!step.when || meetsCondition(step.when, this.state.choices)) && (!this.experiences ||
       experienceStepApplies(step.eventId, this.state, this.lifeEvents.state, id => this.lifeEvents.meetsConditions(id),
         step.eventId === 'story.hs.entrance' && this.hasHighSchoolCeremony()));
@@ -359,6 +373,47 @@ export class StoryDirector implements MapEventSink {
   }
 
   save(): StorySave { return structuredClone(this.state); }
+
+  recordPuzzlePermissions(choice: PuzzlePermissionChoice): void {
+    const choices = this.state.choices;
+    if (choice === 'deny' && choices[PUZZLE_PERMISSIONS_EVENT_ID] === 'allow' &&
+        !choices[CONTACT_SPAM_EVENT_ID] && this.lifeEvents.state.experienced(CONTACT_SPAM_EVENT_ID)) {
+      choices[CONTACT_SPAM_EVENT_ID] = CONTACT_SPAM_REVOKED;
+    }
+    choices[PUZZLE_PERMISSIONS_EVENT_ID] = choice;
+  }
+
+  get picDaysRecoveryStatus(): 'available' | 'submitted' | undefined {
+    const choice = this.state.choices[PICDAYS_RECOVERY_EVENT_ID];
+    if (choice === 'recover') return 'submitted';
+    if (!choice && this.lifeEvents.state.experienced(PICDAYS_RECOVERY_EVENT_ID)) return 'available';
+    return undefined;
+  }
+
+  requestPicDaysRecovery(): boolean {
+    if (this.picDaysRecoveryStatus !== 'available') return false;
+    this.state.choices[PICDAYS_RECOVERY_EVENT_ID] = 'recover';
+    return true;
+  }
+
+  get picDaysActivityStatus(): Readonly<Record<PicDaysActivityAction, boolean>> | undefined {
+    const choice = this.state.choices[UNIV_SECURITY.sharedPcAftermath];
+    const life = this.lifeEvents.state;
+    if (choice === 'fix') return { 'remove-post': true, 'sign-out': true };
+    if (choice || !life.experienced(UNIV_SECURITY.sharedPcAftermath)) return undefined;
+    return { 'remove-post': life.flag(PICDAYS_ACTIVITY_FLAGS['remove-post']), 'sign-out': life.flag(PICDAYS_ACTIVITY_FLAGS['sign-out']) };
+  }
+
+  resolvePicDaysActivity(action: PicDaysActivityAction): boolean {
+    const status = this.picDaysActivityStatus;
+    if (!status || status[action]) return false;
+    const life = this.lifeEvents.state;
+    life.apply([{ kind: 'flag', flag: PICDAYS_ACTIVITY_FLAGS[action] }]);
+    if (PICDAYS_ACTIVITY_ACTIONS.every(action => life.flag(PICDAYS_ACTIVITY_FLAGS[action]))) {
+      this.state.choices[UNIV_SECURITY.sharedPcAftermath] = 'fix';
+    }
+    return true;
+  }
 
   /** 見た目に使う段階。中年・老後でも定年の出来事までは働いているので、杖をつかずスーツのまま。 */
   get lookStageId(): string {
@@ -699,7 +754,18 @@ export class StoryDirector implements MapEventSink {
 
   /** 人生の評価（Issue #62）。保存せず、選択の履歴と所持金から都度計算する。 */
   evaluate(): LifeEvaluation {
-    return evaluateLife(this.state.choices, this.host?.money() ?? 0,
+    const choices = { ...this.state.choices };
+    if (this.lifeEvents.state.experienced(CONTACT_SPAM_EVENT_ID)) choices[CONTACT_SPAM_EVENT_ID] ??= CONTACT_SPAM_UNANSWERED;
+    if (this.lifeEvents.state.experienced(PICDAYS_RECOVERY_EVENT_ID)) choices[PICDAYS_RECOVERY_EVENT_ID] ??= 'abandon';
+    if (this.lifeEvents.state.experienced(UNIV_SECURITY.sharedPcAftermath)) choices[UNIV_SECURITY.sharedPcAftermath] ??= 'leave';
+    // Revocation counts as a response; the permission that led to the incident was still granted.
+    if (choices[CONTACT_SPAM_EVENT_ID] === CONTACT_SPAM_REVOKED) choices[PUZZLE_PERMISSIONS_EVENT_ID] = 'allow';
+    const status = this.host?.softwareUpdate?.()?.status;
+    if (!choices[SOFTWARE_UPDATE_EVENT_ID]) {
+      if (status === 'installed') choices[SOFTWARE_UPDATE_EVENT_ID] = 'settings-updated';
+      if (status === 'deferred') choices[SOFTWARE_UPDATE_EVENT_ID] = 'settings-deferred';
+    }
+    return evaluateLife(choices, this.host?.money() ?? 0,
       this.experiences ? STORY_EXPERIENCE_EVALUATION : STORY_EVALUATION_EVENTS);
   }
 
@@ -784,6 +850,12 @@ export class StoryDirector implements MapEventSink {
     if (!s.stepsDone.includes(eventId)) s.stepsDone.push(eventId);
     s.stepElapsed = 0;
     if (this.inProgress === eventId) this.inProgress = null;
+  }
+
+  private stepReady(step: StoryStep, dt: number): boolean {
+    if (step.trigger.kind === 'place') return step.trigger.place.areaIds.includes(this.host!.areaId());
+    if (Number.isFinite(dt) && dt > 0) this.state.stepElapsed += dt;
+    return this.state.stepElapsed >= step.trigger.afterSeconds;
   }
 
   private presentEventCutscene(eventId: string): void {
@@ -938,16 +1010,16 @@ export class StoryDirector implements MapEventSink {
     }
     // The first school day ends only when the player returns home and rests.
     if (s.schoolOnboarding && step.eventId === 'story.jh.club') return;
+    if (step.noticeOnly) {
+      if (!this.stepReady(step, dt)) return;
+      if (INCIDENT_NOTICES.has(step.eventId)) this.lifeEvents.state.record(step.eventId, null);
+      this.finishStep(step.eventId);
+    }
     if (step.notice && !this.delivered.has(step.eventId)) {
       this.delivered.add(step.eventId);
       host.deliverMail(`story.${step.eventId}`, step.notice);
     }
-    if (step.trigger.kind === 'place') {
-      if (step.trigger.place.areaIds.includes(host.areaId())) this.beginStep(step);
-      return;
-    }
-    if (Number.isFinite(dt) && dt > 0) s.stepElapsed += dt;
-    if (s.stepElapsed >= step.trigger.afterSeconds) this.beginStep(step);
+    if (!step.noticeOnly && this.stepReady(step, dt)) this.beginStep(step);
   }
 }
 
@@ -955,7 +1027,7 @@ export class StoryDirector implements MapEventSink {
 function anywhereDetail(step: StoryStep, elapsed: number): string {
   if (step.trigger.kind !== 'anywhere') return '';
   const left = Math.ceil(Math.max(0, step.trigger.afterSeconds - elapsed));
-  const what = step.notice ? '受信トレイにメールが届いた。読んで待とう' : 'スマホに連絡が来そう';
+  const what = step.notice && !step.noticeOnly ? '受信トレイにメールが届いた。読んで待とう' : 'スマホに連絡が来そう';
   return left > 0 ? `次の出来事：${what}（あと${left}秒・歩いている間に進む）` : `次の出来事：${what}`;
 }
 
@@ -965,7 +1037,7 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.first-account') return 'スマホのトークでハルからの誘いを確認しよう。';
   if (id === 'story.jh.admissions.application') return '中学校の担任と進路相談。学校Webで比較し、教卓の対策プリントなどで準備できる。';
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
-  if (id === 'story.jh.admissions.reception') return '隣町高校の教室で受付の先生に受験票を見せよう。';
+  if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';
   if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '高校の教室の後ろ、左から2列目の空席のマークを調べよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
