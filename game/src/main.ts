@@ -58,6 +58,8 @@ import { renderParkChoiceContent } from './story/experience/jh-park-controls';
 import { renderAccountChoiceContent } from './story/experience/jh-account-controls';
 import { deliverJuniorHighAccountInvite } from './story/experience/jh-account';
 import { renderClubChoiceContent } from './story/experience/jh-club-controls';
+import { CutscenePanel } from './scenes/cutscene';
+import { storyCutscene } from './scenes/library';
 import { recordUnivWebVisit } from './story/experience/univ-registration';
 import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
@@ -66,6 +68,7 @@ import { LATER_REUNION } from './story/experience/later-reunion';
 import { HS_AOI_CONTACT, HS_TRIP_CONTACT } from './data/hs-phone';
 import { parseStorySave } from './story/state';
 import { buildWorld } from './world';
+import { setChatReplyStage } from './phone/chat/model';
 
 const review = bagReviewOptions(window.location.search);
 const params = new URLSearchParams(window.location.search);
@@ -94,7 +97,7 @@ let giftBookQuantity = () => 0;
 const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
   ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
-  : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true) : undefined;
+  : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true, character?.name) : undefined;
 const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
   storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
@@ -230,9 +233,15 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose) || renderAccountChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
+}, () => {
+  // 人生を終えたあと、保存してからタイトル画面（オープニング）を開き直す。
+  save();
+  const url = new URL(location.href);
+  for (const key of ['skipOpening', 'story']) url.searchParams.delete(key);
+  location.assign(url.href);
 }) : undefined;
 if (storyResult && story) {
   ui.registerPanel({ id: 'result', panel: storyResult, open: () => storyResult.open(story.evaluate(), lifeState.changeHistory()),
@@ -240,12 +249,16 @@ if (storyResult && story) {
 }
 const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
 ui.registerPanel({ id: 'story-guide', panel: guide, open: () => guide.open({ kind: 'guide' }), shortcut: 'KeyF', allowDuringDialog: true });
+const cutscene = new CutscenePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
+ui.registerPanel({ id: 'story-cutscene', panel: cutscene, allowDuringDialog: true });
 const helpButton = document.createElement('button');
 helpButton.type = 'button'; helpButton.className = 'panel story-guide-help'; helpButton.textContent = '操作方法'; helpButton.setAttribute('aria-label', '操作方法をもう一度見る');
 helpButton.addEventListener('click', () => ui.openPanel('story-guide'));
 $<HTMLElement>('#stage').append(helpButton);
 story?.attach({
-  present: presentation => ui.openPanel('story-guide', () => guide.open(presentation)),
+  present: presentation => presentation.kind === 'cutscene'
+    ? ui.openPanel('story-cutscene', () => cutscene.open(presentation.scene, storyCutscene(presentation.scene, game.appearance, story.stage.id)))
+    : ui.openPanel('story-guide', () => guide.open(presentation)),
   experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
   say: (speaker, lines) => game.say(speaker, lines),
@@ -305,7 +318,9 @@ if (storyResult) {
   $<HTMLElement>('#story-hud').append(storyResult.button);
   storyResult.button.addEventListener('click', () => { ui.openPanel('result'); });
 }
-ui.bind({ onReset: () => { game.reset(); save(); } });
+// 「じたくへ」：ストーリー中は今の住まい（一人暮らしなら隣町のアパート）へ戻る。
+// reset で会話・選択を閉じてから、必要なら今の住まいへ移す。
+ui.bind({ onReset: () => { game.reset(); if (story) game.warp(story.homePoint); save(); } });
 window.addEventListener('keydown', event => bag.handleHudKey(event, ui.mode === 'explore'));
 exposeDebug(game, renderer, frames);
 // Verification hook for scripts/e2e-story.mjs (read-only use; does not change the game).
@@ -351,7 +366,8 @@ const loop = startLoop({
   },
   draw: now => {
     const seconds = now / 1000;
-    renderer.lifeStage = story?.stage.id;
+    renderer.lifeStage = story?.lookStageId;
+    setChatReplyStage(story?.stage.id);
     renderer.draw(game, seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
   },

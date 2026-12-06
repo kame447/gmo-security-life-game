@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 
+// Match the browser's test timetable (see lib/gameplay-url.mjs) in the Node-side schedule checks.
+process.env.SLG_TRAIN_INTERVAL ||= '30';
 export const base = new URL(process.env.SLG_URL || 'http://127.0.0.1:5288');
 export const revision = 'near-rail-guard-manual-egress-2026-11-15';
 assert.ok(['http:', 'https:'].includes(base.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'Use a local preview');

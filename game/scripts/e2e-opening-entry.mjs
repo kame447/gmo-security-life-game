@@ -35,6 +35,8 @@ try {
   assert.equal(await page.locator('#opening-menu [data-id="continue"]').isDisabled(), true);
   await page.locator('#opening-menu [data-id="new"]').click();
   const creation = page.locator('#character-create');
+  // 名前 → 性別 → 性格 → 確認
+  await creation.getByRole('button', { name: 'つぎへ' }).click();
   await creation.getByRole('button', { name: 'つぎへ' }).click();
   await creation.getByRole('button', { name: 'つぎへ' }).click();
   await creation.getByRole('button', { name: 'この主人公ではじめる' }).click();

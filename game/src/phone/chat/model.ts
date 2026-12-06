@@ -1,7 +1,19 @@
 import { cleanChatText, isChatId, isChatTime, parseChatSave } from './codec';
 import { CHAT_LIMITS } from './limits';
 import { CHAT_SELF, type ChatApi, type ChatContent, type ChatMessage, type ChatResult,
-  type ChatSave, type ChatThreadSave, type ChatThreadSummary, type Contact, type IncomingMessage } from './types';
+  type ChatReply, type ChatSave, type ChatThreadContent, type ChatThreadSave, type ChatThreadSummary, type Contact, type IncomingMessage } from './types';
+
+let replyStage: string | undefined;
+/** The current life stage, so fallback replies match it (e.g. no school talk after graduation). */
+export function setChatReplyStage(stageId: string | undefined): void { replyStage = stageId; }
+
+/** Fixed replies first; then the stage-matching fallback replies in turn, so friends keep answering. */
+function replyFor(content: ChatThreadContent | undefined, cursor: number): ChatReply | undefined {
+  if (!content) return undefined;
+  if (cursor < content.replies.length) return content.replies[cursor];
+  const pool = (content.fallbackReplies ?? []).filter(item => !item.stages || (replyStage !== undefined && item.stages.includes(replyStage)));
+  return pool.length ? pool[(cursor - content.replies.length) % pool.length] : undefined;
+}
 
 /** Pure local model: no network, global clock, timers, UI selection or input draft. */
 export class ChatModel implements ChatApi {
@@ -59,9 +71,8 @@ export class ChatModel implements ChatApi {
     if (!isChatTime(atMs)) return { ok: false, reason: 'invalid-message' };
     const cleaned = cleanChatText(text);
     if (!cleaned.trim()) return { ok: false, reason: 'empty-text' };
-    const reply = defaultReply
-      ? this.content.threads.find(item => item.id === threadId && item.contactId === thread.contactId)?.replies[thread.replyCursor]
-      : undefined;
+    const reply = defaultReply ? replyFor(this.content.threads.find(item => item.id === threadId && item.contactId === thread.contactId),
+      thread.replyCursor) : undefined;
     const replyText = reply && cleanChatText(reply.text);
     const willReply = !!replyText?.trim();
     if (willReply && thread.pending.length >= CHAT_LIMITS.pendingPerThread) return { ok: false, reason: 'queue-full' };
