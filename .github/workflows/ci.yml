@@ -14,14 +14,42 @@ permissions:
   contents: read
 
 jobs:
-  docs:
+  ci-plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs: ${{ steps.select.outputs.docs }}
+      game: ${{ steps.select.outputs.game }}
+      terraform: ${{ steps.select.outputs.terraform }}
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Plan CI jobs
+        id: select
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: node game/scripts/ci/browser-test-plan.mjs --ci
       - name: Check whitespace errors
         run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
 
+  docs:
+    needs: ci-plan
+    if: ${{ !cancelled() && (needs.ci-plan.result != 'success' || needs.ci-plan.outputs.docs != 'false') }}
+    runs-on: ubuntu-latest
+    steps:
+      # The planner runs the whitespace check previously owned by this job.
+      - name: Require successful CI planning and whitespace check
+        env:
+          PLAN_RESULT: ${{ needs.ci-plan.result }}
+        run: test "$PLAN_RESULT" = success
+      - uses: actions/checkout@v4
       - name: Check Markdown links (relative only)
         uses: lycheeverse/lychee-action@v2
         with:
@@ -29,6 +57,8 @@ jobs:
           fail: true
 
   game:
+    needs: ci-plan
+    if: ${{ !cancelled() && (needs.ci-plan.result != 'success' || needs.ci-plan.outputs.game != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,13 +70,13 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: game/package-lock.json
-      - name: Validate E2E shard planner
-        run: node --test scripts/ci/e2e-shards.test.mjs
       - run: npm ci
       - run: npm run build
       - run: npm test
 
   terraform:
+    needs: ci-plan
+    if: ${{ !cancelled() && (needs.ci-plan.result != 'success' || needs.ci-plan.outputs.terraform != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -63,6 +93,8 @@ jobs:
           done
 
   terraform-lint:
+    needs: ci-plan
+    if: ${{ !cancelled() && (needs.ci-plan.result != 'success' || needs.ci-plan.outputs.terraform != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -78,6 +110,8 @@ jobs:
       - run: tflint --recursive --config "$GITHUB_WORKSPACE/infra/.tflint.hcl"
 
   terraform-security:
+    needs: ci-plan
+    if: ${{ !cancelled() && (needs.ci-plan.result != 'success' || needs.ci-plan.outputs.terraform != 'false') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
