@@ -54,7 +54,7 @@ describe('map persistence evaluation CLI', () => {
       [...world.areas.values()].flatMap(area => area.def.objects).length);
     const second = run('inventory'); assert.equal(second.stdout, json.stdout);
     const table = run('inventory', '--markdown'); assert.equal(table.status, 0, table.stderr);
-    assert.match(table.stdout, /town-main \| 12\/0 \| 270\/0/);
+    assert.match(table.stdout, /town-main \| 12\/0 \| 271\/0/);
   });
   it('reports raw reconstruction and strict-backend refusal as separate measurements', async () => {
     const result = run('roundtrip'); assert.equal(result.status, 0, result.stderr);
