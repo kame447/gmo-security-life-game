@@ -12,71 +12,79 @@
 
 比較シートにはエリア名とエリアIDを付けた。各行のリンクから PC とスマホの画面を並べて確認できる。
 
+## 店舗と駅の追試
+
+#165 の `292f254b` で、カウンター脇の床1タイルが家具と壁に囲まれ、入口からも出口側からもつながらない状態になった。対象は本町・隣町のコンビニ (12, 2)、本屋・喫茶店 (16, 1) と、本町のパン屋 (14, 1) の7室。
+
+`abf48ee2` で側板を継ぎ足し、通れない箇所を家具で示すようにした。店舗10室に孤立床がなく、各入口から接客位置と出口へ通れることをテストで確認した。PC・スマホでも対象7室に入り、従来のレジ手前の位置で店員を向き、そのまま退店できた。隣町の本屋では、入口正面のベンチ移設後に往復できた。[修正前後の比較](../pr-172/counter-pockets.png)
+
+両駅に案内窓口が追加された。#165 の PC・スマホ確認では、窓口で会話し、券売機で切符を買って改札を通り、隣町の駅で降りて外へ出た。[駅窓口と乗車の確認](https://github.com/kame447/gmo-security-life-game/pull/165)
+
 ## 通常プレイの41室
 
 | エリア | 確認した不具合 | 修正 | スクリーンショット |
 | --- | --- | --- | --- |
-| 自宅 1階 <br>`home-family-interior` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/513b3d6e-6d1b-4e00-82d0-c8e12d66f6e5) |
-| 自分の部屋（2階） <br>`home-family-2f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/513b3d6e-6d1b-4e00-82d0-c8e12d66f6e5) |
-| 中学校 1階 廊下 <br>`school-corridor-1f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/c9acc2f1-4e9b-4af6-ab69-b06b8dc1cdc6) |
-| 中学校 1年1組 <br>`school-classroom-interior` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/c9acc2f1-4e9b-4af6-ab69-b06b8dc1cdc6) |
-| 中学校 1年2組 <br>`school-classroom-1-2` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/c9acc2f1-4e9b-4af6-ab69-b06b8dc1cdc6) |
-| 中学校 1年3組 <br>`school-classroom-1-3` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/c9acc2f1-4e9b-4af6-ab69-b06b8dc1cdc6) |
-| 中学校 2階 廊下 <br>`school-corridor-2f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/93350363-aaba-4ee8-8fdd-83bab0384db7) |
-| 中学校 2年1組 <br>`school-classroom-2-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](https://github.com/user-attachments/assets/93350363-aaba-4ee8-8fdd-83bab0384db7) |
-| 中学校 2年2組 <br>`school-classroom-2-2` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/93350363-aaba-4ee8-8fdd-83bab0384db7) |
-| 中学校 2年3組 <br>`school-classroom-2-3` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/93350363-aaba-4ee8-8fdd-83bab0384db7) |
-| 中学校 3階 廊下 <br>`school-corridor-3f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/93350363-aaba-4ee8-8fdd-83bab0384db7) |
-| 中学校 3年1組 <br>`school-classroom-3-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](https://github.com/user-attachments/assets/93350363-aaba-4ee8-8fdd-83bab0384db7) |
-| 中学校 3年2組 <br>`school-classroom-3-2` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/93350363-aaba-4ee8-8fdd-83bab0384db7) |
-| 中学校 3年3組 <br>`school-classroom-3-3` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/93350363-aaba-4ee8-8fdd-83bab0384db7) |
-| コンビニ <br>`shop-konbini-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/758d63d2-47b7-4399-9ec9-c0e9e4b210bf) |
-| 八百屋 <br>`shop-greengrocer-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/758d63d2-47b7-4399-9ec9-c0e9e4b210bf) |
-| 本屋 <br>`shop-bookstore-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/758d63d2-47b7-4399-9ec9-c0e9e4b210bf) |
-| 駄菓子屋 <br>`shop-candy-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/758d63d2-47b7-4399-9ec9-c0e9e4b210bf) |
-| パン屋 <br>`shop-bakery-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/758d63d2-47b7-4399-9ec9-c0e9e4b210bf) |
-| カフェ <br>`shop-cafe-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/758d63d2-47b7-4399-9ec9-c0e9e4b210bf) |
-| 薬局 <br>`shop-pharmacy-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/758d63d2-47b7-4399-9ec9-c0e9e4b210bf) |
-| 町の駅 構内 <br>`station-main-interior` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/6ab2ed9c-ba1a-4826-b5d3-285a968b19be) |
-| 隣町の駅 <br>`station-neighbor-interior` | 隣町の駅に案内の駅員がいない | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/6ab2ed9c-ba1a-4826-b5d3-285a968b19be) |
-| 隣町高校 1年1組 <br>`high-school-interior` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/f958f173-c1fc-408a-9719-8a69bf859924) |
-| 隣町大学の講義室・交流室 <br>`university-interior` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/513b3d6e-6d1b-4e00-82d0-c8e12d66f6e5) |
-| 会社のオフィス <br>`office-interior` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/513b3d6e-6d1b-4e00-82d0-c8e12d66f6e5) |
-| 隣町高校 1階 廊下 <br>`high-school-corridor-1f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/f958f173-c1fc-408a-9719-8a69bf859924) |
-| 隣町高校 1年2組 <br>`high-school-classroom-1-2` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/f958f173-c1fc-408a-9719-8a69bf859924) |
-| 隣町高校 1年3組 <br>`high-school-classroom-1-3` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/f958f173-c1fc-408a-9719-8a69bf859924) |
-| 隣町高校 2階 廊下 <br>`high-school-corridor-2f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/3025e1a4-b5cc-48c5-9831-1532f6d020e0) |
-| 隣町高校 2年1組 <br>`high-school-classroom-2-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](https://github.com/user-attachments/assets/3025e1a4-b5cc-48c5-9831-1532f6d020e0) |
-| 隣町高校 2年2組 <br>`high-school-classroom-2-2` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/3025e1a4-b5cc-48c5-9831-1532f6d020e0) |
-| 隣町高校 2年3組 <br>`high-school-classroom-2-3` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/3025e1a4-b5cc-48c5-9831-1532f6d020e0) |
-| 隣町高校 3階 廊下 <br>`high-school-corridor-3f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/3025e1a4-b5cc-48c5-9831-1532f6d020e0) |
-| 隣町高校 3年1組 <br>`high-school-classroom-3-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](https://github.com/user-attachments/assets/3025e1a4-b5cc-48c5-9831-1532f6d020e0) |
-| 隣町高校 3年2組 <br>`high-school-classroom-3-2` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/3025e1a4-b5cc-48c5-9831-1532f6d020e0) |
-| 隣町高校 3年3組 <br>`high-school-classroom-3-3` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/3025e1a4-b5cc-48c5-9831-1532f6d020e0) |
-| 隣町の喫茶店 <br>`neighbor-shop-cafe-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/fb791d66-1fca-4707-a5fd-eb22a4a9d619) |
-| 隣町の本屋 <br>`neighbor-shop-bookstore-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/fb791d66-1fca-4707-a5fd-eb22a4a9d619) |
-| 隣町のコンビニ <br>`neighbor-shop-konbini-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で担当 | [PC・スマホ](https://github.com/user-attachments/assets/fb791d66-1fca-4707-a5fd-eb22a4a9d619) |
-| 自宅（隣町のアパート） <br>`neighbor-home-interior` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/513b3d6e-6d1b-4e00-82d0-c8e12d66f6e5) |
+| 自宅 1階 <br>`home-family-interior` | なし | — | [PC・スマホ](../pr-172/homes-and-work.png) |
+| 自分の部屋（2階） <br>`home-family-2f` | なし | — | [PC・スマホ](../pr-172/homes-and-work.png) |
+| 中学校 1階 廊下 <br>`school-corridor-1f` | なし | — | [PC・スマホ](../pr-172/junior-high-1f.png) |
+| 中学校 1年1組 <br>`school-classroom-interior` | なし | — | [PC・スマホ](../pr-172/junior-high-1f.png) |
+| 中学校 1年2組 <br>`school-classroom-1-2` | なし | — | [PC・スマホ](../pr-172/junior-high-1f.png) |
+| 中学校 1年3組 <br>`school-classroom-1-3` | なし | — | [PC・スマホ](../pr-172/junior-high-1f.png) |
+| 中学校 2階 廊下 <br>`school-corridor-2f` | なし | — | [PC・スマホ](../pr-172/junior-high-2f-3f.png) |
+| 中学校 2年1組 <br>`school-classroom-2-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](../pr-172/junior-high-2f-3f.png) |
+| 中学校 2年2組 <br>`school-classroom-2-2` | なし | — | [PC・スマホ](../pr-172/junior-high-2f-3f.png) |
+| 中学校 2年3組 <br>`school-classroom-2-3` | なし | — | [PC・スマホ](../pr-172/junior-high-2f-3f.png) |
+| 中学校 3階 廊下 <br>`school-corridor-3f` | なし | — | [PC・スマホ](../pr-172/junior-high-2f-3f.png) |
+| 中学校 3年1組 <br>`school-classroom-3-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](../pr-172/junior-high-2f-3f.png) |
+| 中学校 3年2組 <br>`school-classroom-3-2` | なし | — | [PC・スマホ](../pr-172/junior-high-2f-3f.png) |
+| 中学校 3年3組 <br>`school-classroom-3-3` | なし | — | [PC・スマホ](../pr-172/junior-high-2f-3f.png) |
+| コンビニ <br>`shop-konbini-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/main-shops.png) |
+| 八百屋 <br>`shop-greengrocer-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/main-shops.png) |
+| 本屋 <br>`shop-bookstore-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/main-shops.png) |
+| 駄菓子屋 <br>`shop-candy-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/main-shops.png) |
+| パン屋 <br>`shop-bakery-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/main-shops.png) |
+| 喫茶店（監査開始時はカフェ） <br>`shop-cafe-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/main-shops.png) |
+| 薬局 <br>`shop-pharmacy-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/main-shops.png) |
+| 町の駅 構内 <br>`station-main-interior` | なし | — | [PC・スマホ](../pr-172/stations.png) |
+| 隣町の駅 <br>`station-neighbor-interior` | 隣町の駅に案内の駅員がいない | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/stations.png) |
+| 隣町高校 1年1組 <br>`high-school-interior` | なし | — | [PC・スマホ](../pr-172/high-school-1f.png) |
+| 隣町大学の講義室・交流室 <br>`university-interior` | なし | — | [PC・スマホ](../pr-172/homes-and-work.png) |
+| 会社のオフィス <br>`office-interior` | なし | — | [PC・スマホ](../pr-172/homes-and-work.png) |
+| 隣町高校 1階 廊下 <br>`high-school-corridor-1f` | なし | — | [PC・スマホ](../pr-172/high-school-1f.png) |
+| 隣町高校 1年2組 <br>`high-school-classroom-1-2` | なし | — | [PC・スマホ](../pr-172/high-school-1f.png) |
+| 隣町高校 1年3組 <br>`high-school-classroom-1-3` | なし | — | [PC・スマホ](../pr-172/high-school-1f.png) |
+| 隣町高校 2階 廊下 <br>`high-school-corridor-2f` | なし | — | [PC・スマホ](../pr-172/high-school-2f-3f.png) |
+| 隣町高校 2年1組 <br>`high-school-classroom-2-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](../pr-172/high-school-2f-3f.png) |
+| 隣町高校 2年2組 <br>`high-school-classroom-2-2` | なし | — | [PC・スマホ](../pr-172/high-school-2f-3f.png) |
+| 隣町高校 2年3組 <br>`high-school-classroom-2-3` | なし | — | [PC・スマホ](../pr-172/high-school-2f-3f.png) |
+| 隣町高校 3階 廊下 <br>`high-school-corridor-3f` | なし | — | [PC・スマホ](../pr-172/high-school-2f-3f.png) |
+| 隣町高校 3年1組 <br>`high-school-classroom-3-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](../pr-172/high-school-2f-3f.png) |
+| 隣町高校 3年2組 <br>`high-school-classroom-3-2` | なし | — | [PC・スマホ](../pr-172/high-school-2f-3f.png) |
+| 隣町高校 3年3組 <br>`high-school-classroom-3-3` | なし | — | [PC・スマホ](../pr-172/high-school-2f-3f.png) |
+| 隣町の喫茶店 <br>`neighbor-shop-cafe-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/neighbor-shops.png) |
+| 隣町の本屋 <br>`neighbor-shop-bookstore-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/neighbor-shops.png) |
+| 隣町のコンビニ <br>`neighbor-shop-konbini-interior` | 旧配置では店員がレジの横に立ち、客側との境界が途切れる | [#165](https://github.com/kame447/gmo-security-life-game/pull/165) で修正を確認 | [PC・スマホ](../pr-172/neighbor-shops.png) |
+| 自宅（隣町のアパート） <br>`neighbor-home-interior` | なし | — | [PC・スマホ](../pr-172/homes-and-work.png) |
 
 ## 高校プレビュー専用の12室
 
 | エリア | 確認した不具合 | 修正 | スクリーンショット |
 | --- | --- | --- | --- |
-| 高校 1階 廊下 <br>`school-preview-high-school-corridor-1f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/d7f49cb7-6a31-4132-91cc-0430fe4d7551) |
-| 高校 1年1組 <br>`school-preview-high-school-classroom-1-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](https://github.com/user-attachments/assets/d7f49cb7-6a31-4132-91cc-0430fe4d7551) |
-| 高校 1年2組 <br>`school-preview-high-school-classroom-1-2` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/d7f49cb7-6a31-4132-91cc-0430fe4d7551) |
-| 高校 1年3組 <br>`school-preview-high-school-classroom-1-3` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/d7f49cb7-6a31-4132-91cc-0430fe4d7551) |
-| 高校 2階 廊下 <br>`school-preview-high-school-corridor-2f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/84f7b1b4-089c-4e0d-a61c-84bc4bfec71e) |
-| 高校 2年1組 <br>`school-preview-high-school-classroom-2-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](https://github.com/user-attachments/assets/84f7b1b4-089c-4e0d-a61c-84bc4bfec71e) |
-| 高校 2年2組 <br>`school-preview-high-school-classroom-2-2` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/84f7b1b4-089c-4e0d-a61c-84bc4bfec71e) |
-| 高校 2年3組 <br>`school-preview-high-school-classroom-2-3` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/84f7b1b4-089c-4e0d-a61c-84bc4bfec71e) |
-| 高校 3階 廊下 <br>`school-preview-high-school-corridor-3f` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/84f7b1b4-089c-4e0d-a61c-84bc4bfec71e) |
-| 高校 3年1組 <br>`school-preview-high-school-classroom-3-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](https://github.com/user-attachments/assets/84f7b1b4-089c-4e0d-a61c-84bc4bfec71e) |
-| 高校 3年2組 <br>`school-preview-high-school-classroom-3-2` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/84f7b1b4-089c-4e0d-a61c-84bc4bfec71e) |
-| 高校 3年3組 <br>`school-preview-high-school-classroom-3-3` | なし | — | [PC・スマホ](https://github.com/user-attachments/assets/84f7b1b4-089c-4e0d-a61c-84bc4bfec71e) |
+| 高校 1階 廊下 <br>`school-preview-high-school-corridor-1f` | なし | — | [PC・スマホ](../pr-172/preview-1f.png) |
+| 高校 1年1組 <br>`school-preview-high-school-classroom-1-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](../pr-172/preview-1f.png) |
+| 高校 1年2組 <br>`school-preview-high-school-classroom-1-2` | なし | — | [PC・スマホ](../pr-172/preview-1f.png) |
+| 高校 1年3組 <br>`school-preview-high-school-classroom-1-3` | なし | — | [PC・スマホ](../pr-172/preview-1f.png) |
+| 高校 2階 廊下 <br>`school-preview-high-school-corridor-2f` | なし | — | [PC・スマホ](../pr-172/preview-2f-3f.png) |
+| 高校 2年1組 <br>`school-preview-high-school-classroom-2-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](../pr-172/preview-2f-3f.png) |
+| 高校 2年2組 <br>`school-preview-high-school-classroom-2-2` | なし | — | [PC・スマホ](../pr-172/preview-2f-3f.png) |
+| 高校 2年3組 <br>`school-preview-high-school-classroom-2-3` | なし | — | [PC・スマホ](../pr-172/preview-2f-3f.png) |
+| 高校 3階 廊下 <br>`school-preview-high-school-corridor-3f` | なし | — | [PC・スマホ](../pr-172/preview-2f-3f.png) |
+| 高校 3年1組 <br>`school-preview-high-school-classroom-3-1` | 左壁側の床6タイル（x=1、y=4〜9）に入れず、同じ場所から退路もない | [#171](https://github.com/kame447/gmo-security-life-game/pull/171) で本棚を (1, 3) → (1, 2) に移す | [PC・スマホ](../pr-172/preview-2f-3f.png) |
+| 高校 3年2組 <br>`school-preview-high-school-classroom-3-2` | なし | — | [PC・スマホ](../pr-172/preview-2f-3f.png) |
+| 高校 3年3組 <br>`school-preview-high-school-classroom-3-3` | なし | — | [PC・スマホ](../pr-172/preview-2f-3f.png) |
 
 ## 校舎の修正を取り込む際の確認
 
 通常版4室とプレビュー3室では、左壁と机・着席NPCの列の間を本棚と後方の棚が塞いでいる。各室の本棚を (1, 2) へ移したデータで再検査し、全7室の各6タイルに入口から到達し、そこから出口へ戻れることを確認した。
 
-このPRのテストでは、#171 の取り込みまで、その7室の6タイルだけを一時的に許容する。取り込み後に例外を外し、到達性のテストを再実行する。各調査対象とNPCへの到達性は、現行の回帰テストでも検査する。
+#171 の `8559f3b1` にこの監査テストを適用し、例外なしで通過することを隔離コピーで確認した。このPRのテストでは、#171 の取り込みまで、その7室の6タイルだけを一時的に許容する。取り込み後に例外を外す。各調査対象とNPCへの到達性は、現行の回帰テストでも検査する。
