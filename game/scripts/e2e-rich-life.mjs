@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const base = new URL(process.env.SLG_URL ?? 'http://127.0.0.1:5173');
@@ -7,6 +9,8 @@ const browser = await chromium.launch();
 const cases = [{ width: 1280, height: 800, gender: 'female' }, { width: 390, height: 844, gender: 'male' }];
 const selectedCases = new Set(process.argv.slice(2));
 const shouldRun = name => selectedCases.size === 0 || selectedCases.has(name);
+const shots = process.env.SLG_SHOTS;
+if (shots) await mkdir(shots, { recursive: true });
 
 async function frame(page) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -33,6 +37,63 @@ async function face(page, eventKey, areaIds) {
     }
     return false;
   }, { eventKey, areaIds }), `Could not face ${eventKey}`);
+}
+
+async function walkSchool(page, touch, destination) {
+  await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
+  const route = await page.evaluate(async destination => {
+    const { findPath } = await import('/src/world/path.ts');
+    const { area, player } = window.__slg.game;
+    const portal = area.def.portals.find(item => item.to.areaId === destination);
+    const target = portal?.from ?? destination;
+    const solid = area.solid.slice();
+    for (const [index, other] of area.portalAt) if (other !== portal) solid[index] = 1;
+    const start = { x: Math.floor(player.x / 16), y: Math.floor((player.y - 4) / 16) };
+    return { path: findPath({ ...area, solid }, start, target), areaId: area.def.id };
+  }, destination);
+  assert.ok(route.path?.length > 1, 'No school route to ' + JSON.stringify(destination));
+  const cdp = touch ? await page.context().newCDPSession(page) : null;
+  const position = () => page.evaluate(() => window.__slg.game.player);
+  const hold = async (dir, milliseconds) => {
+    const key = 'Arrow' + dir[0].toUpperCase() + dir.slice(1);
+    if (cdp) {
+      const button = await page.locator(`#touch [data-dir="${dir}"]`).boundingBox();
+      assert.ok(button, 'School touch controls are visible');
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: button.x + button.width / 2, y: button.y + button.height / 2 }],
+      });
+    } else await page.keyboard.down(key);
+    try { await page.waitForTimeout(milliseconds); }
+    finally {
+      if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      else await page.keyboard.up(key);
+    }
+  };
+  try {
+    await page.locator('#view').focus();
+    for (let i = 1; i < route.path.length; i++) {
+      const previous = route.path[i - 1];
+      const axis = route.path[i].x === previous.x ? 'y' : 'x';
+      const sign = Math.sign(route.path[i][axis] - previous[axis]);
+      while (i + 1 < route.path.length && route.path[i + 1][axis] - route.path[i][axis] === sign) i++;
+      const goal = route.path[i][axis] * 16 + (axis === 'x' ? 8 : 12);
+      const mustEnter = i === route.path.length - 1 && typeof destination === 'string';
+      for (let pulse = 0; pulse <= 50; pulse++) {
+        const actual = await position();
+        if (actual.areaId !== route.areaId) {
+          assert.equal(actual.areaId, destination, 'Only the selected school doorway may trigger');
+          await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
+          return;
+        }
+        const delta = goal - actual[axis];
+        if (!mustEnter && Math.abs(delta) <= 3) break;
+        assert.ok(pulse < 50, 'School movement stalled: ' + JSON.stringify({ destination, actual, next: route.path[i] }));
+        const positive = mustEnter ? sign > 0 : delta > 0;
+        const dir = axis === 'x' ? (positive ? 'right' : 'left') : (positive ? 'down' : 'up');
+        await hold(dir, Math.max(24, Math.min(150, Math.abs(delta) / 72 * 1000 - 30)));
+      }
+    }
+  } finally { await cdp?.detach(); }
 }
 
 async function play(page, touch, gender) {
@@ -110,7 +171,9 @@ async function play(page, touch, gender) {
       const ordinary = event?.choices?.filter(item => !item.defer) ?? [];
       const preferred = { 'story.advance': 'go', 'story.jh.admissions.next-opportunity': 'retry', 'story.hs.career-review': 'alternate',
         'story.univ.living': 'commute', 'story.work.usb': 'report' }[event?.id];
+      const entrance = story.schoolEntranceTarget;
       return { stage: story.stage.id, phase: story.phase, step: story.currentStep, trigger, eventId: event?.id,
+        entranceSeat: entrance && 'eventKey' in entrance ? entrance.eventKey : undefined,
         choice: ordinary.find(item => item.id === preferred)?.id ?? ordinary.find(item => item.score?.judgment === 'safe')?.id ?? ordinary[0]?.id };
     });
     if (normal.phase === 'finished') break;
@@ -173,8 +236,43 @@ async function play(page, touch, gender) {
       continue;
     }
     if (normal.eventId || await page.locator('#dialog').isVisible() || await page.locator('#story-guide').isVisible()) continue;
-    if (await page.evaluate(() => window.__slgStory.needsClassCheck)) { await talk('school.class-list'); continue; }
-    if (await page.evaluate(() => window.__slgStory.awaitingClubDay)) { await talk('home.bed', ['home-family-2f']); continue; }
+    if (await page.evaluate(() => window.__slgStory.needsClassCheck)) {
+      await talk('school.class-list'); await read();
+      await walkSchool(page, touch, 'school-classroom-interior');
+      await page.locator('#dialog').filter({ hasText: '1年1組のみなさん' }).waitFor();
+      if (shots) await page.screenshot({ path: join(shots, (touch ? 'touch' : 'desktop') + '-homeroom.png') });
+      continue;
+    }
+    if (normal.entranceSeat) {
+      const junior = normal.entranceSeat === 'school.gym.seat';
+      const prefix = junior ? 'school' : 'high-school';
+      const platform = touch ? 'touch' : 'desktop';
+      const classroom = await page.evaluate(() => window.__slg.game.player.areaId);
+      assert.equal(classroom, junior ? 'school-classroom-interior' : 'high-school-interior');
+      assert.ok(!await page.evaluate(id => window.__slgStory.stepsDone.includes(id), normal.step.eventId));
+      await walkSchool(page, touch, prefix + '-corridor-1f');
+      await walkSchool(page, touch, prefix + '-gym-interior');
+      assert.ok(!await page.evaluate(id => window.__slgStory.stepsDone.includes(id), normal.step.eventId));
+      await walkSchool(page, touch, { x: 9, y: 9 });
+      const seat = await page.evaluate(() => window.__slg.game.facingInteraction()?.eventKey);
+      assert.equal(seat, normal.entranceSeat);
+      await action();
+      const seated = page.locator('#dialog').filter({ hasText: '席に座った' });
+      await seated.waitFor();
+      if (shots && junior) await page.screenshot({ path: join(shots, platform + '-ceremony.png') });
+      await select(seated);
+      await page.locator('#dialog').filter({ hasText: '入学おめでとう' }).waitFor();
+      assert.ok(!await page.evaluate(id => window.__slgStory.stepsDone.includes(id), normal.step.eventId));
+      await read();
+      await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), normal.step.eventId);
+      continue;
+    }
+    if (await page.evaluate(() => window.__slgStory.awaitingClubDay)) {
+      await talk('home.bed', ['home-family-2f']);
+      await select(page.locator('#dialog').filter({ hasText: '入学式の一日が終わった' }));
+      await page.locator('#story-guide').getByText('入学式の翌朝', { exact: true }).waitFor();
+      continue;
+    }
     if (normal.step?.eventId === 'story.jh.club' && await page.evaluate(() => window.__slgStory.save().clubDayReady)) { await talk('school.teacher'); continue; }
     if (normal.phase === 'milestone') { await talk('home.bed'); continue; }
     if (normal.trigger?.type === 'interact') { await talk(normal.trigger.eventKey, normal.trigger.areaIds); continue; }

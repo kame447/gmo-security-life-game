@@ -107,6 +107,40 @@ describe('school campus maps', () => {
     walkPortal(game, corridor(2)); walkPortal(game, corridor(1)); walkPortal(game, 'town-neighbor');
   });
 
+  it.each([
+    { prefix: 'school', seat: 'school.gym.seat' },
+    { prefix: 'high-school', seat: 'school.high.gym.seat' },
+  ])('walks to the staff room, toilets and gym from the $prefix entry floor and back', ({ prefix, seat }) => {
+    const world = buildWorld();
+    const corridor = `${prefix}-corridor-1f`;
+    const game = new Game(world, { start: { areaId: corridor, x: 12, y: 6, facing: 'up' } });
+    for (const service of ['staff-room', 'toilets', 'gym']) {
+      walkPortal(game, `${prefix}-${service}-interior`);
+      if (service === 'gym') {
+        const point = game.area.interactions.find(actor => actor.eventKey === seat)!;
+        expect(point.name).toBe('1年1組の席');
+        expect(findPath(game.area, { x: 9, y: 12 }, { x: point.x, y: point.y + 1 })).not.toBeNull();
+      }
+      walkPortal(game, corridor);
+    }
+  });
+
+  it.each([
+    'school-classroom-2-1', 'school-classroom-3-1', 'high-school-classroom-2-1', 'high-school-classroom-3-1',
+    'school-preview-high-school-classroom-1-1', 'school-preview-high-school-classroom-2-1', 'school-preview-high-school-classroom-3-1',
+  ])('can walk from the door to every cell of the left aisle in %s', id => {
+    const world = buildWorld(undefined, { includeHighSchoolPreview: true });
+    const area = world.areas.get(id)!;
+    for (let y = 4; y <= 9; y++) expect(findPath(area, { x: 8, y: 10 }, { x: 1, y }), `${id} at y=${y}`).not.toBeNull();
+  });
+
+  it.each(['school-classroom-interior', 'high-school-interior'])('gives seated pupils distinct topics in %s', id => {
+    const room = buildWorld().areas.get(id)!;
+    const remarks = room.interactions.filter(actor => actor.eventKey.includes('.pupil.')).map(actor => actor.lines[0]);
+    expect(remarks.length).toBeGreaterThan(4);
+    expect(new Set(remarks).size).toBe(remarks.length);
+  });
+
   it('keeps the legacy room, NPCs, story place and loadable position for the first school day', () => {
     const world = buildWorld();
     expect([...world.areas.keys()].some(id => id.startsWith('school-preview-high-school-'))).toBe(false);

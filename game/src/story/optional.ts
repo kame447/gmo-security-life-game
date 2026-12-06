@@ -11,6 +11,10 @@ export interface OptionalStoryEvent {
 const choice = (id: string, label: string, result: string, memory: string, score: StoryChoiceDef['score']): StoryChoiceDef =>
   ({ id, label, result: [result], memory, score });
 
+function studyChoice(entry: StoryChoiceDef, reason: string): StoryChoiceDef {
+  return { ...entry, effects: [{ kind: 'ability', ability: 'study', gain: 'small', reason }] };
+}
+
 function optional(stageIds: readonly string[], areaId: string, eventKey: string, id: string, title: string,
   speaker: string, intro: string, prompt: string, choices: StoryChoiceDef[]): OptionalStoryEvent {
   return { stageIds, areaId, eventKey, event: {
@@ -23,9 +27,11 @@ function optional(stageIds: readonly string[], areaId: string, eventKey: string,
 export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
   JH_FATHER_BIKE,
   optional(['junior-high'], 'school-classroom-interior', 'school.teacher', 'story.optional.jh.study', '放課後の質問', '先生',
-    '授業で気になったところはあった？ 放課後なら、少し一緒に考えられるよ。', 'どう勉強してみる？', [
-      choice('ask', '分からなかったところを先生に聞く', '自分の言葉で質問すると、どこで迷っていたか分かった。', '中学の放課後、先生に質問する習慣ができた。', { growth: 1 }),
-      choice('review', 'まずノートを見返し、疑問をまとめる', '疑問を一つずつ書き出すと、次に調べたいことが見えてきた。', '中学で、ノートに疑問を整理する方法を覚えた。', { growth: 1 }),
+    '今日の理科では、午前と午後で影の向きが変わったね。分からなかったところを一緒に振り返ろうか。', 'どう復習する？', [
+      studyChoice(choice('ask', '影の向きが変わった理由を先生に聞く', '窓のそばで光の向きと影を見比べ、影は光が来る方と反対に伸びると分かった。', '中学の放課後、先生に質問する習慣ができた。', { growth: 1 }),
+        '理科の観察を先生と振り返った'),
+      studyChoice(choice('review', '観察ノートの絵を見比べ、疑問をまとめる', '午前と午後の絵に太陽の位置を書き足すと、光の来る向きと影の関係が見えてきた。', '中学で、ノートに疑問を整理する方法を覚えた。', { growth: 1 }),
+        '理科の観察をノートで復習した'),
     ]),
   optional(['junior-high'], 'school-classroom-interior', 'school.classmate', 'story.optional.jh.lunch', '友達との昼休み', 'アオイ',
     '昼休み、一緒に過ごさない？ 最近はまっていることを聞かせてよ。', '何を話そう？', [
@@ -33,9 +39,11 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
       choice('share', '自分の好きなことを紹介する', '少し緊張したけれど、同じものが好きだと分かってうれしくなった。', '中学で自分の趣味を話し、気の合う友達ができた。', { ties: 1 }),
     ]),
   optional(['high-school'], 'high-school-interior', 'school.high.teacher', 'story.optional.hs.study', '試験前の学習計画', '高校の先生',
-    '試験までに、少しずつ準備を進めよう。自分に合うやり方を考えてみて。', 'どう準備する？', [
-      choice('plan', '苦手な単元を小分けにして復習する', '無理のない計画にすると、昨日できなかった問題も解けるようになった。', '高校で、苦手なことを小さく分けて取り組んだ。', { growth: 1 }),
-      choice('group', '友達と問題を出し合う', '人に説明すると、自分の理解が曖昧だったところにも気づけた。', '高校の試験前、友達と教え合って勉強した。', { growth: 1, ties: 1 }),
+    '数学の小テストで、文章題から式を作るところに苦戦していたね。今日はそこを練習してみよう。', 'どう準備する？', [
+      studyChoice(choice('plan', '問題文の分かっている数字を図に書き込む', '聞かれている量を図の空欄にして、他の数との関係から式を立てられた。', '高校で、苦手なことを小さく分けて取り組んだ。', { growth: 1 }),
+        '文章題を図にして練習した'),
+      studyChoice(choice('group', '友達と、どの数字を式に使うか説明し合う', '友達に説明しているうちに、式に使わない数字を見分けられるようになった。', '高校の試験前、友達と教え合って勉強した。', { growth: 1, ties: 1 }),
+        '文章題を友達と解き直した'),
     ]),
   optional(['high-school'], 'high-school-interior', 'school.high.friend', 'story.optional.hs.lunch', '高校の昼休み', '高校のクラスメイト',
     '授業ばかりだと疲れるね。少しだけ、のんびり話そう。', 'どんな時間にする？', [

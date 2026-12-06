@@ -61,6 +61,26 @@ describe('optional school and everyday activities', () => {
     expect(t.story.evaluate().ties).toBe(1);
   });
 
+  it.each([
+    { stageIndex: 0, area: 'school-classroom-interior', teacher: 'school.teacher', choice: 'ask', reason: '理科の観察を先生と振り返った' },
+    { stageIndex: 1, area: 'high-school-interior', teacher: 'school.high.teacher', choice: 'group', reason: '文章題を友達と解き直した' },
+  ])('increases study ability once and shows the reason in $area', ({ stageIndex, area, teacher, choice, reason }) => {
+    const t = setup({ ...newStoryState(), phase: 'milestone', stageIndex });
+    expect(t.life.state.ability('study')).toBe(0);
+    t.talk(area, teacher);
+    expect(t.choose(choice).changes).toEqual([{ kind: 'ability', ability: 'study', delta: 1, reason }]);
+    expect(t.life.state.ability('study')).toBe(1);
+    expect(t.talk(area, teacher)).toBeUndefined();
+    expect(t.life.state.ability('study')).toBe(1);
+  });
+
+  it('grants no study ability when the player declines the lesson', () => {
+    const t = setup({ ...newStoryState(), phase: 'milestone' });
+    t.talk('school-classroom-interior', 'school.teacher');
+    expect(t.choose('skip').changes).toBeUndefined();
+    expect(t.life.state.ability('study')).toBe(0);
+  });
+
   it('does not replay a completed or declined activity after saving and reloading', () => {
     for (const selected of ['listen', 'skip']) {
       const t = setup({ ...newStoryState(), phase: 'milestone' });
