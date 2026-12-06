@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { useGameRegistrationFixture, registerGameFixture, confirmGameFixture } from './lib/game-registration-fixture.mjs';
 
 const url = gameplayUrl(process.env.SLG_URL || 'http://127.0.0.1:5173/');
 const password = 'fictional-demo-704';
@@ -12,6 +13,7 @@ try {
       viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 },
       isMobile: mobile, hasTouch: mobile,
     });
+    await useGameRegistrationFixture(context, url);
     const page = await context.newPage(), errors = [], external = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -57,20 +59,17 @@ try {
         await press('[data-social-signup-create]');
         assert.equal(await page.locator('[data-app-settings]').count(), 0);
         assert.equal(await page.locator('[data-privacy-account]').count(), 0);
-        assert.equal(await page.locator('[data-account-email]').inputValue(), email);
+        await registerGameFixture(page, press, id, password);
       } else {
-        await page.locator('[data-puzzle-setup]').waitFor();
-        const setupPassword = await page.locator('[data-puzzle-setup-password]').innerText();
-        assert.match(setupPassword, /^lime-cloud-[0-9]{6}$/);
-        await press('[data-puzzle-register]');
-        await page.locator('[data-puzzle-app]').waitFor();
+        const setupWord = 'fictional-setup-704';
+        await registerGameFixture(page, press, id, setupWord);
         await press('[data-app-preferences="class-puzzle"]');
         await press('[data-setting-password="class-puzzle"]');
-        await page.locator('[data-password-field="old"]').fill(setupPassword);
+        await page.locator('[data-password-field="old"]').fill(setupWord);
+        await page.locator('[data-password-field="new"]').fill(password);
+        await page.locator('[data-password-field="confirm"]').fill(password);
+        await press('[data-password-submit]');
       }
-      await page.locator('[data-password-field="new"]').fill(password);
-      await page.locator('[data-password-field="confirm"]').fill(password);
-      await press('[data-password-submit]');
       if (id === 'picdays') {
         await page.locator('[data-story-index]').first().waitFor();
         assert.equal(await page.locator('[data-app-settings]').count(), 0);
@@ -97,6 +96,9 @@ try {
     await page.locator('[data-social-app]').waitFor();
     assert.equal(await page.locator('[data-app-password]').count(), 0, 'registration session survives reload');
     await press('[data-app-preferences="picdays"]');
+    assert.equal(await page.locator('[data-app-two-step="picdays"]').getAttribute('aria-pressed'), 'true', 'enabled at registration');
+    await press('[data-app-two-step="picdays"]');
+    assert.equal(await page.locator('[data-app-two-step="picdays"]').getAttribute('aria-pressed'), 'false');
     await press('[data-app-two-step="picdays"]');
     assert.equal(await page.locator('[data-app-two-step="picdays"]').getAttribute('aria-pressed'), 'true');
     await press('[data-app-logout="picdays"]');
@@ -104,21 +106,7 @@ try {
     await page.locator('[data-account-email]').fill(email);
     await page.locator('[data-password-field="new"]').fill(password);
     await press('[data-password-submit]');
-    await page.locator('[data-app-password="code"]').waitFor();
-    await press(page.getByRole('button', { name: 'メールを確認', exact: true }));
-    await press(page.locator('[data-mail^="login-code-picdays-"]').first());
-    const detail = await page.locator('[data-mail-detail]').innerText();
-    const code = detail.match(/認証コード：([0-9]{6})/)?.[1];
-    assert.ok(code, 'the code is delivered in the game mail');
-    await press('#phone-home');
-    await press('[data-app="picdays"]');
-    await page.locator('[data-login-code]').fill(code === '000000' ? '000001' : '000000');
-    await press('[data-code-submit]');
-    await page.getByRole('status').filter({ hasText: '認証コードが違います。' }).waitFor();
-    assert.equal(await page.locator('[data-social-app]').count(), 0, 'an incorrect code cannot sign in');
-    await page.locator('[data-login-code]').fill(code);
-    await press('[data-code-submit]');
-    await page.locator('[data-social-app]').waitFor();
+    await confirmGameFixture(page, press, 'picdays', 'ログイン認証コード');
 
     await press('#phone-close');
     await page.reload();

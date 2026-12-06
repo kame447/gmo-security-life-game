@@ -3,6 +3,7 @@ import type { LifeState } from '../events/life-state';
 import { JH_ADMISSIONS } from '../story/experience/jh-admissions';
 import type { StoryPhase } from '../story/state';
 import { relationshipMeetsLevel } from './checks';
+import { backgroundDialogue, backgroundSchoolName, isBackgroundHighSchool } from './background-dialogue';
 
 interface DialogueContext {
   stage: string;
@@ -39,9 +40,9 @@ function schoolVisit(context: DialogueContext) {
 }
 
 export function schoolConversationName(actor: InteractionDef, context: DialogueContext): string | undefined {
-  if (actor.kind !== 'npc' || (!SCHOOL_ACTORS.includes(actor.eventKey) &&
-      !actor.eventKey.startsWith('high-school-interior.pupil.'))) return;
+  if (actor.kind !== 'npc') return;
   const visit = schoolVisit(context);
+  if (!SCHOOL_ACTORS.includes(actor.eventKey)) return backgroundSchoolName(actor, visit === 'festival-prep' ? 'class' : visit);
   if (actor.eventKey === 'school.high.teacher') {
     if (visit === 'exam') return '試験監督';
     if (visit === 'reception' || visit === 'results') return '入試受付';
@@ -249,15 +250,74 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
   }
 }
 
+/** Special reactions are interleaved with ordinary lines, not a permanent replacement. */
+function repeatLines(actor: InteractionDef, context: DialogueContext): readonly string[] {
+  const { eventKey, id, sprite = '' } = actor;
+  if (eventKey === 'park.friend' && id === 'park-friend') {
+    return ['話しかけすぎ！ でも、話すのは楽しいね。', 'また来た！ 今日はよく会うなあ。', 'ほかの人とも話してきたら？ またあとでね！'];
+  }
+  if (eventKey === 'school.classmate' && id === 'school-classmate') {
+    const familiar = relationshipMeetsLevel(context.life.relationship(AOI), 'familiar');
+    return ['あれ、また来てくれたの？', familiar ? 'もしかして、わたしのこと好きなの？ ……なんてね。' : 'そんなにわたしと話したいの？', 'ふふっ、今日はいっぱい話したね。またあとで話そう。'];
+  }
+  if (eventKey === 'home.mother') {
+    return ['なあに？ 今日はずいぶん話しかけてくるね。', 'そんなにお母さんと話したいの？', 'うれしいけど、ほかにもやることがあるでしょう？'];
+  }
+  if (eventKey === 'home.father') {
+    return ['おっ、また来たな。どうした？', '今日はよく話すなあ。', '父さんの話はもう聞き飽きてないか？'];
+  }
+  if (eventKey === 'neighborhood.grandma') {
+    return ['あら、また来てくれたのね。', 'おしゃべり好きなのねえ。', 'いつでも遊びにおいで。'];
+  }
+  if (eventKey === 'neighborhood.cat' || sprite === 'cat') {
+    return ['にゃ？', 'にゃあ……。しっぽをゆっくり振っている。', 'ふいっと顔をそらした。'];
+  }
+  if (eventKey.endsWith('.teacher') || sprite.includes('teacher') || eventKey === 'office.mentor') {
+    return ['どうした？ 何か聞き忘れたことでもあるのかな。', '何度も来てくれるね。用件はゆっくり話していいよ。', 'また分からないことがあったら聞いてね。'];
+  }
+  if (eventKey.startsWith('shopping.') || eventKey.includes('station') || sprite.includes('clerk')) {
+    return ['何かお探しですか？', 'ご不明な点がありましたら、お声がけください。', 'どうぞごゆっくり。'];
+  }
+  if (eventKey === 'office.colleague') {
+    return ['あれ、またどうしたの？', '今日はよく話すね。', 'また時間があるときに話そうか。'];
+  }
+  if (eventKey.includes('friend') || eventKey.includes('classmate') || eventKey.includes('club') || eventKey.includes('circle') || eventKey.includes('.pupil.') || sprite.includes('student')) {
+    return ['あれ、また来たの？', 'そんなに話したいことがあるの？', '今日はいっぱい話したね。またあとでね！'];
+  }
+  return ['またお会いしましたね。', '何か気になることでもありますか？', 'またお話ししましょうね。'];
+}
+
+function isExamConversation(actor: InteractionDef, context: DialogueContext): boolean {
+  if (!SCHOOL_ACTORS.includes(actor.eventKey) && !isBackgroundHighSchool(actor)) return false;
+  const visit = schoolVisit(context);
+  return visit === 'exam' || visit === 'reception' || visit === 'results';
+}
+
 /** Ordinary conversation is a UI fallback. It records no effects and never runs for an active event. */
 export class NpcDialogue {
   private readonly turns = new Map<string, number>();
+  private readonly repeatCounts = new Map<string, number>();
+  private repeatContext?: string;
 
   next(actor: InteractionDef, areaId: string, context: DialogueContext): string[] | undefined {
     if (actor.kind !== 'npc' && !SCHOOL_SIGNS.includes(actor.eventKey)) return;
-    const lines = linesFor(actor, areaId, context);
-    if (!lines?.length) return;
+    const visit = schoolVisit(context);
+    const lines = linesFor(actor, areaId, context) ?? backgroundDialogue(actor, areaId, context, visit === 'festival-prep' ? 'class' : visit);
     const key = `${areaId}/${actor.id}`;
+    const situation = JSON.stringify([context.stage, context.phase, context.stepId]);
+    if (this.repeatContext !== situation) {
+      this.repeatCounts.clear();
+      this.repeatContext = situation;
+    }
+    if (actor.kind === 'npc' && !isExamConversation(actor, context) && (lines?.length || actor.lines.length)) {
+      const count = (this.repeatCounts.get(key) ?? 0) + 1;
+      this.repeatCounts.set(key, count);
+      if (count >= 4 && (count - 4) % 3 === 0) {
+        const reactions = repeatLines(actor, context);
+        return [reactions[((count - 4) / 3) % reactions.length]];
+      }
+    }
+    if (!lines?.length) return;
     const turn = this.turns.get(key) ?? 0;
     this.turns.set(key, turn + 1);
     return [lines[turn % lines.length]];

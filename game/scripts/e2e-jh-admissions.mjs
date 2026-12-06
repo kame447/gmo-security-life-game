@@ -138,7 +138,9 @@ async function walkToExamSeat(page, touch) {
     const route = await page.evaluate(async key => {
       const { findPath } = await import('/src/world/path.ts');
       const game = window.__slg.game, area = game.area;
-      const actor = area.interactions.find(item => item.eventKey === key);
+      const found = area.interactions.find(item => item.eventKey === key);
+      // 受験番号の席の調べる場所は机と席の 2 マス。下のマス（座る席）を目指す。
+      const actor = found && { ...found, y: found.y + (found.h ?? 1) - 1 };
       if (!actor || area.solid[actor.y * area.width + actor.x] || area.portalAt.has(actor.y * area.width + actor.x)) return null;
       const start = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
       const approaches = [[0,1,'up'],[1,0,'left'],[0,-1,'down'],[-1,0,'right']].flatMap(([dx,dy,facing]) => {

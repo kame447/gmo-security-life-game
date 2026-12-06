@@ -1,6 +1,7 @@
 import type { LifeEffect } from '../../events/life-events';
 import type { LifeState } from '../../events/life-state';
 import type { StoryEventDef } from '../score';
+import { JH_CLUB_ID, SPORTS_CLUB_CHOICES, CULTURE_CLUB_CHOICES } from './jh-club';
 import type { ExperienceScene } from './scene';
 
 const haru = 'town.park.friend';
@@ -15,8 +16,8 @@ export const LATER_REUNION_MESSAGE = {
 
 export function laterHaruGreeting(life: Pick<LifeState, 'chose'>, choices: Readonly<Record<string, string>>): string {
   const chose = (id: string, choice: string) => life.chose(id, choice) || choices[id] === choice;
-  if (chose('story.jh.club', 'sports')) return '中学の頃は運動部だったよね。今でも体を動かすことはある？';
-  if (chose('story.jh.club', 'culture')) return '中学の頃は文化部だったよね。今でも何か作ったりしてる？';
+  if (SPORTS_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '中学の頃は運動部だったよね。今でも体を動かすことはある？';
+  if (CULTURE_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '中学の頃は文化部だったよね。今でも何か作ったりしてる？';
   if (chose('story.jh.club', 'none')) return '中学の頃は帰宅部だったよね。今はどんなふうに時間を過ごしてる？';
   return '久しぶり！ またこうして話せるなんてうれしいよ。';
 }

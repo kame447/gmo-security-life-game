@@ -45,3 +45,15 @@
 }
 .phone-mail-open-web { display: block; min-height: 44px; margin-top: 8px; padding: 8px 14px; border: 1px solid #1a73e8; border-radius: 6px; background: #fff; color: #1a73e8; font: inherit; }
 .phone-mail-open-web:focus-visible, .phone-mail-open-web.is-selected { outline: 2px solid #a8c7fa; outline-offset: 2px; }
+
+.phone-mail-account { margin: 0 16px 8px; }
+.phone-mail-account-toggle { min-height: 40px; width: 100%; padding: 8px 12px; border: 1px solid #dce2e8; border-radius: 8px; background: #fff; color: #25466a; text-align: left; font: inherit; font-size: 12px; }
+.phone-mail-account-toggle::after { content: '›'; float: right; }
+.phone-mail-account-toggle[aria-expanded='true']::after { transform: rotate(90deg); }
+.phone-mail-account-info { margin-top: 4px; }
+.phone-mail-account-card { padding: 8px 12px; background: #e9edf1; border-radius: 8px; }
+.phone-mail-account-label { color: #56616e; font-size: 11px; margin: 0 0 4px; }
+.phone-mail-own-address { color: #18222c; font-size: 13px; margin: 0; overflow-wrap: anywhere; user-select: text; }
+
+.phone-mail-copy { margin: 6px 0 0; width: 100%; }
+.phone-mail-copy-status { color: #56616e; font-size: 11px; margin: 4px 0; }

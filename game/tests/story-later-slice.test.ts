@@ -169,7 +169,7 @@ it('counts both USB choices as eligible for daily mentoring and training only af
 });
 
 it.each([
-  ['safe', [11, 5], [11, 5]], ['damage', [10, 12], [10, 9]],
+  ['safe', [11, 5], [11, 5]], ['damage', [9, 12], [9, 9]],
 ] as const)('counts the selected required events in a representative %s route', (route, separate, grouped) => {
   const bad = route === 'damage';
   const choices: Record<string, string> = {
