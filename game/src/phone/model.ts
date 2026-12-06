@@ -1,3 +1,4 @@
+import { mixFriendPosts } from './picdays-catalog';
 import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './content';
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
@@ -119,7 +120,7 @@ export class PhoneModel {
     const contacts = this.chatThreads.map(thread => thread.contact);
     return FRIEND_ACCOUNTS.filter(friend => contacts.some(contact => contact.id === friend.contactId && contact.name === friend.name));
   }
-  get socialFeed() { const ids = new Set(this.friendAccounts.map(friend=>friend.id)); return [...FRIEND_POSTS.filter(post=>[...ids].some(id=>id===post.authorId)),...FEED]; }
+  get socialFeed() { const ids = new Set<string>(this.friendAccounts.map(friend=>friend.id)); return mixFriendPosts(FEED,FRIEND_POSTS.filter(post=>post.authorId!==undefined&&ids.has(post.authorId))); }
   get socialStoryFeed() {
     return [...this.friendAccounts.flatMap(friend=>FRIEND_POSTS.filter(post=>post.authorId===friend.id).slice(0,1)),...STORY_FEED];
   }
