@@ -1,0 +1,254 @@
+{
+  "method": "8 production Renderer still frames individually inspected; the stationScene uses authored trainStopX and doorFront.",
+  "reviewer": "rear_lanes",
+  "cases": [
+    {
+      "areaId": "station-main-interior",
+      "heading": "left",
+      "doorOpen": 0,
+      "feet": {
+        "x": 296,
+        "y": 78
+      },
+      "train": [
+        {
+          "x": 182,
+          "y": 24,
+          "w": 196,
+          "h": 40,
+          "areaId": "station-main-interior",
+          "heading": "left",
+          "doorOpen": 0,
+          "direction": "up"
+        }
+      ],
+      "file": "station-left-closed.png",
+      "result": "passed",
+      "checks": [
+        "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+        "3 両と車輪がレールの地面に整合",
+        "進行方向に応じた先頭・尾灯",
+        "ドア開閉と本来の乗降位置を保持",
+        "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+        "駅の奥壁や柵で列車の屋根が不自然に切れない"
+      ]
+    },
+    {
+      "areaId": "station-main-interior",
+      "heading": "left",
+      "doorOpen": 1,
+      "feet": {
+        "x": 296,
+        "y": 78
+      },
+      "train": [
+        {
+          "x": 182,
+          "y": 24,
+          "w": 196,
+          "h": 40,
+          "areaId": "station-main-interior",
+          "heading": "left",
+          "doorOpen": 1,
+          "direction": "up"
+        }
+      ],
+      "file": "station-left-open.png",
+      "result": "passed",
+      "checks": [
+        "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+        "3 両と車輪がレールの地面に整合",
+        "進行方向に応じた先頭・尾灯",
+        "ドア開閉と本来の乗降位置を保持",
+        "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+        "駅の奥壁や柵で列車の屋根が不自然に切れない"
+      ]
+    },
+    {
+      "areaId": "station-main-interior",
+      "heading": "right",
+      "doorOpen": 0,
+      "feet": {
+        "x": 296,
+        "y": 78
+      },
+      "train": [
+        {
+          "x": 214,
+          "y": 24,
+          "w": 196,
+          "h": 40,
+          "areaId": "station-main-interior",
+          "heading": "right",
+          "doorOpen": 0,
+          "direction": "down"
+        }
+      ],
+      "file": "station-right-closed.png",
+      "result": "passed",
+      "checks": [
+        "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+        "3 両と車輪がレールの地面に整合",
+        "進行方向に応じた先頭・尾灯",
+        "ドア開閉と本来の乗降位置を保持",
+        "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+        "駅の奥壁や柵で列車の屋根が不自然に切れない"
+      ]
+    },
+    {
+      "areaId": "station-main-interior",
+      "heading": "right",
+      "doorOpen": 1,
+      "feet": {
+        "x": 296,
+        "y": 78
+      },
+      "train": [
+        {
+          "x": 214,
+          "y": 24,
+          "w": 196,
+          "h": 40,
+          "areaId": "station-main-interior",
+          "heading": "right",
+          "doorOpen": 1,
+          "direction": "down"
+        }
+      ],
+      "file": "station-right-open.png",
+      "result": "passed",
+      "checks": [
+        "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+        "3 両と車輪がレールの地面に整合",
+        "進行方向に応じた先頭・尾灯",
+        "ドア開閉と本来の乗降位置を保持",
+        "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+        "駅の奥壁や柵で列車の屋根が不自然に切れない"
+      ]
+    },
+    {
+      "areaId": "station-neighbor-interior",
+      "heading": "left",
+      "doorOpen": 0,
+      "feet": {
+        "x": 264,
+        "y": 62
+      },
+      "train": [
+        {
+          "x": 150,
+          "y": 8,
+          "w": 196,
+          "h": 40,
+          "areaId": "station-neighbor-interior",
+          "heading": "left",
+          "doorOpen": 0,
+          "direction": "up"
+        }
+      ],
+      "file": "station-neighbor-left-closed.png",
+      "result": "passed",
+      "checks": [
+        "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+        "3 両と車輪がレールの地面に整合",
+        "進行方向に応じた先頭・尾灯",
+        "ドア開閉と本来の乗降位置を保持",
+        "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+        "駅の奥壁や柵で列車の屋根が不自然に切れない"
+      ]
+    },
+    {
+      "areaId": "station-neighbor-interior",
+      "heading": "left",
+      "doorOpen": 1,
+      "feet": {
+        "x": 264,
+        "y": 62
+      },
+      "train": [
+        {
+          "x": 150,
+          "y": 8,
+          "w": 196,
+          "h": 40,
+          "areaId": "station-neighbor-interior",
+          "heading": "left",
+          "doorOpen": 1,
+          "direction": "up"
+        }
+      ],
+      "file": "station-neighbor-left-open.png",
+      "result": "passed",
+      "checks": [
+        "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+        "3 両と車輪がレールの地面に整合",
+        "進行方向に応じた先頭・尾灯",
+        "ドア開閉と本来の乗降位置を保持",
+        "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+        "駅の奥壁や柵で列車の屋根が不自然に切れない"
+      ]
+    },
+    {
+      "areaId": "station-neighbor-interior",
+      "heading": "right",
+      "doorOpen": 0,
+      "feet": {
+        "x": 264,
+        "y": 62
+      },
+      "train": [
+        {
+          "x": 182,
+          "y": 8,
+          "w": 196,
+          "h": 40,
+          "areaId": "station-neighbor-interior",
+          "heading": "right",
+          "doorOpen": 0,
+          "direction": "down"
+        }
+      ],
+      "file": "station-neighbor-right-closed.png",
+      "result": "passed",
+      "checks": [
+        "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+        "3 両と車輪がレールの地面に整合",
+        "進行方向に応じた先頭・尾灯",
+        "ドア開閉と本来の乗降位置を保持",
+        "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+        "駅の奥壁や柵で列車の屋根が不自然に切れない"
+      ]
+    },
+    {
+      "areaId": "station-neighbor-interior",
+      "heading": "right",
+      "doorOpen": 1,
+      "feet": {
+        "x": 264,
+        "y": 62
+      },
+      "train": [
+        {
+          "x": 182,
+          "y": 8,
+          "w": 196,
+          "h": 40,
+          "areaId": "station-neighbor-interior",
+          "heading": "right",
+          "doorOpen": 1,
+          "direction": "down"
+        }
+      ],
+      "file": "station-neighbor-right-open.png",
+      "result": "passed",
+      "checks": [
+        "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+        "3 両と車輪がレールの地面に整合",
+        "進行方向に応じた先頭・尾灯",
+        "ドア開閉と本来の乗降位置を保持",
+        "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+        "駅の奥壁や柵で列車の屋根が不自然に切れない"
+      ]
+    }
+  ]
+}

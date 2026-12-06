@@ -1,0 +1,306 @@
+[
+  {
+    "areaId": "station-main-interior",
+    "heading": "left",
+    "doorOpen": 0,
+    "feet": {
+      "x": 296,
+      "y": 78
+    },
+    "train": [
+      {
+        "x": 182,
+        "y": 24,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-main-interior",
+        "heading": "left",
+        "doorOpen": 0,
+        "direction": "up"
+      }
+    ],
+    "file": "stations/station-left-closed.png",
+    "result": "passed",
+    "checks": [
+      "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+      "3 両と車輪がレールの地面に整合",
+      "進行方向に応じた先頭・尾灯",
+      "ドア開閉と本来の乗降位置を保持",
+      "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+      "駅の奥壁や柵で列車の屋根が不自然に切れない"
+    ],
+    "category": "station",
+    "reviewer": "rear_lanes",
+    "method": "8 production Renderer still frames individually inspected; the stationScene uses authored trainStopX and doorFront.",
+    "frames": 1,
+    "status": "passed",
+    "notes": "車体・屋根・線路・ホームを同じ 2:1 投影で表示。3 両と車輪がレールの地面に整合。進行方向に応じた先頭・尾灯。ドア開閉と本来の乗降位置を保持。人物が列車の手前で見え、乗車方向は画面 NE に整合。駅の奥壁や柵で列車の屋根が不自然に切れない。静止画の確認であり、全旅程の実操作確認は別途記録する。",
+    "sha256": "58c7f99228959039fdf47fbc7f07b2d0f6d8c5403faedd9772561e409805c6ac"
+  },
+  {
+    "areaId": "station-main-interior",
+    "heading": "left",
+    "doorOpen": 1,
+    "feet": {
+      "x": 296,
+      "y": 78
+    },
+    "train": [
+      {
+        "x": 182,
+        "y": 24,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-main-interior",
+        "heading": "left",
+        "doorOpen": 1,
+        "direction": "up"
+      }
+    ],
+    "file": "stations/station-left-open.png",
+    "result": "passed",
+    "checks": [
+      "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+      "3 両と車輪がレールの地面に整合",
+      "進行方向に応じた先頭・尾灯",
+      "ドア開閉と本来の乗降位置を保持",
+      "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+      "駅の奥壁や柵で列車の屋根が不自然に切れない"
+    ],
+    "category": "station",
+    "reviewer": "rear_lanes",
+    "method": "8 production Renderer still frames individually inspected; the stationScene uses authored trainStopX and doorFront.",
+    "frames": 1,
+    "status": "passed",
+    "notes": "車体・屋根・線路・ホームを同じ 2:1 投影で表示。3 両と車輪がレールの地面に整合。進行方向に応じた先頭・尾灯。ドア開閉と本来の乗降位置を保持。人物が列車の手前で見え、乗車方向は画面 NE に整合。駅の奥壁や柵で列車の屋根が不自然に切れない。静止画の確認であり、全旅程の実操作確認は別途記録する。",
+    "sha256": "e263e300fc5a275b37046b8a1a06a79f0218349031f1fe21c3e388c02b0dfcc7"
+  },
+  {
+    "areaId": "station-main-interior",
+    "heading": "right",
+    "doorOpen": 0,
+    "feet": {
+      "x": 296,
+      "y": 78
+    },
+    "train": [
+      {
+        "x": 214,
+        "y": 24,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-main-interior",
+        "heading": "right",
+        "doorOpen": 0,
+        "direction": "down"
+      }
+    ],
+    "file": "stations/station-right-closed.png",
+    "result": "passed",
+    "checks": [
+      "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+      "3 両と車輪がレールの地面に整合",
+      "進行方向に応じた先頭・尾灯",
+      "ドア開閉と本来の乗降位置を保持",
+      "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+      "駅の奥壁や柵で列車の屋根が不自然に切れない"
+    ],
+    "category": "station",
+    "reviewer": "rear_lanes",
+    "method": "8 production Renderer still frames individually inspected; the stationScene uses authored trainStopX and doorFront.",
+    "frames": 1,
+    "status": "passed",
+    "notes": "車体・屋根・線路・ホームを同じ 2:1 投影で表示。3 両と車輪がレールの地面に整合。進行方向に応じた先頭・尾灯。ドア開閉と本来の乗降位置を保持。人物が列車の手前で見え、乗車方向は画面 NE に整合。駅の奥壁や柵で列車の屋根が不自然に切れない。静止画の確認であり、全旅程の実操作確認は別途記録する。",
+    "sha256": "eb5f21588651dcb22ce8d0c7eb776536a3eb11896a2902f59ebbe4424a948fb0"
+  },
+  {
+    "areaId": "station-main-interior",
+    "heading": "right",
+    "doorOpen": 1,
+    "feet": {
+      "x": 296,
+      "y": 78
+    },
+    "train": [
+      {
+        "x": 214,
+        "y": 24,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-main-interior",
+        "heading": "right",
+        "doorOpen": 1,
+        "direction": "down"
+      }
+    ],
+    "file": "stations/station-right-open.png",
+    "result": "passed",
+    "checks": [
+      "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+      "3 両と車輪がレールの地面に整合",
+      "進行方向に応じた先頭・尾灯",
+      "ドア開閉と本来の乗降位置を保持",
+      "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+      "駅の奥壁や柵で列車の屋根が不自然に切れない"
+    ],
+    "category": "station",
+    "reviewer": "rear_lanes",
+    "method": "8 production Renderer still frames individually inspected; the stationScene uses authored trainStopX and doorFront.",
+    "frames": 1,
+    "status": "passed",
+    "notes": "車体・屋根・線路・ホームを同じ 2:1 投影で表示。3 両と車輪がレールの地面に整合。進行方向に応じた先頭・尾灯。ドア開閉と本来の乗降位置を保持。人物が列車の手前で見え、乗車方向は画面 NE に整合。駅の奥壁や柵で列車の屋根が不自然に切れない。静止画の確認であり、全旅程の実操作確認は別途記録する。",
+    "sha256": "b0547dbae94e4ac4dba613f430b1a4be8ce7a8a98b39b0e33c1069977361c6d4"
+  },
+  {
+    "areaId": "station-neighbor-interior",
+    "heading": "left",
+    "doorOpen": 0,
+    "feet": {
+      "x": 264,
+      "y": 62
+    },
+    "train": [
+      {
+        "x": 150,
+        "y": 8,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-neighbor-interior",
+        "heading": "left",
+        "doorOpen": 0,
+        "direction": "up"
+      }
+    ],
+    "file": "stations/station-neighbor-left-closed.png",
+    "result": "passed",
+    "checks": [
+      "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+      "3 両と車輪がレールの地面に整合",
+      "進行方向に応じた先頭・尾灯",
+      "ドア開閉と本来の乗降位置を保持",
+      "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+      "駅の奥壁や柵で列車の屋根が不自然に切れない"
+    ],
+    "category": "station",
+    "reviewer": "rear_lanes",
+    "method": "8 production Renderer still frames individually inspected; the stationScene uses authored trainStopX and doorFront.",
+    "frames": 1,
+    "status": "passed",
+    "notes": "車体・屋根・線路・ホームを同じ 2:1 投影で表示。3 両と車輪がレールの地面に整合。進行方向に応じた先頭・尾灯。ドア開閉と本来の乗降位置を保持。人物が列車の手前で見え、乗車方向は画面 NE に整合。駅の奥壁や柵で列車の屋根が不自然に切れない。静止画の確認であり、全旅程の実操作確認は別途記録する。",
+    "sha256": "85d0edf371a8a37d25c5533f9437c0382ce0e801aade8215ef41e58fdf7ba5bc"
+  },
+  {
+    "areaId": "station-neighbor-interior",
+    "heading": "left",
+    "doorOpen": 1,
+    "feet": {
+      "x": 264,
+      "y": 62
+    },
+    "train": [
+      {
+        "x": 150,
+        "y": 8,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-neighbor-interior",
+        "heading": "left",
+        "doorOpen": 1,
+        "direction": "up"
+      }
+    ],
+    "file": "stations/station-neighbor-left-open.png",
+    "result": "passed",
+    "checks": [
+      "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+      "3 両と車輪がレールの地面に整合",
+      "進行方向に応じた先頭・尾灯",
+      "ドア開閉と本来の乗降位置を保持",
+      "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+      "駅の奥壁や柵で列車の屋根が不自然に切れない"
+    ],
+    "category": "station",
+    "reviewer": "rear_lanes",
+    "method": "8 production Renderer still frames individually inspected; the stationScene uses authored trainStopX and doorFront.",
+    "frames": 1,
+    "status": "passed",
+    "notes": "車体・屋根・線路・ホームを同じ 2:1 投影で表示。3 両と車輪がレールの地面に整合。進行方向に応じた先頭・尾灯。ドア開閉と本来の乗降位置を保持。人物が列車の手前で見え、乗車方向は画面 NE に整合。駅の奥壁や柵で列車の屋根が不自然に切れない。静止画の確認であり、全旅程の実操作確認は別途記録する。",
+    "sha256": "5df78aed710795385b8f73d2ea13cb94ebb9ae301f00cc90d043cf61a00df46c"
+  },
+  {
+    "areaId": "station-neighbor-interior",
+    "heading": "right",
+    "doorOpen": 0,
+    "feet": {
+      "x": 264,
+      "y": 62
+    },
+    "train": [
+      {
+        "x": 182,
+        "y": 8,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-neighbor-interior",
+        "heading": "right",
+        "doorOpen": 0,
+        "direction": "down"
+      }
+    ],
+    "file": "stations/station-neighbor-right-closed.png",
+    "result": "passed",
+    "checks": [
+      "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+      "3 両と車輪がレールの地面に整合",
+      "進行方向に応じた先頭・尾灯",
+      "ドア開閉と本来の乗降位置を保持",
+      "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+      "駅の奥壁や柵で列車の屋根が不自然に切れない"
+    ],
+    "category": "station",
+    "reviewer": "rear_lanes",
+    "method": "8 production Renderer still frames individually inspected; the stationScene uses authored trainStopX and doorFront.",
+    "frames": 1,
+    "status": "passed",
+    "notes": "車体・屋根・線路・ホームを同じ 2:1 投影で表示。3 両と車輪がレールの地面に整合。進行方向に応じた先頭・尾灯。ドア開閉と本来の乗降位置を保持。人物が列車の手前で見え、乗車方向は画面 NE に整合。駅の奥壁や柵で列車の屋根が不自然に切れない。静止画の確認であり、全旅程の実操作確認は別途記録する。",
+    "sha256": "c51453dc887e6390742277071a6117d7d0251d329da6807f647218f8157e0c26"
+  },
+  {
+    "areaId": "station-neighbor-interior",
+    "heading": "right",
+    "doorOpen": 1,
+    "feet": {
+      "x": 264,
+      "y": 62
+    },
+    "train": [
+      {
+        "x": 182,
+        "y": 8,
+        "w": 196,
+        "h": 40,
+        "areaId": "station-neighbor-interior",
+        "heading": "right",
+        "doorOpen": 1,
+        "direction": "down"
+      }
+    ],
+    "file": "stations/station-neighbor-right-open.png",
+    "result": "passed",
+    "checks": [
+      "車体・屋根・線路・ホームを同じ 2:1 投影で表示",
+      "3 両と車輪がレールの地面に整合",
+      "進行方向に応じた先頭・尾灯",
+      "ドア開閉と本来の乗降位置を保持",
+      "人物が列車の手前で見え、乗車方向は画面 NE に整合",
+      "駅の奥壁や柵で列車の屋根が不自然に切れない"
+    ],
+    "category": "station",
+    "reviewer": "rear_lanes",
+    "method": "8 production Renderer still frames individually inspected; the stationScene uses authored trainStopX and doorFront.",
+    "frames": 1,
+    "status": "passed",
+    "notes": "車体・屋根・線路・ホームを同じ 2:1 投影で表示。3 両と車輪がレールの地面に整合。進行方向に応じた先頭・尾灯。ドア開閉と本来の乗降位置を保持。人物が列車の手前で見え、乗車方向は画面 NE に整合。駅の奥壁や柵で列車の屋根が不自然に切れない。静止画の確認であり、全旅程の実操作確認は別途記録する。",
+    "sha256": "2954dcc754f6ad298115697e66fbbc84a0a625ac53d51b4dc85cab28110a108e"
+  }
+]
