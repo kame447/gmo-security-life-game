@@ -194,11 +194,12 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
   }
 
   if (grade === 1) {
-    for (let x = 9; x <= 15; x++) {
+    // 昇降口の茶色の床は x=9〜16。扉 (12〜13) を中心に、左右の本棚がどちらもこの床に載る。
+    for (let x = 9; x <= 16; x++) {
       a.ground[4 * a.width + x] = T.WALL_TOP;
       cells[4 * a.width + x] = 0;
     }
-    for (let y = 5; y <= 6; y++) cells.fill(0, y * a.width + 9, y * a.width + 16);
+    for (let y = 5; y <= 6; y++) cells.fill(0, y * a.width + 9, y * a.width + 17);
     furnish(a, 'shelf', 9, 5, 2, 1);
     furnish(a, 'shelf', 15, 5, 2, 1);
     // Keep every tile in front of the class list clear between the shoe lockers.

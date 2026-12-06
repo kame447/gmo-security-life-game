@@ -203,9 +203,9 @@ export function office(c: C2D, f: SceneFrame): void {
   furnishing(c, 'office-desk', 25, 90, 3);
   npc(c, 'teacher', 128, 100, 'left');
   player(c, { ...f, stage: 'work' }, f.shot === 0 ? 76 + 25 * f.progress : 101, 104, 'right', f.shot === 0);
+  furnishing(c, 'desk', 100, 83, 2);
   if (f.shot >= 1) {
-    const x = f.shot === 1 ? 128 - 28 * f.progress : 100;
-    furnishing(c, 'desk', 100, 83, 2);
+    const x = f.shot === 1 ? 118 - 18 * f.progress : 100;
     paper(c, Math.round(x), 80, 3);
   }
   if (f.shot === 2) {
@@ -217,10 +217,10 @@ export function office(c: C2D, f: SceneFrame): void {
 function ball(c: C2D, x: number, y: number, color: string): void {
   x = Math.round(x);
   y = Math.round(y);
-  R(c, ink, x - 3, y - 2, 7, 5);
-  R(c, ink, x - 2, y - 3, 5, 7);
-  R(c, color, x - 2, y - 2, 5, 5);
-  R(c, ink, x - 1, y - 1, 2, 2);
+  R(c, ink, x - 2, y - 1, 5, 3);
+  R(c, ink, x - 1, y - 2, 3, 5);
+  R(c, color, x - 1, y - 1, 3, 3);
+  R(c, ink, x, y, 1, 1);
 }
 
 function goal(c: C2D): void {
@@ -244,8 +244,7 @@ export function soccer(c: C2D, f: SceneFrame): void {
   const x = 43 + (f.shot === 0 ? 14 * f.progress : 14);
   player(c, { ...f, stage: undefined }, x, 78, 'right', f.shot === 0);
   const teammateX = 104 + (f.shot === 1 ? 23 * f.progress : f.shot > 1 ? 23 : 0);
-  npc(c, 'classmate', teammateX, 62, f.shot === 0 ? 'left' : 'right', f.shot === 1 ? 1 : 0);
-  npc(c, 'friend', 109, 96, 'up');
+  npc(c, 'friend', teammateX, 62, f.shot === 0 ? 'left' : 'right', f.shot === 1 ? 1 : 0);
   if (f.shot === 0) ball(c, x + 9, 78, cream);
   else if (f.shot === 1) ball(c, 66 + 64 * f.progress, 77 - 15 * f.progress, cream);
   else ball(c, 132 + 43 * Math.min(1, f.progress * 1.8), 62, cream);
@@ -273,7 +272,7 @@ export function basketball(c: C2D, f: SceneFrame): void {
   R(c, cream, 178, 27, 1, 55);
   R(c, cream, 17, 95, 162, 1);
   hoop(c, f.shot === 2);
-  npc(c, 'classmate', 43, 92, 'right');
+  npc(c, 'friend', 43, 92, 'right');
   const x = 76 + (f.shot === 0 ? 22 * f.progress : 22);
   player(c, { ...f, stage: undefined }, x, 81 - (f.shot === 1 ? 5 * Math.sin(Math.PI * f.progress) : 0), 'right', f.shot === 0);
   if (f.shot === 0) ball(c, x + 9, 76 - 9 * Math.abs(Math.sin(4 * Math.PI * f.progress)), '#df8c4d');
@@ -281,55 +280,118 @@ export function basketball(c: C2D, f: SceneFrame): void {
   else ball(c, 160 + 12 * f.progress, 34 + 45 * Math.min(1, f.progress * 1.7), '#df8c4d');
 }
 
+// Art supplies are drawn at the same scale as the 16px world tiles.
+function painting(c: C2D, x: number, y: number, detail: number, alternate: boolean): void {
+  R(c, '#8e785d', x, y, 22, 17);
+  R(c, cream, x + 1, y + 1, 20, 15);
+  if (detail >= 0.35) R(c, '#86b9d4', x + 2, y + 2, 18, 8);
+  if (detail >= 1.1) {
+    R(c, '#86a870', x + 2, y + 10, 18, 5);
+    R(c, '#d9b668', x + (alternate ? 4 : 14), y + 3, 3, 3);
+  }
+  if (detail >= 1.7) {
+    const tree = x + (alternate ? 13 : 6);
+    R(c, '#77574c', tree, y + 8, 2, 6);
+    R(c, '#557d55', tree - 2, y + 6, 6, 5);
+    R(c, '#65a6bf', x + (alternate ? 5 : 13), y + 11, 4, 4);
+  }
+}
+
+function easel(c: C2D, x: number, y: number, detail: number, alternate: boolean): void {
+  // The canvas is roughly chest-width; the frame stands on three wooden legs.
+  R(c, '#735539', x + 10, y - 4, 2, 31);
+  R(c, '#8f6b46', x + 1, y + 16, 2, 13);
+  R(c, '#8f6b46', x + 19, y + 16, 2, 13);
+  R(c, '#ba925c', x - 1, y + 17, 24, 2);
+  painting(c, x, y, detail, alternate);
+}
+
 export function drawing(c: C2D, f: SceneFrame): void {
   ground(c, T.FLOOR_CLASS);
   wall(c, '#d6bdad');
-  furnishing(c, 'bookshelf', 9, 36, 3);
-  furnishing(c, 'plant', 162, 40);
-  player(c, f, 50, 91, 'right');
-  npc(c, 'classmate', 144, 87, 'left');
-  R(c, ink, 62, 48, 68, 44);
-  R(c, '#c79560', 63, 49, 66, 39);
-  R(c, cream, 77, 52, 39, 31);
+  furnishing(c, 'bookshelf', 9, 35, 3);
+  furnishing(c, 'plant', 162, 39);
   const detail = f.shot + f.progress;
-  if (detail >= 0.5) R(c, '#86b9d4', 79, 54, 35, 17);
-  if (detail >= 1.25) {
-    R(c, '#86a870', 79, 69, 35, 12);
-    R(c, '#4c7778', 93, 65, 9, 5);
-    R(c, '#d9b668', 104, 57, 5, 4);
+  for (const [x, alternate] of [[60, false], [113, true]] as const) {
+    easel(c, x, 55, detail + (alternate ? 0.12 : 0), alternate);
+    // Each painter has a small side table with a palette and paint cup.
+    const table = x - 22;
+    R(c, '#78573d', table + 1, 80, 2, 7);
+    R(c, '#78573d', table + 14, 80, 2, 7);
+    R(c, '#b78a5d', table, 73, 17, 8);
+    R(c, '#f0d5a7', table + 1, 74, 9, 5);
+    R(c, '#bd6455', table + 2, 75, 2, 2);
+    R(c, '#577eab', table + 6, 76, 2, 2);
+    R(c, '#788c91', table + 12, 73, 3, 5);
   }
-  if (detail >= 1.8) {
-    R(c, '#77574c', 88, 68, 2, 12);
-    R(c, '#c57169', 84, 63, 10, 6);
-    R(c, '#65a6bf', 96, 71, 6, 10);
+  player(c, f, 79, 101, f.shot === 2 ? 'right' : 'up');
+  npc(c, 'classmate', 132, 101, f.shot === 2 ? 'left' : 'up');
+  if (f.shot < 2) {
+    for (const x of [60, 113]) {
+      const bx = x + 13 + Math.floor(f.progress * 4);
+      const by = 67 - Math.floor(f.progress * 4);
+      R(c, '#855e3c', bx, by + 2, 1, 5);
+      R(c, '#c07356', bx, by, 1, 2);
+    }
   }
-  if (f.shot < 2) R(c, '#c07356', 79 + Math.floor(f.progress * 29), 80 - Math.floor(f.progress * 9), 5, 2);
 }
 
 function note(c: C2D, x: number, y: number, color: string): void {
-  R(c, color, x, y, 2, 10);
-  R(c, color, x, y, 5, 2);
-  R(c, color, x - 4, y + 7, 6, 4);
+  R(c, color, x, y, 1, 7);
+  R(c, color, x, y, 4, 1);
+  R(c, color, x - 2, y + 5, 3, 3);
+}
+
+function musicStand(c: C2D, x: number, y: number): void {
+  R(c, '#62666c', x + 6, y + 9, 2, 15);
+  R(c, '#62666c', x + 2, y + 23, 10, 1);
+  R(c, ink, x, y, 14, 10);
+  R(c, cream, x + 1, y + 1, 12, 8);
+  R(c, '#9da5a4', x + 7, y + 1, 1, 8);
+  for (const line of [3, 5, 7]) {
+    R(c, '#718b9d', x + 2, y + line, 4, 1);
+    R(c, '#718b9d', x + 9, y + line, 3, 1);
+  }
+}
+
+function trumpet(c: C2D, x: number, y: number, raised: boolean): void {
+  // A 13px instrument, held across the chest or raised to the mouth.
+  const top = y + (raised ? 0 : 5);
+  R(c, '#835925', x, top, 11, 2);
+  R(c, '#d6a749', x, top + 1, 12, 2);
+  R(c, '#f2cd70', x + 11, top - 1, 2, 5);
+  R(c, '#c7913b', x + 3, top + 3, 6, 3);
+  R(c, '#835925', x + 4, top + 4, 4, 1);
+  for (const i of [3, 5, 7]) R(c, '#f2cd70', x + i, top - 1, 1, 3);
+}
+
+function clarinet(c: C2D, x: number, y: number, raised: boolean): void {
+  const top = y + (raised ? 0 : 4);
+  for (let i = 0; i < 10; i++) {
+    const dx = Math.floor(i / 3);
+    R(c, '#33343c', x + dx, top + i, 2, 1);
+    if (i % 3 === 2) R(c, '#d5d1c8', x + dx, top + i, 1, 1);
+  }
+  R(c, '#33343c', x + 3, top + 9, 4, 2);
 }
 
 export function music(c: C2D, f: SceneFrame): void {
   ground(c, T.FLOOR_WOOD);
   wall(c, '#c7cadc');
-  furnishing(c, 'bookshelf', 8, 38, 2);
-  npc(c, 'classmate', 130, 77, 'left');
-  player(c, f, 83, 99, 'up');
-  R(c, ink, 51, 60, 69, 24);
-  R(c, '#48535a', 53, 61, 65, 7);
-  const key = Math.floor(f.progress * 7);
-  for (let i = 0; i < 11; i++) {
-    const active = f.shot === 1 && key === i || f.shot === 2 && [2, 4, 6].includes(i);
-    R(c, active ? '#e6bb69' : cream, 54 + i * 6, 69, 5, 12);
-    if (i % 3 !== 2) R(c, ink, 57 + i * 6, 68, 3, 6);
-  }
-  paper(c, 81, 56, 2);
-  if (f.shot >= 1) note(c, 70 + key * 5, 46 - key, '#725697');
-  if (f.shot === 2) {
-    note(c, 105, 39 - key, '#365b88');
-    note(c, 123, 43 - key, '#725697');
+  furnishing(c, 'bookshelf', 8, 36, 2);
+  const raised = f.shot >= 1;
+  // Both musicians face the conductor and have their own score.
+  npc(c, 'teacher', 96, 48, 'down');
+  player(c, f, 67, 89, 'right');
+  npc(c, 'classmate', 126, 89, 'left');
+  trumpet(c, 69, 74, raised);
+  clarinet(c, 119, 75, raised);
+  musicStand(c, 81, 84);
+  musicStand(c, 101, 84);
+  if (raised) {
+    const beat = Math.floor(f.progress * 6);
+    note(c, 76 + beat * 2, 49 - beat, '#725697');
+    note(c, 119 - beat, 50 - beat, '#365b88');
+    if (f.shot === 2) note(c, 100, 34 - beat, '#725697');
   }
 }
