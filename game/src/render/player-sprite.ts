@@ -348,6 +348,8 @@ const STAGE_LOOKS: Readonly<Record<string, StageLook>> = {
   university: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'casual', aged: false },
   work: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'suit', aged: false },
   later: { tall: 2, face: 2, blush: 0.5, longPants: true, outfit: 'cardigan', aged: true },
+  /** 中年・老後のうち、定年前でまだ働いている間。白髪まじりのスーツで、杖は持たない。 */
+  'later-working': { tall: 2, face: 2, blush: 0.25, longPants: true, outfit: 'suit', aged: true },
 };
 
 /** 胴の図案（細くする前）。着替えた服は正面だけ専用で、背面・横向きは無地のシャツを服の色で塗る。 */
