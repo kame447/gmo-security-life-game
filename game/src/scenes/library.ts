@@ -1,6 +1,6 @@
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from '../render/draw';
-import { basketball, ceremony, drawing, lesson, music, office, soccer, type SceneFrame } from './art';
+import { basketball, ceremony, drawing, graduation, lesson, music, office, soccer, type SceneFrame } from './art';
 import type { Cutscene } from './cutscene';
 
 // Playback timing is a playtest proposal. Each new scene has three shots.
@@ -17,6 +17,26 @@ const SCENES = {
     '新入生が着席し、校長先生が登壇した。',
     '「新入生のみなさん、入学おめでとうございます。」',
     '最後に、みんなで舞台へお辞儀をした。',
+  ] },
+  'junior-high-graduation': { title: '中学校の卒業式', draw: (c, f) => graduation(c, f, 'junior-high'), captions: [
+    '三年間を過ごした学校。卒業式が始まった。',
+    '名前を呼ばれ、卒業証書を受け取った。',
+    '校門の前で友達と最後の挨拶を交わした。',
+  ] },
+  'high-school-graduation': { title: '高校の卒業式', draw: (c, f) => graduation(c, f, 'high-school'), captions: [
+    '高校生活を振り返りながら、卒業式に出席した。',
+    '先生から卒業証書を受け取った。',
+    '友達と校門の前で記念写真を撮った。',
+  ] },
+  'university-graduation': { title: '大学の卒業式', draw: (c, f) => graduation(c, f, 'university'), captions: [
+    '大学で過ごした日々を振り返る学位記授与式。',
+    '学位記を受け取り、先生にお礼を伝えた。',
+    '仲間と新しい生活への一歩を踏み出した。',
+  ] },
+  'vocational-graduation': { title: '専門学校の卒業式', draw: (c, f) => graduation(c, f, 'vocational'), captions: [
+    '実習を重ねた日々を思い出しながら式に臨んだ。',
+    '先生から卒業証書を受け取った。',
+    '仲間と互いのこれからの仕事を応援した。',
   ] },
   'class-lesson': { title: '中学校の授業', draw: lesson, captions: [
     '先生が黒板に問題を書いた。',

@@ -97,6 +97,81 @@ export function ceremony(c: C2D, f: SceneFrame): void {
   }
 }
 
+type GraduationKind = 'junior-high' | 'high-school' | 'university' | 'vocational';
+
+export function graduation(c: C2D, f: SceneFrame, kind: GraduationKind): void {
+  const higher = kind === 'university' || kind === 'vocational';
+  const [curtain, flower, accent] = {
+    'junior-high': ['#923e56', '#f4c7d0', '#a5b98b'],
+    'high-school': ['#4e587f', '#ead3e9', '#8eb1a2'],
+    university: ['#2c5e57', '#e3cd83', '#a0b5ba'],
+    vocational: ['#775237', '#f0c391', '#b4be8f'],
+  }[kind];
+  const frame = { ...f, stage: higher ? 'university' : kind };
+  if (f.shot < 2) {
+    ground(c, T.FLOOR_WOOD);
+    R(c, '#e5d8bd', 0, 0, W, 43);
+    R(c, '#9c765d', 0, 34, W, 9);
+    R(c, '#684e44', 0, 43, W, 3);
+    for (const x of [0, W - 28]) {
+      R(c, curtain, x, 0, 28, 39);
+      for (let i = 3; i < 28; i += 6) R(c, accent, x + i, 0, 1, 34);
+    }
+    R(c, cream, 68, 5, 56, 19);
+    R(c, curtain, 91, 8, 10, 12);
+    R(c, flower, 93, 10, 6, 6);
+    furnishing(c, 'plant', 38, 26);
+    furnishing(c, 'plant', 140, 26);
+    if (f.shot === 0) {
+      npc(c, 'teacher', 96, 34, 'down');
+      furnishing(c, 'tdesk', 88, 32);
+      for (const y of [65, 86, 106]) {
+        [31, 52, 73, 119, 140, 161].forEach((x, i) => {
+          R(c, '#665044', x - 7, y - 5, 14, 8);
+          R(c, '#b58e6f', x - 6, y - 5, 12, 5);
+          if (y === 106 && i === 2) player(c, frame, x, y - 3, 'up');
+          else student(c, x, y - 3, i + y, frame.stage);
+        });
+      }
+    } else {
+      npc(c, 'teacher', 119, 75, 'left');
+      player(c, frame, 48 + 35 * Math.min(1, f.progress * 2), 75, 'right', f.progress < 0.5);
+      const x = Math.round(107 - 16 * Math.max(0, (f.progress - 0.5) * 2));
+      paper(c, x, 61, 3);
+      R(c, curtain, x + 10, 68, 3, 3);
+    }
+    return;
+  }
+  ground(c, T.GRASS);
+  R(c, '#a9d0e0', 0, 0, W, 24);
+  R(c, '#d8cdbd', 34, 18, 124, 42);
+  R(c, curtain, 30, 15, 132, 5);
+  for (const x of [43, 66, 112, 135]) {
+    R(c, '#627c8b', x, 25, 15, 18);
+    R(c, '#c2dde5', x + 2, 27, 11, 14);
+    R(c, '#627c8b', x + 7, 27, 1, 14);
+  }
+  R(c, '#87786b', 84, 35, 24, 25);
+  R(c, '#c4b6a0', 55, 60, 82, 52);
+  for (const x of [14, 168]) {
+    R(c, '#765442', x + 8, 34, 5, 32);
+    for (const [dx, dy, w, h] of [[0, 15, 22, 20], [-5, 24, 32, 17], [5, 9, 16, 17]]) {
+      R(c, flower, x + dx, dy, w, h);
+    }
+    for (let i = 0; i < 5; i++) {
+      R(c, flower, x + (i * 7 + Math.floor(f.progress * 9)) % 24,
+        39 + (i * 11 + Math.floor(f.progress * 24)) % 42, 2, 2);
+    }
+  }
+  player(c, frame, 96, 88, 'down');
+  npc(c, 'classmate', 72, 88, 'down');
+  npc(c, 'friend', 120, 88, 'down');
+  paper(c, 90, 84, 2);
+  if (kind === 'high-school' && f.progress > 0.8) {
+    R(c, 'rgba(255,255,255,0.35)', 0, 0, W, H);
+  }
+}
+
 export function lesson(c: C2D, f: SceneFrame): void {
   const university = f.stage === 'university';
   ground(c, T.FLOOR_CLASS);

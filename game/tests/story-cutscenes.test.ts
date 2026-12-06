@@ -4,16 +4,17 @@ import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { cutsceneFrame } from '../src/scenes/cutscene';
 import { STORY_SHOT_MS, storyCutscene, type StoryCutsceneId } from '../src/scenes/library';
+import { STORY_ADVANCE_GO, STORY_BEDROOM, STORY_BED_KEY } from '../src/story/config';
 import { StoryDirector, type StoryPresentation } from '../src/story/director';
 import { JH_CLUB_ID, JH_CLUB_VISIT } from '../src/story/experience/jh-club';
 import { WORK_FIRST_DAY_ID } from '../src/story/experience/work-followups';
-import { STORY_EVENTS } from '../src/story/events';
-import { newStoryState, type StorySave } from '../src/story/state';
+import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../src/story/state';
 
 describe('story cutscenes', () => {
   it('uses the same deterministic three-shot timeline for story scenes and club trials', () => {
     const ids: StoryCutsceneId[] = ['entrance-ceremony', 'class-lesson', 'high-school-lesson', 'university-lecture', 'vocational-lesson',
-      'first-workday', 'soccer', 'basketball', 'drawing', 'music'];
+      'first-workday', 'soccer', 'basketball', 'drawing', 'music', 'junior-high-graduation', 'high-school-graduation', 'university-graduation', 'vocational-graduation'];
     for (const id of ids) {
       const scene = storyCutscene(id, DEFAULT_APPEARANCE);
       expect(scene.shots).toHaveLength(3);
@@ -38,6 +39,55 @@ describe('story cutscenes', () => {
     });
     return { events, story, presentations, spoken };
   }
+
+  it.each([
+    [0, 'university', 'junior-high-graduation'],
+    [1, 'university', 'high-school-graduation'],
+    [1, 'employment', 'high-school-graduation'],
+    [2, 'university', 'university-graduation'],
+    [2, 'vocational', 'vocational-graduation'],
+    [2, 'employment', null],
+    [3, 'employment', null],
+  ] as const)('advances stage %s on the %s route with the correct graduation', (stageIndex, route, scene) => {
+    const life = new LifeState();
+    life.apply([{ kind: 'flag', flag: `hs.route.${route}`, value: true }]);
+    const events = new LifeEventDirector(storyExperienceEvents(life), life);
+    const save = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'milestone' as const, stageIndex };
+    const story = StoryDirector.resume(save, events);
+    const presentations: StoryPresentation[] = [];
+    let blocked = false;
+    story.attach({
+      present: clip => { presentations.push(clip); blocked = true; return true; },
+      say: () => { blocked = true; return true; },
+      warp: () => true, areaId: () => STORY_BEDROOM.areaId, setPhoneOwned: () => {}, changeMoney: () => true,
+      addItem: () => true, money: () => 0, itemCount: () => 0, notice: () => {}, deliverMail: () => {},
+    });
+    const interact = () => story.onMapEvent({ type: 'interact', eventKey: STORY_BED_KEY,
+      areaId: STORY_BEDROOM.areaId, interactionId: 'bed' });
+    interact();
+    story.onLifeOutcome(events.choose('stay')!);
+    story.tick(0, true);
+    expect(presentations).toEqual([]);
+    expect(story.phase).toBe('milestone');
+    interact();
+    story.onLifeOutcome(events.choose(STORY_ADVANCE_GO)!);
+    story.tick(0, true);
+    expect(presentations).toEqual(scene ? [{ kind: 'cutscene', scene }] : []);
+    expect(story.save().stageIndex).toBe(stageIndex);
+    story.tick(0, !blocked);
+    expect(story.save().stageIndex).toBe(stageIndex);
+    // Skipping or completing the movie leaves the ordinary milestone dialogue intact.
+    blocked = false;
+    story.tick(0, true);
+    if (scene) {
+      expect(story.save().stageIndex).toBe(stageIndex);
+      blocked = false;
+      story.tick(0, true);
+    }
+    expect(story.save().stageIndex).toBe(stageIndex + 1);
+    expect(story.phase).toBe('stage');
+    expect(presentations).toHaveLength(scene ? 1 : 0);
+  });
 
   it('opens the lesson on the club day, then resumes at the unconfirmed club event', () => {
     const areaId = 'school-classroom-interior';
