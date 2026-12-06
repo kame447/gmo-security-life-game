@@ -1,5 +1,5 @@
+import { copiedGameMailAddress } from './phone-mail-clipboard';
 import type { PhoneModel } from '../phone/model';
-import { GAME_MAIL_ADDRESS } from '../phone/account-auth';
 import { fictionalAccountToken } from '../phone/fictional-account-token';
 import type { Audience, StoreAppId } from '../phone/installed-apps';
 import { SOFTWARE_UPDATE_RELEASE, SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
@@ -14,55 +14,29 @@ const button=(label:string, fn:()=>void, cls='social-button')=>{
   const b=el('button',cls,label); b.type='button'; b.addEventListener('click',fn); return b;
 };
 const gameToken = fictionalAccountToken;
-export function renderClassPuzzleSetup(model: PhoneModel): HTMLElement {
-  const root = el('section', 'social-app settings-password');
-  root.dataset.puzzleSetup = '';
-  const number = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
-  const password = 'lime-cloud-' + String(number).padStart(6, '0');
-  const passwordText = el('code', 'puzzle-setup-password', password);
-  passwordText.dataset.puzzleSetupPassword = '';
-  const status = el('p', 'social-muted');
-  status.setAttribute('role', 'status');
-  const register = button('アカウントを作成', async () => {
-    register.disabled = true;
-    try {
-      const token = await gameToken(password);
-      if (root.isConnected && !model.registerClassPuzzle(token)) {
-        status.textContent = 'アカウントを登録できませんでした。';
-      }
-    } catch {
-      status.textContent = 'アカウントを登録できませんでした。';
-    } finally {
-      register.disabled = false;
-    }
-  }, 'social-primary');
-  register.dataset.puzzleRegister = '';
-  root.append(el('h1', '', names['class-puzzle']), el('h2', '', '初回設定'),
-    el('p', '', '対戦を始めるには、このアプリのアカウントを作成します。'),
-    el('p', '', 'メールアドレス：' + model.gameMailAddress),
-    el('p', '', 'これはゲーム専用のパスワードです。自分でログアウトした後に使います。'),
-    passwordText, register, status);
-  return root;
-}
-
 function passwordField(label:string, key:string){
   const wrapper=el('label','settings-field',label), input=el('input','game-password');
   input.type='password'; input.autocomplete='off'; input.spellcheck=false; input.maxLength=64; input.dataset.passwordField=key;
   wrapper.append(input); return {wrapper,input};
 }
-function renderLoginCode(model:PhoneModel,id:StoreAppId,onDone:()=>void,onCancel:()=>void):HTMLElement{
+function renderLoginCode(model:PhoneModel,id:StoreAppId,onDone:()=>void,onCancel:()=>void,registering=false):HTMLElement{
   const root=el('section','social-app settings-password'); root.dataset.appPassword='code';
-  root.append(el('h1','',names[id]),el('h2','','二段階認証'),el('p','social-muted',model.gameMailAddress+' に認証コードを送りました。メールを確認してから、このアプリに戻って入力してください。'));
+  if(registering)root.dataset.registrationCode='';
+  root.append(el('h1','',names[id]),el('h2','',registering?'メールアドレスの確認・二段階認証':'二段階認証'),el('p','social-muted','入力したメールアドレスに6桁の認証コードを送りました。メールを確認してから、このアプリに戻って入力してください。'));
+  if(registering)root.append(el('p','social-muted','認証すると登録が完了し、次回からのログインでも二段階認証が有効になります。'));
   const form=el('form','settings-form'), label=el('label','settings-field','6桁の認証コード'), input=el('input','game-password');
   input.type='text'; input.inputMode='numeric'; input.autocomplete='off'; input.maxLength=6; input.pattern='[0-9]{6}'; input.required=true; input.dataset.loginCode='';
   label.append(input);
   const status=el('p','social-muted');status.setAttribute('role','status');
   const submit=el('button','social-primary','認証する');submit.type='submit';submit.dataset.codeSubmit='';
-  const restart=()=>{model.cancelAppLogin(id);onDone();};
-  form.append(label,status,submit,button('メールを確認',()=>model.launch('mail')),button('最初からやり直す',restart),button('キャンセル',()=>{model.cancelAppLogin(id);onCancel();}));
+  const restart=()=>{
+    if(registering){model.cancelAppRegistration(id);model.openAppRegistration(id);}else model.cancelAppLogin(id);
+    onDone();
+  };
+  form.append(label,status,submit,button('メールを確認',()=>model.launch('mail')),button('最初からやり直す',restart),button('キャンセル',()=>{if(registering)model.cancelAppRegistration(id);else model.cancelAppLogin(id);onCancel();}));
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    const result=model.verifyAppLoginCode(id,input.value.trim());input.value='';
+    const result=registering?model.verifyAppRegistrationCode(id,input.value.trim()):model.verifyAppLoginCode(id,input.value.trim());input.value='';
     if(result==='verified')onDone();
     else if(result==='restart'){status.textContent='期限切れ、または試行回数の上限です。最初からやり直してください。';submit.disabled=true;}
     else status.textContent='認証コードが違います。';
@@ -71,21 +45,33 @@ function renderLoginCode(model:PhoneModel,id:StoreAppId,onDone:()=>void,onCancel
 }
 export function renderAppPassword(model:PhoneModel,id:StoreAppId,mode:'create'|'change'|'login',onDone:()=>void,onCancel:()=>void):HTMLElement{
   if(mode==='login'&&model.appLoginCodePending(id))return renderLoginCode(model,id,onDone,onCancel);
+  if(mode==='create'&&model.appRegistrationCodePending(id))return renderLoginCode(model,id,onDone,onCancel,true);
   const root=el('section','social-app settings-password'); root.dataset.appPassword=mode;
+  if(id==='class-puzzle'&&mode==='create')root.dataset.puzzleSetup='';
   const title=mode==='login'?'ログイン':mode==='change'?'パスワードを変更':'アカウントを作成';
   root.append(el('h1','',names[id]),el('h2','',title),el('p','social-muted',mode==='login'?'ゲーム内のメールアドレスとパスワードを入力してください。':'このゲームの中だけで使うパスワードを決めてください。実際に使っているものは入力しないでください。'));
   const form=el('form','settings-form'); form.autocomplete='off';
   const email=el('input','game-password');email.type='email';email.autocomplete='off';email.spellcheck=false;email.maxLength=80;email.dataset.accountEmail='';
   email.setAttribute('autocapitalize','none');
-  if(mode==='create'){email.value=GAME_MAIL_ADDRESS;email.readOnly=true;}
-  if(mode!=='change'){email.required=true;const field=el('label','settings-field','メールアドレス');field.append(email);form.append(field);}
+  if(mode!=='change'){
+    email.required=true; const field=el('label','settings-field','メールアドレス');field.append(email);form.append(field);
+    if(mode==='create')form.append(el('p','social-muted','自分のメールアドレスはメールアプリのアカウント情報で確認できます。'),
+      button('メールアプリで確認',()=>{if(model.openAppRegistration(id))model.launch('mail');}));
+    const paste=button('貼り付け',()=>{
+      const address=copiedGameMailAddress(model);
+      if(address){email.value=address;email.focus();}
+    });
+    paste.dataset.mailAddressPaste='';
+    paste.disabled=!copiedGameMailAddress(model);
+    form.append(paste);
+  }
   const old=mode==='change'?passwordField('現在のパスワード','old'):undefined;
-  const pw=passwordField(mode==='login'?'パスワード':'新しいパスワード','new');
+  const pw=passwordField(mode==='login'?'パスワード':mode==='create'?'パスワードを決める':'新しいパスワード','new');
   const confirm=mode==='login'?undefined:passwordField('確認のためもう一度入力','confirm');
   if(old)form.append(old.wrapper);form.append(pw.wrapper);if(confirm)form.append(confirm.wrapper);
   const status=el('p','social-muted');status.setAttribute('role','status');
-  const submit=el('button','social-primary',mode==='login'?'ログイン':'保存する');submit.type='submit';submit.dataset.passwordSubmit='';
-  form.append(status,submit,button('戻る',onCancel));
+  const submit=el('button','social-primary',mode==='login'?'ログイン':mode==='create'?'認証コードを送信':'保存する');submit.type='submit';submit.dataset.passwordSubmit='';
+  form.append(status,submit,button('戻る',()=>{if(mode==='create')model.cancelAppRegistration(id);onCancel();}));
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(submit.disabled)return;
     const value=pw.input.value;
@@ -95,10 +81,10 @@ export function renderAppPassword(model:PhoneModel,id:StoreAppId,mode:'create'|'
     try{
       const token=await gameToken(value), previous=old?await gameToken(old.input.value):undefined;
       if(!root.isConnected)return;
-      const result=mode==='login'?model.signInApp(id,token,email.value):(model.setAppPassword(id,token,previous)?'authenticated':'invalid');
+      const result=mode==='login'?model.signInApp(id,token,email.value):mode==='create'?model.startAppRegistration(id,token,email.value):(model.setAppPassword(id,token,previous)?'authenticated':'invalid');
       for(const field of [old,pw,confirm])if(field)field.input.value='';
       if(result==='authenticated'||result==='code-sent')onDone();
-      else status.textContent=result==='unavailable'?'通信状態を確認してから再試行してください。':'メールアドレスまたはパスワードが違います。';
+      else status.textContent=result==='unavailable'?'通信状態を確認してから再試行してください。':mode==='create'?'ゲーム内の自分のメールアドレスを確認してください。':'メールアドレスまたはパスワードが違います。';
     }catch{status.textContent='設定を保存できませんでした。';}
     finally{submit.disabled=false;}
   });
@@ -113,7 +99,7 @@ export function renderPhoneSettings(model:PhoneModel,onPin:()=>void):HTMLElement
     const pin=button(configured?'暗証番号を変更':'暗証番号を設定',onPin,'settings-row');pin.dataset.pinConfigure='';
     // 手動のロックボタンは置かない。暗証番号を設定すると、閉じて60秒後と再読み込み時に自動でロックされる。
     lock.append(pin);
-    const mail=el('section','settings-group');mail.append(el('h2','','ゲーム内メールアドレス'),el('p','',model.gameMailAddress));
+    const mail=el('section','settings-group');mail.append(el('h2','','メール'),button('アカウント情報を確認',()=>model.launch('mail'),'settings-row'));
     root.append(lock,mail);
     const software = el('section', 'settings-group');
     const update = button('ソフトウェアアップデート', () => model.navigate(SOFTWARE_UPDATE_SCREEN), 'settings-row');
