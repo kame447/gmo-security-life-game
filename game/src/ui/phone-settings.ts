@@ -30,8 +30,10 @@ function renderLoginCode(model:PhoneModel,id:StoreAppId,onDone:()=>void,onCancel
   const status=el('p','social-muted');status.setAttribute('role','status');
   const submit=el('button','social-primary','認証する');submit.type='submit';submit.dataset.codeSubmit='';
   const restart=()=>{
-    if(registering){model.cancelAppRegistration(id);model.openAppRegistration(id);}else model.cancelAppLogin(id);
-    onDone();
+    if(registering){
+      model.cancelAppRegistration(id);model.openAppRegistration(id);
+      root.replaceWith(renderAppPassword(model,id,'create',onDone,onCancel));
+    }else{model.cancelAppLogin(id);onDone();}
   };
   form.append(label,status,submit,button('メールを確認',()=>model.launch('mail')),button('最初からやり直す',restart),button('キャンセル',()=>{if(registering)model.cancelAppRegistration(id);else model.cancelAppLogin(id);onCancel();}));
   form.addEventListener('submit',event=>{
@@ -83,7 +85,9 @@ export function renderAppPassword(model:PhoneModel,id:StoreAppId,mode:'create'|'
       if(!root.isConnected)return;
       const result=mode==='login'?model.signInApp(id,token,email.value):mode==='create'?model.startAppRegistration(id,token,email.value):(model.setAppPassword(id,token,previous)?'authenticated':'invalid');
       for(const field of [old,pw,confirm])if(field)field.input.value='';
-      if(result==='authenticated'||result==='code-sent')onDone();
+      if(result==='code-sent'&&mode==='create'){
+        if(root.isConnected)root.replaceWith(renderAppPassword(model,id,mode,onDone,onCancel));
+      }else if(result==='authenticated'||result==='code-sent')onDone();
       else status.textContent=result==='unavailable'?'通信状態を確認してから再試行してください。':mode==='create'?'ゲーム内の自分のメールアドレスを確認してください。':'メールアドレスまたはパスワードが違います。';
     }catch{status.textContent='設定を保存できませんでした。';}
     finally{submit.disabled=false;}
