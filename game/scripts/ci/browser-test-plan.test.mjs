@@ -36,6 +36,8 @@ test('world, persistence, dialogue state, shared UI, assets, dependencies and wo
   for (const path of [
     'game/src/world/interiors.ts', 'game/src/editor-persistence/map.ts', 'game/src/events/dialog-log.ts',
     'game/src/ui/controller.ts', 'game/public/sprite.png', 'game/package-lock.json',
+    'assets/images/objects/props/interiors/school/student-desk.png',
+    'assets/images/branding/title/opening-a-street.png',
     '.github/workflows/e2e.yml', 'game/scripts/lib/gameplay-url.mjs', 'game/src/new.ts',
   ]) {
     const plan = planSelection([change('game/src/ui/dialog-log.css'), change(path)], scripts);

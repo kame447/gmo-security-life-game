@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'game/**'
+      - 'assets/images/objects/props/interiors/**'
+      - 'assets/images/branding/title/opening-*.png'
       - '.github/workflows/e2e.yml'
       - '.github/workflows/e2e-selection-shadow.yml'
 
