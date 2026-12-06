@@ -2,6 +2,8 @@ import type { PhoneModel } from '../phone/model';
 import { GAME_MAIL_ADDRESS } from '../phone/account-auth';
 import { fictionalAccountToken } from '../phone/fictional-account-token';
 import type { Audience, StoreAppId } from '../phone/installed-apps';
+import { SOFTWARE_UPDATE_RELEASE, SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
+import { renderPermissionSettings } from '../story/experience/jh-account-controls';
 
 const names: Record<StoreAppId,string> = {picdays:'PicDays','class-puzzle':'クラスパズル'};
 const audienceLabels: Record<Audience,string> = {public:'全員',friends:'友達だけ',private:'自分だけ'};
@@ -113,8 +115,41 @@ export function renderPhoneSettings(model:PhoneModel,onPin:()=>void):HTMLElement
     if(configured){const b=button('画面をロック',()=>model.lockScreen(),'settings-row');b.dataset.pinLock='';lock.append(b);}
     const mail=el('section','settings-group');mail.append(el('h2','','ゲーム内メールアドレス'),el('p','',model.gameMailAddress));
     root.append(lock,mail);
+    const software = el('section', 'settings-group');
+    const update = button('ソフトウェアアップデート', () => model.navigate(SOFTWARE_UPDATE_SCREEN), 'settings-row');
+    update.dataset.softwareUpdateOpen = '';
+    software.append(update);
+    root.append(software);
   };
   draw();return root;
+}
+
+export function renderSoftwareUpdate(model: PhoneModel): HTMLElement {
+  const root = el('section', 'social-app settings-app');
+  root.dataset.softwareUpdate = model.softwareUpdate?.status ?? 'current';
+  const update = model.softwareUpdate;
+  const installed = update?.status === 'installed';
+  const version = installed ? SOFTWARE_UPDATE_RELEASE.version : SOFTWARE_UPDATE_RELEASE.previousVersion;
+  const details = el('section', 'settings-group');
+  details.append(el('p', '', '現在のバージョン：' + version));
+  if (!update || installed) {
+    details.append(el('p', '', installed ? 'アップデートが完了しました。' : '利用できるアップデートはありません。'));
+  } else {
+    const availability = el('p', '', '');
+    availability.dataset.softwareUpdateAvailability = '';
+    availability.setAttribute('role', 'status');
+    const apply = button('アップデートを実行', () => model.installSoftwareUpdate(), 'social-primary');
+    apply.dataset.softwareUpdateInstall = '';
+    details.append(el('h2', '', 'バージョン ' + SOFTWARE_UPDATE_RELEASE.version),
+      el('p', '', SOFTWARE_UPDATE_RELEASE.description), availability, apply);
+    if (update.status === 'available') {
+      const defer = button('あとで', () => model.deferSoftwareUpdate());
+      defer.dataset.softwareUpdateDefer = '';
+      details.append(defer);
+    }
+  }
+  root.append(button('‹ 設定に戻る', () => model.back()), el('h1', '', 'ソフトウェアアップデート'), details);
+  return root;
 }
 export function renderAppSettings(model:PhoneModel,id:StoreAppId):HTMLElement{
   const root=el('section','social-app settings-app');root.dataset.appSettings=id;
@@ -151,6 +186,24 @@ export function renderAppSettings(model:PhoneModel,id:StoreAppId):HTMLElement{
       const out=button('ログアウト',()=>{if(model.signOutApp(id))model.back();},'settings-row');out.dataset.appLogout=id;account.append(out);
     }
     root.append(account);
+    if (id === 'class-puzzle') {
+      const group = el('section', 'settings-group');
+      const permissions = button('追加機能の権限', () => {
+        const view = el('section', 'phone-permission-view');
+        view.dataset.puzzlePermissions = '';
+        const form = el('div');
+        renderPermissionSettings(form, choice => {
+          if (model.setPuzzlePermissions(choice)) draw();
+        }, { current: model.puzzlePermissions });
+        view.append(button('‹ アプリの設定に戻る', draw), form);
+        root.replaceChildren(view);
+      }, 'settings-row');
+      permissions.dataset.puzzlePermissionsOpen = '';
+      const current = model.puzzlePermissions;
+      group.append(permissions, el('p', 'social-muted',
+        current === 'allow' ? '追加機能の権限を許可済み' : current === 'deny' ? '追加機能の権限は未許可' : '追加機能の権限は未設定'));
+      root.append(group);
+    }
   };
   draw();return root;
 }
