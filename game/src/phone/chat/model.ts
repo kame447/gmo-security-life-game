@@ -1,7 +1,24 @@
 import { cleanChatText, isChatId, isChatTime, parseChatSave } from './codec';
 import { CHAT_LIMITS } from './limits';
-import { CHAT_SELF, type ChatApi, type ChatContent, type ChatMessage, type ChatReply, type ChatResult,
-  type ChatSave, type ChatThreadContent, type ChatThreadSave, type ChatThreadSummary, type Contact, type IncomingMessage } from './types';
+import { CHAT_SELF, type ChatApi, type ChatContent, type ChatMessage, type ChatResult,
+  type ChatReply, type ChatSave, type ChatThreadContent, type ChatThreadSave, type ChatThreadSummary, type Contact, type IncomingMessage } from './types';
+
+let replyStage: string | undefined;
+/** The current life stage, so fallback replies match it (e.g. no school talk after graduation). */
+export function setChatReplyStage(stageId: string | undefined): void { replyStage = stageId; }
+
+/**
+ * A keyword topic answers first when the sent text matches one (ハル). Otherwise fixed replies first,
+ * then the stage-matching fallback replies in turn, so friends keep answering.
+ */
+function replyFor(content: ChatThreadContent | undefined, cursor: number, text = ''): ChatReply | undefined {
+  if (!content) return undefined;
+  const topic = topicReply(content, text, cursor);
+  if (topic) return topic;
+  if (cursor < content.replies.length) return content.replies[cursor];
+  const pool = (content.fallbackReplies ?? []).filter(item => !item.stages || (replyStage !== undefined && item.stages.includes(replyStage)));
+  return pool.length ? pool[(cursor - content.replies.length) % pool.length] : undefined;
+}
 
 /** Pure local model: no network, global clock, timers, UI selection or input draft. */
 export class ChatModel implements ChatApi {
@@ -59,8 +76,8 @@ export class ChatModel implements ChatApi {
     if (!isChatTime(atMs)) return { ok: false, reason: 'invalid-message' };
     const cleaned = cleanChatText(text);
     if (!cleaned.trim()) return { ok: false, reason: 'empty-text' };
-    const content = this.content.threads.find(item => item.id === threadId && item.contactId === thread.contactId);
-    const reply = defaultReply && content ? chooseChatReply(content, cleaned, thread.replyCursor) : undefined;
+    const reply = defaultReply ? replyFor(this.content.threads.find(item => item.id === threadId && item.contactId === thread.contactId),
+      thread.replyCursor, cleaned) : undefined;
     const replyText = reply && cleanChatText(reply.text);
     const willReply = !!replyText?.trim();
     if (willReply && thread.pending.length >= CHAT_LIMITS.pendingPerThread) return { ok: false, reason: 'queue-full' };
@@ -130,14 +147,14 @@ export class ChatModel implements ChatApi {
 
 const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
 
-/**
- * Picks the reply for a sent text. Topic threads match keywords in priority order and fall back to general lines,
- * rotating with the saved reply cursor; other threads consume their ordered fixed replies.
- */
-export function chooseChatReply(content: ChatThreadContent, text: string, cursor: number): ChatReply | undefined {
-  if (!content.topics) return content.replies[cursor];
+/** The first topic whose keyword appears in the NFKC-normalized, lower-cased text; its lines rotate with the reply cursor. */
+function topicReply(content: ChatThreadContent, text: string, cursor: number): ChatReply | undefined {
   const sent = normalize(text);
-  const lines = content.topics.find(topic => topic.keywords.some(keyword => sent.includes(normalize(keyword))))?.replies
-    ?? content.fallback ?? [];
-  return lines.length ? { text: lines[cursor % lines.length], delayMs: content.topicDelayMs ?? 900 } : undefined;
+  const lines = sent ? content.topics?.find(topic => topic.keywords.some(keyword => sent.includes(normalize(keyword))))?.replies : undefined;
+  return lines?.length ? { text: lines[cursor % lines.length], delayMs: content.topicDelayMs ?? 900 } : undefined;
+}
+
+/** The reply a sent text receives, without sending it. */
+export function chooseChatReply(content: ChatThreadContent, text: string, cursor: number): ChatReply | undefined {
+  return replyFor(content, cursor, text);
 }

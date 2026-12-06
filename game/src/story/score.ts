@@ -36,6 +36,16 @@ export interface StoryEventDef extends LifeEventDef {
   choices?: StoryChoiceDef[];
 }
 
+/**
+ * 自分で選んで払う出費（買う・引っ越す・贈るなど）の額。被害・対処・セキュリティ判断の結果として失うお金は含めない。
+ * 所持金がこの額に足りない選択肢は選べない（所持金ゼロでも参考書が買える、を防ぐ）。
+ */
+export function voluntaryCostYen(choice: LifeChoiceDef): number {
+  const score = (choice as StoryChoiceDef).score;
+  if (!score || score.damage !== undefined || score.response !== undefined || score.judgment !== undefined) return 0;
+  return typeof score.moneyYen === 'number' && score.moneyYen < 0 ? -score.moneyYen : 0;
+}
+
 /** 仮値（Issue #62 の未決定事項：重み・お金の式・上限）。 */
 export const SCORE_TUNING = {
   /** お金の点数が満点になる所持金（円）。log で伸びが小さくなる。 */
@@ -50,7 +60,28 @@ export const SCORE_TUNING = {
   /** 各軸の中の重み（合計で割る）。 */
   dailyWeights: { money: 1, ties: 1, growth: 1 },
   securityWeights: { judgment: 1, damage: 1, response: 1 },
+  /** 重大度3（お金・犯罪・会社に及ぶ）の危ない判断1回ごとに、セキュリティの合計から引く点数。 */
+  severeRiskPenalty: 8,
 } as const;
+
+export type SecuritySeverity = 1 | 2 | 3;
+
+/**
+ * セキュリティの出来事の重大度（仮値）。判断・被害・対処の点数はこの重みで平均する。
+ * 3：お金をだまし取られる・犯罪に加担する・マルウェア・会社の情報に及ぶ
+ * 2：アカウントや端末の乗っ取りにつながる
+ * 1：写真や公開範囲など、主に自分のプライバシーにとどまる
+ * 載っていない出来事は 2 とする。
+ */
+export const SECURITY_SEVERITY: Readonly<Record<string, SecuritySeverity>> = {
+  'story.work.account-sale': 3, 'story.work.account-frozen': 3, 'story.work.invoice': 3, 'story.work.invoice-aftermath': 3,
+  'story.later.refund-call': 3, 'story.later.refund-aftermath': 3, 'story.univ.phishing': 3, 'story.univ.card-fraud': 3,
+  'story.univ.free-wifi': 3, 'story.work.bank-fraud': 3, 'story.univ.captcha': 3, 'story.univ.pc-infected': 3,
+  'story.work.usb': 3, 'story.work.account-takeover': 3,
+  'story.hs.trip-photo': 1, 'story.hs.photo': 1, 'story.univ.footprint': 1,
+  'story.later.child-game': 1, 'story.later.nephew-game': 1,
+};
+export const securitySeverity = (eventId: string): SecuritySeverity => SECURITY_SEVERITY[eventId] ?? 2;
 
 export interface LifeEvaluation {
   moneyYen: number;
@@ -60,6 +91,8 @@ export interface LifeEvaluation {
   judgments: Record<Judgment, number>;
   damages: number;
   responses: number;
+  /** 重大度3の出来事で危ない判断をした回数。 */
+  severeRisks: number;
   security: { total: number; judgment: number; damage: number; response: number };
   /** 選んだ順の、振り返りの一文（日常・セキュリティ）。 */
   dailyMemories: string[];
@@ -84,6 +117,12 @@ export function evaluateLife(choices: Readonly<Record<string, string>>, moneyYen
   let growth = 0;
   let damages = 0;
   let responses = 0;
+  let severeRisks = 0;
+  // 重大度で重みを付けた合計（判断の点・判断の重み・被害の重み・被害のあと対処した重み）。
+  let judgedPoints = 0;
+  let judgedWeight = 0;
+  let damageWeight = 0;
+  let respondedWeight = 0;
   const judgments: Record<Judgment, number> = { safe: 0, normal: 0, risky: 0 };
   const dailyMemories: string[] = [];
   const securityMemories: string[] = [];
@@ -94,24 +133,29 @@ export function evaluateLife(choices: Readonly<Record<string, string>>, moneyYen
     const s = choice.score ?? {};
     ties += s.ties ?? 0;
     growth += s.growth ?? 0;
-    if (s.judgment) judgments[s.judgment]++;
-    if (s.damage) damages++;
-    if (s.response) responses++;
+    const weight = event.category === 'security' ? securitySeverity(eventId) : 1;
+    if (s.judgment) {
+      judgments[s.judgment]++;
+      judgedPoints += SCORE_TUNING.judgment[s.judgment] * weight;
+      judgedWeight += weight;
+      if (s.judgment === 'risky' && weight === 3) severeRisks++;
+    }
+    if (s.damage) { damages++; damageWeight += weight; }
+    if (s.response) { responses++; respondedWeight += weight; }
     if (choice.memory) (event.category === 'security' ? securityMemories : dailyMemories).push(choice.memory);
   }
-  const { tiesFull, growthFull, judgment, dailyWeights, securityWeights } = SCORE_TUNING;
+  const { tiesFull, growthFull, dailyWeights, securityWeights, severeRiskPenalty } = SCORE_TUNING;
   const daily = { money: moneyPoints(moneyYen), ties: clamp100(100 * ties / tiesFull), growth: clamp100(100 * growth / growthFull) };
-  const judged = judgments.safe + judgments.normal + judgments.risky;
   const security = {
-    judgment: judged ? clamp100((judgments.safe * judgment.safe + judgments.normal * judgment.normal + judgments.risky * judgment.risky) / judged) : 100,
-    damage: judged ? clamp100(100 - 100 * damages / judged) : 100,
-    response: damages ? clamp100(100 * Math.min(responses, damages) / damages) : 100,
+    judgment: judgedWeight ? clamp100(judgedPoints / judgedWeight) : 100,
+    damage: judgedWeight ? clamp100(100 - 100 * damageWeight / Math.max(judgedWeight, damageWeight)) : damages ? 0 : 100,
+    response: damageWeight ? clamp100(100 * Math.min(respondedWeight, damageWeight) / damageWeight) : 100,
   };
   return {
     moneyYen, ties, growth,
     daily: { ...daily, total: weighted(daily, dailyWeights) },
-    judgments, damages, responses: Math.min(responses, damages),
-    security: { ...security, total: weighted(security, securityWeights) },
+    judgments, damages, responses: Math.min(responses, damages), severeRisks,
+    security: { ...security, total: clamp100(weighted(security, securityWeights) - severeRisks * severeRiskPenalty) },
     dailyMemories, securityMemories,
   };
 }

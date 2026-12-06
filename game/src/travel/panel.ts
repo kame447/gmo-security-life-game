@@ -64,10 +64,10 @@ export class TrainTravelPanel {
     if (this.animating) { event.preventDefault(); return; }
     if (event.code === 'Escape') { event.preventDefault(); if (!event.repeat) this.back(); return; }
     const buttons = [...this.root.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
-    if (event.code === 'Tab' || ['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(event.code)) {
+    if (event.code === 'Tab' || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(event.code)) {
       event.preventDefault();
       if (!buttons.length) return;
-      const direction = event.code === 'ArrowUp' || event.code === 'KeyW' || (event.code === 'Tab' && event.shiftKey) ? -1 : 1;
+      const direction = ['ArrowUp', 'KeyW', 'ArrowLeft', 'KeyA'].includes(event.code) || (event.code === 'Tab' && event.shiftKey) ? -1 : 1;
       const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
       buttons[(current + direction + buttons.length) % buttons.length].focus({ preventScroll: true });
       return;

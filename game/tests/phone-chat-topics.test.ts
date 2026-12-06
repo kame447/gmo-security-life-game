@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHAT_LIFE_CONTENT, CHAT_PROTOTYPE } from '../src/data/chat-prototype';
-import { HARU_FALLBACK, HARU_TOPICS } from '../src/data/haru-chat';
+import { HARU_TOPICS } from '../src/data/haru-chat';
 import { CHAT_LIMITS } from '../src/phone/chat/limits';
 import { ChatModel, chooseChatReply } from '../src/phone/chat/model';
 import type { ChatThreadContent } from '../src/phone/chat/types';
@@ -38,15 +38,16 @@ describe('ハルのトーク：送った言葉で返事を選ぶ', () => {
     expect(study).toContain(chooseChatReply(haruThread, 'こんにちは、テストどうだった？', 0)!.text);
   });
 
-  it('varies repeated topics and keeps replying after many messages', () => {
+  it('varies repeated topics and keeps replying with the fixed and stage replies (#180) for anything else', () => {
     const replies = talk(...Array.from({ length: 12 }, (_, index) => index % 2 ? 'ゲームしよう' : 'うーん'));
     expect(replies).toHaveLength(12);
     expect(replies[1]).not.toBe(replies[3]);
-    for (const reply of replies.filter((_, index) => index % 2 === 0)) expect(HARU_FALLBACK).toContain(reply);
+    const others = [...haruThread.replies, ...(haruThread.fallbackReplies ?? [])].map(reply => reply.text);
+    for (const reply of replies.filter((_, index) => index % 2 === 0)) expect(others).toContain(reply);
   });
 
   it('keeps every line within the chat limits', () => {
-    for (const line of [...HARU_TOPICS.flatMap(topic => topic.replies), ...HARU_FALLBACK]) {
+    for (const line of HARU_TOPICS.flatMap(topic => topic.replies)) {
       expect([...line].length, line).toBeLessThanOrEqual(CHAT_LIMITS.textCodePoints);
     }
     for (const topic of HARU_TOPICS) expect(topic.replies.length, topic.keywords[0]).toBeGreaterThan(0);

@@ -1,5 +1,5 @@
 import type { ChatContent } from '../phone/chat/types';
-import { HARU_FALLBACK, HARU_TOPICS } from './haru-chat';
+import { HARU_TOPICS } from './haru-chat';
 
 /** Review-only people, lines and display times. No adopted NPC/event storyline. */
 export const CHAT_PROTOTYPE: ChatContent = {
@@ -31,6 +31,36 @@ export const CHAT_PROTOTYPE: ChatContent = {
   ],
 };
 
+// 決まった返信を使い切ったあとも、年代に合わせて返事が続くようにする（試遊の指摘：中学以降は友達の返信がなくなる）。
+const school = ['junior-high', 'high-school'];
+const HARU_FALLBACK = [
+  { text: '部活おつかれ！ 今度の休み、公園でボール蹴らない？', delayMs: 800, stages: school },
+  { text: 'テスト範囲、どこまでだっけ？ 一緒に勉強しようよ。', delayMs: 800, stages: school },
+  { text: '大学の授業どう？ こっちは課題に追われてるよ〜', delayMs: 800, stages: ['university'] },
+  { text: '今度の連休、久しぶりに地元で集まろう！', delayMs: 800, stages: ['university', 'work'] },
+  { text: '仕事おつかれ！ 週末ご飯でもどう？', delayMs: 800, stages: ['work'] },
+  { text: '最近腰が痛くてさ（笑）。お互い体に気をつけようね。', delayMs: 800, stages: ['later'] },
+  { text: 'へえ、そうなんだ！ また聞かせて。', delayMs: 800 },
+  { text: 'いいね！ 今度会ったとき話そう。', delayMs: 800 },
+];
+const AOI_FALLBACK = [
+  { text: '今日の授業、ノート見せてくれてありがとう！', delayMs: 800, stages: school },
+  { text: '本屋で面白そうな本見つけたよ。今度貸すね。', delayMs: 800, stages: school },
+  { text: 'レポート終わった？ わたしはまだ半分……。', delayMs: 800, stages: ['university'] },
+  { text: '仕事は慣れてきた？ 無理しないでね。', delayMs: 800, stages: ['work'] },
+  { text: '読書会の新しい本、もう読んだ？ 感想聞きたいな。', delayMs: 800, stages: ['work', 'later'] },
+  { text: '庭の花が咲いたよ。今度見に来てね。', delayMs: 800, stages: ['later'] },
+  { text: 'そうなんだ！ 教えてくれてありがとう。', delayMs: 800 },
+  { text: 'ふふ、楽しそう。また話そうね。', delayMs: 800 },
+];
+const FAMILY_FALLBACK = [
+  { text: '晩ごはん何がいい？ 早めに帰ってきてね。', delayMs: 800, stages: school },
+  { text: 'ちゃんと食べてる？ たまには顔を見せてね。', delayMs: 800, stages: ['university', 'work'] },
+  { text: '体に気をつけてね。こっちは元気にしてるよ。', delayMs: 800, stages: ['work', 'later'] },
+  { text: 'わかったよ。連絡ありがとう。', delayMs: 800 },
+  { text: 'いつでも話してね。', delayMs: 800 },
+];
+
 /** Actual life-game contacts. Friends have reply templates but are not registered initially. */
 export const CHAT_LIFE_CONTENT: ChatContent = {
   contacts: [
@@ -46,13 +76,13 @@ export const CHAT_LIFE_CONTENT: ChatContent = {
       { text: 'うん、わかったよ。', delayMs: 500 },
       { text: '困ったことがあればいつでも相談してね。', delayMs: 500 },
       { text: '気をつけてね。', delayMs: 500 },
-    ] },
-    { ...CHAT_PROTOTYPE.threads[1] },
-    { ...CHAT_PROTOTYPE.threads[0], initiallyPresent: false, initialMessages: [], topics: HARU_TOPICS, fallback: HARU_FALLBACK },
+    ], fallbackReplies: FAMILY_FALLBACK },
+    { ...CHAT_PROTOTYPE.threads[1], fallbackReplies: FAMILY_FALLBACK },
+    { ...CHAT_PROTOTYPE.threads[0], initiallyPresent: false, initialMessages: [], fallbackReplies: HARU_FALLBACK, topics: HARU_TOPICS },
     { id: 'aoi', contactId: 'school.junior-high.classmate', initiallyPresent: false, initialMessages: [], replies: [
-      { text: 'また学校で話そうね！', delayMs: 500 },
+      { text: 'また話そうね！', delayMs: 500 },
       { text: 'うん、ありがとう。', delayMs: 500 },
-    ] },
+    ], fallbackReplies: AOI_FALLBACK },
   ],
 };
 

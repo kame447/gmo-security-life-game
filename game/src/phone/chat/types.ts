@@ -38,9 +38,13 @@ export interface ChatThreadContent {
   initialMessages: ChatMessage[];
   /** Ordered fixed replies, one consumed per send. Used only when `topics` is absent. */
   replies: ChatReply[];
-  /** Keyword replies in priority order; `fallback` answers anything else. Neither runs out. */
+  /**
+   * Used in turn after the fixed replies run out, so a friend never goes silent.
+   * Entries with stages are only used while the story is in one of those stages.
+   */
+  fallbackReplies?: (ChatReply & { stages?: readonly string[] })[];
+  /** Keyword replies in priority order, checked before the fixed and fallback replies. Lines rotate so repeats differ. */
   topics?: ChatTopic[];
-  fallback?: string[];
   topicDelayMs?: number;
 }
 export interface ChatContent { contacts: Contact[]; threads: ChatThreadContent[] }
