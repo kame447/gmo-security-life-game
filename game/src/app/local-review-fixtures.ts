@@ -10,6 +10,7 @@ import type { World } from '../world';
 import { LocalSaveStore, SAVE_KEY, type SaveStorage } from './local-save';
 import { localEventReviewScene, type LocalEventReviewId, type LocalEventReviewScene } from './local-event-review-catalog';
 import { createJhAdmissionsReviewSave, isJhAdmissionsReview, type JhAdmissionsReviewId } from './jh-admissions-review';
+import { createDevStartSave, isDevStart, type DevStartId } from './dev-start';
 
 export const REVIEW_SCENES = {
   'junior-high': { title: '中学校の昼休み', areaId: 'school-classroom-interior', x: 8, y: 10, stageIndex: 0 },
@@ -22,16 +23,16 @@ export const REVIEW_SCENES = {
   save: { title: '保存と復元', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
 } as const;
 const EXPERIENCE_REVIEW_SCENES = {
-  'jh-invite': { title: 'ハルからクラスパズルの誘い', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0, stepId: 'story.jh.first-account' },
+  'jh-invite': { title: 'ハルからメモリンクの誘い', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0, stepId: 'story.jh.first-account' },
   'hs-career': { title: '高校卒業後の進路', areaId: 'high-school-interior', x: 9, y: 12, stageIndex: 1, stepId: 'story.hs.career' },
   'univ-career': { title: '進路の先輩と企業を比べる', areaId: 'university-interior', x: 11, y: 14, stageIndex: 2, stepId: 'story.univ.job-hunt.briefing' },
   'work-invoice': { title: '後輩と請求書を確かめる', areaId: 'office-interior', x: 10, y: 12, stageIndex: 3, stepId: 'story.work.invoice' },
   'later-reunion': { title: 'ハルとの再会', areaId: 'neighbor-shop-cafe-interior', x: 8, y: 12, stageIndex: 4, stepId: 'story.later.reunion' },
 } as const;
-export type ReviewSceneId = keyof typeof REVIEW_SCENES | keyof typeof EXPERIENCE_REVIEW_SCENES | LocalEventReviewId | JhAdmissionsReviewId;
+export type ReviewSceneId = keyof typeof REVIEW_SCENES | keyof typeof EXPERIENCE_REVIEW_SCENES | LocalEventReviewId | JhAdmissionsReviewId | DevStartId;
 
 export const isReviewScene = (id: string): id is ReviewSceneId =>
-  Object.hasOwn(REVIEW_SCENES, id) || Object.hasOwn(EXPERIENCE_REVIEW_SCENES, id) || !!localEventReviewScene(id) || isJhAdmissionsReview(id);
+  Object.hasOwn(REVIEW_SCENES, id) || Object.hasOwn(EXPERIENCE_REVIEW_SCENES, id) || !!localEventReviewScene(id) || isJhAdmissionsReview(id) || isDevStart(id);
 
 export function reviewSaveKey(id: ReviewSceneId | 'intro'): string { return `${SAVE_KEY}.review.${id}`; }
 
@@ -49,6 +50,7 @@ function endingChoices(): Record<string, string> {
 
 export function createReviewSave(world: World, id: ReviewSceneId): SaveData {
   if (isJhAdmissionsReview(id)) return createJhAdmissionsReviewSave(world, id);
+  if (isDevStart(id)) return createDevStartSave(world, id);
   const eventScene = localEventReviewScene(id);
   if (eventScene) return createEventReviewSave(world, eventScene);
   const experience = EXPERIENCE_REVIEW_SCENES[id as keyof typeof EXPERIENCE_REVIEW_SCENES];

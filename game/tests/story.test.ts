@@ -1,3 +1,4 @@
+import { registerGameAccount } from './helpers/game-account';
 import { describe, expect, it } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
 import { UNIV_CARD_REVIEW_MAIL_ID } from '../src/data/univ-card-mail';
@@ -237,7 +238,7 @@ describe('story flow', () => {
         t.talk('school.classmate');
         continue;
       }
-      // ハルのクラスパズルの誘いには、スマホのトークの返事ボタンで答える。
+      // ハルのメモリンクの誘いには、スマホのトークの返事ボタンで答える。
       if (step.eventId === 'story.jh.first-account' && t.story.completeJuniorHighInvite('friend-play')) { passed.add(step.eventId); continue; }
       const position = t.story.experiencePosition;
       const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, t.life.state);
@@ -491,7 +492,7 @@ describe('story flow', () => {
         if (route === 'risky' && step?.eventId === PUZZLE_PERMISSIONS_EVENT_ID) {
           t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
           t.game.phone.launch('class-puzzle');
-          if (!t.game.phone.appHasAccount('class-puzzle')) expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+          if (!t.game.phone.appHasAccount('class-puzzle')) expect(registerGameAccount(t.game.phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
           t.game.phone.navigate('preferences');
           expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
           t.game.phone.close();
@@ -572,7 +573,7 @@ describe('story flow', () => {
     expect(meetsCondition(sms.when!, t.story.choices)).toBe(false);
     t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
     t.game.phone.launch('class-puzzle');
-    expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    expect(registerGameAccount(t.game.phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
     t.game.phone.navigate('preferences');
     expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
     expect(meetsCondition(sms.when!, t.story.choices)).toBe(true);
@@ -604,7 +605,7 @@ describe('story flow', () => {
 
     t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
     t.game.phone.launch('class-puzzle');
-    expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    expect(registerGameAccount(t.game.phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
     t.game.phone.navigate('preferences');
     expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
     expect(t.story.choices).toMatchObject({ [PUZZLE_PERMISSIONS_EVENT_ID]: 'deny', [CONTACT_SPAM_EVENT_ID]: CONTACT_SPAM_REVOKED });

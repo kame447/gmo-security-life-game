@@ -7,8 +7,7 @@
  */
 import type { InteractionDef } from '../../core/types';
 import type { LifeCondition } from '../../events/life-events';
-import type { StoryEventDef } from '../score';
-import type { ExperiencePlacement, ExperienceRegistration, ExperienceWindow, RegisteredExperienceScene } from './registry';
+import type { ExperiencePlacement, ExperienceRegistration, ExperienceWindow } from './registry';
 
 const married: LifeCondition = { kind: 'chose', eventId: 'story.work.partner', choiceId: 'marry' };
 const movedJob: LifeCondition = { kind: 'chose', eventId: 'story.work.job-offer', choiceId: 'move' };
@@ -17,43 +16,38 @@ const careService: LifeCondition = { kind: 'chose', eventId: 'story.later.parent
 const whole = (stageId: string, ...when: LifeCondition[]): ExperienceWindow => ({ stageId, stepIds: [], anyStep: true, when });
 
 export const LATER_PARTNER_KEY = 'later.partner';
-export const LATER_PARTNER_TIME_ID = 'story.later.partner-time';
 
 const partner = (x: number, y: number): InteractionDef => ({
-  id: 'later-partner', kind: 'npc', name: 'アオイ', sprite: 'classmate', x, y, facing: 'down', solid: true,
+  id: 'later-partner', kind: 'npc', name: 'アオイ', sprite: 'aoi', x, y, facing: 'down', solid: true,
   eventKey: LATER_PARTNER_KEY, lines: ['おかえり。今日はどんな一日だった？'],
 });
 
 /** 一人暮らしを選んだ人は隣町のアパート、実家から通った人は実家で、相手と暮らしている。 */
 const livingChoices = ['alone', 'move-for-school', 'move-for-work'] as const;
-const partnerPlacements: ExperiencePlacement[] = [
-  { at: whole('later', married, { kind: 'chose', eventId: 'story.univ.living', choiceId: 'home' }),
-    areaId: 'home-family-interior', interaction: partner(4, 6) },
+const atHome = (at: (living: LifeCondition) => ExperienceWindow, interaction: (x: number, y: number) => InteractionDef): ExperiencePlacement[] => [
+  { at: at({ kind: 'chose', eventId: 'story.univ.living', choiceId: 'home' }), areaId: 'home-family-interior', interaction: interaction(4, 6) },
   ...livingChoices.map(choiceId => ({
-    at: whole('later', married, { kind: 'chose', eventId: 'story.univ.living', choiceId }),
-    areaId: 'neighbor-home-interior', interaction: partner(3, 7),
+    at: at({ kind: 'chose', eventId: 'story.univ.living', choiceId }), areaId: 'neighbor-home-interior', interaction: interaction(3, 7),
   })),
 ];
+// 結婚した後（社会人の時期の残りと、中年・老後）は、家に相手がいる。
+const partnerPlacements: ExperiencePlacement[] = [
+  ...atHome(living => whole('work', married, living), partner),
+  ...atHome(living => whole('later', married, living), partner),
+];
 
-export const LATER_PARTNER_TIME: StoryEventDef = {
-  id: LATER_PARTNER_TIME_ID, title: '二人の時間', category: 'daily', speaker: 'アオイ',
-  trigger: { eventKey: LATER_PARTNER_TIME_ID },
-  intro: ['最近、二人でゆっくり話す時間が少なかったね。', '今度のお休み、どう過ごそうか？'],
-  prompt: '休みの日をどう過ごす？',
-  showWallet: true,
-  choices: [
-    { id: 'travel', label: '結婚記念日に二人で旅行する（50,000円）', result: [
-      '温泉の町を歩き、結婚したころの話をたくさんした。', '帰りの電車で「また来ようね」と約束した。',
-    ], score: { ties: 2, moneyYen: -50_000 }, memory: '結婚記念日に、相手と二人で旅行に出かけた。' },
-    { id: 'cook', label: '家で一緒に料理をする', result: [
-      '二人で台所に立ち、昔よく食べた料理を作った。', '失敗した卵焼きも、笑いながら食べた。',
-    ], score: { ties: 1 }, memory: '休みの日に、相手と家で料理をした。' },
-  ],
-};
+/** 孫の出来事の間だけ、家に孫がいる（姿が見えないの指摘）。 */
+const grandchild = (x: number, y: number): InteractionDef => ({
+  id: 'later-grandchild', kind: 'npc', name: '孫', sprite: 'friend', x: x + 2, y, facing: 'left', solid: true,
+  eventKey: 'later.grandchild', lines: ['おじいちゃん、おばあちゃん、スマホの使い方教えて！'],
+});
+const grandchildPlacements = atHome(living => ({ stageId: 'later', stepIds: ['story.later.grandchild'], when: [married, living] }), grandchild);
 
-const partnerScene: RegisteredExperienceScene = {
-  scene: { event: LATER_PARTNER_TIME, trigger: { type: 'interact', eventKey: LATER_PARTNER_KEY } },
-  mode: 'preparation', at: whole('later', married),
+/** 大学時代の最後、カフェの席でアオイが待っている。 */
+const confessionPlacement: ExperiencePlacement = {
+  at: { stageId: 'university', stepIds: ['story.univ.confession'] }, areaId: 'neighbor-shop-cafe-interior',
+  interaction: { id: 'univ-confession-aoi', kind: 'npc', name: 'アオイ', sprite: 'aoi-seated', x: 5, y: 8, facing: 'left', solid: true,
+    eventKey: 'univ.confession.aoi', lines: ['来てくれてありがとう。座って。'] },
 };
 
 /** 転職後は、同じビルの別の階にある新しい会社の人が同じ席にいる（id と eventKey は変えず、必須の出来事はそのまま使える）。 */
@@ -80,7 +74,6 @@ const carePlacements: ExperiencePlacement[] = [
 ];
 
 export const LIFE_CHANGES_REGISTRATION = {
-  events: [LATER_PARTNER_TIME],
-  scenes: [partnerScene],
-  placements: [...partnerPlacements, ...newCompany('work'), ...newCompany('later'), ...carePlacements],
+  events: [],
+  placements: [...partnerPlacements, ...grandchildPlacements, confessionPlacement, ...newCompany('work'), ...newCompany('later'), ...carePlacements],
 } satisfies ExperienceRegistration;

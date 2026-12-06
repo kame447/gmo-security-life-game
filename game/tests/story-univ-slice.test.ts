@@ -280,7 +280,7 @@ describe('post-school experience', () => {
     expect(event.choices?.map(choice => choice.id)).toEqual(['read-together', 'checklist']);
     life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: false }, { kind: 'flag', flag: 'hs.route.vocational', value: true }]);
     expect(event.title).toContain('実習');
-    expect(event.speaker).toBe('指導の先生');
+    expect(event.speaker).toBe('実習の先生');
   });
 
   it('preserves response branches and makes café Wi-Fi an optional experience', () => {
@@ -339,8 +339,8 @@ describe('post-school experience', () => {
   });
 
   it.each([
-    { name: 'safe', atRisk: false, scenes: [7, 3], episodes: [5, 3] },
-    { name: 'multiple incidents with three daily activities', atRisk: true, scenes: [10, 8], episodes: [8, 5] },
+    { name: 'safe', atRisk: false, scenes: [8, 3], episodes: [6, 3] },
+    { name: 'multiple incidents with three daily activities', atRisk: true, scenes: [11, 8], episodes: [9, 5] },
   ])('counts the played $name route and preserves each response in history', ({ atRisk, scenes, episodes }) => {
     const seed = Array.from({ length: 100 }, (_, i) => i).find(i => deterministicPercent(i, UNIV_CAREER.check) < 45)!;
     const life = new LifeState({ rollSeed: seed });
@@ -355,7 +355,7 @@ describe('post-school experience', () => {
       [UNIV_SECURITY.captcha]: atRisk ? 'follow' : 'close', [UNIV_SECURITY.pcInfected]: 'ask',
       [UNIV_SECURITY.phishing]: atRisk ? 'link' : 'official', [UNIV_SECURITY.cardFraud]: 'call',
       'story.univ.footprint': 'delete', 'story.univ.secret-question': 'recover',
-      [UNIV_CAREER.apply]: 'apply-it',
+      [UNIV_CAREER.apply]: 'apply-it', 'story.univ.confession': 'date',
     };
     for (const step of univStage(baseStage, 'university').steps) {
       const event = defs.find(item => item.id === step.eventId)!;

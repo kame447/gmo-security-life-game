@@ -1,10 +1,26 @@
 /** Life-stage appearance is derived at render time; saved identities stay unchanged. */
-const grayLevel: Readonly<Record<string, number>> = { university: 1, work: 2, later: 3 };
+const grayLevel: Readonly<Record<string, number>> = { university: 1, work: 2, 'later-working': 3, later: 3 };
 const grayMix = [0, .25, .55, .9];
 const family = new Set(['mother', 'father']);
 
+/**
+ * 一生を通して登場する友人（アオイ・ハル）の年代ごとの図案。子どものころの図案は教室の生徒などと共有し、
+ * 'aoi' / 'haru'（座った姿は -seated）と名前を付けた人物だけが年を取る。
+ */
+const LIFELONG: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  aoi: { 'junior-high': 'classmate', 'high-school': 'classmate', university: 'aoi-adult', work: 'aoi-adult', 'later-working': 'aoi-senior', later: 'aoi-senior' },
+  haru: { 'junior-high': 'friend', 'high-school': 'friend', university: 'haru-adult', work: 'haru-adult', 'later-working': 'haru-senior', later: 'haru-senior' },
+};
+
 export function agedNpcId(name: string, stage?: string): string {
+  const seated = name.endsWith('-seated');
+  const base = seated ? name.slice(0, -'-seated'.length) : name;
   const level = stage ? grayLevel[stage] ?? 0 : 0;
+  if (Object.hasOwn(LIFELONG, base)) {
+    const look = LIFELONG[base][stage ?? 'junior-high'] ?? LIFELONG[base]['junior-high'];
+    const gray = look.endsWith('-senior') ? '@gray' + level : '';
+    return look + (seated ? '-seated' : '') + gray;
+  }
   return level > 0 && family.has(name) ? name + '@gray' + level : name;
 }
 
