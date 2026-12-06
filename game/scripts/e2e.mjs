@@ -1,4 +1,5 @@
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { gameWaypointWaiter } from './lib/walk-game.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -38,8 +39,9 @@ async function walkTo(target) {
   }, target);
   assert.ok(route, `No walkable route to ${JSON.stringify(target)}`);
   // Follow the BFS route with real keyboard events. No player teleporting.
-  await page.keyboard.down('Shift');
+  const waypoints = await gameWaypointWaiter(page);
   try {
+    await page.keyboard.down('Shift');
     for (const tile of route) {
       for (const axis of ['x', 'y']) {
         const value = tile[axis] * 16 + (axis === 'x' ? 8 : 14);
@@ -49,15 +51,15 @@ async function walkTo(target) {
         const key = axis === 'x' ? (delta > 0 ? 'ArrowRight' : 'ArrowLeft') : (delta > 0 ? 'ArrowDown' : 'ArrowUp');
         await page.keyboard.down(key);
         try {
-          await page.waitForFunction(({ axis, value, sign, areaId }) => {
-            const p = window.__slg.game.player;
-            return p.areaId !== areaId || (p[axis] - value) * sign >= -1.5;
-          }, { axis, value, sign: Math.sign(delta), areaId: before.areaId }, { polling: 'raf', timeout: 4000 });
+          await waypoints.wait(axis, value, Math.sign(delta), before.areaId, 1.5);
         } finally { await page.keyboard.up(key); }
         if ((await state()).areaId !== before.areaId) return;
       }
     }
-  } finally { await page.keyboard.up('Shift'); }
+  } finally {
+    await page.keyboard.up('Shift');
+    await waypoints.dispose();
+  }
 }
 async function portalTo(destination) {
   const from = await page.evaluate(areaId => window.__slg.game.area.def.portals.find(p => p.to.areaId === areaId).from, destination);
