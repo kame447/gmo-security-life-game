@@ -31,6 +31,7 @@ describe('admissions guidance', () => {
     const life = new LifeState({rollSeed: 15});
     const story = atStep(JH_ADMISSIONS.application, life);
     expect(story.admissionPreparationTasks.map(t => t.id)).toEqual(['guide', 'teacher', 'classmate', 'friend']);
+    expect(story.admissionPreparationTasks.find(t => t.id === 'teacher')?.label).toBe('教卓の対策プリントを調べる');
     expect(story.admissionPreparationTasks.every(t => !t.done)).toBe(true);
     life.apply([{kind:'flag', flag:JH_GUIDE_READ_FLAG}]);
     life.record('story.jh.admissions.ask-teacher','evidence');
