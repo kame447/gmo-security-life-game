@@ -89,7 +89,9 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
   const root=el('section','social-app picdays');root.dataset.socialApp='';
   let selectedFriend:FriendAccount|undefined;
   let tab:'feed'|'mine'|'following'|'friends'='feed', composer:'post'|'story'|null=null, limit=12;
-  let storyIndex=-1, ownStory=false;
+  let storyIndex=-1, ownStory=false, signup=false;
+  // アカウントがないうちは見るだけ。いいね・フォロー・投稿を押したらアカウント作成を案内する。
+  const member=(run:()=>void)=>()=>{if(model.appHasAccount('picdays'))run();else{signup=true;render();}};
   const storyRows=()=>ownStory?model.socialStories.map(story=>({author:'自分',topic:story.topic,seed:story.id,caption:topic(story.topic).caption,time:'あなたのストーリー',audience:model.socialAudience(story.audience)})):
     model.socialStoryFeed.map(story=>({...story,audience:'public' as Audience}));
   const render=()=>{
@@ -108,9 +110,15 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       controls.append(prev,next);view.append(controls);root.append(view);return;
     }
     const top=el('header','social-heading');
-    const post=action('＋',()=>{composer='post';render();},'sns-icon-button');post.setAttribute('aria-label','新しい投稿');
+    const post=action('＋',member(()=>{composer='post';render();}),'sns-icon-button');post.setAttribute('aria-label','新しい投稿');
     const settings=action('⚙',()=>model.navigate('preferences'),'sns-icon-button');settings.setAttribute('aria-label','PicDaysの設定');settings.dataset.appPreferences='picdays';
     top.append(el('h1','picdays-logo','PicDays'),post,settings);root.append(top);
+    if(signup){
+      const card=el('section','social-compose sns-signup');card.dataset.socialSignup='';
+      const create=action('アカウントを作成',()=>{signup=false;model.navigate('preferences');},'social-primary');create.dataset.socialSignupCreate='';
+      card.append(el('h2','','アカウントを作成しよう'),el('p','','いいね・フォロー・投稿は、自分のアカウントを作ってからできるよ。'),create,action('あとで',()=>{signup=false;render();}));
+      root.append(card);return;
+    }
     if(composer){
       const kind=composer;
       const form=el('section','social-compose');form.dataset.socialComposer=kind;
@@ -135,14 +143,19 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       const profile=el('section','sns-profile');profile.dataset.friendProfile=friend.id;
       profile.append(action('‹ 戻る',()=>{selectedFriend=undefined;render();}),el('div','profile-avatar',friend.avatar),el('h2','',friend.name),el('p','social-muted','@'+friend.handle),el('p','',friend.bio),el('p','',posts.length+' 投稿'));
       const saved=posts.find(post=>state.following.includes(post.id));
-      if(posts.length){const follow=action(saved?'フォロー中':'フォロー',()=>{model.followSocialAuthor(saved?.id??posts[0].id);render();},'social-primary');follow.dataset.friendFollow=friend.id;profile.append(follow);}
+      if(posts.length){const follow=action(saved?'フォロー中':'フォロー',member(()=>{model.followSocialAuthor(saved?.id??posts[0].id);render();}),'social-primary');follow.dataset.friendFollow=friend.id;profile.append(follow);}
       root.append(profile);
       for(const post of posts){const item=el('article','social-post');item.append(photo(post.topic,post.seed),el('p','',post.caption));root.append(item);}
       return;
     }
+    if(tab==='feed'&&!model.appHasAccount('picdays')){
+      const guest=el('section','sns-guest');guest.dataset.socialGuest='';
+      const create=action('アカウントを作成',()=>model.navigate('preferences'),'social-primary');create.dataset.socialGuestCreate='';
+      guest.append(el('p','','今は見るだけ。アカウントを作ると、いいね・フォロー・投稿ができるよ。'),create);root.append(guest);
+    }
     if(tab==='feed'){
       const stories=el('div','sns-stories');stories.dataset.storyStrip='';
-      const add=action('＋',()=>{composer='story';render();},'story-add');add.dataset.storyAdd='';
+      const add=action('＋',member(()=>{composer='story';render();}),'story-add');add.dataset.storyAdd='';
       const own=el('div','story-item');own.append(add,el('span','','ストーリー'));stories.append(own);
       if(model.socialStories.length){
         const mine=el('div','story-item'), circle=action('自',()=>{ownStory=true;storyIndex=0;render();},'story-ring');circle.dataset.ownStory='';
@@ -185,13 +198,13 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
         const head=el('header','social-author'),avatar=el('span','social-avatar',post.avatar);
         avatar.style.background=['#e6d7ef','#d6e5ef','#dfe8d0','#f4dfd0'][post.seed%4];
         const isFollowing=followed.has(post.author), saved=all.find(p=>p.author===post.author&&state.following.includes(p.id));
-        const follow=action(isFollowing?'フォロー中':'フォロー',()=>{model.followSocialAuthor(saved?.id??post.id);render();});
+        const follow=action(isFollowing?'フォロー中':'フォロー',member(()=>{model.followSocialAuthor(saved?.id??post.id);render();}));
         follow.dataset.socialFollow=post.id;follow.setAttribute('aria-pressed',String(isFollowing));const friend=model.friendAccounts.find(person=>person.id===post.authorId);
         const author=friend?action(post.author,()=>{selectedFriend=friend;render();},'sns-author-link'):el('span','',post.author);
         if(friend)author.dataset.friendAccount=friend.id;
         head.append(avatar,author,follow);
         item.append(head,photo(post.topic,post.seed));
-        const liked=state.likes.includes(post.id),like=action(liked?'♥':'♡',()=>{model.likeSocialPost(post.id);render();},'sns-like');
+        const liked=state.likes.includes(post.id),like=action(liked?'♥':'♡',member(()=>{model.likeSocialPost(post.id);render();}),'sns-like');
         like.dataset.socialLike=post.id;like.setAttribute('aria-label','いいね');like.setAttribute('aria-pressed',String(liked));
         const meta=el('div','sns-meta');meta.append(like,el('span','',String(post.likes+Number(liked))+' 件のいいね'));
         item.append(meta,el('p','sns-caption',post.author+'　'+post.caption),el('small','social-muted',post.time));list.append(item);

@@ -26,6 +26,19 @@ try{
     assert.equal(await page.locator('[data-feed-total]').getAttribute('data-feed-total'),'363');
     assert.equal(await page.locator('[data-story-index]').count(),18);
     await press('[data-story-index="0"]');await shot('story-view');await page.getByRole('button',{name:'×',exact:true}).click();
+    // アカウントがないうちは見るだけ。いいねを押すとアカウント作成を案内し、作るまでいいねは付かない。
+    assert.equal(await page.locator('[data-social-guest]').count(),1);
+    await press('[data-social-like="town-park"]');await page.locator('[data-social-signup]').waitFor();await shot('sns-signup');
+    await page.getByRole('button',{name:'あとで',exact:true}).click();
+    assert.equal(await page.locator('[data-social-like="town-park"]').getAttribute('aria-pressed'),'false');
+    await press('[data-social-follow="town-park"]');await page.locator('[data-social-signup]').waitFor();
+    await press('[data-social-signup-create]');await press('[data-setting-password="picdays"]');
+    await page.locator('[data-password-field="new"]').fill('fictional-demo-704');
+    await page.locator('[data-password-field="confirm"]').fill('fictional-demo-704');
+    await press('[data-password-submit]');await page.locator('[data-setting-password="picdays"]').waitFor();
+    await press('#phone-home');await press('[data-app="picdays"]');await page.locator('[data-social-app]').waitFor();
+    assert.equal(await page.locator('[data-social-guest]').count(),0);
+    assert.equal(await page.locator('[data-social-follow="town-park"]').getAttribute('aria-pressed'),'false');
     await press('[data-social-like="town-park"]');assert.equal(await page.locator('[data-social-like="town-park"]').getAttribute('aria-pressed'),'true');
     await press('[data-social-follow="town-park"]');await press('[data-social-tab="following"]');assert.equal(await page.locator('[data-feed-post]').count(),1);
     await press('[data-social-tab="feed"]');await press('[data-feed-more]');assert.equal(await page.locator('[data-feed-post]').count(),24);
@@ -73,6 +86,8 @@ try{
       assert.equal(await page.locator('[data-setting-password]').count(),1);
       assert.equal(await page.locator('[data-pin-configure]').count(),0);
       assert.equal(await page.locator('[data-privacy-account]').count(),id==='picdays'?1:0);
+      // PicDays のアカウントは、いいねの前に作成済み。
+      if(id==='picdays'){assert.equal(await page.locator('[data-setting-password="picdays"]').innerText(),'パスワードを変更');continue;}
       await press('[data-setting-password="'+id+'"]');
       await page.locator('[data-password-field="new"]').fill('fictional-demo-704');
       await page.locator('[data-password-field="confirm"]').fill('fictional-demo-704');
@@ -112,7 +127,7 @@ try{
     await press('[data-friend-follow="haru"]');
     assert.equal(await page.locator('[data-friend-follow="haru"]').innerText(),'フォロー中');
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    console.log('PASS '+(mobile?'mobile':'desktop')+' home install, 363 SNS posts, stories, privacy, NPC duel, password and save');
+    console.log('PASS '+(mobile?'mobile':'desktop')+' home install, guest browsing and account-before-like, 363 SNS posts, stories, privacy, NPC duel, password and save');
     await context.close();
   }
 }finally{await browser.close();}
