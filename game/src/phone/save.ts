@@ -6,6 +6,7 @@ import { parseMailSave } from './mail/codec';
 import { parseScreenPin, type ScreenPinSave } from './screen-pin';
 import type { MailSave } from './mail/types';
 import { parseInstalledApps, type InstalledAppsSave } from './installed-apps';
+import { parseSoftwareUpdate, type SoftwareUpdateSave } from './software-update';
 
 /** Shared DTO and codec; independent of phone content, navigation, UI and clocks. */
 export interface PhoneSave {
@@ -14,6 +15,7 @@ export interface PhoneSave {
   /** Only a fictional game token; absent in legacy saves. */
   screenPin?: ScreenPinSave;
   installedApps?: InstalledAppsSave;
+  softwareUpdate?: SoftwareUpdateSave;
   dataBudget: PhoneDataSave;
   /** Legacy callers may omit it; ChatModel then initializes its default content. */
   chat?: ChatSave;
@@ -28,7 +30,9 @@ export function parsePhoneSave(raw: unknown, initialOwned: boolean,
     if (value.v === 1 && typeof value.owned === 'boolean') {
       const screenPin = parseScreenPin(value.screenPin);
       const installedApps = parseInstalledApps(value.installedApps);
+      const softwareUpdate = parseSoftwareUpdate(value.softwareUpdate);
       return { v: 1, owned: value.owned, ...(screenPin ? { screenPin } : {}), ...(installedApps?.installed.length ? { installedApps } : {}), dataBudget: parsePhoneDataSave(value.dataBudget, config),
+        ...(softwareUpdate ? { softwareUpdate } : {}),
         ...(value.chat === undefined ? {} : { chat: parseChatSave(value.chat) }),
         ...(value.mail === undefined ? {} : { mail: parseMailSave(value.mail) }) };
     }

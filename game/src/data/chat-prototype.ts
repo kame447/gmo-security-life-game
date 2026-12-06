@@ -1,4 +1,5 @@
 import type { ChatContent } from '../phone/chat/types';
+import { AOI_TOPICS, FATHER_TOPICS, HARU_TOPICS, MOTHER_TOPICS } from './chat-topics';
 
 /** Review-only people, lines and display times. No adopted NPC/event storyline. */
 export const CHAT_PROTOTYPE: ChatContent = {
@@ -75,13 +76,13 @@ export const CHAT_LIFE_CONTENT: ChatContent = {
       { text: 'うん、わかったよ。', delayMs: 500 },
       { text: '困ったことがあればいつでも相談してね。', delayMs: 500 },
       { text: '気をつけてね。', delayMs: 500 },
-    ], fallbackReplies: FAMILY_FALLBACK },
-    { ...CHAT_PROTOTYPE.threads[1], fallbackReplies: FAMILY_FALLBACK },
-    { ...CHAT_PROTOTYPE.threads[0], initiallyPresent: false, initialMessages: [], fallbackReplies: HARU_FALLBACK },
+    ], fallbackReplies: FAMILY_FALLBACK, topics: FATHER_TOPICS },
+    { ...CHAT_PROTOTYPE.threads[1], fallbackReplies: FAMILY_FALLBACK, topics: MOTHER_TOPICS },
+    { ...CHAT_PROTOTYPE.threads[0], initiallyPresent: false, initialMessages: [], fallbackReplies: HARU_FALLBACK, topics: HARU_TOPICS },
     { id: 'aoi', contactId: 'school.junior-high.classmate', initiallyPresent: false, initialMessages: [], replies: [
       { text: 'また話そうね！', delayMs: 500 },
       { text: 'うん、ありがとう。', delayMs: 500 },
-    ], fallbackReplies: AOI_FALLBACK },
+    ], fallbackReplies: AOI_FALLBACK, topics: AOI_TOPICS },
   ],
 };
 
