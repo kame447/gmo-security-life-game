@@ -52,6 +52,7 @@ jobs:
         env:
           BASELINE_INPUT: ${{ inputs.baseline }}
           SLG_URL: http://127.0.0.1:4173/
+          SLG_TRAIN_INTERVAL: '90'
           SLG_OUT: ${{ runner.temp }}/runtime-perf
           SLG_MACHINE: ubuntu-24.04 GitHub-hosted runner
           SUITE: ${{ inputs.suite || 'scenes' }}

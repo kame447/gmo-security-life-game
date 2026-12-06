@@ -480,7 +480,8 @@ async function runtimeScene(browser, url, device, scene, profileEnabled, profile
     const isStation = scene.id === 'station';
     const act = () => runtimeAction(page, cdp, device.hasTouch, { ...scene, editor });
     let action = isStation ? null : await act();
-    if (scene.id === 'station') await page.waitForFunction(() => window.__slg.renderer.stats.trains.length > 0, null, { timeout: 35000 });
+    // The performance workflow uses the regular 90-second timetable.
+    if (isStation) await page.waitForFunction(() => window.__slg.renderer.stats.trains.length > 0, null, { timeout: 95000 });
     if (profileEnabled) await cdp.send('Profiler.start');
     const samples = await page.evaluate(editor => new Promise(resolve => {
       const intervals = [];
