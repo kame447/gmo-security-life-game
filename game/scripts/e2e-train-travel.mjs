@@ -72,13 +72,10 @@ async function walkTo(page, target, touch = false) {
     return findPath(game.area, { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) }, target);
   }, target);
   assert.ok(route, `No walkable path to ${JSON.stringify(target)}`);
-  // Identical straight paths can use one continuous input until the next turn.
-  const waypoints = route.filter((_, index) => index === 0 || index === route.length - 1 ||
-    (route[index - 1].x !== route[index + 1].x && route[index - 1].y !== route[index + 1].y));
   await page.locator('#view').focus();
   if (!touch) await page.keyboard.down('Shift');
   try {
-    for (const tile of waypoints) for (const axis of ['x', 'y']) {
+    for (const tile of route) for (const axis of ['x', 'y']) {
       const value = tile[axis] * 16 + (axis === 'x' ? 8 : 14), before = await player(page), delta = value - before[axis];
       if (Math.abs(delta) < 2.5) continue;
       const direction = axis === 'x' ? (delta > 0 ? 'right' : 'left') : (delta > 0 ? 'down' : 'up');
@@ -86,7 +83,7 @@ async function walkTo(page, target, touch = false) {
         await page.waitForFunction(({ axis, value, sign, areaId }) => {
           const p = window.__slg.game.player;
           return p.areaId !== areaId || (p[axis] - value) * sign >= -1.5;
-        }, { axis, value, sign: Math.sign(delta), areaId: before.areaId }, { polling: 'raf', timeout: 5000 + Math.abs(delta) * 20 });
+        }, { axis, value, sign: Math.sign(delta), areaId: before.areaId }, { polling: 'raf', timeout: 5000 });
       });
       if ((await player(page)).areaId !== before.areaId) return;
     }
