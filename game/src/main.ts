@@ -274,6 +274,8 @@ story?.attach({
   say: (speaker, lines) => game.say(speaker, lines),
   warp: spawn => game.warp(spawn),
   areaId: () => game.player.areaId,
+  hasMapInteraction: (areaId, eventKey, kind) => game.world.areas.get(areaId)?.interactions.some(actor =>
+    actor.eventKey === eventKey && (!kind || actor.kind === kind)) ?? false,
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
