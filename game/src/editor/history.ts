@@ -24,12 +24,14 @@ export class EditorSession {
     if (!Number.isSafeInteger(historyLimit) || historyLimit < 1) throw new RangeError('historyLimit must be a positive integer');
     this.context = resolved.context === undefined ? undefined : structuredClone(resolved.context);
     this.baseline = parseDocument(document, this.context);
-    this.current = structuredClone(this.baseline);
+    // Transactions replace snapshots; they never mutate the validated baseline.
+    this.current = this.baseline;
     this.limit = historyLimit;
   }
   get document(): EditorDocument { return cloneDocument(this.current); }
   get canUndo(): boolean { return this.past.length > 0; }
   get canRedo(): boolean { return this.future.length > 0; }
+  get changeCount(): number { return this.current === this.baseline ? 0 : this.exportChanges().operations.length; }
 
   commit(operations: readonly EditOperation[]): EditorDocument {
     const next = prepareChangeSet(this.current, operations, this.context).document;

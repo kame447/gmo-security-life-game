@@ -4,6 +4,7 @@ import { ClerkFlow } from '../shop/clerk-flow';
 import { PointerOrigin } from '../shop/pointer-origin';
 import type { ClerkContext } from '../shop/clerk-visit';
 import type { ShopAssetsPort } from '../shop/purchase';
+import { PLAYER_H, PLAYER_W } from '../render/player-sprite';
 import { itemIcon } from './bag-hotbar/icons';
 import './shop-panel.css';
 
@@ -16,7 +17,12 @@ export interface ShopScene {
   stats: { zoom: number; camX: number; camY: number };
   area: { width: number; height: number };
   playerX: number;
+  playerY?: number;
 }
+
+type ScreenRect = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>;
+const overlaps = (a: ScreenRect, b: ScreenRect) =>
+  a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
 /**
  * Three separate boxes inside the drawn room: the wallet (top corner), the product list (the other side) and one bar
@@ -38,6 +44,7 @@ export class ShopPanel {
   private pressedCursorRow = false;
   private pressedWithTouch = false;
   private layoutKey = '';
+  private clerkFeet?: { x: number; y: number };
   private followFrame?: number;
 
   constructor(private readonly assets: ShopAssetsPort, private readonly onClose: () => void,
@@ -108,7 +115,7 @@ export class ShopPanel {
 
   get isOpen(): boolean { return !this.root.hidden; }
 
-  open(context: ClerkContext): void {
+  open(context: ClerkContext, clerkFeet?: { x: number; y: number }): void {
     if (this.isOpen) return;
     this.pointerOrigin.reset();
     this.flow = ClerkFlow.openShop(context.catalog, context.greeting, this.assets);
@@ -132,7 +139,8 @@ export class ShopPanel {
     context.catalog.offers.forEach((offer, index) =>
       addRow('product', getItemDefinition(offer.itemId)?.name ?? offer.itemId, yen(offer.priceYen), index));
     addRow('close', 'やめておく', '');
-    this.root.hidden = false; this.layoutKey = ''; this.follow(); this.render(); this.root.focus();
+    this.clerkFeet = clerkFeet;
+    this.root.hidden = false; this.render(); this.follow(); this.root.focus();
   }
 
   /** While open, keep the boxes on the room as the camera settles or the window changes. */
@@ -147,7 +155,7 @@ export class ShopPanel {
    */
   private layout(): void {
     const canvas = document.querySelector<HTMLCanvasElement>('#view')!, view = canvas.getBoundingClientRect();
-    const origin = this.root.getBoundingClientRect(), { stats, area, playerX: worldPlayerX } = this.scene(), edge = 8;
+    const origin = this.root.getBoundingClientRect(), { stats, area, playerX: worldPlayerX, playerY: worldPlayerY } = this.scene(), edge = 8;
     const unit = stats.zoom * view.width / canvas.width;
     const room = { x: view.x - stats.camX * unit, y: view.y - stats.camY * unit, w: area.width * TILE * unit, h: area.height * TILE * unit };
     const playerX = view.x + (worldPlayerX - stats.camX) * unit;
@@ -162,7 +170,9 @@ export class ShopPanel {
     const down = fit(room.y, room.h, view.y + edge, view.bottom - edge, across.length < 420 ? 330 : 320);
     const scale = Math.max(unit, Math.min(1.75, across.length / 224));
     const mirrored = playerX > across.start + across.length / 2;
-    const key = [across.start, across.length, down.start, down.length, scale, mirrored].map(value => Math.round(Number(value) * 100)).join();
+    const key = [across.start, across.length, down.start, down.length, scale, mirrored,
+      unit, stats.camX, stats.camY, worldPlayerX, worldPlayerY ?? 0]
+      .map(value => Math.round(Number(value) * 100)).join();
     if (key === this.layoutKey) return;
     this.layoutKey = key;
     const stage = this.el('.shop-stage').style;
@@ -172,6 +182,7 @@ export class ShopPanel {
     this.root.style.setProperty('--shop-line', `${Math.max(2, Math.round(scale))}px`);
     this.root.style.setProperty('--shop-bar', `${Math.round(down.length * .22)}px`);
     this.root.classList.toggle('is-mirrored', mirrored);
+    this.placeWallet(view, stats, unit, worldPlayerX, worldPlayerY);
     if (this.flow?.phase !== 'confirm') this.rows[this.cursor]?.scrollIntoView?.({ block: 'nearest' });
     this.markBelow();
   }
@@ -259,6 +270,44 @@ export class ShopPanel {
     if (!this.onExit) flow.selectOffer(row);
   }
 
+  private placeWallet(view: DOMRect, stats: ShopScene['stats'], unit: number, playerX: number, playerY?: number): void {
+    const wallet = this.el('.shop-wallet');
+    wallet.style.transform = '';
+    wallet.style.width = '';
+    if (!this.clerkFeet || playerY === undefined) return;
+    const actors = [{ x: playerX, y: playerY }, this.clerkFeet].map(feet => {
+      const x = view.left + (feet.x - stats.camX) * unit, y = view.top + (feet.y - stats.camY) * unit;
+      const halfWidth = (PLAYER_W / 2 + 1) * unit;
+      return { left: x - halfWidth, right: x + halfWidth, top: y - (PLAYER_H + 4) * unit, bottom: y + unit };
+    });
+    const box = wallet.getBoundingClientRect();
+    if (!actors.some(actor => overlaps(actor, box))) return;
+    const frame = this.el('.shop-stage').getBoundingClientRect();
+    const blockers = [...actors, this.el('.shop-list').getBoundingClientRect(), this.el('#shop-conversation').getBoundingClientRect()];
+    const gap = 2;
+    const findOffset = (box: DOMRect) => {
+      const xs = [box.left, ...blockers.flatMap(rect => [rect.left - box.width - gap, rect.right + gap])];
+      const ys = [box.top, ...blockers.map(rect => rect.bottom + gap)];
+      let offset: { x: number; y: number; distance: number } | undefined;
+      for (const top of ys) for (const left of xs) {
+        const rect = { left, top, right: left + box.width, bottom: top + box.height };
+        if (rect.left < frame.left || rect.right > frame.right || rect.top < frame.top || rect.bottom > frame.bottom ||
+            blockers.some(blocker => overlaps(blocker, rect))) continue;
+        const x = left - box.left, y = top - box.top, distance = Math.abs(x) + Math.abs(y);
+        if (!offset || distance < offset.distance) offset = { x, y, distance };
+      }
+      return offset;
+    };
+    let offset = findOffset(box);
+    if (!offset) {
+      // During confirmation, the bottom bar leaves less vertical space.
+      wallet.style.width = 'max-content';
+      offset = findOffset(wallet.getBoundingClientRect());
+    }
+    if (offset) wallet.style.transform = `translate(${offset.x}px, ${offset.y}px)`;
+    else wallet.style.width = '';
+  }
+
   private change(action: () => void): void {
     const before = this.flow!.phase;
     action();
@@ -270,6 +319,7 @@ export class ShopPanel {
   private render(): void {
     const flow = this.flow!, confirming = flow.phase === 'confirm', receipt = flow.phase === 'receipt';
     this.root.dataset.phase = flow.phase;
+    this.layoutKey = '';
     this.el('#shop-touch-help').hidden = confirming;
     this.text('#shop-money', yen(flow.balanceYen));
     this.rows.forEach((row, index) => {
