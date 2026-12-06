@@ -117,6 +117,22 @@ function flowOf(stationId: string, layout: InteriorStationLayout, platforms: Sta
   };
 }
 
+/** Both stations provide a staffed service counter on the unpaid side.
+ * The existing across-counter interaction keeps the clerk's ID and story event unchanged.
+ */
+export function stationStaffDesk(layout: InteriorStationLayout, id: string, eventKey: string): { staff: InteractionDef; fixtures: ObjectDef[] } {
+  const x = layout.gateXs[0] - 2, y = layout.gateY + 1;
+  return {
+    staff: { id, kind: 'npc', name: '駅員さん', x, y, sprite: 'staff', facing: 'down', solid: true, eventKey,
+      lines: ['切符は改札の右手にある券売機で買えます。乗り場は改札の先です。', 'ホームでは黄色い線の内側でお待ちください。'] },
+    fixtures: [
+      { id: id + '-counter', kind: 'ticket-window-counter', x: x - 1, y: y + 1, w: 3, h: 1, solid: true, layer: 'sorted' },
+      ...[-1, 1].map((dx): ObjectDef => ({ id: `${id}-wall-${x + dx}`, kind: 'ticket-window-side',
+        x: x + dx, y, w: 1, h: 1, solid: true, layer: 'sorted' })),
+    ],
+  };
+}
+
 /** Arrival guide on the opposite side of the shared train door. */
 export const stationAlightingSign = (layout: InteriorStationLayout) => ({ x: layout.doorX - 3, y: layout.platformTop });
 

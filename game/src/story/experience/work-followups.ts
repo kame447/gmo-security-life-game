@@ -31,23 +31,23 @@ export const WORK_FIRST_DAY = {
 } satisfies StoryEventDef;
 
 export const WORK_WELCOME_ACTOR = {
-  id: 'work-welcome-colleague', kind: 'npc', name: '同期', sprite: 'friend',
-  x: 11, y: 7, facing: 'left', solid: true, eventKey: 'story.work.welcome-colleague',
-  lines: ['お疲れさま。みんな待ってるよ。'],
+  id: 'work-welcome-colleague', kind: 'npc', name: '同期', sprite: 'office-worker-2',
+  x: 12, y: 9, facing: 'up', solid: true, eventKey: 'story.work.welcome-colleague',
+  lines: ['お疲れさま。みんなで駅前のお店に移動しよう。'],
 } satisfies InteractionDef;
 
 export const WORK_WELCOME = {
   event: {
     id: 'story.work.welcome', title: '歓迎会', category: 'daily', speaker: '同期',
     trigger: { eventKey: 'story.work.welcome' },
-    intro: ['お疲れさま！今日は新人の歓迎会だよ。席を用意しておいたよ。', 'みんなに一言あいさつしてみない？'],
+    intro: ['お疲れさま！今日は新人の歓迎会だよ。部署のみんなで駅前の居酒屋を予約してあるんだ。', '（終業後、部署のみんなで居酒屋の座敷に移動した。）', 'みんなに一言あいさつしてみない？'],
     prompt: 'どうする？',
     choices: [
       { id: 'speech', label: '趣味の話で場を盛り上げる', result: ['意外な趣味が受けて、先輩と話が弾んだ。'], score: { ties: 2 }, memory: '歓迎会で、職場の人たちと打ち解けた。' },
       { id: 'short', label: '短くまとめる', result: ['落ち着いたあいさつで、まじめな新人だと思われた。'], score: { ties: 1 } },
     ],
   },
-  trigger: { type: 'interact', eventKey: WORK_WELCOME_ACTOR.eventKey, areaIds: [cafe] },
+  trigger: { type: 'interact', eventKey: WORK_WELCOME_ACTOR.eventKey, areaIds: ['office-interior'] },
 } satisfies ExperienceScene<StoryEventDef>;
 
 export const WORK_MISTAKE = {
@@ -142,7 +142,7 @@ export function finishWorkUsbHandoff(assets: Pick<PlayerAssets, 'removeItem'>,
 }
 
 export const WORK_ENCOUNTER_SENIOR = {
-  id: 'work-career-senior', kind: 'npc', name: '進路の先輩', sprite: 'friend',
+  id: 'work-career-senior', kind: 'npc', name: '進路の先輩', sprite: 'office-worker-2',
   x: 11, y: 7, facing: 'left', solid: true, eventKey: 'story.work.career-senior',
   lines: ['久しぶり。新しい仕事の話で少し相談してもいい？'],
 } satisfies InteractionDef;
@@ -199,9 +199,9 @@ const reportBankFraud = {
 const bankFraudUniversityChoices = [holdBankFraud, reportBankFraud];
 const bankFraudPostSchoolChoices = [
   { ...holdBankFraud, id: 'leave-post-school',
-    memory: '以前、喫茶店の無料Wi-Fiから銀行にログインしたあと、不正送金され、対応が遅れた。' },
+    memory: '以前、カフェの無料Wi-Fiから銀行にログインしたあと、不正送金され、対応が遅れた。' },
   { ...reportBankFraud, id: 'report-post-school',
-    memory: '以前、喫茶店の無料Wi-Fiから銀行にログインしたあと、不正送金されたが、すぐ連絡して一部が戻った。' },
+    memory: '以前、カフェの無料Wi-Fiから銀行にログインしたあと、不正送金されたが、すぐ連絡して一部が戻った。' },
 ];
 
 /** This catalog retains every choice ID used by existing and new saves. */
@@ -210,7 +210,7 @@ export const WORK_BANK_FRAUD = {
   trigger: { eventKey: 'story.work.bank-fraud' },
   intro: [
     'お客さまの口座から、ネットバンキングで20万円が送金されています。お心当たりはありますか？',
-    '以前、喫茶店の無料 Wi-Fi で銀行の画面を開いたときから、認証情報を変えていない。',
+    '以前、カフェの無料 Wi-Fi で銀行の画面を開いたときから、認証情報を変えていない。',
   ],
   prompt: 'どうする？',
   choices: [...bankFraudUniversityChoices, ...bankFraudPostSchoolChoices],

@@ -14,12 +14,14 @@ import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
 import { juniorHighAccountEvaluationEvents } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
+import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
 import { activeUnivExperienceEvent } from './experience/univ-registration';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
+import { SCHOOL_ENTRANCES } from './experience/school-entrance';
 
 const yen = (value: number) => `${value.toLocaleString('ja-JP')}円`;
 function event(def: Omit<StoryEventDef, 'trigger'>): StoryEventDef {
@@ -83,11 +85,11 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   // ── 中学生 ──
   event({
     id: 'story.jh.entrance', title: '中学校の入学式', category: 'daily', speaker: '校長先生',
-    intro: ['新入生のみなさん、入学おめでとう。', '新しい友達と、たくさんのことを学んでください。', '入学式を終え、教室に戻った。', '担任の先生「1年1組のみなさん、はじめまして。今日からよろしくね。明日の持ち物を確認しましょう。」', '近くの席の友達とあいさつをして、初めてのホームルームが終わった。'],
+    intro: [...SCHOOL_ENTRANCES['story.jh.entrance'].address, '入学式を終え、教室に戻った。', '担任の先生「1年1組のみなさん、はじめまして。今日からよろしくね。明日の持ち物を確認しましょう。」', '近くの席の友達とあいさつをして、初めてのホームルームが終わった。'],
   }),
   event({
     id: 'story.jh.club', title: '部活を決める', category: 'daily', speaker: '担任の先生',
-    intro: ['入学してからしばらくたち、部活動の見学期間が終わった。', '今日は部活の入部届を出す日だよ。興味がある活動を選ぼう。'],
+    intro: ['放課後は部活動を体験できるよ。', '興味がある活動を選んで、これからの放課後の過ごし方を考えよう。'],
     prompt: 'どの部活に入る？',
     choices: [
       { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。初めての練習が楽しみだ。'], score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。' },
@@ -160,7 +162,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.jh.exam', title: '高校入試', category: 'daily', speaker: '試験監督',
-    intro: ['（隣町の高校に着いた。いよいよ入試だ。）', 'それでは、始めてください。'],
+    intro: ['（隣町の高校に着いた。いよいよ入試だ。）', '（受験票と同じ番号の席に座った。）', 'それでは、始めてください。'],
     prompt: '試験の最中、分からない問題が出た。',
     choices: [
       { id: 'skip', label: '飛ばして、解ける問題から解く', result: ['解ける問題を先に片づけて、最後に戻って考えた。手ごたえはまずまずだ。'], score: { growth: 1 } },
@@ -171,7 +173,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   // ── 高校生 ──
   event({
     id: 'story.hs.entrance', title: '高校の入学式', category: 'daily', speaker: '校長先生',
-    intro: ['入学おめでとう。高校の3年間はあっという間です。', '自分が何をしたいのか、考えながら過ごしてください。'],
+    intro: [...SCHOOL_ENTRANCES['story.hs.entrance'].address],
   }),
   event({
     id: 'story.hs.contact-spam', title: '自分の番号から届いたSMS', category: 'security', speaker: '中学からの友達', // SEC-011 の結果
@@ -300,8 +302,8 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
     prompt: 'どうする？',
     choices: [
-      { id: 'public', label: '会場の雰囲気が伝わる写真を、全体に投稿する', result: ['写真にはたくさん反応が付いた。', '数日後、知らない人から学校と名前を添えたメッセージが来た。背景や名札から分かることまで考えていなかった。'],
-        score: { judgment: 'risky', damage: true }, memory: '名札が写った写真を全体公開にしてしまい、知らない人に学校と名前を知られた。' },
+      { id: 'public', label: '会場の雰囲気が伝わる写真を、全体に投稿する', result: ['写真を投稿した。公開範囲は全体。知らない人も写真を見られ、名札や背景から名前や学校が分かることがある。'],
+        score: { judgment: 'risky' }, memory: '名札と校門が写った文化祭の写真を全体に公開した。' },
       { id: 'friends', label: '人物と名札を整えて、つながっている相手に投稿する', result: ['名札を隠し、写っている人に確認して友達向けに投稿した。', '思い出を共有しながら、名前や学校が誰に伝わるかも決められた。'],
         score: { judgment: 'safe', ties: 1 }, memory: '写真は公開範囲を友達だけにし、名札を隠して載せた。' },
     ],
@@ -309,15 +311,15 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   event({
     id: 'story.hs.photo-followup', title: '知らない人からのメッセージ', category: 'security', speaker: '知らない人',
     intro: [
-      '写真を見た人から「土曜に駅前で会えない？ 写真の場所は知っているよ」と、また連絡が来た。',
+      '文化祭の写真を投稿して数日後、知らない人から、名札と校門で名前と学校が分かったというメッセージが届いた。「土曜に駅前で会えない？」',
       'プロフィールには同じ学校の卒業生とあるが、知っている友達はいない。返事をするか迷う。',
     ],
     prompt: 'どうする？',
     choices: [
       { id: 'ignore', label: '返信や相談はせず、追加の連絡が来るか様子を見る', result: ['放っておいたら、通学の電車で見られている気がするようになった。', '怖くて、しばらく友達と出かけられなくなった。'],
-        score: { response: false, ties: -1 }, memory: '知らない人からの誘いを誰にも言えず、しばらく出かけるのが怖くなった。' },
+        score: { damage: true, response: false, ties: -1 }, memory: '公開した文化祭の写真を見た知らない人から誘われ、誰にも言えず、しばらく出かけるのが怖くなった。' },
       { id: 'consult', label: 'メッセージを残して、先生や家族に見せる', result: ['先生と家族に相談した。投稿を消して相手をブロックし、SNSに報告した。', 'それきり連絡は来なくなった。'],
-        score: { response: true, ties: 1 }, memory: '知らない人からの誘いは、先生と家族に相談して止められた。' },
+        score: { damage: true, response: true, ties: 1 }, memory: '公開した文化祭の写真を見た知らない人からの誘いを、先生と家族に相談して止められた。' },
     ],
   }),
   event({
@@ -354,7 +356,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     id: 'story.univ.secret-question', title: '奪われたSNS', category: 'security', speaker: STORY_SELF_NAME, // SEC-010 の結果
     intro: [
       '（SNSにログインできない。「パスワードは秘密の質問で再設定されました」という通知が残っている。）',
-      '（秘密の質問は「ペットの名前は？」。高校のころ、プロフィールに愛犬「モモ」の名前を公開していた……。）',
+      '（秘密の質問は「ペットの名前は？」。高校のころ、プロフィールに愛犬「' + HS_PROFILE_PET_NAME + '」の名前を公開していた……。）',
       '（自分のアカウントから、友達に「お金を貸して」というメッセージが送られている。）',
     ],
     prompt: 'どうする？',
@@ -405,14 +407,14 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['今日からよろしくね。シフトはどれくらい入れる？'],
     prompt: 'どうする？',
     choices: [
-      { id: 'many', label: '週5日入る', result: ['よく働いた。貯金が増えた（+200,000円）。でも授業中に眠くなる日もあった。'], score: { moneyYen: 200_000 } },
-      { id: 'few', label: '週2日にして、勉強や友達との時間も大切にする', result: ['常連さんと顔見知りになった（+80,000円）。'], score: { moneyYen: 80_000, ties: 1 }, memory: 'カフェのアルバイトで、常連さんと仲良くなった。' },
+      { id: 'many', label: '週5日入る', result: ['数か月、週5日のシフトで働き、バイト代が貯まった（+200,000円）。でも授業中に眠くなる日もあった。'], score: { moneyYen: 200_000 } },
+      { id: 'few', label: '週2日にして、勉強や友達との時間も大切にする', result: ['数か月、週2日のシフトで働き、バイト代を少しずつ貯めた（+80,000円）。常連さんとも顔見知りになった。'], score: { moneyYen: 80_000, ties: 1 }, memory: 'カフェのアルバイトで、常連さんと仲良くなった。' },
     ],
   }),
   event({
     id: 'story.univ.free-wifi', title: 'カフェの無料Wi-Fi', category: 'security', speaker: STORY_SELF_NAME, // SEC-004
     intro: [
-      'アルバイト代を確認したい。今月のスマホの通信量は残りわずかで、喫茶店のWi-Fi一覧を開いた。',
+      'アルバイト代を確認したい。今月のスマホの通信量は残りわずかで、カフェのWi-Fi一覧を開いた。',
       '自動で選ばれた接続先は「FREE_CAFE_WIFI」。テーブルのカードには「Kissa-Guest」と書かれている。',
       '接続後の案内から銀行の画面が開いた。アドレス欄は「http://bank.example」、IDとパスワードの欄がある。',
     ],
@@ -485,9 +487,10 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.footprint', title: '面接で言われたこと', category: 'security', speaker: '面接官', // SEC-003 の結果
+    id: 'story.univ.footprint', title: '学内面談で言われたこと', category: 'security', speaker: '企業の人事担当者', // SEC-003 の結果
     intro: [
-      'SNSで、あなたの高校時代の写真を見かけましたよ。修学旅行ですか？ 寝顔まで載っていましたね。',
+      '（大学の学内企業説明会。気になっていた会社の人事担当者と、面談室で個別に話すことになった。）',
+      '志望の理由、よく分かりました。ところで……SNSで、あなたの高校時代の写真を見かけましたよ。修学旅行ですか？ 寝顔まで載っていましたね。',
       '（あのとき、友達に消してもらわなかった写真だ。名前で検索すると、今でも出てくる……。）',
     ],
     prompt: 'どうする？',
@@ -559,7 +562,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.work.welcome', title: '歓迎会', category: 'daily', speaker: '同期',
-    intro: ['（カフェを貸し切って、新人の歓迎会が開かれた。）', '一言あいさつ、よろしく！'],
+    intro: ['（終業後、部署のみんなで駅前の居酒屋に移動した。新人の歓迎会だ。）', '一言あいさつ、よろしく！'],
     prompt: 'どうする？',
     choices: [
       { id: 'speech', label: '趣味の話で場を盛り上げる', result: ['意外な趣味が受けて、先輩と話が弾んだ。'], score: { ties: 2 }, memory: '歓迎会で、職場の人たちと打ち解けた。' },

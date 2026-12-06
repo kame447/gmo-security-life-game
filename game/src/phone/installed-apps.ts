@@ -80,7 +80,7 @@ export interface SocialPrivacy { privateAccount: boolean; posts: Audience; stori
 export const DEFAULT_PRIVACY: Readonly<SocialPrivacy> = Object.freeze({privateAccount:false,posts:'public',stories:'public'});
 export interface SocialStory { id: number; topic: TopicId; audience: Audience; at: number }
 export type PuzzleOutcome = 'win' | 'lose' | 'draw';
-export interface AppAccount { token: string }
+export interface AppAccount { token: string; rememberSignIn?: true }
 export const isAccountToken = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 export interface SocialPost { id: number; topic: TopicId; audience: Audience }
 export interface InstalledAppsSave {
@@ -134,7 +134,10 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
   const accounts = record(value.accounts);
   for (const id of state.installed) {
     const account = record(accounts[id]);
-    if (isAccountToken(account.token)) (state.accounts ??= {})[id] = {token:account.token};
+    if (isAccountToken(account.token)) (state.accounts ??= {})[id] = {
+      token: account.token,
+      ...(id === 'class-puzzle' && account.rememberSignIn === true ? { rememberSignIn: true } : {}),
+    };
   }
   if (state.installed.includes('class-puzzle')) {
     const puzzle = record(value.puzzle);
@@ -200,9 +203,11 @@ export class InstalledApps {
   }
   activeStories(at: number): SocialStory[] { return (this.state.stories ?? []).filter(story=>at >= story.at && at-story.at < 86_400_000).map(story=>({...story})); }
   accountToken(id: StoreAppId): string | undefined { return this.state.accounts?.[id]?.token; }
-  setAccount(id: StoreAppId, token: string): boolean {
+  remembersSignIn(id: StoreAppId): boolean { return this.state.accounts?.[id]?.rememberSignIn === true; }
+  setAccount(id: StoreAppId, token: string, rememberSignIn = false): boolean {
     if (!this.has(id) || !isAccountToken(token)) return false;
-    (this.state.accounts ??= {})[id] = {token}; return true;
+    (this.state.accounts ??= {})[id] = { token, ...(id === 'class-puzzle' && rememberSignIn ? { rememberSignIn: true } : {}) };
+    return true;
   }
   completePuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
     if (!this.has('class-puzzle') || !boundedInt(moves, 6, 10_000)) return false;
@@ -267,6 +272,8 @@ export class OpponentPuzzle {
   get npcScore(): number { return [...this.owners.values()].filter(owner=>owner==='npc').length/2; }
   get outcome(): PuzzleOutcome { return this.playerScore===this.npcScore?'draw':this.playerScore>this.npcScore?'win':'lose'; }
   get firstCard(): number | undefined { return this.first; }
+  get hasMismatch(): boolean { return this.shown.length > 0; }
+  hideMismatch(): void { this.shown = []; }
   visible(i:number):boolean { return this.owners.has(i)||this.first===i||this.shown.includes(i); }
   owner(i:number):PuzzleTurn|undefined { return this.owners.get(i); }
   flip(i:number, actor:PuzzleTurn):boolean {

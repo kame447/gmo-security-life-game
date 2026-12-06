@@ -7,7 +7,7 @@
 #story-guide button{min-height:40px;font:inherit;padding:8px 13px;background:#383e49;color:#fff;border:1px solid #bfb9a9;border-radius:6px;cursor:pointer}
 #story-guide button:disabled{opacity:.45;cursor:default}#story-guide .story-guide-primary{background:#ffe08a;color:#29251b;border-color:#ffe08a;font-weight:600}
 #story-guide .story-guide-skip{background:transparent;border-color:transparent;color:#c8c5bd}
-#story-guide .story-guide-item{display:grid;place-items:center;margin:4px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#d9bd683b 0%,#242a31 72%);animation:guide-item-in .3s ease-out}
+#story-guide .story-guide-item{display:grid;place-items:center;margin:4px auto;width:150px;height:150px;border-radius:50%;box-sizing:border-box;border:3px solid #ffe08a;background:radial-gradient(circle,#d8c79f 0%,#a8946a 100%);animation:guide-item-in .3s ease-out}
 .story-guide-item svg{width:100px;height:100px;image-rendering:pixelated}
 #story-guide[data-kind=time]{background:#000;animation:story-time-in .55s ease-out}
 #story-guide[data-kind=time] .story-guide-card{background:transparent;border:0;width:min(420px,100%);gap:24px}
@@ -18,3 +18,20 @@
 @media(max-width:640px){#story-guide .story-guide-card{padding:12px;gap:8px}.story-guide-figure{height:min(54vh,480px)}.story-guide-help{bottom:4px;right:4px;font-size:10px}}
 @keyframes story-time-in{from{opacity:0}to{opacity:1}}@keyframes guide-item-in{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#story-guide[data-kind=time],#story-guide .story-guide-item{animation:none}}
+/* セキュリティの判定カード：判断の良し悪しで枠の色を変え、見抜くポイントを読みやすく出す。 */
+#story-guide[data-kind=security] .story-guide-card{text-align:left;border-width:3px;width:min(560px,100%)}
+#story-guide[data-verdict=safe] .story-guide-card,#story-guide[data-verdict=responded] .story-guide-card{border-color:#7fd18b}
+#story-guide[data-verdict=normal] .story-guide-card{border-color:#ffe08a}
+#story-guide[data-verdict=risky] .story-guide-card,#story-guide[data-verdict=unresolved] .story-guide-card{border-color:#ff8a7a}
+#story-guide .story-guide-security-label{font-size:13px;color:#c8c5bd;letter-spacing:.08em}
+#story-guide .story-guide-security-badges{display:flex;flex-wrap:wrap;gap:6px}
+#story-guide .story-guide-security-badges span{font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;background:#383e49}
+#story-guide .story-guide-verdict.is-safe,#story-guide .story-guide-verdict.is-responded{background:#2f6b3a;color:#e4ffe8}
+#story-guide .story-guide-verdict.is-normal{background:#6b5a22;color:#fff4cc}
+#story-guide .story-guide-verdict.is-risky,#story-guide .story-guide-verdict.is-unresolved{background:#7a2f28;color:#ffe6e2}
+#story-guide .story-guide-severity.is-3{background:#5a1f3a;color:#ffd6e8}
+#story-guide .story-guide-damage{background:#7a2f28;color:#ffe6e2}
+#story-guide .story-guide-security-choice{color:#e8e0cc}
+#story-guide .story-guide-lesson-title{margin:4px 0 0;font-size:15px;color:#ffe08a}
+#story-guide p.story-guide-lesson{background:#1b1f25;border-left:4px solid #ffe08a;padding:8px 10px;border-radius:4px}
+#story-guide[data-kind=security] .story-guide-primary{align-self:center}

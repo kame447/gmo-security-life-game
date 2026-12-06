@@ -1,4 +1,4 @@
-import { inside, isSolidTile, neighbors, type AreaRuntime, type World } from './runtime';
+import { inside, isAccessible, isSolidTile, neighbors, type AreaRuntime, type World } from './runtime';
 
 type TileRect = { x: number; y: number; w?: number; h?: number };
 
@@ -115,18 +115,6 @@ function reachableTiles(world: World, railLinks: readonly RailLink[]): Map<strin
   return reached;
 }
 
-/** An interaction is usable when a reached walkable tile touches any of its tiles. */
-function isAccessible(a: AreaRuntime, r: TileRect, seen: Set<number>): boolean {
-  for (let dy = 0; dy < (r.h ?? 1); dy++) {
-    for (let dx = 0; dx < (r.w ?? 1); dx++) {
-      for (const n of neighbors({ x: r.x + dx, y: r.y + dy })) {
-        const tile = n.y * a.width + n.x;
-        if (inside(a, n.x, n.y) && !isSolidTile(a, n.x, n.y) && !a.portalAt.has(tile) && seen.has(tile)) return true;
-      }
-    }
-  }
-  return false;
-}
 
 /**
  * 改札は歩いて通れない（操作の対象が solid）。行き先を選んだあとの移動（改札の前 → ホーム、ホーム → 改札の前）を、
