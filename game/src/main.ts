@@ -96,7 +96,11 @@ const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
   ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true) : undefined;
-const ambientSeed = selectAmbientSeed(import.meta.env.DEV, params.get('ambientSeed'));
+const ambientSeed = selectAmbientSeed({
+  development: import.meta.env.DEV,
+  automated: navigator.webdriver === true,
+  requested: params.get('ambientSeed'),
+});
 const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
   storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,

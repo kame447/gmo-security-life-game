@@ -1,11 +1,15 @@
 import { hash2 } from '../core/coords';
 
-/** Production uses session entropy. The development server starts reproducible scenarios. */
-export function selectAmbientSeed(development: boolean, requested: string | null,
-  now = new Date(), random = Math.random): number | undefined {
-  if (development && requested !== 'random') {
+/** Keep browser automation reproducible and manual play variable. */
+export function selectAmbientSeed(
+  { development, automated, requested }: { development: boolean; automated: boolean; requested: string | null },
+  now = new Date(), random = Math.random,
+): number | undefined {
+  if (development) {
+    if (requested === 'classic') return undefined;
     const fixed = requested?.trim() ? Number(requested) : NaN;
-    return Number.isSafeInteger(fixed) ? fixed : undefined;
+    if (Number.isSafeInteger(fixed)) return fixed;
+    if (automated && requested !== 'random') return undefined;
   }
   return Math.floor(random() * 0x1_0000_0000) ^ Math.floor(now.getTime() / 3_600_000);
 }

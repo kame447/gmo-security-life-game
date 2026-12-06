@@ -237,18 +237,25 @@ describe('ambient life in the residential avenue', () => {
 
 
 describe('seeded outdoor life', () => {
-  it('defaults development to classic while production uses time and session entropy', () => {
+  it('defaults only development automation to classic and accepts explicit development seeds', () => {
     const start = new Date('2026-12-06T09:00:00Z'), later = new Date('2026-12-06T10:00:00Z');
     const first = () => 0.25, another = () => 0.75;
-    const production = selectAmbientSeed(false, null, start, first);
+    const choose = (development: boolean, automated: boolean, requested: string | null = null) =>
+      selectAmbientSeed({ development, automated, requested }, start, first);
+    const production = choose(false, false);
     expect(production).toEqual(expect.any(Number));
-    expect(selectAmbientSeed(false, 'classic', start, first)).toBe(production);
-    expect(selectAmbientSeed(false, '101', start, first)).toBe(production);
-    expect(selectAmbientSeed(false, null, start, another)).not.toBe(production);
-    expect(selectAmbientSeed(false, null, later, first)).not.toBe(production);
-    expect(selectAmbientSeed(true, null, start, first)).toBeUndefined();
-    expect(selectAmbientSeed(true, '101', start, first)).toBe(101);
-    expect(selectAmbientSeed(true, 'random', start, first)).toBe(production);
+    expect(choose(false, true)).toBe(production);
+    expect(choose(true, false)).toBe(production);
+    expect(choose(true, true)).toBeUndefined();
+    expect(choose(false, false, 'classic')).toBe(production);
+    expect(choose(false, true, '101')).toBe(production);
+    expect(choose(true, false, 'classic')).toBeUndefined();
+    expect(choose(true, false, '101')).toBe(101);
+    expect(choose(true, true, '202')).toBe(202);
+    expect(choose(true, true, 'random')).toBe(production);
+    const options = { development: false, automated: false, requested: null };
+    expect(selectAmbientSeed(options, start, another)).not.toBe(production);
+    expect(selectAmbientSeed(options, later, first)).not.toBe(production);
   });
 
   it('replays a seed and varies departures, destinations, route choices, and appearances across three seeds', () => {
