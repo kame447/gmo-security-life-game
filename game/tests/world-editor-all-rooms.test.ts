@@ -117,7 +117,7 @@ describe('Issue #24 全屋内エリアの編集・回転・重なり・将来統
     const unlinkedDesk = model.initial.objects.find(o => o.areaId === classroom && !model.initial.interactions.some(i => i.objectId === o.id))!;
     model.move(unlinkedDesk.id, unlinkedDesk.x, unlinkedDesk.y + 1, classroom);
     expect(model.object(unlinkedDesk.id, undefined, classroom)?.y).toBe(unlinkedDesk.y + 1);
-    const duplicate = { ...model.duplicate(classChair.id, classroom), x: 5, y: 9 };
+    const duplicate = { ...model.duplicate(classChair.id, classroom), x: 6, y: 9 };
     model.commit(model.candidate(duplicate, true));
     expect(duplicate.id).not.toBe(classChair.id);
     model.remove(duplicate.id, classroom);

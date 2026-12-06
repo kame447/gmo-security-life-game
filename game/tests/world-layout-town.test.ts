@@ -23,14 +23,15 @@ function fixture(home = true) {
 }
 
 describe('まちの初回配置とワールド単位の保存計画', () => {
-  it('まちはJSONを作らずに往復し、元の順序・地区・5組の結び付きを保つ', () => {
+  it('まちはJSONを作らずに往復し、元の順序・地区・6組の結び付きを保つ', () => {
     expect(areaLayout('town-main')).toBeUndefined();
     const town = createTown(), layout = initialLayout(town, 'createTown');
     expect(plainArea(layoutArea(JSON.parse(canonicalJSON(layout)), town))).toEqual(plainArea(town));
     expect(layout.objects.map(o => o.id)).toEqual(town.objects.map(o => o.id));
     expect(layout.interactions.filter(i => i.objectId).map(i => [i.id, i.objectId]).sort()).toEqual([
       ['neighborhood-board', 'town-board-37-36'], ['neighborhood-postbox', 'town-postbox-41-36'],
-      ['park-slide', 'town-slide-106-64'], ['shopping-vending', 'town-vending-50-53'], ['station-busstop', 'town-busstop-50-61'],
+      ['park-slide', 'town-slide-106-64'], ['school-route-sign', 'town-sign-102-20'],
+      ['shopping-vending', 'town-vending-50-53'], ['station-busstop', 'town-busstop-72-91'],
     ]);
   });
   it('同じ未保存文書から既存1・新規2の3ファイルを求め、元の配列順と指紋を保つ', () => {

@@ -17,8 +17,9 @@ function put(model:WorldEditorModel,areaId:string,sprite='friend',x=4,y=7){
   const npc={...model.createNpc(sprite,areaId),x,y};model.commit(model.npcCandidate(npc,true));return npc;
 }
 describe('実ワールドに置く人物と保存の境界',()=>{
-  it('通常11種と着席2種を読込時に宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
-    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(13);
+  it('父親・着席人物を含む14種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
+    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(14);
+    expect(EDITABLE_PEOPLE.map(person=>person.id)).toContain('father');
     for(const person of EDITABLE_PEOPLE)expect(model.document.catalogs.sprites).toContain(person.id);
     expect(EDITABLE_PEOPLE.some(person=>person.id==='player')).toBe(false);
     for(const sprite of ['player','unknown-person']){
@@ -194,6 +195,15 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
         const beforeSeal = sealModel.document;
         const candidate = sealModel.npcCandidate(blocker, true);
         const issues = sealModel.issues(candidate);
+        // The enlarged classrooms already have seated pupils beside some arrivals.
+        // Assert rejection and leave the existing obstacle in place before testing the cut.
+        const source = world.areas.get(area.id)!;
+        if (source.solid[point.y * source.width + point.x]) {
+          expect(issues.length, `occupied neighbor ${area.id} ${point.x},${point.y}`).toBeGreaterThan(0);
+          expect(() => sealModel.commit(candidate)).toThrow();
+          expect(sealModel.document).toEqual(beforeSeal);
+          continue;
+        }
         // 棚や元の客がいるため、隣接マスを全部塞ぐ前に最後の迂回路を失う部屋もある。
         if (issues.includes('出入口や調べる場所への通路を保ってください')) {
           const disconnected = sealModel.runtime(sealModel.document, [area.id]);

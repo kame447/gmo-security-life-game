@@ -31,6 +31,7 @@ const props: OutdoorEntry[] = [
   { id: 'vending', name: '自動販売機', kind: 'vending', w: 1, h: 1, solid: true, layer: 'sorted', category: 'prop' },
   { id: 'postbox', name: 'ポスト', kind: 'postbox', w: 1, h: 1, solid: true, layer: 'sorted', category: 'prop' },
   { id: 'board', name: '掲示板', kind: 'board', w: 2, h: 1, solid: true, layer: 'sorted', category: 'prop' },
+  { id: 'sign', name: '案内看板', kind: 'sign', w: 1, h: 1, solid: true, layer: 'sorted', category: 'prop' },
   { id: 'busstop', name: 'バス停', kind: 'busstop', w: 1, h: 1, solid: true, layer: 'sorted', category: 'prop' },
   { id: 'slide', name: 'すべり台', kind: 'slide', w: 2, h: 2, solid: true, layer: 'sorted', category: 'prop' },
 ];

@@ -175,6 +175,20 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   for (const [name, values] of Object.entries(d.catalogs)) if (new Set(values).size !== values.length) error(`catalogs.${name}`, 'duplicate-id', 'Duplicate catalog entry');
   const areas = new Map(d.areas.map(a => [a.id, a]));
   const facilities = new Map(d.facilities.map(f => [f.id, f]));
+  const objectsById = new Map(d.objects.map(o => [o.id, o]));
+  const interactionsById = new Map(d.interactions.map(i => [i.id, i]));
+  const portalsById = new Map(d.portals.map(p => [p.id, p]));
+  const eventKeys = new Set(d.catalogs.eventKeys), sprites = new Set(d.catalogs.sprites);
+  const byArea = <T extends { areaId: string }>(items: readonly T[]) => {
+    const groups = new Map<string, T[]>();
+    for (const item of items) {
+      const group = groups.get(item.areaId);
+      if (group) group.push(item); else groups.set(item.areaId, [item]);
+    }
+    return groups;
+  };
+  const objectsByArea = byArea(d.objects), interactionsByArea = byArea(d.interactions), portalsByArea = byArea(d.portals);
+  const floorTiles = new Set<number>([T.FLOOR_WOOD, T.FLOOR_TATAMI, T.FLOOR_CLASS, T.MAT]);
   if (context && canonicalJSON(d.variant) !== canonicalJSON(context.baselineWorld.variant)) {
     error('variant', 'metadata', 'Resolved source variant metadata must be preserved');
   }
@@ -191,7 +205,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
       a.surfaces.cells.forEach((n, index) => {
         if (n > a.surfaces!.palette.length) error(`areas.${a.id}.surfaces`, 'reference', 'Surface index is outside palette');
         const id = a.surfaces!.palette[n - 1];
-        if (id && (wall.has(id) ? a.ground[index] !== T.WALL : !new Set<number>([T.FLOOR_WOOD, T.FLOOR_TATAMI, T.FLOOR_CLASS, T.MAT]).has(a.ground[index])))
+        if (id && (wall.has(id) ? a.ground[index] !== T.WALL : !floorTiles.has(a.ground[index])))
           error(`areas.${a.id}.surfaces`, 'placement', 'Surface must match the floor or back wall');
       });
     }
@@ -228,11 +242,11 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
     if (facilities.get(o.facilityId)?.areaId !== o.areaId) error(`objects.${o.id}.facilityId`, 'reference', 'Facility must exist in the same area');
   }
   for (const i of d.interactions) {
-    if (!d.catalogs.eventKeys.includes(i.eventKey)) error(`interactions.${i.id}.eventKey`, 'reference', `Unknown event key ${i.eventKey}`);
-    if ((i.kind === 'npc' && !i.sprite) || (i.sprite && !d.catalogs.sprites.includes(i.sprite))) error(`interactions.${i.id}.sprite`, 'reference', 'NPC sprite must be declared in catalogs.sprites');
+    if (!eventKeys.has(i.eventKey)) error(`interactions.${i.id}.eventKey`, 'reference', `Unknown event key ${i.eventKey}`);
+    if ((i.kind === 'npc' && !i.sprite) || (i.sprite && !sprites.has(i.sprite))) error(`interactions.${i.id}.sprite`, 'reference', 'NPC sprite must be declared in catalogs.sprites');
     if (i.kind === 'npc' && i.objectId) error(`interactions.${i.id}.objectId`, 'reference', 'NPC cannot share an object footprint');
     if (i.objectId) {
-      const o = d.objects.find(o => o.id === i.objectId);
+      const o = objectsById.get(i.objectId);
       if (!o || o.areaId !== i.areaId || o.x !== i.x || o.y !== i.y || o.w !== (i.w ?? 1) || o.h !== (i.h ?? 1)) error(`interactions.${i.id}.objectId`, 'reference', 'Linked object must match area and footprint');
     }
   }
@@ -241,7 +255,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   if (context) for (const [sourceAreaId, sourceArea] of context.baselineWorld.areas) {
     for (const source of sourceArea.def.objects) {
       if (!source.id || !source.facilityId) continue;
-      const current = d.objects.find(o => o.id === source.id);
+      const current = objectsById.get(source.id);
       if (!current) {
         if (d.facilities.some(f => f.id === source.facilityId) || d.portals.some(p => p.facilityId === source.facilityId)) {
           error(`objects.${source.id}`, 'facility-link', 'Remove the linked facility and portals with its building');
@@ -256,7 +270,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
       const endpoints: { path: string; dx: number; dy: number }[] = [];
       for (const [portalAreaId, portalArea] of context.baselineWorld.areas) for (const original of portalArea.def.portals) {
         if (original.facilityId !== source.facilityId) continue;
-        const changed = d.portals.find(p => p.id === original.id);
+        const changed = portalsById.get(original.id);
         if (!changed || changed.facilityId !== original.facilityId) {
           error(`portals.${original.id}`, 'facility-link', 'Source facility portal must remain linked');
           continue;
@@ -286,7 +300,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
       if (dx || dy) for (const original of sourceArea.def.interactions) {
         if (original.kind === 'npc' || original.x < source.x || original.y < source.y ||
           original.x + (original.w ?? 1) > source.x + source.w || original.y + (original.h ?? 1) > source.y + source.h) continue;
-        const changed = d.interactions.find(i => i.id === original.id);
+        const changed = interactionsById.get(original.id);
         if (!changed || changed.areaId !== sourceAreaId || changed.x !== original.x + dx || changed.y !== original.y + dy) {
           error(`interactions.${original.id}`, 'facility-link', 'Facility interaction must move with its facility');
         }
@@ -302,7 +316,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
       else if (f.state === 'closed') error(`portals.${p.id}.facilityId`, 'reference', 'Closed facility cannot have an active portal');
     }
     if (p.returnPortalId) {
-      const back = d.portals.find(q => q.id === p.returnPortalId);
+      const back = portalsById.get(p.returnPortalId);
       if (!back || back.id === p.id || back.areaId !== p.to.areaId || back.to.areaId !== p.areaId || back.returnPortalId !== p.id || back.facilityId !== p.facilityId) error(`portals.${p.id}.returnPortalId`, 'portal-pair', 'Reciprocal portal area/facility references do not match');
     }
   }
@@ -325,17 +339,19 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   };
   for (const a of d.areas) {
     const baseline = context?.baselineWorld.areas.get(a.id);
+    const originalObjects = new Map(baseline?.def.objects.map(o => [o.id, o]));
+    const originalInteractions = new Map(baseline?.def.interactions.map(i => [i.id, i]));
     const sameFootprint = (left: Footprint, right: Footprint) => left.x === right.x && left.y === right.y &&
       (left.w ?? 1) === (right.w ?? 1) && (left.h ?? 1) === (right.h ?? 1);
     const originalObject = (id: string) => {
-      const current = d.objects.find(o => o.areaId === a.id && o.id === id);
-      const source = baseline?.def.objects.find(o => o.id === id);
-      return !!current && !!source && source.kind === current.kind && source.solid === current.solid && sameFootprint(current, source);
+      const current = objectsById.get(id);
+      const source = originalObjects.get(id);
+      return !!current && current.areaId === a.id && !!source && source.kind === current.kind && source.solid === current.solid && sameFootprint(current, source);
     };
     const originalInteraction = (id: string) => {
-      const current = d.interactions.find(i => i.areaId === a.id && i.id === id);
-      const source = baseline?.def.interactions.find(i => i.id === id);
-      return !!current && !!source && source.kind === current.kind && source.solid === current.solid && sameFootprint(current, source);
+      const current = interactionsById.get(id);
+      const source = originalInteractions.get(id);
+      return !!current && current.areaId === a.id && !!source && source.kind === current.kind && source.solid === current.solid && sameFootprint(current, source);
     };
     const originalGround = (index: number) => {
       if (!baseline) return false;
@@ -343,20 +359,20 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
       return x < baseline.width && y < baseline.height && a.ground[index] === baseline.ground[y * baseline.width + x];
     };
     const solids = new Map<number, string[]>(), interactions = new Set<number>(), portals = new Set<number>();
-    for (const o of d.objects.filter(o => o.areaId === a.id && o.solid)) for (const index of cells(o, a.width)) {
+    for (const o of (objectsByArea.get(a.id) ?? []).filter(o => o.solid)) for (const index of cells(o, a.width)) {
       const overlapping = solids.get(index) ?? [];
       const newGroundOverlap = isSolidGround(a.ground[index]) && !(originalObject(o.id) && originalGround(index));
       const newObjectOverlap = overlapping.some(id => !(originalObject(id) && originalObject(o.id)));
       if (newGroundOverlap || newObjectOverlap) error(`objects.${o.id}`, 'overlap', 'Solid object overlaps terrain or another solid object');
       overlapping.push(o.id); solids.set(index, overlapping);
     }
-    for (const i of d.interactions.filter(i => i.areaId === a.id)) for (const index of cells(i, a.width)) {
+    for (const i of (interactionsByArea.get(a.id) ?? [])) for (const index of cells(i, a.width)) {
       const newGroundOverlap = isSolidGround(a.ground[index]) && !(originalInteraction(i.id) && originalGround(index));
       const newObjectOverlap = (solids.get(index) ?? []).some(id => id !== i.objectId && !(originalInteraction(i.id) && originalObject(id)));
       if (interactions.has(index) || newGroundOverlap || newObjectOverlap) error(`interactions.${i.id}`, 'overlap', 'Interaction overlaps terrain, a solid object, or another interaction');
       interactions.add(index);
     }
-    for (const p of d.portals.filter(p => p.areaId === a.id)) for (const index of cells(p.from, a.width)) {
+    for (const p of (portalsByArea.get(a.id) ?? [])) for (const index of cells(p.from, a.width)) {
       if (portals.has(index) || interactions.has(index)) error(`portals.${p.id}`, 'overlap', 'Portal overlaps another portal or an interaction');
       portals.add(index);
     }
@@ -393,6 +409,15 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
     }
   }
   if (errors.length) return errors;
+  const departures = new Map<string, Map<number, { areaId: string; x: number; y: number }[]>>();
+  for (const link of context?.railLinks ?? []) {
+    const area = world.areas.get(link.from.areaId)!;
+    let byTile = departures.get(link.from.areaId);
+    if (!byTile) { byTile = new Map(); departures.set(link.from.areaId, byTile); }
+    const index = link.from.y * area.width + link.from.x;
+    const targets = byTile.get(index);
+    if (targets) targets.push(link.to); else byTile.set(index, [link.to]);
+  }
   const reached = new Map(d.areas.map(a => [a.id, new Set<number>()]));
   const queue: { areaId: string; x: number; y: number }[] = [];
   const visit = (areaId: string, x: number, y: number) => {
@@ -408,9 +433,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
     // Entering a trigger teleports immediately; its original-area neighbors are not exits.
     if (door) { visit(door.to.areaId, door.to.x, door.to.y); continue; }
     // Only explicit links supplied by the trusted caller model an optional boarding action.
-    for (const link of context?.railLinks ?? []) if (link.from.areaId === p.areaId && link.from.x === p.x && link.from.y === p.y) {
-      visit(link.to.areaId, link.to.x, link.to.y);
-    }
+    for (const to of departures.get(p.areaId)?.get(p.y * a.width + p.x) ?? []) visit(to.areaId, to.x, to.y);
     visit(p.areaId, p.x - 1, p.y); visit(p.areaId, p.x + 1, p.y); visit(p.areaId, p.x, p.y - 1); visit(p.areaId, p.x, p.y + 1);
   }
   for (const a of d.areas) if (!reached.get(a.id)!.size) error(`areas.${a.id}`, 'unreachable', 'Area is unreachable from start');

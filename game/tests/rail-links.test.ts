@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AreaDef } from '../src/core/types';
 import { buildWorld } from '../src/world';
 import { CAMPUS_PLACES } from '../src/world/campus';
+import { HIGH_SCHOOL_AREA_FACTORIES } from '../src/world/school-campus';
 import { NEIGHBOR_LIVING_ENTRANCES } from '../src/world/neighbor-living';
 import { TRAIN_NETWORK } from '../src/travel/network';
 import { STATION_ACCESS } from '../src/world/landmarks';
@@ -33,6 +34,9 @@ describe('explicit railway reachability', () => {
     const base = buildWorld();
     base.areas.delete('town-neighbor'); base.areas.delete('station-neighbor-interior');
     for (const place of CAMPUS_PLACES) base.areas.delete(place.areaId);
+    // The relocated high school is now a multi-room campus. Remove the entire
+    // remote campus from this specifically train-free compatibility fixture.
+    for (const create of HIGH_SCHOOL_AREA_FACTORIES) base.areas.delete(create().id);
     for (const entry of NEIGHBOR_LIVING_ENTRANCES) base.areas.delete(entry.to.areaId);
     for (const facility of base.facilities.values()) {
       if (!base.areas.has(facility.areaId)) base.facilities.delete(facility.id);
