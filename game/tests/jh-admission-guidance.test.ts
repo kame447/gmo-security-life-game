@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { resolveGoalLocations } from '../src/minimap/targets';
+import { PlayerAssets } from '../src/state/assets';
 import { StoryDirector } from '../src/story/director';
 import { storyExperienceEvents } from '../src/story/events';
 import { JH_ADMISSIONS, JH_GUIDE_READ_FLAG, JH_COURSES, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { storyMapGoals } from '../src/story/map-goals';
-import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
 
 function atStep(stepId: string, life = new LifeState({rollSeed: 15}), stageIndex = 0) {
@@ -39,6 +40,33 @@ describe('admissions guidance', () => {
     const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), LifeState.from(before)));
     expect(resumed.admissionPreparationTasks).toEqual(story.admissionPreparationTasks);
     expect(atStep(JH_ADMISSIONS.ticket, life).admissionPreparationTasks).toEqual([]);
+  });
+
+  it('resumes an older save with the family route choice and lets the student apply', () => {
+    const life = new LifeState({ rollSeed: 15 });
+    const oldEvent = 'story.jh.admissions.ask-mother';
+    life.record(oldEvent, 'route');
+    life.record(JH_ADMISSIONS.orientation, null);
+    const oldStory = { ...atStep(JH_ADMISSIONS.application, life).save(), choices: { [oldEvent]: 'route' } };
+    const loaded = parseStorySave(JSON.parse(JSON.stringify(oldStory)), STORY_EXPERIENCES.layout)!;
+    const restored = LifeState.from(JSON.parse(JSON.stringify(life.toJSON())));
+    const events = new LifeEventDirector(storyExperienceEvents(restored), restored);
+    const story = StoryDirector.resume(loaded, events);
+    const assets = new PlayerAssets();
+    const areaId = 'school-classroom-interior';
+    story.attach({
+      experienceAssets: assets, say: () => true, warp: () => true, areaId: () => areaId,
+      setPhoneOwned: () => {}, changeMoney: amount => assets.changeMoney(amount).ok, money: () => assets.moneyYen,
+      addItem: id => assets.addItem(id, 1).ok, itemCount: id => assets.quantity(id), notice: () => {}, deliverMail: () => {},
+    });
+    expect(story.currentStep?.eventId).toBe(JH_ADMISSIONS.application);
+    const teacher = { type: 'interact', areaId, interactionId: 'school-teacher', eventKey: 'school.teacher' } as const;
+    expect(story.onMapEvent(teacher)?.lines).toBeTruthy();
+    const applied = events.choose('academic')!;
+    expect(applied.event.id).toBe(JH_ADMISSIONS.application);
+    story.onLifeOutcome(applied);
+    expect(story.choices[oldEvent]).toBe('route');
+    expect(story.currentStep?.eventId).toBe(JH_ADMISSIONS.ticket);
   });
   it.each([
     [JH_ADMISSIONS.application, 'school.teacher'],
