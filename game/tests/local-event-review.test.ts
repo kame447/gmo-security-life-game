@@ -17,6 +17,7 @@ const noticeReviews: Record<string, { subject: string; body: string }> = {
   'event-jh-os-update': { subject: 'ソフトウェアアップデートのお知らせ', body: '「設定」から「ソフトウェアアップデート」' },
   'event-jh-app-permission': { subject: 'フレンド招待とランキングのお知らせ', body: 'アプリ内' },
   'event-hs-contact-spam': { subject: 'あなたの番号から当選SMS', body: 'クラスパズルの「設定」から「追加機能の権限」' },
+  'event-univ-secret-question': { subject: 'パスワードが再設定されました', body: 'Web で「PicDays 復旧」と検索' },
 };
 function setup(id: typeof LOCAL_EVENT_REVIEW_SCENES[number]['id'], savedState?: StorySave) {
   const saved = createReviewSave(world, id);

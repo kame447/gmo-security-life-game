@@ -46,6 +46,7 @@ import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion
 import { SOFTWARE_UPDATE_EVENT_ID, type SoftwareUpdateSave } from '../phone/software-update';
 import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED, PUZZLE_PERMISSIONS_EVENT_ID,
   type PuzzlePermissionChoice } from '../phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID } from '../data/picdays-recovery';
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId } from './experience/school-entrance';
 import type { StoryCutsceneId } from '../scenes/library';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
@@ -264,8 +265,8 @@ export class StoryDirector implements MapEventSink {
   }
 
   private applies(step: StoryStep): boolean {
-    if (step.eventId === CONTACT_SPAM_EVENT_ID &&
-        (this.state.choices[CONTACT_SPAM_EVENT_ID] || this.lifeEvents.state.experienced(CONTACT_SPAM_EVENT_ID))) return false;
+    if ((step.eventId === CONTACT_SPAM_EVENT_ID || step.eventId === PICDAYS_RECOVERY_EVENT_ID) &&
+        (this.state.choices[step.eventId] || this.lifeEvents.state.experienced(step.eventId))) return false;
     if (step.eventId === 'story.hs.phone-hijack') {
       const status = this.host?.softwareUpdate?.()?.status;
       if (status === 'installed') return false;
@@ -351,6 +352,19 @@ export class StoryDirector implements MapEventSink {
       choices[CONTACT_SPAM_EVENT_ID] = CONTACT_SPAM_REVOKED;
     }
     choices[PUZZLE_PERMISSIONS_EVENT_ID] = choice;
+  }
+
+  get picDaysRecoveryStatus(): 'available' | 'submitted' | undefined {
+    const choice = this.state.choices[PICDAYS_RECOVERY_EVENT_ID];
+    if (choice === 'recover') return 'submitted';
+    if (!choice && this.lifeEvents.state.experienced(PICDAYS_RECOVERY_EVENT_ID)) return 'available';
+    return undefined;
+  }
+
+  requestPicDaysRecovery(): boolean {
+    if (this.picDaysRecoveryStatus !== 'available') return false;
+    this.state.choices[PICDAYS_RECOVERY_EVENT_ID] = 'recover';
+    return true;
   }
 
   /** 見た目に使う段階。中年・老後でも定年の出来事までは働いているので、杖をつかずスーツのまま。 */
@@ -655,6 +669,7 @@ export class StoryDirector implements MapEventSink {
   evaluate(): LifeEvaluation {
     const choices = { ...this.state.choices };
     if (this.lifeEvents.state.experienced(CONTACT_SPAM_EVENT_ID)) choices[CONTACT_SPAM_EVENT_ID] ??= CONTACT_SPAM_UNANSWERED;
+    if (this.lifeEvents.state.experienced(PICDAYS_RECOVERY_EVENT_ID)) choices[PICDAYS_RECOVERY_EVENT_ID] ??= 'abandon';
     // Revocation counts as a response; the permission that led to the incident was still granted.
     if (choices[CONTACT_SPAM_EVENT_ID] === CONTACT_SPAM_REVOKED) choices[PUZZLE_PERMISSIONS_EVENT_ID] = 'allow';
     const status = this.host?.softwareUpdate?.()?.status;
@@ -908,7 +923,9 @@ export class StoryDirector implements MapEventSink {
     if (s.schoolOnboarding && step.eventId === 'story.jh.club') return;
     if (step.noticeOnly) {
       if (!this.stepReady(step, dt)) return;
-      if (step.eventId === CONTACT_SPAM_EVENT_ID) this.lifeEvents.state.record(step.eventId, null);
+      if (step.eventId === CONTACT_SPAM_EVENT_ID || step.eventId === PICDAYS_RECOVERY_EVENT_ID) {
+        this.lifeEvents.state.record(step.eventId, null);
+      }
       this.finishStep(step.eventId);
     }
     if (step.notice && !this.delivered.has(step.eventId)) {

@@ -6,6 +6,7 @@
 import type { SpawnPoint } from '../core/types';
 import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_NOTICE } from '../phone/software-update';
 import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_NOTICE, PUZZLE_PERMISSIONS_EVENT_ID, PUZZLE_PERMISSIONS_NOTICE } from '../phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID, PICDAYS_RECOVERY_NOTICE } from '../data/picdays-recovery';
 import { PLAYER_NAME_TOKEN } from '../core/player-name';
 
 /** 新しく始めたとき・ステージが始まるときの位置：2階の自室、ベッドの横。 */
@@ -254,7 +255,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.univ.living', trigger: place(STORY_PLACES.home) },
       { eventId: 'story.univ.entrance', trigger: place(STORY_PLACES.university),
         notice: school('大学', '入学ガイダンスのお知らせ', '入学おめでとうございます。\n隣町の大学でガイダンスを行います。') },
-      { eventId: 'story.univ.secret-question', when: chose('story.hs.sns-profile', 'all', 'public-pet'), trigger: after(15) },
+      { eventId: PICDAYS_RECOVERY_EVENT_ID, when: chose('story.hs.sns-profile', 'all', 'public-pet'), trigger: after(15),
+        notice: PICDAYS_RECOVERY_NOTICE, noticeOnly: true },
       { eventId: 'story.univ.shared-pc', trigger: place(STORY_PLACES.university) },   // SEC-006
       { eventId: 'story.univ.shared-pc-aftermath', when: chose('story.univ.shared-pc', 'leave'), trigger: after(15) },
       { eventId: 'story.univ.part-time', trigger: place(STORY_PLACES.neighborCafe) },

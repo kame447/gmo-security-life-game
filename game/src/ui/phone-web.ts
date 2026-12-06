@@ -8,12 +8,19 @@ import { BICYCLE_COMPARISON_QUERY } from '../data/bicycle-reputation';
 import { renderBicycleReputation } from './phone-web-reputation';
 import { renderTownWebsite } from './phone-web-town';
 import { renderSchoolWebsite } from './phone-web-school';
+import { PICDAYS_RECOVERY_PAGE } from '../data/picdays-recovery';
+
+export interface PicDaysRecovery {
+  status: 'available' | 'submitted';
+  submit: () => boolean;
+}
 
 export interface WebHandlers {
   search: (query: string) => void;
   /** Searches and opens the top result straight away. */
   lucky: (query: string) => void;
   open: (href: string) => void;
+  picDaysRecovery?: PicDaysRecovery;
 }
 
 /** In-game search engine name, a nod to "ググる". */
@@ -215,6 +222,20 @@ export function renderWeb(view: WebView, handlers: WebHandlers,
       article.append(button);
     }
     article.querySelector('.phone-web-link')?.setAttribute('data-focus-first', '');
+    if (view.address === PICDAYS_RECOVERY_PAGE.address && handlers.picDaysRecovery) {
+      const recovery = handlers.picDaysRecovery;
+      if (recovery.status === 'available') {
+        const submit = make('button', 'phone-web-link', '本人確認と復旧を申し込む');
+        submit.type = 'button';
+        submit.dataset.picdaysRecoverySubmit = '';
+        submit.addEventListener('click', recovery.submit);
+        article.append(submit);
+      } else {
+        const status = make('p', '', '復旧の申し込みを受け付けました。');
+        status.setAttribute('role', 'status');
+        article.append(status);
+      }
+    }
     if (commerce?.quote) article.append(renderWebOrder(commerce.quote, () => commerce.purchase(view.address)));
   }
   root.append(article);
