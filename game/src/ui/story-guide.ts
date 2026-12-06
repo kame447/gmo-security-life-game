@@ -1,6 +1,8 @@
-import type { StoryGuidePresentation } from '../story/director';
+import type { StoryPresentation } from '../story/director';
 import { itemIcon } from './bag-hotbar/icons';
 import './story-guide.css';
+
+type GuidePresentation = Exclude<StoryPresentation, { kind: 'cutscene' }>;
 
 const GUIDE = [
   { title: '移動する', desktop: '矢印キー、または WASD キーで移動できるよ。', touch: '画面左下の矢印を押して移動できるよ。', keys: '↑ ↓ ← →　/　W A S D' },
@@ -31,7 +33,7 @@ function preloadGuideImage(src: string, alt: string): GuideImage {
 
 export class StoryGuidePanel {
   private readonly root = document.createElement('section');
-  private current: StoryGuidePresentation = { kind: 'guide' };
+  private current: GuidePresentation = { kind: 'guide' };
   private page = 0;
   private readonly touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   private readonly images: readonly GuideImage[];
@@ -46,7 +48,7 @@ export class StoryGuidePanel {
     stage.append(this.root);
   }
   get isOpen() { return !this.root.hidden; }
-  open(presentation: StoryGuidePresentation) {
+  open(presentation: GuidePresentation) {
     this.generation++;
     this.pending = false;
     this.current = presentation; this.page = 0;

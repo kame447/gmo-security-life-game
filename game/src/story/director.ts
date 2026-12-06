@@ -41,10 +41,11 @@ import { finishWorkUsbHandoff, workUsbHeld, WORK_USB_ID } from './experience/wor
 import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-partner';
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId } from './experience/school-entrance';
+import type { StoryCutsceneId } from '../scenes/library';
 
 /** ストーリーが操作するゲーム側の窓口。 */
-export type StoryGuidePresentation = { kind: 'guide' | 'phone' | 'bike' | 'ic' } | { kind: 'time'; title: string; detail?: string };
-export type StoryPresentation = StoryGuidePresentation | { kind: 'cutscene'; scene: 'entrance-ceremony' };
+export type StoryPresentation = { kind: 'guide' | 'phone' | 'bike' | 'ic' } | { kind: 'time'; title: string; detail?: string }
+  | { kind: 'cutscene'; scene: StoryCutsceneId };
 export interface StoryHost {
   present?(presentation: StoryPresentation): boolean;
   experienceAssets?: Pick<PlayerAssets, 'addItem' | 'removeItem' | 'quantity'>;
@@ -425,7 +426,11 @@ export class StoryDirector implements MapEventSink {
     }
     if (e.eventKey === 'school.teacher' && this.currentStep?.eventId === 'story.jh.club' && s.schoolOnboarding && s.clubDayReady && !this.lifeEvents.pending) {
       const begun = this.lifeEvents.begin('story.jh.club', { areaId: e.areaId });
-      if (begun) { this.inProgress = 'story.jh.club'; return { speaker: begun.speaker, lines: begun.lines }; }
+      if (begun) {
+        this.inProgress = 'story.jh.club';
+        this.presentEventCutscene(this.inProgress);
+        return begun;
+      }
     }
     if (e.eventKey === STORY_MOTHER_KEY) return this.talkToMother(e.areaId);
     if ((s.phase === 'stage' || s.phase === 'milestone') && !this.inProgress) {
@@ -709,6 +714,17 @@ export class StoryDirector implements MapEventSink {
     if (this.inProgress === eventId) this.inProgress = null;
   }
 
+  private presentEventCutscene(eventId: string): void {
+    let scene: StoryCutsceneId;
+    if (eventId === 'story.jh.club') scene = 'class-lesson';
+    else if (eventId === 'story.work.first-day') scene = 'first-workday';
+    else if (eventId === 'story.univ.entrance') {
+      const route = this.experiences ? highSchoolRoute(this.lifeEvents.state) : 'university';
+      scene = route === 'employment' ? 'first-workday' : route === 'vocational' ? 'vocational-lesson' : 'university-lecture';
+    } else return;
+    this.host?.present?.({ kind: 'cutscene', scene });
+  }
+
   private beginStep(step: StoryStep): void {
     const host = this.host!;
     if (this.experiences && !this.lifeEvents.meetsConditions(step.eventId)) return;
@@ -716,6 +732,7 @@ export class StoryDirector implements MapEventSink {
     if (!begun) return;
     if (this.lifeEvents.pending?.event.id === step.eventId) this.inProgress = step.eventId;
     else this.finishStep(step.eventId);
+    this.presentEventCutscene(step.eventId);
     host.say(begun.speaker ?? '', begun.lines);
   }
 
@@ -740,6 +757,7 @@ export class StoryDirector implements MapEventSink {
       } else if (entry.mode === 'required') this.finishStep(entry.scene.event.id);
       const life = this.lifeEvents.state;
       const id = entry.scene.event.id;
+      this.presentEventCutscene(id);
       if (id === WORK_PARTNER_GREETING.event.id) {
         const choice = this.choices[JH_GIFT_ID] ?? life.history.find(entry => entry.eventId === JH_GIFT_ID)?.choiceId ?? undefined;
         const gift = juniorHighGiftKind(choice);

@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_APPEARANCE } from '../src/core/appearance';
+import { LifeEventDirector } from '../src/events/director';
+import { LifeState } from '../src/events/life-state';
+import { cutsceneFrame } from '../src/scenes/cutscene';
+import { STORY_SHOT_MS, storyCutscene, type StoryCutsceneId } from '../src/scenes/library';
+import { StoryDirector, type StoryPresentation } from '../src/story/director';
+import { JH_CLUB_ID, JH_CLUB_VISIT } from '../src/story/experience/jh-club';
+import { WORK_FIRST_DAY_ID } from '../src/story/experience/work-followups';
+import { STORY_EVENTS } from '../src/story/events';
+import { newStoryState, type StorySave } from '../src/story/state';
+
+describe('story cutscenes', () => {
+  it('uses the same deterministic three-shot timeline for story scenes and club trials', () => {
+    const ids: StoryCutsceneId[] = ['entrance-ceremony', 'class-lesson', 'university-lecture', 'vocational-lesson',
+      'first-workday', 'soccer', 'basketball', 'drawing', 'music'];
+    for (const id of ids) {
+      const scene = storyCutscene(id, DEFAULT_APPEARANCE);
+      expect(scene.shots).toHaveLength(3);
+      expect(new Set(scene.shots.map(shot => shot.caption)).size).toBe(3);
+      expect(scene.shotMs).toBe(STORY_SHOT_MS);
+      expect(cutsceneFrame(0, scene.shotMs)).toEqual({ shot: 0, progress: 0 });
+      expect(cutsceneFrame(scene.shotMs * 1.5, scene.shotMs)).toEqual({ shot: 1, progress: 0.5 });
+      expect(scene.shots[cutsceneFrame(scene.shotMs * 3, scene.shotMs).shot]).toBeUndefined();
+    }
+  });
+
+  function attach(save: StorySave, areaId: string, play: boolean) {
+    const events = new LifeEventDirector(STORY_EVENTS);
+    const story = StoryDirector.resume(save, events);
+    const presentations: StoryPresentation[] = [];
+    const spoken: string[] = [];
+    story.attach({
+      present: clip => { presentations.push(clip); return play; },
+      say: (_speaker, lines) => { spoken.push(...lines); return true; },
+      warp: () => false, areaId: () => areaId, setPhoneOwned: () => {}, changeMoney: () => true,
+      addItem: () => true, money: () => 0, itemCount: () => 0, notice: () => {}, deliverMail: () => {},
+    });
+    return { events, story, presentations, spoken };
+  }
+
+  it('opens the lesson on the club day, then resumes at the unconfirmed club event', () => {
+    const areaId = 'school-classroom-interior';
+    const save: StorySave = { ...newStoryState(), phase: 'stage', schoolOnboarding: true, classConfirmed: true,
+      clubDayReady: true, stepsDone: ['story.jh.entrance'] };
+    const first = attach(save, areaId, true);
+    const talk = { type: 'interact', eventKey: 'school.teacher', areaId, interactionId: 'school-teacher' } as const;
+    expect(first.story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
+    expect(first.presentations).toEqual([{ kind: 'cutscene', scene: 'class-lesson' }]);
+    expect(first.events.pending?.event.id).toBe(JH_CLUB_ID);
+    expect(first.story.save()).toEqual(save);
+    expect(attach(first.story.save(), areaId, false).story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
+  });
+
+  it('preserves the first-day dialogue and outcome when its presentation is unavailable', () => {
+    const { events, story, presentations, spoken } = attach({ ...newStoryState(), phase: 'stage', stageIndex: 3 },
+      'office-interior', false);
+    story.tick(0, true);
+    expect(presentations).toEqual([{ kind: 'cutscene', scene: 'first-workday' }]);
+    expect(spoken.length).toBeGreaterThan(0);
+    expect(events.pending?.event.id).toBe(WORK_FIRST_DAY_ID);
+    story.onLifeOutcome(events.choose('ask')!);
+    expect(story.save().stepsDone).toContain(WORK_FIRST_DAY_ID);
+    expect(story.save().choices[WORK_FIRST_DAY_ID]).toBe('ask');
+  });
+});
+
+it.each([
+  ['sports', 'fitness'],
+  ['culture', 'creativity'],
+  ['none', null],
+] as const)('applies %s club effects on submission and restores them once', (choice, ability) => {
+  const person = 'school.junior-high.classmate';
+  const origin = { areaId: 'school-classroom-interior' };
+  const events = new LifeEventDirector([JH_CLUB_VISIT]);
+  const before = events.state.toJSON();
+  expect(events.begin(JH_CLUB_ID, origin)).toBeTruthy();
+  expect(events.state.toJSON()).toEqual(before);
+  expect(events.choose(choice)?.choice.id).toBe(choice);
+  expect(events.choose(choice)).toBeNull();
+  const saved = events.state.toJSON();
+  const resumed = LifeState.from(saved);
+  if (ability) {
+    expect(resumed.ability(ability)).toBeGreaterThan(LifeState.from(before).ability(ability));
+    expect(resumed.relationship(person).points).toBeGreaterThan(0);
+  } else expect(resumed.relationship(person).points).toBe(0);
+  expect(resumed.history).toHaveLength(1);
+  expect(resumed.history[0].choiceId).toBe(choice);
+});
