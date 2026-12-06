@@ -24,7 +24,7 @@ import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 import { LANDMARKS } from '../src/world/landmarks';
 import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN } from '../src/phone/software-update';
-import { PUZZLE_PERMISSIONS_EVENT_ID } from '../src/phone/puzzle-permissions';
+import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, PUZZLE_PERMISSIONS_EVENT_ID } from '../src/phone/puzzle-permissions';
 
 function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false, rollSeed?: number) {
   const progress = rollSeed === undefined ? undefined : new LifeState({ rollSeed });
@@ -535,6 +535,52 @@ describe('story flow', () => {
     expect(meetsCondition(sms.when!, t.story.choices)).toBe(true);
     expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
     expect(meetsCondition(sms.when!, t.story.choices)).toBe(false);
+  });
+
+  it('records the timed SMS incident separately from revoking the app permission', () => {
+    const saved = { ...newStoryState(), phase: 'stage' as const, stageIndex: 1,
+      stepsDone: ['story.hs.entrance'], choices: { [PUZZLE_PERMISSIONS_EVENT_ID]: 'allow' } };
+    const t = setup(saved);
+    const mailId = `story.${CONTACT_SPAM_EVENT_ID}`;
+    t.tick(9);
+    expect(t.mails).not.toContain(mailId);
+    expect(t.story.evaluate().damages).toBe(0);
+    t.tick(1);
+    expect(t.mails.filter(id => id === mailId)).toHaveLength(1);
+    expect(t.life.state.history).toContainEqual({ eventId: CONTACT_SPAM_EVENT_ID, choiceId: null });
+    expect(t.game.dialog).toBeNull();
+    expect(t.life.pending).toBeNull();
+    expect(t.story.currentStep?.eventId).not.toBe(CONTACT_SPAM_EVENT_ID);
+    expect(t.story.choices[CONTACT_SPAM_EVENT_ID]).toBeUndefined();
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 0, ties: -1, growth: 0,
+      securityMemories: [expect.any(String), expect.stringContaining('リンクを開いた友達もいた')] });
+
+    t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
+    t.game.phone.launch('class-puzzle'); t.game.phone.navigate('preferences');
+    expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
+    expect(t.story.choices).toMatchObject({ [PUZZLE_PERMISSIONS_EVENT_ID]: 'deny', [CONTACT_SPAM_EVENT_ID]: CONTACT_SPAM_REVOKED });
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 1, ties: 0, growth: 1,
+      judgments: { risky: 1, safe: 0 }, securityMemories: [expect.any(String), expect.stringContaining('取り消して')] });
+    expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
+    expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 1 });
+    expect(t.life.state.history.filter(entry => entry.eventId === CONTACT_SPAM_EVENT_ID)).toHaveLength(1);
+  });
+
+  it.each([
+    ['ignore', 0, -1, 0, '止められなかった'],
+    ['fix', 1, 0, 1, 'すぐアプリを消して友達に知らせた'],
+  ])('keeps the old SMS outcome %s in a saved game', (choice, responses, ties, growth, memory) => {
+    const saved = parseStorySave({ ...newStoryState(), phase: 'stage', stageIndex: 1,
+      stepsDone: ['story.hs.entrance', CONTACT_SPAM_EVENT_ID],
+      choices: { [PUZZLE_PERMISSIONS_EVENT_ID]: 'allow', [CONTACT_SPAM_EVENT_ID]: choice } })!;
+    const t = setup(saved);
+    expect(STORY_EVENTS.find(event => event.id === CONTACT_SPAM_EVENT_ID)?.trigger.eventKey).toBe(CONTACT_SPAM_EVENT_ID);
+    t.tick(10);
+    expect(t.mails).not.toContain(`story.${CONTACT_SPAM_EVENT_ID}`);
+    expect(t.story.choices[CONTACT_SPAM_EVENT_ID]).toBe(choice);
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses, ties, growth,
+      securityMemories: [expect.any(String), expect.stringContaining(memory)] });
   });
 
   it.each([
