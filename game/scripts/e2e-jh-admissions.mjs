@@ -372,6 +372,9 @@ async function runCase(scenario) {
     await talk(page, touch, schoolStep + '.meet', true);
     await waitStep(page, schoolStep + '.classroom');
     await talk(page, touch, teacher);
+    await waitStep(page, schoolStep + '.classroom');
+    await talk(page, touch, 'high-school.class-list');
+    await talk(page, touch, 'school.high.classroom.seat');
     await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), schoolStep + '.classroom');
     if (scenario.review) assert.equal(await checkpoint(page, saveKey), null);
     assert.deepEqual(errors, []);

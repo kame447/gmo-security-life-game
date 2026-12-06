@@ -682,6 +682,26 @@ const RECIPES: Record<string, Recipe> = {
       W: '#fbe6ee', p: '#3d4f7a', P: '#2f3d60',
     },
   },
+  'school-student-short': {
+    adult: false, head: { front: HEADS.front.short, back: HEADS.back.short, side: HEADS.side.short },
+    body: { front: BODIES.front.jacket, back: BODIES.back.jacket, side: BODIES.side.jacket },
+    legs: 'p',
+    colors: { h: '#342823', H: '#574234', d: '#201a17', c: '#5b6b91', C: '#3e4b6a', L: '#dad8be', p: '#454b5a', P: '#303543',
+      g: '#516285', G: '#3e4b6a', u: '#516285', U: '#3e4b6a', Y: '#f1e9dc' },
+  },
+  'school-student-bob': {
+    adult: false, head: { front: HEADS.front.bob, back: HEADS.back.bob, side: HEADS.side.bob },
+    body: { front: BODIES.front.jacket, back: BODIES.back.jacket, side: BODIES.side.jacket },
+    legs: 'p',
+    colors: { h: '#573c2b', H: '#7b5c46', d: '#3f2c25', c: '#797688', C: '#565463', L: '#dedacb', p: '#514a61', P: '#393549',
+      g: '#6c687f', G: '#565463', u: '#6c687f', U: '#565463', Y: '#f1e9dc' },
+  },
+  'school-student-tied': {
+    adult: false, head: { front: HEADS.front.tied, back: HEADS.back.tied, side: HEADS.side.tied },
+    body: { front: BODIES.front.shirt, back: BODIES.back.shirt, side: BODIES.side.shirt },
+    legs: 's',
+    colors: { h: '#292b3b', H: '#46495d', d: '#1d202c', r: '#a58e79', R: '#806656', c: '#64778c', C: '#4b5b6f', W: '#eee9db', p: '#41475a', P: '#303445' },
+  },
 };
 
 /** 配置データに知らない名前があっても描けるように、特徴の少ない大人を使う。 */
@@ -695,6 +715,9 @@ export const SEATED_NPC_SPRITES: Readonly<Record<string, { base: string; reading
   'grandma-reading-seated': { base: 'grandma', reading: true },
   'friend-seated': { base: 'friend', reading: false },
   'classmate-seated': { base: 'classmate', reading: false },
+  'school-student-short-seated': { base: 'school-student-short', reading: false },
+  'school-student-bob-seated': { base: 'school-student-bob', reading: false },
+  'school-student-tied-seated': { base: 'school-student-tied', reading: false },
 };
 
 /** 図案を持つ NPC の ID（ねこと着席ポーズを含む）。 */

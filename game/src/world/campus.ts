@@ -1,7 +1,7 @@
 import type { Facing } from '../core/coords';
 import type { AreaDef, FacilityDef, InteractionDef, ObjectDef, PortalDef } from '../core/types';
 import { T } from './tiles';
-import { HIGH_SCHOOL_ENTRY, HIGH_SCHOOL_FIRST_ROOM_DOOR, HIGH_SCHOOL_FIRST_ROOM_RETURN, seatSchoolPupils } from './school-campus';
+import { addEntranceClassroomSeat, HIGH_SCHOOL_ENTRY, HIGH_SCHOOL_FIRST_ROOM_DOOR, HIGH_SCHOOL_FIRST_ROOM_RETURN, seatSchoolPupils } from './school-campus';
 
 /**
  * 隣町の学校と職場。外観・出入口・屋内の名前を同じデータから組み立てる。
@@ -76,11 +76,12 @@ export function createHighSchool(): AreaDef {
   furnish(area, 'bookshelf', 1, 10, 3); furnish(area, 'bookshelf', 15, 11, 3);
   furnish(area, 'window', 2, 0, 2, 1, false); furnish(area, 'window', 16, 0, 2, 1, false);
   person(area, 'high-school-teacher', '高校の先生', 12, 2, 'teacher', 'school.high.teacher', ['分からないところがあれば、放課後に一緒に考えよう。']);
-  person(area, 'high-school-classmate', '高校のクラスメイト', 7, 6, 'classmate', 'school.high.friend', ['次の授業まで少し時間があるね。昼休み、一緒に過ごさない？']);
-  person(area, 'high-school-clubmate', '部活の友達', 15, 9, 'friend', 'school.high.club', ['放課後の活動を、みんなで決めているところだよ。']);
+  person(area, 'high-school-classmate', '高校のクラスメイト', 7, 6, 'school-student-tied', 'school.high.friend', ['次の授業まで少し時間があるね。昼休み、一緒に過ごさない？']);
+  person(area, 'high-school-clubmate', '部活の友達', 15, 9, 'school-student-short', 'school.high.club', ['放課後の活動を、みんなで決めているところだよ。']);
   furnish(area, 'school-bulletin', 13, 0, 3, 1, false);
   area.interactions.push({ id: 'high-school-main-class-notice', kind: 'sign', name: '1年1組 掲示板', x: 13, y: 0, w: 3, solid: false, eventKey: 'high-school.main.notice', lines: ['時間割と部活動の案内が貼ってある。'] });
-  seatSchoolPupils(area, 'high-school');
+  addEntranceClassroomSeat(area, 'school.high', 10, 9);
+  seatSchoolPupils(area, 'high-school', 1, { x: 6, y: 9 }); // The admissions scene uses this desk.
   return area;
 }
 

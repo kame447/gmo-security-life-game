@@ -120,6 +120,9 @@ async function visit({ highSchool, touch = false }) {
 try {
   if (process.env.SLG_SCHOOL_ONLY_HIGH !== '1') await visit({ highSchool: false });
   await visit({ highSchool: true });
-  if (process.env.SLG_SCHOOL_ONLY_HIGH !== '1') await visit({ highSchool: true, touch: true });
+  if (process.env.SLG_SCHOOL_ONLY_HIGH !== '1') {
+    await visit({ highSchool: false, touch: true });
+    await visit({ highSchool: true, touch: true });
+  }
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }

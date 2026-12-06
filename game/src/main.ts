@@ -245,7 +245,7 @@ helpButton.type = 'button'; helpButton.className = 'panel story-guide-help'; hel
 helpButton.addEventListener('click', () => ui.openPanel('story-guide'));
 $<HTMLElement>('#stage').append(helpButton);
 story?.attach({
-  present: presentation => ui.openPanel('story-guide', () => guide.open(presentation)),
+  present: presentation => presentation.kind !== 'cutscene' && ui.openPanel('story-guide', () => guide.open(presentation)),
   experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
   say: (speaker, lines) => game.say(speaker, lines),

@@ -51,7 +51,7 @@ async function walkSchool(page, touch, destination) {
     const start = { x: Math.floor(player.x / 16), y: Math.floor((player.y - 4) / 16) };
     return { path: findPath({ ...area, solid }, start, target), areaId: area.def.id };
   }, destination);
-  assert.ok(route.path?.length > 1, 'No school route to ' + JSON.stringify(destination));
+  assert.ok(route.path?.length, 'No school route to ' + JSON.stringify(destination));
   const cdp = touch ? await page.context().newCDPSession(page) : null;
   const position = () => page.evaluate(() => window.__slg.game.player);
   const hold = async (dir, milliseconds) => {
@@ -109,6 +109,7 @@ async function play(page, touch, gender) {
     for (let lines = 0; lines < 35; lines++) {
       await frame(page);
       if (await page.locator('#story-guide').isVisible()) { await select(page.locator('#story-guide .story-guide-primary')); continue; }
+      if (await page.locator('#story-cutscene').isVisible()) { await select(page.locator('[data-cutscene-skip]')); continue; }
       if (await choices.isVisible() || !(await page.locator('#dialog').isVisible())) return;
       await select(page.locator('#dialog'));
     }
@@ -173,7 +174,8 @@ async function play(page, touch, gender) {
         'story.univ.living': 'commute', 'story.work.usb': 'report' }[event?.id];
       const entrance = story.schoolEntranceTarget;
       return { stage: story.stage.id, phase: story.phase, step: story.currentStep, trigger, eventId: event?.id,
-        entranceSeat: entrance && 'eventKey' in entrance ? entrance.eventKey : undefined,
+        schoolClassList: story.schoolClassListTarget?.eventKey,
+        entranceTarget: entrance && 'eventKey' in entrance ? entrance.eventKey : undefined,
         choice: ordinary.find(item => item.id === preferred)?.id ?? ordinary.find(item => item.score?.judgment === 'safe')?.id ?? ordinary[0]?.id };
     });
     if (normal.phase === 'finished') break;
@@ -236,35 +238,77 @@ async function play(page, touch, gender) {
       continue;
     }
     if (normal.eventId || await page.locator('#dialog').isVisible() || await page.locator('#story-guide').isVisible()) continue;
-    if (await page.evaluate(() => window.__slgStory.needsClassCheck)) {
-      await talk('school.class-list'); await read();
-      await walkSchool(page, touch, 'school-classroom-interior');
-      await page.locator('#dialog').filter({ hasText: '1年1組のみなさん' }).waitFor();
-      if (shots) await page.screenshot({ path: join(shots, (touch ? 'touch' : 'desktop') + '-homeroom.png') });
+    const middleSchool = normal.stage === 'junior-high';
+    const schoolPrefix = middleSchool ? 'school' : 'high-school';
+    const classRoom = middleSchool ? 'school-classroom-interior' : 'high-school-interior';
+    const platform = touch ? 'touch' : 'desktop';
+    if (normal.schoolClassList) {
+      await talk(normal.schoolClassList);
+      await page.locator('#dialog').filter({ hasText: 'クラス案内に自分の名前' }).waitFor();
+      if (shots) await page.screenshot({ path: join(shots, `${platform}-${schoolPrefix}-class-list.png`) });
+      await read();
+      await walkSchool(page, touch, classRoom);
+      assert.equal(await page.locator('#dialog').isVisible(), false, 'Entering the classroom must not start homeroom');
       continue;
     }
-    if (normal.entranceSeat) {
-      const junior = normal.entranceSeat === 'school.gym.seat';
-      const prefix = junior ? 'school' : 'high-school';
-      const platform = touch ? 'touch' : 'desktop';
+    if (normal.entranceTarget?.endsWith('.classroom.seat')) {
+      await walkSchool(page, touch, { x: middleSchool ? 8 : 10, y: 10 });
+      assert.equal(await page.evaluate(() => window.__slg.game.facingInteraction()?.eventKey), normal.entranceTarget);
+      await action();
+      await page.locator('#dialog').filter({ hasText: '自分の席に座った' }).waitFor();
+      await read();
+      await page.waitForFunction(() => window.__slgStory.schoolEntranceTarget?.eventKey?.endsWith('.gym.seat'));
+      continue;
+    }
+    if (normal.entranceTarget?.endsWith('.gym.seat')) {
       const classroom = await page.evaluate(() => window.__slg.game.player.areaId);
-      assert.equal(classroom, junior ? 'school-classroom-interior' : 'high-school-interior');
+      assert.equal(classroom, classRoom);
       assert.ok(!await page.evaluate(id => window.__slgStory.stepsDone.includes(id), normal.step.eventId));
-      await walkSchool(page, touch, prefix + '-corridor-1f');
-      await walkSchool(page, touch, prefix + '-gym-interior');
+      await walkSchool(page, touch, schoolPrefix + '-corridor-1f');
+      await walkSchool(page, touch, schoolPrefix + '-gym-interior');
       assert.ok(!await page.evaluate(id => window.__slgStory.stepsDone.includes(id), normal.step.eventId));
       await walkSchool(page, touch, { x: 9, y: 9 });
       const seat = await page.evaluate(() => window.__slg.game.facingInteraction()?.eventKey);
-      assert.equal(seat, normal.entranceSeat);
+      assert.equal(seat, normal.entranceTarget);
       await action();
       const seated = page.locator('#dialog').filter({ hasText: '席に座った' });
       await seated.waitFor();
-      if (shots && junior) await page.screenshot({ path: join(shots, platform + '-ceremony.png') });
       await select(seated);
+      const ceremonyFilm = page.locator('#story-cutscene[data-scene="entrance-ceremony"]');
+      await page.waitForFunction(() => window.__slg.game.dialog?.speaker === '校長先生' ||
+        !!document.querySelector('#story-cutscene[data-scene="entrance-ceremony"]:not([hidden])'));
+      if (await page.locator('#story-cutscene').count()) {
+        assert.ok(await ceremonyFilm.isVisible(), 'The available ceremony film must open after taking the gym seat');
+      }
+      if (await ceremonyFilm.isVisible()) {
+        await ceremonyFilm.locator('.pixel-cutscene[data-shot="1"]').waitFor();
+        if (shots) await page.screenshot({ path: join(shots, `${platform}-${schoolPrefix}-ceremony-film.png`) });
+        await select(ceremonyFilm.locator('[data-cutscene-skip]'));
+      }
       await page.locator('#dialog').filter({ hasText: '入学おめでとう' }).waitFor();
       assert.ok(!await page.evaluate(id => window.__slgStory.stepsDone.includes(id), normal.step.eventId));
       await read();
-      await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), normal.step.eventId);
+      await page.waitForFunction(() => window.__slgStory.schoolEntranceTarget?.hint?.startsWith('教室に戻って'));
+      await select(page.locator('#btn-save'));
+      await page.reload();
+      await select(page.locator('#opening-menu [data-id="continue"]'));
+      await page.waitForFunction(() => window.__slgStory?.schoolEntranceTarget?.hint?.startsWith('教室に戻って'));
+      if (touch && !await page.locator('#touch').evaluate(node => node.classList.contains('on'))) await select(page.locator('#btn-touch'));
+      assert.equal(await page.evaluate(() => window.__slg.game.player.areaId), schoolPrefix + '-gym-interior');
+      await walkSchool(page, touch, schoolPrefix + '-corridor-1f');
+      await walkSchool(page, touch, classRoom);
+      continue;
+    }
+    if (normal.entranceTarget === 'school.classmate' || normal.entranceTarget === 'school.high.friend') {
+      const entranceId = normal.step.eventId;
+      const current = await page.evaluate(() => window.__slg.game.player.areaId);
+      assert.equal(current, classRoom);
+      await talk(normal.entranceTarget, [classRoom]);
+      assert.equal(await page.evaluate(() => window.__slg.game.dialog?.speaker), 'アオイ');
+      if (shots) await page.screenshot({ path: join(shots, `${platform}-${schoolPrefix}-classmates.png`) });
+      await read();
+      assert.ok(await page.evaluate(id => window.__slgStory.stepsDone.includes(id), entranceId));
+      assert.equal(await page.evaluate(() => window.__slgStory.awaitingClubDay), false);
       continue;
     }
     if (await page.evaluate(() => window.__slgStory.awaitingClubDay)) {

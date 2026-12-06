@@ -32,6 +32,7 @@ async function read(p,kind){
       await p.screenshot({path:`${output}/${kind}-${mode}-${n}.png`});
       await p.keyboard.press('KeyZ'); quiet=0;continue;
     }
+    if(await visible(p,'#story-cutscene')){await p.keyboard.press('KeyZ');quiet=0;continue;}
     if(await visible(p,'#life-choice'))return;
     if(await p.evaluate(()=>!!window.__slg?.game.dialog)){await p.keyboard.press('KeyZ');quiet=0;continue;}
     if(++quiet>=4)return;
@@ -116,20 +117,21 @@ try{
     await p.screenshot({path:`${output}/${platform}-class-list.png`});
     await read(p,platform+'-class-list');
     assert.equal(await p.evaluate(()=>window.__slgStory.needsClassCheck),false);
-    await face(p,'school.teacher');await p.locator('#dialog').filter({hasText:'1年1組のみなさん'}).waitFor();
+    await face(p,'school.classroom.seat');await p.locator('#view').focus();await p.keyboard.press('KeyZ');
+    await p.locator('#dialog').filter({hasText:'自分の席に座った'}).waitFor();
     await read(p,platform+'-homeroom');
     assert.equal(await p.evaluate(()=>window.__slgStory.stepsDone.includes('story.jh.entrance')),false);
     await face(p,'school.gym.seat');await p.locator('#view').focus();await p.keyboard.press('KeyZ');
     await p.locator('#dialog').filter({hasText:'席に座った'}).waitFor();
-    await p.keyboard.press('KeyZ');await p.locator('#dialog').filter({hasText:'入学おめでとう'}).waitFor();
+    await p.keyboard.press('KeyZ');
     await read(p,platform+'-entrance');
+    assert.equal(await p.evaluate(()=>window.__slgStory.stepsDone.includes('story.jh.entrance')),false);
+    await face(p,'school.classmate');await p.locator('#view').focus();await p.keyboard.press('KeyZ');
+    await p.locator('#dialog').filter({hasText:'同じクラス'}).waitFor();
+    await read(p,platform+'-classmates');
     assert.ok(await p.evaluate(()=>window.__slgStory.stepsDone.includes('story.jh.entrance')));
-    assert.equal(await p.evaluate(()=>window.__slg.game.player.areaId),'school-gym-interior');
-    assert.equal(await p.evaluate(()=>window.__slgStory.awaitingClubDay),true);
-    await face(p,'home.bed');await p.locator('#view').focus();await p.keyboard.press('KeyZ');
-    await p.locator('#dialog').filter({hasText:'入学式の一日が終わった'}).waitFor();
-    await p.keyboard.press('KeyZ');await p.locator('#story-guide').getByText('入学式の翌朝',{exact:true}).waitFor();
-    await read(p,platform+'-rest');
+    assert.equal(await p.evaluate(()=>window.__slg.game.player.areaId),'school-classroom-interior');
+    assert.equal(await p.evaluate(()=>window.__slgStory.awaitingClubDay),false);
     assert.equal(await p.evaluate(()=>window.__slgStory.save().clubDayReady),true);
     await face(p,'school.teacher');await p.locator('#view').focus();await p.keyboard.press('KeyZ');await read(p,platform+'-club');
     await p.locator('#life-choice').waitFor({state:'visible'});
