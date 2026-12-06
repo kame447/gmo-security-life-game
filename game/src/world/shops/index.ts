@@ -1,7 +1,12 @@
-import type { AreaDef, PortalDef } from '../../core/types';
+import type { AreaDef, ObjectDef, PortalDef } from '../../core/types';
 import { T } from '../tiles';
-import { SHOP_INTERIORS, type ShopInteriorDefinition } from './definitions';
 import { shopCustomers } from '../shop-customers';
+
+export function counterSides(id: string, x: number, y: number): ObjectDef[] {
+  return [-1, 1].map(dx => ({ id: `${id}-side-${x + dx}`, kind: 'counter-side-panel',
+    x: x + dx, y, w: 1, h: 1, solid: true, layer: 'sorted' }));
+}
+import { SHOP_INTERIORS, type ShopInteriorDefinition } from './definitions';
 
 export { SHOP_INTERIORS, type ShopInteriorDefinition } from './definitions';
 
@@ -24,7 +29,7 @@ export function createShopInterior(shop: ShopInteriorDefinition): AreaDef {
 
   return {
     id, name: shop.name, kind: 'indoor', width, height, ground,
-    objects: shop.furnishings.map(item => ({
+    objects: [...shop.furnishings.map(item => ({
       id: `${id}-${item.id}`, kind: item.kind, x: item.x,
       // 玄関マットは南側の出口タイルのすぐ内側まで敷く。
       y: item.id === 'entry-rug' ? height - 1 - item.h : item.y, w: item.w, h: item.h,
@@ -32,7 +37,7 @@ export function createShopInterior(shop: ShopInteriorDefinition): AreaDef {
       ...(item.facing ? { facing: item.facing } : {}),
       ...(item.style ? { style: item.style } : {}),
       layer: item.layer ?? (item.solid === false ? 'decal' : 'sorted'),
-    })),
+    })), ...counterSides(id, shop.clerk.x, shop.clerk.y)],
     interactions: [
       { id: `${shop.id}-indoor-clerk`, kind: 'npc', name: shop.clerk.name,
         x: shop.clerk.x, y: shop.clerk.y, sprite: shop.clerk.sprite, facing: shop.clerk.facing ?? 'down', solid: true,

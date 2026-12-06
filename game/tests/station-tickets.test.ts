@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { clerkEvents } from '../src/app/clerk-events';
 import type { MapEvent } from '../src/core/types';
-import { getItemDefinition } from '../src/data/items';
+import { getItemDefinition, TRANSIT_IC_CARD_ID } from '../src/data/items';
 import { PROTOTYPE_STARTING_MONEY_YEN } from '../src/data/player-defaults';
 import { LifeEventDirector } from '../src/events/director';
 import { CHILDHOOD_SAMPLE_EVENTS } from '../src/events/samples/childhood';
@@ -20,10 +20,10 @@ const [outbound, inbound] = STATION_FARES;
 const main = getStationFlow(outbound.originId), neighbor = getStationFlow(inbound.originId);
 const world = buildWorld();
 
-function setup(moneyYen = PROTOTYPE_STARTING_MONEY_YEN) {
+function setup(moneyYen = PROTOTYPE_STARTING_MONEY_YEN, allowFareSupport = false) {
   const save = new Game(world).serialize();
   const game = new Game(world, { save: { ...save, assets: { moneyYen, items: [] } } });
-  return { game, travel: new TrainTravelSession(game, TRAIN_NETWORK) };
+  return { game, travel: new TrainTravelSession(game, TRAIN_NETWORK, undefined, undefined, undefined, undefined, () => allowFareSupport) };
 }
 
 function interact(game: Game, travel: TrainTravelSession): MapEvent {
@@ -63,6 +63,43 @@ describe('station tickets and assets', () => {
     expect(travel.confirm()).toEqual({ kind: 'buy', result: { ok: false, reason: 'insufficient-funds' } });
     expect(travel.state).toMatchObject({ step: 'notice', message: expect.stringContaining(`${outbound.priceYen}円`) });
     expect(game.assets.snapshot()).toEqual(before);
+  });
+
+  it.each([
+    { fare: outbound, origin: main, destination: neighbor },
+    { fare: inbound, origin: neighbor, destination: main },
+  ])('issues one direction-specific ticket at zero yen and keeps it usable after reload ($fare.originId)', ({ fare, origin, destination }) => {
+    const { game, travel } = setup(0, true);
+    expect(travel.canReceiveFareSupport(fare.originId, fare.destinationId)).toBe(true);
+    selectTicket(game, travel, origin, destination);
+    expect(game.assets.quantity(fare.itemId)).toBe(0);
+    expect(travel.confirm(true)).toMatchObject({ kind: 'buy', result: { ok: true, paidYen: 0, itemId: fare.itemId } });
+    expect(travel.confirm(true)).toBeNull();
+    expect(travel.canReceiveFareSupport(fare.originId, fare.destinationId)).toBe(false);
+    const restored = new Game(world, { save: game.serialize() });
+    const restoredTravel = new TrainTravelSession(restored, TRAIN_NETWORK);
+    restored.player = positionAt(origin.front);
+    interact(restored, restoredTravel);
+    expect(restoredTravel.confirm()).toMatchObject({ kind: 'ride' });
+    expect(restoredTravel.commitArrival()).toMatchObject({ ok: true, destinationId: fare.destinationId });
+    expect(restored.assets.moneyYen).toBe(0);
+    expect(restored.assets.quantity(fare.itemId)).toBe(0);
+  });
+
+  it('requires the combined wallet and IC balance to be below the fare when support is confirmed', () => {
+    const { game, travel } = setup(outbound.priceYen - 1, true);
+    selectTicket(game, travel, main, neighbor);
+    expect(travel.canReceiveFareSupport(outbound.originId, outbound.destinationId)).toBe(true);
+    expect(game.assets.addItem(TRANSIT_IC_CARD_ID, 1).ok).toBe(true);
+    expect(game.assets.apply({ moneyDeltaYen: 0, icDeltaYen: 1, itemDeltas: [] }).ok).toBe(true);
+    const before = game.assets.snapshot();
+    expect(travel.canReceiveFareSupport(outbound.originId, outbound.destinationId)).toBe(false);
+    expect(travel.confirm(true)).toMatchObject({ kind: 'buy', result: { ok: false, reason: 'unavailable' } });
+    expect(game.assets.snapshot()).toEqual(before);
+    const cashOnly = setup(outbound.priceYen, true);
+    expect(cashOnly.travel.canReceiveFareSupport(outbound.originId, outbound.destinationId)).toBe(false);
+    const freePlay = setup(0);
+    expect(freePlay.travel.canReceiveFareSupport(outbound.originId, outbound.destinationId)).toBe(false);
   });
 
   it('leaves all assets intact when the ticket limit blocks a purchase with sufficient funds', () => {

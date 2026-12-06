@@ -1,5 +1,6 @@
-import type { AreaDef, DistrictDef, FacilityDef, InteractionDef, ObjectDef, PortalDef, SpawnPoint, VariantDef } from '../core/types';
-import { isSolidGround } from './tiles';
+import { DIR, type Facing } from '../core/coords.ts';
+import type { AreaDef, DistrictDef, FacilityDef, InteractionDef, ObjectDef, PortalDef, SpawnPoint, VariantDef } from '../core/types.ts';
+import { T, isSolidGround } from './tiles.ts';
 
 /** 年代差分を適用し、衝突・出入口・調査対象をタイル索引にした実行時のエリア。 */
 export interface AreaRuntime {
@@ -58,4 +59,54 @@ export function toRuntime(def: AreaDef): AreaRuntime {
   // Carve active doors last. A disabled door retains its building/wall collision.
   for (const p of def.portals) occupy(p.from, i => { a.portalAt.set(i, p); a.solid[i] = 0; });
   return a;
+}
+
+const coversTile = (rect: { x: number; y: number; w: number; h: number }, tx: number, ty: number): boolean =>
+  tx >= rect.x && ty >= rect.y && tx < rect.x + rect.w && ty < rect.y + rect.h;
+
+/** Whether (tx, ty) is solely a solid shop counter (not a wall, portal, or other solid obstacle). */
+function isShopCounterTile(area: AreaRuntime, tx: number, ty: number): boolean {
+  const index = ty * area.width + tx;
+  if (!area.solid[index] || area.portalAt.has(index)) return false;
+  // Hand-built AreaRuntime test fixtures may leave ground zeroed as T.VOID.
+  if (area.ground[index] !== T.VOID && isSolidGround(area.ground[index])) return false;
+  let hasCounter = false;
+  for (const object of area.objects) {
+    if (!object.solid || !coversTile(object, tx, ty)) continue;
+    if (object.kind !== 'counter' && !object.kind.endsWith('-counter')) return false;
+    hasCounter = true;
+  }
+  return hasCounter;
+}
+
+export function interactionFacing(area: AreaRuntime, fx: number, fy: number, facing: Facing): InteractionDef | undefined {
+  const { dx, dy } = DIR[facing];
+  const tx = fx + dx, ty = fy + dy;
+  if (!inside(area, tx, ty)) return undefined;
+  const direct = area.interactionAt.get(ty * area.width + tx);
+  if (direct) return direct;
+  if (!isShopCounterTile(area, tx, ty)) return undefined;
+  const tx2 = tx + dx, ty2 = ty + dy;
+  if (!inside(area, tx2, ty2)) return undefined;
+  const across = area.interactionAt.get(ty2 * area.width + tx2);
+  return across?.kind === 'npc' ? across : undefined;
+}
+
+/** Validate reachable standing tiles with the same facing rules as the player. */
+export function isAccessible(a: AreaRuntime, interaction: InteractionDef, seen: ReadonlySet<number>): boolean {
+  const distances = interaction.kind === 'npc' ? [1, 2] : [1];
+  for (let dy = 0; dy < (interaction.h ?? 1); dy++) {
+    for (let dx = 0; dx < (interaction.w ?? 1); dx++) {
+      for (const facing of Object.keys(DIR) as Facing[]) {
+        const dir = DIR[facing];
+        for (const distance of distances) {
+          const x = interaction.x + dx - dir.dx * distance, y = interaction.y + dy - dir.dy * distance;
+          const tile = y * a.width + x;
+          if (inside(a, x, y) && seen.has(tile) && !a.portalAt.has(tile) &&
+              interactionFacing(a, x, y, facing)?.id === interaction.id) return true;
+        }
+      }
+    }
+  }
+  return false;
 }
