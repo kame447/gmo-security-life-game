@@ -78,6 +78,11 @@ export function createHomeUpstairs(): AreaDef {
   furnish(a, 'bed', 1, 1, 2, 3); furnish(a, 'desk', 4, 1, 2, 1);
   furnish(a, 'bookshelf', 3, 1, 1, 1); furnish(a, 'window', 4, 0, 2, 1, false);
   furnish(a, 'rug', 2, 5, 3, 2, false); furnish(a, 'plant', 1, 6, 1, 1);
+  // ベッドの足元におもちゃ箱、机の横に本棚、下の壁ぎわに部屋の内側を向いた小さなソファと観葉植物。
+  // 目を覚ます場所 (3, 2) と、階段への通り道は空けておく。
+  furnish(a, 'toybox', 1, 4, 1, 1); furnish(a, 'bookshelf', 6, 1, 1, 1);
+  furnish(a, 'sofa', 6, 6, 2, 1); a.objects[a.objects.length - 1].facing = 'up';
+  furnish(a, 'plant', 8, 6, 1, 1);
   // 1 階と同じ、上の壁へ向かって上る縦長の階段（横 1 × 縦 2 マス）。
   furnish(a, 'stairs', 8, 1, 1, 2, false);
   a.portals = [{ id: 'home-stairs-down', from: { x: 8, y: 1 }, to: { ...INTERIOR_ENTRIES.homeDownstairs } }];
