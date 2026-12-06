@@ -1,6 +1,5 @@
 import { gameplayUrl } from './lib/gameplay-url.mjs';
 import { selectRailViewports } from './lib/rail-structure-viewports.mjs';
-import { gameWaypointWaiter } from './lib/walk-game.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -47,28 +46,29 @@ async function walkTo(page, goal) {
   }, goal);
   assert.ok(route, `No path to ${JSON.stringify(goal)}`);
   await page.locator('#view').focus();
-  const waypoints = await gameWaypointWaiter(page);
-  try {
-    for (const point of route) for (const axis of ['x', 'y']) {
-      const value = point[axis] * 16 + (axis === 'x' ? 8 : 14);
-      let settled = false;
-      for (let correction = 0; correction < 8; correction++) {
-        const before = await state(page), delta = value - before[axis];
-        if (Math.abs(delta) <= 3) { settled = true; break; }
-        const key = axis === 'x' ? (delta > 0 ? 'ArrowRight' : 'ArrowLeft') : (delta > 0 ? 'ArrowDown' : 'ArrowUp');
-        await page.keyboard.down(key);
-        try { await waypoints.wait(axis, value, Math.sign(delta), before.areaId, 3); }
-        finally { await page.keyboard.up(key); }
-        if ((await state(page)).areaId !== before.areaId) {
-          await page.waitForFunction(() => !window.__slg.renderer.stats.fading); return;
-        }
+  for (const point of route) for (const axis of ['x', 'y']) {
+    const value = point[axis] * 16 + (axis === 'x' ? 8 : 14);
+    let settled = false;
+    for (let correction = 0; correction < 8; correction++) {
+      const before = await state(page), delta = value - before[axis];
+      if (Math.abs(delta) <= 3) { settled = true; break; }
+      const key = axis === 'x' ? (delta > 0 ? 'ArrowRight' : 'ArrowLeft') : (delta > 0 ? 'ArrowDown' : 'ArrowUp');
+      await page.keyboard.down(key);
+      try {
+        // A walking route may wait at a timed crossing; allow a full train cycle plus walking time.
+        const timeout = await page.evaluate(async () => ((await import('/src/town-train/config.ts')).TOWN_TRAIN_PROTOTYPE.intervalSeconds + 8) * 1000);
+        await page.waitForFunction(({ axis, value, sign, areaId }) => {
+          const p = window.__slg.game.player;
+          return p.areaId !== areaId || (p[axis] - value) * sign >= -3;
+        }, { axis, value, sign: Math.sign(delta), areaId: before.areaId }, { polling: 'raf', timeout });
+      } finally { await page.keyboard.up(key); }
+      if ((await state(page)).areaId !== before.areaId) {
+        await page.waitForFunction(() => !window.__slg.renderer.stats.fading); return;
       }
-      assert.ok(settled || Math.abs((await state(page))[axis] - value) <= 3,
-        `Waypoint alignment failed: ${JSON.stringify({ point, actual: await state(page), axis })}`);
-      assert.equal(tile(await state(page))[axis], point[axis]);
     }
-  } finally {
-    await waypoints.dispose();
+    assert.ok(settled || Math.abs((await state(page))[axis] - value) <= 3,
+      `Waypoint alignment failed: ${JSON.stringify({ point, actual: await state(page), axis })}`);
+    assert.equal(tile(await state(page))[axis], point[axis]);
   }
 }
 async function landing(page, id, destination) {
