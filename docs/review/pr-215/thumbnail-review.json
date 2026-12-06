@@ -1,0 +1,36 @@
+[
+  {
+    "viewport": "desktop",
+    "width": 1280,
+    "height": 800,
+    "thumbnail": {
+      "width": 48,
+      "height": 48,
+      "ink": {
+        "left": 9,
+        "right": 39,
+        "top": 17,
+        "bottom": 31
+      },
+      "visible": true
+    },
+    "layoutUnchanged": true
+  },
+  {
+    "viewport": "mobile",
+    "width": 390,
+    "height": 844,
+    "thumbnail": {
+      "width": 48,
+      "height": 48,
+      "ink": {
+        "left": 9,
+        "right": 39,
+        "top": 17,
+        "bottom": 31
+      },
+      "visible": true
+    },
+    "layoutUnchanged": true
+  }
+]

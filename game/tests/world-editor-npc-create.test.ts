@@ -63,7 +63,7 @@ describe('実ワールドに置く人物と保存の境界',()=>{
   });
   it('壁/固い家具/人/調べる場所/入口/到着位置を拒否し、通れる敷物は許す',()=>{
     const{model}=fixture(),before=model.document,npc=model.createNpc('cat',HOME_AREA);
-    for(const[x,y]of [[0,2],[10,3],[13,4],[5,8],[7,11],[7,10]]){
+    for(const[x,y]of [[0,2],[10,3],[12,2],[10,7],[7,11],[7,10]]){
       expect(()=>model.commit(model.npcCandidate({...npc,x,y},true))).toThrow();expect(model.document).toEqual(before);
     }
     model.commit(model.npcCandidate({...npc,x:4,y:7},true));expect(validateWorld(model.runtime(),{railLinks:TRAIN_NETWORK.railLinks()})).toEqual([]);

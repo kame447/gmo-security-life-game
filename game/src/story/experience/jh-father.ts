@@ -1,3 +1,5 @@
+import { characterLine } from '../../events/dialog';
+
 export const JH_FATHER_BIKE_ID = 'story.optional.jh.father-bike';
 
 const fatherMemory = (id: string, label: string) => ({
@@ -28,7 +30,7 @@ export const JH_FATHER_BIKE = {
         label: '前と後ろのタイヤを押し比べる',
         result: [
           '（父が車体を支えている間に、前と後ろのタイヤを押し比べた。前のほうがやわらかい。）',
-          '前だけ空気が減ってるな。タイヤに書いてある目安を見て、ポンプで補おう。押した感じ、さっきと違うだろ。',
+          characterLine('前だけ空気が減ってるな。タイヤに書いてある目安を見て、ポンプで補おう。押した感じ、さっきと違うだろ。'),
         ],
         effects: [
           { kind: 'ability' as const, ability: 'living' as const, gain: 'small' as const, reason: '前後のタイヤを比べて空気を補った' },
@@ -41,7 +43,7 @@ export const JH_FATHER_BIKE = {
         label: 'ライトを点けて光の向きを父に伝える',
         result: [
           '（父がハンドルをまっすぐにしている間にライトを点けた。「光が壁の左に寄ってる」と父に伝えた。）',
-          '左寄りか。じゃあ少し向きを直すから、真ん中に来たら教えて。……うん、これなら前が見えるな。',
+          characterLine('左寄りか。じゃあ少し向きを直すから、真ん中に来たら教えて。……うん、これなら前が見えるな。'),
         ],
         effects: [
           { kind: 'ability' as const, ability: 'communication' as const, gain: 'small' as const, reason: 'ライトの向きと変化を父に伝えた' },
@@ -52,7 +54,7 @@ export const JH_FATHER_BIKE = {
       {
         id: 'later',
         label: 'また今度にする',
-        result: ['わかった。時間があるときに声をかけてくれ。'],
+        result: [characterLine('わかった。時間があるときに声をかけてくれ。')],
         defer: true as const,
       },
     ],

@@ -51,7 +51,7 @@ describe('trusted real-world editor contract', () => {
     expect(() => new EditorSession(document, { context, historyLimit: 0 })).toThrow(RangeError);
     const options: EditorSessionOptions = { context, historyLimit: 1 };
     const session = new EditorSession(document, options), baseline = session.document;
-    const plant = baseline.objects.find(o => o.id === 'home-family-interior-plant-14-9')!;
+    const plant = baseline.objects.find(o => o.id === 'home-family-interior-plant-14-10')!;
     const edited = session.commit([{ type: 'move', table: 'objects', id: plant.id, before: plant, after: { ...plant, x: 13 } }]);
     expect(edited.objects.find(o => o.id === plant.id)!.x).toBe(13);
     expect(session.undo()).toEqual(baseline);
@@ -73,7 +73,7 @@ describe('trusted real-world editor contract', () => {
 
   it('rejects a newly overlapping edit and preserves history with a trusted context', () => {
     const { document, context } = setup(), session = new EditorSession(document, { context });
-    const plant = session.document.objects.find(o => o.id === 'home-family-interior-plant-14-9')!;
+    const plant = session.document.objects.find(o => o.id === 'home-family-interior-plant-14-10')!;
     session.commit([{ type: 'move', table: 'objects', id: plant.id, before: plant, after: { ...plant, x: 13 } }]);
     session.undo();
     const before = session.document, tree = before.objects.find(o => o.id === 'town-tree-92-17')!;

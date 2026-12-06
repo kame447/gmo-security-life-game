@@ -22,10 +22,10 @@ function reopen(layout:AreaLayout,world:World,areaId:string){
 describe('NPCの編集と自宅配置JSONの往復',()=>{
   it('位置/向き/名前/会話/既存キーをJSONの保存・再起動・次回保存で厳密に保つ',()=>{
     const world=buildWorld(),model=new WorldEditorModel(world),before=model.document;
-    model.updateNpc('home-mother',{y:6,facing:'right',name:'検証用の表示名',lines:['「こんにちは」','<b>文字として扱う会話</b>']},HOME_AREA);
+    model.updateNpc('home-mother',{x:13,y:5,facing:'right',name:'検証用の表示名',lines:['「こんにちは」','<b>文字として扱う会話</b>']},HOME_AREA);
     const saved=JSON.parse(prepareSave({areaId:HOME_AREA,changes:model.session.exportChanges()},world).text) as AreaLayout;
     const resumed=reopen(saved,world,HOME_AREA);expect(resumed.document).toEqual(model.document);
-    expect(resumed.npc('home-mother',undefined,HOME_AREA)).toMatchObject({id:'home-mother',eventKey:'home.mother',y:6,facing:'right'});
+    expect(resumed.npc('home-mother',undefined,HOME_AREA)).toMatchObject({id:'home-mother',eventKey:'home.mother',x:13,y:5,facing:'right'});
     expect(resumed.npcProtectedReason('home-mother',HOME_AREA)).toContain('消せません');
     expect(resumed.document.objects).toEqual(before.objects);expect(resumed.document.portals).toEqual(before.portals);
     resumed.updateNpc('home-mother',{name:'次の保存の検証'},HOME_AREA);

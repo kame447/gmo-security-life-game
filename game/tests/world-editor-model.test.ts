@@ -8,7 +8,7 @@ import { assertHomeWorldEdit as assertInteriorEdit } from '../src/world-editor/p
 describe('WYSIWYGの操作と保存の契約',()=>{
   it('一般家具は削除・Undo/Redoでき、保護家具と結び付きは保存口でも拒否する',()=>{
     const world=buildWorld(),model=new WorldEditorModel(world);
-    const sofa='home-family-interior-sofa-1-9',desk='home-family-interior-lowtable-5-8';
+    const sofa='home-family-interior-sofa-3seat-3-4',desk='home-family-interior-table-dining-long-10-7';
     expect(()=>model.remove(desk)).toThrow('結び付');expect(model.dirty).toBe(0);
     model.remove(sofa);expect(model.object(sofa)).toBeUndefined();model.session.undo();expect(model.object(sofa)).toBeDefined();model.session.redo();
     const saved=JSON.parse(prepareSave({areaId:HOME_AREA,changes:model.session.exportChanges()},world).text);
@@ -17,16 +17,16 @@ describe('WYSIWYGの操作と保存の契約',()=>{
     expect(()=>assertInteriorEdit(model.initial,bad,HOME_AREA)).toThrow();
   });
   it('机の移動と調べる場所は1段のUndoに入り、回転後も足元を合わせる',()=>{
-    const model=new WorldEditorModel(buildWorld()),id='home-family-interior-lowtable-5-8';
-    model.move(id,5,9);
-    expect(model.document.interactions.find(i=>i.id==='home-tablet')).toMatchObject({x:5,y:9,w:2,h:1});
-    model.session.undo();expect(model.object(id)).toMatchObject({x:5,y:8});
-    model.session.redo();expect(model.object(id)).toMatchObject({x:5,y:9});
+    const model=new WorldEditorModel(buildWorld()),id='home-family-interior-table-dining-long-10-7';
+    model.move(id,4,5);
+    expect(model.document.interactions.find(i=>i.id==='home-tablet')).toMatchObject({x:4,y:5,w:4,h:2});
+    model.session.undo();expect(model.object(id)).toMatchObject({x:10,y:7});
+    model.session.redo();expect(model.object(id)).toMatchObject({x:4,y:5});
     // The rotation transaction uses the same link update for all catalog footprints.
     const linked=model.object(id)!;
-    model.commit(model.candidate({...linked,catalogId:'sofa-2seat',facing:'down',solid:true,layer:'sorted'}));
+    model.commit(model.candidate({...linked,catalogId:'sofa-2seat',w:2,h:1,facing:'down',solid:true,layer:'sorted'}));
     model.rotate(id);
-    expect(model.document.interactions.find(i=>i.id==='home-tablet')).toMatchObject({x:5,y:9,w:1,h:2});
+    expect(model.document.interactions.find(i=>i.id==='home-tablet')).toMatchObject({x:4,y:5,w:1,h:2});
     expect(validateWorld(model.runtime(),{railLinks:TRAIN_NETWORK.railLinks()})).toEqual([]);
   });
   it('削除・Undo・未確定の取消後も発行済みIDを使い回さない',()=>{
@@ -58,7 +58,7 @@ describe('WYSIWYGの操作と保存の契約',()=>{
   });
   it('別の基準からの差分は適用せず、元の会話と帰路を維持する',()=>{
     const world=buildWorld(),a=new WorldEditorModel(world),b=new WorldEditorModel(world);
-    a.move('home-family-interior-plant-14-9',13,9);b.move('home-family-interior-plant-14-9',12,9);
+    a.move('home-family-interior-plant-14-10',13,10);b.move('home-family-interior-plant-14-10',12,10);
     expect(()=>prepareSave({areaId:HOME_AREA,changes:a.session.exportChanges()},b.runtime())).toThrow();
     expect(a.document.portals).toEqual(a.initial.portals);
     expect(a.document.interactions.filter(i=>i.kind==='npc')).toEqual(a.initial.interactions.filter(i=>i.kind==='npc'));

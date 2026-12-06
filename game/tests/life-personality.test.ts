@@ -133,14 +133,30 @@ describe('protagonist personality and profile', () => {
     expect(LifeState.from(withLifeRollSeed(damaged.toJSON(), 1)).profile).toEqual(damaged.profile);
   });
 
-  it('keeps the father and mother as independent relationships', () => {
-    expect(lifePerson('family.father')).toEqual({ id: 'family.father', name: '父' });
-    expect(lifePerson('family.mother')).toEqual({ id: 'family.mother', name: '母' });
+  it('starts with parents as family and keeps their memories independent', () => {
+    expect(lifePerson('family.father')).toEqual({ id: 'family.father', name: '父', family: true });
+    expect(lifePerson('family.mother')).toEqual({ id: 'family.mother', name: '母', family: true });
     const state = createLife('active');
     state.apply([{ kind: 'relationship', personId: 'family.father', gain: 'large', reason: '道具を整備',
       memory: { id: 'tools', label: '父と道具を整備' } }]);
-    expect(state.relationship('family.father')).toMatchObject({ points: 3, memories: [{ id: 'tools' }] });
-    expect(state.relationship('family.mother')).toEqual({ points: 0, level: 'unmet', memories: [] });
+    expect(state.relationship('family.father')).toMatchObject({ points: 0, level: 'family', memories: [{ id: 'tools' }] });
+    expect(state.relationship('family.mother')).toEqual({ points: 0, level: 'family', memories: [] });
+  });
+
+  it('loads parent memories, keeps friendship points for other people and preserves family help rules', () => {
+    const old = LifeState.fresh().toJSON();
+    const memory = { id: 'jh.exam.family', label: '母と入試の道を確認した' };
+    old.progress!.relationships = {
+      'family.mother': { points: 3, memories: [memory] },
+      'town.park.friend': { points: 3, memories: [] },
+    };
+    const state = LifeState.from(old);
+    expect(state.relationship('family.mother')).toEqual({ points: 0, level: 'family', memories: [memory] });
+    expect(state.relationship('town.park.friend')).toEqual({ points: 3, level: 'familiar', memories: [] });
+    const help = { ...admissionCheck, help: [{ personId: 'family.mother', label: '母と準備', memoryId: memory.id }] };
+    const saved = LifeState.from(state.toJSON());
+    expect(saved.previewCheck(help).contributions).toContainEqual({ kind: 'help', label: '母と準備', points: 5 });
+    expect(LifeState.fresh().previewCheck(help).contributions).toContainEqual({ kind: 'help', label: '母と準備', points: 0 });
   });
 
   it('keeps gender out of ability, relationship, check and evaluation values', () => {

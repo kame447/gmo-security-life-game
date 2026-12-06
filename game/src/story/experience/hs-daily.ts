@@ -1,4 +1,5 @@
 import type { LifeState } from '../../events/life-state';
+import { characterLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
 import type { AbilityId, PersonId } from '../../life';
 import type { StoryEventDef } from '../score';
@@ -24,9 +25,9 @@ export const HS_FESTIVAL = daily(HS_FESTIVAL_ID, {
   intro: ['クラスの出し物を決めるよ。喫茶店ならメニュー、劇なら小道具を一緒に作るところから始めたい。'],
   prompt: '何を提案する？',
   choices: [
-    { id: 'cafe', label: '喫茶店。メニューをみんなで作る', result: ['アオイ「甘いのとしょっぱいの、どっちも入れようか。紙とペンを用意するね」'],
+    { id: 'cafe', label: '喫茶店。メニューをみんなで作る', result: [characterLine('甘いのとしょっぱいの、どっちも入れようか。紙とペンを用意するね。')],
       effects: [ability('living', '文化祭のメニューを考えた')], score: { ties: 1 }, memory: '文化祭で、クラスの喫茶店を大盛況にした。' },
-    { id: 'play', label: '劇。小道具をみんなで作る', result: ['アオイ「遠くからでも何か分かる道具がほしいね。紙とペンを用意するよ」'],
+    { id: 'play', label: '劇。小道具をみんなで作る', result: [characterLine('遠くからでも何か分かる道具がほしいね。紙とペンを用意するよ。')],
       effects: [ability('creativity', '文化祭の舞台を考えた')], score: { growth: 1, ties: 1 } },
   ],
 });
@@ -57,10 +58,18 @@ export const HS_DAILY_EVENTS = [
     intro: ['おはよう。みんな駅に着いたよ。自由時間の行き先、地図で見ておこうか。'],
     prompt: '自由時間の計画はどうする？',
     choices: [
-      { id: 'plan', label: '地図と時刻表を見て、順番を考える', result: ['駅までの道を先に確認できて助かったよ。おやつ休憩もできたね！', '昨日は旅館で写真を撮らせてくれてありがとう。', 'これで修学旅行も終わりだね。また学校で会おう。'],
+      { id: 'plan', label: '地図と時刻表を見て、順番を考える', result: [
+        characterLine('駅までの道を先に確認できて助かったよ。おやつ休憩もできたね！'),
+        characterLine('昨日は旅館で写真を撮らせてくれてありがとう。'),
+        characterLine('これで修学旅行も終わりだね。また学校で会おう。'),
+      ],
         effects: [ability('living', 'ハルと旅行の順路を考えた'), together(HS_HARU, 'hs.trip.with-haru', '修学旅行でハルと地図を見た')], score: { growth: 1, ties: 1 },
         memory: '修学旅行で班の計画を立て、みんなを案内した。' },
-      { id: 'follow', label: '班のみんなに寄りたい所を聞く', result: ['みんなが行きたい所を回れてよかった。お菓子もおいしかったね！', '昨日は旅館で写真を撮らせてくれてありがとう。', 'これで修学旅行も終わりだね。また学校で会おう。'],
+      { id: 'follow', label: '班のみんなに寄りたい所を聞く', result: [
+        characterLine('みんなが行きたい所を回れてよかった。お菓子もおいしかったね！'),
+        characterLine('昨日は旅館で写真を撮らせてくれてありがとう。'),
+        characterLine('これで修学旅行も終わりだね。また学校で会おう。'),
+      ],
         effects: [ability('communication', '班の希望をまとめた'), together(HS_HARU, 'hs.trip.with-haru', '修学旅行でハルと自由時間を過ごした')], score: { ties: 1 } },
     ],
   }),
@@ -109,7 +118,7 @@ export const HS_DAILY_EVENTS = [
       { id: 'help', label: '車の掃除を引き受ける（お小遣い3,000円）', result: ['バケツと布を用意して車を拭いた。終わってから、庭が片付いた母とひと休みした。', '母からお小遣いを受け取った。'],
         effects: [ability('living', '母と家の用事を分担した'), together('family.mother', 'hs.chores', '高校の週末、母と家の用事を分担した')], score: { moneyYen: 3_000 },
         memory: '高校の週末、家の手伝いでお小遣いをもらった。' },
-      { id: 'skip', label: '今日は自分の予定を優先する', result: ['母「わかった。また時間が合ったときにね」'] },
+      { id: 'skip', label: '今日は自分の予定を優先する', result: [characterLine('わかった。また時間が合ったときにね。')] },
     ],
   }),
 ] as const;

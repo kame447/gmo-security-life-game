@@ -8,6 +8,13 @@ import { lifeChangeText } from '../life/progress';
 import type { LifeChange, LifeCheckResult } from '../life/types';
 import { validateLifeEvents, type LifeChoiceDef, type LifeEventDef } from './life-events';
 import { LifeState } from './life-state';
+import { dialogReply, narrationLine, systemLine, type DialogLine, type DialogReply } from './dialog';
+
+function resultDialogue(event: LifeEventDef, result: readonly DialogLine[]): Omit<DialogReply, 'speaker'> {
+  const { lines, sources } = dialogReply(undefined, event.narrateResults
+    ? result.map(line => typeof line === 'string' ? narrationLine(line) : line) : result);
+  return { lines, ...(sources ? { sources } : {}) };
+}
 
 export interface PendingLifeChoice {
   event: LifeEventDef;
@@ -22,6 +29,7 @@ export interface LifeEventOutcome {
   event: LifeEventDef;
   choice: LifeChoiceDef;
   lines: string[];
+  sources?: DialogReply['sources'];
   check?: LifeCheckResult;
   changes?: LifeChange[];
   replayed?: true;
@@ -54,24 +62,18 @@ export class LifeEventDirector implements MapEventSink {
     return def !== undefined && this.state.meets(def.when);
   }
 
-  onMapEvent(e: MapEvent): { speaker?: string; lines: string[] } | void {
+  onMapEvent(e: MapEvent): DialogReply | void {
     if (e.type !== 'interact' || this.current) return;
     const event = this.available(e.eventKey);
     if (!event) return;
-    if (!event.choices?.length) {
-      const changes = this.state.apply(event.effects);
-      this.state.record(event.id, null);
-      return { speaker: event.speaker, lines: [...event.intro, ...changes.map(lifeChangeText)] };
-    }
-    this.current = { event, areaId: e.areaId, interactionId: e.interactionId };
-    return { speaker: event.speaker, lines: event.intro.length ? [...event.intro] : [event.prompt ?? ''] };
+    return this.begin(event.id, e) ?? undefined;
   }
 
   /**
    * 話しかけずに始めるイベント。呼び出し側が条件と発生回数を確認する。再挑戦の条件はここでも確認する。
    * 選択肢があれば選択待ちにし、導入の台詞を返す。選択待ちの間や未定義の id なら null。
    */
-  begin(eventId: string, origin: { areaId: string; interactionId?: string; speaker?: string; choiceIds?: readonly string[] }): { speaker?: string; lines: string[] } | null {
+  begin(eventId: string, origin: { areaId: string; interactionId?: string; speaker?: string; choiceIds?: readonly string[] }): DialogReply | null {
     if (this.current) return null;
     const definition = this.defs.find(def => def.id === eventId);
     if (!definition) return null;
@@ -84,10 +86,10 @@ export class LifeEventDirector implements MapEventSink {
     if (!event.choices?.length) {
       const changes = this.state.apply(event.effects);
       this.state.record(event.id, null);
-      return { speaker, lines: [...event.intro, ...changes.map(lifeChangeText)] };
+      return dialogReply(speaker, [...event.intro, ...changes.map(change => systemLine(lifeChangeText(change), '成長の記録'))]);
     }
     this.current = { event, areaId: origin.areaId, interactionId: origin.interactionId ?? '', speaker: origin.speaker };
-    return { speaker, lines: event.intro.length ? [...event.intro] : [event.prompt ?? ''] };
+    return dialogReply(speaker, event.intro.length ? event.intro : [systemLine(event.prompt ?? '', '選択')]);
   }
 
   /** 選択を確定し、影響と履歴を反映して結果の台詞を返す。選択待ちでない・不明な選択肢なら null。 */
@@ -96,7 +98,7 @@ export class LifeEventDirector implements MapEventSink {
     let choice = event?.choices?.find(c => c.id === choiceId);
     if (!event || !choice) return null;
     this.current = null;
-    if (choice.defer) return { event, choice, lines: [...choice.result], deferred: true };
+    if (choice.defer) return { event, choice, ...resultDialogue(event, choice.result), deferred: true };
     const previous = event.choices?.flatMap(item => item.check ? [this.state.checkResult(item.check.id, item.check.attempt)] : [])
       .find(result => result !== undefined);
     if (previous?.choiceId) choice = event.choices?.find(item => item.id === previous.choiceId) ?? choice;
@@ -105,8 +107,8 @@ export class LifeEventDirector implements MapEventSink {
     const route = check && def && (check.succeeded ? def.success : def.failure);
     const changes = previous ? [] : this.state.apply([...(choice.effects ?? []), ...(route?.effects ?? [])]);
     if (!previous) this.state.record(event.id, choice.id);
-    const lines = def?.reveal === 'later' || !route ? choice.result : route.result;
-    return { event, choice, lines: [...lines], ...(check ? { check } : {}), ...(changes.length ? { changes } : {}),
+    const dialogue = resultDialogue(event, def?.reveal === 'later' || !route ? choice.result : route.result);
+    return { event, choice, ...dialogue, ...(check ? { check } : {}), ...(changes.length ? { changes } : {}),
       ...(previous ? { replayed: true } : {}) };
   }
 

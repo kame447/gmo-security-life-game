@@ -132,5 +132,5 @@ export type MapEvent =
 
 /** イベント管理側が実装する受け口。会話を差し替えたいときは lines を返す。 */
 export interface MapEventSink {
-  onMapEvent(e: MapEvent): { speaker?: string; lines: string[] } | void;
+  onMapEvent(e: MapEvent): import('../events/dialog').DialogReply | void;
 }

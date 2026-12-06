@@ -1,3 +1,4 @@
+import { characterLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
 import type { StoryStage } from '../config';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
@@ -35,7 +36,7 @@ const park: StoryEventDef = {
   choices: [
     {
       id: 'map', label: 'ノートに公園の地図を描く',
-      result: ['選んだ目印を見比べて、ノートに描いた。', 'ハル「これなら初めて来る友達にも分かるね！」'],
+      result: ['選んだ目印を見比べて、ノートに描いた。', characterLine('これなら初めて来る友達にも分かるね！')],
       effects: [
         { kind: 'ability', ability: 'creativity', gain: 'small', reason: '公園の目印を地図にまとめた' },
         memory('jh.park.map', 'ハルと公園の地図を描いた'),
@@ -44,7 +45,7 @@ const park: StoryEventDef = {
     },
     {
       id: 'organize', label: 'みんなが遊べる順番を相談する',
-      result: ['ハルと、走る遊びが好きな子もゆっくり遊びたい子も参加できる順番を考えた。', 'ハル「みんなに声をかけるのが楽しみだね！」'],
+      result: ['ハルと、走る遊びが好きな子もゆっくり遊びたい子も参加できる順番を考えた。', characterLine('みんなに声をかけるのが楽しみだね！')],
       effects: [
         { kind: 'ability', ability: 'communication', gain: 'small', reason: '友達の希望を聞いて遊ぶ順番を考えた' },
         memory('jh.park.organize', 'ハルとみんなで遊ぶ順番を考えた'),
@@ -93,13 +94,13 @@ const guide: StoryEventDef = {
   choices: [
     {
       id: 'pair', label: '新入生と先輩が話せる組を考える',
-      result: ['興味が近い人どうしで話せるように組を考えた。', 'ハル「ひとりで来た子も入りやすくなりそうだね。」'],
+      result: ['興味が近い人どうしで話せるように組を考えた。', characterLine('ひとりで来た子も入りやすくなりそうだね。')],
       effects: [{ kind: 'ability', ability: 'communication', gain: 'small', reason: '新入生が話しやすい組を考えた' }],
       score: { ties: 1 }, memory: '高校で、ハルと新入生が話しやすい組を考えた。',
     },
     {
       id: 'setup', label: '活動場所と道具の準備を分担する',
-      result: ['ノートに必要な道具を書き、準備する場所と担当を整理した。', 'ハル「当日は落ち着いて迎えられそうだ。」'],
+      result: ['ノートに必要な道具を書き、準備する場所と担当を整理した。', characterLine('当日は落ち着いて迎えられそうだ。')],
       effects: [{ kind: 'ability', ability: 'living', gain: 'small', reason: '活動場所と道具の分担を整理した' }],
       score: { growth: 1 }, memory: '高校で、ハルと新入生を迎える道具と場所を準備した。',
     },
