@@ -56,7 +56,7 @@ async function readLine(page, touch) {
 async function readDialogue(page, touch) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   for (let line = 0; line < 20; line++) {
-    if (await page.locator('#life-choice').isVisible() || !await page.locator('#dialog').isVisible()) return;
+    if (await page.locator('#life-choice').isVisible() || !await page.evaluate(() => window.__slg.game.dialog)) return;
     await readLine(page, touch);
   }
   throw new Error('Dialogue did not finish');
