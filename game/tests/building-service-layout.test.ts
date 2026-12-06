@@ -9,7 +9,7 @@ import { facadeDoor } from '../src/render/sprites';
 import { Game } from '../src/session/game';
 import { TRAIN_NETWORK } from '../src/travel/network';
 import { buildWorld, findPath, isSolidTile, validateWorld } from '../src/world';
-import { isAccessible, interactionFacing } from '../src/world/runtime';
+import { isAccessible, interactionFacing, neighbors, toRuntime } from '../src/world/runtime';
 import { getStationFlow, STATION_FLOW_IDS } from '../src/world/station-flow';
 
 const world = buildWorld();
@@ -79,6 +79,24 @@ describe('building entrances in both towns', () => {
 });
 
 describe('customer-facing checkout in all ten shops', () => {
+  it.each(ALL_STORE_CONTACTS)('$storeId has no isolated walkable tiles behind the counter', store => {
+    const area = world.areas.get(store.interiorAreaId)!;
+    const exit = area.def.portals[0].from;
+    const queue = [{ x: exit.x, y: exit.y - 1 }];
+    const reached = new Set([queue[0].y * area.width + queue[0].x]);
+    for (let head = 0; head < queue.length; head++) {
+      for (const point of neighbors(queue[head])) {
+        const index = point.y * area.width + point.x;
+        if (reached.has(index) || isSolidTile(area, point.x, point.y) || area.portalAt.has(index)) continue;
+        reached.add(index);
+        queue.push(point);
+      }
+    }
+    const trapped = Array.from(area.solid.keys()).filter(index => !area.solid[index] &&
+      !area.portalAt.has(index) && !reached.has(index));
+    expect(trapped.map(index => ({ x: index % area.width, y: Math.floor(index / area.width) }))).toEqual([]);
+  });
+
   it.each(ALL_STORE_CONTACTS)('$storeId takes payments from across the register only', store => {
     const area = world.areas.get(store.interiorAreaId)!;
     const clerk = area.interactions.find(item => item.eventKey === store.clerkEventKey)!;
@@ -137,6 +155,15 @@ describe('both station ticket windows', () => {
     expect(game.facingInteraction()).toBe(staff);
     game.action();
     expect(game.dialog).toMatchObject({ speaker: '駅員さん', lines: [expect.stringContaining('券売機'), expect.any(String)] });
+  });
+
+  it('reports an unreachable window when a solid fixture blocks its only customer approach', () => {
+    const target = world.areas.get(getStationFlow('station').gate.areaId)!;
+    const staff = target.interactions.find(item => item.eventKey === 'station.staff')!;
+    const blocked = toRuntime({ ...target.def, objects: [...target.objects,
+      { id: 'blocked-window-approach', kind: 'bench', x: staff.x, y: staff.y + 2, w: 1, h: 1, solid: true }] });
+    const changed = { ...world, areas: new Map(world.areas).set(target.def.id, blocked) };
+    expect(validateWorld(changed, { railLinks: TRAIN_NETWORK.railLinks() })).toContain('Unreachable interaction: station-staff');
   });
 
   it('keeps every interaction and portal reachable by the normal world rules', () => {

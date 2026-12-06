@@ -143,6 +143,36 @@ async function ride(page, input, station, to, name) {
   await capture(page, name + '-alighted');
 }
 
+async function visitNeighborBookstore(page, input, name) {
+  const { entrance, exit, clerk } = await page.evaluate(() => {
+    const { game } = window.__slg;
+    const entrance = game.area.def.portals.find(portal => portal.id === 'neighbor-shop-bookstore-enter');
+    const room = game.world.areas.get(entrance.to.areaId);
+    return { entrance, exit: room.def.portals[0], clerk: room.interactions.find(item => item.eventKey === 'shopping.bookstore.clerk') };
+  });
+  await walk(page, input, exit.to);
+  await capture(page, name + '-bookstore-entrance');
+  await walk(page, input, entrance.from, entrance.to.areaId);
+  await capture(page, name + '-bookstore-mat');
+  const before = await page.evaluate(() => window.__slg.game.assets.snapshot());
+  await use(page, input, { x: clerk.x, y: clerk.y + 2 }, clerk.id);
+  assert.equal(await page.locator('#shop-panel').isVisible(), true);
+  const pencil = page.locator('#shop-products [data-action="product"]').filter({ hasText: 'えんぴつ' });
+  if (input) await pencil.tap();
+  else { await pencil.click(); await pencil.click(); }
+  await select(page.locator('#shop-confirm'), input);
+  await page.clock.runFor(48);
+  assert.equal(await page.locator('#shop-panel').getAttribute('data-phase'), 'receipt');
+  const after = await page.evaluate(() => window.__slg.game.assets.snapshot());
+  assert.equal(after.moneyYen, before.moneyYen - 80);
+  assert.equal(after.items.find(item => item.itemId === 'pencil')?.quantity, 1);
+  await capture(page, name + '-bookstore-checkout');
+  await select(page.locator('#shop-exit'), input);
+  await page.clock.runFor(80);
+  assert.equal(await page.locator('#shop-panel').isVisible(), false);
+  await walk(page, input, exit.from, exit.to.areaId);
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
   const viewports = [
@@ -184,11 +214,12 @@ try {
       await ride(page, input, main, neighbor, name + '-neighbor');
       await stationWindow(page, input, neighbor, name + '-neighbor');
       await walk(page, input, neighbor.exit.from, neighbor.exit.to.areaId);
+      await visitNeighborBookstore(page, input, name);
       await walk(page, input, neighbor.entrance.from, neighbor.flow.gate.areaId);
       await ride(page, input, neighbor, main, name + '-main');
       await walk(page, input, main.exit.from, main.exit.to.areaId);
       assert.deepEqual(errors, []);
-      console.log(`PASS ${name}: walked from home, spoke at both windows, bought tickets, rode both ways and walked outdoors`);
+      console.log(`PASS ${name}: walked from home, spoke at both windows, bought tickets, rode both ways, and entered, bought a pencil and exited at the neighbor bookstore`);
     } catch (error) {
       await capture(page, name + '-failure');
       throw error;
