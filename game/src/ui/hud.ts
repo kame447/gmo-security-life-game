@@ -4,6 +4,7 @@ import type { Game } from '../session/game';
 import { districtAt } from '../world';
 import { interactionDisplayName } from '../world/named-friends';
 import { $ } from './dom';
+import { personalize } from '../core/player-name';
 
 const TOAST_MS = 2400;
 const IDLE_HINT = 'やじるし / WASD：あるく　Shift：はしる　Z / Space / Enter：しらべる';
@@ -60,8 +61,8 @@ export class Hud {
     this.location.textContent = [game.area.def.name, district?.name].filter(Boolean).join(' / ');
     this.dialog.hidden = !game.dialog;
     if (game.dialog) {
-      this.speaker.textContent = game.dialog.speaker;
-      this.line.textContent = game.dialog.lines[game.dialog.index] ?? '';
+      this.speaker.textContent = personalize(game.dialog.speaker);
+      this.line.textContent = personalize(game.dialog.lines[game.dialog.index] ?? '');
     }
     const target = game.facingInteraction();
     this.hint.hidden = !!game.dialog;

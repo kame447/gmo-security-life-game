@@ -4,6 +4,8 @@ import type { LifeProfile } from '../life';
 export interface CharacterCreation {
   profile: LifeProfile;
   appearance: PlayerAppearance;
+  /** 主人公の名前（無害化済み。空なら「あなた」と呼ばれる）。 */
+  name?: string;
 }
 
 export type StartRequest = { mode: 'new'; character: CharacterCreation } | { mode: 'continue' };

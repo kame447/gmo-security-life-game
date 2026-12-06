@@ -251,7 +251,7 @@ try {
 
     await openClerk(page); await page.keyboard.press('ArrowUp');
     const empty = async label => { const now = await bar();
-      assert.ok(now.cursor === '店を出る' && !now.line && !now.speaker && !now.description && !now.result && !now.icon && !now.checkout, `${label}: the bar is empty on the leaving row ${JSON.stringify(now)}`); };
+      assert.ok(now.cursor === 'やめておく' && !now.line && !now.speaker && !now.description && !now.result && !now.icon && !now.checkout, `${label}: the bar is empty on the leaving row ${JSON.stringify(now)}`); };
     await empty('cursor on the leaving row'); await page.clock.fastForward(2500); await empty('after the greeting time');
     await page.keyboard.press('ArrowDown'); await onlyDescription('back on a product', '水');
     clean(errors, network);
