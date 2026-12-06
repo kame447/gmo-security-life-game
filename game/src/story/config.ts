@@ -4,6 +4,7 @@
  * 進行処理（director.ts）には個別の行き先やステージの分岐を書かず、ここのデータだけを読む。
  */
 import type { SpawnPoint } from '../core/types';
+import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_NOTICE } from '../phone/software-update';
 
 /** 新しく始めたとき・ステージが始まるときの位置：2階の自室、ベッドの横。 */
 export const STORY_BEDROOM: Readonly<SpawnPoint> = { areaId: 'home-family-2f', x: 3, y: 2, facing: 'down' };
@@ -154,6 +155,8 @@ export interface StoryStep {
   trigger: StoryStepTrigger;
   /** 解放されたとき受信トレイに届く知らせ。 */
   notice?: StoryNotice;
+  /** Deliver the notice and advance. Any response is an independent player action. */
+  noticeOnly?: true;
   /** この条件を満たすときだけ起きる（満たさなければ飛ばす）。前の選択の結果を後で返すのに使う。 */
   when?: StoryCondition;
 }
@@ -198,7 +201,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.jh.first-account', trigger: after(15) },          // SEC-001・014 の始まり
       { eventId: 'story.jh.app-permission', trigger: after(20) },         // SEC-011
       { eventId: 'story.jh.gift', trigger: place(STORY_PLACES.bookstore) },
-      { eventId: 'story.jh.os-update', trigger: after(20) },              // SEC-009
+      { eventId: SOFTWARE_UPDATE_EVENT_ID, trigger: after(0), notice: SOFTWARE_UPDATE_NOTICE, noticeOnly: true }, // SEC-009
       { eventId: 'story.jh.career', trigger: place(STORY_PLACES.juniorHigh),
         notice: school('担任の先生', '進路相談のお知らせ', '3年生になりました。高校の志望校を決める時期です。\n放課後、教室で進路相談をします。') },
       { eventId: 'story.jh.exam', trigger: place(STORY_PLACES.highSchool),

@@ -15,7 +15,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(url + '/?skipOpening=1&localReview=event-jh-os-update', { waitUntil: 'networkidle' });
+    await page.goto(url + '/?skipOpening=1&localReview=event-hs-trip-photo', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !!window.__slg?.game.dialog);
     const snapshot = () => page.evaluate(() => structuredClone(window.__slg.game.dialog));
     const history = page.locator('#dialog-log');

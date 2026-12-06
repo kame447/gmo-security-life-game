@@ -191,14 +191,14 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     id: 'story.hs.phone-hijack', title: 'おかしくなったスマホ', category: 'security', speaker: STORY_SELF_NAME, // SEC-009 の結果
     intro: [
       'スマホが熱くなり、電池がすぐ減る。見覚えのないアプリも一つ増えていた。',
-      'ニュースに、今のOSの古い版に関する修正のお知らせが出ている。設定を見ると更新を保留したままだった。',
+      '設定を見た。前に入れたアプリが、古いバージョンの端末で勝手に動くことがあるらしい。端末の更新はまだ済んでいなかった。',
       '明日の待ち合わせにも使うので、連絡先や写真を失わずに使える状態へ戻したい。',
     ],
     prompt: 'どうする？',
     choices: [
       { id: 'keep', label: '使っていないアプリを閉じ、電池の様子を見る', result: ['使っていないアプリを閉じて使い続けたが、SNSに広告が投稿されるようになった。', '電池の対処だけでは、見覚えのないアプリや更新の問題を解決できていなかった。'],
         score: { response: false, damage: true, ties: -1 }, memory: 'アップデートを怠ったスマホを乗っ取られ、そのまま使い続けた。' },
-      { id: 'reset', label: '家族と連絡手段を用意してから、端末を復旧する', result: ['家族に相談して、データを移してから初期化し、最新にした。', 'これからは通知が来たらすぐ更新することにした。'],
+      { id: 'reset', label: '家族と連絡手段を用意してから、端末を復旧する', result: ['家族に相談して、必要なデータを移してから端末を初期化した。', '落ち着いたら、設定でアップデートを確認しよう。'],
         score: { response: true, damage: true }, memory: 'アップデートを怠ってスマホを乗っ取られ、家族と初期化して立て直した。' },
     ],
   }),
@@ -808,8 +808,16 @@ const retiredBicycleChoices: StoryChoiceDef[] = [
     score: { judgment: 'risky', damage: true, response: true },
     memory: '高評価の多い通販で商品が届かず、母に相談した。口コミの内容や低評価も調べる大切さを知った。' },
 ];
-export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event =>
-  event.id === STORY_BIKE.eventId ? { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] } : event);
+export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event => {
+  if (event.id === STORY_BIKE.eventId) return { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] };
+  if (event.id !== 'story.jh.os-update') return event;
+  return { ...event, choices: [...(event.choices ?? []),
+    { id: 'settings-updated', label: '設定で更新する', result: ['アップデートが完了した。'],
+      score: { judgment: 'safe' }, memory: '端末の設定で更新内容を確認し、アップデートを済ませた。' },
+    { id: 'settings-deferred', label: '設定で更新を延期する', result: ['更新を延期した。'],
+      score: { judgment: 'normal' }, memory: '端末の設定で更新を確認し、その日は延期した。' },
+  ] };
+});
 
 export const STORY_EXPERIENCE_EVALUATION = juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
   experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS);

@@ -38,6 +38,7 @@ import type { ExperienceSignal } from './experience/scene';
 import { finishWorkUsbHandoff, workUsbHeld, WORK_USB_ID } from './experience/work-followups';
 import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-partner';
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
+import { SOFTWARE_UPDATE_EVENT_ID, type SoftwareUpdateSave } from '../phone/software-update';
 
 /** ストーリーが操作するゲーム側の窓口。 */
 export type StoryPresentation = { kind: 'guide' | 'phone' | 'bike' | 'ic' } | { kind: 'time'; title: string; detail?: string };
@@ -52,6 +53,7 @@ export interface StoryHost {
   /** Current player feet, for arrival-based objectives (never changes the position). */
   playerPosition?(): { areaId: string; x: number; y: number };
   setPhoneOwned(owned: boolean): void;
+  softwareUpdate?(): SoftwareUpdateSave | undefined;
   /** True only on a new, successful in-person exchange. */
   exchangeFriendContact?(id: 'haru' | 'aoi'): boolean;
   changeMoney(deltaYen: number): boolean;
@@ -222,6 +224,11 @@ export class StoryDirector implements MapEventSink {
   }
 
   private applies(step: StoryStep): boolean {
+    if (step.eventId === 'story.hs.phone-hijack') {
+      const status = this.host?.softwareUpdate?.()?.status;
+      if (status === 'installed') return false;
+      if (status && this.state.choices['story.jh.app-permission'] === 'allow') return true;
+    }
     return (!step.when || meetsCondition(step.when, this.state.choices)) && (!this.experiences ||
       experienceStepApplies(step.eventId, this.state, this.lifeEvents.state, id => this.lifeEvents.meetsConditions(id)));
   }
@@ -506,7 +513,13 @@ export class StoryDirector implements MapEventSink {
 
   /** 人生の評価（Issue #62）。保存せず、選択の履歴と所持金から都度計算する。 */
   evaluate(): LifeEvaluation {
-    return evaluateLife(this.state.choices, this.host?.money() ?? 0,
+    const choices = { ...this.state.choices };
+    const status = this.host?.softwareUpdate?.()?.status;
+    if (!choices[SOFTWARE_UPDATE_EVENT_ID]) {
+      if (status === 'installed') choices[SOFTWARE_UPDATE_EVENT_ID] = 'settings-updated';
+      if (status === 'deferred') choices[SOFTWARE_UPDATE_EVENT_ID] = 'settings-deferred';
+    }
+    return evaluateLife(choices, this.host?.money() ?? 0,
       this.experiences ? STORY_EXPERIENCE_EVALUATION : STORY_EVALUATION_EVENTS);
   }
 
@@ -712,10 +725,12 @@ export class StoryDirector implements MapEventSink {
     if (this.needsClassCheck) return;
     // The first school day ends only when the player returns home and rests.
     if (s.schoolOnboarding && step.eventId === 'story.jh.club') return;
+    if (step.noticeOnly) this.finishStep(step.eventId);
     if (step.notice && !this.delivered.has(step.eventId)) {
       this.delivered.add(step.eventId);
       host.deliverMail(`story.${step.eventId}`, step.notice);
     }
+    if (step.noticeOnly) return;
     if (step.trigger.kind === 'place') {
       if (step.trigger.place.areaIds.includes(host.areaId())) this.beginStep(step);
       return;

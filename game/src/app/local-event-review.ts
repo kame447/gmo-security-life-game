@@ -17,7 +17,7 @@ export function beginLocalEventReview(game: Game, story: StoryDirector, scene: L
   }
   if (story.currentStep?.eventId !== scene.eventId) return false;
   story.tick(0, true);
-  return !!game.dialog;
+  return !!game.dialog || story.stepsDone.includes(scene.eventId);
 }
 
 /** The bar lives outside #stage so normal choice input does not intercept its navigation. */
@@ -55,7 +55,9 @@ export function installLocalEventReview(game: Game, story: StoryDirector | undef
   next.addEventListener('click', event => { event.preventDefault(); startOver(nextScene.id, next.href); });
   bar.append(heading, actions, status);
   document.body.append(bar); document.body.classList.add('review-event-mode');
-  if (Object.hasOwn(story.choices, scene.eventId)) {
+  if (scene.noticeOnly && story.stepsDone.includes(scene.eventId)) {
+    status.textContent = '受信トレイのお知らせと、スマホの設定を確認できます。'; status.hidden = false;
+  } else if (Object.hasOwn(story.choices, scene.eventId)) {
     status.textContent = 'この場面は選択済みです。「この場面をやり直す」で、別の選び方も確認できます。'; status.hidden = false;
   } else if (!beginLocalEventReview(game, story, scene)) {
     status.textContent = 'この場面の導入を開けませんでした。「この場面をやり直す」を押してください。'; status.hidden = false;

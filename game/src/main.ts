@@ -53,6 +53,7 @@ import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlac
 import { deliverHighSchoolChat, highSchoolChatScene, renderHighSchoolChoice } from './story/experience/hs-registration';
 import { HS_REFERENCE_OFFER } from './story/experience/hs-career-scenes';
 import { deliverHighSchoolTripReply } from './story/experience/hs-photo';
+import { SOFTWARE_UPDATE_EVENT_ID } from './phone/software-update';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
 import { renderParkChoiceContent } from './story/experience/jh-park-controls';
 import { renderAccountChoiceContent } from './story/experience/jh-account-controls';
@@ -105,6 +106,7 @@ const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? und
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
 giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
+game.phone.restoreLegacySoftwareUpdate(story?.choices[SOFTWARE_UPDATE_EVENT_ID]);
 if (character) game.setAppearance(character.appearance);
 if (review.temporary && !schoolReview) applyBagReviewFixture(game.assets);
 const shopReview = review.temporary && !schoolReview && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
@@ -253,6 +255,7 @@ story?.attach({
   areaId: () => game.player.areaId,
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
+  softwareUpdate: () => game.phone.softwareUpdate,
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   changeMoney: delta => game.assets.changeMoney(delta).ok,
   addItem: id => game.assets.addItem(id, 1).ok,

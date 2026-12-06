@@ -4,6 +4,7 @@ import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
 import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
+import { legacySoftwareUpdate, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN, type SoftwareUpdateSave } from './software-update';
 import { CHAT_LIFE_CONTENT, migrateLifeChat } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
 import { CHAT_LIMITS } from './chat/limits';
@@ -29,6 +30,7 @@ export class PhoneModel {
   private justInstalled?: StoreAppId;
   private readonly signedInApps = new Set<StoreAppId>();
   private screenPin?: ScreenPinSave;
+  private updateState?: SoftwareUpdateSave;
   private locked = false;
   private closedAt?: number;
   private app: PhoneApp | null = null;
@@ -60,6 +62,7 @@ export class PhoneModel {
     this.owned = saved.owned;
     this.downloaded = new InstalledApps(saved.installedApps);
     this.screenPin = saved.screenPin;
+    this.updateState = saved.softwareUpdate;
     this.locked = isScreenPinId(saved.screenPin);
     this.environment = opts.environment ?? { areaId: '', areaKind: 'outdoor', paused: false, visible: true };
     this.clock = opts.clock ?? (() => performance.now());
@@ -145,6 +148,21 @@ export class PhoneModel {
   }
   get isOwned(): boolean { return this.owned; }
   get isOpen(): boolean { return this.opened; }
+  get softwareUpdate(): SoftwareUpdateSave | undefined { return this.updateState && { ...this.updateState }; }
+  restoreLegacySoftwareUpdate(choice: string | undefined): void {
+    if (this.owned && !this.updateState) this.updateState = legacySoftwareUpdate(choice);
+  }
+  deferSoftwareUpdate(): boolean { return this.changeSoftwareUpdate('deferred'); }
+  installSoftwareUpdate(): boolean { return this.changeSoftwareUpdate('installed'); }
+  private changeSoftwareUpdate(status: 'deferred' | 'installed'): boolean {
+    this.syncUsage();
+    if (!this.opened || this.locked || this.app?.id !== 'settings' || this.history.at(-1) !== SOFTWARE_UPDATE_SCREEN ||
+        !this.updateState || this.updateState.status === 'installed' || this.updateState.status === status ||
+        (status === 'installed' && !this.networkAllowed)) return false;
+    this.updateState = { status, checked: true };
+    this.changed();
+    return true;
+  }
   get screenPinStatus(): 'unavailable' | 'setup' | 'deferred' | 'configured' | 'locked' {
     if (!this.screenPin) return 'unavailable';
     if (this.screenPin === 'setup' || this.screenPin === 'deferred') return this.screenPin;
@@ -200,6 +218,7 @@ export class PhoneModel {
     const epoch = this.usage.config.offlineUsage === 'consume-if-active' ? this.epochClock() : undefined;
     const installedApps = this.downloaded.save();
     return { v: 1, owned: this.owned, ...(this.screenPin ? { screenPin: this.screenPin } : {}), ...(installedApps ? { installedApps } : {}), dataBudget: this.usage.save(epoch),
+      ...(this.updateState ? { softwareUpdate: { ...this.updateState } } : {}),
       ...(this.includeChatInSave ? { chat: this.chatModel.save() } : {}),
       ...(this.includeMailInSave ? { mail: this.mailModel.save() } : {}) };
   }
@@ -325,6 +344,7 @@ export class PhoneModel {
         !current?.links.some(link => link.screenId === screenId) ||
         !this.app.screens.some(screen => screen.id === screenId)) return false;
     this.history.push(screenId);
+    if (this.app.id === 'settings' && screenId === SOFTWARE_UPDATE_SCREEN && this.updateState) this.updateState.checked = true;
     this.changed();
     return true;
   }
@@ -463,7 +483,14 @@ export class PhoneModel {
 
   /** Future in-game events can deliver mail; it arrives even while the phone is closed. */
   deliverMail(mail: IncomingMail): MailResult {
-    return this.mailModel.deliver(mail);
+    const isNewOffer = this.owned && mail.id === SOFTWARE_UPDATE_MAIL_ID && !this.updateState;
+    if (isNewOffer) this.updateState = { status: 'available', checked: false };
+    const result = this.mailModel.deliver(mail);
+    if (isNewOffer && !result.ok) {
+      if (result.reason === 'duplicate-id') this.changed();
+      else this.updateState = undefined;
+    }
+    return result;
   }
 
   /** Future in-game events can deliver local data without exposing mutable state. */

@@ -13,7 +13,8 @@ import './phone-chat.css';
 import './phone-mail.css';
 import './phone-web.css';
 import { renderAppStore, renderPicDays, ClassPuzzleView } from './phone-social-apps';
-import { renderPhoneSettings, renderAppPassword, renderAppSettings } from './phone-settings';
+import { renderPhoneSettings, renderAppPassword, renderAppSettings, renderSoftwareUpdate } from './phone-settings';
+import { SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
 import { isStoreApp } from '../phone/installed-apps';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] => {
@@ -135,6 +136,14 @@ export class Smartphone {
     if (input && send) send.disabled = !this.model.networkAllowed || !input.value.trim();
     const offline = this.chatSceneView?.offline;
     if (offline) offline.hidden = !offline.textContent || this.model.networkAllowed;
+    const updateButton = this.body.querySelector<HTMLButtonElement>('[data-software-update-install]');
+    const availability = this.body.querySelector<HTMLElement>('[data-software-update-availability]');
+    if (updateButton && availability) {
+      updateButton.disabled = !this.model.networkAllowed;
+      const status = updateButton.disabled ? '通信残量がないため、今は更新できません。'
+        : this.model.softwareUpdate?.status === 'deferred' ? '延期中。準備ができたら更新できます。' : '更新できます。';
+      if (availability.textContent !== status) availability.textContent = status;
+    }
   }
 
   handleKey(event: KeyboardEvent): void {
@@ -212,7 +221,8 @@ export class Smartphone {
     if (current !== 'settings') this.pinSetupExpanded = false;
     const preferences = this.model.currentScreen?.id === 'preferences';
     const loggedOut = isStoreApp(current) && this.model.appNeedsLogin(current);
-    if ((current === 'settings' && !this.pinSetupExpanded && this.body.querySelector('[data-phone-settings]')) ||
+    if ((current === 'settings' && this.model.currentScreen?.id !== SOFTWARE_UPDATE_SCREEN &&
+        !this.pinSetupExpanded && this.body.querySelector('[data-phone-settings]')) ||
         (!loggedOut && preferences && this.body.querySelector('[data-app-settings="'+current+'"]')) ||
         (!loggedOut && !preferences && current === 'picdays' && this.body.querySelector('[data-social-app]')) ||
         (!loggedOut && !preferences && current === 'class-puzzle' && this.body.querySelector('[data-puzzle-app]'))) { this.update(); return; }
@@ -244,7 +254,8 @@ export class Smartphone {
     if (app.id === 'mail') { this.renderMail(); return; }
     if (app.id === 'web') { this.renderWeb(); return; }
     if (app.id === 'settings') {
-      if (this.pinSetupExpanded) this.body.append(renderPhoneScreenPin(this.model,'setup',()=>{this.pinSetupExpanded=false;this.render();}));
+      if (screen.id === SOFTWARE_UPDATE_SCREEN) this.body.append(renderSoftwareUpdate(this.model));
+      else if (this.pinSetupExpanded) this.body.append(renderPhoneScreenPin(this.model,'setup',()=>{this.pinSetupExpanded=false;this.render();}));
       else this.body.append(renderPhoneSettings(this.model,()=>{this.pinSetupExpanded=true;this.render();}));
       return;
     }
