@@ -36,6 +36,7 @@ export interface RenderView {
   readonly walkTime: number;
   readonly running?: boolean;
   readonly riding?: boolean;
+  readonly seated?: boolean;
   readonly ambientLife?: AmbientLife;
   /** While a dialog is open, interaction markers are hidden. */
   readonly dialog: object | null;
@@ -187,7 +188,8 @@ export class Renderer {
         list.push(item);
       }
     };
-    for (const o of area.objects) insert(objectSprite(o, facadeDoor(area, o)), o.x * TILE, o.y * TILE, (o.y + o.h) * TILE, o.layer === 'decal');
+    for (const o of area.objects) insert(objectSprite(o, facadeDoor(area, o)), o.x * TILE, o.y * TILE,
+      o.style === 'school-seat' ? o.y * TILE + 8 : (o.y + o.h) * TILE, o.layer === 'decal' && o.style !== 'school-seat');
     for (const npc of area.interactions) {
       if (npc.kind !== 'npc') continue;
       const feet = feetAtTile(npc.x, npc.y);
@@ -375,7 +377,7 @@ export class Renderer {
     const running = !actor && !game.riding && !!game.running;
     const frame = !moving ? 0 : running ? RUN_CYCLE[Math.floor(game.walkTime / 0.09) % RUN_CYCLE.length]
       : (Math.floor((actor ? timeSec : game.walkTime) / 0.15) % 2 + 1) as 1 | 2;
-    const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding, this.lifeStage);
+    const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding, this.lifeStage, !actor && game.seated);
     const hidden = actor ? !actor.visible : false;
     let playerDrawn = false;
     const drawPlayer = () => {

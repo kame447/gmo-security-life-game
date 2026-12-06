@@ -65,8 +65,11 @@ describe('goal locations from the active world', () => {
     const world = buildWorld(), goals = goal('school', 'school.teacher');
     const room = world.areas.get('school-classroom-interior')!;
     const teacher = room.interactions.find(item => item.eventKey === 'school.teacher')!;
-    expect(locations(world, 'town-main', goals)).toEqual([{ id: 'school', x: 104, y: 19.5 }]);
-    expect(locations(world, 'school-corridor-1f', goals)).toEqual([{ id: 'school', x: 6, y: 1.5 }]);
+    const entrance = world.areas.get('town-main')!.def.portals.find(item => item.id === 'school-enter')!;
+    const classroomDoor = world.areas.get('school-corridor-1f')!.def.portals.find(item => item.to.areaId === room.def.id)!;
+    const center = (door: PortalDef) => ({ id: 'school', x: door.from.x + (door.from.w ?? 1) / 2, y: door.from.y + .5 });
+    expect(locations(world, 'town-main', goals)).toEqual([center(entrance)]);
+    expect(locations(world, 'school-corridor-1f', goals)).toEqual([center(classroomDoor)]);
     expect(locations(world, room.def.id, goals)).toEqual([{ id: 'school', x: teacher.x + .5, y: teacher.y + .5 }]);
   });
 
@@ -82,8 +85,9 @@ describe('goal locations from the active world', () => {
   it('preserves completed status at the actual person and does not direct back to completed errands', () => {
     const world = buildWorld(), goals = goal('school', 'school.teacher', true);
     const points = locations(world, 'school-classroom-interior', goals);
+    const teacher = world.areas.get('school-classroom-interior')!.interactions.find(item => item.eventKey === 'school.teacher')!;
     expect(layoutGoalMarks(points, goals, { scale: 2, left: 0, top: 0 }, 100, 100, 3))
-      .toEqual([{ id: 'school', state: 'done', x: 21, y: 5, clamped: false }]);
+      .toEqual([{ id: 'school', state: 'done', x: (teacher.x + .5) * 2, y: (teacher.y + .5) * 2, clamped: false }]);
     expect(locations(world, 'home-family-interior', goals)).toEqual([]);
   });
 

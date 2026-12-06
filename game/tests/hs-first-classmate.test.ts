@@ -2,6 +2,8 @@ import { expect, it } from 'vitest';
 import { JH_COURSES } from '../src/story/experience/jh-admissions';
 import { jhAdmissionsRegistration } from '../src/story/experience/jh-registration';
 import { STORY_PLACES } from '../src/story/config';
+import { buildWorld } from '../src/world';
+import { isSolidTile } from '../src/world/runtime';
 
 const registration = jhAdmissionsRegistration(STORY_PLACES);
 
@@ -28,5 +30,20 @@ it('keeps the classmate in view after the greeting until the classroom', () => {
     expect(plaza.interaction).toMatchObject({ x: course.firstDay.meeting.x, y: course.firstDay.meeting.y, sprite: course.firstDay.classmateSprite });
     expect(plaza.interaction.eventKey).not.toBe(meetId);
     expect(after.find(p => p.areaId === STORY_PLACES.highSchool.areaIds[0])?.interaction.sprite).toBe(course.firstDay.classmateSprite);
+  }
+});
+
+it('places the first-day classmate on a free classroom tile after the school layout redesign', () => {
+  const world = buildWorld();
+  const area = world.areas.get(STORY_PLACES.highSchool.areaIds[0])!;
+  for (const course of JH_COURSES) {
+    const id = `story.hs.arrival.${course.id}.classroom.classmate`;
+    const placement = registration.placements.find(p => p.interaction.id === id)!;
+    expect(placement.areaId).toBe(area.def.id);
+    const { x, y } = placement.interaction;
+    expect(isSolidTile(area, x, y)).toBe(false);
+    expect(area.portalAt.has(y * area.width + x)).toBe(false);
+    expect(area.interactionAt.has(y * area.width + x)).toBe(false);
+    expect(isSolidTile(area, x - 1, y)).toBe(false);
   }
 });

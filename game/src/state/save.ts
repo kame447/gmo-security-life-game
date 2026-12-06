@@ -3,12 +3,12 @@
  * v1 の位置・外見・資産・スマホを欄ごとに復旧する。
  */
 import { normalizeAppearance, type PlayerAppearance } from '../core/appearance';
-import type { Facing } from '../core/coords';
+import { feetAtTile, TILE, type Facing } from '../core/coords';
 import { canStand, positionAt, type PlayerPosition } from '../map/explorer';
 import { PHONE_INITIAL_OWNED } from '../phone/config';
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from '../phone/budget-config';
 import { parsePhoneSave, type PhoneSave } from '../phone/save';
-import type { World } from '../world';
+import type { AreaRuntime, World } from '../world';
 import { normalizeAssets, type AssetSnapshot } from './assets';
 
 export interface SaveData {
@@ -38,6 +38,22 @@ export function createSave(world: World, player: PlayerPosition, appearance: Pla
     assets: normalizeAssets(assets), phone: parsePhoneSave(phone, PHONE_INITIAL_OWNED, config) };
 }
 
+/** Keep old school saves in the same room when the rebuilt furniture covers their feet. */
+function recoverSchoolPosition(area: AreaRuntime, player: PlayerPosition): PlayerPosition | undefined {
+  if (area.def.kind !== 'indoor' || !/^(school-|high-school-)/.test(area.def.id)
+    || player.x < 0 || player.y < 0 || player.x >= area.width * TILE || player.y >= area.height * TILE) return;
+  let nearest: PlayerPosition | undefined, distance = Infinity;
+  for (let y = 1; y < area.height - 1; y++) for (let x = 1; x < area.width - 1; x++) {
+    if (area.portalAt.has(y * area.width + x)) continue;
+    const feet = feetAtTile(x, y);
+    const candidateDistance = (feet.x - player.x) ** 2 + (feet.y - player.y) ** 2;
+    if (candidateDistance >= distance || !canStand(area, feet.x, feet.y)) continue;
+    nearest = { ...player, ...feet };
+    distance = candidateDistance;
+  }
+  return nearest;
+}
+
 /** Unsupported envelopes are rejected; damaged position fields reset only the position. */
 export function parseSave(raw: unknown, world: World, initialPhoneOwned = PHONE_INITIAL_OWNED,
   config: Readonly<PhoneBudgetConfig> = PHONE_BUDGET_PROTOTYPE): SaveData | null {
@@ -45,9 +61,12 @@ export function parseSave(raw: unknown, world: World, initialPhoneOwned = PHONE_
   const s = raw as Partial<SaveData>;
   if (s.v !== 1 || s.variantId !== world.variant.id) return null;
   const area = typeof s.areaId === 'string' ? world.areas.get(s.areaId) : undefined;
-  const player: PlayerPosition = area && typeof s.x === 'number' && typeof s.y === 'number' &&
-    Number.isFinite(s.x) && Number.isFinite(s.y) && FACINGS.includes(s.facing) && canStand(area, s.x, s.y)
+  const candidate: PlayerPosition | undefined = area && typeof s.x === 'number' && typeof s.y === 'number' &&
+    Number.isFinite(s.x) && Number.isFinite(s.y) && FACINGS.includes(s.facing)
     ? { areaId: area.def.id, x: s.x, y: s.y, facing: s.facing as Facing }
+    : undefined;
+  const player = area && candidate
+    ? (canStand(area, candidate.x, candidate.y) ? candidate : recoverSchoolPosition(area, candidate)) ?? positionAt(world.start)
     : positionAt(world.start);
   return { v: 1, variantId: world.variant.id, ...player,
     appearance: normalizeAppearance(s.appearance), assets: normalizeAssets(s.assets),

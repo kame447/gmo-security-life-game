@@ -221,7 +221,8 @@ try {
         await goalAt(page, 'station', { areaId: 'station-main-interior' });
         await goalAt(page, 'park', { eventKey: 'park.friend' });
         await goalAt(page, 'school', { eventKey: 'school.route' });
-        await position(page, 'school-corridor-1f', 12, 6, 'up');
+        const entrance = await page.evaluate(async () => (await import('/src/world/school-campus.ts')).JUNIOR_HIGH_ENTRY);
+        await position(page, entrance.areaId, entrance.x, entrance.y, 'up');
         await goalAt(page, 'school', { areaId: 'town-main' });
         await position(page, 'town-main', 30, 30);
         await goalAt(page, 'shop-konbini', { areaId: 'shop-konbini-interior' });
@@ -250,7 +251,8 @@ try {
         assert.ok((await page.locator('#minimap-button canvas').getAttribute('data-goal-done')).includes('school'));
       });
       await check(label + ' indoor exit and player stay above the hotbar at the outdoor scale', async () => {
-        await position(page, 'school-corridor-1f', 12, 6, 'down');
+        const entrance = await page.evaluate(async () => (await import('/src/world/school-campus.ts')).JUNIOR_HIGH_ENTRY);
+        await position(page, entrance.areaId, entrance.x, entrance.y, 'down');
         await checklistLayout(page, width, height);
         await indoorClearance(page);
         const indoor = await camera(page);

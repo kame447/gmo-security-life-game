@@ -232,10 +232,11 @@ describe('Phase 4-D2 indoor rendering', () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
-  it('uses the live school blackboard on the north wall and when mounted on a partition', async () => {
+  it('uses loaded school blackboard artwork on the north wall and when mounted on a partition', async () => {
     try {
       const f = await fixture(), def = createClassroom();
-      const board = def.objects.find(o => o.kind === 'blackboard')!;
+      const board = { ...def.objects.find(o => o.kind === 'blackboard')!, x: 5, y: 0, w: 8, h: 1, facing: 'down' as const };
+      def.objects = [board];
       const live = f.objectSprite(board).canvas as unknown as Canvas;
       const area = toRuntime(def);
       f.renderer.draw({ ...f.view, area }, 1);

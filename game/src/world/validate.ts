@@ -1,4 +1,4 @@
-import { inside, isAccessible, isSolidTile, neighbors, type AreaRuntime, type World } from './runtime';
+import { inside, isAccessible, isSolidTile, neighbors, trappedIndoorArrivals, type AreaRuntime, type World } from './runtime';
 
 type TileRect = { x: number; y: number; w?: number; h?: number };
 
@@ -69,7 +69,9 @@ export function validateWorld(world: World, options: WorldValidationOptions = {}
     }
     if (valid) validLinks.push(link);
   }
-  const reached = reachableTiles(world, [...validLinks, ...stationGateLinks(world)]);
+  const travelLinks = [...validLinks, ...stationGateLinks(world)];
+  const reached = reachableTiles(world, travelLinks);
+  for (const portal of trappedIndoorArrivals(world, travelLinks)) errors.push(`Unreachable exit from arrival: ${portal.id}`);
   for (const [areaId, a] of world.areas) {
     const seen = reached.get(areaId)!;
     for (const p of a.def.portals) {

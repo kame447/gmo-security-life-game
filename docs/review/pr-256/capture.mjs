@@ -12,7 +12,7 @@ const browser = await chromium.launch();
 const shots = [
   ['plaza-meet', 'meet', null],
   ['plaza-after', 'classroom', null],
-  ['classroom', 'classroom', { areaId: 'high-school-interior', x: 9, y: 12, facing: 'up' }],
+  ['classroom', 'classroom', { areaId: 'high-school-interior', x: 4, y: 15, facing: 'up' }],
 ];
 for (const [name, step, warp] of shots) {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });

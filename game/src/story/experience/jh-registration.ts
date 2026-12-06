@@ -2,6 +2,7 @@ import type { InteractionDef } from '../../core/types';
 import { JH_ADMISSIONS_WEB_PAGES } from '../../data/jh-admissions-web';
 import type { LifeCondition } from '../../events/life-events';
 import type { MailTextInput } from '../../phone/mail/types';
+import { SCHOOL_CLASSROOM, SCHOOL_HALL } from '../../world/school-layout';
 import { NEIGHBOR_STATION_ACCESS } from '../../world/towns/neighbor';
 import type { StoryPlace, StoryStep } from '../config';
 import type { StoryEventDef } from '../score';
@@ -68,11 +69,11 @@ function firstCommute(highSchool: StoryPlace) {
       x: meeting.x, y: meeting.y, solid: false, lines: [classmateLine],
     };
     // 話しかけたあとも、教室に着くまで同級生は待ち合わせの場所に残る（その場で消えない）。
-    // 教室では入口を入ってすぐ右で待っている。
+    // 新しい校舎の南側通路で待つ。机・椅子・出入口に重ねない。
     const waiting: InteractionDef = { ...interaction, id: `${meetId}.waiting`, eventKey: `${meetId}.waiting`,
       lines: ['うん、学校まで一緒に行こう。'] };
     const inClassroom: InteractionDef = { ...interaction, id: `${arriveId}.classmate`, eventKey: `${arriveId}.classmate`,
-      x: 11, y: 12, facing: 'left', solid: true, lines: [`同じクラスだね。改めてよろしく、${classmate}だよ。`] };
+      x: 7, y: 14, facing: 'left', solid: true, lines: ['同じクラスだね。これからもよろしくね。'] };
     return {
       introductions, arrivals: [step(meetId, approach), step(arriveId, highSchool)], arriveId,
       scenes: [
@@ -138,17 +139,17 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
     ...[JH_COURSE_GUIDE_ADDRESS, ...JH_COURSES.map(course => jhCourseAddress(course.id))].map(target =>
       ({ event: reviewGuide, trigger: { type: 'web' as const, target } })),
   ];
-  // 席 (6, 9) と、その前の机 (6, 8) の両方を調べる場所にする。席に立って机の方を向いても、通路から席を向いても座れる。
+  // 横向きの机と椅子を一つの調べる範囲にし、席と通路のどちらからも受験を始められるようにする。
   const examSeat: InteractionDef = {
-    id: 'jh-admissions-seat', eventKey: EXAM_SEAT_KEY, kind: 'object', solid: false, x: 6, y: 8, h: 2,
+    id: 'jh-admissions-seat', eventKey: EXAM_SEAT_KEY, kind: 'object', solid: false,
+    ...SCHOOL_CLASSROOM.examDesk, w: SCHOOL_CLASSROOM.examSeat.x - SCHOOL_CLASSROOM.examDesk.x + 1,
     name: '受験番号の席', lines: ['受験番号の席だ。ここに座ると試験が始まる。'],
   };
 
-  // 教卓（教室の (8, 2) から 2 マス）の上に置く。教卓の前に立って上を向くと調べられる。
-  // 受験の間は、高校の建物の入口（1 階の廊下。外から入ると (12, 6) に立つ）のすぐ右に受付係が立つ。
+  // 受験の間は昇降口のすぐ右に受付係が立つ。マップと共通の位置を使う。
   const receptionist: InteractionDef = {
-    id: 'jh-admissions-receptionist', eventKey: JH_RECEPTION_ACTOR, kind: 'npc', name: '受付係', x: 15, y: 6,
-    sprite: 'hs-teacher', facing: 'left', solid: true, lines: ['受験の方は、こちらで受験票を見せてください。'],
+    id: 'jh-admissions-receptionist', eventKey: JH_RECEPTION_ACTOR, kind: 'npc', name: '受付係',
+    ...SCHOOL_HALL.reception, sprite: 'hs-teacher', solid: true, lines: ['受験の方は、こちらで受験票を見せてください。'],
   };
   const receptionWindow = [JH_ADMISSIONS.reception, JH_ADMISSIONS.exam, JH_ADMISSIONS.nextOpportunity, JH_ADMISSIONS.retryPractice,
     JH_ADMISSIONS.retryApplication, JH_ADMISSIONS.retryExam, ...firstRoundEnrollments.map(({ event }) => event.id),
@@ -156,7 +157,7 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
 
   const practice: InteractionDef = {
     id: 'jh-admissions-practice', eventKey: JH_TEACHER_PRACTICE_ACTOR, kind: 'object', solid: false,
-    x: 8, y: 2, w: 2, name: '担任の対策プリント', lines: ['入試の対策プリントだ。先生に練習をお願いできる。'],
+    ...SCHOOL_CLASSROOM.teacherDesk, name: '担任の対策プリント', lines: ['入試の対策プリントだ。先生に練習をお願いできる。'],
   };
 
   return {
