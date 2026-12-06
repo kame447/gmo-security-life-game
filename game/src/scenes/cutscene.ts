@@ -3,6 +3,7 @@ import './cutscene.css';
 
 export interface CutsceneShot {
   caption: string;
+  durationMs?: number;
   draw(context: C2D, progress: number): void;
 }
 
@@ -13,7 +14,7 @@ export interface Cutscene {
   size?: { width: number; height: number };
 }
 
-export const STORY_SHOT_MS = 3000;
+export const STORY_SHOT_MS = 2000;
 export const CUTSCENE_WIDTH = 192;
 export const CUTSCENE_HEIGHT = 112;
 const FRAME_MS = 1000 / 24;
@@ -22,6 +23,19 @@ const SKIP_KEYS = new Set(['Escape', 'Enter', 'NumpadEnter', 'Space', 'KeyZ']);
 /** The picture is a function of elapsed time. The caller owns the story or choice state. */
 export function cutsceneFrame(elapsed: number, shotMs: number) {
   return { shot: Math.floor(elapsed / shotMs), progress: (elapsed % shotMs) / shotMs };
+}
+
+export function cutsceneDurations(scene: Cutscene): number[] {
+  return scene.shots.map(shot => shot.durationMs ?? scene.shotMs);
+}
+
+export function timedCutsceneFrame(elapsed: number, durations: readonly number[]) {
+  let remaining = Math.max(0, elapsed);
+  for (let shot = 0; shot < durations.length; shot++) {
+    if (remaining < durations[shot]) return { shot, progress: remaining / durations[shot] };
+    remaining -= durations[shot];
+  }
+  return { shot: durations.length, progress: 0 };
 }
 
 /** Works inside a choice panel as well as a standalone story presentation. */
@@ -63,6 +77,7 @@ export function playCutscene(container: HTMLElement, scene: Cutscene, onEnd: () 
   container.replaceChildren(view);
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const durations = cutsceneDurations(scene);
   const started = performance.now();
   let frame = 0;
   let previousShot = -1;
@@ -75,7 +90,7 @@ export function playCutscene(container: HTMLElement, scene: Cutscene, onEnd: () 
     if (view.isConnected) onEnd();
   }
   function draw(elapsed: number) {
-    const { shot, progress } = cutsceneFrame(elapsed, scene.shotMs);
+    const { shot, progress } = timedCutsceneFrame(elapsed, durations);
     const current = scene.shots[shot];
     if (!current) { finish(); return; }
     const changed = shot !== previousShot;

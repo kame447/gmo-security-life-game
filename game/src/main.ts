@@ -296,7 +296,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState, game.appearance) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   bgm.setEnding(false);
   controls.clear(); ui.update(); ui.focusMap();

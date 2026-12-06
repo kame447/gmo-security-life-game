@@ -40,19 +40,38 @@ function npc(c: C2D, id: string, x: number, y: number, facing: Facing, step: 0 |
   c.drawImage(sprite.canvas, Math.round(x) + sprite.ox, Math.round(y) + sprite.oy);
 }
 
-function player(c: C2D, f: SceneFrame, x: number, y: number, facing: Facing, walking = false): void {
+function academicDress(c: C2D, x: number, y: number, h: number, facing: Facing): void {
+  x = Math.round(x); y = Math.round(y);
+  const top = y - h;
+  R(c, '#252630', x - 8, top - 1, 16, 3);
+  R(c, '#41434d', x - 6, top - 2, 12, 1);
+  R(c, '#252630', x - 5, top + 2, 10, 3);
+  R(c, '#d5ad56', x + 6, top + 1, 1, 6);
+  R(c, '#d5ad56', x + 5, top + 6, 3, 2);
+  // Below the face: gown and a coloured academic hood. Never paint over the face.
+  R(c, '#252630', x - 6, y - 12, 12, 8);
+  R(c, '#363842', x - 5, y - 4, 10, 2);
+  if (facing === 'down') {
+    R(c, '#b79b59', x - 4, y - 12, 2, 3);
+    R(c, '#b79b59', x + 2, y - 12, 2, 3);
+  }
+}
+
+function player(c: C2D, f: SceneFrame, x: number, y: number, facing: Facing, walking = false, academic = false): void {
   const steps = [0, 1, 0, 2] as const;
   const step = walking ? steps[Math.floor(f.progress * 12) % steps.length] : 0;
   const sprite = playerSprite(f.appearance, facing, step, false, f.stage);
   c.drawImage(sprite.canvas, Math.round(x) + sprite.ox, Math.round(y) + sprite.oy);
+  if (academic) academicDress(c, x, y, -sprite.oy, facing);
 }
 
-function student(c: C2D, x: number, y: number, i: number, stage?: string): void {
+function student(c: C2D, x: number, y: number, i: number, stage?: string, academic = false): void {
   const appearance: PlayerAppearance = { ...DEFAULT_APPEARANCE,
     hairStyle: ['short', 'bob', 'tied'][i % 3], hairColor: i % 2 ? 'black' : 'dark-brown',
     outfitColor: ['green', 'blue', 'red'][i % 3] };
   const sprite = playerSprite(appearance, 'up', 0, false, stage);
   c.drawImage(sprite.canvas, x + sprite.ox, y + sprite.oy);
+  if (academic) academicDress(c, x, y, -sprite.oy, 'up');
 }
 
 function wall(c: C2D, color: string): void {
@@ -86,7 +105,7 @@ export function ceremony(c: C2D, f: SceneFrame): void {
   c.textAlign = 'center';
   c.fillText('入学式', 96, 13);
   c.textAlign = 'start';
-  npc(c, 'teacher', 96 + (f.shot === 0 ? Math.round(34 * (1 - f.progress)) : 0), 36, f.shot === 0 ? 'left' : 'down', f.shot === 0 ? 1 : 0);
+  npc(c, high ? 'hs-teacher' : 'teacher', 96 + (f.shot === 0 ? Math.round(34 * (1 - f.progress)) : 0), 36, f.shot === 0 ? 'left' : 'down', f.shot === 0 ? 1 : 0);
   furnishing(c, 'tdesk', 84, 30);
   for (const y of [74, 104]) {
     [40, 64, 127, 151].forEach((x, i) => {
@@ -101,6 +120,7 @@ type GraduationKind = 'junior-high' | 'high-school' | 'university' | 'vocational
 
 export function graduation(c: C2D, f: SceneFrame, kind: GraduationKind): void {
   const higher = kind === 'university' || kind === 'vocational';
+  const academic = kind === 'university';
   const [curtain, flower, accent] = {
     'junior-high': ['#923e56', '#f4c7d0', '#a5b98b'],
     'high-school': ['#4e587f', '#ead3e9', '#8eb1a2'],
@@ -110,7 +130,7 @@ export function graduation(c: C2D, f: SceneFrame, kind: GraduationKind): void {
   const frame = { ...f, stage: higher ? 'university' : kind };
   const teacher = higher ? 'professor' : kind === 'high-school' ? 'hs-teacher' : 'teacher';
   const peers = higher ? ['univ-student-girl', 'univ-student'] : kind === 'high-school'
-    ? ['hs-student-girl', 'hs-student'] : ['classmate', 'friend'];
+    ? ['hs-student-girl', 'hs-student'] : ['school-student-tied', 'friend'];
   if (f.shot < 2) {
     ground(c, T.FLOOR_WOOD);
     R(c, '#e5d8bd', 0, 0, W, 43);
@@ -132,13 +152,13 @@ export function graduation(c: C2D, f: SceneFrame, kind: GraduationKind): void {
         [31, 52, 73, 119, 140, 161].forEach((x, i) => {
           R(c, '#665044', x - 7, y - 5, 14, 8);
           R(c, '#b58e6f', x - 6, y - 5, 12, 5);
-          if (y === 106 && i === 2) player(c, frame, x, y - 3, 'up');
-          else student(c, x, y - 3, i + y, frame.stage);
+          if (y === 106 && i === 2) player(c, frame, x, y - 3, 'up', false, academic);
+          else student(c, x, y - 3, i + y, frame.stage, academic);
         });
       }
     } else {
       npc(c, teacher, 119, 75, 'left');
-      player(c, frame, 48 + 35 * Math.min(1, f.progress * 2), 75, 'right', f.progress < 0.5);
+      player(c, frame, 48 + 35 * Math.min(1, f.progress * 2), 75, 'right', f.progress < 0.5, academic);
       const x = Math.round(107 - 16 * Math.max(0, (f.progress - 0.5) * 2));
       paper(c, x, 61, 3);
       R(c, curtain, x + 10, 68, 3, 3);
@@ -166,9 +186,10 @@ export function graduation(c: C2D, f: SceneFrame, kind: GraduationKind): void {
         39 + (i * 11 + Math.floor(f.progress * 24)) % 42, 2, 2);
     }
   }
-  player(c, frame, 96, 88, 'down');
+  player(c, frame, 96, 88, 'down', false, academic);
   npc(c, peers[0], 72, 88, 'down');
   npc(c, peers[1], 120, 88, 'down');
+  if (academic) for (const [x, id] of [[72, peers[0]], [120, peers[1]]] as const) academicDress(c, x, 88, -characterSprite(id, 'down', 0).oy, 'down');
   paper(c, 90, 84, 2);
   if (kind === 'high-school' && f.progress > 0.8) {
     R(c, 'rgba(255,255,255,0.35)', 0, 0, W, H);
@@ -181,7 +202,7 @@ export function lesson(c: C2D, f: SceneFrame): void {
   wall(c, '#ddd1bc');
   furnishing(c, university ? 'screen' : 'blackboard', 56, 6, 5);
   furnishing(c, 'bookshelf', 10, 34, 2);
-  npc(c, 'teacher', 91 + (f.shot === 0 ? f.progress * 15 : 15), 48, f.shot === 0 ? 'up' : 'down', f.shot === 0 ? 1 : 0);
+  npc(c, university ? 'professor' : f.stage === 'high-school' ? 'hs-teacher' : 'teacher', 91 + (f.shot === 0 ? f.progress * 15 : 15), 48, f.shot === 0 ? 'up' : 'down', f.shot === 0 ? 1 : 0);
   furnishing(c, 'tdesk', 82, 39, 2);
   for (const y of [74, 106]) {
     [36, 75, 116, 155].forEach((x, i) => {
@@ -204,7 +225,7 @@ export function office(c: C2D, f: SceneFrame): void {
   furnishing(c, 'office-desk', 25, 52, 3);
   furnishing(c, 'office-desk', 120, 52, 3);
   furnishing(c, 'office-desk', 25, 90, 3);
-  npc(c, 'teacher', 128, 100, 'left');
+  npc(c, 'office-senior', 128, 100, 'left');
   player(c, { ...f, stage: 'work' }, f.shot === 0 ? 76 + 25 * f.progress : 101, 104, 'right', f.shot === 0);
   furnishing(c, 'desk', 100, 83, 2);
   if (f.shot >= 1) {
@@ -246,11 +267,11 @@ export function soccer(c: C2D, f: SceneFrame): void {
   goal(c);
   const x = 43 + (f.shot === 0 ? 14 * f.progress : 14);
   player(c, { ...f, stage: undefined }, x, 78, 'right', f.shot === 0);
-  const teammateX = 104 + (f.shot === 1 ? 23 * f.progress : f.shot > 1 ? 23 : 0);
-  npc(c, 'friend', teammateX, 62, f.shot === 0 ? 'left' : 'right', f.shot === 1 ? 1 : 0);
+  const teammateX = f.shot === 0 ? 91 + 13 * f.progress : f.shot === 1 ? 104 + 23 * f.progress : 127;
+  npc(c, 'friend', teammateX, 62, f.shot === 0 ? 'right' : 'right', f.shot < 2 ? (Math.floor(f.progress * 8) % 2 ? 1 : 2) : 0);
   if (f.shot === 0) ball(c, x + 9, 78, cream);
   else if (f.shot === 1) ball(c, 66 + 64 * f.progress, 77 - 15 * f.progress, cream);
-  else ball(c, 132 + 43 * Math.min(1, f.progress * 1.8), 62, cream);
+  else ball(c, 130 + 45 * Math.min(1, f.progress * 1.35), 62, cream);
 }
 
 function hoop(c: C2D, made: boolean): void {
@@ -279,8 +300,8 @@ export function basketball(c: C2D, f: SceneFrame): void {
   const x = 76 + (f.shot === 0 ? 22 * f.progress : 22);
   player(c, { ...f, stage: undefined }, x, 81 - (f.shot === 1 ? 5 * Math.sin(Math.PI * f.progress) : 0), 'right', f.shot === 0);
   if (f.shot === 0) ball(c, x + 9, 76 - 9 * Math.abs(Math.sin(4 * Math.PI * f.progress)), '#df8c4d');
-  else if (f.shot === 1) ball(c, 108 + 52 * f.progress, 56 - 22 * f.progress - 19 * Math.sin(Math.PI * f.progress), '#df8c4d');
-  else ball(c, 160 + 12 * f.progress, 34 + 45 * Math.min(1, f.progress * 1.7), '#df8c4d');
+  else if (f.shot === 1) ball(c, 107 + 52 * f.progress, 76 - 42 * f.progress - 28 * Math.sin(Math.PI * f.progress), '#df8c4d');
+  else ball(c, 159 + 8 * f.progress, 34 + 45 * Math.min(1, f.progress * 1.25), '#df8c4d');
 }
 
 // Art supplies are drawn at the same scale as the 16px world tiles.
@@ -328,7 +349,7 @@ export function drawing(c: C2D, f: SceneFrame): void {
     R(c, '#788c91', table + 12, 73, 3, 5);
   }
   player(c, f, 79, 101, f.shot === 2 ? 'right' : 'up');
-  npc(c, 'classmate', 132, 101, f.shot === 2 ? 'left' : 'up');
+  npc(c, 'school-student-tied', 132, 101, f.shot === 2 ? 'left' : 'up');
   if (f.shot < 2) {
     for (const x of [60, 113]) {
       const bx = x + 13 + Math.floor(f.progress * 4);
@@ -382,11 +403,11 @@ export function music(c: C2D, f: SceneFrame): void {
   ground(c, T.FLOOR_WOOD);
   wall(c, '#c7cadc');
   furnishing(c, 'bookshelf', 8, 36, 2);
-  const raised = f.shot >= 1;
+  const raised = f.shot === 1 || (f.shot === 2 && f.progress < 0.35);
   // Both musicians face the conductor and have their own score.
   npc(c, 'teacher', 96, 48, 'down');
   player(c, f, 67, 89, 'right');
-  npc(c, 'classmate', 126, 89, 'left');
+  npc(c, 'school-student-tied', 126, 89, 'left');
   trumpet(c, 69, 74, raised);
   clarinet(c, 119, 75, raised);
   musicStand(c, 81, 84);

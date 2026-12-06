@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_APPEARANCE } from '../src/core/appearance';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
-import { cutsceneFrame } from '../src/scenes/cutscene';
+import { cutsceneDurations, timedCutsceneFrame } from '../src/scenes/cutscene';
 import { STORY_SHOT_MS, storyCutscene, type StoryCutsceneId } from '../src/scenes/library';
 import { STORY_ADVANCE_GO, STORY_BEDROOM, STORY_BED_KEY } from '../src/story/config';
 import { StoryDirector, type StoryPresentation } from '../src/story/director';
@@ -12,19 +12,27 @@ import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../src/story/state';
 
 describe('story cutscenes', () => {
-  it('uses the same deterministic three-shot timeline for story scenes and club trials', () => {
+  it('uses deterministic scene-specific timing with three shots', () => {
     const ids: StoryCutsceneId[] = ['entrance-ceremony', 'class-lesson', 'high-school-lesson', 'university-lecture', 'vocational-lesson',
       'first-workday', 'soccer', 'basketball', 'drawing', 'music', 'junior-high-graduation', 'high-school-graduation', 'university-graduation', 'vocational-graduation'];
     for (const id of ids) {
       const scene = storyCutscene(id, DEFAULT_APPEARANCE);
       expect(scene.shots).toHaveLength(3);
       expect(new Set(scene.shots.map(shot => shot.caption)).size).toBe(3);
-      expect(scene.shotMs).toBe(3000);
       expect(scene.shotMs).toBe(STORY_SHOT_MS);
-      expect(cutsceneFrame(0, scene.shotMs)).toEqual({ shot: 0, progress: 0 });
-      expect(cutsceneFrame(scene.shotMs * 1.5, scene.shotMs)).toEqual({ shot: 1, progress: 0.5 });
-      expect(scene.shots[cutsceneFrame(scene.shotMs * 3, scene.shotMs).shot]).toBeUndefined();
+      const durations = cutsceneDurations(scene);
+      expect(durations.every(ms => ms >= 800 && ms <= 2500)).toBe(true);
+      expect(timedCutsceneFrame(0, durations)).toEqual({ shot: 0, progress: 0 });
+      expect(timedCutsceneFrame(durations[0] + durations[1] / 2, durations)).toEqual({ shot: 1, progress: 0.5 });
+      expect(scene.shots[timedCutsceneFrame(durations.reduce((a,b) => a+b, 0), durations).shot]).toBeUndefined();
     }
+  });
+
+  it('keeps fast sports sequences shorter than formal ceremonies', () => {
+    const total = (id: StoryCutsceneId) => cutsceneDurations(storyCutscene(id, DEFAULT_APPEARANCE)).reduce((a,b) => a+b, 0);
+    expect(total('soccer')).toBeLessThan(4000);
+    expect(total('basketball')).toBeLessThan(4000);
+    expect(total('university-graduation')).toBeGreaterThan(total('soccer'));
   });
 
   it('names Haru in sports scenes and Aoi in cultural scenes', () => {
