@@ -1,4 +1,5 @@
 import { isAccessible } from '../world/runtime.ts';
+import { officeLiftConnections, officeLobbyArrivalIssues } from '../world/office-lift-network.ts';
 import { T, isSolidGround } from '../world/tiles.ts';
 import { furnitureById, furnitureVariant } from '../render/furniture/catalog.ts';
 import type { ObjectDef } from '../core/types.ts';
@@ -80,7 +81,7 @@ const documentCheck = shape({ schemaVersion: literal(1), id: idCheck, tileSize: 
   start: shape({ areaId: idCheck, ...position, facing }),
   variant: optional(variant),
   catalogs: shape({ sprites: array(idCheck), eventKeys: array(eventKey) }),
-  ...Object.fromEntries(EDITOR_TABLES.map(table => [table, array(entityChecks[table], table === 'areas' ? 64 : 10000)])),
+  ...Object.fromEntries(EDITOR_TABLES.map(table => [table, array(entityChecks[table], table === 'areas' ? 128 : 10000)])),
 });
 
 export function checkEntity(table: EditorTable, value: unknown, path: string, issues: ValidationIssue[]): void {
@@ -411,7 +412,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   }
   if (errors.length) return errors;
   const departures = new Map<string, Map<number, { areaId: string; x: number; y: number }[]>>();
-  for (const link of context?.railLinks ?? []) {
+  for (const link of [...(context?.railLinks ?? []), ...officeLiftConnections(world)]) {
     const area = world.areas.get(link.from.areaId)!;
     let byTile = departures.get(link.from.areaId);
     if (!byTile) { byTile = new Map(); departures.set(link.from.areaId, byTile); }
@@ -442,6 +443,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   for (const i of d.interactions) {
     if (!isAccessible(world.areas.get(i.areaId)!, i, reached.get(i.areaId)!)) error(`interactions.${i.id}`, 'unreachable', 'Interaction cannot be approached from start');
   }
+  for (const message of officeLobbyArrivalIssues(world)) error('areas.office-lobby', 'unreachable', message);
   return errors;
 }
 

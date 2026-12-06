@@ -110,6 +110,7 @@ const CUSTOMER_LINES: Readonly<Record<string, readonly string[]>> = {
 };
 
 const CLERK_LINES: Readonly<Record<string, readonly string[]>> = {
+  'office-cafeteria': ['いらっしゃいませ。お好きな料理をどうぞ。', '今日の日替わり定食もおすすめです。', 'ご注文の料理は空いている食卓でお召し上がりください。'],
   konbini: ['いらっしゃいませ。お探しの商品はございますか？', 'お飲み物やお菓子、文房具もございます。', 'ご購入の商品が決まりましたらレジへどうぞ。'],
   greengrocer: ['いらっしゃい。野菜や果物を見ていってね。', '料理に合う野菜を探しているなら相談に乗るよ。', '持ち帰りやすいように袋に入れるね。'],
   bookstore: ['いらっしゃいませ。お探しの本があればお声がけください。', '読みたいジャンルが決まっていなければ、棚をご覧ください。', '本が決まりましたらレジまでお持ちください。'],
@@ -128,7 +129,7 @@ export function backgroundDialogue(actor: InteractionDef, areaId: string, contex
   if (actor.eventKey === 'station.staff' || actor.eventKey === 'neighbor.station.staff') {
     return [...actor.lines, '行き先や乗り場が分からないときは、案内表示をご確認ください。', '改札を通る前に、切符やICカードのご準備をお願いします。'];
   }
-  const shop = actor.eventKey.match(/^shopping\.(\w+)(?:\.clerk)?$/)?.[1];
+  const shop = actor.eventKey.match(/^shopping\.([\w-]+)(?:\.clerk)?$/)?.[1];
   if (shop && CLERK_LINES[shop]) return CLERK_LINES[shop];
   switch (actor.eventKey) {
     case 'neighborhood.cat': return ['にゃあ。', '前足で顔を洗っている。', '耳をぴくりと動かした。', 'ゆっくりまばたきをした。', 'しっぽを丸めて座っている。'];

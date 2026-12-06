@@ -5,6 +5,7 @@ import { AreaMapCache, fitProjection, localProjection, playerMapPoint, projectPo
 import { drawGoalMark, layoutGoalMarks, type GoalLocation, type MinimapGoals } from './goals';
 import { resolveGoalLocations } from './targets';
 import { namedFriendName } from '../world/named-friends';
+import { officeCurrentFloor } from '../world/office-tower';
 import { drawFacilityIcon, layoutFacilityIcons, layoutFacilityLabels } from './markers';
 import './minimap.css';
 
@@ -36,6 +37,7 @@ export class Minimap {
   private readonly stage = document.querySelector<HTMLElement>('#stage')!;
   private readonly overlay: HTMLElement;
   private readonly mini: HTMLCanvasElement;
+  private readonly floorLabel: HTMLSpanElement;
   private readonly full: HTMLCanvasElement;
   private readonly closeButton: HTMLButtonElement;
   private readonly cache: AreaMapCache;
@@ -68,7 +70,11 @@ export class Minimap {
     this.mini.width = 192;
     this.mini.height = 128;
     this.mini.setAttribute('aria-hidden', 'true');
-    this.button.append(this.mini);
+    this.floorLabel = document.createElement('span');
+    this.floorLabel.className = 'minimap-floor';
+    this.floorLabel.hidden = true;
+    this.floorLabel.setAttribute('aria-hidden', 'true');
+    this.button.append(this.floorLabel, this.mini);
     this.button.addEventListener('click', () => this.open());
     this.stage.append(this.button);
 
@@ -133,6 +139,9 @@ export class Minimap {
       this.map = this.cache.get(area);
       this.image = this.raster(area, this.map);
       this.button.dataset.areaId = this.map.areaId;
+      const floor = officeCurrentFloor(area.def.id);
+      this.floorLabel.hidden = floor === undefined;
+      this.floorLabel.textContent = floor === undefined ? '' : `${floor}F`;
       this.full.dataset.areaId = this.map.areaId;
       this.button.setAttribute('aria-label', `${area.def.name}の周辺地図を開く`);
       this.full.setAttribute('aria-label', `${area.def.name}の全体地図と現在地。${this.map.markers.map(marker => marker.name).join('、')}`);

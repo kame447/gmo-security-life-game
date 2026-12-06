@@ -18,6 +18,7 @@ import { NEIGHBOR_LIVING_AREA_FACTORIES, NEIGHBOR_LIVING_FACILITIES } from './ne
 export { STATION_ACCESS } from './landmarks';
 export { districtAt, isSolidTile, type AreaRuntime, type World } from './runtime';
 export { findPath } from './path';
+export { officeLiftConnections } from './office-lift-network';
 export { getStationFlow, type StationFlow, type StationPlatform } from './station-flow';
 export { RAIL_DIRECTIONS, RAIL_ORDER, headingOf, trackRowOf, type RailDirection, type RailHeading } from './rail-geometry';
 export { validateWorld, stationGateLinks, type RailPoint, type RailLink, type WorldValidationOptions } from './validate';

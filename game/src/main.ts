@@ -35,6 +35,7 @@ import { HotbarPanel } from './ui/bag-hotbar/panel';
 import { UiController } from './ui/controller';
 import { $ } from './ui/dom';
 import { Hud } from './ui/hud';
+import { ElevatorPanel } from './ui/elevator-panel';
 import { LifeEventPanel } from './ui/life-event-panel';
 import { LifeProfilePanel } from './ui/life-profile';
 import { Smartphone } from './ui/smartphone';
@@ -188,6 +189,7 @@ const minimap: Minimap = new Minimap(game, (): boolean => ui.mode === 'explore',
   () => { controls.clear(); ui.update(); },
   () => { controls.clear(); ui.update(); ui.focusMap(); }, () => storyMapGoals(story), knownFriendName);
 const ui: UiController = new UiController(game, controls, canvas, minimap, () => train);
+ui.installElevator(new ElevatorPanel(game, $<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); }));
 ui.registerPanel({ id: 'avatar', panel: avatar, open: () => avatar.open(), button: $<HTMLButtonElement>('#btn-avatar') });
 const closeBag = () => { controls.clear(); ui.update(); ui.focusMap(); };
 const bag = new HotbarPanel(game, closeBag, () => { controls.clear(); ui.focusMap(); }, save);

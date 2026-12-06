@@ -4,6 +4,7 @@ import { TILE, hash2, type Facing } from '../core/coords';
 import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppearance } from '../core/appearance';
 import { makeCanvas, R, type C2D } from './draw';
 import type { AreaRuntime } from '../world/runtime';
+import { drawOfficeText, officeObjectSprite } from './office-art';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
 import { drawPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
@@ -19,7 +20,7 @@ import { legacyFurnitureSprite } from './furniture/legacy-art';
 import { drawShopExterior, storeFurnishingSprite } from './stores';
 import { effectiveObjectFacing } from './stores/rotation';
 
-export interface Sprite { canvas: HTMLCanvasElement; ox: number; oy: number }
+export interface Sprite { canvas: HTMLCanvasElement; ox: number; oy: number; animation?: { frames: readonly HTMLCanvasElement[]; frameSeconds: number } }
 const objects = new Map<string, Sprite>();
 const furnitureImages = new FurnitureImageLoader();
 const people = new Map<string, Sprite>();
@@ -149,21 +150,24 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     return;
   }
   if (o.kind === 'office') {
-    box(c, 2, 0, w - 4, h, topColor);
-    box(c, 6, 9, w - 12, 10, '#a4c9d1', '#334d5b');
-    const windowWidth = Math.floor((w - 24) / 3);
-    for (let y = 23; y < h - 38; y += 20) {
-      for (let col = 0; col < 3; col++) {
-        const x = 8 + col * (windowWidth + 4);
-        box(c, x, y, windowWidth, 15, '#91bfcd', '#334d5b');
-        R(c, '#c7dce0', x + 2, y + 2, windowWidth - 4, 2);
+    box(c, 2, 0, w - 4, h, '#4d788a', '#2b4957');
+    R(c, '#b6d0d5', 6, 4, w - 12, 3);
+    // Eleven rows of upper windows above the ground-floor entrance.
+    const step = (h - 28 - 7) / 11, windowWidth = Math.floor((w - 22) / 4) - 3;
+    for (let floor = 0; floor < 11; floor++) {
+      const y = Math.round(7 + floor * step);
+      for (let col = 0; col < 4; col++) {
+        const x = 8 + col * (windowWidth + 3);
+        box(c, x, y, windowWidth, Math.max(3, Math.floor(step) - 1), '#9bc6d2', '#354e61');
+        R(c, '#d0e6e8', x + 2, y + 1, windowWidth - 4, 1);
       }
     }
-    box(c, 6, h - 20, 37, 18, '#85b7c8', '#334d5b');
-    door(c, center, h);
-    const plaque = center + 24;
-    box(c, plaque - 14, h - 32, 28, 15, '#edf1dc');
-    drawSignText(c, '会社', plaque, h - 29, '#417284');
+    box(c, 5, h - 25, w - 10, 23, '#7199a6', '#354e61');
+    drawDoor(c, center, h);
+    box(c, 7, h - 24, 35, 21, '#edf1dc');
+    drawOfficeText(c, '12F', 8, h - 23, 33, 19, '#345969', 15);
+    box(c, w - 43, h - 24, 36, 21, '#edf1dc');
+    drawOfficeText(c, '会社', w - 42, h - 23, 34, 19, '#345969', 14);
     return;
   }
   if (o.kind === 'school') {
@@ -386,6 +390,19 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
       label(c, text, w / 2, hasGlyphs(text) ? 0 : 2, '#293f39');
       return;
     }
+    case 'office-partition':
+      box(c, 0, 0, w, h, '#a8c9d2', '#657c86');
+      R(c, '#e0eef1', 2, 2, w - 4, 2);
+      for (let yy = 0; yy < h; yy += 16) R(c, '#6e8991', 0, yy, w, 1);
+      for (let xx = 0; xx < w; xx += 16) R(c, '#6e8991', xx, 0, 1, h);
+      return;
+    case 'office-server':
+      box(c, 1, 0, w - 2, h, '#384d59', '#23333a');
+      for (let yy = 3; yy < h - 3; yy += 5) {
+        box(c, 3, yy, w - 6, 4, '#657884', '#2c414b');
+        R(c, '#8de5a2', w - 6, yy + 1, 1, 1);
+      }
+      return;
     case 'school-door':
       box(c, 0, 0, w, h, '#ae8661', '#624936');
       R(c, '#343d3a', 4, 3, w - 8, h - 6);
@@ -503,7 +520,7 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
 }
 
 export function objectSprite(o: ObjectDef, entry?: FacadeDoor): Sprite {
-  const furniture = furnitureSprite(o) ?? legacyFurnitureSprite(o);
+  const furniture = officeObjectSprite(o) ?? furnitureSprite(o) ?? legacyFurnitureSprite(o);
   if (furniture) return furniture;
   const candidate = furnitureAsset(o);
   const asset = candidate?.file.startsWith('school/') ? candidate : undefined;

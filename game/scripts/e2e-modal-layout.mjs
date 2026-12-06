@@ -48,6 +48,8 @@ try {
     // Exercise every current area and district, including the longest location labels.
     const locations = await page.evaluate(() => [...window.__slg.game.world.areas.values()].flatMap(area => {
       const districts = area.def.districts ?? [];
+      const office = /^office-(?:lobby|interior|floor-|elevator-)/.test(area.def.id);
+      if (office) return [{ areaId: area.def.id, x: 1, y: 1, label: area.def.id.startsWith('office-elevator-') ? 'エレベーター' : '会社ビル' }];
       return districts.length ? districts.map(d => ({ areaId: area.def.id, x: d.x + Math.floor(d.w / 2), y: d.y + Math.floor(d.h / 2), label: `${area.def.name} / ${d.name}` })) :
         [{ areaId: area.def.id, x: 1, y: 1, label: area.def.name }];
     }));

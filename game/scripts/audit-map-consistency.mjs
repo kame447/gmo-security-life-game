@@ -248,6 +248,7 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
       departures.set(key, list);
     };
     for (const link of railLinks ?? []) addDep(link.from, link.to);
+    for (const link of worldMod.officeLiftConnections?.(world) ?? []) addDep(link.from, link.to);
     const stationFlowIds = stationFlowMod?.STATION_FLOW_IDS ?? worldMod.STATION_FLOW_IDS;
     const getStationFlow = stationFlowMod?.getStationFlow ?? worldMod.getStationFlow;
     if (typeof getStationFlow === 'function' && Array.isArray(stationFlowIds)) {
@@ -559,10 +560,11 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
         if (!rectsOverlap(o, inter)) continue;
         // Non-solid floor decals have no collision; the actor and the merchandise may stand on them.
         // Keep genuine solid-object and trigger overlaps subject to the usual audit.
-        if (o.solid === false && o.layer === 'decal' && o.kind === 'shop-floor') continue;
+        if (o.solid === false && o.layer === 'decal' && ['shop-floor', 'rug'].includes(o.kind)) continue;
         // Seated cafe customers intentionally occupy the corresponding chair, not an arbitrary solid object.
-        if (o.kind === 'cafe-chair' && o.layer === 'decal' && inter.kind === 'npc' &&
-            /-seated$/.test(inter.sprite ?? '') && sameRect(o, inter) && o.facing === inter.facing) continue;
+        if (['cafe-chair', 'office-chair', 'office-sofa'].includes(o.kind) && o.layer === 'decal' && inter.kind === 'npc' &&
+            /-seated$/.test(inter.sprite ?? '') && o.facing === inter.facing &&
+            inter.x >= o.x && inter.y >= o.y && inter.x + (inter.w ?? 1) <= o.x + o.w && inter.y + (inter.h ?? 1) <= o.y + o.h) continue;
         if (inter.kind !== 'npc' && (sameRect(o, inter) || (!o.solid && o.kind === 'rug'))) continue;
         addFinding({
           id: `${areaId}:obj-inter-overlap:${o.id ?? o.kind}+${inter.id}@${inter.x},${inter.y}`,

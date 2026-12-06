@@ -2,6 +2,7 @@
 import { pxToTile } from '../core/coords';
 import type { Game } from '../session/game';
 import { districtAt } from '../world';
+import { officeCurrentFloor } from '../world/office-tower';
 import { dialogLineSource } from '../events/dialog';
 import { $ } from './dom';
 import { personalize } from '../core/player-name';
@@ -58,7 +59,11 @@ export class Hud {
   update(now: number): void {
     const game = this.game;
     const district = districtAt(game.area, pxToTile(game.player.x), pxToTile(game.player.y - 4));
-    this.location.textContent = [game.area.def.name, district?.name].filter(Boolean).join(' / ');
+    const office = officeCurrentFloor(game.area.def.id);
+    const location = office === undefined
+      ? [game.area.def.name, district?.name].filter(Boolean).join(' / ')
+      : game.area.def.id.startsWith('office-elevator-') ? 'エレベーター' : '会社ビル';
+    if (this.location.textContent !== location) this.location.textContent = location;
     this.dialog.hidden = !game.dialog;
     if (game.dialog) {
       const source = dialogLineSource(game.dialog);

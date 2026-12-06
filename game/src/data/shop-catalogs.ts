@@ -1,5 +1,6 @@
 /** ローカル購入用の暫定品ぞろえ・価格。正式な経済設計は未決定。 */
 import type { ShopOffer } from '../shop/purchase';
+import { CAFETERIA_CATALOG } from './office-cafeteria';
 
 export interface ShopCatalog { readonly id: string; readonly name: string; readonly offers: readonly ShopOffer[] }
 export const SHOP_CATALOGS: readonly ShopCatalog[] = [
@@ -36,4 +37,5 @@ export const SHOP_CATALOGS: readonly ShopCatalog[] = [
     { itemId: 'hand-towel', priceYen: 300 },
   ] },
 ];
-export function shopCatalog(id: string): ShopCatalog | undefined { return SHOP_CATALOGS.find(catalog => catalog.id === id); }
+export const ALL_SHOP_CATALOGS: readonly ShopCatalog[] = [...SHOP_CATALOGS, CAFETERIA_CATALOG];
+export function shopCatalog(id: string): ShopCatalog | undefined { return ALL_SHOP_CATALOGS.find(catalog => catalog.id === id); }
