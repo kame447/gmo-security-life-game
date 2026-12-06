@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { TILE } from '../src/core/coords';
+import { feetAtTile, TILE } from '../src/core/coords';
+import { Game } from '../src/session/game';
+import { pedestrianOverlap } from '../src/world/pedestrian-journeys';
 import { canStand, HITBOX, MapExplorer } from '../src/map/explorer';
 import { buildWorld } from '../src/world';
 import {
   AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, ROAD_SCENE, WALK_ROUTES, carBlocks,
-  carTop, stopLine, validRoadScene, validWalkRoute,
+  carTop, stopLine, validRoadScene, validWalkRoute, walkerBlocks,
 } from '../src/world/ambient-life';
 import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
+import { selectAmbientSeed } from '../src/world/ambient-variation';
 
 const world = buildWorld();
 const town = world.areas.get('town-main')!;
@@ -229,5 +232,106 @@ describe('ambient life in the residential avenue', () => {
     first.advance(120, away);
     expect(first.phase).toBe(second.phase);
     for (const [index, car] of first.cars.entries()) expect(Math.abs(car.x - positions[index])).toBeLessThan(7);
+  });
+});
+
+
+describe('seeded outdoor life', () => {
+  it('defaults only development automation to classic and accepts explicit development seeds', () => {
+    const start = new Date('2026-12-06T09:00:00Z'), later = new Date('2026-12-06T10:00:00Z');
+    const first = () => 0.25, another = () => 0.75;
+    const choose = (development: boolean, automated: boolean, requested: string | null = null) =>
+      selectAmbientSeed({ development, automated, requested }, start, first);
+    const production = choose(false, false);
+    expect(production).toEqual(expect.any(Number));
+    expect(choose(false, true)).toBe(production);
+    expect(choose(true, false)).toBe(production);
+    expect(choose(true, true)).toBeUndefined();
+    expect(choose(false, false, 'classic')).toBe(production);
+    expect(choose(false, true, '101')).toBe(production);
+    expect(choose(true, false, 'classic')).toBeUndefined();
+    expect(choose(true, false, '101')).toBe(101);
+    expect(choose(true, true, '202')).toBe(202);
+    expect(choose(true, true, 'random')).toBe(production);
+    const options = { development: false, automated: false, requested: null };
+    expect(selectAmbientSeed(options, start, another)).not.toBe(production);
+    expect(selectAmbientSeed(options, later, first)).not.toBe(production);
+  });
+
+  it('replays a seed and varies departures, destinations, route choices, and appearances across three seeds', () => {
+    const summaries = [];
+    for (const seed of [101, 202, 303]) {
+      const life = new AmbientLife(town, seed), replay = new AmbientLife(town, seed);
+      const lanes = new Set<number>(), carLooks = new Set<string>(), carDepartures: number[] = [];
+      const destinations = new Set<string>(), dogPoints = new Set<number>();
+      const threshold = ROAD_SCENE.crossingWest * TILE;
+      let overlaps = 0, redEntries = 0, offSidewalk = 0;
+      for (let tick = 0; tick < 60 * 360; tick++) {
+        const before = life.cars.map(car => ({ x: car.x, lane: car.lane }));
+        life.advanceBy(1 / 60, away);
+        replay.advanceBy(1 / 60, away);
+        for (const [index, car] of life.cars.entries()) {
+          const { direction, row, signal } = car.lane;
+          expect(life.trafficLanes).toContain(car.lane);
+          if (car.x !== before[index].x && before[index].x === (direction === 1 ? -CAR_WIDTH / 2 : town.width * TILE + CAR_WIDTH / 2)) {
+            carDepartures.push(tick);
+          }
+          if (car.x >= CAR_WIDTH / 2 && car.x <= town.width * TILE - CAR_WIDTH / 2) {
+            lanes.add(row);
+            carLooks.add(`${car.body}:${car.color}`);
+          }
+          const edge = direction === 1 ? threshold : (ROAD_SCENE.crossingEast + 1) * TILE;
+          const front = car.x + direction * CAR_WIDTH / 2, past = before[index].x + direction * CAR_WIDTH / 2;
+          if (before[index].lane === car.lane && signal && (past - edge) * direction <= 0
+              && (front - edge) * direction > 0 && life.phase === 'red') redEntries++;
+          if (life.journeys.walkers.some(walker => walker.visible && carBlocks(car, walker, walker))) overlaps++;
+        }
+        for (const walker of life.journeys.walkers) {
+          if (!walker.visible) continue;
+          destinations.add(walker.to.id);
+          if (life.walkers.some(dog => walkerBlocks(dog, walker, walker))) overlaps++;
+          if (life.journeys.walkers.some(other => other !== walker && other.visible && pedestrianOverlap(walker, other) > 1e-7)) overlaps++;
+        }
+        const dog = life.walkers[0];
+        if (dog.x >= 9 && dog.frame === 0) dogPoints.add(Math.round(dog.x));
+        for (let x = Math.max(0, Math.floor((dog.x - 9) / TILE)); x <= Math.floor((dog.x + DOG_LEAD + 7) / TILE); x++) {
+          const tile = town.ground[dog.route.row * town.width + x];
+          if (tile !== T.SIDEWALK && tile !== T.ZEBRA_V) offSidewalk++;
+        }
+        if (tick % 600 === 0) {
+          expect(life.cars).toEqual(replay.cars);
+          expect(life.walkers).toEqual(replay.walkers);
+          expect(life.journeys.walkers).toEqual(replay.journeys.walkers);
+        }
+      }
+      expect(lanes).toEqual(new Set([9, 10, 38, 40, 76, 78]));
+      expect(carLooks.size).toBeGreaterThan(2);
+      expect(destinations.size).toBeGreaterThan(5);
+      expect(dogPoints.size).toBeGreaterThan(3);
+      expect(overlaps).toBe(0);
+      expect(redEntries).toBe(0);
+      expect(offSidewalk).toBe(0);
+      summaries.push(JSON.stringify({ carDepartures, destinations: [...destinations], dogPoints: [...dogPoints] }));
+    }
+    expect(new Set(summaries).size).toBe(3);
+  }, 20_000);
+
+  it('keeps visits continuous in one session and lets ambient actors enter naturally on reload', () => {
+    const game = new Game(world, { ambientSeed: 101 });
+    const outdoor = game.ambientLife;
+    for (let tick = 0; tick < 20 * 60; tick++) game.advanceAmbient(1 / 60);
+    const entry = town.def.portals.find(portal => portal.id === 'home-enter')!;
+    const saved = game.serialize();
+    expect(game.warp(entry.to)).toBe(true);
+    expect(game.ambientLife.cars).toHaveLength(0);
+    expect(game.warp(world.start)).toBe(true);
+    expect(game.ambientLife).toBe(outdoor);
+    const reloaded = new Game(world, { save: saved, ambientSeed: 202 });
+    expect(reloaded.player).toMatchObject({ areaId: saved.areaId, x: saved.x, y: saved.y, facing: saved.facing });
+    expect(reloaded.ambientLife.journeys.walkers.every(walker => !walker.visible)).toBe(true);
+    expect(reloaded.ambientLife.walkers[0].x + DOG_LEAD + 7).toBeLessThanOrEqual(0);
+    expect(reloaded.ambientLife.cars.every(car => car.x <= -CAR_WIDTH / 2 || car.x >= town.width * TILE + CAR_WIDTH / 2)).toBe(true);
+    const safe = feetAtTile(world.start.x, world.start.y);
+    expect(reloaded.ambientLife.blocksPlayer(safe, safe)).toBe(false);
   });
 });
