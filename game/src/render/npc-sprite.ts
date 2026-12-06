@@ -8,6 +8,7 @@
 import type { Facing } from '../core/coords';
 import { agedHairColors } from './family-aging';
 import type { C2D } from './draw';
+import { agedHairColors } from './appearance/stage';
 import { BODIES, HEADS, PLAYER_H, PLAYER_W, paint, viewOf, type Grid, type Palette, type View } from './player-sprite';
 
 export const NPC_W = PLAYER_W;
