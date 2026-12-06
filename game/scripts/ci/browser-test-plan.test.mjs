@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { discoverScripts, parseChanges, planSelection, readPrChanges } from './browser-test-plan.mjs';
 
 const scripts = [
-  'e2e-dialog-touch.mjs', 'e2e-phone-simple.mjs', 'e2e-rail-structure.mjs', 'e2e-story.mjs',
+  'e2e-dialog-log-during-dialog.mjs', 'e2e-dialog-touch.mjs', 'e2e-phone-simple.mjs',
+  'e2e-rail-structure.mjs', 'e2e-story.mjs',
   'e2e-story-usability.mjs', 'e2e-world-editor.mjs', 'e2e.mjs',
 ];
 const change = (path, status = 'M') => ({ path, status });
@@ -16,16 +17,19 @@ test('dialogue history presentation selects dialogue, phone, story and common sm
   const plan = planSelection([change('game/src/ui/dialog-log-panel.ts'), change('game/src/ui/dialog-log.css')], scripts);
   assert.equal(plan.mode, 'targeted');
   assert.deepEqual(plan.scripts, [
-    'e2e-dialog-touch.mjs', 'e2e-phone-simple.mjs', 'e2e-story-usability.mjs', 'e2e-story.mjs', 'e2e.mjs',
+    'e2e-dialog-log-during-dialog.mjs', 'e2e-dialog-touch.mjs', 'e2e-phone-simple.mjs',
+    'e2e-story-usability.mjs', 'e2e-story.mjs', 'e2e.mjs',
   ]);
 });
 
 test('several known test scripts are unioned with smoke and deduplicated', () => {
   const plan = planSelection([
     change('game/scripts/e2e-story.mjs'), change('game/scripts/e2e-phone-simple.mjs'),
-    change('game/scripts/e2e-story.mjs'),
+    change('game/scripts/e2e-story.mjs'), change('game/scripts/e2e-dialog-log-during-dialog.mjs'),
   ], scripts);
-  assert.deepEqual(plan.scripts, ['e2e-phone-simple.mjs', 'e2e-story.mjs', 'e2e.mjs']);
+  assert.deepEqual(plan.scripts, [
+    'e2e-dialog-log-during-dialog.mjs', 'e2e-phone-simple.mjs', 'e2e-story.mjs', 'e2e.mjs',
+  ]);
 });
 
 test('world, persistence, dialogue state, shared UI, assets, dependencies and workflows keep full E2E', () => {

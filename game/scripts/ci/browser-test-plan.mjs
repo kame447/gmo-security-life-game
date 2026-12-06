@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptsDir = new URL('../', import.meta.url);
 const smoke = 'e2e.mjs';
 const dialogLog = [
+  'e2e-dialog-log-during-dialog.mjs',
   'e2e-dialog-touch.mjs',
   'e2e-phone-simple.mjs',
   'e2e-story.mjs',
