@@ -6,16 +6,18 @@
  */
 import type { LifeEventDirector, LifeEventOutcome, PendingLifeChoice } from '../events/director';
 import { lifeChangeText } from '../life/progress';
+import { voluntaryCostYen } from '../story/score';
 import type { Game } from '../session/game';
 import { $ } from './dom';
-import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, LIFE_CHECK_SHARED_NOTICE, lifeCheckDetails } from './life-check-preview';
+import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, lifeCheckDetails, lifeCheckProbabilityLabel, lifeCheckSharedNotice } from './life-check-preview';
 import './life-event.css';
 import './life-check-preview.css';
 
 export type RenderLifeChoiceContent = (container: HTMLElement, pending: PendingLifeChoice, choose: (choiceId: string) => void) => boolean;
 
-const UP_KEYS = new Set(['ArrowUp', 'KeyW']);
-const DOWN_KEYS = new Set(['ArrowDown', 'KeyS']);
+/** 縦に並ぶ選択肢も横に並ぶ選択肢も同じ操作で選べるよう、左右キーも前後の移動に使う。 */
+const UP_KEYS = new Set(['ArrowUp', 'KeyW', 'ArrowLeft', 'KeyA']);
+const DOWN_KEYS = new Set(['ArrowDown', 'KeyS', 'ArrowRight', 'KeyD']);
 const CONFIRM_KEYS = new Set(['Enter', 'NumpadEnter', 'Space', 'KeyZ']);
 /** 選択中も使える画面上のボタン（やり直し・タッチ操作の切替）。 */
 const ALLOWED_OUTSIDE = '#btn-reset, #btn-touch, #btn-log';
@@ -53,7 +55,7 @@ export class LifeEventPanel {
     this.root.hidden = true;
     this.list.setAttribute('role', 'group');
     this.help.className = 'life-choice-help';
-    this.help.innerHTML = '<span class="choice-key-help">↑↓：えらぶ　Z / Space / Enter：けってい</span><span class="choice-touch-help">選択肢をタップ</span>';
+    this.help.innerHTML = '<span class="choice-key-help">↑↓←→：えらぶ　Z / Space / Enter：けってい</span><span class="choice-touch-help">選択肢をタップ</span>';
     this.wallet.className = 'life-choice-wallet';
     this.scroll.className = 'life-choice-scroll';
     this.scroll.append(this.notes, this.list);
@@ -108,8 +110,9 @@ export class LifeEventPanel {
     if (checks.length) {
       this.notes.hidden = false;
       const notices = [LIFE_CHECK_NOTICE];
-      if (checks.some((check, i) => checks.slice(0, i).some(other => other.id === check.id && (other.attempt ?? 1) === (check.attempt ?? 1)))) {
-        notices.push(LIFE_CHECK_SHARED_NOTICE);
+      const shared = checks.find((check, i) => checks.slice(0, i).some(other => other.id === check.id && (other.attempt ?? 1) === (check.attempt ?? 1)));
+      if (shared) {
+        notices.push(lifeCheckSharedNotice(shared.id));
       }
       notices.push(LIFE_CHECK_RETRY_NOTICE);
       for (const text of notices) {
@@ -123,6 +126,10 @@ export class LifeEventPanel {
     const hasDefer = checks.length > 0 && choices.some(choice => choice.defer);
     this.root.classList.toggle('has-defer', hasDefer);
     this.deferFooter.hidden = !hasDefer;
+    const money = this.game.assets.moneyYen;
+    const unaffordable = choices.map(choice => voluntaryCostYen(choice) > money);
+    // 全部払えないときは選べなくせず、所持金の範囲で済ませる（行き止まりを作らない）。
+    const lockUnaffordable = unaffordable.some(blocked => !blocked);
     this.buttons = choices.map((choice, i) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -130,7 +137,15 @@ export class LifeEventPanel {
       const label = document.createElement('span');
       label.textContent = choice.label;
       button.append(label);
-      if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check)));
+      if (lockUnaffordable && unaffordable[i]) {
+        button.disabled = true;
+        button.classList.add('is-unaffordable');
+        const note = document.createElement('small');
+        note.className = 'life-choice-shortage';
+        note.textContent = `お金が足りない（所持金 ${money.toLocaleString('ja-JP')}円）`;
+        button.append(note);
+      }
+      if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check), lifeCheckProbabilityLabel(choice.check.id)));
       button.dataset.choiceId = choice.id;
       button.addEventListener('click', () => this.choose(choice.id));
       // Do not move the selected row when closing an overlay reveals a button
@@ -143,7 +158,7 @@ export class LifeEventPanel {
     this.list.replaceChildren(...this.buttons.filter((_, i) => !hasDefer || !choices[i].defer));
     this.deferFooter.replaceChildren(...this.buttons.filter((_, i) => hasDefer && choices[i].defer));
     this.scroll.scrollTop = 0;
-    this.select(0, false);
+    this.select(Math.max(0, this.buttons.findIndex(button => !button.disabled)), false);
   }
 
   private close(): void {
@@ -159,6 +174,17 @@ export class LifeEventPanel {
     this.stage.classList.remove('life-choosing');
   }
 
+  /** Move the cursor, skipping options that cannot be chosen. */
+  private step(delta: number): void {
+    const length = this.buttons.length;
+    let index = this.selected;
+    for (let i = 0; i < length; i++) {
+      index = stepSelection(index, delta, length);
+      if (!this.buttons[index]?.disabled) break;
+    }
+    this.select(index);
+  }
+
   private select(index: number, scroll = true): void {
     this.selected = index;
     this.buttons.forEach((b, i) => { b.setAttribute('aria-current', String(i === index)); });
@@ -171,6 +197,7 @@ export class LifeEventPanel {
 
   private choose(choiceId: string): void {
     if (!this.active) return;
+    if (this.buttons.find(button => button.dataset.choiceId === choiceId)?.disabled) return;
     const outcome = this.director.choose(choiceId);
     const speaker = this.speaker;
     if (!outcome) return;
@@ -184,16 +211,52 @@ export class LifeEventPanel {
     if (!this.active || this.isHistoryOpen() || event.code === 'KeyL') return;
     if (event.target instanceof Element && event.target.closest('#local-event-review')) return;
     if (event.code === 'Tab') return; // keep keyboard focus moving between the options
+    if (this.custom && (UP_KEYS.has(event.code) || DOWN_KEYS.has(event.code)) && event.code.startsWith('Arrow') &&
+        !(event.target instanceof Element && event.target.closest('input, textarea, select'))) {
+      // 独自の選択画面（横並び・格子状のボタン）でも矢印キーでフォーカスを移せるようにする。
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.moveCustomFocus(event.code, event.target);
+      return;
+    }
     if (this.custom && event.target instanceof HTMLElement && this.list.contains(event.target) &&
         event.target.closest('button, input, textarea, select')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.repeat) return;
     const digit = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
-    if (UP_KEYS.has(event.code)) this.select(stepSelection(this.selected, -1, this.buttons.length));
-    else if (DOWN_KEYS.has(event.code)) this.select(stepSelection(this.selected, 1, this.buttons.length));
+    if (UP_KEYS.has(event.code)) this.step(-1);
+    else if (DOWN_KEYS.has(event.code)) this.step(1);
     else if (CONFIRM_KEYS.has(event.code)) this.confirmSelected();
     else if (digit && this.buttons[Number(digit[1]) - 1]) this.choose(this.buttons[Number(digit[1]) - 1].dataset.choiceId!);
+  }
+
+  /** Move focus to the nearest enabled control in the arrow's direction (falls back to document order). */
+  private moveCustomFocus(code: string, target: EventTarget | null): void {
+    const items = [...this.list.querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex="0"]')]
+      .filter(item => item.offsetParent !== null || item.getClientRects().length > 0);
+    if (!items.length) return;
+    const current = target instanceof HTMLElement ? items.indexOf(target) : -1;
+    if (current < 0) { items[0].focus({ preventScroll: false }); return; }
+    const from = items[current].getBoundingClientRect();
+    const dx = code === 'ArrowLeft' ? -1 : code === 'ArrowRight' ? 1 : 0;
+    const dy = code === 'ArrowUp' ? -1 : code === 'ArrowDown' ? 1 : 0;
+    let best: HTMLElement | undefined;
+    let bestScore = Infinity;
+    for (const item of items) {
+      if (item === items[current]) continue;
+      const to = item.getBoundingClientRect();
+      const ox = (to.left + to.width / 2) - (from.left + from.width / 2);
+      const oy = (to.top + to.height / 2) - (from.top + from.height / 2);
+      const along = ox * dx + oy * dy;
+      if (along <= 1) continue;
+      const across = Math.abs(ox * dy) + Math.abs(oy * dx);
+      const score = along + across * 2;
+      if (score < bestScore) { bestScore = score; best = item; }
+    }
+    best ??= items[stepSelection(current, dx + dy < 0 ? -1 : 1, items.length)];
+    best.focus({ preventScroll: false });
+    best.scrollIntoView?.({ block: 'nearest' });
   }
 
   private confirmSelected(): void {
@@ -217,7 +280,7 @@ export class LifeEventPanel {
     const touchButton = target.closest<HTMLElement>('#touch button');
     if (!touchButton) return;
     if (touchButton.dataset.act) this.confirmSelected();
-    else if (touchButton.dataset.dir === 'up') this.select(stepSelection(this.selected, -1, this.buttons.length));
-    else if (touchButton.dataset.dir === 'down') this.select(stepSelection(this.selected, 1, this.buttons.length));
+    else if (touchButton.dataset.dir === 'up' || touchButton.dataset.dir === 'left') this.step(-1);
+    else if (touchButton.dataset.dir === 'down' || touchButton.dataset.dir === 'right') this.step(1);
   }
 }
