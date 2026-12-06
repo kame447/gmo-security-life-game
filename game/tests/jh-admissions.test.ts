@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LocalSaveStore, SAVE_KEY } from '../src/app/local-save';
 import { createJhAdmissionsReviewSave, isJhAdmissionsReview } from '../src/app/jh-admissions-review';
 import { EXAM_TICKET_ITEM_ID } from '../src/data/items';
-import { JH_ADMISSIONS_WEB_PAGES } from '../src/data/jh-admissions-web';
+import { JH_ADMISSIONS_GUIDE_ADDRESS, JH_ADMISSIONS_WEB_PAGES, JH_SCHOOL_ACCESS } from '../src/data/jh-admissions-web';
 import { WEB_PROTOTYPE } from '../src/data/web-prototype';
 import { LifeEventDirector } from '../src/events/director';
 import { validateLifeEvents } from '../src/events/life-events';
@@ -14,7 +14,7 @@ import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { Game } from '../src/session/game';
 import {
-  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_APPLICATION_ADDRESS, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, JH_HIGH_SCHOOL_TEACHER_ID,
+  JH_ADMISSIONS, JH_ADMISSIONS_NOTICE, JH_APPLICATION_ADDRESS, JH_CHECK_ID, JH_COURSES, JH_COURSE_GUIDE_ADDRESS, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, JH_HIGH_SCHOOL_TEACHER_ID,
   jhAdmissionResultNotice, jhCourseAddress, jhEnrolledCourse, jhRevealedAdmission,
 } from '../src/story/experience/jh-admissions';
 import {
@@ -28,6 +28,7 @@ import { STORY_PLACES } from '../src/story/config';
 import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION } from '../src/story/events';
 import { evaluateLife } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
+import { lifeCheckProbabilityLabel } from '../src/ui/life-check-preview';
 import { buildWorld, findPath } from '../src/world';
 
 describe('admissions review fixtures', () => {
@@ -111,9 +112,7 @@ describe('junior-high admissions web content', () => {
     const results = web.view;
     expect(results.kind).toBe('results');
     if (results.kind !== 'results') throw new Error('Expected web search results');
-    expect(results.results.map(page => page.address)).toEqual(expect.arrayContaining([
-      guide.href, ...JH_COURSES.map(course => jhCourseAddress(course.id)),
-    ]));
+    expect(results.results.map(page => page.address)).toEqual([guide.href, 'https://school-voices.example/tonarimachi']);
     expect(web.open(guide.href)).toBe(true);
     const comparison = web.view;
     expect(comparison.kind === 'page' && comparison.page?.links.map(link => link.href)).toEqual(expect.arrayContaining(
@@ -126,7 +125,7 @@ describe('junior-high admissions web content', () => {
     expect(web.open(jhCourseAddress(course.id))).toBe(true);
     const official = web.view;
     if (official.kind !== 'page' || !official.page) throw new Error('Expected a course page');
-    expect(official.page.paragraphs.join('\n')).toContain(course.commute);
+    expect(official.page.paragraphs.join('\n')).toContain(JH_SCHOOL_ACCESS);
     expect(official.page.paragraphs.join('\n')).toContain(course.examFocus);
     expect(web.open(official.page.links[0].href)).toBe(true);
     const voices = web.view;
@@ -140,6 +139,11 @@ describe('junior-high admissions web content', () => {
 });
 
 describe('admissions feedback: teacher-led flow', () => {
+  it('keeps the general success-rate label for other life checks', () => {
+    expect(lifeCheckProbabilityLabel(JH_CHECK_ID)).toBe('合格見込み');
+    expect(lifeCheckProbabilityLabel('story.univ.job-hunt')).toBe('成功率');
+  });
+
   it('opens course comparisons for natural searches without an online application', () => {
     const web = new WebModel({ pages: JH_ADMISSIONS_WEB_PAGES });
     for (const query of ['隣町高校', 'となりまち高校', 'となりまちこうこう', '普通科', '情報技術科', '総合実務科']) {
@@ -147,6 +151,11 @@ describe('admissions feedback: teacher-led flow', () => {
       const result = web.view;
       expect(result.kind === 'results' && result.results.length, query).toBeGreaterThan(0);
     }
+    expect(web.open(JH_COURSE_GUIDE_ADDRESS)).toBe(true);
+    expect(web.view).toMatchObject({ kind: 'page', page: {
+      paragraphs: expect.arrayContaining([JH_SCHOOL_ACCESS]),
+      links: expect.arrayContaining([{ label: '入試案内', href: JH_ADMISSIONS_GUIDE_ADDRESS }]),
+    } });
     expect(JH_ADMISSIONS_WEB_PAGES.every(page => page.links.every(link => link.href !== JH_APPLICATION_ADDRESS))).toBe(true);
     expect(web.open(JH_APPLICATION_ADDRESS)).toBe(true); // old saved link remains informational
     expect(web.view.kind === 'page' && web.view.page?.paragraphs.join('')).toContain('このページから出願はできません');
@@ -161,6 +170,7 @@ describe('admissions feedback: teacher-led flow', () => {
     const find = () => findExperienceScene(registration.scenes, position, life.state, actor)!;
     expect(find().scene.event.id).toBe(JH_ADMISSIONS.orientation);
     expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_APPLICATION_ADDRESS })).toBeUndefined();
+    expect(findExperienceScene(registration.scenes, position, life.state, { type: 'web', target: JH_ADMISSIONS_GUIDE_ADDRESS })).toBeUndefined();
     expect(beginExperienceScene(find(), position, life, bag, actor).kind).toBe('started');
     expect(find().scene.event.id).toBe(JH_ADMISSIONS.application);
     expect(beginExperienceScene(find(), position, life, bag, actor).kind).toBe('started');

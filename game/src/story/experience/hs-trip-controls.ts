@@ -1,4 +1,6 @@
 import type { PendingLifeChoice } from '../../events/director';
+import type { C2D } from '../../render/draw';
+import { playCutscene } from '../../scenes/cutscene';
 import '../../ui/event-evidence.css';
 
 type TripChoice = 'plan' | 'follow';
@@ -17,9 +19,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', classNam
 };
 
 /** A compact in-game postcard sequence, drawn at pixel scale with no external resources. */
-function tripPicture(canvas: HTMLCanvasElement, scene: number, choice: TripChoice): void {
-  const c = canvas.getContext('2d');
-  if (!c) return;
+function tripPicture(c: C2D, scene: number, choice: TripChoice): void {
   const rect = (color: string, x: number, y: number, w: number, h: number) => {
     c.fillStyle = color; c.fillRect(x, y, w, h);
   };
@@ -69,39 +69,15 @@ export function renderHighSchoolTrip(pending: PendingLifeChoice, choose: (id: st
   const play = (choice: TripChoice) => {
     if (view.dataset.playing) return;
     view.dataset.playing = 'true';
-    const title = make('h2', '修学旅行');
-    const canvas = make('canvas', '', 'evidence-trip-scene');
-    canvas.width = 160; canvas.height = 90;
-    canvas.setAttribute('role', 'img');
-    const caption = make('p', '', 'evidence-trip-caption');
-    caption.setAttribute('aria-live', 'polite');
-    const skip = make('button', '旅行の場面をスキップ', 'evidence-settings');
-    skip.type = 'button';
-    skip.dataset.choiceId = choice;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      if (view.isConnected) choose(choice);
-    };
     const labels = ['朝：班のみんなで列車に乗って出発した。',
       choice === 'plan' ? '昼：資料館と公園を回り、予定どおり集合した。' : '昼：商店街でお菓子を分け、川沿いをみんなで歩いた。',
       '夜：旅館で一休み。撮っていいか聞かれ、記念写真を撮ってもらった。'];
-    function show(scene: number) {
-      if (!view.isConnected || finished) return;
-      if (scene >= labels.length) { finish(); return; }
-      tripPicture(canvas, scene, choice);
-      canvas.setAttribute('aria-label', labels[scene]);
-      caption.textContent = labels[scene];
-      view.dataset.tripScene = String(scene);
-      timer = setTimeout(() => show(scene + 1), 2200);
-    }
-    skip.addEventListener('click', finish);
-    view.replaceChildren(title, canvas, caption, skip);
-    skip.focus({ preventScroll: true });
-    show(0);
+    playCutscene(view, {
+      title: '修学旅行', shotMs: 2200, size: { width: 160, height: 90 },
+      shots: labels.map((caption, shot) => ({ caption, draw: c => tripPicture(c, shot, choice) })),
+    }, () => choose(choice), {
+      choiceId: choice, skipLabel: '旅行の場面をスキップ', onShot: shot => { view.dataset.tripScene = String(shot); },
+    });
   };
   for (const id of ['plan', 'follow'] as const) {
     const choice = pending.event.choices?.find(item => item.id === id);

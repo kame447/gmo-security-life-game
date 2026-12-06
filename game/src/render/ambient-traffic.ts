@@ -1,7 +1,7 @@
 import { TILE } from '../core/coords';
 import {
   AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, SIGNAL_WIDTH, SIGNAL_HEIGHT, carTop, stopLine, signalPosition,
-  type SignalPhase, type Walker,
+  type Car, type SignalPhase, type Walker,
 } from '../world/ambient-life';
 import type { AreaRuntime } from '../world/runtime';
 import { RIDER_H } from './bicycle-sprite';
@@ -12,10 +12,10 @@ import type { Renderer, RenderView } from './renderer';
 import { characterSprite, objectSprite, playerSprite, type Sprite } from './sprites';
 
 // Use the existing parked-car pixel art, at the same world scale.
-function carArt(direction: 1 | -1, braking: boolean): HTMLCanvasElement {
+function carArt(car: Car, braking: boolean): HTMLCanvasElement {
   const [canvas, c] = makeCanvas(CAR_WIDTH, CAR_HEIGHT);
-  if (direction === -1) { c.translate(CAR_WIDTH, 0); c.scale(-1, 1); }
-  drawCar(c, direction === 1 ? 1 : 2);
+  if (car.lane.direction === -1) { c.translate(CAR_WIDTH, 0); c.scale(-1, 1); }
+  drawCar(c, car.color, car.body);
   // Driver is visible through the forward side window.
   R(c, '#42404a', 19, 3, 4, 1);
   R(c, '#f4c496', 20, 4, 3, 2);
@@ -96,9 +96,9 @@ export class AmbientTraffic {
   private lineArt?: HTMLCanvasElement;
   private readonly foreground: Stamp[] = [];
   private player?: Stamp;
-  private readonly roadArt = new Map<1 | -1, {
-    driving: HTMLCanvasElement; braking: HTMLCanvasElement; signals: Record<SignalPhase, HTMLCanvasElement>;
-  }>();
+  private readonly roadArt = new Map<1 | -1, Record<SignalPhase, HTMLCanvasElement>>();
+  private readonly vehicles = new Map<string, { driving: HTMLCanvasElement; braking: HTMLCanvasElement }>();
+  private depths: number[] = [];
   private readonly walkArt = new Map<Walker, { left: Sprite[]; right: Sprite[] }>();
   private streetTop = 0;
   private streetBottom = 0;
@@ -123,13 +123,10 @@ export class AmbientTraffic {
       R(c, '#f3ead1', 0, 0, 2, CAR_HEIGHT);
       this.lineArt = line;
     }
-    for (const { lane } of cars) {
-      const { direction } = lane;
+    for (const { direction } of life.signalLanes) {
       if (this.roadArt.has(direction)) continue;
       this.roadArt.set(direction, {
-        driving: carArt(direction, false), braking: carArt(direction, true), signals: {
-          green: signalArt(direction, 'green'), amber: signalArt(direction, 'amber'), red: signalArt(direction, 'red'),
-        },
+        green: signalArt(direction, 'green'), amber: signalArt(direction, 'amber'), red: signalArt(direction, 'red'),
       });
     }
     for (const walker of walkers) this.walkArt.set(walker, {
@@ -138,8 +135,9 @@ export class AmbientTraffic {
     });
     // Match the base renderer's depth ordering where scenery projects into the
     // avenue (e.g. the crowns of trees rooted on the opposite side).
-    const depths = [
-      ...cars.flatMap(car => [carTop(car.lane) + CAR_HEIGHT, signalPosition(car.lane).baseY]),
+    const depths = this.depths = [
+      ...life.trafficLanes.map(lane => carTop(lane) + CAR_HEIGHT),
+      ...life.signalLanes.map(lane => signalPosition(lane).baseY),
       ...walkers.map(walker => walker.y),
     ];
     const first = Math.min(...depths), last = Math.max(...depths);
@@ -149,12 +147,12 @@ export class AmbientTraffic {
       const depth = (o.y + o.h) * TILE;
       if (o.layer === 'decal' || depth < first || o.y * TILE >= last + 32) continue;
       const sprite = objectSprite(o), y = o.y * TILE + sprite.oy;
-      if (y >= last) continue;
+      if (!depths.some(level => depth >= level && y < level)) continue;
       this.foreground.push({ image: sprite.canvas, x: o.x * TILE + sprite.ox, y, depth });
     }
     for (const npc of area.interactions) {
       const depth = npc.y * TILE + 14;
-      if (npc.kind !== 'npc' || depth < first || depth - NPC_H >= last) continue;
+      if (npc.kind !== 'npc' || !depths.some(level => depth >= level && depth - NPC_H < level)) continue;
       const sprite = characterSprite(npc.sprite ?? 'friend', npc.facing ?? 'down', 0);
       this.foreground.push({ image: sprite.canvas, x: npc.x * TILE + TILE / 2 + sprite.ox, y: depth + sprite.oy, depth });
     }
@@ -197,7 +195,7 @@ export class AmbientTraffic {
 
     this.left = camera.camX; this.top = camera.camY;
     this.right = this.left + camera.viewW; this.bottom = this.top + camera.viewH;
-    if (this.top >= this.streetBottom || this.bottom <= this.streetTop) return;
+    if (!this.depths.some(depth => this.top < depth && this.bottom > depth - Math.max(NPC_H, SIGNAL_HEIGHT, CAR_HEIGHT))) return;
 
     const { player } = view;
     const px = Math.round(player.x), py = Math.round(player.y);
@@ -219,15 +217,22 @@ export class AmbientTraffic {
       c.rect(0, 0, view.area.width * TILE, view.area.height * TILE);
       c.clip();
     }
+    for (const lane of life.signalLanes) {
+      const art = this.roadArt.get(lane.direction)!;
+      this.stamp(this.lineArt!, stopLine(lane), carTop(lane), -Infinity);
+      const signal = signalPosition(lane);
+      this.stamp(art[life.phase], signal.x, signal.y, signal.baseY);
+    }
     for (const car of life.cars) {
-      const { direction } = car.lane;
-      const art = this.roadArt.get(direction)!;
-      const y = carTop(car.lane), line = stopLine(car.lane);
-      this.stamp(this.lineArt!, line, y, -Infinity);
-      this.stamp(car.braking ? art.braking : art.driving, Math.round(car.x - CAR_WIDTH / 2),
-        y, y + CAR_HEIGHT);
-      const signal = signalPosition(car.lane);
-      this.stamp(art.signals[life.phase], signal.x, signal.y, signal.baseY);
+      const x = Math.round(car.x - CAR_WIDTH / 2), y = carTop(car.lane);
+      if (!this.visible(x, y, CAR_WIDTH, CAR_HEIGHT)) continue;
+      const key = `${car.lane.direction}:${car.color}:${car.body}`;
+      let art = this.vehicles.get(key);
+      if (!art) {
+        art = { driving: carArt(car, false), braking: carArt(car, true) };
+        this.vehicles.set(key, art);
+      }
+      this.stamp(car.braking ? art.braking : art.driving, x, y, y + CAR_HEIGHT);
     }
     for (const walker of life.walkers) {
       const art = this.walkArt.get(walker)!;
