@@ -30,7 +30,7 @@ export class ElevatorPanel {
   open(): void {
     const floor = officeLiftFloor(this.game.area.def.id);
     if (floor === undefined || !this.canOpen()) return;
-    this.current.textContent = `現在 ${floor}F・行き先の階を選んでください`;
+    this.current.textContent = `現在 ${floor}F：${OFFICE_FLOORS[floor - 1].name}　行き先を選んでください`;
     this.buttons.replaceChildren();
     for (const destination of [...OFFICE_FLOORS].reverse()) {
       const button = document.createElement('button'); button.type = 'button';

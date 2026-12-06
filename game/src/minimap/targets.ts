@@ -1,6 +1,6 @@
 import type { AreaRuntime, World } from '../world';
 import { TRAIN_NETWORK } from '../travel/network';
-import { OFFICE_FLOORS, officeLiftFloor, officeLiftId } from '../world/office-tower';
+import { officeLiftConnections } from '../world/office-lift-network';
 import type { GoalLocation, MinimapGoals, MinimapTarget } from './goals';
 import type { MapPoint } from './model';
 
@@ -17,12 +17,12 @@ function firstRoutePoint(world: World, start: AreaRuntime, destinations: Readonl
   const visited = new Set([start.def.id]);
   const queue: { area: AreaRuntime; first?: MapPoint }[] = [{ area: start }];
   const railLinks = TRAIN_NETWORK.railLinks();
+  const elevatorLinks = officeLiftConnections(world);
   for (let i = 0; i < queue.length; i++) {
     const { area, first } = queue[i];
     const portals = [...new Set(area.portalAt.values())].sort(byId);
-    const liftFloor = officeLiftFloor(area.def.id);
     const routes = [
-      ...(liftFloor === undefined ? [] : OFFICE_FLOORS.filter(f => f.floor !== liftFloor).map(f => ({ areaId: officeLiftId(f.floor), from: center({ x: 3, y: 0, w: 2 }) }))),
+      ...elevatorLinks.filter(link => link.from.areaId === area.def.id).map(link => ({ areaId: link.to.areaId, from: center(link.panel) })),
       ...portals.map(portal => ({ areaId: portal.to.areaId, from: center(portal.from) })),
       ...railLinks.filter(link => link.from.areaId === area.def.id).map(link => ({ areaId: link.to.areaId, from: center(link.from) })),
     ];

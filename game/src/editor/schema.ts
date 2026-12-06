@@ -1,4 +1,5 @@
 import { isAccessible } from '../world/runtime.ts';
+import { officeLiftConnections } from '../world/office-lift-network.ts';
 import { T, isSolidGround } from '../world/tiles.ts';
 import { furnitureById, furnitureVariant } from '../render/furniture/catalog.ts';
 import type { ObjectDef } from '../core/types.ts';
@@ -411,7 +412,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   }
   if (errors.length) return errors;
   const departures = new Map<string, Map<number, { areaId: string; x: number; y: number }[]>>();
-  for (const link of context?.railLinks ?? []) {
+  for (const link of [...(context?.railLinks ?? []), ...officeLiftConnections(world)]) {
     const area = world.areas.get(link.from.areaId)!;
     let byTile = departures.get(link.from.areaId);
     if (!byTile) { byTile = new Map(); departures.set(link.from.areaId, byTile); }

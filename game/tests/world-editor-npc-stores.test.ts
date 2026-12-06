@@ -94,7 +94,7 @@ describe('N1.5 店を含む全エリアの人物確認', () => {
       expect(areaNpcs(initial, area.id).map(item => item.id).sort()).toEqual(source.map(item => item.id).sort());
     }
     expect(counts['university-interior']).toBe(3);
-    expect(counts['office-interior']).toBe(2);
+    expect(counts['office-interior']).toBe(7);
     expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(
       editableAreas.flatMap(area => world.areas.get(area.id)!.def.interactions.filter(item => item.kind === 'npc')).length,
     );

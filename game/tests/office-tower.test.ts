@@ -4,9 +4,11 @@ import { OFFICE_FLOORS, OFFICE_LIFT_KEY, officeFloorId, officeLiftArrival, offic
 import { TRAIN_NETWORK } from '../src/travel/network';
 import { Game } from '../src/session/game';
 import { isSolidTile } from '../src/world/runtime';
+import { officeLiftConnections } from '../src/world/office-lift-network';
+import { officeLabelText } from '../src/world/office-tower';
 
 describe('twelve floor office tower', () => {
-  it('connects all floors, stairs, reception and lift exits without unreachable objects', () => {
+  it('connects all floors, reception and lift exits without unreachable objects', () => {
     const world = buildWorld();
     expect(validateWorld(world, { railLinks: TRAIN_NETWORK.railLinks() })).toEqual([]);
     const entrance = world.areas.get('town-neighbor')!.def.portals.find(p => p.id === 'office-enter')!;
@@ -30,9 +32,14 @@ describe('twelve floor office tower', () => {
         expect(target.portalAt.has(point.y * target.width + point.x)).toBe(false);
       }
       signatures.add(JSON.stringify(area.objects.filter(o => !o.kind.startsWith('office-lift') && o.y > 0).map(({kind,x,y,w,h}) => [kind,x,y,w,h])));
-      expect(area.interactions.some(i => i.kind === 'npc')).toBe(true);
+      expect(area.interactions.filter(i => i.kind === 'npc').length).toBeGreaterThanOrEqual(5);
+      expect(area.def.portals.some(p => p.id.includes('stairs'))).toBe(false);
+      expect(area.objects.find(o => o.kind === 'office-lift-door')).toMatchObject({ w: 3, h: 3 });
+      expect(officeLabelText(area.objects.find(o => o.kind === 'office-label' && o.style === `floor-${floor}`)?.style)).toBe(OFFICE_FLOORS[floor - 1].name);
+      expect(officeLabelText(area.objects.find(o => o.kind === 'office-lift-display')?.style)).toBe(`${floor}F`);
     }
     expect(signatures.size).toBe(12);
+    expect(new Set(officeLiftConnections(world).filter(link => link.from.areaId === officeLiftId(1)).map(link => link.to.areaId)).size).toBe(11);
   });
 
   it('preserves the selected landing in a save and can return to the same floor', () => {

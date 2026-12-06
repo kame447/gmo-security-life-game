@@ -4,7 +4,7 @@ import { TILE, hash2, type Facing } from '../core/coords';
 import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppearance } from '../core/appearance';
 import { makeCanvas, R, type C2D } from './draw';
 import type { AreaRuntime } from '../world/runtime';
-import { officeLabelText } from '../world/office-tower';
+import { drawOfficeText, officeObjectSprite } from './office-art';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
 import { drawPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
@@ -164,10 +164,10 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     }
     box(c, 5, h - 25, w - 10, 23, '#7199a6', '#354e61');
     drawDoor(c, center, h);
-    box(c, 8, h - 21, 25, 14, '#edf1dc');
-    label(c, '12F', 20, h - 21, '#345969');
-    box(c, w - 35, h - 21, 28, 14, '#edf1dc');
-    drawSignText(c, '会社', w - 21, h - 19, '#417284');
+    box(c, 7, h - 24, 35, 21, '#edf1dc');
+    drawOfficeText(c, '12F', 8, h - 23, 33, 19, '#345969', 15);
+    box(c, w - 43, h - 24, 36, 21, '#edf1dc');
+    drawOfficeText(c, '会社', w - 42, h - 23, 34, 19, '#345969', 14);
     return;
   }
   if (o.kind === 'school') {
@@ -389,49 +389,11 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
       label(c, text, w / 2, hasGlyphs(text) ? 0 : 2, '#293f39');
       return;
     }
-    case 'office-label':
-      box(c, 0, 1, w, h - 2, '#e5edf0', '#627982');
-      label(c, officeLabelText(o.style), w / 2, 1, '#314d58');
-      return;
-    case 'office-lift-door':
-      box(c, 0, 0, w, h, '#b9c8cd', '#48616b');
-      box(c, 3, 2, w - 6, h - 3, '#415963', '#3a525e');
-      R(c, '#c6d8de', 4, 3, 4, h - 5);
-      R(c, '#b0c4cc', w - 8, 3, 4, h - 5);
-      R(c, '#a0aeb4', 8, h - 3, w - 16, 2);
-      R(c, '#e6edf0', 1, h - 2, w - 2, 1);
-      return;
-    case 'office-lift-display':
-      box(c, 2, 2, w - 4, h - 4, '#22383c', '#81949a');
-      label(c, officeLabelText(o.style), w / 2, 1, '#bcf0ac');
-      return;
-    case 'office-lift-panel':
-      box(c, 3, 0, w - 6, h, '#becbd0', '#4f6671');
-      R(c, '#304b55', 7, 2, w - 14, 2);
-      for (let yy = 0; yy < 4; yy++) for (let xx = 0; xx < 3; xx++) {
-        R(c, '#f3f6f3', 8 + xx * 5, 5 + yy * 2, 3, 1);
-      }
-      R(c, '#86b779', 8, h - 2, w - 16, 1);
-      return;
-    case 'office-lift-mirror':
-      box(c, 1, 1, w - 2, h - 2, '#9fbdc7', '#667d87');
-      R(c, '#dbe9ed', 4, 3, w - 8, 2); R(c, '#bad6dd', 6, 7, w - 12, 1);
-      return;
-    case 'office-lift-rail':
-      R(c, '#526d78', 5, 0, 5, h);
-      R(c, '#e1e8eb', 6, 1, 2, h - 2);
-      return;
     case 'office-partition':
       box(c, 0, 0, w, h, '#a8c9d2', '#657c86');
       R(c, '#e0eef1', 2, 2, w - 4, 2);
       for (let yy = 0; yy < h; yy += 16) R(c, '#6e8991', 0, yy, w, 1);
       for (let xx = 0; xx < w; xx += 16) R(c, '#6e8991', xx, 0, 1, h);
-      return;
-    case 'office-chair':
-      box(c, 3, 1, w - 6, 7, '#546d7a');
-      box(c, 3, 7, w - 6, 6, '#8096a1');
-      R(c, '#344954', w / 2 - 1, 13, 2, 2);
-      R(c, '#344954', 4, 15, w - 8, 1);
       return;
     case 'office-server':
       box(c, 1, 0, w - 2, h, '#384d59', '#23333a');
@@ -557,7 +519,7 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
 }
 
 export function objectSprite(o: ObjectDef, entry?: FacadeDoor): Sprite {
-  const furniture = furnitureSprite(o) ?? legacyFurnitureSprite(o);
+  const furniture = officeObjectSprite(o) ?? furnitureSprite(o) ?? legacyFurnitureSprite(o);
   if (furniture) return furniture;
   const candidate = furnitureAsset(o);
   const asset = candidate?.file.startsWith('school/') ? candidate : undefined;
