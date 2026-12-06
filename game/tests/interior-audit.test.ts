@@ -6,7 +6,7 @@ import { STORY_PLACES } from '../src/story/config';
 import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
 import { jhAdmissionsRegistration } from '../src/story/experience/jh-registration';
 import { installExperiencePlacements } from '../src/story/experience/registry';
-import { buildWorld, findPath, stationGateLinks, type AreaRuntime } from '../src/world';
+import { buildWorld, findPath, stationGateLinks } from '../src/world';
 import { inside, neighbors, type Point } from '../src/world/runtime';
 import { HIGH_SCHOOL_PREVIEW_ENTRY } from '../src/world/school-campus';
 import { isSolidGround, T } from '../src/world/tiles';
@@ -28,15 +28,6 @@ function flood(seeds: readonly number[], edges: ReadonlyMap<number, readonly num
     }
   }
   return reached;
-}
-
-// PR #171 addresses the four game classrooms and three preview classrooms.
-// The exception is limited to those exact floor cells. All interactions still have to work.
-function pendingClassroomAisle(area: AreaRuntime, { x, y }: Point): boolean {
-  return x === 1 && y >= 4 && y <= 9 && (
-    /^(school|high-school)-classroom-[23]-1$/.test(area.def.id)
-    || /^school-preview-high-school-classroom-[123]-1$/.test(area.def.id)
-  );
 }
 
 test('every indoor area has valid footprints and usable routes from its arrivals', () => {
@@ -144,14 +135,14 @@ test('every indoor area has valid footprints and usable routes from its arrivals
     const canReturn = flood(exits, backward);
     for (const tile of walkable) {
       const p = point(tile);
-      if (!canReturn.has(tile) && !pendingClassroomAisle(area, p)) report(`no exit route from ${at(p)}`);
+      if (!canReturn.has(tile)) report(`no exit route from ${at(p)}`);
     }
     for (const [tile, entry] of entries) {
       if (!walkable.has(tile) || area.portalAt.has(tile)) report(`invalid arrival at ${at(entry)}`);
       const reached = flood([tile], forward);
       for (const target of walkable) {
         const p = point(target);
-        if (!reached.has(target) && !pendingClassroomAisle(area, p)) report(`arrival ${at(entry)} cannot reach ${at(p)}`);
+        if (!reached.has(target)) report(`arrival ${at(entry)} cannot reach ${at(p)}`);
       }
       for (const interaction of area.interactions) {
         if (![...(approaches.get(interaction.id) ?? [])].some(position => reached.has(position))) {
