@@ -280,9 +280,133 @@ function drawRug(r: Brush, w: number, h: number): void {
   }
 }
 
+function drawSchoolChair(r: Brush, facing: Facing): void {
+  r(ink, 2, 9, 2, 6); r(ink, 12, 9, 2, 6);
+  r('#b5a18b', 3, 10, 1, 4); r('#b5a18b', 12, 10, 1, 4);
+  if (sideways(facing)) {
+    box(r, 2, 7, 11, 5, '#dfb883');
+    r('#e3bd87', 3, 8, 9, 1);
+    box(r, 11, 0, 4, 11, '#b88756');
+    r('#e3bd87', 12, 1, 1, 7);
+    return;
+  }
+  box(r, 2, 1, 12, 8, '#dfb883');
+  box(r, 1, facing === 'up' ? 7 : 0, 14, 6, '#b88756');
+  r('#e3bd87', 2, facing === 'up' ? 8 : 1, 12, 1);
+}
+
+function drawSchoolLocker(r: Brush, facing: Facing, w: number, h: number): void {
+  box(r, 0, 0, w, h, '#b7b9a8', '#69746b');
+  if (facing === 'up') {
+    r('#ced0c0', 2, 2, w - 4, 2);
+    for (let x = 7; x < w - 2; x += 8) r('#9a9f90', x, 4, 1, h - 6);
+    return;
+  }
+  const cubbyW = sideways(facing) ? w - 5 : 8;
+  const rows = sideways(facing) ? h - 2 : 14;
+  for (let y = 2; y < rows - 3; y += 6) for (let x = 2; x + cubbyW - 1 < w; x += cubbyW) {
+    r('#5b655d', x, y, cubbyW - 2, 5);
+    // Two low shoes share each compartment; no books or upright colored spines.
+    r('#ece9d6', x + 1, y + 2, 2, 2); r('#d4dbd4', x + 4, y + 2, 2, 2);
+    r('#7c8e99', x + 1, y + 3, 2, 1); r('#7c8e99', x + 4, y + 3, 2, 1);
+  }
+  if (sideways(facing)) r('#979f91', w - 3, 1, 2, h - 2);
+  r('#d5d4bf', 1, 0, w - 2, 2);
+}
+
+function drawWashbasin(r: Brush, facing: Facing, w: number, h: number): void {
+  box(r, 0, 0, w, h, '#e5e7dd', '#7e9693');
+  if (sideways(facing)) {
+    r('#b5c8c3', w - 3, 1, 2, h - 2);
+    for (let y = 3; y + 11 < h; y += 14) {
+      box(r, 2, y, w - 6, 11, '#f7faf2', '#a4b8b3');
+      r('#aacbd0', 4, y + 2, w - 10, 6);
+      r('#6e8b91', 5, y + 6, 2, 1);
+      r('#657e88', w - 6, y - 1, 3, 4);
+      r('#eef5eb', w - 6, y, 2, 2);
+      r('#657e88', w - 9, y + 1, 4, 2);
+      r('#eef5eb', w - 9, y + 1, 3, 1);
+    }
+    return;
+  }
+  const north = facing === 'down';
+  r('#b5c8c3', 1, north ? 1 : h - 3, w - 2, 2);
+  for (let x = 3; x + 11 < w; x += 14) {
+    box(r, x, 3, 11, h - 6, '#f7faf2', '#a4b8b3');
+    r('#aacbd0', x + 2, 5, 6, h - 10);
+    r('#6e8b91', x + 5, 7, 2, 1);
+    r('#657e88', x + 4, north ? 1 : h - 6, 3, 5);
+    r('#eef5eb', x + 4, north ? 2 : h - 5, 2, 3);
+  }
+}
+
+function drawBlackboard(r: Brush, facing: Facing, w: number, h: number): void {
+  box(r, 0, 0, w, h, '#355f50', wood);
+  if (sideways(facing)) {
+    r('#d7b983', 0, 0, 3, h);
+    for (let y = 7; y < h - 8; y += 14) {
+      r('#c6cbb1', 5, y, w - 8, 1);
+      r('#aebfa6', 6, y + 3, w - 10, 1);
+    }
+    r('#f3edce', 1, h - 15, 2, 5); r('#9f7162', 1, h - 8, 2, 5);
+    return;
+  }
+  r('#d7b983', 0, 0, w, 3);
+  r('#c6cbb1', 10, 7, Math.min(24, w - 12), 1);
+  r('#c6cbb1', 12, 10, Math.min(16, w - 14), 1);
+  r('#f3edce', w - 19, 2, 5, 2); r('#9f7162', w - 10, 2, 6, 3);
+}
+
+function drawSchoolDoor(r: Brush, facing: Facing, w: number, h: number): void {
+  box(r, 0, 0, w, h, '#343d3a', '#624936');
+  if (sideways(facing)) {
+    r('#b7c2ad', 0, 2, 3, h - 4);
+    box(r, 3, 2, w - 5, Math.floor(h / 3), '#cfae81', '#85623e');
+    r('#a9c7ca', 5, 4, Math.max(2, w - 9), Math.max(2, Math.floor(h / 3) - 6));
+    r('#615543', w - 5, Math.floor(h / 3), 2, 2);
+    return;
+  }
+  const north = facing === 'down';
+  r('#b7c2ad', 2, north ? h - 3 : 0, w - 4, 3);
+  box(r, 2, north ? 2 : 3, Math.floor(w / 3), h - 5, '#cfae81', '#85623e');
+  r('#a9c7ca', 4, north ? 3 : 5, Math.max(2, Math.floor(w / 3) - 4), 4);
+  r('#615543', Math.floor(w / 3), north ? 9 : 6, 2, 2);
+}
+
+function drawSchoolToilet(r: Brush, facing: Facing, style?: string): void {
+  if (style === 'urinal') {
+    if (sideways(facing)) {
+      box(r, 9, 1, 6, 13, '#e9f2ef', '#7e9693');
+      box(r, 3, 5, 9, 9, '#e9f2ef', '#7e9693');
+      r('#a6c5cb', 4, 7, 6, 4); r('#d1e1db', 5, 7, 4, 2);
+      r('#718481', 12, 2, 2, 2);
+    } else {
+      box(r, 3, 2, 10, 12, '#e9f2ef', '#7e9693');
+      box(r, 5, 5, 6, 7, '#a6c5cb', '#d1e1db');
+      r('#718481', 7, facing === 'up' ? 12 : 2, 2, 2);
+      r('#e9f2ef', 4, facing === 'up' ? 3 : 12, 8, 2);
+    }
+    return;
+  }
+  if (sideways(facing)) {
+    box(r, 9, 2, 6, 11, '#e9f2ef', '#7e9693');
+    box(r, 1, 4, 10, 9, '#e9f2ef', '#7e9693');
+    box(r, 3, 6, 5, 5, '#a6c5cb', '#d1e1db');
+    r('#718481', 12, 4, 1, 2);
+    return;
+  }
+  box(r, 4, 1, 8, 9, '#e9f2ef', '#7e9693');
+  box(r, 6, 3, 4, 5, '#a6c5cb', '#d1e1db');
+  box(r, 3, 9, 10, 6, '#e9f2ef', '#7e9693');
+  r('#718481', 5, 11, 2, 1);
+}
+
 export function legacyFurnitureSprite(o: ObjectDef): Sprite | undefined {
-  if (o.catalogId || !o.facing || o.facing === 'down') return undefined;
-  const facing = o.facing;
+  const schoolChair = o.kind === 'chair-wood' && o.style === 'school-seat';
+  const schoolLocker = o.kind === 'shelf' && o.style === 'school-locker';
+  if (o.catalogId || ((!o.facing || o.facing === 'down') && !schoolChair && !schoolLocker && o.kind !== 'school-door' && o.kind !== 'kitchen-sink'
+    && !(o.kind === 'school-toilet' && o.style === 'urinal'))) return undefined;
+  const facing = o.facing ?? 'down';
   const w = o.w * TILE, h = o.h * TILE;
   const key = JSON.stringify([o.kind, facing, o.w, o.h, o.style ?? '']);
   const cached = cache.get(key);
@@ -297,8 +421,19 @@ export function legacyFurnitureSprite(o: ObjectDef): Sprite | undefined {
     case 'counter': drawCounter(r, facing, w, h); break;
     case 'desk': case 'tdesk': case 'sdesk': case 'lowtable': case 'table':
       drawDeskFamily(r, facing, o.kind, w, h); break;
-    case 'bookshelf': case 'shelf': drawShelf(r, facing, w, h); break;
+    case 'bookshelf': case 'shelf':
+      if (schoolLocker) drawSchoolLocker(r, facing, w, h);
+      else drawShelf(r, facing, w, h);
+      break;
     case 'bench': drawBench(r, facing, w, h); break;
+    case 'chair-wood':
+      if (!schoolChair) { drawn = false; break; }
+      drawSchoolChair(r, facing);
+      break;
+    case 'blackboard': drawBlackboard(r, facing, w, h); break;
+    case 'school-door': drawSchoolDoor(r, facing, w, h); break;
+    case 'school-toilet': drawSchoolToilet(r, facing, o.style); break;
+    case 'kitchen-sink': drawWashbasin(r, facing, w, h); break;
     case 'bed': drawBed(r, facing, w, h); break;
     case 'sofa': drawSofa(r, facing, w, h); break;
     case 'tv': drawTv(r, facing, w, h); break;

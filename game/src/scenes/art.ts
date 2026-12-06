@@ -40,10 +40,10 @@ function npc(c: C2D, id: string, x: number, y: number, facing: Facing, step: 0 |
   c.drawImage(sprite.canvas, Math.round(x) + sprite.ox, Math.round(y) + sprite.oy);
 }
 
-function player(c: C2D, f: SceneFrame, x: number, y: number, facing: Facing, walking = false): void {
+function player(c: C2D, f: SceneFrame, x: number, y: number, facing: Facing, walking = false, seated = false): void {
   const steps = [0, 1, 0, 2] as const;
   const step = walking ? steps[Math.floor(f.progress * 12) % steps.length] : 0;
-  const sprite = playerSprite(f.appearance, facing, step, false, f.stage);
+  const sprite = playerSprite(f.appearance, facing, step, false, f.stage, seated);
   c.drawImage(sprite.canvas, Math.round(x) + sprite.ox, Math.round(y) + sprite.oy);
 }
 
@@ -51,7 +51,7 @@ function student(c: C2D, x: number, y: number, i: number, stage?: string): void 
   const appearance: PlayerAppearance = { ...DEFAULT_APPEARANCE,
     hairStyle: ['short', 'bob', 'tied'][i % 3], hairColor: i % 2 ? 'black' : 'dark-brown',
     outfitColor: ['green', 'blue', 'red'][i % 3] };
-  const sprite = playerSprite(appearance, 'up', 0, false, stage);
+  const sprite = playerSprite(appearance, 'up', 0, false, stage, true);
   c.drawImage(sprite.canvas, x + sprite.ox, y + sprite.oy);
 }
 
@@ -65,6 +65,11 @@ function paper(c: C2D, x: number, y: number, lines: number): void {
   R(c, '#a39175', x, y, 15, 11);
   R(c, cream, x + 1, y + 1, 13, 9);
   for (let i = 0; i < lines; i++) R(c, '#718b9d', x + 3, y + 3 + 2 * i, 8 - i, 1);
+}
+
+function chair(c: C2D, x: number, y: number): void {
+  const sprite = objectSprite({ kind: 'chair-wood', style: 'school-seat', facing: 'up', x: 0, y: 0, w: 1, h: 1, solid: false });
+  c.drawImage(sprite.canvas, x - 8 + sprite.ox, y - 14 + sprite.oy);
 }
 
 export function ceremony(c: C2D, f: SceneFrame): void {
@@ -90,9 +95,9 @@ export function ceremony(c: C2D, f: SceneFrame): void {
   furnishing(c, 'tdesk', 84, 30);
   for (const y of [74, 104]) {
     [40, 64, 127, 151].forEach((x, i) => {
-      if (i === 2 && y === 104) player(c, f, x, y, 'up');
-      else student(c, x, y - (f.shot === 2 && f.progress < 0.35 ? 2 : 0), i + y, f.stage);
-      furnishing(c, 'sdesk', x - 8, y - 7);
+      if (i === 2 && y === 104) player(c, f, x, y, 'up', false, true);
+      else student(c, x, y, i + y, f.stage);
+      chair(c, x, y);
     });
   }
 }
@@ -107,9 +112,10 @@ export function lesson(c: C2D, f: SceneFrame): void {
   furnishing(c, 'tdesk', 82, 39, 2);
   for (const y of [74, 106]) {
     [36, 75, 116, 155].forEach((x, i) => {
-      if (x === 116 && y === 106) player(c, f, x, y, f.shot === 2 ? 'left' : 'up');
+      furnishing(c, university ? 'lecture-desk' : 'sdesk', x - 8, y - 26);
+      if (x === 116 && y === 106) player(c, f, x, y, 'up', false, true);
       else student(c, x, y, i + y, f.stage);
-      furnishing(c, university ? 'lecture-desk' : 'sdesk', x - 8, y - 13);
+      chair(c, x, y);
     });
   }
   paper(c, 114, 91, f.shot);
