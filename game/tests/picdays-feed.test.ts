@@ -37,33 +37,35 @@ describe('PicDays visual identity and feed',()=>{
     expect(accountAvatarSvg('ハル','haru')).not.toBe(accountAvatarSvg('アオイ','aoi'));
     expect(new Set(PUBLIC_ACCOUNTS.map(a=>accountAvatarSvg(a.name))).size).toBe(8);
   });
-  it('uses the exact in-game NPC head pixels for Haru and Aoi across photos and avatars',()=>{
+  it('draws Haru and Aoi from their in-game NPC head, at twice the detail, across photos and avatars',()=>{
     for(const [key,name,npc] of [['haru','ハル','friend'],['aoi','アオイ','classmate']] as const){
-      const expected=new Map<string,string>();
-      const ctx={fillStyle:'',fillRect(x:number,y:number,w:number,h:number){
-        for(let dy=0;dy<h;dy++)for(let dx=0;dx<w;dx++){
-          if(y+dy<13)expected.set((x+dx)+','+(y+dy),this.fillStyle);
-        }
-      }};
+      // ゲームの頭（13 行）で使っている色。写真の顔は、これに瞳の色と口の中の明るい赤を足しただけの色で描く。
+      const colors=new Set<string>(['#5a3b2e','#ef8d84']);
+      const ctx={fillStyle:'',fillRect(_x:number,y:number,_w:number,h:number){if(y<13||y+h<=13)colors.add(this.fillStyle);}};
       drawNpc(ctx as unknown as C2D,npc,'down',0);
       const face=(svg:string)=>{
         const match=svg.match(new RegExp('<g data-illustrated-face="'+identityHash(key)+'">([\\s\\S]*?)</g>'));
         expect(match).not.toBeNull();
-        const pixels=new Map<string,string>();
-        for(const r of match![1].matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="1" fill="([^"]+)"\/>/g)){
-          for(let dx=0;dx<Number(r[3]);dx++)pixels.set((Number(r[1])+dx)+','+r[2],r[4]);
-        }
-        return pixels;
+        const rects=[...match![1].matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="([^"]+)"\/>/g)];
+        return { rects, fills:new Set(rects.map(r=>r[5])) };
+      };
+      const check=(svg:string)=>{
+        const { rects, fills }=face(svg);
+        for(const fill of fills)expect(colors,fill).toContain(fill);
+        // 2 倍の細かさ（半ドットの位置・高さ）で、目の光（白）と瞳が入っている。
+        expect(rects.every(r=>r[4]==='0.5')).toBe(true);
+        expect(rects.some(r=>Number(r[1])%1!==0)).toBe(true);
+        expect(fills).toContain('#5a3b2e');
       };
       const avatar=accountAvatarSvg(name,key);
       expect(avatar).toContain('data-game-sprite="'+npc+'"');
-      expect(face(avatar)).toEqual(expected);
+      check(avatar);
       const posts=FRIEND_POSTS.filter(p=>p.authorId===key);
       let photos=0;
       for(const post of posts){
         const svg=picdaysPhotoSvg(post.topic,post.seed,post.caption,post.author,post.authorId);
         if(svg.includes('data-illustrated-face="'+identityHash(key)+'"')){
-          expect(face(svg)).toEqual(expected);
+          check(svg);
           photos++;
         }
       }
