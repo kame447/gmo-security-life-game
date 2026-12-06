@@ -5,6 +5,7 @@ import { parsePhoneSave, type PhoneSave } from './save';
 import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { legacySoftwareUpdate, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN, type SoftwareUpdateSave } from './software-update';
+import { isPuzzlePermissionChoice, type PuzzlePermissionChoice } from './puzzle-permissions';
 import { CHAT_LIFE_CONTENT, migrateLifeChat } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
 import { CHAT_LIMITS } from './chat/limits';
@@ -103,9 +104,11 @@ export class PhoneModel {
         (this.app.requiresNetwork && !this.networkAllowed) || !action()) return false;
     this.changed(); return true;
   }
-  likeSocialPost(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.appAction('picdays', () => this.downloaded.toggleLike(id)); }
-  followSocialAuthor(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.appAction('picdays', () => this.downloaded.toggleFollow(id)); }
-  publishSocialPost(topic: string, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.publish(topic, audience)); }
+  /** いいね・フォロー・投稿は PicDays のアカウントを作ってから。見るだけならアカウントは要らない。 */
+  private socialAction(action: () => boolean): boolean { return this.appHasAccount('picdays') && this.appAction('picdays', action); }
+  likeSocialPost(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.socialAction(() => this.downloaded.toggleLike(id)); }
+  followSocialAuthor(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.socialAction(() => this.downloaded.toggleFollow(id)); }
+  publishSocialPost(topic: string, audience: string): boolean { return this.socialAction(() => this.downloaded.publish(topic, audience)); }
   changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
   deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
   recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
@@ -123,6 +126,15 @@ export class PhoneModel {
   private isAppPreferences(id: StoreAppId): boolean {
     return this.opened && !this.locked && this.app?.id===id && this.currentScreen?.id==='preferences' && !this.appNeedsLogin(id);
   }
+  get puzzlePermissions(): PuzzlePermissionChoice | undefined { return this.downloaded.puzzlePermissions; }
+  restoreLegacyPuzzlePermissions(choice: unknown): void {
+    if (!this.puzzlePermissions && isPuzzlePermissionChoice(choice)) this.downloaded.setPuzzlePermissions(choice);
+  }
+  setPuzzlePermissions(choice: PuzzlePermissionChoice): boolean {
+    if (!this.isAppPreferences('class-puzzle') || !this.downloaded.setPuzzlePermissions(choice)) return false;
+    this.changed();
+    return true;
+  }
   get socialPrivacy(): SocialPrivacy { return this.downloaded.privacy; }
   setSocialPrivacy(privacy: SocialPrivacy): boolean {
     if (!this.isAppPreferences('picdays') || !this.downloaded.setPrivacy(privacy)) return false;
@@ -130,7 +142,7 @@ export class PhoneModel {
   }
   socialAudience(audience: Audience): Audience { return this.downloaded.effectiveAudience(audience); }
   publishDefaultSocialPost(topic: string): boolean { return this.publishSocialPost(topic,this.socialPrivacy.posts); }
-  publishSocialStory(topic: string): boolean { return this.appAction('picdays',()=>this.downloaded.publishStory(topic,this.epochClock())); }
+  publishSocialStory(topic: string): boolean { return this.socialAction(()=>this.downloaded.publishStory(topic,this.epochClock())); }
   get socialStories() { return this.downloaded.activeStories(this.epochClock()); }
   appHasAccount(id: StoreAppId): boolean { return !!this.downloaded.accountToken(id); }
   appNeedsLogin(id: StoreAppId): boolean { return this.appHasAccount(id) && !this.signedInApps.has(id); }

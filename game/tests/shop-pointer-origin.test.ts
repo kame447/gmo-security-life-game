@@ -45,7 +45,8 @@ describe('shop pointer origin', () => {
     origin.reset();
     if (origin.accept(review, 1)) flow.reviewPurchase(); // Its retargeted trailing click.
     expect(flow.phase).toBe('catalog'); expect(assets.snapshot()).toEqual(initial);
-    origin.begin(review); if (origin.accept(review, 1)) flow.reviewPurchase();
+    origin.begin(review);
+    if (origin.accept(review, 1)) { flow.selectOffer(0); flow.reviewPurchase(); }
     expect(flow.phase).toBe('confirm'); expect(assets.snapshot()).toEqual(initial);
     if (origin.accept(confirm, 1)) flow.confirmPurchase();
     expect(assets.snapshot()).toEqual(initial);
@@ -59,7 +60,8 @@ describe('shop pointer origin', () => {
     const assets = new PlayerAssets(), initial = assets.snapshot();
     const flow = ClerkFlow.openShop(SHOP_CATALOGS[0], { speaker: '店員', lines: [] }, assets);
     const origin = new PointerOrigin<object>(), back = {};
-    flow.reviewPurchase(); if (origin.accept(back, 0)) flow.back();
+    flow.selectOffer(0); flow.reviewPurchase(); expect(flow.phase).toBe('confirm');
+    if (origin.accept(back, 0)) flow.back();
     expect(flow.phase).toBe('catalog'); expect(assets.snapshot()).toEqual(initial);
   });
 });

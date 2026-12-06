@@ -1,9 +1,7 @@
-import type { StoryPresentation } from '../story/director';
+import type { StoryGuidePresentation } from '../story/director';
 import { itemIcon } from './bag-hotbar/icons';
 import { SEVERITY_LABELS, VERDICT_LABELS } from '../story/security-report';
 import './story-guide.css';
-
-type GuidePresentation = Exclude<StoryPresentation, { kind: 'cutscene' }>;
 
 /** ゲームの目的と進め方。操作の説明より前に読む（画像なし）。 */
 const INTRO = [
@@ -42,7 +40,7 @@ function preloadGuideImage(src: string, alt: string): GuideImage {
 
 export class StoryGuidePanel {
   private readonly root = document.createElement('section');
-  private current: GuidePresentation = { kind: 'guide' };
+  private current: StoryGuidePresentation = { kind: 'guide' };
   private page = 0;
   private readonly touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   private readonly images: readonly (GuideImage | undefined)[];
@@ -57,7 +55,7 @@ export class StoryGuidePanel {
     stage.append(this.root);
   }
   get isOpen() { return !this.root.hidden; }
-  open(presentation: GuidePresentation) {
+  open(presentation: StoryGuidePresentation) {
     this.generation++;
     this.pending = false;
     this.current = presentation; this.page = 0;

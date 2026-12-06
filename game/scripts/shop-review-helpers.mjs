@@ -49,11 +49,12 @@ export async function openClerk(page, touch = false) {
   assert.equal(await page.evaluate(() => window.__slg.game.dialog), null);
   assert.equal(await page.locator('#dialog').isVisible(), false);
   assert.equal(await page.locator('#shop-start, #shop-next, #shop-quit, #shop-review, #shop-close').count(), 0, 'No initial buy/advance screen or extra buttons');
-  assert.equal(await page.locator('.shop-product.is-selected').evaluate(row => row === row.parentElement.firstElementChild), true, 'The cursor starts on the first product');
+  assert.equal(await page.locator('.shop-product.is-selected').count(), 0, 'No row is selected on opening');
+  assert.equal(await page.locator('#shop-panel').evaluate(panel => panel === document.activeElement), true, 'The dialog receives focus');
   for (const selector of ['#shop-conversation', '#shop-line', '#shop-products', '#shop-money']) {
     assert.equal(await page.locator(selector).isVisible(), true, `${selector} is immediately visible`);
   }
-  // The clerk's greeting stands alone first; the description takes the bar after the cursor moves or the greeting time passes.
+  // The clerk's greeting stands alone first. Descriptions require a product selection.
   for (const selector of ['#shop-description', '#shop-icon', '#shop-result', '#shop-checkout']) {
     assert.equal(await page.locator(selector).isVisible(), false, `${selector} does not share the bar with the greeting`);
   }

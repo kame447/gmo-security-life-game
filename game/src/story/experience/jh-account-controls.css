@@ -15,3 +15,9 @@
 .jh-permission-tiles { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 5px; }
 .jh-permission-tiles button { text-align: center; }
 .jh-permission-form [hidden] { display: none; }
+
+.phone-permission-view .jh-permission-form { color: #202630; padding: 8px 0; }
+.phone-permission-view .jh-permission-form button { color: #273343; background: #fff; border-color: #b7c2d0; }
+.phone-permission-view .jh-permission-form button[aria-pressed="true"] { color: #244f89; background: #e3eafa; border-color: #527cb2; }
+.phone-permission-view .jh-permission-form button:focus-visible { outline-color: #467fc5; }
+.phone-permission-view .jh-permission-row { border-color: #c9d0db; }

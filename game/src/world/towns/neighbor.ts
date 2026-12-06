@@ -69,7 +69,9 @@ export function createNeighborTown(): AreaDef {
   object('neighbor-station-building', 'station', station.x, station.y, station.w, station.h, true, undefined, NEIGHBOR_STATION_ACCESS.stationId);
   objects.push(...CAMPUS_BUILDINGS.map(building => ({ ...building })), ...NEIGHBOR_LIVING_BUILDINGS.map(building => ({ ...building })));
   for (const building of NEIGHBOR_LIVING_BUILDINGS) rect(building.x, building.y + building.h, building.w, 1, T.SIDEWALK);
-  for (const sign of CAMPUS_SIGNS) object(`${sign.id}-board`, 'board', sign.x, sign.y, 1, 1);
+  for (const sign of CAMPUS_SIGNS) {
+    if (sign.solid) object(`${sign.id}-board`, 'board', sign.x, sign.y, 1, 1);
+  }
   object('neighbor-house', 'house', 14, 22, 7, 5, true, '1');
   object('neighbor-board-object', 'board', 10, 15, 1, 1);
   object('neighbor-bench', 'bench', 32, 20, 2, 1);
