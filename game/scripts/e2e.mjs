@@ -92,9 +92,29 @@ async function walkTo(target) {
 }
 async function portalTo(destination) {
   const from = await page.evaluate(areaId => window.__slg.game.area.def.portals.find(p => p.to.areaId === areaId).from, destination);
-  await walkTo(from);
-  assert.equal((await state()).areaId, destination);
-  await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
+  return observePortal(destination, () => walkTo(from));
+}
+async function observePortal(destination, move) {
+  const arrival = await page.evaluateHandle(destination => {
+    const game = window.__slg.game, record = { player: null, stop: null };
+    // Observe the public event without changing controls or player position.
+    // Two real key-up events may span a frame after the portal has placed us.
+    record.stop = game.on(event => {
+      if (event.type === 'portal' && event.toAreaId === destination) record.player = { ...game.player };
+    });
+    return record;
+  }, destination);
+  try {
+    await move();
+    assert.equal((await state()).areaId, destination);
+    await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
+    const player = await arrival.evaluate(record => record.player);
+    assert.ok(player, `A real portal event reaches ${destination}`);
+    return player;
+  } finally {
+    await arrival.evaluate(record => record.stop());
+    await arrival.dispose();
+  }
 }
 async function hold(key, ms) {
   await pressWorldDirection(page, key, ms);
@@ -105,24 +125,37 @@ async function untilKey(key, predicate, arg) {
   finally { await release(); }
 }
 async function enter(key, areaId) {
-  await untilKey(key, areaId => window.__slg.game.player.areaId === areaId, areaId);
-  assert.equal((await state()).areaId, areaId);
-  await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
+  return observePortal(areaId, () => untilKey(key, areaId => window.__slg.game.player.areaId === areaId, areaId));
 }
 async function blackOutside() {
-  const points = await page.evaluate(() => {
+  const result = await page.evaluate(async () => {
+    const { interiorProjectedBounds } = await import('/src/render/isometric-interior.ts');
+    const { unprojectWorld } = await import('/src/core/projection.ts');
     const canvas = document.querySelector('#view'), c = canvas.getContext('2d');
-    const { renderer } = window.__slg;
+    const { game, renderer } = window.__slg;
     const w = canvas.width, h = canvas.height;
-    const samples = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
-    const origin = renderer.areaToScreen(0, 0);
-    const densityX = canvas.width / parseFloat(canvas.style.width), densityY = canvas.height / parseFloat(canvas.style.height);
-    if (origin.x > 0) samples.push([Math.floor(origin.x * densityX / 2), Math.floor(h / 2)]);
-    if (origin.y > 0) samples.push([Math.floor(w / 2), Math.floor(origin.y * densityY / 2)]);
-    return samples.map(([x, y]) => ({ x, y, rgba: [...c.getImageData(x, y, 1, 1).data] }));
+    const bounds = interiorProjectedBounds(game.area), { zoom, camX, camY, projection } = renderer.stats;
+    const width = game.area.width * 16, depth = game.area.height * 16;
+    // A vertical room is a floor diamond extruded upwards, not a rectangle from
+    // areaToScreen(0, 0). Include the wall/furniture headroom and outline margin.
+    const padding = 8, maxHeight = -bounds.y + padding;
+    const outside = (x, y) => {
+      const point = unprojectWorld(camX + (x + .5) / zoom, camY + (y + .5) / zoom);
+      const lowest = Math.max(0, -padding - point.x, -padding - point.y);
+      const highest = Math.min(maxHeight, width + padding - point.x, depth + padding - point.y);
+      return lowest > highest;
+    };
+    const samples = [];
+    for (let row = 0; row <= 6; row++) for (let col = 0; col <= 8; col++) {
+      const x = Math.round((w - 1) * col / 8), y = Math.round((h - 1) * row / 6);
+      if (outside(x, y)) samples.push({ x, y, rgba: [...c.getImageData(x, y, 1, 1).data] });
+    }
+    return { projection, bounds, points: samples };
   });
-  for (const p of points) assert.deepEqual(p.rgba, [0, 0, 0, 255], `Black indoor exterior at ${p.x},${p.y}`);
-  console.log('PASS indoor outside is black', JSON.stringify({ area: (await state()).areaId, points }));
+  assert.equal(result.projection, 'isometric', 'Indoor gameplay uses the shared projection');
+  assert.ok(result.points.length >= 4, 'Black exterior has nonempty samples beyond the projected floor and walls');
+  for (const p of result.points) assert.deepEqual(p.rgba, [0, 0, 0, 255], `Black indoor exterior at ${p.x},${p.y}`);
+  console.log('PASS indoor outside is black', JSON.stringify({ area: (await state()).areaId, ...result }));
 }
 async function talk(eventKey) {
   const interaction = await page.evaluate(async eventKey => {
@@ -170,7 +203,8 @@ async function characterPixels() {
   await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   return page.evaluate(async () => {
-    const { playerSprite, characterSprite } = await import('/src/render/sprites.ts');
+    const { projectedPlayerSprite, projectedCharacterSprite } = await import('/src/render/people/isometric.ts');
+    const { facingToHeading, worldVectorToHeading } = await import('/src/core/projection.ts');
     const { game, renderer } = window.__slg, s = renderer.stats;
     const canvas = document.querySelector('#view'), c = canvas.getContext('2d');
     const densityX = canvas.width / parseFloat(canvas.style.width), densityY = canvas.height / parseFloat(canvas.style.height);
@@ -185,8 +219,11 @@ async function characterPixels() {
       return value >>> 0;
     };
     const npc = game.area.interactions.find(i => i.id === 'neighbor-grandma');
-    return { player: hash(playerSprite(game.appearance, game.player.facing, 0), game.player.x, game.player.y),
-      npc: hash(characterSprite(npc.sprite, npc.facing || 'down', 0), npc.x * 16 + 8, npc.y * 16 + 14),
+    const vector = game.visualFacingVector ?? game.facingVector;
+    const heading = vector ? worldVectorToHeading(vector.x, vector.y, facingToHeading(game.player.facing)) : facingToHeading(game.player.facing);
+    const pose = { action: 'idle', frame: 0, stage: renderer.lifeStage, areaId: game.area.def.id };
+    return { player: hash(projectedPlayerSprite(game.appearance, { ...pose, heading, actorId: 'player' }), game.player.x, game.player.y),
+      npc: hash(projectedCharacterSprite(npc.sprite, { ...pose, heading: facingToHeading(npc.facing || 'down'), actorId: npc.id }), npc.x * 16 + 8, npc.y * 16 + 14),
       appearance: { ...game.appearance } };
   });
 }
@@ -247,7 +284,8 @@ async function renderInvariants() {
       const startsBlack = [...c.getImageData(640, 400, 1, 1).data].slice(0, 3).every(v => v === 0);
       renderer.draw(game, time + 0.1); const middleFading = renderer.stats.fading;
       renderer.draw(game, time + 0.21);
-      areas.push({ areaId, startsFading, startsBlack, middleFading, endsFading: !renderer.stats.fading, indoor: renderer.stats.indoor });
+      areas.push({ areaId, startsFading, startsBlack, middleFading, endsFading: !renderer.stats.fading,
+        indoor: renderer.stats.indoor, sharedProjection: renderer.stats.projection === 'isometric' });
     }
     // Keep the partition and bookshelf as an explicit rendering fixture even
     // when the playable home's arrangement changes. Use the real painters.
@@ -260,8 +298,10 @@ async function renderInvariants() {
     const fixtureWorld = { ...game.world, areas: new Map(game.world.areas) };
     fixtureWorld.areas.set(home.def.id, home);
     // Hide only the player for background comparisons so the wall art stays fixed.
+    // The editor still supports the original plan view. Keep its exact wall-mask
+    // and bitmap regressions separate from the isometric gameplay checks above.
     const view = (x, y, hidePlayer = false, area = home) => ({ area, player: { x, y, facing: 'up' },
-      appearance: game.appearance, moving: false, walkTime: 0, dialog: {}, instant: true, hidePlayer });
+      appearance: game.appearance, moving: false, walkTime: 0, dialog: {}, instant: true, hidePlayer, projection: 'orthographic' });
     const sprite = playerSprite(game.appearance, 'up', 0);
     const inPartition = (x, y) => x >= 7 * 16 && x < 8 * 16 && y >= 16 && y < 5 * 16;
     const spriteImage = (x, y, art = sprite) => {
@@ -491,7 +531,7 @@ async function lateWallArtwork(realPng = false) {
       const emptyCanvas = document.createElement('canvas'), emptyRenderer = new Renderer(emptyCanvas);
       for (const r of [renderer, emptyRenderer]) r.resize(768, 480, 1);
       const view = { area: interior, player: { x: 136, y: 96, facing: 'up' }, appearance: game.appearance,
-        moving: false, walkTime: 0, dialog: {}, hidePlayer: true, instant: true };
+        moving: false, walkTime: 0, dialog: {}, hidePlayer: true, instant: true, projection: 'orthographic' };
       const read = target => target.getContext('2d').getImageData(0, 0, target.width, target.height).data;
       const hash = o => read(objectSprite(o).canvas).join(',');
       renderer.draw(view, 0);
@@ -645,8 +685,7 @@ async function gameplay() {
 
   const exit = await page.evaluate(() => window.__slg.game.area.def.portals[0].from);
   await walkTo({ x: exit.x, y: exit.y - 1 });
-  await enter('ArrowDown', 'town-main');
-  const returned = await state();
+  const returned = await enter('ArrowDown', 'town-main');
   assert.equal(returned.areaId, 'town-main');
   assert.equal(returned.facing, 'down');
   assert.ok(Math.abs(returned.x - (landmarks.homeFront.x * 16 + 8)) < 3);
@@ -665,8 +704,7 @@ async function gameplay() {
   console.log('PASS enter classroom', JSON.stringify(await state()));
   await talk('school.teacher');
   await portalTo('school-corridor-1f');
-  await portalTo('town-main');
-  const schoolReturned = await state();
+  const schoolReturned = await portalTo('town-main');
   assert.equal(schoolReturned.facing, 'down');
   assert.ok(Math.abs(schoolReturned.x - (landmarks.schoolDoorFront.x * 16 + 8)) < 3);
   assert.ok(Math.abs(schoolReturned.y - (landmarks.schoolDoorFront.y * 16 + 14)) < 10);
@@ -681,8 +719,7 @@ async function gameplay() {
   await talk();
   const shopExit = await page.evaluate(() => window.__slg.game.area.def.portals.find(p => p.id === 'konbini-exit').from);
   await walkTo({ x: shopExit.x, y: shopExit.y - 1 });
-  await enter('ArrowDown', 'town-main');
-  const shopReturned = await state();
+  const shopReturned = await enter('ArrowDown', 'town-main');
   assert.equal(shopReturned.facing, 'down');
   assert.ok(Math.abs(shopReturned.x - (landmarks.konbiniDoorFront.x * 16 + 8)) < 3);
   assert.ok(Math.abs(shopReturned.y - (landmarks.konbiniDoorFront.y * 16 + 14)) < 10);

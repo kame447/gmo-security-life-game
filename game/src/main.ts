@@ -196,7 +196,7 @@ const avatar = new AvatarPanel(game, commit => {
   controls.clear();
   if (commit) save();
   ui.focusMap();
-});
+}, () => lookStageFor(story, game.area.def.id));
 const minimap: Minimap = new Minimap(game, (): boolean => ui.mode === 'explore',
   () => { controls.clear(); ui.update(); },
   () => { controls.clear(); ui.update(); ui.focusMap(); }, () => storyMapGoals(story), knownFriendName);
@@ -309,7 +309,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) || renderAppChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState, game.appearance) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) || renderAppChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   bgm.setEnding(false);
   controls.clear(); ui.update(); ui.focusMap();

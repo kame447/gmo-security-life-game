@@ -1,0 +1,884 @@
+[
+  {
+    "file": "people/201-high-school-classroom-2-1-speaker-prologue.png",
+    "identity": "high-school-classroom-2-1-speaker",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。顔と髪/体格の個別差、歩行/走行の手足、自転車、着席/読書、足元線と画像端の欠けを確認。",
+    "sha256": "60ecd7fac29a2b398bbf3b842b0acb301c9ec91b107b2184d9e1c80b53648043"
+  },
+  {
+    "file": "people/202-high-pupil-2-1-1-prologue.png",
+    "identity": "high-pupil-2-1-1",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。顔と髪/体格の個別差、歩行/走行の手足、自転車、着席/読書、足元線と画像端の欠けを確認。",
+    "sha256": "cab877b0223d01f96e043cc59f01ba915d77790fe7181939082931ef13016afa"
+  },
+  {
+    "file": "people/203-high-pupil-2-1-2-prologue.png",
+    "identity": "high-pupil-2-1-2",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。顔と髪/体格の個別差、歩行/走行の手足、自転車、着席/読書、足元線と画像端の欠けを確認。",
+    "sha256": "b13e5defe09c1e0acb559fbdf6864e4027e3d4467bab43d2089055dfe2649aa2"
+  },
+  {
+    "file": "people/204-high-pupil-2-1-3-prologue.png",
+    "identity": "high-pupil-2-1-3",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪形と体格の個別差、4phaseの手足、車輪/手の接続、座位と読書、輪郭の欠けなし。",
+    "sha256": "64e7564121c0a9689619630e40f2fcde4feae1d6c9af167f1b2bbc912b48707c"
+  },
+  {
+    "file": "people/205-high-pupil-2-1-5-prologue.png",
+    "identity": "high-pupil-2-1-5",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪形と体格の個別差、4phaseの手足、車輪/手の接続、座位と読書、輪郭の欠けなし。",
+    "sha256": "341cb20906c2d7738277cdaae115c273c44ab6693b7c2d4bff808076834ab344"
+  },
+  {
+    "file": "people/206-high-pupil-2-1-6-prologue.png",
+    "identity": "high-pupil-2-1-6",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪形と体格の個別差、4phaseの手足、車輪/手の接続、座位と読書、輪郭の欠けなし。",
+    "sha256": "dfd75855f7f8890a6f77e6baf79266a3bdb0fa179a691ce2621972cf5c96663c"
+  },
+  {
+    "file": "people/207-high-pupil-2-1-7-prologue.png",
+    "identity": "high-pupil-2-1-7",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪形と体格の個別差、4phaseの手足、車輪/手の接続、座位と読書、輪郭の欠けなし。",
+    "sha256": "771b2e1c5b1290613e859491c34399c1f9e4f6f3f9b101f8d24b922a076874e5"
+  },
+  {
+    "file": "people/208-high-pupil-2-1-9-prologue.png",
+    "identity": "high-pupil-2-1-9",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪形と体格の個別差、4phaseの手足、車輪/手の接続、座位と読書、輪郭の欠けなし。",
+    "sha256": "22ff3b46b79ef2744a083fd6a0b75133c037ad843124245b9c526caa7d22f3a2"
+  },
+  {
+    "file": "people/209-high-pupil-2-2-13-prologue.png",
+    "identity": "high-pupil-2-2-13",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪/顔/体格の個別差、歩行/走行の手足、ペダルと手、着席/読書、画像端の欠けを確認。",
+    "sha256": "8d580d6db14bf325812396e4717d496cf024b5ef3bdfd5e3b38f29ff81e39c8f"
+  },
+  {
+    "file": "people/210-high-pupil-2-2-0-prologue.png",
+    "identity": "high-pupil-2-2-0",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪/顔/体格の個別差、歩行/走行の手足、ペダルと手、着席/読書、画像端の欠けを確認。",
+    "sha256": "275dbbaf44559ac143036ae8841fac44ed70709fe7700887efa9150c52867626"
+  },
+  {
+    "file": "people/211-high-pupil-2-2-1-prologue.png",
+    "identity": "high-pupil-2-2-1",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪/顔/体格の個別差、歩行/走行の手足、ペダルと手、着席/読書、画像端の欠けを確認。",
+    "sha256": "608af5a706821f029f54fd0ffbdb5812f1dd8bde4f635533a8756a2e00992897"
+  },
+  {
+    "file": "people/212-high-pupil-2-2-2-prologue.png",
+    "identity": "high-pupil-2-2-2",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪/顔/体格の個別差、歩行/走行の手足、ペダルと手、着席/読書、画像端の欠けを確認。",
+    "sha256": "45433a48eba7f672b3f1e0660cd4ce729a8ba3c04b0f6ddc21f44287ce6a9a82"
+  },
+  {
+    "file": "people/213-high-pupil-2-2-4-prologue.png",
+    "identity": "high-pupil-2-2-4",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪/顔/体格の個別差、歩行/走行の手足、ペダルと手、着席/読書、画像端の欠けを確認。",
+    "sha256": "ac3c6c6d17e5326414531231dca47575464585f52e5a140109494699dafce988"
+  },
+  {
+    "file": "people/214-high-pupil-2-2-5-prologue.png",
+    "identity": "high-pupil-2-2-5",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪/顔/体格の個別差、歩行/走行の手足、ペダルと手、着席/読書、画像端の欠けを確認。",
+    "sha256": "61a60dbabdc39952f3449c8bc5fd67cf911bcac577d2427e036a80ed40b14b62"
+  },
+  {
+    "file": "people/215-high-pupil-2-2-6-prologue.png",
+    "identity": "high-pupil-2-2-6",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪/顔/体格の個別差、歩行/走行の手足、ペダルと手、着席/読書、画像端の欠けを確認。",
+    "sha256": "830e2d5b4d745ac2f555b59f0e39aec89993b96cde3005ba69b83dc0b0f4b9fb"
+  },
+  {
+    "file": "people/216-high-pupil-2-2-8-prologue.png",
+    "identity": "high-pupil-2-2-8",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "notes": "全8方向・全行を目視。髪/顔/体格の個別差、歩行/走行の手足、ペダルと手、着席/読書、画像端の欠けを確認。",
+    "sha256": "2aef166dbc2bb89ae8c6415277fc87109fa25df529ec7eed6916aa5266c4a3d3"
+  },
+  {
+    "file": "people/217-high-pupil-2-2-9-prologue.png",
+    "identity": "high-pupil-2-2-9",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "f6c34bd1df67f123d2b56f561bab3bb7804269bd7078cd1e27d5608ffe41a9b2",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/218-high-pupil-2-2-10-prologue.png",
+    "identity": "high-pupil-2-2-10",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "f811bf607f4d1b2ba5ade9b3b10cf23309d647c4445050661108ea665a4722d6",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/219-high-pupil-2-2-12-prologue.png",
+    "identity": "high-pupil-2-2-12",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "060dfc0be69b4210bbcdf0f1b76cf43ee7d3b9ae754f3a3d557121651d06eda7",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/220-high-pupil-2-3-13-prologue.png",
+    "identity": "high-pupil-2-3-13",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "e27edbb32de72c96d3962aa2103372ac425edeec667d02cbbf1ac1097910baa6",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/221-high-pupil-2-3-0-prologue.png",
+    "identity": "high-pupil-2-3-0",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "e4ab099234abda57b864d7ff9ba3e0e64bf12ac692d4000951370d2d0509e915",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/222-high-pupil-2-3-1-prologue.png",
+    "identity": "high-pupil-2-3-1",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "57992ed089cd24ddefa33fe5f629a4da4f997c11d85f80b0b7f85037303daaa7",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/223-high-pupil-2-3-3-prologue.png",
+    "identity": "high-pupil-2-3-3",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "490f5fa5c496991bc92a3463b0d8819d011d474ce7fb52a91c60f80f2ff81148",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/224-high-pupil-2-3-4-prologue.png",
+    "identity": "high-pupil-2-3-4",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "64b6d5a03c793dbfd2b91f6a4cd2d85619f72fcd2e51cfdb1836e3649191837d",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/225-high-pupil-2-3-5-prologue.png",
+    "identity": "high-pupil-2-3-5",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "9fc0dc2abd9602e7338a023be3300510ede0285b9caeb7d2987c7aec7a2e487b",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/226-high-pupil-2-3-7-prologue.png",
+    "identity": "high-pupil-2-3-7",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "bde7a14e01982b8ed79931f04435fe619df79f1499ffe5f384e2c0dcb77a80f0",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/227-high-pupil-2-3-8-prologue.png",
+    "identity": "high-pupil-2-3-8",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "7eec7419375341fa373731e1301d2efc766c892902bc84bcdb52621ecd61c40b",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/228-high-pupil-2-3-9-prologue.png",
+    "identity": "high-pupil-2-3-9",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "18a3f3107fb2cf923a101119eaf034901e59d51547b9757f9011ca8595f7c707",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/229-high-school-classroom-3-1-speaker-prologue.png",
+    "identity": "high-school-classroom-3-1-speaker",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "81c34fc242d97bff63a900cb1d5bcb6e49f0c49a1d9d302642b3eec5b5f09d10",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/230-high-pupil-3-1-0-prologue.png",
+    "identity": "high-pupil-3-1-0",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "83fad629d82563e9b17effd66843a7c77dfad210a705b5ee6c6108d974dd070d",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/231-high-pupil-3-1-2-prologue.png",
+    "identity": "high-pupil-3-1-2",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "b4a84d19135c6c5af3afa1d39bef96da4140855271a3e43dc07f01d9e899e277",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/232-high-pupil-3-1-3-prologue.png",
+    "identity": "high-pupil-3-1-3",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "72a8b912bdb97421a1c962975f40476a5845b9d08be2ccb44a7b9f18c3caa7c2",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/233-high-pupil-3-1-6-prologue.png",
+    "identity": "high-pupil-3-1-6",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "189aa0300aa3751c0714d50b56c3d35d05a1489cb83dc8c36087bf5cd9cb7827",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/234-high-pupil-3-1-7-prologue.png",
+    "identity": "high-pupil-3-1-7",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "6cd8783a0232cf8fe9585c91a0738ebb2efa95ac4424d36dfa2821defab1ff15",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/235-high-pupil-3-1-8-prologue.png",
+    "identity": "high-pupil-3-1-8",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "2f5a6969be1809513645ddf7c75071aee9fc3d6db8a7cd4378e84542d1c27248",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/236-high-pupil-3-1-10-prologue.png",
+    "identity": "high-pupil-3-1-10",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "a13038365b1550f3a888d9bf2fb9ac5e7ec59a55c6305ca85121a599a6c39e7a",
+    "notes": "全8方向・全行を目視。制服でも髪/顔/体格/眼鏡の個別差を確認。4phaseの手足、自転車との接続、座位/読書、画像端の欠けなし。"
+  },
+  {
+    "file": "people/237-high-pupil-3-1-11-prologue.png",
+    "identity": "high-pupil-3-1-11",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "1babb2b6e4e908dae6e909492456481f426f617c57db2632003a54031c00fd1a",
+    "notes": "全8方向・静止、歩行、走行、自転車、着席、読書、犬散歩の全コマを原画像で目視。顔・髪・体格の個体差、接地、手足の連続性、描画欠けを確認。"
+  },
+  {
+    "file": "people/238-high-pupil-3-2-13-prologue.png",
+    "identity": "high-pupil-3-2-13",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "d3e8d12fc618df6e29f67b97758973a504c4190cebb5230f8ea07f57b6832a11",
+    "notes": "全8方向・静止、歩行、走行、自転車、着席、読書、犬散歩の全コマを原画像で目視。顔・髪・体格の個体差、接地、手足の連続性、描画欠けを確認。"
+  },
+  {
+    "file": "people/239-high-pupil-3-2-1-prologue.png",
+    "identity": "high-pupil-3-2-1",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "9a4408227f808e40fd86ea749f76fc4af050212f0bd5fcc00bc38008ec0faaee",
+    "notes": "全8方向・静止、歩行、走行、自転車、着席、読書、犬散歩の全コマを原画像で目視。顔・髪・体格の個体差、接地、手足の連続性、描画欠けを確認。"
+  },
+  {
+    "file": "people/240-high-pupil-3-2-2-prologue.png",
+    "identity": "high-pupil-3-2-2",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "3917276122e1b668479f9fa84efe77eae90a97bb1ca1b69b30b820bd232c4094",
+    "notes": "全8方向・静止、歩行、走行、自転車、着席、読書、犬散歩の全コマを原画像で目視。顔・髪・体格の個体差、接地、手足の連続性、描画欠けを確認。"
+  },
+  {
+    "file": "people/241-high-pupil-3-2-3-prologue.png",
+    "identity": "high-pupil-3-2-3",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "931647e7bedae0c1d048a91a9e3f4ebf06199777ab7e03f13700a9a925c67040",
+    "notes": "全8方向・静止、歩行、走行、自転車、着席、読書、犬散歩の全コマを原画像で目視。顔・髪・体格の個体差、接地、手足の連続性、描画欠けを確認。"
+  },
+  {
+    "file": "people/242-high-pupil-3-2-6-prologue.png",
+    "identity": "high-pupil-3-2-6",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "dfe7caab0320ce9b6c6dc20b174e5d7abace6e88a8a47daa0ec69882542fa2f9",
+    "notes": "全8方向・静止、歩行、走行、自転車、着席、読書、犬散歩の全コマを原画像で目視。顔・髪・体格の個体差、接地、手足の連続性、描画欠けを確認。"
+  },
+  {
+    "file": "people/243-high-pupil-3-2-7-prologue.png",
+    "identity": "high-pupil-3-2-7",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "012f203a9c3fcad350c756ce18aedd653e219117f3c121fa9a2a911c8f48c3a4",
+    "notes": "全8方向・静止、歩行、走行、自転車、着席、読書、犬散歩の全コマを原画像で目視。顔・髪・体格の個体差、接地、手足の連続性、描画欠けを確認。"
+  },
+  {
+    "file": "people/244-high-pupil-3-3-13-prologue.png",
+    "identity": "high-pupil-3-3-13",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "20faf0728b28ea93c98e460d58b924181bfbf973edaddf9345fdf549c2321307",
+    "notes": "全8方向・静止、歩行、走行、自転車、着席、読書、犬散歩の全コマを原画像で目視。顔・髪・体格の個体差、接地、手足の連続性、描画欠けを確認。"
+  },
+  {
+    "file": "people/245-high-pupil-3-3-1-prologue.png",
+    "identity": "high-pupil-3-3-1",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "32e25ebfa61b5e2d7b2e5cb3b526e84c6af5108a9a3e62deaba64adc1ad690ee",
+    "notes": "全8方向・全動作コマを原画像で目視。個別の髪/顔/体格、手足の動き、着席・ペダル位置、輪郭の欠けを確認。"
+  },
+  {
+    "file": "people/246-high-pupil-3-3-2-prologue.png",
+    "identity": "high-pupil-3-3-2",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "427a95f733d2d19f8075eae56df248d2d751e93120fa08a519442015e4342666",
+    "notes": "全8方向・全動作コマを原画像で目視。個別の髪/顔/体格、手足の動き、着席・ペダル位置、輪郭の欠けを確認。"
+  },
+  {
+    "file": "people/247-high-pupil-3-3-4-prologue.png",
+    "identity": "high-pupil-3-3-4",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "e1b23ec96cb971545590867d4237b8af29773b6713fb64307ee99ce22059ae7c",
+    "notes": "全8方向・全動作コマを原画像で目視。個別の髪/顔/体格、手足の動き、着席・ペダル位置、輪郭の欠けを確認。"
+  },
+  {
+    "file": "people/248-high-pupil-3-3-6-prologue.png",
+    "identity": "high-pupil-3-3-6",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "2d10e608bf6b29587216ef89aa059a8118575154a55e45b148ef5828b5d7628f",
+    "notes": "全8方向・全動作コマを原画像で目視。個別の髪/顔/体格、手足の動き、着席・ペダル位置、輪郭の欠けを確認。"
+  },
+  {
+    "file": "people/249-high-pupil-3-3-9-prologue.png",
+    "identity": "high-pupil-3-3-9",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "59382e10cd82be510a98a4d426345df8ee07e84c62d3373fa1e93a7a89d5f310",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/250-neighbor-cafe-indoor-clerk-prologue.png",
+    "identity": "neighbor-cafe-indoor-clerk",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "06c77496ffdd45b21e9da2b16d4dea010e4ecc081cc8d3303dada49e6c5b300f",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/251-neighbor-cafe-customer-reader-prologue.png",
+    "identity": "neighbor-cafe-customer-reader",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "c66de6b5212d4130c327a5b256098a9be9224ee7aa38cdb145ee99473997856f",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/252-neighbor-bookstore-indoor-clerk-prologue.png",
+    "identity": "neighbor-bookstore-indoor-clerk",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "40b65ce460676144591a720d610fab40bced8f2b58d648bef75f7325d909ea25",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/253-neighbor-bookstore-customer-reader-prologue.png",
+    "identity": "neighbor-bookstore-customer-reader",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "4f24c5ea2d05f1b663749c48737982f4dcb4645c00b266d1acc160313ff612d6",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/254-neighbor-konbini-clerk-prologue.png",
+    "identity": "neighbor-konbini-clerk",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "8709a9ada59d604db146622547022bde0ada89f43a8175928fb9c33e0e91be95",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/255-neighbor-konbini-customer-after-school-prologue.png",
+    "identity": "neighbor-konbini-customer-after-school",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "56db16579b42b45d37d643342c174c1020c28e798bf23f62369ae9976d95debb",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/256-neighbor-izakaya-staff-prologue.png",
+    "identity": "neighbor-izakaya-staff",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "86a8cc90ff15d845ab91a51b60292a3eea7d5a2be240179583b03f43443655d4",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/257-high-pupil-1-1-2-prologue.png",
+    "identity": "high-pupil-1-1-2",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "2863842575b9a00ee10309f4a37696ff358243f1725f4cf8724c6cbeb481b7c8",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/258-high-pupil-1-1-4-prologue.png",
+    "identity": "high-pupil-1-1-4",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "502b2e8f54c8d8b50e846609db25c635810af05ada6a9c5d91316028ae77bcdd",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/259-high-pupil-1-1-5-prologue.png",
+    "identity": "high-pupil-1-1-5",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "b7916c505b7ecd148eea8d0ad0509536e7e83987da85199a8683229b4da933ad",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/260-high-pupil-1-1-6-prologue.png",
+    "identity": "high-pupil-1-1-6",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "254ab1e84a48ac347dce1741f8ed275c7ea1864a0e621468a9183383e2eba617",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/261-jh-admissions-receptionist-prologue.png",
+    "identity": "jh-admissions-receptionist",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "cdd015394a54a8a7b02129cf81286da3e3b87e45990fb7f32236b93f29ba7164",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/262-shiori-prologue.png",
+    "identity": "shiori",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "b3a1e20b107848e01c25cfdb9a8773bbac70bafe7c46611c87bbf01e3e028b8b",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/263-nagi-prologue.png",
+    "identity": "nagi",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "3420cd93dadcf3b2799936b96ae1261d3810924571e3b90657dec786cc68a231",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/264-mio-prologue.png",
+    "identity": "mio",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "e8729fc2930d3d7bbe5b196ae794bfa4a1080bee6e0f1639086c8c8ef77b7fa5",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。個別の髪/顔/体格、歩幅/手振り、着席とペダルの位置、輪郭欠けを確認。"
+  },
+  {
+    "file": "people/265-career-adviser-prologue.png",
+    "identity": "career-adviser",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "bec468b9a40f371df59fe598710eeaca90d251ee92afad90a5ab0c7651bd1cf7",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/266-aoi-prologue.png",
+    "identity": "aoi",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "8767e6583b791055cea63b5152dbf8f8b4f8acb74727032bf9a9f3b2fa0c2255",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/267-aoi-university.png",
+    "identity": "aoi",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "2892ac404073644b978212483031b80c21e386c9d91bacec09071c5419558be2",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/268-aoi-later-working.png",
+    "identity": "aoi",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "b4f9f3d168c2e3842ad33e2afbc68dce2147a20683cbf405ea2d4377aadd0986",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/269-work-peer-prologue.png",
+    "identity": "work-peer",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "f079d7beeb0ae19595bcd696a6cec0be5ca7313819e55ef1cbfd7b7a9153e575",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/270-work-welcome-manager-prologue.png",
+    "identity": "work-welcome-manager",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "ea32fa2e26dbeaa496feb8a8982451d73f3a6196406838758b7679e6d2c09412",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/271-work-office-junior-prologue.png",
+    "identity": "work-office-junior",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "beea02cc5d5b4f28730a43c1e955dc48b168a0399ac67230351cb8ea3d4664bc",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/272-work-information-systems-prologue.png",
+    "identity": "work-information-systems",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "dc3974a32e3932b19e8663bbd222cd788d7b86c56e13d4ed56c2ebf027959f58",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/273-later-game-family-prologue.png",
+    "identity": "later-game-family",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "98dd85955ec5ff132b7dde639037e683a99d99d62e42ebdd2161e2be6ec9f185",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/274-later-game-family-prologue.png",
+    "identity": "later-game-family",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "5c3065cf98fcd5b559a529870fb2d7d21aa2d6a71de72f581664f726ae3f57de",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/275-later-game-family-university.png",
+    "identity": "later-game-family",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "b84e9260faf0f936ac36ad792d34e5d7337981247006c716099d3a9c3185f600",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/276-later-game-family-work.png",
+    "identity": "later-game-family",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "132930c69256cde6496a51f1c4bca240998e725be1da799b3d0fd13a684d1c5e",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/277-later-game-family-later-working.png",
+    "identity": "later-game-family",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "e7b76b8ebed7af697e3e158e150193f1d6293572359d6168e9147957acfa68cd",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/278-later-grandchild-prologue.png",
+    "identity": "later-grandchild",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "39eb90f11ebeee354e1fc61eb0eed994a8780972f5634dcd20f812e07ab355ad",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/279-office-mentor-prologue.png",
+    "identity": "office-mentor",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "cf7d842913eec3221a262d9d720321185b63a970c6b6d3cf087dfdc7df3f519c",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/280-office-colleague-prologue.png",
+    "identity": "office-colleague",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "44058957a7abaf6fee4dd01eb6f0d6b372f5dc869e2b0970370afa67c16cd2e0",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/281-later-care-helper-prologue.png",
+    "identity": "later-care-helper",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "2d911204bdad3610f8740ef6b4fe35eec92c5238715f36f9eff5ede111f8a70b",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/282-player-type-a-short-brown-jacket-blue-prologue.png",
+    "identity": "player:type-a:short:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "5487248e4888388f27aa9e0c3199f4f383092b3df26b76d38b4659717f69d0af",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/283-player-type-a-short-brown-jacket-blue-junior-high.png",
+    "identity": "player:type-a:short:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "786d33468a653b0bd161844c755418e56727df57f9dd35982152860ca9cd25b5",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/284-player-type-a-short-brown-jacket-blue-high-school.png",
+    "identity": "player:type-a:short:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "5d195baebb302cccda616969d924f36c08d14f706af3eaf3275ba6e75c542f85",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/285-player-type-a-short-brown-jacket-blue-high-school-casual.png",
+    "identity": "player:type-a:short:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "946dd889f244e3d58531d124fd3de9b8030756a8214b217535e040c0ff750daf",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/286-player-type-a-short-brown-jacket-blue-university.png",
+    "identity": "player:type-a:short:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "9bc7e5993d13733edd8d730b5e7d72b18c21972e2956e259efd0d87425e4f92a",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/287-player-type-a-short-brown-jacket-blue-work.png",
+    "identity": "player:type-a:short:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "9e0766763a9170d7421dcb2c49eab6494bb56d6ffb7193409297b6b6445e2ae0",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/288-player-type-a-short-brown-jacket-blue-later-working.png",
+    "identity": "player:type-a:short:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "670e954bc12deee30b41afc1e1a34f838fd1b0b2ca60a5327ea6e6e3f69d306d",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作コマを目視。年齢/役割ごとの顔・髪・服装、歩行/走行の手足、着席/読書と自転車の接点、ドット欠けを確認。"
+  },
+  {
+    "file": "people/289-player-type-a-short-brown-jacket-blue-later.png",
+    "identity": "player:type-a:short:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "6d01271974636d147b24c2994907e93376d017bd0b3f4f714d5b8bc742dc9156",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作160コマを目視。年代ごとの服装・髪色、手足の連続性、着席とペダル位置、ドット欠けを確認。"
+  },
+  {
+    "file": "people/290-player-type-b-bob-brown-jacket-blue-prologue.png",
+    "identity": "player:type-b:bob:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "bc84d185bc1349ae5a2645d16d7d6862896396fa87ed356d60d80c128e32c823",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作160コマを目視。年代ごとの服装・髪色、手足の連続性、着席とペダル位置、ドット欠けを確認。"
+  },
+  {
+    "file": "people/291-player-type-b-bob-brown-jacket-blue-junior-high.png",
+    "identity": "player:type-b:bob:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "f6b1e8583b1dcb653804172515029cd145fd69408a465ab729b65fbb272b67d0",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作160コマを目視。年代ごとの服装・髪色、手足の連続性、着席とペダル位置、ドット欠けを確認。"
+  },
+  {
+    "file": "people/292-player-type-b-bob-brown-jacket-blue-high-school.png",
+    "identity": "player:type-b:bob:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "edd4cfa6906b18ed6c4df037f67535d8d36c44a634b8d516ebb4bb56413ed4da",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作160コマを目視。年代ごとの服装・髪色、手足の連続性、着席とペダル位置、ドット欠けを確認。"
+  },
+  {
+    "file": "people/293-player-type-b-bob-brown-jacket-blue-high-school-casual.png",
+    "identity": "player:type-b:bob:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "166c67cbdaaa23f151c188fc02c566ccf221e8289eeda91150f6e59254f4cbce",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作160コマを目視。年代ごとの服装・髪色、手足の連続性、着席とペダル位置、ドット欠けを確認。"
+  },
+  {
+    "file": "people/294-player-type-b-bob-brown-jacket-blue-university.png",
+    "identity": "player:type-b:bob:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "76356dc2278f9f5033b1e115370c5cdb3cb3f76dda6c342425b8caec815f4c56",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作160コマを目視。年代ごとの服装・髪色、手足の連続性、着席とペダル位置、ドット欠けを確認。"
+  },
+  {
+    "file": "people/295-player-type-b-bob-brown-jacket-blue-work.png",
+    "identity": "player:type-b:bob:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "4b1174124461e3c6730e5e47464bf6a9f9281e9121cdaa620bd794b00cebd76e",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作160コマを目視。年代ごとの服装・髪色、手足の連続性、着席とペダル位置、ドット欠けを確認。"
+  },
+  {
+    "file": "people/296-player-type-b-bob-brown-jacket-blue-later-working.png",
+    "identity": "player:type-b:bob:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "01b3c9c0e3a5be56fd968edd1723f2dd95b9c9a9759a08e7d49c5552a4d13f4b",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作160コマを目視。年代ごとの服装・髪色、手足の連続性、着席とペダル位置、ドット欠けを確認。"
+  },
+  {
+    "file": "people/297-player-type-b-bob-brown-jacket-blue-later.png",
+    "identity": "player:type-b:bob:brown:jacket:blue",
+    "status": "reviewed",
+    "frames": 160,
+    "reviewer": "collision_audit",
+    "sha256": "5b7dc5a0062a5ddcff5a78eb8bdd85e3aa7ac07455c8721a8afab4a6f3323112",
+    "notes": "元の2倍ドットを無変形で並べた全8方向×全動作160コマを目視。年代ごとの服装・髪色、手足の連続性、着席とペダル位置、ドット欠けを確認。"
+  },
+  {
+    "file": "people/298-town-dog-prologue.png",
+    "identity": "town-dog",
+    "status": "reviewed",
+    "frames": 104,
+    "reviewer": "collision_audit",
+    "sha256": "ff019d5a169358af6d938098aaa20cf99790dddcd2f884d9d6c244a008bda4fb",
+    "notes": "最終freeze後の犬104コマを全8方向で目視。四肢の全4phase、尾・耳・首の重なり、地面への接地を確認。"
+  }
+]

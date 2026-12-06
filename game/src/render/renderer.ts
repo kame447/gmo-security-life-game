@@ -46,9 +46,11 @@ export interface RenderView {
   readonly camera?: RenderCamera;
   readonly hidePlayer?: boolean;
   readonly instant?: boolean;
-  /** Map editors may request an orthographic plan; outdoor play uses the shared isometric ground. */
+  /** Map editors may request an orthographic plan; gameplay shares one indoor/outdoor projection. */
   readonly projection?: WorldProjection;
   readonly facingVector?: { readonly x: number; readonly y: number };
+  /** Actual displacement after sliding along walls; interaction facing remains independent. */
+  readonly visualFacingVector?: { readonly x: number; readonly y: number };
 }
 export interface RenderTimings {
   totalMs: number; clearMs: number; groundMs: number; bakeMs: number;
@@ -240,7 +242,7 @@ export class Renderer {
   draw(game: RenderView, timeSec: number): void {
     const overrides = this.beginView(game);
     try {
-    if (game.area.def.kind === 'outdoor' && game.projection !== 'orthographic') {
+    if (game.projection !== 'orthographic') {
       this.stats.timings = this.measureTimings ? this.timings : null;
       // A diamond is twice as wide as a logical tile. Show a neighborhood, while preserving integer device pixels.
       const zoom = overrides.camera?.zoom ?? Math.max(1, Math.round(this.zoom * 0.67));

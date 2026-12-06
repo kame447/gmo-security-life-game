@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DIR, type Facing } from '../src/core/coords';
-import { projectWorld, screenVectorToWorld } from '../src/core/projection';
+import { facingToHeading, projectWorld, screenVectorToWorld, worldVectorToHeading } from '../src/core/projection';
 import type { AreaDef, InteractionDef, MapEvent } from '../src/core/types';
 import { Controls } from '../src/input/controls';
 import { sampleStick } from '../src/input/touch-stick';
@@ -15,6 +15,29 @@ import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
 
 afterEach(clearCrossingClock);
+
+describe('projected actor headings', () => {
+  it.each([
+    ['up', 'ne'], ['right', 'se'], ['down', 'sw'], ['left', 'nw'],
+  ] as const)('faces world %s actors along the same visible road as the player (%s)', (facing, heading) => {
+    expect(facingToHeading(facing)).toBe(heading);
+    expect(worldVectorToHeading(DIR[facing].dx, DIR[facing].dy)).toBe(heading);
+  });
+
+  it.each([
+    [0, -1, 'n'], [1, -.5, 'ne'], [1, 0, 'e'], [1, .5, 'se'],
+    [0, 1, 's'], [-1, .5, 'sw'], [-1, 0, 'w'], [-1, -.5, 'nw'],
+  ] as const)('preserves the visible stick direction (%s,%s) as %s for walking, running and cycling', (x, y, heading) => {
+    const world = screenVectorToWorld(x, y);
+    for (const speed of [WALK_SPEED, RUN_SPEED, 176, 240]) {
+      expect(worldVectorToHeading(world.x * speed, world.y * speed)).toBe(heading);
+    }
+  });
+
+  it('keeps a valid resting heading for zero or invalid vectors', () => {
+    for (const [x, y] of [[0, 0], [NaN, 1], [1, Infinity]]) expect(worldVectorToHeading(x, y, 'nw')).toBe('nw');
+  });
+});
 
 function fixture(interactions: InteractionDef[] = []): World {
   const def: AreaDef = { id: 'input-yard', name: '入力テスト', kind: 'outdoor', width: 32, height: 32,
@@ -147,9 +170,17 @@ describe('vector movement keeps existing collision and interaction rules', () =>
     for (let i = 0; i < 50; i++) {
       explorer.update(1 / WALK_SPEED, { dir: 'right', run: false, vector: { x: 1, y: -1 } });
       expect(explorer.player.x).toBe(before.x); expect(canStand(area, explorer.player.x, explorer.player.y)).toBe(true);
+      expect(worldVectorToHeading(explorer.visualFacingVector.x, explorer.visualFacingVector.y)).toBe('ne');
+      expect(explorer.facingVector.x).toBeCloseTo(Math.SQRT1_2);
+      expect(explorer.facingVector.y).toBeCloseTo(-Math.SQRT1_2);
     }
     expect(explorer.player.y).toBeCloseTo(before.y - 50 / Math.sqrt(2), 8);
     expect(Math.max(...attempts)).toBeLessThanOrEqual(1 + 1e-9);
+    explorer.update(.25, { dir: null, run: false });
+    expect(worldVectorToHeading(explorer.visualFacingVector.x, explorer.visualFacingVector.y)).toBe('ne');
+    expect(explorer.moving).toBe(false);
+    explorer.player = positionAt({ ...world.start, areaId: 'input-room', facing: 'down' });
+    expect(worldVectorToHeading(explorer.visualFacingVector.x, explorer.visualFacingVector.y)).toBe('sw');
   });
 
   it('cannot cut a closed corner or slip through a dynamic actor', () => {
