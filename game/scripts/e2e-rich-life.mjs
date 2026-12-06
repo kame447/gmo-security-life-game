@@ -96,9 +96,15 @@ async function walkSchool(page, touch, destination, targetEvent) {
     }
     if (targetEvent) {
       // Hold until a game frame has turned the player toward the actual interaction.
-      await withDirection('up', () => page.waitForFunction(
-        key => window.__slg.game.facingInteraction()?.eventKey === key, targetEvent, { timeout: 4_000 },
-      ));
+      const facingTimeout = 4_000;
+      try {
+        await withDirection('up', () => page.waitForFunction(
+          key => window.__slg.game.facingInteraction()?.eventKey === key, targetEvent, { timeout: facingTimeout },
+        ));
+      } catch (cause) {
+        const player = await position();
+        throw new Error(`Could not face ${targetEvent} after holding up once (limit ${facingTimeout} ms): ${JSON.stringify(player)}`, { cause });
+      }
     }
   } finally { await cdp?.detach(); }
 }
