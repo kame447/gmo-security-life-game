@@ -52,7 +52,7 @@ describe('the café promise', () => {
     const outcome = life.choose(choice);
     expect(outcome?.choice.id).toBe(choice);
     expect(life.state.relationship('school.junior-high.classmate').memories).toEqual([
-      { id: 'work.cafe-promise', label: '喫茶店でこれからのことを話した' },
+      { id: 'work.cafe-promise', label: 'カフェでこれからのことを話した' },
     ]);
     expect(life.state.ability('communication')).toBeGreaterThan(0);
     expect(WORK_PARTNER.event.choices[0].effects).toEqual(WORK_PARTNER.event.choices[1].effects);
@@ -196,7 +196,7 @@ it.each(['university', 'vocational', 'employment'] as const)('selects and re-eva
     expect(evaluation.responses).toBe(legacy.responses);
     expect(active.choices?.find(choice => choice.id === id)?.score)
       .toEqual(WORK_BANK_FRAUD.choices.find(choice => choice.id === legacyChoiceId)?.score);
-    expect(evaluation.securityMemories.join(' ')).toMatch(onUniversityRoute ? /大学で無料Wi-Fi/ : /以前、喫茶店の無料Wi-Fi/);
+    expect(evaluation.securityMemories.join(' ')).toMatch(onUniversityRoute ? /大学で無料Wi-Fi/ : /以前、カフェの無料Wi-Fi/);
     if (onUniversityRoute) expect(evaluation).toEqual(legacy);
   }
 });

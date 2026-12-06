@@ -63,12 +63,12 @@ export const WORK_PARTNER_PLANS = {
 const agreed: LifeEffect[] = [
   { kind: 'ability', ability: 'communication', gain: 'small', reason: 'アオイとお互いの予定や希望を伝え合った' },
   { kind: 'relationship', personId: aoi, gain: 'medium', reason: 'アオイとこれからの暮らし方を相談した',
-    memory: { id: 'work.cafe-promise', label: '喫茶店でこれからのことを話した' } },
+    memory: { id: 'work.cafe-promise', label: 'カフェでこれからのことを話した' } },
 ];
 
 export const WORK_PARTNER = {
   event: {
-    id: WORK_PARTNER_ID, title: '喫茶店での約束', category: 'daily', speaker: 'アオイ',
+    id: WORK_PARTNER_ID, title: 'カフェでの約束', category: 'daily', speaker: 'アオイ',
     trigger: { eventKey: WORK_PARTNER_ID }, when: [{ kind: 'experienced', eventId: plansId }],
     intro: [
       '会える時間を先に決めておくと、お互いにやりたいことを続けやすそうだね。',

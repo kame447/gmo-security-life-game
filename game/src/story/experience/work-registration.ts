@@ -8,7 +8,7 @@ import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING } from './work-
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS } from './work-partner';
 
 const office = { name: '隣町の会社', areaIds: ['office-interior'], facilityId: 'office' };
-const cafe = { name: '隣町の喫茶店', areaIds: ['neighbor-shop-cafe-interior'], facilityId: 'neighbor-shop-cafe' };
+const cafe = { name: '隣町のカフェ', areaIds: ['neighbor-shop-cafe-interior'], facilityId: 'neighbor-shop-cafe' };
 const at = (stepId: string): ExperienceWindow => ({ stageId: 'work', stepIds: [stepId] });
 const partner = at(WORK_PARTNER.event.id);
 const invoice = at(WORK_INVOICE.event.id);

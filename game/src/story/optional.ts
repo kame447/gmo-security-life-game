@@ -77,9 +77,9 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
       choice('small', 'うまくいった手順をメモする', '次も使えるように短くまとめると、自分なりの工夫が見えてきた。', '仕事の工夫をメモし、次に生かせるようにした。', { growth: 1 }),
       choice('thanks', '助けてくれた人にお礼を伝える', '具体的にお礼を伝えると、次も協力しようと言ってもらえた。', '仕事を支えてくれた人へ、感謝を伝えた。', { ties: 1 }),
     ]),
-  optional(['later'], 'shop-cafe-interior', 'optional.cafe.friend', 'story.optional.later.cafe', '喫茶店で近況を話す', '喫茶店の友達',
+  optional(['later'], 'shop-cafe-interior', 'optional.cafe.friend', 'story.optional.later.cafe', 'カフェで近況を話す', 'カフェの友達',
     '久しぶり。最近はどんなふうに過ごしている？ ゆっくり話そうよ。', 'どんな話をする？', [
-      choice('memories', '昔の思い出を話す', '同じ出来事でも、覚えていることが少し違って面白かった。', '長く付き合った友達と、喫茶店で思い出を語り合った。', { ties: 1 }),
+      choice('memories', '昔の思い出を話す', '同じ出来事でも、覚えていることが少し違って面白かった。', '長く付き合った友達と、カフェで思い出を語り合った。', { ties: 1 }),
       choice('plans', 'これからやってみたいことを話す', '小さな楽しみを一緒に考えた。また会う約束もできた。', '友達と、これからの暮らしの楽しみを考えた。', { ties: 1, growth: 1 }),
     ]),
 

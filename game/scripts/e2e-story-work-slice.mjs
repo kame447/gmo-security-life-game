@@ -182,7 +182,7 @@ try {
     await click('#btn-phone');
     await click('[data-app="messages"]');
     await click('[data-chat-thread="aoi"]');
-    await page.getByText(/隣町の喫茶店で会わない/).waitFor();
+    await page.getByText(/隣町のカフェで会わない/).waitFor();
     await click('#phone-close');
     await talk(cafe, 'story.work.aoi');
     assert.match(await read(), mobile ? /カード/ : /本/);

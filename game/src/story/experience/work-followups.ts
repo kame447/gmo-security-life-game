@@ -199,9 +199,9 @@ const reportBankFraud = {
 const bankFraudUniversityChoices = [holdBankFraud, reportBankFraud];
 const bankFraudPostSchoolChoices = [
   { ...holdBankFraud, id: 'leave-post-school',
-    memory: '以前、喫茶店の無料Wi-Fiから銀行にログインしたあと、不正送金され、対応が遅れた。' },
+    memory: '以前、カフェの無料Wi-Fiから銀行にログインしたあと、不正送金され、対応が遅れた。' },
   { ...reportBankFraud, id: 'report-post-school',
-    memory: '以前、喫茶店の無料Wi-Fiから銀行にログインしたあと、不正送金されたが、すぐ連絡して一部が戻った。' },
+    memory: '以前、カフェの無料Wi-Fiから銀行にログインしたあと、不正送金されたが、すぐ連絡して一部が戻った。' },
 ];
 
 /** This catalog retains every choice ID used by existing and new saves. */
@@ -210,7 +210,7 @@ export const WORK_BANK_FRAUD = {
   trigger: { eventKey: 'story.work.bank-fraud' },
   intro: [
     'お客さまの口座から、ネットバンキングで20万円が送金されています。お心当たりはありますか？',
-    '以前、喫茶店の無料 Wi-Fi で銀行の画面を開いたときから、認証情報を変えていない。',
+    '以前、カフェの無料 Wi-Fi で銀行の画面を開いたときから、認証情報を変えていない。',
   ],
   prompt: 'どうする？',
   choices: [...bankFraudUniversityChoices, ...bankFraudPostSchoolChoices],

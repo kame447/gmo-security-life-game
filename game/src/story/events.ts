@@ -412,7 +412,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   event({
     id: 'story.univ.free-wifi', title: 'カフェの無料Wi-Fi', category: 'security', speaker: STORY_SELF_NAME, // SEC-004
     intro: [
-      'アルバイト代を確認したい。今月のスマホの通信量は残りわずかで、喫茶店のWi-Fi一覧を開いた。',
+      'アルバイト代を確認したい。今月のスマホの通信量は残りわずかで、カフェのWi-Fi一覧を開いた。',
       '自動で選ばれた接続先は「FREE_CAFE_WIFI」。テーブルのカードには「Kissa-Guest」と書かれている。',
       '接続後の案内から銀行の画面が開いた。アドレス欄は「http://bank.example」、IDとパスワードの欄がある。',
     ],
