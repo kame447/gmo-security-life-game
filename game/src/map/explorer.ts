@@ -49,6 +49,8 @@ const feetTile = (p: PlayerPosition) => ({ tx: pxToTile(p.x), ty: pxToTile(p.y -
 export class MapExplorer {
   player: PlayerPosition;
   moving = false;
+  /** Moving on foot with the run input held; the renderer draws the running motion. */
+  running = false;
   walkTime = 0;
   /** On the bicycle. Outdoors only; not saved. */
   riding = false;
@@ -72,7 +74,7 @@ export class MapExplorer {
   get area(): AreaRuntime { return this.world.areas.get(this.player.areaId)!; }
 
   /** Stop the walk animation without touching position or edge state (e.g. while a dialog is open). */
-  halt(): void { this.moving = this.escape !== null; }
+  halt(): void { this.moving = this.escape !== null; this.running = false; }
 
   /** Safety runs before drawing even when a map/dialog has stopped ordinary Game.update. */
   crossingTick(timeSeconds: number, dt: number, input: InputState): void {
@@ -145,6 +147,7 @@ export class MapExplorer {
   }
 
   update(dt: number, input: InputState): void {
+    this.running = false;
     if (this.escape || this.retreatedThisFrame) { this.moving = this.escape !== null; return; }
     this.moving = false;
     if (!Number.isFinite(dt) || dt <= 0) return;
@@ -165,6 +168,7 @@ export class MapExplorer {
       remaining -= step;
       if (this.enterPortal()) break;
     }
+    this.running = this.moving && input.run && !this.riding;
   }
 
   /** One sub-pixel step with corner correction; null when blocked (emitting an edge once per contact). */

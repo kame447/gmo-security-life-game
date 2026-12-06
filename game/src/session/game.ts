@@ -79,6 +79,7 @@ export class Game {
   advanceAmbient(dt: number): void { this.ambientLife.advanceBy(dt, this.player); }
   get moving(): boolean { return this.explorer.moving; }
   get walkTime(): number { return this.explorer.walkTime; }
+  get running(): boolean { return this.explorer.running; }
   get riding(): boolean { return this.explorer.riding; }
   get dialog(): DialogState | null { return this.dialogs.current; }
   set dialog(d: DialogState | null) { this.dialogs.current = d; }

@@ -8,8 +8,9 @@ import { JH_ADMISSIONS, jhEnrollmentFlag } from '../src/story/experience/jh-admi
 import { SCHOOL_ENTRANCES } from '../src/story/experience/school-entrance';
 import { storyMapGoals } from '../src/story/map-goals';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
+import { PlayerAssets } from '../src/state/assets';
 
-function setup(saved: StorySave, gymAvailable = true, state = new LifeState()) {
+function setup(saved: StorySave, gymAvailable = true, state = new LifeState(), classroomSeat = false, supportsFilm = true) {
   const life = new LifeEventDirector(saved.stepLayout ? storyExperienceEvents(state) : STORY_EVENTS, state);
   const story = StoryDirector.resume(saved, life);
   let area = 'school-corridor-1f';
@@ -17,11 +18,18 @@ function setup(saved: StorySave, gymAvailable = true, state = new LifeState()) {
   const presented: StoryPresentation[] = [];
   story.attach({
     say: (speaker, lines) => { spoken.push(speaker, ...lines); return true; },
-    present: presentation => { presented.push(presentation); return true; },
+    present: presentation => {
+      if (presentation.kind === 'cutscene' && !supportsFilm) return false;
+      presented.push(presentation);
+      return true;
+    },
     areaId: () => area,
+    experienceAssets: new PlayerAssets(),
     hasMapInteraction: (areaId, eventKey, kind) => kind === 'npc'
       ? areaId === 'high-school-interior' && eventKey === 'school.high.friend'
-      : gymAvailable && Object.values(SCHOOL_ENTRANCES).some(gym => gym.gym === areaId && gym.seat === eventKey),
+      : Object.values(SCHOOL_ENTRANCES).some(school =>
+        (gymAvailable && school.gym === areaId && school.seat === eventKey) ||
+        (classroomSeat && school.classroom === areaId && school.classroomSeat === eventKey)),
     warp: () => true, setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true,
     money: () => 0, itemCount: () => 0, notice: () => {}, deliverMail: () => {},
   });
@@ -112,5 +120,60 @@ describe('school entrance ceremonies', () => {
     expect(t.interact('school-classroom-interior', 'school.high.friend')).toBeUndefined();
     const after = setup({ ...saved, phase: 'stage', stepsDone: [...waiting, JH_ADMISSIONS.exam] });
     expect(after.interact('high-school-interior', 'school.high.friend')).toBeUndefined();
+  });
+
+  it.each(['story.jh.entrance', 'story.hs.entrance'] as const)('lets the player finish %s with classmates after the ceremony, including after reload', id => {
+    const school = SCHOOL_ENTRANCES[id];
+    const middle = id === 'story.jh.entrance';
+    const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: middle ? 0 : 1, schoolOnboarding: true }, true, new LifeState(), true);
+    expect(storyMapGoals(t.story)?.targets).toMatchObject([{ eventKey: school.classList }]);
+    t.walk(school.classroom);
+    expect(t.spoken).toEqual([]);
+    expect(t.interact(school.classroom, school.classroomSeat)?.lines[0]).toContain('クラス案内');
+    t.interact(`${school.facilityId}-corridor-1f`, school.classList);
+    expect(t.interact(school.classroom, school.classroomSeat)?.lines[0]).toContain('自分の席');
+    t.story.tick(0, true);
+    expect(t.spoken).toContain('担任の先生');
+    expect(t.interact(school.gym, school.seat)?.lines[0]).toContain('席に座った');
+    t.story.tick(0, true);
+    expect(t.presented).toEqual([{ kind: 'cutscene', scene: 'entrance-ceremony' }]);
+    for (let i = 0; i < 3; i++) t.story.tick(0, true);
+    expect(t.story.stepsDone).not.toContain(id);
+    expect(storyMapGoals(t.story)?.targets).toMatchObject([{ eventKey: school.classmate }]);
+    const resumed = setup(parseStorySave(t.story.save())!, true, new LifeState(), true);
+    expect(resumed.interact(school.gym, school.seat)).toBeUndefined();
+    expect(resumed.interact(school.classroom, school.classmate)?.speaker).toBe('アオイ');
+    expect(resumed.story.stepsDone).toContain(id);
+    expect(resumed.story.awaitingClubDay).toBe(false);
+    expect(resumed.presented).toEqual([]);
+  });
+
+  it('introduces the enrolled high-school course from the classroom seat', () => {
+    const state = new LifeState();
+    state.apply([{ kind: 'flag', flag: jhEnrollmentFlag('academic') }]);
+    const t = setup({
+      ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage', stageIndex: 1,
+      stepsDone: ['story.hs.arrival.academic.meet'],
+    }, true, state, true);
+    t.interact('high-school-corridor-1f', 'high-school.class-list');
+    expect(t.interact('high-school-interior', 'school.high.teacher')?.lines[0]).toContain('座って');
+    expect(t.story.currentStep?.eventId).toBe('story.hs.arrival.academic.classroom');
+    t.interact('high-school-interior', 'school.high.classroom.seat');
+    t.story.tick(0, true);
+    expect(t.spoken).toContain('森先生');
+    expect(t.story.currentStep?.eventId).toBe('story.hs.entrance');
+  });
+
+  it('continues to the principal and classmates when the cutscene player is unavailable', () => {
+    const t = setup({ ...newStoryState(), phase: 'stage', classConfirmed: true, entranceHomeroom: 'story.jh.entrance' },
+      true, new LifeState(), true, false);
+    t.interact('school-gym-interior', 'school.gym.seat');
+    t.story.tick(0, true);
+    expect(t.presented).toEqual([]);
+    expect(t.spoken[0]).toBe('校長先生');
+    t.story.tick(0, true);
+    t.story.tick(0, true);
+    expect(t.interact('school-classroom-interior', 'school.classmate')?.speaker).toBe('アオイ');
+    expect(t.story.stepsDone).toEqual(['story.jh.entrance']);
   });
 });
