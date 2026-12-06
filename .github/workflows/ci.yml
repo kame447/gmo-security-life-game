@@ -56,7 +56,8 @@ jobs:
           args: --offline --no-progress '**/*.md'
           fail: true
 
-  game:
+  # ビルド（データ検証・型検査・バンドル）と Node 単体の検査。単体テストの分割と並列に走る。
+  game-build:
     needs: ci-plan
     if: ${{ !cancelled() && (needs.ci-plan.result != 'success' || needs.ci-plan.outputs.game != 'false') }}
     runs-on: ubuntu-latest
@@ -72,7 +73,43 @@ jobs:
           cache-dependency-path: game/package-lock.json
       - run: npm ci
       - run: npm run build
-      - run: npm test
+      - name: Node CLI tests
+        run: node --test tests/editor-cli.test.mjs tests/map-persistence-cli.test.mjs tests/world-editor-save-multi.test.mjs
+
+  # Vitest をファイル単位で3分割して並列に実行する。
+  game-unit:
+    name: game-unit (${{ matrix.shard }}/3)
+    needs: ci-plan
+    if: ${{ !cancelled() && (needs.ci-plan.result != 'success' || needs.ci-plan.outputs.game != 'false') }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npx vitest run --shard=${{ matrix.shard }}/3
+
+  # 必須チェック名「game」を保ったまま、上の並列ジョブの結果をまとめる。
+  game:
+    needs: [ci-plan, game-build, game-unit]
+    if: ${{ !cancelled() && (needs.ci-plan.result != 'success' || needs.ci-plan.outputs.game != 'false') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the build and every unit shard to succeed
+        env:
+          BUILD_RESULT: ${{ needs.game-build.result }}
+          UNIT_RESULT: ${{ needs.game-unit.result }}
+        run: test "$BUILD_RESULT" = success && test "$UNIT_RESULT" = success
 
   terraform:
     needs: ci-plan
