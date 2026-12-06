@@ -28,14 +28,20 @@ export interface ChatThreadSave {
 /** Self-contained metadata lets builds without the phone UI preserve valid threads. */
 export interface ChatSave { v: 1; contacts: Contact[]; threads: ChatThreadSave[] }
 export interface ChatReply { text: string; delayMs: number }
+/** A topic answers when any keyword appears in the sent text. Its lines rotate so repeats differ. */
+export interface ChatTopic { keywords: string[]; replies: string[] }
 export interface ChatThreadContent {
   id: string;
   /** False keeps a reply template dormant until contact exchange. */
   initiallyPresent?: boolean;
   contactId: string;
   initialMessages: ChatMessage[];
-  /** Ordered fixed replies, one consumed per send. No text generation or matching. */
+  /** Ordered fixed replies, one consumed per send. Used only when `topics` is absent. */
   replies: ChatReply[];
+  /** Keyword replies in priority order; `fallback` answers anything else. Neither runs out. */
+  topics?: ChatTopic[];
+  fallback?: string[];
+  topicDelayMs?: number;
 }
 export interface ChatContent { contacts: Contact[]; threads: ChatThreadContent[] }
 export interface ChatThreadSummary {

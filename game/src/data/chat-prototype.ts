@@ -1,4 +1,5 @@
 import type { ChatContent } from '../phone/chat/types';
+import { HARU_FALLBACK, HARU_TOPICS } from './haru-chat';
 
 /** Review-only people, lines and display times. No adopted NPC/event storyline. */
 export const CHAT_PROTOTYPE: ChatContent = {
@@ -47,7 +48,7 @@ export const CHAT_LIFE_CONTENT: ChatContent = {
       { text: '気をつけてね。', delayMs: 500 },
     ] },
     { ...CHAT_PROTOTYPE.threads[1] },
-    { ...CHAT_PROTOTYPE.threads[0], initiallyPresent: false, initialMessages: [] },
+    { ...CHAT_PROTOTYPE.threads[0], initiallyPresent: false, initialMessages: [], topics: HARU_TOPICS, fallback: HARU_FALLBACK },
     { id: 'aoi', contactId: 'school.junior-high.classmate', initiallyPresent: false, initialMessages: [], replies: [
       { text: 'また学校で話そうね！', delayMs: 500 },
       { text: 'うん、ありがとう。', delayMs: 500 },

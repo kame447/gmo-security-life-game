@@ -1,7 +1,7 @@
 import { cleanChatText, isChatId, isChatTime, parseChatSave } from './codec';
 import { CHAT_LIMITS } from './limits';
-import { CHAT_SELF, type ChatApi, type ChatContent, type ChatMessage, type ChatResult,
-  type ChatSave, type ChatThreadSave, type ChatThreadSummary, type Contact, type IncomingMessage } from './types';
+import { CHAT_SELF, type ChatApi, type ChatContent, type ChatMessage, type ChatReply, type ChatResult,
+  type ChatSave, type ChatThreadContent, type ChatThreadSave, type ChatThreadSummary, type Contact, type IncomingMessage } from './types';
 
 /** Pure local model: no network, global clock, timers, UI selection or input draft. */
 export class ChatModel implements ChatApi {
@@ -59,9 +59,8 @@ export class ChatModel implements ChatApi {
     if (!isChatTime(atMs)) return { ok: false, reason: 'invalid-message' };
     const cleaned = cleanChatText(text);
     if (!cleaned.trim()) return { ok: false, reason: 'empty-text' };
-    const reply = defaultReply
-      ? this.content.threads.find(item => item.id === threadId && item.contactId === thread.contactId)?.replies[thread.replyCursor]
-      : undefined;
+    const content = this.content.threads.find(item => item.id === threadId && item.contactId === thread.contactId);
+    const reply = defaultReply && content ? chooseChatReply(content, cleaned, thread.replyCursor) : undefined;
     const replyText = reply && cleanChatText(reply.text);
     const willReply = !!replyText?.trim();
     if (willReply && thread.pending.length >= CHAT_LIMITS.pendingPerThread) return { ok: false, reason: 'queue-full' };
@@ -127,4 +126,18 @@ export class ChatModel implements ChatApi {
     if (count) this.changed();
     return count;
   }
+}
+
+const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
+
+/**
+ * Picks the reply for a sent text. Topic threads match keywords in priority order and fall back to general lines,
+ * rotating with the saved reply cursor; other threads consume their ordered fixed replies.
+ */
+export function chooseChatReply(content: ChatThreadContent, text: string, cursor: number): ChatReply | undefined {
+  if (!content.topics) return content.replies[cursor];
+  const sent = normalize(text);
+  const lines = content.topics.find(topic => topic.keywords.some(keyword => sent.includes(normalize(keyword))))?.replies
+    ?? content.fallback ?? [];
+  return lines.length ? { text: lines[cursor % lines.length], delayMs: content.topicDelayMs ?? 900 } : undefined;
 }
