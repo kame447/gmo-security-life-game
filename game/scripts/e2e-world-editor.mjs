@@ -1,4 +1,4 @@
-import { walkGameTo } from './lib/walk-game.mjs';
+import { gameWaypointWaiter, walkGameTo } from './lib/walk-game.mjs';
 /** Parent/CI runs this headless. All saves and restarts use an isolated game copy. */
 import assert from 'node:assert/strict';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
@@ -77,6 +77,42 @@ async function walk(page,target,gameName='editor'){
    await page.keyboard.press(key,{delay:Math.min(70,Math.max(20,(Math.abs(delta)-1)/72*1000))});
   }assert.ok(reached,`Walking stopped before ${JSON.stringify({tile,axis,target})}`);
  }
+}
+const classroomArea = 'school-classroom-interior';
+async function walkFromClassroom(page, target, destinationArea = classroomArea) {
+ const position = () => page.evaluate(() => ({ ...window.__slg.game.player }));
+ assert.equal((await position()).areaId, classroomArea);
+ const route = await page.evaluate(async target => {
+  const { findPath } = await import('/src/world/index.ts');
+  const { game } = window.__slg;
+  const { x, y } = game.player;
+  return findPath(game.area, { x: Math.floor(x / 16), y: Math.floor((y - 4) / 16) }, target);
+ }, target);
+ assert.ok(route, `No classroom route to (${target.x}, ${target.y})`);
+ const waypoint = await gameWaypointWaiter(page);
+ try {
+  for (const [index, tile] of route.entries()) for (const axis of ['x', 'y']) {
+   const player = await position();
+   assert.equal(player.areaId, classroomArea);
+   const value = tile[axis] * 16 + (axis === 'x' ? 8 : 14);
+   const delta = value - player[axis];
+   if (Math.abs(delta) <= 2) continue;
+   const sign = Math.sign(delta);
+   const key = axis === 'x' ? (sign > 0 ? 'ArrowRight' : 'ArrowLeft') : (sign > 0 ? 'ArrowDown' : 'ArrowUp');
+   await page.keyboard.down(key);
+   try { await waypoint.wait(axis, value, sign, classroomArea, 2); }
+   finally { await page.keyboard.up(key); }
+   const reached = await position();
+   if (reached.areaId === classroomArea) continue;
+   assert.equal(index, route.length - 1, 'Left the classroom before the final waypoint');
+   assert.equal(reached.areaId, destinationArea);
+   await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
+   return;
+  }
+  const player = await position();
+  assert.equal(player.areaId, destinationArea);
+  assert.deepEqual([Math.floor(player.x / 16), Math.floor((player.y - 4) / 16)], [target.x, target.y]);
+ } finally { await waypoint.dispose(); }
 }
 async function actOn(page,id){const target=await page.evaluate(async id=>{const game=window.__worldEditor.game,i=game.area.interactions.find(i=>i.id===id),{findPath}=await import('/src/world/index.ts');
  const from={x:Math.floor(game.player.x/16),y:Math.floor((game.player.y-4)/16)};
@@ -299,9 +335,10 @@ try{
  assert.equal(await vp.evaluate(id=>window.__slg.game.area.objects.find(o=>o.id===id)?.facing,classDesk),'up');
  assert.deepEqual(await vp.evaluate(id=>{const o=window.__slg.game.area.objects.find(p=>p.id===id);return{facing:o?.facing,w:o?.w,h:o?.h};},classTdesk),{facing:'left',w:1,h:2});
  await vp.screenshot({path:path.join(output,'desktop-game-classroom-edited.png')});
- await walk(vp,{x:4,y:9,areaId:'school-classroom-interior'},'game');
- const classExit=await vp.evaluate(()=>window.__slg.game.area.def.portals[0].from);
- await walk(vp,{...classExit,areaId:'school-classroom-interior'},'game');
+ await walkFromClassroom(vp, { x: 4, y: 9 });
+ const classExit = await vp.evaluate(() => window.__slg.game.area.def.portals.find(p => p.id === 'school-classroom-interior-door'));
+ assert.ok(classExit, 'Missing classroom exit');
+ await walkFromClassroom(vp, classExit.from, classExit.to.areaId);
  assert.equal(await vp.evaluate(()=>window.__slg.game.player.areaId),'school-corridor-1f');
  const schoolExit=await vp.evaluate(()=>window.__slg.game.area.def.portals.find(p=>p.id==='school-exit').from);
  await walk(vp,{...schoolExit,areaId:'school-corridor-1f'},'game');
