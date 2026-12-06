@@ -202,9 +202,11 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
     for (let y = 5; y <= 6; y++) cells.fill(0, y * a.width + 9, y * a.width + 16);
     furnish(a, 'shelf', 9, 5, 2, 1);
     furnish(a, 'shelf', 15, 5, 2, 1);
-    furnish(a, 'school-bulletin', 10, 4, 4, 1, false);
+    // Keep every tile in front of the class list clear between the shoe lockers.
+    const classList = { x: 11, y: 4, w: 4 };
+    furnish(a, 'school-bulletin', classList.x, classList.y, classList.w, 1, false);
     if (campus === JUNIOR_HIGH || campus === HIGH_SCHOOL) {
-      a.interactions.push({ id: campus === JUNIOR_HIGH ? 'school-class-list' : 'high-school-class-list', kind: 'sign', name: '下駄箱・クラス案内', x: 10, y: 4, w: 4, solid: false, eventKey: campus === JUNIOR_HIGH ? 'school.class-list' : 'high-school.class-list', lines: ['新入生のクラス案内。1年1組は昇降口の左側の廊下です。'] });
+      a.interactions.push({ id: campus === JUNIOR_HIGH ? 'school-class-list' : 'high-school-class-list', kind: 'sign', name: '下駄箱・クラス案内', ...classList, solid: false, eventKey: campus === JUNIOR_HIGH ? 'school.class-list' : 'high-school.class-list', lines: ['新入生のクラス案内。1年1組は昇降口の左側の廊下です。'] });
     }
     furnish(a, 'school-label', ENTRY_DOOR.x + ENTRY_DOOR.w, ENTRY_DOOR.y, 3, 1, false, 'entrance');
     if (campus.exterior) {

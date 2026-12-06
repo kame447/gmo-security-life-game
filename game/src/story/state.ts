@@ -2,6 +2,7 @@
  * ストーリーの進み具合と、その保存形式（docs/features/story.md の「保存と再開」）。DOM・保存先に依存しない。
  * スマホ・自転車を持っているかは段階（phase）から決まるので、別の欄には持たない。
  */
+import { sanitizePlayerName } from '../core/player-name';
 import { STORY_ERRANDS, STORY_STAGES, type StoryStage } from './config';
 import { isSchoolEntrance, type SchoolEntranceId } from './experience/school-entrance';
 
@@ -65,6 +66,8 @@ export interface StorySave {
   stepElapsed: number;
   /** ストーリーの出来事で選んだ選択肢（イベント id → 選択肢 id）。後のステージの分岐と振り返りに使う。 */
   choices: Record<string, string>;
+  /** 新しく始めるときに入力した主人公の名前（無害化済み）。旧セーブでは未設定。 */
+  playerName?: string;
 }
 
 export function newStoryState(stepLayout?: StorySave['stepLayout'], layout?: StorySaveLayout): StorySave {
@@ -154,5 +157,6 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     stepsDone: restoreStepsDone(s, stage, layout),
     stepElapsed: s.v === 1 ? 0 : stepElapsed,
     choices: choices(s.choices),
+    ...(sanitizePlayerName(s.playerName) ? { playerName: sanitizePlayerName(s.playerName) } : {}),
   };
 }
