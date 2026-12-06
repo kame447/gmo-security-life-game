@@ -160,7 +160,7 @@ describe('legacy and indoor rotation contract', () => {
           expect([nextVariant.w, nextVariant.h]).toEqual([expectedSize.w, expectedSize.h]);
           Object.assign(target, nextVariant);
           for (const link of linked) Object.assign(link, { x: target.x, y: target.y, w: target.w, h: target.h });
-          expect(() => assertInteriorEdit(model.initial, doc, areaId)).not.toThrow();
+          expect(() => assertInteriorEdit(model.initial, doc, areaId), `${areaId}/${o.id}/${nextVariant.facing}`).not.toThrow();
         }
         expect(target.id).toBe(o.id);
         expect(target.kind).toBe(o.kind);
@@ -181,15 +181,18 @@ describe('legacy and indoor rotation contract', () => {
       ['home-family-interior', 'home-family-interior-plant-14-10'],
       ['home-family-interior', 'home-family-interior-bookshelf-4-1'],
       ['school-classroom-interior', 'school-classroom-interior-tdesk-8-2'],
-      ['school-classroom-interior', 'school-classroom-interior-sdesk-2-8'],
+      ['school-classroom-interior', world.areas.get('school-classroom-interior')!.objects.find(o => o.kind === 'sdesk')!.id!],
       ['school-classroom-interior', 'school-classroom-interior-shelf-1-10'],
       ['shop-bookstore-interior', 'shop-bookstore-interior-back-books-west'],
       ['shop-bookstore-interior', 'shop-bookstore-interior-magazines'],
       ['shop-bookstore-interior', 'shop-bookstore-interior-picture-books'],
       ['shop-pharmacy-interior', 'shop-pharmacy-interior-counter'],
     ];
+    const startFacings = new Map<string, ObjectDef['facing']>();
     for (const [areaId, id] of cycleTargets) {
       const o = model.object(id, undefined, areaId)!;
+      startFacings.set(id, o.facing ?? 'down');
+      const expectedFirst = rotatedObjectVariant(o).facing;
       try {
         model.rotate(id, areaId);
       } catch {
@@ -198,7 +201,7 @@ describe('legacy and indoor rotation contract', () => {
         model.rotate(id, areaId);
       }
       const afterFirst = model.object(id, undefined, areaId)!;
-      expect(afterFirst.facing).toBe('left');
+      expect(afterFirst.facing).toBe(expectedFirst);
       for (const linked of model.document.interactions.filter(i => i.objectId === id)) {
         expect({ x: linked.x, y: linked.y, w: linked.w, h: linked.h }).toEqual({
           x: afterFirst.x, y: afterFirst.y, w: afterFirst.w, h: afterFirst.h,
@@ -232,10 +235,11 @@ describe('legacy and indoor rotation contract', () => {
     for (const [areaId, id] of cycleTargets) {
       const o = model.object(id, undefined, areaId)!;
       const expectedDirs = objectRotationRule(o)!.directions;
+      const startIndex = expectedDirs.indexOf(startFacings.get(id)!);
       for (let step = 2; step <= expectedDirs.length; step++) {
         model.rotate(id, areaId);
         const updated = model.object(id, undefined, areaId)!;
-        expect(updated.facing).toBe(expectedDirs[step % expectedDirs.length]);
+        expect(updated.facing).toBe(expectedDirs[(startIndex + step) % expectedDirs.length]);
         expect(updated.id).toBe(o.id);
         expect(updated.kind).toBe(o.kind);
         expect(updated.catalogId).toBe(o.catalogId);
@@ -331,6 +335,45 @@ describe('legacy and indoor rotation contract', () => {
     expect(hasColor('tv', 2, 1, 'up', 0x7a9fa6ff)).toBe(false);
   });
 
+  it('draws school fixtures in their physical wall and seating directions', () => {
+    for (const fixture of [
+      { kind: 'blackboard', w: 6, h: 1 },
+      { kind: 'school-door', w: 2, h: 1 },
+      { kind: 'school-toilet', w: 1, h: 1 },
+      { kind: 'school-toilet', style: 'urinal', w: 1, h: 1 },
+      { kind: 'chair-wood', style: 'school-seat', w: 1, h: 1 },
+      { kind: 'shelf', style: 'school-locker', w: 2, h: 1 },
+      { kind: 'kitchen-sink', w: 2, h: 1 },
+    ]) {
+      const base: ObjectDef = { ...fixture, x: 0, y: 0, solid: false, layer: 'decal' };
+      const views = FOUR_DIRECTIONS.map(facing => {
+        const size = rotatedDimensions(base, facing);
+        const sprite = objectSprite({ ...base, ...size, facing });
+        expect([sprite.canvas.width, sprite.canvas.height]).toEqual([size.w * 16, size.h * 16]);
+        const pixels = raster(sprite.canvas);
+        expect(pixels.some(Boolean), `${fixture.kind}/${facing}`).toBe(true);
+        return [...pixels].join(',');
+      });
+      expect(new Set(views).size, fixture.kind).toBe(4);
+    }
+    const door: ObjectDef = { kind: 'school-door', x: 0, y: 0, w: 2, h: 1, solid: false };
+    const north = raster(objectSprite({ ...door, facing: 'down' }).canvas);
+    const south = raster(objectSprite({ ...door, facing: 'up' }).canvas);
+    expect(north[14 * 32 + 16]).toBe(0xb7c2adff);
+    expect(south[1 * 32 + 16]).toBe(0xb7c2adff);
+    expect(north[1 * 32 + 16]).not.toBe(0xb7c2adff);
+    expect(south[14 * 32 + 16]).not.toBe(0xb7c2adff);
+  });
+
+  it('labels the two toilets with distinct shapes as well as colors', () => {
+    const fixture: ObjectDef = { kind: 'school-label', x: 0, y: 0, w: 2, h: 1, solid: false };
+    const shapes = ['toilet-boys', 'toilet-girls'].map(style => {
+      const pixels = raster(objectSprite({ ...fixture, style }).canvas);
+      return [...pixels].map(color => color !== 0xf0f1e6ff && color !== 0 ? 1 : 0);
+    });
+    expect(shapes[0]).not.toEqual(shapes[1]);
+  });
+
   it('supports shared kind-lookup rotation for upcoming store fixtures (#33) and style-preserving legacy objects', () => {
     const customShelf: ObjectDef = {
       id: 'shop-greengrocer-shopshelf-2-4',
@@ -349,10 +392,12 @@ describe('legacy and indoor rotation contract', () => {
 
     // Confirm rotated retail store fixtures & classroom desks rotate through model + undo cleanly.
     const model = new WorldEditorModel(buildWorld());
-    model.rotate('school-classroom-interior-sdesk-2-8', 'school-classroom-interior');
+    const deskId = model.initial.objects.find(o => o.areaId === 'school-classroom-interior' && o.kind === 'sdesk')!.id;
+    const nextDesk = rotatedObjectVariant(model.object(deskId, undefined, 'school-classroom-interior')!);
+    model.rotate(deskId, 'school-classroom-interior');
     model.rotate('shop-bookstore-interior-magazines', 'shop-bookstore-interior');
     model.rotate('shop-bookstore-interior-picture-books', 'shop-bookstore-interior');
-    expect(model.object('school-classroom-interior-sdesk-2-8', undefined, 'school-classroom-interior')?.facing).toBe('left');
+    expect(model.object(deskId, undefined, 'school-classroom-interior')?.facing).toBe(nextDesk.facing);
     expect(model.object('shop-bookstore-interior-magazines', undefined, 'shop-bookstore-interior')).toMatchObject({ facing: 'left', w: 1, h: 3 });
     expect(model.object('shop-bookstore-interior-picture-books', undefined, 'shop-bookstore-interior')).toMatchObject({ facing: 'left', w: 2, h: 3 });
     expect(model.document.interactions.find(i => i.id === 'shop-bookstore-interior-magazines-inspect')).toMatchObject({ x: 2, y: 8, w: 1, h: 3 });

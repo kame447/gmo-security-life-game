@@ -10,7 +10,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('outdoor catalog (DOM independent)', () => {
   it('has unique immutable IDs and exact kind/style pairs with provisional Japanese names', () => {
     expect(typeof document).toBe('undefined');
-    expect(OUTDOOR).toHaveLength(38);
+    expect(OUTDOOR).toHaveLength(39);
     expect(outdoorById('sign')).toMatchObject({ kind: 'sign', w: 1, h: 1, solid: true });
     expect(new Set(OUTDOOR.map(entry => entry.id)).size).toBe(OUTDOOR.length);
     expect(new Set(OUTDOOR.map(entry => JSON.stringify([entry.kind, entry.style]))).size).toBe(OUTDOOR.length);
@@ -42,7 +42,8 @@ describe('outdoor catalog (DOM independent)', () => {
   });
 
   it('uses defaults that exactly match existing generated dimensions and collision/layer data', () => {
-    const objects = buildWorld().areas.get('town-main')!.objects;
+    const world = buildWorld();
+    const objects = ['town-main', 'town-neighbor'].flatMap(id => world.areas.get(id)!.objects);
     for (const entry of OUTDOOR) {
       const examples = objects.filter(object => object.kind === entry.kind && object.style === entry.style);
       // Freestanding signs remain available to the editor after the school's sign moved to the gate.
@@ -53,7 +54,7 @@ describe('outdoor catalog (DOM independent)', () => {
       }
       expect(examples.length, entry.id).toBeGreaterThan(0);
       expect(examples.some(object => object.w === entry.w && object.h === entry.h
-        && object.solid === entry.solid && object.layer === entry.layer), entry.id).toBe(true);
+        && object.solid === entry.solid && (object.layer ?? 'sorted') === entry.layer), entry.id).toBe(true);
     }
     expect(outdoorById('house-0')).toMatchObject({ w: 5, h: 4, category: 'building' });
     expect(outdoorById('apartment-0')).toMatchObject({ w: 7, h: 6, category: 'building' });

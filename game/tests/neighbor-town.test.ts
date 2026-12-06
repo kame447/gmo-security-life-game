@@ -78,15 +78,40 @@ describe('provisional neighboring town', () => {
     for (const shop of shops) {
       const c = { fillRect() {} } as unknown as C2D;
       const windows: { y: number; height: number }[] = [];
+      const signs: string[] = [];
       drawShopExterior(c, shop, shop.w * TILE, shop.h * TILE, {
-        wall: '#ead9b8', topColor: '#6f7779', label() {}, door() {}, roof() {},
+        wall: '#ead9b8', topColor: '#6f7779', label(_context, text) { signs.push(text); }, door() {}, roof() {},
         glass(_context, _x, y, _width, height) { windows.push({ y, height: height! }); },
       });
       const signTop = shop.h * TILE - 54;
       const upper = windows.filter(window => window.y < signTop);
+      if (shop.style === 'izakaya') expect(signs).toEqual(['いざかや']);
       expect(upper, shop.id).toHaveLength(windowsPerStore.get(shop.style!)!);
       for (const window of upper) expect(window.y + window.height + 2, shop.id).toBeLessThanOrEqual(signTop);
     }
+  });
+
+  it('draws the izakaya as a distinct shop rather than reusing the cafe facade', () => {
+    const shops = createNeighborTown().objects.filter(object => object.kind === 'shop');
+    const render = (style: string) => {
+      const shop = shops.find(object => object.style === style)!;
+      const colors = new Set<string>();
+      const roofs: string[] = [];
+      const signs: string[] = [];
+      const c = { fillStyle: '', fillRect() { colors.add(this.fillStyle); } } as unknown as C2D;
+      drawShopExterior(c, shop, shop.w * TILE, shop.h * TILE, {
+        wall: '#ead9b8', topColor: '#6f7779', label(_context, text) { signs.push(text); },
+        door() {}, roof(_context, _width, _y, _height, color) { roofs.push(color); }, glass() {},
+      });
+      return { colors, roofs, signs };
+    };
+    const izakaya = render('izakaya'), cafe = render('cafe');
+    expect(izakaya.signs).toEqual(['いざかや']);
+    expect(cafe.signs).toEqual(['カフェ']);
+    expect(izakaya.roofs).toEqual(['#47474f']);
+    expect(cafe.roofs).toEqual(['#6f7779']);
+    expect(izakaya.colors.has('#d8442f')).toBe(true);
+    expect(cafe.colors.has('#d8442f')).toBe(false);
   });
 
   it('has different geography, a walkable bridge and reachable exploration targets', () => {

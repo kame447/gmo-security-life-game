@@ -10,7 +10,7 @@ export function buildingRepresentativeColor(object: Pick<ObjectDef, 'kind' | 'st
     case 'shop':
       switch (object.style) {
         case 'bakery': return '#a27855';
-        case 'cafe': return '#64776a';
+        case 'cafe': case 'izakaya': return '#64776a';
         case 'bookstore': return '#6f7779';
         default: return '#c7c9bd';
       }

@@ -488,6 +488,25 @@ function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boole
   }
 }
 
+/** Same appearance as the standing player, with a lowered torso and bent knees. */
+export function drawSeatedPlayer(c: C2D, a: PlayerAppearance, facing: Facing, look = YOUNG_LOOK): void {
+  const view = viewOf(facing), colors = lookPalette(palette(a), look);
+  const bottom = PLAYER_H + look.tall, shift = 4 + look.tall;
+  if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
+  const body = bodyGrid(view, a, look);
+  paint(c, head(view, a.hairStyle, look), colors, HEAD_X, shift);
+  paint(c, body.slice(0, 5), colors, 0, BODY_Y + shift);
+  const leg = bareLegs(a, look) ? 's' : 'p';
+  const lap = wearsSkirt(a, look) ? 'z' : 'p';
+  if (view === 'side') {
+    paint(c, ['ooooooo', 'o' + lap.repeat(5) + 'o', 'ooooo' + leg + 'o', '....oxo', '....okko', '....oooo'], colors, 7, bottom - 6);
+    paint(c, ['oSSSo', '.ooo.'], colors, 10, bottom - 7);
+  } else {
+    paint(c, ['oooooooooo', 'o' + lap.repeat(8) + 'o', 'oo' + leg.repeat(2) + 'oo' + leg.repeat(2) + 'oo',
+      '.oxx..xxo.', '.okkookko.', '.oooooooo.'], colors, 4, bottom - 6);
+  }
+}
+
 /** look は人生の段階の見た目（stageLook）。キャンバスの高さは PLAYER_H + look.tall にする。 */
 export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: PlayerFrame, look = YOUNG_LOOK): void {
   const view = viewOf(facing);

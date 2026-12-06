@@ -3,7 +3,7 @@ import type { C2D } from '../src/render/draw';
 import { drawSignText, glyphDots, GLYPH_H, GLYPH_W, hasGlyphs, signTextWidth } from '../src/render/sign-font';
 
 /** Every word drawn on a sign in render/sprites.ts (shops, the fallback and the station). */
-const SIGN_WORDS = ['やおや', 'ほん', 'だがし', 'コンビニ', 'パン', 'カフェ', 'くすり', 'おみせ', 'えき', 'のりば', '中学', '高校', '大学', '会社', '玄関'];
+const SIGN_WORDS = ['やおや', 'ほん', 'だがし', 'コンビニ', 'パン', 'カフェ', 'いざかや', 'くすり', 'おみせ', 'えき', 'のりば', '中学', '高校', '大学', '会社', '玄関'];
 
 describe('sign font', () => {
   it('has every character used on the signs', () => {
@@ -21,7 +21,7 @@ describe('sign font', () => {
   });
 
   it('adds dakuten and handakuten that do not touch the bold body', () => {
-    for (const ch of ['だ', 'が', 'ビ', 'パ']) {
+    for (const ch of ['だ', 'が', 'ざ', 'ビ', 'パ']) {
       const { body, marks } = glyphDots(ch)!;
       expect(marks.length, ch).toBe(4);
       // Bold body dots cover (x, y) and (x + 1, y); no mark may sit on or next to them.

@@ -33,36 +33,43 @@ const urls = { [asset.file]: '/assets/student-desk.png' };
 afterEach(() => vi.unstubAllGlobals());
 
 describe('furniture asset catalog', () => {
-  it('binds all 21 supplied school PNG props and draws the new school and konbini props procedurally', () => {
-    const school = createClassroom().objects;
-    const konbini = createKonbini().objects;
+  it('retains all 21 supplied school PNG bindings for legacy furniture and editor saves', () => {
+    const prefix = 'school-classroom-interior';
+    const legacy = [
+      ...[2, 5, 8, 11, 14].flatMap(x => [4, 6, 8].map(y => ({ id: `${prefix}-sdesk-${x}-${y}`, w: 1, h: 1, asset: 'school-student-desk' }))),
+      { id: `${prefix}-tdesk-8-2`, w: 2, h: 1, asset: 'school-teacher-desk' },
+      ...[1, 14].map(x => ({ id: `${prefix}-shelf-${x}-10`, w: 2, h: 1, asset: 'school-shelf' })),
+      { id: `${prefix}-blackboard-5-0`, w: 8, h: 1, asset: 'school-blackboard' },
+      ...[2, 14].map(x => ({ id: `${prefix}-window-${x}-0`, w: 2, h: 1, asset: 'school-window' })),
+    ];
     expect(Object.keys(FURNITURE_BINDINGS)).toHaveLength(21);
     expect(FURNITURE_ASSETS).toHaveLength(5);
-    const paintedIds: string[] = [];
-    const proceduralKinds = new Set<string>();
-    for (const object of school) {
+    expect(legacy.map(object => object.id).sort()).toEqual(Object.keys(FURNITURE_BINDINGS).sort());
+    for (const object of legacy) {
       const before = { ...object };
-      if (['chair-wood', 'plant', 'school-bulletin'].includes(object.kind)) {
-        expect(furnitureAsset(object), object.id).toBeUndefined();
-        if (object.kind !== 'school-bulletin') expect(object.solid, object.id).toBe(true);
-        proceduralKinds.add(object.kind);
-      } else {
-        const id = object.id;
-        if (!id) throw new Error(`Unidentified school PNG prop: ${object.kind}`);
-        expect(furnitureAsset(object)?.id, id).toBe(FURNITURE_BINDINGS[id]);
-        paintedIds.push(id);
-      }
-      expect(object).toEqual(before);
-    }
-    expect(paintedIds.sort()).toEqual(Object.keys(FURNITURE_BINDINGS).sort());
-    expect(proceduralKinds).toEqual(new Set(['chair-wood', 'plant', 'school-bulletin']));
-    for (const object of konbini) {
-      const before = { ...object };
-      expect(furnitureAsset(object), object.id).toBeUndefined();
+      expect(furnitureAsset(object)?.id, object.id).toBe(object.asset);
       expect(object).toEqual(before);
     }
     expect(new Set(FURNITURE_ASSETS.map(a => a.id)).size).toBe(FURNITURE_ASSETS.length);
     expect(new Set(FURNITURE_ASSETS.map(a => a.file)).size).toBe(FURNITURE_ASSETS.length);
+  });
+  it('keeps fitted window PNGs and falls back for sideways or newly drawn school and konbini furniture', () => {
+    const school = createClassroom().objects;
+    const board = school.find(object => object.kind === 'blackboard')!;
+    const teacherDesk = school.find(object => object.kind === 'tdesk')!;
+    expect(board).toMatchObject({ facing: 'right', w: 1, h: 8 });
+    expect(teacherDesk).toMatchObject({ facing: 'right', w: 1, h: 2 });
+    for (const object of [board, teacherDesk, ...school.filter(object => object.facing === 'left' && object.w !== object.h)]) {
+      expect(furnitureAsset(object), object.id).toBeUndefined();
+    }
+    const windows = school.filter(object => object.kind === 'window');
+    expect(windows).toHaveLength(2);
+    for (const object of windows) expect(furnitureAsset(object)?.id, object.id).toBe('school-window');
+    for (const object of [...school.filter(object => ['chair-wood', 'plant', 'school-bulletin', 'school-door'].includes(object.kind)), ...createKonbini().objects]) {
+      const before = { ...object };
+      expect(furnitureAsset(object), object.id).toBeUndefined();
+      expect(object).toEqual(before);
+    }
   });
   it('does not assign artwork to unknown IDs or changed footprints', () => {
     expect(furnitureAsset({ id: 'home-family-interior-shelf-1-10', w: 2, h: 1 })).toBeUndefined();

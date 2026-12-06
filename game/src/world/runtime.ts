@@ -36,6 +36,48 @@ export function isSolidTile(area: AreaRuntime, tx: number, ty: number): boolean 
   return !inside(area, tx, ty) || area.solid[ty * area.width + tx] !== 0;
 }
 
+type AreaPoint = Point & { areaId: string };
+
+/** Check every indoor arrival independently; another doorway must not conceal a trapped entry. */
+export function trappedIndoorArrivals(world: World, links: readonly { from: AreaPoint; to: AreaPoint }[] = []): PortalDef[] {
+  const arrivals = new Map<string, PortalDef[]>();
+  for (const source of world.areas.values()) for (const portal of source.def.portals) {
+    if (world.areas.get(portal.to.areaId)?.def.kind !== 'indoor') continue;
+    const incoming = arrivals.get(portal.to.areaId) ?? [];
+    incoming.push(portal); arrivals.set(portal.to.areaId, incoming);
+  }
+  const trapped: PortalDef[] = [];
+  for (const [areaId, incoming] of arrivals) {
+    const area = world.areas.get(areaId)!;
+    const canExit = new Uint8Array(area.width * area.height), queue: number[] = [];
+    const visit = (x: number, y: number) => {
+      if (isSolidTile(area, x, y)) return;
+      const index = y * area.width + x;
+      if (canExit[index]) return;
+      canExit[index] = 1; queue.push(index);
+    };
+    // Flood backwards from exits once per room. Portals terminate a walking route.
+    for (const index of area.portalAt.keys()) visit(index % area.width, Math.floor(index / area.width));
+    const predecessors = new Map<number, AreaPoint[]>();
+    for (const link of links) {
+      if (link.from.areaId !== areaId || area.portalAt.has(link.from.y * area.width + link.from.x)) continue;
+      if (link.to.areaId !== areaId) { visit(link.from.x, link.from.y); continue; }
+      const index = link.to.y * area.width + link.to.x;
+      const sources = predecessors.get(index) ?? [];
+      sources.push(link.from); predecessors.set(index, sources);
+    }
+    for (let head = 0; head < queue.length; head++) {
+      const index = queue[head], x = index % area.width, y = Math.floor(index / area.width);
+      visit(x - 1, y); visit(x + 1, y); visit(x, y - 1); visit(x, y + 1);
+      for (const from of predecessors.get(index) ?? []) visit(from.x, from.y);
+    }
+    for (const portal of incoming) {
+      if (!canExit[portal.to.y * area.width + portal.to.x]) trapped.push(portal);
+    }
+  }
+  return trapped;
+}
+
 export function districtAt(area: AreaRuntime, tx: number, ty: number): DistrictDef | undefined {
   return area.def.districts?.find(d => tx >= d.x && ty >= d.y && tx < d.x + d.w && ty < d.y + d.h);
 }

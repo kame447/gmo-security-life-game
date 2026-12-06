@@ -621,7 +621,7 @@ export class StoryDirector implements MapEventSink {
     return { speaker: errand.speaker, lines: [...errand.lines] };
   }
 
-  private handleSchoolFirstDay(e: Extract<MapEvent, { type: 'interact' }>): { speaker?: string; lines: string[] } | undefined {
+  private handleSchoolFirstDay(e: Extract<MapEvent, { type: 'interact' }>): DialogReply | undefined {
     const s = this.state;
     const guide = this.schoolClassListTarget;
     if (guide && e.eventKey === guide.eventKey) {
@@ -644,7 +644,7 @@ export class StoryDirector implements MapEventSink {
       }
       s.entranceHomeroom = entrance;
       this.queue.push({ speaker: '担任の先生', lines: school.homeroom });
-      return { speaker: STORY_SELF_NAME, lines: ['自分の席に座った。担任の先生が来た。'] };
+      return { speaker: STORY_SELF_NAME, lines: ['自分の席に座った。担任の先生が来た。'], seat: true };
     }
     if (e.areaId === school.classroom && modern && this.highSchoolFirstClassroomStep && e.eventKey === 'school.high.teacher') {
       return { speaker: '担任の先生', lines: [guide ? '昇降口のクラス案内を確認してね。' : '自分の席が分かったら座ってください。'] };
@@ -660,7 +660,7 @@ export class StoryDirector implements MapEventSink {
           if (modern) s.entranceCeremony = entrance;
           else this.finishSchoolEntrance(entrance, e);
         } });
-      return { speaker: STORY_SELF_NAME, lines: ['1年1組の席に座った。まもなく入学式が始まる。'] };
+      return { speaker: STORY_SELF_NAME, lines: ['1年1組の席に座った。まもなく入学式が始まる。'], seat: true };
     }
     if (e.areaId === school.classroom && e.eventKey === school.classmate && s.entranceCeremony === entrance) {
       this.finishSchoolEntrance(entrance, e);
@@ -984,6 +984,7 @@ export class StoryDirector implements MapEventSink {
       } else if (entry.mode === 'required') this.finishStep(entry.scene.event.id);
       const life = this.lifeEvents.state;
       const id = entry.scene.event.id;
+      if (id === JH_ADMISSIONS.exam || id === JH_ADMISSIONS.retryExam) result.dialogue.seat = true;
       if (id === JH_ADMISSIONS.orientation) this.careerOrientationSpeaking = true;
       this.presentEventCutscene(id);
       if (id === WORK_PARTNER_GREETING.event.id) {
@@ -1151,7 +1152,7 @@ function experienceHint(id: string): string | undefined {
   if (id === JH_ADMISSIONS.schoolLife) return '学校で担任に話し、班の発表を準備しよう。';
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
   if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';
-  if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '高校の教室の後ろ、左から2列目の空席のマークを調べよう。';
+  if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '1階の1年1組で、黒板に近い列の窓側から3番目の席を調べよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
   if (id === 'story.work.welcome') return '会社のオフィスで同期に話しかけ、駅前の居酒屋の歓迎会に向かおう。';

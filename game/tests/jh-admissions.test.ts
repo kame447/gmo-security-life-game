@@ -30,6 +30,7 @@ import { evaluateLife } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
 import { lifeCheckProbabilityLabel } from '../src/ui/life-check-preview';
 import { buildWorld, findPath } from '../src/world';
+import { SCHOOL_CLASSROOM } from '../src/world/school-layout';
 
 describe('admissions review fixtures', () => {
   it.each([['jh-admissions-pass', true], ['jh-admissions-retry', false]] as const)(
@@ -196,8 +197,13 @@ describe('admissions feedback: teacher-led flow', () => {
     const position = { stageId: 'junior-high', stepId };
     const placement = activeExperiencePlacements(registration.placements, position, state).find(item => item.interaction?.eventKey === 'school.high.exam-seat')!;
     const area = world.areas.get(placement.areaId)!;
-    // 調べる場所は机と席の 2 マス。座る席（下のマス）が空いた床であること。
-    const { x, h = 1 } = placement.interaction!, y = placement.interaction!.y + h - 1;
+    // 机と横にある椅子を調べられ、座る位置に人物や机が重ならないこと。
+    const { x, y } = SCHOOL_CLASSROOM.examSeat;
+    const interaction = placement.interaction!;
+    expect(x).toBeGreaterThanOrEqual(interaction.x);
+    expect(x).toBeLessThan(interaction.x + (interaction.w ?? 1));
+    expect(y).toBeGreaterThanOrEqual(interaction.y);
+    expect(y).toBeLessThan(interaction.y + (interaction.h ?? 1));
     expect(area.solid[y * area.width + x]).toBe(0);
     expect(area.interactionAt.has(y * area.width + x)).toBe(false);
     expect(area.portalAt.has(y * area.width + x)).toBe(false);

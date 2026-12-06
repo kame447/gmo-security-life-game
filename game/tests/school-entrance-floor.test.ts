@@ -8,7 +8,7 @@ it('keeps both entrance shelves on the brown entrance floor of every school', ()
   expect(corridors.length).toBeGreaterThan(0);
   for (const area of corridors) {
     const { cells } = area.def.surfaces!;
-    const shelves = area.def.objects.filter(object => object.kind === 'shelf' && object.y === 5);
+    const shelves = area.def.objects.filter(object => object.kind === 'shelf' && object.id?.includes('-entrance-lockers-'));
     expect(shelves, area.def.id).toHaveLength(2);
     for (const shelf of shelves) for (let x = shelf.x; x < shelf.x + (shelf.w ?? 1); x++) {
       expect(cells[shelf.y * area.width + x], `${area.def.id} shelf (${x}, ${shelf.y})`).toBe(0);
