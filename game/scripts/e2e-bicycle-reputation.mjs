@@ -65,14 +65,28 @@ try {
     assert.deepEqual(outside,[]);
   };
   const finish=async()=>{
-    const lines=[];
+    const lines=[], presentations=[];
+    const guide=page.locator('#story-guide');
     for(let i=0;i<120;i++){
       await page.waitForTimeout(65);
+      // Delivery now pauses on date and acquisition cards before the next dialog.
+      // Advance the actual UI rather than bypassing the story state.
+      if(await guide.isVisible()){
+        presentations.push(await guide.locator('h2').innerText());
+        await click('#story-guide .story-guide-primary');
+        continue;
+      }
       const state=await page.evaluate(()=>({dialog:window.__slg.game.dialog,ride:window.__slgStory.canRide}));
       if(state.ride&&!state.dialog)break;
-      if(state.dialog){lines.push(state.dialog.lines[state.dialog.index]);await page.locator('#view').focus();await page.keyboard.press('KeyZ');}
+      if(state.dialog){
+        lines.push(state.dialog.lines[state.dialog.index]);
+        if(options.hasTouch) await click('#dialog');
+        else {await page.locator('#view').focus();await page.keyboard.press('KeyZ');}
+      }
     }
     assert.equal(await page.evaluate(()=>window.__slgStory.canRide),true);
+    assert.ok(presentations.includes('自転車を手に入れた！'), 'acquisition card was actually shown');
+    assert.ok(presentations.includes('入学式の朝'), 'school-day transition was actually shown');
     return lines.join(' ');
   };
   try {
@@ -257,8 +271,16 @@ try {
       await click('#phone-close');
       const lines=await finish();
       if(id==='site-c')assert.match(lines,/届かない/);
-      if(id==='site-j')assert.match(lines,/商品説明と仕様/);
-      if(id==='site-i')assert.match(lines,/商店街の店舗案内.*URL/);
+      if(id==='site-j'){
+        // The integrated scene demonstrates the actual mismatch and refused return, not just a summary.
+        assert.match(lines,/傷があるし、ライトも説明と違う/);
+        assert.match(lines,/返品をお願いしたけれど、断られてしまった/);
+        assert.match(lines,/商品説明と実物、返品の条件/);
+      }
+      if(id==='site-i'){
+        assert.match(lines,/この注文は店では受け付けていない/);
+        assert.match(lines,/公式サイトと注文したページのURL/);
+      }
       await verifyClean();
       results.push({device:name,order:id,ok:true});
       console.log('PASS',name,id,'order and distinct outcome');

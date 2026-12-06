@@ -477,7 +477,8 @@ describe('story flow', () => {
       expect(t.mails.length).toBeGreaterThan(0);
       // The route is selected by its meaning, independent of the displayed choice order.
       // Earlier security decisions still lead to the same later consequences.
-      const consequences = ['story.hs.contact-spam', 'story.hs.phone-hijack', 'story.hs.photo-followup', 'story.univ.secret-question',
+      // The festival photo (and its follow-up) is skipped for a player who left the trip photo up, so photo events do not pile up.
+      const consequences = ['story.hs.contact-spam', 'story.hs.phone-hijack', 'story.univ.secret-question',
         'story.univ.shared-pc-aftermath', 'story.univ.pc-infected', 'story.univ.card-fraud', 'story.univ.footprint', 'story.work.account-frozen',
         'story.work.account-takeover', 'story.work.bank-fraud', 'story.work.invoice-aftermath', 'story.later.training',
         'story.later.home-loan-denied', 'story.later.refund-aftermath'];
@@ -544,7 +545,11 @@ describe('story flow', () => {
       stepsDone: ['story.hs.entrance'], choices: { [PUZZLE_PERMISSIONS_EVENT_ID]: 'allow' } };
     const t = setup(saved);
     const mailId = `story.${CONTACT_SPAM_EVENT_ID}`;
-    t.tick(9);
+    expect(t.story.status().detail).toContain('スマホに連絡が来そう');
+    expect(t.story.status().detail).toContain('あと5秒');
+    t.tick(4);
+    expect(t.story.status().detail).toContain('あと1秒');
+    expect(t.story.status().detail).not.toContain('メールが届いた');
     expect(t.mails).not.toContain(mailId);
     expect(t.story.evaluate().damages).toBe(0);
     t.tick(1);
@@ -608,7 +613,9 @@ describe('story flow', () => {
     const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: 2,
       stepsDone: ['story.univ.living', 'story.univ.entrance'], choices: { 'story.hs.sns-profile': profile } });
     expect(t.story.currentStep?.eventId).toBe(PICDAYS_RECOVERY_EVENT_ID);
-    t.tick(14);
+    expect(t.story.status().detail).toContain('あと5秒');
+    t.tick(4);
+    expect(t.story.status().detail).not.toContain('メールが届いた');
     expect(t.story.requestPicDaysRecovery()).toBe(false);
     expect(t.story.evaluate().damages).toBe(0);
     t.tick(1);
@@ -644,7 +651,9 @@ describe('story flow', () => {
     const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: 2,
       stepsDone: ['story.univ.living', 'story.univ.entrance', UNIV_SECURITY.sharedPc], choices: { [UNIV_SECURITY.sharedPc]: 'leave' } });
     const eventId = UNIV_SECURITY.sharedPcAftermath;
-    t.tick(14);
+    expect(t.story.status().detail).toContain('あと5秒');
+    t.tick(4);
+    expect(t.story.status().detail).not.toContain('メールが届いた');
     expect(t.story.resolvePicDaysActivity('remove-post')).toBe(false);
     expect(t.mails).not.toContain(`story.${eventId}`);
     t.tick(1);

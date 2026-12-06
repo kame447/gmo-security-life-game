@@ -31,7 +31,7 @@ function preparation(scene: ExperienceScene, at: ExperienceWindow): RegisteredEx
 }
 const campus: StoryPlace = { name: '隣町の大学・交流室', facilityId: 'university', areaIds: ['university-interior'] };
 const office: StoryPlace = { name: '隣町の職場', facilityId: 'office', areaIds: ['office-interior'] };
-const cafe: StoryPlace = { name: '隣町の喫茶店', facilityId: 'neighbor-shop-cafe', areaIds: [UNIV_CAFE_AREA] };
+const cafe: StoryPlace = { name: '隣町のカフェ', facilityId: 'neighbor-shop-cafe', areaIds: [UNIV_CAFE_AREA] };
 const home: StoryPlace = { name: '実家', facilityId: 'home-family', areaIds: ['home-family-interior'] };
 const bookstore: StoryPlace = { name: '隣町の本屋', facilityId: 'neighbor-shop-bookstore', areaIds: ['neighbor-shop-bookstore-interior'] };
 const sharedComputerKey = 'univ.shared-pc.terminal';
@@ -194,7 +194,7 @@ export const UNIV_RESPONSE_EPISODES = [
 
 export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
   [UNIV_DAILY.living]: '実家で、母と住む場所や費用を相談しよう',
-  [UNIV_DAILY.cafeOrder]: '隣町の喫茶店で、アオイの注文を聞こう',
+  [UNIV_DAILY.cafeOrder]: '隣町のカフェで、アオイの注文を聞こう',
   [UNIV_DAILY.partTime]: 'カウンターの店員さんにアオイの注文を伝えよう',
   [UNIV_SECURITY.sharedPc]: '共用のパソコンを操作して、次の人に席を譲ろう',
   [UNIV_SECURITY.phishing]: 'スマホでカード会社のメールを開こう',
