@@ -25,11 +25,28 @@ try{
    await page.locator('[data-puzzle-app] h1').waitFor();
    assert.equal(await page.locator('[data-puzzle-app] h1').innerText(),'メモリンク');
    await shot('lobby');
-   await press('[data-puzzle-size="24"]');await press('[data-match-random]');
-   assert.equal(await page.locator('[data-puzzle-tile]').count(),24);
-   await shot('advanced');
-   await press('[data-match-lobby]');await press('[data-puzzle-size="12"]');await press('[data-match-random]');
-   assert.equal(await page.locator('[data-puzzle-tile]').count(),12);
+   await press('[data-match-random]');
+   assert.equal(await page.locator('[data-puzzle-difficulty]').count(),4);
+   await shot('difficulty');
+   for(const [level,size] of [['expert',48],['hard',36],['normal',30],['easy',24]]){
+    await press('[data-puzzle-difficulty="'+level+'"]');
+    const board=page.locator('.puzzle-board');
+    assert.equal(await board.getAttribute('data-difficulty'),level);
+    assert.equal(await page.locator('[data-puzzle-tile]').count(),size);
+    assert.equal(await board.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+    if(level==='expert'){
+     await shot('advanced');
+     const tile=page.locator('[data-puzzle-tile="47"]');
+     await tile.scrollIntoViewIfNeeded();
+     await tile.click();
+     assert.match(await tile.getAttribute('class'),/revealed/);
+     await shot('advanced-bottom');
+    }
+    if(level!=='easy'){
+     await press('[data-match-lobby]');
+     await press('[data-match-random]');
+    }
+   }
    await press('[data-puzzle-charge]');
    assert.match(await page.locator('[data-puzzle-turn]').innerText(),/チャージ中/);
    assert.equal(await page.locator('[data-puzzle-charge]').isDisabled(),true);
@@ -39,7 +56,7 @@ try{
    await press('[data-match-lobby]');await press('[data-app-preferences="class-puzzle"]');
    await page.locator('[data-puzzle-permissions-open]').waitFor();
    assert.deepEqual(errors,[]);
-   console.log('PASS '+name+': lobby, board sizes, charge resolution, permission route');
+   console.log('PASS '+name+': lobby, four random levels, 48-card scrolling, weak friend route, charge resolution, permission route');
   }finally{await context.close();}
  }
 }finally{await browser.close();}

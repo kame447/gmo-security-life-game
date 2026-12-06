@@ -1,5 +1,5 @@
 import type { PhoneModel } from '../phone/model';
-import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, PUZZLE_SIZES, type PuzzleSize, type Audience, type StoreAppId, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
+import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, FRIEND_PUZZLE_TUNING, type PuzzleLevel, type PuzzleSize, type Audience, type StoreAppId, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
 import { renderAccountAvatar, renderPicdaysPhoto } from './picdays-art';
 import { publicAccount } from '../phone/picdays-catalog';
 import { renderAppPassword } from './phone-settings';
@@ -203,8 +203,7 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
   render();return root;
 }
 
-const symbols=['★','●','▲','◆','☀','♥','☾','✿','♣','♠','✦','♪'] as const;
-const sizeLabels:Record<PuzzleSize,string>={12:'12枚・ふつう',16:'16枚・むずかしい',24:'24枚・上級'};
+const symbols=['★','●','▲','◆','☀','♥','☾','✿','♣','♠','✦','♪','1','2','3','4','5','6','7','8','9','0','＋','×'] as const;
 const statsLine=(stats:PhoneModel['installedAppState'],size:PuzzleSize):string=>{
   const matches=stats.matches??{win:0,lose:0,draw:0};
   const rank=matches.win>=30?'マスター':matches.win>=10?'エキスパート':matches.win>=3?'チャレンジャー':'ルーキー';
@@ -216,9 +215,9 @@ export class ClassPuzzleView {
   private round=new OpponentPuzzle();
   private opponent?:PuzzleOpponent;
   private mode:'random'|'friend'='random';
-  private lobby:'main'|'friends'='main';
+  private lobby:'main'|'random'|'friends'='main';
   private savedRound=false;
-  private size:PuzzleSize=12;
+  private level:PuzzleLevel=RANDOM_PUZZLE_LEVELS[1];
   private timer?: number;
 
   pause(): void {
@@ -246,7 +245,13 @@ export class ClassPuzzleView {
       },delay);
     };
     const start=(opponent:PuzzleOpponent,mode:'random'|'friend')=>{
-      this.opponent=opponent;this.mode=mode;this.round=new OpponentPuzzle(Math.random,opponent.puzzleMemory,this.size);this.savedRound=false;draw();
+      this.opponent=opponent;this.mode=mode;
+      this.round=mode==='friend'
+        ? new OpponentPuzzle(Math.random,opponent.puzzleMemory,FRIEND_PUZZLE_SIZE,FRIEND_PUZZLE_TUNING)
+        : new OpponentPuzzle(Math.random,this.level.memory+Math.sign(opponent.puzzleMemory-6),this.level.size,this.level);
+      this.savedRound=false;
+      root.closest('.smartphone-body')?.scrollTo({top:0});
+      draw();
     };
     const draw=()=>{
       const stats=model.installedAppState;
@@ -259,20 +264,27 @@ export class ClassPuzzleView {
       const opponent=this.opponent;
       if(!opponent){
         root.append(el('p','memo-tagline','記憶 × 駆け引きのカードバトル'));
-        const difficulty=el('div','memo-difficulty');
-        difficulty.setAttribute('aria-label','カード枚数');
-        for(const size of PUZZLE_SIZES){
-          const button=action(sizeLabels[size],()=>{this.size=size;draw();});
-          button.dataset.puzzleSize=String(size);button.setAttribute('aria-pressed',String(this.size===size));
-          difficulty.append(button);
-        }
-        root.append(difficulty);
         const rules=el('details','memo-rules');rules.append(el('summary','','遊び方'),
           el('p','','同じ絵柄を2枚そろえると2 pt。★は3 pt。連続でそろえると2組目から毎回 +1 pt。外すと交代。'),
           el('p','','リンクチャージは各自1回。めくる前に使うと成功で +3 pt、失敗で相手に +2 pt。最後に得点の高い方が勝ち。'));
         root.append(rules);
-        if(this.lobby==='friends'){
-          root.append(action('‹ 戻る',()=>{this.lobby='main';draw();}),el('h2','','フレンドマッチ'));
+        if(this.lobby==='random'){
+          root.append(action('‹ 戻る',()=>{this.lobby='main';draw();}),el('h2','','ランダムマッチ'));
+          root.append(el('p','social-muted','難易度を選んで対戦開始'));
+          const levels=el('div','memo-difficulty');levels.setAttribute('aria-label','難易度');
+          for(const level of RANDOM_PUZZLE_LEVELS){
+            const button=action('',()=>{
+              this.level=level;
+              start(RANDOM_OPPONENTS[Math.floor(Math.random()*RANDOM_OPPONENTS.length)],'random');
+            },'memo-level');
+            button.dataset.puzzleSize=String(level.size);button.dataset.puzzleDifficulty=level.id;
+            const info=el('span','memo-level-info');info.append(el('strong','',level.label+'　'+level.size+'枚'),el('small','',level.description));
+            button.append(info,el('span','memo-level-best','最高 '+(stats.memoLink?.bestPoints[level.size]??'—')+' pt'),el('span','','›'));
+            levels.append(button);
+          }
+          root.append(levels);
+        }else if(this.lobby==='friends'){
+          root.append(action('‹ 戻る',()=>{this.lobby='main';draw();}),el('h2','','フレンドマッチ'),el('p','social-muted','24枚・気軽に楽しめるやさしい対戦'));
           if(!model.friendAccounts.length)root.append(el('p','social-empty','フレンドがまだいません。友達からの招待や連絡先交換を待とう。'));
           for(const friend of model.friendAccounts){
             const row=action('',()=>start(friend,'friend'),'match-friend-row');row.dataset.matchFriend=friend.id;
@@ -280,13 +292,13 @@ export class ClassPuzzleView {
             row.append(renderAccountAvatar(friend.name,friend.id),info,el('span','','対戦する ›'));root.append(row);
           }
         }else{
-          const random=action('ランダムマッチ',()=>start(RANDOM_OPPONENTS[Math.floor(Math.random()*RANDOM_OPPONENTS.length)],'random'),'match-mode random');
-          random.dataset.matchRandom='';random.append(el('small','','相手を探して対戦'));
+          const random=action('ランダムマッチ',()=>{this.lobby='random';draw();},'match-mode random');
+          random.dataset.matchRandom='';random.append(el('small','','初級〜達人・24〜48枚'));
           const friends=action('フレンドマッチ',()=>{this.lobby='friends';draw();},'match-mode friends');
-          friends.dataset.matchFriends='';friends.append(el('small','','友達と対戦'));
+          friends.dataset.matchFriends='';friends.append(el('small','','24枚・友達と気軽に対戦'));
           root.append(random,friends);
         }
-        root.append(el('p','memo-record',statsLine(stats,this.size)));
+        root.append(el('p','memo-record',statsLine(stats,this.lobby==='friends'?FRIEND_PUZZLE_SIZE:this.level.size)));
         schedule();return;
       }
       const puzzle=this.round;
@@ -295,7 +307,7 @@ export class ClassPuzzleView {
       const activeName = visibleTurn === 'player' ? 'あなた' : opponent.name;
       if(puzzle.completed&&!this.savedRound)this.savedRound=model.recordPuzzle(puzzle.moves,puzzle.outcome,{size:puzzle.size,points:puzzle.playerPoints});
       const current=model.installedAppState;
-      root.append(el('p','social-muted',(this.mode==='random'?'ランダムマッチ':'フレンドマッチ')+' / '+sizeLabels[puzzle.size]));
+      root.append(el('p','social-muted',(this.mode==='random'?'ランダムマッチ / '+this.level.label:'フレンドマッチ')+' / '+puzzle.size+'枚'));
       const scores=el('div','duel-scores');
       for(const [side,name,score,pairs] of [['player','あなた',puzzle.playerPoints,puzzle.playerScore],['npc',opponent.name,puzzle.npcPoints,puzzle.npcScore]] as const){
         const card=el('div','duel-score '+side+(visibleTurn===side&&!puzzle.completed?' active':''));
@@ -315,7 +327,8 @@ export class ClassPuzzleView {
       tools.append(charge,el('small','','成功 +3 pt / 失敗 相手 +2 pt　　★ 3 pt'));
       root.append(tools);
       const board=el('div','puzzle-board');
-      board.tabIndex=-1;board.dataset.size=String(puzzle.size);
+      board.tabIndex=-1;board.dataset.size=String(puzzle.size);board.dataset.mode=this.mode;
+      if(this.mode==='random')board.dataset.difficulty=this.level.id;
       puzzle.tiles.forEach((value,i)=>{
         const owner=puzzle.owner(i),visible=puzzle.visible(i);
         const tile=action(visible?symbols[value]:'？',()=>{if(!reviewing&&puzzle.flip(i,'player'))draw();},'puzzle-tile'+(visible?' revealed':'')+(owner?' matched '+owner:'')+(visible&&value===0?' gold':''));
@@ -331,7 +344,7 @@ export class ClassPuzzleView {
       if(puzzle.completed){
         const rematch=action('もう一度対戦',()=>start(opponent,this.mode),'social-primary');rematch.dataset.puzzleRestart='';root.append(rematch);
       }
-      const lobby=action('対戦メニューへ',()=>{this.opponent=undefined;this.lobby='main';draw();});lobby.dataset.matchLobby='';root.append(lobby);
+      const lobby=action('対戦メニューへ',()=>{this.opponent=undefined;this.lobby='main';root.closest('.smartphone-body')?.scrollTo({top:0});draw();});lobby.dataset.matchLobby='';root.append(lobby);
       root.append(el('p','memo-record',statsLine(current,puzzle.size)));
       schedule();
     };

@@ -51,8 +51,8 @@ for (let round = 0; round < 30; round++) for (let index = 0; index < SOCIAL_TOPI
     likes: 2 + (seed * 37 % 147), seed, time: round < 4 ? (index + 1) + '時間前' : (round + 1) + '日前'});
 }
 export const FRIEND_ACCOUNTS = [
-  { id:'haru', contactId:'review-friend', name:'ハル', handle:'haru_days', bio:'公園とゲームが好き。気軽に遊ぼう！', avatar:'ハ', puzzleMemory:8 },
-  { id:'aoi', contactId:'school.junior-high.classmate', name:'アオイ', handle:'aoi_notes', bio:'本と写真が好き。日々の記録。', avatar:'ア', puzzleMemory:6 },
+  { id:'haru', contactId:'review-friend', name:'ハル', handle:'haru_days', bio:'公園とゲームが好き。気軽に遊ぼう！', avatar:'ハ', puzzleMemory:4 },
+  { id:'aoi', contactId:'school.junior-high.classmate', name:'アオイ', handle:'aoi_notes', bio:'本と写真が好き。日々の記録。', avatar:'ア', puzzleMemory:3 },
 ] as const;
 export type FriendAccount = typeof FRIEND_ACCOUNTS[number];
 export const RANDOM_OPPONENTS = [
@@ -84,8 +84,21 @@ export interface SocialPrivacy { privateAccount: boolean; posts: Audience; stori
 export const DEFAULT_PRIVACY: Readonly<SocialPrivacy> = Object.freeze({privateAccount:false,posts:'public',stories:'public'});
 export interface SocialStory { id: number; topic: TopicId; audience: Audience; at: number }
 export type PuzzleOutcome = 'win' | 'lose' | 'draw';
-export const PUZZLE_SIZES = [12, 16, 24] as const;
+export const PUZZLE_SIZES = [12, 16, 24, 30, 36, 48] as const;
 export type PuzzleSize = typeof PUZZLE_SIZES[number];
+export interface NpcPuzzleTuning { recall: number; charge: number }
+export interface PuzzleLevel extends NpcPuzzleTuning {
+  id: string; label: string; size: PuzzleSize; memory: number; description: string;
+}
+export const RANDOM_PUZZLE_LEVELS = [
+  {id:'easy',label:'初級',size:24,memory:4,recall:0.48,charge:0.2,description:'相手はよく忘れる'},
+  {id:'normal',label:'中級',size:30,memory:7,recall:0.64,charge:0.45,description:'ほどよい記憶力'},
+  {id:'hard',label:'上級',size:36,memory:11,recall:0.78,charge:0.65,description:'記憶力が高い'},
+  {id:'expert',label:'達人',size:48,memory:16,recall:0.9,charge:0.8,description:'強敵に挑戦'},
+] as const satisfies readonly PuzzleLevel[];
+export const FRIEND_PUZZLE_SIZE: PuzzleSize = 24;
+export const FRIEND_PUZZLE_TUNING: NpcPuzzleTuning = {recall:0.36,charge:0.12};
+
 export interface MemoLinkResult { size: PuzzleSize; points: number }
 export interface MemoLinkRecord { streak: number; bestStreak: number; bestPoints: Partial<Record<PuzzleSize,number>> }
 
@@ -314,7 +327,8 @@ export class OpponentPuzzle {
   private charges = {player:false,npc:false};
   private charged?: PuzzleTurn;
   private last?: {actor:PuzzleTurn; text:string};
-  constructor(private readonly random:()=>number = Math.random, private readonly memoryLimit=8, readonly size:PuzzleSize=12) {
+  constructor(private readonly random:()=>number = Math.random, private readonly memoryLimit=8, readonly size:PuzzleSize=12,
+    private readonly tuning:NpcPuzzleTuning={recall:0.72,charge:0.55}) {
     this.tiles = new PairPuzzle(random,size).tiles;
   }
   get turn(): PuzzleTurn { return this.current; }
@@ -348,7 +362,7 @@ export class OpponentPuzzle {
   shouldNpcCharge():boolean {
     if(!this.canCharge('npc')) return false;
     const available=this.tiles.map((_,i)=>i).filter(i=>!this.owners.has(i));
-    return this.knownPairs(available).length>0 || available.length===2;
+    return (this.knownPairs(available).length>0 || available.length===2) && this.random()<this.tuning.charge;
   }
   flip(i:number, actor:PuzzleTurn):boolean {
     if (!boundedInt(i,0,this.tiles.length-1)||this.completed||actor!==this.current||this.owners.has(i)||this.first===i) return false;
@@ -378,6 +392,8 @@ export class OpponentPuzzle {
     if(this.current!=='npc'||this.completed)return;
     const available=this.tiles.map((_,i)=>i).filter(i=>!this.owners.has(i)&&i!==this.first);
     const pick=(values:number[])=>values[Math.min(values.length-1,Math.max(0,Math.floor(this.random()*values.length)))];
+    // A failed recall is a genuine guess, not a look at the hidden board.
+    if(this.random()>=this.tuning.recall)return pick(available);
     if(this.first!==undefined){
       const value=this.memory.get(this.first);
       const matching=available.filter(i=>this.memory.has(i)&&this.memory.get(i)===value);
