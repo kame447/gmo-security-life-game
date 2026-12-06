@@ -380,4 +380,5 @@ document.addEventListener('visibilitychange', () => {
   game.phone.setVisible(!document.hidden);
   controls.clear(); loop.resetClock(); save();
 });
-ui.focusMap();
+if (bicycleReview && game.phone.open() && game.phone.launch('messages')) game.phone.openChatThread(BICYCLE_CHAT_THREAD);
+else ui.focusMap();

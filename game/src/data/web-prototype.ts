@@ -35,5 +35,6 @@ export const WEB_PROTOTYPE: WebContent = {
       keywords: ['てんき', 'あめ', 'はれ', 'weather', 'くもり', 'かさ'],
       paragraphs: ['今日は、晴れのち曇り。', '明日は、ところにより雨。折り畳み傘があると安心です。'],
       links: [] },
+    ...BICYCLE_WEB_PAGES,
   ],
 };

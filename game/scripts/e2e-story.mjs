@@ -1,5 +1,5 @@
 // ストーリーの流れ（docs/features/story.md）を実ブラウザで確認する：2階で目覚める → 階段 → 玄関で呼び止め →
-// 母親からスマホ → お使い → 自転車の購入（偽サイトを選ぶ）→ 中学のステージ開始 → 再読み込みで再開。
+// 母親からスマホ → お使い → 自転車の購入（母に勧められた検索で3店を見つけ、商品ページを比較して注文）→ 中学のステージ開始 → 再読み込みで再開。
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -165,7 +165,7 @@ try {
     assert.ok(!mails.includes('入学式のお知らせ'), mails.join());
   });
 
-  await check('the dialog log re-reads the errands and the bicycle choice', async () => {
+  await check('the dialog log re-reads errands and the actual bicycle order', async () => {
     await readAll(page);
     await page.locator('#btn-log').click();
     await page.waitForSelector('#dialog-log:not([hidden])');

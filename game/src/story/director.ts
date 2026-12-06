@@ -13,6 +13,7 @@ import type { MapEvent, MapEventSink, PortalDef, SpawnPoint } from '../core/type
 import { TILE } from '../core/coords';
 import { LANDMARKS } from '../world/landmarks';
 import type { DialogState } from '../events/dialog';
+import { BICYCLE_SEARCH_HINT, BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { shopCatalog } from '../data/shop-catalogs';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import type { LifeEventDirector, LifeEventOutcome } from '../events/director';
@@ -120,6 +121,7 @@ export class StoryDirector implements MapEventSink {
   attach(host: StoryHost): void {
     this.host = host;
     host.setPhoneOwned(phoneGiven(this.state));
+    if (this.canOrderBicycle) host.deliverBicycleCandidates?.();
   }
 
   get phase(): StorySave['phase'] { return this.state.phase; }
