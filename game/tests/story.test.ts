@@ -17,6 +17,7 @@ import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlac
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
+import { UNIV_SECURITY } from '../src/story/experience/univ-security';
 import { UNIV_FATHER } from '../src/story/experience/univ-father';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
@@ -637,6 +638,40 @@ describe('story flow', () => {
     expect(t.story.requestPicDaysRecovery()).toBe(false);
     expect(t.story.choices[PICDAYS_RECOVERY_EVENT_ID]).toBe(choice);
     expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: choice === 'recover' ? 1 : 0 });
+  });
+
+  it('continues after the shared PC notice and records a fix only after both actions', () => {
+    const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: 2,
+      stepsDone: ['story.univ.living', 'story.univ.entrance', UNIV_SECURITY.sharedPc], choices: { [UNIV_SECURITY.sharedPc]: 'leave' } });
+    const eventId = UNIV_SECURITY.sharedPcAftermath;
+    t.tick(14);
+    expect(t.story.resolvePicDaysActivity('remove-post')).toBe(false);
+    expect(t.mails).not.toContain(`story.${eventId}`);
+    t.tick(1);
+    expect(t.mails).toContain(`story.${eventId}`);
+    expect(t.game.dialog).toBeNull();
+    expect(t.story.currentStep?.eventId).toBe('story.univ.part-time');
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 0, ties: -1 });
+    expect(t.story.resolvePicDaysActivity('sign-out')).toBe(true);
+    expect(t.story.resolvePicDaysActivity('sign-out')).toBe(false);
+    expect(t.story.choices[eventId]).toBeUndefined();
+    expect(t.story.picDaysActivityStatus).toEqual({ 'remove-post': false, 'sign-out': true });
+    expect(t.story.resolvePicDaysActivity('remove-post')).toBe(true);
+    expect(t.story.choices[eventId]).toBe('fix');
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 1, ties: 0 });
+    expect(t.life.state.history.filter(item => item.eventId === eventId)).toHaveLength(1);
+  });
+
+  it.each(['leave', 'fix'])('preserves the old shared PC aftermath choice %s', choice => {
+    const eventId = UNIV_SECURITY.sharedPcAftermath;
+    const t = setup(parseStorySave({ ...newStoryState(), phase: 'stage', stageIndex: 2,
+      stepsDone: ['story.univ.living', 'story.univ.entrance', UNIV_SECURITY.sharedPc, eventId],
+      choices: { [UNIV_SECURITY.sharedPc]: 'leave', [eventId]: choice } })!);
+    t.tick(15);
+    expect(t.mails).not.toContain(`story.${eventId}`);
+    expect(t.story.resolvePicDaysActivity('remove-post')).toBe(false);
+    expect(t.story.choices[eventId]).toBe(choice);
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: choice === 'fix' ? 1 : 0 });
   });
 
   it('waits at the milestone until the player chooses to move on at the bed', () => {

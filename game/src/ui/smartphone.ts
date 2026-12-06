@@ -4,7 +4,7 @@ import { CHAT_SELF } from '../phone/chat/types';
 import { chatWebLinks } from '../phone/chat/links';
 import type { MailMessage } from '../phone/mail/types';
 import { renderMailDetail, renderMailList, type MailView } from './phone-mail';
-import { renderWeb, type PicDaysRecovery } from './phone-web';
+import { renderWeb, type PicDaysActivity, type PicDaysRecovery } from './phone-web';
 import { renderChatConversation, renderChatList, renderChatMessages, renderChatQuickReplies, type ChatMessageView,
   type ChatScene, type ChatThreadView } from './phone-chat';
 import './smartphone.css';
@@ -62,6 +62,7 @@ export class Smartphone {
   private readonly chatDrafts = new Map<string, string>();
   private chatScenes?: (threadId: string) => ChatScene | undefined;
   private picDaysRecovery?: () => PicDaysRecovery | undefined;
+  private picDaysActivity?: () => PicDaysActivity | undefined;
   private chatSceneView?: ReturnType<typeof renderChatConversation>;
   private scrollChatToEnd = false;
   private visible = false;
@@ -122,6 +123,10 @@ export class Smartphone {
 
   setPicDaysRecovery(provider: () => PicDaysRecovery | undefined): void {
     this.picDaysRecovery = provider;
+  }
+
+  setPicDaysActivity(provider: () => PicDaysActivity | undefined): void {
+    this.picDaysActivity = provider;
   }
 
   /** Refresh just the changing numbers so focus and navigation are not rebuilt every frame. */
@@ -368,6 +373,7 @@ export class Smartphone {
 
   private renderWeb(): void {
     const recovery = this.picDaysRecovery?.();
+    const activity = this.picDaysActivity?.();
     const view = renderWeb(this.model.webView, {
       search: query => { if (!this.model.webSearch(query)) this.showNetworkError(view); },
       lucky: query => {
@@ -378,6 +384,11 @@ export class Smartphone {
       open: href => { if (!this.model.webOpen(href)) this.showNetworkError(view); },
       picDaysRecovery: recovery && { status: recovery.status, submit: () => {
         if (!recovery.submit()) return false;
+        this.render();
+        return true;
+      } },
+      picDaysActivity: activity && { status: activity.status, submit: action => {
+        if (!activity.submit(action)) return false;
         this.render();
         return true;
       } },

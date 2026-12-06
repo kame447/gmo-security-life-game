@@ -15,6 +15,7 @@ const noticeReviews = {
   'event-jh-app-permission': /クラスパズルのアプリ内.*追加機能が使う権限/,
   'event-hs-contact-spam': /当選のSMS.*クラスパズルの「設定」から「追加機能の権限」/s,
   'event-univ-secret-question': /パスワードが再設定されました.*「PicDays 復旧」/s,
+  'event-univ-shared-pc-aftermath': /PicDays.*投稿とログイン中の端末を確認/s,
 };
 async function shot(page, name, fullPage = false) { if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage }); }
 async function readIntroduction(page, touch) {
@@ -35,6 +36,15 @@ async function readIntroduction(page, touch) {
 async function assertFits(page, selector, width, height) {
   const box = await page.locator(selector).boundingBox();
   assert.ok(box && box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1, `${selector} fits ${width}x${height}`);
+}
+
+async function openPicDaysSupport(page, open, query, urlPath) {
+  await open('[data-app="web"]');
+  await page.locator('.phone-web-input').fill(query);
+  await open('.phone-web-submit');
+  const address = `https://picdays.example/support/${urlPath}`;
+  await open(`[data-web-result="${address}"]`);
+  assert.equal(await page.locator('.phone-web-address').textContent(), address);
 }
 
 try {
@@ -126,14 +136,7 @@ try {
         }
         if (scene.id === 'event-univ-secret-question') {
           const choice = () => page.evaluate(eventId => window.__slgStory.choices[eventId], scene.eventId);
-          const openOfficialSupport = async () => {
-            await open('[data-app="web"]');
-            await page.locator('.phone-web-input').fill('PicDays 復旧');
-            await open('.phone-web-submit');
-            const address = 'https://picdays.example/support/recovery';
-            await open(`[data-web-result="${address}"]`);
-            assert.equal(await page.locator('.phone-web-address').textContent(), address);
-          };
+          const openOfficialSupport = () => openPicDaysSupport(page, open, 'PicDays 復旧', 'recovery');
           assert.equal(await choice(), undefined);
           await open('#phone-home');
           await openOfficialSupport();
@@ -154,6 +157,38 @@ try {
           assert.equal(await page.locator('[data-picdays-recovery-submit]').count(), 0);
           await shot(page, `${scene.id}-${label}-recovery-after-reload`);
           console.log(`PASS ${label} ${scene.id}: response via official PicDays support and saved receipt`);
+        }
+        if (scene.id === 'event-univ-shared-pc-aftermath') {
+          const choice = () => page.evaluate(eventId => window.__slgStory.choices[eventId], scene.eventId);
+          const openActivity = () => openPicDaysSupport(page, open, 'PicDays アカウントの利用状況', 'activity');
+          await open('#phone-home');
+          await openActivity();
+          assert.equal(await choice(), undefined, 'viewing a post and login does not resolve the incident');
+          await open('[data-picdays-activity="remove-post"]');
+          assert.equal(await choice(), undefined, 'removing the post alone does not complete the response');
+          await page.reload({ waitUntil: 'networkidle' });
+          await page.waitForFunction(() => !!window.__slgStory && !!document.querySelector('#local-event-review'));
+          await open('#btn-phone');
+          await openActivity();
+          await page.getByText('投稿を削除しました。', { exact: true }).waitFor();
+          assert.equal(await choice(), undefined, 'the partial response survives reload');
+          await open('[data-picdays-activity="sign-out"]');
+          assert.equal(await choice(), 'fix');
+          await open('#phone-close');
+          await open('#btn-save');
+          await open('[data-save-action="save"]');
+          await page.getByText('保存しました。', { exact: true }).waitFor();
+          await page.reload({ waitUntil: 'networkidle' });
+          await page.waitForFunction(() => !!window.__slgStory && !!document.querySelector('#local-event-review'));
+          assert.equal(await choice(), 'fix');
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), normalKey), 'ordinary-save-sentinel');
+          await open('#btn-phone');
+          await openActivity();
+          await page.getByText('共用 PC からログアウトしました。', { exact: true }).waitFor();
+          await page.getByText('投稿を削除しました。', { exact: true }).waitFor();
+          assert.equal(await page.locator('[data-picdays-activity]').count(), 0);
+          await shot(page, `${scene.id}-${label}-activity-after-reload`);
+          console.log(`PASS ${label} ${scene.id}: separate post removal and sign-out, partial and completed saves`);
         }
         results.push({ scene: scene.id, viewport: label, choiceId: null, passed: true });
         console.log(`PASS ${label} ${scene.id}: mail-only review and separate save`);

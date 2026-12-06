@@ -42,6 +42,8 @@ import { SOFTWARE_UPDATE_EVENT_ID, type SoftwareUpdateSave } from '../phone/soft
 import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED, PUZZLE_PERMISSIONS_EVENT_ID,
   type PuzzlePermissionChoice } from '../phone/puzzle-permissions';
 import { PICDAYS_RECOVERY_EVENT_ID } from '../data/picdays-recovery';
+import { PICDAYS_ACTIVITY_ACTIONS, PICDAYS_ACTIVITY_FLAGS, type PicDaysActivityAction } from '../data/picdays-shared-pc';
+import { UNIV_SECURITY } from './experience/univ-security';
 
 /** ストーリーが操作するゲーム側の窓口。 */
 export type StoryPresentation = { kind: 'guide' | 'phone' | 'bike' | 'ic' } | { kind: 'time'; title: string; detail?: string };
@@ -89,6 +91,7 @@ export interface StoryStatus {
 type Narration = { speaker: string; lines: readonly string[]; presentation?: StoryPresentation; after?: () => void };
 
 const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', '（階段は部屋の右上。）'];
+const INCIDENT_NOTICES = new Set<string>([CONTACT_SPAM_EVENT_ID, PICDAYS_RECOVERY_EVENT_ID, UNIV_SECURITY.sharedPcAftermath]);
 
 export class StoryDirector implements MapEventSink {
   private state: StorySave;
@@ -227,7 +230,7 @@ export class StoryDirector implements MapEventSink {
   }
 
   private applies(step: StoryStep): boolean {
-    if ((step.eventId === CONTACT_SPAM_EVENT_ID || step.eventId === PICDAYS_RECOVERY_EVENT_ID) &&
+    if (INCIDENT_NOTICES.has(step.eventId) &&
         (this.state.choices[step.eventId] || this.lifeEvents.state.experienced(step.eventId))) return false;
     if (step.eventId === 'story.hs.phone-hijack') {
       const status = this.host?.softwareUpdate?.()?.status;
@@ -296,6 +299,25 @@ export class StoryDirector implements MapEventSink {
   requestPicDaysRecovery(): boolean {
     if (this.picDaysRecoveryStatus !== 'available') return false;
     this.state.choices[PICDAYS_RECOVERY_EVENT_ID] = 'recover';
+    return true;
+  }
+
+  get picDaysActivityStatus(): Readonly<Record<PicDaysActivityAction, boolean>> | undefined {
+    const choice = this.state.choices[UNIV_SECURITY.sharedPcAftermath];
+    const life = this.lifeEvents.state;
+    if (choice === 'fix') return { 'remove-post': true, 'sign-out': true };
+    if (choice || !life.experienced(UNIV_SECURITY.sharedPcAftermath)) return undefined;
+    return { 'remove-post': life.flag(PICDAYS_ACTIVITY_FLAGS['remove-post']), 'sign-out': life.flag(PICDAYS_ACTIVITY_FLAGS['sign-out']) };
+  }
+
+  resolvePicDaysActivity(action: PicDaysActivityAction): boolean {
+    const status = this.picDaysActivityStatus;
+    if (!status || status[action]) return false;
+    const life = this.lifeEvents.state;
+    life.apply([{ kind: 'flag', flag: PICDAYS_ACTIVITY_FLAGS[action] }]);
+    if (PICDAYS_ACTIVITY_ACTIONS.every(action => life.flag(PICDAYS_ACTIVITY_FLAGS[action]))) {
+      this.state.choices[UNIV_SECURITY.sharedPcAftermath] = 'fix';
+    }
     return true;
   }
 
@@ -543,6 +565,7 @@ export class StoryDirector implements MapEventSink {
     const choices = { ...this.state.choices };
     if (this.lifeEvents.state.experienced(CONTACT_SPAM_EVENT_ID)) choices[CONTACT_SPAM_EVENT_ID] ??= CONTACT_SPAM_UNANSWERED;
     if (this.lifeEvents.state.experienced(PICDAYS_RECOVERY_EVENT_ID)) choices[PICDAYS_RECOVERY_EVENT_ID] ??= 'abandon';
+    if (this.lifeEvents.state.experienced(UNIV_SECURITY.sharedPcAftermath)) choices[UNIV_SECURITY.sharedPcAftermath] ??= 'leave';
     // Revocation counts as a response; the permission that led to the incident was still granted.
     if (choices[CONTACT_SPAM_EVENT_ID] === CONTACT_SPAM_REVOKED) choices[PUZZLE_PERMISSIONS_EVENT_ID] = 'allow';
     const status = this.host?.softwareUpdate?.()?.status;
@@ -764,9 +787,7 @@ export class StoryDirector implements MapEventSink {
     if (s.schoolOnboarding && step.eventId === 'story.jh.club') return;
     if (step.noticeOnly) {
       if (!this.stepReady(step, dt)) return;
-      if (step.eventId === CONTACT_SPAM_EVENT_ID || step.eventId === PICDAYS_RECOVERY_EVENT_ID) {
-        this.lifeEvents.state.record(step.eventId, null);
-      }
+      if (INCIDENT_NOTICES.has(step.eventId)) this.lifeEvents.state.record(step.eventId, null);
       this.finishStep(step.eventId);
     }
     if (step.notice && !this.delivered.has(step.eventId)) {
