@@ -1,3 +1,4 @@
+import { selectAmbientSeed } from './world/ambient-variation';
 /** 起動：各部品を組み立てて接続するだけ。個別の処理は app/・ui/・input/ 以下に置く。 */
 import { exposeDebug, FrameRecorder } from './app/debug';
 import { startLoop } from './app/loop';
@@ -99,7 +100,12 @@ const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
   ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true, character?.name) : undefined;
-const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
+const ambientSeed = selectAmbientSeed({
+  development: import.meta.env.DEV,
+  automated: navigator.webdriver === true,
+  requested: params.get('ambientSeed'),
+});
+const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
   storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
   ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
@@ -180,6 +186,7 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   onOpen: () => { controls.clear(); save(); ui.update(); },
   onPurchase: save,
   canSpend: amount => story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0 || game.assets.moneyYen - amount >= 160,
+  allowFareSupport: () => story?.phase === 'stage' || story?.phase === 'milestone',
   onClose: () => { controls.clear(); save(); ui.update(); ui.focusMap(); },
   arrive: destination => game.arriveByTrain(destination),
 });
@@ -267,6 +274,8 @@ story?.attach({
   say: (speaker, lines) => game.say(speaker, lines),
   warp: spawn => game.warp(spawn),
   areaId: () => game.player.areaId,
+  hasMapInteraction: (areaId, eventKey, kind) => game.world.areas.get(areaId)?.interactions.some(actor =>
+    actor.eventKey === eventKey && (!kind || actor.kind === kind)) ?? false,
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),

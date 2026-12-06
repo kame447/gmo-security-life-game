@@ -97,9 +97,11 @@ describe('destination-based town pedestrians', () => {
     expect(overlaps).toBe(0);
   }, 20_000);
 
-  it.each(['town-main', 'town-neighbor'])('keeps entrances clear over six simulated minutes in %s', id => {
+  const entranceRuns = ['town-main', 'town-neighbor'].flatMap(id =>
+    [undefined, 101, 202, 303].map(seed => ({ id, seed })));
+  it.each(entranceRuns)('keeps entrances clear over six minutes in $id with seed $seed', ({ id, seed }) => {
     const area = world.areas.get(id)!;
-    const life = new AmbientLife(area);
+    const life = new AmbientLife(area, seed);
     const entrances = area.def.portals.flatMap(portal =>
       Array.from({ length: portal.from.w ?? 1 }, (_, column) => ({
         id: portal.id,
