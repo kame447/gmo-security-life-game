@@ -3,7 +3,7 @@ import type { C2D } from '../src/render/draw';
 import { drawSignText, glyphDots, GLYPH_H, GLYPH_W, hasGlyphs, signTextWidth } from '../src/render/sign-font';
 
 /** Every word drawn on a sign in render/sprites.ts (shops, the fallback and the station). */
-const SIGN_WORDS = ['やおや', 'ほん', 'だがし', 'コンビニ', 'パン', 'カフェ', 'くすり', 'おみせ', 'えき', 'のりば'];
+const SIGN_WORDS = ['やおや', 'ほん', 'だがし', 'コンビニ', 'パン', 'カフェ', 'くすり', 'おみせ', 'えき', 'のりば', '大学', '会社'];
 
 describe('sign font', () => {
   it('has every character used on the signs', () => {
