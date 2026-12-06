@@ -4,6 +4,7 @@
  */
 import { sanitizePlayerName } from '../core/player-name';
 import { STORY_ERRANDS, STORY_STAGES, type StoryStage } from './config';
+import { isSchoolEntrance, type SchoolEntranceId } from './experience/school-entrance';
 
 export type StoryPhase =
   /** 序章：目覚めたあと、1階の母親と話すまで（玄関から出られない・スマホなし）。 */
@@ -52,6 +53,11 @@ export interface StorySave {
   /** New introductions require checking the posted class before the first homeroom. */
   schoolOnboarding?: true;
   classConfirmed?: true;
+  highSchoolClassConfirmed?: true;
+  /** The most recent entrance ceremony whose homeroom has already been held. */
+  entranceHomeroom?: SchoolEntranceId;
+  /** The gym portion has finished and the player can return to the classroom. */
+  entranceCeremony?: SchoolEntranceId;
   clubDayReady?: true;
   stageIndex: number;
   /** 現在のステージで経験した必須イベントの id。 */
@@ -143,6 +149,9 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     ...(s.bikeOrderReady === true ? { bikeOrderReady: true as const } : {}),
     ...(s.schoolOnboarding === true ? { schoolOnboarding: true as const } : {}),
     ...(s.classConfirmed === true ? { classConfirmed: true as const } : {}),
+    ...(s.highSchoolClassConfirmed === true ? { highSchoolClassConfirmed: true as const } : {}),
+    ...(isSchoolEntrance(s.entranceHomeroom) ? { entranceHomeroom: s.entranceHomeroom } : {}),
+    ...(isSchoolEntrance(s.entranceCeremony) ? { entranceCeremony: s.entranceCeremony } : {}),
     ...(s.clubDayReady === true ? { clubDayReady: true as const } : {}),
     stageIndex,
     stepsDone: restoreStepsDone(s, stage, layout),

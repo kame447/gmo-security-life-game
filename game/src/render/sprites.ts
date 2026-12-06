@@ -6,7 +6,7 @@ import { makeCanvas, R, type C2D } from './draw';
 import type { AreaRuntime } from '../world/runtime';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
-import { drawPlayer, PLAYER_H, PLAYER_W, stageLook } from './player-sprite';
+import { drawPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
 import { agedNpcId } from './family-aging';
 import { drawCar } from './car-sprite';
@@ -167,20 +167,30 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     return;
   }
   if (o.kind === 'school') {
+    const cx = w / 2, plaqueCenter = cx + 2 * TILE;
+    const showPlaque = o.style === 'high-school';
     box(c, 1, 13, w - 2, 15, topColor);
     for (let y = 36; y < h - 23; y += 25) {
       R(c, '#bba98b', 5, y - 4, w - 10, 3);
-      for (let x = 10; x < w - 19; x += 20) glass(c, x, y, 15, 15);
+      for (let x = 10; x < w - 19; x += 20) {
+        if (showPlaque && y + 15 > h - 31 && x < plaqueCenter + 14 && x + 15 > plaqueCenter - 14) continue;
+        glass(c, x, y, 15, 15);
+      }
     }
     // Central two portal columns straddle w/2; their combined centre is w/2.
     box(c, w / 2 - 20, 3, 40, h - 4, '#ebdfbf'); box(c, w / 2 - 23, 0, 46, 7, '#b6c3c6');
-    const cy = 24, cx = w / 2;
+    const cy = 24;
     for (let yy = -10; yy <= 10; yy++) for (let xx = -10; xx <= 10; xx++) {
       const d = xx * xx + yy * yy; if (d <= 100) R(c, d > 77 ? ink : '#fff3d6', cx + xx, cy + yy, 1, 1);
     }
     R(c, ink, cx, cy - 6, 1, 7); R(c, ink, cx, cy, 6, 1);
     glass(c, cx - 10, 45, 20, 16); drawDoor(c, cx, h, 2 * TILE);
-    R(c, '#8c9b9d', cx - 25, h - 28, 50, 4); R(c, '#f4e7c6', cx - 24, h - 30, 48, 2); return;
+    R(c, '#8c9b9d', cx - 25, h - 28, 50, 4); R(c, '#f4e7c6', cx - 24, h - 30, 48, 2);
+    if (showPlaque) {
+      box(c, plaqueCenter - 14, h - 31, 28, 15, '#dfc998');
+      drawSignText(c, '高校', plaqueCenter, h - 28, '#856339');
+    }
+    return;
   }
   if (o.kind === 'gym') {
     for (let x = 0; x < w; x++) {
@@ -327,6 +337,16 @@ function furnishing(c: C2D, kind: string, w: number, h: number): boolean {
 function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
   if (furnishing(c, o.kind, w, h)) return;
   switch (o.kind) {
+    case 'school-toilet':
+      box(c, 3, 1, 10, 6, '#e9f2ef', '#7e9693');
+      box(c, 4, 6, 8, 9, '#e9f2ef', '#7e9693');
+      box(c, 6, 8, 4, 5, '#a6c5cb', '#d1e1db');
+      R(c, '#718481', 5, 3, 2, 1);
+      return;
+    case 'school-court-line':
+      if (w > h) R(c, '#f5eccd', 0, h / 2, w, 1);
+      else R(c, '#f5eccd', w / 2, 0, 1, h);
+      return;
     case 'counter-side-panel':
       box(c, 1, 2, w - 2, h - 2, '#a18d71', '#605744');
       R(c, '#d8c5a7', 2, 3, w - 4, 3);
@@ -407,6 +427,14 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
     case 'board':
       R(c, wood, 3, 7, 3, 9); R(c, wood, w - 6, 7, 3, 9); box(c, 1, 0, w - 2, 13, '#697f69', wood);
       for (const x of [5, 14, 22]) { R(c, '#f4e4bb', x, 3, 5, 7); R(c, '#aa8a73', x + 1, 5, 3, 1); } return;
+    case 'school-gatepost':
+      box(c, 1, 2, w - 2, h - 2, '#aeb6b2', '#5b6969');
+      R(c, '#cbd1c8', 0, 0, w, 3); R(c, '#858e8b', 2, h - 3, w - 4, 2);
+      if (o.style === 'nameplate') {
+        box(c, 3, 4, w - 6, 14, '#ded1ac');
+        drawSignText(c, '中学', w / 2, 6, '#75613a');
+      }
+      return;
     case 'sign':
       R(c, wood, 7, 8, 3, 8); box(c, 1, 0, 14, 10, '#f0e6bf', '#527d8b');
       R(c, '#526a73', 4, 3, 8, 1); R(c, '#526a73', 4, 6, 6, 1); return;
@@ -469,12 +497,13 @@ export function objectSprite(o: ObjectDef, entry?: FacadeDoor): Sprite {
   const cached = objects.get(key); if (cached) return cached;
   const store = storeFurnishingSprite(o);
   if (store) { objects.set(key, store); return store; }
-  const tree = o.kind === 'tree', lamp = o.kind === 'lamp';
+  const tree = o.kind === 'tree';
+  const oy = tree ? -24 : o.kind === 'lamp' ? -20 : o.kind === 'school-gatepost' ? -10 : 0;
   const w = o.w * TILE, h = o.h * TILE;
-  const [canvas, c] = makeCanvas(tree ? 34 : w, tree ? 40 : lamp ? h + 20 : h);
+  const [canvas, c] = makeCanvas(tree ? 34 : w, tree ? 40 : h - oy);
   if (buildingRepresentativeColor(o)) building(c, o, w, h, entry);
-  else prop(c, o, w, lamp ? h + 20 : h);
-  const sprite = { canvas, ox: tree ? -9 : 0, oy: tree ? -24 : lamp ? -20 : 0 };
+  else prop(c, o, w, tree ? h : h - oy);
+  const sprite = { canvas, ox: tree ? -9 : 0, oy };
   objects.set(key, sprite);
   if (asset) {
     void furnitureImages.load(asset, FURNITURE_URLS).then(result => {
@@ -491,7 +520,7 @@ function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
 }
 
 /** stage は人生の段階 id。段階ごとの背・頬の赤み・白髪としわ（player-sprite.ts の stageLook）を反映する。 */
-export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, riding = false, stage?: string): Sprite {
+export function playerSprite(a: PlayerAppearance, facing: Facing, frame: PlayerFrame, riding = false, stage?: string): Sprite {
   const normalized = normalizeAppearance(a), look = stageLook(stage);
   const key = `${appearanceKey(normalized)}|${look.tall}:${look.face}:${look.blush}:${look.longPants}:${look.outfit ?? ''}:${look.aged}`;
   let frames = avatars.get(key);
@@ -504,7 +533,8 @@ export function playerSprite(a: PlayerAppearance, facing: Facing, frame: 0 | 1 |
   if (!sprite) {
     const [w, h] = riding ? [RIDER_W, RIDER_H] : [PLAYER_W, PLAYER_H + look.tall];
     const [canvas, c] = makeCanvas(w, h);
-    (riding ? drawRider : drawPlayer)(c, normalized, facing, frame, look);
+    if (riding) drawRider(c, normalized, facing, frame > 2 ? 0 : frame as 0 | 1 | 2, look);
+    else drawPlayer(c, normalized, facing, frame, look);
     sprite = { canvas, ox: -w / 2, oy: -h };
     frames.set(frameKey, sprite);
   }

@@ -1,14 +1,14 @@
 import type { Facing } from '../core/coords';
 import type { AreaDef, FacilityDef, InteractionDef, ObjectDef, PortalDef } from '../core/types';
 import { T } from './tiles';
-import { HIGH_SCHOOL_ENTRY, HIGH_SCHOOL_FIRST_ROOM_DOOR, HIGH_SCHOOL_FIRST_ROOM_RETURN, seatSchoolPupils } from './school-campus';
+import { addEntranceClassroomSeat, HIGH_SCHOOL_ENTRY, HIGH_SCHOOL_FIRST_ROOM_DOOR, HIGH_SCHOOL_FIRST_ROOM_RETURN, seatSchoolPupils } from './school-campus';
 
 /**
  * 隣町の学校と職場。外観・出入口・屋内の名前を同じデータから組み立てる。
  * 大学と会社は、建物の見た目を高校と分け、屋内を白い床と壁にする（surfaces、当たり判定は変えない）。
  */
 export const CAMPUS_PLACES = [
-  { id: 'high-school', name: '隣町高校', areaId: 'high-school-interior', kind: 'school',
+  { id: 'high-school', name: '隣町高校', areaId: 'high-school-interior', kind: 'school', style: 'high-school',
     building: { x: 3, y: 18, w: 10, h: 7 }, door: { x: 7, y: 24, w: 2 }, entry: { x: 9, y: 12 }, width: 20, height: 14 },
   { id: 'university', name: '隣町大学', areaId: 'university-interior', kind: 'university', white: true,
     building: { x: 3, y: 2, w: 12, h: 7 }, door: { x: 8, y: 8, w: 2 }, entry: { x: 11, y: 14 }, width: 24, height: 16 },
@@ -22,6 +22,7 @@ export const CAMPUS_FACILITIES: readonly FacilityDef[] = CAMPUS_PLACES.map(place
 
 export const CAMPUS_BUILDINGS: readonly ObjectDef[] = CAMPUS_PLACES.map(place => ({
   id: `${place.id}-building`, kind: place.kind, ...place.building, solid: true,
+  ...('style' in place ? { style: place.style } : {}),
   facilityId: place.id,
 }));
 
@@ -32,7 +33,8 @@ export const CAMPUS_ENTRANCES: readonly PortalDef[] = CAMPUS_PLACES.map(place =>
 
 export const CAMPUS_SIGNS: readonly InteractionDef[] = CAMPUS_PLACES.map(place => ({
   id: `${place.id}-sign`, kind: 'sign', name: `${place.name}の案内`,
-  ...(place.id === 'high-school' ? { x: place.building.x - 1, y: place.building.y + place.building.h, solid: true }
+  ...(place.id === 'high-school'
+    ? { x: place.door.x + place.door.w, y: place.door.y, w: 2, solid: false }
     : { x: place.door.x + (place.id === 'university' ? 4 : 1), y: place.door.y, w: 2, solid: false }),
   eventKey: `campus.${place.id}.sign`, lines: [`${place.name}。正面の入口から入れる。`,
     place.id === 'office' ? '仕事の合間に、同僚と話してみよう。' : '授業の合間や放課後には、先生や友達と話してみよう。'],
@@ -75,12 +77,14 @@ export function createHighSchool(): AreaDef {
   for (const x of [3, 6, 10, 13, 16]) for (const y of [5, 8]) furnish(area, 'sdesk', x, y);
   furnish(area, 'bookshelf', 1, 10, 3); furnish(area, 'bookshelf', 15, 11, 3);
   furnish(area, 'window', 2, 0, 2, 1, false); furnish(area, 'window', 16, 0, 2, 1, false);
+  furnish(area, 'tv-stand', 17, 3);
   person(area, 'high-school-teacher', '高校の先生', 12, 2, 'hs-teacher', 'school.high.teacher', ['分からないところがあれば、放課後に一緒に考えよう。']);
   person(area, 'high-school-classmate', '高校のクラスメイト', 7, 6, 'hs-student-girl', 'school.high.friend', ['次の授業まで少し時間があるね。昼休み、一緒に過ごさない？']);
   person(area, 'high-school-clubmate', '部活の友達', 15, 9, 'hs-student', 'school.high.club', ['放課後の活動を、みんなで決めているところだよ。']);
   furnish(area, 'school-bulletin', 13, 0, 3, 1, false);
   area.interactions.push({ id: 'high-school-main-class-notice', kind: 'sign', name: '1年1組 掲示板', x: 13, y: 0, w: 3, solid: false, eventKey: 'high-school.main.notice', lines: ['時間割と部活動の案内が貼ってある。'] });
-  seatSchoolPupils(area, true);
+  addEntranceClassroomSeat(area, 'school.high', 10, 9);
+  seatSchoolPupils(area, 'high-school', 1, { x: 6, y: 9 }); // The admissions scene uses this desk.
   return area;
 }
 

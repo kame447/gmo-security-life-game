@@ -107,6 +107,94 @@ describe('school campus maps', () => {
     walkPortal(game, corridor(2)); walkPortal(game, corridor(1)); walkPortal(game, 'town-neighbor');
   });
 
+  it.each([
+    { prefix: 'school', seat: 'school.gym.seat' },
+    { prefix: 'high-school', seat: 'school.high.gym.seat' },
+  ])('walks to the staff room, toilets and gym from the $prefix entry floor and back', ({ prefix, seat }) => {
+    const world = buildWorld();
+    const corridor = `${prefix}-corridor-1f`;
+    const game = new Game(world, { start: { areaId: corridor, x: 12, y: 6, facing: 'up' } });
+    for (const service of ['staff-room', 'toilets', 'gym']) {
+      const destination = `${prefix}-${service}-interior`;
+      walkPortal(game, destination);
+      const landing = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
+      // Continue holding down after the entrance, as on a touchscreen.
+      for (let frame = 0; frame < 9; frame++) game.update(1 / 60, { dir: 'down', run: true });
+      expect(game.player.areaId).toBe(destination);
+      if (service === 'gym') {
+        const point = game.area.interactions.find(actor => actor.eventKey === seat)!;
+        expect(point.name).toBe('1年1組の席');
+        expect(findPath(game.area, landing, { x: point.x, y: point.y + 1 })).not.toBeNull();
+      }
+      walkPortal(game, corridor);
+    }
+  });
+
+  it.each([
+    'school-classroom-2-1', 'school-classroom-3-1', 'high-school-classroom-2-1', 'high-school-classroom-3-1',
+    'school-preview-high-school-classroom-1-1', 'school-preview-high-school-classroom-2-1', 'school-preview-high-school-classroom-3-1',
+  ])('can walk from the door to every cell of the left aisle in %s', id => {
+    const world = buildWorld(undefined, { includeHighSchoolPreview: true });
+    const area = world.areas.get(id)!;
+    for (let y = 4; y <= 9; y++) expect(findPath(area, { x: 8, y: 10 }, { x: 1, y }), `${id} at y=${y}`).not.toBeNull();
+  });
+
+  it.each(['school-classroom-interior', 'high-school-interior'])('gives seated pupils distinct topics in %s', id => {
+    const room = buildWorld().areas.get(id)!;
+    const remarks = room.interactions.filter(actor => actor.eventKey.includes('.pupil.')).map(actor => actor.lines[0]);
+    expect(remarks.length).toBeGreaterThan(4);
+    expect(new Set(remarks).size).toBe(remarks.length);
+  });
+
+  it.each(['school', 'high-school'])('routes the %s entrance hall to the classrooms on either side of the shoe lockers', prefix => {
+    const area = buildWorld().areas.get(`${prefix}-corridor-1f`)!;
+    const classList = area.def.interactions.find(item => item.id === `${prefix}-class-list`)!;
+    expect(classList).toMatchObject({ x: 11, y: 4, w: 4 });
+    const lobby = { x: 12, y: 6 };
+    for (let x = classList.x; x < classList.x + (classList.w ?? 1); x++) {
+      const cell = classList.y * area.width + x;
+      expect(isSolidGround(area.ground[cell])).toBe(true);
+      expect(area.interactionAt.get(cell)?.id).toBe(classList.id);
+      const front = { x, y: classList.y + 1 };
+      const feet = feetAtTile(front.x, front.y);
+      expect(canStand(area, feet.x, feet.y)).toBe(true);
+      expect(findPath(area, lobby, front)).not.toBeNull();
+    }
+    for (const [section, crossesHall] of [[1, (x: number) => x < 9], [3, (x: number) => x > 15]] as const) {
+      const portal = area.def.portals.find(item => item.id === `${area.def.id}-class-${section}`)!;
+      const path = findPath(area, lobby, portal.from)!;
+      expect(path.some(({ x, y }) => y === 4 && crossesHall(x))).toBe(true);
+      expect(path.some(({ x, y }) => y === 4 && x >= 9 && x <= 15)).toBe(false);
+    }
+  });
+
+  it('varies desk groups, empty chairs and school pupils while keeping the high-school examination seat free', () => {
+    const world = buildWorld();
+    const rooms = [1, 2, 3].map(section => world.areas.get(`school-classroom-3-${section}`)!);
+    const desks = rooms.map(room => room.def.objects.filter(item => item.kind === 'sdesk').map(({ x, y }) => [x, y]));
+    const pupils = rooms.map(room => room.interactions.filter(actor => actor.eventKey.includes('.pupil.')));
+    expect(new Set(desks.map(layout => JSON.stringify(layout))).size).toBe(3);
+    expect(new Set(pupils.map(group => group.length)).size).toBeGreaterThan(1);
+    for (const room of rooms) expect(room.def.objects.some(item => item.kind === 'chair-wood')).toBe(true);
+    for (const group of pupils) {
+      expect(new Set(group.map(actor => actor.sprite)).size).toBe(3);
+      expect(group.every(actor => actor.sprite?.startsWith('school-student-'))).toBe(true);
+    }
+    const highSchool = world.areas.get('high-school-interior')!;
+    expect(highSchool.solid[highSchool.width * 9 + 6]).toBe(0);
+  });
+
+  it('keeps high-school uniforms in the real campus, preview and added school rooms', () => {
+    const world = buildWorld(undefined, { includeHighSchoolPreview: true });
+    const campuses = ['high-school', 'school-preview-high-school'];
+    for (const prefix of campuses) {
+      const actors = [...world.areas.values()].filter(area => area.def.id.startsWith(`${prefix}-`))
+        .flatMap(area => area.interactions.filter(actor => actor.kind === 'npc'));
+      expect(actors.length, prefix).toBeGreaterThan(20);
+      for (const actor of actors) expect(actor.sprite, actor.id).toMatch(/^hs-/);
+    }
+  });
+
   it('keeps the legacy room, NPCs, story place and loadable position for the first school day', () => {
     const world = buildWorld();
     expect([...world.areas.keys()].some(id => id.startsWith('school-preview-high-school-'))).toBe(false);

@@ -11,6 +11,8 @@ import { buildWorld } from '../src/world';
 import { JH_COURSES } from '../src/story/experience/jh-admissions';
 import { drawShopExterior } from '../src/render/stores/exteriors';
 import type { C2D } from '../src/render/draw';
+import { AmbientLife } from '../src/world/ambient-life';
+import { pedestrianOverlap } from '../src/world/pedestrian-journeys';
 
 describe('provisional neighboring town', () => {
   it('distinguishes one three-course high school, a university and a company on the same map', () => {
@@ -165,4 +167,31 @@ describe('provisional neighboring town', () => {
     expect(interaction?.id).toBe(stop.boarding.interactionId);
     expect(interaction?.eventKey).toBe(stop.boarding.eventKey);
   });
+});
+
+
+it.each([18, 30, 40])('lets the player follow northbound pedestrians across the narrow crossing after %i seconds', warmup => {
+  const area = buildWorld().areas.get('town-neighbor')!;
+  const life = new AmbientLife(area);
+  for (let tick = 0; tick < warmup * 60; tick++) life.advanceBy(1 / 60, { x: -100, y: -100 });
+  let player = { x: 215.4, y: 238 };
+  for (const walker of life.journeys.walkers.filter(w => w.visible)) {
+    expect(pedestrianOverlap(player, walker)).toBeLessThan(1e-7);
+  }
+  let wait = 0, longestWait = 0, overlap = 0;
+  for (let tick = 0; tick < 10 * 60 && player.y > 174; tick++) {
+    life.advanceBy(1 / 60, player);
+    const next = { x: player.x, y: Math.max(174, player.y - 72 / 60) };
+    const blocked = life.blocksPlayer(player, next);
+    wait = blocked ? wait + 1 : 0;
+    longestWait = Math.max(longestWait, wait);
+    if (!blocked) player = next;
+    const people = [player, ...life.journeys.walkers.filter(w => w.visible)];
+    for (let a = 0; a < people.length; a++) for (let b = a + 1; b < people.length; b++) {
+      overlap = Math.max(overlap, pedestrianOverlap(people[a], people[b]));
+    }
+  }
+  expect(player.y).toBe(174);
+  expect(longestWait).toBeLessThan(6 * 60);
+  expect(overlap).toBeLessThan(1e-7);
 });
