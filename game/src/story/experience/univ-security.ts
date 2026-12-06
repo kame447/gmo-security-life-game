@@ -16,6 +16,15 @@ function event(def: Omit<StoryEventDef, 'category' | 'trigger'>): StoryEventDef 
   return { ...def, category: 'security', trigger: { eventKey: def.id } };
 }
 
+export const UNIV_CARD_FIRST_DEBIT_YEN = 50_000;
+export const UNIV_CARD_REFUND_YEN = 30_000;
+
+export function univCardRefundLine(refundedYen: number): string {
+  return refundedYen > 0
+    ? `このケースでは調査後に${refundedYen.toLocaleString('ja-JP')}円が戻った。`
+    : 'このケースでは返金はなかった。';
+}
+
 export const UNIV_CARD_OPENING = '明日使うカードについて、こもれびカードを名乗る連絡が来た。スマホの受信トレイに届いている。';
 
 export const UNIV_CARD_PHISHING: ExperienceScene = {
@@ -42,7 +51,7 @@ export const UNIV_CARD_PHISHING: ExperienceScene = {
       {
         id: 'link', label: '届いた案内に沿って確認を済ませる',
         result: ['案内に沿ってカード情報を伝えたが、手続きの完了は確認できなかった。'],
-        score: { judgment: 'risky', damage: true, moneyYen: -50_000 },
+        score: { judgment: 'risky', damage: true, moneyYen: -UNIV_CARD_FIRST_DEBIT_YEN },
         memory: 'カード会社を装ったメールの確認フォームへ情報を送信し、カードを不正利用された。',
       },
       {
@@ -69,8 +78,8 @@ export const UNIV_CARD_FRAUD = event({
     },
     {
       id: 'call', label: 'カード裏面の窓口に利用停止と調査を相談する',
-      result: ['利用を止めて覚えのない明細を伝え、調査を依頼した。警察にも相談した。このケースでは調査後に3万円が戻った。'],
-      score: { response: true, moneyYen: 30_000 },
+      result: ['利用を止めて覚えのない明細を伝え、調査を依頼した。警察にも相談した。'],
+      score: { response: true, moneyYen: UNIV_CARD_REFUND_YEN },
       memory: '不正利用に気づいてすぐカード会社に連絡し、一部を取り戻した。',
     },
   ],

@@ -33,6 +33,7 @@ import { JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
 import { highSchoolRoute } from './experience/hs-career';
 import { univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
+import { UNIV_CARD_REFUND_YEN, UNIV_SECURITY, univCardRefundLine } from './experience/univ-security';
 import { beginExperienceScene, experienceWindowOpen, findExperienceScene, type RegisteredExperienceScene } from './experience/registry';
 import type { ExperienceSignal } from './experience/scene';
 import { finishWorkUsbHandoff, workUsbHeld, WORK_USB_ID } from './experience/work-followups';
@@ -482,8 +483,18 @@ export class StoryDirector implements MapEventSink {
     if (id !== this.inProgress) return;
     if (this.experiences && id === WORK_USB_ID && this.host?.experienceAssets) finishWorkUsbHandoff(this.host.experienceAssets, outcome);
     s.choices[id] = outcome.choice.id;
-    const money = (outcome.choice as StoryChoiceDef).score?.moneyYen;
-    if (money && !outcome.replayed) this.addMoney(money);
+    const cardResponse = this.experiences && id === UNIV_SECURITY.cardFraud;
+    const refund = cardResponse && outcome.choice.id === 'call'
+      ? Math.min(s.univCardDebitYen ?? UNIV_CARD_REFUND_YEN, UNIV_CARD_REFUND_YEN) : undefined;
+    const money = refund ?? (outcome.choice as StoryChoiceDef).score?.moneyYen;
+    if (!outcome.replayed) {
+      const changed = money ? this.addMoney(money) : 0;
+      if (this.experiences && id === UNIV_SECURITY.phishing && outcome.choice.id === 'link') {
+        s.univCardDebitYen = Math.abs(changed);
+      }
+      if (refund !== undefined) this.queue.push({ speaker: STORY_SELF_NAME, lines: [univCardRefundLine(changed)] });
+    }
+    if (cardResponse) delete s.univCardDebitYen;
     const preparation = this.preparationInProgress;
     this.preparationInProgress = false;
     if (preparation || isOptionalEvent(id)) { this.inProgress = null; return; }
@@ -497,11 +508,11 @@ export class StoryDirector implements MapEventSink {
   }
 
   /** Money can be lost only down to zero. */
-  private addMoney(deltaYen: number): void {
+  private addMoney(deltaYen: number): number {
     const host = this.host;
-    if (!host) return;
+    if (!host) return 0;
     const delta = Math.max(deltaYen, -host.money());
-    if (delta) host.changeMoney(delta);
+    return delta && host.changeMoney(delta) ? delta : 0;
   }
 
   /** 人生の評価（Issue #62）。保存せず、選択の履歴と所持金から都度計算する。 */
