@@ -374,7 +374,7 @@ export class Renderer {
     if (profiling) { const now = performance.now(); timing.sortMs = now - mark; mark = now; }
     const moving = actor ? actor.walking : game.moving;
     const running = !actor && !game.riding && !!game.running;
-    const frame = !moving ? 0 : running ? RUN_CYCLE[Math.floor(game.walkTime / 0.09) % RUN_CYCLE.length]
+    const frame = !moving ? 0 : running ? RUN_CYCLE[Math.floor(game.walkTime / 0.13) % RUN_CYCLE.length]
       : (Math.floor((actor ? timeSec : game.walkTime) / 0.15) % 2 + 1) as 1 | 2;
     const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding, this.lifeStage);
     const hidden = actor ? !actor.visible : false;

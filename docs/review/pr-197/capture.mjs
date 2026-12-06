@@ -18,7 +18,7 @@ await page.evaluate(async () => {
   const scale = 4;
   document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;padding:8px;background:#e9e3d3;font:14px sans-serif;color:#2b2420';
   const head = document.createElement('div'); head.style.cssText = 'display:flex;gap:6px;padding-left:120px;font-weight:bold';
-  for (const label of ['立ち', '歩き1', '歩き2', '走り:踏み出し', '走り:浮く', '走り:逆足']) {
+  for (const label of ['立ち', '歩き1', '歩き2', '走り:踏み出し', '走り:足を運ぶ', '走り:逆足']) {
     const cell = document.createElement('div'); cell.textContent = label; cell.style.cssText = `width:${18 * scale + 24}px;text-align:center`; head.append(cell);
   }
   document.body.append(head);

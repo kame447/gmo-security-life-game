@@ -448,12 +448,11 @@ function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boole
   };
   if (frame >= 3) {
     if (view === 'side') {
-      // 踏み出しは後ろの足を蹴り上げるか前の膝を上げ、浮いたところは両足を寄せて少し上げる。
-      // 前傾に合わせて、足は歩きより 1 ドット後ろに置く。
-      if (frame === 4) { leg(5, 1); leg(8, 1); } else { leg(3, frame === 3 ? 2 : 0); leg(10, frame === 5 ? 2 : 0); }
+      // 踏み出しは前後の足を大きく開いて両方を着く。間のコマは片足を体の真下に着き、もう片足を後ろで上げる。
+      if (frame === 4) { leg(5, 2); leg(7, 0); } else { leg(3, 0); leg(11, 0); }
     } else {
-      leg(5, frame === 3 ? 2 : frame === 4 ? 1 : 0);
-      leg(9, frame === 5 ? 2 : frame === 4 ? 1 : 0);
+      leg(5, frame === 3 ? 2 : 0);
+      leg(9, frame === 5 ? 2 : 0);
     }
     return;
   }
@@ -467,9 +466,8 @@ function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boole
   }
 }
 
-/** 横向きで走るときに振る腕（c・C は袖、s は手）。前の腕は胴の上に、後ろの腕は胴の後ろに描く。 */
-const RUN_ARM_FRONT: Grid = ['ooooo', 'oCcso', 'ooooo'];
-const RUN_ARM_BACK: Grid = ['.ooo', 'osCo', '.ooo'];
+/** 横向きで走るときに振った手（握りこぶし）。前の手は胸の前に、後ろの手は腰の後ろに描く。 */
+const RUN_FIST: Grid = ['ooo', 'oso', 'ooo'];
 
 /** 正面・背面で腕を振る。right が 1 なら右の腕（列 13〜15）を 1 ドット上げて前へ、左の腕（列 2〜4）を下げて後ろへ。 */
 function swingArms(grid: Grid, right: 1 | -1): Grid {
@@ -487,19 +485,17 @@ export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: P
   const view = viewOf(facing);
   const colors = lookPalette(palette(a), look);
   const step = frame === 1 ? -1 : frame === 2 ? 1 : 0;
-  // 走りは踏み出しで体を 1 ドット沈めて上下に弾ませ、腕を振る。
-  // 横向きは足を後ろ、肩（胴の上 4 行）と頭を 1 ドット前に出して前傾させる。
+  // 走りは踏み出しで体を 1 ドット沈めて上下に弾ませ、腕を振る。横向きは頭を 1 ドット前に出して少し前傾させる。
   const run = frame >= 3, stride = frame === 3 || frame === 5;
   const bob = stride ? 1 : 0, lean = run && view === 'side' ? 1 : 0;
   if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
   legs(c, view, step, colors, bareLegs(a, look), look.tall, frame);
   const thin = a.silhouette === 'type-b' && view !== 'side';
   let body = bodyGrid(view, a, look);
-  if (lean) body = body.map((row, y) => (y < 4 ? `.${row.slice(0, -1)}` : row));
   if (stride && view !== 'side') body = swingArms(body, frame === 3 ? 1 : -1);
-  if (stride && view === 'side') paint(c, RUN_ARM_BACK, colors, 3, BODY_Y + bob + 4);
+  if (stride && view === 'side') paint(c, RUN_FIST, colors, 4, BODY_Y + bob + 4);
   paint(c, thin ? slim(body) : body, colors, 0, BODY_Y + bob);
-  if (stride && view === 'side') paint(c, RUN_ARM_FRONT, colors, 11, BODY_Y + bob + 2);
+  if (stride && view === 'side') paint(c, RUN_FIST, colors, 13, BODY_Y + bob + 2);
   paint(c, head(view, a.hairStyle, look), colors, HEAD_X + lean, bob);
   // 手は胴の 7 行目の両端。細いかたちは中央を詰めるので、右の手が 1 ドット内側になる。
   if (look.outfit) drawStageProp((grid, x, y) => paint(c, grid, colors, x, y), look.outfit, view, thin ? [4, 13] : [3, 14], PLAYER_H + look.tall - 1);
