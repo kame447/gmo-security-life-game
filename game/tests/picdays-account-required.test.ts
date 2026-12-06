@@ -1,3 +1,4 @@
+import { registerGameAccount } from './helpers/game-account';
 import { describe, expect, it } from 'vitest';
 import { PHONE_CONTENT } from '../src/phone/content';
 import { PhoneModel } from '../src/phone/model';
@@ -27,7 +28,7 @@ describe('PicDays：いいね・フォロー・投稿はアカウントを作っ
   it('allows them right after creating an account in the app settings', () => {
     const phone = picDays();
     phone.navigate('preferences');
-    expect(phone.setAppPassword('picdays', TOKEN)).toBe(true);
+    expect(registerGameAccount(phone, 'picdays', TOKEN)).toBe(true);
     phone.launch('picdays');
     expect(phone.likeSocialPost('town-park')).toBe(true);
     expect(phone.followSocialAuthor('town-park')).toBe(true);
@@ -51,10 +52,10 @@ describe('PicDays：いいね・フォロー・投稿はアカウントを作っ
     phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
     expect(phone.recordPuzzle(10)).toBe(false);
     phone.launch('picdays'); phone.navigate('preferences');
-    expect(phone.setAppPassword('picdays', TOKEN)).toBe(true);
+    expect(registerGameAccount(phone, 'picdays', TOKEN)).toBe(true);
     phone.launch('class-puzzle');
     expect(phone.recordPuzzle(10)).toBe(false);
-    expect(phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    expect(registerGameAccount(phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
     expect(phone.recordPuzzle(10)).toBe(true);
   });
 });

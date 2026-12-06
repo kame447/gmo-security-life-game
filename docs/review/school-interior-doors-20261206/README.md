@@ -16,6 +16,27 @@
 
 参考にした一次資料は、[横浜市「小・中学校標準図」建築図](https://www.city.yokohama.lg.jp/kosodate-kyoiku/kyoiku/sesaku/gakko/Yschoolstandard.files/0004_20260511.pdf)の5ページ目と、[鈴鹿市「白子中学校校舎長寿命化改修外建築工事」説明資料](https://www.city.suzuka.lg.jp/_res/projects/default_project/_page_/001/017/115/3.pdf)の5〜7ページ目。側面入室と各室の関係を参考にし、寸法・形状はゲーム用に設計した。図面画像そのものは素材に使用していない。
 
+## 確認した範囲と画面
+
+| 対象 | 範囲 | PCの一覧 | スマホの一覧 |
+|---|---|---|---|
+| 中学校 | 20エリア：9教室、3廊下、男女トイレ各3室、職員室、体育館 | [20エリア](exploration-desktop-school-contact-sheet.png) | [20エリア](exploration-mobile-school-contact-sheet.png) |
+| 高校 | 中学校と同じ20エリア | [20エリア](exploration-desktop-high-school-contact-sheet.png) | [20エリア](exploration-mobile-high-school-contact-sheet.png) |
+| 高校プレビュー | 9教室、3廊下の12エリア | [12エリア](exploration-desktop-school-preview-high-school-contact-sheet.png) | [12エリア](exploration-mobile-school-preview-high-school-contact-sheet.png) |
+| 学校以外 | 町2、自宅等3、店舗10、駅2、大学、会社の19エリア | [19エリア](exploration-desktop-other-maps-contact-sheet.png) | 校舎以外の全室巡回はPCで実施 |
+
+通常マップは59エリア。57屋内の歩行可能な全マス、各入口からの経路、368の調べる対象への到達を構造検査し、エラー0件だった。学校以外も各建物へ入り、対応する出口から戻る操作を確認した。駅では切符購入・改札・通常速度の往復乗車と、各駅から屋外への退出を確認した。ホーム内にある4枚の案内看板は、ホームに残っている旧セーブの位置を検証用に準備して、歩行・会話・改札からの退出を別に確認した。
+
+出入口・階段は、入る方向と戻る方向を分けた通常150経路を照合した。同じ部屋へ通じる前後2扉を取り違えないよう、PCの3校舎は [補足の出入口確認](exploration-portal-events-report.json) も実施し、ゲームが実際に発行した扉IDと予定の扉IDが166回すべて一致した。学校の異なる経路は中学58、高校58、プレビュー40。最初の撮影時の実行記録も保持し、入力保持の固定ラベルと後の実測値を区別している。
+
+スマホの校舎詳細246枚と入学・受験の11枚、合計257枚を独立して目視した。上の7一覧は各エリアにつき1枚を選び、重複と欠落がないことも機械検査した。一覧と代表的な詳細画像をこのフォルダーに収録し、全撮影位置の一覧・一覧に使った元画像のハッシュ・実行条件は [探索記録](exploration-report.json) に記録する。全撮影画像は下のコマンドで再生成できる。
+
+実際の着席は、[PC教室](admissions/desktop-classroom-seated.png)・[スマホ教室](admissions/mobile-classroom-seated.png)・[PC体育館](admissions/desktop-gym-seated.png)・[スマホ体育館](admissions/mobile-gym-seated.png)で確認できる。通常合格PC、合格スマホ、別進路PC、再受験スマホの4シナリオで、受験から入学式後の友人との会話まで進行した。旧受験後セーブの再開、PC・スマホの進路表示と保存復帰も成功した。
+
+自動テスト中に見つかった待ち合わせの不備も修正した。掲示へ歩く途中の自動会話は通常入力で読み終えてから進み、入学式は演出・台詞の通常操作を使い、次の目標へ実際に変わるまで待つ。
+
+ビルド・全ユニットテスト・既存ブラウザE2Eの最終結果は [PR #224 のチェック](https://github.com/kame447/gmo-security-life-game/pull/224/checks) を参照する。到着先ごとに屋外へ戻れるかを調べる検査を、通常ワールドとエディタの検証にも追加した。ほかの入口から部屋へ入れる場合でも、一部の入口だけが家具に囲まれる状態を見逃さない。
+
 ## 検証方法
 
 `exploration-report.json` に実行時のコミット、差分のハッシュ、対象端末、訪問したエリア、通った出入口、ブラウザエラー、全マップの経路検査結果を記録する。PCはキーボード、スマホは方向ボタンとダッシュのタッチ入力で移動する。各校の開始地点のみ準備し、校内では位置の書き換えを使わずに扉と階段を往復する。到着後も同じ入力を保持し、フェード終了後200msまたは48px移動したところで停止して、同じ扉で出入りが連続しないことを検査する。向かい側の別の扉へ走り込むことは、この検査とは区別する。
@@ -27,10 +48,14 @@
 ```sh
 cd game
 npm ci
-SLG_SHOTS=../docs/review/school-interior-doors-20261206 node scripts/e2e-school-exploration.mjs
+SLG_SHOTS=../docs/review/school-interior-doors-20261206 node scripts/audit-school-exploration.mjs
 ```
 
 スクリプトが専用Viteサーバーを起動する。既存サーバーを使う場合は `SLG_URL`、Playwright以外のChromium実行ファイルを使う場合は `SLG_CHROMIUM` を指定する。対象を絞る `SLG_DEVICES` / `SLG_CAMPUSES` は診断用であり、最終記録では全対象を使う。
+
+全マップの撮影を含むこの監査は、通常のCIとは別に実行する。CIでは既存の移動・描画・学校掲示・受験・ストーリーなどのブラウザテストを引き続き実行する。
+
+`SLG_PORTALS_ONLY=1` は各室内の撮影・観察用の移動だけを省き、出入口の実通過とID照合を行う補足確認用の設定である。全マップを検査する通常実行では指定しない。
 
 ユニットテストは `npm test`、型検査・エディタデータ検証・製品ビルドは `npm run build`。教室の扉、全屋内到達性、着席、旧セーブ復旧、学校の掲示、家具回転、ミニマップ、エディタ保存、受験の一時配置を含めて確認する。
 

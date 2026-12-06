@@ -1,3 +1,4 @@
+import { registerGameAccount, latestAppCode } from './helpers/game-account';
 import { describe, expect, it } from 'vitest';
 import { EmailLoginCodes, EMAIL_CODE_MAX_ATTEMPTS, EMAIL_CODE_TTL_MS, GAME_MAIL_ADDRESS, reusedPasswordServices } from '../src/phone/account-auth';
 import { PHONE_CONTENT } from '../src/phone/content';
@@ -12,9 +13,9 @@ const fixture = (clock=()=>100_000) => {
     expect(phone.launch('store')).toBe(true);
     expect(phone.installApp(id)).toBe(true);
     expect(phone.launch(id)).toBe(true);
-    if(id==='class-puzzle') expect(phone.registerClassPuzzle(a)).toBe(true);
+    if(id==='class-puzzle') expect(registerGameAccount(phone, 'class-puzzle', a)).toBe(true);
     expect(phone.navigate('preferences')).toBe(true);
-    if(id==='picdays') expect(phone.setAppPassword(id,a)).toBe(true);
+    if(id==='picdays') expect(registerGameAccount(phone,id,a)).toBe(true);
   }
   return phone;
 };
@@ -65,11 +66,40 @@ describe('game-local email codes',()=>{
   });
 });
 describe('phone authentication integration',()=>{
+  it('requires verified game mail before either new account exists and enables two-step authentication',()=>{
+    let now=100_000;
+    const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:true,epochClock:()=>now});
+    phone.open();
+    for(const id of ['picdays','class-puzzle'] as const){
+      phone.launch('store');phone.installApp(id);phone.launch(id);
+      expect(phone.startAppRegistration(id,a,'real@mail.com')).toBe('invalid');
+      expect(phone.appHasAccount(id)).toBe(false);
+      expect(phone.startAppRegistration(id,a,GAME_MAIL_ADDRESS)).toBe('code-sent');
+      expect(phone.appHasAccount(id)).toBe(false);
+      expect(phone.appRegistrationCodePending(id)).toBe(true);
+      expect(phone.setAppPassword(id,a)).toBe(false);
+      const code=latestAppCode(phone,id,'アカウント登録認証コード');
+      expect(code).toMatch(/^[0-9]{6}$/);
+      expect(phone.verifyAppRegistrationCode(id,code==='000000'?'000001':'000000')).toBe('invalid');
+      expect(phone.appHasAccount(id)).toBe(false);
+      const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save(),epochClock:()=>now});
+      restored.open();restored.launch(id);
+      expect(restored.appHasAccount(id)).toBe(false);
+      expect(restored.verifyAppRegistrationCode(id,code)).toBe('restart');
+      phone.launch('mail');expect(phone.verifyAppRegistrationCode(id,code)).toBe('restart');
+      phone.launch(id);now+=EMAIL_CODE_TTL_MS;
+      expect(phone.verifyAppRegistrationCode(id,code)).toBe('restart');
+      expect(phone.appHasAccount(id)).toBe(false);
+      expect(registerGameAccount(phone,id,a)).toBe(true);
+      expect(phone.appTwoStepEnabled(id)).toBe(true);
+      expect(phone.appNeedsLogin(id)).toBe(false);
+    }
+  });
   it('registers PicDays directly from the feed without visiting privacy settings',()=>{
     const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:true});
     phone.open();phone.launch('store');phone.installApp('picdays');phone.launch('picdays');
     expect(phone.currentScreen?.id).toBe('feed');
-    expect(phone.setAppPassword('picdays',a)).toBe(true);
+    expect(registerGameAccount(phone, 'picdays', a)).toBe(true);
     expect(phone.currentScreen?.id).toBe('feed');
     expect(phone.appNeedsLogin('picdays')).toBe(false);
     expect(phone.socialPrivacy).toEqual({privateAccount:false,posts:'public',stories:'public'});
@@ -104,7 +134,7 @@ describe('phone authentication integration',()=>{
     expect(phone.appNeedsLogin('picdays')).toBe(false);
     expect(phone.verifyAppLoginCode('picdays',code)).toBe('restart');
     expect(phone.publishDefaultSocialPost('park')).toBe(true);
-    expect(phone.appTwoStepEnabled('class-puzzle')).toBe(false);
+    expect(phone.appTwoStepEnabled('class-puzzle')).toBe(true);
     const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
     restored.open(); restored.launch('picdays');
     expect(restored.appNeedsLogin('picdays')).toBe(false);

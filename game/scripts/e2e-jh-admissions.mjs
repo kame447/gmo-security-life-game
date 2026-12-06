@@ -63,17 +63,19 @@ async function continueGame(page, touch) {
 
 async function readDialogue(page, touch) {
   for (let n = 0; n < 20; n++) {
-    const cutscene = page.locator('#story-cutscene');
-    if (await cutscene.isVisible()) {
-      await select(cutscene.locator('[data-cutscene-skip]'), touch);
-      await cutscene.waitFor({ state: 'hidden' });
-    }
     if (await choicePanel(page).isVisible()) return;
     const previous = await page.evaluate(async () => {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const dialog = window.__slg.game.dialog;
       return dialog && { index: dialog.index, line: dialog.lines[dialog.index] };
     });
+    // A queued clip can open on either of those frames without opening a dialog.
+    const cutscene = page.locator('#story-cutscene');
+    if (await cutscene.isVisible()) {
+      await select(cutscene.locator('[data-cutscene-skip]'), touch);
+      await cutscene.waitFor({ state: 'hidden' });
+      continue;
+    }
     if (!previous || await choicePanel(page).isVisible()) return;
     await select(page.locator('#dialog'), touch);
     await page.waitForFunction(before => {
@@ -135,6 +137,21 @@ async function checkSeatedPlayer(page, eventKey, captureName) {
   assert.ok(state.chair, `${eventKey} has a real chair`);
   assert.deepEqual(state.player, state.expected, `${eventKey}: the player sits on the chair facing the same direction`);
   if (shots && captureName) await page.screenshot({ path: `${shots}/${captureName}.png` });
+}
+
+async function finishEntranceCeremony(page, touch) {
+  for (let n = 0; n < 20; n++) {
+    const next = await page.waitForFunction(() => {
+      if (window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.friend') return 'done';
+      const cutscene = document.querySelector('#story-cutscene');
+      return window.__slg.game.dialog || (cutscene && !cutscene.hidden) ? 'read' : false;
+    });
+    const state = await next.jsonValue();
+    await next.dispose();
+    if (state === 'done') return;
+    await readDialogue(page, touch);
+  }
+  assert.fail('Entrance ceremony did not reach the return-to-classroom step');
 }
 
 /** From reception to the exam seat: movement and action must be real input.
@@ -495,7 +512,7 @@ async function runCase(scenario) {
     await page.waitForFunction(() => window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.gym.seat');
     await talk(page, touch, 'school.high.gym.seat', false,
       () => checkSeatedPlayer(page, 'school.high.gym.seat', captureSeat('gym')));
-    await page.waitForFunction(() => window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.friend');
+    await finishEntranceCeremony(page, touch);
     await talk(page, touch, 'school.high.friend');
     await page.waitForFunction(() => window.__slgStory.stepsDone.includes('story.hs.entrance'));
     if (scenario.review) assert.equal(await checkpoint(page, saveKey), null);
