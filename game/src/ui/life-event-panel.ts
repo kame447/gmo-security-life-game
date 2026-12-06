@@ -40,6 +40,7 @@ export class LifeEventPanel {
   private selected = 0;
   private active: PendingLifeChoice | null = null;
   private speaker = '';
+  private evidence: HTMLElement | null = null;
 
   constructor(
     private readonly game: Game,

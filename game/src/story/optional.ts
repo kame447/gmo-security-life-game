@@ -47,6 +47,11 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
       choice('present', '好きなことを短く発表する', '伝える順番を考えて準備した。みんなの質問で、新しい見方にも気づいた。', '高校の放課後、好きなことをみんなの前で発表した。', { growth: 1 }),
       choice('support', '準備や片づけを仲間と進める', '役割を分けると、準備が早く終わった。裏方の仕事にも達成感があった。', '高校で、仲間と協力して発表会を支えた。', { ties: 1 }),
     ]),
+  // 試作：部活を選んだ人も使える収入。金額（3,000円）は暫定。断れる（見送ると再び出ない）。
+  optional(['high-school'], 'home-family-interior', 'home.mother', 'story.optional.hs.chores', '週末の家の手伝い', 'お母さん',
+    '今度の週末、庭の草むしりと車の掃除をお願いできる？ 手伝ってくれたら、お小遣いを少し渡すよ。', 'どうする？', [
+      choice('help', '手伝ってお小遣い（3,000円）をもらう', '汗をかきながら草むしりと洗車をやりきった。お小遣い（3,000円）をもらった。', '高校の週末、家の手伝いでお小遣いをもらった。', { moneyYen: 3_000 }),
+    ]),
   optional(['university'], 'university-interior', 'school.university.teacher', 'story.optional.univ.question', '講義のあとの疑問', 'ゼミの先生',
     '講義で気になったことを、自分の問いにしてみよう。正解が一つとは限らないよ。', 'どこから調べる？', [
       choice('compare', '複数の資料を比べてみる', '同じ話題でも、資料によって見方が違うと分かった。出典も記録した。', '大学で、複数の資料を比べながら自分の問いを深めた。', { growth: 1 }),

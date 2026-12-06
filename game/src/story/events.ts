@@ -366,7 +366,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.living', title: '一人暮らし', category: 'daily', speaker: STORY_MOTHER_NAME,
+    id: 'story.univ.living', title: '一人暮らし', category: 'daily', speaker: STORY_MOTHER_NAME, showWallet: true,
     intro: ['大学、隣町でしょう。一人暮らしする？ それとも家から通う？'],
     prompt: 'どうする？',
     choices: [

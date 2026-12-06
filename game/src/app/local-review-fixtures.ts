@@ -2,6 +2,7 @@ import { DEFAULT_APPEARANCE } from '../core/appearance';
 import type { SpawnPoint } from '../core/types';
 import { canStand, positionAt } from '../map/explorer';
 import { createSave, type SaveData } from '../state/save';
+import { STATION_FLOW_LAYOUT, NEIGHBOR_FLOW_LAYOUT } from '../world/station-flow';
 import { STORY_ERRANDS, STORY_STAGES } from '../story/config';
 import { STORY_EVENTS } from '../story/events';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../story/state';
@@ -24,6 +25,8 @@ export const REVIEW_SCENES = {
   'age-university': { title: '大学生の服装（自宅）', areaId: 'home-family-interior', x: 12, y: 4, stageIndex: 2 },
   'age-work': { title: '社会人の服装（自宅）', areaId: 'home-family-interior', x: 12, y: 4, stageIndex: 3 },
   'age-later': { title: '中年・老後の服装（自宅）', areaId: 'home-family-interior', x: 12, y: 4, stageIndex: 4 },
+  'station-sign-main': { title: '本町の駅・のりばとおりば', areaId: STATION_FLOW_LAYOUT.areaId, x: STATION_FLOW_LAYOUT.doorX, y: STATION_FLOW_LAYOUT.platformTop + 2, stageIndex: 0 },
+  'station-sign-neighbor': { title: '隣町の駅・のりばとおりば', areaId: NEIGHBOR_FLOW_LAYOUT.areaId, x: NEIGHBOR_FLOW_LAYOUT.doorX, y: NEIGHBOR_FLOW_LAYOUT.platformTop + 2, stageIndex: 0 },
   mail: { title: 'メールとWebの往復', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
   save: { title: '保存と復元', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
 } as const;

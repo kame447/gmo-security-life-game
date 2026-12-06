@@ -122,6 +122,7 @@ export function createNeighborStation(): AreaDef {
       { ...machine.interaction },
       { id: gate.interactionId, kind: 'object', name: '改札', x: gate.tile.x, y: gate.tile.y, w: 2, solid: true, eventKey: gate.eventKey,
         lines: ['切符を通すところだ。'] },
+      { id: 'neighbor-station-alighting', eventKey: 'neighbor-station.alighting-guide', kind: 'sign', name: 'おりば', ...alighting, solid: true, lines: ['電車を降りたら、改札へ進もう。'] },
       ...NEIGHBOR_FLOW_PLATFORMS.slice(0, 1).map(p => ({ id: p.sign.interactionId, kind: 'sign' as const, name: '電車の案内', x: p.sign.x, y: p.sign.y,
         solid: true, eventKey: p.sign.eventKey, lines: ['ここから電車に乗れるよ。'] })),
       { id: 'neighbor-station-alighting', eventKey: 'neighbor-station.alighting-guide', kind: 'sign', name: 'おりば', ...alighting, solid: true, lines: ['電車を降りたら、改札へ進もう。'] },
