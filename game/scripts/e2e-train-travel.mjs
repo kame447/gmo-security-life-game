@@ -229,7 +229,7 @@ async function ride(page, prefix, hooks = {}) {
   }
   await panel(page).waitFor({ state: 'hidden', timeout: 20000 });
   await page.waitForFunction(() => window.__phases.includes('done'), null, { timeout: 20000, polling: 'raf' });
-  await frame(page);
+  await page.waitForTimeout(400);
   const log = await page.evaluate(() => {
     cancelAnimationFrame(window.__rideProbe);
     return window.__log;
@@ -374,11 +374,16 @@ try {
         await decide(page, outbound, false);
         const spent = await assets(page);
         if (stopAt === 'depart') {
-          await page.waitForFunction(() => document.querySelector('#train-travel-panel')?.dataset.rideStage === 'origin' &&
-            window.__slg.renderer.stats.trains.some(train => train.doorOpen > 0.9));
+          // Stay in the departure phase through at least one autosave interval and door closure.
+          await page.waitForFunction(() => {
+            const { rideStage, rideT } = document.querySelector('#train-travel-panel').dataset;
+            return rideStage === 'origin' && Number(rideT) >= 3200 &&
+              window.__slg.renderer.stats.trains.some(train => train.doorOpen === 0);
+          }, null, { timeout: 20000, polling: 'raf' });
         } else {
           await waitPhase(page, 'destination');
-          await waitSavedArea(page, neighbor.arrival.areaId);
+          const areaId = await page.evaluate(() => JSON.parse(localStorage.getItem('slg-map-save-v1') || 'null')?.areaId);
+          assert.equal(areaId, neighbor.arrival.areaId, 'Arrival saves the destination before the next autosave');
         }
         await page.reload(); await ready(page);
         const after = await player(page);
