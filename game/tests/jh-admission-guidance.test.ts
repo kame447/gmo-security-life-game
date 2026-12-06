@@ -8,6 +8,7 @@ import { storyExperienceEvents } from '../src/story/events';
 import { JH_ADMISSIONS, JH_GUIDE_READ_FLAG, JH_COURSES, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
+import { FRIEND_INTRODUCTIONS } from '../src/story/friend-introductions';
 import { storyMapGoals } from '../src/story/map-goals';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
@@ -117,13 +118,13 @@ describe('first commute guidance', () => {
 
 describe('high school interaction guidance', () => {
   it.each([
-    ['story.hs.club-sports', 'sports', 'school.high.club', 'ハル'],
-    ['story.hs.club-culture', 'culture', 'school.high.club', 'ハル'],
-    ['story.hs.sns-profile', 'culture', 'school.high.friend', 'アオイ'],
-    ['story.hs.festival', 'culture', 'school.high.friend', 'アオイ'],
-    ['story.hs.study', 'culture', 'school.high.friend', 'アオイ'],
-    ['story.hs.career', 'culture', 'school.high.teacher', '担任'],
-  ])('guides %s to its registered actor and preserves the save', (stepId, club, key, name) => {
+    ['story.hs.club-sports', 'sports', 'school.high.club', 'ハル', '部活の友達', 'haru'],
+    ['story.hs.club-culture', 'culture', 'school.high.club', 'ハル', '部活の友達', 'haru'],
+    ['story.hs.sns-profile', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
+    ['story.hs.festival', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
+    ['story.hs.study', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
+    ['story.hs.career', 'culture', 'school.high.teacher', '担任', undefined, undefined],
+  ] as const)('guides %s to its registered actor and preserves the save', (stepId, club, key, name, role, friend) => {
     const life = new LifeState({ rollSeed: 15 });
     const stage = STORY_EXPERIENCES.layout.stages[1];
     const index = stage.steps.findIndex(step => step.eventId === stepId);
@@ -135,6 +136,11 @@ describe('high school interaction guidance', () => {
     };
     const story = StoryDirector.resume(saved, new LifeEventDirector(storyExperienceEvents(life), life));
     expect(story.currentStep?.eventId).toBe(stepId);
+    if (friend) {
+      expect(story.status().detail).toContain(role);
+      expect(story.status().detail).not.toContain(name);
+      life.record(FRIEND_INTRODUCTIONS[friend].eventId, null);
+    }
     const before = story.save();
     const lifeBefore = life.toJSON();
     expect(story.status().detail).toContain(name);

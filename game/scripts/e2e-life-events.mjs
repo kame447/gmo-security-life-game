@@ -177,6 +177,8 @@ async function checkStoryCutscene(settings, scenario, storageState) {
 
 try {
   const page = await openPage({ viewport: { width: 1280, height: 800 } });
+  // Keep story fixtures independent of the positions and encounters in the sample checks.
+  const fixtures = await cutsceneFixtures(page);
   const home = 'home-family-interior';
 
   await check('security sample: intro → choices → result, with movement and dialog advance blocked', async () => {
@@ -280,7 +282,6 @@ try {
   });
 
 
-  const fixtures = await cutsceneFixtures(page);
   await page.context().close();
   await phone.context().close();
 

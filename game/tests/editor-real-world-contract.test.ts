@@ -51,7 +51,7 @@ describe('trusted real-world editor contract', () => {
     expect(() => new EditorSession(document, { context, historyLimit: 0 })).toThrow(RangeError);
     const options: EditorSessionOptions = { context, historyLimit: 1 };
     const session = new EditorSession(document, options), baseline = session.document;
-    const plant = baseline.objects.find(o => o.id === 'home-family-interior-plant-14-9')!;
+    const plant = baseline.objects.find(o => o.id === 'home-family-interior-plant-14-10')!;
     const edited = session.commit([{ type: 'move', table: 'objects', id: plant.id, before: plant, after: { ...plant, x: 13 } }]);
     expect(edited.objects.find(o => o.id === plant.id)!.x).toBe(13);
     expect(session.undo()).toEqual(baseline);
@@ -73,7 +73,7 @@ describe('trusted real-world editor contract', () => {
 
   it('rejects a newly overlapping edit and preserves history with a trusted context', () => {
     const { document, context } = setup(), session = new EditorSession(document, { context });
-    const plant = session.document.objects.find(o => o.id === 'home-family-interior-plant-14-9')!;
+    const plant = session.document.objects.find(o => o.id === 'home-family-interior-plant-14-10')!;
     session.commit([{ type: 'move', table: 'objects', id: plant.id, before: plant, after: { ...plant, x: 13 } }]);
     session.undo();
     const before = session.document, tree = before.objects.find(o => o.id === 'town-tree-92-17')!;
@@ -127,10 +127,10 @@ describe('trusted real-world editor contract', () => {
     expect(validateDocument(document).length).toBeGreaterThan(0);
     expect(validateDocument(document, context)).toEqual([]);
     const loaded = loadDocument(serializeDocument(document, context), context);
-    // The neighboring apartment adds one numbered building style.
-    expect(loaded.objects.filter(o => /^\d+$/.test(o.style ?? '')).length).toBe(65);
-    // Original facilities, neighboring station, schools and four new living facilities.
-    expect(loaded.facilities.filter(f => f.kind).length).toBe(19);
+    // The company has a dedicated office exterior, replacing one numbered apartment style.
+    expect(loaded.objects.filter(o => /^\d+$/.test(o.style ?? '')).length).toBe(64);
+    // The university changes from school to university; the company gains its former missing kind.
+    expect(loaded.facilities.filter(f => f.kind).length).toBe(20);
     const rebuilt = assembleEditorWorld(loaded);
     expect(rebuilt.variant).toEqual(world.variant);
     for (const [id, area] of world.areas) {

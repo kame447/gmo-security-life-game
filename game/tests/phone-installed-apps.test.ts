@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PHONE_CONTENT } from '../src/phone/content';
 import { PhoneModel } from '../src/phone/model';
+import { GAME_MAIL_ADDRESS } from '../src/phone/account-auth';
 import { deliverJuniorHighAccountInvite,JH_ACCOUNT_ID } from '../src/story/experience/jh-account';
 import { HS_AOI_CONTACT, HS_AOI_THREAD } from '../src/data/hs-phone';
 import { PairPuzzle, OpponentPuzzle, FEED, STORY_FEED, RANDOM_OPPONENTS, parseInstalledApps } from '../src/phone/installed-apps';
@@ -44,7 +45,8 @@ describe('installed phone apps', () => {
     const restored = new PhoneModel(PHONE_CONTENT, { initialOwned: false, saved: phone.save() });
     expect(restored.installedAppState).toEqual(phone.installedAppState);
     expect(restored.isOpen).toBe(false);
-    restored.open(); restored.launch('picdays'); restored.signInApp('picdays', ACCOUNT);
+    restored.open(); restored.launch('picdays');
+    expect(restored.appNeedsLogin('picdays')).toBe(false);
     expect(restored.deleteSocialPost(id)).toBe(true);
     expect(restored.installedAppState.posts).toEqual([]);
     expect(restored.launch('web')).toBe(true);
@@ -151,13 +153,22 @@ describe('photo-first SNS and account settings', () => {
     expect(phone.setAppPassword('class-puzzle',b)).toBe(false);
     expect(phone.setAppPassword('class-puzzle',b,a)).toBe(true);
     expect(phone.setAppPassword('class-puzzle',a,b)).toBe(true);
-    expect(phone.installedAppState.accounts).toEqual({picdays:{token:b},'class-puzzle':{token:a,rememberSignIn:true}});
+    expect(phone.installedAppState.accounts).toEqual({
+      picdays:{token:b,email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true},
+      'class-puzzle':{token:a,email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true}
+    });
     const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
     restored.open();restored.launch('picdays');
+    expect(restored.appNeedsLogin('picdays')).toBe(false);
+    expect(restored.publishDefaultSocialPost('park')).toBe(true);
+    restored.navigate('preferences');
+    expect(restored.signOutApp('picdays')).toBe(true);
     expect(restored.appNeedsLogin('picdays')).toBe(true);
     expect(restored.publishDefaultSocialPost('park')).toBe(false);
-    expect(restored.signInApp('picdays',a)).toBe(false);
-    expect(restored.signInApp('picdays',b)).toBe(true);
+    expect(restored.signInApp('picdays',a,GAME_MAIL_ADDRESS)).toBe('invalid');
+    expect(restored.signInApp('picdays',b,'other@life-mail.example')).toBe('invalid');
+    expect(restored.signInApp('picdays',b,GAME_MAIL_ADDRESS)).toBe('authenticated');
+    restored.launch('picdays');
     expect(restored.publishDefaultSocialPost('park')).toBe(true);
     restored.launch('class-puzzle');
     expect(restored.appHasAccount('class-puzzle')).toBe(true);
@@ -170,7 +181,7 @@ describe('photo-first SNS and account settings', () => {
     loggedOut.open(); loggedOut.launch('class-puzzle');
     expect(loggedOut.appNeedsLogin('class-puzzle')).toBe(true);
     expect(loggedOut.recordPuzzle(6)).toBe(false);
-    expect(loggedOut.signInApp('class-puzzle',a)).toBe(true);
+    expect(loggedOut.signInApp('class-puzzle',a,GAME_MAIL_ADDRESS)).toBe('authenticated');
     expect(loggedOut.recordPuzzle(6)).toBe(true);
   });
   it('keeps guest-era records when the old save sets up Class Puzzle', () => {

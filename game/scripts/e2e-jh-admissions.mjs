@@ -107,6 +107,7 @@ async function talk(page, touch, eventKey, insideCurrentArea = false) {
   }, { eventKey, insideCurrentArea });
   assert.ok(faced, `Could not face ${eventKey}`);
   await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
+  await readDialogue(page, touch);
   if (touch) await page.locator('#touch [data-act]').tap();
   else { await page.locator('#view').focus(); await page.keyboard.press('KeyZ'); }
   await readDialogue(page, touch);
@@ -481,6 +482,7 @@ try {
     await seedOrdinarySave(page, 'stuck');
     await page.goto(base.href);
     await continueGame(page, true);
+    await readDialogue(page, true);
     await page.waitForFunction(() => window.__slgStory.phase === 'milestone');
     const saved = await checkpoint(page, saveKey);
     assert.equal(saved.story.choices['story.jh.exam'], 'stuck');

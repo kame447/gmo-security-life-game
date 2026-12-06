@@ -217,9 +217,17 @@ async function renderInvariants() {
       renderer.draw(game, time + 0.21);
       areas.push({ areaId, startsFading, startsBlack, middleFading, endsFading: !renderer.stats.fading, indoor: renderer.stats.indoor });
     }
-    const home = game.world.areas.get('home-family-interior');
-    // Fixed views use the actual room and player painter. Hide only the player
-    // for background comparisons, keeping camera, wall art and other actors fixed.
+    // Keep the partition and bookshelf as an explicit rendering fixture even
+    // when the playable home's arrangement changes. Use the real painters.
+    const { T } = await import('/src/world/tiles.ts');
+    const sourceHome = game.world.areas.get('home-family-interior');
+    const ground = sourceHome.ground.slice();
+    for (let y = 1; y <= 3; y++) ground[y * sourceHome.width + 7] = T.WALL_TOP;
+    const home = toRuntime({ ...sourceHome.def, ground, objects: sourceHome.def.objects.map(object =>
+      object.kind === 'bookshelf' ? { ...object, x: 6, y: 1 } : object) });
+    const fixtureWorld = { ...game.world, areas: new Map(game.world.areas) };
+    fixtureWorld.areas.set(home.def.id, home);
+    // Hide only the player for background comparisons so the wall art stays fixed.
     const view = (x, y, hidePlayer = false, area = home) => ({ area, player: { x, y, facing: 'up' },
       appearance: game.appearance, moving: false, walkTime: 0, dialog: {}, instant: true, hidePlayer });
     const imageAt = (x, y, w, h) => c.getImageData((x - renderer.stats.camX) * renderer.stats.zoom,
@@ -321,7 +329,7 @@ async function renderInvariants() {
 
     const collisions = [[56, 62, 24, 'north wall'], [120, 110, 88, 'partition'], [104, 62, 40, 'bookshelf']]
       .map(([x, y, expectedY, target]) => {
-        const probe = new Game(game.world);
+        const probe = new Game(fixtureWorld);
         probe.player = { areaId: home.def.id, x, y, facing: 'up' };
         let feetSafe = canStand(home, x, y);
         for (let i = 0; i < 100; i++) {

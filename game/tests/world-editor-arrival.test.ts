@@ -88,7 +88,7 @@ describe('出入口と到着位置の物理占有検査（decal除外と固い�
     expect(() => assertInteriorEdit(base, chairOnArrival, areaId)).toThrow('出入口の到着位置には置けません');
     expect(model.issues(chairOnArrival).length).toBeGreaterThan(0);
     // 保存口でも固い家具を到着位置へ置く変更は拒む（schema の arrival 検査が先に弾く）
-    const arrivalChanges = createChangeSet(base, [{ type: 'add', table: 'objects', id: chair.id, after: { ...chair, x: 4, y: 4 } }], model.context);
+    const arrivalChanges = createChangeSet(base, [{ type: 'add', table: 'objects', id: chair.id, after: { ...chair, x: 4, y: 5 } }], model.context);
     (arrivalChanges.operations[0] as { after: { x: number; y: number } }).after = { ...chair, x: arrival.x, y: arrival.y };
     expect(() => prepareSave({ changes: arrivalChanges }, world)).toThrow();
 
@@ -101,7 +101,7 @@ describe('出入口と到着位置の物理占有検査（decal除外と固い�
     const sortedObj = { ...chairBase, id: `${areaId}-test-sorted`, solid: false, layer: 'sorted' as const };
     const sortedNonSolid = model.candidate({ ...sortedObj, x: arrival.x, y: arrival.y }, true);
     expect(() => assertInteriorEdit(base, sortedNonSolid, areaId)).toThrow('出入口の到着位置には置けません');
-    const sortedChanges = createChangeSet(base, [{ type: 'add', table: 'objects', id: sortedObj.id, after: { ...sortedObj, x: 4, y: 4 } }], model.context);
+    const sortedChanges = createChangeSet(base, [{ type: 'add', table: 'objects', id: sortedObj.id, after: { ...sortedObj, x: 4, y: 5 } }], model.context);
     (sortedChanges.operations[0] as { after: typeof sortedObj }).after = { ...sortedObj, x: arrival.x, y: arrival.y };
     expect(() => prepareSave({ changes: sortedChanges }, world)).toThrow('出入口の到着位置には置けません');
 

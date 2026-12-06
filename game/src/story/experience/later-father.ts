@@ -92,7 +92,7 @@ export const LATER_FATHER_EXPERIENCE = {
     ] },
     areaId: home.areaIds[0],
     interaction: {
-      id: toolboxKey, name: '父の道具箱', kind: 'object', x: 10, y: 4, w: 2, solid: false,
+      id: toolboxKey, name: '父の道具箱', kind: 'object', x: 10, y: 8, w: 2, solid: false,
       eventKey: toolboxKey, lines: ['食卓に父の道具箱がある。'],
     },
   }],

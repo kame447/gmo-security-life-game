@@ -2,7 +2,7 @@
 import { pxToTile } from '../core/coords';
 import type { Game } from '../session/game';
 import { districtAt } from '../world';
-import { interactionDisplayName } from '../world/named-friends';
+import { dialogLineSource } from '../events/dialog';
 import { $ } from './dom';
 import { personalize } from '../core/player-name';
 
@@ -61,13 +61,15 @@ export class Hud {
     this.location.textContent = [game.area.def.name, district?.name].filter(Boolean).join(' / ');
     this.dialog.hidden = !game.dialog;
     if (game.dialog) {
-      this.speaker.textContent = personalize(game.dialog.speaker);
+      const source = dialogLineSource(game.dialog);
+      this.dialog.dataset.voice = source.voice;
+      this.speaker.textContent = personalize(source.speaker);
       this.line.textContent = personalize(game.dialog.lines[game.dialog.index] ?? '');
     }
     const target = game.facingInteraction();
     this.hint.hidden = !!game.dialog;
     const idle = game.riding ? RIDING_HINT : game.area.def.kind === 'outdoor' && game.canRide ? `${IDLE_HINT}　B：じてんしゃ` : IDLE_HINT;
-    this.hint.textContent = target ? `${interactionDisplayName(target)}　Z / Space / Enter：しらべる・はなす` : idle;
+    this.hint.textContent = target ? `${game.actorName(target)}　Z / Space / Enter：しらべる・はなす` : idle;
     if (now >= this.toastUntil) this.toast.hidden = true;
   }
 }
