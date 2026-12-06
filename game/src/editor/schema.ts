@@ -80,7 +80,7 @@ const documentCheck = shape({ schemaVersion: literal(1), id: idCheck, tileSize: 
   start: shape({ areaId: idCheck, ...position, facing }),
   variant: optional(variant),
   catalogs: shape({ sprites: array(idCheck), eventKeys: array(eventKey) }),
-  ...Object.fromEntries(EDITOR_TABLES.map(table => [table, array(entityChecks[table], table === 'areas' ? 64 : 10000)])),
+  ...Object.fromEntries(EDITOR_TABLES.map(table => [table, array(entityChecks[table], table === 'areas' ? 128 : 10000)])),
 });
 
 export function checkEntity(table: EditorTable, value: unknown, path: string, issues: ValidationIssue[]): void {

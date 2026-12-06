@@ -4,6 +4,7 @@ import { TILE, hash2, type Facing } from '../core/coords';
 import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppearance } from '../core/appearance';
 import { makeCanvas, R, type C2D } from './draw';
 import type { AreaRuntime } from '../world/runtime';
+import { officeLabelText } from '../world/office-tower';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
 import { drawPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
@@ -149,21 +150,24 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     return;
   }
   if (o.kind === 'office') {
-    box(c, 2, 0, w - 4, h, topColor);
-    box(c, 6, 9, w - 12, 10, '#a4c9d1', '#334d5b');
-    const windowWidth = Math.floor((w - 24) / 3);
-    for (let y = 23; y < h - 38; y += 20) {
-      for (let col = 0; col < 3; col++) {
-        const x = 8 + col * (windowWidth + 4);
-        box(c, x, y, windowWidth, 15, '#91bfcd', '#334d5b');
-        R(c, '#c7dce0', x + 2, y + 2, windowWidth - 4, 2);
+    box(c, 2, 0, w - 4, h, '#4d788a', '#2b4957');
+    R(c, '#b6d0d5', 6, 4, w - 12, 3);
+    // Eleven rows of upper windows above the ground-floor entrance.
+    const step = (h - 28 - 7) / 11, windowWidth = Math.floor((w - 22) / 4) - 3;
+    for (let floor = 0; floor < 11; floor++) {
+      const y = Math.round(7 + floor * step);
+      for (let col = 0; col < 4; col++) {
+        const x = 8 + col * (windowWidth + 3);
+        box(c, x, y, windowWidth, Math.max(3, Math.floor(step) - 1), '#9bc6d2', '#354e61');
+        R(c, '#d0e6e8', x + 2, y + 1, windowWidth - 4, 1);
       }
     }
-    box(c, 6, h - 20, 37, 18, '#85b7c8', '#334d5b');
-    door(c, center, h);
-    const plaque = center + 24;
-    box(c, plaque - 14, h - 32, 28, 15, '#edf1dc');
-    drawSignText(c, '会社', plaque, h - 29, '#417284');
+    box(c, 5, h - 25, w - 10, 23, '#7199a6', '#354e61');
+    drawDoor(c, center, h);
+    box(c, 8, h - 21, 25, 14, '#edf1dc');
+    label(c, '12F', 20, h - 21, '#345969');
+    box(c, w - 35, h - 21, 28, 14, '#edf1dc');
+    drawSignText(c, '会社', w - 21, h - 19, '#417284');
     return;
   }
   if (o.kind === 'school') {
@@ -385,6 +389,57 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
       label(c, text, w / 2, hasGlyphs(text) ? 0 : 2, '#293f39');
       return;
     }
+    case 'office-label':
+      box(c, 0, 1, w, h - 2, '#e5edf0', '#627982');
+      label(c, officeLabelText(o.style), w / 2, 1, '#314d58');
+      return;
+    case 'office-lift-door':
+      box(c, 0, 0, w, h, '#b9c8cd', '#48616b');
+      box(c, 3, 2, w - 6, h - 3, '#415963', '#3a525e');
+      R(c, '#c6d8de', 4, 3, 4, h - 5);
+      R(c, '#b0c4cc', w - 8, 3, 4, h - 5);
+      R(c, '#a0aeb4', 8, h - 3, w - 16, 2);
+      R(c, '#e6edf0', 1, h - 2, w - 2, 1);
+      return;
+    case 'office-lift-display':
+      box(c, 2, 2, w - 4, h - 4, '#22383c', '#81949a');
+      label(c, officeLabelText(o.style), w / 2, 1, '#bcf0ac');
+      return;
+    case 'office-lift-panel':
+      box(c, 3, 0, w - 6, h, '#becbd0', '#4f6671');
+      R(c, '#304b55', 7, 2, w - 14, 2);
+      for (let yy = 0; yy < 4; yy++) for (let xx = 0; xx < 3; xx++) {
+        R(c, '#f3f6f3', 8 + xx * 5, 5 + yy * 2, 3, 1);
+      }
+      R(c, '#86b779', 8, h - 2, w - 16, 1);
+      return;
+    case 'office-lift-mirror':
+      box(c, 1, 1, w - 2, h - 2, '#9fbdc7', '#667d87');
+      R(c, '#dbe9ed', 4, 3, w - 8, 2); R(c, '#bad6dd', 6, 7, w - 12, 1);
+      return;
+    case 'office-lift-rail':
+      R(c, '#526d78', 5, 0, 5, h);
+      R(c, '#e1e8eb', 6, 1, 2, h - 2);
+      return;
+    case 'office-partition':
+      box(c, 0, 0, w, h, '#a8c9d2', '#657c86');
+      R(c, '#e0eef1', 2, 2, w - 4, 2);
+      for (let yy = 0; yy < h; yy += 16) R(c, '#6e8991', 0, yy, w, 1);
+      for (let xx = 0; xx < w; xx += 16) R(c, '#6e8991', xx, 0, 1, h);
+      return;
+    case 'office-chair':
+      box(c, 3, 1, w - 6, 7, '#546d7a');
+      box(c, 3, 7, w - 6, 6, '#8096a1');
+      R(c, '#344954', w / 2 - 1, 13, 2, 2);
+      R(c, '#344954', 4, 15, w - 8, 1);
+      return;
+    case 'office-server':
+      box(c, 1, 0, w - 2, h, '#384d59', '#23333a');
+      for (let yy = 3; yy < h - 3; yy += 5) {
+        box(c, 3, yy, w - 6, 4, '#657884', '#2c414b');
+        R(c, '#8de5a2', w - 6, yy + 1, 1, 1);
+      }
+      return;
     case 'school-door':
       box(c, 0, 0, w, h, '#ae8661', '#624936');
       R(c, '#343d3a', 4, 3, w - 8, h - 6);

@@ -1,6 +1,7 @@
 import type { Facing } from '../core/coords';
 import type { AreaDef, FacilityDef, InteractionDef, ObjectDef, PortalDef } from '../core/types';
 import { T } from './tiles';
+import { OFFICE_LOBBY_ENTRY, createOfficeFloor, officeTowerFactories } from './office-tower';
 import { addEntranceClassroomSeat, HIGH_SCHOOL_ENTRY, HIGH_SCHOOL_FIRST_ROOM_DOOR, HIGH_SCHOOL_FIRST_ROOM_RETURN, seatSchoolPupils } from './school-campus';
 
 /**
@@ -12,7 +13,7 @@ export const CAMPUS_PLACES = [
     building: { x: 3, y: 18, w: 10, h: 7 }, door: { x: 7, y: 24, w: 2 }, entry: { x: 9, y: 12 }, width: 20, height: 14 },
   { id: 'university', name: '隣町大学', areaId: 'university-interior', kind: 'university', white: true,
     building: { x: 3, y: 2, w: 12, h: 7 }, door: { x: 8, y: 8, w: 2 }, entry: { x: 11, y: 14 }, width: 24, height: 16 },
-  { id: 'office', name: '会社', areaId: 'office-interior', kind: 'office', white: true,
+  { id: 'office', name: '会社', areaId: 'office-lobby', kind: 'office', white: true,
     building: { x: 27, y: 22, w: 8, h: 7 }, door: { x: 31, y: 28 }, entry: { x: 10, y: 12 }, width: 22, height: 14 },
 ] as const;
 
@@ -28,7 +29,7 @@ export const CAMPUS_BUILDINGS: readonly ObjectDef[] = CAMPUS_PLACES.map(place =>
 
 export const CAMPUS_ENTRANCES: readonly PortalDef[] = CAMPUS_PLACES.map(place => ({
   id: `${place.id}-enter`, facilityId: place.id, from: { ...place.door },
-  to: place.id === 'high-school' ? { ...HIGH_SCHOOL_ENTRY } : { areaId: place.areaId, ...place.entry, facing: 'up' },
+  to: place.id === 'high-school' ? { ...HIGH_SCHOOL_ENTRY } : place.id === 'office' ? { ...OFFICE_LOBBY_ENTRY } : { areaId: place.areaId, ...place.entry, facing: 'up' },
 }));
 
 export const CAMPUS_SIGNS: readonly InteractionDef[] = CAMPUS_PLACES.map(place => ({
@@ -37,7 +38,7 @@ export const CAMPUS_SIGNS: readonly InteractionDef[] = CAMPUS_PLACES.map(place =
     ? { x: place.door.x + place.door.w, y: place.door.y, w: 2, solid: false }
     : { x: place.door.x + (place.id === 'university' ? 4 : 1), y: place.door.y, w: 2, solid: false }),
   eventKey: `campus.${place.id}.sign`, lines: [`${place.name}。正面の入口から入れる。`,
-    place.id === 'office' ? '仕事の合間に、同僚と話してみよう。' : '授業の合間や放課後には、先生や友達と話してみよう。'],
+    place.id === 'office' ? '12階建てのオフィスビル。1階に受付とエレベーターがあります。' : '授業の合間や放課後には、先生や友達と話してみよう。'],
 }));
 
 function campusRoom(place: typeof CAMPUS_PLACES[number]): AreaDef {
@@ -104,21 +105,8 @@ export function createUniversity(): AreaDef {
   return area;
 }
 
-/** 会社：向かい合わせのパソコン付きの机の島が2列。右奥はホワイトボードのある打ち合わせ机、手前はコピー機と休憩スペース。 */
 export function createOffice(): AreaDef {
-  const area = campusRoom(CAMPUS_PLACES[2]);
-  furnish(area, 'window', 2, 0, 3, 1, false); furnish(area, 'window', 7, 0, 3, 1, false);
-  furnish(area, 'whiteboard', 14, 0, 5, 1, false);
-  for (const y of [3, 7]) for (const x of [2, 4, 7, 9]) {
-    furnish(area, 'office-desk', x, y, 2, 1, true); furnish(area, 'office-desk', x, y + 1, 2, 1, true, 'up');
-  }
-  furnish(area, 'table', 14, 3, 4, 2); furnish(area, 'bookshelf', 20, 1, 1, 3, true, 'left');
-  furnish(area, 'copier', 19, 6); furnish(area, 'copier', 20, 6);
-  furnish(area, 'sofa', 15, 10, 3); furnish(area, 'lowtable', 15, 12, 2);
-  furnish(area, 'plant', 1, 12); furnish(area, 'plant', 20, 12);
-  person(area, 'office-colleague', '同僚', 6, 5, 'office-worker', 'office.colleague', ['少し休憩しよう。困ったことは一人で抱え込まなくていいよ。']);
-  person(area, 'office-mentor', '先輩', 16, 6, 'office-senior', 'office.mentor', ['仕事の進め方、一緒に振り返ってみようか。']);
-  return area;
+  return createOfficeFloor(2, CAMPUS_PLACES[2].door);
 }
 
-export const CAMPUS_AREA_FACTORIES: readonly (() => AreaDef)[] = [createHighSchool, createUniversity, createOffice];
+export const CAMPUS_AREA_FACTORIES: readonly (() => AreaDef)[] = [createHighSchool, createUniversity, ...officeTowerFactories(CAMPUS_PLACES[2].door)];
