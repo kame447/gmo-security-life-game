@@ -391,7 +391,7 @@
 .school-comparison caption { margin: 0 0 7px; color: var(--school-accent); text-align: left; font-size: 15px; font-weight: 700; }
 .school-comparison th, .school-comparison td { border: 1px solid var(--school-line); padding: 6px 4px; }
 .school-comparison thead td { width: 19%; font-weight: 650; }
-.school-comparison thead th { padding: 0; }
+.school-comparison thead th { padding: 6px 3px; text-align: center; }
 .school-comparison .phone-web-link {
   width: 100%;
   margin: 0;
@@ -414,3 +414,10 @@
 .school-admissions-steps h3 { margin: 0; font-size: 13px; }
 .school-course-admissions { margin: 0; padding: 0; list-style: none; }
 .school-course-admissions li { padding: 0 2px 8px; border-top: 1px solid var(--school-line); }
+
+/* School activity photos use the game's native pixel-art scale. */
+.school-course-art { display: block; width: 100%; height: auto; aspect-ratio: 12 / 7; image-rendering: pixelated; }
+.school-course-photo { margin: 12px 0 0; }
+.school-course-photo figcaption { margin-top: 5px; color: var(--school-ink); font-size: 11px; line-height: 1.4; }
+.school-course-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+.school-course-highlights .school-course-highlight { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; padding: 0 0 5px; margin: 0; text-align: center; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; background: var(--school-paper); }
