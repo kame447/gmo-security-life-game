@@ -14,6 +14,7 @@ import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
 import { juniorHighAccountEvaluationEvents } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
+import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
 import { activeUnivExperienceEvent } from './experience/univ-registration';
@@ -300,8 +301,8 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
     prompt: 'どうする？',
     choices: [
-      { id: 'public', label: '会場の雰囲気が伝わる写真を、全体に投稿する', result: ['写真にはたくさん反応が付いた。', '数日後、知らない人から学校と名前を添えたメッセージが来た。背景や名札から分かることまで考えていなかった。'],
-        score: { judgment: 'risky', damage: true }, memory: '名札が写った写真を全体公開にしてしまい、知らない人に学校と名前を知られた。' },
+      { id: 'public', label: '会場の雰囲気が伝わる写真を、全体に投稿する', result: ['写真を投稿した。公開範囲は全体。知らない人も写真を見られ、名札や背景から名前や学校が分かることがある。'],
+        score: { judgment: 'risky' }, memory: '名札と校門が写った文化祭の写真を全体に公開した。' },
       { id: 'friends', label: '人物と名札を整えて、つながっている相手に投稿する', result: ['名札を隠し、写っている人に確認して友達向けに投稿した。', '思い出を共有しながら、名前や学校が誰に伝わるかも決められた。'],
         score: { judgment: 'safe', ties: 1 }, memory: '写真は公開範囲を友達だけにし、名札を隠して載せた。' },
     ],
@@ -309,15 +310,15 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   event({
     id: 'story.hs.photo-followup', title: '知らない人からのメッセージ', category: 'security', speaker: '知らない人',
     intro: [
-      '写真を見た人から「土曜に駅前で会えない？ 写真の場所は知っているよ」と、また連絡が来た。',
+      '文化祭の写真を投稿して数日後、知らない人から、名札と校門で名前と学校が分かったというメッセージが届いた。「土曜に駅前で会えない？」',
       'プロフィールには同じ学校の卒業生とあるが、知っている友達はいない。返事をするか迷う。',
     ],
     prompt: 'どうする？',
     choices: [
       { id: 'ignore', label: '返信や相談はせず、追加の連絡が来るか様子を見る', result: ['放っておいたら、通学の電車で見られている気がするようになった。', '怖くて、しばらく友達と出かけられなくなった。'],
-        score: { response: false, ties: -1 }, memory: '知らない人からの誘いを誰にも言えず、しばらく出かけるのが怖くなった。' },
+        score: { damage: true, response: false, ties: -1 }, memory: '公開した文化祭の写真を見た知らない人から誘われ、誰にも言えず、しばらく出かけるのが怖くなった。' },
       { id: 'consult', label: 'メッセージを残して、先生や家族に見せる', result: ['先生と家族に相談した。投稿を消して相手をブロックし、SNSに報告した。', 'それきり連絡は来なくなった。'],
-        score: { response: true, ties: 1 }, memory: '知らない人からの誘いは、先生と家族に相談して止められた。' },
+        score: { damage: true, response: true, ties: 1 }, memory: '公開した文化祭の写真を見た知らない人からの誘いを、先生と家族に相談して止められた。' },
     ],
   }),
   event({
@@ -354,7 +355,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     id: 'story.univ.secret-question', title: '奪われたSNS', category: 'security', speaker: STORY_SELF_NAME, // SEC-010 の結果
     intro: [
       '（SNSにログインできない。「パスワードは秘密の質問で再設定されました」という通知が残っている。）',
-      '（秘密の質問は「ペットの名前は？」。高校のころ、プロフィールに愛犬「モモ」の名前を公開していた……。）',
+      '（秘密の質問は「ペットの名前は？」。高校のころ、プロフィールに愛犬「' + HS_PROFILE_PET_NAME + '」の名前を公開していた……。）',
       '（自分のアカウントから、友達に「お金を貸して」というメッセージが送られている。）',
     ],
     prompt: 'どうする？',
