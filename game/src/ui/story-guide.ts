@@ -11,10 +11,10 @@ const INTRO = [
   { title: 'お金と持ち物', desktop: 'お金はアルバイトや仕事で増え、買い物や出来事で使うよ。足りない物は買えないし、持ち物が出来事で役に立つこともあるよ。', keys: 'I：もちもの' },
 ].map(page => ({ ...page, touch: page.desktop, image: false as const }));
 const CONTROLS = [
-  { title: '移動する', desktop: '矢印キー、または WASD キーで移動できるよ。', touch: '画面左下の矢印を押して移動できるよ。', keys: '↑ ↓ ← →　/　W A S D' },
-  { title: '走る', desktop: 'Shift キーを押しながら移動すると走れるよ。', touch: '右下のダッシュを押しながら、矢印を押すと走れるよ。', keys: 'Shift ＋ 移動キー' },
+  { title: '移動する', desktop: '矢印キー、または WASD キーで移動できるよ。', touch: '画面左下の丸を、進みたい方向にスライドしよう。指を離すと止まるよ。', keys: '↑ ↓ ← →　/　W A S D' },
+  { title: '走る', desktop: 'Shift キーを押しながら移動すると走れるよ。', touch: '左下の丸を大きく倒したままにすると、歩きからダッシュに切り替わるよ。右下のダッシュボタンも使えるよ。', keys: 'Shift ＋ 移動キー' },
   { title: '話す・調べる', desktop: '人や物に近づき、向かい合って Z・Space・Enter を押そう。', touch: '人や物に近づき、向かい合って A ボタンを押そう。', keys: 'Z　/　Space　/　Enter' },
-  { title: '画面上のボタン', desktop: 'もちもの（I）、かいわ（L）、保存（O）、地図などを開けるよ。', touch: 'もちもの・かいわ・保存・地図は画面の上から開けるよ。', keys: 'I　/　L　/　O　/　地図をクリック' },
+  { title: '画面上のボタン', desktop: 'もちもの（I）、かいわ（L）、保存（O）、地図などを開けるよ。', touch: '画面のメニューから、もちもの・かいわ・保存・地図を開けるよ。操作が分からなくなったら「？」を押そう。', keys: 'I　/　L　/　O　/　地図をクリック' },
 ].map((page, index) => ({ ...page, image: index + 1 }));
 const GUIDE: readonly { title: string; desktop: string; touch: string; keys: string; image: number | false }[] = [...INTRO, ...CONTROLS];
 const ITEMS = {
