@@ -23,6 +23,12 @@ The added `PhoneSave.chat` field will remain optional for legacy callers.
 
 `CHAT_PROTOTYPE` in `data/chat-prototype.ts` supplies three review contacts and
 500 ms replies. No script reply is invented after its ordered lines run out.
+
+A thread with `topics` (ハル・アオイ・家族, `data/chat-topics.ts`) instead picks its reply with
+`chooseChatReply`: the first topic whose keyword appears in the NFKC-normalized,
+lower-cased text answers (topics with `stages` only in those life stages); otherwise the ordered fixed replies and then the
+stage-matching `fallbackReplies` are used as for every thread. Topic lines rotate
+with `replyCursor`, so repeats differ. The save format is unchanged.
 Sending while a reply queue is full fails without appending a partial send.
 
 The codec limits history to 40 messages and 4 pending replies per thread, 16
