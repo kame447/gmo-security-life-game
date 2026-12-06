@@ -56,6 +56,13 @@ describe('shop speaker and speech separation', () => {
     expect(line.textContent).toBe('こんにちは。');
     expect(line.hidden).toBe(false);
 
+    expect(s.document.activeElement).toBe(s.document.querySelector('#shop-panel'));
+    expect(s.document.querySelector('.is-selected')).toBeNull();
+    s.panel.handleKey(key('Enter'));
+    expect(s.document.querySelector('#shop-checkout')!.hidden).toBe(true);
+    expect(speaker.hidden).toBe(false);
+
+    s.panel.handleKey(key('ArrowDown'));
     s.panel.handleKey(key('Enter'));
     expect(speaker.hidden).toBe(true);
     s.panel.handleKey(key('Enter'));

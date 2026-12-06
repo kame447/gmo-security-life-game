@@ -71,6 +71,8 @@ function firstCommute(highSchool: StoryPlace) {
         { scene: withActor(meet, meetId, [start.areaId]), mode: 'required' as const, at },
         { scene: withActor(arrive, JH_RECEPTION_ACTOR, highSchool.areaIds), mode: 'required' as const,
           at: { ...at, stepIds: [arriveId] } },
+        { scene: withActor(arrive, 'school.high.classroom.seat', highSchool.areaIds), mode: 'required' as const,
+          at: { ...at, stepIds: [arriveId] } },
       ],
       placement: { at, areaId: start.areaId, interaction },
     };

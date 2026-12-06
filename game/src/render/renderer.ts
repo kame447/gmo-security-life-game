@@ -11,9 +11,9 @@ import { TRAIN_HEIGHT_PX, TRAIN_LENGTH_PX, trainSprite } from '../town-train/car
 import { crossingState, getCrossings, type CrossingState } from '../town-train/crossings';
 import { drawCrossingGate, drawCrossingStopLines } from '../town-train/crossing-render';
 import { makeCanvas, R, type C2D } from './draw';
-import { drawGroundTile } from './ground';
-import { characterSprite, objectSprite, playerSprite, type Sprite } from './sprites';
-import { PLAYER_H } from './player-sprite';
+import { drawGroundTile, drawInteriorEntrance } from './ground';
+import { characterSprite, facadeDoor, objectSprite, playerSprite, type Sprite } from './sprites';
+import { PLAYER_H, RUN_CYCLE } from './player-sprite';
 import { IndoorOcclusion } from './indoor-occlusion';
 import { drawSurfaceTile, SURFACES } from './surfaces';
 
@@ -35,6 +35,7 @@ export interface RenderView {
   readonly appearance: PlayerAppearance;
   readonly moving: boolean;
   readonly walkTime: number;
+  readonly running?: boolean;
   readonly riding?: boolean;
   readonly ambientLife?: AmbientLife;
   /** While a dialog is open, interaction markers are hidden. */
@@ -129,6 +130,7 @@ export class Renderer {
       if (area.def.kind === 'indoor' && tile === T.VOID) R(c, '#000000', lx * TILE, ly * TILE, TILE, TILE);
       else drawGroundTile(c, tile, lx * TILE, ly * TILE, tx, ty, (dx, dy) => get(tx + dx, ty + dy));
       if (area.def.surfaces) this.surface(c, area, tile, lx * TILE, ly * TILE, tx, ty);
+      if (area.def.kind === 'indoor' && ty >= area.height - 2) drawInteriorEntrance(c, area, tx, ty, lx * TILE, ly * TILE);
       if (tile === T.WATER && hash2(tx, ty, 140) > 0.66) water.push({ x: tx * TILE + 3 + Math.floor(hash2(tx, ty, 141) * 9), y: ty * TILE + 4 + Math.floor(hash2(tx, ty, 142) * 8), phase: hash2(tx, ty, 143) * Math.PI * 2 });
     }
     const chunk = { canvas, water };
@@ -187,7 +189,7 @@ export class Renderer {
         list.push(item);
       }
     };
-    for (const o of area.objects) insert(objectSprite(o), o.x * TILE, o.y * TILE, (o.y + o.h) * TILE, o.layer === 'decal');
+    for (const o of area.objects) insert(objectSprite(o, facadeDoor(area, o)), o.x * TILE, o.y * TILE, (o.y + o.h) * TILE, o.layer === 'decal');
     for (const npc of area.interactions) {
       if (npc.kind !== 'npc') continue;
       const feet = feetAtTile(npc.x, npc.y);
@@ -372,7 +374,9 @@ export class Renderer {
     this.sorted.sort((a, b) => a.depth - b.depth || a.x - b.x);
     if (profiling) { const now = performance.now(); timing.sortMs = now - mark; mark = now; }
     const moving = actor ? actor.walking : game.moving;
-    const frame = moving ? (Math.floor((actor ? timeSec : game.walkTime) / 0.15) % 2 + 1) as 1 | 2 : 0;
+    const running = !actor && !game.riding && !!game.running;
+    const frame = !moving ? 0 : running ? RUN_CYCLE[Math.floor(game.walkTime / 0.09) % RUN_CYCLE.length]
+      : (Math.floor((actor ? timeSec : game.walkTime) / 0.15) % 2 + 1) as 1 | 2;
     const player = playerSprite(game.appearance, actor ? actor.facing : game.player.facing, frame, game.riding, this.lifeStage);
     const hidden = actor ? !actor.visible : false;
     let playerDrawn = false;

@@ -33,16 +33,29 @@ const urls = { [asset.file]: '/assets/student-desk.png' };
 afterEach(() => vi.unstubAllGlobals());
 
 describe('furniture asset catalog', () => {
-  it('binds all 21 supplied school PNG props; rebuilt konbini furnishings remain procedural', () => {
-    const school = createClassroom().objects.filter(object => object.kind !== 'school-bulletin');
+  it('binds all 21 supplied school PNG props and draws the new school and konbini props procedurally', () => {
+    const school = createClassroom().objects;
     const konbini = createKonbini().objects;
     expect(Object.keys(FURNITURE_BINDINGS)).toHaveLength(21);
     expect(FURNITURE_ASSETS).toHaveLength(5);
+    const paintedIds: string[] = [];
+    const proceduralKinds = new Set<string>();
     for (const object of school) {
       const before = { ...object };
-      expect(furnitureAsset(object), object.id).toBeDefined();
+      if (['chair-wood', 'plant', 'school-bulletin'].includes(object.kind)) {
+        expect(furnitureAsset(object), object.id).toBeUndefined();
+        if (object.kind !== 'school-bulletin') expect(object.solid, object.id).toBe(true);
+        proceduralKinds.add(object.kind);
+      } else {
+        const id = object.id;
+        if (!id) throw new Error(`Unidentified school PNG prop: ${object.kind}`);
+        expect(furnitureAsset(object)?.id, id).toBe(FURNITURE_BINDINGS[id]);
+        paintedIds.push(id);
+      }
       expect(object).toEqual(before);
     }
+    expect(paintedIds.sort()).toEqual(Object.keys(FURNITURE_BINDINGS).sort());
+    expect(proceduralKinds).toEqual(new Set(['chair-wood', 'plant', 'school-bulletin']));
     for (const object of konbini) {
       const before = { ...object };
       expect(furnitureAsset(object), object.id).toBeUndefined();

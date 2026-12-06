@@ -5,7 +5,8 @@
 import { DIR, TILE, feetAtTile, pxToTile, type Facing } from '../core/coords';
 import type { InteractionDef, MapEvent, PortalDef, SpawnPoint } from '../core/types';
 import type { AreaRuntime, World } from '../world';
-import { T, isSolidGround } from '../world/tiles';
+import { interactionFacing } from '../world/runtime';
+import { T } from '../world/tiles';
 import { crossingTime, watchCrossingClock } from '../town-train/crossing-clock';
 import { CROSSING_PROTOTYPE, canTakeCrossingStep, crossingContains, crossingState, getCrossings, type Crossing } from '../town-train/crossings';
 
@@ -45,30 +46,11 @@ export function positionAt(spawn: SpawnPoint): PlayerPosition {
 /** The tile under the player's feet, used for portals and facing checks. */
 const feetTile = (p: PlayerPosition) => ({ tx: pxToTile(p.x), ty: pxToTile(p.y - 4) });
 
-const inArea = (area: AreaRuntime, tx: number, ty: number): boolean =>
-  tx >= 0 && ty >= 0 && tx < area.width && ty < area.height;
-
-const coversTile = (rect: { x: number; y: number; w: number; h: number }, tx: number, ty: number): boolean =>
-  tx >= rect.x && ty >= rect.y && tx < rect.x + rect.w && ty < rect.y + rect.h;
-
-/** Whether (tx, ty) is solely a solid shop counter (not a wall, portal, or other solid obstacle). */
-function isShopCounterTile(area: AreaRuntime, tx: number, ty: number): boolean {
-  const index = ty * area.width + tx;
-  if (!area.solid[index] || area.portalAt.has(index)) return false;
-  // Hand-built AreaRuntime test fixtures may leave ground zeroed as T.VOID.
-  if (area.ground[index] !== T.VOID && isSolidGround(area.ground[index])) return false;
-  let hasCounter = false;
-  for (const object of area.objects) {
-    if (!object.solid || !coversTile(object, tx, ty)) continue;
-    if (object.kind !== 'counter' && !object.kind.endsWith('-counter')) return false;
-    hasCounter = true;
-  }
-  return hasCounter;
-}
-
 export class MapExplorer {
   player: PlayerPosition;
   moving = false;
+  /** Moving on foot with the run input held; the renderer draws the running motion. */
+  running = false;
   walkTime = 0;
   /** On the bicycle. Outdoors only; not saved. */
   riding = false;
@@ -92,7 +74,7 @@ export class MapExplorer {
   get area(): AreaRuntime { return this.world.areas.get(this.player.areaId)!; }
 
   /** Stop the walk animation without touching position or edge state (e.g. while a dialog is open). */
-  halt(): void { this.moving = this.escape !== null; }
+  halt(): void { this.moving = this.escape !== null; this.running = false; }
 
   /** Safety runs before drawing even when a map/dialog has stopped ordinary Game.update. */
   crossingTick(timeSeconds: number, dt: number, input: InputState): void {
@@ -165,6 +147,7 @@ export class MapExplorer {
   }
 
   update(dt: number, input: InputState): void {
+    this.running = false;
     if (this.escape || this.retreatedThisFrame) { this.moving = this.escape !== null; return; }
     this.moving = false;
     if (!Number.isFinite(dt) || dt <= 0) return;
@@ -185,6 +168,7 @@ export class MapExplorer {
       remaining -= step;
       if (this.enterPortal()) break;
     }
+    this.running = this.moving && input.run && !this.riding;
   }
 
   /** One sub-pixel step with corner correction; null when blocked (emitting an edge once per contact). */
@@ -255,17 +239,8 @@ export class MapExplorer {
   }
 
   facingInteraction(): InteractionDef | undefined {
-    const { dx, dy } = DIR[this.player.facing];
-    const { tx: fx, ty: fy } = feetTile(this.player);
-    const tx = fx + dx, ty = fy + dy;
-    if (!inArea(this.area, tx, ty)) return undefined;
-    const direct = this.area.interactionAt.get(ty * this.area.width + tx);
-    if (direct) return direct;
-    if (!isShopCounterTile(this.area, tx, ty)) return undefined;
-    const tx2 = tx + dx, ty2 = ty + dy;
-    if (!inArea(this.area, tx2, ty2)) return undefined;
-    const across = this.area.interactionAt.get(ty2 * this.area.width + tx2);
-    return across?.kind === 'npc' ? across : undefined;
+    const { tx, ty } = feetTile(this.player);
+    return interactionFacing(this.area, tx, ty, this.player.facing);
   }
 
   reset(start: PlayerPosition): void {

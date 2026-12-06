@@ -1,8 +1,9 @@
 import type { AreaDef, PortalDef } from '../core/types';
 import { LANDMARKS, STATION_ACCESS } from './landmarks';
-import { getStationFlow, STATION_FLOW_LAYOUT, STATION_FLOW_PLATFORMS, stationAlightingSign } from './station-flow';
+import { getStationFlow, STATION_FLOW_LAYOUT, STATION_FLOW_PLATFORMS, stationAlightingSign, stationStaffDesk } from './station-flow';
 import { T } from './tiles';
 import { shopCustomers } from './shop-customers';
+import { counterSides } from './shops';
 import { furnish, room } from './indoor-room';
 import { JUNIOR_HIGH_ENTRY } from './school-campus';
 
@@ -28,8 +29,7 @@ const toTown = (front: { x: number; y: number }): PortalDef['to'] => ({ areaId: 
 /** 自宅の1階。玄関・リビング・台所と、2階への階段（docs/features/story.md）。 */
 export function createHome(): AreaDef {
   const a = room('home-family-interior', '自宅 1階', 16, T.FLOOR_WOOD);
-  for (let y = 1; y <= 5; y++) for (let x = 1; x <= 6; x++) a.ground[y * a.width + x] = T.FLOOR_TATAMI;
-  // A partial partition leaves an open passage between the tatami room and family spaces.
+  // 床は全部フローリング（和室は置かない）。仕切りの壁で、階段側とリビングを緩く分ける。
   for (let y = 1; y <= 3; y++) a.ground[y * a.width + 7] = T.WALL_TOP;
   furnish(a, 'stairs', 1, 1, 1, 1, false);
   furnish(a, 'bookshelf', 6, 1, 1, 1); furnish(a, 'toybox', 1, 5, 1, 1);
@@ -57,7 +57,6 @@ export function createHomeUpstairs(): AreaDef {
   const a = room('home-family-2f', '自分の部屋（2階）', 10, T.FLOOR_WOOD, 8);
   // room() makes a door mat on the bottom wall; the upstairs room has no outside door.
   for (let x = 1; x < a.width - 1; x++) a.ground[(a.height - 1) * a.width + x] = T.WALL_TOP;
-  for (let y = 4; y <= 6; y++) for (let x = 1; x <= 4; x++) a.ground[y * a.width + x] = T.FLOOR_TATAMI;
   furnish(a, 'bed', 1, 1, 2, 3); furnish(a, 'desk', 4, 1, 2, 1);
   furnish(a, 'bookshelf', 3, 1, 1, 1); furnish(a, 'window', 4, 0, 2, 1, false);
   furnish(a, 'rug', 2, 5, 3, 2, false); furnish(a, 'plant', 1, 6, 1, 1);
@@ -83,11 +82,13 @@ export function createKonbini(): AreaDef {
   furnish(a, 'konbini-food-shelf', 5, 3, 2, 2);
   furnish(a, 'konbini-food-shelf', 5, 5, 2, 2);
   furnish(a, 'konbini-ice-freezer', 11, 6, 2, 1);
-  furnish(a, 'konbini-counter', 8, 3, 2, 1);
+  furnish(a, 'konbini-counter', 8, 3, 3, 1);
   furnish(a, 'konbini-counter', 11, 3, 2, 1, true, 'side');
+  a.objects.push(...counterSides(a.id, 10, 2));
+  furnish(a, 'counter-side-panel', 12, 2, 1, 1);
   a.portals = [{ id: 'konbini-exit', from: { x: 6, y: 9, w: 2 }, to: toTown(LANDMARKS.konbiniDoorFront), facilityId: 'shop-konbini' }];
   a.interactions = [
-    { id: 'konbini-clerk', kind: 'npc', name: '店員さん', x: 10, y: 3, sprite: 'clerk', facing: 'down', solid: true, eventKey: 'shopping.konbini.clerk', lines: ['いらっしゃいませ。おやつも飲み物もあるよ。ゆっくり見てね。'] },
+    { id: 'konbini-clerk', kind: 'npc', name: '店員さん', x: 10, y: 2, sprite: 'clerk', facing: 'down', solid: true, eventKey: 'shopping.konbini.clerk', lines: ['いらっしゃいませ。おやつも飲み物もあるよ。ゆっくり見てね。'] },
     { id: 'konbini-snacks', kind: 'object', name: 'お菓子の棚', x: 2, y: 3, w: 2, h: 2, solid: true, eventKey: 'shopping.konbini.snacks', lines: ['甘いお菓子と、しょっぱいお菓子。どちらもおいしそう！'] },
     { id: 'konbini-drinks', kind: 'object', name: '飲み物のケース', x: 1, y: 1, w: 4, solid: true, eventKey: 'shopping.konbini.drinks', lines: ['お茶にジュース、牛乳。冷たく冷えているよ。'] },
     ...shopCustomers('konbini'),
@@ -117,14 +118,13 @@ export function createStation(): AreaDef {
   a.ground[alighting.y * a.width + alighting.x] = T.ALIGHTING_SIGN;
   furnish(a, 'bench', 3, 6, 3, 1); furnish(a, 'bench', 27, 6, 3, 1);
   const { machine } = getStationFlow(STATION_ACCESS.stationId);
-  a.objects.push({ ...machine.object });
+  const staffDesk = stationStaffDesk(f, 'station-staff', 'station.staff');
+  a.objects.push({ ...machine.object }, ...staffDesk.fixtures);
   a.portals = [{ id: STATION_ACCESS.exitPortalId, from: { x: 17, y: 17, w: 2 },
     to: toTown(LANDMARKS.stationFront), facilityId: STATION_ACCESS.stationId }];
   a.interactions = [
     { ...machine.interaction },
-    // 改札の南西で入口・入場・出場の列を空け、南側から話しかけられるようにする。
-    { id: 'station-staff', kind: 'npc', name: '駅員さん', x: f.gateXs[0] - 2, y: f.gateY + 1, sprite: 'staff', facing: 'down', solid: true, eventKey: 'station.staff',
-      lines: ['乗り場は改札の向こうだよ。ホームでは黄色い線の内側で待ってね。'] },
+    staffDesk.staff,
     // 改札（2タイル）。操作の対象が solid なので、行き先を決める操作を通らずにホームへは入れない。
     { id: 'station-ticket', kind: 'object', name: '改札', x: f.gateXs[0], y: f.gateY, w: 2, solid: true, eventKey: 'station.ticket',
       lines: ['切符を通すところだ。今日は町を探検しよう。'] },

@@ -7,12 +7,27 @@ import { BICYCLE_SEARCH_QUERIES, BICYCLE_WEB_OFFERS } from '../data/bicycle-web'
 import { BICYCLE_COMPARISON_QUERY } from '../data/bicycle-reputation';
 import { renderBicycleReputation } from './phone-web-reputation';
 import { renderTownWebsite } from './phone-web-town';
+import { renderSchoolWebsite } from './phone-web-school';
+import { PICDAYS_RECOVERY_PAGE } from '../data/picdays-recovery';
+import { PICDAYS_ACTIVITY_ACTIONS, PICDAYS_ACTIVITY_PAGE, type PicDaysActivityAction } from '../data/picdays-shared-pc';
+
+export interface PicDaysRecovery {
+  status: 'available' | 'submitted';
+  submit: () => boolean;
+}
+
+export interface PicDaysActivity {
+  status: Readonly<Record<PicDaysActivityAction, boolean>>;
+  submit: (action: PicDaysActivityAction) => boolean;
+}
 
 export interface WebHandlers {
   search: (query: string) => void;
   /** Searches and opens the top result straight away. */
   lucky: (query: string) => void;
   open: (href: string) => void;
+  picDaysRecovery?: PicDaysRecovery;
+  picDaysActivity?: PicDaysActivity;
 }
 
 /** In-game search engine name, a nod to "ググる". */
@@ -24,6 +39,33 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, 
   if (text !== undefined) node.textContent = text;
   return node;
 };
+
+const PICDAYS_ACTIVITY_ROWS = {
+  'remove-post': { heading: '公開中の投稿', detail: 'ゼミの先生についての投稿（昨日）', button: 'この投稿を削除する', done: '投稿を削除しました。' },
+  'sign-out': { heading: 'ログイン中の端末', detail: '共用 PC（昨日ログイン）', button: 'この端末からログアウトする', done: '共用 PC からログアウトしました。' },
+} satisfies Record<PicDaysActivityAction, { heading: string; detail: string; button: string; done: string }>;
+
+function renderPicDaysActivity(activity: PicDaysActivity): HTMLElement {
+  const root = make('div', '');
+  for (const action of PICDAYS_ACTIVITY_ACTIONS) {
+    const row = PICDAYS_ACTIVITY_ROWS[action];
+    const group = make('section', '');
+    group.append(make('h2', '', row.heading));
+    if (activity.status[action]) {
+      const status = make('p', '', row.done);
+      status.setAttribute('role', 'status');
+      group.append(status);
+    } else {
+      const button = make('button', 'phone-web-link', row.button);
+      button.type = 'button';
+      button.dataset.picdaysActivity = action;
+      button.addEventListener('click', () => activity.submit(action));
+      group.append(make('p', '', row.detail), button);
+    }
+    root.append(group);
+  }
+  return root;
+}
 
 const SVG = 'http://www.w3.org/2000/svg';
 function icon(className: string, path: string): SVGSVGElement {
@@ -198,7 +240,8 @@ export function renderWeb(view: WebView, handlers: WebHandlers,
   }
   root.append(addressBar(view.address));
   if (view.page) {
-    const site = renderBicycleStorefront(view.page, handlers.open, commerce) ?? renderBicycleReputation(view.page, handlers.open) ?? renderTownWebsite(view.page, handlers.open);
+    const site = renderSchoolWebsite(view.page, handlers.open) ?? renderBicycleStorefront(view.page, handlers.open, commerce)
+      ?? renderBicycleReputation(view.page, handlers.open) ?? renderTownWebsite(view.page, handlers.open);
     if (site) { root.classList.add('phone-web-designed-page'); root.append(site); return root; }
   }
   const article = make('article', 'phone-web-page');
@@ -213,6 +256,23 @@ export function renderWeb(view: WebView, handlers: WebHandlers,
       article.append(button);
     }
     article.querySelector('.phone-web-link')?.setAttribute('data-focus-first', '');
+    if (view.address === PICDAYS_RECOVERY_PAGE.address && handlers.picDaysRecovery) {
+      const recovery = handlers.picDaysRecovery;
+      if (recovery.status === 'available') {
+        const submit = make('button', 'phone-web-link', '本人確認と復旧を申し込む');
+        submit.type = 'button';
+        submit.dataset.picdaysRecoverySubmit = '';
+        submit.addEventListener('click', recovery.submit);
+        article.append(submit);
+      } else {
+        const status = make('p', '', '復旧の申し込みを受け付けました。');
+        status.setAttribute('role', 'status');
+        article.append(status);
+      }
+    }
+    if (view.address === PICDAYS_ACTIVITY_PAGE.address && handlers.picDaysActivity) {
+      article.append(renderPicDaysActivity(handlers.picDaysActivity));
+    }
     if (commerce?.quote) article.append(renderWebOrder(commerce.quote, () => commerce.purchase(view.address)));
   }
   root.append(article);

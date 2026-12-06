@@ -12,7 +12,7 @@ const recordRead = 'work.invoice.registered-record';
 const juniorTrigger = { type: 'interact', eventKey: 'story.work.junior', areaIds: [office] } as const;
 
 export const WORK_INVOICE_ACTOR = {
-  id: 'work-office-junior', kind: 'npc', name: '職場の後輩', sprite: 'friend',
+  id: 'work-office-junior', kind: 'npc', name: '職場の後輩', sprite: 'office-junior',
   x: 13, y: 5, facing: 'down', solid: true, eventKey: juniorTrigger.eventKey,
   lines: ['メールと台帳を確認できます。進め方を相談したくなったら、声をかけてください。'],
 } satisfies InteractionDef;

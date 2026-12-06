@@ -2,17 +2,23 @@ import { expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { PlayerAssets } from '../src/state/assets';
-import { LATER_CITY_CONTACT, LATER_REFUND_WEB_PAGES } from '../src/data/later-refund-call';
+import { LATER_CITY_CONTACT, LATER_REFUND_CALL_MAIL, LATER_REFUND_WEB_PAGES } from '../src/data/later-refund-call';
+import { PHONE_CONTENT } from '../src/phone/content';
+import { PhoneModel } from '../src/phone/model';
 import { WebModel } from '../src/phone/web/model';
 import { STORY_STAGES } from '../src/story/config';
-import { meetsCondition } from '../src/story/director';
-import { STORY_EVENTS } from '../src/story/events';
+import { meetsCondition, StoryDirector } from '../src/story/director';
+import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { LATER_PARENTS, LATER_PARENTS_GIFTS, LATER_PARENTS_GREETING } from '../src/story/experience/later-parents';
+import { LATER_REFUND_CALL_ID } from '../src/story/experience/later-refund-call';
 import { INCIDENT_PARENT, LATER_REGISTRATION } from '../src/story/experience/later-registration';
 import { laterHaruGreeting, LATER_REUNION } from '../src/story/experience/later-reunion';
 import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene } from '../src/story/experience/registry';
+import { experiencePhoneSignal } from '../src/story/experience/scene';
 import { evaluateLife, type StoryEventDef } from '../src/story/score';
+import { newStoryState, parseStorySave } from '../src/story/state';
 import { buildWorld, isSolidTile } from '../src/world';
 
 const definitions = experienceEventDefinitions(STORY_EVENTS, [LATER_REGISTRATION]);
@@ -94,6 +100,50 @@ it('uses clear tiles for later actors and handoffs', () => {
   for (const { areaId, interaction: actor } of LATER_REGISTRATION.placements) {
     expect(isSolidTile(world.areas.get(areaId)!, actor.x, actor.y), actor.id).toBe(false);
   }
+});
+
+it('guides an old save after retirement to the mail that starts the required refund-call step', () => {
+  const legacySave = {
+    ...newStoryState(), phase: 'stage', stageIndex: STORY_STAGES.findIndex(stage => stage.id === 'later'),
+    stepsDone: ['story.later.promotion', 'story.later.parents', 'story.later.retire'],
+    choices: { 'story.later.promotion': 'expert', 'story.later.parents': 'service', 'story.later.retire': 'retire' },
+  };
+  const saved = parseStorySave(legacySave, STORY_EXPERIENCES.layout)!;
+  const state = new LifeState();
+  const life = new LifeEventDirector(storyExperienceEvents(state), state);
+  const story = StoryDirector.resume(saved, life);
+  const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: false });
+  story.attach({
+    experienceAssets: new PlayerAssets(),
+    say: () => true, warp: () => false, areaId: () => 'office-interior',
+    setPhoneOwned: owned => phone.setOwned(owned), changeMoney: () => false,
+    addItem: () => false, money: () => 0, itemCount: () => 0, notice: () => {},
+    deliverMail: (id, { from, fromAddress, subject, body }) => {
+      phone.deliverMail({ id, from, fromAddress, subject, body, atMs: 0 });
+    },
+  });
+  phone.onChange(() => {
+    const signal = experiencePhoneSignal(phone);
+    if (signal) story.observeExperiencePhone(signal);
+  });
+
+  story.tick(0, true);
+  expect(story.currentStep?.eventId).toBe(LATER_REFUND_CALL_ID);
+  expect(story.status().detail).toContain(LATER_REFUND_CALL_MAIL.subject);
+  expect(phone.mails).toContainEqual(expect.objectContaining({ id: LATER_REFUND_CALL_MAIL.id, read: false }));
+  expect(life.pending).toBeNull();
+
+  phone.open();
+  expect(phone.launch('mail')).toBe(true);
+  expect(phone.openMail(LATER_REFUND_CALL_MAIL.id)).toBe(true);
+  phone.close();
+  story.tick(0, true);
+  expect(life.pending?.event.id).toBe(LATER_REFUND_CALL_ID);
+  const outcome = life.choose('family');
+  expect(outcome).not.toBeNull();
+  story.onLifeOutcome(outcome!);
+  expect(story.currentStep?.eventId).toBe(LATER_REUNION.id);
+  expect(story.save().choices[LATER_REFUND_CALL_ID]).toBe('family');
 });
 
 it('locates the official city record independently of the call', () => {

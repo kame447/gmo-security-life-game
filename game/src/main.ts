@@ -1,3 +1,4 @@
+import { selectAmbientSeed } from './world/ambient-variation';
 /** 起動：各部品を組み立てて接続するだけ。個別の処理は app/・ui/・input/ 以下に置く。 */
 import { exposeDebug, FrameRecorder } from './app/debug';
 import { startLoop } from './app/loop';
@@ -6,6 +7,7 @@ import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
+import { feetAtTile } from './core/coords';
 import type { MapEventSink } from './core/types';
 import { LocalSaveStore, saveFailureMessage, type SaveFailure, type SaveResult } from './app/local-save';
 import { activeSaveKey } from './app/save-slot';
@@ -16,6 +18,8 @@ import { LifeEventDirector } from './events/director';
 import { LifeState } from './events/life-state';
 import { CHILDHOOD_SAMPLE_EVENTS } from './events/samples/childhood';
 import { applyBagReviewFixture } from './data/bag-review-fixture';
+import { PICDAYS_RECOVERY_PAGE } from './data/picdays-recovery';
+import { PICDAYS_ACTIVITY_PAGE } from './data/picdays-shared-pc';
 import { Controls } from './input/controls';
 import { Minimap } from './minimap/view';
 import { AmbientTraffic } from './render/ambient-traffic';
@@ -53,11 +57,15 @@ import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlac
 import { deliverHighSchoolChat, highSchoolChatScene, renderHighSchoolChoice } from './story/experience/hs-registration';
 import { HS_REFERENCE_OFFER } from './story/experience/hs-career-scenes';
 import { deliverHighSchoolTripReply } from './story/experience/hs-photo';
+import { SOFTWARE_UPDATE_EVENT_ID } from './phone/software-update';
+import { PUZZLE_PERMISSIONS_EVENT_ID } from './phone/puzzle-permissions';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
 import { renderParkChoiceContent } from './story/experience/jh-park-controls';
 import { renderAccountChoiceContent } from './story/experience/jh-account-controls';
 import { deliverJuniorHighAccountInvite } from './story/experience/jh-account';
 import { renderClubChoiceContent } from './story/experience/jh-club-controls';
+import { CutscenePanel } from './scenes/cutscene';
+import { storyCutscene } from './scenes/library';
 import { recordUnivWebVisit } from './story/experience/univ-registration';
 import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
@@ -96,9 +104,14 @@ const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
   ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true, character?.name) : undefined;
-const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? undefined : saved,
+const ambientSeed = selectAmbientSeed({
+  development: import.meta.env.DEV,
+  automated: navigator.webdriver === true,
+  requested: params.get('ambientSeed'),
+});
+const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
-  storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
+  storyWebPages: story ? [...(useExperiences ? STORY_EXPERIENCES.webPages : []), PICDAYS_RECOVERY_PAGE, PICDAYS_ACTIVITY_PAGE] : undefined,
   ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
   // clerk-event-routing.test.ts evaluates this expression with only shopEvents and lifeEvents bound.
@@ -106,6 +119,8 @@ const game = new Game(world, { ...phoneOptions, save: story && !storySaved ? und
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
 giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
+game.phone.restoreLegacySoftwareUpdate(story?.choices[SOFTWARE_UPDATE_EVENT_ID]);
+game.phone.restoreLegacyPuzzlePermissions(story?.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
 if (character) game.setAppearance(character.appearance);
 if (review.temporary && !schoolReview) applyBagReviewFixture(game.assets);
 const shopReview = review.temporary && !schoolReview && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
@@ -158,6 +173,9 @@ const phone = new Smartphone(game.phone, $<HTMLElement>('#stage'), () => { contr
 ui.registerPanel({ id: 'phone', panel: phone, open: () => phone.open(), button: phone.button,
   shortcut: 'KeyP', canOpen: () => phone.isAvailable });
 game.phone.onChange(() => {
+  game.phone.restoreLegacyPuzzlePermissions(story?.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
+  const permissions = game.phone.puzzlePermissions;
+  if (permissions) story?.recordPuzzlePermissions(permissions);
   const signal = story && useExperiences ? experiencePhoneSignal(game.phone) : undefined;
   if (signal && story) {
     if (signal.type === 'web') recordUnivWebVisit(signal.target, story.experiencePosition, lifeState);
@@ -165,6 +183,22 @@ game.phone.onChange(() => {
     story.observeExperiencePhone(signal);
   }
   save(); ui.update();
+});
+if (story) phone.setPicDaysRecovery(() => {
+  const status = story.picDaysRecoveryStatus;
+  return status && { status, submit: () => {
+    if (!story.requestPicDaysRecovery()) return false;
+    save();
+    return true;
+  } };
+});
+if (story) phone.setPicDaysActivity(() => {
+  const status = story.picDaysActivityStatus;
+  return status && { status, submit: action => {
+    if (!story.resolvePicDaysActivity(action)) return false;
+    save();
+    return true;
+  } };
 });
 if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene(threadId, story.experiencePosition, lifeState, choice => {
   const outcome = story.completeTripPhoto(choice);
@@ -177,11 +211,12 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   onOpen: () => { controls.clear(); save(); ui.update(); },
   onPurchase: save,
   canSpend: amount => story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0 || game.assets.moneyYen - amount >= 160,
+  allowFareSupport: () => story?.phase === 'stage' || story?.phase === 'milestone',
   onClose: () => { controls.clear(); save(); ui.update(); ui.focusMap(); },
   arrive: destination => game.arriveByTrain(destination),
 });
 const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap(); }, save,
-  () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x }),
+  () => ({ stats: renderer.stats, area: game.area, playerX: game.player.x, playerY: game.player.y }),
   (catalog, item, quantity, remaining) => {
     if (story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0) return;
     if (catalog === 'konbini' && item !== 'notebook') return 'あっ、お母さんに頼まれたのはノートだった。先にノートを買おう。';
@@ -190,10 +225,12 @@ const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap();
   });
 ui.registerPanel({ id: 'shop', panel: shop });
 shopEvents = clerkEvents(game, ui, context => {
+  const clerk = game.facingInteraction();
+  const clerkFeet = clerk && feetAtTile(clerk.x, clerk.y);
   if (useExperiences && story?.stage.id === 'high-school' && game.area.def.id === 'neighbor-shop-bookstore-interior') {
     const catalog = { ...context.catalog, offers: [...context.catalog.offers, HS_REFERENCE_OFFER] };
-    shop.open({ ...context, catalog });
-  } else shop.open(context);
+    shop.open({ ...context, catalog }, clerkFeet);
+  } else shop.open(context, clerkFeet);
 });
 const hud = new Hud(game, () => ui.primaryAction());
 installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
@@ -231,7 +268,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose) || renderAccountChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   controls.clear(); ui.update(); ui.focusMap();
 }, () => {
@@ -247,19 +284,26 @@ if (storyResult && story) {
 }
 const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
 ui.registerPanel({ id: 'story-guide', panel: guide, open: () => guide.open({ kind: 'guide' }), shortcut: 'KeyF', allowDuringDialog: true });
+const cutscene = new CutscenePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
+ui.registerPanel({ id: 'story-cutscene', panel: cutscene, allowDuringDialog: true });
 const helpButton = document.createElement('button');
 helpButton.type = 'button'; helpButton.className = 'panel story-guide-help'; helpButton.textContent = '操作方法'; helpButton.setAttribute('aria-label', '操作方法をもう一度見る');
 helpButton.addEventListener('click', () => ui.openPanel('story-guide'));
 $<HTMLElement>('#stage').append(helpButton);
 story?.attach({
-  present: presentation => ui.openPanel('story-guide', () => guide.open(presentation)),
+  present: presentation => presentation.kind === 'cutscene'
+    ? ui.openPanel('story-cutscene', () => cutscene.open(presentation.scene, storyCutscene(presentation.scene, game.appearance, story.stage.id)))
+    : ui.openPanel('story-guide', () => guide.open(presentation)),
   experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
   say: (speaker, lines) => game.say(speaker, lines),
   warp: spawn => game.warp(spawn),
   areaId: () => game.player.areaId,
+  hasMapInteraction: (areaId, eventKey, kind) => game.world.areas.get(areaId)?.interactions.some(actor =>
+    actor.eventKey === eventKey && (!kind || actor.kind === kind)) ?? false,
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
+  softwareUpdate: () => game.phone.softwareUpdate,
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   changeMoney: delta => game.assets.changeMoney(delta).ok,
   addItem: id => game.assets.addItem(id, 1).ok,

@@ -87,13 +87,13 @@ const univRecovery = new Set<string>([UNIV_CAREER.review, UNIV_CAREER.retry, UNI
 
 /** Branch conditions decide which required step exists. Scene conditions can still require preparation. */
 export function experienceStepApplies(id: string, story: StorySave, life: LifeState,
-  meetsConditions: (eventId: string) => boolean): boolean {
+  meetsConditions: (eventId: string) => boolean, hasHighSchoolCeremony = false): boolean {
   const legacyAdmissions = story.stepsDone.includes(OLD_CAREER) || story.stepsDone.includes(OLD_EXAM) || OLD_CAREER in story.choices;
   if (id === JH_GIFT_ID && ['chat', 'skip'].includes(story.choices[JH_GIFT_PREPARE_ID])) return false;
   if (id === OLD_EXAM) return legacyAdmissions;
   if (id.startsWith('story.jh.admissions.')) return !legacyAdmissions && meetsConditions(id);
   if (id.startsWith('story.hs.arrival.')) return meetsConditions(id);
-  if (id === 'story.hs.entrance') return !JH_COURSES.some(course => life.flag(jhEnrollmentFlag(course.id)));
+  if (id === 'story.hs.entrance') return hasHighSchoolCeremony || !JH_COURSES.some(course => life.flag(jhEnrollmentFlag(course.id)));
   if (highSchoolRecovery.has(id)) return nextHighSchoolCareerEvent(life) === id;
   if (univRecovery.has(id)) return nextUnivCareerEvent(life) === id;
   return true;

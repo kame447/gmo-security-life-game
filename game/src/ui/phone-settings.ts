@@ -1,6 +1,8 @@
 import type { PhoneModel } from '../phone/model';
 import { fictionalAccountToken } from '../phone/fictional-account-token';
 import type { Audience, StoreAppId } from '../phone/installed-apps';
+import { SOFTWARE_UPDATE_RELEASE, SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
+import { renderPermissionSettings } from '../story/experience/jh-account-controls';
 
 const names: Record<StoreAppId,string> = {picdays:'PicDays','class-puzzle':'クラスパズル'};
 const audienceLabels: Record<Audience,string> = {public:'全員',friends:'友達だけ',private:'自分だけ'};
@@ -11,6 +13,36 @@ const button=(label:string, fn:()=>void, cls='social-button')=>{
   const b=el('button',cls,label); b.type='button'; b.addEventListener('click',fn); return b;
 };
 const gameToken = fictionalAccountToken;
+export function renderClassPuzzleSetup(model: PhoneModel): HTMLElement {
+  const root = el('section', 'social-app settings-password');
+  root.dataset.puzzleSetup = '';
+  const number = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
+  const password = 'lime-cloud-' + String(number).padStart(6, '0');
+  const passwordText = el('code', 'puzzle-setup-password', password);
+  passwordText.dataset.puzzleSetupPassword = '';
+  const status = el('p', 'social-muted');
+  status.setAttribute('role', 'status');
+  const register = button('アカウントを作成', async () => {
+    register.disabled = true;
+    try {
+      const token = await gameToken(password);
+      if (root.isConnected && !model.registerClassPuzzle(token)) {
+        status.textContent = 'アカウントを登録できませんでした。';
+      }
+    } catch {
+      status.textContent = 'アカウントを登録できませんでした。';
+    } finally {
+      register.disabled = false;
+    }
+  }, 'social-primary');
+  register.dataset.puzzleRegister = '';
+  root.append(el('h1', '', names['class-puzzle']), el('h2', '', '初回設定'),
+    el('p', '', '対戦を始めるには、このアプリのアカウントを作成します。'),
+    el('p', '', 'これはゲーム専用のパスワードです。自分でログアウトした後に使います。'),
+    passwordText, register, status);
+  return root;
+}
+
 function passwordField(label:string, key:string){
   const wrapper=el('label','settings-field',label), input=el('input','game-password');
   input.type='password'; input.autocomplete='off'; input.spellcheck=false; input.maxLength=64; input.dataset.passwordField=key;
@@ -52,11 +84,44 @@ export function renderPhoneSettings(model:PhoneModel,onPin:()=>void):HTMLElement
     const lock=el('section','settings-group');lock.append(el('h2','','画面ロック'));
     const configured=model.screenPinStatus==='configured';
     const pin=button(configured?'暗証番号を変更':'暗証番号を設定',onPin,'settings-row');pin.dataset.pinConfigure='';
+    // 手動のロックボタンは置かない。暗証番号を設定すると、閉じて60秒後と再読み込み時に自動でロックされる。
     lock.append(pin);
-    if(configured){const b=button('画面をロック',()=>model.lockScreen(),'settings-row');b.dataset.pinLock='';lock.append(b);}
     root.append(lock);
+    const software = el('section', 'settings-group');
+    const update = button('ソフトウェアアップデート', () => model.navigate(SOFTWARE_UPDATE_SCREEN), 'settings-row');
+    update.dataset.softwareUpdateOpen = '';
+    software.append(update);
+    root.append(software);
   };
   draw();return root;
+}
+
+export function renderSoftwareUpdate(model: PhoneModel): HTMLElement {
+  const root = el('section', 'social-app settings-app');
+  root.dataset.softwareUpdate = model.softwareUpdate?.status ?? 'current';
+  const update = model.softwareUpdate;
+  const installed = update?.status === 'installed';
+  const version = installed ? SOFTWARE_UPDATE_RELEASE.version : SOFTWARE_UPDATE_RELEASE.previousVersion;
+  const details = el('section', 'settings-group');
+  details.append(el('p', '', '現在のバージョン：' + version));
+  if (!update || installed) {
+    details.append(el('p', '', installed ? 'アップデートが完了しました。' : '利用できるアップデートはありません。'));
+  } else {
+    const availability = el('p', '', '');
+    availability.dataset.softwareUpdateAvailability = '';
+    availability.setAttribute('role', 'status');
+    const apply = button('アップデートを実行', () => model.installSoftwareUpdate(), 'social-primary');
+    apply.dataset.softwareUpdateInstall = '';
+    details.append(el('h2', '', 'バージョン ' + SOFTWARE_UPDATE_RELEASE.version),
+      el('p', '', SOFTWARE_UPDATE_RELEASE.description), availability, apply);
+    if (update.status === 'available') {
+      const defer = button('あとで', () => model.deferSoftwareUpdate());
+      defer.dataset.softwareUpdateDefer = '';
+      details.append(defer);
+    }
+  }
+  root.append(button('‹ 設定に戻る', () => model.back()), el('h1', '', 'ソフトウェアアップデート'), details);
+  return root;
 }
 export function renderAppSettings(model:PhoneModel,id:StoreAppId):HTMLElement{
   const root=el('section','social-app settings-app');root.dataset.appSettings=id;
@@ -88,6 +153,24 @@ export function renderAppSettings(model:PhoneModel,id:StoreAppId):HTMLElement{
       const out=button('ログアウト',()=>{if(model.signOutApp(id))model.back();},'settings-row');out.dataset.appLogout=id;account.append(out);
     }
     root.append(account);
+    if (id === 'class-puzzle') {
+      const group = el('section', 'settings-group');
+      const permissions = button('追加機能の権限', () => {
+        const view = el('section', 'phone-permission-view');
+        view.dataset.puzzlePermissions = '';
+        const form = el('div');
+        renderPermissionSettings(form, choice => {
+          if (model.setPuzzlePermissions(choice)) draw();
+        }, { current: model.puzzlePermissions });
+        view.append(button('‹ アプリの設定に戻る', draw), form);
+        root.replaceChildren(view);
+      }, 'settings-row');
+      permissions.dataset.puzzlePermissionsOpen = '';
+      const current = model.puzzlePermissions;
+      group.append(permissions, el('p', 'social-muted',
+        current === 'allow' ? '追加機能の権限を許可済み' : current === 'deny' ? '追加機能の権限は未許可' : '追加機能の権限は未設定'));
+      root.append(group);
+    }
   };
   draw();return root;
 }

@@ -4,7 +4,7 @@ import { CHAT_SELF } from '../phone/chat/types';
 import { chatWebLinks } from '../phone/chat/links';
 import type { MailMessage } from '../phone/mail/types';
 import { renderMailDetail, renderMailList, type MailView } from './phone-mail';
-import { renderWeb } from './phone-web';
+import { renderWeb, type PicDaysActivity, type PicDaysRecovery } from './phone-web';
 import { renderChatConversation, renderChatList, renderChatMessages, renderChatQuickReplies, type ChatMessageView,
   type ChatScene, type ChatThreadView } from './phone-chat';
 import './smartphone.css';
@@ -13,7 +13,8 @@ import './phone-chat.css';
 import './phone-mail.css';
 import './phone-web.css';
 import { renderAppStore, renderPicDays, ClassPuzzleView } from './phone-social-apps';
-import { renderPhoneSettings, renderAppPassword, renderAppSettings } from './phone-settings';
+import { renderPhoneSettings, renderAppPassword, renderAppSettings, renderSoftwareUpdate, renderClassPuzzleSetup } from './phone-settings';
+import { SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
 import { isStoreApp } from '../phone/installed-apps';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] => {
@@ -60,6 +61,8 @@ export class Smartphone {
   private readonly closeButton = make('button', 'smartphone-nav-button', '×');
   private readonly chatDrafts = new Map<string, string>();
   private chatScenes?: (threadId: string) => ChatScene | undefined;
+  private picDaysRecovery?: () => PicDaysRecovery | undefined;
+  private picDaysActivity?: () => PicDaysActivity | undefined;
   private chatSceneView?: ReturnType<typeof renderChatConversation>;
   private scrollChatToEnd = false;
   private visible = false;
@@ -118,6 +121,14 @@ export class Smartphone {
     this.sync();
   }
 
+  setPicDaysRecovery(provider: () => PicDaysRecovery | undefined): void {
+    this.picDaysRecovery = provider;
+  }
+
+  setPicDaysActivity(provider: () => PicDaysActivity | undefined): void {
+    this.picDaysActivity = provider;
+  }
+
   /** Refresh just the changing numbers so focus and navigation are not rebuilt every frame. */
   update(): void {
     if (!this.visible) return;
@@ -135,6 +146,14 @@ export class Smartphone {
     if (input && send) send.disabled = !this.model.networkAllowed || !input.value.trim();
     const offline = this.chatSceneView?.offline;
     if (offline) offline.hidden = !offline.textContent || this.model.networkAllowed;
+    const updateButton = this.body.querySelector<HTMLButtonElement>('[data-software-update-install]');
+    const availability = this.body.querySelector<HTMLElement>('[data-software-update-availability]');
+    if (updateButton && availability) {
+      updateButton.disabled = !this.model.networkAllowed;
+      const status = updateButton.disabled ? '通信残量がないため、今は更新できません。'
+        : this.model.softwareUpdate?.status === 'deferred' ? '延期中。準備ができたら更新できます。' : '更新できます。';
+      if (availability.textContent !== status) availability.textContent = status;
+    }
   }
 
   handleKey(event: KeyboardEvent): void {
@@ -183,6 +202,7 @@ export class Smartphone {
 
   private sync(): void {
     if (!this.model.isOpen) {
+      this.puzzleApp.pause();
       if (this.visible) { this.visible = false; this.pinSetupExpanded = false; this.overlay.hidden = true; this.onClose(); }
       return;
     }
@@ -212,7 +232,11 @@ export class Smartphone {
     if (current !== 'settings') this.pinSetupExpanded = false;
     const preferences = this.model.currentScreen?.id === 'preferences';
     const loggedOut = isStoreApp(current) && this.model.appNeedsLogin(current);
-    if ((current === 'settings' && !this.pinSetupExpanded && this.body.querySelector('[data-phone-settings]')) ||
+    const puzzleNeedsSetup = current === 'class-puzzle' && !this.model.appHasAccount('class-puzzle');
+    if (current !== 'class-puzzle' || preferences || loggedOut) this.puzzleApp.pause();
+    if ((current === 'settings' && this.model.currentScreen?.id !== SOFTWARE_UPDATE_SCREEN &&
+        !this.pinSetupExpanded && this.body.querySelector('[data-phone-settings]')) ||
+        (puzzleNeedsSetup && this.body.querySelector('[data-puzzle-setup]')) ||
         (!loggedOut && preferences && this.body.querySelector('[data-app-settings="'+current+'"]')) ||
         (!loggedOut && !preferences && current === 'picdays' && this.body.querySelector('[data-social-app]')) ||
         (!loggedOut && !preferences && current === 'class-puzzle' && this.body.querySelector('[data-puzzle-app]'))) { this.update(); return; }
@@ -244,12 +268,16 @@ export class Smartphone {
     if (app.id === 'mail') { this.renderMail(); return; }
     if (app.id === 'web') { this.renderWeb(); return; }
     if (app.id === 'settings') {
-      if (this.pinSetupExpanded) this.body.append(renderPhoneScreenPin(this.model,'setup',()=>{this.pinSetupExpanded=false;this.render();}));
+      if (screen.id === SOFTWARE_UPDATE_SCREEN) this.body.append(renderSoftwareUpdate(this.model));
+      else if (this.pinSetupExpanded) this.body.append(renderPhoneScreenPin(this.model,'setup',()=>{this.pinSetupExpanded=false;this.render();}));
       else this.body.append(renderPhoneSettings(this.model,()=>{this.pinSetupExpanded=true;this.render();}));
       return;
     }
     if (isStoreApp(app.id) && this.model.appNeedsLogin(app.id)) {
       this.body.append(renderAppPassword(this.model,app.id,'login',()=>this.render(),()=>this.model.home()));return;
+    }
+    if (app.id === 'class-puzzle' && !this.model.appHasAccount('class-puzzle')) {
+      this.body.append(renderClassPuzzleSetup(this.model)); return;
     }
     if (isStoreApp(app.id) && screen.id==='preferences') { this.body.append(renderAppSettings(this.model,app.id));return; }
     if (app.id === 'store') { this.body.append(renderAppStore(this.model)); return; }
@@ -351,6 +379,8 @@ export class Smartphone {
   }
 
   private renderWeb(): void {
+    const recovery = this.picDaysRecovery?.();
+    const activity = this.picDaysActivity?.();
     const view = renderWeb(this.model.webView, {
       search: query => { if (!this.model.webSearch(query)) this.showNetworkError(view); },
       lucky: query => {
@@ -359,6 +389,16 @@ export class Smartphone {
         if (results.kind === 'results' && results.results[0]) this.model.webOpen(results.results[0].address);
       },
       open: href => { if (!this.model.webOpen(href)) this.showNetworkError(view); },
+      picDaysRecovery: recovery && { status: recovery.status, submit: () => {
+        if (!recovery.submit()) return false;
+        this.render();
+        return true;
+      } },
+      picDaysActivity: activity && { status: activity.status, submit: action => {
+        if (!activity.submit(action)) return false;
+        this.render();
+        return true;
+      } },
     }, { quote: this.model.webOrderQuote, purchase: address => this.model.webPurchase(address) });
     this.body.append(view);
   }

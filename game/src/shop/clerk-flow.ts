@@ -16,10 +16,11 @@ export class ClerkFlow {
   constructor(readonly catalog: ShopCatalog, readonly greeting: ClerkGreeting, private readonly assets: ShopAssetsPort) {
     this.phaseValue = greeting.lines.length ? 'greeting' : 'choice';
   }
-  /** The shop opens directly on products, retaining the original first greeting without advancing it. */
+  /** Show products and the first greeting without choosing an offer. */
   static openShop(catalog: ShopCatalog, greeting: ClerkGreeting, assets: ShopAssetsPort): ClerkFlow {
     const flow = new ClerkFlow(catalog, greeting, assets);
     flow.phaseValue = 'catalog';
+    flow.offerIndex = -1;
     return flow;
   }
   get phase(): ClerkPhase { return this.phaseValue; }
@@ -35,7 +36,10 @@ export class ClerkFlow {
   get result(): PurchaseResult | null { return this.purchaseValue; }
 
   move(step: number): void {
-    if (this.phase === 'catalog' && this.catalog.offers.length) this.selectOffer((this.offerIndex + step + this.catalog.offers.length) % this.catalog.offers.length);
+    if (this.phase === 'catalog' && this.catalog.offers.length) {
+      const from = this.offerIndex < 0 && step < 0 ? 0 : this.offerIndex;
+      this.selectOffer((from + step + this.catalog.offers.length) % this.catalog.offers.length);
+    }
     else if (this.phase === 'choice' || this.phase === 'confirm') this.choiceValue = (this.choiceValue + step + 2) % 2;
   }
   selectOffer(index: number): void {

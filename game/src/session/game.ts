@@ -35,12 +35,15 @@ export class Game {
   /** New-game and reset position. Defaults to the world start; the story starts in the upstairs bedroom. */
   private readonly start: Readonly<SpawnPoint>;
   private readonly rideAllowed: () => boolean;
+  readonly ambientSeed: number | 'classic';
+  private readonly outdoorLife = new WeakMap<AreaRuntime, AmbientLife>();
 
-  constructor(world: World, opts?: { save?: unknown; sink?: MapEventSink; initialPhoneOwned?: boolean;
+  constructor(world: World, opts?: { save?: unknown; ambientSeed?: number; sink?: MapEventSink; initialPhoneOwned?: boolean;
     phoneClock?: () => number; phoneEpochClock?: () => number; phoneDataConfig?: Readonly<PhoneBudgetConfig>;
     storyWebPages?: readonly WebPage[];
     start?: Readonly<SpawnPoint>; portalGuard?: (portal: PortalDef) => boolean; canRide?: () => boolean }) {
     this.world = world;
+    this.ambientSeed = opts?.ambientSeed ?? 'classic';
     this.sink = opts?.sink;
     this.start = opts?.start ?? world.start;
     this.rideAllowed = opts?.canRide ?? (() => true);
@@ -65,14 +68,18 @@ export class Game {
   get area(): AreaRuntime { return this.explorer.area; }
   get ambientLife(): AmbientLife {
     if (this.ambientArea !== this.area || !this.ambient) {
-      this.ambientArea = this.area;
-      this.ambient = new AmbientLife(this.area);
+      const area = this.area;
+      this.ambientArea = area;
+      const seed = this.ambientSeed === 'classic' ? undefined : this.ambientSeed;
+      this.ambient = this.outdoorLife.get(area) ?? new AmbientLife(area, seed);
+      if (area.def.kind === 'outdoor') this.outdoorLife.set(area, this.ambient);
     }
     return this.ambient;
   }
   advanceAmbient(dt: number): void { this.ambientLife.advanceBy(dt, this.player); }
   get moving(): boolean { return this.explorer.moving; }
   get walkTime(): number { return this.explorer.walkTime; }
+  get running(): boolean { return this.explorer.running; }
   get riding(): boolean { return this.explorer.riding; }
   get dialog(): DialogState | null { return this.dialogs.current; }
   set dialog(d: DialogState | null) { this.dialogs.current = d; }
