@@ -204,7 +204,6 @@ export class StoryDirector implements MapEventSink {
       { id: 'guide', label: 'スマホWeb：コース比較', done: life.flag(JH_GUIDE_READ_FLAG) },
       { id: 'teacher', label: '教卓：学力・創造力', done: life.experienced('story.jh.admissions.ask-teacher') },
       { id: 'classmate', label: '教室のアオイ：学力・会話', done: life.experienced('story.jh.admissions.study-together') },
-      { id: 'mother', label: '自宅の母：生活力・会話', done: life.experienced('story.jh.admissions.ask-mother') },
       { id: 'friend', label: '公園のハル：体力・会話', done: life.experienced('story.jh.admissions.ask-friend') },
     ];
   }
@@ -1038,7 +1037,7 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.first-account') return 'スマホのトークでハルからの誘いを確認しよう。';
   if (id === 'story.jh.admissions.application') return '中学校の担任と進路相談。学校Webで比較し、教卓の対策プリントなどで準備できる。';
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
-  if (id === 'story.jh.admissions.reception') return '隣町高校の教室で受付の先生に受験票を見せよう。';
+  if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';
   if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '高校の教室の後ろ、左から2列目の空席のマークを調べよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
