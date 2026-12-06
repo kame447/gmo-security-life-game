@@ -964,6 +964,17 @@ export class StoryDirector implements MapEventSink {
     return result.dialogue;
   }
 
+  /** ハルのクラスパズルの誘いに、スマホのトークの返事ボタンで答える（会話の選択肢は出さない）。 */
+  completeJuniorHighInvite(choiceId: string): LifeEventOutcome | null {
+    if (!this.experiences || this.currentStep?.eventId !== 'story.jh.first-account' || !this.host || this.lifeEvents.pending) return null;
+    const id = this.currentStep.eventId;
+    if (!this.lifeEvents.meetsConditions(id) || !this.lifeEvents.begin(id, { areaId: this.host.areaId() })) return null;
+    this.inProgress = id;
+    const outcome = this.lifeEvents.choose(choiceId);
+    if (outcome) this.onLifeOutcome(outcome);
+    return outcome;
+  }
+
   completeTripPhoto(choiceId: string): LifeEventOutcome | null {
     if (!this.experiences || this.currentStep?.eventId !== 'story.hs.trip-photo' || !this.host || this.lifeEvents.pending) return null;
     const id = this.currentStep.eventId;
@@ -1094,7 +1105,7 @@ function anywhereDetail(step: StoryStep, elapsed: number): string {
 }
 
 function experienceHint(id: string): string | undefined {
-  if (id === 'story.jh.first-account') return 'スマホのトークでハルからの誘いを確認しよう。';
+  if (id === 'story.jh.first-account') return 'スマホのトークで、ハルからの誘いに返事をしよう。';
   if (id === 'story.jh.admissions.application') return '中学校の担任と進路相談。学校Webで比較し、教卓の対策プリントなどで準備できる。';
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
   if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';

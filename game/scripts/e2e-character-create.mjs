@@ -141,10 +141,13 @@ try {
     assert.deepEqual(resumed.life.progress.abilities, boy.life.progress.abilities);
     assert.deepEqual(await page.evaluate(() => window.__slg.game.appearance), boy.appearance);
     await page.locator('#btn-avatar').click();
-    await page.locator('#avatar-panel [data-field="silhouette"] [data-step="1"]').click();
+    // 体の形は性別で決まるので「かたち」の行はなく、ほかの項目を変えても男の子はタイプAのまま。
+    assert.equal(await page.locator('#avatar-panel [data-field="silhouette"]').count(), 0);
+    await page.locator('#avatar-panel [data-field="hairColor"] [data-step="1"]').click();
     await page.locator('#avatar-ok').click();
     const changedLook = await newSave(page, 'male');
-    assert.equal(changedLook.appearance.silhouette, 'type-b');
+    assert.equal(changedLook.appearance.silhouette, 'type-a');
+    assert.notEqual(changedLook.appearance.hairColor, boy.appearance.hairColor);
     assert.deepEqual(changedLook.life.profile, boy.life.profile);
     assert.deepEqual(changedLook.life.progress.abilities, boy.life.progress.abilities);
     assert.deepEqual(errors, []);

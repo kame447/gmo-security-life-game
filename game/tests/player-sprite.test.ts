@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { APPEARANCE_OPTIONS } from '../src/core/appearance';
-import { BODIES, HEADS, PLAYER_H, palette, slim, type Grid } from '../src/render/player-sprite';
+import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE } from '../src/core/appearance';
+import { BODIES, drawPlayer, HEADS, PLAYER_H, palette, type Grid } from '../src/render/player-sprite';
+import type { C2D } from '../src/render/draw';
 
 const views = ['front', 'back', 'side'] as const;
 
@@ -36,11 +37,13 @@ describe('player sprite grids', () => {
     }
   });
 
-  it('narrows type-b bodies by two pixels while keeping the row width', () => {
-    const body = BODIES.front.jacket;
-    const narrow = slim(body);
-    expect(narrow.every(row => row.length === 18)).toBe(true);
-    const width = (rows: Grid) => Math.max(...rows.map(row => row.replace(/^\.+|\.+$/g, '').length));
-    expect(width(narrow)).toBe(width(body) - 2);
+  it('draws one body shape whatever the saved silhouette is', () => {
+    const pixels = (silhouette: string) => {
+      const out: string[] = [];
+      const context = { fillStyle: '', translate() {}, scale() {}, fillRect(x: number, y: number) { out.push(`${x},${y},${this.fillStyle}`); } };
+      drawPlayer(context as unknown as C2D, { ...DEFAULT_APPEARANCE, silhouette }, 'down', 0);
+      return out.join('|');
+    };
+    expect(pixels('type-b')).toBe(pixels('type-a'));
   });
 });
