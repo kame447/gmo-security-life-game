@@ -80,7 +80,7 @@ export function createHighSchool(): AreaDef {
   person(area, 'high-school-clubmate', '部活の友達', 15, 9, 'hs-student', 'school.high.club', ['放課後の活動を、みんなで決めているところだよ。']);
   furnish(area, 'school-bulletin', 13, 0, 3, 1, false);
   area.interactions.push({ id: 'high-school-main-class-notice', kind: 'sign', name: '1年1組 掲示板', x: 13, y: 0, w: 3, solid: false, eventKey: 'high-school.main.notice', lines: ['時間割と部活動の案内が貼ってある。'] });
-  seatSchoolPupils(area, true);
+  seatSchoolPupils(area, 'high-school');
   return area;
 }
 
