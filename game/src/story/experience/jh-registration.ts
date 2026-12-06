@@ -11,7 +11,7 @@ import {
 } from './jh-admissions';
 import {
   JH_ADMISSIONS_EVENTS, JH_ADMISSIONS_OPERATIONS, JH_ADMITTED_ENROLLMENTS, JH_ALTERNATIVE_ENROLLMENTS,
-  JH_EXAM, JH_NEXT_OPPORTUNITY, JH_ORIENTATION_ACTOR, JH_PREPARATION, JH_RECEPTION_ACTOR, JH_TEACHER_PRACTICE_ACTOR, JH_RETRY_APPLICATION, JH_RETRY_EXAM, JH_RETRY_PRACTICE,
+  JH_EXAM, JH_NEXT_OPPORTUNITY, JH_ORIENTATION_ACTOR, JH_PREPARATION, JH_RECEPTION_ACTOR, JH_TEACHER_PRACTICE_ACTOR, JH_RETRY_APPLICATION, JH_RETRY_EXAM, JH_RETRY_PRACTICE, JH_SCHOOL_LIFE,
 } from './jh-admissions-scenes';
 import type { ExperienceScene } from './scene';
 
@@ -19,6 +19,8 @@ const STAGE_ID = 'junior-high';
 const HIGH_SCHOOL_STAGE = 'high-school';
 const FIRST_APPLICATION = [JH_ADMISSIONS.application] as const;
 const EXAM_SEAT_KEY = 'school.high.exam-seat';
+/** 高校の建物の入口（隣町の外から入ると着く 1 階の廊下）。受験の受付係を置く。 */
+const HS_ENTRANCE_AREA = 'high-school-corridor-1f';
 
 const windowAt = (stepIds: readonly string[], when?: readonly LifeCondition[]) =>
   ({ stageId: STAGE_ID, stepIds, ...(when && { when }) });
@@ -104,31 +106,44 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
   const { juniorHigh, highSchool } = places;
   const commute = firstCommute(highSchool);
   const examRoom = highSchool.areaIds[0];
+  // 受付係が担当する場面は、入口の受付係と、教室の前の先生のどちらに話しかけても始まる。
+  const receptionAreas = [HS_ENTRANCE_AREA, ...highSchool.areaIds];
+  const entrance: StoryPlace = { ...highSchool, name: '隣町高校の入口', areaIds: [HS_ENTRANCE_AREA] };
   const firstRoundEnrollments = [...JH_ADMITTED_ENROLLMENTS, ...JH_ALTERNATIVE_ENROLLMENTS].filter(entry => entry.attempt === 1);
   const secondRoundEnrollments = [...JH_ADMITTED_ENROLLMENTS, ...JH_ALTERNATIVE_ENROLLMENTS].filter(entry => entry.attempt === 2);
   const required = [
+    withActor(JH_SCHOOL_LIFE, JH_ORIENTATION_ACTOR, juniorHigh.areaIds),
     withActor(application.event, JH_ORIENTATION_ACTOR, juniorHigh.areaIds), ticket, reception,
     withActor(JH_EXAM, EXAM_SEAT_KEY, highSchool.areaIds),
-    withActor(JH_NEXT_OPPORTUNITY, JH_RECEPTION_ACTOR, highSchool.areaIds),
-    ...firstRoundEnrollments.map(({ event }) => withActor(event, JH_RECEPTION_ACTOR, highSchool.areaIds)),
-    withActor(JH_RETRY_PRACTICE, JH_RECEPTION_ACTOR, highSchool.areaIds),
-    withActor(JH_RETRY_APPLICATION, JH_RECEPTION_ACTOR, highSchool.areaIds),
+    withActor(JH_NEXT_OPPORTUNITY, JH_RECEPTION_ACTOR, receptionAreas),
+    ...firstRoundEnrollments.map(({ event }) => withActor(event, JH_RECEPTION_ACTOR, receptionAreas)),
+    withActor(JH_RETRY_PRACTICE, JH_RECEPTION_ACTOR, receptionAreas),
+    withActor(JH_RETRY_APPLICATION, JH_RECEPTION_ACTOR, receptionAreas),
     withActor(JH_RETRY_EXAM, EXAM_SEAT_KEY, highSchool.areaIds),
-    ...secondRoundEnrollments.map(({ event }) => withActor(event, JH_RECEPTION_ACTOR, highSchool.areaIds)),
+    ...secondRoundEnrollments.map(({ event }) => withActor(event, JH_RECEPTION_ACTOR, receptionAreas)),
   ];
   const prepare: ExperienceScene[] = [
-    orientation,
     ...JH_PREPARATION.map(entry => entry.trigger.type === 'interact' && entry.trigger.eventKey === JH_ORIENTATION_ACTOR
       ? { ...entry, trigger: { type: 'interact' as const, eventKey: JH_TEACHER_PRACTICE_ACTOR, areaIds: juniorHigh.areaIds } } : entry),
     ...[JH_COURSE_GUIDE_ADDRESS, ...JH_COURSES.map(course => jhCourseAddress(course.id))].map(target =>
       ({ event: reviewGuide, trigger: { type: 'web' as const, target } })),
   ];
+  // 席 (6, 9) と、その前の机 (6, 8) の両方を調べる場所にする。席に立って机の方を向いても、通路から席を向いても座れる。
   const examSeat: InteractionDef = {
-    id: 'jh-admissions-seat', eventKey: EXAM_SEAT_KEY, kind: 'object', solid: false, x: 6, y: 9,
+    id: 'jh-admissions-seat', eventKey: EXAM_SEAT_KEY, kind: 'object', solid: false, x: 6, y: 8, h: 2,
     name: '受験番号の席', lines: ['受験番号の席だ。ここに座ると試験が始まる。'],
   };
 
   // 教卓（教室の (8, 2) から 2 マス）の上に置く。教卓の前に立って上を向くと調べられる。
+  // 受験の間は、高校の建物の入口（1 階の廊下。外から入ると (12, 6) に立つ）のすぐ右に受付係が立つ。
+  const receptionist: InteractionDef = {
+    id: 'jh-admissions-receptionist', eventKey: JH_RECEPTION_ACTOR, kind: 'npc', name: '受付係', x: 15, y: 6,
+    sprite: 'hs-teacher', facing: 'left', solid: true, lines: ['受験の方は、こちらで受験票を見せてください。'],
+  };
+  const receptionWindow = [JH_ADMISSIONS.reception, JH_ADMISSIONS.exam, JH_ADMISSIONS.nextOpportunity, JH_ADMISSIONS.retryPractice,
+    JH_ADMISSIONS.retryApplication, JH_ADMISSIONS.retryExam, ...firstRoundEnrollments.map(({ event }) => event.id),
+    ...secondRoundEnrollments.map(({ event }) => event.id)];
+
   const practice: InteractionDef = {
     id: 'jh-admissions-practice', eventKey: JH_TEACHER_PRACTICE_ACTOR, kind: 'object', solid: false,
     x: 8, y: 2, w: 2, name: '担任の対策プリント', lines: ['入試の対策プリントだ。先生に練習をお願いできる。'],
@@ -136,11 +151,14 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
 
   return {
     events: [...JH_ADMISSIONS_EVENTS, reviewGuide, ...commute.events],
-    steps: required.map(({ event }) => step(event.id, event.id === JH_ADMISSIONS.application || event.id === JH_ADMISSIONS.ticket ? juniorHigh : highSchool)),
+    steps: required.map(({ event }) => step(event.id,
+      event.id === JH_ADMISSIONS.schoolLife || event.id === JH_ADMISSIONS.application || event.id === JH_ADMISSIONS.ticket ? juniorHigh
+        : event.id === JH_ADMISSIONS.reception ? entrance : highSchool)),
     scenes: [
       ...required.map(scene => ({ scene, mode: 'required' as const, at: windowAt([scene.event.id], scene.event.id === JH_ADMISSIONS.application
         ? [{ kind: 'experienced', eventId: orientation.event.id }] : undefined) })),
-      ...prepare.map(scene => ({ scene, mode: 'preparation' as const, at: windowAt(FIRST_APPLICATION) })),
+      { scene: orientation, mode: 'preparation' as const, at: windowAt(FIRST_APPLICATION) },
+      ...prepare.map(scene => ({ scene, mode: 'preparation' as const, at: windowAt(FIRST_APPLICATION, [{ kind: 'experienced', eventId: orientation.event.id }]) })),
       ...commute.scenes,
     ],
     webPages: JH_ADMISSIONS_WEB_PAGES,
@@ -152,8 +170,9 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
         noticeAt(jhAdmissionResultNotice({ attempt, succeeded: true, choiceId: course.id }), [event.id])),
     ],
     placements: [
-      ...(juniorHigh.areaIds[0] ? [{ at: windowAt(FIRST_APPLICATION), areaId: juniorHigh.areaIds[0], interaction: practice }] : []),
+      ...(juniorHigh.areaIds[0] ? [{ at: windowAt(FIRST_APPLICATION, [{ kind: 'experienced', eventId: orientation.event.id }]), areaId: juniorHigh.areaIds[0], interaction: practice }] : []),
       ...(examRoom ? [{ at: windowAt([JH_ADMISSIONS.exam, JH_ADMISSIONS.retryExam]), areaId: examRoom, interaction: examSeat }] : []),
+      { at: windowAt(receptionWindow), areaId: HS_ENTRANCE_AREA, interaction: receptionist },
       ...commute.placements,
     ],
     firstCommute: { start: commute.start, steps: commute.steps, legacyStepId: commute.legacyStepId, legacyWhen: commute.legacyWhen },

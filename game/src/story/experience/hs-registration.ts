@@ -8,6 +8,7 @@ import { renderEventEvidenceChoice, renderTripPhoto } from '../../ui/event-evide
 import { lifeCheckDetails, LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE } from '../../ui/life-check-preview';
 import type { ChatScene } from '../../ui/phone-chat';
 import type { StoryPlace, StoryStep } from '../config';
+import { SPORTS_CLUB_CHOICES, CULTURE_CLUB_CHOICES } from './jh-club';
 import { JH_ACCOUNT_ID, LEGACY_GAME_ACCOUNT_CHOICES } from './jh-account';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { HS_CAREER, HS_CAREER_CHECK, HS_CAREER_RECOVERY, HS_CAREER_RETRY, HS_PREPARATION } from './hs-career';
@@ -38,7 +39,7 @@ const dailyEvent = (id: string): StoryEventDef => {
   if (!event) throw new Error(`Unknown high school event: ${id}`);
   return event;
 };
-const club = (choiceId: string): StoryStep['when'] => ({ eventId: 'story.jh.club', choiceIds: [choiceId] });
+const club = (...choiceIds: string[]): StoryStep['when'] => ({ eventId: 'story.jh.club', choiceIds });
 
 export const HS_STEP_INSERTIONS = [
   { after: HS_FESTIVAL_ID, eventIds: [HS_FESTIVAL_MATERIALS_ID] },
@@ -49,7 +50,7 @@ export const HS_REGISTRATION = {
   events: [HS_STUDY.event, HS_PRACTICE.event, HS_CONSULTATION.event, HS_CAREER, ...HS_CAREER_RECOVERY,
     ...HS_DAILY_EVENTS, HS_FESTIVAL_PHOTO, HS_PHOTO_FOLLOWUP, HS_TRIP_PHOTO, HS_SNS_PROFILE, HS_LEAK_NOTICE],
   steps: [
-    step(HS_CLUB_SPORTS_ID, HIGH_SCHOOL, club('sports')), step(HS_CLUB_CULTURE_ID, HIGH_SCHOOL, club('culture')),
+    step(HS_CLUB_SPORTS_ID, HIGH_SCHOOL, club(...SPORTS_CLUB_CHOICES)), step(HS_CLUB_CULTURE_ID, HIGH_SCHOOL, club(...CULTURE_CLUB_CHOICES)),
     step(HS_PART_TIME_ID, KONBINI, club('none')), step(HS_SNS_PROFILE_ID),
     step(HS_TRIP_ID, NEIGHBOR_STATION), step(HS_TRIP_PHOTO_ID),
     step(HS_LEAK_NOTICE_ID, HIGH_SCHOOL, { eventId: JH_ACCOUNT_ID, choiceIds: LEGACY_GAME_ACCOUNT_CHOICES }),
@@ -62,7 +63,7 @@ export const HS_REGISTRATION = {
   ],
   scenes: [
     required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club')),
-    required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.club')),
+    required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.friend')),
     required(dailyEvent(HS_PART_TIME_ID), map('shopping.konbini.clerk', KONBINI)),
     required(HS_SNS_PROFILE, map('school.high.friend')),
     required(HS_TRIP_PHOTO, map('school.high.club')),
