@@ -146,6 +146,14 @@ async function checkStoryCutscene(settings, scenario, storageState) {
     await choice(page).waitFor();
     const before = await storyState();
     if (club) {
+      const overview = choice(page).locator('.club-overview');
+      assert.deepEqual(await overview.locator('[data-club-choice]').evaluateAll(nodes => nodes.map(n => n.dataset.clubChoice)),
+        ['soccer', 'basketball', 'drawing', 'music', 'none']);
+      assert.equal(await page.evaluate(() => document.activeElement.classList.contains('club-visit')), true);
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Enter');
+      assert.equal(await overview.isVisible(), true);
+      assert.deepEqual(await storyState(), before);
       const results = { soccer: 'ゴール', basketball: 'ネットを通った', drawing: '完成', music: '一曲' };
       for (const [trial, result] of Object.entries(results)) {
         await select(choice(page).locator(`[data-club-trial="${trial}"]`));
@@ -156,9 +164,26 @@ async function checkStoryCutscene(settings, scenario, storageState) {
         assert.match(await choice(page).getByRole('status').innerText(), new RegExp(result));
       }
       assert.deepEqual(await storyState(), before);
+      await page.keyboard.press('Enter');
+      assert.equal(await overview.isVisible(), true);
+      await select(overview.locator('[data-club-choice="none"]'));
+      const confirm = choice(page).locator('.club-confirmation');
+      assert.equal(await confirm.isVisible(), true);
+      assert.match(await confirm.innerText(), /部活に入らず/);
+      await page.keyboard.press('Enter');
+      assert.deepEqual(await storyState(), before);
+      await select(confirm.locator('[data-club-cancel]'));
+      assert.equal(await overview.isVisible(), true);
+      assert.deepEqual(await storyState(), before);
     }
-    const answer = club ? (hasTouch ? 'culture' : 'sports') : 'ask';
-    await select(choice(page).locator(`[data-choice-id="${answer}"]`));
+    const answer = club ? (hasTouch ? 'music' : 'soccer') : 'ask';
+    if (club) {
+      await select(choice(page).locator(`[data-club-choice="${answer}"]`));
+      const confirm = choice(page).locator('.club-confirmation');
+      assert.equal(await confirm.isVisible(), true);
+      assert.deepEqual(await storyState(), before);
+      await select(confirm.locator('[data-club-confirm]'));
+    } else await select(choice(page).locator(`[data-choice-id="${answer}"]`));
     await choice(page).waitFor({ state: 'hidden' });
     await readCutsceneDialogue(page, select);
     const after = await storyState();

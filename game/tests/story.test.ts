@@ -1,5 +1,7 @@
+import { registerGameAccount } from './helpers/game-account';
 import { describe, expect, it } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
+import { UNIV_CARD_REVIEW_MAIL_ID } from '../src/data/univ-card-mail';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { CHILDHOOD_SAMPLE_EVENTS } from '../src/events/samples/childhood';
@@ -17,8 +19,8 @@ import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlac
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
-import { UNIV_SECURITY } from '../src/story/experience/univ-security';
 import { UNIV_FATHER } from '../src/story/experience/univ-father';
+import { UNIV_SECURITY } from '../src/story/experience/univ-security';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
@@ -191,7 +193,7 @@ describe('story flow', () => {
     const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;
     const t = setup(resumed, undefined, false, 6);
     expect(t.story.currentStep?.eventId).toBe('story.later.retire');
-    expect(resumed.stepRevision).toBe(3);
+    expect(resumed.stepRevision).toBe(4);
     expect(resumed.choices).toEqual(previous.choices);
     expect(t.life.state.experienced(LATER_FATHER_EXPERIENCE.steps[0].eventId)).toBe(false);
   });
@@ -236,6 +238,8 @@ describe('story flow', () => {
         t.talk('school.classmate');
         continue;
       }
+      // ハルのクラスパズルの誘いには、スマホのトークの返事ボタンで答える。
+      if (step.eventId === 'story.jh.first-account' && t.story.completeJuniorHighInvite('friend-play')) { passed.add(step.eventId); continue; }
       const position = t.story.experiencePosition;
       const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, t.life.state);
       if (active.length !== installed.length || active.some((item, index) => item !== installed[index])) {
@@ -488,7 +492,7 @@ describe('story flow', () => {
         if (route === 'risky' && step?.eventId === PUZZLE_PERMISSIONS_EVENT_ID) {
           t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
           t.game.phone.launch('class-puzzle');
-          if (!t.game.phone.appHasAccount('class-puzzle')) expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+          if (!t.game.phone.appHasAccount('class-puzzle')) expect(registerGameAccount(t.game.phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
           t.game.phone.navigate('preferences');
           expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
           t.game.phone.close();
@@ -569,7 +573,7 @@ describe('story flow', () => {
     expect(meetsCondition(sms.when!, t.story.choices)).toBe(false);
     t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
     t.game.phone.launch('class-puzzle');
-    expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    expect(registerGameAccount(t.game.phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
     t.game.phone.navigate('preferences');
     expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
     expect(meetsCondition(sms.when!, t.story.choices)).toBe(true);
@@ -601,7 +605,7 @@ describe('story flow', () => {
 
     t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
     t.game.phone.launch('class-puzzle');
-    expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    expect(registerGameAccount(t.game.phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
     t.game.phone.navigate('preferences');
     expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
     expect(t.story.choices).toMatchObject({ [PUZZLE_PERMISSIONS_EVENT_ID]: 'deny', [CONTACT_SPAM_EVENT_ID]: CONTACT_SPAM_REVOKED });
@@ -770,6 +774,57 @@ describe('story flow', () => {
     expect(parseStorySave({ v: 1, phase: 'stage-ending', errandsDone: ['nope', 'school'], bikeChoice: 'site-a', stageIndex: 99, stageElapsed: 50, forcedDone: ['x'] }))
       .toMatchObject({ v: 2, phase: 'stage', errandsDone: ['school'], stageIndex: STORY_STAGES.length - 1, stepsDone: [], choices: {} });
     expect(parseStorySave({ v: 3 })).toBeNull();
+  });
+});
+
+describe('university card fraud refund', () => {
+  const stageIndex = STORY_STAGES.findIndex(stage => stage.id === 'university');
+  const steps = STORY_EXPERIENCES.layout.stages[stageIndex].steps;
+  const beforePhishing = {
+    ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout),
+    phase: 'stage' as const, stageIndex,
+    stepsDone: steps.slice(0, steps.findIndex(step => step.eventId === UNIV_SECURITY.phishing)).map(step => step.eventId),
+  };
+
+  it.each([
+    [0, 0, 0], [29_800, 29_800, 29_800], [50_000, 50_000, 30_000], [80_000, 50_000, 30_000],
+  ])('uses the saved debit from a %i-yen balance when refunding after a reload', (balance, debit, refund) => {
+    const t = setup(beforePhishing, undefined, false, 1);
+    expect(t.game.assets.changeMoney(balance - t.game.assets.moneyYen).ok).toBe(true);
+    t.story.observeExperiencePhone({ type: 'mail', target: UNIV_CARD_REVIEW_MAIL_ID });
+    t.tick(0);
+    expect(t.life.pending?.event.id).toBe(UNIV_SECURITY.phishing);
+    t.choose('link');
+    expect(t.game.assets.moneyYen).toBe(balance - debit);
+    expect(t.story.save().univCardDebitYen).toBe(debit);
+
+    const saved = parseStorySave(JSON.parse(JSON.stringify(t.story.save())), STORY_EXPERIENCES.layout)!;
+    const resumed = setup(saved, t.game.serialize(), false, 1);
+    resumed.tick(0);
+    expect(resumed.life.pending?.event.id).toBe(UNIV_SECURITY.cardFraud);
+    resumed.choose('call');
+    expect(resumed.game.assets.moneyYen).toBe(balance - debit + refund);
+    expect(resumed.story.save().univCardDebitYen).toBeUndefined();
+    expect(resumed.story.evaluate().judgments).toEqual({ risky: 1, normal: 0, safe: 0 });
+    expect(resumed.story.evaluate().responses).toBe(1);
+    resumed.tick(0); // The security result card is queued before the refund dialogue.
+    resumed.tick(0);
+    expect(resumed.game.dialog?.lines?.join(' ')).toContain(refund > 0
+      ? `${refund.toLocaleString('ja-JP')}円が戻った` : '返金はなかった');
+  });
+
+  it('honors an old save without a recorded debit when the refund is still pending', () => {
+    const old = parseStorySave({
+      ...beforePhishing, stepsDone: [...beforePhishing.stepsDone, UNIV_SECURITY.phishing],
+      choices: { [UNIV_SECURITY.phishing]: 'link' },
+    }, STORY_EXPERIENCES.layout)!;
+    const t = setup(old, undefined, false, 1);
+    expect(t.game.assets.changeMoney(-t.game.assets.moneyYen).ok).toBe(true);
+    t.tick(0);
+    expect(t.life.pending?.event.id).toBe(UNIV_SECURITY.cardFraud);
+    t.choose('call');
+    expect(t.game.assets.moneyYen).toBe(30_000);
+    expect(t.story.save().univCardDebitYen).toBeUndefined();
   });
 });
 

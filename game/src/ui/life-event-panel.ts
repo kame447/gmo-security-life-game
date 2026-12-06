@@ -101,7 +101,8 @@ export class LifeEventPanel {
     this.stage.classList.add('life-choosing');
     this.root.scrollTop = 0;
     if (this.custom) {
-      this.list.querySelector<HTMLElement>('button:not(:disabled), input:not(:disabled), [tabindex="0"]')?.focus({ preventScroll: true });
+      (this.list.querySelector<HTMLElement>('[data-life-choice-initial-focus]') ??
+        this.list.querySelector<HTMLElement>('button:not(:disabled), input:not(:disabled), [tabindex="0"]'))?.focus({ preventScroll: true });
       return;
     }
 

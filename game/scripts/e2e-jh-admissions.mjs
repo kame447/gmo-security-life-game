@@ -138,7 +138,9 @@ async function walkToExamSeat(page, touch) {
     const route = await page.evaluate(async key => {
       const { findPath } = await import('/src/world/path.ts');
       const game = window.__slg.game, area = game.area;
-      const actor = area.interactions.find(item => item.eventKey === key);
+      const found = area.interactions.find(item => item.eventKey === key);
+      // 受験番号の席の調べる場所は机と席の 2 マス。下のマス（座る席）を目指す。
+      const actor = found && { ...found, y: found.y + (found.h ?? 1) - 1 };
       if (!actor || area.solid[actor.y * area.width + actor.x] || area.portalAt.has(actor.y * area.width + actor.x)) return null;
       const start = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
       const approaches = [[0,1,'up'],[1,0,'left'],[0,-1,'down'],[-1,0,'right']].flatMap(([dx,dy,facing]) => {
@@ -221,6 +223,7 @@ async function compareSchoolGuide(page, touch, capture) {
   const article = page.locator('article.phone-web-page');
   const address = page.locator('.phone-web-address');
   assert.equal(await address.textContent(), guide);
+  assert.equal(await article.locator('.school-course-art').count(), 3);
   const body = await article.innerText();
   for (const course of ['普通科', '情報技術科', '総合実務科']) assert.ok(body.includes(course));
   assert.deepEqual(await article.locator('tbody th').allTextContents(), ['授業', '部活の例', '入試で見る点']);
@@ -231,6 +234,7 @@ async function compareSchoolGuide(page, touch, capture) {
   if (capture && shots) await page.screenshot({ path: `${shots}/desktop.png` });
   await select(webLink(page, guide + '/technical'), touch);
   assert.match(await article.innerText(), /プログラミング/);
+  assert.equal(await article.locator('.school-course-photo canvas').count(), 1);
   assert.equal(await commute.innerText(), sharedRoute);
   await select(address, touch);
   assert.equal(await page.locator('.phone-web-address-full').innerText(), guide + '/technical');
@@ -381,6 +385,7 @@ async function runCase(scenario) {
 
     const start = performance.now();
     await waitStep(page, application);
+    assert.equal(await page.locator('#story-hud .story-tasks li').count(), 0, 'preparation is not announced before the teacher consultation');
     await talk(page, touch, 'school.teacher'); // first visit is a consultation, not an application
     assert.equal(await choicePanel(page).isVisible(), false);
     await compareSchoolGuide(page, touch, scenario.name === 'normal-pass');

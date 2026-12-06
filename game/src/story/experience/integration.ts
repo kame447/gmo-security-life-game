@@ -1,7 +1,7 @@
 import type { LifeState } from '../../events/life-state';
 import { STORY_PLACES, STORY_STAGES, type StoryPlace, type StoryStage, type StoryStep } from '../config';
 import type { StorySave, StorySaveLayout } from '../state';
-import { JH_COURSES, jhEnrollmentFlag } from './jh-admissions';
+import { JH_ADMISSIONS, JH_COURSES, jhEnrollmentFlag } from './jh-admissions';
 import { jhAdmissionsRegistration } from './jh-registration';
 import { JH_GIFT_ID, juniorHighGiftRegistration } from './jh-gift';
 import { HS_CAREER_RECOVERY, nextHighSchoolCareerEvent } from './hs-career';
@@ -66,6 +66,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     { stageId: JH_STAGE, beforeEventId: OLD_CAREER, stepIds: junior.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: junior.firstCommute.legacyStepId, stepIds: junior.firstCommute.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: 'story.hs.photo', stepIds: ['story.hs.festival-materials'] },
+    { stageId: JH_STAGE, beforeEventId: JH_ADMISSIONS.application, stepIds: [JH_ADMISSIONS.schoolLife], sinceRevision: 4 },
     ...UNIV_LEGACY_STEP_INSERTIONS,
     ...LATER_FATHER_LEGACY_INSERTIONS.map(insertion => ({ ...insertion, sinceRevision: 3 })),
   ] };
@@ -89,6 +90,7 @@ export function experienceStepApplies(id: string, story: StorySave, life: LifeSt
   meetsConditions: (eventId: string) => boolean, hasHighSchoolCeremony = false): boolean {
   const legacyAdmissions = story.stepsDone.includes(OLD_CAREER) || story.stepsDone.includes(OLD_EXAM) || OLD_CAREER in story.choices;
   if (id === OLD_EXAM) return legacyAdmissions;
+  if (id === JH_ADMISSIONS.schoolLife && life.experienced(JH_ADMISSIONS.orientation)) return false;
   if (id.startsWith('story.jh.admissions.')) return !legacyAdmissions && meetsConditions(id);
   if (id.startsWith('story.hs.arrival.')) return meetsConditions(id);
   if (id === 'story.hs.entrance') return hasHighSchoolCeremony || !JH_COURSES.some(course => life.flag(jhEnrollmentFlag(course.id)));
