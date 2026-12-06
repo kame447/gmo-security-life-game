@@ -16,6 +16,18 @@ export const PEOPLE: readonly PersonEntry[] = Object.freeze(([
   { id: 'shopkeeper', name: '店主' },
   { id: 'staff', name: '駅員' },
   { id: 'teacher', name: '先生' },
+  { id: 'hs-student', name: '高校生' },
+  { id: 'hs-student-girl', name: '高校生２' },
+  { id: 'hs-student-seated', name: '席に座る高校生' },
+  { id: 'hs-student-girl-seated', name: '席に座る高校生２' },
+  { id: 'hs-teacher', name: '高校の先生' },
+  { id: 'univ-student', name: '大学生' },
+  { id: 'univ-student-girl', name: '大学生２' },
+  { id: 'professor', name: '大学の先生' },
+  { id: 'office-worker', name: '会社員' },
+  { id: 'office-worker-2', name: '会社員２' },
+  { id: 'office-junior', name: '会社の後輩' },
+  { id: 'office-senior', name: '会社の先輩' },
   // characterSprite('player', ...) uses the existing default player appearance.
   { id: 'player', name: '主人公' },
 ] satisfies PersonEntry[]).map(entry => Object.freeze(entry)));

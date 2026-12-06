@@ -453,7 +453,9 @@ describe('story flow', () => {
         const step = t.story.currentStep;
         if (route === 'risky' && step?.eventId === PUZZLE_PERMISSIONS_EVENT_ID) {
           t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
-          t.game.phone.launch('class-puzzle'); t.game.phone.navigate('preferences');
+          t.game.phone.launch('class-puzzle');
+          if (!t.game.phone.appHasAccount('class-puzzle')) expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+          t.game.phone.navigate('preferences');
           expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
           t.game.phone.close();
         }
@@ -532,7 +534,9 @@ describe('story flow', () => {
     const sms = STORY_STAGES[1].steps.find(step => step.eventId === 'story.hs.contact-spam')!;
     expect(meetsCondition(sms.when!, t.story.choices)).toBe(false);
     t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
-    t.game.phone.launch('class-puzzle'); t.game.phone.navigate('preferences');
+    t.game.phone.launch('class-puzzle');
+    expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    t.game.phone.navigate('preferences');
     expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
     expect(meetsCondition(sms.when!, t.story.choices)).toBe(true);
     expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
@@ -562,7 +566,9 @@ describe('story flow', () => {
       securityMemories: [expect.any(String), expect.stringContaining('リンクを開いた友達もいた')] });
 
     t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
-    t.game.phone.launch('class-puzzle'); t.game.phone.navigate('preferences');
+    t.game.phone.launch('class-puzzle');
+    expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    t.game.phone.navigate('preferences');
     expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
     expect(t.story.choices).toMatchObject({ [PUZZLE_PERMISSIONS_EVENT_ID]: 'deny', [CONTACT_SPAM_EVENT_ID]: CONTACT_SPAM_REVOKED });
     expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 1, ties: 0, growth: 1,

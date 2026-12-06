@@ -7,6 +7,7 @@ export const HS_FESTIVAL_PHOTO_ID = 'story.hs.photo';
 export const HS_TRIP_PHOTO_ID = 'story.hs.trip-photo';
 export const HS_PHOTO_FOLLOWUP_ID = 'story.hs.photo-followup';
 export const HS_SNS_PROFILE_ID = 'story.hs.sns-profile';
+export const HS_PROFILE_PET_NAME = 'コムギ';
 export const HS_LEAK_NOTICE_ID = 'story.hs.leak-notice';
 
 export const HS_FESTIVAL_PHOTO: StoryEventDef = {
@@ -15,14 +16,14 @@ export const HS_FESTIVAL_PHOTO: StoryEventDef = {
   intro: ['来られなかった子にも、この一枚を送りたいね。写ってる子には聞いてきたよ。'],
   prompt: '写真を整えて投稿しよう',
   choices: [
-    { id: 'public', label: 'そのまま全体へ投稿', result: ['写真を投稿した。公開範囲は全体。'],
-      score: { judgment: 'risky', damage: true }, memory: '名札が写った写真を全体公開にしてしまい、知らない人に学校と名前を知られた。' },
+    { id: 'public', label: 'そのまま全体へ投稿', result: ['写真を投稿した。公開範囲は全体。知らない人も写真を見られ、名札や背景から名前や学校が分かることがある。'],
+      score: { judgment: 'risky' }, memory: '名札と校門が写った文化祭の写真を全体に公開した。' },
     { id: 'friends', label: '写り込みを隠して友達へ投稿', result: ['写り込みを隠し、つながっている友達に投稿した。アオイから「写真ありがとう」と返信が来た。'],
       score: { judgment: 'safe', ties: 1 }, memory: '写真は公開範囲を友達だけにし、名札を隠して載せた。' },
     { id: 'public-covered', label: '写り込みを隠して全体へ投稿', result: ['写り込んだ名前や学校を隠して全体に投稿した。写真そのものは誰でも見られ、保存もできる。'],
       score: { judgment: 'normal' }, memory: '文化祭の写真を編集してから、全体に公開した。' },
-    { id: 'public-partial', label: '一部だけ隠して全体へ投稿', result: ['一か所を隠して写真を投稿した。公開範囲は全体。'],
-      score: { judgment: 'risky', damage: true }, memory: '文化祭の写真を一部編集して公開したが、残っていた情報を知らない人に見られた。' },
+    { id: 'public-partial', label: '一部だけ隠して全体へ投稿', result: ['一か所を隠して写真を投稿した。公開範囲は全体。隠さなかった部分から名前や学校が分かることがある。'],
+      score: { judgment: 'risky' }, memory: '文化祭の写真の写り込みを一か所隠して全体に公開した。' },
     { id: 'friends-visible', label: 'そのまま友達へ投稿', result: ['写真は友達だけに届いた。友達が保存して共有すれば、写り込んだ名前や学校も伝わる。'],
       score: { judgment: 'normal' }, memory: '文化祭の写真を友達に絞って共有した。' },
   ],
@@ -46,15 +47,15 @@ export const HS_TRIP_PHOTO: StoryEventDef = {
 export const HS_PHOTO_FOLLOWUP: StoryEventDef = {
   id: HS_PHOTO_FOLLOWUP_ID, title: '知らない人からのメッセージ', category: 'security',
   trigger: { eventKey: HS_PHOTO_FOLLOWUP_ID }, speaker: '自分',
-  intro: ['文化祭の写真を投稿したあと、SNSから新着メッセージの通知が届いた。', '「文化祭の写真を見たよ。今度会えない？」'],
+  intro: ['文化祭の写真を投稿して数日後、知らないアカウントからメッセージが届いた。', '「文化祭の写真を見たよ。写り込んでいたものを手がかりに、このアカウントを見つけたよ。今度会えない？」'],
   prompt: '届いたメッセージをどうする？',
   choices: [
     { id: 'ignore', label: '返信せず、追加の連絡が来るか様子を見る',
       result: ['しばらく、友達と出かけるのが怖くなった。'],
-      score: { response: false, ties: -1 }, memory: '知らない人からの誘いを誰にも言えず、しばらく出かけるのが怖くなった。' },
+      score: { damage: true, response: false, ties: -1 }, memory: '公開した文化祭の写真を見た知らない人から誘われ、誰にも言えず、しばらく出かけるのが怖くなった。' },
     { id: 'consult', label: 'メッセージを残し、担任と家族に見せる',
       result: ['担任と家族に相談し、投稿を下げてアカウントをブロックし、SNSに報告した。'],
-      score: { response: true, ties: 1 }, memory: '知らない人からの誘いは、先生と家族に相談して止められた。' },
+      score: { damage: true, response: true, ties: 1 }, memory: '公開した文化祭の写真を見た知らない人からの誘いを、先生と家族に相談して止められた。' },
   ],
 };
 
