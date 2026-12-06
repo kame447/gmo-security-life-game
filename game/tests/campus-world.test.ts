@@ -6,6 +6,7 @@ import { TRAIN_NETWORK } from '../src/travel/network';
 import { buildWorld, findPath, validateWorld } from '../src/world';
 import { CAMPUS_PLACES } from '../src/world/campus';
 import { shopCustomers } from '../src/world/shop-customers';
+import { NEIGHBOR_STATION_ACCESS } from '../src/world/towns/neighbor';
 
 describe('school, university, office and store visitors', () => {
   it('connects all rooms and people through the live world and railway network', () => {
@@ -15,7 +16,7 @@ describe('school, university, office and store visitors', () => {
   it.each(CAMPUS_PLACES)('walks from the neighboring station to $name and back out of its room', place => {
     const world = buildWorld(), town = world.areas.get('town-neighbor')!, room = world.areas.get(place.areaId)!;
     const entrance = town.def.portals.find(portal => portal.facilityId === place.id)!;
-    expect(findPath(town, { x: 24, y: 45 }, entrance.from)).not.toBeNull();
+    expect(findPath(town, NEIGHBOR_STATION_ACCESS.townFront, entrance.from)).not.toBeNull();
     const entryRoom = world.areas.get(entrance.to.areaId)!;
     const exit = room.def.portals[0];
     if (place.id === 'high-school') {

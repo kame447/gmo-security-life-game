@@ -2,11 +2,14 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { startWorldDirection } from './lib/world-input.mjs';
 
 const url = process.env.SLG_URL ?? 'http://127.0.0.1:5489';
 const shots = process.env.SLG_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
-const browser = await chromium.launch({ headless: true, args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] });
+const browser = await chromium.launch({ headless: true,
+  ...(process.env.SLG_BROWSER_PATH ? { executablePath: process.env.SLG_BROWSER_PATH } : {}),
+  args: process.env.SLG_BROWSER_ARGS ? JSON.parse(process.env.SLG_BROWSER_ARGS) : ['--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const sizes = [[1280, 800], [390, 844], [844, 390], [320, 568]];
 const errors = [];
 let passed = 0;
@@ -100,11 +103,11 @@ async function position(page, areaId, x, y, facing = 'down') {
 }
 async function walkUntil(page, key, reached, target) {
   await page.locator('#view').focus();
-  await page.keyboard.down(key);
+  const release = await startWorldDirection(page, key);
   try {
     await page.waitForFunction(reached, target);
   } finally {
-    await page.keyboard.up(key);
+    await release();
   }
 }
 async function alignColumn(page, tileX) {
@@ -153,8 +156,8 @@ async function checklistLayout(page, width, height) {
 }
 async function camera(page) {
   return page.evaluate(() => {
-    const { zoom, viewW, viewH, camX, camY } = window.__slg.renderer.stats;
-    return { zoom, viewW, viewH, camX, camY, width: document.querySelector('#view').width, height: document.querySelector('#view').height };
+    const { projection, zoom, viewW, viewH, camX, camY } = window.__slg.renderer.stats;
+    return { projection, zoom, viewW, viewH, camX, camY, width: document.querySelector('#view').width, height: document.querySelector('#view').height };
   });
 }
 async function indoorClearance(page) {
@@ -164,13 +167,22 @@ async function indoorClearance(page) {
     const canvas = view.getBoundingClientRect();
     const hotbar = document.querySelector('.bag-quick-hud').getBoundingClientRect();
     const exit = game.area.def.portals.find(portal => portal.to.areaId === 'town-main');
-    const { zoom, camX, camY } = renderer.stats;
-    const scale = zoom * canvas.width / view.width;
-    const project = (x, y, w, h) => ({ x: canvas.x + (x - camX) * scale,
-      y: canvas.y + (y - camY) * scale, width: w * scale, height: h * scale });
+    const project = (x, y, z = 0) => {
+      const point = renderer.areaToScreen(x, y, z);
+      return { x: canvas.x + point.x, y: canvas.y + point.y };
+    };
+    const groundRect = (x, y, w, h) => {
+      const corners = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([x, y]) => project(x, y));
+      const left = Math.min(...corners.map(point => point.x)), top = Math.min(...corners.map(point => point.y));
+      return { x: left, y: top, width: Math.max(...corners.map(point => point.x)) - left,
+        height: Math.max(...corners.map(point => point.y)) - top };
+    };
+    const feet = project(game.player.x, game.player.y), head = project(game.player.x, game.player.y, 26);
+    // The character stays upright; its width is a sprite-pixel offset, not a projected ground rectangle.
+    const pixelWidth = renderer.stats.zoom * canvas.width / view.width;
     return { canvas: canvas.toJSON(), hotbar: hotbar.toJSON(),
-      exit: project(exit.from.x * 16, exit.from.y * 16, (exit.from.w ?? 1) * 16, (exit.from.h ?? 1) * 16),
-      player: project(game.player.x - 9, game.player.y - 26, 18, 26) };
+      exit: groundRect(exit.from.x * 16, exit.from.y * 16, (exit.from.w ?? 1) * 16, (exit.from.h ?? 1) * 16),
+      player: { x: feet.x - 9 * pixelWidth, y: head.y, width: 18 * pixelWidth, height: feet.y - head.y } };
   });
   assert.ok(data.canvas.bottom <= data.hotbar.top - 8, 'canvas overlaps hotbar: ' + JSON.stringify(data));
   for (const key of ['exit', 'player']) {
@@ -250,22 +262,25 @@ try {
         await goalAt(page, 'school', { eventKey: 'school.route' });
         assert.ok((await page.locator('#minimap-button canvas').getAttribute('data-goal-done')).includes('school'));
       });
-      await check(label + ' indoor exit and player stay above the hotbar at the outdoor scale', async () => {
+      await check(label + ' indoor exit and player stay above the hotbar with the correct scene scale', async () => {
         const entrance = await page.evaluate(async () => (await import('/src/world/school-campus.ts')).JUNIOR_HIGH_ENTRY);
         await position(page, entrance.areaId, entrance.x, entrance.y, 'down');
         await checklistLayout(page, width, height);
         await indoorClearance(page);
         const indoor = await camera(page);
+        assert.equal(indoor.projection, 'orthographic');
+        assert.equal(outdoor.projection, 'isometric');
+        assert.equal(indoor.viewW, Math.ceil(indoor.width / indoor.zoom));
+        assert.equal(outdoor.viewW, Math.ceil(outdoor.width / outdoor.zoom));
         if (touch && width <= 640 && width < height) {
           // Portrait indoor exploration intentionally zooms in. Verify the new
           // documented camera scale, rather than the superseded outdoor scale.
           const expectedZoom = Math.max(1, Math.round(width / ((width <= 340 ? 14 : 12) * 16)));
           assert.equal(indoor.zoom, expectedZoom);
-          assert.equal(indoor.viewW, Math.ceil(indoor.width / expectedZoom));
           assert.ok(indoor.zoom >= outdoor.zoom);
         } else {
-          assert.equal(indoor.zoom, outdoor.zoom);
-          assert.equal(indoor.viewW, outdoor.viewW);
+          // The town's wider projected ground uses a smaller sprite scale than the room.
+          assert.equal(outdoor.zoom, Math.max(1, Math.round(indoor.zoom * .67)));
         }
         assert.ok(indoor.height < outdoor.height);
         await shot(page, label + '-school-exit-checklist');

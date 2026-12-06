@@ -1,4 +1,6 @@
 node_modules/
+# 作業用のコピーで node_modules をリンクにした場合も含める（末尾の / はリンクに一致しない）。
+node_modules
 dist/
 *.log
 .vite/

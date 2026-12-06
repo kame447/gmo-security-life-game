@@ -122,16 +122,20 @@ describe('trusted real-world editor contract', () => {
     expect(changes.baseDocument).not.toHaveProperty('railLinks');
   });
 
-  it('preserves numeric style, facility kind, source districts and variant through document and runtime', () => {
+  it('preserves numeric and authored styles, facility kind, source districts and variant through document and runtime', () => {
     const { world, document, context } = setup();
     expect(validateDocument(document).length).toBeGreaterThan(0);
     expect(validateDocument(document, context)).toEqual([]);
     const loaded = loadDocument(serializeDocument(document, context), context);
-    // The company has a dedicated office exterior, replacing one numbered apartment style.
-    expect(loaded.objects.filter(o => /^\d+$/.test(o.style ?? '')).length).toBe(64);
-    // The university changes from school to university; the company gains its former missing kind.
-    // ...plus the izakaya south of the neighbor station.
-    expect(loaded.facilities.filter(f => f.kind).length).toBe(21);
+    const sourceObjects = [...world.areas.values()].flatMap(area => area.def.objects);
+    expect(sourceObjects.some(o => /^\d+$/.test(o.style ?? ''))).toBe(true);
+    expect(sourceObjects.filter(o => /^(house|apartment)-/.test(o.style ?? '')).length).toBeGreaterThan(40);
+    // Serialization preserves both legacy numbers and each plot's named design, without coercion.
+    expect(new Map(loaded.objects.map(o => [o.id, o.style])))
+      .toEqual(new Map(sourceObjects.map(o => [o.id, o.style])));
+    expect(new Map(loaded.facilities.map(f => [f.id, f.kind])))
+      .toEqual(new Map([...world.facilities.values()].map(f => [f.id, f.kind])));
+    expect(loaded.facilities.find(f => f.id === 'neighbor-izakaya')?.kind).toBe('cafe');
     const rebuilt = assembleEditorWorld(loaded);
     expect(rebuilt.variant).toEqual(world.variant);
     for (const [id, area] of world.areas) {

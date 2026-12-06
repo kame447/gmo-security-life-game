@@ -251,7 +251,7 @@ describe('Phase 4-D2 indoor rendering', () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
-  it('keeps the rounded head top inside a short viewport without changing outdoor or explicit cameras', async () => {
+  it('keeps the rounded indoor head inside a short viewport and uses the outdoor ground projection', async () => {
     try {
       const f = await fixture();
       f.renderer.resize(844, 390, 2);
@@ -262,7 +262,27 @@ describe('Phase 4-D2 indoor rendering', () => {
       f.renderer.draw({ ...view, camera: { centerX: 80, centerY: 100, zoom: 2 } }, 1);
       expect(f.renderer.stats.camY).toBe(-95); // 780 physical pixels / zoom 2, centered at 100.
       f.renderer.draw({ ...view, area: { ...view.area, def: { ...view.area.def, kind: 'outdoor' } } }, 1);
-      expect(f.renderer.stats.camY).toBe(0);
+      expect(f.renderer.stats.projection).toBe('isometric');
+      const screen = f.renderer.areaToScreen(view.player.x, view.player.y);
+      const world = f.renderer.screenToArea(screen.x, screen.y);
+      expect(world.x).toBeCloseTo(view.player.x);
+      expect(world.y).toBeCloseTo(view.player.y);
+      expect(screen.y).toBeGreaterThan(PLAYER_H);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('keeps indoor exit edges inside a physical canvas that is not divisible by its integer zoom', async () => {
+    try {
+      const f = await fixture(), width = 74, height = 18;
+      const area = toRuntime({ ...f.view.area.def, width, height,
+        ground: new Uint8Array(width * height).fill(T.FLOOR_WOOD), objects: [], interactions: [], portals: [] });
+      f.renderer.resize(1280, 658, 1);
+      f.renderer.draw({ ...f.view, area, player: { ...f.view.player, x: width * TILE - 8, y: height * TILE - 8 } }, 1);
+      expect(f.renderer.stats).toMatchObject({ zoom: 3, viewW: 427, viewH: 220 });
+      const edge = f.renderer.areaToScreen(width * TILE, height * TILE);
+      expect(edge.x).toBeLessThanOrEqual(1280);
+      expect(edge.y).toBeLessThanOrEqual(658);
+      expect(edge.y).toBeGreaterThan(650);
     } finally { vi.unstubAllGlobals(); }
   });
 

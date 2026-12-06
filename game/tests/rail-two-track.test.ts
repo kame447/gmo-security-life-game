@@ -11,6 +11,7 @@ import { lineFootY, SWITCH_TILES } from '../src/world/rail-layout';
 import { TOWN_RAIL_LAYOUTS } from '../src/world/rail-layouts';
 import { isRailGround, T } from '../src/world/tiles';
 import { NEIGHBOR_STATION_LAYOUT } from '../src/world/towns/neighbor';
+import { NEIGHBOR_PLAN } from '../src/world/towns/neighbor-plan';
 import { TRAIN_NETWORK } from '../src/travel/network';
 
 const towns = [['town-main', MAIN_STATION_LAYOUT], ['town-neighbor', NEIGHBOR_STATION_LAYOUT]] as const;
@@ -62,7 +63,10 @@ describe('town railway: one line at the station, two lines outside, joined by po
     }
     // 柵・ポイントの付近へ歩いて入れない（4辺のどちらからも）。
     for (let x = layout.singleX0 - SWITCH_TILES; x <= layout.singleX1 + SWITCH_TILES; x++) for (const y of [layout.northRow, layout.southRow]) expect(isSolidTile(town, x, y)).toBe(true);
-    if (areaId === 'town-neighbor') for (const y of [layout.northRow, layout.southRow]) expect(town.ground[y * town.width + 38]).toBe(T.RAIL_BRIDGE);
+    if (areaId === 'town-neighbor') {
+      const river = NEIGHBOR_PLAN.river.find(segment => layout.northRow >= segment.y && layout.northRow < segment.y + segment.h)!;
+      for (const y of [layout.northRow, layout.southRow]) expect(town.ground[y * town.width + river.x]).toBe(T.RAIL_BRIDGE);
+    }
   });
 
   it('defines the down line on the north row heading right and the up line on the south row heading left (left-hand running)', () => {

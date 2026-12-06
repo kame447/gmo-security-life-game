@@ -1,5 +1,6 @@
 import type { LifeState } from '../../events/life-state';
 import type { LifeCheckDef, LifeCheckResult } from '../../life';
+import { NEIGHBOR_PLAN } from '../../world/towns/neighbor-plan';
 
 export const JH_ADMISSIONS = {
   schoolLife: 'story.jh.admissions.school-life',
@@ -78,7 +79,7 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '奏・2年', comment: '部活が終わる時間はパートで違うので、帰りは駅で待ち合わせています。' },
     ],
     firstDay: {
-      meeting: { x: 12, y: 36, label: '西の踏切' },
+      meeting: { ...NEIGHBOR_PLAN.commuteMeetings.academic, label: '西の踏切' },
       teacher: '森先生', teacherLine: '普通科の森です。最初の授業では同じ短い記事を読み、どこが気になったか聞き合いましょう。',
       classmate: 'シオリ', classmateSprite: 'hs-student-girl', classmateLine: '昼休みに図書室を見に行かない？ おすすめの棚があるんだ。',
       clubLine: '放課後は文芸部が文化祭の短編集を作っています。一人一ページから参加できますよ。',
@@ -99,7 +100,7 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '郁・2年', comment: '公開日の前は試作品の修正で少し残ることも。部活の日とは分けて予定を立てています。' },
     ],
     firstDay: {
-      meeting: { x: 34, y: 36, label: '東の踏切' },
+      meeting: { ...NEIGHBOR_PLAN.commuteMeetings.technical, label: '東の踏切' },
       teacher: '佐伯先生', teacherLine: '情報技術科の佐伯です。最初は、駅からここまでの道を初めて来る人にどう案内するか考えてみましょう。',
       classmate: 'ナギ', classmateSprite: 'hs-student', classmateLine: '明日もこの踏切で待ち合わせて、一緒に学校へ行かない？ 同じ班になったらよろしく。',
       clubLine: 'ものづくり部では段ボールのコースを走る車を作っています。気になった人は放課後に見に行ってみましょう。',
@@ -120,7 +121,7 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '陸・2年', comment: '催しのある日は早めの電車です。朝が苦手なので、駅前広場で班の人と待ち合わせています。' },
     ],
     firstDay: {
-      meeting: { x: 20, y: 46, label: '駅前広場' },
+      meeting: { ...NEIGHBOR_PLAN.commuteMeetings.applied, label: '駅前広場' },
       teacher: '高瀬先生', teacherLine: '総合実務科の高瀬です。駅前の交流会では係を交代します。今日は班で最初に担当したい仕事を話しましょう。',
       classmate: 'ミオ', classmateSprite: 'hs-student-girl', classmateLine: '駅前の交流会では、受付や道案内をするんだって。どんな係がいいかな。',
       clubLine: '地域活動部は駅前の催しで地図を配ります。放課後、一緒に準備する人を募集していますよ。',

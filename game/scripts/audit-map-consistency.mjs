@@ -147,6 +147,7 @@ async function bundleAndLoadWorld(gameDir) {
     const worldEntry = path.join(gameDir, 'src/world/index.ts');
     const networkEntry = path.join(gameDir, 'src/travel/network.ts');
     const runtimeEntry = path.join(gameDir, 'src/world/runtime.ts');
+    const geometryEntry = path.join(gameDir, 'src/core/object-geometry.ts');
     const stationFlowEntry = path.join(gameDir, 'src/world/station-flow.ts');
     const hasNetwork = existsSync(networkEntry);
     const hasStationFlow = existsSync(stationFlowEntry);
@@ -154,6 +155,7 @@ async function bundleAndLoadWorld(gameDir) {
     const wrapperLines = [
       `export * as worldMod from ${JSON.stringify(worldEntry)};`,
       existsSync(runtimeEntry) ? `export * as runtimeMod from ${JSON.stringify(runtimeEntry)};` : 'export const runtimeMod = null;',
+      existsSync(geometryEntry) ? `export * as geometryMod from ${JSON.stringify(geometryEntry)};` : 'export const geometryMod = null;',
       hasNetwork ? `export * as networkMod from ${JSON.stringify(networkEntry)};` : `export const networkMod = null;`,
       hasStationFlow ? `export * as stationFlowMod from ${JSON.stringify(stationFlowEntry)};` : `export const stationFlowMod = null;`,
     ];
@@ -212,8 +214,10 @@ function classifyOwner(areaId, x, y, w = 1, h = 1, context = {}) {
 }
 
 export async function auditGameDir(gameDir, label = 'working-tree') {
-  const { worldMod, runtimeMod, networkMod, stationFlowMod } = await bundleAndLoadWorld(gameDir);
+  const { worldMod, runtimeMod, networkMod, stationFlowMod, geometryMod } = await bundleAndLoadWorld(gameDir);
   const world = worldMod.buildWorld();
+  // Historical --ref/--compare trees keep their original rectangle contract.
+  const groundFootprint = geometryMod?.objectGroundFootprint ?? (object => object);
   const railLinks = networkMod?.TRAIN_NETWORK?.railLinks ? networkMod.TRAIN_NETWORK.railLinks() : undefined;
   const validateErrors = worldMod.validateWorld(world, railLinks ? { railLinks } : undefined);
 
@@ -293,9 +297,10 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
   for (const [areaId, area] of world.areas) {
     const groundAt = (x, y) => (x < 0 || y < 0 || x >= area.width || y >= area.height ? 0 : area.ground[y * area.width + x]);
     const isSolid = (x, y) => x < 0 || y < 0 || x >= area.width || y >= area.height || area.solid[y * area.width + x] !== 0;
+    const groundedObjects = area.objects.map(object => ({ ...object, ...groundFootprint(object) }));
 
     // 1. Check objects placed on road, sidewalk, parkpath, rail, water, bank, hedge/fence, or indoor walls
-    for (const o of area.objects) {
+    for (const o of groundedObjects) {
       const tiles = rectTiles(o);
       const tileIds = [...new Set(tiles.map(t => groundAt(t.x, t.y)))];
       const onRoad = tiles.filter(t => ROAD_TILES.has(groundAt(t.x, t.y)));
@@ -529,10 +534,10 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
     }
 
     // 2. Entity footprint overlaps (based on solid occupancy / footprint, preserving intentional decals & prop+interaction pairs)
-    for (let i = 0; i < area.objects.length; i++) {
-      const a = area.objects[i];
-      for (let j = i + 1; j < area.objects.length; j++) {
-        const b = area.objects[j];
+    for (let i = 0; i < groundedObjects.length; i++) {
+      const a = groundedObjects[i];
+      for (let j = i + 1; j < groundedObjects.length; j++) {
+        const b = groundedObjects[j];
         if (!rectsOverlap(a, b)) continue;
         // Intentional decorative layer overlaps: e.g. rug under furniture indoors
         const intentionalDecal = (!a.solid && b.solid && a.kind === 'rug') || (!b.solid && a.solid && b.kind === 'rug');
@@ -554,7 +559,7 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
     }
 
     // Object vs Interaction overlaps
-    for (const o of area.objects) {
+    for (const o of groundedObjects) {
       for (const inter of area.interactions) {
         if (!rectsOverlap(o, inter)) continue;
         // Non-solid floor decals have no collision; the actor and the merchandise may stand on them.
@@ -599,7 +604,7 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
     // Portal vs Object/Interaction/Portal overlaps
     for (const p of area.def.portals) {
       const pr = { x: p.from.x, y: p.from.y, w: p.from.w ?? 1, h: 1 };
-      for (const o of area.objects) {
+      for (const o of groundedObjects) {
         if (!o.solid || !rectsOverlap(pr, o)) continue;
         const isOwnBottomDoor = o.facilityId && o.facilityId === p.facilityId && p.from.y === o.y + o.h - 1;
         if (isOwnBottomDoor) continue;
@@ -1213,13 +1218,14 @@ async function captureScreenshots(gameDir, findings, outDir) {
           document.body.appendChild(overlay);
           document.body.appendChild(badge);
         }
-        const { camX, camY, zoom } = renderer.stats;
-        const dpr = window.devicePixelRatio || 1;
-        const scale = zoom / dpr;
-        overlay.style.left = `${(x * 16 - camX) * scale}px`;
-        overlay.style.top = `${(y * 16 - camY) * scale}px`;
-        overlay.style.width = `${(w ?? 1) * 16 * scale}px`;
-        overlay.style.height = `${(h ?? 1) * 16 * scale}px`;
+        const canvas = document.querySelector('#view').getBoundingClientRect();
+        const corners = [[x, y], [x + (w ?? 1), y], [x, y + (h ?? 1)], [x + (w ?? 1), y + (h ?? 1)]]
+          .map(([tx, ty]) => renderer.areaToScreen(tx * 16, ty * 16));
+        const left = Math.min(...corners.map(p => p.x)), top = Math.min(...corners.map(p => p.y));
+        overlay.style.left = `${canvas.left + left}px`;
+        overlay.style.top = `${canvas.top + top}px`;
+        overlay.style.width = `${Math.max(...corners.map(p => p.x)) - left}px`;
+        overlay.style.height = `${Math.max(...corners.map(p => p.y)) - top}px`;
         document.getElementById('__audit_badge').textContent = label;
       }, { ...f, label: `[${f.tree}] #${f.seq} ${f.owner} | ${f.category} | ${f.areaId} (${f.x},${f.y})` });
       await page.waitForTimeout(80);

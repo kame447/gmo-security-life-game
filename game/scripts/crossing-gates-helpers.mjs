@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { withWorldDirection } from './lib/world-input.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 
 // Match the browser's test timetable (see lib/gameplay-url.mjs) in the Node-side schedule checks.
@@ -145,18 +146,7 @@ export async function withDirection(page, direction, touch, run, action) {
   await page.locator('#view').focus();
   if (run) await page.keyboard.down('Shift');
   try {
-    if (!touch) {
-      const key = `Arrow${direction[0].toUpperCase()}${direction.slice(1)}`;
-      await page.keyboard.down(key);
-      try { await action(); } finally { await page.keyboard.up(key); }
-    } else {
-      const box = await page.locator(`#touch [data-dir="${direction}"]`).boundingBox();
-      assert.ok(box, 'Touch control is visible');
-      const session = await page.context().newCDPSession(page);
-      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
-      try { await action(); }
-      finally { await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await session.detach(); }
-    }
+    await withWorldDirection(page, direction, action, { touch });
   } finally { if (run) await page.keyboard.up('Shift'); }
 }
 export async function hold(page, direction, ms, touch = false, run = false) {

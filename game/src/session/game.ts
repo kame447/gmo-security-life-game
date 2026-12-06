@@ -84,6 +84,7 @@ export class Game {
   }
   advanceAmbient(dt: number): void { this.ambientLife.advanceBy(dt, this.player); }
   get moving(): boolean { return this.explorer.moving; }
+  get facingVector(): Readonly<{ x: number; y: number }> { return this.explorer.facingVector; }
   get walkTime(): number { return this.explorer.walkTime; }
   get running(): boolean { return this.explorer.running; }
   get riding(): boolean { return this.explorer.riding; }

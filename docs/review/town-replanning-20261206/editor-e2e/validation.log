@@ -1,0 +1,26 @@
+PASS S2-1: every outdoor catalog entry renders a thumbnail, including individual house designs and bicycle racks
+PASS whole-town view keeps the game Renderer and maps its full canvas into the workspace
+PASS S2-2: tree moves two tiles, saves and reloads with its stable ID
+PASS normal game uses the saved outdoor tree
+PASS S2-3: one building drag moves entry/return and one undo restores the entire group
+PASS S2-10: double-click room entry and return preserve building selection, view and unsaved history
+PASS S2-4: trial walk enters the shop and returns to the moved door front
+PASS S2-4: confirmed save writes town and shop files and reloads the complete document
+PASS S2-5: moving home south saves a matching landmark, world start and new-game position
+PASS S2-17: unsaved home and town edits share one history and save all three files together
+PASS station selection explains why movement, rotation and deletion are unavailable
+PASS outdoor catalog placement/delete/undo/redo retain the issued ID
+VALIDATION_MS {"runs":[[48.5,29.699999999254942],[29.899999998509884,26.300000000745058],[44.5,29.199999999254942]],"medianOfRunMaxima":44.5}
+PASS S2-13: median of the slowest tile validations stays within 50ms for three placements
+PASS portrait S2-2/S2-15: native two-finger navigation and one-finger two-tile tree drag
+PASS portrait S2-3/S2-15: touch building drag and atomic undo/redo preserve the tree edit
+PASS portrait S2-10: room button and return keep the selected building and view
+PASS portrait: touch trial walk uses the moved shop entry and return
+PASS portrait: PC-only saving and reload preserve every saved file
+PASS landscape S2-2/S2-15: native two-finger navigation and one-finger two-tile tree drag
+PASS landscape S2-3/S2-15: touch building drag and atomic undo/redo preserve the tree edit
+PASS landscape S2-10: room button and return keep the selected building and view
+PASS landscape: touch trial walk uses the moved shop entry and return
+PASS landscape: PC-only saving and reload preserve every saved file
+PASS source layouts, existing previews and all contexts remain free of writes/errors/external attempts/downloads
+SUMMARY 24/24 PASS {"output":"/workspace/scratch/96ef28580cee/gmo-security-life-game/docs/review/town-replanning-20261206/editor-e2e"}

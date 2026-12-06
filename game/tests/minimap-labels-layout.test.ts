@@ -9,9 +9,9 @@ const overlaps = (a: LabelBox, b: LabelBox, gap = 0) =>
 
 // Nine samples from the canStand-checked, MapExplorer-replayed home-to-shopping route.
 const WALK_ROUTE = [
-  { x: 35, y: 33 }, { x: 35, y: 39 }, { x: 31, y: 41 },
-  { x: 29, y: 44 }, { x: 33, y: 46 }, { x: 39, y: 46 },
-  { x: 43, y: 48 }, { x: 43, y: 53 }, { x: 47, y: 53 },
+  { x: 35, y: 33 }, { x: 35, y: 37 }, { x: 29, y: 37 },
+  { x: 29, y: 41 }, { x: 29, y: 44 }, { x: 29, y: 54 },
+  { x: 40, y: 54 }, { x: 43, y: 54 }, { x: 47, y: 53 },
 ];
 
 const MAP_POSITIONS = [
@@ -118,16 +118,17 @@ describe('provisional facility display priority', () => {
   });
 
   it('retains the original near-first order when it already fits all names', () => {
-    const world = buildWorld(), map = buildAreaMap(world.areas.get('town-main')!, world.facilities.values());
-    const projection = fitProjection(map.width, map.height, 340, 470, 18);
-    const player = projectPoint(projection, { x: LANDMARKS.shoppingStreet.x + .5, y: LANDMARKS.shoppingStreet.y + .625 });
-    const icons = layoutFacilityIcons(map.markers, projection, 340, 470, player, 1, 8);
-    const labels = layoutFacilityLabels(map.markers, projection, 340, 470, text => text.length * 13, player,
-      { mapWidth: map.width, mapHeight: map.height, iconPixel: 1, playerRadius: 8, icons });
-    expect(labels.map(label => label.marker.id)).toEqual([
-      'shop-candy', 'shop-bookstore', 'shop-bakery', 'shop-greengrocer', 'shop-cafe',
-      'shop-konbini', 'home-family', 'shop-pharmacy', 'station', 'park', 'school', 'school-gym',
-    ]);
+    // An intentionally uncrowded fixture isolates this ordering contract from town redesigns.
+    const spaced: FacilityMarker[] = [
+      { id: 'far', name: '遠い店', kind: 'cafe', x: 600, y: 400 },
+      { id: 'near', name: '近い店', kind: 'bookstore', x: 100, y: 60 },
+      { id: 'middle', name: '途中の店', kind: 'bakery', x: 300, y: 210 },
+    ];
+    const player = { x: 20, y: 20 };
+    const icons = layoutFacilityIcons(spaced, projection, 900, 562, player, 1, 8);
+    const labels = layoutFacilityLabels(spaced, projection, 900, 562, text => text.length * 13, player,
+      { mapWidth: 900, mapHeight: 562, iconPixel: 1, playerRadius: 8, icons });
+    expect(labels.map(label => label.marker.id)).toEqual(['near', 'middle', 'far']);
   });
 
   it.each([[900, 562], [340, 470], [794, 260]])('keeps every name at the shopping street on %i×%i', (width, height) => {

@@ -1,0 +1,663 @@
+{
+  "phase": "before",
+  "maps": [
+    {
+      "id": "town-main",
+      "width": 128,
+      "height": 96,
+      "buildings": [
+        {
+          "id": "town-apartment-1-1",
+          "kind": "apartment",
+          "style": "3",
+          "x": 1,
+          "y": 1,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "id": "town-house-9-1",
+          "kind": "house",
+          "style": "2",
+          "x": 9,
+          "y": 1,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-apartment-15-1",
+          "kind": "apartment",
+          "style": "2",
+          "x": 15,
+          "y": 1,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "id": "town-apartment-30-1",
+          "kind": "apartment",
+          "style": "3",
+          "x": 30,
+          "y": 1,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-apartment-53-1",
+          "kind": "apartment",
+          "style": "1",
+          "x": 53,
+          "y": 1,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "id": "town-apartment-65-1",
+          "kind": "apartment",
+          "style": "0",
+          "x": 65,
+          "y": 1,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "id": "town-house-1-12",
+          "kind": "house",
+          "style": "3",
+          "x": 1,
+          "y": 12,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "id": "town-apartment-8-12",
+          "kind": "apartment",
+          "style": "2",
+          "x": 8,
+          "y": 12,
+          "w": 7,
+          "h": 5
+        },
+        {
+          "id": "town-house-16-12",
+          "kind": "house",
+          "style": "2",
+          "x": 16,
+          "y": 12,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-1-18",
+          "kind": "house",
+          "style": "4",
+          "x": 1,
+          "y": 18,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-7-18",
+          "kind": "house",
+          "style": "2",
+          "x": 7,
+          "y": 18,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-13-18",
+          "kind": "house",
+          "style": "2",
+          "x": 13,
+          "y": 18,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-36-12",
+          "kind": "house",
+          "style": "4",
+          "x": 36,
+          "y": 12,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-30-18",
+          "kind": "house",
+          "style": "3",
+          "x": 30,
+          "y": 18,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-36-18",
+          "kind": "house",
+          "style": "2",
+          "x": 36,
+          "y": 18,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-apartment-47-12",
+          "kind": "apartment",
+          "style": "1",
+          "x": 47,
+          "y": 12,
+          "w": 7,
+          "h": 5
+        },
+        {
+          "id": "town-house-47-18",
+          "kind": "house",
+          "style": "4",
+          "x": 47,
+          "y": 18,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-53-18",
+          "kind": "house",
+          "style": "4",
+          "x": 53,
+          "y": 18,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-65-12",
+          "kind": "house",
+          "style": "2",
+          "x": 65,
+          "y": 12,
+          "w": 5,
+          "h": 5
+        },
+        {
+          "id": "town-apartment-71-12",
+          "kind": "apartment",
+          "style": "2",
+          "x": 71,
+          "y": 12,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "id": "town-house-66-18",
+          "kind": "house",
+          "style": "3",
+          "x": 66,
+          "y": 18,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-73-18",
+          "kind": "house",
+          "style": "0",
+          "x": 73,
+          "y": 18,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-1-26",
+          "kind": "house",
+          "style": "1",
+          "x": 1,
+          "y": 26,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-apartment-7-26",
+          "kind": "apartment",
+          "style": "3",
+          "x": 7,
+          "y": 26,
+          "w": 7,
+          "h": 5
+        },
+        {
+          "id": "town-house-15-26",
+          "kind": "house",
+          "style": "4",
+          "x": 15,
+          "y": 26,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-1-33",
+          "kind": "house",
+          "style": "3",
+          "x": 1,
+          "y": 33,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-47-26",
+          "kind": "house",
+          "style": "1",
+          "x": 47,
+          "y": 26,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-apartment-54-26",
+          "kind": "apartment",
+          "style": "3",
+          "x": 54,
+          "y": 26,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "id": "town-house-47-33",
+          "kind": "house",
+          "style": "3",
+          "x": 47,
+          "y": 33,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-53-33",
+          "kind": "house",
+          "style": "0",
+          "x": 53,
+          "y": 33,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-65-26",
+          "kind": "house",
+          "style": "0",
+          "x": 65,
+          "y": 26,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-66-33",
+          "kind": "house",
+          "style": "3",
+          "x": 66,
+          "y": 33,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-apartment-96-1",
+          "kind": "apartment",
+          "style": "2",
+          "x": 96,
+          "y": 1,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-apartment-103-1",
+          "kind": "apartment",
+          "style": "1",
+          "x": 103,
+          "y": 1,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-apartment-117-1",
+          "kind": "apartment",
+          "style": "1",
+          "x": 117,
+          "y": 1,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-house-1-42",
+          "kind": "house",
+          "style": "2",
+          "x": 1,
+          "y": 42,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-8-42",
+          "kind": "house",
+          "style": "3",
+          "x": 8,
+          "y": 42,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "id": "town-apartment-15-42",
+          "kind": "apartment",
+          "style": "3",
+          "x": 15,
+          "y": 42,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "id": "town-house-2-50",
+          "kind": "house",
+          "style": "2",
+          "x": 2,
+          "y": 50,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-8-50",
+          "kind": "house",
+          "style": "1",
+          "x": 8,
+          "y": 50,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-14-50",
+          "kind": "house",
+          "style": "4",
+          "x": 14,
+          "y": 50,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-30-42",
+          "kind": "house",
+          "style": "2",
+          "x": 30,
+          "y": 42,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-37-42",
+          "kind": "house",
+          "style": "4",
+          "x": 37,
+          "y": 42,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-44-42",
+          "kind": "house",
+          "style": "4",
+          "x": 44,
+          "y": 42,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-51-42",
+          "kind": "house",
+          "style": "0",
+          "x": 51,
+          "y": 42,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-57-42",
+          "kind": "house",
+          "style": "3",
+          "x": 57,
+          "y": 42,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-63-42",
+          "kind": "house",
+          "style": "0",
+          "x": 63,
+          "y": 42,
+          "w": 6,
+          "h": 4
+        },
+        {
+          "id": "town-house-70-42",
+          "kind": "house",
+          "style": "1",
+          "x": 70,
+          "y": 42,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-house-32-27",
+          "kind": "house",
+          "facilityId": "home-family",
+          "style": "1",
+          "x": 32,
+          "y": 27,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "id": "town-shop-30-47",
+          "kind": "shop",
+          "facilityId": "shop-greengrocer",
+          "style": "greengrocer",
+          "x": 30,
+          "y": 47,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-shop-37-47",
+          "kind": "shop",
+          "facilityId": "shop-bookstore",
+          "style": "bookstore",
+          "x": 37,
+          "y": 47,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-shop-44-47",
+          "kind": "shop",
+          "facilityId": "shop-candy",
+          "style": "candy",
+          "x": 44,
+          "y": 47,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-shop-58-47",
+          "kind": "shop",
+          "facilityId": "shop-bakery",
+          "style": "bakery",
+          "x": 58,
+          "y": 47,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-shop-65-47",
+          "kind": "shop",
+          "facilityId": "shop-cafe",
+          "style": "cafe",
+          "x": 65,
+          "y": 47,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-shop-72-47",
+          "kind": "shop",
+          "facilityId": "shop-pharmacy",
+          "style": "pharmacy",
+          "x": 72,
+          "y": 47,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-station-12-59",
+          "kind": "station",
+          "facilityId": "station",
+          "x": 62,
+          "y": 84,
+          "w": 12,
+          "h": 5
+        },
+        {
+          "id": "town-shop-60-59",
+          "kind": "apartment",
+          "style": "0",
+          "x": 60,
+          "y": 59,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-house-70-59",
+          "kind": "house",
+          "style": "3",
+          "x": 70,
+          "y": 59,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "id": "town-apartment-70-66",
+          "kind": "apartment",
+          "style": "2",
+          "x": 70,
+          "y": 66,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "id": "town-shop-51-47",
+          "kind": "shop",
+          "facilityId": "shop-konbini",
+          "style": "konbini",
+          "x": 60,
+          "y": 67,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "town-school-94-13",
+          "kind": "school",
+          "facilityId": "school",
+          "x": 94,
+          "y": 13,
+          "w": 20,
+          "h": 7
+        },
+        {
+          "id": "town-gym-115-14",
+          "kind": "gym",
+          "facilityId": "school-gym",
+          "x": 115,
+          "y": 14,
+          "w": 6,
+          "h": 7
+        }
+      ]
+    },
+    {
+      "id": "town-neighbor",
+      "width": 48,
+      "height": 52,
+      "buildings": [
+        {
+          "id": "neighbor-station-building",
+          "kind": "station",
+          "facilityId": "station-neighbor",
+          "x": 18,
+          "y": 40,
+          "w": 12,
+          "h": 5
+        },
+        {
+          "id": "high-school-building",
+          "kind": "school",
+          "facilityId": "high-school",
+          "style": "high-school",
+          "x": 3,
+          "y": 18,
+          "w": 10,
+          "h": 7
+        },
+        {
+          "id": "office-building",
+          "kind": "office",
+          "facilityId": "office",
+          "x": 27,
+          "y": 22,
+          "w": 8,
+          "h": 7
+        },
+        {
+          "id": "neighbor-shop-cafe-building",
+          "kind": "shop",
+          "facilityId": "neighbor-shop-cafe",
+          "style": "cafe",
+          "x": 26,
+          "y": 3,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "id": "neighbor-shop-bookstore-building",
+          "kind": "shop",
+          "facilityId": "neighbor-shop-bookstore",
+          "style": "bookstore",
+          "x": 28,
+          "y": 15,
+          "w": 7,
+          "h": 5
+        },
+        {
+          "id": "neighbor-shop-konbini-building",
+          "kind": "shop",
+          "facilityId": "neighbor-shop-konbini",
+          "style": "konbini",
+          "x": 3,
+          "y": 29,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "id": "neighbor-home-building",
+          "kind": "apartment",
+          "facilityId": "neighbor-home",
+          "style": "2",
+          "x": 15,
+          "y": 15,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "id": "neighbor-house",
+          "kind": "house",
+          "style": "1",
+          "x": 42,
+          "y": 29,
+          "w": 6,
+          "h": 5
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

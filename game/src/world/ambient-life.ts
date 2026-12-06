@@ -1,4 +1,5 @@
 import { TILE } from '../core/coords';
+import { objectGroundFootprint } from '../core/object-geometry';
 import { CAR_COLORS, CAR_W, CAR_H } from '../render/car-sprite';
 import type { AreaRuntime, Point } from './runtime';
 import { T } from './tiles';
@@ -75,7 +76,10 @@ function clearTiles(area: AreaRuntime, left: number, top: number, right: number,
     const index = y * area.width + x;
     if (!allow(area.ground[index]) || area.solid[index] || area.portalAt.has(index) || area.interactionAt.has(index)) return false;
   }
-  return !area.objects.some(o => o.x <= right && o.x + o.w > left && o.y <= bottom && o.y + o.h > top);
+  return !area.objects.some(object => {
+    const o = objectGroundFootprint(object);
+    return o.x <= right && o.x + o.w > left && o.y <= bottom && o.y + o.h > top;
+  });
 }
 
 export function validRoadScene(area: AreaRuntime): boolean {

@@ -1,4 +1,5 @@
 import { TILE, feetAtTile, hash2, type Facing } from '../core/coords';
+import { buildingRearGround, objectGroundFootprint } from '../core/object-geometry';
 import { inside, neighbors, type AreaRuntime, type Point } from './runtime';
 import { T } from './tiles';
 import type { AmbientChoice } from './ambient-variation';
@@ -71,10 +72,18 @@ export class PedestrianNetwork {
     const { width, height, ground } = area;
     this.roadside = new Uint8Array(ground.length);
     if (area.def.kind !== 'outdoor') { this.free = new Uint8Array(0); return; }
+    const rearLawns = new Uint8Array(ground.length);
+    for (const object of area.objects) {
+      const rear = buildingRearGround(object);
+      if (!rear) continue;
+      for (let y = rear.y; y < rear.y + rear.h; y++) for (let x = rear.x; x < rear.x + rear.w; x++) {
+        if (inside(area, x, y) && ground[y * width + x] === T.GRASS) rearLawns[y * width + x] = 1;
+      }
+    }
     this.free = Uint8Array.from(ground, (t, i) => Number(!area.solid[i] && !area.portalAt.has(i) &&
-      !area.interactionAt.has(i) && (WALKABLE.has(t) || (t === T.BRIDGE && this.footbridge(i)))));
-    for (const o of area.objects) {
-      if (o.layer === 'decal' && !o.solid) continue;
+      !area.interactionAt.has(i) && (WALKABLE.has(t) || rearLawns[i] || (t === T.BRIDGE && this.footbridge(i)))));
+    const obstacles = area.objects.filter(o => !(o.layer === 'decal' && !o.solid)).map(objectGroundFootprint);
+    for (const o of obstacles) {
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         if (inside(area, x, y)) this.free[y * width + x] = 0;
       }
@@ -85,8 +94,7 @@ export class PedestrianNetwork {
       const i = y * width + x;
       if (ground[i] !== T.ASPHALT || area.solid[i] || area.portalAt.has(i) || area.interactionAt.has(i)) continue;
       if (!neighbors({ x, y }).some(p => this.open(p) && ground[p.y * width + p.x] === T.SIDEWALK)) continue;
-      if (area.objects.some(o => !(o.layer === 'decal' && !o.solid) &&
-        x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h)) continue;
+      if (obstacles.some(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h)) continue;
       this.roadside[i] = 1;
     }
     const add = (place: JourneyPlace) => { if (this.open(place.tile)) this.places.push(place); };

@@ -188,6 +188,8 @@ export class AmbientTraffic {
   }
 
   draw(view: RenderView, life: AmbientLife, camera: Renderer['stats']): void {
+    // Projected traffic joins the renderer's common depth queue instead of this flat overlay pass.
+    if ('projection' in camera && camera.projection === 'isometric') return;
     if (view.area.def.id !== 'town-main' || view.area.def.kind !== 'outdoor') return;
     if (this.area !== view.area || this.life !== life) this.load(view.area, life);
     if (!life.cars.length && !life.walkers.length) return;
