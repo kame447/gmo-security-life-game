@@ -13,7 +13,7 @@ const url = new URL(process.env.SLG_URL || 'http://127.0.0.1:5173');
 assert.equal(url.hostname, '127.0.0.1');
 const output = path.resolve(process.env.SLG_SHOTS || process.env.SLG_DIALOG_OUT || path.join(os.tmpdir(), 'slg-e2e-dialog-touch'));
 await mkdir(output, { recursive: true });
-const SCENES = [{"id": "mother", "areaId": "home-family-interior", "kind": "dialog", "player": {"areaId": "home-family-interior", "x": 216, "y": 46, "facing": "left"}, "walk": {"dir": "left", "key": "ArrowLeft"}, "target": {"id": "home-mother", "name": "お母さん", "eventKey": "home.mother", "lines": ["おかえり！ 手を洗ったら、おやつにしよう。"]}}, {"id": "grandma", "areaId": "town-main", "kind": "dialog", "player": {"areaId": "town-main", "x": 648, "y": 526, "facing": "down"}, "walk": {"dir": "right", "key": "ArrowRight"}, "target": {"id": "neighbor-grandma", "name": "近所のおばあさん", "eventKey": "neighborhood.grandma", "lines": ["おかえり。今日も学校は楽しかった？"]}}, {"id": "teacher", "areaId": "school-classroom-interior", "kind": "dialog", "player": {"areaId": "school-classroom-interior", "x": 168, "y": 30, "facing": "down"}, "walk": {"dir": "left", "key": "ArrowLeft"}, "target": {"id": "school-teacher", "name": "先生", "eventKey": "school.teacher", "lines": ["おはよう。今日もいろいろなことを学ぼうね。"]}}, {"id": "clerk", "areaId": "shop-konbini-interior", "kind": "shop", "player": {"areaId": "shop-konbini-interior", "x": 168, "y": 78, "facing": "up"}, "walk": {"dir": "left", "key": "ArrowLeft"}, "target": {"id": "konbini-clerk", "name": "店員さん", "eventKey": "shopping.konbini.clerk", "lines": ["いらっしゃいませ。おやつも飲み物もあるよ。ゆっくり見てね。"]}}];
+const SCENES = [{"id": "mother", "areaId": "home-family-interior", "kind": "dialog", "player": {"areaId": "home-family-interior", "x": 216, "y": 46, "facing": "left"}, "walk": {"dir": "left", "key": "ArrowLeft"}, "target": {"id": "home-mother", "name": "お母さん", "eventKey": "home.mother", "lines": ["おかえり！ 手を洗ったら、おやつにしよう。"]}}, {"id": "grandma", "areaId": "town-main", "kind": "dialog", "player": {"areaId": "town-main", "x": 648, "y": 526, "facing": "down"}, "walk": {"dir": "right", "key": "ArrowRight"}, "target": {"id": "neighbor-grandma", "name": "近所のおばあさん", "eventKey": "neighborhood.grandma", "lines": ["おかえり。今日も学校は楽しかった？"]}}, {"id": "teacher", "areaId": "school-classroom-interior", "kind": "dialog", "player": null, "walk": {"dir": "left", "key": "ArrowLeft"}, "target": {"id": "school-teacher", "name": "先生", "eventKey": "school.teacher", "lines": ["おはよう。今日もいろいろなことを学ぼうね。"]}}, {"id": "clerk", "areaId": "shop-konbini-interior", "kind": "shop", "player": {"areaId": "shop-konbini-interior", "x": 168, "y": 78, "facing": "up"}, "walk": {"dir": "left", "key": "ArrowLeft"}, "target": {"id": "konbini-clerk", "name": "店員さん", "eventKey": "shopping.konbini.clerk", "lines": ["いらっしゃいませ。おやつも飲み物もあるよ。ゆっくり見てね。"]}}];
 const VIEWPORTS = [{ id: 'portrait', width: 390, height: 844, touch: true },
   { id: 'landscape', width: 844, height: 390, touch: true }, { id: 'pc', width: 1280, height: 800, touch: false }];
 const records = [], errors = [], blocked = [], downloads = [], loads = [];
@@ -196,6 +196,18 @@ try {
       await page.clock.install({ time: new Date('2026-11-16T00:00:00Z') }); await page.clock.pauseAt(new Date('2026-11-16T00:00:01Z'));
       await page.goto(url.origin + '/?review=1', { waitUntil: 'load' });
       await page.waitForFunction(() => !!window.__slg?.game);
+      if (scene.id === 'teacher') {
+        const fixture = await page.evaluate(async scene => {
+          const game = window.__slg.game;
+          const { canStand, positionAt } = await import('/src/map/explorer.ts');
+          const area = game.world.areas.get(scene.areaId);
+          const actor = area.interactions.find(item => item.id === scene.target.id);
+          const pose = positionAt({ areaId: scene.areaId, x: actor.x, y: actor.y + 1, facing: 'up' });
+          if (!canStand(area, pose.x, pose.y) || !canStand(area, pose.x - 12, pose.y)) throw new Error('teacher dialogue fixture has no walking room');
+          return { player: pose, target: { id: actor.id, name: actor.name, eventKey: actor.eventKey, lines: actor.lines } };
+        }, scene);
+        Object.assign(scene, fixture);
+      }
       await page.evaluate(async scene => {
         const game = window.__slg.game, { canStand } = await import('/src/map/explorer.ts');
         if (!canStand(game.world.areas.get(scene.areaId), scene.player.x, scene.player.y)) throw new Error('fixture pose not standable');

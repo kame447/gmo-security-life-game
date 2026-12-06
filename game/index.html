@@ -109,7 +109,7 @@
       [hidden] { display: none !important; }
     </style>
   </head>
-  <body>
+  <body data-1p-ignore>
     <div id="stage">
       <canvas id="view" tabindex="0" aria-label="マップ画面"></canvas>
       <div id="hud" class="panel"></div>
@@ -162,6 +162,7 @@
         <p id="opening-hint">↑↓：えらぶ　Z / Space：けってい</p>
       </nav>
     </main>
+    <script type="module" src="/src/ui/password-manager-ignore.ts"></script>
     <script type="module" src="/src/opening/entry.ts"></script>
   </body>
 </html>

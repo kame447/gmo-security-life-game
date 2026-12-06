@@ -6,7 +6,7 @@ import { makeCanvas, R, type C2D } from './draw';
 import type { AreaRuntime } from '../world/runtime';
 import { drawSignText, hasGlyphs } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
-import { drawPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
+import { drawPlayer, drawSeatedPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
 import { agedNpcId } from './family-aging';
 import { drawCar } from './car-sprite';
@@ -187,8 +187,9 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     glass(c, cx - 10, 45, 20, 16); drawDoor(c, cx, h, 2 * TILE);
     R(c, '#8c9b9d', cx - 25, h - 28, 50, 4); R(c, '#f4e7c6', cx - 24, h - 30, 48, 2);
     if (showPlaque) {
-      box(c, plaqueCenter - 14, h - 31, 28, 15, '#dfc998');
-      drawSignText(c, '高校', plaqueCenter, h - 28, '#856339');
+      // 白い銘板に黒の文字。太さは中学校の「中学」と同じ太字。
+      box(c, plaqueCenter - 14, h - 31, 28, 15, '#f4ecd6');
+      drawSignText(c, '高校', plaqueCenter, h - 28, '#f4ecd6', { ink: '#2b2118' });
     }
     return;
   }
@@ -377,11 +378,36 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
       R(c, '#548784', w / 2 - 5, 12, 6, 1);
       return;
     case 'school-label': {
+      if (o.style === 'toilet-boys' || o.style === 'toilet-girls') {
+        const female = o.style === 'toilet-girls';
+        const color = female ? '#814852' : '#315c7a';
+        box(c, 0, 1, w, h - 2, '#f0f1e6', color);
+        R(c, color, 5, 3, 3, 3);
+        R(c, color, 3, 7, 7, 2);
+        if (female) { R(c, color, 4, 9, 5, 2); R(c, color, 3, 11, 7, 1); }
+        else R(c, color, 5, 8, 3, 4);
+        R(c, color, 4, 12, 2, 1); R(c, color, 7, 12, 2, 1);
+        const glyph = female
+          ? ['...#....', '...#....', '..#.....', '########', '.#...#..', '#...#...', '.###....', '...##...', '..#..#..', '##....#.']
+          : ['#######.', '#..#..#.', '#######.', '#..#..#.', '#######.', '...#....', '########', '...#...#', '..#....#', '##...##.'];
+        for (let y = 0; y < glyph.length; y++) for (let x = 0; x < glyph[y].length; x++) {
+          if (glyph[y][x] === '#') R(c, color, 13 + x, 3 + y, 1, 1);
+        }
+        if (w >= 32) {
+          const wc = ['#.#.###', '#.#.#..', '#.#.#..', '###.#..', '.#..###'];
+          for (let y = 0; y < wc.length; y++) for (let x = 0; x < wc[y].length; x++) {
+            if (wc[y][x] === '#') R(c, color, w - 9 + x, 6 + y, 1, 1);
+          }
+        }
+        return;
+      }
       const [type, grade, section] = (o.style ?? '').split('-');
       const text = type === 'entrance' ? '玄関' : type === 'class' ? `${grade}-${section}`
+        : o.style === 'staff-room' ? '職員室' : type === 'gym' ? '体育館'
         : `${type === 'up' ? '↑' : type === 'down' ? '↓' : ''}${grade}F`;
       box(c, 0, 1, w, h - 2, '#e7eee0', '#62786b');
-      label(c, text, w / 2, 2, '#293f39');
+      // ドット文字（玄関）は 10 ドットの高さがあるので、枠の内側に収まるよう上に寄せる。
+      label(c, text, w / 2, hasGlyphs(text) ? 0 : 2, '#293f39');
       return;
     }
     case 'school-door':
@@ -532,7 +558,7 @@ function drawCharacter(name: string, facing: Facing, frame: 0 | 1 | 2): Sprite {
 }
 
 /** stage は人生の段階 id。段階ごとの背・頬の赤み・白髪としわ（player-sprite.ts の stageLook）を反映する。 */
-export function playerSprite(a: PlayerAppearance, facing: Facing, frame: PlayerFrame, riding = false, stage?: string): Sprite {
+export function playerSprite(a: PlayerAppearance, facing: Facing, frame: PlayerFrame, riding = false, stage?: string, seated = false): Sprite {
   const normalized = normalizeAppearance(a), look = stageLook(stage);
   const key = `${appearanceKey(normalized)}|${look.tall}:${look.face}:${look.blush}:${look.longPants}:${look.outfit ?? ''}:${look.aged}`;
   let frames = avatars.get(key);
@@ -540,12 +566,13 @@ export function playerSprite(a: PlayerAppearance, facing: Facing, frame: PlayerF
   else frames = new Map<string, Sprite>();
   avatars.set(key, frames);
   if (avatars.size > 8) avatars.delete(avatars.keys().next().value!);
-  const frameKey = `${facing}:${frame}:${riding ? 'bike' : 'walk'}`;
+  const frameKey = `${facing}:${seated ? 0 : frame}:${riding ? 'bike' : seated ? 'seat' : 'walk'}`;
   let sprite = frames.get(frameKey);
   if (!sprite) {
     const [w, h] = riding ? [RIDER_W, RIDER_H] : [PLAYER_W, PLAYER_H + look.tall];
     const [canvas, c] = makeCanvas(w, h);
     if (riding) drawRider(c, normalized, facing, frame > 2 ? 0 : frame as 0 | 1 | 2, look);
+    else if (seated) drawSeatedPlayer(c, normalized, facing, look);
     else drawPlayer(c, normalized, facing, frame, look);
     sprite = { canvas, ox: -w / 2, oy: -h };
     frames.set(frameKey, sprite);

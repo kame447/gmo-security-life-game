@@ -39,14 +39,18 @@ describe('building entrances in both towns', () => {
     const exit = room.def.portals.find(portal => portal.facilityId === entry.facilityId && portal.to.areaId === town.def.id);
     expect(exit).toBeDefined();
     expect(exit!.from.y).toBe(room.height - 1);
-    expect(entry.to).toMatchObject({ x: exit!.from.x, y: exit!.from.y - 1, facing: 'up' });
+    expect(entry.to).toMatchObject({ x: exit!.from.x, facing: 'up' });
+    const arrivalDistance = exit!.from.y - entry.to.y;
+    expect(arrivalDistance).toBeGreaterThanOrEqual(1);
+    expect(room.portalAt.has(entry.to.y * room.width + entry.to.x)).toBe(false);
     expect(exit!.to).toMatchObject({ x: first, y: entry.from.y + 1, facing: 'down' });
     for (let x = 0; x < room.width; x++) {
       const insideDoor = x >= exit!.from.x && x < exit!.from.x + (exit!.from.w ?? 1);
       expect(interiorEntranceTile(room, x, exit!.from.y)).toBe(insideDoor ? 'frame' : undefined);
-      expect(interiorEntranceTile(room, x, entry.to.y)).toBe(insideDoor ? 'mat' : undefined);
+      expect(interiorEntranceTile(room, x, exit!.from.y - 1)).toBe(insideDoor ? 'mat' : undefined);
       if (insideDoor) {
         expect(isSolidTile(room, x, exit!.from.y)).toBe(false);
+        expect(isSolidTile(room, x, exit!.from.y - 1)).toBe(false);
         expect(isSolidTile(room, x, entry.to.y)).toBe(false);
       }
     }
@@ -56,7 +60,7 @@ describe('building entrances in both towns', () => {
       game.player = positionAt({ ...exit!.to, x, facing: 'up' });
       game.update(TILE / RUN_SPEED, { dir: 'up', run: true });
       expect(game.player).toEqual(positionAt(entry.to));
-      game.update(TILE / RUN_SPEED, { dir: 'down', run: true });
+      game.update(arrivalDistance * TILE / RUN_SPEED, { dir: 'down', run: true });
       expect(game.player).toEqual(positionAt(exit!.to));
     }
   });

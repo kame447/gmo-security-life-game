@@ -561,7 +561,7 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
         // Keep genuine solid-object and trigger overlaps subject to the usual audit.
         if (o.solid === false && o.layer === 'decal' && o.kind === 'shop-floor') continue;
         // Seated cafe customers intentionally occupy the corresponding chair, not an arbitrary solid object.
-        if (o.kind === 'cafe-chair' && o.layer === 'decal' && inter.kind === 'npc' &&
+        if ((o.kind === 'cafe-chair' || (o.kind === 'chair-wood' && o.style === 'school-seat' && !o.solid)) && o.layer === 'decal' && inter.kind === 'npc' &&
             /-seated$/.test(inter.sprite ?? '') && sameRect(o, inter) && o.facing === inter.facing) continue;
         if (inter.kind !== 'npc' && (sameRect(o, inter) || (!o.solid && o.kind === 'rug'))) continue;
         addFinding({

@@ -2,20 +2,63 @@
   display: grid;
   gap: 10px;
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   color: #f5eddc;
   text-align: center;
 }
 .pixel-cutscene h2 { margin: 0; font-size: clamp(16px, 4vw, 24px); line-height: 1.3; color: #ffe08a; }
 .pixel-cutscene canvas {
   display: block;
-  width: 100%;
+  --cutscene-limit: 54dvh;
+  width: min(100%, calc(var(--cutscene-limit) * var(--cutscene-ratio, 1.714285714)));
   height: auto;
-  max-height: 54dvh;
-  object-fit: contain;
+  justify-self: center;
   image-rendering: pixelated;
   background: #171b22;
 }
-.pixel-cutscene p.pixel-cutscene-caption { margin: 0; min-height: 2.8em; font-size: 14px; line-height: 1.4; }
+.pixel-cutscene-captions { display: grid; min-width: 0; }
+.pixel-cutscene p:is(.pixel-cutscene-caption, .pixel-cutscene-caption-reserve) {
+  grid-area: 1 / 1;
+  margin: 0;
+  min-height: 2.8em;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.pixel-cutscene-caption-reserve { visibility: hidden; pointer-events: none; }
+/* The absolutely positioned choice panel otherwise shrink-wraps each caption. */
+#life-choice:has(.pixel-cutscene) { width: min(360px, calc(100% - 28px)); }
+#life-choice .pixel-cutscene canvas { --cutscene-limit: 34dvh; }
+/* Club experiences are a primary scene, not a small dialogue-side choice. */
+#life-choice:has(.club-visit) {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 28px));
+  max-width: none;
+}
+#life-choice:has(.club-visit .pixel-cutscene) {
+  width: min(680px, calc(100% - 28px));
+  padding: 12px;
+}
+#life-choice .club-visit .pixel-cutscene canvas { --cutscene-limit: 46dvh; }
+@media (max-width: 620px) {
+  #life-choice:has(.pixel-cutscene) { width: auto; }
+  #life-choice:has(.club-visit), #life-choice:has(.club-visit .pixel-cutscene) {
+    width: calc(100% - 28px);
+  }
+}
+/* Playback can use the space above the dialogue on short landscape screens. */
+.evidence-trip-plan[data-playing] { max-height: none; overflow: visible; }
+@media (max-height: 480px) {
+  #life-choice.has-custom-choice:has(.pixel-cutscene) {
+    bottom: 12px;
+    max-height: calc(100% - 24px);
+  }
+  #life-choice .pixel-cutscene canvas { --cutscene-limit: 24dvh; }
+  #life-choice .club-visit .pixel-cutscene canvas { --cutscene-limit: 49dvh; }
+  .pixel-cutscene { gap: 6px; }
+}
 .pixel-cutscene button {
   justify-self: center;
   min-height: 44px;

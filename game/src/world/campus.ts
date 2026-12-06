@@ -1,7 +1,7 @@
 import type { Facing } from '../core/coords';
 import type { AreaDef, FacilityDef, InteractionDef, ObjectDef, PortalDef } from '../core/types';
 import { T } from './tiles';
-import { addEntranceClassroomSeat, HIGH_SCHOOL_ENTRY, HIGH_SCHOOL_FIRST_ROOM_DOOR, HIGH_SCHOOL_FIRST_ROOM_RETURN, seatSchoolPupils } from './school-campus';
+import { createHighSchoolClassroom, HIGH_SCHOOL_ENTRY } from './school-campus';
 
 /**
  * 隣町の学校と職場。外観・出入口・屋内の名前を同じデータから組み立てる。
@@ -69,24 +69,7 @@ function person(area: AreaDef, id: string, name: string, x: number, y: number, s
   area.interactions.push({ id, kind: 'npc', name, x, y, solid: true, sprite, facing: 'down', eventKey, lines });
 }
 
-export function createHighSchool(): AreaDef {
-  const area = campusRoom(CAMPUS_PLACES[0]);
-  area.name = '隣町高校 1年1組';
-  area.portals = [{ id: 'high-school-classroom-door', from: { ...HIGH_SCHOOL_FIRST_ROOM_DOOR }, to: { ...HIGH_SCHOOL_FIRST_ROOM_RETURN } }];
-  furnish(area, 'blackboard', 5, 0, 8, 1, false); furnish(area, 'tdesk', 8, 2, 2);
-  for (const x of [3, 6, 10, 13, 16]) for (const y of [5, 8]) furnish(area, 'sdesk', x, y);
-  furnish(area, 'bookshelf', 1, 10, 3); furnish(area, 'bookshelf', 15, 11, 3);
-  furnish(area, 'window', 2, 0, 2, 1, false); furnish(area, 'window', 16, 0, 2, 1, false);
-  furnish(area, 'tv-stand', 17, 3);
-  person(area, 'high-school-teacher', '高校の先生', 12, 2, 'hs-teacher', 'school.high.teacher', ['分からないところがあれば、放課後に一緒に考えよう。']);
-  person(area, 'high-school-classmate', '高校のクラスメイト', 7, 6, 'hs-student-girl', 'school.high.friend', ['次の授業まで少し時間があるね。昼休み、一緒に過ごさない？']);
-  person(area, 'high-school-clubmate', '部活の友達', 15, 9, 'hs-student', 'school.high.club', ['放課後の活動を、みんなで決めているところだよ。']);
-  furnish(area, 'school-bulletin', 13, 0, 3, 1, false);
-  area.interactions.push({ id: 'high-school-main-class-notice', kind: 'sign', name: '1年1組 掲示板', x: 13, y: 0, w: 3, solid: false, eventKey: 'high-school.main.notice', lines: ['時間割と部活動の案内が貼ってある。'] });
-  addEntranceClassroomSeat(area, 'school.high', 10, 9);
-  seatSchoolPupils(area, 'high-school', 1, { x: 6, y: 9 }); // The admissions scene uses this desk.
-  return area;
-}
+export const createHighSchool = createHighSchoolClassroom;
 
 /** 大学：左は前にスクリーンと黒板、教壇と座席付きの長机の講義室。右は掲示板とソファのある学生の交流スペース。 */
 export function createUniversity(): AreaDef {
