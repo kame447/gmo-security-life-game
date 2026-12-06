@@ -28,7 +28,10 @@ export class StoryResultPanel implements ModalPanel {
   private axis: ResultAxis = 'daily';
   private opened = false;
 
-  constructor(parent: HTMLElement, private readonly onClose: () => void) {
+  private readonly titleButton = document.createElement('button');
+
+  /** onTitle を渡すと、終了後にタイトル画面へ戻るボタンを出す。 */
+  constructor(parent: HTMLElement, private readonly onClose: () => void, onTitle?: () => void) {
     this.button.type = 'button';
     this.button.id = 'btn-story-result';
     this.button.className = 'story-result-trigger';
@@ -67,7 +70,12 @@ export class StoryResultPanel implements ModalPanel {
     this.closeButton.type = 'button';
     this.closeButton.textContent = '町にもどる';
     this.closeButton.addEventListener('click', () => this.close());
-    footer.append(help, this.closeButton);
+    this.titleButton.id = 'story-result-title-screen';
+    this.titleButton.type = 'button';
+    this.titleButton.textContent = 'タイトルへもどる';
+    this.titleButton.hidden = !onTitle;
+    if (onTitle) this.titleButton.addEventListener('click', () => onTitle());
+    footer.append(help, this.titleButton, this.closeButton);
     window.append(title, tabList, this.content, footer);
     this.root.append(window);
     parent.append(this.root);
@@ -98,7 +106,7 @@ export class StoryResultPanel implements ModalPanel {
     if (!this.opened) return;
     if (event.code === 'Tab') {
       event.preventDefault();
-      const focusable: HTMLElement[] = [this.tabs[this.axis], this.content, this.closeButton];
+      const focusable: HTMLElement[] = [this.tabs[this.axis], this.content, ...(this.titleButton.hidden ? [] : [this.titleButton]), this.closeButton];
       const current = focusable.indexOf(document.activeElement as HTMLElement);
       const next = current < 0 ? (event.shiftKey ? focusable.length - 1 : 0)
         : (current + (event.shiftKey ? -1 : 1) + focusable.length) % focusable.length;
