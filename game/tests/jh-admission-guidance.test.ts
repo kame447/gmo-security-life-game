@@ -52,6 +52,7 @@ describe('admissions guidance', () => {
     expect(story.status().detail).not.toContain('Web');
     life.record(JH_ADMISSIONS.orientation, null);
     expect(story.admissionPreparationTasks.map(t => t.id)).toEqual(['guide', 'teacher', 'classmate', 'friend']);
+    expect(story.admissionPreparationTasks.find(t => t.id === 'teacher')?.label).toBe('教卓の対策プリントを調べる');
     expect(story.admissionPreparationTasks.every(t => !t.done)).toBe(true);
     life.apply([{kind:'flag', flag:JH_GUIDE_READ_FLAG}]);
     life.record('story.jh.admissions.ask-teacher','evidence');
