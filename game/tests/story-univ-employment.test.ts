@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { shopCatalog } from '../src/data/shop-catalogs';
+import { voluntaryCostYen } from '../src/story/score';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { PlayerAssets } from '../src/state/assets';
@@ -64,10 +66,11 @@ function attachStory(saved: StorySave, life: LifeState, areaId: string) {
 it.each([
   [UNIV_EMPLOYMENT.mentor, 'office-interior', 'office.mentor', 'notes'],
   [UNIV_EMPLOYMENT.payday, 'home-family-interior', 'home.mother', 'save'],
+  [UNIV_EMPLOYMENT.payday, 'home-family-interior', 'home.mother', 'gift'],
 ])('requires the actual interaction and preserves the completed route step across reload: %s', (id, areaId, eventKey, choice) => {
   const life = new LifeState();
   const saved = employmentCheckpoint(id, life);
-  const { story, director } = attachStory(saved, life, areaId);
+  const { story, director, assets } = attachStory(saved, life, areaId);
   expect(story.currentStep?.eventId).toBe(id);
   story.tick(1, true);
   expect(director.pending).toBeFalsy();
@@ -76,6 +79,10 @@ it.each([
   const result = director.choose(choice);
   expect(result).toBeTruthy();
   story.onLifeOutcome(result!);
+  const cost = choice === 'gift' ? 4 * shopCatalog('bakery')!.offers.find(offer => offer.itemId === 'bread')!.priceYen : 0;
+  expect(assets.moneyYen).toBe(180_000 - cost);
+  story.onLifeOutcome(result!);
+  expect(assets.moneyYen).toBe(180_000 - cost);
   const parsed = parseStorySave(story.save(), STORY_EXPERIENCES.layout)!;
   expect(parsed.stepsDone).toContain(id);
   expect(parsed.choices[id]).toBe(choice);
@@ -124,4 +131,15 @@ it('does not grant another payday to an older employment save that already chose
   expect(experienceStepApplies(UNIV_EMPLOYMENT.payday, parsed, life, () => true)).toBe(false);
   expect(parsed.choices[UNIV_CAREER.apply]).toBe('it');
   expect(parsed.stepsDone).not.toContain(UNIV_EMPLOYMENT.payday);
+});
+
+it('does not create extra salary when budgeting and uses the existing bakery price for the optional gift', () => {
+  const event = UNIV_EMPLOYMENT_EVENTS.find(event => event.id === UNIV_EMPLOYMENT.payday)!;
+  const save = event.choices!.find(choice => choice.id === 'save')!;
+  const gift = event.choices!.find(choice => choice.id === 'gift')!;
+  expect(save.score).toEqual({ growth: 1 });
+  expect(gift.score?.ties).toBe(2);
+  expect(voluntaryCostYen(save)).toBe(0);
+  expect(voluntaryCostYen(gift)).toBe(600);
+  expect(gift.label).toContain('600円');
 });

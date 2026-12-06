@@ -1,4 +1,8 @@
 import type { StoryEventDef } from '../score';
+import { shopCatalog } from '../../data/shop-catalogs';
+
+// Four ordinary breads for the family, at the existing bakery price.
+const FAMILY_BREAD_COST = 4 * shopCatalog('bakery')!.offers.find(offer => offer.itemId === 'bread')!.priceYen;
 
 /**
  * 高校を出て就職した人の「新社会人」の時期だけの場面。大学生・専門学校生のカフェのアルバイトと就職活動の代わりに、
@@ -28,19 +32,19 @@ export const UNIV_EMPLOYMENT_EVENTS: readonly StoryEventDef[] = [
     ],
   },
   {
-    id: UNIV_EMPLOYMENT.payday, title: '初めての給料', category: 'daily', speaker: 'お母さん', trigger: { eventKey: UNIV_EMPLOYMENT.payday },
-    intro: ['おかえり。今日は初めてのお給料日だったんでしょう？', '自分で働いて受け取ったお金だね。どう使うの？'],
+    id: UNIV_EMPLOYMENT.payday, title: '初めての給料の使い道', category: 'daily', speaker: 'お母さん', trigger: { eventKey: UNIV_EMPLOYMENT.payday },
+    intro: ['おかえり。仕事を始めて、初めてのお給料も受け取ったね。', '自分で働いて受け取ったお金だね。これからどう使うか考えてみようか。'],
     prompt: '初めての給料をどう使う？',
     choices: [
       {
-        id: 'save', label: '半分は貯金して、残りで生活の分を分けておく',
-        result: ['給料の半分を貯金用の口座に移し、残りを生活費と自分の分に分けた。', '「しっかりしてるね」とお母さんが笑った。'],
-        score: { moneyYen: 30_000, growth: 1 }, memory: '初めての給料の半分を貯金した。',
+        id: 'save', label: '使い道を決めて、なるべく貯金しておく',
+        result: ['これからの生活費を考え、使わない分は取っておくことにした。', '「しっかりしてるね」とお母さんが笑った。'],
+        score: { growth: 1 }, memory: '初めての給料の使い道を考え、貯金することにした。',
       },
       {
-        id: 'gift', label: '家族にお礼のケーキを買って帰る',
-        result: ['帰りに駅前でケーキを買い、家族みんなで食べた。', '「ありがとう。働くって大変でしょう」と言われ、少し照れくさかった。'],
-        score: { ties: 2 }, memory: '初めての給料で、家族にケーキを買って帰った。',
+        id: 'gift', label: `家族にお礼のパンを買ってくる（${FAMILY_BREAD_COST}円）`,
+        result: [`パン屋で家族の分のパンを4個、${FAMILY_BREAD_COST}円で買い、みんなで食べた。`, '「ありがとう。働くって大変でしょう」と言われ、少し照れくさかった。'],
+        score: { moneyYen: -FAMILY_BREAD_COST, ties: 2 }, memory: '初めての給料で、家族にパンをごちそうした。',
       },
     ],
   },

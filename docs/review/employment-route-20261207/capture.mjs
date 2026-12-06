@@ -6,7 +6,8 @@ const browser = await chromium.launch({headless:true});
 try {
   for (const mobile of [false,true]) for (const [eventId,areaId,key,choice] of [
     ['story.univ.employment.mentor','office-interior','office.mentor','notes'],
-    ['story.univ.employment.payday','home-family-interior','home.mother','save']
+    ['story.univ.employment.payday','home-family-interior','home.mother','save'],
+    ['story.univ.employment.payday','home-family-interior','home.mother','gift']
   ]) {
     const context = await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:800},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
     try {
@@ -61,14 +62,16 @@ try {
       }
       console.log('BEFORE PANEL',await page.evaluate(()=>({dialog:window.__slg.game.dialog,pending:window.__slgStory.lifeEvents.pending,body:document.body.innerText.slice(-1000)})));
       await panel.waitFor({timeout:5000});
-      const name=(mobile?'mobile-':'pc-')+eventId.split('.').at(-1);
+      const name=(mobile?'mobile-':'pc-')+eventId.split('.').at(-1)+(choice==='gift'?'-gift':'');
       const shot=async suffix=>page.screenshot({path:fileURLToPath(new URL(name+'-'+suffix+'.png',import.meta.url))});
       await shot('choice');
-      await select(panel.getByRole('button',{name:choice==='notes'?'分からないことをメモして、まとめて質問する':'半分は貯金して、残りで生活の分を分けておく'}));
+      await select(panel.getByRole('button',{name:choice==='notes'?'分からないことをメモして、まとめて質問する':choice==='gift'?'家族にお礼のパンを買ってくる（600円）':'使い道を決めて、なるべく貯金しておく'}));
       await panel.waitFor({state:'hidden'});
       await page.waitForFunction(id=>JSON.parse(localStorage.getItem('slg-map-save-v1')).story.stepsDone.includes(id),eventId);
+      assert.equal(await page.evaluate(()=>window.__slg.game.assets.moneyYen),choice==='gift'?179400:180000);
       await page.reload();
       await page.waitForFunction(id=>window.__slgStory?.save().stepsDone.includes(id)&&window.__slgStory?.currentStep?.eventId!==id,eventId);
+      assert.equal(await page.evaluate(()=>window.__slg.game.assets.moneyYen),choice==='gift'?179400:180000);
       await shot('resumed');
       console.log('PASS',name);
     } finally{await context.close()}
