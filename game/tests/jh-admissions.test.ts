@@ -25,7 +25,7 @@ import { applyExperienceHandoff, experiencePhoneSignal, matchesExperienceTrigger
 import { findExperienceScene, beginExperienceScene, activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { jhAdmissionsRegistration } from '../src/story/experience/jh-registration';
 import { STORY_PLACES } from '../src/story/config';
-import { STORY_EVENTS } from '../src/story/events';
+import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION } from '../src/story/events';
 import { evaluateLife } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
 import { lifeCheckProbabilityLabel } from '../src/ui/life-check-preview';
@@ -225,13 +225,53 @@ describe('junior-high admissions scene definitions', () => {
     expect(JH_ORIENTATION.intro.join('\n')).not.toContain(JH_ADMISSIONS_NOTICE.body);
   });
 
-  it.each(JH_PREPARATION)('can play $event.title and retain the shared memory', ({ event, personId, memoryId }) => {
+  it.each(JH_PREPARATION)('can play $event.title and retain the shared memory', ({ event, personId, memoryId, choiceIds }) => {
     const director = new LifeEventDirector(JH_ADMISSIONS_EVENTS);
-    director.begin(event.id, { areaId: 'review' });
-    const choice = event.choices[0];
-    expect(director.choose(choice.id)?.lines.slice(0, choice.result.length)).toEqual(choice.result);
+    director.begin(event.id, { areaId: 'review', choiceIds });
+    const choice = event.choices.find(choice => choice.id === (choiceIds?.[0] ?? event.choices[0].id))!;
+    const outcome = director.choose(choice.id);
+    expect(outcome?.lines.slice(0, choice.result.length)).toEqual(choice.result.map(line => typeof line === 'string' ? line : line.text));
+    if (event.id === 'story.jh.admissions.study-together') {
+      expect(outcome?.sources?.map(source => source?.voice)).toEqual(['character', 'narration']);
+    }
     expect(director.state.chose(event.id, choice.id)).toBe(true);
     expect(director.state.relationship(personId).memories).toContainEqual({ id: memoryId, label: event.title });
+  });
+
+  it('allows leaving the optional family consultation without changing progress or awarding preparation', () => {
+    const registration = jhAdmissionsRegistration(STORY_PLACES);
+    const life = new LifeEventDirector(registration.events);
+    const assets = new PlayerAssets();
+    const position = { stageId: 'junior-high', stepId: JH_ADMISSIONS.application };
+    const signal = { type: 'interact', areaId: 'home-family-interior', interactionId: 'home-mother', eventKey: 'home.mother' } as const;
+    const before = life.state.toJSON();
+    const entry = findExperienceScene(registration.scenes, position, life.state, signal)!;
+    expect(entry.mode).toBe('preparation');
+    expect(beginExperienceScene(entry, position, life, assets, signal).kind).toBe('started');
+    expect(life.pending?.event.choices?.map(choice => choice.id)).toEqual(['travel-help', 'question', 'leave']);
+    expect(life.choose('leave')?.deferred).toBe(true);
+    expect(life.state.toJSON()).toEqual(before);
+    expect(findExperienceScene(registration.scenes, position, life.state, signal)).toBe(entry);
+    expect(findExperienceScene(registration.scenes, { ...position, stepId: JH_ADMISSIONS.reception }, life.state, signal)).toBeUndefined();
+  });
+
+  it('keeps the old route choice and its help contribution when a completed consultation is restored', () => {
+    const registration = jhAdmissionsRegistration(STORY_PLACES);
+    const eventId = 'story.jh.admissions.ask-mother';
+    const beforeSave = new LifeState();
+    beforeSave.record(eventId, 'route');
+    beforeSave.apply([{ kind: 'relationship', personId: 'family.mother', gain: 'small',
+      memory: { id: 'jh.exam.family', label: '母と受験の日を確認' }, reason: '母と受験の日を確認' }]);
+    const restored = LifeState.from(beforeSave.toJSON());
+    const position = { stageId: 'junior-high', stepId: JH_ADMISSIONS.application };
+    const signal = { type: 'interact', areaId: 'home-family-interior', interactionId: 'home-mother', eventKey: 'home.mother' } as const;
+    expect(restored.chose(eventId, 'route')).toBe(true);
+    expect(findExperienceScene(registration.scenes, position, restored, signal)).toBeUndefined();
+    const preview = restored.previewCheck(JH_APPLICATION.choices![0].check!);
+    const help = preview.contributions.find(row => row.kind === 'help' && row.label === '受験前に母へ相談');
+    expect(help?.points).toBeGreaterThan(0);
+    expect(evaluateLife({ [eventId]: 'route' }, 0, STORY_EXPERIENCE_EVALUATION).dailyMemories)
+      .toContain('母と、駅から受験会場までの道を地図で確かめた。');
   });
 
   it('receives the registered ticket, restores it from saved assets, and shows it without consuming it', () => {

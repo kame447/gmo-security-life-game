@@ -1,5 +1,5 @@
 import type { LifeState } from '../events/life-state';
-import { ABILITY_LABELS, LIFE_PEOPLE, isFamilyPerson, relationshipLabel, type AbilityId } from '../life';
+import { ABILITY_LABELS, LIFE_PEOPLE, RELATIONSHIP_LABELS, type AbilityId } from '../life';
 import { lifeChangeText } from '../life/progress';
 import type { ModalPanel } from './modal-panels';
 import './life-profile.css';
@@ -93,10 +93,10 @@ export class LifeProfilePanel implements ModalPanel {
     list.className = 'life-profile-people';
     for (const person of LIFE_PEOPLE) {
       const relationship = this.state.relationship(person.id);
-      if (relationship.level === 'unmet' && !relationship.memories.length && !isFamilyPerson(person.id)) continue;
+      if (relationship.level === 'unmet' && !relationship.memories.length) continue;
       const row = element('li');
       const name = element('h3', person.name);
-      const level = element('span', relationshipLabel(person.id, relationship.level));
+      const level = element('span', RELATIONSHIP_LABELS[relationship.level]);
       const head = element('div');
       head.append(name, level);
       row.append(head);

@@ -11,19 +11,23 @@ import { errandPrice, meetsCondition, StoryDirector } from '../src/story/directo
 import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
-import { JH_GIFT_ID, JH_GIFT_PREPARE_ID, JH_AOI_MEET_ID } from '../src/story/experience/jh-gift';
+import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
 import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-father';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
+import { UNIV_SECURITY } from '../src/story/experience/univ-security';
 import { UNIV_FATHER } from '../src/story/experience/univ-father';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 import { LANDMARKS } from '../src/world/landmarks';
+import { INTERIOR_ENTRIES } from '../src/world/interiors';
 import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN } from '../src/phone/software-update';
+import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, PUZZLE_PERMISSIONS_EVENT_ID } from '../src/phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID } from '../src/data/picdays-recovery';
 
 function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false, rollSeed?: number) {
   const progress = rollSeed === undefined ? undefined : new LifeState({ rollSeed });
@@ -35,12 +39,20 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, us
     portalGuard: p => story.canUsePortal(p), canRide: () => story.canRide,
     sink: { onMapEvent: e => story.onMapEvent(e) ?? life.onMapEvent(e) } });
   game.phone.restoreLegacySoftwareUpdate(story.choices[SOFTWARE_UPDATE_EVENT_ID]);
+  game.phone.restoreLegacyPuzzlePermissions(story.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
+  game.phone.onChange(() => {
+    if (game.phone.puzzlePermissions) story.recordPuzzlePermissions(game.phone.puzzlePermissions);
+  });
   story.attach({
     experienceAssets: progress ? game.assets : undefined,
     useWebShopping,
-    say: (s, l) => game.say(s, l), warp: sp => game.warp(sp), areaId: () => game.player.areaId,
+    say: (s, l, sources) => game.say(s, l, sources), warp: sp => game.warp(sp), areaId: () => game.player.areaId,
     playerPosition: () => game.player,
     setPhoneOwned: o => game.phone.setOwned(o), changeMoney: d => game.assets.changeMoney(d).ok,
+    ...(progress ? {
+      exchangeFriendContact: (id: 'haru' | 'aoi') => game.phone.exchangeFriendContact(id),
+      hasFriendContact: (id: 'haru' | 'aoi') => game.phone.friendAccounts.some(friend => friend.id === id),
+    } : {}),
     softwareUpdate: () => game.phone.softwareUpdate,
     addItem: id => game.assets.addItem(id, 1).ok, money: () => game.assets.moneyYen,
     itemCount: id => game.assets.quantity(id), notice: t => { notices.push(t); },
@@ -219,6 +231,11 @@ describe('story flow', () => {
       }
       const step = t.story.currentStep;
       if (!step) { t.tick(0); continue; }
+      if (route === 'safe' && t.story.stage.id === 'junior-high' && step.eventId === 'story.jh.first-account' &&
+          !t.life.state.experienced(JH_GIFT_ID)) {
+        t.talk('school.classmate');
+        continue;
+      }
       const position = t.story.experiencePosition;
       const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, t.life.state);
       if (active.length !== installed.length || active.some((item, index) => item !== installed[index])) {
@@ -229,7 +246,7 @@ describe('story flow', () => {
       const scenes = STORY_EXPERIENCES.scenes.filter(entry => experienceWindowOpen(entry.at, position, t.life.state) &&
         t.life.meetsConditions(entry.scene.event.id) && !t.life.state.experienced(entry.scene.event.id));
       // Sample the optional family activities and Wi-Fi as well as the required story.
-      const scene = scenes.find(entry => entry.scene.event.id === JH_AOI_MEET_ID) ?? scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
+      const scene = scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
         scenes.find(entry => entry.scene.event.id === 'story.univ.free-wifi') ??
         scenes.find(entry => entry.mode === 'required') ?? scenes.find(entry => entry.mode === 'preparation');
       passed.add(step.eventId);
@@ -245,9 +262,9 @@ describe('story flow', () => {
     uninstall?.();
     expect(t.story.phase, `${t.story.currentStep?.eventId ?? t.story.stage.id}: ${[...passed].join(', ')}`).toBe('finished');
     expect(seen.get('junior-high')).toContain('story.jh.admissions.ticket');
-    expect(seen.get('junior-high')).toContain(JH_GIFT_PREPARE_ID);
+    expect(seen.get('junior-high')?.has(JH_GIFT_PREPARE_ID)).toBe(route === 'safe');
     expect(seen.get('junior-high')).toContain(JH_FATHER_BIKE_ID);
-    expect(t.story.choices[JH_GIFT_ID]).toBe('give-handmade-card');
+    expect(t.story.choices[JH_GIFT_ID]).toBe(route === 'safe' ? 'give-handmade-card' : undefined);
     expect(seen.get('high-school')).toContain(HS_FATHER_FESTIVAL_ID);
     expect(seen.get('high-school')).toContain(HS_FATHER_CAREER_ID);
     expect(seen.get('university')).toContain(UNIV_FATHER.firstDay);
@@ -262,6 +279,7 @@ describe('story flow', () => {
           ...stage.steps.map(step => step.eventId),
           ...STORY_EXPERIENCES.scenes.filter(entry => entry.at.stageId === stage.id).map(entry => entry.scene.event.id),
           ...OPTIONAL_STORY_EVENTS.filter(entry => entry.stageIds.includes(stage.id)).map(entry => entry.event.id),
+          ...(stage.id === 'junior-high' ? [JH_GIFT_PREPARE_ID, JH_GIFT_ID] : []),
         ]));
       }
       console.table(eventRatioRows('定義（任意含む）', definitions));
@@ -383,6 +401,28 @@ describe('story flow', () => {
     expect(t.story.canRide).toBe(true);
   });
 
+  it.each([
+    ['site-a', '玄関に自転車が届いた'],
+    ['site-j', '傷があるし'],
+    [STORY_BIKE.fakeChoiceId, 'まだ自転車が届かない'],
+    ['site-i', '予定を過ぎても届かない'],
+  ])('returns home after the delivery time skip for %s, preserving the outcome', (choice, result) => {
+    const t = setup({ ...newStoryState(), phase: 'return-home', bikeChoice: choice });
+    t.goTo('town-main');
+    t.tick(0);
+    expect(t.game.player.areaId).toBe('town-main');
+    t.closeDialogs();
+    t.tick(0); // time card
+    expect(t.game.player.areaId).toBe('town-main');
+    t.tick(0); // after the time card closes, before the result dialogue
+    const entry = INTERIOR_ENTRIES.home;
+    expect(t.game.player).toMatchObject({ areaId: entry.areaId, ...feetAtTile(entry.x, entry.y), facing: entry.facing });
+    expect(t.game.dialog?.lines.join()).toContain(result);
+    t.settle();
+    expect(t.story.canRide).toBe(true);
+    expect(t.story.phase).toBe('stage');
+  });
+
   it('still gets the bicycle after the fake site, with the warning signs explained and no money left over', () => {
     const t = setup();
     const before = t.game.assets.moneyYen;
@@ -445,6 +485,14 @@ describe('story flow', () => {
         }
         if (t.game.dialog) { said.push(...t.game.dialog.lines); t.closeDialogs(); continue; }
         const step = t.story.currentStep;
+        if (route === 'risky' && step?.eventId === PUZZLE_PERMISSIONS_EVENT_ID) {
+          t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
+          t.game.phone.launch('class-puzzle');
+          if (!t.game.phone.appHasAccount('class-puzzle')) expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+          t.game.phone.navigate('preferences');
+          expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
+          t.game.phone.close();
+        }
         if (t.story.phase === 'milestone') {
           t.tick(1);
           if (!t.game.dialog && t.story.phase === 'milestone') t.talk('home.bed');
@@ -508,6 +556,79 @@ describe('story flow', () => {
     expect(t.story.evaluate().judgments).toMatchObject({ safe: 1, normal: 0 });
   });
 
+  it('makes the permissions notice optional and preserves the later SMS condition', () => {
+    const junior = STORY_STAGES[0];
+    const index = junior.steps.findIndex(step => step.eventId === PUZZLE_PERMISSIONS_EVENT_ID);
+    const t = setup({ ...newStoryState(), phase: 'stage',
+      stepsDone: junior.steps.slice(0, index).map(step => step.eventId) });
+    t.tick();
+    expect(t.story.stepsDone).toContain(PUZZLE_PERMISSIONS_EVENT_ID);
+    expect(t.life.pending).toBeNull();
+    expect(t.story.choices[PUZZLE_PERMISSIONS_EVENT_ID]).toBeUndefined();
+    const sms = STORY_STAGES[1].steps.find(step => step.eventId === 'story.hs.contact-spam')!;
+    expect(meetsCondition(sms.when!, t.story.choices)).toBe(false);
+    t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
+    t.game.phone.launch('class-puzzle');
+    expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    t.game.phone.navigate('preferences');
+    expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
+    expect(meetsCondition(sms.when!, t.story.choices)).toBe(true);
+    expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
+    expect(meetsCondition(sms.when!, t.story.choices)).toBe(false);
+  });
+
+  it('records the timed SMS incident separately from revoking the app permission', () => {
+    const saved = { ...newStoryState(), phase: 'stage' as const, stageIndex: 1,
+      stepsDone: ['story.hs.entrance'], choices: { [PUZZLE_PERMISSIONS_EVENT_ID]: 'allow' } };
+    const t = setup(saved);
+    const mailId = `story.${CONTACT_SPAM_EVENT_ID}`;
+    expect(t.story.status().detail).toContain('スマホに連絡が来そう');
+    expect(t.story.status().detail).toContain('あと5秒');
+    t.tick(4);
+    expect(t.story.status().detail).toContain('あと1秒');
+    expect(t.story.status().detail).not.toContain('メールが届いた');
+    expect(t.mails).not.toContain(mailId);
+    expect(t.story.evaluate().damages).toBe(0);
+    t.tick(1);
+    expect(t.mails.filter(id => id === mailId)).toHaveLength(1);
+    expect(t.life.state.history).toContainEqual({ eventId: CONTACT_SPAM_EVENT_ID, choiceId: null });
+    expect(t.game.dialog).toBeNull();
+    expect(t.life.pending).toBeNull();
+    expect(t.story.currentStep?.eventId).not.toBe(CONTACT_SPAM_EVENT_ID);
+    expect(t.story.choices[CONTACT_SPAM_EVENT_ID]).toBeUndefined();
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 0, ties: -1, growth: 0,
+      securityMemories: [expect.any(String), expect.stringContaining('リンクを開いた友達もいた')] });
+
+    t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
+    t.game.phone.launch('class-puzzle');
+    expect(t.game.phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    t.game.phone.navigate('preferences');
+    expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
+    expect(t.story.choices).toMatchObject({ [PUZZLE_PERMISSIONS_EVENT_ID]: 'deny', [CONTACT_SPAM_EVENT_ID]: CONTACT_SPAM_REVOKED });
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 1, ties: 0, growth: 1,
+      judgments: { risky: 1, safe: 0 }, securityMemories: [expect.any(String), expect.stringContaining('取り消して')] });
+    expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
+    expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 1 });
+    expect(t.life.state.history.filter(entry => entry.eventId === CONTACT_SPAM_EVENT_ID)).toHaveLength(1);
+  });
+
+  it.each([
+    ['ignore', 0, -1, 0, '止められなかった'],
+    ['fix', 1, 0, 1, 'すぐアプリを消して友達に知らせた'],
+  ])('keeps the old SMS outcome %s in a saved game', (choice, responses, ties, growth, memory) => {
+    const saved = parseStorySave({ ...newStoryState(), phase: 'stage', stageIndex: 1,
+      stepsDone: ['story.hs.entrance', CONTACT_SPAM_EVENT_ID],
+      choices: { [PUZZLE_PERMISSIONS_EVENT_ID]: 'allow', [CONTACT_SPAM_EVENT_ID]: choice } })!;
+    const t = setup(saved);
+    expect(STORY_EVENTS.find(event => event.id === CONTACT_SPAM_EVENT_ID)?.trigger.eventKey).toBe(CONTACT_SPAM_EVENT_ID);
+    t.tick(10);
+    expect(t.mails).not.toContain(`story.${CONTACT_SPAM_EVENT_ID}`);
+    expect(t.story.choices[CONTACT_SPAM_EVENT_ID]).toBe(choice);
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses, ties, growth,
+      securityMemories: [expect.any(String), expect.stringContaining(memory)] });
+  });
+
   it.each([
     ['deny', false, 'story.hs.sns-profile'],
     ['allow', false, 'story.hs.phone-hijack'],
@@ -525,6 +646,80 @@ describe('story flow', () => {
     }
     expect(t.game.phone.softwareUpdate).toEqual(phone.softwareUpdate);
     expect(t.story.currentStep?.eventId).toBe(next);
+  });
+
+  it.each(['all', 'public-pet'])('delivers the PicDays incident for %s and continues before a recovery request', profile => {
+    const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: 2,
+      stepsDone: ['story.univ.living', 'story.univ.entrance'], choices: { 'story.hs.sns-profile': profile } });
+    expect(t.story.currentStep?.eventId).toBe(PICDAYS_RECOVERY_EVENT_ID);
+    expect(t.story.status().detail).toContain('あと5秒');
+    t.tick(4);
+    expect(t.story.status().detail).not.toContain('メールが届いた');
+    expect(t.story.requestPicDaysRecovery()).toBe(false);
+    expect(t.story.evaluate().damages).toBe(0);
+    t.tick(1);
+    expect(t.mails).toEqual([`story.${PICDAYS_RECOVERY_EVENT_ID}`]);
+    expect(t.story.picDaysRecoveryStatus).toBe('available');
+    expect(t.life.pending).toBeNull();
+    expect(t.game.dialog).toBeNull();
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 0, ties: -2 });
+    expect(t.story.choices[PICDAYS_RECOVERY_EVENT_ID]).toBeUndefined();
+    t.goTo('university-interior');
+    t.tick();
+    expect(t.life.pending?.event.id).toBe('story.univ.shared-pc');
+
+    expect(t.story.requestPicDaysRecovery()).toBe(true);
+    expect(t.story.requestPicDaysRecovery()).toBe(false);
+    expect(t.story.picDaysRecoveryStatus).toBe('submitted');
+    expect(t.story.choices[PICDAYS_RECOVERY_EVENT_ID]).toBe('recover');
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 1, ties: 0 });
+  });
+
+  it.each(['abandon', 'recover'])('keeps the original PicDays choice %s from a save', choice => {
+    const t = setup(parseStorySave({ ...newStoryState(), phase: 'stage', stageIndex: 2,
+      stepsDone: ['story.univ.living', 'story.univ.entrance', PICDAYS_RECOVERY_EVENT_ID],
+      choices: { 'story.hs.sns-profile': 'all', [PICDAYS_RECOVERY_EVENT_ID]: choice } })!);
+    t.tick(15);
+    expect(t.mails).not.toContain(`story.${PICDAYS_RECOVERY_EVENT_ID}`);
+    expect(t.story.requestPicDaysRecovery()).toBe(false);
+    expect(t.story.choices[PICDAYS_RECOVERY_EVENT_ID]).toBe(choice);
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: choice === 'recover' ? 1 : 0 });
+  });
+
+  it('continues after the shared PC notice and records a fix only after both actions', () => {
+    const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: 2,
+      stepsDone: ['story.univ.living', 'story.univ.entrance', UNIV_SECURITY.sharedPc], choices: { [UNIV_SECURITY.sharedPc]: 'leave' } });
+    const eventId = UNIV_SECURITY.sharedPcAftermath;
+    expect(t.story.status().detail).toContain('あと5秒');
+    t.tick(4);
+    expect(t.story.status().detail).not.toContain('メールが届いた');
+    expect(t.story.resolvePicDaysActivity('remove-post')).toBe(false);
+    expect(t.mails).not.toContain(`story.${eventId}`);
+    t.tick(1);
+    expect(t.mails).toContain(`story.${eventId}`);
+    expect(t.game.dialog).toBeNull();
+    expect(t.story.currentStep?.eventId).toBe('story.univ.part-time');
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 0, ties: -1 });
+    expect(t.story.resolvePicDaysActivity('sign-out')).toBe(true);
+    expect(t.story.resolvePicDaysActivity('sign-out')).toBe(false);
+    expect(t.story.choices[eventId]).toBeUndefined();
+    expect(t.story.picDaysActivityStatus).toEqual({ 'remove-post': false, 'sign-out': true });
+    expect(t.story.resolvePicDaysActivity('remove-post')).toBe(true);
+    expect(t.story.choices[eventId]).toBe('fix');
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: 1, ties: 0 });
+    expect(t.life.state.history.filter(item => item.eventId === eventId)).toHaveLength(1);
+  });
+
+  it.each(['leave', 'fix'])('preserves the old shared PC aftermath choice %s', choice => {
+    const eventId = UNIV_SECURITY.sharedPcAftermath;
+    const t = setup(parseStorySave({ ...newStoryState(), phase: 'stage', stageIndex: 2,
+      stepsDone: ['story.univ.living', 'story.univ.entrance', UNIV_SECURITY.sharedPc, eventId],
+      choices: { [UNIV_SECURITY.sharedPc]: 'leave', [eventId]: choice } })!);
+    t.tick(15);
+    expect(t.mails).not.toContain(`story.${eventId}`);
+    expect(t.story.resolvePicDaysActivity('remove-post')).toBe(false);
+    expect(t.story.choices[eventId]).toBe(choice);
+    expect(t.story.evaluate()).toMatchObject({ damages: 1, responses: choice === 'fix' ? 1 : 0 });
   });
 
   it('waits at the milestone until the player chooses to move on at the bed', () => {

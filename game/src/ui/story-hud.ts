@@ -11,7 +11,7 @@ import { personalize } from '../core/player-name';
 const ERRAND_ACTIONS: Readonly<Record<string, string>> = {
   school: '通学路を確認する',
   konbini: 'コンビニでノートを買う',
-  park: '公園でハルに会う',
+  park: '公園で友達に会う',
   station: '交通系ICカードを作る',
 };
 

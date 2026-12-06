@@ -16,4 +16,12 @@ describe('自宅の床', () => {
     const tatami = [...buildWorld().areas.values()].filter(area => area.ground.includes(T.FLOOR_TATAMI)).map(area => area.def.id);
     expect(tatami).toEqual([]);
   });
+
+  it('draws the same tall stairs (1 × 2 tiles) upstairs and downstairs', () => {
+    const world = buildWorld();
+    for (const id of ['home-family-interior', 'home-family-2f']) {
+      const stairs = world.areas.get(id)!.def.objects.filter(object => object.kind === 'stairs');
+      expect(stairs.map(object => [object.w, object.h]), id).toEqual([[1, 2]]);
+    }
+  });
 });

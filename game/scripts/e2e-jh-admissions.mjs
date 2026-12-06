@@ -54,9 +54,6 @@ async function openReviewScene(menu, touch, id) {
 
 async function continueGame(page, touch) {
   const resume = page.locator('#opening-menu [data-id="continue"]');
-  const tap = page.locator('#opening-tap');
-  await page.waitForFunction(() => !document.querySelector('#opening-tap')?.hidden || document.querySelector('#opening-menu [data-id="continue"]'));
-  if (await tap.isVisible()) await select(tap, touch);
   await resume.waitFor({ state: 'attached' });
   // Reduced motion can open the menu immediately. Escape skips only while the animation is playing.
   if (!await resume.isVisible()) await page.keyboard.press('Escape');
@@ -110,6 +107,7 @@ async function talk(page, touch, eventKey, insideCurrentArea = false) {
   }, { eventKey, insideCurrentArea });
   assert.ok(faced, `Could not face ${eventKey}`);
   await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
+  await readDialogue(page, touch);
   if (touch) await page.locator('#touch [data-act]').tap();
   else { await page.locator('#view').focus(); await page.keyboard.press('KeyZ'); }
   await readDialogue(page, touch);
@@ -457,7 +455,12 @@ async function runCase(scenario) {
     await talk(page, touch, schoolStep + '.meet', true);
     await waitStep(page, schoolStep + '.classroom');
     await talk(page, touch, teacher);
+    await waitStep(page, schoolStep + '.classroom');
+    await talk(page, touch, 'high-school.class-list');
+    await talk(page, touch, 'school.high.classroom.seat');
     await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), schoolStep + '.classroom');
+    await waitStep(page, 'story.hs.entrance');
+    await page.waitForFunction(() => window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.gym.seat');
     if (scenario.review) assert.equal(await checkpoint(page, saveKey), null);
     assert.deepEqual(errors, []);
     assert.deepEqual(outgoing, []);
@@ -479,6 +482,7 @@ try {
     await seedOrdinarySave(page, 'stuck');
     await page.goto(base.href);
     await continueGame(page, true);
+    await readDialogue(page, true);
     await page.waitForFunction(() => window.__slgStory.phase === 'milestone');
     const saved = await checkpoint(page, saveKey);
     assert.equal(saved.story.choices['story.jh.exam'], 'stuck');

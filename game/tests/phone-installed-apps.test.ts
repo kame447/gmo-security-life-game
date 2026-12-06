@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { PHONE_CONTENT } from '../src/phone/content';
 import { PhoneModel } from '../src/phone/model';
+import { GAME_MAIL_ADDRESS } from '../src/phone/account-auth';
 import { deliverJuniorHighAccountInvite,JH_ACCOUNT_ID } from '../src/story/experience/jh-account';
 import { HS_AOI_CONTACT, HS_AOI_THREAD } from '../src/data/hs-phone';
 import { PairPuzzle, OpponentPuzzle, FEED, STORY_FEED, RANDOM_OPPONENTS, parseInstalledApps } from '../src/phone/installed-apps';
+
+/** いいね・フォロー・投稿は PicDays のアカウントを作ってから。設定で作成して投稿一覧へ戻る。 */
+const ACCOUNT = 'c'.repeat(64);
+function createPicDaysAccount(phone: PhoneModel): void {
+  phone.navigate('preferences');
+  expect(phone.setAppPassword('picdays', ACCOUNT)).toBe(true);
+  phone.launch('picdays');
+}
 
 describe('installed phone apps', () => {
   it('requires the store and installation before launch; keeps existing home apps', () => {
@@ -26,6 +35,7 @@ describe('installed phone apps', () => {
   it('saves likes, follows, posts and audience changes without affecting other apps', () => {
     const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
     phone.open(); phone.launch('store'); phone.installApp('picdays'); phone.launch('picdays');
+    createPicDaysAccount(phone);
     expect(phone.likeSocialPost('town-park')).toBe(true);
     expect(phone.followSocialAuthor('town-park')).toBe(true);
     expect(phone.publishSocialPost('park','friends')).toBe(true);
@@ -36,6 +46,7 @@ describe('installed phone apps', () => {
     expect(restored.installedAppState).toEqual(phone.installedAppState);
     expect(restored.isOpen).toBe(false);
     restored.open(); restored.launch('picdays');
+    expect(restored.appNeedsLogin('picdays')).toBe(false);
     expect(restored.deleteSocialPost(id)).toBe(true);
     expect(restored.installedAppState.posts).toEqual([]);
     expect(restored.launch('web')).toBe(true);
@@ -45,6 +56,23 @@ describe('installed phone apps', () => {
       v:1,installed:['picdays'],likes:['town-park'],following:[],posts:[{id:1,topic:'park',audience:'friends'}],puzzle:{completed:0,bestMoves:null}
     });
     expect(parseInstalledApps({v:2})).toBeUndefined();
+  });
+  it('saves only permissions confirmed from the Class Puzzle app', () => {
+    const phone = new PhoneModel(PHONE_CONTENT,{initialOwned:true});
+    phone.open(); phone.launch('store'); phone.installApp('class-puzzle');
+    phone.launch('settings');
+    expect(phone.setPuzzlePermissions('allow')).toBe(false);
+    phone.launch('class-puzzle');
+    expect(phone.setPuzzlePermissions('allow')).toBe(false);
+    expect(phone.navigate('preferences')).toBe(false);
+    expect(phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    expect(phone.navigate('preferences')).toBe(true);
+    expect(phone.puzzlePermissions).toBeUndefined();
+    expect(phone.setPuzzlePermissions('deny')).toBe(true);
+    const restored = new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
+    expect(restored.puzzlePermissions).toBe('deny');
+    restored.restoreLegacyPuzzlePermissions('allow');
+    expect(restored.puzzlePermissions).toBe('deny');
   });
   it('allows repeating matching rounds without scoring life progress', () => {
     const round = new PairPuzzle(() => 0.5);
@@ -87,6 +115,7 @@ describe('photo-first SNS and account settings', () => {
     let now=100_000;
     const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:true,epochClock:()=>now});
     phone.open();phone.launch('store');phone.installApp('picdays');phone.launch('picdays');
+    createPicDaysAccount(phone);
     expect(phone.socialPrivacy).toEqual({privateAccount:false,posts:'public',stories:'public'});
     expect(phone.publishDefaultSocialPost('park')).toBe(true);
     expect(phone.publishSocialStory('sky')).toBe(true);
@@ -124,13 +153,22 @@ describe('photo-first SNS and account settings', () => {
     expect(phone.setAppPassword('class-puzzle',b)).toBe(false);
     expect(phone.setAppPassword('class-puzzle',b,a)).toBe(true);
     expect(phone.setAppPassword('class-puzzle',a,b)).toBe(true);
-    expect(phone.installedAppState.accounts).toEqual({picdays:{token:b},'class-puzzle':{token:a,rememberSignIn:true}});
+    expect(phone.installedAppState.accounts).toEqual({
+      picdays:{token:b,email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true},
+      'class-puzzle':{token:a,email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true}
+    });
     const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
     restored.open();restored.launch('picdays');
+    expect(restored.appNeedsLogin('picdays')).toBe(false);
+    expect(restored.publishDefaultSocialPost('park')).toBe(true);
+    restored.navigate('preferences');
+    expect(restored.signOutApp('picdays')).toBe(true);
     expect(restored.appNeedsLogin('picdays')).toBe(true);
     expect(restored.publishDefaultSocialPost('park')).toBe(false);
-    expect(restored.signInApp('picdays',a)).toBe(false);
-    expect(restored.signInApp('picdays',b)).toBe(true);
+    expect(restored.signInApp('picdays',a,GAME_MAIL_ADDRESS)).toBe('invalid');
+    expect(restored.signInApp('picdays',b,'other@life-mail.example')).toBe('invalid');
+    expect(restored.signInApp('picdays',b,GAME_MAIL_ADDRESS)).toBe('authenticated');
+    restored.launch('picdays');
     expect(restored.publishDefaultSocialPost('park')).toBe(true);
     restored.launch('class-puzzle');
     expect(restored.appHasAccount('class-puzzle')).toBe(true);
@@ -143,7 +181,7 @@ describe('photo-first SNS and account settings', () => {
     loggedOut.open(); loggedOut.launch('class-puzzle');
     expect(loggedOut.appNeedsLogin('class-puzzle')).toBe(true);
     expect(loggedOut.recordPuzzle(6)).toBe(false);
-    expect(loggedOut.signInApp('class-puzzle',a)).toBe(true);
+    expect(loggedOut.signInApp('class-puzzle',a,GAME_MAIL_ADDRESS)).toBe('authenticated');
     expect(loggedOut.recordPuzzle(6)).toBe(true);
   });
   it('keeps guest-era records when the old save sets up Class Puzzle', () => {
@@ -206,6 +244,7 @@ describe('friend accounts and match routes',()=>{
     expect(phone.socialFeed.filter(p=>p.authorId==='haru')).toHaveLength(3);
     expect(phone.socialStoryFeed.some(p=>p.authorId==='haru')).toBe(true);
     phone.open();phone.launch('store');phone.installApp('picdays');phone.launch('picdays');
+    createPicDaysAccount(phone);
     expect(phone.followSocialAuthor('haru-park')).toBe(true);
     expect(phone.followSocialAuthor('aoi-books')).toBe(false);
     phone.ensureChatThread(HS_AOI_THREAD,HS_AOI_CONTACT);

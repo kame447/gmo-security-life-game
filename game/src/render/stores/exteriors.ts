@@ -79,19 +79,22 @@ function drawAwning(c: C2D, x0: number, x1: number, y: number, col1: string, col
   }
 }
 
-function drawUpperWindows(c: C2D, w: number, style: string, helpers: ExteriorHelpers): void {
+function drawUpperWindows(c: C2D, w: number, h: number, style: string, helpers: ExteriorHelpers): void {
   const count = style === 'bookstore' || style === 'cafe' ? 2 : style === 'konbini' ? 4 : 3;
   const winW = count === 2 ? 23 : count === 4 ? 14 : 18;
+  const y = h < 6 * TILE ? 17 : 22;
+  const winH = Math.min(style === 'cafe' ? 12 : 16, h - 54 - y - 2);
+  if (winH < 6) return;
   const warm = style === 'cafe' || style === 'bakery';
   for (let i = 0; i < count; i++) {
     const x = Math.round(11 + (i * (w - 22 - winW)) / (count - 1));
-    helpers.glass(c, x, 22, winW, style === 'cafe' ? 12 : 16, warm);
+    helpers.glass(c, x, y, winW, winH, warm);
     if (style === 'cafe') {
-      R(c, WOOD_MID, x - 3, 22, 3, 12);
-      R(c, WOOD_MID, x + winW, 22, 3, 12);
+      R(c, WOOD_MID, x - 3, y, 3, winH);
+      R(c, WOOD_MID, x + winW, y, 3, winH);
     } else if (style === 'bakery' || style === 'greengrocer') {
-      box(c, x + 1, 35, winW - 2, 4, WOOD_MID);
-      R(c, '#569c49', x + 2, 33, winW - 4, 2);
+      box(c, x + 1, y + winH - 3, winW - 2, 4, WOOD_MID);
+      R(c, '#569c49', x + 2, y + winH - 5, winW - 4, 2);
     }
   }
 }
@@ -244,7 +247,7 @@ export function drawShopExterior(
     }
   }
 
-  drawUpperWindows(c, w, style, helpers);
+  drawUpperWindows(c, w, h, style, helpers);
 
   const [name, color, awningCol] = SIGNS[style] ?? ['おみせ', '#78847b', '#8f9b93'];
   box(c, 6, h - 54, w - 12, 16, '#fcf1d3');

@@ -1,4 +1,5 @@
 import { UNIV_JOBS, UNIV_RECRUITMENT_ADDRESS, UNIV_RECRUITMENT_QUERY } from '../../data/univ-career-web';
+import { characterLine } from '../../events/dialog';
 import type { LifeCondition } from '../../events/life-events';
 import type { LifeCheckDef, LifeGrowthEffect } from '../../life/types';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
@@ -128,7 +129,7 @@ export const UNIV_CAREER_REHEARSAL: ExperienceScene = {
     choices: [
       {
         id: 'example', label: '相手が困っていたことから話す',
-        result: ['相手のことが最初に分かると、次に何をしたのか聞きたくなる。自分がしたことも一つ足してみて。'],
+        result: [characterLine('相手のことが最初に分かると、次に何をしたのか聞きたくなる。自分がしたことも一つ足してみて。')],
         effects: [
           { kind: 'ability', ability: 'communication', gain: 'small', reason: '経験を相手に伝わる順に話した' },
           {
@@ -139,7 +140,7 @@ export const UNIV_CAREER_REHEARSAL: ExperienceScene = {
       },
       {
         id: 'order', label: '自分が最初にとった行動から話す',
-        result: ['行動から話すと場面が浮かぶね。その前に何に気づいたかを足すと、考え方も伝わるよ。'],
+        result: [characterLine('行動から話すと場面が浮かぶね。その前に何に気づいたかを足すと、考え方も伝わるよ。')],
         effects: [
           { kind: 'ability', ability: 'communication', gain: 'small', reason: '経験を行動と理由に分けて話した' },
           {

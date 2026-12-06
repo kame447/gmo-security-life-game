@@ -53,7 +53,7 @@ describe('屋外の操作モデルと共有履歴', () => {
   });
   it('コンビニの移動と自宅家具を同じ履歴に積み、3エリアの保存下書きへ渡す', () => {
     const { host, outdoor } = fixture();
-    host.move('home-family-interior-plant-14-9', 13, 9);
+    host.move('home-family-interior-plant-14-10', 13, 9);
     const indoorEdited = host.document, shop = indoorEdited.objects.find(o => o.facilityId === 'shop-konbini')!;
     outdoor.move(shop.id, shop.x - 1, shop.y);
     expect(changedAreaIds(host.initial, host.document)).toEqual(['home-family-interior', 'shop-konbini-interior', 'town-main']);

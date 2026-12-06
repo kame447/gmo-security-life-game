@@ -1,3 +1,4 @@
+import { characterLine } from '../../events/dialog';
 import type { StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
 import type { PostSchoolRoute } from './univ-career';
@@ -165,11 +166,11 @@ export const UNIV_CAFE_ORDER: ExperienceScene = {
     choices: [
       {
         id: 'tea', label: '温かい紅茶 ×1',
-        result: ['温かい紅茶を一つ、だね。カウンターのマスターに伝えてもらえる？'],
+        result: [characterLine('温かい紅茶を一つ、だね。カウンターのマスターに伝えてもらえる？')],
       },
       {
         id: 'iced', label: 'アイスティー ×1',
-        result: ['ごめん、今日は温かい紅茶のほうだよ。注文票を直して、カウンターのマスターに伝えてもらえる？'],
+        result: [characterLine('ごめん、今日は温かい紅茶のほうだよ。注文票を直して、カウンターのマスターに伝えてもらえる？')],
       },
     ],
   }),

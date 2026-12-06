@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { resolveGoalLocations } from '../src/minimap/targets';
+import { PlayerAssets } from '../src/state/assets';
 import { StoryDirector } from '../src/story/director';
 import { storyExperienceEvents } from '../src/story/events';
 import { JH_ADMISSIONS, JH_GUIDE_READ_FLAG, JH_COURSES, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
+import { FRIEND_INTRODUCTIONS } from '../src/story/friend-introductions';
 import { storyMapGoals } from '../src/story/map-goals';
-import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
 
 function atStep(stepId: string, life = new LifeState({rollSeed: 15}), stageIndex = 0) {
@@ -28,16 +30,44 @@ describe('admissions guidance', () => {
   it('reports only actual preparation history without modifying scores or rolling an exam', () => {
     const life = new LifeState({rollSeed: 15});
     const story = atStep(JH_ADMISSIONS.application, life);
-    expect(story.admissionPreparationTasks.map(t => t.id)).toEqual(['guide','teacher','classmate','mother','friend']);
+    expect(story.admissionPreparationTasks.map(t => t.id)).toEqual(['guide', 'teacher', 'classmate', 'friend']);
     expect(story.admissionPreparationTasks.every(t => !t.done)).toBe(true);
     life.apply([{kind:'flag', flag:JH_GUIDE_READ_FLAG}]);
     life.record('story.jh.admissions.ask-teacher','evidence');
+    life.record('story.jh.admissions.ask-mother', 'route');
     const before = life.toJSON();
     expect(story.admissionPreparationTasks.filter(t => t.done).map(t => t.id)).toEqual(['guide','teacher']);
     expect(life.toJSON()).toEqual(before);
     const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), LifeState.from(before)));
     expect(resumed.admissionPreparationTasks).toEqual(story.admissionPreparationTasks);
     expect(atStep(JH_ADMISSIONS.ticket, life).admissionPreparationTasks).toEqual([]);
+  });
+
+  it('resumes an older save with the family route choice and lets the student apply', () => {
+    const life = new LifeState({ rollSeed: 15 });
+    const oldEvent = 'story.jh.admissions.ask-mother';
+    life.record(oldEvent, 'route');
+    life.record(JH_ADMISSIONS.orientation, null);
+    const oldStory = { ...atStep(JH_ADMISSIONS.application, life).save(), choices: { [oldEvent]: 'route' } };
+    const loaded = parseStorySave(JSON.parse(JSON.stringify(oldStory)), STORY_EXPERIENCES.layout)!;
+    const restored = LifeState.from(JSON.parse(JSON.stringify(life.toJSON())));
+    const events = new LifeEventDirector(storyExperienceEvents(restored), restored);
+    const story = StoryDirector.resume(loaded, events);
+    const assets = new PlayerAssets();
+    const areaId = 'school-classroom-interior';
+    story.attach({
+      experienceAssets: assets, say: () => true, warp: () => true, areaId: () => areaId,
+      setPhoneOwned: () => {}, changeMoney: amount => assets.changeMoney(amount).ok, money: () => assets.moneyYen,
+      addItem: id => assets.addItem(id, 1).ok, itemCount: id => assets.quantity(id), notice: () => {}, deliverMail: () => {},
+    });
+    expect(story.currentStep?.eventId).toBe(JH_ADMISSIONS.application);
+    const teacher = { type: 'interact', areaId, interactionId: 'school-teacher', eventKey: 'school.teacher' } as const;
+    expect(story.onMapEvent(teacher)?.lines).toBeTruthy();
+    const applied = events.choose('academic')!;
+    expect(applied.event.id).toBe(JH_ADMISSIONS.application);
+    story.onLifeOutcome(applied);
+    expect(story.choices[oldEvent]).toBe('route');
+    expect(story.currentStep?.eventId).toBe(JH_ADMISSIONS.ticket);
   });
   it.each([
     [JH_ADMISSIONS.application, 'school.teacher'],
@@ -88,13 +118,13 @@ describe('first commute guidance', () => {
 
 describe('high school interaction guidance', () => {
   it.each([
-    ['story.hs.club-sports', 'sports', 'school.high.club', 'ハル'],
-    ['story.hs.club-culture', 'culture', 'school.high.club', 'ハル'],
-    ['story.hs.sns-profile', 'culture', 'school.high.friend', 'アオイ'],
-    ['story.hs.festival', 'culture', 'school.high.friend', 'アオイ'],
-    ['story.hs.study', 'culture', 'school.high.friend', 'アオイ'],
-    ['story.hs.career', 'culture', 'school.high.teacher', '担任'],
-  ])('guides %s to its registered actor and preserves the save', (stepId, club, key, name) => {
+    ['story.hs.club-sports', 'sports', 'school.high.club', 'ハル', '部活の友達', 'haru'],
+    ['story.hs.club-culture', 'culture', 'school.high.club', 'ハル', '部活の友達', 'haru'],
+    ['story.hs.sns-profile', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
+    ['story.hs.festival', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
+    ['story.hs.study', 'culture', 'school.high.friend', 'アオイ', 'クラスメイト', 'aoi'],
+    ['story.hs.career', 'culture', 'school.high.teacher', '担任', undefined, undefined],
+  ] as const)('guides %s to its registered actor and preserves the save', (stepId, club, key, name, role, friend) => {
     const life = new LifeState({ rollSeed: 15 });
     const stage = STORY_EXPERIENCES.layout.stages[1];
     const index = stage.steps.findIndex(step => step.eventId === stepId);
@@ -106,6 +136,11 @@ describe('high school interaction guidance', () => {
     };
     const story = StoryDirector.resume(saved, new LifeEventDirector(storyExperienceEvents(life), life));
     expect(story.currentStep?.eventId).toBe(stepId);
+    if (friend) {
+      expect(story.status().detail).toContain(role);
+      expect(story.status().detail).not.toContain(name);
+      life.record(FRIEND_INTRODUCTIONS[friend].eventId, null);
+    }
     const before = story.save();
     const lifeBefore = life.toJSON();
     expect(story.status().detail).toContain(name);
