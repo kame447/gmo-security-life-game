@@ -541,42 +541,46 @@ export const LONG_HEM: Views = {
 };
 
 /**
- * ねこ：散歩中の犬（横 14 × 縦 7）と同じくらいの大きさ。横向きは幅 15 × 8 行の体に 4 本の脚を足し、しっぽを立てて歩く。
- * 正面・背面は幅 11 × 10 行で、座ってしっぽを横に出した姿。目は光を入れず、黒い点だけにする。
+ * ねこ：茶トラと白。散歩中の犬（横 14 × 縦 7）と並んで不自然でない大きさにする。
+ * 正面・背面は幅 13 × 11 行で、座ってしっぽを横に巻き上げた姿（利用者の参考画像 cat_36x36.png の配色と特徴：
+ * ピンクの耳、白い顔と胸、しま模様）。横向きは幅 15 × 8 行の体に 4 本の脚を足し、しっぽを立てて歩く。
+ * 目は光を入れない黒い点だけにする。
  */
 export const CAT: Views = {
   front: [
-    '.o......o..',
-    'oho....oho.',
-    'ohhoooohho.',
-    'ohehhhheho.',
-    'ohhhnnhhho.',
-    '.ohhhhhho..',
-    '.ohhLLhhoo.',
-    'ohhhLLhhoho',
-    'ohhhLLhho.o',
-    'oLLooooLLo.',
+    '.o.....o.....',
+    'opo...opo....',
+    'ohdhhhdho....',
+    'ohhhdhhho....',
+    'oheLhLeho....',
+    'oLLLnLLLo.oo.',
+    '.oLLLLLo.oLo.',
+    '.ohLLLho.oho.',
+    'ohhLLLhho.odo',
+    'ohdLLLdhhhdo.',
+    'oLLoLoLLoooo.',
   ],
   back: [
-    '.o......o..',
-    'oho....oho.',
-    'ohhoooohho.',
-    'ohhhddhhho.',
-    'ohhdhhdhho.',
-    '.ohhhhhho..',
-    '.ohhddhhoo.',
-    'ohhdhhdhoho',
-    'ohhhhhhho.o',
-    'ooooooooo..',
+    '.o.....o.....',
+    'oho...oho....',
+    'ohdhhhdho....',
+    'ohhdhdhho....',
+    'ohhhhhhho....',
+    '.ohhdhho..oo.',
+    '.ohhhhho.oLo.',
+    'ohdhhhdho.oho',
+    'ohhdhdhhoodo.',
+    'ohhhhhhhhhdo.',
+    'ooooooooooo..',
   ],
   side: [
     '...........o.o.',
-    'oo........ohoho',
-    'oho.......ohhho',
-    '.oho......ohehn',
-    '..oooooooohhhho',
-    '..ohhdhhdhhhLo.',
-    '..ohhhhhhhhLLo.',
+    'oo........opoho',
+    'odo.......ohdho',
+    '.oho......oheLn',
+    '..ooooooooLLLLo',
+    '..ohdhhdhhhLLo.',
+    '..ohhdhhdhLLLo.',
     '..oooooooooooo.',
   ],
 };
@@ -704,7 +708,7 @@ export function npcParts(name: string): { colors: Palette; grids: Grid[] } {
 }
 
 const CAT_COLORS: Palette = {
-  o: '#4a2f22', h: '#e9a866', d: '#c27a3e', L: '#f6ead6', n: '#d98a80', e: '#2b211c',
+  o: '#5a2e1a', h: '#f2a04e', d: '#d4702c', L: '#fbf0e2', n: '#ec8f8f', e: '#2b1a14', p: '#f4a6a6',
 };
 
 /**
