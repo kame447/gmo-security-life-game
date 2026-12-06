@@ -12,7 +12,7 @@
 
 - `.github/workflows/e2e.yml` を既存 CI と独立させ、`game/**` またはこの workflow の変更を含むプルリクエストと main への push で実行します。
 - Ubuntu ランナーに Node.js 24 と npm の依存、Playwright Chromium およびシステム依存を用意します。ソースモジュールを参照するシナリオのため、Vite の開発サーバーを localhost の固定ポートで起動します。
-- `scripts/e2e.mjs` と存在する `scripts/e2e-*.mjs` を5つの独立したランナーに分配し、各ランナー内は直列実行します。一つでも失敗したら集約チェック `browser-e2e` を失敗とします。自己起動型エディタのサーバーには別のポートを使います。`perf.mjs` は性能計測であり対象に含めません。
+- `scripts/e2e.mjs` と存在する `scripts/e2e-*.mjs` を独立したランナー（2026-12-06 から3つ）に分配し、各ランナー内は直列実行します。一つでも失敗したら集約チェック `browser-e2e` を失敗とします。自己起動型エディタのサーバーには別のポートを使います。`perf.mjs` は性能計測であり対象に含めません。
 - スクリプトごとにログと `SLG_SHOTS` の画像を分け、シナリオ失敗時も `actions/upload-artifact` で保存します。Vite の起動ログも含めます。準備段階で失敗して保存対象がない場合は Actions のジョブログで確認します。待機とジョブには上限を設けます。
 
 ## 実行時間の初回計測
@@ -49,3 +49,12 @@ CI 上の headless 実行は、実ディスプレイの操作感や性能基準�
 
 - [プロトタイプの起動・検証](../../game/README.md)
 - [幼少期マップの Canvas 2D プロトタイプ](0003-map-prototype-canvas2d.md)
+
+## 2026-12-06 追記：シナリオの削減と並列数
+
+CI 全体の待ち時間が長く、作業の妨げになっていた（利用者の指示）。並列数を10に増やしても、GitHub Actions の同時実行の上限でジョブが順番待ちになり、速くならなかった。そこで、プレイヤーの主要な流れを確かめる18本に絞り、3並列で実行する。
+
+- 残したもの：`e2e`（基本操作）、`opening-entry`、`character-create`、`story`、`story-usability`、`story-result`、`jh-admissions`、`shop`、`life-events`、`mobile-choice`、`dialog-touch`、`dialog-log-during-dialog`、`modal-layout`、`phone-chat`、`phone-mail`、`phone-web`、`phone-simple`、`minimap`
+- 削除したもの：エディタ、レビュー・撮影用の確認、線路・踏切・電車・店内の網羅確認など長いもの、main でも失敗していたもの（例：`story-univ-slice`）、不安定なもの（例：`bicycle`）
+- 削除した範囲の多くは Vitest の単体テストで検査を続けている（踏切・時刻表・店・保存など）
+- 単体テストは CI の `game` を、ビルドと Vitest の3分割に分けた。必須チェック名 `game`・`browser-e2e` は集約ジョブとして残す

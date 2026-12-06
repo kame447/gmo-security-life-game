@@ -27,8 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1シャード12分前後かかっていたため、10並列に増やして待ち時間を短くする。
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        # E2E を主要な流れの20本に絞った。同時実行の上限で順番待ちにならないよう3並列にする。
+        shard: [1, 2, 3]
     defaults:
       run:
         working-directory: game
