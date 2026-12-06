@@ -143,16 +143,30 @@ export async function assertFits(page) {
     assert.ok(hit.width >= 44 && (hit.height >= 44 || (!result.touch && hit.row && hit.height >= 24)), `Touch target is at least 44px: ${JSON.stringify(hit)}`);
     assert.equal(hit.onTop, true, `Button center and corners remain exposed: ${JSON.stringify(hit)}`);
   }
-  // The clerk and the player stay visible beside the three boxes (feet and head points, from the renderer camera).
+  // Check both the head/ground anchors and the painted soles. A sprite can
+  // extend below its ground anchor, so that point alone misses clipped toes.
   const actors = await page.evaluate(async () => {
     const { feetAtTile } = await import('/src/core/coords.ts');
-    const { facingToHeading, worldVectorToHeading } = await import('/src/core/projection.ts');
+    const { projectWorld, facingToHeading, worldVectorToHeading } = await import('/src/core/projection.ts');
     const { projectedPlayerSprite, projectedCharacterSprite } = await import('/src/render/people/isometric.ts');
-    const game = window.__slg.game, renderer = window.__slg.renderer, view = document.querySelector('#view').getBoundingClientRect();
-    const unit = renderer.stats.zoom * view.width / document.querySelector('#view').width;
+    const game = window.__slg.game, renderer = window.__slg.renderer, canvas = document.querySelector('#view'), view = canvas.getBoundingClientRect();
+    const unitX = renderer.stats.zoom * view.width / canvas.width, unitY = renderer.stats.zoom * view.height / canvas.height;
     const at = (feet, sprite) => {
-      const point = renderer.areaToScreen(feet.x, feet.y), x = view.x + point.x, y = view.y + point.y;
-      return [{ x, y }, { x: x + (sprite.ox + sprite.canvas.width / 2) * unit, y: y + (sprite.oy + 1) * unit }];
+      // IsometricRenderer.placement rounds the projected ground position before drawing.
+      const point = projectWorld(feet.x, feet.y), x = view.x + (Math.round(point.x) - renderer.stats.camX) * unitX,
+        y = view.y + (Math.round(point.y) - renderer.stats.camY) * unitY;
+      const { width, height } = sprite.canvas, data = sprite.canvas.getContext('2d').getImageData(0, 0, width, height).data;
+      const opaque = [];
+      for (let py = 0; py < height; py++) for (let px = 0; px < width; px++) {
+        if (data[(py * width + px) * 4 + 3] === 255) opaque.push({ x: px, y: py });
+      }
+      if (!opaque.length) throw new Error('The actor sprite must contain painted pixels');
+      const lowest = Math.max(...opaque.map(pixel => pixel.y));
+      const footPixels = opaque.filter(pixel => pixel.y >= lowest - 2).map(pixel => {
+        const left = x + (sprite.ox + pixel.x) * unitX, top = y + (sprite.oy + pixel.y) * unitY;
+        return { x: left, y: top, right: left + unitX, bottom: top + unitY };
+      });
+      return { points: [{ x, y }, { x: x + (sprite.ox + width / 2) * unitX, y: y + (sprite.oy + 1) * unitY }], footPixels };
     };
     const clerk = game.facingInteraction(), tile = game.world.areas.get(game.player.areaId).interactions.find(item => item.eventKey === clerk?.eventKey);
     const vector = game.visualFacingVector ?? game.facingVector;
@@ -162,9 +176,16 @@ export async function assertFits(page) {
       clerk: tile && at(feetAtTile(tile.x, tile.y), projectedCharacterSprite(tile.sprite,
         { ...pose, heading: facingToHeading(tile.facing ?? 'down'), actorId: tile.id })) };
   });
-  for (const [who, points] of Object.entries(actors)) for (const point of points ?? []) for (const box of result.regions) {
-    const covered = point.x >= box.x && point.x <= box.right && point.y >= box.y && point.y <= box.bottom;
-    assert.equal(covered, false, `The ${who} is not hidden behind ${box.id}: ${JSON.stringify({ point, box })}`);
+  for (const [who, actor] of Object.entries(actors)) {
+    assert.ok(actor, `The ${who} exists in the rendered shop`);
+    for (const point of actor.points) for (const box of result.regions) {
+      const covered = point.x >= box.x && point.x <= box.right && point.y >= box.y && point.y <= box.bottom;
+      assert.equal(covered, false, `The ${who} is not hidden behind ${box.id}: ${JSON.stringify({ point, box })}`);
+    }
+    for (const pixel of actor.footPixels) for (const box of result.regions) {
+      const covered = pixel.x < box.right && pixel.right > box.x && pixel.y < box.bottom && pixel.bottom > box.y;
+      assert.equal(covered, false, `The ${who}'s painted feet are not clipped by ${box.id}: ${JSON.stringify({ pixel, box })}`);
+    }
   }
   // Implementation guard for this revision, not a user-approved size specification.
   const area = result.regions.reduce((sum, box) => sum + box.width * box.height, 0) / (result.width * result.height);
