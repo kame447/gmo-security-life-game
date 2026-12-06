@@ -53,7 +53,9 @@ export const HS_REGISTRATION = {
     step(HS_PART_TIME_ID, KONBINI, club('none')), step(HS_SNS_PROFILE_ID),
     step(HS_TRIP_ID, NEIGHBOR_STATION), step(HS_TRIP_PHOTO_ID),
     step(HS_LEAK_NOTICE_ID, HIGH_SCHOOL, { eventId: JH_ACCOUNT_ID, choiceIds: LEGACY_GAME_ACCOUNT_CHOICES }),
-    step(HS_FESTIVAL_ID), step(HS_FESTIVAL_MATERIALS_ID), step(HS_FESTIVAL_PHOTO_ID),
+    step(HS_FESTIVAL_ID), step(HS_FESTIVAL_MATERIALS_ID),
+    // 写真の出来事が続きすぎないよう、修学旅行の写真を放置した人（大学で結果が返る）には文化祭の写真を出さない。
+    step(HS_FESTIVAL_PHOTO_ID, undefined, { eventId: HS_TRIP_PHOTO_ID, choiceIds: ['ask'] }),
     step(HS_PHOTO_FOLLOWUP_ID, HIGH_SCHOOL, { eventId: HS_FESTIVAL_PHOTO_ID, choiceIds: ['public', 'public-partial'] }),
     step(HS_STUDY_ID), step(HS_CAREER_CHECK), ...HS_CAREER_RECOVERY.map(event => step(event.id)),
   ],
@@ -280,6 +282,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
   note.textContent = `候補を選んでも、応募はまだ確定しません。 ${LIFE_CHECK_NOTICE} ${LIFE_CHECK_RETRY_NOTICE}`;
   const routes = [['university', '大学'], ['vocational', '専門学校'], ['employment', '就職']] as const;
   const groupButtons = routes.map(([route, label]) => {
+    const probabilityLabel = route === 'employment' ? '成功率' : '合格見込み';
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label;
@@ -303,7 +306,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           description.textContent = experience;
           option.append(description);
         }
-        option.append(lifeCheckDetails(life.previewCheck(choice.check)));
+        option.append(lifeCheckDetails(life.previewCheck(choice.check), probabilityLabel));
         option.addEventListener('click', () => {
           // Selecting a candidate is only a preview. A distinct confirmation commits the draw.
           const summary = document.createElement('section');
@@ -329,7 +332,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           confirm.dataset.careerConfirm = choice.id;
           confirm.textContent = 'この進路に応募する';
           confirm.addEventListener('click', () => { confirm.disabled = true; choose(choice.id); });
-          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(choice.check!)), warning, back, confirm);
+          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(choice.check!), probabilityLabel), warning, back, confirm);
           details.replaceChildren(summary);
           back.focus({ preventScroll: true });
         });

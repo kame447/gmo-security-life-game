@@ -3,17 +3,19 @@ import { DEFAULT_APPEARANCE, type PlayerAppearance } from '../core/appearance';
 import { ABILITY_LABELS, DEFAULT_LIFE_PROFILE, PERSONALITY_IDS, describePersonality,
   type AbilityId, type GenderId, type PersonalityId } from '../life';
 import { drawPlayer, PLAYER_H, PLAYER_W } from '../render/player-sprite';
+import { PLAYER_NAME_FALLBACK, PLAYER_NAME_MAX_LENGTH, sanitizePlayerName } from '../core/player-name';
 import './character-create.css';
 
 type Gender = Exclude<GenderId, 'unspecified'>;
-type Step = 'gender' | 'personality' | 'confirm';
+type Step = 'name' | 'gender' | 'personality' | 'confirm';
+const STEPS: readonly Step[] = ['name', 'gender', 'personality', 'confirm'];
 
 const GENDERS = {
   male: { label: '男の子', appearance: DEFAULT_APPEARANCE },
   female: { label: '女の子', appearance: { ...DEFAULT_APPEARANCE, silhouette: 'type-b', hairStyle: 'bob' } },
 } satisfies Record<Gender, { label: string; appearance: PlayerAppearance }>;
 
-const STEP_HEADINGS: Record<Step, string> = { gender: '性別を選ぶ', personality: '性格を選ぶ', confirm: '主人公を確認する' };
+const STEP_HEADINGS: Record<Step, string> = { name: '名前を決める', gender: '性別を選ぶ', personality: '性格を選ぶ', confirm: '主人公を確認する' };
 const ABILITIES = Object.keys(ABILITY_LABELS) as AbilityId[];
 const neutral = describePersonality(DEFAULT_LIFE_PROFILE.personality);
 const signed = new Intl.NumberFormat('ja-JP', { signDisplay: 'exceptZero' });
@@ -65,7 +67,8 @@ function abilityTable(personality: PersonalityId): HTMLTableElement {
 }
 
 export function createCharacterDialog(confirm: (character: CharacterCreation) => boolean): { open(): void } {
-  let step: Step = 'gender';
+  let step: Step = 'name';
+  let name = '';
   let gender: Gender = 'male';
   let personality = DEFAULT_LIFE_PROFILE.personality;
 
@@ -98,9 +101,9 @@ export function createCharacterDialog(confirm: (character: CharacterCreation) =>
   footer.className = 'character-create__footer';
   const title = button('タイトルへ戻る', () => dialog.close());
   const previous = button('もどる', goBack);
-  const next = button('つぎへ', () => show(step === 'gender' ? 'personality' : 'confirm'));
+  const next = button('つぎへ', () => show(STEPS[STEPS.indexOf(step) + 1] ?? 'confirm'));
   const start = button('この主人公ではじめる', () => {
-    if (confirm({ profile: { gender, personality }, appearance: { ...GENDERS[gender].appearance } })) dialog.close();
+    if (confirm({ profile: { gender, personality }, appearance: { ...GENDERS[gender].appearance }, name: sanitizePlayerName(name) })) dialog.close();
   });
   next.classList.add('character-create__primary');
   start.classList.add('character-create__primary');
@@ -117,10 +120,38 @@ export function createCharacterDialog(confirm: (character: CharacterCreation) =>
     heading.textContent = STEP_HEADINGS[step];
     dialog.dataset.step = step;
     content.replaceChildren();
-    if (step === 'confirm') {
+    let focusTarget: HTMLElement = heading;
+    if (step === 'name') {
+      const label = document.createElement('label');
+      label.className = 'character-create__name';
+      label.textContent = '名前（' + PLAYER_NAME_MAX_LENGTH + '文字まで）';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'character-name';
+      input.maxLength = PLAYER_NAME_MAX_LENGTH * 2;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.value = name;
+      const note = document.createElement('p');
+      note.className = 'character-create__note';
+      note.setAttribute('aria-live', 'polite');
+      const update = () => {
+        name = sanitizePlayerName(input.value);
+        note.textContent = name ? `お母さんやメールから「${name}」と呼ばれます。` : `空欄のときは「${PLAYER_NAME_FALLBACK}」と呼ばれます。記号の一部は使えません。`;
+      };
+      input.addEventListener('input', update);
+      input.addEventListener('change', () => { update(); input.value = name; });
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); update(); show('gender'); }
+      });
+      update();
+      label.append(input);
+      content.append(label, note);
+      focusTarget = input;
+    } else if (step === 'confirm') {
       const choice = document.createElement('p');
       choice.className = 'character-create__summary';
-      choice.textContent = `${GENDERS[gender].label} ・ ${describePersonality(personality).label}`;
+      choice.textContent = `${name || PLAYER_NAME_FALLBACK} ・ ${GENDERS[gender].label} ・ ${describePersonality(personality).label}`;
       content.append(choice, abilityTable(personality));
     } else {
       const choices = document.createElement('fieldset');
@@ -150,15 +181,15 @@ export function createCharacterDialog(confirm: (character: CharacterCreation) =>
         content.append(effects, explanation);
       }
     }
-    footer.replaceChildren(title, ...(step === 'gender' ? [] : [previous]), step === 'confirm' ? start : next);
+    footer.replaceChildren(title, ...(step === 'name' ? [] : [previous]), step === 'confirm' ? start : next);
     drawPreview();
     body.scrollTop = 0;
-    if (dialog.open) heading.focus();
+    if (dialog.open) focusTarget.focus();
   }
 
   function goBack(): void {
-    if (step === 'gender') dialog.close();
-    else show(step === 'personality' ? 'gender' : 'personality');
+    if (step === 'name') dialog.close();
+    else show(STEPS[STEPS.indexOf(step) - 1]);
   }
 
   dialog.addEventListener('cancel', event => {
@@ -169,12 +200,13 @@ export function createCharacterDialog(confirm: (character: CharacterCreation) =>
   return {
     open() {
       if (dialog.open) return;
+      name = '';
       gender = 'male';
       personality = DEFAULT_LIFE_PROFILE.personality;
-      show('gender');
+      show('name');
       // The opening's global shortcut handler leaves controls outside its stage alone.
       dialog.showModal();
-      heading.focus();
+      dialog.querySelector<HTMLInputElement>('#character-name')?.focus();
     },
   };
 }
