@@ -40,6 +40,26 @@ await page.evaluate(async () => {
 });
 await page.screenshot({ path: path.join(out, 'run-frames.png'), fullPage: true });
 
+// 横向きの各コマを 1 ドットの目盛り付きで大きく並べる。
+const each = await browser.newPage({ viewport: { width: 1300, height: 360 } });
+await each.goto(new URL('editor.html', base).href);
+await each.evaluate(async () => {
+  const { playerSprite } = await import('/src/render/sprites.ts');
+  const { DEFAULT_APPEARANCE } = await import('/src/core/appearance.ts');
+  document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;padding:8px;background:#d6cdb4;display:flex;gap:16px;align-items:flex-end;font:bold 18px sans-serif';
+  const labels = ['立ち(0)', '歩き(1)', '歩き(2)', '走り:踏み出し(3)', '走り:足を運ぶ(4)', '走り:逆足(5)'];
+  for (const f of [0, 1, 2, 3, 4, 5]) {
+    const s = playerSprite(DEFAULT_APPEARANCE, 'right', f); const wrap = document.createElement('div');
+    const c = document.createElement('canvas'); c.width = s.canvas.width * 11; c.height = s.canvas.height * 11;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(s.canvas, 0, 0, c.width, c.height);
+    x.strokeStyle = 'rgba(0,0,0,0.08)';
+    for (let i = 0; i <= s.canvas.width; i++) { x.beginPath(); x.moveTo(i * 11, 0); x.lineTo(i * 11, c.height); x.stroke(); }
+    for (let j = 0; j <= s.canvas.height; j++) { x.beginPath(); x.moveTo(0, j * 11); x.lineTo(c.width, j * 11); x.stroke(); }
+    const t = document.createElement('div'); t.textContent = labels[f]; wrap.append(t, c); document.body.append(wrap);
+  }
+});
+await each.screenshot({ path: path.join(out, 'run-each-frame.png') });
+
 // 実画面：Shift を押しながら下へ走っている途中を、間隔をずらして3枚撮る。
 const game = await browser.newPage({ viewport: { width: 900, height: 560 } });
 await game.goto(new URL('?skipOpening=1', base).href);

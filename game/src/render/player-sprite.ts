@@ -466,15 +466,19 @@ function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boole
   }
 }
 
-/** 横向きで走るときに振った腕（c・C は袖、s はこぶし）。前の腕は胸の前へ、後ろの腕は腰の後ろへ伸ばす。 */
-const RUN_ARM_FRONT: Grid = ['ooooo', 'occso', 'ooooo'];
-const RUN_ARM_BACK: Grid = ['ooooo', 'osCco', 'ooooo'];
+/** 横向きで走るときに振った手（こぶし）。前の手は胸の前、後ろの手は腰の後ろに少しだけ見せる。 */
+const RUN_FIST: Grid = ['ooo', 'oso', 'ooo'];
 
-/** 横向きの胴から、体の横に下ろした腕（列 8〜11、行 3〜6）を消して胴の色で埋める。腕を前後に振るコマで使う。 */
+/**
+ * 横向きの胴から、体の横に下ろした腕（列 8〜11、行 3〜6）と、その下に見える手の先（行 7）を消す。
+ * 手のように見える右下のシャツのはみ出し（行 6 の列 12 から右）も胴の輪郭に戻す。腕を前後に振るコマで使う。
+ */
 function withoutSideArm(grid: Grid): Grid {
   return grid.map((row, y) => {
-    if (y < 3 || y > 6) return row;
+    if (y < 3 || y > 7) return row;
+    if (y === 7) return row.slice(0, 8) + 'pppp' + row.slice(12);
     const fill = row[7] === 'o' || row[7] === '.' ? 'c' : row[7];
+    if (y === 6) return (row.slice(0, 8) + fill.repeat(4) + 'co').padEnd(row.length, '.');
     return row.slice(0, 8) + fill.repeat(4) + row.slice(12);
   });
 }
@@ -505,10 +509,10 @@ export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: P
   if (stride && view !== 'side') body = swingArms(body, frame === 3 ? 1 : -1);
   if (stride && view === 'side') {
     body = withoutSideArm(body);
-    paint(c, RUN_ARM_BACK, colors, 3, BODY_Y + bob + 4);
+    paint(c, RUN_FIST, colors, 4, BODY_Y + bob + 5);
   }
   paint(c, thin ? slim(body) : body, colors, 0, BODY_Y + bob);
-  if (stride && view === 'side') paint(c, RUN_ARM_FRONT, colors, 11, BODY_Y + bob + 3);
+  if (stride && view === 'side') paint(c, RUN_FIST, colors, 13, BODY_Y + bob + 3);
   paint(c, head(view, a.hairStyle, look), colors, HEAD_X + lean, bob);
   // 手は胴の 7 行目の両端。細いかたちは中央を詰めるので、右の手が 1 ドット内側になる。
   if (look.outfit) drawStageProp((grid, x, y) => paint(c, grid, colors, x, y), look.outfit, view, thin ? [4, 13] : [3, 14], PLAYER_H + look.tall - 1);
