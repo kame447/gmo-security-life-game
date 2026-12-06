@@ -34,14 +34,16 @@ interface PreparationScene extends ExperienceScene<StoryEventDef & { choices: St
 }
 
 function preparation(eventKey: string, personId: string, memoryId: string,
-  event: Omit<StoryEventDef, 'category' | 'trigger' | 'choices'> & { choices: PreparationOption[] }): PreparationScene {
+  event: Omit<StoryEventDef, 'category' | 'trigger' | 'choices'> & { choices: PreparationOption[] },
+  choiceIds?: readonly string[]): PreparationScene {
   const choices = event.choices.map(({ abilities, ...choice }) => {
+    if (choice.defer) return choice;
     const reason = event.title;
     const effects: LifeEffect[] = abilities.map(([ability, gain]) => ({ kind: 'ability', ability, gain, reason }));
     effects.push({ kind: 'relationship', personId, gain: 'small', memory: { id: memoryId, label: reason }, reason });
     return { ...choice, effects };
   });
-  return { trigger: { type: 'interact', eventKey }, personId, memoryId, event: { ...scene(event), choices } };
+  return { trigger: { type: 'interact', eventKey }, personId, memoryId, event: { ...scene(event), choices }, choiceIds };
 }
 
 /** Each conversation gives a different piece of advice or a task to do together. */
@@ -76,18 +78,24 @@ export const JH_PREPARATION: readonly PreparationScene[] = [
     ],
   }),
   preparation('home.mother', 'family.mother', 'jh.exam.family', {
-    id: 'story.jh.admissions.ask-mother', title: '母と受験の日を確認', speaker: '母',
-    intro: ['初めて行く場所だと、一つ迷うだけで焦ることがあるよね。出かける前に、一緒に確かめておくことはある？'],
-    prompt: '母と何を確認する？',
+    id: 'story.jh.admissions.ask-mother', title: '受験前に母へ相談', speaker: '母',
+    intro: ['隣町の高校を受けるんだね。当日のことで心配なことがあったら聞いてね。'],
+    prompt: '相談したいことはある？',
     choices: [
+      // Preserve this choice for reflections on existing saves.
       { id: 'route', label: '駅から会場まで、地図を見ながら決める', abilities: [['living', 'medium']],
         result: ['駅の出口から歩く道を指でたどった。母は「迷ったら駅の人に高校の方向を聞けばいいよ」と地図の端に書いてくれた。'],
         memory: '母と、駅から受験会場までの道を地図で確かめた。' },
+      { id: 'travel-help', label: '電車が止まったときの対応を相談する', abilities: [['living', 'medium']],
+        result: ['「まず駅員さんに、いつ運転が再開しそうか聞いてみて。それでも間に合うか心配なら、どうするか一緒に考えよう」。'],
+        memory: '受験の日に電車が止まったらどうするか、母に相談した。' },
       { id: 'question', label: '受付で困ったときの聞き方を練習する', abilities: [['communication', 'medium']],
         result: ['母が受付係になって「どちらのコースを受けますか？」と聞いた。コース名を言ってから聞きたいことを伝えると、話が早かった。'],
         memory: '母と、受付で名前を伝えたり質問したりする練習をした。' },
+      { id: 'leave', label: '今は相談しない', abilities: [], defer: true,
+        result: ['そう。心配なことがあれば、また聞いてね。'] },
     ],
-  }),
+  }, ['travel-help', 'question', 'leave']),
   preparation('park.friend', 'town.park.friend', 'jh.exam.friend', {
     id: 'story.jh.admissions.ask-friend', title: 'ハルと放課後の話', speaker: 'ハル',
     intro: ['高校のことばっかり考えてたら肩がこってきた。少し歩かない？ 入学したら放課後に何してみたいか、聞きたいな。'],
@@ -147,7 +155,10 @@ export const JH_APPLICATION = scene({
 
 export const JH_TICKET = scene({
   id: JH_ADMISSIONS.ticket, title: '受験票を受け取る', speaker: '担任の先生',
-  intro: ['こちらが受験票です。名前と受験番号を確かめて、当日は隣町高校の受付で見せてね。'],
+  intro: [
+    'こちらが受験票です。名前と受験番号を確かめて、当日は隣町高校の受付で見せてね。',
+    '隣町駅を出たら、地図で高校の場所を確かめてね。駅の西側の踏切を渡ると近いよ。',
+  ],
 });
 
 export const JH_RECEPTION = scene({
