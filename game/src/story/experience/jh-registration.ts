@@ -46,7 +46,7 @@ function noticeAt(notice: MailTextInput & { id: string }, stepIds: readonly stri
 function firstCommute(highSchool: StoryPlace) {
   const start = NEIGHBOR_STATION_ACCESS.townFront;
   const courses = JH_COURSES.map(course => {
-    const { meeting, classmate, classmateLine, teacher, teacherLine, clubLine } = course.firstDay;
+    const { meeting, classmate, classmateSprite, classmateLine, teacher, teacherLine, clubLine } = course.firstDay;
     const meetId = `story.hs.arrival.${course.id}.meet`;
     const arriveId = `story.hs.arrival.${course.id}.classroom`;
     const condition = { kind: 'flag', flag: jhEnrollmentFlag(course.id) } as const;
@@ -64,9 +64,15 @@ function firstCommute(highSchool: StoryPlace) {
     const at = { stageId: HIGH_SCHOOL_STAGE, stepIds: [meetId], when: [condition] };
     const approach: StoryPlace = { name: `${meeting.label}（登校中の生徒）`, facilityId: NEIGHBOR_STATION_ACCESS.stationId, areaIds: [start.areaId] };
     const interaction: InteractionDef = {
-      id: meetId, eventKey: meetId, kind: 'npc', name: classmate, sprite: 'classmate', facing: 'down',
+      id: meetId, eventKey: meetId, kind: 'npc', name: classmate, sprite: classmateSprite, facing: 'down',
       x: meeting.x, y: meeting.y, solid: false, lines: [classmateLine],
     };
+    // 話しかけたあとも、教室に着くまで同級生は待ち合わせの場所に残る（その場で消えない）。
+    // 教室では入口を入ってすぐ右で待っている。
+    const waiting: InteractionDef = { ...interaction, id: `${meetId}.waiting`, eventKey: `${meetId}.waiting`,
+      lines: ['うん、学校まで一緒に行こう。'] };
+    const inClassroom: InteractionDef = { ...interaction, id: `${arriveId}.classmate`, eventKey: `${arriveId}.classmate`,
+      x: 11, y: 12, facing: 'left', solid: true, lines: [`同じクラスだね。改めてよろしく、${classmate}だよ。`] };
     return {
       introductions, arrivals: [step(meetId, approach), step(arriveId, highSchool)], arriveId,
       scenes: [
@@ -76,7 +82,11 @@ function firstCommute(highSchool: StoryPlace) {
         { scene: withActor(arrive, 'school.high.classroom.seat', highSchool.areaIds), mode: 'required' as const,
           at: { ...at, stepIds: [arriveId] } },
       ],
-      placement: { at, areaId: start.areaId, interaction },
+      placements: [
+        { at, areaId: start.areaId, interaction },
+        { at: { ...at, stepIds: [arriveId] }, areaId: start.areaId, interaction: waiting },
+        ...(highSchool.areaIds[0] ? [{ at: { ...at, stepIds: [arriveId] }, areaId: highSchool.areaIds[0], interaction: inClassroom }] : []),
+      ],
     };
   });
   const at = { stageId: HIGH_SCHOOL_STAGE, stepIds: courses.map(course => course.arriveId) };
@@ -92,7 +102,7 @@ function firstCommute(highSchool: StoryPlace) {
   return {
     events: [...courses.flatMap(course => course.introductions), ...greetings.map(({ scene }) => scene.event)],
     scenes: [...courses.flatMap(course => course.scenes), ...greetings],
-    placements: courses.map(course => course.placement),
+    placements: courses.flatMap(course => course.placements),
     start,
     steps: courses.flatMap(course => course.arrivals),
     legacyStepId: 'story.hs.entrance',
