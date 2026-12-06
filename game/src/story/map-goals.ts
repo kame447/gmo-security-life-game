@@ -2,9 +2,23 @@ import type { MinimapGoals, MinimapTarget } from '../minimap/goals';
 import { STORY_BED_KEY, STORY_ERRANDS, STORY_HOME_FACILITY, STORY_MOTHER_KEY } from './config';
 import type { StoryDirector } from './director';
 import { JH_ADMISSIONS } from './experience/jh-admissions';
+import { STORY_EXPERIENCES } from './experience/integration';
+import { experienceWindowOpen } from './experience/registry';
+import type { LifeState } from '../events/life-state';
+
+/**
+ * 今の段階で必須の相手（人・物）の eventKey。大学・職場・店などの建物は中が広く、建物だけを指すと
+ * 中に入ったあと行き先の矢印が出ないため、話しかける相手まで指す。
+ */
+function requiredActorKey(story: StoryDirector, life: Pick<LifeState, 'meets'>): string | undefined {
+  const position = story.experiencePosition;
+  const entry = STORY_EXPERIENCES.scenes.find(item => item.mode === 'required' && item.scene.event.id === position.stepId &&
+    item.scene.trigger.type === 'interact' && experienceWindowOpen(item.at, position, life));
+  return entry?.scene.trigger.type === 'interact' ? entry.scene.trigger.eventKey : undefined;
+}
 
 /** 進行側の施設IDを保ち、地図に表示する相手・場所の情報だけを補う。 */
-export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | undefined {
+export function storyMapGoals(story: StoryDirector | undefined, life?: Pick<LifeState, 'meets'>): MinimapGoals | undefined {
   if (!story) return undefined;
   const goals = story.mapGoals();
   const errands: MinimapTarget[] = STORY_ERRANDS.map(errand => ({ id: errand.facilityId, eventKey: errand.eventKey }));
@@ -49,6 +63,8 @@ export function storyMapGoals(story: StoryDirector | undefined): MinimapGoals | 
     return { ...goals, targets: [{ id: step.trigger.place.facilityId, eventKey: interaction.eventKey }] };
   }
   if (step?.trigger.kind === 'place' && step.trigger.place.facilityId) {
+    const eventKey = life && requiredActorKey(story, life);
+    if (eventKey) return { ...goals, targets: [{ id: step.trigger.place.facilityId, eventKey }] };
     return { ...goals, targets: [{ id: step.trigger.place.facilityId, areaIds: step.trigger.place.areaIds }] };
   }
   return goals;
