@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TILE } from '../src/core/coords';
+import { feetAtTile, TILE } from '../src/core/coords';
 import { buildWorld } from '../src/world';
 import { AmbientLife, carBlocks } from '../src/world/ambient-life';
 import { PedestrianNetwork, pedestrianOverlap } from '../src/world/pedestrian-journeys';
@@ -91,6 +91,41 @@ describe('destination-based town pedestrians', () => {
       }
     }
     expect(overlaps).toBe(0);
+  }, 20_000);
+
+  it.each(['town-main', 'town-neighbor'])('keeps entrances clear over six simulated minutes in %s', id => {
+    const area = world.areas.get(id)!;
+    const life = new AmbientLife(area);
+    const entrances = area.def.portals.flatMap(portal =>
+      Array.from({ length: portal.from.w ?? 1 }, (_, column) => ({
+        id: portal.id,
+        foot: feetAtTile(portal.from.x + column, portal.from.y + 1),
+      })),
+    );
+    const homes = life.journeys.network.places.filter(place => place.kind === 'home')
+      .map(place => ({ id: place.id, foot: feetAtTile(place.tile.x, place.tile.y) }));
+    const doorsteps = [...entrances, ...homes];
+    let peak = 0;
+    let blockedSteps = 0;
+    for (let tick = 0; tick < 60 * 360; tick++) {
+      life.advanceBy(1 / 60, away);
+      const active = life.journeys.walkers.filter(walker => walker.visible);
+      for (const entrance of doorsteps) {
+        const nearby = active.filter(walker => Math.hypot(walker.x - entrance.foot.x, walker.y - entrance.foot.y) <= 2 * TILE);
+        peak = Math.max(peak, nearby.length);
+      }
+      for (const { foot: { x, y } } of entrances) {
+        if (!active.some(walker => Math.abs(walker.x - x) < 10 && Math.abs(walker.y - y) < 3 * TILE)) continue;
+        for (let dy = -TILE; dy <= TILE; dy++) {
+          const current = { x, y: y + dy };
+          const next = { x, y: current.y + 1 };
+          if (life.blocksPlayer(current, next) || life.blocksPlayer(next, current)) blockedSteps++;
+        }
+      }
+    }
+    expect(peak).toBeGreaterThan(0);
+    expect(peak).toBeLessThanOrEqual(2);
+    expect(blockedSteps).toBe(0);
   }, 20_000);
 
   it('only creates journeys on outdoor maps', () => {

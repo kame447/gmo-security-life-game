@@ -16,9 +16,12 @@ type Trip = { from: JourneyPlace; to: JourneyPlace; points: Point[] };
 type State = { walker: JourneyWalker; trips: Trip[]; trip: number; segment: number; delay: number; elapsed: number; speed: number; blocked: number };
 
 const STEP = 1 / 60;
+// The porch and the first tile from which the player approaches it.
+const DOOR_APPROACH_DEPTH = 2;
 const WALKABLE = new Set<number>([T.SIDEWALK, T.ZEBRA_H, T.ZEBRA_V, T.PARKPATH, T.PLAZA, T.DIRT]);
 const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 const foot = (p: Point) => feetAtTile(p.x, p.y);
+const tileKey = (p: Point) => `${p.x}:${p.y}`;
 const face = (a: Point, b: Point): Facing => Math.abs(b.x - a.x) >= Math.abs(b.y - a.y)
   ? b.x >= a.x ? 'right' : 'left' : b.y >= a.y ? 'down' : 'up';
 
@@ -28,6 +31,7 @@ export function pedestrianOverlap(a: Point, b: Point): number {
 
 export class PedestrianNetwork {
   private readonly free: Uint8Array;
+  private readonly doorApproaches = new Map<number, string>();
   private readonly cache = new Map<string, Point[] | null>();
   readonly places: JourneyPlace[] = [];
   constructor(readonly area: AreaRuntime) {
@@ -49,8 +53,14 @@ export class PedestrianNetwork {
         threshold: { x: foot(tile).x, y: tile.y * TILE - 2 } });
     }
     for (const p of area.def.portals) {
+      const bottom = p.from.y + 1;
+      for (let y = p.from.y; y < bottom + DOOR_APPROACH_DEPTH; y++) {
+        for (let x = p.from.x; x < p.from.x + (p.from.w ?? 1); x++) {
+          if (inside(area, x, y)) this.doorApproaches.set(y * width + x, p.id);
+        }
+      }
       if (p.facilityId === 'home-family') continue;
-      const tile = { x: p.from.x, y: p.from.y + 1 };
+      const tile = { x: p.from.x, y: bottom };
       add({ id: p.id, kind: 'building', tile, threshold: { x: foot(tile).x, y: tile.y * TILE - 2 } });
     }
     for (let y = 0; y < height; y++) for (const x of [0, width - 1]) {
@@ -95,6 +105,11 @@ export class PedestrianNetwork {
 
   open(p: Point): boolean {
     return inside(this.area, p.x, p.y) && !!this.free[p.y * this.area.width + p.x];
+  }
+
+  doorApproach(p: Point): string | undefined {
+    const x = Math.floor(p.x / TILE), y = Math.floor((p.y - 4) / TILE);
+    if (inside(this.area, x, y)) return this.doorApproaches.get(y * this.area.width + x);
   }
 
   path(from: Point, to: Point): Point[] | null {
@@ -193,13 +208,20 @@ export class PedestrianJourneys {
     edges.sort((a, b) => near(a, anchor) - near(b, anchor));
     const candidates = [...homes.slice(0, 12), ...edges.slice(0, 12)];
     const sprites = ['teacher', 'classmate', 'friend', 'clerk', 'grandma', 'shopkeeper'];
+    const assignedStops = new Set<string>();
     let residents = 0, visitors = 0;
     for (const from of candidates) {
       if (from.kind === 'home' ? residents >= 3 : visitors >= 3) continue;
       const seed = this.states.length + 21;
-      const targets = from.kind === 'home' ? [...destinations, ...edges] : [...destinations, ...edges.filter(e => e.id !== from.id)];
+      // A doorstep or park stop has room for one visitor. Pick another
+      // destination when an itinerary already uses that physical stop.
+      const available = destinations.filter(place => !assignedStops.has(tileKey(place.tile)));
+      const targets = [...available, ...edges];
       const trips = makeTrips(this.network, from, targets, seed);
       if (!trips.length) continue;
+      for (const { to } of trips) {
+        if (to.kind === 'building' || to.kind === 'park') assignedStops.add(tileKey(to.tile));
+      }
       const first = trips[0];
       const walker: JourneyWalker = { id: `journey-${area.def.id}-${seed}`, sprite: sprites[this.states.length],
         ...first.points[0], facing: face(first.points[0], first.points[1]), frame: 0, visible: false, from, to: first.to };
@@ -211,6 +233,9 @@ export class PedestrianJourneys {
   }
 
   blocksPlayer(from: Point, to: Point): boolean {
+    // The protagonist has right of way through real portals and their narrow
+    // approaches. Walls, the portal guard, and traffic still have collision.
+    if (this.network.doorApproach(from) || this.network.doorApproach(to)) return false;
     return this.walkers.some(w => {
       if (!w.visible) return false;
       const next = pedestrianOverlap(to, w);
@@ -219,15 +244,19 @@ export class PedestrianJourneys {
   }
 
   step(player: Point, obstacle: (p: Point, from: Point) => boolean, otherPedestrians: readonly Point[] = []): void {
+    const playerDoor = this.network.doorApproach(player);
     for (const state of this.states) {
       const { walker: w } = state;
       const trip = state.trips[state.trip];
-      const blocked = (p: Point) => obstacle(p, w) || [player, ...this.walkers.filter(a => a !== w && a.visible)]
+      const yieldingAtDoor = playerDoor !== undefined && playerDoor === trip.to.id;
+      const blocked = (p: Point) => (yieldingAtDoor && this.network.doorApproach(w) !== playerDoor &&
+          this.network.doorApproach(p) === playerDoor) || obstacle(p, w) || [player, ...this.walkers.filter(a => a !== w && a.visible)]
         .some(a => pedestrianOverlap(p, a) > 1e-8 && pedestrianOverlap(p, a) >= pedestrianOverlap(w, a) - 1e-8);
       if (state.delay > 0) { state.delay -= STEP; w.frame = 0; continue; }
       if (!w.visible) {
         // Never materialize on top of the protagonist or another pedestrian.
-        if (obstacle(w, w) || pedestrianOverlap(w, player) > 0 || this.walkers.some(a => a !== w && a.visible && pedestrianOverlap(w, a) > 0)) continue;
+        if (playerDoor === trip.from.id || obstacle(w, w) || pedestrianOverlap(w, player) > 0 ||
+            this.walkers.some(a => a !== w && a.visible && pedestrianOverlap(w, a) > 0)) continue;
         w.visible = true;
       }
       const target = trip.points[state.segment];
