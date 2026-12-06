@@ -272,6 +272,17 @@ describe('NPC memory duel', () => {
     expect(match.hasMismatch).toBe(true);
     expect(match.turn).toBe('player');
   });
+  it('expert always uses a known matching card even at a high random roll', () => {
+    let queue:number[]=[];
+    const expert=RANDOM_PUZZLE_LEVELS.at(-1)!;
+    const match=new OpponentPuzzle(()=>queue.shift()??0.37,expert.memory,expert.size,expert);
+    const first=0, other=match.tiles.findIndex(v=>v!==match.tiles[first]);
+    const mate=match.tiles.findIndex((v,i)=>i!==first&&v===match.tiles[first]);
+    match.flip(first,'player');match.flip(other,'player');match.hideMismatch();
+    match.flip(mate,'npc');
+    queue=[0.999999,0.999999];
+    expect(match.chooseNpcCard()).toBe(first);
+  });
   it('sets distinct memory, recall and board sizes for random difficulty and weaker friends', () => {
     expect(RANDOM_PUZZLE_LEVELS.map(level=>level.size)).toEqual([24,30,36,48]);
     for(let i=1;i<RANDOM_PUZZLE_LEVELS.length;i++){
@@ -280,7 +291,8 @@ describe('NPC memory duel', () => {
       expect(high.recall).toBeGreaterThan(low.recall);
       expect(high.charge).toBeGreaterThan(low.charge);
     }
-    expect(RANDOM_PUZZLE_LEVELS.at(-1)!.recall).toBeLessThan(1);
+    expect(RANDOM_PUZZLE_LEVELS.at(-1)!.recall).toBe(1);
+    expect(RANDOM_PUZZLE_LEVELS.slice(0,-1).every(level=>level.recall<1)).toBe(true);
     expect(FRIEND_PUZZLE_SIZE).toBe(24);
     expect(FRIEND_PUZZLE_TUNING.recall).toBeLessThan(RANDOM_PUZZLE_LEVELS[0].recall);
     expect(FRIEND_ACCOUNTS.every(friend=>friend.puzzleMemory<=4)).toBe(true);

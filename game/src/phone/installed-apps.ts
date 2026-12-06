@@ -94,7 +94,7 @@ export const RANDOM_PUZZLE_LEVELS = [
   {id:'easy',label:'初級',size:24,memory:4,recall:0.48,charge:0.2,description:'相手はよく忘れる'},
   {id:'normal',label:'中級',size:30,memory:7,recall:0.64,charge:0.45,description:'ほどよい記憶力'},
   {id:'hard',label:'上級',size:36,memory:11,recall:0.78,charge:0.65,description:'記憶力が高い'},
-  {id:'expert',label:'達人',size:48,memory:16,recall:0.9,charge:0.8,description:'強敵に挑戦'},
+  {id:'expert',label:'達人',size:48,memory:16,recall:1,charge:0.8,description:'強敵に挑戦'},
 ] as const satisfies readonly PuzzleLevel[];
 export const FRIEND_PUZZLE_SIZE: PuzzleSize = 24;
 export const FRIEND_PUZZLE_TUNING: NpcPuzzleTuning = {recall:0.36,charge:0.12};
