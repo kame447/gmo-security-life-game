@@ -108,6 +108,16 @@ describe('authored building elevations', () => {
     expect(failures).toEqual([]);
   });
 
+  it('fills the rear of the main convenience-store footprint with an actual roof plane', () => {
+    const sample = { ...object('shop', 'konbini', 'shop-konbini'), w: 9, h: 6 };
+    const sprite = objectSprite(sample);
+    const paint = paintOf(sprite.canvas);
+    const roofColor = buildingRepresentativeColor(sample);
+    // The previous painter left the upper 22px transparent except for a small equipment box.
+    expect(paint.some(p => p.color === roofColor && p.y < 8 && p.w > sample.w * TILE / 2)).toBe(true);
+    expect(paint.some(p => p.color === roofColor && p.y > 12 && p.y < 30 && p.w > sample.w * TILE / 2)).toBe(true);
+  });
+
   it('draws a bike rack above its one-tile footprint without making it wider', () => {
     const sample = { ...object('bike-rack'), w: 3, h: 1 }, sprite = objectSprite(sample);
     expect(outdoorForObject(sample)?.w).toBe(3);

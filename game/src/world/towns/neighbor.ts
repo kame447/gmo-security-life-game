@@ -160,7 +160,7 @@ export function createNeighborTown(): AreaDef {
   rect(61, 61, 10, 1, T.SIDEWALK);
   // The future evening venue gets its own plot, outside both the square and residential buildings.
   const evening = NEIGHBOR_PLACES.izakaya;
-  rect(evening.building.x, evening.building.y, evening.building.w, evening.building.h, T.DIRT);
+  rect(evening.building.x, evening.building.y, evening.building.w, evening.building.h, T.GRASS);
   rect(evening.building.x, evening.front.y, evening.building.w, 1, T.SIDEWALK);
 
   // Riverside seating sits beside the promenade, leaving its two-tile walking width clear.
@@ -179,9 +179,11 @@ export function createNeighborTown(): AreaDef {
   const station = NEIGHBOR_STATION_LAYOUT.building;
   object('neighbor-station-building', 'station', station.x, station.y, station.w, station.h, true, undefined, NEIGHBOR_STATION_ACCESS.stationId);
   objects.push(...CAMPUS_BUILDINGS.map(building => ({ ...building })), ...NEIGHBOR_LIVING_BUILDINGS.map(building => ({ ...building })));
-  // Foundations are independent of public paving and gardens, even where a larger façade overlaps a setback.
+  // Use the surrounding lawn or paved public forecourt, not a visible dirt rectangle.
+  // Solid footprints still come from the building objects; entrances and street coordinates are unchanged.
   for (const building of objects.filter(item => ['house', 'apartment', 'shop', 'school', 'university', 'office', 'gym', 'station'].includes(item.kind))) {
-    rect(building.x, building.y, building.w, building.h, T.DIRT);
+    const paved = building.kind === 'station' || building.kind === 'office' || building.kind === 'university';
+    rect(building.x, building.y, building.w, building.h, paved ? T.SIDEWALK : T.GRASS);
   }
   for (const building of NEIGHBOR_LIVING_BUILDINGS) rect(building.x, building.y + building.h, building.w, 1, T.SIDEWALK);
 

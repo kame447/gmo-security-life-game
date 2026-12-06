@@ -33,26 +33,58 @@ function material(c: C2D, x: number, y: number, w: number, h: number, kind: Wall
   }
 }
 
+// Native-pixel top plane, parapet and eave. Keep every row inside the existing footprint.
+function flatRoof(c: C2D, x: number, y: number, w: number, h: number, color: string): void {
+  if (w < 8 || h < 6) return;
+  const lip = Math.min(5, Math.max(2, Math.floor(h / 4)));
+  const plane = h - lip;
+  for (let row = 0; row < plane; row++) {
+    const inset = Math.max(0, Math.round((1 - row / Math.max(1, plane - 1)) * Math.min(7, Math.floor(w / 12))));
+    const ww = w - inset * 2;
+    R(c, INK, x + inset, y + row, ww, 1);
+    R(c, color, x + inset + 1, y + row, ww - 2, 1);
+    if (row < 2) R(c, '#dce0d580', x + inset + 2, y + row, ww - 4, 1);
+    if (row >= 3 && row < plane - 2) {
+      R(c, '#d8e1d080', x + inset + 2, y + row, 1, 1);
+      R(c, '#263b4655', x + w - inset - 3, y + row, 2, 1);
+      for (let xx = x + inset + 7; xx < x + w - inset - 5; xx += 9) {
+        R(c, '#23374035', xx, y + row, 1, 1);
+      }
+    }
+  }
+  R(c, '#d9e0d2', x + 1, y + plane - 2, w - 2, 2);
+  R(c, INK, x, y + plane, w, lip);
+  R(c, color, x + 1, y + plane, w - 2, Math.max(1, lip - 2));
+  R(c, '#26383e55', x + 1, y + plane + 1, w - 2, lip - 1);
+}
+
+// Side return, corner light and foundation are rendered before windows and doors.
+function wallDepth(c: C2D, x: number, y: number, w: number, h: number): void {
+  if (w < 16 || h < 12) return;
+  const side = Math.max(4, Math.min(9, Math.floor(w / 14)));
+  R(c, '#f8efcf55', x + 1, y + 1, 2, h - 3);
+  R(c, '#26394150', x + w - side - 1, y + 1, side, h - 2);
+  R(c, '#26394170', x + w - 2, y + 1, 1, h - 2);
+  R(c, '#fff0cf45', x + w - side - 2, y + 1, 1, h - 2);
+  R(c, '#2a363c42', x + 1, y + h - 5, w - 2, 4);
+}
+
 /** Pixel rows keep the silhouettes crisp at the game's native tile scale. */
 function roof(c: C2D, x: number, y: number, w: number, h: number, form: RoofForm, color: string): void {
   if (form === 'flat') {
-    box(c, x, y + 2, w, h - 2, color);
-    R(c, '#d4d9ce', x + 3, y + 5, w - 6, 2);
-    R(c, SHADOW, x + 4, y + 7, w - 8, Math.max(1, h - 11));
-    R(c, '#e7e5d5', x + 1, y + h - 4, w - 2, 2);
+    flatRoof(c, x, y, w, h, color);
   } else if (form === 'stepped') {
     const split = Math.floor(w * 0.58);
-    box(c, x, y + 8, w, h - 8, color);
-    box(c, x + 2, y, split, h, color);
-    R(c, '#d5dbce', x + 3, y + 1, split - 2, 2);
-    R(c, '#d5dbce', x + split + 2, y + 9, w - split - 3, 2);
-    R(c, SHADOW, x + split, y + 3, 3, h - 4);
+    flatRoof(c, x, y + 8, w, h - 8, color);
+    flatRoof(c, x + 2, y, split, h, color);
+    R(c, '#27383e65', x + split, y + 3, 3, h - 4);
   } else if (form === 'shed') {
     for (let xx = 0; xx < w; xx++) {
       const slope = Math.floor(xx * Math.min(12, h - 7) / w);
       R(c, INK, x + xx, y + slope, 1, h - slope);
       R(c, color, x + xx, y + slope + 2, 1, h - slope - 4);
       if (xx % 11 === 0) R(c, '#dce4dc60', x + xx, y + slope + 2, 1, h - slope - 4);
+      if (xx > w * 0.78) R(c, '#26394145', x + xx, y + slope + 2, 1, h - slope - 4);
     }
     R(c, '#c7d1c7', x, y + h - 3, w, 1);
   } else {
@@ -61,6 +93,9 @@ function roof(c: C2D, x: number, y: number, w: number, h: number, form: RoofForm
       const inset = hip ? Math.round((1 - row / h) * Math.min(15, w / 7)) : Math.round((1 - row / h) * (w / 2 - 3));
       R(c, INK, x + inset, y + row, w - inset * 2, 1);
       if (w - inset * 2 > 4) R(c, color, x + inset + 1, y + row, w - inset * 2 - 2, 1);
+      // A darker roof return makes the ridge and front slope distinct without changing perspective.
+      const planeW = Math.floor((w - inset * 2 - 2) * (hip ? 0.23 : 0.16));
+      if (planeW > 0) R(c, '#29383f50', x + w - inset - 1 - planeW, y + row, planeW, 1);
       if (row % 6 === 4) R(c, '#ecdfc12b', x + inset + 2, y + row, Math.max(1, w - inset * 2 - 4), 1);
     }
     const ridgeInset = hip ? Math.min(15, Math.round(w / 7)) : Math.floor(w / 2) - 4;
@@ -71,7 +106,8 @@ function roof(c: C2D, x: number, y: number, w: number, h: number, form: RoofForm
     }
   }
   R(c, INK, x, y + h - 1, w, 3);
-  R(c, '#27383b35', x + 2, y + h + 2, w - 4, 2);
+  R(c, '#d4dac260', x + 1, y + h - 1, w - 2, 1);
+  R(c, '#27383b70', x + 2, y + h + 2, w - 4, 2);
 }
 
 function planter(c: C2D, x: number, y: number, w = 13): void {
@@ -83,6 +119,7 @@ function planter(c: C2D, x: number, y: number, w = 13): void {
 function balcony(c: C2D, x: number, y: number, w: number, color: string, recessed = false): void {
   R(c, recessed ? '#344749' : SHADOW, x, y, w, 7);
   R(c, CREAM, x - 1, y + 7, w + 2, 2);
+  R(c, '#26394160', x, y + 9, w, 2);
   R(c, color, x, y + 1, w, 2);
   for (let xx = x + 2; xx < x + w; xx += 5) R(c, color, xx, y + 2, 1, 5);
 }
@@ -127,19 +164,22 @@ function roofDetails(c: C2D, d: ResidentialDesign, x: number, y: number, w: numb
 
 function residential(c: C2D, d: ResidentialDesign, w: number, h: number, center: number, doorWidth: number, helpers: DesignedFacadeHelpers): void {
   const flat = d.roof === 'flat' || d.roof === 'stepped';
-  const roofH = flat ? (d.roof === 'stepped' ? 23 : 17) : Math.round(h * (d.floors === 1 ? 0.42 : d.kind === 'apartment' ? 0.23 : 0.32));
+  const roofH = flat
+    ? Math.min(d.roof === 'stepped' ? 34 : 30, Math.max(d.roof === 'stepped' ? 23 : 19, Math.round(h * 0.25)))
+    : Math.round(h * (d.floors === 1 ? 0.42 : d.kind === 'apartment' ? 0.23 : 0.32));
   const wingW = d.wing === 'none' ? 0 : Math.round(w * 0.24);
   const mainX = d.wing === 'left' ? wingW : 3;
   const mainW = w - mainX - (d.wing === 'right' ? wingW : 3);
   box(c, 5, roofH - 2, w - 10, h - roofH + 2, d.wall);
   material(c, 5, roofH, w - 10, h - roofH - 5, d.material);
   R(c, '#8b8d7f', 6, h - 5, w - 12, 4);
-  R(c, '#293e3826', w - 10, roofH + 1, 4, h - roofH - 6);
+  wallDepth(c, 5, roofH - 2, w - 10, h - roofH + 2);
   roof(c, mainX - 2, 1, mainW + 4, roofH, d.roof, helpers.topColor);
   if (wingW) {
     const wingX = d.wing === 'left' ? 3 : w - wingW - 3;
     box(c, wingX, roofH + 11, wingW, h - roofH - 11, d.wall);
     material(c, wingX, roofH + 13, wingW, h - roofH - 18, d.material);
+    wallDepth(c, wingX, roofH + 11, wingW, h - roofH - 11);
     roof(c, wingX - 1, roofH + 3, wingW + 2, 12, d.detail === 'sunroom' ? 'shed' : 'hip', d.roofColor);
     if (d.detail === 'sunroom') {
       helpers.glass(c, wingX + 3, roofH + 18, wingW - 6, Math.max(10, h - roofH - 28));
@@ -215,6 +255,7 @@ function shop(c: C2D, o: ObjectDef, id: string, w: number, h: number, center: nu
   const signY = h - 53, shopTop = h - 33;
   box(c, 4, 15, w - 8, h - 15, wall);
   material(c, 5, 17, w - 10, h - 20, style === 'bookstore' ? 'brick' : style === 'candy' || style === 'cafe' ? 'timber' : 'tile');
+  wallDepth(c, 4, 15, w - 8, h - 15);
   if (id === 'main-bakery') {
     roof(c, 1, 2, w - 2, Math.min(35, signY - 10), 'gable', helpers.topColor);
     box(c, w - 26, 4, 10, 22, '#b7896b'); R(c, CREAM, w - 28, 4, 14, 3);
@@ -267,9 +308,13 @@ function shop(c: C2D, o: ObjectDef, id: string, w: number, h: number, center: nu
     balcony(c, 9, signY - 8, w - 18, '#788f91');
   } else {
     // The main convenience store is a broad, single-storey roadside shop.
-    c.clearRect(0, 0, w, 31);
-    roof(c, 1, 22, w - 2, Math.max(14, signY - 22), 'flat', helpers.topColor);
-    box(c, w - 35, 16, 22, 11, '#b1bfbb'); R(c, '#71877f', w - 32, 19, 16, 4);
+    // The former transparent band showed the dirt foundation instead of the roof.
+    roof(c, 1, 2, w - 2, Math.max(14, signY - 8), 'flat', helpers.topColor);
+    const unitY = Math.max(5, Math.floor((signY - 8) / 3));
+    box(c, w - 35, unitY, 22, 11, '#b1bfbb');
+    R(c, '#e2e3d5', w - 33, unitY + 1, 18, 2);
+    R(c, '#71877f', w - 32, unitY + 4, 16, 4);
+    for (let x = w - 31; x < w - 16; x += 3) R(c, '#b9c6bc', x, unitY + 4, 1, 4);
   }
   const signColors: Record<string, string> = { greengrocer: '#527b4b', bookstore: '#3f647c', candy: '#a45e4b', konbini: '#4e9988', bakery: '#a57543', cafe: '#557e68', pharmacy: '#559b7e' };
   const signs: Record<string, string> = { greengrocer: 'やおや', bookstore: 'ほん', candy: 'だがし', konbini: 'コンビニ', bakery: 'パン', cafe: 'カフェ', pharmacy: 'くすり' };
@@ -285,7 +330,17 @@ function shop(c: C2D, o: ObjectDef, id: string, w: number, h: number, center: nu
     if (style === 'konbini') R(c, '#cfb86e', 7, signY + 11, w - 14, 3);
   }
   if (style !== 'konbini' && style !== 'pharmacy') awning(c, 6, signY + 13, w - 12, accent, !urban);
-  else R(c, '#c5d7d0', 5, signY + 15, w - 10, 4);
+  else {
+    R(c, '#c5d7d0', 5, signY + 15, w - 10, 4);
+    R(c, '#26394160', 5, signY + 19, w - 10, 2);
+    if (style === 'konbini') {
+      const canopyW = doorWidth + 12, canopyX = Math.round(center - canopyW / 2);
+      R(c, INK, canopyX, signY + 17, canopyW, 8);
+      R(c, accent, canopyX + 1, signY + 18, canopyW - 2, 4);
+      R(c, '#e4e5cf70', canopyX + 2, signY + 18, canopyW - 4, 1);
+      R(c, '#26394165', canopyX + 1, signY + 25, canopyW - 2, 2);
+    }
+  }
   const panels = [{ x: 10, w: Math.floor(center - doorWidth / 2 - 17) }, { x: Math.ceil(center + doorWidth / 2 + 7), w: Math.floor(w - center - doorWidth / 2 - 17) }];
   panels.forEach((panel, side) => {
     if (panel.w < 12) return;
@@ -327,7 +382,8 @@ function campus(c: C2D, id: string, w: number, h: number, center: number, doorWi
   const wall = university ? '#b77960' : high ? '#d9ddd0' : '#e6dbc0';
   const towerW = university ? 64 : high ? 42 : 38;
   box(c, 4, 20, w - 8, h - 20, wall); material(c, 5, 22, w - 10, h - 24, university ? 'brick' : 'tile');
-  roof(c, 1, high ? 13 : 10, w - 2, university ? 19 : 15, university ? 'hip' : 'flat', helpers.topColor);
+  wallDepth(c, 4, 20, w - 8, h - 20);
+  roof(c, 1, high ? 6 : 4, w - 2, university ? 25 : 24, university ? 'hip' : 'flat', helpers.topColor);
   for (let y = 39; y < h - 25; y += university ? 29 : 24) {
     R(c, university ? '#e6d6b6' : '#b4b7a4', 7, y - 5, w - 14, 3);
     for (let x = 13; x < w - 21; x += university ? 24 : 23) {
@@ -336,6 +392,7 @@ function campus(c: C2D, id: string, w: number, h: number, center: number, doorWi
     }
   }
   box(c, center - towerW / 2, university ? 18 : 5, towerW, h - (university ? 18 : 5), university ? '#e9e1ca' : '#ece3cd');
+  wallDepth(c, center - towerW / 2, university ? 18 : 5, towerW, h - (university ? 18 : 5));
   if (university) {
     roof(c, center - towerW / 2 - 5, 2, towerW + 10, 24, 'gable', '#d8ceb5');
     R(c, CREAM, center - towerW / 2 - 3, 29, towerW + 6, 5);
@@ -361,8 +418,9 @@ function campus(c: C2D, id: string, w: number, h: number, center: number, doorWi
 
 function station(c: C2D, urban: boolean, w: number, h: number, center: number, doorWidth: number, helpers: DesignedFacadeHelpers): void {
   box(c, 6, urban ? 20 : 26, w - 12, h - (urban ? 20 : 26), urban ? '#dce6df' : '#e4dac1');
+  wallDepth(c, 6, urban ? 20 : 26, w - 12, h - (urban ? 20 : 26));
   if (urban) {
-    roof(c, 2, 2, w - 4, 19, 'stepped', helpers.topColor);
+    roof(c, 2, 2, w - 4, 24, 'stepped', helpers.topColor);
     for (let x = 13; x < w - 18; x += 24) helpers.glass(c, x, 27, 18, Math.max(12, h - 64));
     R(c, '#718c91', 7, h - 35, w - 14, 5);
     R(c, '#abc9cd', 1, h - 29, w - 2, 5); R(c, INK, 1, h - 24, w - 2, 2);
@@ -386,8 +444,11 @@ function office(c: C2D, w: number, h: number, center: number, doorWidth: number,
   const towerW = Math.floor(w * 0.7);
   box(c, 4, 2, towerW, h - 2, helpers.topColor);
   box(c, towerW + 3, 24, w - towerW - 7, h - 24, '#c3d0cc');
-  R(c, '#bcd0ce', 7, 6, towerW - 6, 4);
-  for (let y = 16; y < h - 35; y += 23) {
+  wallDepth(c, 4, 2, towerW, h - 2);
+  wallDepth(c, towerW + 3, 24, w - towerW - 7, h - 24);
+  roof(c, 3, 1, towerW + 2, 19, 'flat', helpers.topColor);
+  roof(c, towerW + 3, 19, w - towerW - 6, 12, 'flat', '#a0b1b0');
+  for (let y = 25; y < h - 35; y += 23) {
     for (let x = 10; x < towerW - 18; x += 23) {
       helpers.glass(c, x, y, 17, 17); R(c, '#d5e5dd', x + 3, y + 4, 2, 9);
     }
@@ -403,6 +464,7 @@ function office(c: C2D, w: number, h: number, center: number, doorWidth: number,
 function gym(c: C2D, high: boolean, w: number, h: number, center: number, doorWidth: number, helpers: DesignedFacadeHelpers): void {
   const roofH = Math.round(h * 0.52);
   box(c, 5, roofH - 2, w - 10, h - roofH + 2, high ? '#d2d9d2' : '#dcd1b7');
+  wallDepth(c, 5, roofH - 2, w - 10, h - roofH + 2);
   if (high) roof(c, 1, 3, w - 2, roofH, 'gable', helpers.topColor);
   else for (let x = 0; x < w - 2; x++) {
     const curve = Math.round(19 * Math.sqrt(Math.max(0, 1 - ((x - w / 2) / (w / 2)) ** 2)));
@@ -419,6 +481,29 @@ export function drawDesignedBuilding(c: C2D, o: ObjectDef, w: number, h: number,
   if (!design) return false;
   const center = entry ? entry.x + entry.width / 2 : (Math.floor(o.w / 2) + 0.5) * TILE;
   const width = entry?.width ?? (o.kind === 'school' || o.kind === 'station' || o.kind === 'university' || o.kind === 'gym' ? TILE * 2 : TILE);
+  // Keep the existing native canvas and footprint; the shadow is part of the cached sprite.
+  R(c, '#263b3a38', 7, h - 6, w - 7, 6);
+  const plain = helpers;
+  helpers = {
+    ...plain,
+    glass(ctx, x, y, ww, hh, warm) {
+      plain.glass(ctx, x, y, ww, hh, warm);
+      if (ww < 6 || hh < 6) return;
+      R(ctx, '#253b4860', x + 1, y + 1, ww - 2, 2);
+      R(ctx, '#253b483c', x + 1, y + 3, 1, hh - 4);
+      R(ctx, '#e7e4d2', x + 1, y + hh - 1, ww - 2, 1);
+    },
+    door(ctx, doorCenter, bottom, doorWidth = TILE) {
+      const left = Math.round(doorCenter - doorWidth / 2);
+      // Shadowed jambs and lintel frame the real entrance rather than shifting it.
+      if (left >= 3 && left + doorWidth + 3 <= w) {
+        R(ctx, '#293b4055', left - 3, bottom - 26, doorWidth + 6, 26);
+        R(ctx, '#eee5ce80', left - 2, bottom - 25, 1, 24);
+        R(ctx, '#26394170', left - 2, bottom - 25, doorWidth + 4, 2);
+      }
+      plain.door(ctx, doorCenter, bottom, doorWidth);
+    },
+  };
   if (isResidentialDesign(design)) residential(c, design, w, h, center, width, helpers);
   else if (design.kind === 'shop') shop(c, o, design.id, w, h, center, width, helpers);
   else if (design.kind === 'school' || design.kind === 'university') campus(c, design.id, w, h, center, width, helpers);

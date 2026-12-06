@@ -91,7 +91,8 @@ export function createTown(): AreaDef {
   for (const plot of MAIN_RESIDENTIAL_PLOTS) {
     const { id, kind, x, y, w, h, style, streetY, yard } = plot;
     const front = y + h, doorX = x + Math.floor(w / 2);
-    rect(x, y, w, h, T.DIRT);
+    // The building sprite has transparent margins: keep the surrounding lawn under it.
+    rect(x, y, w, h, T.GRASS);
     rect(x, front, w, streetY - front, yard === 'court' ? T.PLAZA : T.GARDEN);
     rect(doorX, front, 1, streetY - front, T.PARKPATH);
     object(kind, x, y, w, h, style, true, undefined, id);
@@ -128,7 +129,8 @@ export function createTown(): AreaDef {
   // Individually sized shops open onto generous aprons along the market street.
   // Stable object IDs preserve existing inventory and editor references after the move.
   for (const plot of MAIN_SHOP_PLOTS) {
-    rect(plot.x, plot.y, plot.w, plot.h, T.DIRT);
+    // Only the frontage is paved; do not expose a rectangular dirt foundation behind the roof.
+    rect(plot.x, plot.y, plot.w, plot.h, T.GRASS);
     rect(plot.x, plot.y + plot.h, plot.w, plot.streetY - plot.y - plot.h, T.PLAZA);
   }
   objects.push(...mainShopBuildings());

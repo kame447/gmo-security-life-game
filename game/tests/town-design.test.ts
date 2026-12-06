@@ -20,6 +20,20 @@ it.each([
   expect(findPath(town, loop, avenue)).not.toBeNull();
 });
 
+describe('building foundations', () => {
+  it.each([createTown, createNeighborTown])('does not expose dirt below the buildings (%s)', (create) => {
+    const town = create();
+    const kinds = new Set([...buildingKinds, 'university', 'office']);
+    for (const building of town.objects.filter(o => kinds.has(o.kind))) {
+      for (let y = building.y; y < building.y + building.h; y++) {
+        for (let x = building.x; x < building.x + building.w; x++) {
+          expect(town.ground[y * town.width + x], building.id).not.toBe(T.DIRT);
+        }
+      }
+    }
+  });
+});
+
 describe('main town authored street plan', () => {
   it('connects every front door and public destination without entering unmarked road or lawn', () => {
     const town = toRuntime(createTown()), seen = new Set<number>(), queue = [LANDMARKS.homeFront];
