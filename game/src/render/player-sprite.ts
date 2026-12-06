@@ -347,6 +347,8 @@ const STAGE_LOOKS: Readonly<Record<string, StageLook>> = {
   // 中学は背丈・顔つきは子どものまま、中学校の生徒と同じ制服（長ズボン）を着る。
   'junior-high': { tall: 0, face: 0, blush: 1, longPants: true, outfit: 'jh-uniform', aged: false },
   'high-school': { tall: 1, face: 1, blush: 0, longPants: true, outfit: 'blazer', aged: false },
+  /** 高校生が学校の外にいるとき。背丈・顔つきは高校のまま、大学と同じ私服。 */
+  'high-school-casual': { tall: 1, face: 1, blush: 0, longPants: true, outfit: 'casual', aged: false },
   university: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'casual', aged: false },
   work: { tall: 2, face: 2, blush: 0, longPants: true, outfit: 'suit', aged: false },
   later: { tall: 2, face: 2, blush: 0.5, longPants: true, outfit: 'cardigan', aged: true },
