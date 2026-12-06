@@ -55,6 +55,18 @@ try{
    await shot('battle');
    await press('[data-match-lobby]');await press('[data-app-preferences="class-puzzle"]');
    await page.locator('[data-puzzle-permissions-open]').waitFor();
+   await page.goto(gameplayUrl(new URL('/?localReview=jh-invite',process.env.SLG_URL||'http://127.0.0.1:5173')));
+   await page.waitForFunction(()=>!!window.__slg?.game);
+   await press('#btn-phone');
+   await press('[data-app="store"]');
+   await press('[data-store-app="class-puzzle"]');
+   await press('[data-app="class-puzzle"]');
+   if(await page.locator('[data-puzzle-setup]').count())await press('[data-puzzle-register]');
+   await press('[data-match-friends]');
+   await press('[data-match-friend="haru"]');
+   assert.equal(await page.locator('.puzzle-board').getAttribute('data-mode'),'friend');
+   assert.equal(await page.locator('[data-puzzle-tile]').count(),24);
+   await shot('friend-battle');
    assert.deepEqual(errors,[]);
    console.log('PASS '+name+': lobby, four random levels, 48-card scrolling, weak friend route, charge resolution, permission route');
   }finally{await context.close();}
