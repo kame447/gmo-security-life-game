@@ -1,6 +1,7 @@
 import { registerGameAccount } from './helpers/game-account';
 import { describe, expect, it } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
+import { UNIV_CARD_REVIEW_MAIL_ID } from '../src/data/univ-card-mail';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { CHILDHOOD_SAMPLE_EVENTS } from '../src/events/samples/childhood';
@@ -18,8 +19,8 @@ import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlac
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
-import { UNIV_SECURITY } from '../src/story/experience/univ-security';
 import { UNIV_FATHER } from '../src/story/experience/univ-father';
+import { UNIV_SECURITY } from '../src/story/experience/univ-security';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/story/state';
 import { evaluateLife, moneyPoints } from '../src/story/score';
@@ -773,6 +774,57 @@ describe('story flow', () => {
     expect(parseStorySave({ v: 1, phase: 'stage-ending', errandsDone: ['nope', 'school'], bikeChoice: 'site-a', stageIndex: 99, stageElapsed: 50, forcedDone: ['x'] }))
       .toMatchObject({ v: 2, phase: 'stage', errandsDone: ['school'], stageIndex: STORY_STAGES.length - 1, stepsDone: [], choices: {} });
     expect(parseStorySave({ v: 3 })).toBeNull();
+  });
+});
+
+describe('university card fraud refund', () => {
+  const stageIndex = STORY_STAGES.findIndex(stage => stage.id === 'university');
+  const steps = STORY_EXPERIENCES.layout.stages[stageIndex].steps;
+  const beforePhishing = {
+    ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout),
+    phase: 'stage' as const, stageIndex,
+    stepsDone: steps.slice(0, steps.findIndex(step => step.eventId === UNIV_SECURITY.phishing)).map(step => step.eventId),
+  };
+
+  it.each([
+    [0, 0, 0], [29_800, 29_800, 29_800], [50_000, 50_000, 30_000], [80_000, 50_000, 30_000],
+  ])('uses the saved debit from a %i-yen balance when refunding after a reload', (balance, debit, refund) => {
+    const t = setup(beforePhishing, undefined, false, 1);
+    expect(t.game.assets.changeMoney(balance - t.game.assets.moneyYen).ok).toBe(true);
+    t.story.observeExperiencePhone({ type: 'mail', target: UNIV_CARD_REVIEW_MAIL_ID });
+    t.tick(0);
+    expect(t.life.pending?.event.id).toBe(UNIV_SECURITY.phishing);
+    t.choose('link');
+    expect(t.game.assets.moneyYen).toBe(balance - debit);
+    expect(t.story.save().univCardDebitYen).toBe(debit);
+
+    const saved = parseStorySave(JSON.parse(JSON.stringify(t.story.save())), STORY_EXPERIENCES.layout)!;
+    const resumed = setup(saved, t.game.serialize(), false, 1);
+    resumed.tick(0);
+    expect(resumed.life.pending?.event.id).toBe(UNIV_SECURITY.cardFraud);
+    resumed.choose('call');
+    expect(resumed.game.assets.moneyYen).toBe(balance - debit + refund);
+    expect(resumed.story.save().univCardDebitYen).toBeUndefined();
+    expect(resumed.story.evaluate().judgments).toEqual({ risky: 1, normal: 0, safe: 0 });
+    expect(resumed.story.evaluate().responses).toBe(1);
+    resumed.tick(0); // The security result card is queued before the refund dialogue.
+    resumed.tick(0);
+    expect(resumed.game.dialog?.lines?.join(' ')).toContain(refund > 0
+      ? `${refund.toLocaleString('ja-JP')}円が戻った` : '返金はなかった');
+  });
+
+  it('honors an old save without a recorded debit when the refund is still pending', () => {
+    const old = parseStorySave({
+      ...beforePhishing, stepsDone: [...beforePhishing.stepsDone, UNIV_SECURITY.phishing],
+      choices: { [UNIV_SECURITY.phishing]: 'link' },
+    }, STORY_EXPERIENCES.layout)!;
+    const t = setup(old, undefined, false, 1);
+    expect(t.game.assets.changeMoney(-t.game.assets.moneyYen).ok).toBe(true);
+    t.tick(0);
+    expect(t.life.pending?.event.id).toBe(UNIV_SECURITY.cardFraud);
+    t.choose('call');
+    expect(t.game.assets.moneyYen).toBe(30_000);
+    expect(t.story.save().univCardDebitYen).toBeUndefined();
   });
 });
 

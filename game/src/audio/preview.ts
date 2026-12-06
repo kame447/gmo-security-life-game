@@ -1,5 +1,5 @@
-/** BGM の試聴ページ（bgm-preview.html）。本編を起動せずに、オープニングの曲と町の3案を聴く（本編で流すのは案C）。 */
-import { OPENING_THEME, SONGS, TOWN_THEME, type Song } from './song';
+/** BGM の試聴ページ（bgm-preview.html）。本編を起動せずに、オープニング・エンディングの曲と町の3案を聴く（本編で流すのは案C）。 */
+import { ENDING_THEME, OPENING_THEME, SONGS, TOWN_THEME, type Song } from './song';
 import { BgmPlayer } from './synth';
 
 const list = document.getElementById('songs')!;
@@ -12,7 +12,7 @@ function card(song: Song, player: BgmPlayer): () => void {
   const seconds = Math.round(loopBars * song.stepsPerBar * 30 / song.bpm);
   const meter = song.stepsPerBar === 6 ? '3拍子' : '4拍子';
   const inGame = song === TOWN_THEME ? '（本編で使用中）' : '';
-  const name = song === OPENING_THEME ? 'オープニング' : `案${song.id.toUpperCase()}`;
+  const name = song === OPENING_THEME ? 'オープニング' : song === ENDING_THEME ? 'エンディング' : `案${song.id.toUpperCase()}`;
   const intro = song.loopFromBar ? `前奏 ${song.loopFromBar} 小節の後、` : '';
   root.innerHTML = `<h2>${name}「${song.title}」${inGame}</h2>
     <p>${song.mood}／テンポ ${song.bpm}・${meter}・${intro}${loopBars} 小節（約 ${seconds} 秒）でくり返し</p>
@@ -31,7 +31,7 @@ function card(song: Song, player: BgmPlayer): () => void {
   };
 }
 
-const updates = [OPENING_THEME, ...SONGS].map(song => {
+const updates = [OPENING_THEME, ENDING_THEME, ...SONGS].map(song => {
   const player = new BgmPlayer(song);
   players.push(player);
   return card(song, player);
