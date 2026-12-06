@@ -53,10 +53,16 @@ function schoolLines(actor: InteractionDef, context: DialogueContext): readonly 
   if (!SCHOOL_ACTORS.includes(actor.eventKey) && !SCHOOL_SIGNS.includes(actor.eventKey)) return;
   const visit = schoolVisit(context);
   if (actor.kind === 'sign') {
-    if (visit === 'exam' || visit === 'reception') return ['受験で来た方は、玄関の案内を見て受付へ。試験室では自分の受験番号の席に座ってください。'];
-    if (visit === 'results' || visit === 'admitted') return ['合格発表と入学手続きは、学校から届いた案内をご確認ください。'];
+    // Keep the map's outdoor entrance guidance alongside the visit-specific notice.
+    const guidance = (line: string): string[] => [
+      actor.eventKey === 'campus.high-school.sign'
+        ? `${actor.lines[0] ?? '隣町高校。正面の入口から入れる。'} ${line}`
+        : line,
+    ];
+    if (visit === 'exam' || visit === 'reception') return guidance('受験で来た方は、玄関の案内を見て受付へ。試験室では自分の受験番号の席に座ってください。');
+    if (visit === 'results' || visit === 'admitted') return guidance('合格発表と入学手続きは、学校から届いた案内をご確認ください。');
     if (actor.eventKey === 'high-school.main.notice') return ['今週の時間割と、部活動の連絡が貼ってある。'];
-    return ['隣町高校。来校した方は、玄関の掲示をご覧ください。'];
+    return guidance('来校した方は、玄関の掲示をご覧ください。');
   }
   if (actor.eventKey === 'school.high.teacher') {
     switch (visit) {
