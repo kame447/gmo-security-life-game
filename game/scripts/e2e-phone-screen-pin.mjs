@@ -41,7 +41,12 @@ try {
     await press('[data-pin-submit]');
     await shot('confirmation');
     await pin('0057');
-    await press('[data-pin-lock]');
+    // 設定に手動のロックボタンはない。再読み込みで自動ロックされることを確かめる。
+    assert.equal(await page.getByRole('button', { name: '画面をロック' }).count(), 0);
+    await shot('settings-configured');
+    await press('#phone-close');
+    await page.reload();
+    await open();
     await page.locator('[data-phone-pin="unlock"]').waitFor();
     assert.equal(await page.locator('[data-app="web"]').count(), 0);
     await pin('2715');
