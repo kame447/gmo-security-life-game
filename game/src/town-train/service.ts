@@ -49,18 +49,37 @@ export function upLineOffset(layout: TownRailLayout, width: number, config: Read
     }
     return false;
   };
-  let best = 0, bestMargin = -1;
-  for (let offset = 0; offset < T; offset += step) {
-    // 各時刻 t について、下りが区間内の間は、上りが区間の外にある余裕（秒）を測る。
-    let margin = Infinity, clash = false;
-    for (let t = 0; t < T && !clash; t += step) {
-      if (!inZone('down', t)) continue;
-      if (inZone('up', t + offset)) { clash = true; break; }
+  const offsets: number[] = [];
+  const downTimes: number[] = [];
+  for (let t = 0; t < T; t += step) {
+    offsets.push(t);
+    if (inZone('down', t)) downTimes.push(t);
+  }
+  const marginAt = (offset: number, minimum: number): number => {
+    let margin = Infinity;
+    for (const t of downTimes) {
+      if (inZone('up', t + offset)) return -1;
       let k = 0;
-      while (k < T && !inZone('up', t + offset + k) && !inZone('up', t + offset - k)) k += step;
+      // A distance beyond this candidate's current minimum cannot change its score.
+      while (k < T && k < margin && !inZone('up', t + offset + k) && !inZone('up', t + offset - k)) k += step;
       margin = Math.min(margin, k);
+      if (margin < minimum) return -1;
     }
-    if (!clash && margin > bestMargin) { bestMargin = margin; best = offset; }
+    return margin;
+  };
+
+  // Start with a real grid sample so most candidates can be rejected early.
+  // Preserve the original ascending scan's earliest offset when margins tie.
+  const middle = offsets[Math.floor(offsets.length / 2)] ?? 0;
+  let bestMargin = marginAt(middle, -1);
+  let best = bestMargin < 0 ? 0 : middle;
+  for (const offset of offsets) {
+    if (offset === middle) continue;
+    const margin = marginAt(offset, bestMargin);
+    if (margin > bestMargin || (margin === bestMargin && offset < best)) {
+      bestMargin = margin;
+      best = offset;
+    }
   }
   const offset = Math.round(best / step) * step;
   if (shared) prototypeOffsets.set(layout, { width, left, right, offset });
