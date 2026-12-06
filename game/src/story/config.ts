@@ -241,8 +241,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.hs.festival', trigger: place(STORY_PLACES.highSchool) },
       // 写真の出来事が続きすぎないよう、修学旅行の写真を放置した人（大学で結果が返る）には出さない。
       { eventId: 'story.hs.photo', when: chose('story.hs.trip-photo', 'ask'), trigger: after(15) }, // SEC-012
-      { eventId: 'story.hs.photo-followup', when: chose('story.hs.photo', 'public'), trigger: after(15) },
       { eventId: 'story.hs.study', trigger: place(STORY_PLACES.neighborBookstore) },
+      { eventId: 'story.hs.photo-followup', when: chose('story.hs.photo', 'public'), trigger: after(15) },
       { eventId: 'story.hs.career', trigger: place(STORY_PLACES.highSchool),
         notice: school('担任の先生', '進路希望調査', '大学で何を学ぶか決める時期です。\n放課後、教室で面談をします。') },
     ],

@@ -231,7 +231,7 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
     {
       at: campusCareer, areaId: UNIV_CAREER_VENUE.areaId,
       interaction: {
-        id: UNIV_CAREER_VENUE.eventKey, kind: 'npc', sprite: 'friend', name: UNIV_CAREER_VENUE.name,
+        id: UNIV_CAREER_VENUE.eventKey, kind: 'npc', sprite: 'office-worker-2', name: UNIV_CAREER_VENUE.name,
         x: 15, y: 12, facing: 'down', solid: true, eventKey: UNIV_CAREER_VENUE.eventKey,
         lines: ['専攻や仕事が違っても、同じ会場で仕事の話を聞けるよ。'],
       },
