@@ -317,7 +317,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.later.refund-call', trigger: after(20) },
       { eventId: 'story.later.refund-aftermath', when: chose('story.later.refund-call', 'atm'), trigger: after(15) },
       { eventId: 'story.later.reunion', trigger: place(STORY_PLACES.neighborCafe) },
-      { eventId: 'story.later.grandchild', trigger: place(STORY_PLACES.home) },
+      { eventId: 'story.later.grandchild', when: chose('story.work.partner', 'marry'), trigger: place(STORY_PLACES.home) },
     ],
     unlocked: ['やりたかったことは、ひととおりできた。', '自室のベッドで休むと、これまでの人生を振り返る。'],
     milestone: ['……長い人生だった。'],
