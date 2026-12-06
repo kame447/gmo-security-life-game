@@ -880,7 +880,14 @@ export class StoryDirector implements MapEventSink {
     const next = s.stageIndex + 1;
     if (next < STORY_STAGES.length) {
       const keepLocation = this.stage.id === 'junior-high' && STORY_PLACES.highSchool.areaIds.some(id => id === this.host?.areaId());
-      this.queue.push({ speaker: STORY_SELF_NAME, lines: this.stage.milestone, after: () => this.startStage(next, keepLocation) });
+      const route = this.experiences ? highSchoolRoute(this.lifeEvents.state) : 'university';
+      const scene: StoryCutsceneId | undefined = this.stage.id === 'junior-high' ? 'junior-high-graduation'
+        : this.stage.id === 'high-school' ? 'high-school-graduation'
+        : this.stage.id === 'university' && route !== 'employment'
+          ? (route === 'vocational' ? 'vocational-graduation' : 'university-graduation') : undefined;
+      this.queue.push({ speaker: STORY_SELF_NAME, lines: this.stage.milestone,
+        ...(scene ? { presentation: { kind: 'cutscene' as const, scene } } : {}),
+        after: () => this.startStage(next, keepLocation) });
       return;
     }
     if (this.host?.showResult) {

@@ -1,3 +1,4 @@
+import type { PlayerAppearance } from '../core/appearance';
 import type { PendingLifeChoice } from '../events/director';
 import { HS_TRIP_ID } from '../story/experience/hs-daily';
 import { renderHighSchoolTrip } from '../story/experience/hs-trip-controls';
@@ -228,11 +229,11 @@ function renderTripInPerson(pending: PendingLifeChoice, choose: (choiceId: strin
 }
 
 /** LifeEventPanel supplies its ordinary commit path for the in-game composer. */
-export function renderEventEvidenceChoice(container: HTMLElement, pending: PendingLifeChoice, choose: (choiceId: string) => void): boolean {
+export function renderEventEvidenceChoice(container: HTMLElement, pending: PendingLifeChoice, choose: (choiceId: string) => void, appearance?: PlayerAppearance): boolean {
   const { id } = pending.event;
   if (id === HS_FESTIVAL_PHOTO_ID) container.replaceChildren(renderFestivalPhoto(choose));
   else if (id === HS_SNS_PROFILE_ID) container.replaceChildren(renderProfile(choose));
-  else if (id === HS_TRIP_ID) container.replaceChildren(renderHighSchoolTrip(pending, choose));
+  else if (id === HS_TRIP_ID) container.replaceChildren(renderHighSchoolTrip(pending, choose, appearance));
   else if (id === HS_TRIP_PHOTO_ID) container.replaceChildren(renderTripInPerson(pending, choose));
   else return false;
   return true;

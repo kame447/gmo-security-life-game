@@ -10,6 +10,8 @@ const cases = [
   ['entrance-ceremony', 'junior-high'], ['entrance-ceremony', 'high-school'],
   ['class-lesson', 'junior-high'], ['high-school-lesson', 'high-school'],
   ['university-lecture', 'university'], ['vocational-lesson', 'vocational'],
+  ['junior-high-graduation', 'junior-high'], ['high-school-graduation', 'high-school'],
+  ['university-graduation', 'university'], ['vocational-graduation', 'university'],
   ['first-workday', 'work'], ['soccer', 'junior-high'], ['basketball', 'junior-high'],
   ['drawing', 'junior-high'], ['music', 'junior-high'], ['trip-plan'], ['trip-follow'],
 ];
@@ -29,12 +31,12 @@ try {
     }));
     await page.goto(fixture);
     await page.evaluate(async () => {
-      const { CutscenePanel } = await import('/src/scenes/cutscene.ts');
+      const { CutscenePanel, cutsceneDurations } = await import('/src/scenes/cutscene.ts');
       const { storyCutscene } = await import('/src/scenes/library.ts');
       const { DEFAULT_APPEARANCE } = await import('/src/core/appearance.ts');
       const { renderClubChoiceContent } = await import('/src/story/experience/jh-club-controls.ts');
       const { JH_CLUB_VISIT } = await import('/src/story/experience/jh-club.ts');
-      const { renderHighSchoolTrip } = await import('/src/story/experience/hs-trip-controls.ts');
+      const { renderHighSchoolTrip, TRIP_SHOT_DURATIONS } = await import('/src/story/experience/hs-trip-controls.ts');
       await import('/src/ui/life-event.css');
       await import('/src/ui/life-check-preview.css');
       const root = document.querySelector('#life-choice');
@@ -47,7 +49,7 @@ try {
           list.replaceChildren(view);
           root.hidden = false;
           view.querySelector('[data-choice-id="' + id.slice(5) + '"]').click();
-          return 2200;
+          return TRIP_SHOT_DURATIONS;
         }
         const scene = storyCutscene(id, DEFAULT_APPEARANCE, stage);
         if (['soccer', 'basketball', 'drawing', 'music'].includes(id)) {
@@ -55,17 +57,19 @@ try {
           root.hidden = false;
           list.querySelector('[data-club-trial="' + id + '"]').click();
         } else panel.open(id, scene);
-        return scene.shotMs;
+        return cutsceneDurations(scene);
       };
     });
     await page.clock.install();
     for (const [id, stage] of cases) {
       const ms = await page.evaluate(([id, stage]) => window.startTestScene(id, stage), [id, stage]);
+      assert.equal(ms.length, 3, id + ' duration');
+      assert.ok(ms.every(duration => duration >= 800 && duration <= 2500));
       const frames = [];
       let initial;
       const name = id + (id === 'entrance-ceremony' ? '-' + stage : '');
       for (let shot = 0; shot < 3; shot++) {
-        await page.clock.fastForward(shot === 0 ? Math.floor(ms / 2) : ms);
+        await page.clock.fastForward(shot === 0 ? Math.floor(ms[0] / 2) : Math.ceil(ms[shot - 1] / 2) + Math.floor(ms[shot] / 2));
         const measurement = await page.evaluate(() => {
           const view = document.querySelector('.pixel-cutscene');
           const canvas = view.querySelector('canvas');
@@ -107,7 +111,7 @@ try {
   }
   if (shots) {
     const page = await browser.newPage({ viewport: { width: 1020, height: 900 } });
-    for (const [name, rows] of [['school-and-work', art.slice(0, 7)], ['clubs-and-trip', art.slice(7)]]) {
+    for (const [name, rows] of [['school-and-work', art.slice(0, 11)], ['clubs-and-trip', art.slice(11)]]) {
       await page.setContent('<style>body{margin:12px;background:#242a31;color:white;font:16px sans-serif} section{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px} img{width:100%;image-rendering:pixelated} h2{font-size:14px;margin:4px}</style>');
       await page.evaluate(rows => {
         for (const row of rows) {

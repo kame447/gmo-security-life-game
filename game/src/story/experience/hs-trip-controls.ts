@@ -1,9 +1,12 @@
+import { DEFAULT_APPEARANCE, type PlayerAppearance } from '../../core/appearance';
+import { characterSprite, playerSprite } from '../../render/sprites';
 import type { PendingLifeChoice } from '../../events/director';
 import type { C2D } from '../../render/draw';
-import { playCutscene } from '../../scenes/cutscene';
+import { playCutscene, STORY_SHOT_MS } from '../../scenes/cutscene';
 import '../../ui/event-evidence.css';
 
 type TripChoice = 'plan' | 'follow';
+export const TRIP_SHOT_DURATIONS = [1600, 2400, 2100] as const;
 const routes = {
   plan: { title: '地図と時刻表から考える', detail: '帰りの集合から逆算して回る',
     stops: ['10:00 歴史資料館', '11:30 展望公園', '13:00 駅前集合'] },
@@ -19,7 +22,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', classNam
 };
 
 /** A compact in-game postcard sequence, drawn at pixel scale with no external resources. */
-function tripPicture(c: C2D, scene: number, choice: TripChoice): void {
+function tripPicture(c: C2D, scene: number, choice: TripChoice, appearance: PlayerAppearance): void {
   const rect = (color: string, x: number, y: number, w: number, h: number) => {
     c.fillStyle = color; c.fillRect(x, y, w, h);
   };
@@ -54,15 +57,13 @@ function tripPicture(c: C2D, scene: number, choice: TripChoice): void {
     rect('#ebdfce', 105, 60, 44, 24); rect('#9bb0c6', 105, 69, 44, 15);
   }
   if (scene !== 0) {
-    for (const [x, color] of [[55, '#507c97'], [76, '#9a7562'], [97, '#686c9e']] as const) {
-      rect('#eec8a3', x, 51, 9, 10); rect('#413733', x - 1, 48, 11, 5);
-      rect(color, x - 2, 61, 13, 13); rect('#394957', x, 74, 3, 6); rect('#394957', x + 6, 74, 3, 6);
-    }
+    const people = [characterSprite('hs-student', 'down', 0), playerSprite(appearance, 'down', 0, false, 'high-school'), characterSprite('hs-student-girl', 'down', 0)];
+    people.forEach((sprite, i) => c.drawImage(sprite.canvas, 57 + i * 22 + sprite.ox, 80 + sprite.oy));
   }
 }
 
 /** Planning choices keep the existing IDs and scores. The short trip playback has no reward until it ends/skips. */
-export function renderHighSchoolTrip(pending: PendingLifeChoice, choose: (id: string) => void): HTMLElement {
+export function renderHighSchoolTrip(pending: PendingLifeChoice, choose: (id: string) => void, appearance: PlayerAppearance = DEFAULT_APPEARANCE): HTMLElement {
   const view = make('section', '', 'evidence-composer evidence-trip-plan');
   view.append(make('h2', '修学旅行のしおり'), make('p', '班で回る場所を決めよう。13時には駅に集合する。'));
   const list = make('div', '', 'evidence-trip-routes');
@@ -73,8 +74,8 @@ export function renderHighSchoolTrip(pending: PendingLifeChoice, choose: (id: st
       choice === 'plan' ? '昼：資料館と公園を回り、予定どおり集合した。' : '昼：商店街でお菓子を分け、川沿いをみんなで歩いた。',
       '夜：旅館で一休み。撮っていいか聞かれ、記念写真を撮ってもらった。'];
     playCutscene(view, {
-      title: '修学旅行', shotMs: 2200, size: { width: 160, height: 90 },
-      shots: labels.map((caption, shot) => ({ caption, draw: c => tripPicture(c, shot, choice) })),
+      title: '修学旅行', shotMs: STORY_SHOT_MS, size: { width: 160, height: 90 },
+      shots: labels.map((caption, shot) => ({ caption, durationMs: TRIP_SHOT_DURATIONS[shot], draw: c => tripPicture(c, shot, choice, appearance) })),
     }, () => choose(choice), {
       choiceId: choice, skipLabel: '旅行の場面をスキップ', onShot: shot => { view.dataset.tripScene = String(shot); },
     });
