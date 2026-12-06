@@ -130,7 +130,8 @@ describe('trusted real-world editor contract', () => {
     // The neighboring apartment adds one numbered building style.
     expect(loaded.objects.filter(o => /^\d+$/.test(o.style ?? '')).length).toBe(65);
     // Original facilities, neighboring station, schools and four new living facilities.
-    expect(loaded.facilities.filter(f => f.kind).length).toBe(19);
+    // ...plus the izakaya south of the neighbor station.
+    expect(loaded.facilities.filter(f => f.kind).length).toBe(20);
     const rebuilt = assembleEditorWorld(loaded);
     expect(rebuilt.variant).toEqual(world.variant);
     for (const [id, area] of world.areas) {

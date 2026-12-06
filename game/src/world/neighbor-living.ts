@@ -80,7 +80,7 @@ function izakayaRoom(): AreaDef {
   furnish('kitchen', 1, 1, 5); furnish('fridge', 6, 1); furnish('kitchen', 10, 1, 5);
   furnish('rug', 2, 4, 12, 4, false); furnish('lowtable', 3, 5, 4); furnish('lowtable', 9, 5, 4);
   area.interactions.push({ id: 'neighbor-izakaya-staff', kind: 'npc', name: '店員さん', x: 8, y: 2, solid: true, sprite: 'shopkeeper',
-    facing: 'down', eventKey: 'izakaya.staff', lines: ['いらっしゃいませ！ 奥の座敷へどうぞ。'] });
+    facing: 'down', eventKey: 'izakaya.clerk', lines: ['いらっしゃいませ！ 奥の座敷へどうぞ。'] });
   return area;
 }
 export const NEIGHBOR_LIVING_AREA_FACTORIES: readonly (() => AreaDef)[] = [
