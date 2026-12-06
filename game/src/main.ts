@@ -18,6 +18,8 @@ import { LifeEventDirector } from './events/director';
 import { LifeState } from './events/life-state';
 import { CHILDHOOD_SAMPLE_EVENTS } from './events/samples/childhood';
 import { applyBagReviewFixture } from './data/bag-review-fixture';
+import { PICDAYS_RECOVERY_PAGE } from './data/picdays-recovery';
+import { PICDAYS_ACTIVITY_PAGE } from './data/picdays-shared-pc';
 import { Controls } from './input/controls';
 import { NpcDialogue, schoolConversationName } from './life/npc-dialogue';
 import { Minimap } from './minimap/view';
@@ -57,6 +59,8 @@ import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlac
 import { deliverHighSchoolChat, highSchoolChatScene, renderHighSchoolChoice } from './story/experience/hs-registration';
 import { HS_REFERENCE_OFFER } from './story/experience/hs-career-scenes';
 import { deliverHighSchoolTripReply } from './story/experience/hs-photo';
+import { SOFTWARE_UPDATE_EVENT_ID } from './phone/software-update';
+import { PUZZLE_PERMISSIONS_EVENT_ID } from './phone/puzzle-permissions';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
 import { renderParkChoiceContent } from './story/experience/jh-park-controls';
 import { renderAccountChoiceContent } from './story/experience/jh-account-controls';
@@ -120,7 +124,7 @@ const ambientSeed = selectAmbientSeed({
 });
 const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !storySaved ? undefined : saved,
   start: schoolReview?.start,
-  storyWebPages: useExperiences ? STORY_EXPERIENCES.webPages : undefined,
+  storyWebPages: story ? [...(useExperiences ? STORY_EXPERIENCES.webPages : []), PICDAYS_RECOVERY_PAGE, PICDAYS_ACTIVITY_PAGE] : undefined,
   actorName: actor => {
     const role = story && schoolConversationName(actor, dialogueContext());
     if (role) return role;
@@ -135,6 +139,8 @@ const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !sto
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
 giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
+game.phone.restoreLegacySoftwareUpdate(story?.choices[SOFTWARE_UPDATE_EVENT_ID]);
+game.phone.restoreLegacyPuzzlePermissions(story?.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
 if (character) game.setAppearance(character.appearance);
 if (review.temporary && !schoolReview) applyBagReviewFixture(game.assets);
 const shopReview = review.temporary && !schoolReview && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
@@ -187,6 +193,9 @@ const phone = new Smartphone(game.phone, $<HTMLElement>('#stage'), () => { contr
 ui.registerPanel({ id: 'phone', panel: phone, open: () => phone.open(), button: phone.button,
   shortcut: 'KeyP', canOpen: () => phone.isAvailable });
 game.phone.onChange(() => {
+  game.phone.restoreLegacyPuzzlePermissions(story?.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
+  const permissions = game.phone.puzzlePermissions;
+  if (permissions) story?.recordPuzzlePermissions(permissions);
   const signal = story && useExperiences ? experiencePhoneSignal(game.phone) : undefined;
   if (signal && story) {
     if (signal.type === 'web') recordUnivWebVisit(signal.target, story.experiencePosition, lifeState);
@@ -194,6 +203,22 @@ game.phone.onChange(() => {
     story.observeExperiencePhone(signal);
   }
   save(); ui.update();
+});
+if (story) phone.setPicDaysRecovery(() => {
+  const status = story.picDaysRecoveryStatus;
+  return status && { status, submit: () => {
+    if (!story.requestPicDaysRecovery()) return false;
+    save();
+    return true;
+  } };
+});
+if (story) phone.setPicDaysActivity(() => {
+  const status = story.picDaysActivityStatus;
+  return status && { status, submit: action => {
+    if (!story.resolvePicDaysActivity(action)) return false;
+    save();
+    return true;
+  } };
 });
 if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene(threadId, story.experiencePosition, lifeState, choice => {
   const outcome = story.completeTripPhoto(choice);
@@ -298,6 +323,7 @@ story?.attach({
     actor.eventKey === eventKey && (!kind || actor.kind === kind)) ?? false,
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
+  softwareUpdate: () => game.phone.softwareUpdate,
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   hasFriendContact: id => game.phone.friendAccounts.some(friend => friend.id === id),
   nearbyFriend: ids => {

@@ -1,3 +1,5 @@
+import { SOFTWARE_UPDATE_SCREEN } from './software-update';
+
 /** Local-only display definitions. All navigation targets are game-internal IDs. */
 export interface PhoneLink { label: string; screenId: string; summary?: string; meta?: string }
 export interface PhoneScreen {
@@ -52,7 +54,9 @@ export const PHONE_CONTENT: PhoneContent = {
       { id: 'usage', title: '通信', subtitle: '', layout: 'usage', paragraphs: [], links: [] },
     ] },
     { id: 'settings', label: '設定', icon: 'settings', tone: 'slate', caption: '', startScreenId: 'main', screens: [
-      { id: 'main', title: '設定', subtitle: '', layout: 'list', paragraphs: [], links: [] },
+      { id: 'main', title: '設定', subtitle: '', layout: 'list', paragraphs: [],
+        links: [{ label: 'ソフトウェアアップデート', screenId: SOFTWARE_UPDATE_SCREEN }] },
+      { id: SOFTWARE_UPDATE_SCREEN, title: 'ソフトウェアアップデート', subtitle: '', layout: 'page', paragraphs: [], links: [] },
     ] },
     { id: 'picdays', label: 'PicDays', icon: 'camera', tone: 'coral', caption: '写真と日記', downloadable: true, requiresNetwork: true, startScreenId: 'feed', screens: [
       { id: 'feed', title: 'PicDays', subtitle: '', layout: 'list', paragraphs: [], links: [{ label: '設定', screenId: 'preferences' }] },

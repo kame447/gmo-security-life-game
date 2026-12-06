@@ -4,6 +4,10 @@
  * 進行処理（director.ts）には個別の行き先やステージの分岐を書かず、ここのデータだけを読む。
  */
 import type { SpawnPoint } from '../core/types';
+import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_NOTICE } from '../phone/software-update';
+import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_NOTICE, PUZZLE_PERMISSIONS_EVENT_ID, PUZZLE_PERMISSIONS_NOTICE } from '../phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID, PICDAYS_RECOVERY_NOTICE } from '../data/picdays-recovery';
+import { PICDAYS_ACTIVITY_NOTICE } from '../data/picdays-shared-pc';
 import { PLAYER_NAME_TOKEN } from '../core/player-name';
 
 /** 新しく始めたとき・ステージが始まるときの位置：2階の自室、ベッドの横。 */
@@ -155,6 +159,8 @@ export interface StoryStep {
   trigger: StoryStepTrigger;
   /** 解放されたとき受信トレイに届く知らせ。 */
   notice?: StoryNotice;
+  /** Deliver the notice and advance. Any response is an independent player action. */
+  noticeOnly?: true;
   /** この条件を満たすときだけ起きる（満たさなければ飛ばす）。前の選択の結果を後で返すのに使う。 */
   when?: StoryCondition;
 }
@@ -203,9 +209,9 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.jh.entrance', trigger: place(STORY_PLACES.juniorHigh) },
       { eventId: 'story.jh.club', trigger: place(STORY_PLACES.juniorHigh) },
       { eventId: 'story.jh.first-account', trigger: after(15) },          // SEC-001・014 の始まり
-      { eventId: 'story.jh.app-permission', trigger: after(20) },         // SEC-011
+      { eventId: PUZZLE_PERMISSIONS_EVENT_ID, trigger: after(0), notice: PUZZLE_PERMISSIONS_NOTICE, noticeOnly: true }, // SEC-011
       { eventId: 'story.jh.gift', trigger: place(STORY_PLACES.bookstore) },
-      { eventId: 'story.jh.os-update', trigger: after(20) },              // SEC-009
+      { eventId: SOFTWARE_UPDATE_EVENT_ID, trigger: after(0), notice: SOFTWARE_UPDATE_NOTICE, noticeOnly: true }, // SEC-009
       { eventId: 'story.jh.career', trigger: place(STORY_PLACES.juniorHigh),
         notice: school('担任の先生', '進路相談のお知らせ', '3年生になりました。高校の志望校を決める時期です。\n放課後、教室で進路相談をします。') },
       { eventId: 'story.jh.exam', trigger: place(STORY_PLACES.highSchool),
@@ -219,7 +225,8 @@ export const STORY_STAGES: readonly StoryStage[] = [
     intro: ['高校生活が始まった。これからは電車で隣町まで通う。'],
     steps: [
       { eventId: 'story.hs.entrance', trigger: place(STORY_PLACES.highSchool) },
-      { eventId: 'story.hs.contact-spam', when: chose('story.jh.app-permission', 'allow'), trigger: after(10) },
+      { eventId: CONTACT_SPAM_EVENT_ID, when: chose(PUZZLE_PERMISSIONS_EVENT_ID, 'allow'), trigger: after(10),
+        notice: CONTACT_SPAM_NOTICE, noticeOnly: true },
       { eventId: 'story.hs.phone-hijack', when: chose('story.jh.os-update', 'later'), trigger: after(15) },
       { eventId: 'story.hs.club-sports', when: chose('story.jh.club', 'sports'), trigger: place(STORY_PLACES.highSchool) },
       { eventId: 'story.hs.club-culture', when: chose('story.jh.club', 'culture'), trigger: place(STORY_PLACES.highSchool) },
@@ -249,9 +256,11 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.univ.living', trigger: place(STORY_PLACES.home) },
       { eventId: 'story.univ.entrance', trigger: place(STORY_PLACES.university),
         notice: school('大学', '入学ガイダンスのお知らせ', '入学おめでとうございます。\n隣町の大学でガイダンスを行います。') },
-      { eventId: 'story.univ.secret-question', when: chose('story.hs.sns-profile', 'all', 'public-pet'), trigger: after(15) },
+      { eventId: PICDAYS_RECOVERY_EVENT_ID, when: chose('story.hs.sns-profile', 'all', 'public-pet'), trigger: after(15),
+        notice: PICDAYS_RECOVERY_NOTICE, noticeOnly: true },
       { eventId: 'story.univ.shared-pc', trigger: place(STORY_PLACES.university) },   // SEC-006
-      { eventId: 'story.univ.shared-pc-aftermath', when: chose('story.univ.shared-pc', 'leave'), trigger: after(15) },
+      { eventId: 'story.univ.shared-pc-aftermath', when: chose('story.univ.shared-pc', 'leave'), trigger: after(15),
+        notice: PICDAYS_ACTIVITY_NOTICE, noticeOnly: true },
       { eventId: 'story.univ.part-time', trigger: place(STORY_PLACES.neighborCafe) },
       { eventId: 'story.univ.free-wifi', trigger: after(10) },             // SEC-004
       { eventId: 'story.univ.captcha', trigger: after(20) },               // SEC-005

@@ -28,15 +28,16 @@ describe('outdoor catalog (DOM independent)', () => {
   it('covers every actual town object or explicitly identifies its immovable kind', () => {
     const town = buildWorld().areas.get('town-main')!;
     const before = structuredClone(town.objects);
-    expect(town.objects).toHaveLength(271);
-    expect(town.objects.find(o => o.id === 'town-sign-102-20')?.kind).toBe('sign');
+    expect(town.objects).toHaveLength(272);
+    expect(town.objects.find(o => o.id === 'town-sign-102-20')?.kind).toBe('school-gatepost');
+    expect(town.objects.filter(o => o.kind === 'school-gatepost')).toHaveLength(2);
     let cataloged = 0, fixed = 0;
     for (const object of town.objects) {
       const entry = outdoorForObject(object), restriction = outdoorReadOnlyReason(object.kind);
       expect(Boolean(entry) !== Boolean(restriction), object.id).toBe(true);
       if (entry) cataloged++; else fixed++;
     }
-    expect(cataloged).toBe(269); expect(fixed).toBe(2);
+    expect(cataloged).toBe(268); expect(fixed).toBe(4);
     expect(town.objects).toEqual(before);
   });
 
@@ -44,6 +45,12 @@ describe('outdoor catalog (DOM independent)', () => {
     const objects = buildWorld().areas.get('town-main')!.objects;
     for (const entry of OUTDOOR) {
       const examples = objects.filter(object => object.kind === entry.kind && object.style === entry.style);
+      // Freestanding signs remain available to the editor after the school's sign moved to the gate.
+      if (entry.id === 'sign') {
+        expect(examples).toEqual([]);
+        expect(outdoorForObject({ kind: 'sign' })).toBe(entry);
+        continue;
+      }
       expect(examples.length, entry.id).toBeGreaterThan(0);
       expect(examples.some(object => object.w === entry.w && object.h === entry.h
         && object.solid === entry.solid && object.layer === entry.layer), entry.id).toBe(true);
@@ -73,8 +80,8 @@ describe('outdoor catalog (DOM independent)', () => {
     for (const id of ['', 'missing', '__proto__', 'constructor', 'toString']) expect(outdoorById(id)).toBeUndefined();
   });
 
-  it('keeps station, train and track out of the placement catalog and gives each a reason', () => {
-    expect(OUTDOOR_READ_ONLY.map(entry => entry.kind)).toEqual(['station', 'train', 'track']);
+  it('keeps station, train, track and school gateposts out of the placement catalog and gives each a reason', () => {
+    expect(OUTDOOR_READ_ONLY.map(entry => entry.kind)).toEqual(['station', 'train', 'track', 'school-gatepost']);
     expect(Object.isFrozen(OUTDOOR_READ_ONLY)).toBe(true);
     for (const entry of OUTDOOR_READ_ONLY) {
       expect(Object.isFrozen(entry)).toBe(true); expect(entry.reason.length).toBeGreaterThan(0);

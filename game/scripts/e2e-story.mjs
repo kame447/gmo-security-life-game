@@ -111,6 +111,16 @@ try {
     await face(page, 'shopping.konbini.clerk');
     await page.keyboard.press('KeyZ');
     await page.locator('#shop-panel').waitFor({ state: 'visible' });
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#shop-checkout').isVisible(), false);
+    assert.equal(await page.locator('.shop-product.is-selected').count(), 0);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#shop-checkout').isVisible(), true);
+    assert.equal(await page.locator('#shop-confirm').isDisabled(), true);
+    assert.match(await page.locator('#shop-notice').innerText(), /先にノート/);
+    assert.equal(await page.evaluate(() => window.__slg.game.assets.moneyYen), before);
+    await page.keyboard.press('Escape');
     await page.keyboard.press('ArrowDown');
     assert.equal(await page.locator('.shop-product.is-selected .shop-product-name').innerText(), 'ノート');
     await page.keyboard.press('Enter');

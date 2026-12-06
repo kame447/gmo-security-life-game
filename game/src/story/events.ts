@@ -8,7 +8,7 @@
  * 中身・金額は試作。
  */
 import { STORY_ADVANCE_EVENT, STORY_ADVANCE_GO, STORY_BIKE, STORY_MOTHER_NAME, STORY_SELF_NAME } from './config';
-import type { StoryEventDef, StoryChoiceDef } from './score';
+import type { ChoiceScore, StoryEventDef, StoryChoiceDef } from './score';
 import type { LifeState } from '../events/life-state';
 import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
@@ -21,9 +21,13 @@ import { activeUnivExperienceEvent } from './experience/univ-registration';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
+import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED } from '../phone/puzzle-permissions';
+import { PICDAYS_RECOVERY_EVENT_ID } from '../data/picdays-recovery';
 import { SCHOOL_ENTRANCES } from './experience/school-entrance';
 
 const yen = (value: number) => `${value.toLocaleString('ja-JP')}円`;
+const CONTACT_SPAM_IGNORE_SCORE = { response: false, damage: true, ties: -1 } satisfies ChoiceScore;
+const CONTACT_SPAM_FIX_SCORE = { response: true, damage: true, growth: 1 } satisfies ChoiceScore;
 function event(def: Omit<StoryEventDef, 'trigger'>): StoryEventDef {
   const choices = def.choices;
   if (def.category !== 'security' || !choices || choices.length < 2 || def.id === STORY_BIKE.eventId) {
@@ -176,7 +180,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: [...SCHOOL_ENTRANCES['story.hs.entrance'].address],
   }),
   event({
-    id: 'story.hs.contact-spam', title: '自分の番号から届いたSMS', category: 'security', speaker: '中学からの友達', // SEC-011 の結果
+    id: CONTACT_SPAM_EVENT_ID, title: '自分の番号から届いたSMS', category: 'security', speaker: '中学からの友達', // SEC-011 の結果
     intro: [
       '友達から「当選のSMS、送ってくれた？ あなたの番号になってるよ」と連絡が来た。',
       '自分の送信履歴にも同じ文面が残っている。中学で入れたパズルには、SMSと連絡先の許可が付いたままだ。',
@@ -184,23 +188,23 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     prompt: 'どうする？',
     choices: [
       { id: 'ignore', label: '送った覚えはないと返し、端末の様子を見る', result: ['送っていないと返事をしたが、アプリはその後も別の友達にSMSを送り続けた。', '最初の友達への説明だけでは送信を止められず、リンクを開いた人も出てしまった。'],
-        score: { response: false, damage: true, ties: -1 }, memory: '自分では送っていないと返事したが、アプリからのSMS送信を止められなかった。' },
+        score: CONTACT_SPAM_IGNORE_SCORE, memory: '自分では送っていないと返事したが、アプリからのSMS送信を止められなかった。' },
       { id: 'fix', label: '友達へ連絡を回し、SMSの許可を確認する', result: ['アプリを消して、他のアプリの許可も見直した。', '友達には「リンクは開かないで」と知らせて謝った。'],
-        score: { response: true, damage: true, growth: 1 }, memory: '抜き取られた連絡先のせいで迷惑SMSが届き、すぐアプリを消して友達に知らせた。' },
+        score: CONTACT_SPAM_FIX_SCORE, memory: '抜き取られた連絡先のせいで迷惑SMSが届き、すぐアプリを消して友達に知らせた。' },
     ],
   }),
   event({
     id: 'story.hs.phone-hijack', title: 'おかしくなったスマホ', category: 'security', speaker: STORY_SELF_NAME, // SEC-009 の結果
     intro: [
       'スマホが熱くなり、電池がすぐ減る。見覚えのないアプリも一つ増えていた。',
-      'ニュースに、今のOSの古い版に関する修正のお知らせが出ている。設定を見ると更新を保留したままだった。',
+      '設定を見た。前に入れたアプリが、古いバージョンの端末で勝手に動くことがあるらしい。端末の更新はまだ済んでいなかった。',
       '明日の待ち合わせにも使うので、連絡先や写真を失わずに使える状態へ戻したい。',
     ],
     prompt: 'どうする？',
     choices: [
       { id: 'keep', label: '使っていないアプリを閉じ、電池の様子を見る', result: ['使っていないアプリを閉じて使い続けたが、SNSに広告が投稿されるようになった。', '電池の対処だけでは、見覚えのないアプリや更新の問題を解決できていなかった。'],
         score: { response: false, damage: true, ties: -1 }, memory: 'アップデートを怠ったスマホを乗っ取られ、そのまま使い続けた。' },
-      { id: 'reset', label: '家族と連絡手段を用意してから、端末を復旧する', result: ['家族に相談して、データを移してから初期化し、最新にした。', 'これからは通知が来たらすぐ更新することにした。'],
+      { id: 'reset', label: '家族と連絡手段を用意してから、端末を復旧する', result: ['家族に相談して、必要なデータを移してから端末を初期化した。', '落ち着いたら、設定でアップデートを確認しよう。'],
         score: { response: true, damage: true }, memory: 'アップデートを怠ってスマホを乗っ取られ、家族と初期化して立て直した。' },
     ],
   }),
@@ -353,7 +357,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.secret-question', title: '奪われたSNS', category: 'security', speaker: STORY_SELF_NAME, // SEC-010 の結果
+    id: PICDAYS_RECOVERY_EVENT_ID, title: '奪われたSNS', category: 'security', speaker: STORY_SELF_NAME, // SEC-010 の結果
     intro: [
       '（SNSにログインできない。「パスワードは秘密の質問で再設定されました」という通知が残っている。）',
       '（秘密の質問は「ペットの名前は？」。高校のころ、プロフィールに愛犬「' + HS_PROFILE_PET_NAME + '」の名前を公開していた……。）',
@@ -811,8 +815,22 @@ const retiredBicycleChoices: StoryChoiceDef[] = [
     score: { judgment: 'risky', damage: true, response: true },
     memory: '高評価の多い通販で商品が届かず、母に相談した。口コミの内容や低評価も調べる大切さを知った。' },
 ];
-export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event =>
-  event.id === STORY_BIKE.eventId ? { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] } : event);
+export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event => {
+  if (event.id === STORY_BIKE.eventId) return { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] };
+  if (event.id === CONTACT_SPAM_EVENT_ID) return { ...event, choices: [...(event.choices ?? []),
+    { id: CONTACT_SPAM_UNANSWERED, label: '権限を取り消さなかった', result: ['アプリがSMSを送り続け、リンクを開いた友達もいた。'],
+      score: CONTACT_SPAM_IGNORE_SCORE, memory: 'クラスパズルの権限を許可したままにして、友達への迷惑SMSを止められなかった。リンクを開いた友達もいた。' },
+    { id: CONTACT_SPAM_REVOKED, label: 'アプリの設定で権限を取り消した', result: ['追加機能の権限を取り消し、それ以上の送信を止めた。'],
+      score: CONTACT_SPAM_FIX_SCORE, memory: '迷惑SMSが届いたと分かり、クラスパズルの追加機能の権限を取り消して、それ以上の送信を止めた。' },
+  ] };
+  if (event.id !== 'story.jh.os-update') return event;
+  return { ...event, choices: [...(event.choices ?? []),
+    { id: 'settings-updated', label: '設定で更新する', result: ['アップデートが完了した。'],
+      score: { judgment: 'safe' }, memory: '端末の設定で更新内容を確認し、アップデートを済ませた。' },
+    { id: 'settings-deferred', label: '設定で更新を延期する', result: ['更新を延期した。'],
+      score: { judgment: 'normal' }, memory: '端末の設定で更新を確認し、その日は延期した。' },
+  ] };
+});
 
 export const STORY_EXPERIENCE_EVALUATION = juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
   experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS);

@@ -14,6 +14,9 @@ describe('direct shop entry', () => {
     const greeting = { speaker: '店員', lines: ['いらっしゃい。', '二行目'] };
     const flow = ClerkFlow.openShop(catalog, greeting, assets);
     expect(flow.phase).toBe('catalog'); expect(flow.greetingLine).toBe(greeting.lines[0]);
+    expect(flow.offer).toBeUndefined();
+    flow.reviewPurchase();
+    expect(flow.phase).toBe('catalog');
     expect(flow.confirmPurchase()).toBeNull(); expect(assets.snapshot()).toEqual(before);
     flow.selectOffer(1);
     expect(flow.offer).toEqual(catalog.offers[1]); expect(assets.snapshot()).toEqual(before);
@@ -26,7 +29,7 @@ describe('direct shop entry', () => {
     const assets = new PlayerAssets(), before = assets.snapshot();
     for (const confirm of [false, true]) {
       const flow = ClerkFlow.openShop(catalog, { speaker: '店員', lines: ['いらっしゃい。'] }, assets);
-      if (confirm) { flow.reviewPurchase(); flow.back(); expect(flow.phase).toBe('catalog'); }
+      if (confirm) { flow.selectOffer(0); flow.reviewPurchase(); expect(flow.phase).toBe('confirm'); flow.back(); expect(flow.phase).toBe('catalog'); }
       flow.close(); expect(flow.phase).toBe('closed'); expect(assets.snapshot()).toEqual(before);
     }
   });
