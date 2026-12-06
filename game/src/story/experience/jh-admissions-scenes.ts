@@ -187,7 +187,7 @@ export const JH_EXAM_WAITING_LINES = ['まもなく試験が始まります。�
 
 export const JH_EXAM = scene({
   id: JH_ADMISSIONS.exam, title: '高校入試', speaker: '試験監督',
-  intro: [narrationLine('受験票と同じ番号の席に座り、筆記用具を机に並べた。'), '始めてください。', narrationLine('最初のページに、解き方がすぐに思いつかない問題があった。')],
+  intro: [narrationLine('（受験票と同じ番号の席に座り、筆記用具を机に並べた。）'), '始めてください。', narrationLine('最初のページに、解き方がすぐに思いつかない問題があった。')],
   prompt: '何から手をつける？',
   choices: [
     { id: 'mark', label: '印をつけて、次の問題を先に読む',
