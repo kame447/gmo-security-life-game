@@ -46,6 +46,20 @@ describe('NPC sprite grids', () => {
     expect(12 + 9 + 5).toBe(NPC_H);
   });
 
+  it('draws the cat about the size of the walked dog (14 × 7) and without white eye highlights', () => {
+    for (const facing of ['down', 'up', 'right'] as const) for (const frame of [0, 1, 2] as const) {
+      const pixels: { x: number; y: number; color: string }[] = [];
+      const context = { fillStyle: '', translate() {}, scale() {},
+        fillRect(x: number, y: number) { pixels.push({ x, y, color: this.fillStyle }); } };
+      drawNpc(context as unknown as C2D, 'cat', facing, frame);
+      const xs = pixels.map(p => p.x), ys = pixels.map(p => p.y);
+      expect(Math.max(...xs) - Math.min(...xs) + 1, facing).toBeLessThanOrEqual(15);
+      expect(Math.max(...ys) - Math.min(...ys) + 1, facing).toBeLessThanOrEqual(10);
+      expect(Math.max(...ys), facing).toBe(NPC_H - 1);
+      expect(pixels.some(p => /^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(p.color) && p.color.toLowerCase() >= '#fafafa'), facing).toBe(false);
+    }
+  });
+
   it('keeps every cat row the same width within a view', () => {
     for (const view of views) expect(new Set(CAT[view].map(row => row.length)).size, view).toBe(1);
   });
