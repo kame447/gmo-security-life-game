@@ -12,6 +12,7 @@ import type { ChoiceScore, StoryEventDef, StoryChoiceDef } from './score';
 import type { LifeState } from '../events/life-state';
 import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
+import { SPECIFIC_CLUB_CHOICES } from './experience/jh-club';
 import { juniorHighAccountEvaluationEvents } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
 import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
@@ -96,6 +97,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['放課後は部活動を体験できるよ。', '興味がある活動を選んで、これからの放課後の過ごし方を考えよう。'],
     prompt: 'どの部活に入る？',
     choices: [
+      ...SPECIFIC_CLUB_CHOICES,
       { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。初めての練習が楽しみだ。'], score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。' },
       { id: 'culture', label: '文化部', result: ['文化部に入部届を出した。これから好きなことに取り組めそうだ。'], score: { ties: 2 }, memory: '中学では文化部で、好きなことを仲間と深めた。' },
       { id: 'none', label: '帰宅部', result: ['部活には入らず、放課後は自分の時間を大切にすることにした。'], score: { growth: 1 }, memory: '中学では放課後に町を歩き回った。' },

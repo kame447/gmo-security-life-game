@@ -1,6 +1,7 @@
 import type { LifeEffect } from '../../events/life-events';
 import type { LifeState } from '../../events/life-state';
 import type { StoryEventDef } from '../score';
+import { JH_CLUB_ID, SPORTS_CLUB_CHOICES, CULTURE_CLUB_CHOICES } from './jh-club';
 import type { ExperienceScene } from './scene';
 
 const haru = 'town.park.friend';
@@ -15,8 +16,8 @@ export const LATER_REUNION_MESSAGE = {
 
 export function laterHaruGreeting(life: Pick<LifeState, 'chose'>, choices: Readonly<Record<string, string>>): string {
   const chose = (id: string, choice: string) => life.chose(id, choice) || choices[id] === choice;
-  if (chose('story.jh.club', 'sports')) return '部活帰りに通った道、まだ覚えてる？ 練習が終わる頃に公園で待っていたっけ。';
-  if (chose('story.jh.club', 'culture')) return '文化部の発表のとき、案内が上手で迷わず行けたよ。今日の地図も見てもらえる？';
+  if (SPORTS_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '部活帰りに通った道、まだ覚えてる？ 練習が終わる頃に公園で待っていたっけ。';
+  if (CULTURE_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '文化部の発表のとき、案内が上手で迷わず行けたよ。今日の地図も見てもらえる？';
   if (chose('story.jh.club', 'none')) return '放課後によくこの辺を歩いたよね。今度も、道を知っている人がいると心強いよ。';
   return '久しぶり！ 川沿いの公園、前に待ち合わせたのを思い出してた。';
 }

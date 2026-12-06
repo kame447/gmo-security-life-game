@@ -2,15 +2,8 @@ import type { PlayerAppearance } from '../../core/appearance';
 import type { PendingLifeChoice } from '../../events/director';
 import { playCutscene } from '../../scenes/cutscene';
 import { storyCutscene } from '../../scenes/library';
-import { JH_CLUB_ID } from './jh-club';
+import { CLUB_GROUPS, JH_CLUB_ID, SELECTABLE_CLUB_IDS } from './jh-club';
 import './jh-club-controls.css';
-
-const GROUPS = [
-  { label: '運動部', effect: '体力・アオイとの交流',
-    trials: [{ id: 'soccer', label: 'サッカー部' }, { id: 'basketball', label: 'バスケ部' }] },
-  { label: '文化部', effect: '創造力・アオイとの交流',
-    trials: [{ id: 'drawing', label: '美術部' }, { id: 'music', label: '吹奏楽部' }] },
-] as const;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, content?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -35,13 +28,22 @@ export function renderClubChoiceContent(
   if (pending.event.id !== JH_CLUB_ID) return false;
   const root = el('section');
   root.className = 'club-visit';
+  // Opening a choice must not focus a submit button. Keyboard navigation begins only on demand.
+  root.tabIndex = -1;
+  root.dataset.lifeChoiceInitialFocus = '';
+  root.addEventListener('keydown', event => {
+    if (event.repeat && ['Enter', 'NumpadEnter', 'Space', 'KeyZ'].includes(event.code)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
   const overview = el('div');
   overview.className = 'club-overview';
   const status = el('p', '気になる活動を試して、放課後の過ごし方を決めよう。');
   status.setAttribute('role', 'status');
   const clip = el('div');
   clip.hidden = true;
-  for (const group of GROUPS) {
+  for (const group of CLUB_GROUPS) {
     const section = el('section');
     section.className = 'club-group';
     const trials = el('div');
@@ -58,7 +60,7 @@ export function renderClubChoiceContent(
           status.textContent = scene.shots.at(-1)!.caption;
           trigger.classList.add('club-tried');
           trigger.textContent = trial.label + 'をもう一度';
-          trigger.focus({ preventScroll: true });
+          root.focus({ preventScroll: true });
         });
       });
       trigger.dataset.clubTrial = trial.id;
@@ -70,15 +72,52 @@ export function renderClubChoiceContent(
 
   const submit = el('div');
   submit.className = 'club-submit';
+  const confirmation = el('section');
+  confirmation.className = 'club-confirmation';
+  confirmation.hidden = true;
+  confirmation.tabIndex = -1;
+  const question = el('h3');
+  question.id = 'club-confirm-question';
+  confirmation.setAttribute('aria-labelledby', question.id);
+  const detail = el('p', '決定すると入部先が確定します。');
+  let selected: string | undefined;
+  let committed = false;
+  const back = button('選び直す', () => {
+    if (committed) return;
+    selected = undefined;
+    confirmation.hidden = true;
+    overview.hidden = false;
+    root.focus({ preventScroll: true });
+  });
+  const yes = button('この内容で決定', () => {
+    if (!selected || committed || confirmation.hidden) return;
+    committed = true;
+    choose(selected);
+  });
+  yes.dataset.clubConfirm = '';
+  back.dataset.clubCancel = '';
+  const actions = el('div');
+  actions.className = 'club-confirm-actions';
+  actions.append(back, yes);
+  confirmation.append(question, detail, actions);
   for (const choice of pending.event.choices ?? []) {
-    const label = choice.id === 'none' ? '部活に入らない' : choice.label + 'の入部届を出す';
-    const trigger = button(label, () => choose(choice.id));
+    if (!SELECTABLE_CLUB_IDS.includes(choice.id)) continue;
+    const label = choice.id === 'none' ? '部活に入らない' : choice.label;
+    const trigger = button(label, () => {
+      if (committed || overview.hidden) return;
+      selected = choice.id;
+      question.textContent = choice.id === 'none' ? '部活に入らずに進みますか？' : choice.label + 'に入部しますか？';
+      overview.hidden = true;
+      confirmation.hidden = false;
+      // Neither confirm nor cancel is selected by default, even for keyboard players.
+      confirmation.focus({ preventScroll: true });
+    });
     trigger.className = 'life-choice-option';
-    trigger.dataset.choiceId = choice.id;
+    trigger.dataset.clubChoice = choice.id;
     submit.append(trigger);
   }
-  overview.append(status, el('h3', '希望を提出する'), submit);
-  root.append(overview, clip);
+  overview.append(status, el('h3', '入部先を選ぶ'), submit);
+  root.append(overview, clip, confirmation);
   container.replaceChildren(root);
   return true;
 }

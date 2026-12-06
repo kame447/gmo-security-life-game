@@ -20,3 +20,12 @@
 }
 .club-visit button.club-tried { background: #3c5549; }
 .club-visit button:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+
+.club-visit:focus, .club-confirmation:focus { outline: none; }
+.club-submit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.club-submit [data-club-choice="none"] { grid-column: 1 / -1; }
+.club-submit .life-choice-option { padding: 8px; text-align: center; }
+.club-confirmation { display: grid; gap: 14px; padding: 16px 6px; text-align: center; }
+.club-confirmation[hidden] { display: none; }
+.club-confirm-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.club-confirm-actions [data-club-confirm] { background: #3c5549; }

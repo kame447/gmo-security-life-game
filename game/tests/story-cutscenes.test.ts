@@ -80,6 +80,10 @@ describe('story cutscenes', () => {
 it.each([
   ['sports', 'fitness'],
   ['culture', 'creativity'],
+  ['soccer', 'fitness'],
+  ['basketball', 'fitness'],
+  ['drawing', 'creativity'],
+  ['music', 'creativity'],
   ['none', null],
 ] as const)('applies %s club effects on submission and restores them once', (choice, ability) => {
   const person = 'school.junior-high.classmate';
