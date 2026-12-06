@@ -48,13 +48,12 @@ Node 24で実行時マップを構築し、各設定を7回実行して最初の
 
 ## 再実行
 
-開発サーバー起動後に `game/` で実行する。手動の試遊では起動ごとに屋外の動線が変わり、自動操作のE2Eのシードは既定で `classic`。これらのスクリプトでは、失敗時にその時点のシードが標準エラーに出る。
+上のPC・スマホの画面と計測は、#180 でテスト構成が変わる前に採取した。現在の単体テストは、両町の入口付近の密度と通過、3シードの再現性・ばらつき・衝突・信号を確認する。`game/` で実行する。
 
 ```sh
-SLG_URL=http://127.0.0.1:5173 node scripts/e2e-ambient-life.mjs --measure
-SLG_URL=http://127.0.0.1:5173 SLG_SHOTS=/absolute/output node scripts/e2e-ambient-life.mjs --seeded
-SLG_URL=http://127.0.0.1:5173 node scripts/e2e-ambient-life.mjs
-SLG_URL=http://127.0.0.1:5173 node scripts/e2e-pedestrian-journeys.mjs
+npm exec vitest -- run tests/ambient-life.test.ts tests/pedestrian-journeys.test.ts
 ```
+
+手動の試遊では起動ごとに屋外の動線が変わる。開発サーバーで `/?skipOpening=1&ambientSeed=101` を開くと動線を指定でき、値を 202 や 303 に切り替えて比較できる。開発サーバーでの自動操作は既定で `classic` になり、共通の起動ヘルパーを使うE2Eでは失敗時の標準エラーにシードが出る。通常の屋外移動は既存の `npm run test:e2e` で検証する。
 
 行程と速度・待ち時間の試作値は [屋外の歩行者・犬の散歩・車](../../features/ambient-life.md) に記録した。
