@@ -1,50 +1,114 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { discoverScripts, parseChanges, planSelection, readPrChanges } from './browser-test-plan.mjs';
+import { parseChanges, planBrowserMatrix, planCi, planSelection, readChanges } from './browser-test-plan.mjs';
+import { discoverScenarios, expandScenarios } from './e2e-shards.mjs';
 
-const scripts = [
-  'e2e-dialog-touch.mjs', 'e2e-phone-simple.mjs', 'e2e-rail-structure.mjs', 'e2e-story.mjs',
-  'e2e-story-usability.mjs', 'e2e-world-editor.mjs', 'e2e.mjs',
-];
+const scripts = discoverScenarios();
 const change = (path, status = 'M') => ({ path, status });
+const plannedTasks = matrix => matrix.include.flatMap(row => row.tasks.split('\n')).sort();
 
-test('enumerates the executable scripts, not tests, helpers, or perf scripts', () => {
-  assert.deepEqual(discoverScripts([...scripts.toReversed(), 'e2e-example.test.ts', 'perf.mjs', 'lib']), [...scripts].sort());
-});
-
-test('dialogue history presentation selects dialogue, phone, story and common smoke', () => {
-  const plan = planSelection([change('game/src/ui/dialog-log-panel.ts'), change('game/src/ui/dialog-log.css')], scripts);
-  assert.equal(plan.mode, 'targeted');
-  assert.deepEqual(plan.scripts, [
-    'e2e-dialog-touch.mjs', 'e2e-phone-simple.mjs', 'e2e-story-usability.mjs', 'e2e-story.mjs', 'e2e.mjs',
-  ]);
-});
-
-test('several known test scripts are unioned with smoke and deduplicated', () => {
+test('editing existing browser scenarios selects the union and one copy of smoke', () => {
   const plan = planSelection([
-    change('game/scripts/e2e-story.mjs'), change('game/scripts/e2e-phone-simple.mjs'),
-    change('game/scripts/e2e-story.mjs'),
+    change('game/scripts/e2e-world-editor.mjs'), change('game/scripts/e2e-rail-structure.mjs'),
+    change('game/scripts/e2e.mjs'), change('game/scripts/e2e-rail-structure.mjs'),
+    change('game/tests/dialog-log.test.ts'), change('docs/local-setup.md'),
   ], scripts);
-  assert.deepEqual(plan.scripts, ['e2e-phone-simple.mjs', 'e2e-story.mjs', 'e2e.mjs']);
+  assert.equal(plan.mode, 'targeted');
+  assert.deepEqual(plan.scripts, ['e2e-rail-structure.mjs', 'e2e-world-editor.mjs', 'e2e.mjs']);
 });
 
-test('world, persistence, dialogue state, shared UI, assets, dependencies and workflows keep full E2E', () => {
+test('editing a scenario script also selects existing entry points that execute it', () => {
+  const plan = planSelection([change('game/scripts/e2e-bag-inventory.mjs')], scripts);
+  assert.deepEqual(plan.scripts, ['e2e-bag-hotbar.mjs', 'e2e-bag-inventory.mjs', 'e2e-inventory.mjs', 'e2e.mjs']);
+  const directory = new URL('../', import.meta.url);
+  for (const name of scripts) {
+    const source = readFileSync(new URL(name, directory), 'utf8');
+    // Cover static sibling references, including the inventory aliases' side-effect imports.
+    for (const [, dependency] of source.matchAll(/['"`]\.\/(e2e(?:-[^/'"`]*)?\.mjs)['"`]/g)) {
+      assert.ok(scripts.includes(dependency), `${name} references unknown scenario ${dependency}`);
+      const dependencyPlan = planSelection([change('game/scripts/' + dependency)], scripts);
+      assert.ok(dependencyPlan.scripts.includes(name), `${name} references ${dependency}`);
+    }
+  }
+});
+
+test('documentation, infrastructure and unit-test-only PRs explicitly skip browser scenarios', () => {
+  const plan = planSelection([
+    change('README.md'), change('game/README.md'), change('docs/new.md', 'A'),
+    change('infra/frontend.tf'), change('game/tests/dialog-log.test.ts'),
+    change('game/tests/world-editor-save-multi.test.mjs', 'D'),
+  ], scripts);
+  assert.equal(plan.mode, 'skip');
+  assert.deepEqual(plan.scripts, []);
+  assert.deepEqual(planBrowserMatrix(plan), { include: [] });
+});
+
+test('main pushes execute all browser scenarios for game changes and skip only unrelated changes', () => {
+  for (const path of ['game/scripts/e2e.mjs', 'game/tests/dialog-log.test.ts', 'game/src/ui/dialog-log-panel.ts',
+    'assets/images/branding/title/opening-a-street.png', '.github/workflows/e2e.yml', 'new-root-file']) {
+    const plan = planSelection([change(path)], scripts, true);
+    assert.equal(plan.mode, 'full', path);
+    assert.deepEqual(plan.scripts, scripts, path);
+  }
+  assert.equal(planSelection([change('docs/product.md'), change('infra/frontend.tf')], scripts, true).mode, 'skip');
+  assert.equal(planSelection(null, scripts, true).mode, 'full');
+});
+
+test('shared game, dependency, fixture, asset, workflow and unknown changes keep full browser E2E', () => {
   for (const path of [
     'game/src/world/interiors.ts', 'game/src/editor-persistence/map.ts', 'game/src/events/dialog-log.ts',
-    'game/src/ui/controller.ts', 'game/public/sprite.png', 'game/package-lock.json',
+    'game/src/ui/controller.ts', 'game/src/ui/dialog-log-panel.ts', 'game/src/ui/dialog-log.css',
+    'game/public/sprite.png', 'game/package-lock.json',
+    'assets/images/objects/props/interiors/school/student-desk.png', 'assets/images/branding/title/opening-a-street.png',
     '.github/workflows/e2e.yml', 'game/scripts/lib/gameplay-url.mjs', 'game/src/new.ts',
+    'game/tests/fixtures/life-foundation/story-v1.json', 'game/scripts/e2e-unknown.mjs', 'src/unknown',
   ]) {
-    const plan = planSelection([change('game/src/ui/dialog-log.css'), change(path)], scripts);
+    const plan = planSelection([change('game/scripts/e2e-story.mjs'), change(path)], scripts);
     assert.equal(plan.mode, 'full', path);
     assert.deepEqual(plan.scripts, scripts, path);
   }
 });
 
-test('does not narrow for missing diff, empty diff, file adds/deletes, or missing required scripts', () => {
-  for (const diff of [null, [], [change('game/src/ui/dialog-log.css', 'A')], [change('game/src/ui/dialog-log.css', 'D')]]) {
+test('missing diffs, empty diffs, unexpected changes and missing mapped scenarios do not narrow', () => {
+  for (const diff of [null, [], [change('game/scripts/e2e-new.mjs', 'A')],
+    [change('game/scripts/e2e-story.mjs', 'D')], [change('docs/product.md', 'T')]]) {
     assert.equal(planSelection(diff, scripts).mode, 'full');
   }
-  assert.equal(planSelection([change('game/src/ui/dialog-log.css')], scripts.filter(s => s !== 'e2e.mjs')).mode, 'full');
+  const missingAlias = scripts.filter(name => name !== 'e2e-bag-hotbar.mjs');
+  assert.equal(planSelection([change('game/scripts/e2e-bag-inventory.mjs')], missingAlias).mode, 'full');
+});
+
+test('matrices contain only the selected executable tasks, capped at five nonempty shards', () => {
+  const plan = planSelection([change('game/scripts/e2e-rail-structure.mjs')], scripts);
+  const matrix = planBrowserMatrix(plan);
+  assert.deepEqual(matrix.include.map(shard => shard.shard), [1, 2, 3, 4]);
+  assert.deepEqual(plannedTasks(matrix), [
+    'scripts/e2e-rail-structure.mjs#desktop', 'scripts/e2e-rail-structure.mjs#landscape',
+    'scripts/e2e-rail-structure.mjs#portrait', 'scripts/e2e.mjs',
+  ]);
+  const full = planBrowserMatrix(planSelection(null, scripts));
+  assert.equal(full.include.length, 5);
+  assert.ok(full.include.every(shard => shard.tasks.length));
+  assert.deepEqual(plannedTasks(full), expandScenarios(scripts).map(name => 'scripts/' + name).sort());
+  assert.equal(planBrowserMatrix(planSelection([change('game/scripts/e2e.mjs')], scripts)).include.length, 1);
+  assert.throws(() => planBrowserMatrix({ mode: 'full', scripts: [] }));
+  assert.throws(() => planBrowserMatrix({ mode: 'full', scripts: ['e2e.mjs', 'e2e-bad#separator.mjs'] }));
+});
+
+test('normal CI selects the affected job families and protects relative links when files are removed', () => {
+  const ci = paths => planCi(paths, scripts);
+  assert.deepEqual(ci([change('README.md'), change('docs/local-setup.md')]), { docs: true, game: false, terraform: false });
+  assert.deepEqual(ci([change('infra/frontend.tf')]), { docs: false, game: false, terraform: true });
+  assert.deepEqual(ci([change('game/tests/dialog-log.test.ts')]), { docs: false, game: true, terraform: false });
+  assert.deepEqual(ci([change('game/scripts/e2e-story.mjs')]), { docs: false, game: false, terraform: false });
+  assert.deepEqual(ci([change('game/scripts/lib/gameplay-url.mjs')]), { docs: false, game: true, terraform: false });
+  assert.deepEqual(ci([change('game/src/deleted.ts', 'D')]), { docs: true, game: true, terraform: false });
+  assert.deepEqual(ci([change('assets/images/branding/title/opening-a-street.png'), change('infra/api.tf')]),
+    { docs: false, game: true, terraform: true });
+  for (const diff of [null, [], [change('.github/workflows/ci.yml')], [change('docs/product.md', 'T')]]) {
+    assert.deepEqual(ci(diff), { docs: true, game: true, terraform: true });
+  }
 });
 
 test('decodes NUL-separated paths and rejects a truncated or unexpected diff', () => {
@@ -56,15 +120,22 @@ test('decodes NUL-separated paths and rejects a truncated or unexpected diff', (
   assert.deepEqual(parseChanges(''), []);
 });
 
-test('uses the PR merge-base diff, rejects invalid SHAs, and falls back when Git fails', () => {
+test('diffs the tested checkout against its verified first parent', () => {
   const base = 'a'.repeat(40);
   const head = 'b'.repeat(40);
-  assert.deepEqual(readPrChanges(base, head, '.', (cmd, args) => {
-    assert.equal(cmd, 'git');
-    assert.ok(args.includes(base + '...' + head));
-    assert.ok(args.includes('--no-renames'));
-    return 'M\0game/src/ui/dialog-log.css\0';
-  }), [change('game/src/ui/dialog-log.css')]);
-  assert.equal(readPrChanges('HEAD', head, '.', () => assert.fail()), null);
-  assert.equal(readPrChanges(base, head, '.', () => { throw Error('history unavailable'); }), null);
+  for (const [event, headRef] of [['pull_request', 'HEAD^2'], ['push', 'HEAD']]) {
+    assert.deepEqual(readChanges(event, base, head, '.', (cmd, args) => {
+      assert.equal(cmd, 'git');
+      if (args[0] === 'rev-parse') {
+        assert.deepEqual(args, ['rev-parse', 'HEAD^1', headRef]);
+        return `${base}\n${head}\n`;
+      }
+      assert.deepEqual(args, ['diff', '--no-ext-diff', '--no-renames', '--name-status', '-z', base, 'HEAD', '--']);
+      return 'M\0game/scripts/e2e-story.mjs\0';
+    }), [change('game/scripts/e2e-story.mjs')]);
+  }
+  assert.equal(readChanges('pull_request', 'HEAD', head, '.', () => assert.fail()), null);
+  assert.equal(readChanges('merge_group', base, head, '.', () => assert.fail()), null);
+  assert.equal(readChanges('push', base, head, '.', () => `${head}\n${base}\n`), null);
+  assert.equal(readChanges('pull_request', base, head, '.', () => { throw Error('history unavailable'); }), null);
 });
