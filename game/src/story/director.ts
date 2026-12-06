@@ -44,6 +44,7 @@ import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-pa
 import { LATER_REFUND_CALL_ID } from './experience/later-refund-call';
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
 import { SOFTWARE_UPDATE_EVENT_ID, type SoftwareUpdateSave } from '../phone/software-update';
+import { PUZZLE_PERMISSIONS_EVENT_ID, type PuzzlePermissionChoice } from '../phone/puzzle-permissions';
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId } from './experience/school-entrance';
 import type { StoryCutsceneId } from '../scenes/library';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
@@ -265,7 +266,7 @@ export class StoryDirector implements MapEventSink {
     if (step.eventId === 'story.hs.phone-hijack') {
       const status = this.host?.softwareUpdate?.()?.status;
       if (status === 'installed') return false;
-      if (status && this.state.choices['story.jh.app-permission'] === 'allow') return true;
+      if (status && this.state.choices[PUZZLE_PERMISSIONS_EVENT_ID] === 'allow') return true;
     }
     return (!step.when || meetsCondition(step.when, this.state.choices)) && (!this.experiences ||
       experienceStepApplies(step.eventId, this.state, this.lifeEvents.state, id => this.lifeEvents.meetsConditions(id),
@@ -339,6 +340,10 @@ export class StoryDirector implements MapEventSink {
   }
 
   save(): StorySave { return structuredClone(this.state); }
+
+  recordPuzzlePermissions(choice: PuzzlePermissionChoice): void {
+    this.state.choices[PUZZLE_PERMISSIONS_EVENT_ID] = choice;
+  }
 
   /** 見た目に使う段階。中年・老後でも定年の出来事までは働いているので、杖をつかずスーツのまま。 */
   get lookStageId(): string {

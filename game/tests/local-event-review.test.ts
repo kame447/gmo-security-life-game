@@ -15,6 +15,7 @@ import { buildWorld } from '../src/world';
 const world = buildWorld();
 const noticeReviews: Record<string, { subject: string; body: string }> = {
   'event-jh-os-update': { subject: 'ソフトウェアアップデートのお知らせ', body: '「設定」から「ソフトウェアアップデート」' },
+  'event-jh-app-permission': { subject: 'フレンド招待とランキングのお知らせ', body: 'アプリ内' },
 };
 function setup(id: typeof LOCAL_EVENT_REVIEW_SCENES[number]['id'], savedState?: StorySave) {
   const saved = createReviewSave(world, id);
