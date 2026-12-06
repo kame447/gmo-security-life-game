@@ -309,9 +309,10 @@ describe('high school photo and history compatibility', () => {
 describe('high school event balance', () => {
   it.each([
     { risky: false, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 4 } },
-    { risky: true, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 7 } },
+    // A player who left the trip photo up does not also get the festival photo (and its follow-up) in the same stage.
+    { risky: true, registered: true, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 5 } },
     { risky: false, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 9, security: 3 } },
-    { risky: true, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 6 } },
+    { risky: true, registered: false, optional: ['story.optional.hs.study', 'story.optional.hs.chores'], expected: { daily: 11, security: 4 } },
   ])('records a representative route (risky=$risky, old registration=$registered)', ({ risky, registered, optional, expected }) => {
     const base = [...STORY_EVALUATION_EVENTS, ...OPTIONAL_STORY_EVENTS.map(item => item.event)];
     const events = experienceEventDefinitions(base, [HS_REGISTRATION]);
