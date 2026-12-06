@@ -75,7 +75,7 @@ function street(page: WebPage, open: (href: string) => void): HTMLElement {
   } else if (path === '/map') {
     body.append(el('h2', '', '駅南口から、まっすぐ。'), el('p', '', page.paragraphs[0]));
     const shops = el('div', 'town-street-directory');
-    for (const [name, desc] of [['八百屋', '季節の青果と、今日のおすすめ。'], ['パン屋', '朝の食卓にも、おやつの時間にも。'], ['本屋', '文庫、雑誌、新しい一冊との出会い。'], ['カフェ', '買い物の合間に、ほっとひと休み。']]) {
+    for (const [name, desc] of [['八百屋', '季節の青果と、今日のおすすめ。'], ['パン屋', '朝の食卓にも、おやつの時間にも。'], ['本屋', '文庫、雑誌、新しい一冊との出会い。'], ['喫茶店', '買い物の合間に、ほっとひと休み。']]) {
       const item = el('section', 'town-street-directory-item'); item.append(el('h3', '', name), el('p', '', desc)); shops.append(item);
     }
     body.append(shops);

@@ -9,7 +9,7 @@ export const STORE_INVENTORY = [
   { objectId: 'town-shop-44-47', style: 'candy', facilityId: 'shop-candy', name: '駄菓子屋', status: 'connected' },
   { objectId: 'town-shop-51-47', style: 'konbini', facilityId: 'shop-konbini', name: 'コンビニ', status: 'connected' },
   { objectId: 'town-shop-58-47', style: 'bakery', facilityId: 'shop-bakery', name: 'パン屋', status: 'connected' },
-  { objectId: 'town-shop-65-47', style: 'cafe', facilityId: 'shop-cafe', name: 'カフェ', status: 'connected' },
+  { objectId: 'town-shop-65-47', style: 'cafe', facilityId: 'shop-cafe', name: '喫茶店', status: 'connected' },
   { objectId: 'town-shop-72-47', style: 'pharmacy', facilityId: 'shop-pharmacy', name: '薬局', status: 'connected' },
 ] as const;
 
