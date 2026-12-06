@@ -265,7 +265,9 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
     addEntranceClassroomSeat(a, 'school', 8, 9);
   } else {
     const teacher = grade > 1 && section === 1;
-    const sprite = teacher ? 'teacher' : STUDENT_SPRITES[(grade + section) % STUDENT_SPRITES.length];
+    const high = campus !== JUNIOR_HIGH;
+    const sprite = teacher ? (high ? 'hs-teacher' : 'teacher')
+      : high ? (section === 2 ? 'hs-student' : 'hs-student-girl') : STUDENT_SPRITES[(grade + section) % STUDENT_SPRITES.length];
     const at = teacher ? { x: 10, y: 2 } : [{ x: 6, y: 5 }, { x: 13, y: 7 }, { x: 4, y: 8 }][section - 1];
     a.interactions.push({ id: `${a.id}-speaker`, kind: 'npc', name: teacher ? '先生' : `${grade}年${section}組の生徒`,
       ...at, sprite, facing: 'down', solid: true, eventKey: `${a.id}.talk`, lines: [profile.talk] });
@@ -284,6 +286,7 @@ export function addEntranceClassroomSeat(a: AreaDef, school: 'school' | 'school.
 export function seatSchoolPupils(a: AreaDef, school: keyof typeof PUPIL_REMARKS, roomOffset = 0, reservedSeat?: { x: number; y: number }): void {
   const remarks = PUPIL_REMARKS[school];
   const limit = CLASS_PUPILS[roomOffset];
+  const studentSprites = school === 'high-school' ? ['hs-student-girl', 'hs-student'] : STUDENT_SPRITES;
   let pupilCount = 0;
   for (const [index, desk] of a.objects.filter(object => object.kind === 'sdesk').entries()) {
     const x = desk.x, y = desk.y + 1;
@@ -294,7 +297,7 @@ export function seatSchoolPupils(a: AreaDef, school: keyof typeof PUPIL_REMARKS,
       if (x > 2 && y < 9) furnish(a, 'chair-wood', x, y, 1, 1);
       continue;
     }
-    const sprite = STUDENT_SPRITES[(pupilCount + roomOffset) % STUDENT_SPRITES.length];
+    const sprite = studentSprites[(pupilCount + roomOffset) % studentSprites.length];
     a.interactions.push({ id: `${a.id}-pupil-${index}`, kind: 'npc', name: 'クラスの生徒', x, y, sprite: `${sprite}-seated`, facing: 'up', solid: true,
       eventKey: `${a.id}.pupil.${index}`, lines: [remarks[(roomOffset + pupilCount++) % remarks.length]] });
   }
@@ -311,7 +314,7 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number]): Are
       furnish(area, 'bookshelf', 1, 6, 2, 1);
       furnish(area, 'copier', 11, 6, 1, 1);
       area.interactions.push({ id: `${area.id}-teacher`, kind: 'npc', name: '先生', x: 8, y: 2, solid: true,
-        sprite: 'teacher', facing: 'down', eventKey: `${area.id}.teacher`, lines: ['次の授業のプリントを用意しているよ。用があったら声をかけてね。'] });
+        sprite: campus === JUNIOR_HIGH ? 'teacher' : 'hs-teacher', facing: 'down', eventKey: `${area.id}.teacher`, lines: ['次の授業のプリントを用意しているよ。用があったら声をかけてね。'] });
       break;
     case 'toilets': {
       const cells = area.ground.map(tile => tile === T.FLOOR_CLASS ? 1 : 0);
@@ -334,7 +337,7 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number]): Are
       for (const y of [6, 8]) for (const x of [3, 13]) furnish(area, 'bench', x, y, 4, 1);
       furnish(area, 'chair-wood', 9, 8, 1, 1);
       area.interactions.push({ id: `${area.id}-principal`, kind: 'npc', name: '校長先生', x: 10, y: 1, solid: true,
-        sprite: 'teacher', facing: 'down', eventKey: `${area.id}.principal`, lines: ['式に来たみなさんは、クラスごとの席を確認してくださいね。'] });
+        sprite: campus === JUNIOR_HIGH ? 'teacher' : 'hs-teacher', facing: 'down', eventKey: `${area.id}.principal`, lines: ['式に来たみなさんは、クラスごとの席を確認してくださいね。'] });
       area.interactions.push({ id: `${area.id}-seat`, kind: 'object', name: '1年1組の席', x: 9, y: 8, solid: false,
         eventKey: campus === JUNIOR_HIGH ? 'school.gym.seat' : 'school.high.gym.seat', lines: ['1年1組の札が置かれている。'] });
       break;

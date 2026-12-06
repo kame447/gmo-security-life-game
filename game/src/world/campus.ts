@@ -76,9 +76,9 @@ export function createHighSchool(): AreaDef {
   furnish(area, 'bookshelf', 1, 10, 3); furnish(area, 'bookshelf', 15, 11, 3);
   furnish(area, 'window', 2, 0, 2, 1, false); furnish(area, 'window', 16, 0, 2, 1, false);
   furnish(area, 'tv-stand', 17, 3);
-  person(area, 'high-school-teacher', '高校の先生', 12, 2, 'teacher', 'school.high.teacher', ['分からないところがあれば、放課後に一緒に考えよう。']);
-  person(area, 'high-school-classmate', '高校のクラスメイト', 7, 6, 'school-student-tied', 'school.high.friend', ['次の授業まで少し時間があるね。昼休み、一緒に過ごさない？']);
-  person(area, 'high-school-clubmate', '部活の友達', 15, 9, 'school-student-short', 'school.high.club', ['放課後の活動を、みんなで決めているところだよ。']);
+  person(area, 'high-school-teacher', '高校の先生', 12, 2, 'hs-teacher', 'school.high.teacher', ['分からないところがあれば、放課後に一緒に考えよう。']);
+  person(area, 'high-school-classmate', '高校のクラスメイト', 7, 6, 'hs-student-girl', 'school.high.friend', ['次の授業まで少し時間があるね。昼休み、一緒に過ごさない？']);
+  person(area, 'high-school-clubmate', '部活の友達', 15, 9, 'hs-student', 'school.high.club', ['放課後の活動を、みんなで決めているところだよ。']);
   furnish(area, 'school-bulletin', 13, 0, 3, 1, false);
   area.interactions.push({ id: 'high-school-main-class-notice', kind: 'sign', name: '1年1組 掲示板', x: 13, y: 0, w: 3, solid: false, eventKey: 'high-school.main.notice', lines: ['時間割と部活動の案内が貼ってある。'] });
   addEntranceClassroomSeat(area, 'school.high', 10, 9);
@@ -96,9 +96,9 @@ export function createUniversity(): AreaDef {
   furnish(area, 'table', 16, 4, 3, 2); furnish(area, 'bookshelf', 21, 3, 1, 3, true, 'left');
   furnish(area, 'sofa', 17, 10, 3); furnish(area, 'lowtable', 17, 12, 2);
   furnish(area, 'plant', 22, 1); furnish(area, 'plant', 15, 12);
-  person(area, 'university-professor', 'ゼミの先生', 9, 2, 'teacher', 'school.university.teacher', ['気になったことを、自分の問いにしてみよう。']);
-  person(area, 'university-classmate', 'ゼミの友達', 16, 6, 'classmate', 'school.university.friend', ['共同発表のテーマを相談しているんだ。一緒に考えてくれる？']);
-  person(area, 'university-circlemate', 'サークルの友達', 20, 11, 'friend', 'school.university.circle', ['空き時間には、ここでサークルの相談をしているよ。']);
+  person(area, 'university-professor', 'ゼミの先生', 9, 2, 'professor', 'school.university.teacher', ['気になったことを、自分の問いにしてみよう。']);
+  person(area, 'university-classmate', 'ゼミの友達', 16, 6, 'univ-student-girl', 'school.university.friend', ['共同発表のテーマを相談しているんだ。一緒に考えてくれる？']);
+  person(area, 'university-circlemate', 'サークルの友達', 20, 11, 'univ-student', 'school.university.circle', ['空き時間には、ここでサークルの相談をしているよ。']);
   return area;
 }
 
@@ -114,8 +114,8 @@ export function createOffice(): AreaDef {
   furnish(area, 'copier', 19, 6); furnish(area, 'copier', 20, 6);
   furnish(area, 'sofa', 15, 10, 3); furnish(area, 'lowtable', 15, 12, 2);
   furnish(area, 'plant', 1, 12); furnish(area, 'plant', 20, 12);
-  person(area, 'office-colleague', '同僚', 6, 5, 'friend', 'office.colleague', ['少し休憩しよう。困ったことは一人で抱え込まなくていいよ。']);
-  person(area, 'office-mentor', '先輩', 16, 6, 'teacher', 'office.mentor', ['仕事の進め方、一緒に振り返ってみようか。']);
+  person(area, 'office-colleague', '同僚', 6, 5, 'office-worker', 'office.colleague', ['少し休憩しよう。困ったことは一人で抱え込まなくていいよ。']);
+  person(area, 'office-mentor', '先輩', 16, 6, 'office-senior', 'office.mentor', ['仕事の進め方、一緒に振り返ってみようか。']);
   return area;
 }
 

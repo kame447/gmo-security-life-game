@@ -184,6 +184,17 @@ describe('school campus maps', () => {
     expect(highSchool.solid[highSchool.width * 9 + 6]).toBe(0);
   });
 
+  it('keeps high-school uniforms in the real campus, preview and added school rooms', () => {
+    const world = buildWorld(undefined, { includeHighSchoolPreview: true });
+    const campuses = ['high-school', 'school-preview-high-school'];
+    for (const prefix of campuses) {
+      const actors = [...world.areas.values()].filter(area => area.def.id.startsWith(`${prefix}-`))
+        .flatMap(area => area.interactions.filter(actor => actor.kind === 'npc'));
+      expect(actors.length, prefix).toBeGreaterThan(20);
+      for (const actor of actors) expect(actor.sprite, actor.id).toMatch(/^hs-/);
+    }
+  });
+
   it('keeps the legacy room, NPCs, story place and loadable position for the first school day', () => {
     const world = buildWorld();
     expect([...world.areas.keys()].some(id => id.startsWith('school-preview-high-school-'))).toBe(false);

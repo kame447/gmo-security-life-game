@@ -694,6 +694,47 @@ const RECIPES: Record<string, Recipe> = {
     legs: 's',
     colors: { h: '#292b3b', H: '#46495d', d: '#1d202c', r: '#a58e79', R: '#806656', c: '#64778c', C: '#4b5b6f', W: '#eee9db', p: '#41475a', P: '#303445' },
   },
+  // 高校・大学・会社の人物。子どもの図案を使い回さず、大人の背丈で場所に合う服を着せる。
+  'hs-student': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.tie, legs: 'p',
+    colors: { h: '#26232c', H: '#45404d', d: '#17151b', c: '#28365a', C: '#1d2843', r: '#b8343f', W: '#d9b54c', p: '#6e7179', P: '#56585f' },
+  },
+  'hs-student-girl': {
+    adult: true, head: ADULT_HEADS.long, body: ADULT_BODIES.skirt, legs: 's',
+    colors: { h: '#3a2a26', H: '#5b4640', d: '#271c19', c: '#28365a', C: '#1d2843', z: '#5d6176', Z: '#474a5c' },
+  },
+  'hs-teacher': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.tie, legs: 'p',
+    colors: { h: '#4a4038', H: '#6c6057', d: '#332c26', c: '#7c7466', C: '#615a4e', r: '#3f6b5a', W: '#ece6d6', p: '#575a60', P: '#43464b' },
+  },
+  'univ-student': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.stripe, legs: 'p',
+    colors: { h: '#6a4a33', H: '#8d6a50', d: '#4a3322', c: '#4f8072', C: '#3d6559', L: '#ece8d8', n: '#ece8d8', p: '#40587c', P: '#31455f' },
+  },
+  'univ-student-girl': {
+    adult: true, head: ADULT_HEADS.bun, body: ADULT_BODIES.cardigan, legs: 'p',
+    colors: { h: '#3f2f2a', H: '#625049', d: '#2a1f1b', c: '#cf9a4f', C: '#a9793a', p: '#5f6a52', P: '#4a5340' },
+  },
+  professor: {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.coat, legs: 'p',
+    colors: { h: '#aaa79d', H: '#cfccc3', d: '#7f7c73', c: '#7a5f49', C: '#5d4836', p: '#4d5157', P: '#3b3e43' },
+  },
+  'office-worker': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.tie, legs: 'p',
+    colors: { h: '#2b2a30', H: '#4a4952', d: '#1c1b20', c: '#555b66', C: '#42474f', r: '#3d69a6', W: '#e9e6dc', p: '#4f545d', P: '#3d4148' },
+  },
+  'office-worker-2': {
+    adult: true, head: ADULT_HEADS.long, body: ADULT_BODIES.skirt, legs: 'q',
+    colors: { h: '#4b3b35', H: '#6e5b54', d: '#332824', c: '#5a5560', C: '#46424b', z: '#3e3a44', Z: '#2f2c34', q: '#5c524d' },
+  },
+  'office-junior': {
+    adult: true, head: ADULT_HEADS.short, body: ADULT_BODIES.cardigan, legs: 'p',
+    colors: { h: '#5a3f30', H: '#7d5f4e', d: '#3e2b20', c: '#33415c', C: '#273247', p: '#8a7d68', P: '#6d6252' },
+  },
+  'office-senior': {
+    adult: true, head: ADULT_HEADS.ponytail, body: ADULT_BODIES.tie, legs: 'p',
+    colors: { h: '#3b2d2b', H: '#5d4a47', d: '#28201e', c: '#30394a', C: '#242b39', r: '#8c3d58', W: '#e9e6dc', p: '#30394a', P: '#242b39' },
+  },
 };
 
 /** 配置データに知らない名前があっても描けるように、特徴の少ない大人を使う。 */
@@ -710,6 +751,8 @@ export const SEATED_NPC_SPRITES: Readonly<Record<string, { base: string; reading
   'school-student-short-seated': { base: 'school-student-short', reading: false },
   'school-student-bob-seated': { base: 'school-student-bob', reading: false },
   'school-student-tied-seated': { base: 'school-student-tied', reading: false },
+  'hs-student-seated': { base: 'hs-student', reading: false },
+  'hs-student-girl-seated': { base: 'hs-student-girl', reading: false },
 };
 
 /** 図案を持つ NPC の ID（ねこと着席ポーズを含む）。 */

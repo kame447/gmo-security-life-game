@@ -17,10 +17,11 @@ function put(model:WorldEditorModel,areaId:string,sprite='friend',x=4,y=7){
   const npc={...model.createNpc(sprite,areaId),x,y};model.commit(model.npcCandidate(npc,true));return npc;
 }
 describe('実ワールドに置く人物と保存の境界',()=>{
-  it('父親・新しい立位と着席の生徒を含む20種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
-    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(20);
+  it('父親・中高/大学/会社の人物を含む32種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
+    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(32);
     expect(EDITABLE_PEOPLE.map(person=>person.id)).toEqual(expect.arrayContaining([
-      'father',
+      'father', 'hs-student', 'hs-student-girl', 'hs-student-seated', 'hs-student-girl-seated', 'hs-teacher',
+      'univ-student', 'univ-student-girl', 'professor', 'office-worker', 'office-worker-2', 'office-junior', 'office-senior',
       'school-student-short','school-student-bob','school-student-tied',
       'school-student-short-seated','school-student-bob-seated','school-student-tied-seated',
     ]));
