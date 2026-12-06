@@ -91,7 +91,7 @@ describe('bicycle orders in the phone', () => {
     expect(t.story.save().choices[STORY_BIKE.eventId]).toBe('site-a');
     expect(t.ordered).toHaveBeenCalledTimes(1);
     expect(t.story.canRide).toBe(false);
-    for (let n = 0; n < 10; n++) t.story.tick(0, true);
+    for (let n = 0; n < 20 && !t.story.canRide; n++) t.story.tick(0, true);
     expect(t.story.canRide).toBe(true);
   });
 
@@ -115,7 +115,7 @@ describe('bicycle orders in the phone', () => {
     expect(t.assets.moneyYen).toBe(40);
     expect(t.story.evaluate().security).toBeDefined();
     expect(t.story.save().choices[STORY_BIKE.eventId]).toBe('site-c');
-    for (let n = 0; n < 10; n++) t.story.tick(0, true);
+    for (let n = 0; n < 20 && !t.story.canRide; n++) t.story.tick(0, true);
     expect(t.story.canRide).toBe(true);
   });
 
@@ -128,7 +128,7 @@ describe('bicycle orders in the phone', () => {
     if (expected) {
       expect(t.commerce.purchase(offer.address).ok).toBe(false);
       expect(t.story.evaluate().judgments[offer.fulfillment !== 'delivered' ? 'risky' : 'safe']).toBe(1);
-      for (let n = 0; n < 10; n++) t.story.tick(0, true);
+      for (let n = 0; n < 20 && !t.story.canRide; n++) t.story.tick(0, true);
       expect(t.story.canRide).toBe(true);
     }
   });

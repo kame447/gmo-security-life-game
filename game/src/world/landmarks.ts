@@ -22,7 +22,7 @@ export const LANDMARKS = {
   konbiniDoorFront: { x: 63, y: 73 },
 };
 
-/** 新規開始・「さいしょから」の位置。 */
+/** 新規開始・「じたくへ」で戻る位置（ストーリーでは homePoint を使う）。 */
 export const START: SpawnPoint = { areaId: 'town-main', ...LANDMARKS.homeFront, facing: 'down' };
 
 /** #35/#36 shared station access. boarding・arrival・interaction は下りのホーム（従来の単一ののりば相当）。詳細は station-flow.ts。 */
