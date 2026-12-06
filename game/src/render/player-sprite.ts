@@ -430,18 +430,34 @@ export function paint(c: C2D, grid: Grid, colors: Palette, x0: number, y0: numbe
   });
 }
 
+/** 0 は立ち、1・2 は歩き、3〜5 は走り（3・5 は左右の足の踏み出し、4 は宙に浮いたところ）。 */
+export type PlayerFrame = 0 | 1 | 2 | 3 | 4 | 5;
+/** 走りのコマの順番：踏み出し → 浮く → 逆の足で踏み出し → 浮く。 */
+export const RUN_CYCLE: readonly PlayerFrame[] = [3, 4, 5, 4];
+
 /**
- * 脚。step は歩行の位相（-1・0・1）。上がった足は 1 ドット短く描く。
+ * 脚。step は歩行の位相（-1・0・1）。上がった足は lift ドット短く描き、脚の行が足りなければ上へずらす。
  * 正面・背面は左右の脚、横向きは前後の脚として並べる。tall の分だけ脚（肌かズボン）の行を足す。
+ * 走り（frame 3〜5）は歩幅を広げ、足を 2 ドット高く上げる。
  */
-function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boolean, tall: number): void {
+function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boolean, tall: number, frame: PlayerFrame = 0): void {
   const skin = bareLegs ? 's' : 'p';
   const leg = (x: number, lift: number, w = 4) => {
     const inner = `o${skin.repeat(w - 2)}o`, sock = 'x'.repeat(w - 2);
-    const rows = [...Array<string>(tall + (lift > 0 ? 0 : 1)).fill(inner),
+    const rows = [...Array<string>(Math.max(0, tall + 1 - lift)).fill(inner),
       `o${sock}o`, `o${'k'.repeat(w - 1)}o`.slice(0, w + 1), 'o'.repeat(w + 1)];
-    paint(c, rows, colors, x, LEGS_Y);
+    paint(c, rows, colors, x, LEGS_Y - Math.max(0, lift - tall - 1));
   };
+  if (frame >= 3) {
+    if (view === 'side') {
+      // 踏み出しは後ろの足を蹴り上げるか前の膝を上げ、浮いたところは両足を寄せて少し上げる。
+      if (frame === 4) { leg(6, 1); leg(9, 1); } else { leg(4, frame === 3 ? 2 : 0); leg(11, frame === 5 ? 2 : 0); }
+    } else {
+      leg(5, frame === 3 ? 2 : frame === 4 ? 1 : 0);
+      leg(9, frame === 5 ? 2 : frame === 4 ? 1 : 0);
+    }
+    return;
+  }
   if (view === 'side') {
     const back = step === 0 ? 7 : 6 - step, front = step === 0 ? 9 : 9 + step;
     leg(back, step === 0 ? 0 : 1);
@@ -453,15 +469,17 @@ function legs(c: C2D, view: View, step: number, colors: Palette, bareLegs: boole
 }
 
 /** look は人生の段階の見た目（stageLook）。キャンバスの高さは PLAYER_H + look.tall にする。 */
-export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: 0 | 1 | 2, look = YOUNG_LOOK): void {
+export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: PlayerFrame, look = YOUNG_LOOK): void {
   const view = viewOf(facing);
   const colors = lookPalette(palette(a), look);
   const step = frame === 1 ? -1 : frame === 2 ? 1 : 0;
+  // 走りは踏み出しで体を 1 ドット沈めて上下に弾ませ、横向きは頭を 1 ドット前に出して前傾させる。
+  const bob = frame === 3 || frame === 5 ? 1 : 0, lean = frame >= 3 && view === 'side' ? 1 : 0;
   if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
-  legs(c, view, step, colors, bareLegs(a, look), look.tall);
+  legs(c, view, step, colors, bareLegs(a, look), look.tall, frame);
   const thin = a.silhouette === 'type-b' && view !== 'side', body = bodyGrid(view, a, look);
-  paint(c, thin ? slim(body) : body, colors, 0, BODY_Y);
-  paint(c, head(view, a.hairStyle, look), colors, HEAD_X, 0);
+  paint(c, thin ? slim(body) : body, colors, 0, BODY_Y + bob);
+  paint(c, head(view, a.hairStyle, look), colors, HEAD_X + lean, bob);
   // 手は胴の 7 行目の両端。細いかたちは中央を詰めるので、右の手が 1 ドット内側になる。
   if (look.outfit) drawStageProp((grid, x, y) => paint(c, grid, colors, x, y), look.outfit, view, thin ? [4, 13] : [3, 14], PLAYER_H + look.tall - 1);
 }

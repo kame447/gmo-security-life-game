@@ -23,6 +23,7 @@ import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave } from '../src/st
 import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 import { LANDMARKS } from '../src/world/landmarks';
+import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN } from '../src/phone/software-update';
 
 function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false, rollSeed?: number) {
   const progress = rollSeed === undefined ? undefined : new LifeState({ rollSeed });
@@ -33,15 +34,20 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, us
   const game = new Game(buildWorld(), { save: gameSave, initialPhoneOwned: false, start: story.startPoint,
     portalGuard: p => story.canUsePortal(p), canRide: () => story.canRide,
     sink: { onMapEvent: e => story.onMapEvent(e) ?? life.onMapEvent(e) } });
+  game.phone.restoreLegacySoftwareUpdate(story.choices[SOFTWARE_UPDATE_EVENT_ID]);
   story.attach({
     experienceAssets: progress ? game.assets : undefined,
     useWebShopping,
     say: (s, l) => game.say(s, l), warp: sp => game.warp(sp), areaId: () => game.player.areaId,
     playerPosition: () => game.player,
     setPhoneOwned: o => game.phone.setOwned(o), changeMoney: d => game.assets.changeMoney(d).ok,
+    softwareUpdate: () => game.phone.softwareUpdate,
     addItem: id => game.assets.addItem(id, 1).ok, money: () => game.assets.moneyYen,
     itemCount: id => game.assets.quantity(id), notice: t => { notices.push(t); },
-    deliverMail: id => { mails.push(id); },
+    deliverMail: (id, mail) => {
+      mails.push(id);
+      game.phone.deliverMail({ ...mail, links: mail.links?.map(link => ({ ...link })), id, atMs: 1_000 });
+    },
   });
   /** One frame of the real loop: the story only advances while nothing is on screen. */
   const tick = (dt = 0.1) => story.tick(dt, !game.dialog && !life.pending);
@@ -479,6 +485,46 @@ describe('story flow', () => {
     expect(meetsCondition(takeover.when!, { 'story.jh.first-account': 'reuse', 'story.hs.leak-notice': 'ignore' })).toBe(true);
     expect(meetsCondition(takeover.when!, { 'story.jh.first-account': 'reuse', 'story.hs.leak-notice': 'change' })).toBe(false);
     expect(meetsCondition(takeover.when!, { 'story.jh.first-account': 'unique', 'story.hs.leak-notice': 'ignore' })).toBe(false);
+  });
+
+  it('delivers the update without opening a choice and continues with the next school task', () => {
+    const junior = STORY_STAGES[0];
+    const step = junior.steps.findIndex(candidate => candidate.eventId === SOFTWARE_UPDATE_EVENT_ID);
+    const saved = { ...newStoryState(), phase: 'stage' as const,
+      stepsDone: junior.steps.slice(0, step).map(candidate => candidate.eventId) };
+    const t = setup(saved);
+    expect(t.story.currentStep?.eventId).toBe(SOFTWARE_UPDATE_EVENT_ID);
+    t.tick();
+    expect(t.story.currentStep?.eventId).toBe('story.jh.career');
+    expect(t.game.dialog).toBeNull();
+    expect(t.life.pending).toBeNull();
+    expect(t.game.phone.mails.find(mail => mail.id === SOFTWARE_UPDATE_MAIL_ID)?.read).toBe(false);
+    expect(t.story.choices[SOFTWARE_UPDATE_EVENT_ID]).toBeUndefined();
+    expect(t.story.evaluate().judgments).toMatchObject({ safe: 0, normal: 0, risky: 0 });
+    t.game.phone.open(); t.game.phone.launch('settings'); t.game.phone.navigate(SOFTWARE_UPDATE_SCREEN);
+    expect(t.game.phone.deferSoftwareUpdate()).toBe(true);
+    expect(t.story.evaluate().judgments.normal).toBe(1);
+    expect(t.game.phone.installSoftwareUpdate()).toBe(true);
+    expect(t.story.evaluate().judgments).toMatchObject({ safe: 1, normal: 0 });
+  });
+
+  it.each([
+    ['deny', false, 'story.hs.sns-profile'],
+    ['allow', false, 'story.hs.phone-hijack'],
+    ['allow', true, 'story.hs.sns-profile'],
+  ] as const)('requires an unpatched phone and the risky app permission (%s, installed=%s)', (permission, installed, next) => {
+    const saved = { ...newStoryState(), phase: 'stage' as const, stageIndex: 1,
+      stepsDone: ['story.hs.entrance', 'story.hs.contact-spam'],
+      choices: { 'story.jh.app-permission': permission } };
+    const phone = { v: 1, owned: true, softwareUpdate: { status: installed ? 'installed' : 'available', checked: installed } };
+    const t = setup(saved);
+    t.game.phone.restoreLegacySoftwareUpdate(installed ? 'now' : undefined);
+    if (!installed) {
+      const notice = STORY_STAGES[0].steps.find(step => step.eventId === SOFTWARE_UPDATE_EVENT_ID)!.notice!;
+      t.game.phone.deliverMail({ ...notice, links: undefined, id: SOFTWARE_UPDATE_MAIL_ID, atMs: 1_000 });
+    }
+    expect(t.game.phone.softwareUpdate).toEqual(phone.softwareUpdate);
+    expect(t.story.currentStep?.eventId).toBe(next);
   });
 
   it('waits at the milestone until the player chooses to move on at the bed', () => {

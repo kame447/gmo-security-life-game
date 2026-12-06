@@ -2,6 +2,7 @@ import type { PhoneModel } from '../phone/model';
 import { GAME_MAIL_ADDRESS } from '../phone/account-auth';
 import { fictionalAccountToken } from '../phone/fictional-account-token';
 import type { Audience, StoreAppId } from '../phone/installed-apps';
+import { SOFTWARE_UPDATE_RELEASE, SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
 
 const names: Record<StoreAppId,string> = {picdays:'PicDays','class-puzzle':'クラスパズル'};
 const audienceLabels: Record<Audience,string> = {public:'全員',friends:'友達だけ',private:'自分だけ'};
@@ -109,12 +110,45 @@ export function renderPhoneSettings(model:PhoneModel,onPin:()=>void):HTMLElement
     const lock=el('section','settings-group');lock.append(el('h2','','画面ロック'));
     const configured=model.screenPinStatus==='configured';
     const pin=button(configured?'暗証番号を変更':'暗証番号を設定',onPin,'settings-row');pin.dataset.pinConfigure='';
+    // 手動のロックボタンは置かない。暗証番号を設定すると、閉じて60秒後と再読み込み時に自動でロックされる。
     lock.append(pin);
-    if(configured){const b=button('画面をロック',()=>model.lockScreen(),'settings-row');b.dataset.pinLock='';lock.append(b);}
     const mail=el('section','settings-group');mail.append(el('h2','','ゲーム内メールアドレス'),el('p','',model.gameMailAddress));
     root.append(lock,mail);
+    const software = el('section', 'settings-group');
+    const update = button('ソフトウェアアップデート', () => model.navigate(SOFTWARE_UPDATE_SCREEN), 'settings-row');
+    update.dataset.softwareUpdateOpen = '';
+    software.append(update);
+    root.append(software);
   };
   draw();return root;
+}
+
+export function renderSoftwareUpdate(model: PhoneModel): HTMLElement {
+  const root = el('section', 'social-app settings-app');
+  root.dataset.softwareUpdate = model.softwareUpdate?.status ?? 'current';
+  const update = model.softwareUpdate;
+  const installed = update?.status === 'installed';
+  const version = installed ? SOFTWARE_UPDATE_RELEASE.version : SOFTWARE_UPDATE_RELEASE.previousVersion;
+  const details = el('section', 'settings-group');
+  details.append(el('p', '', '現在のバージョン：' + version));
+  if (!update || installed) {
+    details.append(el('p', '', installed ? 'アップデートが完了しました。' : '利用できるアップデートはありません。'));
+  } else {
+    const availability = el('p', '', '');
+    availability.dataset.softwareUpdateAvailability = '';
+    availability.setAttribute('role', 'status');
+    const apply = button('アップデートを実行', () => model.installSoftwareUpdate(), 'social-primary');
+    apply.dataset.softwareUpdateInstall = '';
+    details.append(el('h2', '', 'バージョン ' + SOFTWARE_UPDATE_RELEASE.version),
+      el('p', '', SOFTWARE_UPDATE_RELEASE.description), availability, apply);
+    if (update.status === 'available') {
+      const defer = button('あとで', () => model.deferSoftwareUpdate());
+      defer.dataset.softwareUpdateDefer = '';
+      details.append(defer);
+    }
+  }
+  root.append(button('‹ 設定に戻る', () => model.back()), el('h1', '', 'ソフトウェアアップデート'), details);
+  return root;
 }
 export function renderAppSettings(model:PhoneModel,id:StoreAppId):HTMLElement{
   const root=el('section','social-app settings-app');root.dataset.appSettings=id;

@@ -46,11 +46,15 @@ describe('PicDays：いいね・フォロー・投稿はアカウントを作っ
     expect(restored.installedAppState.likes).toEqual(['town-park']);
   });
 
-  it('does not change the class puzzle, which has no social actions', () => {
+  it('neither unlocks nor blocks the class puzzle, which has its own setup', () => {
     const phone = picDays();
     phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
+    expect(phone.recordPuzzle(10)).toBe(false);
+    phone.launch('picdays'); phone.navigate('preferences');
+    expect(phone.setAppPassword('picdays', TOKEN)).toBe(true);
+    phone.launch('class-puzzle');
+    expect(phone.recordPuzzle(10)).toBe(false);
     expect(phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
-    expect(phone.appHasAccount('picdays')).toBe(false);
     expect(phone.recordPuzzle(10)).toBe(true);
   });
 });

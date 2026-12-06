@@ -21,6 +21,7 @@ import { activeUnivExperienceEvent } from './experience/univ-registration';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
+import { SCHOOL_ENTRANCES } from './experience/school-entrance';
 
 const yen = (value: number) => `${value.toLocaleString('ja-JP')}円`;
 function event(def: Omit<StoryEventDef, 'trigger'>): StoryEventDef {
@@ -84,11 +85,11 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   // ── 中学生 ──
   event({
     id: 'story.jh.entrance', title: '中学校の入学式', category: 'daily', speaker: '校長先生',
-    intro: ['新入生のみなさん、入学おめでとう。', '新しい友達と、たくさんのことを学んでください。', '入学式を終え、教室に戻った。', '担任の先生「1年1組のみなさん、はじめまして。今日からよろしくね。明日の持ち物を確認しましょう。」', '近くの席の友達とあいさつをして、初めてのホームルームが終わった。'],
+    intro: [...SCHOOL_ENTRANCES['story.jh.entrance'].address, '入学式を終え、教室に戻った。', '担任の先生「1年1組のみなさん、はじめまして。今日からよろしくね。明日の持ち物を確認しましょう。」', '近くの席の友達とあいさつをして、初めてのホームルームが終わった。'],
   }),
   event({
     id: 'story.jh.club', title: '部活を決める', category: 'daily', speaker: '担任の先生',
-    intro: ['入学してからしばらくたち、部活動の見学期間が終わった。', '今日は部活の入部届を出す日だよ。興味がある活動を選ぼう。'],
+    intro: ['放課後は部活動を体験できるよ。', '興味がある活動を選んで、これからの放課後の過ごし方を考えよう。'],
     prompt: 'どの部活に入る？',
     choices: [
       { id: 'sports', label: '運動部', result: ['運動部に入部届を出した。初めての練習が楽しみだ。'], score: { growth: 1, ties: 1 }, memory: '中学では運動部で汗を流した。' },
@@ -172,7 +173,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   // ── 高校生 ──
   event({
     id: 'story.hs.entrance', title: '高校の入学式', category: 'daily', speaker: '校長先生',
-    intro: ['入学おめでとう。高校の3年間はあっという間です。', '自分が何をしたいのか、考えながら過ごしてください。'],
+    intro: [...SCHOOL_ENTRANCES['story.hs.entrance'].address],
   }),
   event({
     id: 'story.hs.contact-spam', title: '自分の番号から届いたSMS', category: 'security', speaker: '中学からの友達', // SEC-011 の結果
@@ -192,14 +193,14 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     id: 'story.hs.phone-hijack', title: 'おかしくなったスマホ', category: 'security', speaker: STORY_SELF_NAME, // SEC-009 の結果
     intro: [
       'スマホが熱くなり、電池がすぐ減る。見覚えのないアプリも一つ増えていた。',
-      'ニュースに、今のOSの古い版に関する修正のお知らせが出ている。設定を見ると更新を保留したままだった。',
+      '設定を見た。前に入れたアプリが、古いバージョンの端末で勝手に動くことがあるらしい。端末の更新はまだ済んでいなかった。',
       '明日の待ち合わせにも使うので、連絡先や写真を失わずに使える状態へ戻したい。',
     ],
     prompt: 'どうする？',
     choices: [
       { id: 'keep', label: '使っていないアプリを閉じ、電池の様子を見る', result: ['使っていないアプリを閉じて使い続けたが、SNSに広告が投稿されるようになった。', '電池の対処だけでは、見覚えのないアプリや更新の問題を解決できていなかった。'],
         score: { response: false, damage: true, ties: -1 }, memory: 'アップデートを怠ったスマホを乗っ取られ、そのまま使い続けた。' },
-      { id: 'reset', label: '家族と連絡手段を用意してから、端末を復旧する', result: ['家族に相談して、データを移してから初期化し、最新にした。', 'これからは通知が来たらすぐ更新することにした。'],
+      { id: 'reset', label: '家族と連絡手段を用意してから、端末を復旧する', result: ['家族に相談して、必要なデータを移してから端末を初期化した。', '落ち着いたら、設定でアップデートを確認しよう。'],
         score: { response: true, damage: true }, memory: 'アップデートを怠ってスマホを乗っ取られ、家族と初期化して立て直した。' },
     ],
   }),
@@ -810,8 +811,16 @@ const retiredBicycleChoices: StoryChoiceDef[] = [
     score: { judgment: 'risky', damage: true, response: true },
     memory: '高評価の多い通販で商品が届かず、母に相談した。口コミの内容や低評価も調べる大切さを知った。' },
 ];
-export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event =>
-  event.id === STORY_BIKE.eventId ? { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] } : event);
+export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.map(event => {
+  if (event.id === STORY_BIKE.eventId) return { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] };
+  if (event.id !== 'story.jh.os-update') return event;
+  return { ...event, choices: [...(event.choices ?? []),
+    { id: 'settings-updated', label: '設定で更新する', result: ['アップデートが完了した。'],
+      score: { judgment: 'safe' }, memory: '端末の設定で更新内容を確認し、アップデートを済ませた。' },
+    { id: 'settings-deferred', label: '設定で更新を延期する', result: ['更新を延期した。'],
+      score: { judgment: 'normal' }, memory: '端末の設定で更新を確認し、その日は延期した。' },
+  ] };
+});
 
 export const STORY_EXPERIENCE_EVALUATION = juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
   experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS);
