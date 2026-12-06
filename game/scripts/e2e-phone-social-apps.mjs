@@ -23,7 +23,7 @@ try{
     await press('[data-app="store"]');await shot('store');await press('#phone-home');
     await install('picdays');await install('class-puzzle');await shot('home');
     await press('[data-app="picdays"]');await page.locator('[data-social-app]').waitFor();await shot('sns-feed');
-    assert.equal(await page.locator('[data-feed-total]').getAttribute('data-feed-total'),'363');
+    assert.equal(await page.locator('[data-feed-total]').getAttribute('data-feed-total'),'375');
     assert.equal(await page.locator('[data-story-index]').count(),18);
     await press('[data-story-index="0"]');await shot('story-view');await page.getByRole('button',{name:'×',exact:true}).click();
     await press('[data-social-like="town-park"]');assert.equal(await page.locator('[data-social-like="town-park"]').getAttribute('aria-pressed'),'true');
@@ -105,14 +105,14 @@ try{
     assert.equal(await page.locator('[data-opponent]').getAttribute('data-opponent'),'haru');
     assert.ok(!(await page.locator('[data-puzzle-app]').innerText()).includes('NPC'));
     await press('#phone-home');await press('[data-app="picdays"]');await shot('friend-feed');
-    assert.equal(await page.locator('[data-feed-total]').getAttribute('data-feed-total'),'369');
+    assert.equal(await page.locator('[data-feed-total]').getAttribute('data-feed-total'),'381');
     await press('[data-social-tab="friends"]');await shot('friend-accounts');
     assert.equal(await page.locator('[data-friend-account]').count(),2);
     await press('[data-friend-account="haru"]');await shot('haru-profile');
     await press('[data-friend-follow="haru"]');
     assert.equal(await page.locator('[data-friend-follow="haru"]').innerText(),'フォロー中');
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    console.log('PASS '+(mobile?'mobile':'desktop')+' home install, 363 SNS posts, stories, privacy, NPC duel, password and save');
+    console.log('PASS '+(mobile?'mobile':'desktop')+' home install, 375 SNS posts, stories, privacy, NPC duel, password and save');
     await context.close();
   }
 }finally{await browser.close();}

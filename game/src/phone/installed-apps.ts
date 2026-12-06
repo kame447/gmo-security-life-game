@@ -1,3 +1,4 @@
+import { FEATURED_POSTS, insertFeaturedPosts } from './picdays-catalog';
 export const STORE_APP_IDS = ['picdays', 'class-puzzle'] as const;
 export type StoreAppId = typeof STORE_APP_IDS[number];
 export const isStoreApp = (id: unknown): id is StoreAppId => STORE_APP_IDS.some(app => app === id);
@@ -66,13 +67,13 @@ export const FRIEND_POSTS: readonly FeedPost[] = [
   {id:'aoi-flowers',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'flowers',caption:'道ばたの花を撮ってみた。',likes:12,seed:375,time:'2日前'},
   {id:'aoi-sky',authorId:'aoi',author:'アオイ',avatar:'ア',topic:'sky',caption:'夕方の空が好き。',likes:7,seed:376,time:'5日前'},
 ];
-export const FEED: readonly FeedPost[] = [
+export const FEED: readonly FeedPost[] = insertFeaturedPosts([
   { id: 'town-park', author: '町の広報', avatar: '町', topic: 'park', caption: '公園の花壇がきれいに咲きました。散歩にどうぞ。', likes: 24, seed: 361, time: '1時間前' },
   { id: 'town-walk', author: 'まち歩き日記', avatar: '歩', topic: 'town', caption: '商店街でお気に入りのお店を発見！', likes: 16, seed: 362, time: '2時間前' },
   { id: 'study-club', author: '勉強ノート', avatar: '学', topic: 'study', caption: '少しずつ続けるのが目標。', likes: 8, seed: 363, time: '3時間前' },
   ...generated,
-];
-export const STORY_FEED = [...new Map(generated.slice(0, 90).map(post => [post.author, post])).values()].slice(0, 18);
+]);
+export const STORY_FEED = [...new Map([...FEATURED_POSTS.slice(0, 4), ...generated.slice(0, 90)].reverse().map(post => [post.author, post])).values()].reverse().slice(0, 18);
 type FeedId = string;
 const feedIds = new Set([...FEED,...FRIEND_POSTS].map(post => post.id));
 const isFeedId = (value: unknown): value is FeedId => typeof value === 'string' && feedIds.has(value);
