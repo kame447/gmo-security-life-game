@@ -64,7 +64,7 @@ const univRequired = {
 const campusCareer = at(UNIV_CAREER.briefing, UNIV_CAREER.apply, UNIV_CAREER.review, UNIV_CAREER.retry, UNIV_CAREER.alternative);
 const wifiWindow: ExperienceWindow = {
   ...at(UNIV_SECURITY.captcha, UNIV_SECURITY.pcInfected, UNIV_SECURITY.phishing, UNIV_SECURITY.cardFraud,
-    'story.univ.footprint', UNIV_CAREER.briefing, UNIV_CAREER.apply, UNIV_DAILY.thesis),
+    'story.univ.footprint', UNIV_CAREER.briefing, UNIV_CAREER.apply, UNIV_DAILY.thesis, UNIV_EMPLOYMENT.payday),
   when: [{ kind: 'experienced', eventId: UNIV_DAILY.partTime }],
 };
 const wifiScene: ExperienceScene = {
@@ -225,7 +225,11 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
     preparation(UNIV_CAREER_NOTES, at(UNIV_CAREER.apply)),
     preparation(UNIV_CAREER_CONSULTATION, at(UNIV_CAREER.apply)),
     preparation(UNIV_CAREER_REHEARSAL, at(UNIV_CAREER.apply)),
+    ...UNIV_EMPLOYMENT_EVENTS.map(event => required({ event, trigger: event.id === UNIV_EMPLOYMENT.mentor
+      ? { type: 'interact', areaIds: office.areaIds, eventKey: 'office.mentor' }
+      : { type: 'interact', areaIds: home.areaIds, eventKey: 'home.mother' } })),
     preparation(wifiScene, wifiWindow),
+    preparation(wifiScene, { ...wifiWindow, when: [{ kind: 'experienced', eventId: UNIV_EMPLOYMENT.mentor }] }),
   ],
   webPages: [...UNIV_CAREER_WEB_PAGES, ...UNIV_CARD_WEB_PAGES, ...UNIV_CAFE_WEB_PAGES],
   mail: [
