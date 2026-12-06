@@ -56,6 +56,10 @@ try {
     await title(page);
     assert.equal(await openingButton(page, 'continue').isDisabled(), true);
     await page.keyboard.press('Enter');
+    // The name comes first; Enter in the field moves on to the gender.
+    await dialog(page).getByRole('heading', { name: '名前を決める' }).waitFor();
+    await page.keyboard.type('ミカ<b>');
+    await page.keyboard.press('Enter');
     await dialog(page).getByRole('heading', { name: '性別を選ぶ' }).waitFor();
 
     const canvas = dialog(page).locator('canvas');
@@ -65,6 +69,8 @@ try {
     assert.equal(await dialog(page).getByRole('radio', { name: '女の子' }).isChecked(), true);
     const girlPreview = await canvas.evaluate(node => node.toDataURL());
     assert.notEqual(girlPreview, boyPreview);
+    // タイトルへ戻る → もどる（名前へ）→ つぎへ
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
@@ -88,6 +94,7 @@ try {
     assert.equal(girl.appearance.silhouette, 'type-b');
     assert.equal(girl.appearance.hairStyle, 'bob');
     assert.equal(girl.areaId, 'home-family-2f');
+    assert.equal(girl.story.playerName, 'ミカb');
     assert.equal(girlPreview, await page.evaluate(async () => {
       const { playerSprite } = await import('/src/render/sprites.ts');
       return playerSprite(window.__slg.game.appearance, 'down', 0).canvas.toDataURL();
@@ -100,6 +107,7 @@ try {
     const before = await storage(page);
     await openingButton(page, 'new').click();
     await next(page).click();
+    await next(page).click();
     await choose(page, '性格', '行動派');
     await dialog(page).getByRole('button', { name: 'タイトルへ戻る' }).click();
     await dialog(page).waitFor({ state: 'hidden' });
@@ -107,6 +115,8 @@ try {
     assert.equal(await page.evaluate(() => Boolean(window.__slg?.game)), false);
 
     await openingButton(page, 'new').click();
+    assert.equal(await dialog(page).locator('#character-name').inputValue(), '');
+    await next(page).click();
     assert.equal(await dialog(page).getByRole('radio', { name: '男の子' }).isChecked(), true);
     await next(page).click();
     assert.equal(await dialog(page).getByRole('radio', { name: 'バランス型' }).isChecked(), true);
@@ -168,6 +178,7 @@ try {
       const page = await mobile.newPage();
       await title(page);
       await openingButton(page, 'new').tap();
+      await next(page).tap();
       await choose(page, '性別', '女の子', true);
       await next(page).tap();
       await choose(page, '性格', 'コツコツ型', true);

@@ -1,4 +1,5 @@
 import type { MailLink } from '../phone/mail/types';
+import { personalize } from '../core/player-name';
 
 /** View-only mail data. The phone model owns the inbox, read state and persistence. */
 export interface MailView {
@@ -16,7 +17,7 @@ export interface MailView {
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   node.className = className;
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) node.textContent = personalize(text);
   return node;
 };
 
