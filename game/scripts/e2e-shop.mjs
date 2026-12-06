@@ -20,8 +20,16 @@ try {
       assert.ok(hello.length > 0 && hello.length <= 12 && greeting.lines[0].startsWith(hello), `The greeting is the clerk's short first sentence: ${hello}`);
       assert.equal(await page.locator('#shop-conversation .shop-speaker').innerText(), `${greeting.name}：`);
       assert.equal(await page.locator('#shop-info').innerText(), `${greeting.name}：${hello}`);
+      await page.keyboard.press('Enter');
+      assert.equal(await phase(page), 'catalog');
+      assert.equal(await page.locator('.shop-product.is-selected').count(), 0);
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator('.shop-product[data-index="0"]').evaluate(row => row === document.activeElement), true);
+      assert.equal(await page.locator('.shop-product.is-selected').count(), 0, 'Tab focuses without selecting');
+      await page.keyboard.press('Enter');
+      assert.equal(await phase(page), 'catalog', 'The first activation of a focused product selects it');
       assert.equal(await page.locator('.shop-product.is-selected .shop-product-name').innerText(), '水');
-      const firstDescription = await page.locator('#shop-description').textContent();
+      const firstDescription = await page.locator('#shop-description').innerText();
       const initialBox = await assertFits(page);
       await page.keyboard.down('ArrowDown'); await page.waitForTimeout(150); await page.keyboard.up('ArrowDown');
       for (const key of ['KeyI', 'KeyP', 'KeyC']) await page.keyboard.press(key);
@@ -48,7 +56,7 @@ try {
       assert.deepEqual(await assets(page), initial); assert.deepEqual(await position(page), still);
       pass(`${viewport.name}: focused cancel Enter and close Space never purchase`);
 
-      await openClerk(page); await page.keyboard.press('Enter'); await page.locator('#shop-more').click();
+      await openClerk(page); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.locator('#shop-more').click();
       await assertFits(page); await page.locator('#shop-panel').focus();
       await page.keyboard.down('Enter');
       await page.waitForFunction(() => document.querySelector('#shop-panel').dataset.phase === 'receipt');
@@ -68,13 +76,13 @@ try {
       assert.deepEqual(await assets(page), bought); assert.deepEqual(await position(page), still);
       pass(`${viewport.name}: one payment, repeat guard, immediate save and indoor restore`);
 
-      await seed(page, 10); await openClerk(page); await page.locator('.shop-product.is-selected').click();
+      await seed(page, 10); await openClerk(page); await page.keyboard.press('ArrowDown'); await page.locator('.shop-product.is-selected').click();
       const poor = await assets(page); await assertFits(page);
       assert.match(await page.locator('#shop-notice').innerText(), /110円/);
       assert.equal(await page.locator('#shop-confirm').isDisabled(), true);
       await page.locator('#shop-panel').focus(); await page.keyboard.press('Enter');
       assert.equal(await phase(page), 'confirm'); assert.deepEqual(await assets(page), poor);
-      await seed(page, 2480, true); await openClerk(page); await page.locator('.shop-product.is-selected').click();
+      await seed(page, 2480, true); await openClerk(page); await page.keyboard.press('ArrowDown'); await page.locator('.shop-product.is-selected').click();
       const full = await assets(page); await assertFits(page);
       assert.match(await page.locator('#shop-notice').innerText(), /持てない/);
       assert.equal(await page.locator('#shop-confirm').isDisabled(), true);
@@ -136,7 +144,7 @@ try {
       assert.deepEqual(saved.phone, phone); assert.deepEqual(saved.appearance, appearance);
       for (const key of ['areaId', 'x', 'y', 'facing']) assert.equal(saved[key], originalPosition[key]);
     };
-    await openClerk(page); await page.locator('.shop-product.is-selected').click(); await page.locator('#shop-confirm').click();
+    await openClerk(page); await page.keyboard.press('ArrowDown'); await page.locator('.shop-product.is-selected').click(); await page.locator('#shop-confirm').click();
     const paid = await assets(page), afterPurchase = await readStored();
     assert.equal(paid.moneyYen, 2360); assert.deepEqual(afterPurchase.assets, paid); checkFields(afterPurchase);
     await closeShop(page);
@@ -164,7 +172,7 @@ try {
     await page.goto(shopUrl(true)); await ready(page);
     assert.equal(await phase(page), 'catalog'); assert.equal((await assets(page)).moneyYen, 2480);
     assert.equal(new URL(page.url()).searchParams.has('shop'), false);
-    await assertFits(page); await page.locator('.shop-product.is-selected').click(); await page.locator('#shop-confirm').click();
+    await assertFits(page); await page.keyboard.press('ArrowDown'); await page.locator('.shop-product.is-selected').click(); await page.locator('#shop-confirm').click();
     await closeShop(page); await page.locator('#btn-reset').click(); await page.waitForTimeout(3100);
     assert.equal(await page.evaluate(() => localStorage.getItem('slg-map-save-v1')), sentinel);
     await page.goto('about:blank'); await page.goto(shopUrl(true)); await ready(page);
@@ -191,7 +199,7 @@ try {
     });
     assert.equal(await page.locator('.shop-product').count(), 9);
     assert.equal(await mark.isVisible(), true, 'The mark shows that rows continue below');
-    for (let step = 0; step < 8; step++) { await page.keyboard.press('ArrowDown'); assert.equal(await rowInside(), true, 'The cursor row stays inside the list'); }
+    for (let step = 0; step < 9; step++) { await page.keyboard.press('ArrowDown'); assert.equal(await rowInside(), true, 'The cursor row stays inside the list'); }
     assert.equal(await page.locator('.shop-product.is-selected').getAttribute('id'), 'shop-exit');
     await page.waitForFunction(() => document.querySelector('#shop-below').hidden); // scroll event after the last row
     await page.keyboard.press('ArrowDown');
@@ -200,7 +208,7 @@ try {
     assert.deepEqual(await assets(page), before); clean(errors, network);
     pass('a list longer than its box scrolls with the cursor and shows the mark only while rows continue below');
   } finally { await longContext.close(); }
-  // The bar: greeting alone first, then the description after the cursor moves or the greeting time passes.
+  // The bar: greeting alone first, then a description on selection or an empty bar after the greeting times out.
   // Time is moved with the page's virtual clock, never by waiting.
   const timedContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: false, serviceWorkers: 'block' });
   try {
@@ -213,25 +221,31 @@ try {
       const text = selector => { const element = document.querySelector(selector); return element.getClientRects().length > 0 ? element.textContent : ''; };
       return { phase: document.querySelector('#shop-panel').dataset.phase, speaker: text('#shop-conversation .shop-speaker'), line: text('#shop-line'),
         result: text('#shop-result'), description: text('#shop-description'), icon: document.querySelector('#shop-icon').getClientRects().length > 0,
-        checkout: document.querySelector('#shop-checkout').getClientRects().length > 0, cursor: document.querySelector('.shop-product.is-selected .shop-product-name').textContent };
+        checkout: document.querySelector('#shop-checkout').getClientRects().length > 0, cursor: document.querySelector('.shop-product.is-selected .shop-product-name')?.textContent };
     });
     const onlyGreeting = async label => { const now = await bar();
-      assert.ok(now.line && now.speaker.endsWith('：') && !now.description && !now.result && !now.icon && !now.checkout, `${label}: the greeting stands alone ${JSON.stringify(now)}`); };
+      assert.ok(now.line && now.speaker.endsWith('：') && !now.cursor && !now.description && !now.result && !now.icon && !now.checkout, `${label}: the greeting stands alone ${JSON.stringify(now)}`); };
     const onlyDescription = async (label, name) => { const now = await bar();
       assert.ok(now.cursor === name && now.description && now.icon && !now.line && !now.speaker && !now.result && !now.checkout, `${label}: only the description of ${name} ${JSON.stringify(now)}`); };
+    const empty = async (label, cursor) => { const now = await bar();
+      assert.ok(now.phase === 'catalog' && now.cursor === cursor && !now.line && !now.speaker && !now.description && !now.result && !now.icon && !now.checkout, `${label}: the bar is empty ${JSON.stringify(now)}`); };
 
     await openClerk(page); await onlyGreeting('right after the talk');
     await page.clock.fastForward(1500); await onlyGreeting('before the greeting time');
-    await page.clock.fastForward(600); await onlyDescription('after the greeting time', '水');
+    await page.clock.fastForward(600); await empty('after the greeting time');
+    const before = await assets(page);
+    await page.keyboard.press('Enter'); await empty('Enter while no product is selected');
+    assert.deepEqual(await assets(page), before);
+    await page.keyboard.press('ArrowDown'); await onlyDescription('first explicit selection', '水');
     await page.keyboard.press('ArrowDown'); await onlyDescription('cursor after the switch', 'ノート');
-    pass('bar: greeting alone, then the first product after the greeting time, then follows the cursor');
+    pass('bar: greeting alone, no selection or payment after timeout, then follows the explicit selection');
 
     await closeShop(page); await openClerk(page); await onlyGreeting('reopened');
-    await page.keyboard.press('ArrowDown'); await onlyDescription('cursor before the greeting time', 'ノート');
-    await page.clock.fastForward(2500); await onlyDescription('the greeting time passes after an early move', 'ノート');
+    await page.keyboard.press('ArrowDown'); await onlyDescription('cursor before the greeting time', '水');
+    await page.clock.fastForward(2500); await onlyDescription('the greeting time passes after an early move', '水');
     pass('bar: an early cursor move switches at once and the timer does not switch again');
 
-    await closeShop(page); await openClerk(page); await page.keyboard.press('Enter');
+    await closeShop(page); await openClerk(page); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
     await page.clock.fastForward(2500);
     let now = await bar(); assert.ok(now.phase === 'confirm' && now.checkout && !now.line && !now.description && !now.result, `The timer leaves the purchase check alone ${JSON.stringify(now)}`);
     await page.keyboard.press('Enter'); await page.clock.fastForward(2500);
@@ -242,7 +256,7 @@ try {
     await closeShop(page); await openClerk(page); await page.clock.fastForward(1000);
     await closeShop(page); await openClerk(page); await page.clock.fastForward(1500);
     await onlyGreeting('reopened while the earlier timer would be due');
-    await page.clock.fastForward(600); await onlyDescription('its own greeting time', '水');
+    await page.clock.fastForward(600); await empty('its own greeting time');
     pass('bar: every visit starts from the greeting with a fresh timer');
 
     await closeShop(page); await openClerk(page); await closeShop(page); await page.clock.fastForward(3000);
@@ -250,9 +264,8 @@ try {
     pass('bar: no timer is left after closing');
 
     await openClerk(page); await page.keyboard.press('ArrowUp');
-    const empty = async label => { const now = await bar();
-      assert.ok(now.cursor === '店を出る' && !now.line && !now.speaker && !now.description && !now.result && !now.icon && !now.checkout, `${label}: the bar is empty on the leaving row ${JSON.stringify(now)}`); };
-    await empty('cursor on the leaving row'); await page.clock.fastForward(2500); await empty('after the greeting time');
+    await empty('cursor on the leaving row', 'やめておく');
+    await page.clock.fastForward(2500); await empty('after the greeting time on the leaving row', 'やめておく');
     await page.keyboard.press('ArrowDown'); await onlyDescription('back on a product', '水');
     clean(errors, network);
     pass('bar: the leaving row shows nothing, before and after the greeting time');
@@ -283,6 +296,7 @@ try {
     await openClerk(page);
     await assertFits(page);
     const beforeBuy = await assets(page);
+    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.querySelector('#shop-panel').dataset.phase === 'receipt');

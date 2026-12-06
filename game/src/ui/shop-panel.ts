@@ -102,10 +102,6 @@ export class ShopPanel {
         });
       } else this.command(button.dataset.action!, Number(button.dataset.index));
     });
-    this.root.addEventListener('focusin', event => {
-      const button = event.target as HTMLButtonElement;
-      if (button.dataset.action === 'product' && this.flow?.phase === 'catalog') this.command('product', Number(button.dataset.index));
-    });
     this.el('#shop-products').addEventListener('scroll', () => this.markBelow());
     document.querySelector('#stage')!.append(this.root);
   }
@@ -135,7 +131,7 @@ export class ShopPanel {
     };
     context.catalog.offers.forEach((offer, index) =>
       addRow('product', getItemDefinition(offer.itemId)?.name ?? offer.itemId, yen(offer.priceYen), index));
-    addRow('close', '店を出る', '');
+    addRow('close', 'やめておく', '');
     this.root.hidden = false; this.layoutKey = ''; this.follow(); this.render(); this.root.focus();
   }
 
@@ -218,8 +214,7 @@ export class ShopPanel {
       const focused = document.activeElement instanceof HTMLButtonElement && this.root.contains(document.activeElement)
         ? document.activeElement : null;
       if (focused && !focused.disabled) {
-        // A focused product already has the cursor. Activation reviews it, never pays for it.
-        if (focused.dataset.action === 'product') this.command('review'); else focused.click();
+        focused.click();
         return;
       }
       if (flow.phase === 'catalog') { if (this.onExit) this.close(); else this.command('review'); }
@@ -241,8 +236,11 @@ export class ShopPanel {
     this.change(() => {
       if (flow.phase === 'receipt') flow.browseAgain();
       if (action === 'product') this.cursorTo(index!);
-      else if (action === 'move') this.cursorTo((this.cursor + index! + this.rows.length) % this.rows.length);
-      else if (action === 'review' && !this.onExit) { this.endGreeting(); flow.reviewPurchase(); }
+      else if (action === 'move') {
+        const from = this.cursor < 0 && index! < 0 ? 0 : this.cursor;
+        this.cursorTo((from + index! + this.rows.length) % this.rows.length);
+      }
+      else if (action === 'review' && !this.onExit && flow.offer) { this.endGreeting(); flow.reviewPurchase(); }
       else if (action === 'back' && flow.phase === 'confirm') flow.back();
       else if (action === 'confirm' && !this.button('#shop-confirm').disabled && flow.offer && !this.purchaseBlock?.(flow.catalog.id, flow.offer.itemId, flow.buyQuantity, flow.balanceAfterYen)) flow.confirmPurchase();
       else if (action === 'more' && !this.button('#shop-more').disabled) flow.setBuyQuantity(flow.buyQuantity + 1);
@@ -285,7 +283,7 @@ export class ShopPanel {
     this.el('#shop-icon').replaceChildren(...(item ? [itemIcon(item.id)] : []));
     this.el('#shop-icon').hidden = speaking || !item;
     this.el('#shop-conversation').classList.toggle('is-plain', speaking || !item);
-    this.el('#shop-description').hidden = speaking;
+    this.el('#shop-description').hidden = speaking || !item;
     this.text('#shop-item-name', item?.name ?? '');
     this.text('#shop-description', item?.description ?? '');
     this.text('#shop-owned', `所持 ${flow.quantity}個`);
@@ -312,7 +310,7 @@ export class ShopPanel {
       this.text('#shop-result', result.ok ? `${item?.name ?? ''}を${result.boughtQuantity}個、どうぞ。` :
         result.reason === 'insufficient-funds' ? 'お金が たりないよ。' : result.reason === 'quantity-limit' ? 'これ以上 持てないよ。' : 'いまは 買えないみたい。');
     }
-    if (!confirming) this.rows[this.cursor].scrollIntoView?.({ block: 'nearest' });
+    if (!confirming) this.rows[this.cursor]?.scrollIntoView?.({ block: 'nearest' });
     this.markBelow();
   }
 

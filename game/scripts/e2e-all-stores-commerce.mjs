@@ -27,13 +27,14 @@ function url(review, selection) {
 }
 
 async function buyFirstOffer(page, store, mobile) {
-  const row = catalog(page).locator('.shop-product.is-selected');
+  assert.equal(await catalog(page).locator('.shop-product.is-selected').count(), 0);
+  const row = catalog(page).locator('.shop-product[data-index="0"]');
   assert.equal(await row.locator('.shop-product-name').innerText(), store.name);
   assert.equal(await row.locator('.shop-price').innerText(), yen(store.price));
   const before = await assets(page);
   assert.equal(await page.locator('#shop-money').innerText(), yen(before.moneyYen));
   if (mobile) await row.tap();
-  else await page.keyboard.press('Enter');
+  else { await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); }
   await page.locator('#shop-panel[data-phase="confirm"]').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#shop-total').innerText(), yen(store.price));
   assert.deepEqual(await assets(page), before);

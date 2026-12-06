@@ -123,6 +123,7 @@ try {
     await page.locator('#shop-panel').waitFor({ state: 'visible' });
     const before = await page.evaluate(() => window.__slg.game.assets.snapshot());
     await shot(page, `store-${catalog}`);
+    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await page.locator('#shop-confirm').click();
     const after = await page.evaluate(() => window.__slg.game.assets.snapshot());
