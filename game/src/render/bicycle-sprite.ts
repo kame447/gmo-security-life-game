@@ -6,7 +6,7 @@
 import type { Facing } from '../core/coords';
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from './draw';
-import { bareLegs, bodyGrid, head, lookPalette, paint, palette, slim, viewOf, YOUNG_LOOK, type Palette, type StageLook } from './player-sprite';
+import { bareLegs, bodyGrid, head, lookPalette, paint, palette, viewOf, YOUNG_LOOK, type Palette, type StageLook } from './player-sprite';
 
 export const RIDER_W = 26;
 export const RIDER_H = 30;
@@ -108,7 +108,7 @@ function drawFrontBack(c: C2D, a: PlayerAppearance, colors: Palette, front: bool
 
 function paintBody(c: C2D, a: PlayerAppearance, colors: Palette, view: 'front' | 'back', look: StageLook): void {
   const body = bodyGrid(view, a, look);
-  paint(c, a.silhouette === 'type-b' ? slim(body) : body, colors, 4, 13);
+  paint(c, body, colors, 4, 13);
   paint(c, head(view, a.hairStyle, look), colors, 5, 0);
 }
 

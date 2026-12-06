@@ -142,6 +142,9 @@ giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
 game.phone.restoreLegacySoftwareUpdate(story?.choices[SOFTWARE_UPDATE_EVENT_ID]);
 game.phone.restoreLegacyPuzzlePermissions(story?.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
 if (character) game.setAppearance(character.appearance);
+// 体の形（タイプA／B）は性別で決まる。みためでは変えられないので、以前に変えた保存も性別に合わせる。
+const genderSilhouette = lifeState.profile.gender === 'female' ? 'type-b' : lifeState.profile.gender === 'male' ? 'type-a' : undefined;
+if (story && genderSilhouette && game.appearance.silhouette !== genderSilhouette) game.setAppearance({ ...game.appearance, silhouette: genderSilhouette });
 if (review.temporary && !schoolReview) applyBagReviewFixture(game.assets);
 const shopReview = review.temporary && !schoolReview && prepareShopReview(game, new URLSearchParams(window.location.search).get('shopReview'));
 game.phone.setVisible(!document.hidden);

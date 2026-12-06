@@ -4,12 +4,15 @@ import { playerSprite } from '../render/sprites';
 import type { Game } from '../session/game';
 import { $ } from './dom';
 
-const FIELD_LABELS: Record<AppearanceField, string> = {
-  silhouette: 'かたち', hairStyle: 'かみがた', hairColor: 'かみのいろ', outfit: 'ふく', outfitColor: 'ふくのいろ',
+/** 体の形（タイプA／B）は主人公作成の性別で決まるので、みためでは変えない（胴の幅が 2 ドット違うだけ）。 */
+type EditableField = Exclude<AppearanceField, 'silhouette'>;
+const EDITABLE_FIELDS = APPEARANCE_FIELDS.filter((field): field is EditableField => field !== 'silhouette');
+const FIELD_LABELS: Record<EditableField, string> = {
+  hairStyle: 'かみがた', hairColor: 'かみのいろ', outfit: 'ふく', outfitColor: 'ふくのいろ',
 };
 const PANEL_KEYS = new Set(['ArrowUp', 'KeyW', 'ArrowDown', 'KeyS', 'ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD', 'KeyZ', 'Space', 'Enter', 'Escape', 'Tab']);
 
-interface Row { row: HTMLElement; value: HTMLElement; field: AppearanceField }
+interface Row { row: HTMLElement; value: HTMLElement; field: EditableField }
 
 export class AvatarPanel {
   private readonly panel = $<HTMLElement>('#avatar-panel');
@@ -22,7 +25,7 @@ export class AvatarPanel {
   private selected = 0;
 
   constructor(private readonly game: Game, private readonly onClose: (commit: boolean) => void) {
-    this.rows = APPEARANCE_FIELDS.map((field, index) => this.createRow(field, index));
+    this.rows = EDITABLE_FIELDS.map((field, index) => this.createRow(field, index));
     $('#avatar-ok').addEventListener('click', () => this.close(true));
     $('#avatar-cancel').addEventListener('click', () => this.close(false));
   }
@@ -54,7 +57,7 @@ export class AvatarPanel {
     const code = event.code;
     if (!PANEL_KEYS.has(code)) return;
     event.preventDefault();
-    const count = APPEARANCE_FIELDS.length;
+    const count = EDITABLE_FIELDS.length;
     if (code === 'ArrowUp' || code === 'KeyW') this.selected = (this.selected + count - 1) % count;
     else if (code === 'ArrowDown' || code === 'KeyS') this.selected = (this.selected + 1) % count;
     else if (code === 'ArrowLeft' || code === 'KeyA') this.change(-1);
@@ -78,7 +81,7 @@ export class AvatarPanel {
     }
   }
 
-  private createRow(field: AppearanceField, index: number): Row {
+  private createRow(field: EditableField, index: number): Row {
     const row = document.createElement('div');
     row.className = 'avatar-row';
     row.dataset.field = field;
@@ -103,7 +106,7 @@ export class AvatarPanel {
 
   private change(step: number): void {
     if (!this.original) return;
-    const field = APPEARANCE_FIELDS[this.selected], options = APPEARANCE_OPTIONS[field];
+    const field = EDITABLE_FIELDS[this.selected], options = APPEARANCE_OPTIONS[field];
     const current = options.findIndex(option => option.id === this.game.appearance[field]);
     const next = options[(current + step + options.length) % options.length].id;
     this.game.setAppearance({ ...this.game.appearance, [field]: next });
@@ -118,7 +121,7 @@ export class AvatarPanel {
 
   private updateRows(): void {
     for (const { row, value, field } of this.rows) {
-      row.classList.toggle('selected', APPEARANCE_FIELDS[this.selected] === field);
+      row.classList.toggle('selected', EDITABLE_FIELDS[this.selected] === field);
       value.textContent = APPEARANCE_OPTIONS[field].find(option => option.id === this.game.appearance[field])!.name;
     }
   }
