@@ -168,7 +168,7 @@ describe('six store modules: movement, displays, greetings and save/resume', () 
     }
 
     const clerk = indoor.interactions.find(item => item.kind === 'npc' && item.eventKey === store.clerkEventKey)!;
-    const tile = approach(game, clerk);
+    const tile = { x: clerk.x, y: clerk.y + 2, facing: 'up' } as const;
     walkToTile(game, tile);
     game.player.facing = tile.facing;
     expect(storeForClerk(indoor.def.id, clerk.eventKey)).toBe(store);
@@ -204,6 +204,11 @@ describe('six store modules: movement, displays, greetings and save/resume', () 
     walkToTile(game, entry.from);
     const area = game.area;
     for (const item of area.objects.filter(object => object.solid)) {
+      if (item.kind === 'counter-side-panel') {
+        // Some fixed partitions touch the wall and the checkout on every side.
+        expect(canStand(area, ...Object.values(feetAtTile(item.x, item.y)) as [number, number])).toBe(false);
+        continue;
+      }
       const tile = approach(game, item);
       walkToTile(game, tile);
       game.update(0.6, { dir: tile.facing, run: true });
@@ -248,14 +253,9 @@ describe('existing konbini round trip', () => {
     expect(game.player.areaId).toBe(store.interiorAreaId);
     const indoor = game.area;
     const clerk = indoor.interactions.find(item => item.eventKey === store.clerkEventKey)!;
-    const approaches: { x: number; y: number; facing: Facing }[] = [
-      { x: clerk.x, y: clerk.y + 1, facing: 'up' }, { x: clerk.x - 1, y: clerk.y, facing: 'right' },
-      { x: clerk.x, y: clerk.y - 1, facing: 'down' }, { x: clerk.x + 1, y: clerk.y, facing: 'left' },
-    ];
-    const approach = approaches.find(tile => findPath(indoor, entrance.to, tile));
-    expect(approach).toBeDefined();
-    walkToTile(game, approach!);
-    game.player.facing = approach!.facing;
+    const front = { x: clerk.x, y: clerk.y + 2 };
+    walkToTile(game, front);
+    game.update(1 / 120, { dir: 'up', run: false });
     expect(game.facingInteraction()).toBe(clerk);
     const beforeTalking = { ...game.player };
     game.action();
