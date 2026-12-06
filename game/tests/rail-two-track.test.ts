@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TILE } from '../src/core/coords';
 import { TRAIN_LENGTH_PX } from '../src/town-train/car';
+import { TOWN_TRAIN_PROTOTYPE } from '../src/town-train/config';
 import { singleZone, TownTrainService } from '../src/town-train/service';
 import { TRAIN_ROUTE_SAMPLE_STEP } from './helpers/sample-step';
 import { buildWorld, findPath, getStationFlow, isSolidTile, validateWorld } from '../src/world';
@@ -90,7 +91,9 @@ describe.each(towns)('%s timetable', (areaId) => {
   const world = buildWorld(), area = world.areas.get(areaId)!, layout = TOWN_RAIL_LAYOUTS[areaId], zone = singleZone(layout);
   it('runs down trains rightward on the north row and up trains leftward, entering and leaving at the edges', () => {
     const service = new TownTrainService();
-    for (let t = 0; t < 40; t += 0.25) for (const f of service.frames(area, t)) {
+    // Scan relative to the service interval so the check does not depend on the prototype timetable value.
+    const period = TOWN_TRAIN_PROTOTYPE.intervalSeconds;
+    for (let t = 0; t < period + 10; t += 0.25) for (const f of service.frames(area, t)) {
       expect(f.heading).toBe(headingOf(f.direction));
       expect(f.footY).toBe(lineFootY(layout, f.direction, f.x + f.length / 2));
       expect(f.y + f.height).toBe(f.footY);
@@ -98,7 +101,7 @@ describe.each(towns)('%s timetable', (areaId) => {
     }
     for (const direction of ['down', 'up'] as const) {
       let moved = 0;
-      for (let t = 0; t < 24; t += 0.25) {
+      for (let t = 0; t < period; t += 0.25) {
         const a = service.frames(area, t).filter(f => f.direction === direction), b = service.frames(area, t + 0.25).filter(f => f.direction === direction);
         if (!a.length || a.length !== b.length) continue;
         moved++;

@@ -10,7 +10,7 @@ const mapId = reunionId + '.map';
 
 export const LATER_REUNION_MESSAGE = {
   threadId: 'friend', id: 'later-reunion-invitation',
-  text: '来月、公園で集まるんだけど、案内の地図を見てくれない？ 隣町の喫茶店で久しぶりに会おう。',
+  text: '来月、公園で集まるんだけど、案内の地図を見てくれない？ 隣町のカフェで久しぶりに会おう。',
 } as const;
 
 export function laterHaruGreeting(life: Pick<LifeState, 'chose'>, choices: Readonly<Record<string, string>>): string {
@@ -36,7 +36,7 @@ export const LATER_REUNION_MAP = {
         '「階段のない入口も近くにあるよ。帰りに、あなたとひと回りしよう」',
       ] },
       { id: 'bench', label: '歩く途中に休めるところを示す', result: [
-        '日陰のベンチと休める喫茶店を書き足した。ハルは坂を避けられる道を地図に描いてくれた。',
+        '日陰のベンチと休めるカフェを書き足した。ハルは坂を避けられる道を地図に描いてくれた。',
         '集まりの下見も二人で行くことにした。前から歩きやすい道を探していたので助かった。',
       ] },
     ],

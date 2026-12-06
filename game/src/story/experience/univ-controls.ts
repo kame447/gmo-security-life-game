@@ -85,8 +85,8 @@ export const UNIV_CAFE_WEB_PAGES = [
     links: [],
   },
   {
-    address: networkOptions[1].address, title: '喫茶店のご案内',
-    summary: '喫茶店のゲスト回線から開く店内案内。',
+    address: networkOptions[1].address, title: 'カフェのご案内',
+    summary: 'カフェのゲスト回線から開く店内案内。',
     keywords: [], exactQueries: [],
     paragraphs: ['ご来店ありがとうございます。レジ横の掲示にも接続先の案内があります。'],
     links: [],
@@ -164,7 +164,7 @@ function renderFirstWork(container: HTMLElement, choose: (choiceId: string) => v
     send.disabled = false;
   }
   note.append(createText('strong', '引継ぎメモ'), rows, status);
-  container.replaceChildren(createText('p', '喫茶店からの依頼：金曜日までに紙コップ40個、ナプキン2袋。'), note, dateFirst, itemFirst, send);
+  container.replaceChildren(createText('p', 'カフェからの依頼：金曜日までに紙コップ40個、ナプキン2袋。'), note, dateFirst, itemFirst, send);
 }
 
 /** Local fictional ticket pages. No external browsing, clipboard or OS actions. */
