@@ -3,6 +3,7 @@ import type { LifeState } from '../events/life-state';
 import { JH_ADMISSIONS } from '../story/experience/jh-admissions';
 import type { StoryPhase } from '../story/state';
 import { relationshipMeetsLevel } from './checks';
+import { backgroundDialogue, backgroundSchoolName, isBackgroundHighSchool } from './background-dialogue';
 
 interface DialogueContext {
   stage: string;
@@ -37,8 +38,9 @@ function schoolVisit(context: DialogueContext) {
 }
 
 export function schoolConversationName(actor: InteractionDef, context: DialogueContext): string | undefined {
-  if (actor.kind !== 'npc' || !SCHOOL_ACTORS.includes(actor.eventKey)) return;
+  if (actor.kind !== 'npc') return;
   const visit = schoolVisit(context);
+  if (!SCHOOL_ACTORS.includes(actor.eventKey)) return backgroundSchoolName(actor, visit);
   if (actor.eventKey === 'school.high.teacher') {
     if (visit === 'exam') return '試験監督';
     if (visit === 'reception' || visit === 'results') return '入試受付';
@@ -195,14 +197,14 @@ function repeatLines(actor: InteractionDef, context: DialogueContext): readonly 
   if (eventKey === 'office.colleague') {
     return ['あれ、またどうしたの？', '今日はよく話すね。', 'また時間があるときに話そうか。'];
   }
-  if (eventKey.includes('friend') || eventKey.includes('classmate') || eventKey.includes('club') || eventKey.includes('circle')) {
+  if (eventKey.includes('friend') || eventKey.includes('classmate') || eventKey.includes('club') || eventKey.includes('circle') || eventKey.includes('.pupil.') || sprite.includes('student')) {
     return ['あれ、また来たの？', 'そんなに話したいことがあるの？', '今日はいっぱい話したね。またあとでね！'];
   }
   return ['またお会いしましたね。', '何か気になることでもありますか？', 'またお話ししましょうね。'];
 }
 
 function isExamConversation(actor: InteractionDef, context: DialogueContext): boolean {
-  if (!SCHOOL_ACTORS.includes(actor.eventKey)) return false;
+  if (!SCHOOL_ACTORS.includes(actor.eventKey) && !isBackgroundHighSchool(actor)) return false;
   const visit = schoolVisit(context);
   return visit === 'exam' || visit === 'reception' || visit === 'results';
 }
@@ -215,7 +217,7 @@ export class NpcDialogue {
 
   next(actor: InteractionDef, areaId: string, context: DialogueContext): string[] | undefined {
     if (actor.kind !== 'npc' && !SCHOOL_SIGNS.includes(actor.eventKey)) return;
-    const lines = linesFor(actor, areaId, context);
+    const lines = linesFor(actor, areaId, context) ?? backgroundDialogue(actor, areaId, context, schoolVisit(context));
     const key = `${areaId}/${actor.id}`;
     const situation = JSON.stringify([context.stage, context.phase, context.stepId]);
     if (this.repeatContext !== situation) {
