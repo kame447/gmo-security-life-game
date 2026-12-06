@@ -223,6 +223,7 @@ async function compareSchoolGuide(page, touch, capture) {
   const article = page.locator('article.phone-web-page');
   const address = page.locator('.phone-web-address');
   assert.equal(await address.textContent(), guide);
+  assert.equal(await article.locator('.school-course-art').count(), 3);
   const body = await article.innerText();
   for (const course of ['普通科', '情報技術科', '総合実務科']) assert.ok(body.includes(course));
   assert.deepEqual(await article.locator('tbody th').allTextContents(), ['授業', '部活の例', '入試で見る点']);
@@ -233,6 +234,7 @@ async function compareSchoolGuide(page, touch, capture) {
   if (capture && shots) await page.screenshot({ path: `${shots}/desktop.png` });
   await select(webLink(page, guide + '/technical'), touch);
   assert.match(await article.innerText(), /プログラミング/);
+  assert.equal(await article.locator('.school-course-photo canvas').count(), 1);
   assert.equal(await commute.innerText(), sharedRoute);
   await select(address, touch);
   assert.equal(await page.locator('.phone-web-address-full').innerText(), guide + '/technical');
@@ -383,6 +385,7 @@ async function runCase(scenario) {
 
     const start = performance.now();
     await waitStep(page, application);
+    assert.equal(await page.locator('#story-hud .story-tasks li').count(), 0, 'preparation is not announced before the teacher consultation');
     await talk(page, touch, 'school.teacher'); // first visit is a consultation, not an application
     assert.equal(await choicePanel(page).isVisible(), false);
     await compareSchoolGuide(page, touch, scenario.name === 'normal-pass');
