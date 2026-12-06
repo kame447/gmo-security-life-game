@@ -88,13 +88,13 @@ export const PUZZLE_SIZES = [12, 16, 24, 30, 36, 48] as const;
 export type PuzzleSize = typeof PUZZLE_SIZES[number];
 export interface NpcPuzzleTuning { recall: number; charge: number }
 export interface PuzzleLevel extends NpcPuzzleTuning {
-  id: string; label: string; size: PuzzleSize; memory: number; description: string;
+  id: string; label: string; size: PuzzleSize; memory: number;
 }
 export const RANDOM_PUZZLE_LEVELS = [
-  {id:'easy',label:'初級',size:24,memory:4,recall:0.48,charge:0.2,description:'相手はよく忘れる'},
-  {id:'normal',label:'中級',size:30,memory:7,recall:0.64,charge:0.45,description:'ほどよい記憶力'},
-  {id:'hard',label:'上級',size:36,memory:11,recall:0.78,charge:0.65,description:'記憶力が高い'},
-  {id:'expert',label:'達人',size:48,memory:16,recall:1,charge:0.8,description:'強敵に挑戦'},
+  {id:'easy',label:'初級',size:24,memory:4,recall:0.48,charge:0.2},
+  {id:'normal',label:'中級',size:30,memory:7,recall:0.64,charge:0.45},
+  {id:'hard',label:'上級',size:36,memory:11,recall:0.78,charge:0.65},
+  {id:'expert',label:'達人',size:48,memory:16,recall:1,charge:0.8},
 ] as const satisfies readonly PuzzleLevel[];
 export const FRIEND_PUZZLE_SIZE: PuzzleSize = 24;
 export const FRIEND_PUZZLE_TUNING: NpcPuzzleTuning = {recall:0.36,charge:0.12};
@@ -118,6 +118,7 @@ export interface InstalledAppsSave {
   puzzlePermissions?: PuzzlePermissionChoice;
   matches?: { win: number; lose: number; draw: number };
   memoLink?: MemoLinkRecord;
+  memoLinkTutorialSeen?: true;
 }
 const empty = (): InstalledAppsSave => ({ v: 1, installed: [], likes: [], following: [], posts: [], puzzle: { completed: 0, bestMoves: null } });
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -167,6 +168,7 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
     }
   }
   if (state.installed.includes('class-puzzle')) {
+    if (value.memoLinkTutorialSeen === true) state.memoLinkTutorialSeen = true;
     if (isPuzzlePermissionChoice(value.puzzlePermissions)) state.puzzlePermissions = value.puzzlePermissions;
     const puzzle = record(value.puzzle);
     if (boundedInt(puzzle.completed, 0, 1_000_000)) state.puzzle.completed = puzzle.completed;
@@ -257,6 +259,11 @@ export class InstalledApps {
   setAccountTwoStep(id: StoreAppId, twoStep: boolean): boolean {
     const account=this.state.accounts?.[id]; if(!account || account.signedIn!==true)return false;
     this.state.accounts![id]={...account,twoStep}; return true;
+  }
+  markMemoLinkTutorialSeen(): boolean {
+    if (!this.has('class-puzzle')) return false;
+    this.state.memoLinkTutorialSeen = true;
+    return true;
   }
   completePuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult): boolean {
     if (!this.has('class-puzzle') || !boundedInt(moves, 6, 10_000)) return false;

@@ -6,6 +6,7 @@ import { renderAppPassword } from './phone-settings';
 import './phone-social-apps.css';
 import './memolink.css';
 import { memoCardArt, memoCardName } from './memolink-art';
+import { renderMemoLinkTutorial } from './memolink-tutorial';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag); node.className = cls;
@@ -241,6 +242,7 @@ export class ClassPuzzleView {
     let previousMatched=new Set<number>();
     let previousFeedback:OpponentPuzzle['feedback'];
     let previousFinished=false;
+    let replayTutorial=false;
     const schedule=()=>{
       this.pause();
       if(!this.opponent||this.round.completed)return;
@@ -281,6 +283,14 @@ export class ClassPuzzleView {
       const settings=action('⚙',()=>model.navigate('preferences'),'sns-icon-button');settings.setAttribute('aria-label','メモリンクの設定');settings.dataset.appPreferences='class-puzzle';heading.append(settings);root.append(heading);
       const opponent=this.opponent;
       if(!opponent){
+        if(!stats.memoLinkTutorialSeen||replayTutorial){
+          root.dataset.memoView='tutorial';
+          root.append(renderMemoLinkTutorial(()=>{
+            if(!stats.memoLinkTutorialSeen&&!model.markMemoLinkTutorialSeen())return;
+            replayTutorial=false;this.lobby='main';draw();
+          }));
+          schedule();return;
+        }
         if(this.lobby==='main'){
           const hero=el('div','memo-hero');
           const cards=el('div','memo-hero-cards');
@@ -292,7 +302,8 @@ export class ClassPuzzleView {
         }
         const rules=el('details','memo-rules');rules.append(el('summary','','遊び方'),
           el('p','','同じ絵柄を2枚そろえると2 pt。★は3 pt。連続でそろえると2組目から毎回 +1 pt。外すと交代。'),
-          el('p','','リンクチャージは各自1回。めくる前に使うと成功で +3 pt、失敗で相手に +2 pt。最後に得点の高い方が勝ち。'));
+          el('p','','リンクチャージは各自1回。自分の番の1枚目をめくる前に使うと、次のペア成功で自分に +3 pt、失敗で相手に +2 pt。最後に得点の高い方が勝ち。'));
+        const tutorial=action('操作ガイドをもう一度見る',()=>{replayTutorial=true;draw();});tutorial.dataset.memoTutorialReplay='';rules.append(tutorial);
         root.append(rules);
         if(this.lobby==='random'){
           root.append(action('‹ 戻る',()=>{this.lobby='main';draw();}),el('h2','','ランダムマッチ'));
@@ -304,13 +315,13 @@ export class ClassPuzzleView {
               start(RANDOM_OPPONENTS[Math.floor(Math.random()*RANDOM_OPPONENTS.length)],'random');
             },'memo-level');
             button.dataset.puzzleSize=String(level.size);button.dataset.puzzleDifficulty=level.id;
-            const info=el('span','memo-level-info');info.append(el('strong','',level.label+'　'+level.size+'枚'),el('small','',level.description));
+            const info=el('span','memo-level-info');info.append(el('strong','',level.label+'　'+level.size+'枚'));
             button.append(el('span','memo-level-emblem',String(RANDOM_PUZZLE_LEVELS.indexOf(level)+1)),info,el('span','memo-level-best','最高 '+(stats.memoLink?.bestPoints[level.size]??'—')+' pt'),el('span','','›'));
             levels.append(button);
           }
           root.append(levels);
         }else if(this.lobby==='friends'){
-          root.append(action('‹ 戻る',()=>{this.lobby='main';draw();}),el('h2','','フレンドマッチ'),el('p','social-muted','24枚・気軽に楽しめるやさしい対戦'));
+          root.append(action('‹ 戻る',()=>{this.lobby='main';draw();}),el('h2','','フレンドマッチ'),el('p','social-muted','24枚'));
           if(!model.friendAccounts.length)root.append(el('p','social-empty','フレンドがまだいません。友達からの招待や連絡先交換を待とう。'));
           for(const friend of model.friendAccounts){
             const row=action('',()=>start(friend,'friend'),'match-friend-row');row.dataset.matchFriend=friend.id;
@@ -321,7 +332,7 @@ export class ClassPuzzleView {
           const random=action('ランダムマッチ',()=>{this.lobby='random';draw();},'match-mode random');
           random.dataset.matchRandom='';random.prepend(el('span','memo-mode-icon','VS'));random.append(el('small','','初級〜達人・24〜48枚'));
           const friends=action('フレンドマッチ',()=>{this.lobby='friends';draw();},'match-mode friends');
-          friends.dataset.matchFriends='';friends.prepend(el('span','memo-mode-icon','✦'));friends.append(el('small','','24枚・友達と気軽に対戦'));
+          friends.dataset.matchFriends='';friends.prepend(el('span','memo-mode-icon','✦'));friends.append(el('small','','24枚・友達と対戦'));
           root.append(random,friends);
         }
         root.append(memoRecord(stats,this.lobby==='friends'?FRIEND_PUZZLE_SIZE:undefined));
@@ -378,6 +389,11 @@ export class ClassPuzzleView {
       charge.dataset.puzzleCharge='';charge.disabled=!puzzle.canCharge('player');
       if(puzzle.chargeActor==='player')charge.dataset.charged='true';
       tools.append(charge,el('small','','成功 +3 / 失敗 相手 +2'));
+      const help=el('details','memo-charge-help');
+      const helpTitle=el('summary','','？');helpTitle.setAttribute('aria-label','リンクチャージの説明');
+      help.append(helpTitle,el('p','','1試合に1回、自分の番で最初のカードをめくる前に使えます。次の2枚がそろえば自分に3 pt追加、外れれば相手に2 pt追加されます。'));
+      help.addEventListener('toggle',()=>{if(help.open)help.querySelector('p')?.scrollIntoView({block:'nearest'});});
+      tools.append(help);
       if(!puzzle.completed)hud.append(tools);
       root.append(hud);
       if(puzzle.completed){

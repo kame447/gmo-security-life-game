@@ -16,6 +16,22 @@ function createPicDaysAccount(phone: PhoneModel): void {
 }
 
 describe('installed phone apps', () => {
+  it('persists completion or skip of the tutorial without adding a match', () => {
+    const phone = new PhoneModel(PHONE_CONTENT,{initialOwned:true});
+    expect(phone.markMemoLinkTutorialSeen()).toBe(false);
+    phone.open();phone.launch('store');phone.installApp('class-puzzle');phone.launch('class-puzzle');
+    expect(phone.markMemoLinkTutorialSeen()).toBe(false);
+    expect(registerGameAccount(phone,'class-puzzle',ACCOUNT)).toBe(true);
+    expect(phone.installedAppState.memoLinkTutorialSeen).toBeUndefined();
+    expect(phone.markMemoLinkTutorialSeen()).toBe(true);
+    const restored=new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
+    expect(restored.installedAppState.memoLinkTutorialSeen).toBe(true);
+    expect(restored.installedAppState.puzzle.completed).toBe(0);
+    expect(restored.installedAppState.matches).toBeUndefined();
+    expect(parseInstalledApps({v:1,installed:['picdays'],memoLinkTutorialSeen:true})?.memoLinkTutorialSeen).toBeUndefined();
+    expect(parseInstalledApps({v:1,installed:['class-puzzle'],memoLinkTutorialSeen:'true'})?.memoLinkTutorialSeen).toBeUndefined();
+  });
+
   it('requires the store and installation before launch; keeps existing home apps', () => {
     const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
     expect(phone.content.apps.map(a => a.id)).toEqual(['messages','mail','web','life','store','data','settings']);

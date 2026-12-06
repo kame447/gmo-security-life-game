@@ -114,6 +114,10 @@ export class PhoneModel {
   publishSocialPost(topic: string, audience: string): boolean { return this.socialAction(() => this.downloaded.publish(topic, audience)); }
   changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
   deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
+  markMemoLinkTutorialSeen(): boolean {
+    return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
+      this.appAction('class-puzzle', () => this.downloaded.markMemoLinkTutorialSeen());
+  }
   recordPuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult): boolean {
     return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
       this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome, result));

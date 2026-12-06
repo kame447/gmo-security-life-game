@@ -13,3 +13,6 @@ body.review-event-mode #stage { top: var(--local-event-review-height, 67px); }
   #local-event-review nav { width: 100%; }
   #local-event-review a, #local-event-review button { min-height: 36px; flex: 1; font-size: 11px; padding: 5px 6px; white-space: nowrap; }
 }
+
+/* The review toolbar occupies space above the game; keep phone navigation inside the remaining viewport. */
+body.review-event-mode .smartphone { max-height: calc(100dvh - var(--local-event-review-height, 67px) - 24px); }

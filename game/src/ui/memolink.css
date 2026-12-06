@@ -131,3 +131,28 @@
 @keyframes memo-flip {from{transform:scaleX(.25);filter:brightness(1.35)}to{transform:none;filter:none}}
 @keyframes memo-match {0%{transform:scale(.88);filter:brightness(1.3)}55%{transform:scale(1.045);filter:brightness(1.18)}100%{transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){.puzzle-app * {animation:none!important;transition:none!important;}}
+
+/* Onboarding shares the live card art and scoring presentation. */
+.memo-tutorial {display:grid;gap:9px;text-align:center;padding:9px;border:1px solid #9883cd80;border-radius:12px;background:linear-gradient(155deg,#41366e,#20264c);}
+.memo-tutorial-heading {display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.memo-tutorial-counter {font-size:11px;letter-spacing:.08em;color:#ffe1a3;font-weight:850;}
+.memo-tutorial-heading button {font-size:10px;padding:3px 8px;min-height:28px;}
+.memo-tutorial-progress {display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
+.memo-tutorial-progress span {height:4px;border-radius:4px;background:#9c91c34d;}
+.memo-tutorial-progress .active {background:#e6b970;}
+.puzzle-app .memo-tutorial h2 {margin:0;font-size:18px;}
+.puzzle-app .memo-tutorial-copy {text-align:left;color:#ede7fa;font-size:12px;line-height:1.6;margin:0;}
+.memo-tutorial-score {display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:7px;background:#141b3d;color:#b9f5e5;}
+.memo-tutorial-score strong {font-size:18px;}
+.memo-tutorial-board {grid-template-columns:repeat(3,minmax(0,1fr));}
+.memo-tutorial-board .puzzle-tile {height:52px;}
+.memo-tutorial-board .memo-tutorial-target {border:2px solid #ffe1a3;box-shadow:0 0 10px #ffda88aa;}
+.memo-tutorial-board .puzzle-tile:disabled:not(.revealed) {filter:brightness(.75);}
+.memo-tutorial-medal svg {width:42px;height:42px;}
+.puzzle-app .memo-tutorial-reward {margin:0;color:#ffdf98;font-size:12px;font-weight:750;}
+.memo-charge-help {position:relative;}
+.memo-charge-help summary {list-style:none;display:grid;place-items:center;width:25px;height:26px;cursor:pointer;border:1px solid #a393dc80;border-radius:50%;font-size:12px;color:#f1e7ff;background:#393362;}
+.memo-charge-help summary::-webkit-details-marker {display:none;}
+.memo-tools:has(.memo-charge-help[open]) {flex-wrap:wrap;}
+.memo-charge-help[open] {position:static;flex-basis:100%;display:grid;justify-items:end;}
+.memo-charge-help p {margin:4px 0 0;background:#262448;border:1px solid #a393dc80;border-radius:8px;padding:7px;color:#f8f4ff;text-align:left;font-size:11px;}
