@@ -188,6 +188,14 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
       hasTouch: touch, reducedMotion: 'reduce' });
     const page = await context.newPage();
+    await page.addInitScript(() => {
+      const original = CanvasRenderingContext2D.prototype.fillText;
+      window.__friendNamePaints = [];
+      CanvasRenderingContext2D.prototype.fillText = function (value, ...args) {
+        if (this.canvas.id === 'view' && ['ハル', 'アオイ'].includes(value)) window.__friendNamePaints.push(value);
+        return original.call(this, value, ...args);
+      };
+    });
     page.on('pageerror', error => errors.push(label + ': ' + error.message));
     page.setDefaultTimeout(10000);
     try {
@@ -304,6 +312,14 @@ try {
         assert.ok((await page.locator('#minimap-button canvas').getAttribute('data-goal-done')).split(' ').includes('station'));
         await alignColumn(page, exit.from.x);
         await walkUntil(page, 'ArrowDown', areaId => window.__slg.game.player.areaId === areaId, exit.to.areaId);
+      });
+      await check(label + ' shows Haru’s name after his introduction without a map nameplate', async () => {
+        await face(page, 'park.friend');
+        await page.waitForFunction(() => document.querySelector('#dialog .who')?.textContent === 'ハル');
+        assert.match(await page.locator('#dialog .text').innerText(), /僕はハル/);
+        await readAll(page, touch);
+        assert.match(await page.locator('#hint').textContent(), /ハル/);
+        assert.deepEqual(await page.evaluate(() => window.__friendNamePaints), []);
       });
     } catch (error) {
       await shot(page, label + '-failure');
