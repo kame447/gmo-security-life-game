@@ -964,7 +964,7 @@ export class StoryDirector implements MapEventSink {
     return result.dialogue;
   }
 
-  /** ハルのクラスパズルの誘いに、スマホのトークの返事ボタンで答える（会話の選択肢は出さない）。 */
+  /** ハルのメモリンクの誘いに、スマホのトークの返事ボタンで答える（会話の選択肢は出さない）。 */
   completeJuniorHighInvite(choiceId: string): LifeEventOutcome | null {
     if (!this.experiences || this.currentStep?.eventId !== 'story.jh.first-account' || !this.host || this.lifeEvents.pending) return null;
     const id = this.currentStep.eventId;

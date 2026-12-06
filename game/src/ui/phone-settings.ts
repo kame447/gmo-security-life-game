@@ -5,7 +5,7 @@ import type { Audience, StoreAppId } from '../phone/installed-apps';
 import { SOFTWARE_UPDATE_RELEASE, SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
 import { renderPermissionSettings } from '../story/experience/jh-account-controls';
 
-const names: Record<StoreAppId,string> = {picdays:'PicDays','class-puzzle':'クラスパズル'};
+const names: Record<StoreAppId,string> = {picdays:'PicDays','class-puzzle':'メモリンク'};
 const audienceLabels: Record<Audience,string> = {public:'全員',friends:'友達だけ',private:'自分だけ'};
 const el = <K extends keyof HTMLElementTagNameMap>(tag:K, cls='',text?:string):HTMLElementTagNameMap[K] => {
   const node=document.createElement(tag); node.className=cls; if(text!==undefined)node.textContent=text; return node;

@@ -4,7 +4,7 @@ import { PhoneModel } from '../src/phone/model';
 import { GAME_MAIL_ADDRESS } from '../src/phone/account-auth';
 import { deliverJuniorHighAccountInvite,JH_ACCOUNT_ID } from '../src/story/experience/jh-account';
 import { HS_AOI_CONTACT, HS_AOI_THREAD } from '../src/data/hs-phone';
-import { PairPuzzle, OpponentPuzzle, FEED, STORY_FEED, RANDOM_OPPONENTS, parseInstalledApps } from '../src/phone/installed-apps';
+import { InstalledApps, PairPuzzle, OpponentPuzzle, FEED, STORY_FEED, RANDOM_OPPONENTS, parseInstalledApps } from '../src/phone/installed-apps';
 
 /** いいね・フォロー・投稿は PicDays のアカウントを作ってから。設定で作成して投稿一覧へ戻る。 */
 const ACCOUNT = 'c'.repeat(64);
@@ -216,6 +216,65 @@ describe('NPC memory duel', () => {
     expect(match.flip(chosen!,'npc')).toBe(true);
     expect(match.flip(chosen!,'npc')).toBe(false);
   });
+  it('preserves old saves and stores records separately by board size', () => {
+    const apps=new InstalledApps();
+    apps.install('class-puzzle');
+    expect(apps.completePuzzle(7,'win')).toBe(true);
+    expect(apps.completePuzzle(10,'win',{size:12,points:17})).toBe(true);
+    expect(apps.completePuzzle(12,'win',{size:16,points:21})).toBe(true);
+    expect(apps.completePuzzle(12,'lose',{size:24,points:7})).toBe(true);
+    expect(apps.completePuzzle(6,'win',{size:24,points:100})).toBe(false);
+    const restored=new InstalledApps(apps.save()).snapshot();
+    expect(restored.puzzle.bestMoves).toBe(7);
+    expect(restored.matches).toEqual({win:3,lose:1,draw:0});
+    expect(restored.memoLink).toEqual({streak:0,bestStreak:2,bestPoints:{12:17,16:21,24:7}});
+  });
+  it('scores gold, combos and a successful charge, consuming the charge only once', () => {
+    const match=new OpponentPuzzle(()=>0.37);
+    const gold=match.tiles.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+    expect(match.charge('npc')).toBe(false);
+    expect(match.charge('player')).toBe(true);
+    expect(match.charge('player')).toBe(false);
+    for(const i of gold)expect(match.flip(i,'player')).toBe(true);
+    expect(match.playerPoints).toBe(6);
+    expect(match.chargeActor).toBeUndefined();
+    expect(match.chargeAvailable('player')).toBe(false);
+    for(const i of match.tiles.map((v,i)=>v===1?i:-1).filter(i=>i>=0))match.flip(i,'player');
+    expect(match.playerPoints).toBe(9);
+    expect(match.combo('player')).toBe(2);
+    expect(match.playerScore).toBe(2);
+  });
+  it('awards the opponent points on a failed charge and blocks a charge during review', () => {
+    const match=new OpponentPuzzle(()=>0.37);
+    match.charge('player');
+    match.flip(0,'player');
+    match.flip(match.tiles.findIndex(v=>v!==match.tiles[0]),'player');
+    expect(match.npcPoints).toBe(2);
+    expect(match.playerPoints).toBe(0);
+    expect(match.canCharge('npc')).toBe(false);
+    match.hideMismatch();
+    expect(match.canCharge('npc')).toBe(true);
+  });
+  it('uses only known cards for an NPC charge and finishes all board sizes', () => {
+    for(const size of [12,16,24] as const){
+      let state=7;const rng=()=>((state=(state*1664525+1013904223)>>>0)/2**32);
+      const match=new OpponentPuzzle(rng,8,size);
+      expect(match.tiles.length).toBe(size);
+      expect(match.shouldNpcCharge()).toBe(false);
+      let flips=0;
+      while(!match.completed&&flips++<2000){
+        if(match.hasMismatch)match.hideMismatch();
+        const side=match.turn;
+        if(match.shouldNpcCharge())expect(match.charge('npc')).toBe(true);
+        const available=match.tiles.map((_,i)=>i).filter(i=>!match.owner(i)&&match.firstCard!==i);
+        const i=side==='npc'?match.chooseNpcCard()!:available[Math.floor(rng()*available.length)];
+        expect(match.flip(i,side)).toBe(true);
+      }
+      expect(match.completed).toBe(true);
+      expect(match.playerScore+match.npcScore).toBe(size/2);
+      expect(match.playerPoints+match.npcPoints).toBeGreaterThanOrEqual(size+1);
+    }
+  });
   it('plays many seeded matches to a result, with six pairs distributed exactly once', () => {
     for(let seed=1;seed<=20;seed++){
       let state=seed;const rng=()=>((state=(state*1664525+1013904223)>>>0)/2**32);
@@ -228,7 +287,7 @@ describe('NPC memory duel', () => {
       }
       expect(match.completed).toBe(true);
       expect(match.playerScore+match.npcScore).toBe(6);
-      expect(match.outcome).toBe(match.playerScore===match.npcScore?'draw':match.playerScore>match.npcScore?'win':'lose');
+      expect(match.outcome).toBe(match.playerPoints===match.npcPoints?'draw':match.playerPoints>match.npcPoints?'win':'lose');
     }
   });
 });

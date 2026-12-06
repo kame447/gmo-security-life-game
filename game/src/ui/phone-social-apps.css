@@ -134,3 +134,22 @@
 .sns-guest p { flex: 1; margin: 0; line-height: 1.5; }
 .sns-guest .social-primary { flex: none; }
 .sns-signup p { line-height: 1.6; }
+
+/* MemoLink: a compact, scrollable battle UI on both phone layouts. */
+.memo-tagline {font-size:13px;color:#475b78;margin:12px 0;}
+.memo-difficulty {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+.memo-difficulty button {font-size:11px;min-height:42px;padding:5px 2px;white-space:normal;}
+.memo-difficulty button[aria-pressed="true"] {background:#385a80;color:white;border-color:#385a80;}
+.memo-rules {text-align:left;background:#edf1f7;border-radius:9px;padding:9px;margin:10px 0;}
+.memo-rules summary {cursor:pointer;font-weight:600;font-size:13px;}
+.memo-rules p {font-size:12px;line-height:1.5;margin:8px 0 0;}
+.memo-feedback {font-size:12px;min-height:18px;color:#354b67;margin:5px 0;}
+.memo-tools {display:grid;gap:4px;margin:7px 0 10px;}
+.memo-charge {min-height:40px;background:#254e80;color:#fff;border:1px solid #254e80;border-radius:9px;font-size:13px;font-weight:700;}
+.memo-charge:disabled {background:#dce3ec;color:#4b5b6f;border-color:#dce3ec;}
+.memo-tools small,.memo-record {font-size:11px;color:#47596e;line-height:1.6;}
+.puzzle-board[data-size="24"] {grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
+.puzzle-board[data-size="24"] .puzzle-tile {aspect-ratio:1/0.75;min-height:44px;font-size:24px;}
+.puzzle-tile.revealed.gold:not(.matched) {background:#fff1bc;color:#91620a;border-color:#c6952e;}
+.puzzle-tile.matched.gold {outline:2px solid #c6952e;outline-offset:-4px;}
+.duel-score small {grid-column:1/-1;}
