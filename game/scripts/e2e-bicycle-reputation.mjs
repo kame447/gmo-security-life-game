@@ -151,6 +151,11 @@ try {
     await click('[data-web-result="https://kuchikomi-note.example/shops/hayate-cycle"]');
     assert.match(await page.locator('.bike-reputation-listing').innerText(),/hayate-cycle\.example/);
     assert.equal(await page.locator('.bike-rating-count').innerText(), '(40件)');
+    // The warning is dated November 6 and is no longer in the latest five reviews.
+    const warning = page.locator('.bike-review-list').getByText(/関係のない偽サイト/);
+    for (let more = 0; more < 8 && await warning.count() === 0; more++) {
+      await click('.bike-review-more');
+    }
     assert.match(await page.locator('.bike-review-list').innerText(),/関係のない偽サイト/);
     await shot('hayate-warning-review',page.locator('.bike-review-list').getByText(/関係のない偽サイト/));
     assert.equal(await page.locator('.phone-web-order-start').count(),0);

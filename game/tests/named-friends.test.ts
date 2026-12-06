@@ -37,6 +37,11 @@ describe('named story friends', () => {
     }
     expect(namedFriendName({ id: 'background', kind: 'npc', eventKey: 'school.classmate' })).toBeUndefined();
   });
+  it('leaves an unnamed fixture NPC alone even without an event key', () => {
+    for (const id of ['background', 'toString', '__proto__']) {
+      expect(namedFriendName({ id, kind: 'npc', eventKey: undefined as unknown as string })).toBeUndefined();
+    }
+  });
   it('routes Aoi from town to the school entrance and Haru to his actual park position', () => {
     const world = buildWorld(), town = world.areas.get('town-main')!;
     const points = resolveGoalLocations(world, town, [], {

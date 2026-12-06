@@ -12,8 +12,8 @@ const NAMES: Readonly<Record<string, { key: string; name: string }>> = {
 
 export function namedFriendName(actor: Pick<InteractionDef, 'id' | 'kind' | 'eventKey'>): string | undefined {
   if (actor.kind !== 'npc') return undefined;
-  const entry = NAMES[actor.id];
-  return entry?.key === actor.eventKey ? entry.name : undefined;
+  const entry = Object.prototype.hasOwnProperty.call(NAMES, actor.id) ? NAMES[actor.id] : undefined;
+  return entry && entry.key === actor.eventKey ? entry.name : undefined;
 }
 
 /** Presentation only: never rewrite layout definitions or editor persistence. */

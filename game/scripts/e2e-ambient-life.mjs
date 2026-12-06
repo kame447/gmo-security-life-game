@@ -38,10 +38,13 @@ async function check(name, mobile) {
         try { await run(ms); } finally { await page.keyboard.up(key); }
         return;
       }
-      const pos = await page.locator(`#touch [data-dir="${dir}"]`).boundingBox();
-      assert.ok(pos, `${dir} touch button is visible`);
+      const pos = await page.locator('#touch-stick').boundingBox();
+      assert.ok(pos, 'touch stick is visible');
+      const [dx, dy] = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];
+      // Stay below the auto-dash threshold: compare the same walking speed as keyboard input.
+      const offset = pos.width / 3 * .55;
       await touch.send('Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ x: pos.x + pos.width / 2, y: pos.y + pos.height / 2 }],
+        type: 'touchStart', touchPoints: [{ x: pos.x + pos.width / 2 + dx * offset, y: pos.y + pos.height / 2 + dy * offset }],
       });
       try { await run(ms); } finally { await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
     }

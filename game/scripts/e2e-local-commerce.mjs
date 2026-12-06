@@ -33,6 +33,9 @@ async function visit(options, query) {
 
 async function readDialogs(page) {
   for (let n = 0; n < 90; n++) {
+    if (await page.locator('#story-guide').isVisible()) {
+      await page.locator('#story-guide .story-guide-primary').click(); continue;
+    }
     const before = await page.evaluate(() => {
       const d = window.__slg.game.dialog;
       return d && JSON.stringify([d.speaker, d.index, d.lines]);
@@ -40,7 +43,7 @@ async function readDialogs(page) {
     if (!before) {
       const settled = await page.evaluate(() => window.__slgStory.phase === 'stage' && window.__slgStory.canRide && !window.__slg.game.dialog);
       if (settled) return;
-      await page.waitForFunction(() => !!window.__slg.game.dialog || window.__slgStory.phase === 'stage');
+      await page.waitForFunction(() => !!window.__slg.game.dialog || window.__slgStory.phase === 'stage' || !document.querySelector('#story-guide').hidden);
       continue;
     }
     await page.locator('#view').focus();

@@ -22,12 +22,16 @@ async function action(page, touch) {
   else { await page.locator('#view').focus(); await page.keyboard.press('KeyZ'); }
 }
 async function readAll(page, touch) {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0, quiet = 0; i < 90; i++) {
     await page.waitForTimeout(80);
-    if (!(await page.evaluate(() => !!window.__slg.game.dialog))) {
-      await page.waitForTimeout(180);
-      if (!(await page.evaluate(() => !!window.__slg.game.dialog))) return;
+    if (await page.locator('#story-guide').isVisible()) {
+      await click(page, '#story-guide .story-guide-primary', touch); quiet = 0; continue;
     }
+    if (!(await page.evaluate(() => !!window.__slg.game.dialog))) {
+      if (++quiet >= 5) return;
+      continue;
+    }
+    quiet = 0;
     if (touch) await click(page, '#dialog', true);
     else await page.keyboard.press('KeyZ');
   }
@@ -35,17 +39,20 @@ async function readAll(page, touch) {
 }
 
 async function readErrandIntroduction(page, touch, label) {
-  const places = ['中学校の先生', 'コンビニでノートを買う', '公園の友達', '駅の駅員さん'];
+  const places = ['入学前に通学路を確認する', 'コンビニでノートを買う', '公園で友達に会う', '駅で交通系ICカードを作る'];
   const targets = ['school', 'shop-konbini', 'park', 'station'];
   let count = 0;
-  for (let step = 0; step < 20; step++) {
+  for (let step = 0; step < 30; step++) {
+    if (await page.locator('#story-guide').isVisible()) {
+      await click(page, '#story-guide .story-guide-primary', touch); continue;
+    }
     const current = await page.evaluate(() => {
       const dialog = window.__slg.game.dialog;
       return dialog && { speaker: dialog.speaker, line: dialog.lines[dialog.index], index: dialog.index };
     });
     if (!current) break;
     assert.equal(current.speaker, '母');
-    const task = places.findIndex(place => current.line === '・' + place);
+    const task = places.findIndex(place => current.line.includes(place));
     if (task >= 0) count = task + 1;
     const expected = targets.slice(0, count);
     await page.waitForFunction(({ count, expected }) => {
@@ -132,7 +139,7 @@ async function checklistLayout(page, width, height) {
   const list = page.locator('#story-hud .story-tasks li');
   assert.equal(await list.count(), 4);
   assert.deepEqual(await list.locator('.story-task-label').allTextContents(),
-    ['学校の先生と話す', 'コンビニでノートを買う', '公園でハルに会う', '駅員さんと話す']);
+    ['通学路を確認する', 'コンビニでノートを買う', '公園でハルに会う', '交通系ICカードを作る']);
   const hud = await page.locator('#story-hud').boundingBox();
   assert.ok(hud && hud.x >= 0 && hud.y >= 0 && hud.x + hud.width <= width && hud.y + hud.height <= height);
   for (const selector of ['#menu', '#hud', '#minimap-button']) {
@@ -201,9 +208,9 @@ try {
         assert.equal(await page.locator('#story-hud .is-done').count(), 0);
         await goalAt(page, 'station', { areaId: 'station-main-interior' });
         await goalAt(page, 'park', { eventKey: 'park.friend' });
-        await goalAt(page, 'school', { areaId: 'school-corridor-1f' });
+        await goalAt(page, 'school', { eventKey: 'school.route' });
         await position(page, 'school-corridor-1f', 12, 6, 'up');
-        await goalAt(page, 'school', { areaId: 'school-classroom-interior' });
+        await goalAt(page, 'school', { areaId: 'town-main' });
         await position(page, 'town-main', 30, 30);
         await goalAt(page, 'shop-konbini', { areaId: 'shop-konbini-interior' });
         await shot(page, label + '-errands-town');
@@ -219,15 +226,15 @@ try {
       await check(label + ' reaches the clerk and completes the school task through real controls', async () => {
         await face(page, 'shopping.konbini.clerk');
         await goalAt(page, 'shop-konbini', { eventKey: 'shopping.konbini.clerk' });
-        await face(page, 'school.teacher');
-        await goalAt(page, 'school', { eventKey: 'school.teacher' });
+        await face(page, 'school.route');
+        await goalAt(page, 'school', { eventKey: 'school.route' });
         await action(page, touch);
         await readAll(page, touch);
         await page.waitForSelector('#story-hud li[data-errand="school"].is-done');
         assert.match(await page.locator('#story-hud li[data-errand="school"]').getAttribute('aria-label'), /完了/);
         assert.equal(await page.locator('#story-hud .is-done').count(), 1);
         assert.deepEqual(await page.evaluate(() => window.__slgStory.errandsDone), ['school']);
-        await goalAt(page, 'school', { eventKey: 'school.teacher' });
+        await goalAt(page, 'school', { eventKey: 'school.route' });
         assert.ok((await page.locator('#minimap-button canvas').getAttribute('data-goal-done')).includes('school'));
       });
       await check(label + ' indoor exit and player stay above the hotbar at the outdoor scale', async () => {
@@ -285,7 +292,7 @@ try {
         await shot(page, label + '-station-staff-goal');
         await action(page, touch);
         await page.waitForFunction(() => window.__slg.game.dialog?.speaker === '駅員');
-        assert.match(await page.evaluate(() => window.__slg.game.dialog.lines[0]), /時刻表/);
+        assert.match(await page.evaluate(() => window.__slg.game.dialog.lines[0]), /ICカード/);
         await shot(page, label + '-station-staff-dialog');
         await readAll(page, touch);
         await page.waitForSelector('#story-hud li[data-errand="station"].is-done');

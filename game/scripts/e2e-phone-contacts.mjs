@@ -18,7 +18,11 @@ try{
     const shot=async name=>{if(shots)await page.screenshot({path:shots+'/'+label+'-'+name+'.png'});};
     const act=async()=>{if(mobile)await press('#touch [data-act]');else{await page.locator('#view').focus();await page.keyboard.press('KeyZ');}};
     const read=async(capture)=>{
-      for(let i=0;i<65;i++){
+      for(let i=0,quiet=0;i<90;i++){
+        await page.waitForTimeout(65);
+        if(await page.locator('#story-guide').isVisible()) {
+          await press('#story-guide .story-guide-primary'); quiet=0; continue;
+        }
         const skip=page.locator('[data-choice-id="skip"], [data-choice-id="go-home"]').filter({visible:true});
         if(await skip.count()) {
           if(mobile)await skip.first().tap();else await skip.first().click();
@@ -26,7 +30,8 @@ try{
           continue;
         }
         const dialog=await page.evaluate(()=>window.__slg.game.dialog);
-        if(!dialog){await page.waitForTimeout(180);if(!await page.evaluate(()=>!!window.__slg.game.dialog))return;continue;}
+        if(!dialog){if(++quiet>=5)return;continue;}
+        quiet=0;
         if(capture&&dialog.lines[dialog.index]?.includes('連絡先')){await shot(capture);capture=undefined;}
         if(mobile)await press('#dialog');else await page.keyboard.press('KeyZ');
         await page.waitForTimeout(70);

@@ -26,6 +26,12 @@ try {
       for (let line = 0; line < wakeLines; line++) await page.keyboard.press('KeyZ');
       await page.locator('#dialog').waitFor({ state: 'hidden' });
       await page.locator('#story-fade').waitFor({ state: 'detached' });
+      // The new first-run guide precedes ordinary exploration.
+      await page.locator('#story-guide .story-guide-skip').waitFor({ state: 'visible' });
+      if (hasTouch) await page.locator('#story-guide .story-guide-skip').tap();
+      else await page.locator('#story-guide .story-guide-skip').click();
+      await page.locator('#story-guide').waitFor({ state: 'hidden' });
+      await page.locator('#view').focus();
 
       // Set the approach position; the conversation itself uses the game's real input.
       const actor = await page.evaluate(() => {

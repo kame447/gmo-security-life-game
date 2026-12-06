@@ -171,6 +171,7 @@ async function play(page, touch, gender) {
     }
     if (normal.eventId || await page.locator('#dialog').isVisible() || await page.locator('#story-guide').isVisible()) continue;
     if (await page.evaluate(() => window.__slgStory.needsClassCheck)) { await talk('school.class-list'); continue; }
+    if (await page.evaluate(() => window.__slgStory.awaitingClubDay)) { await talk('home.bed', ['home-family-2f']); continue; }
     if (normal.step?.eventId === 'story.jh.club' && await page.evaluate(() => window.__slgStory.save().clubDayReady)) { await talk('school.teacher'); continue; }
     if (normal.phase === 'milestone') { await talk('home.bed'); continue; }
     if (normal.trigger?.type === 'interact') { await talk(normal.trigger.eventKey, normal.trigger.areaIds); continue; }
