@@ -115,11 +115,16 @@ describe('school campus maps', () => {
     const corridor = `${prefix}-corridor-1f`;
     const game = new Game(world, { start: { areaId: corridor, x: 12, y: 6, facing: 'up' } });
     for (const service of ['staff-room', 'toilets', 'gym']) {
-      walkPortal(game, `${prefix}-${service}-interior`);
+      const destination = `${prefix}-${service}-interior`;
+      walkPortal(game, destination);
+      const landing = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
+      // Continue holding down after the entrance, as on a touchscreen.
+      for (let frame = 0; frame < 9; frame++) game.update(1 / 60, { dir: 'down', run: true });
+      expect(game.player.areaId).toBe(destination);
       if (service === 'gym') {
         const point = game.area.interactions.find(actor => actor.eventKey === seat)!;
         expect(point.name).toBe('1年1組の席');
-        expect(findPath(game.area, { x: 9, y: 12 }, { x: point.x, y: point.y + 1 })).not.toBeNull();
+        expect(findPath(game.area, landing, { x: point.x, y: point.y + 1 })).not.toBeNull();
       }
       walkPortal(game, corridor);
     }
