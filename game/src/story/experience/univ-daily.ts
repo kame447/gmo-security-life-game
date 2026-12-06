@@ -202,7 +202,7 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
             { kind: 'ability', ability: 'communication', gain: 'small', reason: '常連の注文を聞いて案内した' },
             { kind: 'relationship', personId: UNIV_CAFE_MASTER, gain: 'small', reason: '喫茶店の接客を手伝った' },
           ],
-          memory: employed ? '喫茶店の接客を手伝い、常連と顔なじみになった。' : '喫茶店のアルバイトで、常連さんと仲良くなった。',
+          memory: employed ? '喫茶店の接客を手伝い、常連と顔なじみになった。' : 'カフェのアルバイトで、常連さんと仲良くなった。',
         },
       ],
     }),
