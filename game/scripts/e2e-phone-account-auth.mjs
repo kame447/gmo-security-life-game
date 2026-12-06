@@ -42,11 +42,11 @@ try {
         assert.equal(await page.locator('[data-social-guest]').count(), 1);
         await press('[data-social-guest-create]');
         assert.equal(await page.locator('[data-privacy-account]').count(), 0);
-        await press(page.getByRole('button', { name: '戻る', exact: true }));
+        await press(page.locator('[data-app-password]').getByRole('button', { name: '戻る', exact: true }));
         await press('[data-social-tab="mine"]');
         await press('[data-social-register]');
         assert.equal(await page.locator('[data-privacy-account]').count(), 0);
-        await press(page.getByRole('button', { name: '戻る', exact: true }));
+        await press(page.locator('[data-app-password]').getByRole('button', { name: '戻る', exact: true }));
         await press('[data-social-tab="feed"]');
         await press('[data-social-like="town-park"]');
         await page.locator('[data-social-signup]').waitFor();
