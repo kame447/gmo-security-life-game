@@ -10,7 +10,11 @@ export { TRAIN_LENGTH_PX, TRAIN_HEIGHT_PX, trainDoorLocalX } from './car';
 export interface StationTrainState { heading?: RailHeading; direction?: RailDirection; x: number; doorOpen: number }
 export const trainHeading = (t: Pick<StationTrainState, 'heading' | 'direction'>): RailHeading => t.heading ?? headingOf(t.direction ?? 'down');
 /** 演出中、実際の主人公の代わりに描く人物。y は足元の px。カメラはこの人物に追従する。 */
-export interface StationActorState { x: number; y: number; facing: Facing; walking: boolean; visible: boolean }
+export interface StationActorState {
+  x: number; y: number; facing: Facing; walking: boolean; visible: boolean;
+  facingVector?: { x: number; y: number };
+  walkTime?: number;
+}
 export interface StationSceneState { trains: readonly StationTrainState[]; actor?: StationActorState }
 
 let scenes = new Map<string, StationSceneState>();

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { C2D } from '../src/render/draw';
 import { drawSignText, glyphDots, GLYPH_H, GLYPH_W, hasGlyphs, signTextWidth } from '../src/render/sign-font';
 
-/** Every word drawn on a sign in render/sprites.ts (shops, the fallback and the station). */
-const SIGN_WORDS = ['やおや', 'ほん', 'だがし', 'コンビニ', 'パン', 'カフェ', 'いざかや', 'くすり', 'おみせ', 'えき', 'のりば', '中学', '高校', '大学', '会社', '玄関'];
+/** Words drawn on shop, station, and ceremony signs. */
+const SIGN_WORDS = ['やおや', 'ほん', 'だがし', 'コンビニ', 'パン', 'カフェ', 'いざかや', 'くすり', 'おみせ', 'えき', 'のりば', '中学', '高校', '大学', '会社', '玄関', 'にゅうがく', 'そつぎょう'];
 
 describe('sign font', () => {
   it('has every character used on the signs', () => {
@@ -21,7 +21,7 @@ describe('sign font', () => {
   });
 
   it('adds dakuten and handakuten that do not touch the bold body', () => {
-    for (const ch of ['だ', 'が', 'ざ', 'ビ', 'パ']) {
+    for (const ch of ['だ', 'が', 'ぎ', 'ざ', 'ビ', 'パ']) {
       const { body, marks } = glyphDots(ch)!;
       expect(marks.length, ch).toBe(4);
       // Bold body dots cover (x, y) and (x + 1, y); no mark may sit on or next to them.

@@ -13,7 +13,30 @@ export interface AreaLayout {
   interactions: Omit<EditorInteraction, 'areaId'>[];
   portals: AreaDef['portals'];
 }
-export const equal = (a: unknown, b: unknown) => canonicalJSON(a) === canonicalJSON(b);
+/**
+ * Fast positive comparison for ordinary editor JSON. In all other cases use
+ * the canonical representation (including undefined keys and non-JSON values).
+ * Never cache mutable inputs or accept a hash collision as equality.
+ */
+function sameJson(a: unknown, b: unknown): boolean {
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
+    return a === b && (a == null || typeof a === 'string' || typeof a === 'boolean' ||
+      (typeof a === 'number' && Number.isFinite(a)));
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!sameJson(a[i], b[i])) return false;
+    return true;
+  }
+  const plain = (v: object) => Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null;
+  if (!plain(a) || !plain(b)) return false;
+  const left = a as Record<string, unknown>, right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  if (keys.length !== Object.keys(right).length) return false;
+  for (const key of keys) if (!Object.hasOwn(right, key) || !sameJson(left[key], right[key])) return false;
+  return true;
+}
+export const equal = (a: unknown, b: unknown) => sameJson(a, b) || canonicalJSON(a) === canonicalJSON(b);
 export function plainArea(def: AreaDef): unknown {
   return { ...def, ground: Array.from(def.ground), ...(def.surfaces ? {
     surfaces: { palette: [...def.surfaces.palette], cells: Array.from(def.surfaces.cells) } } : {}) };

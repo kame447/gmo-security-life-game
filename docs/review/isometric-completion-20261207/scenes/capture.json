@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "name": "ceremony-junior-high",
+      "frames": 27
+    },
+    {
+      "name": "lesson-junior-high",
+      "frames": 27
+    },
+    {
+      "name": "lesson-high-school",
+      "frames": 27
+    },
+    {
+      "name": "lesson-university",
+      "frames": 27
+    },
+    {
+      "name": "office-work",
+      "frames": 27
+    },
+    {
+      "name": "soccer-junior-high",
+      "frames": 27
+    },
+    {
+      "name": "basketball-junior-high",
+      "frames": 27
+    },
+    {
+      "name": "drawing-junior-high",
+      "frames": 27
+    },
+    {
+      "name": "music-junior-high",
+      "frames": 27
+    },
+    {
+      "name": "graduation-junior-high",
+      "frames": 27
+    },
+    {
+      "name": "graduation-high-school",
+      "frames": 27
+    },
+    {
+      "name": "graduation-university",
+      "frames": 27
+    },
+    {
+      "name": "graduation-vocational",
+      "frames": 27
+    },
+    {
+      "name": "trip-plan-high-school",
+      "frames": 27
+    },
+    {
+      "name": "trip-follow-high-school",
+      "frames": 27
+    },
+    {
+      "name": "opening-b-480x270",
+      "frames": 22
+    },
+    {
+      "name": "opening-b-240x400",
+      "frames": 22
+    }
+  ],
+  "errors": []
+}

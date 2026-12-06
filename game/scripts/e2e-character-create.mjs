@@ -96,8 +96,15 @@ try {
     assert.equal(girl.areaId, 'home-family-2f');
     assert.equal(girl.story.playerName, 'ミカb');
     assert.equal(girlPreview, await page.evaluate(async () => {
-      const { playerSprite } = await import('/src/render/sprites.ts');
-      return playerSprite(window.__slg.game.appearance, 'down', 0).canvas.toDataURL();
+      const { projectedPlayerSprite } = await import('/src/render/people/isometric.ts');
+      const sprite = projectedPlayerSprite(window.__slg.game.appearance,
+        { heading: 'sw', action: 'idle', frame: 0, stage: 'childhood' });
+      const preview = document.createElement('canvas');
+      preview.width = 36; preview.height = 40;
+      const context = preview.getContext('2d');
+      context.imageSmoothingEnabled = false;
+      context.drawImage(sprite.canvas, 18 + sprite.ox, 36 + sprite.oy);
+      return preview.toDataURL();
     }));
     legacyRecord = { ...girl };
     delete legacyRecord.life;

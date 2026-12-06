@@ -135,6 +135,9 @@ export interface Walker {
   x: number;
   direction: 1 | -1;
   frame: 0 | 1 | 2;
+  /** Actual movement, so stopping or yielding does not keep the feet walking. */
+  walkTime?: number;
+  facingVector?: Point;
 }
 
 function walkSchedule(route: WalkRoute, choose?: AmbientChoice) {
@@ -356,6 +359,8 @@ export class AmbientLife {
             return p.y > top && p.y - 8 < top + CAR_HEIGHT && Math.abs(p.x - car.x) < CAR_HALF + 96;
           }));
       for (const walker of this.walkers) {
+        const before = { x: walker.x, y: walker.y };
+        try {
         const currentTime = this.walkClocks.get(walker) ?? 0;
         const direction = this.walkDirections.get(walker) ?? 1;
         const schedule = this.dogSchedules.get(walker)!;
@@ -406,6 +411,15 @@ export class AmbientLife {
         Object.assign(walker, chosen.next);
         this.walkClocks.set(walker, chosen.time);
         this.walkDirections.set(walker, sign);
+        } finally {
+          const dx = walker.x - before.x, dy = walker.y - before.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance > 1e-8) {
+            walker.facingVector = { x: dx / distance, y: dy / distance };
+            walker.walkTime = (walker.walkTime ?? 0) + distance / walker.route.speed;
+            walker.frame = (Math.floor(walker.walkTime / .16) % 2 + 1) as 1 | 2;
+          } else walker.frame = 0;
+        }
       }
     }
   }
