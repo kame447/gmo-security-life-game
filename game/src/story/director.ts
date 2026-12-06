@@ -191,8 +191,10 @@ export class StoryDirector implements MapEventSink {
     ];
   }
 
-  /** 新しく始めたとき・「さいしょから」の位置。 */
+  /** 新しく始めたとき・「じたくへ」で戻る位置（ストーリーでは homePoint を使う）。 */
   get startPoint(): Readonly<SpawnPoint> { return STORY_BEDROOM; }
+  /** 今の住まいの自室。一人暮らしを選んだ後は隣町のアパート。 */
+  get homePoint(): Readonly<SpawnPoint> { return this.livesInNeighbor ? NEIGHBOR_HOME_START : STORY_BEDROOM; }
   get canRide(): boolean { return bikeOwned(this.state); }
   get canOrderBicycle(): boolean { return this.state.phase === 'return-home' && this.state.bikeOrderReady === true && !this.state.bikeChoice; }
   get needsClassCheck(): boolean { return this.state.schoolOnboarding === true && !this.state.classConfirmed && this.state.phase === 'stage' && this.currentStep?.eventId === 'story.jh.entrance'; }
@@ -720,7 +722,7 @@ export class StoryDirector implements MapEventSink {
   tick(dt: number, exploring: boolean): void {
     const host = this.host;
     if (!host || !exploring) return;
-    // An event cancelled before choosing (e.g. "さいしょから") will start again.
+    // An event cancelled before choosing (e.g. "じたくへ") will start again.
     if (this.inProgress && !this.lifeEvents.pending) { this.inProgress = null; this.preparationInProgress = false; }
     if (this.pendingAfter) { const after = this.pendingAfter; this.pendingAfter = undefined; after(); }
     if (this.inProgress) return;

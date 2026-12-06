@@ -11,9 +11,10 @@ const greetingId = WORK_PARTNER_ID + '.greeting';
 const plansId = WORK_PARTNER_ID + '.plans';
 
 export const WORK_PARTNER_ACTOR = {
-  id: 'work-partner-aoi', kind: 'npc', name: 'アオイ', sprite: 'classmate',
-  x: 6, y: 8, facing: 'left', solid: true, eventKey: 'story.work.aoi',
-  lines: ['テーブルに来て。予定を並べてみよう。'],
+  // 通路に立たせず、南西のテーブルの空いた椅子に座らせる（試遊の指摘：席に座らない・見当たらない）。
+  id: 'work-partner-aoi', kind: 'npc', name: 'アオイ', sprite: 'classmate-seated',
+  x: 5, y: 8, facing: 'left', solid: true, eventKey: 'story.work.aoi',
+  lines: ['こっちの席だよ。予定を並べてみよう。'],
 } satisfies InteractionDef;
 
 export function workPartnerGreeting(life: Pick<LifeState, 'chose'>, savedChoices: Readonly<Record<string, string>>): string {
@@ -30,7 +31,10 @@ export const WORK_PARTNER_GREETING = {
   event: {
     id: greetingId, title: 'アオイと待ち合わせ', category: 'daily', speaker: 'アオイ',
     trigger: { eventKey: greetingId },
-    intro: ['紅茶の席が空いてたよ。仕事や休みの予定を持ってきたから、一緒に見てみない？'],
+    intro: [
+      '（中学の同級生のアオイとは、社会人になってから二人で会うようになり、今では付き合っている。）',
+      '紅茶の席が空いてたよ。仕事や休みの予定を持ってきたから、一緒に見てみない？',
+    ],
   },
   trigger: { type: 'interact', eventKey: WORK_PARTNER_ACTOR.eventKey, areaIds: [cafe] },
 } satisfies ExperienceScene;

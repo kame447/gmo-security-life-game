@@ -181,9 +181,9 @@ describe('admissions feedback: teacher-led flow', () => {
     const registration = jhAdmissionsRegistration(STORY_PLACES);
     const world = buildWorld(), state = new LifeState();
     const position = { stageId: 'junior-high', stepId };
-    const placement = activeExperiencePlacements(registration.placements, position, state).find(item => item.interaction.eventKey === 'school.high.exam-seat')!;
+    const placement = activeExperiencePlacements(registration.placements, position, state).find(item => item.interaction?.eventKey === 'school.high.exam-seat')!;
     const area = world.areas.get(placement.areaId)!;
-    const { x, y } = placement.interaction;
+    const { x, y } = placement.interaction!;
     expect(area.solid[y * area.width + x]).toBe(0);
     expect(area.interactionAt.has(y * area.width + x)).toBe(false);
     expect(area.portalAt.has(y * area.width + x)).toBe(false);

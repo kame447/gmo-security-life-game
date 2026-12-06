@@ -117,7 +117,14 @@ it('keeps pre-slice money deltas and re-evaluates existing choices without chang
 it('uses clear tiles in the existing café and office', () => {
   const world = buildWorld();
   for (const { areaId, interaction: actor } of WORK_REGISTRATION.placements) {
-    expect(isSolidTile(world.areas.get(areaId)!, actor.x, actor.y), actor.id).toBe(false);
+    const area = world.areas.get(areaId)!;
+    if ('sprite' in actor && actor.sprite.endsWith('-seated')) {
+      // A seated person sits on a chair tile; someone must be able to stand next to them to talk.
+      const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !isSolidTile(area, actor.x + dx, actor.y + dy));
+      expect(sides.length, actor.id).toBeGreaterThan(0);
+      continue;
+    }
+    expect(isSolidTile(area, actor.x, actor.y), actor.id).toBe(false);
   }
 });
 
