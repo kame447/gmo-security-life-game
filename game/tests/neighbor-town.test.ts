@@ -73,8 +73,7 @@ describe('provisional neighboring town', () => {
 
   it('fits each storefront’s upper windows and sill above its shop sign', () => {
     const shops = createNeighborTown().objects.filter(object => object.kind === 'shop');
-    const windowsPerStore = new Map([['bookstore', 2], ['cafe', 2], ['konbini', 4]]);
-    // 居酒屋は喫茶店と同じ形の店構えなので、店の数ではなく形の種類で確かめる。
+    const windowsPerStore = new Map([['bookstore', 2], ['cafe', 2], ['konbini', 4], ['izakaya', 2]]);
     expect(new Set(shops.map(shop => shop.style))).toEqual(new Set(windowsPerStore.keys()));
     for (const shop of shops) {
       const c = { fillRect() {} } as unknown as C2D;

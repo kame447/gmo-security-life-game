@@ -108,6 +108,30 @@ const BASE: Record<string, Glyph> = {
     '#.##...#..',
     '.##..##...',
   ],
+  'い': [
+    '..........',
+    '.#........',
+    '.#.....#..',
+    '.#......#.',
+    '.#......#.',
+    '.#.......#',
+    '.#.......#',
+    '..#.......',
+    '..#.#.....',
+    '...#......',
+  ],
+  'さ': [
+    '...#......',
+    '...#......',
+    '#######...',
+    '.....#....',
+    '......#...',
+    '..####.#..',
+    '.#.....#..',
+    '#.........',
+    '.#........',
+    '..#####...',
+  ],
   'ほ': [
     '#..######.',
     '#.....#...',
@@ -418,7 +442,7 @@ const BASE: Record<string, Glyph> = {
 const DAKUTEN: readonly (readonly [number, number])[] = [[8, -1], [8, 0], [10, -1], [10, 0]];
 const HANDAKUTEN: readonly (readonly [number, number])[] = [[9, -2], [8, -1], [10, -1], [9, 0]];
 const MARKED: Record<string, [string, typeof DAKUTEN]> = {
-  'ば': ['は', DAKUTEN], 'だ': ['た', DAKUTEN], 'が': ['か', DAKUTEN], 'ビ': ['ヒ', DAKUTEN], 'パ': ['ハ', HANDAKUTEN],
+  'ば': ['は', DAKUTEN], 'ざ': ['さ', DAKUTEN], 'だ': ['た', DAKUTEN], 'が': ['か', DAKUTEN], 'ビ': ['ヒ', DAKUTEN], 'パ': ['ハ', HANDAKUTEN],
 };
 /** Bold doubles each body dot to the right, so a character is one dot wider than its cell. */
 const ADVANCE = GLYPH_W + 1 + GAP;
