@@ -49,6 +49,8 @@ describe('PicDays：いいね・フォロー・投稿はアカウントを作っ
   it('does not change the class puzzle, which has no social actions', () => {
     const phone = picDays();
     phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
+    expect(phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    expect(phone.appHasAccount('picdays')).toBe(false);
     expect(phone.recordPuzzle(10)).toBe(true);
   });
 });

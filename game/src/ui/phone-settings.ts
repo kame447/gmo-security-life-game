@@ -12,6 +12,37 @@ const button=(label:string, fn:()=>void, cls='social-button')=>{
   const b=el('button',cls,label); b.type='button'; b.addEventListener('click',fn); return b;
 };
 const gameToken = fictionalAccountToken;
+export function renderClassPuzzleSetup(model: PhoneModel): HTMLElement {
+  const root = el('section', 'social-app settings-password');
+  root.dataset.puzzleSetup = '';
+  const number = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
+  const password = 'lime-cloud-' + String(number).padStart(6, '0');
+  const passwordText = el('code', 'puzzle-setup-password', password);
+  passwordText.dataset.puzzleSetupPassword = '';
+  const status = el('p', 'social-muted');
+  status.setAttribute('role', 'status');
+  const register = button('アカウントを作成', async () => {
+    register.disabled = true;
+    try {
+      const token = await gameToken(password);
+      if (root.isConnected && !model.registerClassPuzzle(token)) {
+        status.textContent = 'アカウントを登録できませんでした。';
+      }
+    } catch {
+      status.textContent = 'アカウントを登録できませんでした。';
+    } finally {
+      register.disabled = false;
+    }
+  }, 'social-primary');
+  register.dataset.puzzleRegister = '';
+  root.append(el('h1', '', names['class-puzzle']), el('h2', '', '初回設定'),
+    el('p', '', '対戦を始めるには、このアプリのアカウントを作成します。'),
+    el('p', '', 'メールアドレス：' + model.gameMailAddress),
+    el('p', '', 'これはゲーム専用のパスワードです。自分でログアウトした後に使います。'),
+    passwordText, register, status);
+  return root;
+}
+
 function passwordField(label:string, key:string){
   const wrapper=el('label','settings-field',label), input=el('input','game-password');
   input.type='password'; input.autocomplete='off'; input.spellcheck=false; input.maxLength=64; input.dataset.passwordField=key;

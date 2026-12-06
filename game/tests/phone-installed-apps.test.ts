@@ -45,7 +45,8 @@ describe('installed phone apps', () => {
     const restored = new PhoneModel(PHONE_CONTENT, { initialOwned: false, saved: phone.save() });
     expect(restored.installedAppState).toEqual(phone.installedAppState);
     expect(restored.isOpen).toBe(false);
-    restored.open(); restored.launch('picdays'); restored.signInApp('picdays', ACCOUNT);
+    restored.open(); restored.launch('picdays');
+    expect(restored.appNeedsLogin('picdays')).toBe(false);
     expect(restored.deleteSocialPost(id)).toBe(true);
     expect(restored.installedAppState.posts).toEqual([]);
     expect(restored.launch('web')).toBe(true);
@@ -70,6 +71,12 @@ describe('installed phone apps', () => {
     expect(round.flip(0)).toBe(false);
     const phone = new PhoneModel(PHONE_CONTENT,{initialOwned:true});
     phone.open(); phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
+    const token = 'a'.repeat(64);
+    expect(phone.recordPuzzle(6)).toBe(false);
+    expect(phone.navigate('preferences')).toBe(false);
+    expect(phone.registerClassPuzzle('raw-password')).toBe(false);
+    expect(phone.registerClassPuzzle(token)).toBe(true);
+    expect(phone.registerClassPuzzle('b'.repeat(64))).toBe(false);
     expect(phone.recordPuzzle(6)).toBe(true);
     expect(phone.recordPuzzle(9)).toBe(true);
     expect(phone.installedAppState.puzzle).toEqual({completed:2,bestMoves:6});
@@ -111,19 +118,24 @@ describe('photo-first SNS and account settings', () => {
     expect(restored.socialStories).toEqual(phone.socialStories);
     now+=86_400_000;expect(restored.socialStories).toEqual([]);
   });
-  it('tracks optional fictional accounts independently, supports reuse and requires the current token to change', () => {
+  it('tracks fictional accounts independently, supports reuse and requires the current token to change', () => {
     const phone=new PhoneModel(PHONE_CONTENT,{initialOwned:true});
     phone.open();phone.launch('store');phone.installApp('picdays');phone.launch('store');phone.installApp('class-puzzle');
-    phone.launch('settings');
     const a='a'.repeat(64),b='b'.repeat(64);
+    phone.launch('settings');
+    expect(phone.registerClassPuzzle(a)).toBe(false);
     expect(phone.setAppPassword('picdays',a)).toBe(false);
     phone.launch('picdays');phone.navigate('preferences');
     expect(phone.setAppPassword('picdays',a)).toBe(true);
     expect(phone.setAppPassword('class-puzzle',a)).toBe(false);
     expect(phone.setAppPassword('picdays',b)).toBe(false);
     expect(phone.setAppPassword('picdays',b,a)).toBe(true);
-    phone.launch('class-puzzle');phone.navigate('preferences');
-    expect(phone.setAppPassword('class-puzzle',a)).toBe(true);
+    phone.launch('class-puzzle');
+    expect(phone.registerClassPuzzle(a)).toBe(true);
+    phone.navigate('preferences');
+    expect(phone.setAppPassword('class-puzzle',b)).toBe(false);
+    expect(phone.setAppPassword('class-puzzle',b,a)).toBe(true);
+    expect(phone.setAppPassword('class-puzzle',a,b)).toBe(true);
     expect(phone.installedAppState.accounts).toEqual({
       picdays:{token:b,email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true},
       'class-puzzle':{token:a,email:GAME_MAIL_ADDRESS,twoStep:false,signedIn:true}
@@ -141,6 +153,29 @@ describe('photo-first SNS and account settings', () => {
     expect(restored.signInApp('picdays',b,GAME_MAIL_ADDRESS)).toBe('authenticated');
     restored.launch('picdays');
     expect(restored.publishDefaultSocialPost('park')).toBe(true);
+    restored.launch('class-puzzle');
+    expect(restored.appHasAccount('class-puzzle')).toBe(true);
+    expect(restored.registerClassPuzzle(b)).toBe(false);
+    expect(restored.appNeedsLogin('class-puzzle')).toBe(false);
+    expect(restored.recordPuzzle(6)).toBe(true);
+    restored.navigate('preferences');
+    expect(restored.signOutApp('class-puzzle')).toBe(true);
+    const loggedOut = new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:restored.save()});
+    loggedOut.open(); loggedOut.launch('class-puzzle');
+    expect(loggedOut.appNeedsLogin('class-puzzle')).toBe(true);
+    expect(loggedOut.recordPuzzle(6)).toBe(false);
+    expect(loggedOut.signInApp('class-puzzle',a,GAME_MAIL_ADDRESS)).toBe('authenticated');
+    expect(loggedOut.recordPuzzle(6)).toBe(true);
+  });
+  it('keeps guest-era records when the old save sets up Class Puzzle', () => {
+    const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: false, saved: { v: 1, owned: true, installedApps: {
+      v: 1, installed: ['class-puzzle'], puzzle: { completed: 2, bestMoves: 7 }, matches: { win: 1, lose: 0, draw: 1 },
+    } } });
+    phone.open(); phone.launch('class-puzzle');
+    expect(phone.recordPuzzle(6)).toBe(false);
+    expect(phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    expect(phone.installedAppState.puzzle).toEqual({ completed: 2, bestMoves: 7 });
+    expect(phone.installedAppState.matches).toEqual({ win: 1, lose: 0, draw: 1 });
   });
 });
 describe('NPC memory duel', () => {
@@ -151,6 +186,14 @@ describe('NPC memory duel', () => {
     expect(match.flip(second,'player')).toBe(true);
     expect(match.turn).toBe('npc');
     expect(match.flip(1,'player')).toBe(false);
+    expect(match.hasMismatch).toBe(true);
+    expect(match.visible(0)).toBe(true);
+    expect(match.visible(second)).toBe(true);
+    match.hideMismatch();
+    expect(match.hasMismatch).toBe(false);
+    expect(match.visible(0)).toBe(false);
+    expect(match.visible(second)).toBe(false);
+    expect(match.turn).toBe('npc');
     const chosen=match.chooseNpcCard();
     expect(chosen).not.toBeUndefined();
     expect(match.flip(chosen!,'npc')).toBe(true);

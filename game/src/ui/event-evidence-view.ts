@@ -1,7 +1,7 @@
 import type { PendingLifeChoice } from '../events/director';
 import { HS_TRIP_ID } from '../story/experience/hs-daily';
 import { renderHighSchoolTrip } from '../story/experience/hs-trip-controls';
-import { HS_FESTIVAL_PHOTO_ID, HS_SNS_PROFILE_ID, HS_TRIP_PHOTO_ID } from '../story/experience/hs-photo';
+import { HS_FESTIVAL_PHOTO_ID, HS_PROFILE_PET_NAME, HS_SNS_PROFILE_ID, HS_TRIP_PHOTO_ID } from '../story/experience/hs-photo';
 import { FESTIVAL_PHOTO_REGIONS, festivalPhotoChoice, profileChoice, type EvidenceScene, type FestivalPhotoRegion } from './event-evidence';
 import './event-evidence.css';
 
@@ -165,7 +165,7 @@ function renderProfile(choose: (choiceId: string) => void): HTMLElement {
   const fields = {
     birthday: element('input'), pet: element('input'), school: element('input'),
   };
-  for (const [key, label] of [['birthday', '誕生日（3月12日）'], ['pet', 'ペットの名前（コムギ）'], ['school', '出身中学（まち中学校）']] as const) {
+  for (const [key, label] of [['birthday', '誕生日（3月12日）'], ['pet', 'ペットの名前（' + HS_PROFILE_PET_NAME + '）'], ['school', '出身中学（まち中学校）']] as const) {
     const field = element('label', 'evidence-checkbox', label);
     fields[key].type = 'checkbox';
     fields[key].name = key;

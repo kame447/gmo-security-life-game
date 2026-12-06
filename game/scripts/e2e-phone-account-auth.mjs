@@ -57,11 +57,17 @@ try {
         await press('[data-social-signup-create]');
         assert.equal(await page.locator('[data-app-settings]').count(), 0);
         assert.equal(await page.locator('[data-privacy-account]').count(), 0);
+        assert.equal(await page.locator('[data-account-email]').inputValue(), email);
       } else {
+        await page.locator('[data-puzzle-setup]').waitFor();
+        const setupPassword = await page.locator('[data-puzzle-setup-password]').innerText();
+        assert.match(setupPassword, /^lime-cloud-[0-9]{6}$/);
+        await press('[data-puzzle-register]');
+        await page.locator('[data-puzzle-app]').waitFor();
         await press('[data-app-preferences="class-puzzle"]');
         await press('[data-setting-password="class-puzzle"]');
+        await page.locator('[data-password-field="old"]').fill(setupPassword);
       }
-      assert.equal(await page.locator('[data-account-email]').inputValue(), email);
       await page.locator('[data-password-field="new"]').fill(password);
       await page.locator('[data-password-field="confirm"]').fill(password);
       await press('[data-password-submit]');
