@@ -5,9 +5,11 @@ import type { Cutscene } from './cutscene';
 
 // Playback timing is a playtest proposal. Each new scene has three shots.
 export const STORY_SHOT_MS = 1200;
+export const GRADUATION_SHOT_MS = 4000;
 
 type SceneDefinition = {
   title: string;
+  shotMs?: number;
   captions: readonly [string, string, string];
   draw(c: C2D, frame: SceneFrame): void;
 };
@@ -18,22 +20,22 @@ const SCENES = {
     '「新入生のみなさん、入学おめでとうございます。」',
     '最後に、みんなで舞台へお辞儀をした。',
   ] },
-  'junior-high-graduation': { title: '中学校の卒業式', draw: (c, f) => graduation(c, f, 'junior-high'), captions: [
+  'junior-high-graduation': { shotMs: GRADUATION_SHOT_MS, title: '中学校の卒業式', draw: (c, f) => graduation(c, f, 'junior-high'), captions: [
     '三年間を過ごした学校。卒業式が始まった。',
     '名前を呼ばれ、卒業証書を受け取った。',
     '校門の前で友達と最後の挨拶を交わした。',
   ] },
-  'high-school-graduation': { title: '高校の卒業式', draw: (c, f) => graduation(c, f, 'high-school'), captions: [
+  'high-school-graduation': { shotMs: GRADUATION_SHOT_MS, title: '高校の卒業式', draw: (c, f) => graduation(c, f, 'high-school'), captions: [
     '高校生活を振り返りながら、卒業式に出席した。',
     '先生から卒業証書を受け取った。',
     '友達と校門の前で記念写真を撮った。',
   ] },
-  'university-graduation': { title: '大学の卒業式', draw: (c, f) => graduation(c, f, 'university'), captions: [
+  'university-graduation': { shotMs: GRADUATION_SHOT_MS, title: '大学の卒業式', draw: (c, f) => graduation(c, f, 'university'), captions: [
     '大学で過ごした日々を振り返る学位記授与式。',
     '学位記を受け取り、先生にお礼を伝えた。',
     '仲間と新しい生活への一歩を踏み出した。',
   ] },
-  'vocational-graduation': { title: '専門学校の卒業式', draw: (c, f) => graduation(c, f, 'vocational'), captions: [
+  'vocational-graduation': { shotMs: GRADUATION_SHOT_MS, title: '専門学校の卒業式', draw: (c, f) => graduation(c, f, 'vocational'), captions: [
     '実習を重ねた日々を思い出しながら式に臨んだ。',
     '先生から卒業証書を受け取った。',
     '仲間と互いのこれからの仕事を応援した。',
@@ -91,7 +93,7 @@ export function storyCutscene(id: StoryCutsceneId, appearance: PlayerAppearance,
   const scene = SCENES[id];
   return {
     title: scene.title,
-    shotMs: STORY_SHOT_MS,
+    shotMs: 'shotMs' in scene ? scene.shotMs : STORY_SHOT_MS,
     shots: scene.captions.map((caption, shot) => ({ caption, draw: (c, progress) => scene.draw(c, { shot, progress, appearance, stage }) })),
   };
 }
