@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { dialogLineSource, dialogReply } from '../src/events/dialog';
+import { LATER_CHILD_GAME, LATER_NEPHEW_GAME } from '../src/story/experience/later-game';
+import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
+import { HS_STUDY, HS_CONSULTATION } from '../src/story/experience/hs-career-scenes';
 import { HS_CAREER } from '../src/story/experience/hs-career';
 import { univCareerBriefing, univJobApplication, UNIV_CAREER_CONSULTATION } from '../src/story/experience/univ-career';
 import { univEntrance } from '../src/story/experience/univ-daily';
@@ -56,5 +59,25 @@ describe('event speech and narrative remain separate', () => {
     expect(intro(univEntrance('university'))[0].text).toContain('サークル');
     expect(intro(univCareerBriefing('university').event)[0].text).not.toContain('考えられなかった');
     expect(intro(univJobApplication('university').event)[0].text).not.toContain('内定の割合');
+  });
+});
+
+describe('further dialogue checks on different life choices', () => {
+  it.each([LATER_CHILD_GAME.event, LATER_NEPHEW_GAME.event])('separates system instructions from family members in $id', event => {
+    const lines = intro(event);
+    expect(lines[0]).toMatchObject({ speaker: event.speaker, voice: 'character' });
+    expect(lines.at(-1)).toMatchObject({ voice: 'system', speaker: 'お知らせ' });
+    expect(lines.filter(line => line.voice === 'character').every(line => !line.text.includes('ウェブで「購入履歴」'))).toBe(true);
+  });
+
+  it('attributes inspection to the player, not a speaking toolbox', () => {
+    const inspection = LATER_FATHER_EXPERIENCE.events.find(event => event.id.endsWith('.inspect'))!;
+    expect(intro(inspection).every(line => line.speaker === '自分' && line.voice === 'inner')).toBe(true);
+  });
+
+  it('invites the player to prepare questions instead of asserting they have already been prepared', () => {
+    expect(intro(HS_STUDY.event)[0].text).toContain('一緒に準備しない');
+    const choice = HS_CONSULTATION.event.choices?.find(choice => choice.id === 'bring-questions');
+    expect(choice?.label).toContain('質問を考えてから');
   });
 });

@@ -164,12 +164,17 @@ function schoolBackgroundLines(actor: InteractionDef, areaId: string, context: D
 
 function linesFor(actor: InteractionDef, areaId: string, context: DialogueContext): readonly string[] | undefined {
   const { stage, life } = context;
-  const retired = stage === 'later' && context.choices?.['story.later.retire'] === 'retire';
+  const chose = (event: string, choice: string) => context.choices?.[event] === choice || life.chose(event, choice);
+  const retired = stage === 'later' && chose('story.later.retire', 'retire');
+  const transferred = chose('story.work.job-offer', 'move');
   const school = schoolLines(actor, context) ?? schoolBackgroundLines(actor, areaId, context);
   if (school) return school;
   switch (actor.eventKey) {
     case 'home.mother':
       if (actor.id !== 'home-mother') return;
+      if (stage === 'later' && chose('story.later.parents', 'service')) {
+        return ['ヘルパーさんが買い物や掃除を手伝ってくれるの。家で過ごせて助かってるよ。', '手伝いに来てもらえる日が決まっていると安心ね。'];
+      }
       if (stage === 'junior-high' || stage === 'high-school') {
         return ['学校はどう？ 何か面白いことあった？', 'お茶でもいれようか。少し休んでいったら？'];
       }
@@ -227,11 +232,17 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
         : ['サークルの紹介は入口に置いてあるよ。興味があったら持っていって。', '見学なら、次の公開日も案内に載ってるよ。'];
     case 'office.colleague':
       if (retired) return ['長いあいだお疲れさまでした。また顔を見せてくださいね。', 'お茶でもどうですか。時間があるときは、いつでも寄ってください。'];
+      if (stage === 'work' || stage === 'later') {
+        if (transferred) return ['今の職場のやり方で分からないことがあったら聞いてね。', '前の会社での経験も、ここで役に立つといいね。'];
+      }
       return stage === 'employment' || stage === 'work' || stage === 'later'
         ? ['お疲れさま。少し休憩しない？', '仕事で分からないことがあったら、気軽に聞いてね。']
         : ['どなたかとお約束ですか？ 担当の人に声をかけます。', '会議机の手前でお待ちいただけますか。'];
     case 'office.mentor':
       if (retired) return ['一緒に働けてよかったよ。また話せるのを楽しみにしてる。', 'これからの話も、また聞かせてください。'];
+      if (stage === 'work' || stage === 'later') {
+        if (transferred) return ['これまでの経験も生かして、今のチームで働いてほしい。', '仕事の進め方で気になることがあれば、遠慮なく相談してください。'];
+      }
       return stage === 'employment' || stage === 'work' || stage === 'later'
         ? ['今日のうちに決めたいことがあったら、順番に見ていこう。', '途中までのメモでも大丈夫だから、手が止まったら早めに見せて。']
         : ['会社の見学の方は、入口で担当者をお呼びください。', '建物の案内が必要でしたら、入口に掲示があります。'];

@@ -199,3 +199,31 @@ describe('office dialogue after the retirement choice', () => {
     expect(afterRetirement('stay')?.[0]).toMatch(workGreeting);
   });
 });
+
+describe('conversation after major life decisions', () => {
+  const home = world.areas.get('home-family-interior')!;
+  const mother = home.interactions.find(item => item.eventKey === 'home.mother')!;
+  const office = world.areas.get('office-interior')!;
+  const colleague = office.interactions.find(item => item.eventKey === 'office.colleague')!;
+  const mentor = office.interactions.find(item => item.eventKey === 'office.mentor')!;
+
+  it.each(['history', 'save'])('mentions care services only after choosing them (%s)', source => {
+    const state = life();
+    const context = { stage: 'later', stepsDone: [], life: state, choices: {} as Record<string, string> };
+    expect(new NpcDialogue().next(mother, home.def.id, context)?.join()).not.toContain('ヘルパー');
+    if (source === 'history') state.record('story.later.parents', 'service');
+    else context.choices['story.later.parents'] = 'service';
+    expect(new NpcDialogue().next(mother, home.def.id, context)?.join()).toContain('ヘルパー');
+  });
+
+  it('keeps transfer and retirement in chronological order', () => {
+    const state = life();
+    const context = { stage: 'later', stepsDone: [], life: state };
+    state.record('story.work.job-offer', 'move');
+    expect(new NpcDialogue().next(colleague, office.def.id, context)?.join()).toContain('今の職場');
+    expect(new NpcDialogue().next(mentor, office.def.id, context)?.join()).toContain('今のチーム');
+    state.record('story.later.retire', 'retire');
+    expect(new NpcDialogue().next(colleague, office.def.id, context)?.join()).toContain('お疲れさま');
+    expect(new NpcDialogue().next(mentor, office.def.id, context)?.join()).toContain('一緒に働けて');
+  });
+});
