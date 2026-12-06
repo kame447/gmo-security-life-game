@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { afterPointer, assets, observe, position, ready, restrictNetwork, shopUrl, VIEWPORTS } from './shop-review-helpers.mjs';
+import { afterPointer, assets, assertFits, observe, position, ready, restrictNetwork, shopUrl, VIEWPORTS } from './shop-review-helpers.mjs';
 
 const stores = [
   { id: 'konbini', selector: '1', itemId: 'bottled-water', name: '水', price: 120 },
@@ -12,6 +12,12 @@ const stores = [
   { id: 'bakery', itemId: 'bread', name: 'パン', price: 150 },
   { id: 'cafe', itemId: 'coffee-drink', name: 'コーヒー', price: 300 },
   { id: 'pharmacy', itemId: 'bandage', name: '絆創膏', price: 180 },
+];
+const locations = [
+  ...stores.filter(store => ['cafe', 'bookstore', 'konbini'].includes(store.id)).map(store => ({
+    ...store, selector: `neighbor-shop-${store.id}`, areaId: `neighbor-shop-${store.id}-interior`,
+  })),
+  ...stores.map(store => ({ ...store, areaId: `shop-${store.id}-interior` })),
 ];
 const saveKey = 'slg-map-save-v1';
 const readSave = page => page.evaluate(key => localStorage.getItem(key), saveKey);
@@ -36,6 +42,7 @@ async function buyFirstOffer(page, store, mobile) {
   else await page.keyboard.press('Enter');
   await page.locator('#shop-panel[data-phase="confirm"]').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#shop-total').innerText(), yen(store.price));
+  await assertFits(page);
   assert.deepEqual(await assets(page), before);
   if (mobile) await page.locator('#shop-confirm').tap();
   else await page.keyboard.press('Enter');
@@ -54,8 +61,8 @@ if (shots) await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 let passed = 0;
 try {
-  for (const { name, width, height } of VIEWPORTS.slice(0, 2)) {
-    const mobile = name === 'portrait';
+  for (const { name, width, height } of VIEWPORTS) {
+    const mobile = name !== 'desktop';
     const context = await browser.newContext({
       viewport: { width, height }, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block', acceptDownloads: false,
     });
@@ -75,19 +82,20 @@ try {
         return raw;
       }, saveKey);
       assert.equal(await readSave(page), sentinel);
-      for (const store of stores) {
+      for (const store of locations) {
         await page.goto(url(true, store.selector ?? store.id));
         await ready(page);
         await catalog(page).waitFor({ state: 'visible' });
-        assert.equal((await position(page)).areaId, `shop-${store.id}-interior`);
+        assert.equal((await position(page)).areaId, store.areaId);
         const clerk = await page.evaluate(() => window.__slg.game.facingInteraction());
         assert.equal(clerk?.kind, 'npc');
         assert.equal(clerk.eventKey, `shopping.${store.id}.clerk`);
         const before = await assets(page);
         assert.equal(before.moneyYen, 2480);
+        await assertFits(page);
         if (shots) {
           await afterPointer(page);
-          await page.screenshot({ path: join(shots, `${name}-${store.id}.png`) });
+          await page.screenshot({ path: join(shots, `${name}-${store.areaId}.png`) });
         }
         await buyFirstOffer(page, store, mobile);
         assert.equal(await readSave(page), sentinel);
@@ -96,7 +104,7 @@ try {
         await catalog(page).waitFor({ state: 'visible' });
         assert.deepEqual(await assets(page), before);
         assert.equal(await readSave(page), sentinel);
-        console.log(`PASS ${name}/${store.id}: real clerk, exact purchase, review reload isolation`);
+        console.log(`PASS ${name}/${store.areaId}: clerk visible, exact purchase, review reload isolation`);
         passed++;
       }
 
