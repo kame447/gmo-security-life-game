@@ -53,7 +53,9 @@ export const HS_REGISTRATION = {
     step(HS_PART_TIME_ID, KONBINI, club('none')), step(HS_SNS_PROFILE_ID),
     step(HS_TRIP_ID, NEIGHBOR_STATION), step(HS_TRIP_PHOTO_ID),
     step(HS_LEAK_NOTICE_ID, HIGH_SCHOOL, { eventId: JH_ACCOUNT_ID, choiceIds: LEGACY_GAME_ACCOUNT_CHOICES }),
-    step(HS_FESTIVAL_ID), step(HS_FESTIVAL_MATERIALS_ID), step(HS_FESTIVAL_PHOTO_ID),
+    step(HS_FESTIVAL_ID), step(HS_FESTIVAL_MATERIALS_ID),
+    // 写真の出来事が続きすぎないよう、修学旅行の写真を放置した人（大学で結果が返る）には文化祭の写真を出さない。
+    step(HS_FESTIVAL_PHOTO_ID, undefined, { eventId: HS_TRIP_PHOTO_ID, choiceIds: ['ask'] }),
     step(HS_PHOTO_FOLLOWUP_ID, HIGH_SCHOOL, { eventId: HS_FESTIVAL_PHOTO_ID, choiceIds: ['public', 'public-partial'] }),
     step(HS_STUDY_ID), step(HS_CAREER_CHECK), ...HS_CAREER_RECOVERY.map(event => step(event.id)),
   ],

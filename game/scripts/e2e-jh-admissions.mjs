@@ -44,6 +44,14 @@ async function ready(page, touch) {
   }
 }
 
+async function openReviewScene(menu, touch, id) {
+  await menu.goto(new URL('/review.html', base).href);
+  const link = menu.locator(`a[data-fresh-scene="${id}"]`);
+  const [page] = await Promise.all([menu.context().waitForEvent('page'), select(link, touch)]);
+  await ready(page, touch);
+  return page;
+}
+
 async function continueGame(page, touch) {
   const resume = page.locator('#opening-menu [data-id="continue"]');
   const tap = page.locator('#opening-tap');
@@ -275,6 +283,14 @@ async function openApplication(page, touch) {
 }
 
 async function resultMail(page, touch, subject, expectedText) {
+  // The exam is followed by a "days later" scene before the result mail is read.
+  const later = page.locator('#story-guide[data-kind="time"]');
+  await later.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  if (await later.isVisible()) {
+    assert.match(await later.innerText(), /数日後/);
+    await select(later.locator('.story-guide-primary'), touch);
+    await later.waitFor({ state: 'hidden' });
+  }
   await openPhoneApp(page, touch, 'mail');
   await select(page.getByRole('button', { name: subject }), touch);
   assert.match(await page.locator('.phone-mail-body').innerText(), expectedText);
@@ -300,6 +316,48 @@ function checkpoint(page, slot) {
   return page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null'), slot);
 }
 
+async function verifyCareerLabels({ width, height }) {
+  const touch = width < 500;
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, reducedMotion: 'reduce' });
+  const slot = `${saveKey}.review.hs-career`;
+  const career = 'story.hs.career';
+  try {
+    const page = await openReviewScene(await context.newPage(), touch, 'hs-career');
+    await waitStep(page, career);
+    await talk(page, touch, teacher, true);
+    const confirmation = page.locator('.evidence-career-confirmation .life-check-total');
+    const savedCheck = async () => (await checkpoint(page, slot))?.life?.progress?.checks.find(check => check.id === career);
+    let applicationEstimate;
+    for (const [route, candidate, label] of [
+      ['university', 'apply-info', '合格見込み'], ['vocational', 'vocational', '合格見込み'], ['employment', 'employment', '成功率'],
+    ]) {
+      await select(page.locator(`[data-career-route="${route}"]`), touch);
+      const option = page.locator(`[data-choice-id="${candidate}"]`);
+      const estimate = await option.locator('.life-check-total').innerText();
+      assert.match(estimate, new RegExp(`^${label} \\d+%$`));
+      await select(option, touch);
+      assert.equal(await confirmation.innerText(), estimate);
+      assert.equal(await savedCheck(), undefined, 'previewing is not submitting an application');
+      if (route === 'university') applicationEstimate = estimate;
+      await select(page.locator('[data-career-cancel]'), touch);
+    }
+    await select(page.locator('[data-career-route="university"]'), touch);
+    await select(page.locator('[data-choice-id="apply-info"]'), touch);
+    await select(page.locator('[data-career-confirm="apply-info"]'), touch);
+    await readDialogue(page, touch);
+    await select(page.locator('#btn-save'), touch);
+    await select(page.locator('[data-save-action="save"]'), touch);
+    await page.locator('.save-status', { hasText: '保存しました' }).waitFor();
+    const committed = await savedCheck();
+    assert.equal(committed.choiceId, 'apply-info');
+    assert.equal(`合格見込み ${committed.probability}%`, applicationEstimate);
+    await page.reload();
+    await ready(page, touch);
+    assert.deepEqual(await savedCheck(), committed);
+    console.log(`PASS ${width}×${height}: career labels, confirmation and saved result`);
+  } finally { await context.close(); }
+}
+
 async function runCase(scenario) {
   const touch = scenario.width < 500;
   const context = await browser.newContext({ viewport: { width: scenario.width, height: scenario.height },
@@ -315,12 +373,8 @@ async function runCase(scenario) {
     let page = initialPage;
     let slot = saveKey;
     if (scenario.review) {
-      await page.goto(new URL('/review.html', base).href);
-      const link = page.locator(`a[data-fresh-scene="${scenario.review}"]`);
-      const [opened] = await Promise.all([context.waitForEvent('page'), select(link, touch)]);
-      page = opened;
+      page = await openReviewScene(initialPage, touch, scenario.review);
       slot = `${saveKey}.review.${scenario.review}`;
-      await ready(page, touch);
     } else {
       await seedOrdinarySave(page, null);
       await page.goto(base.href);
@@ -413,7 +467,10 @@ async function runCase(scenario) {
 
 try {
   const selected = new Set(process.argv.slice(2));
-  for (const scenario of cases) if (!selected.size || selected.has(scenario.name)) await runCase(scenario);
+  for (const scenario of cases) if (!selected.size || selected.has(scenario.name)) {
+    await runCase(scenario);
+    if (scenario.outcome === 'pass') await verifyCareerLabels(scenario);
+  }
   if (selected.size && !selected.has('legacy')) process.exitCode = 0;
   else {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });

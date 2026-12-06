@@ -16,7 +16,7 @@ export const REVIEW_SCENES = {
   'high-school': { title: '高校の放課後', areaId: 'high-school-interior', x: 9, y: 12, stageIndex: 1 },
   university: { title: '大学の交流室', areaId: 'university-interior', x: 11, y: 14, stageIndex: 2 },
   office: { title: '会社の休憩時間', areaId: 'office-interior', x: 10, y: 12, stageIndex: 3 },
-  cafe: { title: '喫茶店で昔の友達と', areaId: 'shop-cafe-interior', x: 8, y: 12, stageIndex: 4 },
+  cafe: { title: 'カフェで昔の友達と', areaId: 'shop-cafe-interior', x: 8, y: 12, stageIndex: 4 },
   ending: { title: '人生の振り返り', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 4 },
   mail: { title: 'メールとWebの往復', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },
   save: { title: '保存と復元', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0 },

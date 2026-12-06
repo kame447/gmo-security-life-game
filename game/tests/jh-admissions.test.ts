@@ -28,6 +28,7 @@ import { STORY_PLACES } from '../src/story/config';
 import { STORY_EVENTS } from '../src/story/events';
 import { evaluateLife } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
+import { lifeCheckProbabilityLabel } from '../src/ui/life-check-preview';
 import { buildWorld, findPath } from '../src/world';
 
 describe('admissions review fixtures', () => {
@@ -138,6 +139,11 @@ describe('junior-high admissions web content', () => {
 });
 
 describe('admissions feedback: teacher-led flow', () => {
+  it('keeps the general success-rate label for other life checks', () => {
+    expect(lifeCheckProbabilityLabel(JH_CHECK_ID)).toBe('合格見込み');
+    expect(lifeCheckProbabilityLabel('story.univ.job-hunt')).toBe('成功率');
+  });
+
   it('opens course comparisons for natural searches without an online application', () => {
     const web = new WebModel({ pages: JH_ADMISSIONS_WEB_PAGES });
     for (const query of ['隣町高校', 'となりまち高校', 'となりまちこうこう', '普通科', '情報技術科', '総合実務科']) {
@@ -185,9 +191,9 @@ describe('admissions feedback: teacher-led flow', () => {
     const registration = jhAdmissionsRegistration(STORY_PLACES);
     const world = buildWorld(), state = new LifeState();
     const position = { stageId: 'junior-high', stepId };
-    const placement = activeExperiencePlacements(registration.placements, position, state).find(item => item.interaction.eventKey === 'school.high.exam-seat')!;
+    const placement = activeExperiencePlacements(registration.placements, position, state).find(item => item.interaction?.eventKey === 'school.high.exam-seat')!;
     const area = world.areas.get(placement.areaId)!;
-    const { x, y } = placement.interaction;
+    const { x, y } = placement.interaction!;
     expect(area.solid[y * area.width + x]).toBe(0);
     expect(area.interactionAt.has(y * area.width + x)).toBe(false);
     expect(area.portalAt.has(y * area.width + x)).toBe(false);
@@ -240,7 +246,8 @@ describe('junior-high admissions scene definitions', () => {
     expect(applyExperienceHandoff(restored, reception.handoff)).toEqual({ ok: true });
     expect(restored.quantity(EXAM_TICKET_ITEM_ID)).toBe(1);
     expect(director.begin(JH_ADMISSIONS.reception, { areaId })?.lines.join('\n')).toContain('受験票を確認しました');
-    expect(director.begin(JH_ADMISSIONS.exam, { areaId })?.lines[0]).toBe('始めてください。');
+    // The candidate takes the numbered seat before the proctor starts the exam.
+    expect(director.begin(JH_ADMISSIONS.exam, { areaId })?.lines.slice(0, 2)).toEqual(['（受験票と同じ番号の席に座り、筆記用具を机に並べた。）', '始めてください。']);
     expect(director.pending?.event.id).toBe(JH_ADMISSIONS.exam);
   });
 
