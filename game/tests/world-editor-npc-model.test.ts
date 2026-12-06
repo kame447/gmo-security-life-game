@@ -1,4 +1,3 @@
-import {deepStrictEqual} from 'node:assert/strict';
 import {describe,expect,it} from 'vitest';
 import {WorldEditorModel,HOME_AREA} from '../src/world-editor/model';
 import {assertInteriorEdit} from '../src/world-editor/policy';
@@ -132,7 +131,9 @@ describe('実ワールド全エリアの既存NPC回帰（N1）', () => {
     const original = initial.interactions.find(item => item.id === npcId && item.areaId === areaId && item.kind === 'npc')!;
     expect(original).toBeDefined();
     {
-      const model = new WorldEditorModel(world), before = model.document;
+      const model = new WorldEditorModel(world);
+      // Each refused edit must preserve the entire persistable JSON snapshot.
+      const before = JSON.stringify(model.document);
       for (const patch of [
         { id: `${original.id}-tamper` },
         { eventKey: 'tampered.event' },
@@ -145,17 +146,17 @@ describe('実ワールド全エリアの既存NPC回帰（N1）', () => {
         const tampered = model.document;
         Object.assign(tampered.interactions.find(item => item.id === original.id)!, patch);
         expect(() => model.commit(tampered), `${original.id} ${JSON.stringify(patch)}`).toThrow();
-        deepStrictEqual(model.document, before);
+        expect(JSON.stringify(model.document)).toBe(before);
         expect(model.session.canUndo).toBe(false);
       }
       expect(model.npcProtectedReason(original.id, area.id)).toContain('消せません');
       expect(() => model.removeNpc(original.id, area.id)).toThrow(/消せません/);
-      deepStrictEqual(model.document, before);
+      expect(JSON.stringify(model.document)).toBe(before);
       expect(model.session.canUndo).toBe(false);
 
       for (const invalid of [{ name: '' }, { lines: [] }, { lines: [' '] }, { sprite: 'player' }, { sprite: 'unregistered-person' }]) {
         expect(() => model.updateNpc(original.id, invalid, area.id)).toThrow();
-        deepStrictEqual(model.document, before);
+        expect(JSON.stringify(model.document)).toBe(before);
         expect(model.session.canUndo).toBe(false);
       }
       expect(model.session.canRedo).toBe(false);
