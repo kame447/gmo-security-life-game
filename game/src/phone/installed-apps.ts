@@ -1,3 +1,5 @@
+import { isPuzzlePermissionChoice, type PuzzlePermissionChoice } from './puzzle-permissions';
+
 export const STORE_APP_IDS = ['picdays', 'class-puzzle'] as const;
 export type StoreAppId = typeof STORE_APP_IDS[number];
 export const isStoreApp = (id: unknown): id is StoreAppId => STORE_APP_IDS.some(app => app === id);
@@ -93,6 +95,7 @@ export interface InstalledAppsSave {
   privacy?: SocialPrivacy;
   stories?: SocialStory[];
   accounts?: Partial<Record<StoreAppId, AppAccount>>;
+  puzzlePermissions?: PuzzlePermissionChoice;
   matches?: { win: number; lose: number; draw: number };
 }
 const empty = (): InstalledAppsSave => ({ v: 1, installed: [], likes: [], following: [], posts: [], puzzle: { completed: 0, bestMoves: null } });
@@ -137,6 +140,7 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
     if (isAccountToken(account.token)) (state.accounts ??= {})[id] = {token:account.token};
   }
   if (state.installed.includes('class-puzzle')) {
+    if (isPuzzlePermissionChoice(value.puzzlePermissions)) state.puzzlePermissions = value.puzzlePermissions;
     const puzzle = record(value.puzzle);
     if (boundedInt(puzzle.completed, 0, 1_000_000)) state.puzzle.completed = puzzle.completed;
     if (state.puzzle.completed && boundedInt(puzzle.bestMoves, 6, 10_000)) state.puzzle.bestMoves = puzzle.bestMoves;
@@ -200,6 +204,12 @@ export class InstalledApps {
   }
   activeStories(at: number): SocialStory[] { return (this.state.stories ?? []).filter(story=>at >= story.at && at-story.at < 86_400_000).map(story=>({...story})); }
   accountToken(id: StoreAppId): string | undefined { return this.state.accounts?.[id]?.token; }
+  get puzzlePermissions(): PuzzlePermissionChoice | undefined { return this.state.puzzlePermissions; }
+  setPuzzlePermissions(choice: PuzzlePermissionChoice): boolean {
+    if (!this.has('class-puzzle') || !isPuzzlePermissionChoice(choice)) return false;
+    this.state.puzzlePermissions = choice;
+    return true;
+  }
   setAccount(id: StoreAppId, token: string): boolean {
     if (!this.has(id) || !isAccountToken(token)) return false;
     (this.state.accounts ??= {})[id] = {token}; return true;

@@ -5,6 +5,7 @@
  */
 import type { SpawnPoint } from '../core/types';
 import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_NOTICE } from '../phone/software-update';
+import { PUZZLE_PERMISSIONS_EVENT_ID, PUZZLE_PERMISSIONS_NOTICE } from '../phone/puzzle-permissions';
 
 /** 新しく始めたとき・ステージが始まるときの位置：2階の自室、ベッドの横。 */
 export const STORY_BEDROOM: Readonly<SpawnPoint> = { areaId: 'home-family-2f', x: 3, y: 2, facing: 'down' };
@@ -199,7 +200,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
       { eventId: 'story.jh.entrance', trigger: place(STORY_PLACES.juniorHigh) },
       { eventId: 'story.jh.club', trigger: place(STORY_PLACES.juniorHigh) },
       { eventId: 'story.jh.first-account', trigger: after(15) },          // SEC-001・014 の始まり
-      { eventId: 'story.jh.app-permission', trigger: after(20) },         // SEC-011
+      { eventId: PUZZLE_PERMISSIONS_EVENT_ID, trigger: after(0), notice: PUZZLE_PERMISSIONS_NOTICE, noticeOnly: true }, // SEC-011
       { eventId: 'story.jh.gift', trigger: place(STORY_PLACES.bookstore) },
       { eventId: SOFTWARE_UPDATE_EVENT_ID, trigger: after(0), notice: SOFTWARE_UPDATE_NOTICE, noticeOnly: true }, // SEC-009
       { eventId: 'story.jh.career', trigger: place(STORY_PLACES.juniorHigh),
@@ -215,7 +216,7 @@ export const STORY_STAGES: readonly StoryStage[] = [
     intro: ['高校生活が始まった。これからは電車で隣町まで通う。'],
     steps: [
       { eventId: 'story.hs.entrance', trigger: place(STORY_PLACES.highSchool) },
-      { eventId: 'story.hs.contact-spam', when: chose('story.jh.app-permission', 'allow'), trigger: after(10) },
+      { eventId: 'story.hs.contact-spam', when: chose(PUZZLE_PERMISSIONS_EVENT_ID, 'allow'), trigger: after(10) },
       { eventId: 'story.hs.phone-hijack', when: chose('story.jh.os-update', 'later'), trigger: after(15) },
       { eventId: 'story.hs.club-sports', when: chose('story.jh.club', 'sports'), trigger: place(STORY_PLACES.highSchool) },
       { eventId: 'story.hs.club-culture', when: chose('story.jh.club', 'culture'), trigger: place(STORY_PLACES.highSchool) },

@@ -10,6 +10,10 @@ if (shots) await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const errors = [], results = [];
 const normalKey = 'slg-map-save-v1';
+const noticeReviews = {
+  'event-jh-os-update': /「設定」から「ソフトウェアアップデート」/,
+  'event-jh-app-permission': /クラスパズルのアプリ内.*追加機能が使う権限/,
+};
 async function shot(page, name, fullPage = false) { if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage }); }
 async function readIntroduction(page, touch) {
   for (let remaining = 20; remaining > 0; remaining--) {
@@ -43,6 +47,7 @@ try {
     assert.match(await page.title(), /追加機能の確認/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     const scenes = await page.evaluate(async () => (await import('/src/app/local-event-review-catalog.ts')).LOCAL_EVENT_REVIEW_SCENES);
+    assert.deepEqual(scenes.filter(scene => scene.noticeOnly).map(scene => scene.id).sort(), Object.keys(noticeReviews).sort());
     const optionalIds = scenes.filter(scene => scene.group === 'optional').map(scene => scene.eventId).sort();
     const optionalCards = await page.locator('#optional-events .event-card').evaluateAll(cards => cards.map(card => card.dataset.eventId).sort());
     assert.deepEqual(optionalCards, optionalIds);
@@ -64,6 +69,24 @@ try {
     assert.ok(selectedScenes.length > 0, 'at least one selected event');
     for (const scene of selectedScenes) {
       await page.goto(`${url}/?skipOpening=1&localReview=${scene.id}`, { waitUntil: 'networkidle' });
+      if (Object.hasOwn(noticeReviews, scene.id)) {
+        await page.waitForFunction(scene => window.__slg?.game.player.areaId === scene.areaId &&
+          window.__slgStory?.stepsDone.includes(scene.eventId) && document.querySelector('#local-event-review'), scene);
+        assert.equal(await page.locator('#life-choice').isHidden(), true);
+        assert.equal(await page.evaluate(() => window.__slg.game.dialog), null);
+        assert.equal(await page.evaluate(eventId => window.__slgStory.choices[eventId], scene.eventId), undefined);
+        assert.equal(await page.evaluate(key => localStorage.getItem(key), normalKey), 'ordinary-save-sentinel');
+        await assertFits(page, '#local-event-review', width, height);
+        const open = selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
+        await open('#btn-phone');
+        await open('[data-app="mail"]');
+        await open(`[data-mail="story.${scene.eventId}"]`);
+        assert.match(await page.locator('.phone-mail-body').innerText(), noticeReviews[scene.id]);
+        await shot(page, `${scene.id}-${label}-notice`);
+        results.push({ scene: scene.id, viewport: label, choiceId: null, passed: true });
+        console.log(`PASS ${label} ${scene.id}: mail-only review and separate save`);
+        continue;
+      }
       await page.waitForFunction(scene => window.__slg?.game.player.areaId === scene.areaId && window.__slg.game.dialog?.index === 0 && document.querySelector('#local-event-review'), scene);
       assert.equal(await page.locator('#life-choice').isHidden(), true, 'introduction is not skipped');
       assert.equal(await page.evaluate(() => window.__slg.game.dialog.index), 0);

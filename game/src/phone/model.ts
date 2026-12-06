@@ -5,6 +5,7 @@ import { parsePhoneSave, type PhoneSave } from './save';
 import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { legacySoftwareUpdate, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN, type SoftwareUpdateSave } from './software-update';
+import { isPuzzlePermissionChoice, type PuzzlePermissionChoice } from './puzzle-permissions';
 import { CHAT_LIFE_CONTENT, migrateLifeChat } from '../data/chat-prototype';
 import { ChatModel } from './chat/model';
 import { CHAT_LIMITS } from './chat/limits';
@@ -118,6 +119,15 @@ export class PhoneModel {
   }
   private isAppPreferences(id: StoreAppId): boolean {
     return this.opened && !this.locked && this.app?.id===id && this.currentScreen?.id==='preferences' && !this.appNeedsLogin(id);
+  }
+  get puzzlePermissions(): PuzzlePermissionChoice | undefined { return this.downloaded.puzzlePermissions; }
+  restoreLegacyPuzzlePermissions(choice: unknown): void {
+    if (!this.puzzlePermissions && isPuzzlePermissionChoice(choice)) this.downloaded.setPuzzlePermissions(choice);
+  }
+  setPuzzlePermissions(choice: PuzzlePermissionChoice): boolean {
+    if (!this.isAppPreferences('class-puzzle') || !this.downloaded.setPuzzlePermissions(choice)) return false;
+    this.changed();
+    return true;
   }
   get socialPrivacy(): SocialPrivacy { return this.downloaded.privacy; }
   setSocialPrivacy(privacy: SocialPrivacy): boolean {

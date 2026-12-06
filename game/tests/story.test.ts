@@ -24,6 +24,7 @@ import { evaluateLife, moneyPoints } from '../src/story/score';
 import { buildWorld } from '../src/world';
 import { LANDMARKS } from '../src/world/landmarks';
 import { SOFTWARE_UPDATE_EVENT_ID, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN } from '../src/phone/software-update';
+import { PUZZLE_PERMISSIONS_EVENT_ID } from '../src/phone/puzzle-permissions';
 
 function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, useWebShopping = false, rollSeed?: number) {
   const progress = rollSeed === undefined ? undefined : new LifeState({ rollSeed });
@@ -35,6 +36,10 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, us
     portalGuard: p => story.canUsePortal(p), canRide: () => story.canRide,
     sink: { onMapEvent: e => story.onMapEvent(e) ?? life.onMapEvent(e) } });
   game.phone.restoreLegacySoftwareUpdate(story.choices[SOFTWARE_UPDATE_EVENT_ID]);
+  game.phone.restoreLegacyPuzzlePermissions(story.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
+  game.phone.onChange(() => {
+    if (game.phone.puzzlePermissions) story.recordPuzzlePermissions(game.phone.puzzlePermissions);
+  });
   story.attach({
     experienceAssets: progress ? game.assets : undefined,
     useWebShopping,
@@ -445,6 +450,12 @@ describe('story flow', () => {
         }
         if (t.game.dialog) { said.push(...t.game.dialog.lines); t.closeDialogs(); continue; }
         const step = t.story.currentStep;
+        if (route === 'risky' && step?.eventId === PUZZLE_PERMISSIONS_EVENT_ID) {
+          t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
+          t.game.phone.launch('class-puzzle'); t.game.phone.navigate('preferences');
+          expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
+          t.game.phone.close();
+        }
         if (t.story.phase === 'milestone') {
           t.tick(1);
           if (!t.game.dialog && t.story.phase === 'milestone') t.talk('home.bed');
@@ -505,6 +516,25 @@ describe('story flow', () => {
     expect(t.story.evaluate().judgments.normal).toBe(1);
     expect(t.game.phone.installSoftwareUpdate()).toBe(true);
     expect(t.story.evaluate().judgments).toMatchObject({ safe: 1, normal: 0 });
+  });
+
+  it('makes the permissions notice optional and preserves the later SMS condition', () => {
+    const junior = STORY_STAGES[0];
+    const index = junior.steps.findIndex(step => step.eventId === PUZZLE_PERMISSIONS_EVENT_ID);
+    const t = setup({ ...newStoryState(), phase: 'stage',
+      stepsDone: junior.steps.slice(0, index).map(step => step.eventId) });
+    t.tick();
+    expect(t.story.stepsDone).toContain(PUZZLE_PERMISSIONS_EVENT_ID);
+    expect(t.life.pending).toBeNull();
+    expect(t.story.choices[PUZZLE_PERMISSIONS_EVENT_ID]).toBeUndefined();
+    const sms = STORY_STAGES[1].steps.find(step => step.eventId === 'story.hs.contact-spam')!;
+    expect(meetsCondition(sms.when!, t.story.choices)).toBe(false);
+    t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
+    t.game.phone.launch('class-puzzle'); t.game.phone.navigate('preferences');
+    expect(t.game.phone.setPuzzlePermissions('allow')).toBe(true);
+    expect(meetsCondition(sms.when!, t.story.choices)).toBe(true);
+    expect(t.game.phone.setPuzzlePermissions('deny')).toBe(true);
+    expect(meetsCondition(sms.when!, t.story.choices)).toBe(false);
   });
 
   it.each([

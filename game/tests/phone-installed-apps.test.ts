@@ -46,6 +46,21 @@ describe('installed phone apps', () => {
     });
     expect(parseInstalledApps({v:2})).toBeUndefined();
   });
+  it('saves only permissions confirmed from the Class Puzzle app', () => {
+    const phone = new PhoneModel(PHONE_CONTENT,{initialOwned:true});
+    phone.open(); phone.launch('store'); phone.installApp('class-puzzle');
+    phone.launch('settings');
+    expect(phone.setPuzzlePermissions('allow')).toBe(false);
+    phone.launch('class-puzzle');
+    expect(phone.setPuzzlePermissions('allow')).toBe(false);
+    phone.navigate('preferences');
+    expect(phone.puzzlePermissions).toBeUndefined();
+    expect(phone.setPuzzlePermissions('deny')).toBe(true);
+    const restored = new PhoneModel(PHONE_CONTENT,{initialOwned:false,saved:phone.save()});
+    expect(restored.puzzlePermissions).toBe('deny');
+    restored.restoreLegacyPuzzlePermissions('allow');
+    expect(restored.puzzlePermissions).toBe('deny');
+  });
   it('allows repeating matching rounds without scoring life progress', () => {
     const round = new PairPuzzle(() => 0.5);
     expect(round.tiles.length).toBe(12);

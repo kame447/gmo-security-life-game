@@ -114,6 +114,7 @@ async function play(page, touch, gender) {
         choice: ordinary.find(item => item.id === preferred)?.id ?? ordinary.find(item => item.score?.judgment === 'safe')?.id ?? ordinary[0]?.id };
     });
     if (normal.phase === 'finished') break;
+    assert.notEqual(normal.eventId, 'story.jh.app-permission', 'Class Puzzle permissions cannot interrupt the story');
     if (normal.phase !== 'return-home' && !stages.has(normal.stage)) {
       stages.add(normal.stage);
       console.log(`${touch ? 'mobile' : 'desktop'}: entered ${normal.stage}`);
@@ -129,14 +130,6 @@ async function play(page, touch, gender) {
         await select(choices.locator(`[data-choice-id="${route}"]`));
       } else if (normal.eventId === 'story.jh.first-account') {
         await select(choices.locator('[data-choice-id="friend-play"]'));
-      } else if (normal.eventId === 'story.jh.app-permission') {
-        await select(choices.locator('[data-permission-mode="allow"]'));
-        await select(choices.locator('[data-permission-mode="deny"]'));
-        assert.equal(await choices.locator('[data-permission-mode="deny"]').getAttribute('aria-pressed'), 'true');
-        await select(choices.locator('[data-permission-preview]'));
-        for (const number of [1, 2, 3]) await select(choices.locator(`[data-permission-tile="${number}"]`));
-        assert.match(await choices.locator('[data-permission-puzzle]').innerText(), /クリア/);
-        await select(choices.locator('[data-choice-id="deny"]'));
       } else if (normal.eventId === 'story.univ.shared-pc') {
         for (const service of ['メール', 'SNS']) {
           await select(button(`${service}のメニュー`)); await select(button(`${service}からログアウト`));

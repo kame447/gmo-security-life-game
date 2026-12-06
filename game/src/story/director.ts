@@ -39,6 +39,7 @@ import { finishWorkUsbHandoff, workUsbHeld, WORK_USB_ID } from './experience/wor
 import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-partner';
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
 import { SOFTWARE_UPDATE_EVENT_ID, type SoftwareUpdateSave } from '../phone/software-update';
+import { PUZZLE_PERMISSIONS_EVENT_ID, type PuzzlePermissionChoice } from '../phone/puzzle-permissions';
 
 /** ストーリーが操作するゲーム側の窓口。 */
 export type StoryPresentation = { kind: 'guide' | 'phone' | 'bike' | 'ic' } | { kind: 'time'; title: string; detail?: string };
@@ -227,7 +228,7 @@ export class StoryDirector implements MapEventSink {
     if (step.eventId === 'story.hs.phone-hijack') {
       const status = this.host?.softwareUpdate?.()?.status;
       if (status === 'installed') return false;
-      if (status && this.state.choices['story.jh.app-permission'] === 'allow') return true;
+      if (status && this.state.choices[PUZZLE_PERMISSIONS_EVENT_ID] === 'allow') return true;
     }
     return (!step.when || meetsCondition(step.when, this.state.choices)) && (!this.experiences ||
       experienceStepApplies(step.eventId, this.state, this.lifeEvents.state, id => this.lifeEvents.meetsConditions(id)));
@@ -271,6 +272,10 @@ export class StoryDirector implements MapEventSink {
   }
 
   save(): StorySave { return structuredClone(this.state); }
+
+  recordPuzzlePermissions(choice: PuzzlePermissionChoice): void {
+    this.state.choices[PUZZLE_PERMISSIONS_EVENT_ID] = choice;
+  }
 
   status(): StoryStatus {
     const s = this.state;
