@@ -31,7 +31,7 @@ export const JH_ACCOUNT: StoryEventDef = {
   intro: ['最近クラスパズルっていうゲームで遊んでるんだ。よかったら一緒にやらない？'],
   prompt: 'ハルからの誘いにどう返そう？',
   choices: [
-    { id: 'friend-play', label: 'あとで一緒に遊ぶ', result: [characterLine('ストアでクラスパズルを入手してね。フレンドマッチから僕を選べるよ！')] },
+    { id: 'friend-play', label: 'あとで一緒に遊ぶ', result: [characterLine('ストアでクラスパズルを入手してね。アプリの初回設定が済んだら、フレンドマッチで僕を選べるよ！')] },
     { id: 'guest-skip', label: '今日は遊ばない', result: [characterLine('了解！ また今度ね。')] },
   ],
 };
@@ -51,5 +51,5 @@ export function deliverJuniorHighAccountInvite(position: ExperiencePosition, pho
   if (position.stageId !== 'junior-high' || position.stepId !== JH_ACCOUNT_ID) return;
   if (!phone.ensureChatThread(JH_ACCOUNT_THREAD, HS_TRIP_CONTACT)) return;
   phone.deliverChatMessage(JH_ACCOUNT_THREAD, { id: JH_ACCOUNT_MESSAGE, from: HS_TRIP_CONTACT.id, atMs,
-    text: '最近クラスパズルにハマってるんだ。一緒に遊ばない？ ストアから入手して、フレンドマッチで僕を選んでね！' });
+    text: '最近クラスパズルにハマってるんだ。一緒に遊ばない？ ストアから入手して、初回設定が済んだらフレンドマッチで僕を選んでね！' });
 }

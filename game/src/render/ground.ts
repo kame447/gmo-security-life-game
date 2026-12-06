@@ -1,3 +1,4 @@
+import type { AreaRuntime } from '../world/runtime';
 import { hash2, TILE } from '../core/coords';
 import { isRailGround, isRoad, isSwitchGround, T } from '../world/tiles';
 import { ALIGHTING_SIGN_TEXT, BOARDING_SIGN_TEXT, drawBoardingSign } from './boarding-sign';
@@ -340,4 +341,31 @@ export function drawGroundTile(c: C2D, t: number, px: number, py: number, tx: nu
     default:
       base('#1b1922'); grain(['#201e27', '#18171f'], 8, 131); break;
   }
+}
+
+type EntranceTile = 'frame' | 'mat';
+
+export function interiorEntranceTile(area: AreaRuntime, x: number, y: number): EntranceTile | undefined {
+  const thresholdY = area.height - 1;
+  if (area.def.kind !== 'indoor' || x < 0 || x >= area.width || y < thresholdY - 1 || y > thresholdY) return;
+  const exit = area.portalAt.get(thresholdY * area.width + x);
+  if (!exit?.facilityId || exit.to.facing !== 'down') return;
+  return y === thresholdY ? 'frame' : 'mat';
+}
+
+export function drawInteriorEntrance(c: C2D, area: AreaRuntime, x: number, y: number, px: number, py: number): void {
+  const tile = interiorEntranceTile(area, x, y);
+  if (!tile) return;
+  if (tile === 'mat') {
+    R(c, '#8c8069', px, py + 2, 16, 12);
+    R(c, '#c6ba8b', px, py + 3, 16, 10);
+    for (let row = 5; row < 13; row += 2) R(c, '#ac9f73', px, py + row, 16, 1);
+    return;
+  }
+  R(c, '#c3b4a0', px, py, 16, 16);
+  R(c, '#e0d4c0', px, py, 16, 2);
+  R(c, '#897c68', px, py + 13, 16, 3);
+  R(c, '#e8dfca', px, py + 12, 16, 1);
+  if (interiorEntranceTile(area, x - 1, y) !== 'frame') R(c, '#6b5844', px, py, 2, 16);
+  if (interiorEntranceTile(area, x + 1, y) !== 'frame') R(c, '#6b5844', px + 14, py, 2, 16);
 }

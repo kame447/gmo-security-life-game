@@ -36,13 +36,16 @@ export class Game {
   private readonly rideAllowed: () => boolean;
   readonly actorName: (actor: InteractionDef) => string;
   private readonly ordinaryDialogue?: (actor: InteractionDef, areaId: string) => readonly string[] | undefined;
+  readonly ambientSeed: number | 'classic';
+  private readonly outdoorLife = new WeakMap<AreaRuntime, AmbientLife>();
 
-  constructor(world: World, opts?: { save?: unknown; sink?: MapEventSink; initialPhoneOwned?: boolean;
+  constructor(world: World, opts?: { save?: unknown; ambientSeed?: number; sink?: MapEventSink; initialPhoneOwned?: boolean;
     phoneClock?: () => number; phoneEpochClock?: () => number; phoneDataConfig?: Readonly<PhoneBudgetConfig>;
     storyWebPages?: readonly WebPage[];
     start?: Readonly<SpawnPoint>; portalGuard?: (portal: PortalDef) => boolean; canRide?: () => boolean;
     actorName?: (actor: InteractionDef) => string; ordinaryDialogue?: (actor: InteractionDef, areaId: string) => readonly string[] | undefined }) {
     this.world = world;
+    this.ambientSeed = opts?.ambientSeed ?? 'classic';
     this.sink = opts?.sink;
     this.actorName = opts?.actorName ?? interactionDisplayName;
     this.ordinaryDialogue = opts?.ordinaryDialogue;
@@ -69,8 +72,11 @@ export class Game {
   get area(): AreaRuntime { return this.explorer.area; }
   get ambientLife(): AmbientLife {
     if (this.ambientArea !== this.area || !this.ambient) {
-      this.ambientArea = this.area;
-      this.ambient = new AmbientLife(this.area);
+      const area = this.area;
+      this.ambientArea = area;
+      const seed = this.ambientSeed === 'classic' ? undefined : this.ambientSeed;
+      this.ambient = this.outdoorLife.get(area) ?? new AmbientLife(area, seed);
+      if (area.def.kind === 'outdoor') this.outdoorLife.set(area, this.ambient);
     }
     return this.ambient;
   }
