@@ -326,7 +326,7 @@ const RUNTIME_DEVICES = [
 ];
 const RUNTIME_SCENES = [
   { id: 'town', tile: [51, 37], direction: 'right' },
-  { id: 'station', tile: [68, 89], direction: 'right', destination: 'station-main-interior' },
+  { id: 'station', tile: [68, 89], direction: 'up', destination: 'station-main-interior' },
   { id: 'store', tile: [63, 73], direction: 'up', destination: 'shop-konbini-interior' },
   { id: 'phone', tile: [35, 32], button: '#btn-phone' },
   { id: 'editor', button: '#zoom-in' },
@@ -466,8 +466,10 @@ async function runtimeScene(browser, url, device, scene, profileEnabled, profile
     });
     if (scene.tile && (state?.area !== 'town-main' || state.x !== scene.tile[0] || state.y !== scene.tile[1])) throw new Error('Runtime save fixture failed to load');
     if (scene.id === 'town' && !(state.cars > 0 && state.walkers > 0)) throw new Error('Runtime town is missing ambient cars or pedestrians');
-    // Only the store goes indoors before the steady-state sample. The station sample includes a passing train.
-    const action = await runtimeAction(page, cdp, device.hasTouch, { ...scene, editor, destination: scene.id === 'store' ? scene.destination : undefined });
+    // Sample the station with a passing train before entering; the store sample is inside.
+    const isStation = scene.id === 'station';
+    const act = () => runtimeAction(page, cdp, device.hasTouch, { ...scene, editor });
+    let action = isStation ? null : await act();
     if (scene.id === 'station') await page.waitForFunction(() => window.__slg.renderer.stats.trains.length > 0, null, { timeout: 35000 });
     if (profileEnabled) await cdp.send('Profiler.start');
     const samples = await page.evaluate(editor => new Promise(resolve => {
@@ -488,16 +490,14 @@ async function runtimeScene(browser, url, device, scene, profileEnabled, profile
     }), editor);
     const steadyProfile = profileEnabled ? await finishProfile('steady') : null;
     if (scene.id === 'station' && samples.trainFrames < 10) throw new Error('Runtime station did not sample a passing train');
-    const transitionMs = scene.id === 'station'
-      ? (await runtimeAction(page, cdp, device.hasTouch, { direction: 'up', destination: scene.destination })).transitionMs
-      : scene.button && editor ? null : action.transitionMs;
     await cdp.send('HeapProfiler.collectGarbage');
     const { usedSize } = await cdp.send('Runtime.getHeapUsage');
+    if (isStation) action = await act();
     const resources = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name, initiatorType, duration, transferSize }) =>
       ({ path: new URL(name).pathname, initiatorType, duration, transferSize })));
     if (errors.length) throw new Error(errors.join('\n'));
     const frameMs = statistics(samples.intervals);
-    return { startupMs, inputMs: action.inputMs, transitionMs, heapMiB: usedSize / 2 ** 20, frameMs,
+    return { startupMs, inputMs: action.inputMs, transitionMs: editor ? null : action.transitionMs, heapMiB: usedSize / 2 ** 20, frameMs,
       updateMs: statistics(samples.frames.map(frame => frame.updateMs)), drawMs: statistics(samples.frames.map(frame => frame.drawMs)),
       framesWithTrain: samples.trainFrames, state, resources, startupProfile, steadyProfile };
   } finally { await context.close(); }
