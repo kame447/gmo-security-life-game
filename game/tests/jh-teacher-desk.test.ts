@@ -13,12 +13,13 @@ it('puts the study prints on the teacher desk so facing the desk reaches them', 
   const room = world.areas.get(placement.areaId)!;
   const desk = room.def.objects.find(object => object.kind === 'tdesk')!;
   const prints = placement.interaction;
-  expect({ x: prints.x, y: prints.y, w: prints.w ?? 1 }).toEqual({ x: desk.x, y: desk.y, w: desk.w });
+  expect({ x: prints.x, y: prints.y, w: prints.w ?? 1, h: prints.h ?? 1 })
+    .toEqual({ x: desk.x, y: desk.y, w: desk.w, h: desk.h });
   const restore = installExperiencePlacements(world, module.placements!);
   const game = new Game(world);
-  for (let x = desk.x; x < desk.x + desk.w; x++) {
-    game.player = { areaId: placement.areaId, ...feetAtTile(x, desk.y + 1), facing: 'up' };
-    expect(game.facingInteraction()?.id, `x=${x}`).toBe('jh-admissions-practice');
+  for (let y = desk.y; y < desk.y + desk.h; y++) {
+    game.player = { areaId: placement.areaId, ...feetAtTile(desk.x + desk.w, y), facing: 'left' };
+    expect(game.facingInteraction()?.id, `y=${y}`).toBe('jh-admissions-practice');
   }
   restore();
 });

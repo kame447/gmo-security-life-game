@@ -9,6 +9,7 @@ import { installExperiencePlacements } from '../src/story/experience/registry';
 import { buildWorld, findPath, stationGateLinks } from '../src/world';
 import { inside, neighbors, type Point } from '../src/world/runtime';
 import { HIGH_SCHOOL_PREVIEW_ENTRY } from '../src/world/school-campus';
+import { SCHOOL_CLASSROOM } from '../src/world/school-layout';
 import { isSolidGround, T } from '../src/world/tiles';
 
 type Footprint = Point & { w?: number; h?: number };
@@ -157,9 +158,9 @@ test('every indoor area has valid footprints and usable routes from its arrivals
 
 test('the school arrivals can reach the temporary admissions interactions', () => {
   const world = buildWorld();
-  const classrooms = new Set<string>([...STORY_PLACES.juniorHigh.areaIds, ...STORY_PLACES.highSchool.areaIds]);
+  const schoolAreas = new Set<string>([...STORY_PLACES.juniorHigh.areaIds, ...STORY_PLACES.highSchool.areaIds, 'high-school-corridor-1f']);
   const arrivals = [...world.areas.values()].flatMap(area => area.def.portals.map(portal => portal.to));
-  const placements = jhAdmissionsRegistration(STORY_PLACES).placements.filter(placement => classrooms.has(placement.areaId));
+  const placements = jhAdmissionsRegistration(STORY_PLACES).placements.filter(placement => schoolAreas.has(placement.areaId));
   expect(placements.some(placement => placement.at.stepIds.includes(JH_ADMISSIONS.exam))).toBe(true);
 
   for (const placement of placements) {
@@ -183,9 +184,8 @@ test('the school arrivals can reach the temporary admissions interactions', () =
           }
         }
       }
-      if (placement.at.stepIds.includes(JH_ADMISSIONS.exam)) {
-        // 調べる場所は机と席の 2 マス（下が座る席）。
-        const seat = positionAt({ ...interaction, y: interaction.y + (interaction.h ?? 1) - 1, areaId, facing: 'up' });
+      if (interaction.eventKey === 'school.high.exam-seat') {
+        const seat = positionAt({ ...SCHOOL_CLASSROOM.examSeat, areaId });
         expect(canStand(area, seat.x, seat.y), interaction.id).toBe(true);
       }
       for (const entry of entries) {

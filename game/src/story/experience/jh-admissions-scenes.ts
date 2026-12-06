@@ -180,7 +180,7 @@ export const JH_TICKET = scene({
 
 export const JH_RECEPTION = scene({
   id: JH_ADMISSIONS.reception, title: '受験票を見せる', speaker: '受付係',
-  intro: ['受験票を確認しました。教室の後ろ、左から2列目の空席があなたの席です。スマホの電源を切って、かばんにしまってください。', systemLine('指定の席を調べて試験を始めましょう。')],
+  intro: ['受験票を確認しました。1階の1年1組へどうぞ。黒板に近い列の、窓側から3番目があなたの席です。スマホは電源を切って、かばんにしまってください。', systemLine('受験番号の席を調べて試験を始めましょう。')],
 });
 
 export const JH_EXAM_WAITING_LINES = ['まもなく試験が始まります。席で静かにお待ちください。'];

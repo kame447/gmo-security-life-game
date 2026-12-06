@@ -434,7 +434,13 @@ async function lateWallArtwork(realPng = false) {
       const { TILE } = await import('/src/core/coords.ts');
       const { game } = window.__slg;
       const school = createClassroom();
-      const art = school.objects.filter(o => o.kind === 'blackboard' || o.kind === 'window');
+      // Exercise the north-wall PNG cache independently of the live classroom's orientation.
+      const board = school.objects.find(o => o.kind === 'blackboard');
+      const windows = school.objects.filter(o => o.kind === 'window').slice(0, 2);
+      const art = [
+        { ...board, x: 5, y: 0, w: 8, h: 1, facing: 'down' },
+        ...windows.map((o, index) => ({ ...o, x: index ? 14 : 2, y: 0, w: 2, h: 1, facing: 'down' })),
+      ];
       const partition = art.map(o => ({ ...o, y: 5 }));
       const ground = school.ground.slice(), cells = new Uint8Array(ground.length);
       for (const o of partition) {

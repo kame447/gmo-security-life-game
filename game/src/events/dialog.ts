@@ -2,7 +2,7 @@
 export type DialogVoice = 'character' | 'inner' | 'narration' | 'system';
 export type DialogLine = string | { text: string; voice: DialogVoice; speaker?: string };
 export type DialogSource = { voice: DialogVoice; speaker?: string };
-export interface DialogReply { speaker?: string; lines: string[]; sources?: (DialogSource | undefined)[] }
+export interface DialogReply { speaker?: string; lines: string[]; sources?: (DialogSource | undefined)[]; seat?: true }
 export interface DialogState extends DialogReply { speaker: string; index: number }
 
 export const systemLine = (text: string, speaker = 'お知らせ'): DialogLine => ({ text, voice: 'system', speaker });

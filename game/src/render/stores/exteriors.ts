@@ -66,6 +66,7 @@ const SIGNS: Record<string, [string, string, string]> = {
   konbini: ['コンビニ', '#2f7f78', '#489b8d'],
   bakery: ['パン', '#9c662e', '#cc8842'],
   cafe: ['カフェ', '#6f4e37', '#3f765a'],
+  izakaya: ['いざかや', '#6f4e37', '#3f765a'],
   pharmacy: ['くすり', '#3d7c63', '#529b7e'],
 };
 
@@ -209,7 +210,7 @@ function drawSidewalkProps(c: C2D, style: string, w: number, h: number, center: 
   }
 }
 
-/** Draw distinct, product-authentic exterior facade for all 7 shops. */
+/** Draw shop facades, sharing the cafe structure for the neighborhood izakaya. */
 export function drawShopExterior(
   c: C2D,
   o: ObjectDef,
@@ -217,7 +218,8 @@ export function drawShopExterior(
   h: number,
   helpers: ExteriorHelpers,
 ): void {
-  const style = o.style ?? '';
+  const variant = o.style ?? '';
+  const style = variant === 'izakaya' ? 'cafe' : variant;
   const center = (Math.floor(o.w / 2) + 0.5) * TILE;
   box(c, 3, 5, w - 6, h - 5, FACADES[style] ?? helpers.wall);
   R(c, '#a89d86', 4, h - 4, w - 8, 3);
@@ -249,7 +251,7 @@ export function drawShopExterior(
 
   drawUpperWindows(c, w, h, style, helpers);
 
-  const [name, color, awningCol] = SIGNS[style] ?? ['おみせ', '#78847b', '#8f9b93'];
+  const [name, color, awningCol] = SIGNS[variant] ?? ['おみせ', '#78847b', '#8f9b93'];
   box(c, 6, h - 54, w - 12, 16, '#fcf1d3');
   if (style === 'konbini') {
     R(c, '#2f7f78', 5, h - 54, w - 10, 3);

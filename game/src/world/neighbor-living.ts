@@ -31,7 +31,7 @@ export const NEIGHBOR_LIVING_FACILITIES: readonly FacilityDef[] = places.map(pla
   id: facilityId(place), name: place.name, kind: place.kind === 'izakaya' ? 'cafe' : place.kind, areaId: 'town-neighbor', interior: 'full', state: 'open',
 }));
 export const NEIGHBOR_LIVING_BUILDINGS: readonly ObjectDef[] = places.map(place => ({
-  id: `${facilityId(place)}-building`, kind: place.kind === 'home' ? 'apartment' : 'shop', style: place.kind === 'home' ? '2' : place.kind === 'izakaya' ? 'cafe' : place.kind,
+  id: `${facilityId(place)}-building`, kind: place.kind === 'home' ? 'apartment' : 'shop', style: place.kind === 'home' ? '2' : place.kind,
   x: place.x, y: place.y, w: place.w, h: place.h, solid: true, facilityId: facilityId(place),
 }));
 function exit(place: Place, from: PortalDef['from']): PortalDef {

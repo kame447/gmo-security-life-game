@@ -1,0 +1,1523 @@
+{
+  "commit": "6298d2d0c513bac08c73e19d0247e7a095b81b65",
+  "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedAt": "2026-12-06T13:41:46.748Z",
+  "mode": "free exploration, real keyboard and touch events",
+  "setup": "One warp to the exterior entry per campus; no warps between rooms.",
+  "devices": [
+    "desktop"
+  ],
+  "campuses": [
+    "rail-roundtrip"
+  ],
+  "worldAudit": {
+    "areas": [
+      {
+        "id": "town-main",
+        "kind": "outdoor",
+        "portals": 10,
+        "arrivals": 10,
+        "interactions": 11,
+        "reachableFromEachArrival": null
+      },
+      {
+        "id": "home-family-interior",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 109
+      },
+      {
+        "id": "home-family-2f",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 33
+      },
+      {
+        "id": "school-corridor-1f",
+        "kind": "indoor",
+        "portals": 12,
+        "arrivals": 12,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 606
+      },
+      {
+        "id": "school-classroom-interior",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 13,
+        "reachableFromEachArrival": true,
+        "walkableCells": 282
+      },
+      {
+        "id": "school-classroom-1-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-classroom-1-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-staff-room-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 125
+      },
+      {
+        "id": "school-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "school-girls-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "school-gym-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 20,
+        "reachableFromEachArrival": true,
+        "walkableCells": 420
+      },
+      {
+        "id": "school-corridor-2f",
+        "kind": "indoor",
+        "portals": 10,
+        "arrivals": 10,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 466
+      },
+      {
+        "id": "school-classroom-2-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-classroom-2-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 12,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-classroom-2-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "school-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "school-girls-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "school-corridor-3f",
+        "kind": "indoor",
+        "portals": 9,
+        "arrivals": 9,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 464
+      },
+      {
+        "id": "school-classroom-3-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 11,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "school-classroom-3-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 8,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "school-classroom-3-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "school-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "school-girls-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "shop-konbini-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 4,
+        "reachableFromEachArrival": true,
+        "walkableCells": 58
+      },
+      {
+        "id": "shop-greengrocer-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 7,
+        "reachableFromEachArrival": true,
+        "walkableCells": 104
+      },
+      {
+        "id": "shop-bookstore-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 122
+      },
+      {
+        "id": "shop-candy-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 73
+      },
+      {
+        "id": "shop-bakery-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 8,
+        "reachableFromEachArrival": true,
+        "walkableCells": 104
+      },
+      {
+        "id": "shop-cafe-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 155
+      },
+      {
+        "id": "shop-pharmacy-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 5,
+        "reachableFromEachArrival": true,
+        "walkableCells": 109
+      },
+      {
+        "id": "station-main-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 5,
+        "reachableFromEachArrival": true,
+        "walkableCells": 394
+      },
+      {
+        "id": "town-neighbor",
+        "kind": "outdoor",
+        "portals": 8,
+        "arrivals": 8,
+        "interactions": 5,
+        "reachableFromEachArrival": null
+      },
+      {
+        "id": "station-neighbor-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 5,
+        "reachableFromEachArrival": true,
+        "walkableCells": 317
+      },
+      {
+        "id": "high-school-interior",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 14,
+        "reachableFromEachArrival": true,
+        "walkableCells": 282
+      },
+      {
+        "id": "university-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 265
+      },
+      {
+        "id": "office-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 188
+      },
+      {
+        "id": "high-school-corridor-1f",
+        "kind": "indoor",
+        "portals": 12,
+        "arrivals": 12,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 606
+      },
+      {
+        "id": "high-school-classroom-1-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-classroom-1-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-staff-room-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 2,
+        "reachableFromEachArrival": true,
+        "walkableCells": 125
+      },
+      {
+        "id": "high-school-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "high-school-girls-toilets-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "high-school-gym-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 20,
+        "reachableFromEachArrival": true,
+        "walkableCells": 420
+      },
+      {
+        "id": "high-school-corridor-2f",
+        "kind": "indoor",
+        "portals": 10,
+        "arrivals": 10,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 466
+      },
+      {
+        "id": "high-school-classroom-2-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 9,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-classroom-2-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 12,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-classroom-2-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 285
+      },
+      {
+        "id": "high-school-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "high-school-girls-toilets-2f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "high-school-corridor-3f",
+        "kind": "indoor",
+        "portals": 9,
+        "arrivals": 9,
+        "interactions": 3,
+        "reachableFromEachArrival": true,
+        "walkableCells": 464
+      },
+      {
+        "id": "high-school-classroom-3-1",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 11,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "high-school-classroom-3-2",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 8,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "high-school-classroom-3-3",
+        "kind": "indoor",
+        "portals": 2,
+        "arrivals": 2,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 287
+      },
+      {
+        "id": "high-school-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 101
+      },
+      {
+        "id": "high-school-girls-toilets-3f-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 106
+      },
+      {
+        "id": "neighbor-shop-cafe-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 10,
+        "reachableFromEachArrival": true,
+        "walkableCells": 155
+      },
+      {
+        "id": "neighbor-shop-bookstore-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 6,
+        "reachableFromEachArrival": true,
+        "walkableCells": 122
+      },
+      {
+        "id": "neighbor-shop-konbini-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 4,
+        "reachableFromEachArrival": true,
+        "walkableCells": 58
+      },
+      {
+        "id": "neighbor-home-interior",
+        "kind": "indoor",
+        "portals": 1,
+        "arrivals": 1,
+        "interactions": 1,
+        "reachableFromEachArrival": true,
+        "walkableCells": 62
+      }
+    ],
+    "errors": [],
+    "normalAreas": 59,
+    "indoorAreas": 57,
+    "portals": 150,
+    "interactions": 368
+  },
+  "runs": [
+    {
+      "device": "desktop",
+      "campus": "rail-roundtrip",
+      "setup": "Temporary review inventory (2480 yen). One warp to the first exterior station entry for the normal round trip. Separate legacy-save checks start once inside each platform; no platform warp is used during the normal round trip.",
+      "visitedAreas": [
+        "town-main",
+        "station-main-interior",
+        "station-neighbor-interior",
+        "town-neighbor"
+      ],
+      "traversedPortals": [
+        {
+          "id": "station-enter",
+          "from": "town-main",
+          "to": "station-main-interior"
+        },
+        {
+          "id": "neighbor-station-exit",
+          "from": "station-neighbor-interior",
+          "to": "town-neighbor"
+        },
+        {
+          "id": "neighbor-station-enter",
+          "from": "town-neighbor",
+          "to": "station-neighbor-interior"
+        },
+        {
+          "id": "station-exit",
+          "from": "station-main-interior",
+          "to": "town-main"
+        },
+        {
+          "id": "station-exit",
+          "from": "station-main-interior",
+          "to": "town-main"
+        },
+        {
+          "id": "neighbor-station-exit",
+          "from": "station-neighbor-interior",
+          "to": "town-neighbor"
+        }
+      ],
+      "screenshots": [
+        "exploration-desktop-rail-station-ticket.png",
+        "exploration-desktop-rail-station-gate.png",
+        "exploration-desktop-rail-station-boarding.png",
+        "exploration-desktop-rail-station-neighbor-alighting.png",
+        "exploration-desktop-rail-station-neighbor-outside-gate.png",
+        "exploration-desktop-rail-station-neighbor-ticket.png",
+        "exploration-desktop-rail-station-neighbor-gate.png",
+        "exploration-desktop-rail-station-neighbor-boarding.png",
+        "exploration-desktop-rail-station-alighting.png",
+        "exploration-desktop-rail-station-outside-gate.png",
+        "exploration-desktop-rail-station-boarding-legacy-sign.png",
+        "exploration-desktop-rail-station-alighting-legacy-sign.png",
+        "exploration-desktop-rail-neighbor-station-boarding-legacy-sign.png",
+        "exploration-desktop-rail-neighbor-station-alighting-legacy-sign.png"
+      ],
+      "consoleErrors": [],
+      "legs": [
+        {
+          "origin": "station",
+          "destination": "station-neighbor",
+          "fareYen": 200,
+          "animation": {
+            "targets": [
+              {
+                "id": "origin-gate-inside",
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 158,
+                "minDistance": 0.035000000000081855
+              },
+              {
+                "id": "boarding",
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 78,
+                "minDistance": 0
+              },
+              {
+                "id": "alighting",
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 62,
+                "minDistance": 0.054607050104124255
+              },
+              {
+                "id": "destination-gate-inside",
+                "areaId": "station-neighbor-interior",
+                "x": 120,
+                "y": 126,
+                "minDistance": 0.04460705010413335
+              }
+            ],
+            "observed": [
+              "origin-gate-inside",
+              "boarding",
+              "alighting",
+              "destination-gate-inside"
+            ],
+            "paths": [
+              {
+                "areaId": "station-main-interior",
+                "x": 280,
+                "y": 189.6000000000001,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 0
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 280,
+                "y": 179.9250000000001,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 108
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 280,
+                "y": 163.88700000000006,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 286
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 280.27799999999996,
+                "y": 158,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 354
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 288.2339999999999,
+                "y": 158,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 443
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 157.95400000000006,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 529
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 147.94600000000008,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 641
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 131.93500000000012,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 819
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 115.74400000000006,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 998
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 99.76900000000005,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 1176
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 83.70400000000006,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 1354
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 67.71200000000002,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 1893
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 46.10169306672833,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 6318
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 52.05369306672835,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 6430
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 68.12060705010408,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 6684
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 84.01460705010412,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 6861
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 100.07960705010413,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 7039
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 116.0906070501041,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 7217
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 263.83839294989593,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 7329
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 255.52239294989582,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 7421
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 238.25139294989583,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 7613
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 222.8343929498959,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 7785
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 207.8493929498959,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 7951
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 191.91039294989588,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 8128
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 175.90839294989593,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 8306
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 159.91539294989587,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 8484
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 143.93139294989587,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 8661
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 127.86639294989587,
+                "y": 126,
+                "facing": "left",
+                "walking": true,
+                "visible": true,
+                "t": 8840
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 120,
+                "y": 126.04460705010413,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 8928
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 120,
+                "y": 132.0656070501041,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 8995
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 120,
+                "y": 148.04960705010413,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 9172
+              }
+            ]
+          },
+          "arrival": {
+            "areaId": "station-neighbor-interior",
+            "x": 120,
+            "y": 158
+          },
+          "exteriorExit": "neighbor-station-exit"
+        },
+        {
+          "origin": "station-neighbor",
+          "destination": "station",
+          "fareYen": 200,
+          "animation": {
+            "targets": [
+              {
+                "id": "origin-gate-inside",
+                "areaId": "station-neighbor-interior",
+                "x": 120,
+                "y": 126,
+                "minDistance": 0.01700000000101909
+              },
+              {
+                "id": "boarding",
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 62,
+                "minDistance": 0.027000000001066837
+              },
+              {
+                "id": "alighting",
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 78,
+                "minDistance": 0.05460705010322897
+              },
+              {
+                "id": "destination-gate-inside",
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 158,
+                "minDistance": 0.025392949896797745
+              }
+            ],
+            "observed": [
+              "origin-gate-inside",
+              "boarding",
+              "alighting",
+              "destination-gate-inside"
+            ],
+            "paths": [
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 104.6,
+                "y": 157.00000000000077,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 0
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 104.23273076923078,
+                "y": 147.8182692307701,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 106
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 104,
+                "y": 131.87800000000084,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 286
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 104.1339999999991,
+                "y": 126,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 353
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 112.08099999999904,
+                "y": 126,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 441
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 120,
+                "y": 125.85500000000076,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 531
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 120,
+                "y": 115.92800000000082,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 641
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 120,
+                "y": 99.98000000000077,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 818
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 120,
+                "y": 83.99600000000089,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 996
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 120.25899999999912,
+                "y": 78,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 1065
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 130.39299999999898,
+                "y": 78,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 1178
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 144.20799999999898,
+                "y": 78,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 1331
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 160.01199999999918,
+                "y": 78,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 1507
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 176.04099999999903,
+                "y": 78,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 1685
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 192.08799999999897,
+                "y": 78,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 1863
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 208.16199999999918,
+                "y": 78,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 2042
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 224.0289999999991,
+                "y": 78,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 2218
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 232,
+                "y": 77.86200000000102,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 2308
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 232,
+                "y": 67.89000000000075,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 2419
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 232.00499999999926,
+                "y": 62,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 2485
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 240.02399999999912,
+                "y": 62,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 2574
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 256.1249999999992,
+                "y": 62,
+                "facing": "right",
+                "walking": true,
+                "visible": true,
+                "t": 2753
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 61.96266666666726,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 2841
+              },
+              {
+                "areaId": "station-neighbor-interior",
+                "x": 264,
+                "y": 51.968000000000515,
+                "facing": "up",
+                "walking": true,
+                "visible": true,
+                "t": 3028
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 62.06969306672787,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 7457
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 68.8110264000611,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 7584
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 84.12060705010336,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 7824
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 100.49160705010316,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 8006
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 116.06160705010316,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 8179
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 132.12660705010316,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 8357
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 148.05660705010314,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 8534
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 164.07660705010318,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 8712
+              },
+              {
+                "areaId": "station-main-interior",
+                "x": 296,
+                "y": 180.1596070501032,
+                "facing": "down",
+                "walking": true,
+                "visible": true,
+                "t": 8891
+              }
+            ]
+          },
+          "arrival": {
+            "areaId": "station-main-interior",
+            "x": 296,
+            "y": 190
+          },
+          "exteriorExit": "station-exit"
+        }
+      ],
+      "legacyPlatformChecks": [
+        {
+          "station": "station",
+          "setup": "Legacy save restored on the platform side of the gate",
+          "signs": [
+            {
+              "id": "station-boarding",
+              "approach": {
+                "x": 21,
+                "y": 5,
+                "facing": "up"
+              }
+            },
+            {
+              "id": "station-alighting",
+              "approach": {
+                "x": 15,
+                "y": 5,
+                "facing": "up"
+              }
+            }
+          ],
+          "exit": "station-exit"
+        },
+        {
+          "station": "station-neighbor",
+          "setup": "Legacy save restored on the platform side of the gate",
+          "signs": [
+            {
+              "id": "neighbor-station-boarding",
+              "approach": {
+                "x": 19,
+                "y": 4,
+                "facing": "up"
+              }
+            },
+            {
+              "id": "neighbor-station-alighting",
+              "approach": {
+                "x": 13,
+                "y": 4,
+                "facing": "up"
+              }
+            }
+          ],
+          "exit": "neighbor-station-exit"
+        }
+      ],
+      "initialState": {
+        "spawn": {
+          "areaId": "town-main",
+          "x": 68,
+          "y": 89,
+          "facing": "up"
+        },
+        "assets": {
+          "moneyYen": 2480,
+          "items": [
+            {
+              "itemId": "notebook",
+              "quantity": 2
+            },
+            {
+              "itemId": "pencil",
+              "quantity": 12
+            },
+            {
+              "itemId": "bottled-water",
+              "quantity": 3
+            },
+            {
+              "itemId": "small-snack",
+              "quantity": 2
+            },
+            {
+              "itemId": "hand-towel",
+              "quantity": 1
+            },
+            {
+              "itemId": "bread",
+              "quantity": 2
+            },
+            {
+              "itemId": "shirt",
+              "quantity": 1
+            },
+            {
+              "itemId": "umbrella",
+              "quantity": 1
+            },
+            {
+              "itemId": "key",
+              "quantity": 1
+            },
+            {
+              "itemId": "card",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "result": "passed"
+    }
+  ],
+  "errors": [],
+  "normalAreaCoverage": {
+    "expected": [
+      "high-school-classroom-1-2",
+      "high-school-classroom-1-3",
+      "high-school-classroom-2-1",
+      "high-school-classroom-2-2",
+      "high-school-classroom-2-3",
+      "high-school-classroom-3-1",
+      "high-school-classroom-3-2",
+      "high-school-classroom-3-3",
+      "high-school-corridor-1f",
+      "high-school-corridor-2f",
+      "high-school-corridor-3f",
+      "high-school-girls-toilets-2f-interior",
+      "high-school-girls-toilets-3f-interior",
+      "high-school-girls-toilets-interior",
+      "high-school-gym-interior",
+      "high-school-interior",
+      "high-school-staff-room-interior",
+      "high-school-toilets-2f-interior",
+      "high-school-toilets-3f-interior",
+      "high-school-toilets-interior",
+      "home-family-2f",
+      "home-family-interior",
+      "neighbor-home-interior",
+      "neighbor-shop-bookstore-interior",
+      "neighbor-shop-cafe-interior",
+      "neighbor-shop-konbini-interior",
+      "office-interior",
+      "school-classroom-1-2",
+      "school-classroom-1-3",
+      "school-classroom-2-1",
+      "school-classroom-2-2",
+      "school-classroom-2-3",
+      "school-classroom-3-1",
+      "school-classroom-3-2",
+      "school-classroom-3-3",
+      "school-classroom-interior",
+      "school-corridor-1f",
+      "school-corridor-2f",
+      "school-corridor-3f",
+      "school-girls-toilets-2f-interior",
+      "school-girls-toilets-3f-interior",
+      "school-girls-toilets-interior",
+      "school-gym-interior",
+      "school-staff-room-interior",
+      "school-toilets-2f-interior",
+      "school-toilets-3f-interior",
+      "school-toilets-interior",
+      "shop-bakery-interior",
+      "shop-bookstore-interior",
+      "shop-cafe-interior",
+      "shop-candy-interior",
+      "shop-greengrocer-interior",
+      "shop-konbini-interior",
+      "shop-pharmacy-interior",
+      "station-main-interior",
+      "station-neighbor-interior",
+      "town-main",
+      "town-neighbor",
+      "university-interior"
+    ],
+    "visited": [
+      "station-main-interior",
+      "station-neighbor-interior",
+      "town-main",
+      "town-neighbor"
+    ],
+    "missing": [
+      "high-school-classroom-1-2",
+      "high-school-classroom-1-3",
+      "high-school-classroom-2-1",
+      "high-school-classroom-2-2",
+      "high-school-classroom-2-3",
+      "high-school-classroom-3-1",
+      "high-school-classroom-3-2",
+      "high-school-classroom-3-3",
+      "high-school-corridor-1f",
+      "high-school-corridor-2f",
+      "high-school-corridor-3f",
+      "high-school-girls-toilets-2f-interior",
+      "high-school-girls-toilets-3f-interior",
+      "high-school-girls-toilets-interior",
+      "high-school-gym-interior",
+      "high-school-interior",
+      "high-school-staff-room-interior",
+      "high-school-toilets-2f-interior",
+      "high-school-toilets-3f-interior",
+      "high-school-toilets-interior",
+      "home-family-2f",
+      "home-family-interior",
+      "neighbor-home-interior",
+      "neighbor-shop-bookstore-interior",
+      "neighbor-shop-cafe-interior",
+      "neighbor-shop-konbini-interior",
+      "office-interior",
+      "school-classroom-1-2",
+      "school-classroom-1-3",
+      "school-classroom-2-1",
+      "school-classroom-2-2",
+      "school-classroom-2-3",
+      "school-classroom-3-1",
+      "school-classroom-3-2",
+      "school-classroom-3-3",
+      "school-classroom-interior",
+      "school-corridor-1f",
+      "school-corridor-2f",
+      "school-corridor-3f",
+      "school-girls-toilets-2f-interior",
+      "school-girls-toilets-3f-interior",
+      "school-girls-toilets-interior",
+      "school-gym-interior",
+      "school-staff-room-interior",
+      "school-toilets-2f-interior",
+      "school-toilets-3f-interior",
+      "school-toilets-interior",
+      "shop-bakery-interior",
+      "shop-bookstore-interior",
+      "shop-cafe-interior",
+      "shop-candy-interior",
+      "shop-greengrocer-interior",
+      "shop-konbini-interior",
+      "shop-pharmacy-interior",
+      "university-interior"
+    ]
+  },
+  "finishedAt": "2026-12-06T13:42:37.978Z"
+}
