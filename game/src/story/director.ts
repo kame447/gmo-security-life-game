@@ -29,7 +29,7 @@ import { STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION } from './events';
 import { evaluateLife, resultLines, type LifeEvaluation, type StoryChoiceDef } from './score';
 import { bikeOwned, EXPERIENCE_STEP_LAYOUT, newStoryState, phoneGiven, type StorySave } from './state';
 import { availableOptionalEvent, isOptionalEvent } from './optional';
-import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START } from '../world/neighbor-living';
+import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START, NEIGHBOR_IZAKAYA_START } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
 import { JH_ADMISSIONS, JH_COURSES, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
 import { JH_EXAM_WAITING_LINES } from './experience/jh-admissions-scenes';
@@ -123,10 +123,19 @@ const DAY_CARDS: Readonly<Record<string, {
     before: { title: '修学旅行の朝', detail: '2泊3日の旅に出発する。隣町の駅に班のみんなが集まった' },
     after: { title: '3日後', detail: '修学旅行から帰ってきた', lines: ['（家族にお土産を配った。スマホには班のみんなとの写真がたくさん増えた。）'] },
   },
+  'story.work.welcome': { after: { title: '歓迎会のあと', detail: '駅前でみんなと別れた' } },
   'story.hs.festival': { after: { title: '文化祭まであと2週間', detail: '放課後はクラスで準備をする日が続いた' } },
   'story.hs.festival-materials': {
     after: { title: '文化祭の当日', detail: '校舎にお客さんがたくさん来た', lines: ['（準備してきた出し物に人が集まり、クラスのみんなと達成感を分け合った。）'] },
   },
+};
+
+/** 公園のハルの年代ごとの話（中学より後）。 */
+const HARU_PARK_LINES: Readonly<Record<string, readonly string[]>> = {
+  'high-school': ['部活の帰りにここで休むのが日課なんだ。', 'テスト前は、ここのベンチで単語帳を見てるよ。'],
+  university: ['久しぶり！ 今は隣町で一人暮らしの準備中なんだ。', 'たまにここに来ると、中学のころを思い出すよ。'],
+  work: ['仕事帰りにちょっと寄ったんだ。この公園、変わらないね。', '今度、昔のみんなで飲みに行こうよ。'],
+  later: ['朝の散歩が日課でね。ここを一周すると体の調子がいいんだ。', '孫を連れてきたときは、あの滑り台で一緒に遊んだよ。'],
 };
 
 const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', systemLine('階段は部屋の右上です。')];
@@ -182,6 +191,10 @@ export class StoryDirector implements MapEventSink {
     if (!this.experiences) return STORY_STAGES[this.state.stageIndex];
     const stage = STORY_EXPERIENCES.layout.stages[this.state.stageIndex];
     return stage.id === 'university' ? STORY_EXPERIENCES.postSchool[highSchoolRoute(this.lifeEvents.state)] : stage;
+  }
+  /** 高校卒業後の区間に入ってからの進路。言い換えに使う。 */
+  get postSchoolRoute(): string | undefined {
+    return this.experiences && this.state.stageIndex >= 2 ? highSchoolRoute(this.lifeEvents.state) : undefined;
   }
   get experiencePosition() { return { stageId: this.stage.id, stepId: this.currentStep?.eventId }; }
   /** Use the same required scene registration as the interaction handler.
@@ -581,6 +594,15 @@ export class StoryDirector implements MapEventSink {
         }
       }
     }
+    // 歓迎会：会社で同期に声をかけると、終業後の場面を挟んで駅前の居酒屋へ移る。
+    if (e.eventKey === 'story.work.welcome-guide' && this.currentStep?.eventId === 'story.work.welcome') {
+      this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '終業後', detail: '部署のみんなで駅前の居酒屋へ' },
+        after: () => { this.host?.warp(NEIGHBOR_IZAKAYA_START); } });
+      return { speaker: '同期', lines: ['お疲れさま！ 今日は新人の歓迎会だよ。', 'みんな先に行ってるから、一緒に駅前の居酒屋に行こう。'] };
+    }
+    // 公園のハルは年代に合った話をする（老後に子どもの遊びに誘わない）。
+    const haruLines = e.eventKey === 'park.friend' && s.phase !== 'errands' && s.stageIndex >= 1 ? HARU_PARK_LINES[this.stage.id] : undefined;
+    if (haruLines) return { speaker: 'ハル', lines: [...haruLines] };
     if (s.phase !== 'errands') return;
     const errand = STORY_ERRANDS.find(item => item.eventKey === e.eventKey && !s.errandsDone.includes(item.id));
     if (!errand) return;
@@ -1132,7 +1154,7 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '高校の教室の後ろ、左から2列目の空席のマークを調べよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
-  if (id === 'story.work.welcome') return '会社のオフィスで同期に話しかけ、歓迎会に向かおう。';
+  if (id === 'story.work.welcome') return '会社のオフィスで同期に話しかけ、駅前の居酒屋の歓迎会に向かおう。';
   if (id === 'story.work.first-day') return '会社に出勤し、オフィスの奥にいる先輩に話しかけよう。';
   if (id === 'story.work.usb') return '会社の会議室で見つけたものを調べよう。';
   if (id === 'story.work.invoice') return '会社で後輩に話を聞き、スマホで請求書と台帳を確かめよう。';

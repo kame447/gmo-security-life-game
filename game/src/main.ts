@@ -80,6 +80,8 @@ import { highSchoolRoute } from './story/experience/hs-career';
 import { buildWorld } from './world';
 import { interactionDisplayName, namedFriendName } from './world/named-friends';
 import { setChatReplyStage } from './phone/chat/model';
+import { setPostSchoolRoute } from './core/player-name';
+import { renderAppChoiceContent } from './story/experience/app-screens';
 
 const review = bagReviewOptions(window.location.search);
 const params = new URLSearchParams(window.location.search);
@@ -296,7 +298,7 @@ const lifeEventPanel = new LifeEventPanel(game, lifeEvents, outcome => {
   }
   save();
 }, () => dialogLogPanel.isOpen, useExperiences ? (container, pending, choose) =>
-  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) : undefined);
+  renderHighSchoolChoice(container, pending, choose, game.assets, lifeState) || renderUnivChoiceContent(container, pending, choose) || renderParkChoiceContent(container, pending, choose) || renderClubChoiceContent(container, pending, choose, game.appearance) || renderAccountChoiceContent(container, pending, choose) || renderAppChoiceContent(container, pending, choose) : undefined);
 const storyResult = story ? new StoryResultPanel($<HTMLElement>('#stage'), () => {
   bgm.setEnding(false);
   controls.clear(); ui.update(); ui.focusMap();
@@ -449,6 +451,7 @@ const loop = startLoop({
     // 制服は学校の建物の中だけ。序章と学校の外は私服。
     renderer.lifeStage = lookStageFor(story, game.area.def.id);
     setChatReplyStage(story?.stage.id);
+    setPostSchoolRoute(story?.postSchoolRoute);
     renderer.draw(game, seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
   },

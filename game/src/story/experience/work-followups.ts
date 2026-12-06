@@ -30,24 +30,40 @@ export const WORK_FIRST_DAY = {
   ],
 } satisfies StoryEventDef;
 
+/** 会社で歓迎会に誘う同期。話しかけると、終業後に駅前の居酒屋へ移る。 */
+export const WORK_WELCOME_GUIDE = {
+  id: 'work-welcome-guide', kind: 'npc', name: '同期', sprite: 'office-worker-2',
+  x: 12, y: 9, facing: 'up', solid: true, eventKey: 'story.work.welcome-guide',
+  lines: ['お疲れさま！ 今日は新人の歓迎会だよ。駅前の居酒屋に行こう。'],
+} satisfies InteractionDef;
+
+/** 居酒屋の座敷で待っている同期。話しかけると歓迎会が始まる。 */
 export const WORK_WELCOME_ACTOR = {
   id: 'work-welcome-colleague', kind: 'npc', name: '同期', sprite: 'office-worker-2',
-  x: 12, y: 9, facing: 'up', solid: true, eventKey: 'story.work.welcome-colleague',
-  lines: ['お疲れさま。みんなで駅前のお店に移動しよう。'],
+  x: 7, y: 5, facing: 'down', solid: true, eventKey: 'story.work.welcome-colleague',
+  lines: ['こっちこっち！ みんなそろったよ。'],
 } satisfies InteractionDef;
+
+/** 座敷にいる部署の人たち（背景）。 */
+export const WORK_WELCOME_GUESTS: readonly InteractionDef[] = [
+  { id: 'work-welcome-mentor', kind: 'npc', name: '職場の先輩', sprite: 'office-senior', x: 4, y: 4, facing: 'down', solid: true,
+    eventKey: 'work.welcome.mentor', lines: ['今日は気楽にね。乾杯の前に、一言だけお願いしようかな。'] },
+  { id: 'work-welcome-manager', kind: 'npc', name: '部長', sprite: 'office-worker', x: 10, y: 4, facing: 'down', solid: true,
+    eventKey: 'work.welcome.manager', lines: ['ようこそ。分からないことは、遠慮なく聞いてくださいね。'] },
+];
 
 export const WORK_WELCOME = {
   event: {
     id: 'story.work.welcome', title: '歓迎会', category: 'daily', speaker: '同期',
     trigger: { eventKey: 'story.work.welcome' },
-    intro: ['お疲れさま！今日は新人の歓迎会だよ。部署のみんなで駅前の居酒屋を予約してあるんだ。', '（終業後、部署のみんなで居酒屋の座敷に移動した。）', 'みんなに一言あいさつしてみない？'],
+    intro: ['（駅前の居酒屋の座敷に、部署のみんながそろった。）', 'それじゃあ、新人さんから一言あいさつをお願いします！'],
     prompt: 'どうする？',
     choices: [
       { id: 'speech', label: '趣味の話で場を盛り上げる', result: ['意外な趣味が受けて、先輩と話が弾んだ。'], score: { ties: 2 }, memory: '歓迎会で、職場の人たちと打ち解けた。' },
       { id: 'short', label: '短くまとめる', result: ['落ち着いたあいさつで、まじめな新人だと思われた。'], score: { ties: 1 } },
     ],
   },
-  trigger: { type: 'interact', eventKey: WORK_WELCOME_ACTOR.eventKey, areaIds: ['office-interior'] },
+  trigger: { type: 'interact', eventKey: WORK_WELCOME_ACTOR.eventKey, areaIds: ['neighbor-izakaya-interior'] },
 } satisfies ExperienceScene<StoryEventDef>;
 
 export const WORK_MISTAKE = {
