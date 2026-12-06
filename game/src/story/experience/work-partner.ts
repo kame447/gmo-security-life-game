@@ -13,7 +13,7 @@ const plansId = WORK_PARTNER_ID + '.plans';
 
 export const WORK_PARTNER_ACTOR = {
   // 通路に立たせず、南西のテーブルの空いた椅子に座らせる（試遊の指摘：席に座らない・見当たらない）。
-  id: 'work-partner-aoi', kind: 'npc', name: 'アオイ', sprite: 'classmate-seated',
+  id: 'work-partner-aoi', kind: 'npc', name: 'アオイ', sprite: 'aoi-seated',
   x: 5, y: 8, facing: 'left', solid: true, eventKey: 'story.work.aoi',
   lines: ['こっちの席だよ。予定を並べてみよう。'],
 } satisfies InteractionDef;
@@ -81,7 +81,7 @@ export const WORK_PARTNER = {
       { id: 'marry', label: '結婚して、二人の暮らしを考える（支度 30万円）', result: [
         characterLine('うん。一緒に暮らしながら、それぞれの仕事や一人の時間も大事にしよう。'),
         '次に会う木曜は、夕ごはんを作りながらこれからの話をすることにした。',
-      ], effects: agreed, score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
+      ], effects: agreed, payUpToBalance: true, score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
       { id: 'career', label: 'それぞれの暮らしと仕事を続ける', result: [
         characterLine('うん。今の暮らしを続けながら、お互いの話を聞く時間も作っていこう。'),
         '次の木曜にこの席でまた会って、仕事や読書会の話をすることにした。',

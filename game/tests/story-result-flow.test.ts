@@ -141,8 +141,14 @@ describe('the last later-life step after reunion', () => {
     expect(t.story.evaluate().dailyMemories).toContain('孫に、自分の経験から怪しいメールやサイトの見分け方を教えた。');
   });
 
-  it('keeps the grandchild step required after choosing marriage', () => {
+  it('keeps the anniversary and grandchild steps required after choosing marriage', () => {
     const t = resumeAfterReunion('marry');
+    // 結婚した人は、再会のあとに結婚記念日、その次に孫の出来事がある。
+    expect(t.story.currentStep?.eventId).toBe('story.later.partner-time');
+    t.tick();
+    expect(t.life.pending?.event.id).toBe('story.later.partner-time');
+    t.story.onLifeOutcome(t.life.choose('cook')!);
+    t.closeDialog();
     expect(t.story.currentStep?.eventId).toBe(grandchild);
     t.tick();
     expect(t.story.phase).toBe('stage');

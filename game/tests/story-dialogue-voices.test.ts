@@ -29,9 +29,8 @@ describe('event speech and narrative remain separate', () => {
 
   it('does not make the colleague narrate the welcome party transition', () => {
     const lines = intro(WORK_WELCOME.event);
-    expect(lines[0]).toMatchObject({ speaker: '同期', voice: 'character' });
-    expect(lines[1]).toMatchObject({ voice: 'narration', text: expect.stringContaining('居酒屋') });
-    expect(lines[2]).toMatchObject({ speaker: '同期', voice: 'character' });
+    expect(lines[0]).toMatchObject({ voice: 'narration', text: expect.stringContaining('居酒屋') });
+    expect(lines[1]).toMatchObject({ speaker: '同期', voice: 'character' });
   });
 
   it('shows the USB decision as the player’s thought', () => {

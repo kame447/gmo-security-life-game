@@ -1,7 +1,7 @@
 import type { PendingLifeChoice } from '../events/director';
 import { HS_TRIP_ID } from '../story/experience/hs-daily';
 import { renderHighSchoolTrip } from '../story/experience/hs-trip-controls';
-import { HS_FESTIVAL_PHOTO_ID, HS_PROFILE_PET_NAME, HS_SNS_PROFILE_ID, HS_TRIP_PHOTO_ID } from '../story/experience/hs-photo';
+import { HS_FESTIVAL_PHOTO_ID, HS_SNS_PROFILE_ID, HS_TRIP_PHOTO_ID } from '../story/experience/hs-photo';
 import { FESTIVAL_PHOTO_REGIONS, festivalPhotoChoice, profileChoice, type EvidenceScene, type FestivalPhotoRegion } from './event-evidence';
 import './event-evidence.css';
 
@@ -79,7 +79,7 @@ function photoCanvas(scene: EvidenceScene, alt: string): HTMLCanvasElement {
 export function renderTripPhoto(): HTMLElement {
   const post = element('figure', 'evidence-trip-post');
   post.append(photoCanvas('inn-room', '旅館の部屋で自分が眠っている。壁の看板には旅館ひなたと書いてある。'),
-    element('figcaption', '', '旅行のアルバム・公開範囲：全体'));
+    element('figcaption', '', 'ハルがひよこSNSのアルバムに投稿した写真（公開範囲：全体＝誰でも見られる）'));
   return post;
 }
 
@@ -165,7 +165,7 @@ function renderProfile(choose: (choiceId: string) => void): HTMLElement {
   const fields = {
     birthday: element('input'), pet: element('input'), school: element('input'),
   };
-  for (const [key, label] of [['birthday', '誕生日（3月12日）'], ['pet', 'ペットの名前（' + HS_PROFILE_PET_NAME + '）'], ['school', '出身中学（まち中学校）']] as const) {
+  for (const [key, label] of [['birthday', '誕生日'], ['pet', 'ペットの名前'], ['school', '出身中学']] as const) {
     const field = element('label', 'evidence-checkbox', label);
     fields[key].type = 'checkbox';
     fields[key].name = key;
@@ -207,16 +207,8 @@ function renderProfile(choose: (choiceId: string) => void): HTMLElement {
 
 function renderTripInPerson(pending: PendingLifeChoice, choose: (choiceId: string) => void): HTMLElement {
   const view = element('section', 'evidence-composer');
-  const button = element('button', 'evidence-settings', '写真を見る');
-  button.type = 'button';
-  button.setAttribute('aria-expanded', 'false');
-  const photo = renderTripPhoto();
-  photo.hidden = true;
-  button.addEventListener('click', () => {
-    photo.hidden = !photo.hidden;
-    button.setAttribute('aria-expanded', String(!photo.hidden));
-  });
-  view.append(button, photo);
+  // 写真はすぐに見える形で出す（開くボタンを挟まない）。
+  view.append(renderTripPhoto());
   for (const choice of pending.event.choices ?? []) {
     const reply = element('button', 'evidence-settings', choice.label);
     reply.type = 'button';

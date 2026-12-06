@@ -105,20 +105,11 @@ export function renderChatMessages(scroll: HTMLElement, messages: readonly ChatM
     }
     const attachment = attachments && Object.hasOwn(attachments, message.id) ? attachments[message.id] : undefined;
     if (attachment) {
-      const open = make('button', 'phone-chat-attachment', attachment.label);
-      open.type = 'button';
-      open.setAttribute('aria-expanded', 'false');
+      // 写真などの添付は、トークを開いたらすぐに見える形で出す。
       const detail = make('div', 'phone-chat-attachment-detail');
-      detail.hidden = true;
-      open.addEventListener('click', () => {
-        detail.hidden = !detail.hidden;
-        open.setAttribute('aria-expanded', String(!detail.hidden));
-        if (!detail.hidden && !detail.firstChild) {
-          detail.append(attachment.render());
-          detail.scrollIntoView({ block: 'nearest' });
-        }
-      });
-      bubble.append(open, detail);
+      detail.setAttribute('aria-label', attachment.label);
+      detail.append(attachment.render());
+      bubble.append(detail);
     }
     const meta = make('span', 'phone-chat-message-meta');
     if (message.outgoing && index < lastIncoming) meta.append(make('span', 'phone-chat-read-receipt', '既読'));
