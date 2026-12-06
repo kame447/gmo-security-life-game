@@ -1,0 +1,252 @@
+{
+  "repository": "kame447/gmo-security-life-game",
+  "archive_tag": "archive/retired-branches-20261206-224955",
+  "main_at_cleanup": "2ce3ca2557fafb35beb62d7f9b9ace88f6ffaf61",
+  "created": "2026-12-06T22:49:55.855817+09:00",
+  "branches": [
+    {
+      "branch": "ci/e2e-measured-shard-balance-164",
+      "sha": "adb5b5bad82ed9bbe1068be73b3c4813eb0624c2",
+      "reason": "#170 closed; replaced by #199",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/ci/e2e-measured-shard-balance-164",
+      "prior_prs": [
+        {
+          "number": 170,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "ci/runtime-perf-editor-evidence-164",
+      "sha": "cb0cd2c60232c3d9151fac7a2ff07607eca1f98e",
+      "reason": "Patch-equivalent measurement branch",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/ci/runtime-perf-editor-evidence-164",
+      "prior_prs": []
+    },
+    {
+      "branch": "ci/runtime-perf-rail-evidence-164",
+      "sha": "73668a379514dca44911af92476e53aebe876de6",
+      "reason": "Historical performance experiment; main has later performance implementation; original experiment archived",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/ci/runtime-perf-rail-evidence-164",
+      "prior_prs": []
+    },
+    {
+      "branch": "ci/shadow-dialog-selection-164",
+      "sha": "c2876fdb927d0b7fdc8f11d7dddeb7c0d3d0d32b",
+      "reason": "#178 closed; replaced by #199",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/ci/shadow-dialog-selection-164",
+      "prior_prs": [
+        {
+          "number": 178,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "docs/bicycle-final-evidence-20261203",
+      "sha": "6816172c0837e004dd0773dfa2abfcef396ca838",
+      "reason": "Historical review evidence; preserve entire original commit history",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/docs/bicycle-final-evidence-20261203",
+      "prior_prs": []
+    },
+    {
+      "branch": "docs/gate-arrival-evidence-20261204",
+      "sha": "4f7405808dc3c16eb5ffa42c70b056bea80fc743",
+      "reason": "Historical review evidence; preserve entire original commit history",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/docs/gate-arrival-evidence-20261204",
+      "prior_prs": []
+    },
+    {
+      "branch": "docs/jh-gift-evidence-20261202",
+      "sha": "d3e1cb7b58acbbcb05e070ae9536a03ce67c11f9",
+      "reason": "Historical review evidence; preserve entire original commit history",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/docs/jh-gift-evidence-20261202",
+      "prior_prs": []
+    },
+    {
+      "branch": "docs/personality-evidence-20261202",
+      "sha": "cefdc257cdf4050ac98603e4cb9fcb4d4274a2bb",
+      "reason": "Historical review evidence; preserve entire original commit history",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/docs/personality-evidence-20261202",
+      "prior_prs": []
+    },
+    {
+      "branch": "docs/rich-life-narrow-evidence-20261203",
+      "sha": "1093f72c2e17d289a0251aaf00544a732b225616",
+      "reason": "Historical review evidence; preserve entire original commit history",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/docs/rich-life-narrow-evidence-20261203",
+      "prior_prs": []
+    },
+    {
+      "branch": "docs/station-sign-evidence-20261202",
+      "sha": "f13bfc6ce89551bb40e6d7175e16fc907b115d3b",
+      "reason": "Historical review evidence; preserve entire original commit history",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/docs/station-sign-evidence-20261202",
+      "prior_prs": []
+    },
+    {
+      "branch": "docs/station-ticket-sync-evidence-20261203",
+      "sha": "e5b03022647ab89baf81c30ff5b213d41c699093",
+      "reason": "Historical review evidence; preserve entire original commit history",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/docs/station-ticket-sync-evidence-20261203",
+      "prior_prs": []
+    },
+    {
+      "branch": "feat/editor-map-first-layout",
+      "sha": "3c25bbdf76dce858329c62b3c85f2a0e7def11be",
+      "reason": "#42 closed; superseded by #65/#82",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/feat/editor-map-first-layout",
+      "prior_prs": [
+        {
+          "number": 42,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "feat/npc-editor",
+      "sha": "bd7c921b7841440bde518a45af5993ca8f0835d8",
+      "reason": "#31 closed; superseded by #65/#82; preserve historical commits",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/feat/npc-editor",
+      "prior_prs": [
+        {
+          "number": 31,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "feat/npc-persistence-check",
+      "sha": "c295e3e307e2ce66b20247bae133c7410a3ef22b",
+      "reason": "Old sample-editor persistence investigation; archive original implementation",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/feat/npc-persistence-check",
+      "prior_prs": []
+    },
+    {
+      "branch": "feat/opening-title-candidates",
+      "sha": "3d40d2a42f95332c60f12cf177200e6279d13fdf",
+      "reason": "Old opening prototype; archive all original candidates",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/feat/opening-title-candidates",
+      "prior_prs": []
+    },
+    {
+      "branch": "feat/store-contract",
+      "sha": "bec679e4e5ff6a1e4d9e1c1f790c5fc80f2160ee",
+      "reason": "Old store prototype; store implementation subsequently integrated",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/feat/store-contract",
+      "prior_prs": []
+    },
+    {
+      "branch": "feat/store-interiors-wiring",
+      "sha": "37b58c4a93fa6bb4da395780bc16df39fb0f5539",
+      "reason": "Old store integration prototype; store implementation subsequently integrated",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/feat/store-interiors-wiring",
+      "prior_prs": []
+    },
+    {
+      "branch": "feat/town-station-north-20261206",
+      "sha": "8a066e56f0de8148d7becd54daf06d07d9eed800",
+      "reason": "#228 explicitly withdrawn; no unique non-merge patch; successor #226",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/feat/town-station-north-20261206",
+      "prior_prs": [
+        {
+          "number": 228,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "fix/remaining-two-e2e-20261206",
+      "sha": "34042219cf06f26ae410444fa796e4354511b444",
+      "reason": "#168 closed; implementation already integrated",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/fix/remaining-two-e2e-20261206",
+      "prior_prs": [
+        {
+          "number": 168,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "test/a9-with-cutscene",
+      "sha": "b9fac3209d1eb025d8c7493d74eafdba3d9ea20c",
+      "reason": "#191 closed; verification-only, implementations #181/#183 integrated",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/test/a9-with-cutscene",
+      "prior_prs": [
+        {
+          "number": 191,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "test/editor-input-conditions-164",
+      "sha": "41307f8c6ce63e915d041879b32ff5fc42a1c2e8",
+      "reason": "#216 closed; old script removed",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/test/editor-input-conditions-164",
+      "prior_prs": [
+        {
+          "number": 216,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "test/npc-real-world-contract",
+      "sha": "ba1738020ffb0e014046cfff3a522172d380d2b2",
+      "reason": "Historical sample-editor verification; preserve original test",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/test/npc-real-world-contract",
+      "prior_prs": []
+    },
+    {
+      "branch": "test/store-catalog-fixtures",
+      "sha": "3fbd2df5558d4b0898b1f2ee176537cc9c2e4046",
+      "reason": "Historical provisional store fixtures",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/test/store-catalog-fixtures",
+      "prior_prs": []
+    },
+    {
+      "branch": "test/store-e2e-shop-modal",
+      "sha": "1466f687f0cac1cd960a8d5aa70fac1dc88fd1f1",
+      "reason": "Historical store-modal test rehearsal",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/test/store-e2e-shop-modal",
+      "prior_prs": []
+    },
+    {
+      "branch": "test/store-e2e-visit-order-164",
+      "sha": "caeedb05dd01326cacf713f82471ebc6c800af41",
+      "reason": "#177 closed; old script removed",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/test/store-e2e-visit-order-164",
+      "prior_prs": [
+        {
+          "number": 177,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "test/train-travel-e2e-waits-164",
+      "sha": "d15a196641568bfe3309a304c13b19edafed3c0a",
+      "reason": "#174 closed; old train E2E script removed; preserve experimental diff",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/test/train-travel-e2e-waits-164",
+      "prior_prs": [
+        {
+          "number": 174,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "branch": "test/world-editor-classroom-exit-164",
+      "sha": "251fc9e3e294118f7db9b6f261cda3c32b35d486",
+      "reason": "#217 closed; old script removed; #219 follow-up",
+      "local_ref": "refs/gmo-cleanup/remote-archive-20261206/test/world-editor-classroom-exit-164",
+      "prior_prs": [
+        {
+          "number": 217,
+          "state": "CLOSED"
+        }
+      ]
+    }
+  ]
+}
