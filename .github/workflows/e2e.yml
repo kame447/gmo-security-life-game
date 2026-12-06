@@ -27,7 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        # 1シャード12分前後かかっていたため、10並列に増やして待ち時間を短くする。
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     defaults:
       run:
         working-directory: game
@@ -48,7 +49,19 @@ jobs:
           cache: npm
           cache-dependency-path: game/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - name: Read Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      # ブラウザ本体はバージョンごとにキャッシュし、OS の依存パッケージだけを毎回入れる。
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - name: Run browser scenarios
         run: |
           set -euo pipefail
