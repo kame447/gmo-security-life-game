@@ -3,7 +3,7 @@
  * 所持金・持ち物は PlayerAssets が管理する。
  */
 import type { LifeCondition, LifeEffect } from './life-events';
-import { isLifeRollSeed, newLifeRollSeed, relationshipPoints } from '../life/checks';
+import { isLifeRollSeed, newLifeRollSeed, relationshipMeetsLevel } from '../life/checks';
 import { DEFAULT_LIFE_PROFILE, describePersonality, normalizeLifeProfile, type LifeProfile } from '../life/personality';
 import { LifeProgress, type LifeProgressData } from '../life/progress';
 import type { AbilityId, LifeChange, LifeCheckDef, LifeCheckPreview, LifeCheckResult, PersonId, RelationshipSnapshot } from '../life/types';
@@ -71,7 +71,7 @@ export class LifeState {
         case 'flag': return this.flag(c.flag) === (c.value ?? true);
         case 'experienced': return this.experienced(c.eventId) === (c.value ?? true);
         case 'chose': return this.chose(c.eventId, c.choiceId);
-        case 'relationship': return this.relationship(c.personId).points >= relationshipPoints(c.minLevel);
+        case 'relationship': return relationshipMeetsLevel(this.relationship(c.personId), c.minLevel);
         case 'shared-memory': return this.relationship(c.personId).memories.some(memory => memory.id === c.memoryId);
         case 'check-route': {
           const result = this.checkResult(c.checkId, c.attempt);

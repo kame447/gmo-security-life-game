@@ -12,7 +12,7 @@ export const ABILITY_LABELS = {
 export type AbilityId = keyof typeof ABILITY_LABELS;
 export type GrowthAmount = 'small' | 'medium' | 'large';
 export type PersonId = string;
-export interface LifePerson { id: PersonId; name: string }
+export interface LifePerson { id: PersonId; name: string; family?: true }
 
 export const RELATIONSHIP_LABELS = {
   unmet: 'まだ交流がない',
@@ -20,9 +20,11 @@ export const RELATIONSHIP_LABELS = {
   familiar: '気軽に話せる',
   close: '親しい',
   trusted: '信頼し合う',
+  family: '家族',
 } as const;
 
 export type RelationshipLevel = keyof typeof RELATIONSHIP_LABELS;
+export type FriendshipLevel = Exclude<RelationshipLevel, 'family'>;
 export interface SharedMemory { id: string; label: string }
 export interface RelationshipSnapshot {
   points: number;
@@ -35,7 +37,7 @@ export type LifeGrowthEffect =
   | { kind: 'relationship'; personId: PersonId; gain?: GrowthAmount; memory?: SharedMemory; reason: string };
 
 export type LifeGrowthCondition =
-  | { kind: 'relationship'; personId: PersonId; minLevel: RelationshipLevel }
+  | { kind: 'relationship'; personId: PersonId; minLevel: FriendshipLevel }
   | { kind: 'shared-memory'; personId: PersonId; memoryId: string }
   | { kind: 'check-route'; checkId: string; attempt?: number; routeId: string; succeeded?: boolean };
 
@@ -58,7 +60,7 @@ export interface LifeCheckDef {
   attempt?: number;
   base: 'challenging' | 'standard' | 'approachable';
   abilities?: readonly { ability: AbilityId; weight: 'main' | 'supporting' }[];
-  help?: readonly { personId: PersonId; label: string; minLevel?: RelationshipLevel; memoryId?: string }[];
+  help?: readonly { personId: PersonId; label: string; minLevel?: FriendshipLevel; memoryId?: string }[];
   preparation?: readonly { flag: string; label: string; bonus: 'small' | 'large' }[];
   success: LifeCheckRoute;
   failure: LifeCheckRoute;

@@ -11,7 +11,7 @@ import { errandPrice, meetsCondition, StoryDirector } from '../src/story/directo
 import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
-import { JH_GIFT_ID, JH_GIFT_PREPARE_ID, JH_AOI_MEET_ID } from '../src/story/experience/jh-gift';
+import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
 import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-father';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
@@ -36,9 +36,13 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, us
   story.attach({
     experienceAssets: progress ? game.assets : undefined,
     useWebShopping,
-    say: (s, l) => game.say(s, l), warp: sp => game.warp(sp), areaId: () => game.player.areaId,
+    say: (s, l, sources) => game.say(s, l, sources), warp: sp => game.warp(sp), areaId: () => game.player.areaId,
     playerPosition: () => game.player,
     setPhoneOwned: o => game.phone.setOwned(o), changeMoney: d => game.assets.changeMoney(d).ok,
+    ...(progress ? {
+      exchangeFriendContact: (id: 'haru' | 'aoi') => game.phone.exchangeFriendContact(id),
+      hasFriendContact: (id: 'haru' | 'aoi') => game.phone.friendAccounts.some(friend => friend.id === id),
+    } : {}),
     addItem: id => game.assets.addItem(id, 1).ok, money: () => game.assets.moneyYen,
     itemCount: id => game.assets.quantity(id), notice: t => { notices.push(t); },
     deliverMail: id => { mails.push(id); },
@@ -213,6 +217,11 @@ describe('story flow', () => {
       }
       const step = t.story.currentStep;
       if (!step) { t.tick(0); continue; }
+      if (route === 'safe' && t.story.stage.id === 'junior-high' && step.eventId === 'story.jh.first-account' &&
+          !t.life.state.experienced(JH_GIFT_ID)) {
+        t.talk('school.classmate');
+        continue;
+      }
       const position = t.story.experiencePosition;
       const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, t.life.state);
       if (active.length !== installed.length || active.some((item, index) => item !== installed[index])) {
@@ -223,7 +232,7 @@ describe('story flow', () => {
       const scenes = STORY_EXPERIENCES.scenes.filter(entry => experienceWindowOpen(entry.at, position, t.life.state) &&
         t.life.meetsConditions(entry.scene.event.id) && !t.life.state.experienced(entry.scene.event.id));
       // Sample the optional family activities and Wi-Fi as well as the required story.
-      const scene = scenes.find(entry => entry.scene.event.id === JH_AOI_MEET_ID) ?? scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
+      const scene = scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
         scenes.find(entry => entry.scene.event.id === 'story.univ.free-wifi') ??
         scenes.find(entry => entry.mode === 'required') ?? scenes.find(entry => entry.mode === 'preparation');
       passed.add(step.eventId);
@@ -239,9 +248,9 @@ describe('story flow', () => {
     uninstall?.();
     expect(t.story.phase, `${t.story.currentStep?.eventId ?? t.story.stage.id}: ${[...passed].join(', ')}`).toBe('finished');
     expect(seen.get('junior-high')).toContain('story.jh.admissions.ticket');
-    expect(seen.get('junior-high')).toContain(JH_GIFT_PREPARE_ID);
+    expect(seen.get('junior-high')?.has(JH_GIFT_PREPARE_ID)).toBe(route === 'safe');
     expect(seen.get('junior-high')).toContain(JH_FATHER_BIKE_ID);
-    expect(t.story.choices[JH_GIFT_ID]).toBe('give-handmade-card');
+    expect(t.story.choices[JH_GIFT_ID]).toBe(route === 'safe' ? 'give-handmade-card' : undefined);
     expect(seen.get('high-school')).toContain(HS_FATHER_FESTIVAL_ID);
     expect(seen.get('high-school')).toContain(HS_FATHER_CAREER_ID);
     expect(seen.get('university')).toContain(UNIV_FATHER.firstDay);
@@ -256,6 +265,7 @@ describe('story flow', () => {
           ...stage.steps.map(step => step.eventId),
           ...STORY_EXPERIENCES.scenes.filter(entry => entry.at.stageId === stage.id).map(entry => entry.scene.event.id),
           ...OPTIONAL_STORY_EVENTS.filter(entry => entry.stageIds.includes(stage.id)).map(entry => entry.event.id),
+          ...(stage.id === 'junior-high' ? [JH_GIFT_PREPARE_ID, JH_GIFT_ID] : []),
         ]));
       }
       console.table(eventRatioRows('定義（任意含む）', definitions));

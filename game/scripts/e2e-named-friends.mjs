@@ -16,6 +16,14 @@ try {
     });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => {
+      const original = CanvasRenderingContext2D.prototype.fillText;
+      window.__friendNamePaints = [];
+      CanvasRenderingContext2D.prototype.fillText = function (value, ...args) {
+        if (this.canvas.id === 'view' && ['ハル', 'アオイ'].includes(value)) window.__friendNamePaints.push(value);
+        return original.call(this, value, ...args);
+      };
+    });
     await page.goto(base.href);
     await page.waitForFunction(() => !!window.__slg?.game);
     const press = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
@@ -42,10 +50,11 @@ try {
       }, key);
       assert.equal(loc?.id, key === 'park.friend' ? 'park-friend' : 'school-classmate');
       assert.notEqual(loc.sourceName, name, 'editor source is not mutated by UI labels');
-      await page.waitForFunction(n => window.__slg.renderer.stats.namedFriends.includes(n) &&
-        document.querySelector('#hint')?.textContent.includes(n) &&
+      await page.waitForFunction(n => document.querySelector('#hint')?.textContent.includes(n) &&
         !window.__slg.renderer.stats.fading, name);
-      await shot(key === 'park.friend' ? 'haru-label' : 'aoi-label');
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.deepEqual(await page.evaluate(() => window.__friendNamePaints), [], 'friends use ordinary map markers');
+      await shot(key === 'park.friend' ? 'haru-marker' : 'aoi-marker');
       await press('#minimap-button');
       const full = page.locator('#full-map-canvas');
       await full.waitFor();
@@ -56,7 +65,7 @@ try {
       await press('#full-map-close');
     }
     assert.deepEqual(errors, []);
-    console.log('PASS ' + label + ': map names, facing hint, nameplates, full map');
+    console.log('PASS ' + label + ': map names, facing hint, ordinary markers, full map');
     await context.close();
   }
 } finally {

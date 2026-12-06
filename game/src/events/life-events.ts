@@ -7,6 +7,7 @@
 import { lifePerson } from '../life/people';
 import { isLifeId } from '../life/progress';
 import { LIFE_TUNING } from '../life/tuning';
+import type { DialogLine } from './dialog';
 import { ABILITY_LABELS, RELATIONSHIP_LABELS, type LifeCheckDef, type LifeGrowthCondition, type LifeGrowthEffect } from '../life/types';
 
 /** 日常イベントとセキュリティイベントの区別。配分（7:3〜6:4 目安）の集計に使う。 */
@@ -30,7 +31,7 @@ export interface LifeChoiceDef {
   /** 選択肢の短い表示名。 */
   label: string;
   /** 選んだ後に会話欄で順に表示する結果。 */
-  result: string[];
+  result: DialogLine[];
   effects?: LifeEffect[];
   check?: LifeCheckDef;
   /** Close the choice and return to preparation without completing the event. */
@@ -49,9 +50,11 @@ export interface LifeEventDef {
   /** 省略時は話しかけた相手の名前。 */
   speaker?: string;
   /** 選択肢の前に会話欄で順に表示する導入。 */
-  intro: string[];
+  intro: DialogLine[];
   /** 選択肢と一緒に表示する問いかけ。choices がないイベントでは使わない。 */
   prompt?: string;
+  /** この出来事で、話者を指定していない結果は地の文として扱う。 */
+  narrateResults?: true;
   /** Show the current wallet when money is part of the decision. */
   showWallet?: boolean;
   /** 省略または空なら、導入だけで終わる会話イベント（経験と影響は記録する）。 */

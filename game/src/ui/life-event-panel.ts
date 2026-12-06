@@ -86,7 +86,8 @@ export class LifeEventPanel {
     this.speaker = pending.speaker ?? event.speaker ?? this.game.world.areas.get(pending.areaId)?.interactions
       .find(i => i.id === pending.interactionId)?.name ?? '';
     // Reuse the existing dialog box for the question; this also keeps the player still.
-    this.game.dialog = { speaker: this.speaker, lines: [event.prompt ?? ''], index: 0 };
+    this.game.dialog = { speaker: this.speaker, lines: [event.prompt ?? ''], index: 0,
+      sources: [{ voice: 'system', speaker: '選択' }] };
     this.list.setAttribute('aria-label', event.prompt ?? event.title);
     this.notes.hidden = true;
     this.wallet.hidden = !event.showWallet;
@@ -175,7 +176,10 @@ export class LifeEventPanel {
     const speaker = this.speaker;
     if (!outcome) return;
     this.close();
-    this.game.dialog = { speaker, lines: [...outcome.lines, ...(outcome.changes ?? []).map(lifeChangeText)], index: 0 };
+    const changes = outcome.changes ?? [];
+    const sources = [...(outcome.sources ?? outcome.lines.map(() => undefined)),
+      ...changes.map(() => ({ voice: 'system' as const, speaker: '成長の記録' }))];
+    this.game.dialog = { speaker, lines: [...outcome.lines, ...changes.map(lifeChangeText)], index: 0, sources };
     this.canvas.focus({ preventScroll: true });
     this.onResolved?.(outcome);
   }

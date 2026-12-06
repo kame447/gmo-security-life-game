@@ -44,11 +44,11 @@ export const WORK_PARTNER_PLANS = {
     prompt: 'テーブルに何を並べる？',
     choices: [
       { id: 'weekdays', label: 'お互いの一週間の予定を並べる', result: [
-        '帰りが遅い日は先に夕ごはんを済ませよう。忙しい週も、木曜なら一緒に帰れそう。',
+        characterLine('帰りが遅い日は先に夕ごはんを済ませよう。忙しい週も、木曜なら一緒に帰れそう。'),
         '見比べてみると、相手に合わせなくても、空いた時間が重なる日を見つけられた。',
       ] },
       { id: 'weekend', label: '休みの日に続けたいことを書き出す', result: [
-        '私は日曜の読書会に通いたいな。あなたの一人で過ごしたい時間も大切にしよう。',
+        characterLine('私は日曜の読書会に通いたいな。あなたの一人で過ごしたい時間も大切にしよう。'),
         'お互いの予定を手帳に書き込み、読書会の帰りにこの店でお茶をすることにした。',
       ] },
     ],
@@ -74,14 +74,15 @@ export const WORK_PARTNER = {
     showWallet: true,
     choices: [
       { id: 'marry', label: '結婚して、二人の暮らしを考える（支度 30万円）', result: [
-        'うん。一緒に暮らしながら、それぞれの仕事や一人の時間も大事にしよう。',
+        characterLine('うん。一緒に暮らしながら、それぞれの仕事や一人の時間も大事にしよう。'),
         '次に会う木曜は、夕ごはんを作りながらこれからの話をすることにした。',
       ], effects: agreed, score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
       { id: 'career', label: 'それぞれの暮らしと仕事を続ける', result: [
-        'うん。今の暮らしを続けながら、お互いの話を聞く時間も作っていこう。',
+        characterLine('うん。今の暮らしを続けながら、お互いの話を聞く時間も作っていこう。'),
         '次の木曜にこの席でまた会って、仕事や読書会の話をすることにした。',
       ], effects: agreed, score: { growth: 1 }, memory: '仕事と自分の時間を大切に生きることにした。' },
     ],
   },
   trigger: { type: 'interact', eventKey: WORK_PARTNER_ACTOR.eventKey, areaIds: [cafe] },
 } satisfies ExperienceScene<StoryEventDef>;
+import { characterLine } from '../../events/dialog';

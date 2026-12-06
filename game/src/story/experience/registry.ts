@@ -1,5 +1,6 @@
 import type { InteractionDef, ObjectDef } from '../../core/types';
 import type { LifeEventDirector } from '../../events/director';
+import type { DialogReply } from '../../events/dialog';
 import type { LifeCondition } from '../../events/life-events';
 import type { LifeState } from '../../events/life-state';
 import type { MailTextInput } from '../../phone/mail/types';
@@ -47,7 +48,7 @@ export interface ExperienceRegistration {
 
 type ExperienceState = Pick<LifeState, 'meets' | 'experienced'>;
 type HandoffAssets = Pick<PlayerAssets, 'addItem' | 'removeItem' | 'quantity'>;
-type SceneDialogue = { speaker?: string; lines: string[] };
+type SceneDialogue = DialogReply;
 
 /** The evaluation catalog also includes retired choices that must never be offered again. */
 export function assertSavedStoryChoices(base: readonly StoryEventDef[], evaluation: readonly StoryEventDef[]): void {

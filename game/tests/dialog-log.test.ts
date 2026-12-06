@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { DialogController } from '../src/events/dialog';
+import { DialogController, characterLine, dialogReply, innerLine, narrationLine, systemLine } from '../src/events/dialog';
 import { DialogLog } from '../src/events/dialog-log';
 
 describe('dialog log', () => {
+  it('uses each displayed line’s source in the log', () => {
+    const log = new DialogLog();
+    const dialogs = new DialogController();
+    const reply = dialogReply('アオイ', [
+      characterLine('ありがとう。'), innerLine('よかった。'), narrationLine('カードを渡した。'), systemLine('持ち物を更新しました。'),
+    ]);
+    dialogs.open(reply.speaker!, reply.lines, reply.sources);
+    for (let i = 0; i < reply.lines.length; i++) { log.observe(dialogs.current); dialogs.advance(); }
+    expect(log.entries.map(entry => entry.speaker)).toEqual(['アオイ', '自分', '結果', 'お知らせ']);
+  });
+
   it('records only the lines that were shown, in order, across dialogs', () => {
     const log = new DialogLog();
     const dialogs = new DialogController();

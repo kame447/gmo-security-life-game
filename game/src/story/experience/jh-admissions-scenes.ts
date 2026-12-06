@@ -68,10 +68,10 @@ export const JH_PREPARATION: readonly PreparationScene[] = [
     prompt: 'アオイにどう説明する？',
     choices: [
       { id: 'divide', label: '30を120で割って、100を掛ける', abilities: [['study', 'medium'], ['communication', 'small']],
-        result: ['「25%だね。そうか、比べるもとの数は120だ」。今度はアオイが、あなたのノートの速さの問題に図を描いてくれた。'],
+        result: [characterLine('25%だね。そうか、比べるもとの数は120だ。'), '今度はアオイが、あなたのノートの速さの問題に図を描いてくれた。'],
         memory: 'アオイと割合と速さの問題を教え合った。' },
       { id: 'diagram', label: '120人を30人ずつの4組に分けて描く', abilities: [['study', 'small'], ['communication', 'medium']],
-        result: ['「4組のうち1組だから、25%か。図だと分かる！」。今度はアオイが、速さの問題を線分で表すところを一緒に考えてくれた。'],
+        result: [characterLine('4組のうち1組だから、25%か。図だと分かる！'), '今度はアオイが、速さの問題を線分で表すところを一緒に考えてくれた。'],
         memory: 'アオイと、図を使ってお互いの苦手な問題を説明した。' },
     ],
   }),
@@ -287,3 +287,4 @@ export const JH_ADMISSIONS_EVENTS = [
   ...JH_ADMITTED_ENROLLMENTS.map(entry => entry.event),
   ...JH_ALTERNATIVE_ENROLLMENTS.map(entry => entry.event),
 ] as const;
+import { characterLine } from '../../events/dialog';

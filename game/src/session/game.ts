@@ -3,8 +3,9 @@
  * 入力（update/action）を各担当へ振り分ける（DOM 非依存）。
  */
 import { normalizeAppearance, type PlayerAppearance } from '../core/appearance';
+import { DIR, pxToTile } from '../core/coords';
 import type { InteractionDef, MapEvent, MapEventSink, PortalDef, SpawnPoint } from '../core/types';
-import { DialogController, type DialogState } from '../events/dialog';
+import { DialogController, type DialogReply, type DialogState } from '../events/dialog';
 import { canStand, MapExplorer, positionAt, type InputState, type PlayerPosition } from '../map/explorer';
 import { PHONE_INITIAL_OWNED } from '../phone/config';
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from '../phone/budget-config';
@@ -17,8 +18,6 @@ import type { AreaRuntime, World } from '../world';
 import { interactionDisplayName } from '../world/named-friends';
 import { PlayerAssets } from '../state/assets';
 import { AmbientLife } from '../world/ambient-life';
-
-type SinkResponse = { speaker?: string; lines: string[] } | void;
 
 export class Game {
   readonly world: World;
@@ -35,13 +34,18 @@ export class Game {
   /** New-game and reset position. Defaults to the world start; the story starts in the upstairs bedroom. */
   private readonly start: Readonly<SpawnPoint>;
   private readonly rideAllowed: () => boolean;
+  readonly actorName: (actor: InteractionDef) => string;
+  private readonly ordinaryDialogue?: (actor: InteractionDef, areaId: string) => readonly string[] | undefined;
 
   constructor(world: World, opts?: { save?: unknown; sink?: MapEventSink; initialPhoneOwned?: boolean;
     phoneClock?: () => number; phoneEpochClock?: () => number; phoneDataConfig?: Readonly<PhoneBudgetConfig>;
     storyWebPages?: readonly WebPage[];
-    start?: Readonly<SpawnPoint>; portalGuard?: (portal: PortalDef) => boolean; canRide?: () => boolean }) {
+    start?: Readonly<SpawnPoint>; portalGuard?: (portal: PortalDef) => boolean; canRide?: () => boolean;
+    actorName?: (actor: InteractionDef) => string; ordinaryDialogue?: (actor: InteractionDef, areaId: string) => readonly string[] | undefined }) {
     this.world = world;
     this.sink = opts?.sink;
+    this.actorName = opts?.actorName ?? interactionDisplayName;
+    this.ordinaryDialogue = opts?.ordinaryDialogue;
     this.start = opts?.start ?? world.start;
     this.rideAllowed = opts?.canRide ?? (() => true);
     this.phoneDataConfig = opts?.phoneDataConfig ?? PHONE_BUDGET_PROTOTYPE;
@@ -82,7 +86,7 @@ export class Game {
     return () => { this.listeners.delete(fn); };
   }
 
-  private emit(e: MapEvent): SinkResponse {
+  private emit(e: MapEvent): DialogReply | void {
     const result = this.sink?.onMapEvent(e);
     for (const fn of this.listeners) fn(e);
     return result;
@@ -91,16 +95,16 @@ export class Game {
   /** A blocked door explains itself with the sink's lines, without the player having to press a key. */
   private onExplorerEvent(e: MapEvent): void {
     const response = this.emit(e);
-    if (e.type === 'portal-blocked' && response && !this.dialogs.current) this.say(response.speaker ?? '', response.lines);
+    if (e.type === 'portal-blocked' && response && !this.dialogs.current) this.say(response.speaker ?? '', response.lines, response.sources);
   }
 
   /** Whether the bicycle can be used at all (the story gives it after the errands). */
   get canRide(): boolean { return this.rideAllowed(); }
 
   /** Open a dialog that no interaction started (story narration, forced events). Returns false while one is open. */
-  say(speaker: string, lines: readonly string[]): boolean {
+  say(speaker: string, lines: readonly string[], sources?: DialogReply['sources']): boolean {
     if (this.dialogs.current) return false;
-    if (!this.dialogs.open(speaker, lines)) return false;
+    if (!this.dialogs.open(speaker, lines, sources)) return false;
     this.explorer.halt();
     return true;
   }
@@ -131,14 +135,25 @@ export class Game {
 
   facingInteraction(): InteractionDef | undefined { return this.explorer.facingInteraction(); }
 
+  adjacentNpc(matches: (actor: InteractionDef) => boolean): InteractionDef | undefined {
+    const { area, player } = this;
+    const x = pxToTile(player.x), y = pxToTile(player.y - 4);
+    for (const { dx, dy } of Object.values(DIR)) {
+      const tx = x + dx, ty = y + dy;
+      if (tx < 0 || ty < 0 || tx >= area.width || ty >= area.height) continue;
+      const actor = area.interactionAt.get(ty * area.width + tx);
+      if (actor?.kind === 'npc' && matches(actor)) return actor;
+    }
+  }
+
   /** Advance an open dialog, or interact with what the player faces. */
   action(): void {
     if (this.dialogs.current) { this.dialogs.advance(); return; }
     const target = this.explorer.facingInteraction();
     if (!target) return;
     const response = this.emit({ type: 'interact', areaId: this.player.areaId, interactionId: target.id, eventKey: target.eventKey });
-    const lines = response ? response.lines : target.lines;
-    if (this.dialogs.open(response?.speaker ?? interactionDisplayName(target), lines)) this.explorer.halt();
+    const lines = response ? response.lines : this.ordinaryDialogue?.(target, this.player.areaId) ?? target.lines;
+    if (this.dialogs.open(response?.speaker ?? this.actorName(target), lines, response?.sources)) this.explorer.halt();
   }
 
   setAppearance(a: PlayerAppearance): void {
