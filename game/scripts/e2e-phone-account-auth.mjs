@@ -39,9 +39,23 @@ try {
       if (await page.locator('#phone-home').isEnabled()) await press('#phone-home');
       await press('[data-app="' + id + '"]');
       if (id === 'picdays') {
+        assert.equal(await page.locator('[data-social-guest]').count(), 1);
+        await press('[data-social-guest-create]');
+        assert.equal(await page.locator('[data-privacy-account]').count(), 0);
+        await press(page.locator('[data-app-password]').getByRole('button', { name: '戻る', exact: true }));
         await press('[data-social-tab="mine"]');
-        assert.equal(await page.locator('[data-app-settings]').count(), 0);
         await press('[data-social-register]');
+        assert.equal(await page.locator('[data-privacy-account]').count(), 0);
+        await press(page.locator('[data-app-password]').getByRole('button', { name: '戻る', exact: true }));
+        await press('[data-social-tab="feed"]');
+        await press('[data-social-like="town-park"]');
+        await page.locator('[data-social-signup]').waitFor();
+        await press(page.getByRole('button', { name: 'あとで', exact: true }));
+        assert.equal(await page.locator('[data-social-like="town-park"]').getAttribute('aria-pressed'), 'false');
+        await press('[data-social-follow="town-park"]');
+        await page.locator('[data-social-signup]').waitFor();
+        await press('[data-social-signup-create]');
+        assert.equal(await page.locator('[data-app-settings]').count(), 0);
         assert.equal(await page.locator('[data-privacy-account]').count(), 0);
         assert.equal(await page.locator('[data-account-email]').inputValue(), email);
       } else {
@@ -61,6 +75,13 @@ try {
         await page.locator('[data-story-index]').first().waitFor();
         assert.equal(await page.locator('[data-app-settings]').count(), 0);
         assert.equal(await page.locator('[data-privacy-account]').count(), 0);
+        assert.equal(await page.locator('[data-social-guest]').count(), 0);
+        assert.equal(await page.locator('[data-social-like="town-park"]').getAttribute('aria-pressed'), 'false');
+        assert.equal(await page.locator('[data-social-follow="town-park"]').getAttribute('aria-pressed'), 'false');
+        await press('[data-social-like="town-park"]');
+        await press('[data-social-follow="town-park"]');
+        assert.equal(await page.locator('[data-social-like="town-park"]').getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('[data-social-follow="town-park"]').getAttribute('aria-pressed'), 'true');
       } else {
         await page.locator('[data-setting-password="class-puzzle"]').waitFor();
       }

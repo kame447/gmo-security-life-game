@@ -104,9 +104,11 @@ export class PhoneModel {
         (this.app.requiresNetwork && !this.networkAllowed) || !action()) return false;
     this.changed(); return true;
   }
-  likeSocialPost(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.appAction('picdays', () => this.downloaded.toggleLike(id)); }
-  followSocialAuthor(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.appAction('picdays', () => this.downloaded.toggleFollow(id)); }
-  publishSocialPost(topic: string, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.publish(topic, audience)); }
+  /** いいね・フォロー・投稿は PicDays のアカウントを作ってから。見るだけならアカウントは要らない。 */
+  private socialAction(action: () => boolean): boolean { return this.appHasAccount('picdays') && this.appAction('picdays', action); }
+  likeSocialPost(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.socialAction(() => this.downloaded.toggleLike(id)); }
+  followSocialAuthor(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.socialAction(() => this.downloaded.toggleFollow(id)); }
+  publishSocialPost(topic: string, audience: string): boolean { return this.socialAction(() => this.downloaded.publish(topic, audience)); }
   changeSocialAudience(id: number, audience: string): boolean { return this.appAction('picdays', () => this.downloaded.changeAudience(id, audience)); }
   deleteSocialPost(id: number): boolean { return this.appAction('picdays', () => this.downloaded.deletePost(id)); }
   recordPuzzle(moves: number, outcome?: PuzzleOutcome): boolean {
@@ -140,7 +142,7 @@ export class PhoneModel {
   }
   socialAudience(audience: Audience): Audience { return this.downloaded.effectiveAudience(audience); }
   publishDefaultSocialPost(topic: string): boolean { return this.publishSocialPost(topic,this.socialPrivacy.posts); }
-  publishSocialStory(topic: string): boolean { return this.appAction('picdays',()=>this.downloaded.publishStory(topic,this.epochClock())); }
+  publishSocialStory(topic: string): boolean { return this.socialAction(()=>this.downloaded.publishStory(topic,this.epochClock())); }
   get socialStories() { return this.downloaded.activeStories(this.epochClock()); }
   appHasAccount(id: StoreAppId): boolean { return !!this.downloaded.accountToken(id); }
   get gameMailAddress(): string { return GAME_MAIL_ADDRESS; }
