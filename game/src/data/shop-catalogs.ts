@@ -25,7 +25,7 @@ export const SHOP_CATALOGS: readonly ShopCatalog[] = [
     { itemId: 'bread', priceYen: 150 },
     { itemId: 'sandwich-bread', priceYen: 280 },
   ] },
-  { id: 'cafe', name: '喫茶店', offers: [
+  { id: 'cafe', name: 'カフェ', offers: [
     { itemId: 'coffee-drink', priceYen: 300 },
     { itemId: 'tea-drink', priceYen: 280 },
     { itemId: 'bread', priceYen: 180 },
