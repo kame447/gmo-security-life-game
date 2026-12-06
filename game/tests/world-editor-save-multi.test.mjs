@@ -111,9 +111,9 @@ if (process.argv[2] === '--fault') {
         const after = model.document;
         if (home) after.objects.find(o => o.id === `${HOME}-plant-14-10`).x--;
         if (shop) {
-          after.objects.find(o => o.facilityId === 'shop-konbini').x--;
-          after.portals.find(p => p.id === 'konbini-enter').from.x--;
-          after.portals.find(p => p.id === 'konbini-exit').to.x--;
+          after.objects.find(o => o.facilityId === 'shop-konbini').y++;
+          after.portals.find(p => p.id === 'konbini-enter').from.y++;
+          after.portals.find(p => p.id === 'konbini-exit').to.y++;
         }
         const expected = withDerived(after, model.context), changes = diffDocuments(model.initial, expected, model.context);
         return { payload: { changes }, expected, prepared: prepareSave({ changes }, world, registry) };

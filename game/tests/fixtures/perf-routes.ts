@@ -10,5 +10,5 @@ export const PERF_ROUTES: Record<string, { name: string; points: { x: number; y:
   crosswalk: { name: 'こうさてんのおうだんほどう', points: [{ x: 25, y: 37 }, { x: 25, y: 41 }, { x: 29, y: 41 }, { x: 29, y: 37 }] },
   bridge: { name: 'かわをわたってがっこうへ', points: [{ x: 78, y: 39 }, { x: 94, y: 39 }, { ...LANDMARKS.schoolGate }] },
   footbridge: { name: 'ほこうしゃばしからこうえんへ', points: [{ x: 100, y: 41 }, { x: 100, y: 54 }, { ...LANDMARKS.parkPlaza }] },
-  diagonalChunks: { name: 'いえからえきまえのチャンクきょうかい', points: [{ ...LANDMARKS.homeFront }, { x: 35, y: 39 }, { x: 29, y: 39 }, { x: 29, y: 58 }, { x: 46, y: 58 }, { x: 46, y: 65 }, { ...LANDMARKS.stationFront }] },
+  diagonalChunks: { name: 'いえからえきまえのチャンクきょうかい', points: [{ ...LANDMARKS.homeFront }, { x: 35, y: 39 }, { x: 29, y: 39 }, { x: 29, y: 54 }, { x: 56, y: 54 }, { x: 56, y: 68 }, { ...LANDMARKS.stationFront }] },
 };

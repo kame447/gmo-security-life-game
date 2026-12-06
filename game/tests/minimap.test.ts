@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AreaDef } from '../src/core/types';
+import { objectGroundFootprint } from '../src/core/object-geometry';
 import { AreaMapCache, MAP_CELL, buildAreaMap, fitProjection, localProjection, playerMapPoint, projectPoint } from '../src/minimap/model';
 import { layoutFacilityLabels } from '../src/minimap/markers';
 import { buildingRepresentativeColor } from '../src/render/building-colors';
@@ -61,7 +62,8 @@ describe('minimap derived from the runtime world', () => {
     const world = buildWorld(), town = world.areas.get('town-main')!;
     const townMap = buildAreaMap(town);
     for (const object of town.objects.filter(item => buildingRepresentativeColor(item))) {
-      expect(townMap.colors[object.y * town.width + object.x]).toBe(buildingRepresentativeColor(object));
+      const footprint = objectGroundFootprint(object);
+      expect(townMap.colors[footprint.y * town.width + footprint.x]).toBe(buildingRepresentativeColor(object));
     }
   });
 
@@ -76,7 +78,8 @@ describe('minimap derived from the runtime world', () => {
     for (const marker of map.markers) {
       expect(marker.name).toBe(world.facilities.get(marker.id)!.name);
       const object = town.objects.find(item => item.facilityId === marker.id)!;
-      expect([marker.x, marker.y]).toEqual([object.x + object.w / 2, object.y + object.h / 2]);
+      const footprint = objectGroundFootprint(object);
+      expect([marker.x, marker.y]).toEqual([footprint.x + footprint.w / 2, footprint.y + footprint.h / 2]);
     }
     for (const area of world.areas.values()) if (area.def.kind === 'indoor') expect(cache.get(area).markers).toEqual([]);
   });

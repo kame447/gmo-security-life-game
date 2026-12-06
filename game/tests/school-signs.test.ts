@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MapExplorer, positionAt } from '../src/map/explorer';
 import { STORY_ERRANDS } from '../src/story/config';
 import { buildWorld, findPath, isSolidTile, LANDMARKS } from '../src/world';
+import { NEIGHBOR_PLACES } from '../src/world/towns/neighbor-plan';
 
 describe('学校の門柱と銘板', () => {
   it('中学校の正門の門柱で同じ通学路のおつかいを確認し、門と旧看板の場所を通れる', () => {
@@ -32,8 +33,9 @@ describe('学校の門柱と銘板', () => {
     const sign = town.interactions.find(item => item.id === 'high-school-sign')!;
     expect(world.facilities.get('high-school')?.name).toBe('隣町高校');
     expect(building).toMatchObject({ kind: 'school', style: 'high-school', solid: true });
-    expect(entrance).toMatchObject({ id: 'high-school-enter', from: { x: 7, y: 24, w: 2 } });
-    expect(sign).toMatchObject({ eventKey: 'campus.high-school.sign', x: 9, y: 24, w: 2 });
+    const door = NEIGHBOR_PLACES.highSchool.door;
+    expect(entrance).toMatchObject({ id: 'high-school-enter', from: door });
+    expect(sign).toMatchObject({ eventKey: 'campus.high-school.sign', x: door.x + door.w, y: door.y, w: 2 });
     expect(town.objects.some(object => object.id === 'high-school-sign-board')).toBe(false);
 
     const approach = positionAt({ areaId: town.def.id, x: sign.x, y: sign.y + 1, facing: 'up' });

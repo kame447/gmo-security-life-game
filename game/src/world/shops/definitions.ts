@@ -1,6 +1,7 @@
 import type { Facing } from '../../core/coords';
 import type { ObjectDef } from '../../core/types';
 import { T } from '../tiles';
+import { mainShopDoor } from '../towns/main-plan';
 
 export interface ShopFurnishing extends Pick<ObjectDef, 'kind' | 'x' | 'y' | 'w' | 'h' | 'facing'> {
   readonly id: string;
@@ -38,7 +39,7 @@ export interface ShopInteriorDefinition {
 export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
   {
     id: 'greengrocer', name: '八百屋', width: 16, height: 12, floor: T.FLOOR_CLASS, doorX: 7,
-    outdoorDoor: { x: 33, y: 52 },
+    outdoorDoor: mainShopDoor('greengrocer'),
     clerk: { name: '八百屋の店員', sprite: 'shopkeeper', x: 12, y: 1, facing: 'down', line: 'いらっしゃい。今日はキャベツもみかんも採れたてだよ！' },
     furnishings: [
       { id: 'floor', kind: 'shop-floor', style: 'doma', x: 1, y: 1, w: 14, h: 10, solid: false, layer: 'decal' },
@@ -55,7 +56,7 @@ export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
   },
   {
     id: 'bookstore', name: '本屋', width: 18, height: 12, floor: T.FLOOR_WOOD, doorX: 8,
-    outdoorDoor: { x: 40, y: 52 },
+    outdoorDoor: mainShopDoor('bookstore'),
     clerk: { name: '本屋の店員', sprite: 'clerk', x: 14, y: 1, facing: 'down', line: 'いらっしゃいませ。お探しの本があれば声をかけてね。' },
     furnishings: [
       { id: 'entry-rug', kind: 'shop-rug', style: 'bookstore', x: 7, y: 8, w: 4, h: 2, solid: false, layer: 'decal' },
@@ -73,7 +74,7 @@ export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
   },
   {
     id: 'candy', name: '駄菓子屋', width: 14, height: 10, floor: T.FLOOR_WOOD, doorX: 6,
-    outdoorDoor: { x: 47, y: 52 },
+    outdoorDoor: mainShopDoor('candy'),
     clerk: { name: 'おっちゃん', sprite: 'shopkeeper', x: 11, y: 1, facing: 'down', line: 'いらっしゃい。小銭を握って、ゆっくり選んでいきな。' },
     furnishings: [
       { id: 'entry-rug', kind: 'shop-rug', style: 'candy', x: 6, y: 7, w: 2, h: 1, solid: false, layer: 'decal' },
@@ -86,7 +87,7 @@ export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
   },
   {
     id: 'bakery', name: 'パン屋', width: 16, height: 12, floor: T.FLOOR_WOOD, doorX: 7,
-    outdoorDoor: { x: 61, y: 52 },
+    outdoorDoor: mainShopDoor('bakery'),
     clerk: { name: 'パン屋の店員', sprite: 'clerk', x: 12, y: 1, facing: 'down', line: 'いらっしゃいませ。ちょうどクロワッサンが焼けたところだよ！' },
     furnishings: [
       { id: 'entry-rug', kind: 'shop-rug', style: 'bakery', x: 6, y: 9, w: 4, h: 1, solid: false, layer: 'decal' },
@@ -104,7 +105,7 @@ export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
   },
   {
     id: 'cafe', name: 'カフェ', width: 18, height: 14, floor: T.FLOOR_WOOD, doorX: 8,
-    outdoorDoor: { x: 68, y: 52 },
+    outdoorDoor: mainShopDoor('cafe'),
     clerk: { name: '店員さん', sprite: 'clerk', x: 14, y: 1, facing: 'down', line: 'いらっしゃいませ。ひきたてのコーヒーとケーキをどうぞ。' },
     furnishings: [
       { id: 'floor', kind: 'shop-floor', style: 'dark-wood', x: 1, y: 1, w: 16, h: 12, solid: false, layer: 'decal' },
@@ -135,7 +136,7 @@ export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
   },
   {
     id: 'pharmacy', name: '薬局', width: 16, height: 12, floor: T.FLOOR_CLASS, doorX: 7,
-    outdoorDoor: { x: 75, y: 52 },
+    outdoorDoor: mainShopDoor('pharmacy'),
     clerk: { name: '薬局の店員', sprite: 'clerk', x: 8, y: 2, facing: 'down', line: 'いらっしゃいませ。お薬の相談もお気軽にどうぞ。' },
     furnishings: [
       { id: 'floor', kind: 'shop-floor', style: 'tile-mint', x: 1, y: 1, w: 14, h: 10, solid: false, layer: 'decal' },

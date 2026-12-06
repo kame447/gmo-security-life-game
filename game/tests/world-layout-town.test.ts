@@ -15,9 +15,9 @@ const testPolicies = { ...AREA_EDIT_POLICIES, 'town-main': () => {} };
 function fixture(home = true) {
   const world = buildWorld(), model = new WorldEditorModel(world), after = model.document;
   if (home) after.objects.find(o => o.id === 'home-family-interior-plant-14-10')!.x--;
-  after.objects.find(o => o.facilityId === 'shop-konbini')!.x--;
-  after.portals.find(p => p.id === 'konbini-enter')!.from.x--;
-  after.portals.find(p => p.id === 'konbini-exit')!.to.x--;
+  after.objects.find(o => o.facilityId === 'shop-konbini')!.y++;
+  after.portals.find(p => p.id === 'konbini-enter')!.from.y++;
+  after.portals.find(p => p.id === 'konbini-exit')!.to.y++;
   const changes = diffDocuments(model.initial, withDerived(after, model.context), model.context);
   return { world, changes };
 }

@@ -7,6 +7,7 @@ import { PERF_ROUTES } from './fixtures/perf-routes';
 import { T } from '../src/world/tiles';
 import { TRAIN_NETWORK } from '../src/travel/network';
 import { MAIN_STATION_LAYOUT } from '../src/world/landmarks';
+import { objectGroundFootprint } from '../src/core/object-geometry';
 import { feetAtTile } from '../src/core/coords';
 import { Game } from '../src/session/game';
 import { canStand, RUN_SPEED } from '../src/map/explorer';
@@ -98,8 +99,9 @@ describe('childhood world', () => {
   });
   it('blocks bounds, water, banks, buildings, fences and rail while allowing bridges/crossings', () => {
     const town = buildWorld().areas.get('town-main')!;
+    const home = objectGroundFootprint(town.objects.find(o => o.facilityId === 'home-family')!);
     for (const [x, y] of [[-1, 20], [128, 20], [50, -1], [50, town.height], [NaN, 1], [1.5, 1]]) expect(isSolidTile(town, x, y)).toBe(true);
-    for (const [x, y] of [[86, 20], [83, 20], [32, 28], [90, 25], [10, MAIN_STATION_LAYOUT.trackY + 1]]) expect(isSolidTile(town, x, y)).toBe(true);
+    for (const [x, y] of [[86, 20], [83, 20], [home.x, home.y], [90, 25], [10, MAIN_STATION_LAYOUT.trackY + 1]]) expect(isSolidTile(town, x, y)).toBe(true);
     for (const [x, y, tile] of [[86, 9, T.BRIDGE], [86, 39, T.BRIDGE], [100, 46, T.BRIDGE], [80, MAIN_STATION_LAYOUT.trackY + 1, T.CROSSING], [56, MAIN_STATION_LAYOUT.trackY + 1, T.CROSSING], [125, MAIN_STATION_LAYOUT.trackY + 1, T.CROSSING]]) {
       expect(town.ground[y * town.width + x]).toBe(tile);
       expect(isSolidTile(town, x, y)).toBe(false);

@@ -55,7 +55,8 @@ describe('屋外の操作モデルと共有履歴', () => {
     const { host, outdoor } = fixture();
     host.move('home-family-interior-plant-14-10', 13, 9);
     const indoorEdited = host.document, shop = indoorEdited.objects.find(o => o.facilityId === 'shop-konbini')!;
-    outdoor.move(shop.id, shop.x - 1, shop.y);
+    // The new west service lane must remain open; the front apron permits this move.
+    outdoor.move(shop.id, shop.x, shop.y + 1);
     expect(changedAreaIds(host.initial, host.document)).toEqual(['home-family-interior', 'shop-konbini-interior', 'town-main']);
     const plan = prepareSave({ changes: host.session.exportChanges() }, buildWorld());
     expect(plan.files.map(f => f.areaId)).toEqual(['home-family-interior', 'shop-konbini-interior', 'town-main']);

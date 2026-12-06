@@ -10,7 +10,13 @@ import { T } from '../world/tiles';
 import { crossingTime, watchCrossingClock } from '../town-train/crossing-clock';
 import { CROSSING_PROTOTYPE, canTakeCrossingStep, crossingContains, crossingState, getCrossings, type Crossing } from '../town-train/crossings';
 
-export interface InputState { dir: Facing | null; run: boolean }
+export interface MovementVector { readonly x: number; readonly y: number }
+export interface InputState {
+  /** Existing scripted movement stays in world axes. UI adapters may also supply a world vector. */
+  dir: Facing | null;
+  run: boolean;
+  vector?: MovementVector;
+}
 export interface PlayerPosition { areaId: string; x: number; y: number; facing: Facing }
 
 export const WALK_SPEED = 72;
@@ -18,6 +24,9 @@ export const RUN_SPEED = 128;
 export const BIKE_SPEED = 176;
 export const BIKE_DASH_SPEED = 240;
 export const HITBOX = { halfW: 5, h: 8 };
+// Dimensionless, normalized direction components. Native pointer roundoff must
+// not disable the existing cardinal NPC passing correction.
+const VECTOR_AXIS_EPSILON = 1e-6;
 
 function outside(area: AreaRuntime, x: number, y: number): boolean {
   return x - HITBOX.halfW < 0 || x + HITBOX.halfW > area.width * TILE ||
@@ -61,6 +70,7 @@ export class MapExplorer {
   dynamicBlocked?: (from: PlayerPosition, to: { x: number; y: number }) => boolean;
   private escape: { crossingId: string; points: { x: number; y: number }[] } | null = null;
   private retreatedThisFrame = false;
+  private vectorFacing?: { player: PlayerPosition; dir: Facing; vector: MovementVector };
 
   constructor(
     private readonly world: World,
@@ -72,6 +82,12 @@ export class MapExplorer {
   }
 
   get area(): AreaRuntime { return this.world.areas.get(this.player.areaId)!; }
+  /** World heading for the rendered character and north-up map, including screen-relative diagonals. */
+  get facingVector(): MovementVector {
+    if (this.vectorFacing?.player === this.player && this.vectorFacing.dir === this.player.facing) return this.vectorFacing.vector;
+    const { dx, dy } = DIR[this.player.facing];
+    return { x: dx, y: dy };
+  }
 
   /** Stop the walk animation without touching position or edge state (e.g. while a dialog is open). */
   halt(): void { this.moving = this.escape !== null; this.running = false; }
@@ -82,6 +98,7 @@ export class MapExplorer {
     const crossing = getCrossings(this.area).find(c => crossingContains(c, this.player.x, this.player.y) &&
       crossingState(this.area, c, timeSeconds).blocked);
     if (!crossing) { if (this.escape) this.moving = false; this.escape = null; return; }
+    this.vectorFacing = undefined;
     const state = crossingState(this.area, crossing, timeSeconds);
     const length = (points: { x: number; y: number }[]) => {
       let x = this.player.x, y = this.player.y, distance = 0;
@@ -90,8 +107,10 @@ export class MapExplorer {
     };
     let points = this.escapePoints(crossing), speed = WALK_SPEED;
     if (!points) return; // Every standable authored position has a tested, clear escape route.
-    if (input.dir === 'up' || input.dir === 'down') {
-      const requested = this.escapePoints(crossing, input.dir === 'up' ? crossing.northWaitY : crossing.southWaitY);
+    const exitDirection = input.vector && Number.isFinite(input.vector.y) && Math.abs(input.vector.y) > 1e-9
+      ? (input.vector.y < 0 ? 'up' : 'down') : input.dir;
+    if (exitDirection === 'up' || exitDirection === 'down') {
+      const requested = this.escapePoints(crossing, exitDirection === 'up' ? crossing.northWaitY : crossing.southWaitY);
       // Reserve enough time for walking even if the player releases run or changes their mind next frame.
       if (requested && state.nextArrivalIn > length(requested) / WALK_SPEED + CROSSING_PROTOTYPE.escapeMarginSeconds) {
         points = requested; speed = input.run ? RUN_SPEED : WALK_SPEED;
@@ -151,13 +170,22 @@ export class MapExplorer {
     if (this.escape || this.retreatedThisFrame) { this.moving = this.escape !== null; return; }
     this.moving = false;
     if (!Number.isFinite(dt) || dt <= 0) return;
-    if (!input.dir) { this.edgeContact = null; return; }
-    this.player.facing = input.dir;
+    let vector: MovementVector | undefined;
+    if (input.vector) {
+      const { x, y } = input.vector, length = Math.hypot(x, y);
+      if (!Number.isFinite(length) || length < 1e-9) { this.edgeContact = null; return; }
+      vector = { x: x / length, y: y / length };
+    }
+    if (!input.dir && !vector) { this.edgeContact = null; return; }
+    const dir = input.dir ?? (Math.abs(vector!.x) > Math.abs(vector!.y)
+      ? (vector!.x > 0 ? 'right' : 'left') : (vector!.y > 0 ? 'down' : 'up'));
+    this.player.facing = dir;
+    this.vectorFacing = vector ? { player: this.player, dir, vector } : undefined;
     const speed = this.riding ? (input.run ? BIKE_DASH_SPEED : BIKE_SPEED) : input.run ? RUN_SPEED : WALK_SPEED;
     let remaining = dt * speed;
     while (remaining > 0) {
       const step = Math.min(1, remaining);
-      const next = this.nextPosition(input.dir, step);
+      const next = vector ? this.nextVectorPosition(vector, step) : this.nextPosition(dir, step);
       if (!next) break;
       if (this.blockedPortalAt(next)) break;
       this.player.x = next.x;
@@ -171,18 +199,37 @@ export class MapExplorer {
     this.running = this.moving && input.run && !this.riding;
   }
 
+  private canMoveTo(x: number, y: number): boolean {
+    if (this.dynamicBlocked?.(this.player, { x, y }) || !canStand(this.area, x, y)) return false;
+    const time = crossingTime();
+    return time === null || getCrossings(this.area).every(c => canTakeCrossingStep(c, crossingState(this.area, c, time), this.player, { x, y }));
+  }
+
+  /** At most one world pixel per step. A blocked diagonal slides along a safe component, without extra speed. */
+  private nextVectorPosition(vector: MovementVector, step: number): { x: number; y: number } | null {
+    if (Math.abs(vector.x) < VECTOR_AXIS_EPSILON) return this.nextPosition(vector.y > 0 ? 'down' : 'up', step);
+    if (Math.abs(vector.y) < VECTOR_AXIS_EPSILON) return this.nextPosition(vector.x > 0 ? 'right' : 'left', step);
+    const { x, y } = this.player, nx = x + vector.x * step, ny = y + vector.y * step;
+    if (this.canMoveTo(nx, ny)) return { x: nx, y: ny };
+    const candidates = Math.abs(vector.x) > Math.abs(vector.y)
+      ? [{ x: nx, y }, { x, y: ny }] : [{ x, y: ny }, { x: nx, y }];
+    for (const candidate of candidates) if (this.canMoveTo(candidate.x, candidate.y)) return candidate;
+    if (outside(this.area, nx, ny)) {
+      const dir: Facing = nx - HITBOX.halfW < 0 ? 'left' : nx + HITBOX.halfW > this.area.width * TILE ? 'right' :
+        ny - HITBOX.h < 0 ? 'up' : 'down';
+      const key = `${this.player.areaId}:${dir}`;
+      if (key !== this.edgeContact) { this.edgeContact = key; this.emit({ type: 'edge', areaId: this.player.areaId, side: dir }); }
+    }
+    return null;
+  }
+
   /** One sub-pixel step with corner correction; null when blocked (emitting an edge once per contact). */
   private nextPosition(dir: Facing, step: number): { x: number; y: number } | null {
     const { dx, dy } = DIR[dir];
     const nx = this.player.x + dx * step;
     const ny = this.player.y + dy * step;
     const pedestrianBlocked = this.dynamicBlocked?.(this.player, { x: nx, y: ny }) ?? false;
-    const canMove = (x: number, y: number): boolean => {
-      if (this.dynamicBlocked?.(this.player, { x, y })) return false;
-      if (!canStand(this.area, x, y)) return false;
-      const time = crossingTime();
-      return time === null || getCrossings(this.area).every(c => canTakeCrossingStep(c, crossingState(this.area, c, time), this.player, { x, y }));
-    };
+    const canMove = (x: number, y: number): boolean => this.canMoveTo(x, y);
     if (canMove(nx, ny)) return { x: nx, y: ny };
     if (outside(this.area, nx, ny)) {
       const key = `${this.player.areaId}:${dir}`;
@@ -240,7 +287,14 @@ export class MapExplorer {
 
   facingInteraction(): InteractionDef | undefined {
     const { tx, ty } = feetTile(this.player);
-    return interactionFacing(this.area, tx, ty, this.player.facing);
+    const primary = interactionFacing(this.area, tx, ty, this.player.facing);
+    if (primary || this.vectorFacing?.player !== this.player || this.vectorFacing.dir !== this.player.facing) return primary;
+    const vector = this.vectorFacing.vector;
+    // A screen-facing diagonal can address either forward-adjacent tile, still using the existing counter/wall rules.
+    if (Math.abs(vector.x) < .35 || Math.abs(vector.y) < .35) return undefined;
+    const alternate = this.player.facing === 'up' || this.player.facing === 'down'
+      ? (vector.x < 0 ? 'left' : 'right') : (vector.y < 0 ? 'up' : 'down');
+    return interactionFacing(this.area, tx, ty, alternate);
   }
 
   reset(start: PlayerPosition): void {
@@ -251,5 +305,6 @@ export class MapExplorer {
     this.edgeContact = null;
     this.escape = null;
     this.retreatedThisFrame = false;
+    this.vectorFacing = undefined;
   }
 }

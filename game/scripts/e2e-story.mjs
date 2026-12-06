@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { pressWorldDirection } from './lib/world-input.mjs';
 
 const url = process.env.SLG_URL ?? 'http://127.0.0.1:5173';
 const shots = process.env.SLG_SHOTS;
@@ -44,7 +45,7 @@ async function readAll(page) {
     await page.keyboard.press('KeyZ');
   }
 }
-async function hold(page, key, ms) { await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key); }
+async function hold(page, key, ms) { await pressWorldDirection(page, key, ms); }
 
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
 const page = await context.newPage();

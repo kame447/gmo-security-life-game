@@ -33,7 +33,11 @@ export interface DistrictDef {
   h: number;
 }
 
-/** 建物・木・家具などの配置物。x,y,w,h は当たり判定の足元（タイル単位）。見た目は kind/style で決まる。 */
+/**
+ * 建物・木・家具などの配置物。x,y,w,h は保存する配置矩形（タイル単位）。
+ * 建物は上部が裏の地面に重なるため、接地・衝突範囲を objectGroundFootprint で求める。
+ * 木・家具などは従来どおり矩形全体が足元。見た目は kind/style で決まる。
+ */
 export interface ObjectDef {
   id?: string;
   kind: string;

@@ -11,6 +11,7 @@ import { TRAIN_NETWORK } from '../src/travel/network';
 import { buildWorld, findPath, isSolidTile, validateWorld } from '../src/world';
 import { isAccessible, interactionFacing, neighbors, toRuntime } from '../src/world/runtime';
 import { getStationFlow, STATION_FLOW_IDS } from '../src/world/station-flow';
+import { NEIGHBOR_PLACES } from '../src/world/towns/neighbor-plan';
 
 const world = buildWorld();
 const buildings = [...world.areas.values()].filter(area => area.def.kind === 'outdoor').flatMap(town =>
@@ -70,7 +71,7 @@ describe('building entrances in both towns', () => {
     const town = world.areas.get('town-neighbor')!;
     const building = town.objects.find(object => object.facilityId === 'neighbor-shop-bookstore')!;
     const entry = town.def.portals.find(portal => portal.facilityId === building.facilityId)!;
-    expect(entry.from.x).toBe(31);
+    expect(entry.from).toEqual(NEIGHBOR_PLACES.bookstore.door);
     expect(entry.from.x).toBe(building.x + Math.floor(building.w / 2));
     expect(isSolidTile(town, entry.from.x, entry.from.y + 1)).toBe(false);
   });

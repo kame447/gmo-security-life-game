@@ -1,4 +1,5 @@
 import { isSolidGround } from '../../world/tiles.ts';
+import { objectGroundFootprint } from '../../core/object-geometry.ts';
 import type { ValidationIssue } from '../../editor/index.ts';
 import type { EditorModel, Selection } from '../model.ts';
 import { footprint, hitSelection, selectedEntity, type Footprint, type MapScene } from './scene.ts';
@@ -192,7 +193,14 @@ export class MapView {
       c.fillText(symbol, (x + w / 2) * cell, (y + h / 2) * cell);
       if (this.selection?.table === table && this.selection.id === id) this.outline(c, { x, y, w, h }, '#f7c45a');
     };
-    for (const o of scene.objects) if (o.areaId === area.id) draw('objects', o.id, o.x, o.y, o.w, o.h, '#5f9271', o.layer === 'decal' ? '飾' : '物', o.solid);
+    for (const o of scene.objects) if (o.areaId === area.id) {
+      draw('objects', o.id, o.x, o.y, o.w, o.h, '#5f9271', o.layer === 'decal' ? '飾' : '物', false);
+      if (collision && o.solid) {
+        const ground = objectGroundFootprint(o);
+        c.strokeStyle = '#934f48';
+        c.strokeRect(ground.x * cell + 3, ground.y * cell + 3, ground.w * cell - 6, ground.h * cell - 6);
+      }
+    }
     for (const i of scene.interactions) if (i.areaId === area.id) draw('interactions', i.id, i.x, i.y, i.w ?? 1, i.h ?? 1, '#c58d48', i.kind === 'npc' ? '人' : '話', i.solid);
     for (const p of scene.portals) if (p.areaId === area.id) draw('portals', p.id, p.from.x, p.from.y, p.from.w ?? 1, 1, '#6e91bd', '↗', false);
     if (this.selection?.table === 'facilities') {

@@ -35,5 +35,7 @@ it('routes both sprite painting and minimap raster colors through the shared pro
     ground: new Uint8Array(12).fill(T.GRASS), objects: [object], portals: [], interactions: [] };
   objectSprite(object);
   expect(painted).toContain('#123abc');
-  expect(buildAreaMap(toRuntime(def)).colors.every(color => color === '#123abc')).toBe(true);
+  const map = buildAreaMap(toRuntime(def));
+  expect(map.colors.slice(0, 4)).not.toContain('#123abc');
+  expect(map.colors.slice(4).every(color => color === '#123abc')).toBe(true);
 });

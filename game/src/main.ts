@@ -87,6 +87,17 @@ const review = bagReviewOptions(window.location.search);
 const params = new URLSearchParams(window.location.search);
 const schoolReview = review.temporary ? schoolReviewOptions(params.get('schoolReview')) : undefined;
 const world = buildWorld(undefined, schoolReview);
+// Town review links use the existing temporary session and its authored, walkable entrance fronts.
+const townReviewId = review.temporary && params.get('townReview');
+const townReviewArea = townReviewId === 'main' ? world.areas.get('town-main')
+  : townReviewId === 'neighbor' ? world.areas.get('town-neighbor') : undefined;
+const townReviewPortal = townReviewArea?.def.portals.find(portal =>
+  portal.facilityId === (townReviewId === 'main' ? 'shop-bookstore' : 'university'));
+const townReviewStart = townReviewArea && townReviewPortal ? {
+  areaId: townReviewArea.def.id,
+  x: townReviewPortal.from.x + Math.floor((townReviewPortal.from.w ?? 1) / 2),
+  y: townReviewPortal.from.y + 1, facing: 'down' as const,
+} : undefined;
 let train: TrainTravelPanel | undefined;
 const bicycleReview = review.temporary && new URLSearchParams(window.location.search).get('bicycleReview') === '1';
 let shopEvents: MapEventSink | undefined;
@@ -126,7 +137,7 @@ const ambientSeed = selectAmbientSeed({
   requested: params.get('ambientSeed'),
 });
 const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !storySaved ? undefined : saved,
-  start: schoolReview?.start,
+  start: schoolReview?.start ?? townReviewStart,
   storyWebPages: story ? [...(useExperiences ? STORY_EXPERIENCES.webPages : []), PICDAYS_RECOVERY_PAGE, PICDAYS_ACTIVITY_PAGE] : undefined,
   actorName: actor => {
     const role = story && schoolConversationName(actor, dialogueContext());
