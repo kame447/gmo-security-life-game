@@ -1,5 +1,5 @@
 import type { InteractionDef } from '../../core/types';
-import { characterLine } from '../../events/dialog';
+import { characterLine, narrationLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
 import type { LifeState } from '../../events/life-state';
 import type { StoryEventDef } from '../score';
@@ -33,8 +33,8 @@ export const WORK_PARTNER_GREETING = {
     id: greetingId, title: 'アオイと待ち合わせ', category: 'daily', speaker: 'アオイ',
     trigger: { eventKey: greetingId },
     intro: [
-      '（中学の同級生のアオイとは、社会人になってから二人で会うようになり、今では付き合っている。）',
-      '紅茶の席が空いてたよ。仕事や休みの予定を持ってきたから、一緒に見てみない？',
+      narrationLine('中学の同級生のアオイとは、社会人になってから二人で会うようになり、今では付き合っている。'),
+      'こっちの席が空いてたよ。仕事や休みの予定、一緒に見てみない？',
     ],
   },
   trigger: { type: 'interact', eventKey: WORK_PARTNER_ACTOR.eventKey, areaIds: [cafe] },
@@ -73,7 +73,7 @@ export const WORK_PARTNER = {
     trigger: { eventKey: WORK_PARTNER_ID }, when: [{ kind: 'experienced', eventId: plansId }],
     intro: [
       '会える時間を先に決めておくと、お互いにやりたいことを続けやすそうだね。',
-      'この先、私はあなたとどう過ごすか、一緒に決めていきたい。今の気持ちを聞かせて。',
+      'これからのことも、二人で決めていきたいな。今はどんなふうに考えてる？',
     ],
     prompt: 'これからの暮らしを、どう考えている？',
     showWallet: true,
