@@ -513,9 +513,8 @@ export class StoryDirector implements MapEventSink {
       // The old non-web fallback for over-budget choices still buys the original fair model.
       const paid = offer && offer.priceYen <= STORY_BIKE.budgetYen ? offer.priceYen : STORY_BIKE.fairPriceYen;
       this.host?.changeMoney(damaged ? 0 : STORY_BIKE.budgetYen - paid);
-      this.queueBicycleDelivery(outcome.choice.id);
-      const bikeReport = outcome.replayed ? undefined : securityReport(outcome.event, outcome.choice as StoryChoiceDef);
-      if (bikeReport) this.queue.push({ speaker: '', lines: [], presentation: { kind: 'security', report: bikeReport } });
+      this.queueBicycleDelivery(outcome.choice.id,
+        outcome.replayed ? undefined : securityReport(outcome.event, outcome.choice as StoryChoiceDef));
       return;
     }
     if (id === STORY_ADVANCE_EVENT) {
@@ -574,7 +573,8 @@ export class StoryDirector implements MapEventSink {
       this.experiences ? STORY_EXPERIENCE_EVALUATION : STORY_EVALUATION_EVENTS);
   }
 
-  private queueBicycleDelivery(choiceId: string): void {
+  /** report は、届いた結果が分かった後・入学式の場面の前に出す判定カード（結果を先に明かさない）。 */
+  private queueBicycleDelivery(choiceId: string, report?: SecurityReport): void {
     const offer = BICYCLE_WEB_OFFERS.find(item => item.choiceId === choiceId);
     const failure = offer && offer.fulfillment !== 'delivered';
     const elapsed = failure && offer?.fulfillment !== 'misdescribed' ? '10日後' : '4日後';
@@ -600,6 +600,7 @@ export class StoryDirector implements MapEventSink {
     } else {
       this.queue.push({ speaker: STORY_SELF_NAME, lines: ['玄関に自転車が届いた！', '注文した商品と同じか、車体やライトを確かめた。'] });
     }
+    if (report) this.queue.push({ speaker: '', lines: [], presentation: { kind: 'security', report } });
     this.queue.push(this.bikeArrival(),
       { speaker: '', lines: [], presentation: { kind: 'time', title: '入学式の朝', detail: '新しい学校生活の始まり' }, after: () => this.startStage(0) });
   }
