@@ -171,15 +171,19 @@ try {
   assert.equal(await outgoing(secondText).locator('.phone-chat-read-receipt').count(), 0, 'an earlier reply does not acknowledge a later send');
   await page.evaluate(() => window.__slg.game.phone.setPaused(false));
   await outgoing(secondText).locator('.phone-chat-read-receipt').waitFor({ state: 'visible' });
+  // After the fixed replies run out, the family keeps answering with stage-matched fallback replies.
+  await page.evaluate(() => window.__slg.game.phone.setPaused(true));
   await input.fill(unansweredText); await page.locator('.phone-chat-send').click();
-  assert.equal(await page.evaluate(() => window.__slg.game.phone.save().chat.threads.find(thread => thread.id === 'family').pending.length), 0, 'the fixed reply script has ended');
-  assert.equal(await outgoing(unansweredText).locator('.phone-chat-read-receipt').count(), 0, 'a send without a reply has no receipt');
+  assert.equal(await page.evaluate(() => window.__slg.game.phone.save().chat.threads.find(thread => thread.id === 'family').pending.length), 1, 'a fallback reply follows the fixed replies');
+  assert.equal(await outgoing(unansweredText).locator('.phone-chat-read-receipt').count(), 0, 'a send waiting for its reply has no receipt');
+  await page.evaluate(() => window.__slg.game.phone.setPaused(false));
+  await outgoing(unansweredText).locator('.phone-chat-read-receipt').waitFor({ state: 'visible' });
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   await page.reload(); await page.waitForFunction(() => !!window.__slg?.game);
   await openMessages(page); await openThread(page, 'family');
   assert.equal(await outgoing(firstText).locator('.phone-chat-read-receipt').textContent(), '既読');
   assert.equal(await outgoing(secondText).locator('.phone-chat-read-receipt').textContent(), '既読');
-  assert.equal(await outgoing(unansweredText).locator('.phone-chat-read-receipt').count(), 0, 'reload preserves the distinction between replied and unreplied sends');
+  assert.equal(await outgoing(unansweredText).locator('.phone-chat-read-receipt').textContent(), '既読', 'reload keeps receipts of replied sends');
   assert.equal(await page.locator('[data-direction="incoming"] .phone-chat-read-receipt').count(), 0);
   await shot(page, 'desktop-restored');
   console.log('PASS read receipts appear only after replies and survive normal save/reload');
