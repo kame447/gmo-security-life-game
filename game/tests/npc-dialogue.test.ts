@@ -3,7 +3,9 @@ import type { InteractionDef } from '../src/core/types';
 import { LifeState } from '../src/events/life-state';
 import { NpcDialogue, schoolConversationName } from '../src/life/npc-dialogue';
 import { LIFE_TUNING } from '../src/life/tuning';
+import { STORY_STAGES } from '../src/story/config';
 import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
+import { parseStorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
 
 const world = buildWorld();
@@ -75,5 +77,24 @@ describe('high school conversation follows the visit', () => {
     expect(line(friend, 'high-school', 'story.hs.sns-profile')).toMatch(/図書室/);
     expect(line(club, 'high-school', 'story.hs.club-sports')).toMatch(/放課後/);
     expect(line(club, 'high-school', undefined, 'milestone')).toMatch(/授業の時間じゃない/);
+  });
+});
+
+describe('visiting the office after the retirement choice', () => {
+  it.each([
+    ['office.colleague', /久しぶり/, /お茶をいれてくる/],
+    ['office.mentor', /お久しぶり/, /今日のうちに決めたいこと/],
+  ] as const)('uses the saved decision for %s', (key, retiredGreeting, workGreeting) => {
+    const office = world.areas.get('office-interior')!;
+    const staff = office.interactions.find(entry => entry.eventKey === key)!;
+    const afterRetirement = (choice: 'retire' | 'stay') => {
+      // The older save has the story choice but no LifeState history.
+      const save = parseStorySave({ v: 2, phase: 'stage', stageIndex: 4,
+        stepsDone: ['story.later.retire'], choices: { 'story.later.retire': choice } })!;
+      return new NpcDialogue().next(staff, office.def.id, { stage: STORY_STAGES[save.stageIndex].id,
+        phase: save.phase, stepsDone: save.stepsDone, choices: save.choices, life: life() });
+    };
+    expect(afterRetirement('retire')?.[0]).toMatch(retiredGreeting);
+    expect(afterRetirement('stay')?.[0]).toMatch(workGreeting);
   });
 });
