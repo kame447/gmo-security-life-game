@@ -39,7 +39,7 @@ async function face(page, eventKey, areaIds) {
   }, { eventKey, areaIds }), `Could not face ${eventKey}`);
 }
 
-async function walkSchool(page, touch, destination) {
+async function walkSchool(page, touch, destination, faceDirection) {
   await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
   const route = await page.evaluate(async destination => {
     const { findPath } = await import('/src/world/path.ts');
@@ -93,6 +93,7 @@ async function walkSchool(page, touch, destination) {
         await hold(dir, Math.max(24, Math.min(150, Math.abs(delta) / 72 * 1000 - 30)));
       }
     }
+    if (faceDirection) await hold(faceDirection, 65);
   } finally { await cdp?.detach(); }
 }
 
@@ -293,7 +294,7 @@ async function play(page, touch, gender) {
       continue;
     }
     if (normal.entranceTarget?.endsWith('.classroom.seat')) {
-      await walkSchool(page, touch, { x: middleSchool ? 8 : 10, y: 10 });
+      await walkSchool(page, touch, { x: middleSchool ? 8 : 10, y: 10 }, 'up');
       assert.equal(await page.evaluate(() => window.__slg.game.facingInteraction()?.eventKey), normal.entranceTarget);
       await action();
       await page.locator('#dialog').filter({ hasText: '自分の席に座った' }).waitFor();
@@ -308,7 +309,7 @@ async function play(page, touch, gender) {
       await walkSchool(page, touch, schoolPrefix + '-corridor-1f');
       await walkSchool(page, touch, schoolPrefix + '-gym-interior');
       assert.ok(!await page.evaluate(id => window.__slgStory.stepsDone.includes(id), normal.step.eventId));
-      await walkSchool(page, touch, { x: 9, y: 9 });
+      await walkSchool(page, touch, { x: 9, y: 9 }, 'up');
       const seat = await page.evaluate(() => window.__slg.game.facingInteraction()?.eventKey);
       assert.equal(seat, normal.entranceTarget);
       await action();
@@ -344,7 +345,9 @@ async function play(page, touch, gender) {
       const entranceId = normal.step.eventId;
       const current = await page.evaluate(() => window.__slg.game.player.areaId);
       assert.equal(current, classRoom);
-      await talk(normal.entranceTarget, [classRoom]);
+      await walkSchool(page, touch, { x: middleSchool ? 12 : 7, y: 7 }, 'up');
+      assert.equal(await page.evaluate(() => window.__slg.game.facingInteraction()?.eventKey), normal.entranceTarget);
+      await action();
       assert.equal(await page.evaluate(() => window.__slg.game.dialog?.speaker), 'アオイ');
       if (shots) await page.screenshot({ path: join(shots, `${platform}-${schoolPrefix}-classmates.png`) });
       await read();
