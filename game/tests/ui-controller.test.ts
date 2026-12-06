@@ -262,13 +262,15 @@ describe('bicycle touch acceleration', () => {
     expect(controls.state()).toEqual({ dir: null, run: false });
   });
 
-  it('re-evaluates the indoor/outdoor projection when the same key survives an area transition', () => {
+  it('keeps the same visible movement when a held key crosses an outdoor/indoor doorway', () => {
     const { ui, game, controls } = touchSetup();
     Object.assign(game, { area: { def: { kind: 'outdoor' } } });
     controls.press('ArrowUp', 'up');
-    expect(ui.movementInput().vector).toBeDefined();
+    const outdoor = ui.movementInput();
+    expect(outdoor.vector).toEqual({ x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) });
     Object.assign(game, { area: { def: { kind: 'indoor' } } });
-    expect(ui.movementInput()).toEqual({ dir: 'up', run: false });
+    expect(ui.movementInput()).toEqual(outdoor);
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
   });
 
   it('starts at 300 ms and restarts after all fingers leave', () => {
@@ -276,16 +278,16 @@ describe('bicycle touch acceleration', () => {
     bicycle.fire('pointerdown', pointer(10));
     direction.fire('pointerdown', pointer());
     at(299);
-    expect(ui.movementInput()).toEqual({ dir: 'up', run: false });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     at(300);
-    expect(ui.movementInput()).toEqual({ dir: 'up', run: true });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: true, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     direction.fire('pointerup', pointer());
     expect(ui.movementInput()).toEqual({ dir: null, run: false });
     direction.fire('pointerdown', pointer());
     at(599);
-    expect(ui.movementInput()).toEqual({ dir: 'up', run: false });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     at(600);
-    expect(ui.movementInput()).toEqual({ dir: 'up', run: true });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: true, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
   });
 
   it('starts the hold over when a second finger changes direction', () => {
@@ -293,18 +295,18 @@ describe('bicycle touch acceleration', () => {
     bicycle.fire('pointerdown', pointer(10));
     direction.fire('pointerdown', pointer(1));
     at(300);
-    expect(ui.movementInput()).toEqual({ dir: 'up', run: true });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: true, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     right.fire('pointerdown', pointer(2));
-    expect(ui.movementInput()).toEqual({ dir: 'right', run: false });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: 1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     direction.fire('pointerup', pointer(1));
     at(600);
-    expect(ui.movementInput()).toEqual({ dir: 'right', run: true });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: true, vector: { x: 1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     direction.fire('pointerdown', pointer(3));
     direction.fire('pointerup', pointer(3));
     at(899);
-    expect(ui.movementInput()).toEqual({ dir: 'right', run: false });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: 1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     at(900);
-    expect(ui.movementInput()).toEqual({ dir: 'right', run: true });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: true, vector: { x: 1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
   });
 
   it.each(['pointercancel', 'lostpointercapture'])('ends the hold on %s while preserving Shift', event => {
@@ -312,7 +314,7 @@ describe('bicycle touch acceleration', () => {
     bicycle.fire('pointerdown', pointer(10));
     direction.fire('pointerdown', pointer());
     at(300);
-    expect(ui.movementInput()).toEqual({ dir: 'up', run: true });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: true, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     win.fire('keydown', key('ShiftLeft', canvas));
     direction.fire(event, pointer());
     expect(ui.movementInput()).toEqual({ dir: null, run: true });
@@ -349,7 +351,7 @@ describe('bicycle touch acceleration', () => {
     const { ui, direction, bicycle, win, canvas, at } = touchSetup();
     direction.fire('pointerdown', pointer());
     at(600);
-    expect(ui.movementInput()).toEqual({ dir: 'up', run: false });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     direction.fire('pointerup', pointer());
     let now = 600;
     for (const toggleBicycle of [
@@ -359,9 +361,9 @@ describe('bicycle touch acceleration', () => {
       toggleBicycle();
       direction.fire('pointerdown', pointer());
       at(now += 300);
-      expect(ui.movementInput()).toEqual({ dir: 'up', run: true });
+      expect(ui.movementInput()).toEqual({ dir: 'up', run: true, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
       toggleBicycle();
-      expect(ui.movementInput()).toEqual({ dir: 'up', run: false });
+      expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
       direction.fire('pointerup', pointer());
     }
   });

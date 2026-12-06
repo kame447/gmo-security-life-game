@@ -7,13 +7,14 @@ const chords = { up: ['ArrowUp', 'ArrowRight'], right: ['ArrowDown', 'ArrowRight
 const vectors = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 /** Tests plan routes in world tiles; actual keys/stick gestures still go through the game's UI and collision code. */
-export async function startWorldDirection(page, directionOrKey, { touch = false, editor = false, cdp } = {}) {
+export async function startWorldDirection(page, directionOrKey, { touch = false, editor = false, cdp, inputProjection } = {}) {
   const direction = directions[directionOrKey] ?? directionOrKey;
   assert.ok(keys[direction], `Unknown world direction: ${directionOrKey}`);
-  const isometric = await page.evaluate(editor => {
+  const isometric = inputProjection ? inputProjection === 'isometric' : await page.evaluate(editor => {
     const app = editor ? window.__worldEditor : window.__slg;
-    // A portal changes the input area before the next draw. The field also keeps old baseline builds usable.
-    return 'projection' in app.renderer.stats && app.game.area.def.kind === 'outdoor';
+    // Use the rendered view: ordinary rooms and towns share one projection,
+    // while placement editing may explicitly request an orthographic view.
+    return app.renderer.stats.projection === 'isometric';
   }, editor);
   const activeKeys = isometric ? chords[direction] : [keys[direction]];
   if (!touch) {

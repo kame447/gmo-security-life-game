@@ -4,8 +4,12 @@
  */
 import { DEFAULT_APPEARANCE } from '../core/appearance';
 import type { ObjectDef } from '../core/types';
+import { facingToHeading, projectWorld } from '../core/projection';
+import { projectedPlayerSprite } from '../render/people/isometric';
+import { projectedPropSprite } from '../render/isometric-props';
+import { sortIsometricItems, type IsometricItem } from '../render/isometric';
 import { drawGroundTile } from '../render/ground';
-import { objectSprite, playerSprite } from '../render/sprites';
+import { objectSprite } from '../render/sprites';
 import { T } from '../world/tiles';
 import { easeBack, easeOut, hash, seg } from './core';
 import { drawGlyph } from './glyphs';
@@ -15,7 +19,7 @@ import { fade, type Scene, type SceneEnv } from './scene';
 
 /** 町の絵に含めるタイルの範囲（中心から前後 8 タイル。最大の画面 480×480 を覆う）。 */
 const SPAN = 8, TILE = TILE_PX / WORLD_SCALE;
-const WALK: readonly (0 | 1 | 2)[] = [0, 1, 0, 2];
+const GROUND_ORIGIN = { x: SPAN * TILE * 2, y: SPAN * TILE + 40 };
 /** タイトルが現れる順（回避！／人生の落とし穴）。 */
 const CHUNKS: readonly (readonly [number, number, number])[] = [[0, 3, B_TIME.TITLE_TOP], [3, 10, B_TIME.TITLE_BOTTOM]];
 
@@ -35,12 +39,14 @@ let town: HTMLCanvasElement | undefined;
 function bakeTown(): HTMLCanvasElement {
   if (town) return town;
   const el = document.createElement('canvas');
-  el.width = el.height = SPAN * 2 * TILE;
+  el.width = SPAN * 4 * TILE; el.height = SPAN * 2 * TILE + 80;
   const c = el.getContext('2d')!;
+  c.imageSmoothingEnabled = false;
+  c.setTransform(1, .5, -1, .5, GROUND_ORIGIN.x, GROUND_ORIGIN.y);
   const tile = (tx: number, ty: number): number => (isRoadTile(tx, ty) ? T.ASPHALT : T.GRASS);
   for (let ty = -SPAN; ty < SPAN; ty++) {
     for (let tx = -SPAN; tx < SPAN; tx++) {
-      drawGroundTile(c, tile(tx, ty), (tx + SPAN) * TILE, (ty + SPAN) * TILE, tx, ty, (dx, dy) => tile(tx + dx, ty + dy));
+      drawGroundTile(c, tile(tx, ty), tx * TILE, ty * TILE, tx, ty, (dx, dy) => tile(tx + dx, ty + dy));
     }
   }
   // 道の縁。草との境目に明るい縁石を 1 本入れる。
@@ -48,16 +54,12 @@ function bakeTown(): HTMLCanvasElement {
   for (let ty = -SPAN; ty < SPAN; ty++) {
     for (let tx = -SPAN; tx < SPAN; tx++) {
       if (!isRoadTile(tx, ty)) continue;
-      const x = (tx + SPAN) * TILE, y = (ty + SPAN) * TILE;
+      const x = tx * TILE, y = ty * TILE;
       if (!isRoadTile(tx, ty - 1)) c.fillRect(x, y, TILE, 1);
       if (!isRoadTile(tx, ty + 1)) c.fillRect(x, y + TILE - 1, TILE, 1);
       if (!isRoadTile(tx - 1, ty)) c.fillRect(x, y, 1, TILE);
       if (!isRoadTile(tx + 1, ty)) c.fillRect(x + TILE - 1, y, 1, TILE);
     }
-  }
-  for (const o of [...PROPS].sort((a, b) => a.y + a.h - (b.y + b.h))) {
-    const s = objectSprite(o);
-    c.drawImage(s.canvas, Math.round((o.x + SPAN) * TILE + s.ox), Math.round((o.y + SPAN) * TILE + s.oy));
   }
   town = el;
   return el;
@@ -73,31 +75,47 @@ function draw(env: SceneEnv, time: number): void {
   const quake = seg(t, CRACK_FROM + 0.1, PIT_FROM) * (1 - seg(t, PIT_TO - 0.15, PIT_TO + 0.15));
   if (quake > 0) c.translate(Math.round((hash(Math.floor(t * 40)) - 0.5) * 3 * quake), 0);
 
-  const size = SPAN * 2 * TILE_PX;
-  c.drawImage(bakeTown(), Math.round(cx - size / 2), Math.round(cy + ROAD_TOP - size / 2), size, size);
+  c.translate(Math.round(cx), Math.round(cy + ROAD_TOP));
+  c.scale(WORLD_SCALE, WORLD_SCALE);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(bakeTown(), -GROUND_ORIGIN.x, -GROUND_ORIGIN.y);
 
-  const pitX = cx + PIT_B.x, pitY = cy + PIT_B.y;
-  drawCracks(c, t > PIT_TO ? 0 : seg(t, CRACK_FROM, PIT_FROM + 0.2), pitX, pitY, 0.4);
+  const pitX = PIT_B.x / WORLD_SCALE, pitY = (PIT_B.y - ROAD_TOP) / WORLD_SCALE;
+  c.save();
+  c.transform(1, .5, -1, .5, 0, 0);
+  drawCracks(c, t > PIT_TO ? 0 : seg(t, CRACK_FROM, PIT_FROM + 0.2), pitX, pitY, 0.2);
   const open = easeOut(seg(t, PIT_FROM, PIT_TO));
   if (open > 0) {
-    const pw = Math.round(PIT_B.w * open), ph = Math.round(PIT_B.h * open);
+    const pw = Math.round(PIT_B.w * open / WORLD_SCALE), ph = Math.round(PIT_B.h * open / WORLD_SCALE);
     c.drawImage(art.get('a-pit'), Math.round(pitX - pw / 2), Math.round(pitY - ph / 2), pw, ph);
-    const puff = seg(t, PIT_FROM, PIT_FROM + 0.4);
-    if (puff < 1) {
-      const dust = art.get('dust'), frame = Math.min(3, Math.floor(puff * 4)) * 24;
-      c.drawImage(dust, frame, 0, 24, 24, Math.round(pitX + 18), Math.round(pitY - 30), 24, 24);
-      c.drawImage(dust, frame, 0, 24, 24, Math.round(pitX - 42), Math.round(pitY + 2), 24, 24);
-    }
   }
-
+  c.restore();
+  const items: IsometricItem[] = [];
+  for (const o of PROPS) {
+    const sprite = projectedPropSprite(o, objectSprite(o));
+    if (!sprite) continue;
+    const x=o.x*TILE,y=o.y*TILE,w=o.w*TILE,d=o.h*TILE, point=projectWorld(x,y);
+    items.push({sprite,x:Math.round(point.x)+sprite.ox,y:Math.round(point.y)+sprite.oy,
+      depth:x+y+w+d,footprint:{x,y,w,h:d}});
+  }
   const me = walker(t);
-  const sprite = playerSprite(DEFAULT_APPEARANCE, me.facing, me.walking ? WALK[Math.floor(me.dist / 10) % 4] : 0);
-  const pw = sprite.canvas.width * WORLD_SCALE, ph = sprite.canvas.height * WORLD_SCALE;
-  const px = Math.round(cx + me.x), feet = Math.round(cy + me.y);
-  c.drawImage(sprite.canvas, Math.round(px - pw / 2), feet - ph, pw, ph);
-  if (t >= PIT_FROM && t < PIT_FROM + 0.8) {
-    c.fillStyle = '#2a2140'; c.fillRect(px - 3, feet - ph - 19, 6, 15);
-    c.fillStyle = '#ffd84a'; c.fillRect(px - 2, feet - ph - 18, 4, 8); c.fillRect(px - 2, feet - ph - 8, 4, 3);
+  const retreating = t >= B_TIME.BACK_FROM && t < B_TIME.BACK_TO;
+  const sprite = projectedPlayerSprite(DEFAULT_APPEARANCE, {heading:facingToHeading(me.facing),
+    action:me.walking||retreating?'walk':'idle',frame:Math.floor((retreating?t*18:me.dist/8))%4});
+  const x=me.x/WORLD_SCALE,y=(me.y-ROAD_TOP)/WORLD_SCALE, point=projectWorld(x,y);
+  items.push({sprite,x:Math.round(point.x)+sprite.ox,y:Math.round(point.y)+sprite.oy,
+    depth:x+y,footprint:{x:x-5,y:y-4,w:10,h:4},character:true});
+  for(const item of sortIsometricItems(items))c.drawImage(item.sprite.canvas,item.x,item.y);
+  const puff = seg(t, PIT_FROM, PIT_FROM + 0.4);
+  if(open>0&&puff<1){
+    const dust=art.get('dust'), frame=Math.min(3,Math.floor(puff*4))*24, p=projectWorld(pitX,pitY);
+    c.drawImage(dust,frame,0,24,24,Math.round(p.x+9),Math.round(p.y-15),12,12);
+    c.drawImage(dust,frame,0,24,24,Math.round(p.x-21),Math.round(p.y+1),12,12);
+  }
+  if(t>=PIT_FROM&&t<PIT_FROM+.8){
+    const px=Math.round(point.x),headY=Math.round(point.y)+sprite.oy;
+    c.fillStyle='#2a2140';c.fillRect(px-2,headY-10,4,8);
+    c.fillStyle='#ffd84a';c.fillRect(px-1,headY-9,2,4);c.fillRect(px-1,headY-4,2,1);
   }
   c.restore();
 

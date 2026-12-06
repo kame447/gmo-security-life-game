@@ -35,7 +35,7 @@ window.addEventListener('blur', () => controls.clear());
 $('#reset').addEventListener('click', () => { controls.clear(); game.reset(); canvas.focus(); });
 const loop = startLoop({
   beforeFrame: () => {},
-  input: () => controls.state(game.area.def.kind === 'outdoor' ? 'isometric' : 'orthographic'),
+  input: () => controls.state('isometric'),
   update: (dt, input) => game.update(dt, input),
   draw: now => renderer.draw(game, now / 1000),
   measuring: () => false,

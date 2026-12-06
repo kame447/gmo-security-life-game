@@ -71,6 +71,7 @@ export class MapExplorer {
   private escape: { crossingId: string; points: { x: number; y: number }[] } | null = null;
   private retreatedThisFrame = false;
   private vectorFacing?: { player: PlayerPosition; dir: Facing; vector: MovementVector };
+  private visualFacing?: { player: PlayerPosition; dir: Facing; vector: MovementVector };
 
   constructor(
     private readonly world: World,
@@ -89,6 +90,12 @@ export class MapExplorer {
     return { x: dx, y: dy };
   }
 
+  /** Actual movement for the sprite; interaction still uses the intended forward direction. */
+  get visualFacingVector(): MovementVector {
+    if (this.visualFacing?.player === this.player && this.visualFacing.dir === this.player.facing) return this.visualFacing.vector;
+    return this.facingVector;
+  }
+
   /** Stop the walk animation without touching position or edge state (e.g. while a dialog is open). */
   halt(): void { this.moving = this.escape !== null; this.running = false; }
 
@@ -99,6 +106,7 @@ export class MapExplorer {
       crossingState(this.area, c, timeSeconds).blocked);
     if (!crossing) { if (this.escape) this.moving = false; this.escape = null; return; }
     this.vectorFacing = undefined;
+    this.visualFacing = undefined;
     const state = crossingState(this.area, crossing, timeSeconds);
     const length = (points: { x: number; y: number }[]) => {
       let x = this.player.x, y = this.player.y, distance = 0;
@@ -181,6 +189,8 @@ export class MapExplorer {
       ? (vector!.x > 0 ? 'right' : 'left') : (vector!.y > 0 ? 'down' : 'up'));
     this.player.facing = dir;
     this.vectorFacing = vector ? { player: this.player, dir, vector } : undefined;
+    this.visualFacing = { player: this.player, dir, vector: this.facingVector };
+    const before = { player: this.player, x: this.player.x, y: this.player.y };
     const speed = this.riding ? (input.run ? BIKE_DASH_SPEED : BIKE_SPEED) : input.run ? RUN_SPEED : WALK_SPEED;
     let remaining = dt * speed;
     while (remaining > 0) {
@@ -197,6 +207,10 @@ export class MapExplorer {
       if (this.enterPortal()) break;
     }
     this.running = this.moving && input.run && !this.riding;
+    if (this.moving && before.player === this.player) {
+      const dx = this.player.x - before.x, dy = this.player.y - before.y, distance = Math.hypot(dx, dy);
+      if (distance > 1e-9) this.visualFacing = { player: this.player, dir, vector: { x: dx / distance, y: dy / distance } };
+    }
   }
 
   private canMoveTo(x: number, y: number): boolean {
@@ -306,5 +320,6 @@ export class MapExplorer {
     this.escape = null;
     this.retreatedThisFrame = false;
     this.vectorFacing = undefined;
+    this.visualFacing = undefined;
   }
 }
