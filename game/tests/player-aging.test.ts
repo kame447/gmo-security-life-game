@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE } from '../src/core/appearance';
 import type { C2D } from '../src/render/draw';
-import { bareLegs, bodyGrid, drawPlayer, head, HEADS, lookPalette, palette, PLAYER_H, PLAYER_W, slim, stageLook, YOUNG_LOOK, type StageLook } from '../src/render/player-sprite';
+import { bareLegs, bodyGrid, drawPlayer, head, HEADS, lookPalette, palette, PLAYER_H, PLAYER_W, slim, stageLook, withSkirt, YOUNG_LOOK, type StageLook } from '../src/render/player-sprite';
 import { STAGE_OUTFIT_FRONT } from '../src/render/stage-outfits';
 import { STORY_STAGES } from '../src/story/config';
 
@@ -63,6 +63,21 @@ describe('player look by life stage', () => {
     }
     // The slim silhouette closes the middle two columns, so the tie gives way to a white blouse collar.
     for (const outfit of ['jh-uniform', 'blazer', 'suit'] as const) expect(slim(STAGE_OUTFIT_FRONT[outfit]).join(''), outfit).not.toMatch(/[nN]/);
+  });
+
+  it('dresses type B in a pleated uniform skirt with bare legs in junior high only', () => {
+    const girl = { ...DEFAULT_APPEARANCE, silhouette: 'type-b' as const };
+    expect(bareLegs(girl, stageLook('junior-high'))).toBe(true);
+    expect(bareLegs(DEFAULT_APPEARANCE, stageLook('junior-high'))).toBe(false);
+    expect(bareLegs(girl, stageLook('high-school'))).toBe(false);
+    for (const view of ['front', 'back', 'side'] as const) {
+      const skirt = withSkirt(bodyGrid(view, girl, stageLook('junior-high')));
+      expect(skirt.slice(-2).join(''), view).not.toMatch(/[pP]/);
+      expect(skirt.slice(-2).join(''), view).toMatch(/z/);
+      for (const row of skirt) expect(row, view).toHaveLength(18);
+      const colors = lookPalette(palette(girl), stageLook('junior-high'));
+      for (const token of new Set(skirt.join(''))) if (token !== '.') expect(colors[token], `${view}/${token}`).toBeDefined();
+    }
   });
 
   it('fades the blush, keeps the chosen jacket colour at university, and turns the hair grey only in the last stage', () => {

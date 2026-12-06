@@ -362,7 +362,24 @@ export function bodyGrid(view: View, a: PlayerAppearance, look: StageLook): Grid
 
 /** 脚を肌のまま描くか（半ズボン）。上下つなぎの服と、長ズボンの段階はズボンの色で描く。 */
 export function bareLegs(a: PlayerAppearance, look: StageLook): boolean {
-  return a.outfit !== 'overalls' && !look.longPants;
+  return wearsSkirt(a, look) || (a.outfit !== 'overalls' && !look.longPants);
+}
+
+/** 中学の制服は、タイプB ならスカート（脚は素足）。 */
+export function wearsSkirt(a: PlayerAppearance, look: StageLook): boolean {
+  return look.outfit === 'jh-uniform' && a.silhouette === 'type-b';
+}
+
+/** 胴の下 2 行（ズボン）をスカートにする。最後の行は 1 ドットずつ外へ広げ、3 ドットおきにひだを入れる。 */
+export function withSkirt(grid: Grid): Grid {
+  return grid.map((row, y) => {
+    if (y < grid.length - 2) return row;
+    const cloth = row.replace(/p/g, 'z').replace(/P/g, 'Z');
+    if (y < grid.length - 1) return cloth;
+    const left = cloth.indexOf('o'), right = cloth.lastIndexOf('o');
+    const inner = Array.from({ length: right - left + 1 }, (_, i) => (i % 3 === 2 ? 'Z' : 'z')).join('');
+    return (cloth.slice(0, left - 1) + 'o' + inner + 'o' + cloth.slice(right + 2)).slice(0, row.length);
+  });
 }
 
 export function stageLook(stageId?: string): StageLook {
@@ -479,7 +496,8 @@ export function drawPlayer(c: C2D, a: PlayerAppearance, facing: Facing, frame: P
   const bob = frame === 3 || frame === 5 ? 1 : 0, lean = frame >= 3 && view === 'side' ? 1 : 0;
   if (facing === 'left') { c.translate(PLAYER_W, 0); c.scale(-1, 1); }
   legs(c, view, step, colors, bareLegs(a, look), look.tall, frame);
-  const thin = a.silhouette === 'type-b' && view !== 'side', body = bodyGrid(view, a, look);
+  const thin = a.silhouette === 'type-b' && view !== 'side';
+  const body = wearsSkirt(a, look) ? withSkirt(bodyGrid(view, a, look)) : bodyGrid(view, a, look);
   paint(c, thin ? slim(body) : body, colors, 0, BODY_Y + bob);
   paint(c, head(view, a.hairStyle, look), colors, HEAD_X + lean, bob);
   // 手は胴の 7 行目の両端。細いかたちは中央を詰めるので、右の手が 1 ドット内側になる。

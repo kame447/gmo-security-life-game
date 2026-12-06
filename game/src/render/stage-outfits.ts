@@ -77,7 +77,7 @@ export function stageOutfitColors(outfit: StageOutfit, colors: Palette): Palette
   if (outfit === 'jh-uniform') {
     return {
       c: '#5b6b91', C: '#3e4b6a', L: '#7684a8', n: '#3e4b6a', N: '#dad8be', y: '#dad8be',
-      p: '#454b5a', P: '#303543', k: '#3b2a24', x: '#2f3448',
+      p: '#454b5a', P: '#303543', k: '#3b2a24', x: '#2f3448', z: '#6b6f7f', Z: '#4f5262',
     };
   }
   if (outfit === 'blazer') {
