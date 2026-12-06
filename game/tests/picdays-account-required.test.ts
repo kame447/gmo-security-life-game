@@ -49,10 +49,12 @@ describe('PicDays：いいね・フォロー・投稿はアカウントを作っ
   it('neither unlocks nor blocks the class puzzle, which has its own setup', () => {
     const phone = picDays();
     phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
-    const withoutPicDays = phone.recordPuzzle(10);
+    expect(phone.recordPuzzle(10)).toBe(false);
     phone.launch('picdays'); phone.navigate('preferences');
     expect(phone.setAppPassword('picdays', TOKEN)).toBe(true);
     phone.launch('class-puzzle');
-    expect(phone.recordPuzzle(10)).toBe(withoutPicDays);
+    expect(phone.recordPuzzle(10)).toBe(false);
+    expect(phone.registerClassPuzzle('a'.repeat(64))).toBe(true);
+    expect(phone.recordPuzzle(10)).toBe(true);
   });
 });
