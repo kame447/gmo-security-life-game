@@ -22,9 +22,10 @@ export function drawBoardingSign(c: C2D, px: number, py: number, slice: 0 | 1 | 
   const { x, y, w, h } = BOARDING_SIGN_BOARD;
   R(c, FRAME, left + x, py + y, w, h);
   const face = BOARDING_SIGN_FACE;
-  R(c, '#d6e6d6', left + face.x, py + face.y, face.w, face.h);
+  // 白い板に黒の太字（かなは細字だとかすれる）。床や柵の色にまぎれないようにする。
+  R(c, '#f4ecd6', left + face.x, py + face.y, face.w, face.h);
   if (slice === 1) R(c, '#486875', px + 7, py + 14, 2, 2);
   // 文字の上の濁点が板の内側に入るよう、10 ドットの文字の上端を y=3 に置く。
-  drawSignText(c, text, left + (x + w) / 2, py + 3, FRAME);
+  drawSignText(c, text, left + (x + w) / 2, py + 3, FRAME, { ink: '#1f2a33' });
   c.restore();
 }
