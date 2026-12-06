@@ -15,6 +15,19 @@ const invoice = at(WORK_INVOICE.event.id);
 const usb = at(WORK_USB.id);
 const job = at(WORK_JOB_OFFER.event.id);
 
+const accountSale = {
+  id: 'story.work.account-sale', title: '給与口座の手続き', category: 'security', speaker: '自分',
+  trigger: { eventKey: 'story.work.account-sale' },
+  intro: ['人事担当と同じ名前のアカウントから、給与口座についてのメッセージが届いた。', '次の給与日が近い。会社の案内と見比べて、必要な手続きを考えよう。'],
+  prompt: '給与口座の案内を確認する',
+  choices: [
+    { id: 'check', label: '社内の連絡先から問い合わせる', result: ['社内の連絡先から人事に回収手順を問い合わせると、変更も回収も案内していないと言われた。', '差出人の名前が一致していても、口座を使える物を相手に渡す理由にはならなかった。'],
+      score: { judgment: 'safe' }, memory: 'SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。' },
+    { id: 'send', label: '案内された回収先へ発送する', result: ['案内の回収対象に書かれた通帳とキャッシュカードを、指定先へ発送した。'],
+      score: { judgment: 'risky', damage: true }, memory: 'SNSで届いた給与口座の変更案内を受け、指定の回収先に通帳とキャッシュカードを発送した。' },
+  ],
+} satisfies StoryEventDef;
+
 const accountFrozen = {
   id: 'story.work.account-frozen', title: '口座の取引を確かめる', category: 'security', speaker: '警察',
   trigger: { eventKey: 'story.work.account-frozen' },
@@ -68,7 +81,7 @@ const invoiceAftermathMail = {
 
 export const WORK_REGISTRATION = {
   events: [
-    WORK_FIRST_DAY, WORK_MISTAKE.event, WORK_USB_PICKUP.event, WORK_USB, WORK_BANK_FRAUD, WORK_JOB_FATHER.event, WORK_JOB_OFFER.event,
+    WORK_FIRST_DAY, accountSale, WORK_MISTAKE.event, WORK_USB_PICKUP.event, WORK_USB, WORK_BANK_FRAUD, WORK_JOB_FATHER.event, WORK_JOB_OFFER.event,
     WORK_PARTNER_GREETING.event, WORK_PARTNER_PLANS.event, WORK_PARTNER.event,
     WORK_INVOICE_BRIEFING.event, WORK_INVOICE.event, accountFrozen, invoiceAftermath,
   ],

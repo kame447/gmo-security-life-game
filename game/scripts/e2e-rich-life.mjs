@@ -122,6 +122,10 @@ async function play(page, touch, gender) {
         await select(button('販売元を確かめる'));
         await select(button('公式の販売窓口を開く'));
         await select(button('この窓口で購入へ進む'));
+      } else if (normal.eventId === 'story.work.account-sale') {
+        await select(button('届いたメッセージを開く'));
+        await select(button('社内ポータルを開く'));
+        await select(button('登録済みの人事窓口に問い合わせる'));
       } else if (normal.eventId === 'story.univ.free-wifi') {
         await select(button('Wi-Fiを切り、いつもの銀行アプリを開く'));
       } else if (normal.eventId === 'story.hs.photo') {

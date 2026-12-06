@@ -229,3 +229,18 @@ it('starts the new assignment only when approaching the office mentor, retaining
   expect(life.choose('ask')?.choice.id).toBe('ask');
   expect(workInteraction(life, id, 'office-interior', 'office.mentor')).toBeNull();
 });
+
+
+it('preserves payroll branch IDs, scores and memories when displaying the new comparison', () => {
+  const id = 'story.work.account-sale';
+  const previous = STORY_EVENTS.find(event => event.id === id)!;
+  const current = definitions.find(event => event.id === id)!;
+  expect(current.choices?.map(({ id, score, memory }) => ({ id, score, memory })))
+    .toEqual(previous.choices?.map(({ id, score, memory }) => ({ id, score, memory })));
+  expect(current.intro.join('')).not.toContain('社内ポータルには同じ案内が見当たらない');
+  for (const choice of ['send', 'check']) {
+    const life = new LifeEventDirector(definitions);
+    expect(life.begin(id, { areaId: 'office-interior' })).toBeTruthy();
+    expect(life.choose(choice)?.choice.id).toBe(choice);
+  }
+});
