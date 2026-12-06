@@ -62,6 +62,8 @@ async function readErrandIntroduction(page, touch, label) {
         hud.querySelectorAll('.story-tasks li').length === count &&
         JSON.stringify(points.map(point => point.id).sort()) === JSON.stringify([...expected].sort());
     }, { count, expected });
+    const speaker = current.line.startsWith('スマホを手に入れた！') || current.line.startsWith('お使いのお金を') ? 'お知らせ' : '母';
+    await page.waitForFunction(speaker => document.querySelector('#dialog .who')?.textContent === speaker, speaker);
     if (task === 0) await shot(page, label + '-first-errand-dialog');
     if (touch) await click(page, '#dialog', true);
     else await page.keyboard.press('KeyZ');
@@ -141,7 +143,7 @@ async function checklistLayout(page, width, height) {
   const list = page.locator('#story-hud .story-tasks li');
   assert.equal(await list.count(), 4);
   assert.deepEqual(await list.locator('.story-task-label').allTextContents(),
-    ['通学路を確認する', 'コンビニでノートを買う', '公園でハルに会う', '交通系ICカードを作る']);
+    ['通学路を確認する', 'コンビニでノートを買う', '公園で友達に会う', '交通系ICカードを作る']);
   const hud = await page.locator('#story-hud').boundingBox();
   assert.ok(hud && hud.x >= 0 && hud.y >= 0 && hud.x + hud.width <= width && hud.y + hud.height <= height);
   for (const selector of ['#menu', '#hud', '#minimap-button']) {
@@ -186,6 +188,14 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
       hasTouch: touch, reducedMotion: 'reduce' });
     const page = await context.newPage();
+    await page.addInitScript(() => {
+      const original = CanvasRenderingContext2D.prototype.fillText;
+      window.__friendNamePaints = [];
+      CanvasRenderingContext2D.prototype.fillText = function (value, ...args) {
+        if (this.canvas.id === 'view' && ['ハル', 'アオイ'].includes(value)) window.__friendNamePaints.push(value);
+        return original.call(this, value, ...args);
+      };
+    });
     page.on('pageerror', error => errors.push(label + ': ' + error.message));
     page.setDefaultTimeout(10000);
     try {
@@ -302,6 +312,14 @@ try {
         assert.ok((await page.locator('#minimap-button canvas').getAttribute('data-goal-done')).split(' ').includes('station'));
         await alignColumn(page, exit.from.x);
         await walkUntil(page, 'ArrowDown', areaId => window.__slg.game.player.areaId === areaId, exit.to.areaId);
+      });
+      await check(label + ' shows Haru’s name after his introduction without a map nameplate', async () => {
+        await face(page, 'park.friend');
+        await page.waitForFunction(() => document.querySelector('#dialog .who')?.textContent === 'ハル');
+        assert.match(await page.locator('#dialog .text').innerText(), /僕はハル/);
+        await readAll(page, touch);
+        assert.match(await page.locator('#hint').textContent(), /ハル/);
+        assert.deepEqual(await page.evaluate(() => window.__friendNamePaints), []);
       });
     } catch (error) {
       await shot(page, label + '-failure');

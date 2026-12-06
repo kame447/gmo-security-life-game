@@ -57,7 +57,7 @@ const facing = literal('up', 'down', 'left', 'right');
 const facilityId = optional(idCheck);
 // Generated world objects use both named styles and digit-only sprite variants.
 const objectStyle = pattern(/^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*|[0-9]+)$/, 'Expected a named style or digit-only style');
-const facilityKind = literal('home', 'school', 'gym', 'station', 'park', 'greengrocer', 'bookstore', 'candy', 'konbini', 'bakery', 'cafe', 'pharmacy');
+const facilityKind = literal('home', 'school', 'university', 'office', 'gym', 'station', 'park', 'greengrocer', 'bookstore', 'candy', 'konbini', 'bakery', 'cafe', 'pharmacy');
 const interactionFields: Fields = { id: idCheck, kind: literal('npc', 'object', 'sign'), name: text, ...position,
   w: optional(integer(1, 256)), h: optional(integer(1, 256)), solid: boolean, sprite: optional(idCheck), facing: optional(facing),
   eventKey, lines: array(text, 100) };

@@ -229,7 +229,11 @@ describe('junior-high admissions scene definitions', () => {
     const director = new LifeEventDirector(JH_ADMISSIONS_EVENTS);
     director.begin(event.id, { areaId: 'review', choiceIds });
     const choice = event.choices.find(choice => choice.id === (choiceIds?.[0] ?? event.choices[0].id))!;
-    expect(director.choose(choice.id)?.lines.slice(0, choice.result.length)).toEqual(choice.result);
+    const outcome = director.choose(choice.id);
+    expect(outcome?.lines.slice(0, choice.result.length)).toEqual(choice.result.map(line => typeof line === 'string' ? line : line.text));
+    if (event.id === 'story.jh.admissions.study-together') {
+      expect(outcome?.sources?.map(source => source?.voice)).toEqual(['character', 'narration']);
+    }
     expect(director.state.chose(event.id, choice.id)).toBe(true);
     expect(director.state.relationship(personId).memories).toContainEqual({ id: memoryId, label: event.title });
   });

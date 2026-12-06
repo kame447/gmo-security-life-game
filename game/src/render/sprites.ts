@@ -117,8 +117,8 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     drawShopExterior(c, o, w, h, { topColor, wall, label, glass, door: drawDoor, roof });
     return;
   }
-  if (o.kind === 'school' && o.style === 'university') {
-    // 大学：れんがの棟と、柱と三角の屋根のある石造りの正面玄関。時計のある高校の校舎と見分けられるようにする（文字の看板は付けない）。
+  if (o.kind === 'university') {
+    // れんがの棟に柱と三角の屋根のある正面玄関。
     const cx = w / 2;
     box(c, 3, 12, w - 6, h - 12, '#b4664f');
     for (let y = 16; y < h - 4; y += 4) {
@@ -143,6 +143,27 @@ function building(c: C2D, o: ObjectDef, w: number, h: number, entry?: FacadeDoor
     }
     drawDoor(c, cx, h - 4, 2 * TILE);
     R(c, '#d8d0bd', cx - 40, h - 5, 80, 2); R(c, '#c6bda8', cx - 44, h - 3, 88, 3); R(c, ink, cx - 44, h - 1, 88, 1);
+    const plaque = cx + 4 * TILE;
+    box(c, plaque - 14, h - 32, 28, 15, '#f2e0ba');
+    drawSignText(c, '大学', plaque, h - 29, '#8a6042');
+    return;
+  }
+  if (o.kind === 'office') {
+    box(c, 2, 0, w - 4, h, topColor);
+    box(c, 6, 9, w - 12, 10, '#a4c9d1', '#334d5b');
+    const windowWidth = Math.floor((w - 24) / 3);
+    for (let y = 23; y < h - 38; y += 20) {
+      for (let col = 0; col < 3; col++) {
+        const x = 8 + col * (windowWidth + 4);
+        box(c, x, y, windowWidth, 15, '#91bfcd', '#334d5b');
+        R(c, '#c7dce0', x + 2, y + 2, windowWidth - 4, 2);
+      }
+    }
+    box(c, 6, h - 20, 37, 18, '#85b7c8', '#334d5b');
+    door(c, center, h);
+    const plaque = center + 24;
+    box(c, plaque - 14, h - 32, 28, 15, '#edf1dc');
+    drawSignText(c, '会社', plaque, h - 29, '#417284');
     return;
   }
   if (o.kind === 'school') {
@@ -267,6 +288,18 @@ function furnishing(c: C2D, kind: string, w: number, h: number): boolean {
       for (let x = 44; x < 76; x += 8) { R(c, '#aebfa6', x, 4, 5, 1); R(c, '#aebfa6', x + 2, 3, 1, 7); }
       R(c, '#d7b983', 0, h - 3, w, 3); R(c, '#f3edce', w - 19, h - 4, 5, 2); R(c, '#9f7162', w - 10, h - 5, 6, 3); return true;
     case 'stairs':
+      if (h > TILE) {
+        // 縦長の階段：上の壁へ向かって上る。手前ほど明るい踏み面と、影になる蹴込み、両側の側板と手すり。
+        const steps = Math.floor(h / 5);
+        for (let i = 0; i < steps; i++) {
+          const y = i * 5, light = ['#8a6446', '#9a7050', '#aa7d59', '#b98a62', '#c79a6e', '#d4a97a'][Math.min(5, Math.floor(i * 6 / steps))];
+          R(c, light, 2, y, w - 4, 3); R(c, '#e6c296', 2, y, w - 4, 1); R(c, '#5c4130', 2, y + 3, w - 4, 2);
+        }
+        R(c, '#4a3426', 0, 0, 2, h); R(c, '#4a3426', w - 2, 0, 2, h);
+        R(c, '#6e4d36', w - 3, 0, 1, h); R(c, '#e6c296', 1, 0, 1, h);
+        for (let y = 4; y < h - 2; y += 10) R(c, '#3a2a20', w - 2, y, 2, 3);
+        return true;
+      }
       // Steps rising toward the top wall: darker treads further up.
       for (let i = 0; i < 4; i++) { R(c, ['#7d5a3f', '#946c4b', '#ab815b', '#c0976c'][i], 0, i * 4, w, 4); R(c, '#5c4130', 0, i * 4 + 3, w, 1); }
       R(c, '#5c4130', 0, 0, 1, h); R(c, '#5c4130', w - 1, 0, 1, h); return true;

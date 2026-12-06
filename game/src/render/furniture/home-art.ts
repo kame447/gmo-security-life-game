@@ -21,8 +21,8 @@ function grain(r: Brush, x: number, y: number, w: number, h: number): void {
   }
 }
 
-function table(r: Brush, facing: Facing, dining: boolean): void {
-  const side = sideways(facing), w = !dining && side ? 16 : 32, h = dining || side ? 32 : 16;
+function table(r: Brush, facing: Facing, dining: boolean, width = 32): void {
+  const side = sideways(facing), w = !dining && side ? 16 : width, h = dining || side ? 32 : 16;
   contact(r, w, h);
   if (facing === 'up') {
     r(ink, 3, h - 7, 3, 6); r(ink, w - 6, h - 7, 3, 6);
@@ -287,11 +287,38 @@ function window(r: Brush): void {
   r(wood, 1, 13, 30, 1); r(lightWood, 0, 14, 32, 1);
 }
 
+/** 横長のテレビ台（奥向き）：3 マス幅の低い台の中央に、画面を奥へ向けたテレビを載せる。 */
+function televisionWide(r: Brush): void {
+  contact(r, 48, 32);
+  box(r, wood, 1, 23, 46, 8); r(timber, 2, 24, 44, 2); r(lightWood, 2, 24, 43, 1);
+  r(timber, 3, 27, 42, 3); r(wood, 16, 27, 1, 3); r(wood, 31, 27, 1, 3);
+  const tv: Brush = (color, x, y, w, h) => r(color, x + 8, y, w, h);
+  tv(ink, 14, 20, 4, 3); tv(metal, 15, 20, 2, 2);
+  box(tv, darkMetal, 3, 2, 26, 19);
+  for (const y of [5, 8, 11]) tv(metal, 7, y, 18, 1);
+  tv(ink, 12, 14, 8, 4); tv(steel, 13, 15, 1, 1); tv(steel, 17, 15, 2, 1);
+}
+
+/** 横長の流し台（正面向き）：左に洗い桶、右に水切りの台。 */
+function sinkLong(r: Brush): void {
+  contact(r, 48, 32);
+  box(r, steel, 1, 8, 46, 23); r(white, 2, 9, 43, 20); r(bright, 2, 9, 43, 1);
+  box(r, steel, 1, 4, 46, 4); r(bright, 2, 5, 43, 1);
+  box(r, metal, 4, 10, 15, 8); r(darkMetal, 6, 12, 11, 4); r(steel, 6, 11, 11, 1); r(steel, 15, 12, 1, 3);
+  r(ink, 20, 1, 2, 10); r(white, 20, 2, 1, 8); r(metal, 16, 1, 6, 2); r(bright, 16, 1, 5, 1);
+  for (let x = 26; x < 44; x += 3) r(metal, x, 11, 1, 6);
+  r(metal, 25, 10, 19, 1); r(metal, 25, 17, 19, 1);
+  r(metal, 2, 18, 44, 1); r(steel, 15, 19, 1, 10); r(steel, 31, 19, 1, 10); r(steel, 3, 29, 42, 1);
+  r(metal, 12, 22, 1, 4); r(metal, 18, 22, 1, 4); r(metal, 28, 22, 1, 4); r(metal, 34, 22, 1, 4);
+}
+
 /** Directional home artwork, using the catalog's fixed dimensions rather than object sizes. */
 export function drawHomeFurniture(c: C2D, id: string, variant: FurnitureVariant): boolean {
   const r = brush(c, variant.w * TILE, variant.facing === 'right');
   switch (id) {
     case 'table-dining': table(r, variant.facing, true); break;
+    case 'table-dining-long': table(r, variant.facing, true, 64); break;
+    case 'kitchen-sink-long': sinkLong(r); break;
     case 'table-low': table(r, variant.facing, false); break;
     case 'desk-study': desk(r, variant.facing); break;
     case 'bed-single': bed(r, variant.facing); break;
@@ -302,6 +329,7 @@ export function drawHomeFurniture(c: C2D, id: string, variant: FurnitureVariant)
     case 'cabinet-low': cabinet(r, variant.facing); break;
     case 'fridge': fridge(r, variant.facing); break;
     case 'tv-stand': television(r, variant.facing); break;
+    case 'tv-stand-wide': televisionWide(r); break;
     case 'plant-tall': plant(r, variant.facing); break;
     case 'window-wall': window(r); break;
     default: return false;

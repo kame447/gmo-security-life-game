@@ -142,7 +142,7 @@ describe('interaction marker anchoring', () => {
     expect(objectSprite(fruitObj).oy).toBe(0);
 
     const home = byId('home-family-interior');
-    expect(home.get('home-tablet')).toMatchObject({ x: 96, y: 119 });
+    expect(home.get('home-tablet')).toMatchObject({ x: 192, y: 103 });
   });
 
   it('keeps floor decals first in object draw order when present', () => {

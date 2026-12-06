@@ -47,7 +47,7 @@ describe('実ゲームの配置JSON',()=>{
   it('初回移行は元のID・会話・出入口を保ち、台所を新しい品に分割する',()=>{
     const source=createHome(),layout=areaLayout(HOME_AREA)!;
     expect(layout.interactions.filter(i=>i.objectId).map(i=>[i.id,i.objectId]).sort()).toEqual([
-      ['home-tablet','home-family-interior-lowtable-5-8']]);
+      ['home-tablet','home-family-interior-table-dining-long-10-7']]);
     const restored=layoutArea(layout,source);
     expect(restored.interactions).toEqual(source.interactions);expect(restored.portals).toEqual(source.portals);
     expect(restored.ground).toEqual(source.ground);
@@ -87,9 +87,9 @@ describe('実ゲームの配置JSON',()=>{
     const def=createHome(),data=initialLayout(def,'createHome');
     expect(()=>layoutArea({...data,areaId:'town-main'},def)).toThrow();
     expect(()=>layoutArea({...data,area:{...data.area,width:99}},def)).toThrow();
-    const bad=structuredClone(areaLayout(HOME_AREA)!);bad.objects[0].catalogId='unknown-chair';
+    const bad=structuredClone(areaLayout(HOME_AREA)!);bad.objects.find(o=>o.catalogId)!.catalogId='unknown-chair';
     expect(()=>layoutArea(bad,def)).toThrow();
-    const wrong=structuredClone(areaLayout(HOME_AREA)!);wrong.objects[0].w++;
+    const wrong=structuredClone(areaLayout(HOME_AREA)!);wrong.objects.find(o=>o.catalogId)!.w++;
     expect(()=>layoutArea(wrong,def)).toThrow();
     expect(canonicalJSON(initialLayout(def,'createHome'))).toBe(canonicalJSON(data));
   });

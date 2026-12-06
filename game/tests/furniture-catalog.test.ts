@@ -11,7 +11,7 @@ describe('provisional furniture catalog (DOM independent)', () => {
       expect(entry.id).toMatch(/^[a-z]+(?:-[a-z0-9]+)*$/);
       expect(furnitureById(entry.id)).toBe(entry);
       expect(Object.isFrozen(entry)).toBe(true);
-      expect(entry.variants[0].facing).toBe('down');
+      expect(entry.variants[0].facing).toBe(entry.id === 'tv-stand-wide' ? 'up' : 'down');
       expect(new Set(entry.variants.map(variant => variant.facing)).size).toBe(entry.variants.length);
       for (const variant of entry.variants) {
         expect(Object.isFrozen(variant)).toBe(true);

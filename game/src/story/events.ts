@@ -31,11 +31,11 @@ const CONTACT_SPAM_FIX_SCORE = { response: true, damage: true, growth: 1 } satis
 function event(def: Omit<StoryEventDef, 'trigger'>): StoryEventDef {
   const choices = def.choices;
   if (def.category !== 'security' || !choices || choices.length < 2 || def.id === STORY_BIKE.eventId) {
-    return { ...def, trigger: { eventKey: def.id } };
+    return { ...def, narrateResults: true, trigger: { eventKey: def.id } };
   }
   // 再表示で順番は変えず、どの位置にも異なる評価の行動が出るようにする。
   const offset = [...def.id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % choices.length;
-  return { ...def, choices: [...choices.slice(offset), ...choices.slice(0, offset)], trigger: { eventKey: def.id } };
+  return { ...def, narrateResults: true, choices: [...choices.slice(offset), ...choices.slice(0, offset)], trigger: { eventKey: def.id } };
 }
 
 export const STORY_EVENTS: readonly StoryEventDef[] = [
@@ -837,10 +837,11 @@ export const STORY_EXPERIENCE_EVALUATION = juniorHighAccountEvaluationEvents(jun
 assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
 
 export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0): readonly StoryEventDef[] {
-  const definitions = experienceEventDefinitions(STORY_EVENTS, STORY_EXPERIENCES.registrations);
+  const definitions = experienceEventDefinitions(STORY_EVENTS, STORY_EXPERIENCES.registrations)
+    .map((definition): StoryEventDef => ({ ...definition, narrateResults: true }));
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
     activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
-  return bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity, life).map(event => {
+  return bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get title() { return current().title; }, get speaker() { return current().speaker; },

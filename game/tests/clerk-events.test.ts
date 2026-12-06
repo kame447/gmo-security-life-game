@@ -259,9 +259,9 @@ describe('across-counter clerk interaction', () => {
 
     // Existing home/classroom/konbini interactions remain intact.
     const { game } = setupClerkSession();
-    game.player = { areaId: 'home-family-interior', ...feetAtTile(5, 9), facing: 'up' };
+    game.player = { areaId: 'home-family-interior', ...feetAtTile(10, 9), facing: 'up' };
     expect(game.facingInteraction()?.id).toBe('home-tablet');
-    game.player = { areaId: 'home-family-interior', ...feetAtTile(12, 4), facing: 'right' };
+    game.player = { areaId: 'home-family-interior', ...feetAtTile(13, 2), facing: 'left' };
     expect(game.facingInteraction()?.id).toBe('home-mother');
     game.player = { areaId: 'shop-konbini-interior', ...feetAtTile(2, 5), facing: 'up' };
     expect(game.facingInteraction()?.id).toBe('konbini-snacks');

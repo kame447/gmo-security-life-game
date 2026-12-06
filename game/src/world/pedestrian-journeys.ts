@@ -504,7 +504,8 @@ export class PedestrianJourneys {
         const y = Math.max(row * TILE + 8, Math.min((row + 1) * TILE, w.y + sign * shift));
         const nearDoor = playerDoor !== undefined && this.network.doorApproach(w) === playerDoor;
         const extendedX = w.x + sign * shift;
-        const x = this.choose || nearDoor ? extendedX : Math.max(col * TILE + 5, Math.min((col + 1) * TILE - 5, extendedX));
+        const x = this.choose || nearDoor || state.blocked > YIELD_RETREAT_SECONDS
+          ? extendedX : Math.max(col * TILE + 5, Math.min((col + 1) * TILE - 5, extendedX));
         const p = horizontal ? { x: w.x, y } : { x, y: w.y };
         if (!horizontal && Math.abs(x - target.x) > TILE) continue;
         if (same(w, p)) continue;

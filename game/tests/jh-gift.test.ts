@@ -7,18 +7,39 @@ import { PhoneModel } from '../src/phone/model';
 import { purchase } from '../src/shop/purchase';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_PLACES } from '../src/story/config';
-import { STORY_EVENTS } from '../src/story/events';
+import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import {
   bindJuniorHighGiftInventory, deliverJuniorHighGiftThanks, finishJuniorHighGift, JH_GIFT_BOOK_ITEM, JH_GIFT_ID,
   JH_GIFT_PREPARE_ID, JH_AOI_MEET_ID, juniorHighGiftEvaluationEvents, juniorHighGiftKind, juniorHighGiftRegistration,
 } from '../src/story/experience/jh-gift';
-import { experienceStepApplies } from '../src/story/experience/integration';
-import { newStoryState } from '../src/story/state';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
+import { StoryDirector } from '../src/story/director';
+import { dialogLineSource } from '../src/events/dialog';
 import { evaluateLife } from '../src/story/score';
 
-const registration = juniorHighGiftRegistration(STORY_PLACES.juniorHigh);
+const registration = juniorHighGiftRegistration();
 const bookstore = SHOP_CATALOGS.find(shop => shop.id === 'bookstore')!;
 const offer = bookstore.offers.find(item => item.itemId === JH_GIFT_BOOK_ITEM)!;
+const classmate = { type: 'interact' as const, areaId: STORY_PLACES.juniorHigh.areaIds[0], interactionId: 'school-classmate', eventKey: 'school.classmate' };
+const lunch = 'story.optional.jh.lunch';
+const beforeBirthday = ['story.jh.entrance', 'story.jh.club', 'story.jh.first-account', 'story.jh.app-permission'];
+
+function runningStory(life: LifeState, patch: Partial<StorySave> = {}) {
+  const layout = STORY_EXPERIENCES.layout;
+  const saved = parseStorySave({ ...newStoryState(EXPERIENCE_STEP_LAYOUT, layout), phase: 'stage',
+    stepsDone: beforeBirthday, stepElapsed: 7, ...patch }, layout)!;
+  const director = new LifeEventDirector(storyExperienceEvents(life), life);
+  const story = StoryDirector.resume(saved, director);
+  const talk = () => story.onMapEvent(classmate);
+  const choose = (choice: string) => {
+    const outcome = director.choose(choice);
+    expect(outcome).toBeTruthy();
+    story.onLifeOutcome(outcome!);
+    return outcome!;
+  };
+  return { story, director, talk, choose };
+}
 
 function setup(assets: PlayerAssets) {
   const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
@@ -35,37 +56,60 @@ function setup(assets: PlayerAssets) {
 }
 
 describe('junior high birthday', () => {
-  it('requires a conversation at school rather than a bookstore arrival', () => {
-    expect(registration.steps.map(step => step.eventId)).toEqual([JH_GIFT_PREPARE_ID, JH_GIFT_ID]);
-    expect(registration.scenes.filter(s => s.mode === 'required').map(s => s.scene.trigger)).toEqual([
-      { type: 'interact', areaIds: STORY_PLACES.juniorHigh.areaIds, eventKey: 'school.classmate' },
-      { type: 'interact', areaIds: STORY_PLACES.juniorHigh.areaIds, eventKey: 'school.classmate' },
-    ]);
+  it('keeps birthday preparation and the gift out of the required story steps', () => {
+    const steps = STORY_EXPERIENCES.layout.stages.flatMap(stage => stage.steps.map(step => step.eventId));
+    expect(steps).not.toContain(JH_GIFT_PREPARE_ID);
+    expect(steps).not.toContain(JH_GIFT_ID);
   });
 
-  it('offers acquaintance or a skip to an unmet classmate, and gift plans only after an earlier meeting', () => {
+  it('offers the birthday through real lunch conversation after club day and preserves the active story timer', () => {
     const life = LifeState.fresh();
-    const events = new LifeEventDirector(bindJuniorHighGiftInventory(registration.events, () => 0, life), life);
-    events.begin(JH_GIFT_PREPARE_ID, { areaId: STORY_PLACES.juniorHigh.areaIds[0] });
-    expect(events.pending?.event.choices?.map(c => c.id)).toEqual(['chat', 'skip']);
-    expect(events.choose('plan-gift')).toBeNull();
-    events.cancel();
-    events.begin(JH_AOI_MEET_ID, { areaId: STORY_PLACES.juniorHigh.areaIds[0] });
+    const game = runningStory(life);
+    expect(game.story.currentStep?.eventId).toBe('story.jh.os-update');
+    game.director.begin(JH_AOI_MEET_ID, classmate);
     expect(life.relationship('school.junior-high.classmate').level).toBe('met');
-    events.begin(JH_GIFT_PREPARE_ID, { areaId: STORY_PLACES.juniorHigh.areaIds[0] });
-    expect(events.pending?.event.choices?.map(c => c.id)).toEqual(['plan-gift', 'skip']);
-    expect(events.choose('plan-gift')).not.toBeNull();
+    game.talk();
+    expect(game.director.pending?.event.id).toBe(lunch);
+    game.choose('listen');
     expect(life.relationship('school.junior-high.classmate').level).toBe('familiar');
+    const early = runningStory(life, { stepsDone: ['story.jh.entrance'], choices: { [lunch]: 'listen' } });
+    expect(early.talk()).toBeUndefined();
+    expect(early.director.pending).toBeNull();
+    expect(game.story.onMapEvent({ ...classmate, areaId: STORY_PLACES.bookstore.areaIds[0] })).toBeUndefined();
+    game.talk();
+    expect(game.director.pending?.event.id).toBe(JH_GIFT_PREPARE_ID);
+    const plan = game.choose('plan-gift');
+    const dialogue = { speaker: 'アオイ', lines: plan.lines, sources: plan.sources, index: 0 };
+    expect(dialogLineSource(dialogue)).toEqual({ voice: 'inner', speaker: '自分' });
+    expect(dialogLineSource(dialogue, 1)).toEqual({ voice: 'system', speaker: 'お知らせ' });
+    expect(game.story.save().stepElapsed).toBe(7);
+    const resumed = runningStory(LifeState.from(life.toJSON()), game.story.save());
+    resumed.talk();
+    expect(resumed.director.pending?.event.id).toBe(JH_GIFT_ID);
+    resumed.choose('keep-looking');
+    resumed.talk();
+    expect(resumed.choose('give-handmade-card').sources?.map(source => source?.voice)).toEqual(['narration', 'character']);
+    const completed = runningStory(LifeState.from(resumed.director.state.toJSON()), resumed.story.save());
+    expect(completed.talk()).toBeUndefined();
+    expect(completed.director.pending).toBeNull();
+    expect(completed.story.currentStep?.eventId).toBe('story.jh.os-update');
   });
 
-  it.each(['chat', 'skip'])('continues the main story without any birthday gift after %s, including reload', choice => {
+  it.each([undefined, 'chat', 'skip', 'card'])('continues without requiring an old birthday (%s)', choice => {
     const life = LifeState.fresh();
-    const story = newStoryState();
-    story.choices[JH_GIFT_PREPARE_ID] = choice;
-    const resumed = JSON.parse(JSON.stringify(story));
-    expect(experienceStepApplies(JH_GIFT_ID, resumed, life, () => true)).toBe(false);
-    expect(experienceStepApplies('story.jh.os-update', resumed, life, () => true)).toBe(true);
-    expect(experienceStepApplies(JH_GIFT_ID, newStoryState(), life, () => true)).toBe(true);
+    const choices: Record<string, string> = choice === 'card' ? { [JH_GIFT_ID]: choice } : choice ? { [JH_GIFT_PREPARE_ID]: choice } : {};
+    const old = runningStory(life, { stepLayout: undefined, choices, stepsDone: choice === 'card' ? [...beforeBirthday, JH_GIFT_ID] : beforeBirthday });
+    expect(old.story.currentStep?.eventId).toBe('story.jh.os-update');
+    expect(old.story.choices).toEqual(choices);
+    if (choice === 'skip' || choice === 'card') {
+      life.apply([{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'large', reason: '一緒に過ごした' }]);
+      const resumed = runningStory(LifeState.from(life.toJSON()), { ...old.story.save(), choices: { ...choices, [lunch]: 'listen' } });
+      expect(resumed.talk()).toBeUndefined();
+      expect(resumed.director.pending).toBeNull();
+    }
+    const highSchool = runningStory(life, { stepLayout: undefined, stageIndex: 1, stepsDone: [], choices });
+    expect(highSchool.story.currentStep?.eventId).toBe('story.hs.entrance');
+    expect(highSchool.talk()).toBeUndefined();
   });
 
   it('allows a free greeting without consuming a book or creating a gift thank-you', () => {

@@ -52,6 +52,6 @@ describe('named story friends', () => {
     const haru = town.interactions.find(i=>i.eventKey==='park.friend')!;
     expect(points.find(p=>p.id==='aoi')).toMatchObject({x:school.from.x+(school.from.w??1)/2,y:school.from.y+0.5});
     expect(points.find(p=>p.id==='haru')).toMatchObject({x:haru.x+(haru.w??1)/2,y:haru.y+(haru.h??1)/2});
-    expect(storyTasks({phase:'errands',errandsDone:[]}).find(task=>task.id==='park')?.label).toBe('公園でハルに会う');
+    expect(storyTasks({phase:'errands',errandsDone:[]}).find(task=>task.id==='park')?.label).toBe('公園で友達に会う');
   });
 });

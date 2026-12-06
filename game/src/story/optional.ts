@@ -1,5 +1,6 @@
 import type { StoryChoiceDef, StoryEventDef } from './score';
 import { JH_FATHER_BIKE } from './experience/jh-father';
+import { innerLine, narrationLine } from '../events/dialog';
 
 export interface OptionalStoryEvent {
   readonly stageIds: readonly string[];
@@ -9,7 +10,7 @@ export interface OptionalStoryEvent {
 }
 
 const choice = (id: string, label: string, result: string, memory: string, score: StoryChoiceDef['score']): StoryChoiceDef =>
-  ({ id, label, result: [result], memory, score });
+  ({ id, label, result: [narrationLine(result)], memory, score });
 
 function studyChoice(entry: StoryChoiceDef, reason: string): StoryChoiceDef {
   return { ...entry, effects: [{ kind: 'ability', ability: 'study', gain: 'small', reason }] };
@@ -19,7 +20,7 @@ function optional(stageIds: readonly string[], areaId: string, eventKey: string,
   speaker: string, intro: string, prompt: string, choices: StoryChoiceDef[]): OptionalStoryEvent {
   return { stageIds, areaId, eventKey, event: {
     id, title, category: 'daily', speaker, trigger: { eventKey: id }, intro: [intro], prompt,
-    choices: [...choices, { id: 'skip', label: '今回は見送る', result: ['今は自分の予定を優先することにした。また普段の会話をしに来よう。'] }],
+    choices: [...choices, { id: 'skip', label: '今回は見送る', result: [innerLine('今は自分の予定を優先しよう。またゆっくり話しに来よう。')] }],
   } };
 }
 
@@ -35,8 +36,12 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
     ]),
   optional(['junior-high'], 'school-classroom-interior', 'school.classmate', 'story.optional.jh.lunch', '友達との昼休み', 'アオイ',
     '昼休み、一緒に過ごさない？ 最近はまっていることを聞かせてよ。', '何を話そう？', [
-      choice('listen', '友達の好きなことを聞く', '知らなかった趣味の話で盛り上がった。明日も話す約束をした。', '中学の昼休みに、友達の好きなことを知った。', { ties: 1 }),
-      choice('share', '自分の好きなことを紹介する', '少し緊張したけれど、同じものが好きだと分かってうれしくなった。', '中学で自分の趣味を話し、気の合う友達ができた。', { ties: 1 }),
+      ...[
+        choice('listen', '友達の好きなことを聞く', '知らなかった趣味の話で盛り上がった。明日も話す約束をした。', '中学の昼休みに、友達の好きなことを知った。', { ties: 1 }),
+        choice('share', '自分の好きなことを紹介する', '少し緊張したけれど、同じものが好きだと分かってうれしくなった。', '中学で自分の趣味を話し、気の合う友達ができた。', { ties: 1 }),
+      ].map((option): StoryChoiceDef => ({ ...option, effects: [
+        { kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'medium', reason: '昼休みにアオイと趣味の話をした' },
+      ] })),
     ]),
   optional(['high-school'], 'high-school-interior', 'school.high.teacher', 'story.optional.hs.study', '試験前の学習計画', '高校の先生',
     '数学の小テストで、文章題から式を作るところに苦戦していたね。今日はそこを練習してみよう。', 'どう準備する？', [
