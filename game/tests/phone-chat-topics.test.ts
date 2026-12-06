@@ -56,6 +56,15 @@ describe('トーク：送った言葉と年代で返事を選ぶ（ハル・ア�
     }
   });
 
+  it('explains what the class puzzle is when Haru is asked about it', () => {
+    const haru = threadOf('review-friend');
+    const explain = HARU_TOPICS.find(topic => topic.keywords.includes('クラスパズル'))!.replies;
+    expect(explain[0]).toContain('同じ絵柄を2枚そろえる');
+    for (const [cursor, text] of ['クラスパズルってなに？', 'くらすぱずるって何', 'ねえ、クラスパズルのゲームって？'].entries()) {
+      expect(explain, text).toContain(chooseChatReply(haru, text, cursor)!.text);
+    }
+  });
+
   it('matches full-width, half-width and capital letters alike', () => {
     const haru = threadOf('review-friend');
     const pin = HARU_TOPICS.find(topic => topic.keywords.includes('pin'))!.replies;

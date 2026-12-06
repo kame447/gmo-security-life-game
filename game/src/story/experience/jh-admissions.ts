@@ -3,6 +3,7 @@ import type { LifeCheckDef, LifeCheckResult } from '../../life';
 import { NEIGHBOR_PLAN } from '../../world/towns/neighbor-plan';
 
 export const JH_ADMISSIONS = {
+  schoolLife: 'story.jh.admissions.school-life',
   orientation: 'story.jh.admissions.orientation',
   application: 'story.jh.admissions.application',
   ticket: 'story.jh.admissions.ticket',
