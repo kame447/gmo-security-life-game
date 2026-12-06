@@ -36,3 +36,6 @@
 | PC | スマホ縦 | スマホ横 |
 |---|---|---|
 | ![](0252-desktop-placement.png) | ![](0252-portrait-placement.png) | ![](0252-landscape-placement.png) |
+
+### 2026-12-07 latest-main retest
+Source commit: `8433ca6717d9866024eec08bbd0a7d8ab95ad4b7`. Full outdoor E2E: 24/24, median 40.2 ms (three maxima 38, 40.2, 94.4 ms; limit 50 ms), typecheck and 12 unit tests passed. Separate native desktop/portrait/landscape editor placement, move, undo/redo, delete passed.
