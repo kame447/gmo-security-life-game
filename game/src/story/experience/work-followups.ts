@@ -1,5 +1,6 @@
 import type { InteractionDef } from '../../core/types';
 import { WORK_FOUND_USB } from '../../data/work-usb';
+import { innerLine, narrationLine, characterLine } from '../../events/dialog';
 import type { LifeEventOutcome } from '../../events/director';
 import type { LifeState } from '../../events/life-state';
 import type { AssetResult, PlayerAssets } from '../../state/assets';
@@ -56,7 +57,7 @@ export const WORK_WELCOME = {
   event: {
     id: 'story.work.welcome', title: '歓迎会', category: 'daily', speaker: '同期',
     trigger: { eventKey: 'story.work.welcome' },
-    intro: ['（駅前の居酒屋の座敷に、部署のみんながそろった。）', 'それじゃあ、新人さんから一言あいさつをお願いします！'],
+    intro: [narrationLine('駅前の居酒屋の座敷に、部署のみんながそろった。'), 'それじゃあ、新人さんから一言あいさつをお願いします！'],
     prompt: 'どうする？',
     choices: [
       { id: 'speech', label: '趣味の話で場を盛り上げる', result: ['意外な趣味が受けて、先輩と話が弾んだ。'], score: { ties: 2 }, memory: '歓迎会で、職場の人たちと打ち解けた。' },
@@ -77,9 +78,9 @@ export const WORK_MISTAKE = {
     prompt: '書類の誤りにどう対応する？',
     choices: [
       { id: 'report', label: '先輩と担当を分け、先方への連絡を先にする', result: [
-        '「私が先方に書類を止めてもらうね。注文票で数量を確かめて、新しい見積書を作ってくれる？」',
+        characterLine('私から先方に、見積書をいったん使わないよう連絡するね。注文票で数量を確認して、新しい見積書を作ってくれる？'),
         '42箱と梱包単位を突き合わせて、二人で訂正の連絡を送った。',
-        '「次も送る前に声をかけて。急いでいるときこそ、二人だと見直せるね」',
+        characterLine('次も送る前に声をかけてね。急いでいるときこそ、一緒に確認しよう。'),
       ], score: { ties: 1, growth: 1 },
       effects: [
         { kind: 'ability', ability: 'communication', gain: 'small', reason: '急ぐ連絡と数字の確認を分担した' },
@@ -88,7 +89,7 @@ export const WORK_MISTAKE = {
       { id: 'hide', label: '見積書を一人で作り直してから連絡する', result: [
         '新しい書類を作っている間に、取引先から数量の問い合わせが来た。',
         '先輩が取引先へすぐ折り返し、自分は注文票を持って先輩と数字を確認した。',
-        '「次は、調べている途中でもいったん共有しよう。連絡と確認を分けられるから」',
+        characterLine('次は調べている途中でも、まず相談してね。連絡と確認は手分けできるから。'),
       ] },
     ],
   },
@@ -130,7 +131,7 @@ export const WORK_USB_SUPPORT = {
 export const WORK_USB = {
   id: WORK_USB_ID, title: '拾ったUSBメモリ', category: 'security', speaker: '職場の先輩',
   trigger: { eventKey: WORK_USB_ID }, when: [{ kind: 'experienced', eventId: usbPickupId }],
-  intro: ['拾ったUSBメモリを持っている。ここで扱うか、持ったまま別の場所へ行くか決めよう。'],
+  intro: [innerLine('拾ったUSBメモリ、どうしよう。ここで確認するか、担当の人に相談しようか。')],
   prompt: '拾ったUSBメモリをどうする？',
   choices: [
     { id: 'plug', label: '自席のPCにつなぎ、持ち主の情報を探す', result: [

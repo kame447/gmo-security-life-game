@@ -26,7 +26,7 @@ export const HS_STUDY: ExperienceScene = {
   event: {
     id: HS_STUDY_ID, title: '放課後の進路準備', category: 'daily',
     trigger: { eventKey: HS_STUDY_ID }, speaker: 'アオイ',
-    intro: ['それぞれ次にやりたいことを考える時期か。私、面接で何を話すか一緒に考えてくれるとうれしいな。'],
+    intro: ['そろそろ進路を決める時期だね。私は面接がちょっと不安なんだ。一緒に準備しない？'],
     prompt: '今日はどう準備する？', showWallet: true,
     choices: [
       { id: 'use-book', label: '参考書を開いて練習問題を解く', result: ['苦手だった問題にしるしを付けて解き直した。アオイが別の解き方を見せてくれた。'],
@@ -57,7 +57,7 @@ export const HS_PRACTICE: ExperienceScene = {
   event: {
     ...HS_STUDY.event, id: HS_PRACTICE_ID, trigger: { eventKey: HS_PRACTICE_ID },
     title: '出願前にもう一度準備する',
-    intro: [characterLine('面談の前に、残ってる所があったら今のうちに見ようか。', 'アオイ')],
+    intro: [characterLine('面談の前に、まだ不安なところがあったら一緒に確認しようか。', 'アオイ')],
     choices: [...HS_STUDY.event.choices!.filter(choice => choice.id !== 'ready'),
       { id: 'defer', label: '今日は見送る', defer: true, result: [characterLine('わかった。また話したくなったら来てね。', 'アオイ')] }],
   },
@@ -79,7 +79,7 @@ export const HS_CONSULTATION: ExperienceScene = {
       { id: 'compare-routines', label: 'それぞれの進路の一日を聞く', result: ['授業、実習、働き始める日の時間割を並べた。来年の暮らしを考えやすくなった。'],
         effects: [teacherConsulted('担任と進路ごとの一日を比較した')],
         score: { growth: 1 }, memory: '高校で、大学・専門学校・就職の一日を担任と比べた。' },
-      { id: 'bring-questions', label: 'アオイと考えた質問を先生に聞く', result: ['書いたメモを先生が読み、学校と職場のどちらでも聞ける質問を一緒に書き足した。'],
+      { id: 'bring-questions', label: 'アオイと質問を考えてから先生に相談する', result: ['アオイと気になることをメモして先生に見せた。学校と職場のどちらでも聞ける質問を一緒に書き足した。'],
         effects: [teacherConsulted('担任に準備した質問を持って行った')],
         score: { growth: 1, ties: 1 }, memory: 'アオイと考えた進路の質問を持って、担任と話した。' },
       { id: 'skip', label: '今日は自分で考える', result: ['困ったら話しに来て、と先生が言ってくれた。'] },

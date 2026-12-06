@@ -34,24 +34,24 @@ export const CHAT_PROTOTYPE: ChatContent = {
 // 決まった返信を使い切ったあとも、年代に合わせて返事が続くようにする（試遊の指摘：中学以降は友達の返信がなくなる）。
 const school = ['junior-high', 'high-school'];
 const HARU_FALLBACK = [
-  { text: '部活おつかれ！ 今度の休み、公園でボール蹴らない？', delayMs: 800, stages: school },
+  { text: '今度の休み、公園でボール蹴らない？', delayMs: 800, stages: school },
   { text: 'テスト範囲、どこまでだっけ？ 一緒に勉強しようよ。', delayMs: 800, stages: school },
-  { text: '大学の授業どう？ こっちは課題に追われてるよ〜', delayMs: 800, stages: ['university'] },
+  { text: '最近どう？ 時間が合ったら話そうよ。', delayMs: 800, stages: ['university'] },
   { text: '今度の連休、久しぶりに地元で集まろう！', delayMs: 800, stages: ['university', 'work'] },
   { text: '仕事おつかれ！ 週末ご飯でもどう？', delayMs: 800, stages: ['work'] },
   { text: '最近腰が痛くてさ（笑）。お互い体に気をつけようね。', delayMs: 800, stages: ['later'] },
   { text: 'へえ、そうなんだ！ また聞かせて。', delayMs: 800 },
-  { text: 'いいね！ 今度会ったとき話そう。', delayMs: 800 },
+  { text: '今度会ったとき、また聞かせてね。', delayMs: 800 },
 ];
 const AOI_FALLBACK = [
-  { text: '今日の授業、ノート見せてくれてありがとう！', delayMs: 800, stages: school },
+  { text: '学校で会ったら、またゆっくり話そうね。', delayMs: 800, stages: school },
   { text: '本屋で面白そうな本見つけたよ。今度貸すね。', delayMs: 800, stages: school },
-  { text: 'レポート終わった？ わたしはまだ半分……。', delayMs: 800, stages: ['university'] },
+  { text: '最近、気になることや勉強していることはある？', delayMs: 800, stages: ['university'] },
   { text: '仕事は慣れてきた？ 無理しないでね。', delayMs: 800, stages: ['work'] },
-  { text: '読書会の新しい本、もう読んだ？ 感想聞きたいな。', delayMs: 800, stages: ['work', 'later'] },
-  { text: '庭の花が咲いたよ。今度見に来てね。', delayMs: 800, stages: ['later'] },
+  { text: '最近読んだ本の話、また聞かせてね。', delayMs: 800, stages: ['work', 'later'] },
+  { text: '花がきれいな場所があったら、一緒に散歩したいね。', delayMs: 800, stages: ['later'] },
   { text: 'そうなんだ！ 教えてくれてありがとう。', delayMs: 800 },
-  { text: 'ふふ、楽しそう。また話そうね。', delayMs: 800 },
+  { text: 'そっか。またゆっくり話そうね。', delayMs: 800 },
 ];
 const FAMILY_FALLBACK = [
   { text: '晩ごはん何がいい？ 早めに帰ってきてね。', delayMs: 800, stages: school },
