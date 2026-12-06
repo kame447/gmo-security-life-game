@@ -1,4 +1,4 @@
-// 居酒屋の外観（隣町の駅前広場の西どなり）のスクリーンショット。開発サーバーを起動してから実行する。
+// PR #257 居酒屋の外観（隣町の駅前広場の西どなり）のスクリーンショット。開発サーバーを起動してから実行する。
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(new URL('../../../game/package.json', import.meta.url))('playwright');
