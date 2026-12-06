@@ -82,7 +82,8 @@ async function drag(s,id,x,y,expected=true){await focusObject(s,id);const p=awai
  else{await s.page.mouse.move(p.x,p.y);await s.page.mouse.down();await s.page.mouse.move(p.x+delta.x,p.y+delta.y,{steps:8});await s.page.mouse.up();}
  if(expected)await s.page.waitForFunction(({id,x,y})=>{const o=window.__worldEditor.model.document.objects.find(o=>o.id===id);return o?.x===x&&o?.y===y;},{id,x,y});await frames(s.page);
 }
-async function save(s,areaIds){const expected=await doc(s.page);await s.click('#save');await s.page.locator('#save-confirm').waitFor({state:'visible'});
+async function save(s,areaIds){const expected=await doc(s.page),previewResponse=s.page.waitForResponse(response=>response.url()===`${origin}/__world-editor/preview`&&response.request().method()==='POST');
+ await s.click('#save');const preview=await previewResponse;assert.equal(preview.status(),200,`Save preview failed: ${await preview.text()}`);await s.page.locator('#save-confirm').waitFor({state:'visible'});
  const targets=await s.page.locator('#save-files li').allTextContents();assert.equal(targets.length,areaIds.length);for(const id of areaIds)assert.ok(targets.some(text=>text.includes(`${id}.json`)),JSON.stringify(targets));
  const deadline=Date.now()+30000;await s.click('#save-commit');await s.page.locator('#save-confirm').waitFor({state:'hidden',timeout:saveTimeLeft(deadline)});
  const snapshot=await savedEditorSnapshot(s.page,deadline);assert.equal(snapshot.dirty,0);assert.deepEqual(snapshot.document,expected);
@@ -100,8 +101,20 @@ async function walk(s,target){const route=await s.page.evaluate(async target=>{c
 }
 const playerTile=page=>page.evaluate(()=>{const p=window.__worldEditor.game.player;return{areaId:p.areaId,x:Math.floor(p.x/16),y:Math.floor((p.y-4)/16)};});
 async function visitShop(s,entry,returnTo){const front={areaId:town,x:returnTo.x,y:returnTo.y};await s.click('#play');assert.deepEqual(await playerTile(s.page),front);
- await s.page.locator('#workspace').focus();await walk(s,{areaId:town,x:entry.x,y:entry.y});assert.equal((await playerTile(s.page)).areaId,'shop-konbini-interior');
- const exit=await s.page.evaluate(()=>window.__worldEditor.game.area.def.portals.find(p=>p.id==='konbini-exit'));await walk(s,{areaId:'shop-konbini-interior',...exit.from});assert.deepEqual(await playerTile(s.page),front);await s.click('#play');}
+ const arrival=await s.page.evaluate(()=>{const game=window.__worldEditor.game;window.__outdoorTrialPortals=[];
+  window.__stopOutdoorTrialPortals=game.on(event=>{if(event.type==='portal'){const p=game.player;window.__outdoorTrialPortals.push({id:event.portalId,at:{areaId:p.areaId,x:Math.floor(p.x/16),y:Math.floor((p.y-4)/16)}});}});
+  const to=game.area.def.portals.find(p=>p.id==='konbini-enter').to;return{areaId:to.areaId,x:to.x,y:to.y};});
+ try{
+  await s.page.locator('#workspace').focus();await walk(s,{areaId:town,x:entry.x,y:entry.y});assert.equal((await playerTile(s.page)).areaId,'shop-konbini-interior');
+  assert.deepEqual(await s.page.evaluate(()=>window.__outdoorTrialPortals.find(p=>p.id==='konbini-enter')?.at),arrival);
+  const exit=await s.page.evaluate(()=>window.__worldEditor.game.area.def.portals.find(p=>p.id==='konbini-exit'));await walk(s,{areaId:'shop-konbini-interior',...exit.from});
+  // A held native touch may keep walking after the portal fires. Check the exact
+  // arrival at that event, then stop at the frontage through the same real input.
+  assert.deepEqual(await s.page.evaluate(()=>window.__outdoorTrialPortals.find(p=>p.id==='konbini-exit')?.at),front);
+  if(JSON.stringify(await playerTile(s.page))!==JSON.stringify(front))await walk(s,front);
+  assert.deepEqual(await playerTile(s.page),front);
+ }finally{await s.page.evaluate(()=>window.__stopOutdoorTrialPortals());}
+ await s.click('#play');}
 async function roomRoundtrip(s,id,double=false){await select(s,id);const before=await doc(s.page),view=await s.page.evaluate(()=>({...window.__worldEditor.camera})),dirty=await s.page.locator('#dirty').innerText();
  if(double){const p=await point(s.page,id);await s.page.mouse.dblclick(p.x,p.y);}else await s.click('#enter-interior');
  await s.page.waitForFunction(()=>window.__worldEditor.activeArea==='shop-konbini-interior');assert.equal(await s.page.locator('#location').innerText(),'コンビニ');assert.equal(await s.page.locator('#catalog').isHidden(),false);
@@ -114,7 +127,9 @@ async function place(s,entryId,x,y){await s.click(`[data-outdoor-id="${entryId}"
 }
 
 try{
- await start();browser=await chromium.launch({headless:true,args:['--disable-background-networking','--disable-gpu-vsync','--disable-frame-rate-limit']});
+ await start();browser=await chromium.launch({headless:true,
+  ...(process.env.SLG_BROWSER_PATH?{executablePath:process.env.SLG_BROWSER_PATH}:{}),
+  args:process.env.SLG_BROWSER_ARGS?JSON.parse(process.env.SLG_BROWSER_ARGS):['--disable-background-networking','--disable-gpu-vsync','--disable-frame-rate-limit']});
  let s=await session({width:1280,height:800});await ready(s);await enterTown(s);
  const catalog=await s.page.evaluate(async()=>{const{OUTDOOR}=await import('/src/render/outdoor/catalog.ts');return{props:OUTDOOR.filter(e=>e.category==='prop').length,buildings:OUTDOOR.filter(e=>e.category==='building').length};});
  assert.equal(await s.page.locator('[data-outdoor-id]').count(),catalog.props);assert.equal(await s.page.locator('[data-outdoor-id="sign"]').count(),1);assert.equal(await s.page.locator('[data-outdoor-id="bike-rack"]').count(),1);

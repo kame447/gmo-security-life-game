@@ -52,6 +52,7 @@ export interface RenderTimings {
 export class Renderer {
   private readonly c: C2D;
   private readonly chunks = new Map<string, Chunk>();
+  private chunkCacheLimit = CACHE_LIMIT;
   private indices = new WeakMap<AreaRuntime, AreaIndex>();
   private activeArea?: AreaRuntime;
   private fadeStartedAt: number | null = null;
@@ -133,7 +134,7 @@ export class Renderer {
     }
     const chunk = { canvas, water };
     this.chunks.set(key, chunk);
-    if (this.chunks.size > CACHE_LIMIT) {
+    if (this.chunks.size > this.chunkCacheLimit) {
       const oldest = this.chunks.keys().next().value;
       if (oldest !== undefined) this.chunks.delete(oldest);
     }
@@ -274,11 +275,21 @@ export class Renderer {
     if (profiling) { const now = performance.now(); timing.clearMs = now - mark; mark = now; }
     const minCX = Math.floor(camX / CHUNK_PX), maxCX = Math.floor((right - 1) / CHUNK_PX);
     const minCY = Math.floor(camY / CHUNK_PX), maxCY = Math.floor((bottom - 1) / CHUNK_PX);
+    const groundMinCX = Math.max(0, minCX), groundMaxCX = Math.min(Math.ceil(area.width / CHUNK_TILES) - 1, maxCX);
+    const groundMinCY = Math.max(0, minCY), groundMaxCY = Math.min(Math.ceil(area.height / CHUNK_TILES) - 1, maxCY);
+    // Whole-town views can need more than 24 chunks at once. Retain that visible
+    // working set, then return to the ordinary LRU budget when the view shrinks.
+    const visibleGroundCount = Math.max(0, groundMaxCX - groundMinCX + 1) * Math.max(0, groundMaxCY - groundMinCY + 1);
+    this.chunkCacheLimit = Math.max(CACHE_LIMIT, visibleGroundCount);
+    for (const key of this.chunks.keys()) {
+      if (this.chunks.size <= this.chunkCacheLimit) break;
+      this.chunks.delete(key);
+    }
     this.stats.chunksDrawn = 0;
     this.stats.spritesDrawn = 0;
     this.visibleChunks.length = 0;
-    for (let cy = Math.max(0, minCY); cy <= Math.min(Math.ceil(area.height / CHUNK_TILES) - 1, maxCY); cy++) {
-      for (let cx = Math.max(0, minCX); cx <= Math.min(Math.ceil(area.width / CHUNK_TILES) - 1, maxCX); cx++) {
+    for (let cy = groundMinCY; cy <= groundMaxCY; cy++) {
+      for (let cx = groundMinCX; cx <= groundMaxCX; cx++) {
         const chunk = this.ground(area, cx, cy);
         c.drawImage(chunk.canvas, cx * CHUNK_PX, cy * CHUNK_PX);
         this.visibleChunks.push(chunk);
