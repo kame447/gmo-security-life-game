@@ -74,6 +74,7 @@ export const OUTDOOR_READ_ONLY: readonly { kind: string; reason: string }[] = Ob
   Object.freeze({ kind: 'station', reason: '駅は線路とホームに合わせているため動かせません' }),
   Object.freeze({ kind: 'train', reason: '電車は線路に合わせているため動かせません' }),
   Object.freeze({ kind: 'track', reason: '校庭のトラックは地面に合わせているため動かせません' }),
+  Object.freeze({ kind: 'school-gatepost', reason: '学校の門柱は塀と通学路の案内に合わせているため動かせません' }),
 ]);
 const readOnly = new Map(OUTDOOR_READ_ONLY.map(entry => [entry.kind, entry.reason]));
 
