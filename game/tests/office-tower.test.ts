@@ -5,7 +5,7 @@ import { TRAIN_NETWORK } from '../src/travel/network';
 import { Game } from '../src/session/game';
 import { isSolidTile } from '../src/world/runtime';
 import { officeLiftConnections } from '../src/world/office-lift-network';
-import { officeLabelText } from '../src/world/office-tower';
+import { officeCurrentFloor } from '../src/world/office-tower';
 
 describe('twelve floor office tower', () => {
   it('connects all floors, reception and lift exits without unreachable objects', () => {
@@ -35,10 +35,29 @@ describe('twelve floor office tower', () => {
       expect(area.interactions.filter(i => i.kind === 'npc').length).toBeGreaterThanOrEqual(5);
       expect(area.def.portals.some(p => p.id.includes('stairs'))).toBe(false);
       expect(area.objects.find(o => o.kind === 'office-lift-door')).toMatchObject({ w: 3, h: 3 });
-      expect(officeLabelText(area.objects.find(o => o.kind === 'office-label' && o.style === `floor-${floor}`)?.style)).toBe(OFFICE_FLOORS[floor - 1].name);
-      expect(officeLabelText(area.objects.find(o => o.kind === 'office-lift-display')?.style)).toBe(`${floor}F`);
+      expect(officeCurrentFloor(area.def.id)).toBe(floor);
+      expect(officeCurrentFloor(lift.def.id)).toBe(floor);
+      for (const npc of area.interactions.filter(i=>i.kind === 'npc' && i.sprite?.endsWith('-seated'))) {
+        const seat = area.objects.find(o=>['office-chair','office-sofa'].includes(o.kind) && npc.x >= o.x && npc.x < o.x+o.w && npc.y === o.y);
+        expect(seat, npc.id).toBeDefined();
+        expect(seat?.facing, npc.id).toBe(npc.facing);
+        expect(seat?.solid, npc.id).toBe(true);
+      }
+      expect(area.objects.some(o => o.kind === 'office-label'  || o.kind === 'office-lift-display')).toBe(false);
+      expect(lift.objects.some(o => o.kind === 'office-label' || o.kind === 'office-lift-display')).toBe(false);
+      for (const o of area.objects.filter(o => ['whiteboard', 'screen', 'office-digital-directory', 'office-workstation', 'office-partition'].includes(o.kind))) {
+        expect(o.solid, o.id).toBe(true);
+        for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
+          expect(isSolidTile(area, x, y), o.id).toBe(true);
+          expect(area.portalAt.has(y * area.width + x), o.id).toBe(false);
+        }
+      }
     }
     expect(signatures.size).toBe(12);
+    expect(officeCurrentFloor('town-neighbor')).toBeUndefined();
+    const lobby = world.areas.get('office-lobby')!;
+    expect(lobby.objects.filter(o => o.kind === 'office-digital-directory')).toHaveLength(1);
+    expect(lobby.interactions.find(i => i.id === 'office-lobby-directory')?.lines).toEqual(OFFICE_FLOORS.map(f => `${f.floor}F：${f.name}`));
     expect(new Set(officeLiftConnections(world).filter(link => link.from.areaId === officeLiftId(1)).map(link => link.to.areaId)).size).toBe(11);
   });
 

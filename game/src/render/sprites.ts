@@ -20,7 +20,7 @@ import { legacyFurnitureSprite } from './furniture/legacy-art';
 import { drawShopExterior, storeFurnishingSprite } from './stores';
 import { effectiveObjectFacing } from './stores/rotation';
 
-export interface Sprite { canvas: HTMLCanvasElement; ox: number; oy: number }
+export interface Sprite { canvas: HTMLCanvasElement; ox: number; oy: number; animation?: { frames: readonly HTMLCanvasElement[]; frameSeconds: number } }
 const objects = new Map<string, Sprite>();
 const furnitureImages = new FurnitureImageLoader();
 const people = new Map<string, Sprite>();

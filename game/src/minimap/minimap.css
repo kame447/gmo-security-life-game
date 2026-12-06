@@ -28,3 +28,9 @@
   .full-map-panel { padding: 0; border-width: 2px; }
   .full-map-panel header { box-sizing: border-box; padding: 4px 6px 0; }
 }
+
+#minimap-button .minimap-floor:not([hidden]) {
+  display: block; padding: 2px 5px; margin-bottom: 2px; text-align: right;
+  font-size: 13px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: #f4ecdc;
+}

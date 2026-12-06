@@ -12,6 +12,7 @@ import { drawCrossingGate, drawCrossingStopLines } from '../town-train/crossing-
 import { makeCanvas, R, type C2D } from './draw';
 import { drawGroundTile, drawInteriorEntrance } from './ground';
 import { characterSprite, facadeDoor, objectSprite, playerSprite, type Sprite } from './sprites';
+import { officeSeatBackSprite } from './office-art';
 import { PLAYER_H, RUN_CYCLE } from './player-sprite';
 import { IndoorOcclusion } from './indoor-occlusion';
 import { drawSurfaceTile, SURFACES } from './surfaces';
@@ -187,7 +188,11 @@ export class Renderer {
         list.push(item);
       }
     };
-    for (const o of area.objects) insert(objectSprite(o, facadeDoor(area, o)), o.x * TILE, o.y * TILE, (o.y + o.h) * TILE, o.layer === 'decal');
+    for (const o of area.objects) {
+      const back = officeSeatBackSprite(o);
+      insert(objectSprite(o, facadeDoor(area, o)), o.x * TILE, o.y * TILE, (o.y + o.h) * TILE, !!back || o.layer === 'decal');
+      if (back) insert(back, o.x * TILE, o.y * TILE, (o.y + o.h) * TILE, false);
+    }
     for (const npc of area.interactions) {
       if (npc.kind !== 'npc') continue;
       const feet = feetAtTile(npc.x, npc.y);
@@ -313,7 +318,11 @@ export class Renderer {
     const drawItem = (item: Item) => {
       if (item.character) drawCharacter(item.sprite.canvas, item.x, item.y);
       else if (item.paint) item.paint(c);
-      else c.drawImage(item.sprite.canvas, item.x, item.y);
+      else {
+        const animation = item.sprite.animation;
+        const frame = animation ? animation.frames[Math.floor(Math.max(0, timeSec) / animation.frameSeconds) % animation.frames.length] : item.sprite.canvas;
+        c.drawImage(frame, item.x, item.y);
+      }
       this.stats.spritesDrawn++;
     };
     for (const item of this.decals) drawItem(item);

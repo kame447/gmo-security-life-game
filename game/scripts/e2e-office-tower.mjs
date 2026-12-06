@@ -39,12 +39,18 @@ try {
       return {id:a.id,name:a.name,labels:a.objects.filter(o=>o.kind==='office-label').map(o=>o.style),
         displays:a.objects.filter(o=>o.kind==='office-lift-display').map(o=>o.style),
         npc:a.interactions.filter(i=>i.kind==='npc').length,
-        portals:a.portals.map(p=>p.id)};
+        portals:a.portals.map(p=>p.id),
+        boardCount:a.objects.filter(o=>o.kind==='whiteboard'||o.kind==='screen').length,
+        solidBoards:a.objects.filter(o=>o.kind==='whiteboard'||o.kind==='screen').every(o=>o.solid),
+        directory:a.objects.some(o=>o.kind==='office-digital-directory')};
     });
     assert.equal(current.id, floorId(f));
     assert.equal(current.name, '会社ビル '+f+'F '+floors[f-1]);
-    assert.ok(current.labels.includes('floor-'+f));
-    assert.deepEqual(current.displays,['display-'+f]);
+    assert.deepEqual(current.labels, []);
+    assert.deepEqual(current.displays, []);
+    assert.equal(await page.locator('.minimap-floor').innerText(), f+'F');
+    assert.equal(current.solidBoards, true);
+    assert.equal(current.directory, f===1);
     assert.ok(current.npc>=5, 'NPC count: '+current.npc);
     assert.ok(!current.portals.some(id=>id.includes('stairs')));
     await shot('floor-'+String(f).padStart(2,'0'));
@@ -52,6 +58,7 @@ try {
   };
   const openPanel = async f => {
     assert.equal(await areaId(), 'office-elevator-'+f);
+    assert.equal(await page.locator('.minimap-floor').innerText(), f+'F');
     await move('ArrowUp', () => window.__slg.game.facingInteraction()?.eventKey === 'office.elevator.panel');
     await page.keyboard.press('KeyZ');
     const panel = page.locator('#office-elevator-panel');
@@ -67,9 +74,24 @@ try {
     return panel;
   };
   assert.equal(await areaId(),'town-neighbor');
+  assert.equal(await page.locator('.minimap-floor').isVisible(),false);
   await shot('exterior');
   await cross('ArrowUp','office-lobby');
   await assertFloor(1);
+  // The renderer uses 24 cached frames; verify the pixels actually change on screen.
+  const boardPixels = () => page.evaluate(() => {
+    const {game, renderer} = window.__slg;
+    const o = game.area.objects.find(o=>o.kind==='office-digital-directory');
+    const {zoom,camX,camY} = renderer.stats;
+    const canvas = document.querySelector('#view'), ctx = canvas.getContext('2d');
+    const x = Math.round((o.x*16-camX+4)*zoom), y = Math.round((o.y*16-camY+4)*zoom);
+    return Array.from(ctx.getImageData(x,y,48*zoom,16*zoom).data).join(',');
+  });
+  const frameA = await boardPixels();
+  await page.waitForTimeout(1300);
+  assert.notEqual(await boardPixels(),frameA,'digital directory must animate in the actual map');
+  await shot('digital-directory');
+  console.log('PASS animated lobby signage');
   await cross('ArrowUp','office-elevator-1');
   await shot('elevator-interior');
   for (let f=2;f<=12;f++) {
@@ -81,6 +103,61 @@ try {
     await settle();
     await cross('ArrowDown',floorId(f));
     await assertFloor(f);
+    if (f===3) {
+      // The sales floor's whiteboard is approached from the south, not from the wall.
+      // Actual keyboard movement must stop before its tile rather than passing through.
+      const before = await page.evaluate(() => {
+        const {game}=window.__slg;
+        const board=game.area.objects.find(o=>o.kind==='whiteboard');
+        const x=board.x+1;
+        if (!game.warp({areaId:game.area.def.id,x,y:board.y+1,facing:'up'})) throw Error('whiteboard approach unavailable');
+        return {edge:(board.y+board.h)*16, x};
+      });
+      await settle();
+      await page.locator('#view').focus();
+      await page.keyboard.down('ArrowUp');
+      try { await page.waitForTimeout(700); } finally { await page.keyboard.up('ArrowUp'); }
+      const after=await page.evaluate(()=>({area:window.__slg.game.area.def.id,y:window.__slg.game.player.y}));
+      assert.equal(after.area,floorId(f));
+      assert.ok(after.y>=before.edge,'player walked through whiteboard');
+      await shot('whiteboard-collision');
+      await page.evaluate(()=>window.__slg.game.warp({areaId:'office-floor-3',x:11,y:3,facing:'up'}));
+      await settle();
+      console.log('PASS actual whiteboard collision');
+    }
+    if (f===9) {
+      await page.evaluate(()=>window.__slg.game.warp({areaId:'office-floor-9',x:5,y:5,facing:'up'}));
+      await settle();
+      await page.locator('#view').focus();
+      const money=await page.evaluate(()=>window.__slg.game.assets.moneyYen);
+      assert.equal(await page.evaluate(()=>window.__slg.game.facingInteraction()?.eventKey),'shopping.office-cafeteria.clerk');
+      await page.keyboard.press('KeyZ');
+      const shop=page.locator('#shop-panel');
+      await shop.waitFor({state:'visible'});
+      assert.equal(await shop.locator('.shop-product-name').first().innerText(),'日替わり定食');
+      await shot('cafeteria-menu');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await page.locator('#shop-confirm').waitFor({state:'visible'});
+      await page.locator('#shop-confirm').click();
+      assert.equal(await page.evaluate(()=>window.__slg.game.assets.moneyYen),money-480);
+      assert.equal(await page.evaluate(()=>window.__slg.game.assets.quantity('cafeteria-set-meal')),1);
+      await shot('cafeteria-purchased');
+      await page.keyboard.press('Escape');
+      await shop.waitFor({state:'hidden'});
+      await page.evaluate(()=>window.__slg.game.warp({areaId:'office-floor-9',x:11,y:4,facing:'right'}));
+      await settle();
+      await page.locator('#view').focus();
+      await page.keyboard.press('KeyZ');
+      assert.equal(await page.evaluate(()=>window.__slg.game.assets.quantity('cafeteria-set-meal')),0);
+      await page.locator('#dialog').waitFor({state:'visible'});
+      assert.ok((await page.locator('#dialog').innerText()).includes('日替わり定食を食べた'));
+      await shot('cafeteria-eating');
+      await page.keyboard.press('KeyZ');
+      await page.evaluate(()=>window.__slg.game.warp({areaId:'office-floor-9',x:11,y:3,facing:'up'}));
+      await settle();
+      console.log('PASS cafeteria purchase, payment and meal consumption');
+    }
     await cross('ArrowUp','office-elevator-'+f);
   }
   const panel = await openPanel(12);
