@@ -75,6 +75,7 @@ export function createHighSchool(): AreaDef {
   for (const x of [3, 6, 10, 13, 16]) for (const y of [5, 8]) furnish(area, 'sdesk', x, y);
   furnish(area, 'bookshelf', 1, 10, 3); furnish(area, 'bookshelf', 15, 11, 3);
   furnish(area, 'window', 2, 0, 2, 1, false); furnish(area, 'window', 16, 0, 2, 1, false);
+  furnish(area, 'tv-stand', 17, 3);
   person(area, 'high-school-teacher', '高校の先生', 12, 2, 'teacher', 'school.high.teacher', ['分からないところがあれば、放課後に一緒に考えよう。']);
   person(area, 'high-school-classmate', '高校のクラスメイト', 7, 6, 'school-student-tied', 'school.high.friend', ['次の授業まで少し時間があるね。昼休み、一緒に過ごさない？']);
   person(area, 'high-school-clubmate', '部活の友達', 15, 9, 'school-student-short', 'school.high.club', ['放課後の活動を、みんなで決めているところだよ。']);

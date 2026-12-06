@@ -60,7 +60,7 @@ function firstCommute(highSchool: StoryPlace) {
     ];
     const [meet, arrive] = introductions;
     const at = { stageId: HIGH_SCHOOL_STAGE, stepIds: [meetId], when: [condition] };
-    const approach: StoryPlace = { name: `${meeting.label}（登校中の生徒）`, facilityId: NEIGHBOR_STATION_ACCESS.stationId, areaIds: [start.areaId] };
+    const approach: StoryPlace = { name: `${meeting.label}（同級生と合流）`, facilityId: NEIGHBOR_STATION_ACCESS.stationId, areaIds: [start.areaId] };
     const interaction: InteractionDef = {
       id: meetId, eventKey: meetId, kind: 'npc', name: classmate, sprite: 'classmate', facing: 'down',
       x: meeting.x, y: meeting.y, solid: false, lines: [classmateLine],

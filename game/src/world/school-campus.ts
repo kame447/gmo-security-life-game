@@ -88,6 +88,18 @@ const HIGH_SCHOOL_PROFILES = [
   ],
 ] as const;
 
+type ClassroomEquipment = readonly [windowLeft: number, windowRight: number, rearStorage: string, cornerSupply: string];
+const JUNIOR_HIGH_EQUIPMENT: readonly ClassroomEquipment[] = [
+  [2, 14, 'shelf', 'plant'], [1, 15, 'cabinet-low', 'plant'], [3, 13, 'bookshelf', 'bookshelf-tall'],
+  [1, 14, 'cabinet-low', 'toybox'], [2, 15, 'shelf', 'toybox'], [3, 13, 'cabinet-low', 'toybox'],
+  [1, 13, 'bookshelf', 'bookshelf-tall'], [2, 15, 'bookshelf', 'tv-stand'], [3, 14, 'cabinet-low', 'bookshelf-tall'],
+];
+const HIGH_SCHOOL_EQUIPMENT: readonly ClassroomEquipment[] = [
+  [2, 14, 'shelf', 'plant'], [2, 13, 'cabinet-low', 'tv-stand'], [3, 14, 'bookshelf', 'bookshelf-tall'],
+  [1, 15, 'cabinet-low', 'tv-stand'], [3, 14, 'shelf', 'bookshelf-tall'], [2, 13, 'cabinet-low', 'toybox'],
+  [1, 13, 'bookshelf', 'bookshelf-tall'], [2, 15, 'cabinet-low', 'bookshelf-tall'], [3, 14, 'bookshelf', 'tv-stand'],
+];
+
 interface Campus {
   prefix: string;
   name: string;
@@ -188,7 +200,7 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
       cells[4 * a.width + x] = 0;
     }
     for (let y = 5; y <= 6; y++) cells.fill(0, y * a.width + 9, y * a.width + 16);
-    furnish(a, 'shelf', 8, 5, 2, 1);
+    furnish(a, 'shelf', 9, 5, 2, 1);
     furnish(a, 'shelf', 15, 5, 2, 1);
     furnish(a, 'school-bulletin', 10, 4, 4, 1, false);
     if (campus === JUNIOR_HIGH || campus === HIGH_SCHOOL) {
@@ -219,6 +231,9 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
   const a = room(classroomId(campus, grade, section), `${campus.name} ${grade}年${section}組`, CLASS_WIDTH, T.FLOOR_CLASS, CLASS_HEIGHT);
   const legacy = a.id === 'school-classroom-interior';
   const profile = campus.profiles[grade - 1][section - 1];
+  const roomIndex = (grade - 1) * 3 + section - 1;
+  const [windowLeft, windowRight, rearStorage, cornerSupply] =
+    (campus === JUNIOR_HIGH ? JUNIOR_HIGH_EQUIPMENT : HIGH_SCHOOL_EQUIPMENT)[roomIndex];
 
   furnish(a, 'blackboard', 5, 0, 8, 1, false);
   furnish(a, 'tdesk', 8, 2, 2, 1);
@@ -231,17 +246,12 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
     }
   }
   furnish(a, 'shelf', 1, 10, 2, 1);
-  furnish(a, 'shelf', 14, 10, 2, 1);
-  furnish(a, 'window', 2, 0, 2, 1, false);
-  furnish(a, 'window', 14, 0, 2, 1, false);
+  furnish(a, rearStorage, 14, 10, 2, 1);
+  furnish(a, 'window', windowLeft, 0, 2, 1, false);
+  furnish(a, 'window', windowRight, 0, 2, 1, false);
+  furnish(a, cornerSupply, 16, 2, 1, 1);
   bulletin(a, 12, 2, profile.board, [profile.notice]);
-  if (!legacy) {
-    const accent = [
-      ['bookshelf', 1, 2], ['plant', 16, 3], ['bookshelf', 16, 5],
-    ] as const;
-    const [kind, x, y] = accent[section - 1];
-    furnish(a, kind, x, y, 1, 1);
-  }
+  if (!legacy && section === 1) furnish(a, 'bookshelf', 1, 2, 1, 1);
 
   a.portals = [{ id: `${a.id}-door`, from: { ...CLASS_DOOR },
     to: { areaId: corridorId(campus, grade), x: doorX(section), y: NORTH_DOOR_Y + 1, facing: 'down' } }];
@@ -258,7 +268,7 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
     a.interactions.push({ id: `${a.id}-speaker`, kind: 'npc', name: teacher ? '先生' : `${grade}年${section}組の生徒`,
       ...at, sprite, facing: 'down', solid: true, eventKey: `${a.id}.talk`, lines: [profile.talk] });
   }
-  seatSchoolPupils(a, campus === JUNIOR_HIGH ? 'junior-high' : 'high-school', (grade - 1) * 3 + section - 1);
+  seatSchoolPupils(a, campus === JUNIOR_HIGH ? 'junior-high' : 'high-school', roomIndex);
   return a;
 }
 
@@ -297,6 +307,7 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number]): Are
       furnish(area, 'window', 1, 0, 2, 1, false);
       for (const x of [3, 7, 10]) furnish(area, 'office-desk', x, 3, 2, 1);
       furnish(area, 'bookshelf', 1, 6, 2, 1);
+      furnish(area, 'copier', 11, 6, 1, 1);
       area.interactions.push({ id: `${area.id}-teacher`, kind: 'npc', name: '先生', x: 8, y: 2, solid: true,
         sprite: 'teacher', facing: 'down', eventKey: `${area.id}.teacher`, lines: ['次の授業のプリントを用意しているよ。用があったら声をかけてね。'] });
       break;
@@ -307,6 +318,7 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number]): Are
         for (const y of [1, 2, 3]) area.ground[y * area.width + x] = T.WALL_TOP;
         for (const y of [1, 2, 3]) cells[y * area.width + x] = 0;
       }
+      for (const x of [2, 5, 9]) furnish(area, 'school-toilet', x, 2, 1, 1);
       furnish(area, 'kitchen-sink', 2, 6, 2, 1);
       bulletin(area, 1, 0, 'トイレ', ['使ったあとには、手を洗おう。']);
       break;
@@ -315,6 +327,8 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number]): Are
       furnish(area, 'window', 2, 0, 2, 1, false);
       furnish(area, 'window', 16, 0, 2, 1, false);
       furnish(area, 'tdesk', 9, 2, 2, 1);
+      for (const y of [4, 10]) furnish(area, 'school-court-line', 2, y, 16, 1, false);
+      for (const x of [2, 17]) furnish(area, 'school-court-line', x, 5, 1, 5, false);
       for (const y of [6, 8]) for (const x of [3, 13]) furnish(area, 'bench', x, y, 4, 1);
       furnish(area, 'chair-wood', 9, 8, 1, 1);
       area.interactions.push({ id: `${area.id}-principal`, kind: 'npc', name: '校長先生', x: 10, y: 1, solid: true,
