@@ -57,6 +57,7 @@ async function play(page, touch, gender) {
   await page.goto(base.href);
   await select(page.locator('#opening-menu [data-id="new"]'));
   const create = page.locator('#character-create');
+  await select(button('つぎへ')); // 名前は空欄のまま（「あなた」と呼ばれる）
   await select(create.getByRole('radio', { name: gender === 'female' ? '女の子' : '男の子' }));
   await select(button('つぎへ'));
   await select(create.getByRole('radio', { name: '好奇心旺盛' }));
