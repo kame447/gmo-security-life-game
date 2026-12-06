@@ -15,6 +15,7 @@ import { LANDMARKS } from '../world/landmarks';
 import type { DialogState } from '../events/dialog';
 import { shopCatalog } from '../data/shop-catalogs';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
+import { LATER_REFUND_CALL_MAIL } from '../data/later-refund-call';
 import type { LifeEventDirector, LifeEventOutcome } from '../events/director';
 import type { PlayerAssets } from '../state/assets';
 import {
@@ -37,6 +38,7 @@ import { beginExperienceScene, experienceWindowOpen, findExperienceScene, type R
 import type { ExperienceSignal } from './experience/scene';
 import { finishWorkUsbHandoff, workUsbHeld, WORK_USB_ID } from './experience/work-followups';
 import { WORK_PARTNER_GREETING, workPartnerGreeting } from './experience/work-partner';
+import { LATER_REFUND_CALL_ID } from './experience/later-refund-call';
 import { LATER_REUNION_MAP, laterHaruGreeting } from './experience/later-reunion';
 
 /** ストーリーが操作するゲーム側の窓口。 */
@@ -739,6 +741,7 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.work.first-day') return '会社に出勤し、オフィスの奥にいる先輩に話しかけよう。';
   if (id === 'story.work.usb') return '会社の会議室で見つけたものを調べよう。';
   if (id === 'story.work.invoice') return '会社で後輩に話を聞き、スマホで請求書と台帳を確かめよう。';
+  if (id === LATER_REFUND_CALL_ID) return `スマホのメールで「${LATER_REFUND_CALL_MAIL.subject}」を開こう。`;
   if (id === 'story.work.account-frozen' || id === 'story.work.invoice-aftermath' || id === 'story.later.refund-aftermath')
     return '受信トレイに届いた連絡を開こう。';
 }
