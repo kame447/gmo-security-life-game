@@ -14,8 +14,12 @@ try {
   session = await openStoreSession(browser, STORE_VIEWPORTS[0]);
   const { page } = session, stores = await connections(page);
   pass('all seven stores resolve on the actual game World', stores.map(store => store.storeId));
-  for (const store of stores) {
-    assert.equal((await state(page)).areaId, store.outdoorId);
+  while (stores.length) {
+    const player = await state(page);
+    const x = Math.floor(player.x / 16), y = Math.floor((player.y - 4) / 16);
+    const distance = ({ entrance }) => Math.abs(entrance.from.x - x) + Math.abs(entrance.from.y - y);
+    const store = stores.sort((a, b) => distance(a) - distance(b)).shift();
+    assert.equal(player.areaId, store.outdoorId);
     await walkTo(page, store.entrance.from);
     assert.equal((await state(page)).areaId, store.interiorAreaId);
     const entered = await lastPortal(page);
