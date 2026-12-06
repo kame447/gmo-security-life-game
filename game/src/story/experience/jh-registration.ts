@@ -123,12 +123,22 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
     ...[JH_COURSE_GUIDE_ADDRESS, ...JH_COURSES.map(course => jhCourseAddress(course.id))].map(target =>
       ({ event: reviewGuide, trigger: { type: 'web' as const, target } })),
   ];
+  // 席 (6, 9) と、その前の机 (6, 8) の両方を調べる場所にする。席に立って机の方を向いても、通路から席を向いても座れる。
   const examSeat: InteractionDef = {
-    id: 'jh-admissions-seat', eventKey: EXAM_SEAT_KEY, kind: 'object', solid: false, x: 6, y: 9,
+    id: 'jh-admissions-seat', eventKey: EXAM_SEAT_KEY, kind: 'object', solid: false, x: 6, y: 8, h: 2,
     name: '受験番号の席', lines: ['受験番号の席だ。ここに座ると試験が始まる。'],
   };
 
   // 教卓（教室の (8, 2) から 2 マス）の上に置く。教卓の前に立って上を向くと調べられる。
+  // 受験の間は、教室の下の扉のすぐ右に受付係が立つ。前の先生と同じく受付の話ができる。
+  const receptionist: InteractionDef = {
+    id: 'jh-admissions-receptionist', eventKey: JH_RECEPTION_ACTOR, kind: 'npc', name: '受付係', x: 11, y: 12,
+    sprite: 'hs-teacher', facing: 'left', solid: true, lines: ['受験の方は、こちらで受験票を見せてください。'],
+  };
+  const receptionWindow = [JH_ADMISSIONS.reception, JH_ADMISSIONS.exam, JH_ADMISSIONS.nextOpportunity, JH_ADMISSIONS.retryPractice,
+    JH_ADMISSIONS.retryApplication, JH_ADMISSIONS.retryExam, ...firstRoundEnrollments.map(({ event }) => event.id),
+    ...secondRoundEnrollments.map(({ event }) => event.id)];
+
   const practice: InteractionDef = {
     id: 'jh-admissions-practice', eventKey: JH_TEACHER_PRACTICE_ACTOR, kind: 'object', solid: false,
     x: 8, y: 2, w: 2, name: '担任の対策プリント', lines: ['入試の対策プリントだ。先生に練習をお願いできる。'],
@@ -154,6 +164,7 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
     placements: [
       ...(juniorHigh.areaIds[0] ? [{ at: windowAt(FIRST_APPLICATION), areaId: juniorHigh.areaIds[0], interaction: practice }] : []),
       ...(examRoom ? [{ at: windowAt([JH_ADMISSIONS.exam, JH_ADMISSIONS.retryExam]), areaId: examRoom, interaction: examSeat }] : []),
+      ...(examRoom ? [{ at: windowAt(receptionWindow), areaId: examRoom, interaction: receptionist }] : []),
       ...commute.placements,
     ],
     firstCommute: { start: commute.start, steps: commute.steps, legacyStepId: commute.legacyStepId, legacyWhen: commute.legacyWhen },

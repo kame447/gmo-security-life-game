@@ -193,7 +193,8 @@ describe('admissions feedback: teacher-led flow', () => {
     const position = { stageId: 'junior-high', stepId };
     const placement = activeExperiencePlacements(registration.placements, position, state).find(item => item.interaction?.eventKey === 'school.high.exam-seat')!;
     const area = world.areas.get(placement.areaId)!;
-    const { x, y } = placement.interaction!;
+    // 調べる場所は机と席の 2 マス。座る席（下のマス）が空いた床であること。
+    const { x, h = 1 } = placement.interaction!, y = placement.interaction!.y + h - 1;
     expect(area.solid[y * area.width + x]).toBe(0);
     expect(area.interactionAt.has(y * area.width + x)).toBe(false);
     expect(area.portalAt.has(y * area.width + x)).toBe(false);
