@@ -133,6 +133,10 @@ try {
       }
       await readPlaque(page, touch, 'university', () => shot('university'));
       await readPlaque(page, touch, 'office', () => shot('office'));
+      const bookstore = await page.evaluate(() => window.__slg.game.area.def.portals
+        .find(portal => portal.facilityId === 'neighbor-shop-bookstore'));
+      await walk(page, touch, { x: bookstore.from.x, y: bookstore.from.y + 1 });
+      await shot('bookstore');
       if (!baseline) {
         await walk(page, touch, { x: 36, y: 14 });
         await walk(page, touch, { x: 41, y: 14 });

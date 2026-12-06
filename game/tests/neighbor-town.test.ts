@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIR, feetAtTile } from '../src/core/coords';
+import { DIR, feetAtTile, TILE } from '../src/core/coords';
 import { canStand, MapExplorer, positionAt } from '../src/map/explorer';
 import { buildAreaMap } from '../src/minimap/model';
 import { findPath } from '../src/world/path';
@@ -9,6 +9,8 @@ import { NEIGHBOR_LIVING_AREA_FACTORIES } from '../src/world/neighbor-living';
 import { createNeighborStation, createNeighborTown, NEIGHBOR_FACILITIES, NEIGHBOR_STATION_ACCESS as stop, NEIGHBOR_STATION_LAYOUT as layout } from '../src/world/towns/neighbor';
 import { buildWorld } from '../src/world';
 import { JH_COURSES } from '../src/story/experience/jh-admissions';
+import { drawShopExterior } from '../src/render/stores/exteriors';
+import type { C2D } from '../src/render/draw';
 
 describe('provisional neighboring town', () => {
   it('distinguishes one three-course high school, a university and a company on the same map', () => {
@@ -64,6 +66,24 @@ describe('provisional neighboring town', () => {
       for (let y = object.y; y < object.y + object.h; y++) for (let x = object.x; x < object.x + object.w; x++) {
         expect([T.GARDEN, T.PLAZA], object.id).not.toContain(town.ground[y * town.width + x]);
       }
+    }
+  });
+
+  it('fits each storefront’s upper windows and sill above its shop sign', () => {
+    const shops = createNeighborTown().objects.filter(object => object.kind === 'shop');
+    const windowsPerStore = new Map([['bookstore', 2], ['cafe', 2], ['konbini', 4]]);
+    expect(shops).toHaveLength(windowsPerStore.size);
+    for (const shop of shops) {
+      const c = { fillRect() {} } as unknown as C2D;
+      const windows: { y: number; height: number }[] = [];
+      drawShopExterior(c, shop, shop.w * TILE, shop.h * TILE, {
+        wall: '#ead9b8', topColor: '#6f7779', label() {}, door() {}, roof() {},
+        glass(_context, _x, y, _width, height) { windows.push({ y, height: height! }); },
+      });
+      const signTop = shop.h * TILE - 54;
+      const upper = windows.filter(window => window.y < signTop);
+      expect(upper, shop.id).toHaveLength(windowsPerStore.get(shop.style!)!);
+      for (const window of upper) expect(window.y + window.height + 2, shop.id).toBeLessThanOrEqual(signTop);
     }
   });
 
