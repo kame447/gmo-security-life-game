@@ -6,7 +6,7 @@ import { canStand, HITBOX, MapExplorer } from '../src/map/explorer';
 import { buildWorld } from '../src/world';
 import {
   AmbientLife, CAR_HEIGHT, CAR_WIDTH, DOG_LEAD, ROAD_SCENE, WALK_ROUTES, carBlocks,
-  carTop, stopLine, validRoadScene, validWalkRoute,
+  carTop, stopLine, validRoadScene, validWalkRoute, walkerBlocks,
 } from '../src/world/ambient-life';
 import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
@@ -267,6 +267,7 @@ describe('seeded outdoor life', () => {
         for (const walker of life.journeys.walkers) {
           if (!walker.visible) continue;
           destinations.add(walker.to.id);
+          if (life.walkers.some(dog => walkerBlocks(dog, walker, walker))) overlaps++;
           if (life.journeys.walkers.some(other => other !== walker && other.visible && pedestrianOverlap(walker, other) > 1e-7)) overlaps++;
         }
         const dog = life.walkers[0];

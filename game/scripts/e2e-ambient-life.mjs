@@ -175,9 +175,147 @@ async function check(name, mobile) {
   }
 }
 
+async function measureEntrances(page, seed) {
+  return page.evaluate(async seed => {
+    const { AmbientLife, carBlocks, walkerBlocks } = await import('/src/world/ambient-life.ts');
+    const { pedestrianOverlap } = await import('/src/world/pedestrian-journeys.ts');
+    const { TILE, feetAtTile } = await import('/src/core/coords.ts');
+    return ['town-main', 'town-neighbor'].map(id => {
+      const area = window.__slg.game.world.areas.get(id);
+      const life = new AmbientLife(area, seed);
+      const doors = [
+        ...area.def.portals.flatMap(({ from }) =>
+          Array.from({ length: from.w ?? 1 }, (_, i) => feetAtTile(from.x + i, from.y + 1))),
+        ...life.journeys.network.places.filter(place => place.kind === 'home')
+          .map(({ tile }) => feetAtTile(tile.x, tile.y)),
+      ];
+      const paused = life.journeys.walkers.map(() => 0);
+      let peak = 0, longestPause = 0, overlaps = 0;
+      for (let tick = 0; tick < 360 * 60; tick++) {
+        const before = life.journeys.walkers.map(({ x, y, visible }) => ({ x, y, visible }));
+        life.advanceBy(1 / 60, { x: -100, y: -100 });
+        const visible = life.journeys.walkers.filter(walker => walker.visible);
+        for (const door of doors) {
+          peak = Math.max(peak, visible.filter(walker => Math.hypot(walker.x - door.x, walker.y - door.y) <= 2 * TILE).length);
+        }
+        life.journeys.walkers.forEach((walker, i) => {
+          const prev = before[i];
+          const stationary = walker.visible && prev.visible && walker.x === prev.x && walker.y === prev.y
+            && doors.some(door => Math.hypot(walker.x - door.x, walker.y - door.y) <= 2 * TILE);
+          paused[i] = stationary ? paused[i] + 1 : 0;
+          longestPause = Math.max(longestPause, paused[i]);
+          if (!walker.visible) return;
+          if (life.cars.some(car => carBlocks(car, walker, walker)) ||
+              life.walkers.some(dog => walkerBlocks(dog, walker, walker)) ||
+              visible.some(other => other !== walker && pedestrianOverlap(walker, other) > 1e-7)) overlaps++;
+        });
+      }
+      return { id, peak, longestPause, overlaps };
+    });
+  }, seed);
+}
+
+async function checkSeed(seed, mobile) {
+  const name = mobile ? 'mobile' : 'desktop';
+  const page = await browser.newPage(mobile
+    ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+    : { viewport: { width: 1280, height: 800 } });
+  const target = new URL(url);
+  target.searchParams.set('ambientSeed', String(seed));
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const touch = mobile ? await page.context().newCDPSession(page) : null;
+  const start = new Date('2026-12-06T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
+  const position = () => page.evaluate(() => ({ ...window.__slg.game.player }));
+  try {
+    await page.goto(target.href);
+    await page.waitForFunction(() => !!window.__slg?.game);
+    if (process.argv.includes('--measure')) {
+      const results = await measureEntrances(page, seed);
+      for (const { peak, longestPause, overlaps } of results) {
+        assert.ok(peak > 0 && peak <= 2);
+        assert.ok(longestPause <= 28);
+        assert.equal(overlaps, 0);
+      }
+      assert.deepEqual(errors, []);
+      console.log(`PASS ${name} seed ${seed}: six-minute entrance metrics ${JSON.stringify(results)}`);
+      return;
+    }
+    await page.clock.runFor(64);
+    await page.locator('#view').focus();
+    const move = async (direction, ms) => {
+      if (touch) {
+        const stick = await page.locator('#touch-stick').boundingBox();
+        assert.ok(stick);
+        const offset = stick.width / 3 * 0.55;
+        const x = stick.x + stick.width / 2 + (direction === 'right' ? offset : 0);
+        const y = stick.y + stick.height / 2 + (direction === 'down' ? offset : 0);
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        try { await page.clock.runFor(ms); }
+        finally { await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+      } else {
+        const key = direction === 'right' ? 'ArrowRight' : 'ArrowDown';
+        await page.keyboard.down(key);
+        try { await page.clock.runFor(ms); } finally { await page.keyboard.up(key); }
+      }
+    };
+    const initial = await position();
+    await move('down', Math.round((606 - initial.y) / 72 * 1000));
+    assert.ok(Math.abs((await position()).y - 606) < 4);
+    await move('right', Math.round((704 - initial.x) / 72 * 1000));
+    const atJunction = await position();
+    assert.ok(Math.abs(atJunction.x - 704) < 4);
+
+    // Watch live game frames until a car reaches the camera, without changing
+    // the protagonist, car, or save to place it on screen.
+    let onScreen;
+    for (let second = 0; second < 125; second++) {
+      await page.clock.runFor(1000);
+      onScreen = await page.evaluate(() => {
+        const { game, renderer } = window.__slg;
+        const { camX, camY, viewW, viewH } = renderer.stats;
+        const car = game.ambientLife.cars.find(car => car.speed > 0 && car.x > camX + 24 && car.x < camX + viewW - 24 &&
+          car.lane.row * 16 > camY && car.lane.row * 16 + 16 < camY + viewH);
+        return car && { row: car.lane.row, x: Math.round(car.x), body: car.body, color: car.color };
+      });
+      if (onScreen) break;
+    }
+    assert.ok(onScreen, `seed ${seed}: car reached the main avenue camera`);
+    if (shots) await page.screenshot({ path: `${shots}/${name}-seed-${seed}.png` });
+    for (let i = 0; i < 40 && (await position()).y <= 668; i++) await move('down', 230);
+    const crossed = await position();
+    assert.ok(crossed.y > 668 && crossed.x === atJunction.x, 'the player crosses the avenue through traffic');
+    await page.reload();
+    await page.waitForFunction(() => !!window.__slg?.game);
+    await page.clock.runFor(64);
+    assert.deepEqual(await position(), crossed, 'outdoor location and facing survive reload');
+    assert.ok(await page.evaluate(() => window.__slg.game.ambientLife.cars.every(car => car.x <= 0 || car.x >= 128 * 16)));
+    assert.deepEqual(errors, []);
+    console.log(`PASS ${name} seed ${seed}: input, moving traffic, reload ${JSON.stringify(onScreen)}`);
+    return onScreen;
+  } finally {
+    await page.close();
+  }
+}
+
 try {
-  await check('desktop', false);
-  await check('mobile', true);
+  if (process.argv.includes('--measure')) {
+    for (const mobile of [false, true]) {
+      for (const seed of [101, 202, 303]) await checkSeed(seed, mobile);
+    }
+  } else if (process.argv.includes('--seeded')) {
+    for (const mobile of [false, true]) {
+      const vehicles = [];
+      for (const seed of [101, 202, 303, 404]) vehicles.push(await checkSeed(seed, mobile));
+      assert.ok(new Set(vehicles.map(car => car.body)).size > 1);
+      assert.ok(new Set(vehicles.map(car => car.color)).size > 1);
+    }
+  } else {
+    await check('desktop', false);
+    await check('mobile', true);
+  }
 } finally {
   await browser.close();
 }

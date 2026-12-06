@@ -1,5 +1,5 @@
 import { TILE } from '../core/coords';
-import { CAR_W, CAR_H } from '../render/car-sprite';
+import { CAR_COLORS, CAR_W, CAR_H } from '../render/car-sprite';
 import type { AreaRuntime, Point } from './runtime';
 import { T } from './tiles';
 import { PedestrianJourneys } from './pedestrian-journeys';
@@ -143,14 +143,18 @@ function walkSchedule(route: WalkRoute, choose?: AmbientChoice) {
   return { legs, period: legs.reduce((sum, leg) => sum + leg.duration, 0) };
 }
 
-function variedWalkRoute(area: AreaRuntime, route: WalkRoute, choose: AmbientChoice): WalkRoute {
+function variedWalkRoute(area: AreaRuntime, route: WalkRoute, choose: AmbientChoice, doorColumns: readonly number[]): WalkRoute {
   // Enter from the west immediately after loading. Check the whole swept
   // sidewalk against live layout edits before extending the existing route.
   const right = Math.floor((center(Math.max(...route.stops)) + DOG_LEAD + 7) / TILE);
   const hasWestApproach = clearTiles(area, 0, route.row, right, route.row, walkableRouteTile);
   const stops: number[] = hasWestApproach ? [OFF_MAP_DOG_TILE, OFF_MAP_DOG_TILE] : [route.start];
+  const candidates = Array.from({ length: Math.max(...route.stops) - route.start + 1 }, (_, i) => route.start + i)
+    .filter(x => area.ground[route.row * area.width + x] === T.SIDEWALK &&
+      !doorColumns.some(door => Math.abs(center(door) - center(x)) <= DOG_LEAD + TILE));
+  const stopsToVisit = candidates.length > 1 ? candidates : route.stops;
   for (let i = 0; i < DOG_OUTING_STOPS; i++) {
-    const options = route.stops.filter(stop => stop !== stops.at(-1));
+    const options = stopsToVisit.filter(stop => stop !== stops.at(-1));
     stops.push(options[Math.floor(choose(0, i, DOG_STOP) * options.length)]);
   }
   return { ...route, stops, offset: 0, speed: DOG_TOP_SPEED_MIN + choose(0, 0, DOG_SPEED) * DOG_TOP_SPEED_SPREAD };
@@ -195,10 +199,8 @@ type VehiclePlan = { routes: readonly Lane[]; trip: number; departure: number };
 
 function planCar(car: Car, plan: VehiclePlan, tick: number, choose: AmbientChoice): void {
   const actor = car.lane.direction, trip = plan.trip++;
-  const routes = trip === 0 ? plan.routes : plan.routes.filter(lane => lane !== car.lane);
-  const options = routes.length ? routes : plan.routes;
-  car.lane = options[Math.floor(choose(actor, trip, CAR_ROUTE) * options.length)];
-  car.color = Math.floor(choose(actor, trip, CAR_PALETTE) * 4);
+  car.lane = plan.routes[trip % plan.routes.length];
+  car.color = Math.floor(choose(actor, trip, CAR_PALETTE) * CAR_COLORS.length);
   car.body = choose(actor, trip, CAR_BODY) < 0.5 ? 0 : 1;
   car.x = car.lane.direction === 1 ? -CAR_HALF : (ROAD_SCENE.rightTile + 1) * TILE + CAR_HALF;
   car.speed = 0;
@@ -286,7 +288,11 @@ export class AmbientLife {
       const car: Car = { lane, x: stopCenter(lane) - direction * 76, speed: CAR_SPEED, braking: false,
         color: direction === 1 ? 1 : 2, body: 0 };
       if (this.choose) {
-        const plan = { routes, trip: 0, departure: 0 };
+        // Shuffle once per direction so each usable exit is served before
+        // repeating a road. Waiting times and vehicles still vary per trip.
+        const choose = this.choose;
+        const orderedRoutes = [...routes].sort((a, b) => choose(direction, a.row, CAR_ROUTE) - choose(direction, b.row, CAR_ROUTE));
+        const plan = { routes: orderedRoutes, trip: 0, departure: 0 };
         planCar(car, plan, this.tick, this.choose);
         this.vehiclePlans.set(car, plan);
       }
@@ -294,7 +300,10 @@ export class AmbientLife {
     }
     if (!mainTown) return;
     for (const base of WALK_ROUTES) if (validWalkRoute(area, base)) {
-      const route = this.choose ? variedWalkRoute(area, base, this.choose) : base;
+      const doorColumns = this.journeys.network.places
+        .filter(place => place.threshold && place.kind !== 'edge' && place.tile.y === base.row)
+        .map(place => place.tile.x);
+      const route = this.choose ? variedWalkRoute(area, base, this.choose, doorColumns) : base;
       const schedule = walkSchedule(route, this.choose);
       const walker: Walker = { route, y: (route.row + 1) * TILE - 2, x: center(route.start), direction: 1, frame: 0 };
       walkAt(walker, 0, schedule);
@@ -367,24 +376,24 @@ export class AmbientLife {
           return { time, next, allowed: (overlap <= 1e-8 || overlap < walkerOverlap(player, walker) - 1e-8) &&
             !people.some(p => walkerOverlap(p, next) > 1e-8 && walkerOverlap(p, next) >= walkerOverlap(p, walker) - 1e-8) };
         };
-        let chosen = candidate(direction);
-        let sign = direction;
+        const canTurn = !this.choose || this.tick - (this.dogTurnTicks.get(walker) ?? -Infinity) >= DOG_TURN_GUARD * STEPS_PER_SECOND;
+        // A short backward step is a yield. Resume the outing after the
+        // sidewalk clears, instead of retracing the whole day's route.
+        let sign = this.choose && !near && canTurn ? 1 : direction;
+        let chosen = candidate(sign);
         if (!chosen.allowed) {
           shift(targetY);
-          chosen = candidate(direction);
+          chosen = candidate(sign);
         }
         if (!chosen.allowed) {
           // A blocked NPC must not wait forever for a player who is also blocked.
           // Turn around along the same validated sidewalk; never teleport or overlap.
-          if (this.choose && this.tick - (this.dogTurnTicks.get(walker) ?? -Infinity) < DOG_TURN_GUARD * STEPS_PER_SECOND) {
-            walker.frame = 0;
-            continue;
-          }
-          sign = direction === 1 ? -1 : 1;
+          if (!canTurn) { walker.frame = 0; continue; }
+          sign = sign === 1 ? -1 : 1;
           chosen = candidate(sign);
-          if (chosen.allowed) this.dogTurnTicks.set(walker, this.tick);
         }
         if (!chosen.allowed) { walker.frame = 0; continue; }
+        if (sign !== direction) this.dogTurnTicks.set(walker, this.tick);
         Object.assign(walker, chosen.next);
         this.walkClocks.set(walker, chosen.time);
         this.walkDirections.set(walker, sign);

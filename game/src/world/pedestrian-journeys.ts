@@ -376,14 +376,15 @@ export class PedestrianJourneys {
         Object.assign(w, forward); w.frame = 1; continue;
       }
       for (const sign of [side, -side]) {
-        const row = Math.floor((w.y - 4) / TILE);
-        const col = Math.floor(w.x / TILE);
-        // At an occupied doorway, an open tile beside the approach offers
-        // more clearance than the two halves of a narrow doorstep.
-        const doorSide = playerDoor !== undefined && this.network.doorApproach(w) === playerDoor;
-        const x = doorSide ? w.x + sign * shift : Math.max(col * TILE + 5, Math.min((col + 1) * TILE - 5, w.x + sign * shift));
-        const p = { x: horizontal ? w.x : x,
-          y: horizontal ? Math.max(row * TILE + 8, Math.min((row + 1) * TILE, w.y + sign * shift)) : w.y };
+        // Try one adjoining clear tile when the current path is too narrow
+        // for two bodies. Safe footprints still exclude roads and crossings.
+        const row = Math.floor((w.y - 4) / TILE), col = Math.floor(w.x / TILE);
+        const y = Math.max(row * TILE + 8, Math.min((row + 1) * TILE, w.y + sign * shift));
+        const nearDoor = playerDoor !== undefined && this.network.doorApproach(w) === playerDoor;
+        const extendedX = w.x + sign * shift;
+        const x = this.choose || nearDoor ? extendedX : Math.max(col * TILE + 5, Math.min((col + 1) * TILE - 5, extendedX));
+        const p = horizontal ? { x: w.x, y } : { x, y: w.y };
+        if (!horizontal && Math.abs(x - target.x) > TILE) continue;
         if (same(w, p)) continue;
         if (this.network.safeFootprint(p) && !blocked(p)) {
           Object.assign(w, p); w.frame = 1; break;
