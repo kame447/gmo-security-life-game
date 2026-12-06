@@ -24,6 +24,9 @@ export const RUN_SPEED = 128;
 export const BIKE_SPEED = 176;
 export const BIKE_DASH_SPEED = 240;
 export const HITBOX = { halfW: 5, h: 8 };
+// Dimensionless, normalized direction components. Native pointer roundoff must
+// not disable the existing cardinal NPC passing correction.
+const VECTOR_AXIS_EPSILON = 1e-6;
 
 function outside(area: AreaRuntime, x: number, y: number): boolean {
   return x - HITBOX.halfW < 0 || x + HITBOX.halfW > area.width * TILE ||
@@ -204,8 +207,8 @@ export class MapExplorer {
 
   /** At most one world pixel per step. A blocked diagonal slides along a safe component, without extra speed. */
   private nextVectorPosition(vector: MovementVector, step: number): { x: number; y: number } | null {
-    if (Math.abs(vector.x) < 1e-9) return this.nextPosition(vector.y > 0 ? 'down' : 'up', step);
-    if (Math.abs(vector.y) < 1e-9) return this.nextPosition(vector.x > 0 ? 'right' : 'left', step);
+    if (Math.abs(vector.x) < VECTOR_AXIS_EPSILON) return this.nextPosition(vector.y > 0 ? 'down' : 'up', step);
+    if (Math.abs(vector.y) < VECTOR_AXIS_EPSILON) return this.nextPosition(vector.x > 0 ? 'right' : 'left', step);
     const { x, y } = this.player, nx = x + vector.x * step, ny = y + vector.y * step;
     if (this.canMoveTo(nx, ny)) return { x: nx, y: ny };
     const candidates = Math.abs(vector.x) > Math.abs(vector.y)

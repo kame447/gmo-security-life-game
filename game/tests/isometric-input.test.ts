@@ -10,6 +10,7 @@ import { Game } from '../src/session/game';
 import { advanceCrossingClock, clearCrossingClock } from '../src/town-train/crossing-clock';
 import { crossingContains, crossingState, getCrossings } from '../src/town-train/crossings';
 import { buildWorld, type World } from '../src/world';
+import { DOG_LEAD, WALK_ROUTES, walkerBlocks, type Walker } from '../src/world/ambient-life';
 import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
 
@@ -103,6 +104,37 @@ describe('vector movement keeps existing collision and interaction rules', () =>
       explorer.update(10, { dir: 'right', run: true, vector });
       expect(explorer.player).toEqual(stopped); expect(explorer.moving).toBe(false); expect(explorer.running).toBe(false);
     }
+  });
+
+  it.each([-8.885337127600259e-8, 8.885337127600259e-8])('keeps native touch roundoff (%s) on the same safe NPC passing path as an exact road axis', noise => {
+    const world = fixture(), walker: Walker = { route: { ...WALK_ROUTES[0], row: 10 },
+      x: 192, y: 168, direction: 1, frame: 0 };
+    const pass = (y: number, scale = 1) => {
+      const explorer = new MapExplorer(world, { areaId: world.start.areaId,
+        x: 181.9394484769723, y: 173.2722838402669, facing: 'right' }, () => {});
+      explorer.dynamicBlocked = (from, to) => walkerBlocks(walker, from, to);
+      const positions = [];
+      for (let step = 0; step < 40; step++) {
+        explorer.update(1 / WALK_SPEED, { dir: 'right', run: false, vector: { x: scale, y: y * scale } });
+        expect(canStand(explorer.area, explorer.player.x, explorer.player.y)).toBe(true);
+        expect(walkerBlocks(walker, explorer.player, explorer.player)).toBe(false);
+        positions.push({ ...explorer.player });
+      }
+      return positions;
+    };
+    const exact = pass(0);
+    expect(exact.at(-1)!.x).toBeGreaterThan(walker.x + DOG_LEAD + 12);
+    expect(exact.at(-1)!.y).toBe(176); // The other half of the same sixteen-pixel sidewalk.
+    expect(pass(noise)).toEqual(exact);
+    expect(pass(noise, 1000)).toEqual(exact);
+  });
+
+  it.each([{ x: 1, y: -1e-5 }, { x: 1e-5, y: 1 }])('preserves a real shallow diagonal above pointer roundoff ($x, $y)', vector => {
+    const world = fixture(), explorer = new MapExplorer(world, positionAt(world.start), () => {}), before = { ...explorer.player };
+    explorer.update(.25, { dir: 'right', run: false, vector });
+    const distance = WALK_SPEED * .25, length = Math.hypot(vector.x, vector.y);
+    expect(explorer.player.x - before.x).toBeCloseTo(vector.x / length * distance, 9);
+    expect(explorer.player.y - before.y).toBeCloseTo(vector.y / length * distance, 9);
   });
 
   it('slides along the real wall while every attempted diagonal substep stays within one pixel', () => {
