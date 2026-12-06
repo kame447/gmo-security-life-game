@@ -1,3 +1,4 @@
+import { walkGameTo } from './lib/walk-game.mjs';
 /** Parent/CI runs this headless. All saves and restarts use an isolated game copy. */
 import assert from 'node:assert/strict';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
@@ -59,6 +60,7 @@ async function holdRequest(context,pattern){let release,started;const gate=new P
  const handler=async route=>{started();await gate;await route.continue();};await context.route(pattern,handler);
  return{started:seen,release,remove:()=>context.unroute(pattern,handler)};}
 async function walk(page,target,gameName='editor'){
+ if(gameName==='game')return walkGameTo(page,target);
  const route=await page.evaluate(async({target,gameName})=>{const game=gameName==='editor'?window.__worldEditor.game:window.__slg.game;const{findPath}=await import('/src/world/index.ts');return findPath(game.area,{x:Math.floor(game.player.x/16),y:Math.floor((game.player.y-4)/16)},target);},{target,gameName});assert.ok(route,'No walking route');
  for(const tile of route)for(const axis of ['x','y']){const value=tile[axis]*16+(axis==='x'?8:14);let reached=false;
   for(let n=0;n<45;n++){const p=await page.evaluate(gameName=>({...((gameName==='editor'?window.__worldEditor.game:window.__slg.game).player)}),gameName);
@@ -158,7 +160,13 @@ try{
  for(let i=0;i<4;i++){await rp.locator('#rotate').click();chairFacings.push(await rp.evaluate(id=>window.__worldEditor.model.object(id,undefined,'school-classroom-interior').facing,classChair));}
  assert.deepEqual(chairFacings,['down','left','up','right','down']);
  await rp.locator('#rotate').click();await rp.locator('#rotate').click();
- await select(rp,classDesk);assert.equal(await rp.locator('#rotate').isDisabled(),false);
+ // A seated pupil can cover the desk sprite; select the exact object through the real entity list.
+ if(await rp.locator('#entity-list-toggle').getAttribute('aria-expanded')!=='true')await rp.locator('#entity-list-toggle').click();
+ await rp.locator('#entity-filter').selectOption('object');
+ await rp.locator('#entity-search').fill(classDesk);
+ await rp.locator('#entity-list [data-entity-key="object:'+classDesk+'"]').click();
+ assert.ok((await rp.locator('#object-id').textContent()).includes(classDesk));
+ assert.equal(await rp.locator('#rotate').isDisabled(),false);
  const deskCycle=[await rp.evaluate(id=>window.__worldEditor.model.object(id,undefined,'school-classroom-interior').facing??'down',classDesk)];
  for(let i=0;i<4;i++){await rp.locator('#rotate').click();deskCycle.push(await rp.evaluate(id=>window.__worldEditor.model.object(id,undefined,'school-classroom-interior').facing,classDesk));}
  assert.deepEqual(deskCycle,['down','left','up','right','down']);

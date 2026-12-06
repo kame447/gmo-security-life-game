@@ -1,3 +1,4 @@
+import { walkGameTo } from './lib/walk-game.mjs';
 /** Headless N5 four-area E2E: home, classroom, catalog store, town -> normal game & mobile touch. */
 import assert from 'node:assert/strict';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
@@ -343,32 +344,7 @@ async function freeAddCell(page, areaId, anchorId) {
   }, { areaId, anchorId });
 }
 
-async function gameWalk(page, target) {
-  const route = await page.evaluate(async target => {
-    const game = window.__slg.game, { findPath } = await import('/src/world/index.ts');
-    const from = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
-    return findPath(game.area, from, target);
-  }, target);
-  assert.ok(route, `No walking route in game to ${JSON.stringify(target)}`);
-  for (const tile of route) {
-    for (const axis of ['x', 'y']) {
-      const value = tile[axis] * 16 + (axis === 'x' ? 8 : 14);
-      let reached = false;
-      for (let step = 0; step < 50; step++) {
-        const player = await page.evaluate(() => ({ ...window.__slg.game.player }));
-        if (target.areaId && player.areaId !== target.areaId) return;
-        const delta = value - player[axis];
-        if (Math.abs(delta) <= 2) { reached = true; break; }
-        const key = axis === 'x' ? (delta > 0 ? 'ArrowRight' : 'ArrowLeft') : (delta > 0 ? 'ArrowDown' : 'ArrowUp');
-        const fast = Math.abs(delta) > 12;
-        if (fast) await page.keyboard.down('ShiftLeft');
-        await page.keyboard.press(key, { delay: Math.min(70, Math.max(18, (Math.abs(delta) - 1) / (fast ? 128 : 72) * 1000)) });
-        if (fast) await page.keyboard.up('ShiftLeft');
-      }
-      assert.ok(reached, `Game walk stalled before ${JSON.stringify({ tile, axis, target })}`);
-    }
-  }
-}
+async function gameWalk(page, target) { return walkGameTo(page, target); }
 
 async function gameEnterPortal(page, portalId, expectedDestAreaId) {
   const target = await page.evaluate(async portalId => {
