@@ -27,12 +27,18 @@ export function singleZone(layout: TownRailLayout): { left: number; right: numbe
   return { left: span.left * TILE, right: (span.right) * TILE };
 }
 
+// The regular train renderer and crossing collision both need the same schedule on first entry.
+const prototypeOffsets = new WeakMap<TownRailLayout, { width: number; left: number; right: number; offset: number }>();
+
 /**
  * 上りの時刻のずらし（秒）。下りと上りが駅の区間に入っている時間帯が、周期のなかで重ならず、
  * 前後の余裕が最も大きくなる値を、決定的に探す。
  */
 export function upLineOffset(layout: TownRailLayout, width: number, config: Readonly<TownTrainConfig>): number {
   const { left, right } = singleZone(layout), v = config.speedPixelsPerSecond, T = config.intervalSeconds, L = config.lengthPixels;
+  const shared = config === TOWN_TRAIN_PROTOTYPE;
+  const cached = shared ? prototypeOffsets.get(layout) : undefined;
+  if (cached?.width === width && cached.left === left && cached.right === right) return cached.offset;
   const W = width * TILE, step = 0.05;
   const spacing = T * v, copies = Math.ceil((W + L) / spacing) + 1;
   const inZone = (direction: RailDirection, tt: number): boolean => {
@@ -43,20 +49,41 @@ export function upLineOffset(layout: TownRailLayout, width: number, config: Read
     }
     return false;
   };
-  let best = 0, bestMargin = -1;
-  for (let offset = 0; offset < T; offset += step) {
-    // 各時刻 t について、下りが区間内の間は、上りが区間の外にある余裕（秒）を測る。
-    let margin = Infinity, clash = false;
-    for (let t = 0; t < T && !clash; t += step) {
-      if (!inZone('down', t)) continue;
-      if (inZone('up', t + offset)) { clash = true; break; }
-      let k = 0;
-      while (k < T && !inZone('up', t + offset + k) && !inZone('up', t + offset - k)) k += step;
-      margin = Math.min(margin, k);
-    }
-    if (!clash && margin > bestMargin) { bestMargin = margin; best = offset; }
+  const offsets: number[] = [];
+  const downTimes: number[] = [];
+  for (let t = 0; t < T; t += step) {
+    offsets.push(t);
+    if (inZone('down', t)) downTimes.push(t);
   }
-  return Math.round(best / step) * step;
+  const marginAt = (offset: number, minimum: number): number => {
+    let margin = Infinity;
+    for (const t of downTimes) {
+      if (inZone('up', t + offset)) return -1;
+      let k = 0;
+      // A distance beyond this candidate's current minimum cannot change its score.
+      while (k < T && k < margin && !inZone('up', t + offset + k) && !inZone('up', t + offset - k)) k += step;
+      margin = Math.min(margin, k);
+      if (margin < minimum) return -1;
+    }
+    return margin;
+  };
+
+  // Start with a real grid sample so most candidates can be rejected early.
+  // Preserve the original ascending scan's earliest offset when margins tie.
+  const middle = offsets[Math.floor(offsets.length / 2)] ?? 0;
+  let bestMargin = marginAt(middle, -1);
+  let best = bestMargin < 0 ? 0 : middle;
+  for (const offset of offsets) {
+    if (offset === middle) continue;
+    const margin = marginAt(offset, bestMargin);
+    if (margin > bestMargin || (margin === bestMargin && offset < best)) {
+      bestMargin = margin;
+      best = offset;
+    }
+  }
+  const offset = Math.round(best / step) * step;
+  if (shared) prototypeOffsets.set(layout, { width, left, right, offset });
+  return offset;
 }
 
 /** The schedule is derived from the supplied clock; it does not alter Game or saves. */
@@ -66,7 +93,7 @@ export class TownTrainService {
 
   constructor(config: Readonly<TownTrainConfig> = TOWN_TRAIN_PROTOTYPE) {
     validateTrainConfig(config);
-    this.config = Object.freeze({ ...config });
+    this.config = config === TOWN_TRAIN_PROTOTYPE ? config : Object.freeze({ ...config });
   }
 
   /** layout を省くと、エリアの登録済みの線形を使う。屋内や線路の無いエリアは空。 */

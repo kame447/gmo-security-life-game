@@ -17,6 +17,8 @@ export interface WebPage {
   keywords: string[];
   /** When set, the page is found only if the whole query equals one of these (after normalizing); other words never match it. [] = never found by search. */
   exactQueries?: readonly string[];
+  /** Return this same-origin representative for search hits on this page. Direct links still open this page. */
+  searchRepresentative?: string;
   paragraphs: string[];
   links: WebLink[];
 }
