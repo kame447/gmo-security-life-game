@@ -822,9 +822,9 @@ export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.ma
   if (event.id === STORY_BIKE.eventId) return { ...event, choices: [...(event.choices ?? []), ...retiredBicycleChoices] };
   if (event.id === CONTACT_SPAM_EVENT_ID) return { ...event, choices: [...(event.choices ?? []),
     { id: CONTACT_SPAM_UNANSWERED, label: '権限を取り消さなかった', result: ['アプリがSMSを送り続け、リンクを開いた友達もいた。'],
-      score: CONTACT_SPAM_IGNORE_SCORE, memory: 'クラスパズルの権限を許可したままにして、友達への迷惑SMSを止められなかった。リンクを開いた友達もいた。' },
+      score: CONTACT_SPAM_IGNORE_SCORE, memory: 'メモリンクの権限を許可したままにして、友達への迷惑SMSを止められなかった。リンクを開いた友達もいた。' },
     { id: CONTACT_SPAM_REVOKED, label: 'アプリの設定で権限を取り消した', result: ['追加機能の権限を取り消し、それ以上の送信を止めた。'],
-      score: CONTACT_SPAM_FIX_SCORE, memory: '迷惑SMSが届いたと分かり、クラスパズルの追加機能の権限を取り消して、それ以上の送信を止めた。' },
+      score: CONTACT_SPAM_FIX_SCORE, memory: '迷惑SMSが届いたと分かり、メモリンクの追加機能の権限を取り消して、それ以上の送信を止めた。' },
   ] };
   if (event.id !== 'story.jh.os-update') return event;
   return { ...event, choices: [...(event.choices ?? []),
