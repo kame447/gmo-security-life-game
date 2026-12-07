@@ -121,6 +121,51 @@ describe('the first school day on the ordinary map', () => {
     }
   });
 
+  it.each(['story.jh.entrance', 'story.hs.entrance'] as const)('keeps pupil routes out of other seat rows and brings the principal on stage for %s', id => {
+    const { school, game, procession } = setup(id);
+    expect(procession.start(id, 'to-gym')).toBe(true);
+    const visited = new Map<string, Set<number>>();
+    let principalEntered = false;
+    finish(procession, () => {
+      if (procession.segment !== 'gym') return;
+      const view = procession.view(game);
+      const actors = [...(view.scriptedActors ?? []), { ...game.player, id: 'player' }];
+      for (const actor of actors) {
+        if (actor.id.endsWith('-principal')) {
+          expect(game.seated).toBe(true);
+          expect((view.scriptedActors ?? []).filter(a => a.id !== actor.id).every(a => a.seated)).toBe(true);
+          principalEntered ||= 'moving' in actor && actor.moving;
+          continue;
+        }
+        const x = Math.floor(actor.x / 16), y = Math.floor((actor.y - 4) / 16);
+        if (SCHOOL_GYM.classColumns.some(block => x >= block[0] && x <= block[block.length - 1]) && y >= 7 && y <= 22) {
+          const rows = visited.get(actor.id) ?? new Set<number>();
+          rows.add(y);
+          visited.set(actor.id, rows);
+        }
+      }
+    });
+    expect(principalEntered).toBe(true);
+    const view = procession.view(game);
+    expect(view.scriptedActors?.find(a => a.id.endsWith('-principal'))).toMatchObject({
+      ...feetAtTile(21, 28), facing: 'up', moving: false,
+    });
+    const actors = [...(view.scriptedActors ?? []), { ...game.player, id: 'player' }];
+    for (const actor of actors) {
+      const y = Math.floor((actor.y - 4) / 16);
+      for (const row of visited.get(actor.id) ?? []) expect([y - 1, y]).toContain(row);
+    }
+    expect(visited.get('player')?.size).toBeGreaterThan(1);
+    procession.setCeremonyView(true);
+    expect(procession.returnAfterCeremony('wrong')).toBe(false);
+    expect(game.player.areaId).toBe(school.gym);
+    expect(procession.returnAfterCeremony(school.classmate)).toBe(true);
+    expect(game.player.areaId).toBe(school.classroom);
+    expect(game.seated).toBe(true);
+    expect(game.serialize().areaId).toBe(school.classroom);
+    expect(procession.view(game).scriptedActors).toBeUndefined();
+  });
+
   it('rebuilds the procession after a save was made in the corridor, then releases its temporary actors on leaving', () => {
     const { school, game, procession } = setup();
     expect(procession.start('story.jh.entrance', 'to-gym')).toBe(true);

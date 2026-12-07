@@ -374,7 +374,11 @@ story?.attach({
     });
     if (actor) return { type: 'interact', areaId, eventKey: actor.eventKey, interactionId: actor.id } satisfies StoryInteraction;
   },
-  saveProgress: () => { save(); },
+  saveProgress: () => {
+    const target = story?.schoolEntranceTarget;
+    schoolProcession.returnAfterCeremony(target && 'eventKey' in target ? target.eventKey : undefined);
+    save();
+  },
   changeMoney: delta => game.assets.changeMoney(delta).ok,
   addItem: id => game.assets.addItem(id, 1).ok,
   money: () => game.assets.moneyYen,
