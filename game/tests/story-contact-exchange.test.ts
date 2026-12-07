@@ -78,7 +78,9 @@ describe('contact exchange in the story', () => {
     expect(names(device)).toEqual(['お父さん','お母さん']);
     const park = story.onMapEvent(event('park.friend','town-main'));
     expect(park?.speaker).toBe('ハル');
-    expect(park?.lines.join('')).toContain('連絡先交換しようよ');
+    expect(park?.lines[0]).toBe('おっ、久しぶり！');
+    expect(park?.lines.join('')).toContain('スマホもらったんだ！ それなら連絡先交換しようよ');
+    expect(park?.lines.join('')).not.toMatch(/僕はハル|初めまして/);
     expect(names(device)).toEqual(['お父さん','お母さん','ハル']);
     expect(device.friendAccounts.map(f=>f.name)).toEqual(['ハル']);
     expect(device.chatMessages('friend').map(m=>m.id)).toEqual(['contact-exchanged-haru']);
@@ -88,6 +90,19 @@ describe('contact exchange in the story', () => {
     expect(names(restored)).toEqual(names(device));
     expect(restored.chatMessages('friend')).toEqual(device.chatMessages('friend'));
     expect(restored.exchangeFriendContact('haru')).toBe(false);
+  });
+
+  it('does not mention a new phone when an older save exchanges Haru’s contact later', () => {
+    const device = phone();
+    const life = new LifeEventDirector(STORY_EVENTS, new LifeState());
+    const saved = StoryDirector.newGame(life).save();
+    saved.phase = 'stage'; saved.stageIndex = 0; saved.errandsDone = ['park'];
+    const story = StoryDirector.resume(saved, life); attach(story, device);
+    const reply = story.onMapEvent(event('park.friend', 'town-main'));
+    expect(reply?.speaker).toBe('ハル');
+    expect(reply?.lines[0]).toContain('まだ連絡先交換してなかった');
+    expect(reply?.lines.join('')).not.toMatch(/スマホもらった|僕はハル/);
+    expect(device.chatMessages('friend').map(m => m.id)).toEqual(['contact-exchanged-haru']);
   });
 
   it('adds Aoi only through a real school interaction, keeping other events intact', () => {
