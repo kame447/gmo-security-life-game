@@ -199,7 +199,7 @@ const avatar = new AvatarPanel(game, commit => {
 }, () => lookStageFor(story, game.area.def.id));
 const minimap: Minimap = new Minimap(game, (): boolean => ui.mode === 'explore',
   () => { controls.clear(); ui.update(); },
-  () => { controls.clear(); ui.update(); ui.focusMap(); }, () => storyMapGoals(story), knownFriendName);
+  () => { controls.clear(); ui.update(); ui.focusMap(); }, () => storyMapGoals(story, lifeState), knownFriendName);
 const ui: UiController = new UiController(game, controls, canvas, minimap, () => train);
 ui.registerPanel({ id: 'avatar', panel: avatar, open: () => avatar.open(), button: $<HTMLButtonElement>('#btn-avatar') });
 const closeBag = () => { controls.clear(); ui.update(); ui.focusMap(); };
