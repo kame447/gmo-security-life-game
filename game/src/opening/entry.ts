@@ -39,14 +39,6 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
   // オープニングの曲は演出の時刻に合わせてある（docs/features/bgm.md）。動きを減らす設定では演出が止まるため鳴らさない。
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bgm = new BgmPlayer(OPENING_THEME);
-  const unlock = new AbortController();
-  function unlockBgm(event: Event): void {
-    if (!event.isTrusted || entering || !handle || document.hidden) return;
-    if (event instanceof KeyboardEvent && (event.repeat || event.key === 'Escape' || event.metaKey || event.ctrlKey || event.altKey)) return;
-    if (navigator.userActivation && !navigator.userActivation.isActive) return;
-    bgm.play(handle.elapsedSeconds());
-    unlock.abort();
-  }
   document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.suspend(); else bgm.resume(); });
 
   function enterGame(request: StartRequest): boolean {
@@ -64,7 +56,6 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
     }
     entering = true;
     requestStart(request);
-    unlock.abort();
     bgm.stop();
     handle?.destroy();
     stage.hidden = true;
@@ -118,15 +109,7 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
       if (mode === 'new') creation.open();
       else enterGame({ mode });
     },
-  }).then(started => {
-    handle = started;
-    if (!reducedMotion && !entering) {
-      // The animation starts without a gesture; sound joins at the current position.
-      for (const type of ['click', 'keydown']) {
-        window.addEventListener(type, unlockBgm, { capture: true, signal: unlock.signal });
-      }
-    }
-  })
+  }).then(started => { handle = started; if (!reducedMotion && !entering) bgm.play(); })
     .catch(error => {
       console.error('オープニングを読み込めませんでした', error);
       const menu = document.getElementById('opening-menu') as HTMLElement;
@@ -138,5 +121,13 @@ if (params.get('skipOpening') === '1' || bagReviewOptions(location.search).tempo
     });
   }
 
-  begin();
+  // ブラウザは操作の前に音を出せないため、曲を鳴らすときは「タップで開始」を挟み、押したら演出と曲を同時に始める。
+  // 自動再生にすると、演出中に何も触らなかった人には前奏が聞こえず、メニューを押した時点で途中から鳴り始める。
+  const tap = document.getElementById('opening-tap') as HTMLButtonElement;
+  if (reducedMotion) begin();
+  else {
+    tap.hidden = false;
+    tap.addEventListener('click', () => { tap.hidden = true; begin(); }, { once: true });
+    tap.focus({ preventScroll: true });
+  }
 }
