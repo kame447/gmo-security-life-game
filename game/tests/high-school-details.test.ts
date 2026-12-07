@@ -4,10 +4,18 @@ import { buildWorld, findPath } from '../src/world';
 import { createSchoolEntrance } from '../src/world/school-campus';
 import { SCHOOL_CLASSROOM, SCHOOL_HALL } from '../src/world/school-layout';
 import { toRuntime } from '../src/world/runtime';
+import { validateDocument } from '../src/editor/schema';
+import { worldDocument } from '../src/world-editor/document';
+import { trustedContext, worldRailLinks } from '../src/world-editor/trusted-context';
 
 const world = buildWorld(undefined, { includeHighSchoolPreview: true });
 
 describe('high-school interior identity', () => {
+  it('exports the playable world with school floor and back-wall finishes accepted by the editor', () => {
+    const playableWorld = buildWorld();
+    expect(validateDocument(worldDocument(playableWorld), trustedContext(playableWorld, worldRailLinks(playableWorld)))).toEqual([]);
+  });
+
   it('uses different classroom equipment while retaining saved seats, desks and doors', () => {
     const junior = world.areas.get('school-classroom-interior')!, high = world.areas.get('high-school-interior')!;
     expect([high.width, high.height]).toEqual([junior.width, junior.height]);

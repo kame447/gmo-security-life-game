@@ -106,7 +106,7 @@ function paint(p: FurniturePainter, object: ObjectDef): void {
   } else if (kind === 'high-school-project-display') {
     p.box(0, d - 4, w, 4, 9, 38, '#607c8d');
     p.front(2, d, 11, w - 4, 34, '#e9e6d9');
-    p.front(2, d + .1, 26, w - 4, 21, NAVY);
+    p.front(2, d + .1, 26, w - 4, 21, PALE);
     for (let col = 0; col < 3; col++) {
       const x = 5 + col * (w - 8) / 3;
       p.front(x, d + .1, 14, 10, 12, ['#a4beb1', '#d0b781', '#90b1c3'][col], '#a1aca3');
@@ -117,12 +117,12 @@ function paint(p: FurniturePainter, object: ObjectDef): void {
         for (let bar = 0; bar < 3; bar++) p.front(x + 2 + bar * 2, d + .2, 16, 1, 3 + bar * 2, '#4a6d7b');
       }
     }
-    p.sign(object.style === 'clubs' ? '部活' : '探究', 5, d + .2, 45, w - 10, '#f1eee2');
+    p.sign(object.style === 'clubs' ? '部活' : '探究', 5, d + .2, 45, w - 10, INK);
   } else if (kind === 'high-school-directory') {
     p.box(1, d - 3, w - 2, 3, 8, 40, '#587c90');
     p.front(3, d, 10, w - 6, 37, '#e9ede4');
-    p.front(3, d + .1, 27, w - 6, 21, NAVY);
-    p.sign('校内案内', 4, d + .2, 46, w - 8, '#f6f1db');
+    p.front(3, d + .1, 27, w - 6, 21, PALE);
+    p.sign('校内案内', 4, d + .2, 46, w - 8, INK);
     for (let row = 0; row < 3; row++) {
       p.front(6, d + .1, 11 + row * 5, 8, 3, ['#c8b16e', '#79a29a', '#849fb4'][row]);
       p.front(18, d + .1, 12 + row * 5, w - 25, 1, '#879b9b');

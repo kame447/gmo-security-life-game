@@ -18,7 +18,7 @@ function describe(area: AreaDef, object: ObjectDef, name: string, lines: string[
 
 function finishes(area: AreaDef): void {
   const cells = area.ground.map(tile => tile === T.FLOOR_CLASS || tile === T.FLOOR_WOOD ? 1
-    : tile === T.WALL || tile === T.WALL_TOP ? 2 : 0);
+    : tile === T.WALL ? 2 : 0);
   area.surfaces = { palette: ['floor-office-white', 'wall-shop-white'], cells };
 }
 
