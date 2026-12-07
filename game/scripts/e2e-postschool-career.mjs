@@ -233,7 +233,12 @@ try {
           await shot(page, 'choice');
           const choiceId = await page.locator('#life-choice [data-choice-id]').first().getAttribute('data-choice-id');
           assert.ok(choiceId); await choose(page, controls, choiceId, touch);
-          result = { intro, choiceId, saved: await saveReload(page, controls) };
+          if (spec.kind === 'research') {
+            const next = await page.evaluate(() => window.__slgStory.currentStep?.eventId);
+            assert.equal(next, 'story.univ.captcha', 'Research flows into the existing PC security event');
+            assert.equal(await page.locator('#btn-save').isEnabled(), false, 'Saving waits for the next active choice to finish');
+            result = { intro, choiceId, next, save: 'Covered by unit save/resume; the next required choice is already open in this UI checkpoint' };
+          } else result = { intro, choiceId, saved: await saveReload(page, controls) };
         }
         assert.equal(await page.evaluate(() => localStorage.getItem('slg-map-save-v1')), 'normal-save-untouched');
         results.push({ case: currentCase, checkpoint: seeded, ...result });
