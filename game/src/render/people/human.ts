@@ -16,6 +16,38 @@ function motion(pose: PersonPose): number {
   return ((Math.floor(pose.frame) % count) + count) % count;
 }
 
+const softBrushes = new Map<number, readonly (readonly [number, number])[]>();
+
+/** Rounded ends share one outline across a joint, instead of boxing each bone. */
+function softStroke(art: PixelArt, points: readonly PixelPoint[], color: string, width: number): void {
+  const offset = Math.floor(width / 2), radius = width / 2;
+  const brush = softBrushes.get(width) ?? Array.from({ length: width * width }, (_, i) =>
+    [i % width, Math.floor(i / width)] as const).filter(([x, y]) =>
+    Math.hypot(x - (width - 1) / 2, y - (width - 1) / 2) <= radius);
+  softBrushes.set(width,brush);
+  for (let i = 0; i + 1 < points.length; i++) {
+    const a = points[i], b = points[i + 1], length = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+    for (let n = 0; n <= length; n++) {
+      const t = length ? n / length : 0, x = Math.round(a.x + (b.x - a.x) * t), y = Math.round(a.y + (b.y - a.y) * t);
+      for (const [xx, yy] of brush) art.dot(x + xx - offset, y + yy - offset, color);
+    }
+  }
+}
+
+function silhouette(points: readonly PixelPoint[]): PixelPoint[] {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (a: PixelPoint, b: PixelPoint, c: PixelPoint) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  const half = (list: readonly PixelPoint[]) => {
+    const hull: PixelPoint[] = [];
+    for (const p of list) {
+      while (hull.length > 1 && cross(hull[hull.length - 2], hull[hull.length - 1], p) <= 0) hull.pop();
+      hull.push(p);
+    }
+    return hull.slice(0, -1);
+  };
+  return [...half(sorted), ...half(sorted.reverse())];
+}
+
 /** A small articulated body, rotated in ground space before its height is projected. */
 export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPixels {
   const art = new PixelArt(), colors = profile.colors, edge = colors.o ?? '#3b302a';
@@ -25,7 +57,7 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   const young = profile.age === 'child', teen = profile.age === 'teen';
   const stocky = profile.build === 'broad', petite = profile.build === 'petite', slim = profile.build === 'slim';
   const original = profile.legacyAvatar, originalLook = original ? stageLook(original.stage) : undefined;
-  const shoulderWidth = original ? 5.5 : stocky ? 5.5 : slim || petite ? 4 : 4.5;
+  const shoulderWidth = original ? 4.5 : stocky ? 5 : slim || petite ? 3.5 : 4;
   const bodyHeight = original ? 8 : young ? petite ? 6 : 7 : teen ? 8 : profile.build === 'tall' ? 9 : 8;
   const hipHeight = originalLook ? 5 + originalLook.tall : young ? 7 : profile.build === 'tall' ? 9 : petite ? 7 : 8;
   const seat = pose.seat ?? { offsetX: 0, offsetY: 0, height: 8 };
@@ -98,17 +130,17 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   }).sort((a,b) => a.depth - b.depth);
   for (const leg of legs) {
     const near = leg.depth >= 0, color = near ? lowerColor : lowerShadow;
-    art.line(leg.hip,leg.knee,edge,4); art.line(leg.knee,leg.foot,edge,4);
-    art.line(leg.hip,leg.knee,color,2); art.line(leg.knee,leg.foot,color,2);
-    art.line(leg.foot,leg.toe,edge,4); art.line(leg.foot,leg.toe,shoe,2);
+    softStroke(art,[leg.hip,leg.knee,leg.foot],tint(color,-.32),4);
+    softStroke(art,[leg.hip,leg.knee,leg.foot],color,2);
+    softStroke(art,[leg.foot,leg.toe],edge,4); softStroke(art,[leg.foot,leg.toe],shoe,2);
     art.line({x:leg.foot.x,y:leg.foot.y+1},{x:leg.toe.x,y:leg.toe.y+1},sole);
     if (riding) art.line(p(leg.side, (frame % 2 ? 0 : (frame === 0 ? 2 : -2)) * leg.side, 5),leg.foot,'#384951');
   }
 
   interface Arm { side: number; shoulder: PixelPoint; elbow: PixelPoint; hand: PixelPoint; depth: number }
   const arms: Arm[] = [-1,1].map(side => {
-    const across = side * (shoulderWidth + .5), swing = moving ? -phase * side * (running ? 4 : 2.5) : 0;
-    const shoulder = p(across,shoulderFore,shoulderZ-1);
+    const across = side * shoulderWidth, swing = moving ? -phase * side * (running ? 4 : 2.5) : 0;
+    const shoulder = p(across,shoulderFore,shoulderZ-2);
     let elbow: PixelPoint, hand: PixelPoint;
     if(pose.gesture==='trumpet'){
       elbow=p(across,3,shoulderZ-2);
@@ -133,8 +165,10 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   });
   const arm = (a: Arm) => {
     const lit=a.shoulder.x<hip.x, color=lit?cloth:clothDark;
-    art.line(a.shoulder,a.elbow,edge,4);art.line(a.elbow,a.hand,edge,3);
-    art.line(a.shoulder,a.elbow,color,2);art.line(a.elbow,a.hand,color);
+    // Paint the whole sleeve outline first. An elbow must not cut a dark seam
+    // through the upper arm, and its cap must not become a square shoulder pad.
+    softStroke(art,[a.shoulder,a.elbow,a.hand],tint(color,-.32),4);
+    softStroke(art,[a.shoulder,a.elbow,a.hand],color,2);
     art.rect(a.hand.x-1,a.hand.y-1,2,2,lit?colors.s:colors.S);
     if(has('watch')&&a.side===1)art.dot(a.hand.x,a.hand.y-2,'#d3be82');
   };
@@ -145,22 +179,33 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
     art.rect(bag.x-1,bag.y,3,1,'#ad8e62');
   }
 
-  const waist = shoulderWidth - .7, depth=3;
-  const top = (side:number, fore:number) => p(side*shoulderWidth,shoulderFore+fore*depth,shoulderZ-1);
-  const bottom = (side:number, fore:number) => p(side*waist,bodyFore+fore*depth,hipZ-1);
-  const faces = [
-    {points:[top(-1,1),top(1,1),bottom(1,1),bottom(-1,1)],depth:f[1],color:cloth},
-    {points:[top(1,-1),top(-1,-1),bottom(-1,-1),bottom(1,-1)],depth:-f[1],color:clothDark},
-    {points:[top(1,1),top(1,-1),bottom(1,-1),bottom(1,1)],depth:right[1],color:right[0]>0?clothDark:clothLight},
-    {points:[top(-1,-1),top(-1,1),bottom(-1,1),bottom(-1,-1)],depth:-right[1],color:right[0]<0?clothDark:clothLight},
-  ];
-  for(const face of faces.filter(face=>face.depth>=-.01).sort((a,b)=>a.depth-b.depth))art.polygon(face.points,face.color,edge);
-  art.polygon([top(-1,-1),top(1,-1),top(1,1),top(-1,1)],clothLight,edge);
-  const clothPoint=(x:number,z:number)=>p(x,bodyFore+(shoulderFore-bodyFore)*(z-hipZ)/(shoulderZ-hipZ)+(front?depth:-depth),z);
+  const waist = shoulderWidth - .7, depth=2;
+  const ring = (w: number, d: number, fore: number, z: number): PixelPoint[] => Array.from({ length: 8 }, (_, i) =>
+    p(Math.cos(i*Math.PI/4)*w,fore+Math.sin(i*Math.PI/4)*d,z));
+  const volume = (rings: readonly PixelPoint[][], color: string, outline: string) => {
+    const contour=silhouette(rings.flat());
+    art.polygon(contour,color);
+    const faces=[];
+    for(let row=0;row+1<rings.length;row++)for(let i=0;i<8;i++){
+      const a=(i+.5)*Math.PI/4, dx=right[0]*Math.cos(a)+f[0]*Math.sin(a),dy=right[1]*Math.cos(a)+f[1]*Math.sin(a);
+      if(dy<-.01)continue;
+      const next=(i+1)%8;
+      faces.push({points:[rings[row][i],rings[row][next],rings[row+1][next],rings[row+1][i]],depth:dy,
+        color:dx>.35?tint(color,-.14):dx<-.35?tint(color,.07):color});
+    }
+    for(const face of faces.sort((a,b)=>a.depth-b.depth))art.polygon(face.points,face.color);
+    for(let i=0;i<contour.length;i++)art.line(contour[i],contour[(i+1)%contour.length],outline);
+  };
+  // The neck widens into sloped shoulders, then tapers at the waist. The single
+  // outer contour and unoutlined shaded sides describe cloth around a body.
+  volume([ring(2,1,shoulderFore,shoulderZ),ring(shoulderWidth,depth,shoulderFore,shoulderZ-2),
+    ring(waist,depth,bodyFore,hipZ-1)],cloth,tint(cloth,-.42));
+  const clothPoint=(x:number,z:number)=>p(x,bodyFore+(shoulderFore-bodyFore)*(z-hipZ)/(shoulderZ-hipZ)+
+    (front?depth:-depth)*Math.sqrt(Math.max(.12,1-(x/shoulderWidth)**2)),z);
   const seam=(x1:number,z1:number,x2:number,z2:number,color:string,width=1)=>art.line(clothPoint(x1,z1),clothPoint(x2,z2),color,width);
   if(original){
     if(front)drawAvatarCloth(art,profile,clothPoint,waist,hipZ,shoulderZ);
-    else seam(-waist+1,shoulderZ-2,waist-1,shoulderZ-2,colors.C);
+    else seam(-waist+1,shoulderZ-3,waist-1,shoulderZ-3,tint(cloth,-.08));
   }else if(front){
     const shirt=colors.t??'#f2e7ce',trim=colors.W??'#d6c49a';
     if(['suit','blazer','uniform','coat','cardigan'].includes(profile.garment)){
@@ -209,20 +254,24 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   }
   if(profile.bottom==='skirt'||profile.bottom==='long-skirt'){
     const skirt=colors.z??colors.p??'#59677d', dark=colors.Z??tint(skirt,-.24);
-    const hemZ=riding?hipZ-3:seated?hipZ-1:profile.bottom==='long-skirt'?3:4;
+    const longSkirt=profile.bottom==='long-skirt';
+    const hemZ=riding?hipZ-(longSkirt?5:3):seated?(longSkirt?3:hipZ-1):longSkirt?3:4;
     const hemFore=(side:number)=>side===1&&riding?2:side===1&&seated?6:bodyFore+side*(depth+1);
     const skirtTop=(side:number,fore:number)=>p(side*waist,bodyFore+fore*depth,hipZ+1);
     const hemLift=(side:number)=>moving&&((frame===1&&side===-1)||(frame===3&&side===1))?1:0;
-    const hem=(side:number,fore:number)=>p(side*(waist+1),hemFore(fore)+(moving?phase*side:0),hemZ+hemLift(side));
-    const skirtFaces=[
-      {points:[skirtTop(-1,1),skirtTop(1,1),hem(1,1),hem(-1,1)],depth:f[1],color:skirt},
-      {points:[skirtTop(1,-1),skirtTop(-1,-1),hem(-1,-1),hem(1,-1)],depth:-f[1],color:dark},
-      {points:[skirtTop(1,1),skirtTop(1,-1),hem(1,-1),hem(1,1)],depth:right[1],color:right[0]>0?dark:skirt},
-      {points:[skirtTop(-1,-1),skirtTop(-1,1),hem(-1,1),hem(-1,-1)],depth:-right[1],color:right[0]<0?dark:skirt},
-    ];
-    for(const face of skirtFaces.filter(face=>face.depth>=-.01).sort((a,b)=>a.depth-b.depth))art.polygon(face.points,face.color,edge);
+    const hemCenter=(hemFore(1)+hemFore(-1))/2,hemDepth=(hemFore(1)-hemFore(-1))/2;
+    const topRing=ring(waist,depth,bodyFore,hipZ+1);
+    const hemRing=Array.from({length:8},(_,i)=>{
+      const x=Math.cos(i*Math.PI/4),fore=Math.sin(i*Math.PI/4);
+      return p(x*(waist+1),hemCenter+fore*hemDepth+(moving?phase*x:0),hemZ+hemLift(Math.sign(x)));
+    });
+    volume([topRing,hemRing],skirt,tint(skirt,-.36));
     const seen=front?1:-1;
-    for(const x of [-2,0,2])art.line(p(x,bodyFore+seen*depth,hipZ),p(x+(x===0?0:Math.sign(x)),hemFore(seen)+(moving?phase*Math.sign(x):0),hemZ+hemLift(Math.sign(x))),front?dark:tint(skirt,.12));
+    for(const x of [-2,2]){
+      const hemX=x+.5*Math.sign(x),curve=Math.sqrt(Math.max(0,1-(hemX/(waist+1))**2));
+      art.line(p(x,bodyFore+seen*depth*.8,hipZ),p(hemX,hemCenter+seen*hemDepth*curve+(moving?phase*Math.sign(x):0),
+        hemZ+hemLift(Math.sign(x))+1),front?dark:tint(skirt,.09));
+    }
     if(seated||riding)art.line(skirtTop(-1,1),skirtTop(1,1),tint(skirt,.18));
   }
   for(const a of arms.filter(a=>a.depth>=0))arm(a);
