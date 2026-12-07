@@ -156,3 +156,10 @@
 .memo-tools:has(.memo-charge-help[open]) {flex-wrap:wrap;}
 .memo-charge-help[open] {position:static;flex-basis:100%;display:grid;justify-items:end;}
 .memo-charge-help p {margin:4px 0 0;background:#262448;border:1px solid #a393dc80;border-radius:8px;padding:7px;color:#f8f4ff;text-align:left;font-size:11px;}
+
+.match-mode.ranking {background:linear-gradient(135deg,#786039,#50436f);border-color:#e2c889;}
+.memo-ranking-list {display:grid;gap:5px;margin:9px 0;}
+.memo-ranking-row {display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;padding:9px 10px;border-radius:9px;background:#343064;border:1px solid #7668aa;}
+.memo-ranking-row[data-memo-ranking-self] {background:#554382;border-color:#e7cf97;}
+.memo-ranking-name {overflow-wrap:anywhere;}
+.memo-ranking-place,.memo-ranking-points {font-variant-numeric:tabular-nums;color:#ffe1a3;}
