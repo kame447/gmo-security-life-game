@@ -1,6 +1,6 @@
 import { TILE } from '../../core/coords';
 import type { ObjectDef } from '../../core/types';
-import { shadeIso } from '../isometric-props';
+import { shadeIso, type IsoPoint } from '../isometric-props';
 import { furniturePart, orientedFootprint, type FurnitureArtPart } from './isometric-common';
 
 const descending = (o: ObjectDef) => o.style?.startsWith('stairs-down') === true;
@@ -23,15 +23,17 @@ export function stairHeightAt(o: ObjectDef, x: number, y: number): number {
 export function stairParts(o: ObjectDef): FurnitureArtPart[] {
   const d = runLength(o), w = (sideways(o) ? o.h : o.w) * TILE;
   const count = stepCount(o), pitch = d / count, down = descending(o), home = o.style?.endsWith('-home') || (o.w === 1 && o.h === 2);
-  const tread = home ? '#bd9672' : '#bac3bf', edge = home ? '#ead0a8' : '#e1e6db';
+  const tread = home ? '#c9a27a' : '#c6ceca';
+  const riser = home ? '#ad8664' : '#a5b2af';
+  const edge = home ? '#d4b38d' : '#d4dad5';
   const rail = home ? '#80634c' : '#607775', headroom = count * rise(o) + 13;
   const surface = furniturePart(o, p => {
     const indices = Array.from({ length: count }, (_, n) => n);
     // Draw in world-depth order, not in ascent order: southern stair flights face the opposite way.
     if (p.facing === 'down' || p.facing === 'right') indices.reverse();
     if (down) {
-      p.top(0, 0, w, d, 0, '#495657', '#374344');
-      p.top(2, 1, w - 4, d - 2, .1, '#26383c');
+      p.top(0, 0, w, d, 0, home ? '#8e755d' : '#899794');
+      p.top(2, 1, w - 4, d - 2, .1, home ? '#604c3d' : '#4e6062');
       // A lowered plane projects toward the foreground. Clip it to the opening's
       // footprint so a descending tread never paints over the surrounding floor.
       const shiftX = p.facing === 'down' || p.facing === 'left' ? 1 : -1;
@@ -39,17 +41,45 @@ export function stairParts(o: ObjectDef): FurnitureArtPart[] {
       for (const n of indices) {
         const drop = -stepZ(o, n), a = Math.max(2, 2 + shiftX * drop), b = Math.min(w - 2, w - 2 + shiftX * drop);
         const y = d - (n + 1) * pitch + shiftY * drop;
-        const top = Math.max(1, y), bottom = Math.min(d - 1, y + pitch - 1);
+        const top = Math.max(1, y), bottom = Math.min(d - 1, y + pitch);
         if (b <= a || bottom <= top) continue;
-        p.top(a, top, b - a, bottom - top, .2, shadeIso(tread, .83 - .38 * n / count));
-        p.line([a, bottom, .3], [b, bottom, .3], shadeIso(edge, .7 - .28 * n / count));
+        const light = .88 - .30 * n / count;
+        p.top(a, top, b - a, bottom - top, .2, shadeIso(tread, light));
+        p.line([a, bottom, .3], [b, bottom, .3], shadeIso(riser, light));
       }
       p.line([1, d - 1, 1], [w - 1, d - 1, 1], edge);
     } else {
+      // The flight is one solid stepped profile. Drawing separate boxes would
+      // outline every tread all the way down to the floor, like stacked bricks.
+      const sideX = p.facing === 'down' || p.facing === 'left' ? w - 1 : 1;
+      const sideColor = shadeIso(riser, .94);
+      const profile: IsoPoint[] = [[sideX, 0, 0], [sideX, 0, stepZ(o, count - 1)]];
+      for (let n = count - 1; n >= 0; n--) {
+        const y = d - n * pitch;
+        profile.push([sideX, y, stepZ(o, n)]);
+        if (n > 0) profile.push([sideX, y, stepZ(o, n - 1)]);
+      }
+      profile.push([sideX, d, 0]);
+      p.face(profile, sideColor);
+      // A continuous stringer follows the flight; there are no vertical
+      // seams on its side. Keep the tread silhouette above the stringer.
+      const upper = stepZ(o, count - 1) - rise(o);
+      p.face([[sideX, 0, upper], [sideX, d, 1],
+        [sideX, d, 0], [sideX, 0, Math.max(0, upper - 2)]], shadeIso(sideColor, .86));
+      if (p.facing === 'up' || p.facing === 'left') {
+        p.face([[1, 0, 0], [w - 1, 0, 0], [w - 1, 0, stepZ(o, count - 1)],
+          [1, 0, stepZ(o, count - 1)]], shadeIso(riser, .91));
+      }
+      const rearView = p.facing === 'up' || p.facing === 'left';
       for (const n of indices) {
-        const y = d - (n + 1) * pitch, z = stepZ(o, n);
-        p.box(1, y, w - 2, pitch, 0, z, tread);
-        p.line([2, y + pitch - 1, z], [w - 2, y + pitch - 1, z], edge);
+        const y = d - (n + 1) * pitch, z = stepZ(o, n), front = y + pitch;
+        p.top(1, y, w - 2, pitch, z, shadeIso(tread, rearView && n % 2 === 1 ? .96 : 1));
+        if (p.facing === 'down' || p.facing === 'right') {
+          const low = n === 0 ? 0 : stepZ(o, n - 1);
+          p.face([[1, front, low], [w - 1, front, low], [w - 1, front, z], [1, front, z]], riser);
+        }
+        // A soft nosing highlight is the only seam across the walking surface.
+        p.line([2, front, z], [w - 2, front, z], rearView ? shadeIso(tread, .85) : edge);
       }
     }
   }, { height: headroom, depth: 0 });
@@ -57,7 +87,7 @@ export function stairParts(o: ObjectDef): FurnitureArtPart[] {
     // Leave the approach open; side rails guard the upper part of the flight.
     const ys = [1, Math.round(d / 2), d - 4];
     const z = (y: number) => down ? 0 : stepZ(o, Math.min(count - 1, Math.floor((d - y) / pitch)));
-    for (const y of ys) p.box(x, y, 1, 1, z(y), 8, rail);
+    for (const y of ys) p.line([x, y, z(y)], [x, y, z(y) + 8], rail);
     for (let i = 1; i < ys.length; i++) p.line([x, ys[i - 1], z(ys[i - 1]) + 8], [x, ys[i], z(ys[i]) + 8], rail, 2);
   }, { height: headroom, footprint: orientedFootprint(o, { x, y: 1, w: 2, h: d - 4 }) }));
   return [surface, ...rails];

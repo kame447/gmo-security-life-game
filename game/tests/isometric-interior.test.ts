@@ -93,6 +93,22 @@ describe('native isometric interiors',()=>{
     expect(count).toBe(22);
   });
 
+  it('renders home and public stairs as continuous flights without per-block dark outlines',()=>{
+    for(const style of ['stairs-up-home','stairs-down-home','stairs-up','stairs-down']){
+      for(const facing of ['down','up','left','right'] as Facing[]){
+        const home=style.endsWith('-home'),side=facing==='left'||facing==='right';
+        const o:ObjectDef={kind:'stairs',x:0,y:0,w:side?(home?2:3):(home?1:2),
+          h:side?(home?1:2):(home?2:3),solid:false,facing,style};
+        const surface=projectedInteriorFurniture(o)![0];
+        const colors=new Set(painted(surface.sprite).map(row=>row.color));
+        expect(colors.size,style+'/'+facing).toBeGreaterThan(2);
+        // The standard cuboid painter outlines all edges in this dark ink.
+        // A continuous stair profile must not reintroduce those block seams.
+        expect(colors.has('#39464a'),style+'/'+facing).toBe(false);
+      }
+    }
+  });
+
   it('preserves ground, portals and authored interaction positions while projecting every interior',()=>{
     const world=buildWorld(undefined,{includeHighSchoolPreview:true}),canvas=new Canvas(),renderer=new Renderer(canvas as unknown as HTMLCanvasElement);
     renderer.resize(633,477,1.25);
