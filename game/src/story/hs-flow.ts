@@ -120,7 +120,8 @@ export const HS_FLOW_SAVE_INSERTIONS: readonly LegacyStepInsertion[] = [
     whenChoice: { eventId: HS_TRIP_PHOTO_ID, choiceIds: ['leave'] } },
   { beforeEventId: HS_FESTIVAL_PHOTO_ID, stepIds: [HS_SCHOOL_LIFE.festivalDay] },
   { beforeEventId: HS_STUDY_ID, stepIds: [HS_SCHOOL_LIFE.festivalDay, HS_FESTIVAL_PHOTO_ID, HS_CAREER_SURVEY_ID] },
-].map(insertion => ({ ...insertion, stageId: 'high-school', sinceRevision: 6 }));
+].map(insertion => ({ ...insertion, stageId: 'high-school', sinceRevision: 6,
+  featureId: 'high-school-flow-v1', introductionStepId: HS_FLOW.firstNight }));
 
 export interface HighSchoolTimeCard { title: string; detail: string }
 interface HighSchoolProgress {
