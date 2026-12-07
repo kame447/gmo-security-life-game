@@ -46,9 +46,9 @@ export const WORK_WELCOME_ACTOR = {
 
 /** 座敷にいる部署の人たち（背景）。 */
 export const WORK_WELCOME_GUESTS: readonly InteractionDef[] = [
-  { id: 'work-welcome-mentor', kind: 'npc', name: '職場の先輩', sprite: 'office-senior', x: 4, y: 4, facing: 'down', solid: true,
+  { id: 'work-welcome-mentor', kind: 'npc', name: '職場の先輩', sprite: 'office-senior-seated', x: 4, y: 4, facing: 'down', solid: true,
     eventKey: 'work.welcome.mentor', lines: ['今日は気楽にね。乾杯の前に、一言だけお願いしようかな。'] },
-  { id: 'work-welcome-manager', kind: 'npc', name: '部長', sprite: 'office-worker', x: 10, y: 4, facing: 'down', solid: true,
+  { id: 'work-welcome-manager', kind: 'npc', name: '部長', sprite: 'office-worker-seated', x: 10, y: 4, facing: 'down', solid: true,
     eventKey: 'work.welcome.manager', lines: ['ようこそ。分からないことは、遠慮なく聞いてくださいね。'] },
 ];
 

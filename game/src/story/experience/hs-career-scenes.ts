@@ -1,3 +1,4 @@
+import { HIGH_SCHOOL_LOCATIONS } from '../../world/school-layout';
 import type { ItemDefinition } from '../../data/items';
 import { characterLine } from '../../events/dialog';
 import type { ShopOffer } from '../../shop/purchase';
@@ -22,7 +23,7 @@ export const HS_REFERENCE_OFFER = {
 } satisfies ShopOffer;
 
 export const HS_STUDY: ExperienceScene = {
-  trigger: { type: 'interact', eventKey: 'school.high.friend', areaIds: [HS_SCHOOL_AREA] },
+  trigger: { type: 'interact', eventKey: 'school.high.friend', areaIds: [HIGH_SCHOOL_LOCATIONS.study.areaId] },
   event: {
     id: HS_STUDY_ID, title: '放課後の進路準備', category: 'daily',
     trigger: { eventKey: HS_STUDY_ID }, speaker: 'アオイ',
@@ -69,7 +70,7 @@ const teacherConsulted = (reason: string) => ({
 } as const);
 
 export const HS_CONSULTATION: ExperienceScene = {
-  trigger: { type: 'interact', eventKey: 'school.high.teacher', areaIds: [HS_SCHOOL_AREA] },
+  trigger: { type: 'interact', eventKey: 'school.high.teacher', areaIds: [HIGH_SCHOOL_LOCATIONS.career.areaId] },
   event: {
     id: HS_CONSULTATION_ID, title: '放課後の進路相談', category: 'daily',
     trigger: { eventKey: HS_CONSULTATION_ID }, speaker: '高校の担任',

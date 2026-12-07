@@ -254,11 +254,11 @@ describe('food-store fixtures & shop-rug rotation (Step 2)', () => {
     expect(() => assertInteriorEdit(model.document, invalidDoc, 'shop-bakery-interior')).toThrow(STORE_WALL_SIDE_REASON);
 
     const snackShelf = model.document.objects.find(
-      (o) => o.areaId === 'shop-konbini-interior' && o.kind === 'konbini-snack-shelf',
+      (o) => o.areaId === 'shop-konbini-interior' && o.kind === 'konbini-gondola' && o.style === 'snacks',
     )!;
     model.rotate(snackShelf.id, 'shop-konbini-interior');
     const rotated = model.object(snackShelf.id, undefined, 'shop-konbini-interior')!;
-    expect(rotated.facing).toBe('left');
+    expect(rotated.facing).toBe('down');
     expect(rotated.w).toBe(snackShelf.h);
     expect(rotated.h).toBe(snackShelf.w);
     expect(rotated.id).toBe(snackShelf.id);

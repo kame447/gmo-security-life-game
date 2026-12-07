@@ -121,13 +121,16 @@ describe('life changes in the town', () => {
     expect(alone.filter(p => p.interaction?.id === 'later-partner').map(p => p.areaId)).toEqual(['neighbor-home-interior']);
   });
 
-  it('replaces the old company staff after changing jobs and shows the care helper', () => {
+  it('moves the new workplace to 3F, retains the former team on 2F and shows the care helper', () => {
     const world = buildWorld();
     const placements = activeExperiencePlacements(LIFE_CHANGES_REGISTRATION.placements, { stageId: 'later', stepId: 'story.later.retire' },
       meetsOnly(['story.work.job-offer', 'move'], ['story.later.parents', 'service']));
     const restore = installExperiencePlacements(world, placements);
     const office = world.areas.get('office-interior')!;
-    expect(office.interactions.find(item => item.id === 'office-mentor')?.name).toBe('新しい職場の上司');
+    expect(office.interactions.find(item => item.id === 'office-mentor')?.eventKey).toBe('office.former.mentor');
+    const newOffice = world.areas.get('office-floor-3')!;
+    expect(newOffice.interactions.find(item => item.id === 'office-transfer-supervisor')?.name).toBe('新しい職場の上司');
+    expect(newOffice.interactions.find(item => item.id === 'office-transfer-supervisor')?.eventKey).toBe('office.mentor');
     expect(office.interactions.filter(item => item.id === 'office-mentor')).toHaveLength(1);
     const home = world.areas.get('home-family-interior')!;
     expect(home.interactions.some(item => item.id === 'later-care-helper')).toBe(true);

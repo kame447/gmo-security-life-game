@@ -14,7 +14,7 @@ describe('named story friends', () => {
       ['town-main', 'park.friend', 'ハル'],
       ['school-classroom-interior', 'school.classmate', 'アオイ'],
       ['high-school-interior', 'school.high.friend', 'アオイ'],
-      ['high-school-interior', 'school.high.club', 'ハル'],
+      ['high-school-gym-interior', 'school.high.club', 'ハル'],
     ]) {
       const actor = world.areas.get(areaId)?.interactions.find(i => i.eventKey === key);
       const original = AREA_FACTORIES.map(create => applyAreaLayout(create())).find(area => area.id === areaId)?.interactions.find(i => i.eventKey === key);

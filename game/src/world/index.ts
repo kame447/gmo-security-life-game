@@ -15,6 +15,7 @@ import { createNeighborStation, createNeighborTown, NEIGHBOR_FACILITIES } from '
 import { CAMPUS_AREA_FACTORIES, CAMPUS_FACILITIES } from './campus';
 import { NEIGHBOR_LIVING_AREA_FACTORIES, NEIGHBOR_LIVING_FACILITIES } from './neighbor-living';
 
+export { officeLiftConnections } from './office-lift-network';
 export { STATION_ACCESS } from './landmarks';
 export { districtAt, isSolidTile, type AreaRuntime, type World } from './runtime';
 export { findPath } from './path';

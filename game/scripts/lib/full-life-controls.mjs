@@ -33,6 +33,7 @@ export class FullLifeControls {
       if (await page.locator('#life-choice').isVisible()) return 'choice';
       if (await page.locator('#shop-panel').isVisible()) return 'shop';
       if (await page.locator('#train-travel-panel').isVisible()) return 'train';
+      if (await page.locator('#office-elevator-panel').isVisible()) return 'elevator';
       if (await page.evaluate(() => !!window.__slg.game.phone.isOpen)) return 'phone';
       const dialog = await page.evaluate(() => {
         const d = window.__slg.game.dialog;
@@ -69,6 +70,10 @@ export class FullLifeControls {
       // A snapshot for this driver's route only. The live collision grid and
       // every actor remain unchanged while real keys follow the proposed path.
       const occupied = area.solid.slice();
+      for (const cell of area.portalAt.keys()) {
+        const x = cell % area.width, y = Math.floor(cell / area.width);
+        if ((x !== target.x || y !== target.y) && (x !== from.x || y !== from.y)) occupied[cell] = 1;
+      }
       for (let y = 0; y < area.height; y++) for (let x = 0; x < area.width; x++) {
         if (!occupied[y * area.width + x] && life.blocksPlayer(game.player, { x: x * 16 + 8, y: y * 16 + 14 })) occupied[y * area.width + x] = 1;
       }
@@ -188,13 +193,16 @@ export class FullLifeControls {
       if ((await this.state()).areaId === areaId) return;
       const edge = await this.page.evaluate(async target => {
         const { TRAIN_NETWORK } = await import('/src/travel/network.ts');
+        const { officeLiftConnections } = await import('/src/world/office-lift-network.ts');
         const game = window.__slg.game, start = game.player.areaId, queue = [{ id: start, first: null }], seen = new Set([start]);
         const rail = TRAIN_NETWORK.railLinks();
+        const lifts = officeLiftConnections(game.world);
         for (let i = 0; i < queue.length; i++) {
           const { id, first } = queue[i], area = game.world.areas.get(id);
           const edges = [...new Set(area.portalAt.values())].filter(p => window.__slgStory?.canUsePortal(p) !== false)
             .map(p => ({ kind: 'portal', areaId: p.to.areaId, from: p.from, portalId: p.id }));
           for (const link of rail.filter(l => l.from.areaId === id)) edges.push({ kind: 'rail', areaId: link.to.areaId });
+          for (const link of lifts.filter(l => l.from.areaId === id)) edges.push({ kind: 'lift', areaId: link.to.areaId });
           for (const edge of edges) {
             if (seen.has(edge.areaId)) continue;
             const next = first ?? edge;
@@ -206,6 +214,7 @@ export class FullLifeControls {
       }, areaId);
       assert.ok(edge, 'No open area route to ' + areaId + ': ' + JSON.stringify(await this.state()));
       if (edge.kind === 'rail') await this.train(edge.areaId);
+      else if (edge.kind === 'lift') await this.elevator(edge.areaId);
       else {
         await this.walk(edge.from);
         if ((await this.state()).areaId !== edge.areaId) {
@@ -236,13 +245,16 @@ export class FullLifeControls {
       const { canStand } = await import('/src/map/explorer.ts');
       const game = window.__slg.game, area = game.area, targets = area.interactions.filter(i => i.eventKey === key);
       const from = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) }, options = [];
+      const solid = area.solid.slice();
+      for (const cell of area.portalAt.keys()) solid[cell] = 1;
+      const walkingArea = { ...area, solid };
       for (const target of targets) for (let y = Math.max(0, target.y - 4); y < Math.min(area.height, target.y + (target.h ?? 1) + 4); y++) {
         for (let x = Math.max(0, target.x - 4); x < Math.min(area.width, target.x + (target.w ?? 1) + 4); x++) {
           if (area.portalAt.has(y * area.width + x) || !canStand(area, x * 16 + 8, y * 16 + 14) ||
               game.ambientLife.blocksPlayer(game.player, { x: x * 16 + 8, y: y * 16 + 14 })) continue;
           for (const facing of ['up', 'right', 'down', 'left']) {
             if (interactionFacing(area, x, y, facing)?.id !== target.id) continue;
-            const route = findPath(area, from, { x, y });
+            const route = findPath(walkingArea, from, { x, y });
             if (route) options.push({ x, y, facing, id: target.id, cost: route.length });
           }
         }
@@ -288,6 +300,17 @@ export class FullLifeControls {
     await this.page.waitForFunction(id => window.__slg.game.player.areaId === id &&
       !document.querySelector('#stage').classList.contains('travel-open'), destinationArea, { timeout: 45000 });
     this.record('train', { ...route, state: await this.state() });
+    await this.read();
+  }
+
+  async elevator(destinationArea) {
+    const floor = Number(destinationArea.replace('office-elevator-', ''));
+    assert.ok(floor >= 1 && floor <= 12, 'A real office lift destination');
+    assert.equal(await this.talk('office.elevator.panel'), 'elevator');
+    await this.click(`#office-elevator-panel [data-floor="${floor}"]`);
+    await this.page.waitForFunction(id => window.__slg.game.player.areaId === id &&
+      document.querySelector('#office-elevator-panel').hidden, destinationArea);
+    this.record('elevator', { floor, state: await this.state() });
     await this.read();
   }
 

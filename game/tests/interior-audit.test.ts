@@ -68,9 +68,10 @@ test('every indoor area has valid footprints and usable routes from its arrivals
         const tile = index(p);
         const furniture = furnitureAt.get(tile);
         if (interaction.kind === 'npc') {
-          // The occupied cafe chair is drawn under the matching seated NPC and both stop walking.
-          const seated = furniture?.kind === 'cafe-chair' && furniture.layer === 'decal'
-            && interaction.solid && interaction.sprite?.endsWith('-seated');
+          // Occupied seating shares a footprint only with a seated actor facing the cushion.
+          const seated = furniture && ['cafe-chair', 'office-chair', 'office-sofa', 'izakaya-zabuton'].includes(furniture.kind)
+            && furniture.layer === 'decal' && interaction.solid && interaction.sprite?.endsWith('-seated')
+            && (furniture.facing ?? 'down') === (interaction.facing ?? 'down');
           if (!inside(area, p.x, p.y) || isSolidGround(area.ground[tile]) || area.portalAt.has(tile)
               || npcAt.has(tile) || (furniture && !seated)) {
             report(`${interaction.id} has an obstructed NPC footprint at ${at(p)}`);

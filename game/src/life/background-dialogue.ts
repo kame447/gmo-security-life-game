@@ -10,7 +10,7 @@ interface Context {
 type SchoolVisit = 'exam' | 'reception' | 'results' | 'prospective' | 'admitted' | 'entrance' | 'after-school' | 'class' | 'visit';
 
 export function isBackgroundHighSchool(actor: InteractionDef): boolean {
-  return actor.kind === 'npc' && /^(high-school-|school-preview-high-school-)/.test(actor.eventKey);
+  return actor.kind === 'npc' && [actor.id, actor.eventKey].some(value => /^(high-school-|school-preview-high-school-)/.test(value));
 }
 
 function isSchoolTeacher(actor: InteractionDef): boolean {
@@ -131,6 +131,7 @@ export function backgroundDialogue(actor: InteractionDef, areaId: string, contex
   const shop = actor.eventKey.match(/^shopping\.(\w+)(?:\.clerk)?$/)?.[1];
   if (shop && CLERK_LINES[shop]) return CLERK_LINES[shop];
   switch (actor.eventKey) {
+    case 'shopping.office-cafeteria.clerk': return ['いらっしゃいませ。定食・カレー・うどんをご用意しています。', '食券の代わりに、このカウンターでお会計をお願いします。', 'お食事はテーブルでどうぞ。食器は返却口へお戻しください。'];
     case 'neighborhood.cat': return ['にゃあ。', '前足で顔を洗っている。', '耳をぴくりと動かした。', 'ゆっくりまばたきをした。', 'しっぽを丸めて座っている。'];
     case 'school.guard': return context.stage === 'prologue' || context.stage === 'junior-high'
       ? ['道路を渡るときは、左右をよく確認しようね。', '歩くときは車や自転車に気をつけてね。', '信号のあるところで安全に渡ろう。', '急いでいるときこそ、周りをよく見ようね。']

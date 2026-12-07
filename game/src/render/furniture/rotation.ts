@@ -91,6 +91,45 @@ export const LEGACY_ROTATION_RULES: ReadonlyMap<string, RotationRule> = new Map<
   ['office-desk', FLOOR_RULE],
   ['lecture-desk', FLOOR_RULE],
   ['copier', FLOOR_RULE],
+  ['facility-partition', FLOOR_RULE],
+  ['facility-washbasin', FLOOR_RULE],
+  ['facility-stock-rack', FLOOR_RULE],
+  ['facility-door', FLOOR_RULE],
+  ['konbini-gondola', FLOOR_RULE],
+  ['service-prep', FLOOR_RULE],
+  ['service-pass-counter', FLOOR_RULE],
+  ['izakaya-table', FLOOR_RULE],
+  ['izakaya-shoe-rack', FLOOR_RULE],
+  ['station-notice', FLOOR_RULE],
+  ['facility-service-bin', FLOOR_RULE],
+  ['izakaya-tatami', RUG_RULE],
+  ['izakaya-zabuton', RUG_RULE],
+  ['campus-room-sign', WALL_RULE],
+  ['campus-directory', FLOOR_RULE],
+  ['campus-lectern', FLOOR_RULE],
+  ['campus-library-desk', FLOOR_RULE],
+  ['campus-study-desk', FLOOR_RULE],
+  ['campus-computer-desk', FLOOR_RULE],
+  ['campus-student-counter', FLOOR_RULE],
+  ['campus-advice-table', FLOOR_RULE],
+  ['campus-application-desk', FLOOR_RULE],
+  ['campus-leaflet-rack', FLOOR_RULE],
+  ['campus-seminar-table', FLOOR_RULE],
+  ['campus-pinboard', FLOOR_RULE],
+  ['campus-refreshment-counter', FLOOR_RULE],
+  ['campus-club-lockers', FLOOR_RULE],
+  ['campus-tool-cabinet', FLOOR_RULE],
+  ['campus-project-bench', FLOOR_RULE],
+  ['campus-science-bench', FLOOR_RULE],
+  ['campus-art-table', FLOOR_RULE],
+  ['campus-easel', FLOOR_RULE],
+  ['campus-piano', FLOOR_RULE],
+  ['campus-instrument-rack', FLOOR_RULE],
+  ['campus-medical-bed', FLOOR_RULE],
+  ['campus-privacy-screen', FLOOR_RULE],
+  ['campus-ball-cart', FLOOR_RULE],
+  ['campus-mat-stack', FLOOR_RULE],
+  ['campus-music-stand', FLOOR_RULE],
   ['rug', RUG_RULE],
   ['rug-large', RUG_RULE],
   ['blackboard', ORIENTED_WALL_RULE],
@@ -118,7 +157,21 @@ export function rotatedDimensions(object: Pick<ObjectDef, 'facing' | 'w' | 'h'>,
   return isSidewaysFacing(target) ? { w: base.h, h: base.w } : base;
 }
 
-export function objectRotationRule(object: Pick<ObjectDef, 'catalogId' | 'kind'>): RotationRule | undefined {
+const OFFICE_FIXED_KINDS = new Set([
+  'office-lift-door', 'office-lift-exit', 'office-lift-panel', 'office-lift-mirror', 'office-lift-rail',
+  'office-digital-directory', 'office-reception-counter', 'office-dining-counter', 'office-workstation',
+  'office-chair', 'office-sofa', 'office-meeting-table', 'office-training-table', 'office-executive-desk',
+  'office-cafeteria-table', 'office-partition', 'office-server', 'office-menu-screen',
+]);
+type RotationObject = Pick<ObjectDef, 'catalogId' | 'kind' | 'facing'>;
+
+export function objectRotationRule(object: RotationObject): RotationRule | undefined {
+  if (object.kind === 'station-ticket-machine') return {
+    placement: 'floor', directions: [object.facing ?? 'down'], reason: '券売機は駅の利用動線に合わせた向きで固定しています',
+  };
+  if (OFFICE_FIXED_KINDS.has(object.kind)) return {
+    placement: 'floor', directions: [object.facing ?? 'down'], reason: '会社の設備は座席・動線に合わせた向きで固定しています',
+  };
   if (object.catalogId) {
     const entry = furnitureById(object.catalogId);
     if (!entry) return undefined;
@@ -130,13 +183,13 @@ export function objectRotationRule(object: Pick<ObjectDef, 'catalogId' | 'kind'>
   return LEGACY_ROTATION_RULES.get(object.kind) ?? STORE_ROTATION_RULES.get(object.kind);
 }
 
-export function objectRotationReason(object: Pick<ObjectDef, 'catalogId' | 'kind'>): string {
+export function objectRotationReason(object: RotationObject): string {
   const rule = objectRotationRule(object);
   if (!rule) return UNKNOWN_ROTATION_REASON;
   return rule.directions.length <= 1 ? rule.reason : '';
 }
 
-export function objectRotationTargetReason(object: Pick<ObjectDef, 'catalogId' | 'kind'>, target: Facing): string {
+export function objectRotationTargetReason(object: RotationObject, target: Facing): string {
   const rule = objectRotationRule(object);
   if (!rule) return UNKNOWN_ROTATION_REASON;
   if (rule.directions.length <= 1) return rule.reason;
@@ -144,7 +197,7 @@ export function objectRotationTargetReason(object: Pick<ObjectDef, 'catalogId' |
 }
 
 /** UI restriction notice covering both non-rotatable items and partial-direction rules like Type B. */
-export function objectRotationRestrictionReason(object: Pick<ObjectDef, 'catalogId' | 'kind'>): string {
+export function objectRotationRestrictionReason(object: RotationObject): string {
   const fixedReason = objectRotationReason(object);
   if (fixedReason) return fixedReason;
   const rule = objectRotationRule(object);
@@ -153,7 +206,7 @@ export function objectRotationRestrictionReason(object: Pick<ObjectDef, 'catalog
   return blocked ? objectRotationTargetReason(object, blocked) : '';
 }
 
-export function canRotateObject(object: Pick<ObjectDef, 'catalogId' | 'kind'>): boolean {
+export function canRotateObject(object: RotationObject): boolean {
   return objectRotationReason(object) === '';
 }
 

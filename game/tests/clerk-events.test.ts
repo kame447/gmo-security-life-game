@@ -10,6 +10,8 @@ import { toRuntime, type World } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
 
 const world = buildWorld();
+const konbiniClerk = world.areas.get('shop-konbini-interior')!.interactions.find(item=>item.id==='konbini-clerk')!;
+const konbiniFront = feetAtTile(konbiniClerk.x,konbiniClerk.y+2);
 
 function setupClerkSession(customWorld: World = world) {
   let sink: MapEventSink | undefined, flow: ClerkFlow | undefined;
@@ -46,7 +48,7 @@ describe('registered clerk conversation integration', () => {
     const panel = { get isOpen() { return !!flow && flow.phase !== 'closed'; }, handleKey() {} };
     modals.register({ id: 'shop', panel });
     sink = clerkEvents(game, { openPanel: (id, open) => modals.open(id, open) }, context => { flow = new ClerkFlow(context.catalog, context.greeting, game.assets); });
-    game.player = { areaId: 'shop-konbini-interior', ...feetAtTile(10, 4), facing: 'up' };
+    game.player = { areaId: 'shop-konbini-interior', ...konbiniFront, facing: 'up' };
     const before = { ...game.player };
     const original = game.facingInteraction()!;
     game.action();
@@ -63,7 +65,7 @@ describe('registered clerk conversation integration', () => {
     const game = new Game(world);
     const handler = clerkEvents(game, { openPanel: () => { throw Error('must not open'); } }, () => {});
     for (const [areaId, x, y, facing, id, key] of [
-      ['shop-konbini-interior', 2, 5, 'up', 'konbini-snacks', 'shopping.konbini.snacks'],
+      ['shop-konbini-interior', 2, 5, 'right', 'konbini-snacks', 'shopping.konbini.snacks'],
       ['town-main', 48, 54, 'up', 'candy-shopkeeper', 'shopping.candy'],
       ['town-main', 50, 54, 'up', 'shopping-vending', 'shopping.vending'],
     ] as const) {
@@ -74,9 +76,9 @@ describe('registered clerk conversation integration', () => {
 });
 
 describe('across-counter clerk interaction', () => {
-  it('reaches the real behind-counter konbini clerk from front (10,4 facing up) and opens the shop modal', () => {
+  it('reaches the real behind-counter konbini clerk from the public register approach and opens the shop modal', () => {
     const { game, modals, getFlow } = setupClerkSession();
-    game.player = { areaId: 'shop-konbini-interior', ...feetAtTile(10, 4), facing: 'up' };
+    game.player = { areaId: 'shop-konbini-interior', ...konbiniFront, facing: 'up' };
     const before = { ...game.player };
     const target = game.facingInteraction();
     expect(target?.id).toBe('konbini-clerk');
@@ -120,12 +122,12 @@ describe('across-counter clerk interaction', () => {
     expect(game.assets.quantity('bottled-water')).toBe(1);
   });
 
-  it('blocks customers from the clerk side and the back of the real register', () => {
+  it('keeps the register solid without treating the open staff aisle as an across-counter talk surface', () => {
     const { game, modals, getFlow } = setupClerkSession();
     const area = world.areas.get('shop-konbini-interior')!;
     for (const [x, y, facing] of [
-      [8, 2, 'right'],
-      [12, 2, 'left'],
+      [8, 4, 'right'],
+      [12, 4, 'left'],
     ] as const) {
       game.player = { areaId: area.def.id, ...feetAtTile(x, y), facing };
       expect(game.facingInteraction()?.id).not.toBe('konbini-clerk');
@@ -133,20 +135,21 @@ describe('across-counter clerk interaction', () => {
       expect(modals.mode).toBe('explore');
       expect(getFlow()).toBeUndefined();
     }
-    for (const [x, y] of [[9, 2], [11, 2], [10, 1]]) {
+    for (const [x, y] of [[9, 5], [10, 5], [11, 5]]) {
       expect(area.solid[y * area.width + x]).toBe(1);
     }
+    for(const x of [9,11])expect(area.solid[4*area.width+x]).toBe(0);
   });
 
   it('does not reach the konbini clerk diagonally, across an empty gap, or when facing away', () => {
     const { game, modals } = setupClerkSession();
     for (const [x, y, facing] of [
-      [9, 4, 'up'],
-      [11, 4, 'up'],
-      [10, 5, 'up'],
-      [10, 4, 'down'],
-      [10, 4, 'left'],
-      [10, 4, 'right'],
+      [9, 6, 'up'],
+      [11, 6, 'up'],
+      [10, 7, 'up'],
+      [10, 6, 'down'],
+      [10, 6, 'left'],
+      [10, 6, 'right'],
     ] as [number, number, Facing][]) {
       game.player = { areaId: 'shop-konbini-interior', ...feetAtTile(x, y), facing };
       expect(game.facingInteraction()).toBeUndefined();
@@ -263,7 +266,7 @@ describe('across-counter clerk interaction', () => {
     expect(game.facingInteraction()?.id).toBe('home-tablet');
     game.player = { areaId: 'home-family-interior', ...feetAtTile(13, 2), facing: 'left' };
     expect(game.facingInteraction()?.id).toBe('home-mother');
-    game.player = { areaId: 'shop-konbini-interior', ...feetAtTile(2, 5), facing: 'up' };
+    game.player = { areaId: 'shop-konbini-interior', ...feetAtTile(2, 5), facing: 'right' };
     expect(game.facingInteraction()?.id).toBe('konbini-snacks');
   });
 });

@@ -1,3 +1,5 @@
+import { createSchoolGym } from './world/school-campus';
+import { toRuntime } from './world/runtime';
 import { selectAmbientSeed } from './world/ambient-variation';
 /** 起動：各部品を組み立てて接続するだけ。個別の処理は app/・ui/・input/ 以下に置く。 */
 import { exposeDebug, FrameRecorder } from './app/debug';
@@ -35,6 +37,7 @@ import { HotbarPanel } from './ui/bag-hotbar/panel';
 import { UiController } from './ui/controller';
 import { $ } from './ui/dom';
 import { Hud } from './ui/hud';
+import { ElevatorPanel } from './ui/elevator-panel';
 import { LifeEventPanel } from './ui/life-event-panel';
 import { LifeProfilePanel } from './ui/life-profile';
 import { Smartphone } from './ui/smartphone';
@@ -201,6 +204,7 @@ const minimap: Minimap = new Minimap(game, (): boolean => ui.mode === 'explore',
   () => { controls.clear(); ui.update(); },
   () => { controls.clear(); ui.update(); ui.focusMap(); }, () => storyMapGoals(story, lifeState), knownFriendName);
 const ui: UiController = new UiController(game, controls, canvas, minimap, () => train);
+ui.installElevator(new ElevatorPanel(game, $<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); }));
 ui.registerPanel({ id: 'avatar', panel: avatar, open: () => avatar.open(), button: $<HTMLButtonElement>('#btn-avatar') });
 const closeBag = () => { controls.clear(); ui.update(); ui.focusMap(); };
 const bag = new HotbarPanel(game, closeBag, () => { controls.clear(); ui.focusMap(); }, save);
@@ -372,6 +376,7 @@ story?.attach({
   },
 });
 let currentPlacements: ExperiencePlacement[] = [];
+let currentGymMode: string | undefined;
 let restorePlacements: (() => void) | undefined;
 let chatStep: string | undefined;
 function deliverStoryChat(chat: { threadId: string; id: string; text: string }): void {
@@ -384,8 +389,20 @@ function syncStoryExperiences(): void {
   if (!story || !useExperiences) return;
   const position = story.experiencePosition;
   const placements = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState);
-  if (placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
+  const juniorCeremony = position.stageId === 'junior-high' && position.stepId === 'story.jh.entrance';
+  const highCeremony = position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
+    (!!position.stepId?.startsWith('story.hs.arrival.') && position.stepId.endsWith('.classroom')));
+  const gymMode = `${juniorCeremony}:${highCeremony}`;
+  if (gymMode !== currentGymMode || placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
     restorePlacements?.();
+    if (gymMode !== currentGymMode) {
+      for (const [prefix, ceremony] of [['school', juniorCeremony], ['high-school', highCeremony]] as const) {
+        const gym = createSchoolGym(prefix, ceremony);
+        world.areas.set(gym.id, toRuntime(gym));
+        if (game.player.areaId === gym.id && game.seated) game.player = { ...game.player };
+      }
+      currentGymMode = gymMode;
+    }
     restorePlacements = installExperiencePlacements(world, placements);
     currentPlacements = placements;
   }

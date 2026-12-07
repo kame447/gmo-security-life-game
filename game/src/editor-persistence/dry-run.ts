@@ -32,7 +32,7 @@ const requestCheck = shape({ schemaVersion: (v, p, e) => {
 }, sourceFingerprint: (v, p, e) => {
   if (typeof v !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(v)) e.push({ path: p, code: 'fingerprint', message: 'Expected sha256:<64 lowercase hex>' });
 }, operations: list(operation, 10000) });
-const scopeCheck = shape({ areaIds: list(idCheck, 64), targets: list(shape({ table: tableValue, id: idCheck }), 10000) });
+const scopeCheck = shape({ areaIds: list(idCheck, 128), targets: list(shape({ table: tableValue, id: idCheck }), 10000) });
 
 export async function dryRunDocument(world: World, document: EditorDocument, identities: readonly SourceIdentity[],
   rawRequest: unknown, rawScope: unknown, domain: 'map' | 'npc'): Promise<DryRunResult> {

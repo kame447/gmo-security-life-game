@@ -31,7 +31,8 @@ function select(director: LifeEventDirector, id: string, choice: string) {
 }
 
 function runScene(director: LifeEventDirector, assets: PlayerAssets, stepId: string, eventKey: string) {
-  const origin = { type: 'interact', areaId, eventKey, interactionId: eventKey } as const;
+  const targetArea = eventKey.startsWith('univ.career.') ? 'university-career-interior' : eventKey === 'univ.shared-pc.terminal' ? 'university-computer-interior' : areaId;
+  const origin = { type: 'interact', areaId: targetArea, eventKey, interactionId: eventKey } as const;
   const entry = findExperienceScene(UNIV_EXPERIENCE.scenes ?? [], position(stepId), director.state, origin);
   expect(entry).toBeTruthy();
   return beginExperienceScene(entry!, position(stepId), director, assets, origin);

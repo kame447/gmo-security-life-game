@@ -216,7 +216,7 @@ export class StoryDirector implements MapEventSink {
       : eventKey === 'school.high.friend' ? (this.knowsFriend('aoi') ? 'アオイ' : 'クラスメイト')
         : eventKey === 'school.high.teacher' ? '担任の先生' : undefined;
     if (!person) return;
-    return { eventKey, hint: `高校の教室で${person}に話そう（${entry.scene.event.title}）` };
+    return { eventKey, hint: `${step.trigger.place.name}で${person}に話そう（${entry.scene.event.title}）` };
   }
 
   /** Optional preparation is based on actual completed events, not on the exam roll. */
@@ -298,6 +298,10 @@ export class StoryDirector implements MapEventSink {
     if (this.livesInNeighbor && step?.trigger.kind === 'place' && step.trigger.place === STORY_PLACES.home &&
         step.eventId !== 'story.later.parents' && step.eventId !== 'story.univ.living') {
       return { ...step, trigger: { kind: 'place', place: STORY_PLACES.neighborHome } };
+    }
+    if ((this.stage.id === 'work' || this.stage.id === 'later') && this.lifeEvents.state.chose('story.work.job-offer', 'move') &&
+        step?.trigger.kind === 'place' && step.trigger.place.facilityId === 'office') {
+      return { ...step, trigger: { kind: 'place', place: STORY_PLACES.transferredOffice } };
     }
     return step;
   }

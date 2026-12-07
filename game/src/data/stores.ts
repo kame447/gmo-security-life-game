@@ -1,3 +1,4 @@
+import { CAFETERIA_CONTACT } from './office-cafeteria';
 /**
  * 店舗と既存マップの接続だけを持つ。配置・台詞・商品・価格・UIは定義しない。
  * #33で店内を追加した際の編集手順は docs/features/stores.md（提案／要検証）を参照。
@@ -30,6 +31,8 @@ export const NEIGHBOR_STORE_CONTACTS: readonly StoreContact[] = ['cafe', 'bookst
 }));
 export const ALL_STORE_CONTACTS: readonly StoreContact[] = [...STORE_CONTACTS, ...NEIGHBOR_STORE_CONTACTS];
 
+export const ALL_CLERK_CONTACTS: readonly StoreContact[] = [...ALL_STORE_CONTACTS, CAFETERIA_CONTACT];
+
 export function storeForClerk(areaId: string, eventKey: string): StoreContact | undefined {
-  return ALL_STORE_CONTACTS.find(store => store.interiorAreaId === areaId && store.clerkEventKey === eventKey);
+  return ALL_CLERK_CONTACTS.find(store => store.interiorAreaId === areaId && store.clerkEventKey === eventKey);
 }

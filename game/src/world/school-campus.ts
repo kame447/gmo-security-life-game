@@ -5,6 +5,7 @@ import { LANDMARKS } from './landmarks';
 import { T } from './tiles';
 import { NEIGHBOR_PLACES } from './towns/neighbor-plan';
 import { SCHOOL_CLASSROOM as CLASS, SCHOOL_HALL as HALL, schoolClassDoorX } from './school-layout';
+import { connectHighSchoolSpecialRooms, HIGH_SCHOOL_SPECIAL_AREA_FACTORIES } from './campus-high-school';
 
 const GRADES = [1, 2, 3] as const;
 type Grade = (typeof GRADES)[number];
@@ -178,8 +179,9 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
   furnish(a, 'school-label', 1, 1, 3, 1, false, `floor-${grade}`);
   bulletin(a, 36, 1, 4, `${campus.name} 校舎案内`, [
     '1階は1年生、2階は2年生、3階は3年生の教室です。',
-    '教室は左から1組、2組、3組。各教室には前と後ろの2つの扉があります。階段は廊下の右端です。',
-    campus.exterior ? '男女のトイレは各階。職員室と体育館は1階の廊下の南側、昇降口は中央です。' : 'ここは高校の校内プレビューです。',
+    `教室は左から1組、2組、3組。各教室には前と後ろの2つの扉があります。階段は${campus === HIGH_SCHOOL ? '廊下の両端' : '廊下の右端'}です。`,
+    campus === HIGH_SCHOOL ? '1階は職員室・体育館。特別教室棟は1階に進路・保健、2階に図書・理科・情報、3階に美術・音楽・文化部があります。男女トイレは各階です。'
+      : campus.exterior ? '男女のトイレは各階。職員室と体育館は1階の廊下の南側、昇降口は中央です。' : 'ここは高校の校内プレビューです。',
   ]);
 
   for (const section of GRADES) {
@@ -248,6 +250,7 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
     a.portals.push({ id: `${id}-enter`, from,
       to: { areaId: id, x: service.entryX, y: 2, facing: 'down' } });
   }
+  if (campus === HIGH_SCHOOL) connectHighSchoolSpecialRooms(a, grade);
   return a;
 }
 
@@ -294,8 +297,6 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
       eventKey: legacy ? 'school.classmate' : 'school.high.friend',
       lines: [legacy ? 'おはよう！ 今日はどの教室から見て回る？' : '次の授業まで少し時間があるね。昼休み、一緒に過ごさない？'] });
     if (highLegacy) {
-      a.interactions.push({ id: 'high-school-clubmate', kind: 'npc', name: '部活の友達', x: 18, y: 14,
-        sprite: 'hs-student', facing: 'left', solid: true, eventKey: 'school.high.club', lines: ['放課後の活動を、みんなで決めているところだよ。'] });
       const notice = a.interactions.find(item => item.kind === 'sign')!;
       notice.id = 'high-school-main-class-notice'; notice.eventKey = 'high-school.main.notice';
     }
@@ -344,7 +345,7 @@ export function seatSchoolPupils(a: AreaDef, school: keyof typeof PUPIL_REMARKS,
   }
 }
 
-function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number], grade: Grade = 1): AreaDef {
+function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number], grade: Grade = 1, ceremony = true): AreaDef {
   const area = room(schoolRoomId(campus, service.id, grade), `${campus.name} ${grade}階 ${service.name}`, service.width, service.floor, service.height);
   area.ground.fill(T.WALL_TOP, (area.height - 1) * area.width);
   const door = { x: service.entryX, y: 0, w: 2 };
@@ -388,9 +389,23 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number], grad
     case 'gym':
       furnish(area, 'window', 7, 0, 3, 1, false);
       furnish(area, 'window', 18, 0, 3, 1, false);
-      fixture(area, 'tdesk', 11, 18, 2, 1, true, 'up');
+      // An entrance/equipment strip separates outdoor shoes and stored gear from the court.
+      fixture(area, 'campus-ball-cart', 1, 1, 2, 2);
+      fixture(area, 'campus-mat-stack', 18, 1, 4, 2);
       for (const y of [4, 16]) furnish(area, 'school-court-line', 3, y, 18, 1, false);
       for (const x of [3, 20]) furnish(area, 'school-court-line', x, 5, 1, 11, false);
+      if (campus === HIGH_SCHOOL) area.interactions.push({ id: 'high-school-clubmate', kind: 'npc', name: '部活の友達', x: 8, y: 3,
+        sprite: 'hs-student', facing: 'left', solid: true, eventKey: 'school.high.club',
+        lines: ['体育館の入口で待ち合わせよう。ふだんはコート、入学式の日だけ椅子を並べるんだ。'] });
+      if (!ceremony) {
+        fixture(area, 'goal', 2, 8, 2, 4, true, 'right');
+        fixture(area, 'goal', 20, 8, 2, 4, true, 'left');
+        fixture(area, 'bench', 5, 19, 5, 1, true, 'up');
+        fixture(area, 'bench', 14, 19, 5, 1, true, 'up');
+        bulletin(area, 11, 0, 4, '体育館の利用予定', ['通常は体育・部活動のコート。式典のときだけ椅子を設置する。用具は入口わきに戻そう。']);
+        break;
+      }
+      fixture(area, 'tdesk', 11, 18, 2, 1, true, 'up');
       for (const y of [7, 10, 13]) for (const x of [5, 7, 9, 14, 16, 18]) {
         schoolChair(area, x, y, true, 'down');
         area.interactions.push({ id: `${area.id}-pupil-${x}-${y}`, kind: 'npc', name: '式を待つ生徒', x, y, facing: 'down', solid: true,
@@ -407,6 +422,11 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number], grad
   return area;
 }
 
+/** Story runtime selects the ceremony setup without changing the saved room or seat IDs. */
+export function createSchoolGym(prefix: 'school' | 'high-school', ceremony: boolean): AreaDef {
+  return schoolRoom(prefix === 'school' ? JUNIOR_HIGH : HIGH_SCHOOL, SCHOOL_ROOMS.find(r => r.id === 'gym')!, 1, ceremony);
+}
+
 function campusFactories(campus: Campus, skipFirstClass = false): readonly (() => AreaDef)[] {
   return GRADES.flatMap(grade => [() => corridor(campus, grade),
     ...GRADES.filter(section => !skipFirstClass || grade !== 1 || section !== 1).map(section => () => classroom(campus, grade, section)),
@@ -416,6 +436,6 @@ function campusFactories(campus: Campus, skipFirstClass = false): readonly (() =
 
 export const JUNIOR_HIGH_AREA_FACTORIES = campusFactories(JUNIOR_HIGH);
 export const HIGH_SCHOOL_PREVIEW_AREA_FACTORIES = campusFactories(HIGH_SCHOOL_PREVIEW);
-export const HIGH_SCHOOL_AREA_FACTORIES = campusFactories(HIGH_SCHOOL, true);
+export const HIGH_SCHOOL_AREA_FACTORIES = [...campusFactories(HIGH_SCHOOL, true), ...HIGH_SCHOOL_SPECIAL_AREA_FACTORIES];
 export const createClassroom = () => classroom(JUNIOR_HIGH, 1, 1);
 export const createHighSchoolClassroom = () => classroom(HIGH_SCHOOL, 1, 1);

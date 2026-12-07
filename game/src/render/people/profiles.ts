@@ -1,3 +1,5 @@
+import { CAMPUS_PERSON_DESIGNS } from './campus-profiles';
+import { OFFICE_ACTOR_DESIGNS } from './office-profiles';
 import { appearanceKey, normalizeAppearance, type PlayerAppearance } from '../../core/appearance';
 import { agedNpcId, agedHairColors } from '../family-aging';
 import { npcParts, SEATED_NPC_SPRITES } from '../npc-sprite';
@@ -59,6 +61,10 @@ const ALIASES: Readonly<Record<string, string>> = {
 
 /** Store and story roles are designed individually, including differently dressed clerks. */
 const ACTOR_DESIGNS: Readonly<Record<string, Change>> = {
+  ...OFFICE_ACTOR_DESIGNS,
+  ...CAMPUS_PERSON_DESIGNS,
+  'office-transfer-supervisor': { age: 'senior', hair: 'part', face: 'angular', eyes: 'narrow', build: 'tall', garment: 'suit', bottom: 'pants', accessories: ['square-glasses', 'watch'], detail: 3, colors: { h: '#85807b', H: '#aaa49b', d: '#575b60', c: '#566a5b', C: '#39483e', r: '#ae785a' } },
+  'office-transfer-colleague': { age: 'adult', hair: 'wave', face: 'round', eyes: 'wide', build: 'regular', garment: 'cardigan', bottom: 'pants', accessories: ['lanyard', 'hairpin'], detail: 2, colors: { h: '#684329', H: '#9a6b44', d: '#422c20', c: '#c29971', C: '#977450', r: '#628e91' } },
   'neighbor-grandma': { hair: 'bun', face: 'round', build: 'stooped', accessories: ['round-glasses', 'tote'], detail: 3 },
   'school-guard': { face: 'square', build: 'broad', accessories: ['cap', 'badge', 'watch'] },
   'candy-owner': { age: 'senior', hair: 'swept', face: 'round', eyes: 'narrow', build: 'broad', accessories: ['round-glasses'], detail: 3 },

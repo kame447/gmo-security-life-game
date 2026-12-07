@@ -780,6 +780,10 @@ export const SEATED_NPC_SPRITES: Readonly<Record<string, { base: string; reading
   'school-student-tied-seated': { base: 'school-student-tied', reading: false },
   'hs-student-seated': { base: 'hs-student', reading: false },
   'hs-student-girl-seated': { base: 'hs-student-girl', reading: false },
+  'office-worker-seated': { base: 'office-worker', reading: false },
+  'office-worker-2-seated': { base: 'office-worker-2', reading: false },
+  'office-junior-seated': { base: 'office-junior', reading: false },
+  'office-senior-seated': { base: 'office-senior', reading: false },
 };
 
 /** 図案を持つ NPC の ID（ねこと着席ポーズを含む）。 */

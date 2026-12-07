@@ -169,7 +169,10 @@ describe('high school interaction guidance', () => {
     const goals = storyMapGoals(story)!;
     expect(goals.targets).toEqual([{ id: 'high-school', eventKey: key }]);
     const world = buildWorld();
-    const classroom = world.areas.get('high-school-interior')!;
+    installExperiencePlacements(world, activeExperiencePlacements(STORY_EXPERIENCES.placements, story.experiencePosition, life));
+    const destination = story.currentStep!.trigger;
+    if (destination.kind !== 'place') throw new Error('Expected a room goal');
+    const classroom = world.areas.get(destination.place.areaIds[0])!;
     const actor = classroom.interactions.find(i => i.eventKey === key)!;
     expect(actor).toBeDefined();
     expect(resolveGoalLocations(world, classroom, [], goals)).toContainEqual({

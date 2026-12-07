@@ -102,8 +102,8 @@ function flowOf(stationId: string, layout: InteriorStationLayout, platforms: Sta
     machine: {
       interaction: { id: machineId, kind: 'object', name: '券売機', x: machineX, y: machineY, w: machineWidth,
         solid: true, eventKey: 'travel.ticket-machine', lines: [] },
-      // The interaction blocks movement, while the registered counter sprite supplies the terminal artwork.
-      object: { id: `${machineId}-fixture`, kind: 'counter', x: machineX, y: machineY, w: machineWidth, h: 1, solid: false, layer: 'sorted' },
+      // The interaction blocks movement; this canonical fixture is the actual ticket terminal in both rooms.
+      object: { id: `${machineId}-fixture`, kind: 'station-ticket-machine', x: machineX, y: machineY, w: machineWidth, h: 1, solid: false, layer: 'sorted' },
       front: { x: machineX + machineWidth - 1, y: machineY + 1, facing: 'up' },
     },
     gate: { areaId: layout.areaId, interactionId, eventKey, tile: { x: entryX, y }, w: 2, entryX, exitX,

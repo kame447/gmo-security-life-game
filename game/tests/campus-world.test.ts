@@ -7,6 +7,7 @@ import { buildWorld, findPath, validateWorld } from '../src/world';
 import { CAMPUS_PLACES } from '../src/world/campus';
 import { shopCustomers } from '../src/world/shop-customers';
 import { NEIGHBOR_STATION_ACCESS } from '../src/world/towns/neighbor';
+import { officeLiftConnections } from '../src/world/office-lift-network';
 
 describe('school, university, office and store visitors', () => {
   it('connects all rooms and people through the live world and railway network', () => {
@@ -19,7 +20,7 @@ describe('school, university, office and store visitors', () => {
     expect(findPath(town, NEIGHBOR_STATION_ACCESS.townFront, entrance.from)).not.toBeNull();
     const entryRoom = world.areas.get(entrance.to.areaId)!;
     const exit = room.def.portals[0];
-    if (place.id === 'high-school') {
+    if (place.id !== 'office') {
       const classroom = entryRoom.def.portals.find(p => p.to.areaId === room.def.id)!;
       const outside = entryRoom.def.portals.find(p => p.to.areaId === town.def.id)!;
       expect(findPath(entryRoom, entrance.to, classroom.from)).not.toBeNull();
@@ -28,8 +29,20 @@ describe('school, university, office and store visitors', () => {
       expect(findPath(entryRoom, exit.to, outside.from)).not.toBeNull();
       expect(outside.to).toMatchObject({ areaId: town.def.id, x: entrance.from.x, y: entrance.from.y + 1 });
     } else {
-      expect(findPath(room, entrance.to, exit.from)).not.toBeNull();
-      expect(exit.to).toMatchObject({ areaId: town.def.id, x: entrance.from.x, y: entrance.from.y + 1 });
+      const lobbyLift = entryRoom.def.portals.find(p => p.to.areaId === 'office-elevator-1')!;
+      const outside = entryRoom.def.portals.find(p => p.to.areaId === town.def.id)!;
+      expect(findPath(entryRoom, entrance.to, lobbyLift.from)).not.toBeNull();
+      expect(findPath(entryRoom, entrance.to, outside.from)).not.toBeNull();
+      const liftRoute = officeLiftConnections(world).find(link => link.from.areaId === 'office-elevator-1' && link.to.areaId === 'office-elevator-2')!;
+      const car = world.areas.get(lobbyLift.to.areaId)!;
+      expect(findPath(car, lobbyLift.to, liftRoute.from)).not.toBeNull();
+      const secondCar = world.areas.get(liftRoute.to.areaId)!;
+      const landing = secondCar.def.portals[0];
+      expect(findPath(secondCar, liftRoute.to, landing.from)).not.toBeNull();
+      expect(landing.to.areaId).toBe(room.def.id);
+      expect(findPath(room, landing.to, exit.from)).not.toBeNull();
+      expect(exit.to.areaId).toBe(secondCar.def.id);
+      expect(outside.to).toMatchObject({ areaId: town.def.id, x: entrance.from.x, y: entrance.from.y + 1 });
     }
     expect(room.interactions.filter(person => person.kind === 'npc').length).toBeGreaterThanOrEqual(2);
   });

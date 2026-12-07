@@ -3,6 +3,7 @@ import { inside, isAccessible, isSolidTile, neighbors, trappedIndoorArrivals, ty
 type TileRect = { x: number; y: number; w?: number; h?: number };
 
 import { getStationFlow, STATION_FLOW_IDS } from './station-flow';
+import { officeLiftConnections, officeLobbyArrivalIssues } from './office-lift-network';
 
 export interface RailPoint { readonly areaId: string; readonly x: number; readonly y: number }
 /** Directed, explicitly confirmed travel; these links never create automatic portals. */
@@ -69,7 +70,7 @@ export function validateWorld(world: World, options: WorldValidationOptions = {}
     }
     if (valid) validLinks.push(link);
   }
-  const travelLinks = [...validLinks, ...stationGateLinks(world)];
+  const travelLinks = [...validLinks, ...stationGateLinks(world), ...officeLiftConnections(world)];
   const reached = reachableTiles(world, travelLinks);
   for (const portal of trappedIndoorArrivals(world, travelLinks)) errors.push(`Unreachable exit from arrival: ${portal.id}`);
   for (const [areaId, a] of world.areas) {
@@ -82,7 +83,7 @@ export function validateWorld(world: World, options: WorldValidationOptions = {}
       if (!isAccessible(a, i, seen)) errors.push(`Unreachable interaction: ${i.id}`);
     }
   }
-  return errors;
+  return [...errors, ...officeLobbyArrivalIssues(world)];
 }
 
 /** Flood fill from the start, following portals into other areas. */

@@ -50,15 +50,23 @@ const confessionPlacement: ExperiencePlacement = {
     eventKey: 'univ.confession.aoi', lines: ['来てくれてありがとう。座って。'] },
 };
 
-/** 転職後は、同じビルの別の階にある新しい会社の人が同じ席にいる（id と eventKey は変えず、必須の出来事はそのまま使える）。 */
+/** The former team stays on 2F; the new team and later work events are really on 3F. */
 const newCompany = (stageId: string): ExperiencePlacement[] => [
   { at: whole(stageId, movedJob), areaId: 'office-interior', removeInteractionIds: ['office-mentor'], interaction: {
-    id: 'office-mentor', kind: 'npc', name: '新しい職場の上司', x: 16, y: 6, solid: true, sprite: 'teacher', facing: 'down',
-    eventKey: 'office.mentor', lines: ['うちの会社はこのビルの3階。前の会社とは階が違うから、入館証を間違えないようにね。'],
+    id: 'office-mentor', kind: 'npc', name: '前の職場の先輩', x: 16, y: 6, solid: true, sprite: 'office-senior', facing: 'down',
+    eventKey: 'office.former.mentor', lines: ['久しぶり。新しい職場は3階だったね。', 'こちらの仕事も引き継いだメモが役立っているよ。', '困ったときは、これからも相談してね。'],
   } },
   { at: whole(stageId, movedJob), areaId: 'office-interior', removeInteractionIds: ['office-colleague'], interaction: {
-    id: 'office-colleague', kind: 'npc', name: '新しい職場の同僚', x: 6, y: 5, solid: true, sprite: 'friend', facing: 'down',
-    eventKey: 'office.colleague', lines: ['転職してきたんだよね。前の会社のやり方と違うところがあったら、遠慮なく聞いて。'],
+    id: 'office-colleague', kind: 'npc', name: '前の職場の同僚', x: 6, y: 5, solid: true, sprite: 'office-worker', facing: 'down',
+    eventKey: 'office.former.colleague', lines: ['新しい職場には慣れた？ また9階でご飯にしよう。', '引き継ぎのあとも、同じビルだから会えるね。', '今度、そちらの仕事の話も聞かせて。'],
+  } },
+  { at: whole(stageId, movedJob), areaId: 'office-floor-3', interaction: {
+    id: 'office-transfer-supervisor', kind: 'npc', name: '新しい職場の上司', x: 10, y: 6, solid: true, sprite: 'office-senior', facing: 'down',
+    eventKey: 'office.mentor', lines: ['うちの会社はこのビルの3階。前の会社とは階が違うから、入館証を間違えないようにね。', '相談ごとは中央の打ち合わせ席で聞くよ。', 'まずは担当ごとの仕事を一緒に確かめよう。'],
+  } },
+  { at: whole(stageId, movedJob), areaId: 'office-floor-3', interaction: {
+    id: 'office-transfer-colleague', kind: 'npc', name: '新しい職場の同僚', x: 12, y: 10, solid: true, sprite: 'office-worker-2', facing: 'down',
+    eventKey: 'office.colleague', lines: ['転職してきたんだよね。前の会社のやり方と違うところがあったら、遠慮なく聞いて。', '来客は北側のホールから案内しているよ。', '資料を探すときは、担当者と更新日を確かめているんだ。'],
   } },
 ];
 

@@ -1,0 +1,17 @@
+#office-elevator-panel:not([hidden]) {
+  position: absolute; inset: 0; z-index: 50; display: grid; place-items: center;
+  padding: 12px; background: #15262ab8; box-sizing: border-box;
+}
+#office-elevator-panel .elevator-controls {
+  box-sizing: border-box; width: min(100%, 520px); max-height: 100%; overflow: auto;
+  padding: 14px; background: #dfe5e6; color: #26383f; border: 3px solid #657a81; border-radius: 8px;
+}
+#office-elevator-panel h2 { margin: 0; font-size: 17px; text-align: center; }
+#office-elevator-panel .elevator-current { margin: 10px 0; padding: 8px; background: #24363c; color: #e2f8dd; border-radius: 3px; font-size: 14px; line-height: 1.5; text-align: center; }
+#office-elevator-panel .elevator-floors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+#office-elevator-panel button { font: inherit; color: inherit; cursor: pointer; }
+#office-elevator-panel .elevator-floors button { min-height: 48px; border: 1px solid #7b8b91; border-radius: 5px; background: #f8fbfb; display: flex; align-items: center; gap: 5px; padding: 4px 6px; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; text-align: left; }
+#office-elevator-panel .elevator-number { font-weight: 700; min-width: 2.6em; color: #355d6a; font-size: 16px; }
+#office-elevator-panel .elevator-floors button:disabled { background: #bdd8c2; cursor: default; opacity: 1; border-color: #628b70; }
+#office-elevator-panel .elevator-close { width: 100%; min-height: 40px; margin-top: 10px; background: #eef3f4; border: 1px solid #7b8b91; border-radius: 5px; }
+#office-elevator-panel button:focus-visible { outline: 3px solid #2563a0; outline-offset: 1px; }

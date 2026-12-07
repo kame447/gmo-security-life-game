@@ -11,6 +11,7 @@ import type { Minimap } from '../minimap/view';
 import type { Game } from '../session/game';
 import type { TrainTravelPanel } from '../travel/panel';
 import { $ } from './dom';
+import type { ElevatorPanel } from './elevator-panel';
 import { ModalPanels, type ModalPanelHost, type ModalPanelId, type ModalPanelRegistration, type UiMode as PanelUiMode } from './modal-panels';
 
 export type UiMode = PanelUiMode | 'map' | 'travel';
@@ -24,6 +25,7 @@ export class UiController implements ModalPanelHost {
   private readonly stage = $<HTMLElement>('#stage');
   private readonly menu = $<HTMLElement>('#menu');
   private readonly panels: ModalPanels;
+  private elevator?: ElevatorPanel;
   private previousPanel?: ModalPanelId;
   private readonly stickPointers = new Map<number, StickSample>();
   private readonly manualRunPointers = new Set<number>();
@@ -41,6 +43,11 @@ export class UiController implements ModalPanelHost {
   }
 
   get mode(): UiMode { return this.minimap?.isOpen ? 'map' : this.travel?.()?.isOpen ? 'travel' : this.panels.mode; }
+
+  installElevator(elevator: ElevatorPanel): void {
+    this.elevator = elevator;
+    this.registerPanel({ id: 'office-elevator', panel: elevator, open: () => elevator.open(), canOpen: () => elevator.canOpen() });
+  }
 
   registerPanel(registration: ModalPanelRegistration): void {
     if (registration.button && registration.button.parentElement !== this.menu) {
@@ -93,7 +100,10 @@ export class UiController implements ModalPanelHost {
 
   /** Decide / talk / advance: shared by keys, the dialog box and the touch A button. */
   primaryAction(): void {
-    if (!this.panels.active && !this.minimap?.isOpen && !this.travel?.()?.isOpen) this.game.action();
+    if (!this.panels.active && !this.minimap?.isOpen && !this.travel?.()?.isOpen) {
+      if (!this.game.dialog && this.elevator?.canOpen()) this.openPanel('office-elevator');
+      else this.game.action();
+    }
     this.update();
   }
 

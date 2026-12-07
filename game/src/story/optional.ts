@@ -55,7 +55,7 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
       choice('hobby', '最近読んだ本や好きな音楽を話す', 'お互いのおすすめをメモした。帰り道の楽しみが一つ増えた。', '高校の友達と、おすすめの本や音楽を教え合った。', { ties: 1 }),
       choice('future', '将来やってみたいことを話す', 'まだ決まっていないことも、話してみると少し整理できた。', '高校の昼休み、友達と将来のことを話した。', { ties: 1, growth: 1 }),
     ]),
-  optional(['high-school'], 'high-school-interior', 'school.high.club', 'story.optional.hs.activity', '放課後の活動', '部活の友達',
+  optional(['high-school'], 'high-school-gym-interior', 'school.high.club', 'story.optional.hs.activity', '放課後の活動', '部活の友達',
     '今日は短い発表会を開くんだ。できそうな形で手伝ってくれる？', '何を担当する？', [
       choice('present', '好きなことを短く発表する', '伝える順番を考えて準備した。みんなの質問で、新しい見方にも気づいた。', '高校の放課後、好きなことをみんなの前で発表した。', { growth: 1 }),
       choice('support', '準備や片づけを仲間と進める', '役割を分けると、準備が早く終わった。裏方の仕事にも達成感があった。', '高校で、仲間と協力して発表会を支えた。', { ties: 1 }),
@@ -65,12 +65,12 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
       choice('compare', '複数の資料を比べてみる', '同じ話題でも、資料によって見方が違うと分かった。出典も記録した。', '大学で、複数の資料を比べながら自分の問いを深めた。', { growth: 1 }),
       choice('discuss', '先生や友達に自分の考えを話す', '別の立場の意見を聞くと、見落としていた点が見えてきた。', '大学で、先生や仲間との対話から考えを広げた。', { growth: 1, ties: 1 }),
     ]),
-  optional(['university'], 'university-interior', 'school.university.friend', 'story.optional.univ.project', 'ゼミの共同発表', 'ゼミの友達',
+  optional(['university'], 'university-seminar-interior', 'school.university.friend', 'story.optional.univ.project', 'ゼミの共同発表', 'ゼミの友達',
     '共同発表の役割を相談しているところだよ。得意なことを持ち寄ろう。', 'どの役割を引き受ける？', [
       choice('research', '資料を調べ、根拠を整理する', '出典を付けたメモが、発表を組み立てる土台になった。', '大学の共同発表で、資料と根拠を整理する役割を担った。', { growth: 1 }),
       choice('coordinate', 'メンバーの意見を聞いて構成をまとめる', '一人ずつ話す時間をつくると、全員の得意なことを生かせた。', '大学の共同発表で、仲間の意見をまとめた。', { ties: 1, growth: 1 }),
     ]),
-  optional(['university'], 'university-interior', 'school.university.circle', 'story.optional.univ.circle', 'サークルの空き時間', 'サークルの友達',
+  optional(['university'], 'university-lounge-interior', 'school.university.circle', 'story.optional.univ.circle', 'サークルの空き時間', 'サークルの友達',
     '今日は授業の合間に、次の活動の準備をしているよ。無理のない範囲で参加してね。', '何をして過ごす？', [
       choice('welcome', '初めて来た人と話す', '活動のことを紹介しながら話すと、新しい友達ができた。', '大学のサークルで、新しい仲間を迎えた。', { ties: 1 }),
       choice('prepare', 'みんなの使う道具を整える', '片づけながら使い方も覚えた。次の活動が少し楽しみになった。', '大学のサークルで、活動の準備を仲間と進めた。', { growth: 1 }),

@@ -34,6 +34,10 @@ export const PEOPLE: readonly PersonEntry[] = Object.freeze(([
   { id: 'office-worker-2', name: '会社員２' },
   { id: 'office-junior', name: '会社の後輩' },
   { id: 'office-senior', name: '会社の先輩' },
+  { id: 'office-worker-seated', name: '席に座る会社員' },
+  { id: 'office-worker-2-seated', name: '席に座る会社員２' },
+  { id: 'office-junior-seated', name: '席に座る後輩' },
+  { id: 'office-senior-seated', name: '席に座る先輩' },
   // アオイとハル。年代に合わせて子ども・大人・白髪交じりの姿に変わる（render/family-aging.ts）。
   { id: 'aoi', name: 'アオイ' },
   { id: 'aoi-seated', name: '席に座るアオイ' },
