@@ -265,6 +265,14 @@ try {
       if(id==='site-a') await click('[data-payment-option="1"]');
       await click('.phone-web-order-confirm');
       await page.locator('.phone-web-order-complete').waitFor();
+      assert.equal(await page.locator('.phone-web-order-start').count(), 0);
+      await shot('order-complete-'+id);
+      // Open a different page and return: a completed order is derived from the saved choice.
+      await click('.bicycle-store-nav [data-web-link="https://'+host+'.example/company"]');
+      await click('#phone-back');
+      await page.locator('.phone-web-order-complete').waitFor();
+      assert.equal(await page.locator('.phone-web-order-start').count(), 0);
+
       assert.equal(await page.evaluate(()=>window.__slgStory.save().bikeChoice),id);
       assert.equal(await page.evaluate(()=>window.__slg.game.assets.moneyYen),before+(id==='site-a'?20000-price:0));
       assert.equal(await page.evaluate(()=>window.__slgStory.evaluate().damages),id==='site-a'?0:1);
