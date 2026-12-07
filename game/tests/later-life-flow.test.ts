@@ -217,7 +217,7 @@ describe('family visits happen at the current home', () => {
     t.talk(home, 'later.grandchild');
     expect(t.life.pending?.event.id).toBe('story.later.grandchild');
     expect(t.state.experienced('story.later.grandchild')).toBe(false);
-    t.choose('fun');
+    t.choose('photo-learning');
     expect(t.state.experienced('story.later.grandchild')).toBe(true);
     t.tick();
     expect(t.story.phase).toBe('milestone');

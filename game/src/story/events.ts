@@ -876,12 +876,13 @@ export const STORY_EXPERIENCE_EVALUATION = laterEvaluationEvents(juniorHighAccou
   experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS));
 assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
 
-export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0): readonly StoryEventDef[] {
+export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0,
+  moneyYen?: () => number): readonly StoryEventDef[] {
   const definitions = experienceEventDefinitions(STORY_EVENTS, STORY_EXPERIENCES.registrations)
     .map((definition): StoryEventDef => ({ ...definition, narrateResults: true }));
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
     activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
-  return bindLaterHistory(bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity), life).map(event => {
+  return bindLaterHistory(bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity), life, moneyYen).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get title() { return current().title; }, get speaker() { return current().speaker; },

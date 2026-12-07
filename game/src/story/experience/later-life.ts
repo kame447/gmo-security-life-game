@@ -1,8 +1,9 @@
 import { characterLine, innerLine, narrationLine } from '../../events/dialog';
 import type { LifeState } from '../../events/life-state';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
+import { LATER_CHILD_GAME_LIVE_CHOICES, LATER_NEPHEW_GAME_LIVE_CHOICES } from './later-game';
 import { LATER_PARENT_LIVE_CHOICES } from './later-parents';
-import { LATER_REFUND_REPORT_CHOICE } from './later-refund-call';
+import { LATER_REFUND_LIVE_CHOICES, LATER_REFUND_REPORT_CHOICE, laterRefundAftermathIntro, laterRefundLiveChoices } from './later-refund-call';
 
 const homeId = 'story.later.home';
 const loanId = 'story.later.home-loan-denied';
@@ -27,11 +28,44 @@ const housingChoices: Readonly<Record<string, StoryChoiceDef>> = {
   },
 };
 
-/** Old purchase/cohabitation IDs keep their original scores and memories for restored saves. */
+const trainingChoices: StoryChoiceDef[] = [
+  {
+    id: 'defer-review', label: '研修は受け、自分の取扱い手順の見直しは保留する',
+    result: [
+      '必要な研修は受けたが、自分の作業で誰に報告・確認するかを整理しないまま、担当業務に戻った。',
+      '受講した内容を日々の手順に落とし込む作業は、まだ残っている。',
+    ],
+    score: { judgment: 'normal' }, memory: '定期研修を受け、自分の取扱い手順の見直しは保留した。',
+  },
+  {
+    id: 'review-procedure', label: '取扱い手順を見直し、対策案を共有する',
+    result: [
+      '作業時間を調整し、今の職場の報告先と、端末に接続する前の確認手順を整理した。',
+      '困ったときに手順を見返せるよう、担当者と内容を確かめてチームに共有した。以前の経験を、今の対策に生かせた。',
+    ],
+    score: { judgment: 'safe', growth: 2 }, memory: '定期研修を機に、今の職場で使う報告先と接続前の確認手順を見直した。',
+  },
+];
+
+const grandchildPhotoChoice: StoryChoiceDef = {
+  id: 'photo-learning', label: '写真を撮りながら、孫の見つけた使い方も教わる',
+  result: [
+    '孫と並んで家族の写真を撮り、どの写真を残すか一緒に選んだ。孫が見つけた撮り方も教えてもらった。',
+    '家族に見せる写真を二人で選び、「次に遊びに来たときも撮ろう」と約束した。',
+  ],
+  score: { ties: 1, growth: 1 }, memory: '孫と家族の写真を撮り、孫が見つけた撮り方も教わった。',
+};
+
+/** Changed meanings use new IDs; all previously saved scores and memories remain available. */
 export function laterEvaluationEvents(events: readonly StoryEventDef[]): StoryEventDef[] {
   return events.map(event => {
     const additions = event.id === 'story.later.parents' ? LATER_PARENT_LIVE_CHOICES
       : event.id === 'story.later.refund-aftermath' ? [LATER_REFUND_REPORT_CHOICE]
+      : event.id === 'story.later.refund-call' ? LATER_REFUND_LIVE_CHOICES
+      : event.id === 'story.later.child-game' ? LATER_CHILD_GAME_LIVE_CHOICES.filter(choice => !choice.defer)
+      : event.id === 'story.later.nephew-game' ? LATER_NEPHEW_GAME_LIVE_CHOICES.filter(choice => !choice.defer)
+      : event.id === 'story.later.training' ? trainingChoices
+      : event.id === 'story.later.grandchild' ? [grandchildPhotoChoice]
       : housingChoices[event.id] ? [housingChoices[event.id]] : [];
     const old = event.choices ?? [];
     const missing = additions.filter(choice => !old.some(saved => saved.id === choice.id));
@@ -41,7 +75,7 @@ export function laterEvaluationEvents(events: readonly StoryEventDef[]): StoryEv
 
 type LiveFields = Pick<StoryEventDef, 'title' | 'speaker' | 'intro' | 'prompt' | 'choices'>;
 
-function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> {
+function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => number): Partial<LiveFields> {
   const movedJob = life.chose('story.work.job-offer', 'move');
   const staying = life.chose('story.later.retire', 'stay');
   const retired = life.chose('story.later.retire', 'retire');
@@ -51,8 +85,17 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
   switch (event.id) {
     case 'story.later.parents':
       return { choices: LATER_PARENT_LIVE_CHOICES };
+    case 'story.later.child-game':
+      return { choices: LATER_CHILD_GAME_LIVE_CHOICES };
+    case 'story.later.nephew-game':
+      return { choices: LATER_NEPHEW_GAME_LIVE_CHOICES };
+    case 'story.later.refund-call':
+      return { choices: laterRefundLiveChoices(life, moneyYen) };
     case 'story.later.refund-aftermath':
-      return { choices: event.choices?.map(choice => choice.id === 'police' ? LATER_REFUND_REPORT_CHOICE : choice) };
+      return {
+        intro: laterRefundAftermathIntro(life),
+        choices: event.choices?.map(choice => choice.id === 'police' ? LATER_REFUND_REPORT_CHOICE : choice),
+      };
     case 'story.later.training':
       return {
         title: '経験を今の手順に生かす',
@@ -64,19 +107,7 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
           '落とし物の報告先や、端末につなぐ前の確認先は、現在の担当業務でも使える形になっていますか。自分の手順を見直しましょう。',
         ],
         prompt: '研修を受けたあと、自分の手順をどうする？',
-        choices: event.choices?.map(choice => choice.id === 'avoid' ? {
-          ...choice, label: '研修は受け、自分の取扱い手順の見直しは保留する',
-          result: [
-            '必要な研修は受けたが、自分の作業で誰に報告・確認するかを整理しないまま、担当業務に戻った。',
-            '受講した内容を日々の手順に落とし込む作業は、まだ残っている。',
-          ],
-        } : choice.id === 'learn' ? {
-          ...choice, label: '取扱い手順を見直し、対策案を共有する',
-          result: [
-            '作業時間を調整し、今の職場の報告先と、端末に接続する前の確認手順を整理した。',
-            '困ったときに手順を見返せるよう、担当者と内容を確かめてチームに共有した。以前の経験を、今の対策に生かせた。',
-          ],
-        } : choice),
+        choices: trainingChoices,
       };
     case homeId:
       return {
@@ -132,8 +163,8 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
         prompt: '引き継ぎを終えたあと、どう働く？',
         choices: event.choices?.map(choice => choice.id === 'stay' ? {
           ...choice, label: '週3日の仕事を続け、後輩の相談に乗る', result: [
-            '日々の担当を後輩へ引き継ぎ、週3日は相談役として働くことにした。新しい勤務で得た収入を家計に加えた（+500,000円）。',
-            '仕事のない日は、家のことや自分の楽しみに使える。まずは一週間の予定を組み直してみよう。',
+            '日々の担当を後輩へ引き継ぎ、週3日は相談役として働くことにした。数か月が過ぎ、その間に得た収入を家計に加えた（+500,000円）。',
+            '新しい勤務のペースもつかめてきた。仕事のない日をどう使うか、この先の一週間の予定を組み直してみよう。',
           ],
         } : choice.id === 'retire' ? {
           ...choice, label: '退職して、家や自分の楽しみに時間を使う', result: [
@@ -146,7 +177,7 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
       return {
         intro: [
           narrationLine(staying
-            ? '週3日の勤務が始まった。仕事のない日は、自分の予定を入れられるようになった。'
+            ? '週3日の勤務にも慣れ、仕事のない日に自分の予定を入れられるようになった。'
             : retired
               ? '最後の出勤日を終え、家で過ごす平日が増えた。'
               : 'これからの暮らしに合わせ、一週間の予定を見直すことにした。'),
@@ -167,11 +198,12 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
               ? '冷蔵庫に家事の分担表を貼ったころが懐かしいね。今度の記念日は、どう過ごそうか？'
               : '二人で暮らし始めたころのこと、覚えてる？ 今度の記念日は、どう過ごそうか？',
         ],
+        choices: event.choices?.map(({ payUpToBalance: _legacyPartialPayment, ...choice }) => choice),
       };
     case 'story.later.grandchild': {
-      const familyMemory = life.chose('story.later.child-game', 'rules')
+      const familyMemory = ['rules', 'configure-approval'].some(choice => life.chose('story.later.child-game', choice))
         ? '子どもの購入履歴を一緒に見て、使い方を話し合った日のことを思い出した。孫にも、困ったときは一緒に確かめようと伝えたい。'
-        : life.chose('story.later.child-game', 'scold')
+        : ['scold', 'pause-device'].some(choice => life.chose('story.later.child-game', choice))
           ? 'かつて、子どもと話し合う前に端末を預かったことを思い出した。今度は、困ったことを話しやすい相手でいたい。'
           : '自分も、分からないことを周りに尋ねながら端末を使ってきた。孫とも、教え合いながら楽しめそうだ。';
       return {
@@ -187,12 +219,7 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
             characterLine('困ったら一人で決めなくていいよ。おうちの人にも、私にも見せてね。', '自分'),
             '孫は「そのときは一緒に見てね」とうなずいた。連絡の仕方も、二人で確かめた。',
           ],
-        } : choice.id === 'fun' ? {
-          ...choice, result: [
-            '孫と並んで家族の写真を撮り、どの写真を残すか一緒に選んだ。孫が見つけた撮り方も教えてもらった。',
-            '家族に見せる写真を二人で選び、「次に遊びに来たときも撮ろう」と約束した。',
-          ],
-        } : choice),
+        } : choice.id === 'fun' ? grandchildPhotoChoice : choice),
       };
     }
     default: return {};
@@ -202,16 +229,17 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
 const connectedEvents = new Set([
   'story.later.training', homeId, loanId, 'story.later.parents', 'story.later.retire', 'story.later.week',
   'story.later.partner-time', 'story.later.grandchild', 'story.later.refund-aftermath',
+  'story.later.child-game', 'story.later.nephew-game', 'story.later.refund-call',
 ]);
 
 /** Resolve context when the scene opens, including choices made after this catalog was built. */
-export function bindLaterHistory(events: readonly StoryEventDef[], life: LifeState): StoryEventDef[] {
+export function bindLaterHistory(events: readonly StoryEventDef[], life: LifeState, moneyYen?: () => number): StoryEventDef[] {
   return events.map(event => !connectedEvents.has(event.id) ? event : {
     ...event,
-    get title() { return liveFields(event, life).title ?? event.title; },
-    get speaker() { return liveFields(event, life).speaker ?? event.speaker; },
-    get intro() { return liveFields(event, life).intro ?? event.intro; },
-    get prompt() { return liveFields(event, life).prompt ?? event.prompt; },
-    get choices() { return liveFields(event, life).choices ?? event.choices; },
+    get title() { return liveFields(event, life, moneyYen).title ?? event.title; },
+    get speaker() { return liveFields(event, life, moneyYen).speaker ?? event.speaker; },
+    get intro() { return liveFields(event, life, moneyYen).intro ?? event.intro; },
+    get prompt() { return liveFields(event, life, moneyYen).prompt ?? event.prompt; },
+    get choices() { return liveFields(event, life, moneyYen).choices ?? event.choices; },
   });
 }

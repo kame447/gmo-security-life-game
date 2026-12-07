@@ -1,11 +1,12 @@
 /**
  * 高校以降のセキュリティの出来事を、スマホやパソコンのアプリ画面の中で操作して選ぶ（試遊の指摘：
  * 高校以降は選択肢を選ぶだけでつまらない。中学のように画面の操作で選びたい）。
- * 選択肢の id はそのままにし、見せ方だけをアプリの画面とボタンにする。保存や採点は変えない。
+ * イベントが提示する選択肢に沿って表示し、保存・採点は各イベントの定義へ任せる。
  */
 import type { PendingLifeChoice } from '../../events/director';
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
+import { LATER_REFUND_AFTERMATH_ID } from './later-refund-call';
 import './app-screens.css';
 
 type AppKind = 'sms' | 'settings' | 'sns' | 'pc' | 'mail' | 'bank' | 'call' | 'chat' | 'docs';
@@ -82,26 +83,42 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
   },
   'story.later.child-game': {
     app: 'bank', title: 'カードのご利用明細', body: [...LATER_GAME_PURCHASE_LINES, '家のスマホで、子どもが追加購入していた。購入ごとの保護者の承認：オフ'],
-    actions: { scold: '購入の承認はオフのまま、端末を預かる', rules: '子ども用のアカウントを管理し、購入前の承認をオンにする', review: '購入履歴をもう一度確かめる' },
+    actions: { scold: '購入の承認はオフのまま、端末を預かる', rules: '子ども用のアカウントを管理し、購入前の承認をオンにする',
+      'pause-device': '購入の承認はオフのまま、端末を預かる', 'configure-approval': '子ども用のアカウントを管理し、購入前の承認をオンにする',
+      review: '購入履歴をもう一度確かめる' },
   },
   'story.later.nephew-game': {
     app: 'bank', title: 'カードのご利用明細', body: [...LATER_GAME_PURCHASE_LINES, '譲ったスマホで、甥が追加購入していた。自分のカード：登録あり／購入前の承認：オフ'],
-    actions: { pay: 'カードは登録したまま、次から連絡してもらう', settings: 'カードの登録を外し、購入前の承認をオンにする', review: '購入履歴をもう一度確かめる' },
+    actions: { pay: 'カードは登録したまま、次から連絡してもらう', settings: 'カードの登録を外し、購入前の承認をオンにする',
+      'leave-card': 'カードは登録したまま、次から連絡してもらう', 'remove-card': 'カードの登録を外し、購入前の承認をオンにする',
+      review: '購入履歴をもう一度確かめる' },
   },
   'story.later.refund-call': {
     app: 'call', title: '市の担当者を名乗る相手からの電話', body: ['着信メモ：「医療費の還付金がありますが、手続きの期限が今日までです。」', '「近くのATMに行ってください。携帯電話で操作を案内します。」'],
-    actions: { atm: '電話の案内どおりATMの操作を進める', family: '電話を切り、自分で調べた市の公式窓口に確認する', review: '身近な人に話すか、市の公式案内を調べてから考える' },
+    actions: { atm: '電話の案内どおりATMの操作を進める', family: '電話を切り、自分で調べた市の公式窓口に確認する',
+      'atm-transfer': '電話の案内どおりATMの操作を進める', 'atm-unfunded': '電話の案内どおりATMの操作を進める',
+      'check-contact': '電話を切り、市の公式窓口を自分で調べる', 'verify-contact': '確認した市の代表窓口へかけ直す',
+      review: '身近な人に話すか、市の公式案内を調べてから考える' },
   },
   'story.later.refund-aftermath': {
-    app: 'bank', title: '入出金明細', body: ['ATMからの振込：−300,000円', '振込先：知らない個人名義の口座'],
+    app: 'bank', title: '入出金明細', body: ['ATMの明細で、実際に送った金額と振込先を確認する。', '払い戻しを受けるはずが、知らない相手へ送金していた。'],
     actions: { silent: '窓口には連絡せず、手元の記録だけ確かめる', police: '振込の記録を手元に、銀行と警察へすぐ連絡する',
       'report-now': '振込の記録を手元に、銀行と警察へすぐ連絡する' },
   },
   'story.later.training': {
     app: 'docs', title: 'セキュリティ研修のご案内', body: ['拾った USB メモリをつなぐ危険を題材に、部署で定期研修を行います。', '受講後は、自分の取扱い手順に直すべき点がないか確認します。'],
-    actions: { learn: '取扱い手順を見直し、対策案を共有する', avoid: '研修は受け、自分の取扱い手順の見直しは保留する' },
+    actions: { learn: '取扱い手順を見直し、対策案を共有する', avoid: '研修は受け、自分の取扱い手順の見直しは保留する',
+      'review-procedure': '取扱い手順を見直し、対策案を共有する', 'defer-review': '研修は受け、自分の取扱い手順の見直しは保留する' },
   },
 };
+
+/** A refund receipt reuses the event's stored debit instead of repeating a fixed amount. */
+export function appScreenBody(event: PendingLifeChoice['event']): readonly string[] {
+  const body = APP_SCREENS[event.id]?.body ?? [];
+  const record = event.intro[0];
+  return event.id === LATER_REFUND_AFTERMATH_ID && record
+    ? [typeof record === 'string' ? record : record.text, ...body.slice(1)] : body;
+}
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -170,7 +187,7 @@ export const renderAppChoiceContent: RenderLifeChoiceContent = (container, pendi
   const choices = pending.event.choices ?? [];
   if (!screen || !choices.length) return false;
   const { root, content } = frame(screen);
-  for (const line of screen.body) content.append(element('p', 'app-screen-line', line));
+  for (const line of appScreenBody(pending.event)) content.append(element('p', 'app-screen-line', line));
   if (screen.alert) content.append(element('p', 'app-screen-alert', screen.alert));
   const actions = element('div', 'app-screen-actions');
   for (const choice of choices) {

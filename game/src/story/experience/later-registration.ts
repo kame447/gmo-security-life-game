@@ -5,7 +5,7 @@ import type { LifeCondition } from '../../events/life-events';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
 import { LATER_CHILD_GAME, LATER_GAME_LOCATIONS, LATER_NEPHEW_GAME, laterGameActor } from './later-game';
 import { LATER_PARENTS, LATER_PARENTS_FATHER, LATER_PARENTS_GIFTS, LATER_PARENTS_GREETING } from './later-parents';
-import { LATER_REFUND_AFTERMATH, LATER_REFUND_CALL, LATER_REFUND_FAMILY, LATER_REFUND_FATHER } from './later-refund-call';
+import { LATER_REFUND_AFTERMATH, LATER_REFUND_CALL, LATER_REFUND_CONTACT_CHECK, LATER_REFUND_FAMILY, LATER_REFUND_FATHER } from './later-refund-call';
 import { LATER_REUNION, LATER_REUNION_CONFIRMATION, LATER_REUNION_MAP, LATER_REUNION_MESSAGE } from './later-reunion';
 import { WORK_INVOICE_ACTOR } from './work-invoice';
 import { LATER_PARTNER_KEY } from './life-changes';
@@ -41,7 +41,7 @@ const promotion = {
 const refundAftermathMail = {
   id: 'later-refund-followup', from: '取引メモ', fromAddress: 'memo@phone.example',
   subject: '振込の記録を確認する',
-  body: '還付金を受け取るつもりだったのに、ATMの明細には30万円の振込が記録されている。着信の内容と明細を残し、銀行と警察への連絡を考えよう。',
+  body: '還付金を受け取るつもりだったのに、ATMの明細には知らない相手への振込が記録されている。実際に送った金額と振込先を確認し、銀行と警察へすぐ連絡しよう。',
   at: refundAftermath,
 };
 
@@ -61,14 +61,14 @@ export const LATER_REGISTRATION = {
   events: [
     promotion, ...games.map(game => game.event),
     LATER_PARENTS_GREETING.event, LATER_PARENTS_FATHER.event, ...LATER_PARENTS_GIFTS.map(gift => gift.scene.event), LATER_PARENTS.event,
-    LATER_REFUND_FAMILY.event, LATER_REFUND_FATHER.event, LATER_REFUND_CALL.event, LATER_REFUND_AFTERMATH,
+    LATER_REFUND_FAMILY.event, LATER_REFUND_FATHER.event, LATER_REFUND_CONTACT_CHECK.event, LATER_REFUND_CALL.event, LATER_REFUND_AFTERMATH,
     LATER_REUNION_MAP.event, LATER_REUNION,
   ],
   steps: [
     { eventId: promotion.id, trigger: { kind: 'place', place: office } },
     { eventId: LATER_REFUND_CALL.event.id, trigger: { kind: 'anywhere', afterSeconds: 0 } },
     { eventId: LATER_REFUND_AFTERMATH.id, trigger: { kind: 'anywhere', afterSeconds: 0 },
-      when: { eventId: LATER_REFUND_CALL.event.id, choiceIds: ['atm'] } },
+      when: { eventId: LATER_REFUND_CALL.event.id, choiceIds: ['atm', 'atm-transfer'] } },
   ],
   scenes: [
     { scene: { event: promotion, trigger: { type: 'interact', areaIds: [...office.areaIds, 'office-floor-3'], eventKey: WORK_INVOICE_ACTOR.eventKey } },
@@ -83,6 +83,7 @@ export const LATER_REGISTRATION = {
     { scene: LATER_PARENTS, mode: 'required', at: parents },
     { scene: LATER_REFUND_FAMILY, mode: 'preparation', at: refundCall },
     { scene: LATER_REFUND_FATHER, mode: 'preparation', at: refundCall },
+    { scene: LATER_REFUND_CONTACT_CHECK, mode: 'preparation', at: refundCall },
     { scene: LATER_REFUND_CALL, mode: 'required', at: refundCall },
     { scene: { event: LATER_REFUND_AFTERMATH, trigger: { type: 'mail', target: refundAftermathMail.id } },
       mode: 'required', at: refundAftermath },

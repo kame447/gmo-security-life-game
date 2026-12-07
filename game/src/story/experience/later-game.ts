@@ -2,7 +2,7 @@ import { narrationLine, systemLine } from '../../events/dialog';
 import { LATER_GAME_INITIAL_TOTAL_YEN } from '../../data/later-game';
 import type { InteractionDef } from '../../core/types';
 import type { LifeEffect } from '../../events/life-events';
-import type { StoryEventDef } from '../score';
+import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
 
 export const LATER_CHILD_GAME_ID = 'story.later.child-game';
@@ -75,3 +75,23 @@ export const LATER_NEPHEW_GAME = {
   },
   trigger: familyTrigger,
 } satisfies ExperienceScene<StoryEventDef>;
+
+/** New decisions count the charge already found, separately from the response to it. */
+export const LATER_CHILD_GAME_LIVE_CHOICES: StoryChoiceDef[] = LATER_CHILD_GAME.event.choices.map(choice => {
+  if (choice.id === 'review') return choice;
+  if (choice.id === 'scold') return {
+    ...choice, id: 'pause-device', result: [
+      '端末を預かり、いったんゲームを休んでもらった。これまでの購入分は支払うことになった。',
+      '購入の承認はオフのまま残っている。端末を返す前に、課金の仕組みと購入設定を一緒に確かめる必要がある。',
+    ], score: { ...choice.score, damage: true, response: false },
+    memory: '子どもの課金が分かりゲームを休みにしたが、購入設定の見直しは見送った。',
+  };
+  return { ...choice, id: 'configure-approval', score: { ...choice.score, damage: true, response: true },
+    memory: '子どもの購入が分かり、保護者の承認設定を見直して運営に相談した。' };
+});
+
+export const LATER_NEPHEW_GAME_LIVE_CHOICES: StoryChoiceDef[] = LATER_NEPHEW_GAME.event.choices.map(choice => {
+  if (choice.id === 'review') return choice;
+  return { ...choice, id: choice.id === 'pay' ? 'leave-card' : 'remove-card',
+    score: { ...choice.score, damage: true, response: choice.id === 'settings' } };
+});

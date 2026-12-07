@@ -14,11 +14,13 @@ import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
 import { JH_ACCOUNT_ID, deliverJuniorHighAccountInvite } from '../src/story/experience/jh-account';
+import { JH_MEMO_RANKING_ID } from '../src/story/experience/jh-memo-ranking';
 import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
 import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-father';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
+import { LATER_REFUND_CONTACT_CHECK_ID } from '../src/story/experience/later-refund-call';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
 import { UNIV_FATHER } from '../src/story/experience/univ-father';
 import { UNIV_SECURITY } from '../src/story/experience/univ-security';
@@ -247,6 +249,11 @@ describe('story flow', () => {
         const phone = t.game.phone;
         phone.open(); phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
         expect(registerGameAccount(phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
+        if (route === 'safe') {
+          phone.navigate('preferences');
+          expect(phone.setMemoLinkPrivacy({ ranking: false, history: false })).toBe(true);
+          phone.back();
+        }
         expect(phone.recordPuzzle(12, 'win', { size: 24, points: 24 }, 'haru')).toBe(true);
         phone.close(); t.tick(0);
         passed.add(step.eventId); continue;
@@ -261,7 +268,8 @@ describe('story flow', () => {
       const scenes = STORY_EXPERIENCES.scenes.filter(entry => experienceWindowOpen(entry.at, position, t.life.state) &&
         t.life.meetsConditions(entry.scene.event.id) && !t.life.state.experienced(entry.scene.event.id));
       // Sample the optional family activities and Wi-Fi as well as the required story.
-      const scene = scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
+      const contactCheck = route === 'safe' ? scenes.find(entry => entry.scene.event.id === LATER_REFUND_CONTACT_CHECK_ID) : undefined;
+      const scene = contactCheck ?? scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
         scenes.find(entry => entry.scene.event.id === 'story.univ.free-wifi') ??
         scenes.find(entry => entry.mode === 'required') ?? scenes.find(entry => entry.mode === 'preparation');
       passed.add(step.eventId);
@@ -285,6 +293,7 @@ describe('story flow', () => {
     expect(seen.get('university')).toContain(UNIV_FATHER.firstDay);
     expect(seen.get('work')).toContain('story.work.usb');
     expect(seen.get('later')).toContain('story.later.reunion');
+    expect(t.story.choices['story.later.refund-call']).toBe(route === 'safe' ? 'verify-contact' : 'atm-transfer');
     expect(seen.get('later')).toContain(LATER_FATHER_EXPERIENCE.steps[0].eventId);
     expect(seen.get('work')?.has('story.work.invoice-aftermath')).toBe(route === 'risky');
     if (route === 'safe') {
@@ -330,6 +339,12 @@ describe('story flow', () => {
     expect(phone.recordPuzzle(12, 'lose', { size: 24, points: 12 }, 'haru')).toBe(true);
     phone.close(); t.tick(0);
     expect(t.story.stepsDone).toContain(JH_ACCOUNT_ID);
+    expect(t.story.currentStep?.eventId).toBe(JH_MEMO_RANKING_ID);
+    expect(phone.memoLinkProgress.haruExposure).toBe('history');
+    t.tick(0); t.closeDialogs();
+    t.talk('school.classmate', ['school-classroom-interior']);
+    expect(t.story.stepsDone).toContain(JH_MEMO_RANKING_ID);
+    expect(t.story.choices[JH_MEMO_RANKING_ID]).toBe('history');
     expect(t.story.currentStep?.eventId).toBe(PUZZLE_PERMISSIONS_EVENT_ID);
   });
 
