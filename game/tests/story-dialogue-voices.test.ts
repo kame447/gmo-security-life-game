@@ -42,7 +42,13 @@ describe('event speech and narrative remain separate', () => {
     expect(lines[0]).toMatchObject({ voice: 'narration', text: expect.stringContaining('付き合っている') });
     expect(lines[1]).toMatchObject({ speaker: 'アオイ', voice: 'character', text: expect.stringContaining('席が空いてた') });
     expect(lines[1].text).not.toContain('紅茶の席');
-    expect(intro(WORK_PARTNER.event).at(-1)?.text).toContain('二人で決めて');
+    const partnerLines = intro(WORK_PARTNER.event);
+    expect(partnerLines.filter(line => line.voice === 'character').at(-1)).toMatchObject({
+      speaker: 'アオイ', text: expect.stringContaining('二人で決めて'),
+    });
+    expect(partnerLines.at(-1)).toMatchObject({
+      voice: 'narration', text: expect.stringContaining('手持ちの範囲で上限30万円'),
+    });
   });
 
   it('attributes dialogue in the work mistake result to the actual mentor', () => {
