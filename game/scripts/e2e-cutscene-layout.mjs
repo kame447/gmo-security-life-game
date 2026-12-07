@@ -6,6 +6,7 @@ const base = process.env.SLG_URL || 'http://127.0.0.1:5173';
 const shots = process.env.SLG_SHOTS;
 const styles = (await readFile(new URL('../index.html', import.meta.url), 'utf8')).match(/<style>[\s\S]*?<\/style>/)[0];
 const fixture = new URL('/cutscene-layout-fixture.html', base).href;
+const selected = process.argv.slice(2);
 const cases = [
   ['entrance-ceremony', 'junior-high'], ['entrance-ceremony', 'high-school'],
   ['class-lesson', 'junior-high'], ['high-school-lesson', 'high-school'],
@@ -14,7 +15,10 @@ const cases = [
   ['university-graduation', 'university'], ['vocational-graduation', 'vocational'],
   ['first-workday', 'work'], ['soccer', 'junior-high'], ['basketball', 'junior-high'],
   ['drawing', 'junior-high'], ['music', 'junior-high'], ['trip-plan'], ['trip-follow'],
-];
+  ['high-school-badminton', 'high-school'], ['high-school-table-tennis', 'high-school'],
+  ['high-school-photography', 'high-school'], ['high-school-light-music', 'high-school'],
+].filter(([id]) => !selected.length || selected.includes(id));
+for (const id of selected) assert.ok(cases.some(([candidate]) => candidate === id), 'Unknown scene: ' + id);
 const sizes = [[1280, 800], [390, 844], [320, 568], [844, 390]];
 const browser = await chromium.launch({ headless: true });
 const art = [];

@@ -1158,6 +1158,10 @@ export class StoryDirector implements MapEventSink {
     let scene: StoryCutsceneId;
     if (eventId === JH_ADMISSIONS.schoolLife) scene = 'class-lesson';
     else if (eventId === HS_SCHOOL_LIFE.lesson) scene = 'high-school-lesson';
+    else if (eventId === HS_SCHOOL_LIFE.badminton) scene = 'high-school-badminton';
+    else if (eventId === HS_SCHOOL_LIFE.tableTennis) scene = 'high-school-table-tennis';
+    else if (eventId === HS_SCHOOL_LIFE.photography) scene = 'high-school-photography';
+    else if (eventId === HS_SCHOOL_LIFE.lightMusic) scene = 'high-school-light-music';
     else if (eventId === 'story.hs.club-sports') scene =
       (this.choices[HS_SCHOOL_LIFE.activity] ?? this.choices['story.jh.club']) === 'basketball' ? 'high-school-basketball' : 'high-school-soccer';
     else if (eventId === HS_SCHOOL_LIFE.art) scene = 'high-school-art';

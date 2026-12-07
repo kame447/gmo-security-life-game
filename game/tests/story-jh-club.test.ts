@@ -37,21 +37,31 @@ describe('club visit', () => {
         .toBe(laterHaruGreeting(new LifeState(), {[JH_CLUB_ID]: category}));
     }
   });
-  function nextHighSchoolActivity(choices: Record<string, string>): string | undefined {
+  function nextHighSchoolActivity(choices: Record<string, string>, completedActivity?: string): string | undefined {
     const steps = STORY_EXPERIENCES.layout.stages.find(stage => stage.id === 'high-school')!.steps;
     const index = steps.findIndex(step => HS_ACTIVITY_EVENT_IDS.some(id => id === step.eventId));
     const save = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage' as const, stageIndex: 1,
-      stepsDone: steps.slice(0, index).map(step => step.eventId), choices };
+      stepsDone: [...steps.slice(0, index).map(step => step.eventId), ...(completedActivity ? [completedActivity] : [])], choices };
     const life = new LifeState();
     return StoryDirector.resume(save, new LifeEventDirector(storyExperienceEvents(life), life)).currentStep?.eventId;
   }
 
   it.each([
-    ['music', 'soccer', 'story.hs.club-sports'], ['culture', 'basketball', 'story.hs.club-sports'],
-    ['none', 'drawing', HS_SCHOOL_LIFE.art], ['soccer', 'music', HS_SCHOOL_LIFE.music],
+    ['music', 'badminton', HS_SCHOOL_LIFE.badminton], ['culture', 'table-tennis', HS_SCHOOL_LIFE.tableTennis],
+    ['none', 'photography', HS_SCHOOL_LIFE.photography], ['soccer', 'light-music', HS_SCHOOL_LIFE.lightMusic],
     ['drawing', 'part-time', 'story.hs.part-time'], ['soccer', 'free', HS_SCHOOL_LIFE.freeTime],
-  ] as const)('follows high-school %s → %s independently of the earlier club', (middleSchool, highSchool, eventId) => {
+  ] as const)('uses the high-school decision after middle-school %s → high-school %s', (middleSchool, highSchool, eventId) => {
     expect(nextHighSchoolActivity({ [JH_CLUB_ID]: middleSchool, [HS_SCHOOL_LIFE.activity]: highSchool })).toBe(eventId);
+  });
+
+  it.each([
+    ['soccer', 'story.hs.club-sports'], ['basketball', 'story.hs.club-sports'],
+    ['drawing', HS_SCHOOL_LIFE.art], ['music', HS_SCHOOL_LIFE.music],
+  ] as const)('continues a saved high-school %s choice without replacing it with a new club', (choiceId, eventId) => {
+    const choices = { [JH_CLUB_ID]: 'none', [HS_SCHOOL_LIFE.activity]: choiceId };
+    expect(nextHighSchoolActivity(choices)).toBe(eventId);
+    const afterCompletion = nextHighSchoolActivity(choices, eventId);
+    expect(HS_ACTIVITY_EVENT_IDS.some(id => id === afterCompletion)).toBe(false);
   });
 
   it.each([

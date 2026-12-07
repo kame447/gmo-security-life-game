@@ -1,6 +1,7 @@
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from '../render/draw';
 import { basketball, ceremony, drawing, graduation, ISO_SCENE_SIZE, lesson, music, office, soccer, type SceneFrame } from './isometric-art';
+import { badminton, tableTennis, photography, lightMusic } from './high-school-club-art';
 import type { Cutscene } from './cutscene';
 
 // Playback timing is a playtest proposal. Each new scene has three shots.
@@ -13,6 +14,26 @@ type SceneDefinition = {
 };
 
 const SCENES = {
+  'high-school-badminton': { title: 'バドミントン部の練習', draw: badminton, captions: [
+    '体育館で、ハルと声をかけ合ってダブルスの練習。',
+    'シャトルの落ちる位置を見て、ラケットを振る。',
+    '打ち返したら中央へ。次の一球に備えよう。',
+  ] },
+  'high-school-table-tennis': { title: '卓球部の練習', draw: tableTennis, captions: [
+    'ハルと卓球台を挟み、サーブから練習を始めた。',
+    '台で弾んだ球を見て、短く打ち返す。',
+    'ラリーを続けながら、返す場所を確かめよう。',
+  ] },
+  'high-school-photography': { title: '写真部の作品選び', draw: photography, captions: [
+    '部活動室で、アオイと撮った写真を並べた。',
+    '光や構図を見比べ、展示する一枚を選ぶ。',
+    '選んだ写真を飾り、少し離れて見直した。',
+  ] },
+  'high-school-light-music': { title: '軽音楽部のバンド練習', draw: lightMusic, captions: [
+    '音楽室で、アオイと楽器を構えて準備した。',
+    'ドラムの合図に合わせ、ギターとベースを重ねる。',
+    'フレーズの終わりをそろえ、次の練習につなげよう。',
+  ] },
   'entrance-ceremony': { title: '入学式', draw: ceremony, captions: [
     '新入生が着席し、校長先生が登壇した。',
     '「新入生のみなさん、入学おめでとうございます。」',

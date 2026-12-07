@@ -7,8 +7,9 @@ import {
   HS_PART_TIME_ID, HS_TRIP_ID,
 } from '../src/story/experience/hs-daily';
 import {
-  highSchoolActivityEvent, HS_SCHOOL_LIFE, HS_SCHOOL_LIFE_REGISTRATION,
+  highSchoolActivityEvent, HS_AFTER_SCHOOL, HS_SCHOOL_LIFE, HS_SCHOOL_LIFE_REGISTRATION, HS_SELECTABLE_ACTIVITY_IDS,
 } from '../src/story/experience/hs-school-life';
+import { SELECTABLE_CLUB_IDS } from '../src/story/experience/jh-club';
 import {
   activeExperiencePlacements, beginExperienceScene, experienceEventDefinitions, findExperienceScene,
   installExperiencePlacements,
@@ -48,13 +49,28 @@ describe('high-school classes and chosen activities', () => {
     expect(loaded.state.history).toEqual([{ eventId: HS_SCHOOL_LIFE.lesson, choiceId }]);
   });
 
+  it('shows six new high-school activities without offering a middle-school club again', () => {
+    const entry = scene(HS_SCHOOL_LIFE.activity), life = new LifeEventDirector(definitions);
+    expect(entry.scene.choiceIds).toEqual(HS_SELECTABLE_ACTIVITY_IDS);
+    expect(HS_SELECTABLE_ACTIVITY_IDS).toEqual(['badminton', 'table-tennis', 'photography', 'light-music', 'part-time', 'free']);
+    expect(HS_SELECTABLE_ACTIVITY_IDS.filter(id => SELECTABLE_CLUB_IDS.includes(id))).toEqual([]);
+    expect(beginExperienceScene(entry, position(HS_SCHOOL_LIFE.activity), life, new PlayerAssets(), classroom))
+      .toMatchObject({ kind: 'started', awaitsChoice: true });
+    expect(life.pending?.event.choices?.map(choice => choice.id)).toEqual(HS_SELECTABLE_ACTIVITY_IDS);
+    for (const legacy of ['soccer', 'basketball', 'drawing', 'music']) {
+      expect(life.choose(legacy)).toBeNull();
+    }
+    expect(life.state.history).toEqual([]);
+    expect(life.choose('badminton')).not.toBeNull();
+  });
+
   it.each([
-    ['soccer', HS_CLUB_SPORTS_ID], ['basketball', HS_CLUB_SPORTS_ID],
-    ['drawing', HS_SCHOOL_LIFE.art], ['music', HS_SCHOOL_LIFE.music],
+    ['badminton', HS_SCHOOL_LIFE.badminton], ['table-tennis', HS_SCHOOL_LIFE.tableTennis],
+    ['photography', HS_SCHOOL_LIFE.photography], ['light-music', HS_SCHOOL_LIFE.lightMusic],
     ['part-time', HS_PART_TIME_ID], ['free', HS_SCHOOL_LIFE.freeTime],
   ] as const)('uses the high-school %s choice independently of middle school', (choiceId, activityEvent) => {
     const life = new LifeEventDirector(definitions);
-    const former = choiceId === 'soccer' || choiceId === 'basketball' ? 'music' : 'soccer';
+    const former = choiceId === 'badminton' || choiceId === 'table-tennis' ? 'music' : 'soccer';
     life.state.record('story.jh.club', former);
     expect(beginExperienceScene(scene(HS_SCHOOL_LIFE.activity), position(HS_SCHOOL_LIFE.activity),
       life, new PlayerAssets(), classroom)).toMatchObject({ kind: 'started', awaitsChoice: true });
@@ -63,6 +79,31 @@ describe('high-school classes and chosen activities', () => {
     expect(life.state.changeHistory()).toEqual([]);
     expect(highSchoolActivityEvent({ 'story.jh.club': former, [HS_SCHOOL_LIFE.activity]: choiceId }))
       .toBe(activityEvent);
+  });
+
+  it.each([
+    ['soccer', HS_CLUB_SPORTS_ID, 'practice', '高校ではサッカー部で仲間と練習することにした。'],
+    ['basketball', HS_CLUB_SPORTS_ID, 'practice', '高校ではバスケ部で仲間と練習することにした。'],
+    ['drawing', HS_SCHOOL_LIFE.art, 'paint', '高校では美術部で作品を作ることにした。'],
+    ['music', HS_SCHOOL_LIFE.music, 'ensemble', '高校では吹奏楽部で合奏に取り組むことにした。'],
+  ] as const)('keeps the saved high-school %s decision and its original follow-up', (choiceId, eventId, followup, memory) => {
+    const choice = HS_AFTER_SCHOOL.choices!.find(candidate => candidate.id === choiceId)!;
+    expect(choice.memory).toBe(memory);
+    expect(choice.score).toBeUndefined();
+    expect(choice.effects).toBeUndefined();
+    const old = new LifeState();
+    old.record(HS_SCHOOL_LIFE.activity, choiceId);
+    const loaded = new LifeEventDirector(definitions, LifeState.from(old.toJSON()));
+    expect(loaded.state.chose(HS_SCHOOL_LIFE.activity, choiceId)).toBe(true);
+    expect(highSchoolActivityEvent({ 'story.jh.club': 'none', [HS_SCHOOL_LIFE.activity]: choiceId })).toBe(eventId);
+    expect(beginExperienceScene(scene(HS_SCHOOL_LIFE.activity), position(HS_SCHOOL_LIFE.activity),
+      loaded, new PlayerAssets(), classroom)).toEqual({ kind: 'unavailable' });
+    expect(loaded.begin(eventId, { areaId: choiceId === 'drawing' ? H.art.areaId
+      : choiceId === 'music' ? H.music.areaId : H.sports.areaId })).not.toBeNull();
+    expect(loaded.choose(followup)).not.toBeNull();
+    expect(loaded.state.history).toEqual([
+      { eventId: HS_SCHOOL_LIFE.activity, choiceId }, { eventId, choiceId: followup },
+    ]);
   });
 
   it('retains historical routes only when the high-school decision is absent', () => {
@@ -77,6 +118,10 @@ describe('high-school classes and chosen activities', () => {
   });
 
   it.each([
+    [HS_SCHOOL_LIFE.badminton, H.sports.areaId, 'high-school-clubmate', 'school.high.club'],
+    [HS_SCHOOL_LIFE.tableTennis, H.sports.areaId, 'high-school-clubmate', 'school.high.club'],
+    [HS_SCHOOL_LIFE.photography, H.culture.areaId, 'high-school-classmate', 'school.high.friend'],
+    [HS_SCHOOL_LIFE.lightMusic, H.music.areaId, 'high-school-classmate', 'school.high.friend'],
     [HS_SCHOOL_LIFE.art, H.art.areaId, 'high-school-classmate', 'school.high.friend'],
     [HS_SCHOOL_LIFE.music, H.music.areaId, 'high-school-classmate', 'school.high.friend'],
     [HS_SCHOOL_LIFE.tripPlan, H.classroom.areaId, 'high-school-clubmate', 'school.high.club'],
@@ -89,9 +134,34 @@ describe('high-school classes and chosen activities', () => {
     expect([...world.areas.values()].flatMap(room => room.interactions).filter(actor => actor.id === actorId)).toHaveLength(1);
     expect(findExperienceScene(registration.scenes, at, life,
       { type: 'interact', areaId, interactionId: actorId, eventKey })).toBe(scene(stepId));
+    expect(registration.steps.find(step => step.eventId === stepId)?.trigger)
+      .toMatchObject({ kind: 'place', place: { areaIds: [areaId] } });
     expect(validateWorld(world, { railLinks: TRAIN_NETWORK.railLinks() })).toEqual([]);
     restore();
     expect(activeExperiencePlacements(registration.placements, position(HS_SCHOOL_LIFE.lesson), life)).toEqual([]);
+  });
+
+  it.each([
+    [HS_SCHOOL_LIFE.badminton, 'practice', 'fitness', H.sports.areaId],
+    [HS_SCHOOL_LIFE.badminton, 'balance', 'study', H.sports.areaId],
+    [HS_SCHOOL_LIFE.tableTennis, 'practice', 'fitness', H.sports.areaId],
+    [HS_SCHOOL_LIFE.tableTennis, 'balance', 'study', H.sports.areaId],
+    [HS_SCHOOL_LIFE.photography, 'select', 'creativity', H.culture.areaId],
+    [HS_SCHOOL_LIFE.photography, 'display', 'communication', H.culture.areaId],
+    [HS_SCHOOL_LIFE.lightMusic, 'ensemble', 'creativity', H.music.areaId],
+    [HS_SCHOOL_LIFE.lightMusic, 'balance', 'study', H.music.areaId],
+  ] as const)('records %s / %s and its ability once after resuming', (eventId, choiceId, ability, areaId) => {
+    const entry = scene(eventId), at = position(eventId), assets = new PlayerAssets();
+    const life = new LifeEventDirector(definitions, new LifeState({ abilities: { [ability]: 2 }, rollSeed: 19 }));
+    expect(beginExperienceScene(entry, at, life, assets, { areaId })).toMatchObject({ kind: 'started', awaitsChoice: true });
+    expect(life.choose(choiceId)).not.toBeNull();
+    expect(life.state.ability(ability)).toBeGreaterThan(2);
+    expect(life.state.changeHistory().filter(change => change.kind === 'ability')).toHaveLength(1);
+    expect(life.choose(choiceId)).toBeNull();
+    const saved = life.state.toJSON(), loaded = new LifeEventDirector(definitions, LifeState.from(saved));
+    expect(beginExperienceScene(entry, at, loaded, assets, { areaId })).toEqual({ kind: 'unavailable' });
+    expect(loaded.state.toJSON()).toEqual(saved);
+    expect(loaded.state.history).toEqual([{ eventId, choiceId }]);
   });
 
   it('records preparation separately, then keeps the existing travel choice and reward', () => {

@@ -476,11 +476,11 @@ try {
       await c.closePhone();
     }
 
-    const activity = mobile ? 'free' : 'soccer';
+    const activity = mobile ? 'free' : 'badminton';
     const application = mobile ? 'employment' : 'apply-info';
     const preferred = {
       'story.advance': ['go'], 'story.hs.lesson': [mobile ? 'discuss' : 'solve'],
-      'story.hs.activity': [activity], 'story.hs.free-time': ['walk'], 'story.hs.club-sports': ['practice'],
+      'story.hs.activity': [activity], 'story.hs.free-time': ['walk'], 'story.hs.club-badminton': ['practice'],
       'story.hs.trip': [mobile ? 'follow' : 'plan'], 'story.hs.festival': [mobile ? 'play' : 'cafe'],
       'story.hs.festival-materials': ['stock'], 'story.hs.festival-day': [mobile ? 'help' : 'role'],
       'story.hs.career-survey': [mobile ? 'undecided' : 'university'], 'story.hs.study': ['group'],
@@ -589,7 +589,7 @@ try {
             assert.equal(info.history.filter(row => row.eventId === id).length, 1, id + ' completed exactly once');
           }
           assert.equal(info.choices['story.hs.activity'], activity);
-          assert.equal(info.history.some(row => row.eventId === (mobile ? 'story.hs.free-time' : 'story.hs.club-sports')), true);
+          assert.equal(info.history.some(row => row.eventId === (mobile ? 'story.hs.free-time' : 'story.hs.club-badminton')), true);
           assert.equal(info.history.some(row => row.eventId === 'story.hs.club-culture'), false, 'Middle-school culture does not override the high-school choice');
           assert.equal(info.choices['story.hs.trip-photo'], mobile ? 'leave' : 'ask');
           assert.equal(info.choices['story.hs.photo'], mobile ? 'friends' : 'public-partial');

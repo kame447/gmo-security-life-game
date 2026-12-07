@@ -255,7 +255,29 @@ const webLink = (page, address) => page.locator(`[data-web-link="${address}"]`);
 
 async function closePhone(page, touch) {
   await select(page.locator('#phone-close'), touch);
-  await readDialogue(page, touch);
+  await page.locator('#phone-close').waitFor({ state: 'hidden' });
+  await readDialogue(page, touch, { timeCards: true });
+}
+
+/** A completed mail event can queue the next time card before saving becomes available. */
+async function readyToSave(page, touch) {
+  await choicePanel(page).waitFor({ state: 'hidden' });
+  for (let n = 0; n < 20; n++) {
+    await readDialogue(page, touch, { timeCards: true });
+    const next = await page.waitForFunction(() => {
+      const visible = selector => {
+        const element = document.querySelector(selector);
+        return element && !element.hidden && element.getClientRects().length > 0;
+      };
+      if (window.__slg.game.dialog || visible('#story-guide[data-kind="time"]') || visible('#story-cutscene')) return 'read';
+      const save = document.querySelector('#btn-save');
+      return save && !save.disabled && !window.__slg.renderer.stats.fading ? 'save' : false;
+    });
+    const action = await next.jsonValue();
+    await next.dispose();
+    if (action === 'save') return;
+  }
+  assert.fail('Story presentations did not settle before saving');
 }
 
 async function searchGuide(page, touch) {
@@ -400,9 +422,11 @@ async function verifyCareerLabels({ width, height }) {
     await select(page.locator('[data-career-route="university"]'), touch);
     await select(page.locator('[data-choice-id="apply-info"]'), touch);
     await select(page.locator('[data-career-confirm="apply-info"]'), touch);
+    await choicePanel(page).waitFor({ state: 'hidden' });
     await readDialogue(page, touch, { timeCards: true });
     await waitStep(page, 'story.hs.career-exam');
     assert.equal(await savedCheck(), undefined, 'Submitting an application does not resolve the examination');
+    await readyToSave(page, touch);
     await select(page.locator('#btn-save'), touch);
     await select(page.locator('[data-save-action="save"]'), touch);
     await page.locator('.save-status', { hasText: '保存しました' }).waitFor();
@@ -421,6 +445,7 @@ async function verifyCareerLabels({ width, height }) {
     await resultMail(page, touch, /選考結果が届きました/, /先日受けた試験・面接の結果/);
     const resultId = `story.hs.career-result.1.${committed.routeId}`;
     await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), resultId);
+    await readyToSave(page, touch);
     await select(page.locator('#btn-save'), touch);
     await select(page.locator('[data-save-action="save"]'), touch);
     await page.locator('.save-status', { hasText: '保存しました' }).waitFor();

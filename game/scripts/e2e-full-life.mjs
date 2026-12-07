@@ -82,7 +82,7 @@ const preferred = {
   'story.jh.admissions.exam': ['mark'],
   'story.jh.admissions.next-opportunity': ['alternate'],
   'story.hs.lesson': ['solve'],
-  'story.hs.activity': ['music'],
+  'story.hs.activity': ['light-music'],
   'story.hs.sns-profile': ['minimal'],
   'story.hs.trip-photo': ['ask'],
   'story.hs.photo': ['friends'],

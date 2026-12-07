@@ -18,7 +18,9 @@ import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../src/st
 describe('story cutscenes', () => {
   it('uses the same deterministic three-shot timeline for story scenes and club trials', () => {
     const ids: StoryCutsceneId[] = ['entrance-ceremony', 'class-lesson', 'high-school-lesson', 'university-lecture', 'vocational-lesson',
-      'first-workday', 'soccer', 'basketball', 'drawing', 'music', 'junior-high-graduation', 'high-school-graduation', 'university-graduation', 'vocational-graduation'];
+      'first-workday', 'soccer', 'basketball', 'drawing', 'music',
+      'high-school-badminton', 'high-school-table-tennis', 'high-school-photography', 'high-school-light-music',
+      'junior-high-graduation', 'high-school-graduation', 'university-graduation', 'vocational-graduation'];
     for (const id of ids) {
       const scene = storyCutscene(id, DEFAULT_APPEARANCE);
       expect(scene.shots).toHaveLength(3);
@@ -158,6 +160,26 @@ describe('story cutscenes', () => {
     expect(story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
     expect(events.pending?.event.id).toBe(HS_SCHOOL_LIFE.activity);
     expect(presentations).toHaveLength(1);
+  });
+
+  it.each([
+    ['badminton', HS_SCHOOL_LIFE.badminton, 'high-school-badminton', 'high-school-gym-interior', 'school.high.club', 'ハル'],
+    ['table-tennis', HS_SCHOOL_LIFE.tableTennis, 'high-school-table-tennis', 'high-school-gym-interior', 'school.high.club', 'ハル'],
+    ['photography', HS_SCHOOL_LIFE.photography, 'high-school-photography', 'high-school-activities-interior', 'school.high.friend', 'アオイ'],
+    ['light-music', HS_SCHOOL_LIFE.lightMusic, 'high-school-light-music', 'high-school-music-interior', 'school.high.friend', 'アオイ'],
+  ] as const)('plays the selected %s club scene and preserves its ordinary event', (choice, eventId, scene, areaId, eventKey, companion) => {
+    const save = { ...highSchoolSaveAt(eventId), choices: { [HS_SCHOOL_LIFE.activity]: choice } };
+    const { events, story, presentations } = attach(save, areaId, true);
+    expect(story.currentStep?.eventId).toBe(eventId);
+    expect(story.onMapEvent({ type: 'interact', eventKey, areaId, interactionId: 'club-companion' })?.lines.length).toBeGreaterThan(0);
+    expect(presentations).toEqual([{ kind: 'cutscene', scene }]);
+    expect(events.pending?.event.id).toBe(eventId);
+    const clip = storyCutscene(scene, DEFAULT_APPEARANCE, 'high-school');
+    expect(clip.shots.map(shot => shot.caption).join('')).toContain(companion);
+    const outcome = events.choose(events.pending!.event.choices![0].id);
+    expect(outcome).not.toBeNull();
+    story.onLifeOutcome(outcome!);
+    expect(story.save().stepsDone).toContain(eventId);
   });
 
   it('opens the optional career consultation without replaying the lesson movie', () => {

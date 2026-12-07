@@ -4,7 +4,7 @@ import type { LifeEffect } from '../../events/life-events';
 import type { AbilityId, PersonId } from '../../life';
 import { HIGH_SCHOOL_LOCATIONS as H } from '../../world/school-layout';
 import { createHighSchoolClassroom, createSchoolGym } from '../../world/school-campus';
-import { HS_AOI } from './hs-career';
+import { HS_AOI, HS_HARU } from './hs-career';
 import { HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_PART_TIME_ID } from './hs-daily';
 import { CULTURE_CLUB_CHOICES, SPORTS_CLUB_CHOICES } from './jh-club';
 import type { ExperiencePlacement, ExperienceRegistration, RegisteredExperienceScene } from './registry';
@@ -13,11 +13,19 @@ export const HS_SCHOOL_LIFE = {
   lesson: 'story.hs.lesson',
   activity: 'story.hs.activity',
   freeTime: 'story.hs.free-time',
+  badminton: 'story.hs.club-badminton',
+  tableTennis: 'story.hs.club-table-tennis',
+  photography: 'story.hs.club-photography',
+  lightMusic: 'story.hs.club-light-music',
   art: 'story.hs.club-art',
   music: 'story.hs.club-music',
   tripPlan: 'story.hs.trip-plan',
   festivalDay: 'story.hs.festival-day',
 } as const;
+
+export const HS_SELECTABLE_ACTIVITY_IDS = [
+  'badminton', 'table-tennis', 'photography', 'light-music', 'part-time', 'free',
+] as const;
 
 const daily = (id: string, def: Omit<StoryEventDef, 'id' | 'category' | 'trigger'>): StoryEventDef =>
   ({ ...def, id, category: 'daily', trigger: { eventKey: id } });
@@ -50,9 +58,22 @@ export const HS_LESSON = daily(HS_SCHOOL_LIFE.lesson, {
 export const HS_AFTER_SCHOOL = daily(HS_SCHOOL_LIFE.activity, {
   title: '高校の放課後を決める', speaker: '高校の担任',
   intro: ['高校の生活にも少し慣れてきたかな。放課後はどんなことをしてみたい？',
-    '中学校と同じ活動を続けても、新しいことを始めてもいいよ。アルバイトや、自分の時間を大切にする過ごし方もある。'],
+    '中学での経験も大切にしながら、気になることを始めてみよう。アルバイトや、自分の時間を大切にする過ごし方もある。'],
   prompt: '高校では何をして過ごす？',
   choices: [
+    { id: 'badminton', label: 'バドミントン部に入る',
+      result: ['高校のバドミントン部に入部届を出した。ハルと体育館へ行き、ラケットの持ち方から練習した。'],
+      memory: '高校ではバドミントン部で仲間と練習することにした。' },
+    { id: 'table-tennis', label: '卓球部に入る',
+      result: ['高校の卓球部に入部届を出した。ハルと台を挟み、少しずつラリーを続けられるようになった。'],
+      memory: '高校では卓球部で仲間と練習することにした。' },
+    { id: 'photography', label: '写真部に入る',
+      result: ['高校の写真部に入部届を出した。アオイと町で撮ってみたい風景を話した。'],
+      memory: '高校では写真部で風景を撮り、展示することにした。' },
+    { id: 'light-music', label: '軽音楽部に入る',
+      result: ['高校の軽音楽部に入部届を出した。アオイと演奏したい曲や、担当する楽器を相談した。'],
+      memory: '高校では軽音楽部でバンドの演奏に取り組むことにした。' },
+    // Saved choices stay in the catalog; the scene offers only HS_SELECTABLE_ACTIVITY_IDS.
     { id: 'soccer', label: 'サッカー部に入る',
       result: ['高校のサッカー部に入部届を出した。ハルと練習の予定を確かめた。'],
       memory: '高校ではサッカー部で仲間と練習することにした。' },
@@ -128,6 +149,78 @@ export const HS_MUSIC = daily(HS_SCHOOL_LIFE.music, {
   ],
 });
 
+export const HS_BADMINTON = daily(HS_SCHOOL_LIFE.badminton, {
+  title: 'バドミントン部の大会', speaker: 'ハル',
+  intro: ['ダブルスの大会が近づいてきたね。シャトルを追うとき、二人の動きが重ならないように合わせてみよう。'],
+  prompt: '大会に向けて何をする？',
+  choices: [
+    { id: 'practice', label: '声をかけ合い、シャトルを返す練習をする',
+      result: ['どちらが打つか声をかけ、返したあとの立ち位置を確かめた。本番でもハルと支え合い、ラリーをつなげられた。'],
+      effects: [ability('fitness', 'バドミントンでシャトルを追い、返球を練習した'),
+        together(HS_HARU, 'hs.club.badminton', 'ハルとダブルスの動きを合わせた')], score: { growth: 1, ties: 1 },
+      memory: '高校のバドミントン部で、ハルとダブルスの大会に出た。' },
+    { id: 'balance', label: '苦手な返球を短く練習し、勉強の時間も作る',
+      result: ['ハルと練習する場所と回数を決め、苦手な返球を確かめた。帰宅後は課題を終え、大会にも落ち着いて臨めた。'],
+      effects: [ability('study', 'バドミントンの練習と勉強の時間を分けた'),
+        together(HS_HARU, 'hs.club.badminton', 'ハルとダブルスの練習時間を工夫した')], score: { growth: 1 },
+      memory: '高校ではバドミントン部の練習と勉強を両立した。' },
+  ],
+});
+
+export const HS_TABLE_TENNIS = daily(HS_SCHOOL_LIFE.tableTennis, {
+  title: '卓球部の大会', speaker: 'ハル',
+  intro: ['大会の前に、狙ったところへボールを返す練習をしよう。僕が相手をするから、少しずつコースを変えてみて。'],
+  prompt: '大会に向けて何をする？',
+  choices: [
+    { id: 'practice', label: '台の左右を狙い、ラリーを続ける',
+      result: ['ハルと交代しながら、狙うコースとラケットの向きを確かめた。本番では相手の動きを見て、落ち着いて返せた。'],
+      effects: [ability('fitness', '卓球のラリーで体の動きと返球を練習した'),
+        together(HS_HARU, 'hs.club.table-tennis', 'ハルと卓球の返球を練習した')], score: { growth: 1, ties: 1 },
+      memory: '高校の卓球部で、仲間と練習を重ねて大会に出た。' },
+    { id: 'balance', label: '苦手なコースを練習し、時間を決めて勉強する',
+      result: ['返しにくいコースに絞って練習し、ハルと気づいたことをメモした。予定どおり勉強を終え、大会の日を迎えた。'],
+      effects: [ability('study', '卓球の練習と勉強の予定を立てた'),
+        together(HS_HARU, 'hs.club.table-tennis', 'ハルと卓球の練習時間を工夫した')], score: { growth: 1 },
+      memory: '高校では卓球部の練習と勉強を両立した。' },
+  ],
+});
+
+export const HS_PHOTOGRAPHY = daily(HS_SCHOOL_LIFE.photography, {
+  title: '写真部の展示', speaker: 'アオイ',
+  intro: ['町の風景を撮った写真が集まったね。部活動室で並べて、展示でどんなふうに見てもらうか考えよう。'],
+  prompt: '展示に向けて何をする？',
+  choices: [
+    { id: 'select', label: '光や構図を見比べ、展示する写真を選ぶ',
+      result: ['同じ場所でも光や切り取り方で印象が変わった。アオイと写真を選び、展示では町の違う表情を伝えられた。'],
+      effects: [ability('creativity', '写真の光や構図を見比べて作品を選んだ'),
+        together(HS_AOI, 'hs.club.photography', 'アオイと写真部の展示を準備した')], score: { growth: 1, ties: 1 },
+      memory: '高校の写真部で町の風景を撮り、作品を選んで展示した。' },
+    { id: 'display', label: '写真の順番を考え、撮った場所の説明を添える',
+      result: ['町を歩く順に写真を並べ、気づいたことを短く書いた。展示に来た人から、自分の知っている景色の話も聞けた。'],
+      effects: [ability('communication', '写真の説明を工夫し、来場者の話を聞いた'),
+        together(HS_AOI, 'hs.club.photography', 'アオイと写真部の展示を準備した')], score: { ties: 1 },
+      memory: '高校の写真部で展示の順番や説明を工夫し、来場者と話した。' },
+  ],
+});
+
+export const HS_LIGHT_MUSIC = daily(HS_SCHOOL_LIFE.lightMusic, {
+  title: '軽音楽部のライブ', speaker: 'アオイ',
+  intro: ['ライブまであと少しだね。音楽室で通して演奏して、リズムと各パートの音量を確かめよう。'],
+  prompt: 'どこを意識して練習する？',
+  choices: [
+    { id: 'ensemble', label: 'リズムをそろえ、歌や楽器の音量を調整する',
+      result: ['互いの音を聞き、歌が聞こえやすい音量に整えた。ライブでは合図を交わし、バンドで一曲を演奏できた。'],
+      effects: [ability('creativity', 'バンドのリズムと各パートの音量を工夫した'),
+        together(HS_AOI, 'hs.club.light-music', 'アオイとバンドのライブを準備した')], score: { growth: 1, ties: 1 },
+      memory: '高校の軽音楽部で仲間と曲を合わせ、ライブに出た。' },
+    { id: 'balance', label: '難しい部分を合わせ、時間を決めて勉強する',
+      result: ['ずれやすい部分に絞って練習し、次の予定をアオイと確認した。課題を終えてから、ライブ本番を迎えられた。'],
+      effects: [ability('study', 'バンドの練習と勉強の予定を立てた'),
+        together(HS_AOI, 'hs.club.light-music', 'アオイとバンドの練習時間を工夫した')], score: { growth: 1 },
+      memory: '高校では軽音楽部の練習と勉強を両立した。' },
+  ],
+});
+
 export const HS_TRIP_PLAN = daily(HS_SCHOOL_LIFE.tripPlan, {
   title: '修学旅行のしおり', speaker: 'ハル',
   intro: ['来週はいよいよ修学旅行だね。今回はアオイと僕も同じ班になったよ。',
@@ -159,6 +252,10 @@ export const HS_FESTIVAL_DAY = daily(HS_SCHOOL_LIFE.festivalDay, {
 /** New runs choose in high school; a missing high-school choice means a historical route. */
 export function highSchoolActivityEvent(choices: Readonly<Record<string, string>>): string {
   const activity = choices[HS_SCHOOL_LIFE.activity];
+  if (activity === 'badminton') return HS_SCHOOL_LIFE.badminton;
+  if (activity === 'table-tennis') return HS_SCHOOL_LIFE.tableTennis;
+  if (activity === 'photography') return HS_SCHOOL_LIFE.photography;
+  if (activity === 'light-music') return HS_SCHOOL_LIFE.lightMusic;
   if (activity === 'soccer' || activity === 'basketball') return HS_CLUB_SPORTS_ID;
   if (activity === 'drawing') return HS_SCHOOL_LIFE.art;
   if (activity === 'music') return HS_SCHOOL_LIFE.music;
@@ -171,22 +268,35 @@ export function highSchoolActivityEvent(choices: Readonly<Record<string, string>
 }
 
 export const HS_ACTIVITY_EVENT_IDS = [
+  HS_SCHOOL_LIFE.badminton, HS_SCHOOL_LIFE.tableTennis, HS_SCHOOL_LIFE.photography, HS_SCHOOL_LIFE.lightMusic,
   HS_CLUB_SPORTS_ID, HS_CLUB_CULTURE_ID, HS_PART_TIME_ID,
   HS_SCHOOL_LIFE.freeTime, HS_SCHOOL_LIFE.art, HS_SCHOOL_LIFE.music,
 ] as const;
 
 const CLASSROOM = { name: '高校1階の教室', areaIds: [H.classroom.areaId], facilityId: 'high-school' } satisfies StoryPlace;
+const SPORTS_ROOM = { name: '高校の体育館', areaIds: [H.sports.areaId], facilityId: 'high-school' } satisfies StoryPlace;
+const CLUB_ROOM = { name: '高校の部活動室', areaIds: [H.culture.areaId], facilityId: 'high-school' } satisfies StoryPlace;
 const ART_ROOM = { name: '高校3階 美術室', areaIds: [H.art.areaId], facilityId: 'high-school' } satisfies StoryPlace;
 const MUSIC_ROOM = { name: '高校3階 音楽室', areaIds: [H.music.areaId], facilityId: 'high-school' } satisfies StoryPlace;
-const EVENTS = [HS_LESSON, HS_AFTER_SCHOOL, HS_FREE_TIME, HS_ART, HS_MUSIC, HS_TRIP_PLAN, HS_FESTIVAL_DAY];
+const EVENTS = [HS_LESSON, HS_AFTER_SCHOOL, HS_FREE_TIME, HS_ART, HS_MUSIC,
+  HS_BADMINTON, HS_TABLE_TENNIS, HS_PHOTOGRAPHY, HS_LIGHT_MUSIC, HS_TRIP_PLAN, HS_FESTIVAL_DAY];
 
 function eventPlace(id: string): StoryPlace {
-  return id === HS_SCHOOL_LIFE.art ? ART_ROOM : id === HS_SCHOOL_LIFE.music ? MUSIC_ROOM : CLASSROOM;
+  switch (id) {
+    case HS_SCHOOL_LIFE.badminton:
+    case HS_SCHOOL_LIFE.tableTennis: return SPORTS_ROOM;
+    case HS_SCHOOL_LIFE.photography: return CLUB_ROOM;
+    case HS_SCHOOL_LIFE.art: return ART_ROOM;
+    case HS_SCHOOL_LIFE.music:
+    case HS_SCHOOL_LIFE.lightMusic: return MUSIC_ROOM;
+    default: return CLASSROOM;
+  }
 }
 
 function eventKey(id: string): string {
-  return id === HS_SCHOOL_LIFE.lesson || id === HS_SCHOOL_LIFE.activity ? 'school.high.teacher'
-    : id === HS_SCHOOL_LIFE.tripPlan ? 'school.high.club' : 'school.high.friend';
+  if (id === HS_SCHOOL_LIFE.lesson || id === HS_SCHOOL_LIFE.activity) return 'school.high.teacher';
+  return [HS_SCHOOL_LIFE.badminton, HS_SCHOOL_LIFE.tableTennis, HS_SCHOOL_LIFE.tripPlan].some(step => step === id)
+    ? 'school.high.club' : 'school.high.friend';
 }
 
 function movedActor(id: string, fromGym: boolean, stepIds: readonly string[],
@@ -207,13 +317,15 @@ export const HS_SCHOOL_LIFE_REGISTRATION = {
   steps: EVENTS.map((event): StoryStep => ({ eventId: event.id,
     trigger: { kind: 'place', place: eventPlace(event.id) } })),
   scenes: EVENTS.map((event): RegisteredExperienceScene => ({
-    scene: { event, trigger: { type: 'interact', eventKey: eventKey(event.id), areaIds: eventPlace(event.id).areaIds } },
+    scene: { event, trigger: { type: 'interact', eventKey: eventKey(event.id), areaIds: eventPlace(event.id).areaIds },
+      ...(event.id === HS_SCHOOL_LIFE.activity ? { choiceIds: HS_SELECTABLE_ACTIVITY_IDS } : {}) },
     mode: 'required', at: { stageId: 'high-school', stepIds: [event.id] },
   })),
   placements: [
     ...movedActor('high-school-clubmate', true, [HS_SCHOOL_LIFE.tripPlan],
       { areaId: H.classroom.areaId, x: 18, y: 14 }),
     ...movedActor('high-school-classmate', false, [HS_SCHOOL_LIFE.art], H.art),
-    ...movedActor('high-school-classmate', false, [HS_SCHOOL_LIFE.music], H.music),
+    ...movedActor('high-school-classmate', false, [HS_SCHOOL_LIFE.music, HS_SCHOOL_LIFE.lightMusic], H.music),
+    ...movedActor('high-school-classmate', false, [HS_SCHOOL_LIFE.photography], H.culture),
   ],
 } satisfies ExperienceRegistration;
