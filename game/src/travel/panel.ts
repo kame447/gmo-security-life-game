@@ -15,7 +15,8 @@ export interface TrainTravelPanelHooks {
   onOpen(): void;
   onPurchase(): void;
   canSpend?(amount: number): boolean;
-  allowFareSupport?(): boolean;
+  allowFareSupport?(originId: string, destinationId: string): boolean;
+  onInsufficientFunds?(price: number): string | undefined;
   onClose(result?: TravelResult): void;
   arrive?: TravelArrival;
 }
@@ -36,7 +37,7 @@ export class TrainTravelPanel {
   private result: TravelResult | undefined;
 
   constructor(private readonly game: Game, railway: RailwayNetwork, private readonly stage: HTMLElement, private readonly hooks: TrainTravelPanelHooks) {
-    this.session = new TrainTravelSession(game, railway, hooks.arrive, undefined, undefined, hooks.canSpend, hooks.allowFareSupport);
+    this.session = new TrainTravelSession(game, railway, hooks.arrive, undefined, undefined, hooks.canSpend, hooks.allowFareSupport, hooks.onInsufficientFunds);
     this.root.id = 'train-travel-panel';
     this.root.hidden = true;
     this.stage.append(this.root);

@@ -87,10 +87,20 @@ export function parseMailSave(raw: unknown, content: MailContent = MAIL_PROTOTYP
   if (source?.v !== 1 || !Array.isArray(source.messages) || !Array.isArray(source.pending)) {
     source = defaultRaw(content) as unknown as Record<string, unknown>;
   }
+  // Catalog v2 improves fictional ambient copy. Preserve IDs, dates, read state,
+  // stars, folders and remaining delay; never rewrite event mail or import old mail again.
+  const updates = content.catalogVersion === 2 && source.catalogVersion === 1
+    ? new Map(content.scheduled.filter(mail => mail.id.startsWith('ambient-')).map(mail => [mail.id, mail]))
+    : new Map<string, MailContent['scheduled'][number]>();
+  const migrate = (value: Record<string, unknown> | undefined) => {
+    const update = typeof value?.id === 'string' ? updates.get(value.id) : undefined;
+    return update && update.fromAddress === value?.fromAddress
+      ? { ...value, subject: update.subject, body: update.body } : value;
+  };
   const ids = new Set<string>();
   const messages: MailMessage[] = [];
   for (const candidate of list(source.messages).slice(-MAIL_LIMITS.messages * 4)) {
-    const value = record(candidate);
+    const value = migrate(record(candidate));
     const parts = value && cleanMailText(value);
     if (!value || !parts || !isChatId(value.id) || ids.has(value.id) || !isChatTime(value.atMs)) continue;
     messages.push({ id: value.id, ...parts, atMs: value.atMs, read: value.read === true,
@@ -100,13 +110,13 @@ export function parseMailSave(raw: unknown, content: MailContent = MAIL_PROTOTYP
   }
   const pending: PendingMail[] = [];
   const pendingSource = [...list(source.pending)];
-  if (content.catalogVersion && source.catalogVersion !== content.catalogVersion) {
+  if (content.catalogVersion && !source.catalogVersion) {
     for (const { delayMs, ...mail } of content.scheduled.filter(mail => mail.id.startsWith('ambient-'))) {
       pendingSource.push({ ...mail, remainingMs: delayMs });
     }
   }
   for (const candidate of pendingSource.slice(0, MAIL_LIMITS.pending)) {
-    const value = record(candidate);
+    const value = migrate(record(candidate));
     const parts = value && cleanMailText(value);
     if (!value || !parts || !isChatId(value.id) || ids.has(value.id) ||
         typeof value.remainingMs !== 'number' || !Number.isFinite(value.remainingMs)) continue;

@@ -239,7 +239,7 @@ const checkpoints = [
 ];
 
 export const WORK_TIMELINE_INSERTIONS: LegacyStepInsertion[] = checkpoints.map(checkpoint => ({
-  stageId: 'work', beforeEventId: checkpoint.before, stepIds: checkpoint.ids, sinceRevision: 5,
+  stageId: 'work', beforeEventId: checkpoint.before, stepIds: checkpoint.ids, sinceRevision: 6,
 }));
 
 /** Also recognizes later checkpoints when saves were written by another experience revision. */
@@ -262,6 +262,8 @@ export function workStepApplies(id: string, story: StorySave, life: Pick<LifeSta
     return id === 'story.later.home-loan-denied' ? needsFollowup : !needsFollowup;
   }
   const checkpoint = checkpoints.find(item => item.ids.some(added => added === id));
+  // A save made between finding the USB and deciding what to do must stay in that incident.
+  if (id === WORK_TIMELINE.project && recorded('story.work.usb.pickup')) return false;
   if (checkpoint && !recorded(id)) {
     const index = WORK_TIMELINE_ORDER.indexOf(checkpoint.before as typeof WORK_TIMELINE_ORDER[number]);
     if (WORK_TIMELINE_ORDER.slice(index).some(past => story.stepsDone.includes(past) || recorded(past))) return false;

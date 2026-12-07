@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
+import { WORK_FOUND_USB } from '../src/data/work-usb';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { canStand } from '../src/map/explorer';
@@ -10,7 +11,7 @@ import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import {
   activeExperiencePlacements, assertSavedStoryChoices, experienceWindowOpen, installExperiencePlacements,
 } from '../src/story/experience/registry';
-import { WORK_USB_ID, WORK_USB_PC, WORK_USB_SUPPORT } from '../src/story/experience/work-followups';
+import { WORK_USB_ID, WORK_USB_PC, WORK_USB_PICKUP, WORK_USB_SUPPORT } from '../src/story/experience/work-followups';
 import { WORK_TIMELINE, WORK_TIMELINE_REGISTRATION, workStepApplies } from '../src/story/experience/work-timeline';
 import { type StoryChoiceDef } from '../src/story/score';
 import { securityReport } from '../src/story/security-report';
@@ -242,13 +243,13 @@ describe('work life connections', () => {
       } finally { t.dispose(); }
     });
 
-  it('resumes after payday without paying the same representative month twice', () => {
+  it.each([5, 6])('resumes after payday from revision %s without paying the same representative month twice', stepRevision => {
     const t = setup();
     try {
       for (let turn = 0; turn < 160 && !t.story.stepsDone.includes(WORK_TIMELINE.payday); turn++) t.advance(false);
       expect(t.story.stepsDone).toContain(WORK_TIMELINE.payday);
       const wallet = t.game.assets.moneyYen;
-      const saved = parseStorySave(t.story.save(), STORY_EXPERIENCES.layout)!;
+      const saved = parseStorySave({ ...t.story.save(), stepRevision }, STORY_EXPERIENCES.layout)!;
       const resumed = setup('university', saved, LifeState.from(t.state.toJSON()), wallet);
       try {
         expect(resumed.story.currentStep?.eventId).toBe('story.work.mistake');
@@ -256,6 +257,26 @@ describe('work life connections', () => {
         expect(resumed.game.assets.moneyYen).toBe(wallet);
         expect(resumed.state.history.filter(entry => entry.eventId === WORK_TIMELINE.payday)).toHaveLength(1);
       } finally { resumed.dispose(); }
+    } finally { t.dispose(); }
+  });
+
+  it('keeps an older save with a found USB inside that incident instead of inserting an earlier project', () => {
+    const raw = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stageIndex: 3, stepRevision: 5,
+      stepsDone: ['story.work.first-day', 'story.work.account-sale', 'story.work.welcome', 'story.work.mistake'],
+      choices: { 'story.work.account-sale': 'check', 'story.univ.confession': 'friends' } };
+    const state = new LifeState({ rollSeed: 15 });
+    state.record(WORK_USB_PICKUP.event.id, null);
+    const t = setup('university', parseStorySave(raw, STORY_EXPERIENCES.layout)!, state);
+    try {
+      expect(t.game.assets.addItem(WORK_FOUND_USB.id, 1).ok).toBe(true);
+      expect(t.story.currentStep?.eventId).toBe(WORK_USB_ID);
+      expect(t.game.assets.quantity(WORK_FOUND_USB.id)).toBe(1);
+      expect(t.state.experienced(WORK_TIMELINE.project)).toBe(false);
+      expect(t.story.choices).toEqual(raw.choices);
+      expect(t.moneyChanges).toEqual([]);
+      const resumed = setup('university', parseStorySave(t.story.save(), STORY_EXPERIENCES.layout)!, LifeState.from(state.toJSON()));
+      try { expect(resumed.story.currentStep?.eventId).toBe(WORK_USB_ID); }
+      finally { resumed.dispose(); }
     } finally { t.dispose(); }
   });
 
@@ -330,13 +351,18 @@ describe('work life connections', () => {
     } finally { t.dispose(); }
   });
 
-  it('resumes a completed legacy career decision without repeating a new job or salary period', () => {
+  it.each([1, 5])('resumes a completed legacy career decision from revision %s without repeating a new job or salary period', stepRevision => {
     const oldSteps = ['story.work.first-day', 'story.work.account-sale', 'story.work.welcome', 'story.work.mistake',
       'story.work.usb', 'story.work.invoice', 'story.work.job-offer'];
-    const raw = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stageIndex: 3,
+    const raw = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stageIndex: 3, stepRevision,
       stepsDone: oldSteps, choices: { 'story.univ.confession': 'friends', 'story.work.account-sale': 'check',
         'story.work.usb': 'report', 'story.work.invoice': 'call', 'story.work.job-offer': 'move' } };
     const parsed = parseStorySave(raw, STORY_EXPERIENCES.layout)!;
+    expect(parsed.stepsDone).toEqual(expect.arrayContaining([
+      WORK_TIMELINE.onboarding, WORK_TIMELINE.payday, WORK_TIMELINE.careerReview,
+    ]));
+    expect(parsed.choices).toEqual(raw.choices);
+    expect(parseStorySave(parsed, STORY_EXPERIENCES.layout)).toEqual(parsed);
     const t = setup('university', parsed);
     try {
       expect(t.story.currentStep).toBeUndefined();

@@ -10,6 +10,7 @@ import { NEIGHBOR_LIVING_AREA_FACTORIES } from '../src/world/neighbor-living';
 import { createNeighborStation, createNeighborTown, NEIGHBOR_FACILITIES, NEIGHBOR_STATION_ACCESS as stop, NEIGHBOR_STATION_LAYOUT as layout } from '../src/world/towns/neighbor';
 import { NEIGHBOR_PLAN, NEIGHBOR_PLACES } from '../src/world/towns/neighbor-plan';
 import { buildWorld } from '../src/world';
+import { getStationFlow } from '../src/world/station-flow';
 import { JH_COURSES } from '../src/story/experience/jh-admissions';
 import { drawShopExterior } from '../src/render/stores/exteriors';
 import type { C2D } from '../src/render/draw';
@@ -197,11 +198,18 @@ describe('neighboring station and university town', () => {
     expect(exit.to).toEqual(stop.townFront);
     expect(findPath(town, stop.townFront, enter.from)).not.toBeNull();
     expect(findPath(station, stop.entrance, exit.from)).not.toBeNull();
-    // 改札は歩いて通れない。行き先を選ぶ操作を経ないとホームへは入れない（移動は乗車側が行う）。
-    expect(findPath(station, stop.entrance, stop.boarding)).toBeNull();
+    const flow = getStationFlow(stop.stationId);
+    // 乗車操作は改札の外。入口と降車位置から操作地点へ歩いて行ける。
+    expect(stop.boarding).toMatchObject(flow.front);
+    expect(findPath(station, stop.entrance, stop.boarding)).not.toBeNull();
+    expect(findPath(station, stop.arrival, stop.boarding)).not.toBeNull();
     expect(station.ground[8 * station.width + 6]).toBe(T.TICKET_GATE);
-    // 降車後の位置は改札の外（通路）で、改札は通れないのでホームへは歩いて行けない。
-    expect(findPath(station, stop.arrival, stop.boarding)).toBeNull();
+    // ただし改札そのものは徒歩で通過できず、ホーム全域への経路が遮断される。
+    for (const start of [stop.entrance, stop.arrival, stop.boarding]) {
+      expect(findPath(station, start, flow.gate.inside)).toBeNull();
+      expect(findPath(station, start, flow.platform.boardTile)).toBeNull();
+      expect(findPath(station, start, flow.platform.doorFront)).toBeNull();
+    }
     expect(findPath(station, stop.arrival, stop.entrance)).not.toBeNull();
     expect(station.portalAt.has(stop.arrival.y * station.width + stop.arrival.x)).toBe(false);
     expect(station.portalAt.has(stop.boarding.y * station.width + stop.boarding.x)).toBe(false);

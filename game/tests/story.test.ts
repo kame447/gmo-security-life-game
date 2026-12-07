@@ -14,6 +14,7 @@ import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
 import { JH_ACCOUNT_ID, deliverJuniorHighAccountInvite } from '../src/story/experience/jh-account';
+import { JH_MEMO_RANKING_ID } from '../src/story/experience/jh-memo-ranking';
 import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
 import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-father';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
@@ -188,6 +189,26 @@ function eventRatioRows(route: string, eventsByEra: ReadonlyMap<string, Readonly
 }
 
 describe('story flow', () => {
+  it.each([false, true])('restores a parallel revision 5 save around the ranking checkpoint (passed: %s)', passed => {
+    const previous = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepRevision: 5, stageIndex: 0,
+      stepsDone: ['story.jh.entrance', 'story.jh.club', JH_ACCOUNT_ID, ...(passed ? [PUZZLE_PERMISSIONS_EVENT_ID] : [])],
+      choices: { [JH_ACCOUNT_ID]: 'friend-play', ...(passed ? { [PUZZLE_PERMISSIONS_EVENT_ID]: 'deny' } : {}) } };
+    const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;
+    const t = setup(resumed, undefined, false, 6);
+    const phone = t.game.phone;
+    phone.exchangeFriendContact('haru');
+    phone.open(); phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
+    expect(registerGameAccount(phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
+    expect(phone.recordPuzzle(12, 'win', { size: 24, points: 24 }, 'haru')).toBe(true);
+    phone.close();
+    expect(resumed.stepRevision).toBeGreaterThan(5);
+    expect(resumed.stepsDone.includes(JH_MEMO_RANKING_ID)).toBe(passed);
+    expect(t.story.currentStep?.eventId).toBe(passed ? SOFTWARE_UPDATE_EVENT_ID : JH_MEMO_RANKING_ID);
+    expect(resumed.choices).toEqual(previous.choices);
+    expect(t.life.state.experienced(JH_MEMO_RANKING_ID)).toBe(false);
+    expect(parseStorySave(resumed, STORY_EXPERIENCES.layout)).toEqual(resumed);
+  });
+
   it('resumes a revision 2 save after the parents scene without replaying the new repair-day activity', () => {
     const previous = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepRevision: 2, stageIndex: 4,
       stepsDone: ['story.later.promotion', 'story.later.child-game', 'story.later.home', 'story.later.parents'],
@@ -247,6 +268,11 @@ describe('story flow', () => {
         const phone = t.game.phone;
         phone.open(); phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
         expect(registerGameAccount(phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
+        if (route === 'safe') {
+          phone.navigate('preferences');
+          expect(phone.setMemoLinkPrivacy({ ranking: false, history: false })).toBe(true);
+          phone.back();
+        }
         expect(phone.recordPuzzle(12, 'win', { size: 24, points: 24 }, 'haru')).toBe(true);
         phone.close(); t.tick(0);
         passed.add(step.eventId); continue;
@@ -330,6 +356,12 @@ describe('story flow', () => {
     expect(phone.recordPuzzle(12, 'lose', { size: 24, points: 12 }, 'haru')).toBe(true);
     phone.close(); t.tick(0);
     expect(t.story.stepsDone).toContain(JH_ACCOUNT_ID);
+    expect(t.story.currentStep?.eventId).toBe(JH_MEMO_RANKING_ID);
+    expect(phone.memoLinkProgress.haruExposure).toBe('history');
+    t.tick(0); t.closeDialogs();
+    t.talk('school.classmate', ['school-classroom-interior']);
+    expect(t.story.stepsDone).toContain(JH_MEMO_RANKING_ID);
+    expect(t.story.choices[JH_MEMO_RANKING_ID]).toBe('history');
     expect(t.story.currentStep?.eventId).toBe(PUZZLE_PERMISSIONS_EVENT_ID);
   });
 
