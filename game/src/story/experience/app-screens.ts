@@ -162,7 +162,7 @@ function frame(screen: Pick<AppScreen, 'app' | 'title'>): { root: HTMLElement; c
 }
 
 function comparisonTable(data: NonNullable<AppScreen['table']>): HTMLTableElement {
-  const table = element('table', '');
+  const table = element('table', 'app-screen-table');
   const head = element('thead', '');
   const headings = element('tr', '');
   for (const column of data.columns) {
@@ -230,6 +230,7 @@ export const renderAppChoiceContent: RenderLifeChoiceContent = (container, pendi
   const choices = pending.event.choices ?? [];
   if (!screen || !choices.length) return false;
   const { root, content } = frame(screen);
+  if (screen.table && screen.table.columns.length > 2) root.classList.add('app-screen--comparison');
   for (const line of screen.body) content.append(element('p', 'app-screen-line', line));
   if (screen.table) content.append(comparisonTable(screen.table));
   if (screen.alert) content.append(element('p', 'app-screen-alert', screen.alert));

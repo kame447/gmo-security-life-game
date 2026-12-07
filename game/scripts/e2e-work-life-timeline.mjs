@@ -9,6 +9,7 @@ const output = browserOutputDirectory('e2e-work-life-timeline');
 const reviewId = 'work-life-timeline';
 const slot = `slg-map-save-v1.review.${reviewId}`;
 const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id]';
+const selectedCases = process.env.SLG_WORK_CASES?.split(',').map(name => name.trim()).filter(Boolean);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true,
   ...(process.env.SLG_BROWSER_PATH ? { executablePath: process.env.SLG_BROWSER_PATH } : {}),
@@ -152,7 +153,9 @@ const report = () => writeFile(`${output}/report.json`, JSON.stringify({
   failures, results,
 }, null, 2));
 try {
-  const scenarios = await fixtures();
+  const allScenarios = await fixtures();
+  const scenarios = selectedCases ? allScenarios.filter(scenario => selectedCases.includes(scenario.name)) : allScenarios;
+  if (selectedCases) assert.deepEqual(scenarios.map(scenario => scenario.name).sort(), [...new Set(selectedCases)].sort(), 'All requested cases exist');
   for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile', { width: 390, height: 844 }]]) {
     for (const scenario of scenarios) {
       const label = `${device}-${scenario.name}`;
