@@ -95,8 +95,9 @@ export function createNeighborTown(): AreaDef {
   const field = NEIGHBOR_PLAN.schoolGround;
   rect(field.x, field.y, field.w, field.h, T.DIRT);
   object('neighbor-school-track', 'track', 8, 17, 20, 8, false);
-  object('neighbor-school-goal-west', 'goal', 6, 20, 1, 2);
-  object('neighbor-school-goal-east', 'goal', 29, 20, 1, 2);
+  for (const [side, x, facing] of [['west', 6, 'right'], ['east', 29, 'left']] as const) {
+    objects.push({ id: `neighbor-school-goal-${side}`, kind: 'goal', x, y: 20, w: 1, h: 2, solid: true, layer: 'sorted', facing });
+  }
   const gym = NEIGHBOR_PLAN.schoolGym;
   object('high-school-gym-building', 'gym', gym.x, gym.y, gym.w, gym.h, true, 'high-school', 'high-school-gym');
   object('neighbor-school-bikes', 'bike-rack', 26, 14, 3, 1);

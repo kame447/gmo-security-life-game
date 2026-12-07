@@ -142,6 +142,50 @@ function bush(p: IsoPainter, x: number, y: number, z: number, flower = false): v
   if (flower) p.dot([x + 3, y + 3, z + 5], '#e5b69a', 2, 2);
 }
 
+/** The mouth stays open; the net wraps a sloping roof, two sides and the rear. */
+function goal(p: IsoPainter, object: ObjectDef, w: number, d: number): void {
+  const facing = object.facing ?? (d > w ? 'right' : 'down');
+  const alongY = facing === 'left' || facing === 'right';
+  const length = (alongY ? d : w) - 4, depth = (alongY ? w : d) - 5;
+  const front = depth + 2, rear = 2, height = 21, rearHeight = 16;
+  const at = (u: number, v: number, z: number): IsoPoint => {
+    if (facing === 'right') return [v, u + 2, z];
+    if (facing === 'left') return [w - v, u + 2, z];
+    if (facing === 'up') return [u + 2, d - v, z];
+    return [u + 2, v, z];
+  };
+  const net = '#adbfaa', farNet = '#8fa592', frame = '#edeadd', rim = '#bec9b8';
+  // Lines are sorted on the ground plane so an away-facing mouth cannot cover
+  // the nearer back frame. No filled panel closes the opening or hides the grass.
+  const lines: { a: IsoPoint; b: IsoPoint; color: string; thickness: number }[] = [];
+  const line = (a: IsoPoint, b: IsoPoint, color: string, thickness = 1) => lines.push({ a, b, color, thickness });
+  for (let u = 4; u < length; u += 4) {
+    line(at(u, rear, 1), at(u, rear, rearHeight), farNet);
+    line(at(u, rear, rearHeight), at(u, front, height), net);
+  }
+  for (let z = 4; z < rearHeight; z += 4) line(at(0, rear, z), at(length, rear, z), farNet);
+  for (let v = rear + 4; v < front; v += 4) {
+    const roof = rearHeight + (height - rearHeight) * (v - rear) / depth;
+    line(at(0, v, roof), at(length, v, roof), net);
+    for (const u of [0, length]) line(at(u, v, 1), at(u, v, roof), net);
+  }
+  for (const u of [0, length]) {
+    for (let z = 4; z < rearHeight; z += 4) line(at(u, rear, z), at(u, front, z), net);
+    line(at(u, rear, 0), at(u, front, 0), rim, 2);
+    line(at(u, rear, 0), at(u, rear, rearHeight), rim, 2);
+    line(at(u, rear, rearHeight), at(u, front, height), rim, 2);
+    line(at(u, front, 0), at(u, front, height), frame, 2);
+  }
+  line(at(0, rear, 0), at(length, rear, 0), rim, 2);
+  line(at(0, rear, rearHeight), at(length, rear, rearHeight), rim, 2);
+  line(at(0, front, height), at(length, front, height), frame, 2);
+  lines.sort((a, b) => a.a[0] + a.a[1] + a.b[0] + a.b[1] - b.a[0] - b.a[1] - b.b[0] - b.b[1]);
+  for (const item of lines) {
+    if (item.color === frame) p.line(item.a, item.b, '#758c7e', 3);
+    p.line(item.a, item.b, item.color, item.thickness);
+  }
+}
+
 /** Ground decals are handled by the ground pass; upright trees retain their native canopy pixels. */
 export function projectedPropSprite(object: ObjectDef, legacy?: Sprite): Sprite | undefined {
   const w = object.w * TILE, d = object.h * TILE;
@@ -152,12 +196,13 @@ export function projectedPropSprite(object: ObjectDef, legacy?: Sprite): Sprite 
   }
   if (!spatialKinds.has(object.kind)) return;
   if (object.kind === 'car') return projectedCarSprite(Number(object.style) || 0);
-  const key = `${object.kind}:${object.style}:${w}:${d}`;
+  const key = `${object.kind}:${object.style}:${object.facing ?? ''}:${w}:${d}`;
   const old = props.get(key); if (old) return old;
   const height = object.kind === 'gazebo' ? 45 : object.kind === 'school-gatepost' ? 29 : 32;
   const result = makeIsoSprite(w, d, height, p => {
     if (object.kind === 'bench') {
       for (const x of [4, w - 7]) for (const y of [3, d - 4]) p.box(x, y, 2, 2, 0, 9, '#67766a');
+      for (const x of [4, w - 7]) p.box(x, 2, 2, 2, 8, 12, '#67766a');
       for (let y = 3; y < d - 2; y += 3) p.box(2, y, w - 4, 2, 8, 2, '#c49362');
       for (const z of [12, 17]) p.box(2, 2, w - 4, 2, z, 3, '#c49362');
     } else if (object.kind === 'bike-rack') {
@@ -186,13 +231,18 @@ export function projectedPropSprite(object: ObjectDef, legacy?: Sprite): Sprite 
       p.face([[w, 0, 30], [w, d, 30], peak], '#805f48', EDGE);
       p.face([[0, d, 30], [w, d, 30], peak], '#a57c52', EDGE);
     } else if (object.kind === 'slide') {
-      p.box(3, 3, 9, 12, 18, 3, '#d4b268');
-      for (const x of [4, 10]) for (const y of [4, 13]) p.box(x, y, 2, 2, 0, 19, '#93794f');
-      for (let z = 3; z <= 17; z += 4) p.line([2, 4, z], [2, 13, z], '#c8bd8f', 2);
-      p.face([[12, 5, 20], [12, 13, 20], [w - 4, d - 3, 2], [w - 4, d - 11, 2]], '#5b9ead', EDGE);
-      p.line([12, 6, 22], [w - 3, d - 10, 4], '#b4dad3', 2);
-      p.line([12, 14, 22], [w - 3, d - 2, 4], '#b4dad3', 2);
-      p.line([3, 3, 28], [11, 3, 28], '#bb7655', 2); p.line([3, 3, 20], [3, 3, 28], '#bb7655', 2);
+      const near = d / 2 + 4, far = d / 2 - 8;
+      p.box(3, far - 2, 10, 18, 18, 3, '#d4b268');
+      for (const x of [4, 10]) for (const y of [far - 1, near + 1]) p.box(x, y, 2, 2, 0, 19, '#93794f');
+      for (const y of [far, near]) p.line([1, y, 0], [4, y, 21], '#a48b60', 2);
+      for (let z = 3; z <= 19; z += 4) p.line([1 + z / 7, far, z], [1 + z / 7, near, z], '#d4c793', 2);
+      p.face([[13, near, 18], [13, near, 20], [w - 3, near, 2], [w - 3, near, 0]], '#467f91', EDGE);
+      p.face([[13, far, 20], [13, near, 20], [w - 3, near, 2], [w - 3, far, 2]], '#66a7b6', EDGE);
+      for (const y of [far, near]) p.line([13, y, 22], [w - 3, y, 4], '#b4dad3', 2);
+      for (const y of [far - 2, near + 2]) {
+        for (const x of [3, 11]) p.line([x, y, 20], [x, y, 28], '#bb7655', 2);
+        p.line([3, y, 28], [11, y, 28], '#bb7655', 2);
+      }
     } else if (object.kind === 'swing') {
       for (const x of [4, w - 5]) {
         p.line([x, 1, 0], [x, d / 2, 29], '#607f77', 2); p.line([x, d - 2, 0], [x, d / 2, 29], '#607f77', 2);
@@ -203,12 +253,7 @@ export function projectedPropSprite(object: ObjectDef, legacy?: Sprite): Sprite 
         p.box(x - 1, d / 2 - 1, 10, 6, 7, 2, '#bf9364');
       }
     } else if (object.kind === 'goal') {
-      const vertical = d > w, length = Math.max(w, d) - 4;
-      const at = (t: number, z: number): IsoPoint => vertical ? [w - 3, t + 2, z] : [t + 2, d - 3, z];
-      p.line(at(0, 0), at(0, 21), '#eee8ce', 2); p.line(at(length, 0), at(length, 21), '#eee8ce', 2);
-      p.line(at(0, 21), at(length, 21), '#eee8ce', 2);
-      for (let t = 4; t < length; t += 4) p.line(at(t, 1), at(t, 20), '#bfcabc');
-      for (let z = 4; z < 20; z += 4) p.line(at(1, z), at(length - 1, z), '#bfcabc');
+      goal(p, object, w, d);
     } else if (object.kind === 'school-gatepost') {
       p.box(1, 2, w - 2, d - 4, 0, 25, '#bdc4ba'); p.box(0, 1, w, d - 2, 25, 3, '#d5d8c9');
       if (object.style === 'nameplate') { p.front(3, d - 2, 9, w - 6, 14, '#e5d4a9', '#867450'); p.sign('中学', 3, d - 2, 21, w - 6, '#75613a'); }
@@ -217,13 +262,19 @@ export function projectedPropSprite(object: ObjectDef, legacy?: Sprite): Sprite 
       p.front(4, d - 2, 10, w - 8, 12, '#ceded8', EDGE);
       for (const x of [5, 8, 11]) for (const z of [13, 18]) p.front(x, d - 2, z, 2, 3, x % 2 ? '#6f9b9c' : '#d9b96d');
       p.front(4, d - 2, 4, w - 8, 3, '#344b4c'); p.dot([w - 4, d - 2, 9], '#edd68e', 1, 2);
+    } else if (object.kind === 'postbox') {
+      p.box(w / 2 - 2, d / 2 - 2, 4, 4, 0, 12, '#857357');
+      p.box(2, 3, w - 4, d - 6, 11, 13, '#ba5b50');
+      p.box(1, 2, w - 2, d - 4, 24, 2, '#d27864');
+      p.front(4, d - 3, 19, w - 8, 2, '#543b36');
+      p.front(5, d - 3, 14, w - 10, 3, '#eadac0');
+      p.side(w - 2, 6, 14, d - 12, 5, '#9a4b42');
     } else {
-      const board = object.kind === 'board', postbox = object.kind === 'postbox', top = board ? 27 : postbox ? 24 : 29;
+      const board = object.kind === 'board', top = board ? 27 : 29;
       for (const x of board ? [4, w - 6] : [w / 2 - 1]) p.box(x, d / 2 - 1, 2, 2, 0, top - 8, '#857357');
       const left = board ? 1 : Math.max(2, w / 2 - 6), width = board ? w - 2 : Math.min(12, w - 3);
-      p.box(left, d / 2 - 2, width, 3, top - 13, 13, postbox ? '#b75249' : board ? '#748f77' : '#e3dfba');
-      if (postbox) { p.front(left + 2, d / 2 + 1, top - 9, width - 4, 2, '#543b36'); p.front(left + 3, d / 2 + 1, top - 4, width - 6, 1, '#f0d8b7'); }
-      else if (board) for (let x = left + 3; x < left + width - 5; x += 8) { p.front(x, d / 2 + 1, top - 10, 5, 8, '#e9d8b2'); p.front(x + 1, d / 2 + 1, top - 7, 3, 1, '#8a8068'); }
+      p.box(left, d / 2 - 2, width, 3, top - 13, 13, board ? '#748f77' : '#e3dfba');
+      if (board) for (let x = left + 3; x < left + width - 5; x += 8) { p.front(x, d / 2 + 1, top - 10, 5, 8, '#e9d8b2'); p.front(x + 1, d / 2 + 1, top - 7, 3, 1, '#8a8068'); }
       else { p.front(left + 2, d / 2 + 1, top - 5, width - 4, 2, object.kind === 'busstop' ? '#b67959' : '#688981'); p.front(left + 3, d / 2 + 1, top - 9, width - 6, 1, '#69888a'); }
     }
   });

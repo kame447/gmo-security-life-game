@@ -4,8 +4,10 @@ import { CREAM, GOODS, INK, WOOD, book, cup, furniturePart, monitor, shelf, tabl
 function food(p:FurniturePainter,x:number,y:number,z:number,kind='bread',n=0):void{
   if(kind==='fruit'||kind==='greens'){
     const color=kind==='greens'?'#79a25b':n%3===0?'#d89e57':n%3===1?'#bf6c4e':'#d4b663';
-    p.box(x,y,4,4,z,3,color);p.top(x+1,y+1,2,2,z+3.1,kind==='greens'?'#a5bc6f':'#e5bc80');
-    p.dot([x+2,y+1,z+4],'#6e8750');
+    p.roundedBox(x,y,4,4,z,2,color,1.5);
+    p.roundedBox(x+.5,y+.5,3,3,z+2,1,kind==='greens'?'#91b365':color,1);
+    p.dot([x+1,y+1,z+3],kind==='greens'?'#b1c77d':'#e5bc80');
+    p.line([x+2,y+2,z+3],[x+2,y+2,z+4],'#6e8750');
   }else if(kind==='cake'){
     p.box(x,y,5,5,z,2,'#bd8456');p.box(x,y,5,5,z+2,2,'#eee1bd');p.box(x+2,y+2,2,2,z+4,1,'#c66c5a');
   }else{
@@ -16,7 +18,11 @@ function food(p:FurniturePainter,x:number,y:number,z:number,kind='bread',n=0):vo
 
 function produce(p:FurniturePainter,style?:string,fruit=false):void{
   table(p,9,'#b58c5c');
+  const crates:{x:number;y:number;n:number;depth:number}[]=[];
   for(let y=2;y<p.d-4;y+=9)for(let x=2,n=0;x<p.w-4;x+=9,n++){
+    const world=p.transform([x,y,0]);crates.push({x,y,n,depth:world[0]+world[1]});
+  }
+  for(const {x,y,n} of crates.sort((a,b)=>a.depth-b.depth)){
     const w=Math.min(8,p.w-x-2),d=Math.min(8,p.d-y-2);
     p.box(x,y,w,d,9,2,'#a37b50');p.top(x+1,y+1,w-2,d-2,11.1,'#d0b378');
     food(p,x+1,y+1,11,style==='greens'?'greens':fruit?'fruit':'greens',n);
@@ -55,7 +61,11 @@ function displayCase(p:FurniturePainter,bread=false):void{
   p.box(1,1,p.w-2,p.d-2,0,7,'#b99870');
   p.box(2,2,p.w-4,p.d-4,7,2,'#e2d8b9');
   for(let x=4;x<p.w-5;x+=8)food(p,x,Math.max(3,p.d/2-2),9,bread?'bread':'cake');
-  for(const x of [2,p.w-3])p.box(x,2,1,p.d-4,8,11,'#8eaaa5');
+  for(const x of [2,p.w-3]){
+    p.face([[x,2,9],[x,p.d-2,9],[x,p.d-2,19],[x,2,19]],'#a9cbc750');
+    for(const y of [2,p.d-3])p.box(x,y,1,1,8,11,'#8eaaa5');
+    p.line([x,2,19],[x,p.d-2,19],'#b4c7bb');
+  }
   p.front(3,p.d-2,9,p.w-6,10,'#b6d4cf70');p.top(2,2,p.w-4,p.d-4,19,'#c4ded090',INK);
   p.line([4,3,19],[p.w-4,3,19],'#ecedd9');
 }

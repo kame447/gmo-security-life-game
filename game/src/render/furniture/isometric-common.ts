@@ -1,6 +1,6 @@
 import { TILE, type Facing } from '../../core/coords';
 import type { ObjectDef } from '../../core/types';
-import { IsoPainter, makeIsoSprite, type GroundRect, type IsoPoint, type ProjectedItem } from '../isometric-props';
+import { IsoPainter, makeIsoSprite, shadeIso, type GroundRect, type IsoPoint, type ProjectedItem } from '../isometric-props';
 import type { Sprite } from '../sprites';
 
 export const INK = '#39464a';
@@ -29,6 +29,21 @@ export class FurniturePainter {
   box(x: number, y: number, w: number, d: number, z: number, h: number, color: string): void {
     if (w <= 0 || d <= 0 || h <= 0) return;
     const f = this.footprint(x, y, w, d); this.raw.box(f.x, f.y, f.w, f.h, z, h, color);
+  }
+  /** Clipped corners give cushions and small round objects a continuous pixel silhouette. */
+  roundedBox(x: number, y: number, w: number, d: number, z: number, h: number, color: string, radius = 1): void {
+    if (w <= 0 || d <= 0 || h <= 0) return;
+    const r = Math.min(radius, w / 2, d / 2);
+    const ring = [[x+r,y],[x+w-r,y],[x+w,y+r],[x+w,y+d-r],
+      [x+w-r,y+d],[x+r,y+d],[x,y+d-r],[x,y+r]].map(([u,v]) => this.transform([u,v,z]));
+    for (let n = 0; n < ring.length; n++) {
+      const a = ring[n], b = ring[(n+1)%ring.length], nx = b[1]-a[1], ny = a[0]-b[0];
+      if (nx+ny <= 0) continue;
+      const shade = (Math.abs(nx)*.70+Math.abs(ny)*.88)/(Math.abs(nx)+Math.abs(ny));
+      this.raw.face([a,b,[b[0],b[1],z+h],[a[0],a[1],z+h]], shadeIso(color,shade));
+      this.raw.line(a,b,shadeIso(color,.63));
+    }
+    this.raw.face(ring.map(([u,v]) => [u,v,z+h] as IsoPoint),color);
   }
   face(points: readonly IsoPoint[], color: string, edge?: string): void { this.raw.face(points.map(p => this.transform(p)), color, edge); }
   top(x: number, y: number, w: number, d: number, z: number, color: string, edge?: string): void {
@@ -84,8 +99,9 @@ export function placeFurniture(parts: readonly FurnitureArtPart[], o: ObjectDef)
 export function table(p: FurniturePainter, height = 12, color = WOOD): void {
   const { w, d } = p;
   for (const x of [3, w-5]) for (const y of [3, d-5]) p.box(x,y,2,2,0,height-2,'#756c57');
-  p.box(1,1,w-2,d-2,height-2,2,color);
-  p.top(3,3,w-6,d-6,height+0.1,color);
+  p.box(3,3,w-6,d-6,height-4,2,shadeIso(color,.84));
+  p.roundedBox(1,1,w-2,d-2,height-2,2,color,1);
+  p.line([3,2,height],[w-4,2,height],shadeIso(color,1.12));
 }
 
 export function book(p: FurniturePainter, x: number, y: number, z: number, color = '#7898ad', w = 6, d = 8): void {
@@ -93,12 +109,15 @@ export function book(p: FurniturePainter, x: number, y: number, z: number, color
 }
 
 export function cup(p: FurniturePainter, x: number, y: number, z: number, color = CREAM): void {
-  p.box(x,y,3,3,z,3,color); p.top(x+.5,y+.5,2,2,z+3.1,'#785c42');
-  p.line([x+3,y+1,z+1],[x+4,y+1,z+2],color);
+  p.roundedBox(x,y,4,4,z,3,color,1);
+  p.top(x+1,y+1,2,2,z+3.1,'#785c42');
+  p.line([x+4,y+1,z+1],[x+5,y+1,z+2],shadeIso(color,.85));
+  p.line([x+5,y+1,z+2],[x+4,y+1,z+3],color);
 }
 
 export function plant(p: FurniturePainter, x = p.w/2, y = p.d/2, z = 0): void {
-  p.box(x-4,y-4,8,8,z,6,'#b98460'); p.top(x-3,y-3,6,6,z+6.1,'#66533c');
+  p.roundedBox(x-3,y-3,6,6,z,4,'#ac7756',2);
+  p.roundedBox(x-4,y-4,8,8,z+4,2,'#bf906b',2);p.top(x-2,y-2,4,4,z+6.1,'#66533c');
   p.line([x,y,z+6],[x,y,z+21],'#627743',2);
   for(const [dx,dy,dz] of [[-5,0,13],[3,1,15],[-2,-3,19],[1,3,10]]){
     p.face([[x,y,z+dz-3],[x+dx-3,y+dy,z+dz],[x+dx,y+dy+3,z+dz+2],[x+dx+3,y+dy,z+dz]],'#719353',INK);
@@ -108,19 +127,30 @@ export function plant(p: FurniturePainter, x = p.w/2, y = p.d/2, z = 0): void {
 
 export function shelf(p: FurniturePainter, height = 25, kind = 'books', color = WOOD): void {
   const { w, d } = p;
-  p.box(1,1,w-2,Math.max(3,d-3),0,height,color);
-  p.front(3,d-2,3,w-6,height-5,'#76654e');
-  const rows = height > 24 ? [4,12,20] : [4,12];
-  for (const z of rows) {
-    p.front(2,d-1,z-1,w-4,1,'#e3ba7b');
-    for(let x=4, n=0;x<w-5;x+=kind==='books'?3:5,n++){
-      const h=kind==='books'?4+(n%3):4;
-      p.front(x,d-1,z,kind==='books'?2:3,h,GOODS[(n+z)%GOODS.length]);
-      p.front(x,d-1,z+1,kind==='books'?1:3,1,CREAM);
+  const side=(x:number) => p.box(x,1,2,d-2,0,height,color);
+  const frontVisible=p.facing==='down'||p.facing==='right';
+  // The far carcass is behind the recessed books; the near side closes the shelf afterwards.
+  if(frontVisible)p.box(2,1,w-4,2,1,height-2,shadeIso(color,.78));
+  side(p.facing==='down'||p.facing==='left'?1:w-3);
+  for(const z of [1,9,17].filter(z=>z<height-4)){
+    p.box(2,2,w-4,d-3,z,2,color);
+    const goods=[];
+    for(let x=4,n=0;x<w-5;x+=kind==='books'?3:5,n++)goods.push({x,n});
+    if(p.facing==='right'||p.facing==='up')goods.reverse();
+    for(const {x,n} of goods){
+      const h=Math.min(height-z-5,kind==='books'?4+n%3:4),depth=Math.max(2,Math.min(5,d-6));
+      p.box(x,d-depth-2,kind==='books'?2:3,depth,z+2,h,GOODS[(n+z)%GOODS.length]);
+      p.front(x,d-2,z+3,kind==='books'?1:3,1,CREAM);
     }
+    p.front(3,d-1,z+1,w-6,1,shadeIso(color,1.2));
   }
-  p.back(3,1,3,w-6,height-6,'#a47c54');
-  for(let x=8;x<w-4;x+=8)p.back(x,1,3,1,height-6,'#8c6948');
+  side(p.facing==='down'||p.facing==='left'?w-3:1);
+  if(!frontVisible){
+    p.box(2,1,w-4,2,1,height-2,color);
+    p.back(3,1,3,w-6,height-6,shadeIso(color,.9));
+    for(let x=8;x<w-4;x+=8)p.back(x,1,3,1,height-6,shadeIso(color,.78));
+  }
+  p.box(1,1,w-2,d-2,height-2,2,color);
 }
 
 export function monitor(p: FurniturePainter, x: number, y: number, z: number, w = 12, phase = 0): void {

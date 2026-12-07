@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_APPEARANCE, APPEARANCE_OPTIONS } from '../src/core/appearance';
 import { projectWorld } from '../src/core/projection';
 import { buildWorld } from '../src/world';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { NPC_IDS } from '../src/render/npc-sprite';
+import { avatarHeadGrid } from '../src/render/people/player-identity';
+import { head, stageLook } from '../src/render/player-sprite';
 import { humanPixels } from '../src/render/people/human';
 import { projectedPlayerSprite } from '../src/render/people/isometric';
 import { animalPixels } from '../src/render/people/animals';
@@ -91,12 +94,76 @@ describe('isometric character artwork', () => {
     expect(playerProfile({ ...DEFAULT_APPEARANCE, silhouette: 'type-b' }, 'junior-high').bottom).toBe('skirt');
   });
 
+  it('uses the original authored head pixels instead of generic head geometry at every age and hairstyle', () => {
+    for (const hairStyle of ['short', 'bob', 'tied'] as const) for (const stage of [undefined, 'junior-high', 'high-school', 'university', 'work', 'later']) {
+      const appearance = { ...DEFAULT_APPEARANCE, hairStyle }, profile = playerProfile(appearance, stage);
+      const avatar = profile.legacyAvatar!;
+      expect(avatarHeadGrid(avatar, 's')).toEqual(head('front', hairStyle, stageLook(stage)));
+      expect(avatarHeadGrid(avatar, 'n')).toEqual(head('back', hairStyle, stageLook(stage)));
+      expect(avatarHeadGrid(avatar, 'e')).toEqual(head('side', hairStyle, stageLook(stage)));
+      for (const heading of PERSON_HEADINGS) {
+        const grid = avatarHeadGrid(avatar, heading);
+        expect(grid.length).toBe(13);
+        expect(grid.every(row => row.length === 16)).toBe(true);
+        const drawing = humanPixels(profile, { heading, action: 'idle', frame: 0 });
+        const pixels = new Map(drawing.pixels.map(p => [`${p.x},${p.y}`, p.color]));
+        const neck = { x: drawing.anchors.head.x, y: drawing.anchors.head.y + 7 };
+        for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid[y].length; x++) {
+          const token = grid[y][x];
+          if (token !== '.') expect(pixels.get(`${neck.x - 8 + x},${neck.y - 12 + y}`)).toBe(profile.colors[token]);
+        }
+      }
+    }
+  });
+
   it('gives each shop role and class pupil authored shape features rather than palette-only copies', () => {
     const clerks = ['konbini-clerk', 'bookstore-indoor-clerk', 'bakery-indoor-clerk', 'cafe-indoor-clerk', 'pharmacy-indoor-clerk', 'neighbor-cafe-indoor-clerk'];
     const profiles = clerks.map(actorId => characterProfile('clerk', { actorId }));
     expect(new Set(profiles.map(({ hair, face, build, garment, accessories }) => JSON.stringify([hair, face, build, garment, accessories]))).size).toBe(clerks.length);
     const pupils = [0, 1, 2, 4, 5, 8, 9, 10].map(n => characterProfile('school-student-short-seated', { actorId: `school-classroom-interior-pupil-${n}` }));
     expect(new Set(pupils.map(({ hair, face, build, eyes, accessories }) => JSON.stringify([hair, face, build, eyes, accessories]))).size).toBe(pupils.length);
+  });
+
+  it('renders the registered post-transfer colleague as a distinct adult without changing the original colleague', () => {
+    const original = buildWorld().areas.get('office-interior')!.interactions.find(npc => npc.id === 'office-colleague')!;
+    const before = characterProfile(original.sprite!, { actorId: original.id, areaId: 'office-interior', stage: 'work' });
+    expect(before).toMatchObject({ identity: 'office-colleague', age: 'adult', hair: 'part', face: 'square',
+      eyes: 'calm', build: 'regular', garment: 'suit', bottom: 'pants', accessories: ['lanyard'] });
+    const replacements = STORY_EXPERIENCES.placements.filter(placement =>
+      placement.areaId === 'office-interior' && placement.interaction?.id === original.id);
+    expect(replacements.map(placement => placement.at.stageId)).toEqual(['work', 'later']);
+    for (const placement of replacements) {
+      const npc = placement.interaction!;
+      const after = characterProfile(npc.sprite!, { actorId: npc.id, areaId: placement.areaId, stage: placement.at.stageId });
+      expect(npc.eventKey).toBe(original.eventKey);
+      expect(after).toMatchObject({ age: 'adult', garment: 'blazer', bottom: 'pants' });
+      expect(after.identity).not.toBe(before.identity);
+      expect([after.hair, after.face, after.build]).not.toEqual([before.hair, before.face, before.build]);
+      expect(after.colors.c).not.toBe(before.colors.c);
+      expect(after.colors.c).not.toBe(characterProfile('friend').colors.c);
+    }
+  });
+
+  it('distinguishes the sister and child in the registered later-life game events', () => {
+    const placements = STORY_EXPERIENCES.placements.filter(placement => placement.interaction?.id === 'later-game-family');
+    const children = placements.filter(placement => placement.interaction!.name === '子ども');
+    const sisters = placements.filter(placement => placement.interaction!.name === '姉');
+    expect(children.map(placement => placement.areaId).sort()).toEqual(['home-family-interior', 'neighbor-home-interior']);
+    expect(sisters.map(placement => placement.areaId).sort()).toEqual(['home-family-interior', 'neighbor-home-interior']);
+    for (const placement of children) {
+      const npc = placement.interaction!;
+      expect(characterProfile(npc.sprite!, { actorId: npc.id, areaId: placement.areaId, stage: placement.at.stageId }))
+        .toMatchObject({ identity: 'later-game-family', age: 'child', hair: 'bob', face: 'round', eyes: 'wide',
+          build: 'petite', garment: 'shirt', bottom: 'shorts', accessories: ['hairpin'], detail: 2 });
+    }
+    for (const placement of sisters) {
+      const npc = placement.interaction!;
+      const sister = characterProfile(npc.sprite!, { actorId: npc.id, areaId: placement.areaId, stage: placement.at.stageId });
+      expect(npc.eventKey).toBe(children[0].interaction!.eventKey);
+      expect(sister).toMatchObject({ identity: 'later-game-sister', age: 'adult', build: 'regular', garment: 'cardigan', bottom: 'long-skirt' });
+      expect(sister.hair).not.toBe('bob');
+      expect(sister.colors.c).not.toBe(characterProfile(npc.sprite!, { stage: placement.at.stageId }).colors.c);
+    }
   });
 
   it('connects scene instruments, the paintbrush and the basketball to visibly raised hands', () => {

@@ -267,10 +267,10 @@ describe('bicycle touch acceleration', () => {
     Object.assign(game, { area: { def: { kind: 'outdoor' } } });
     controls.press('ArrowUp', 'up');
     const outdoor = ui.movementInput();
-    expect(outdoor.vector).toEqual({ x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) });
+    expect(outdoor.vector).toEqual({ x: 0, y: -1 });
     Object.assign(game, { area: { def: { kind: 'indoor' } } });
     expect(ui.movementInput()).toEqual(outdoor);
-    expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
+    expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: 0, y: -1 } });
   });
 
   it('starts at 300 ms and restarts after all fingers leave', () => {

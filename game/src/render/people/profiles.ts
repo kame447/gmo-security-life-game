@@ -127,6 +127,22 @@ const ACTOR_DESIGNS: Readonly<Record<string, Change>> = {
   'ambient-town-main-0': { hair: 'ponytail', face: 'oval', eyes: 'wide', build: 'slim', garment: 'jacket', accessories: ['hairpin'], detail: 3, colors: { c: '#a07d7f', C: '#785b60', p: '#4c657b', P: '#374c60' } },
 };
 
+/** These story slots keep their event IDs while replacing the person who occupies them. */
+const STORY_ROLE_DESIGNS: Readonly<Record<string, Change>> = {
+  'new-office-colleague': {
+    age: 'adult', hair: 'wave', part: -1, face: 'angular', eyes: 'narrow', build: 'slim',
+    garment: 'blazer', bottom: 'pants', accessories: ['square-glasses', 'lanyard'], detail: 1,
+    colors: { h: '#40332b', H: '#695447', d: '#2b241f', c: '#657c77', C: '#485f5b', L: '#8da29a',
+      u: '#e3dbc5', U: '#b6b29c', p: '#454f60', P: '#333c4b', r: '#af7659', R: '#835742' },
+  },
+  'later-game-sister': {
+    age: 'adult', hair: 'swept', part: -1, face: 'oval', eyes: 'calm', build: 'regular',
+    garment: 'cardigan', bottom: 'long-skirt', accessories: ['earrings', 'necklace'], detail: 3,
+    colors: { h: '#674b3c', H: '#947360', d: '#463329', c: '#78958a', C: '#56776d', L: '#a2b6a8',
+      z: '#79636d', Z: '#594751', p: '#79636d', P: '#594751', r: '#bd9276', R: '#906d56' },
+  },
+};
+
 type Student = readonly [HairStyle, FaceShape, BodyBuild, EyeStyle, Accessory, 0 | 1 | 2 | 3, (-1 | 1)?];
 
 /**
@@ -263,8 +279,12 @@ export function characterProfile(spriteId: string, pose: Pick<PersonPose, 'actor
   let base = BASE_DESIGNS[source.id] ?? adult;
   const actor = canonicalActor(pose.actorId ?? spriteId.split('@')[0].replace(/-reading-seated$|-seated$/, ''));
   const student = studentDesign(actor, base);
-  let change = ACTOR_DESIGNS[actor] ?? student?.change ?? {};
-  let identity = student?.identity ?? actor;
+  // Conditional placements use old sprite IDs as role markers; they are not the person's age or clothes.
+  const storyRole = actor === 'office-colleague' && source.id === 'friend' ? 'new-office-colleague'
+    : actor === 'later-game-family' && source.id === 'mother' ? 'later-game-sister' : undefined;
+  let change = storyRole ? STORY_ROLE_DESIGNS[storyRole] : ACTOR_DESIGNS[actor] ?? student?.change ?? {};
+  let identity = storyRole ?? student?.identity ?? actor;
+  let legacyNpcHead: PersonProfile['legacyNpcHead'];
   if (actor === 'aoi' || actor === 'haru') {
     const family = source.id.startsWith(`${actor}-`) ? source : npcBase(actor, pose.stage);
     const familyDesign = BASE_DESIGNS[family.id] ?? base;
@@ -274,10 +294,13 @@ export function characterProfile(spriteId: string, pose: Pick<PersonPose, 'actor
     } } : familyDesign;
     if (!atSchool) { base = familyDesign; source.colors = family.colors; }
     identity = actor;
+    legacyNpcHead = { spriteId: family.id, cap: family.id === 'friend' && !atSchool };
+  } else if (actor === 'mother' || actor === 'father') {
+    legacyNpcHead = { spriteId: actor, cap: false };
   }
   const colors = { ...source.colors, ...change.colors };
   if (source.tone && change.colors) Object.assign(colors, agedHairColors(colors, source.tone));
-  return { ...base, ...change, identity, label: change.label ?? pose.actorId ?? spriteId, colors };
+  return { ...base, ...change, identity, legacyNpcHead, label: change.label ?? pose.actorId ?? spriteId, colors };
 }
 
 export function hasAuthoredCharacter(spriteId: string, actorId?: string): boolean {
@@ -295,7 +318,7 @@ export function playerProfile(input: PlayerAppearance, stage?: string): PersonPr
   const garment = look.outfit === 'jh-uniform' ? 'uniform' : look.outfit === 'blazer' ? 'blazer' :
     look.outfit === 'suit' ? 'suit' : look.outfit === 'cardigan' ? 'cardigan' : look.outfit === 'casual' ? 'shirt' :
       a.outfit === 'overalls' ? 'overalls' : a.outfit === 'shirt' ? 'shirt' : 'jacket';
-  return { identity: `player:${appearanceKey(a)}`, label: '主人公', age,
+  return { identity: `player:${appearanceKey(a)}`, legacyAvatar: { appearance: a, stage }, label: '主人公', age,
     hair: a.hairStyle === 'bob' ? 'bob' : a.hairStyle === 'tied' ? 'tied' : 'part', part: 1,
     face: age === 'child' ? 'round' : 'oval', eyes: look.face === 2 ? 'calm' : 'open',
     build: look.aged ? 'stooped' : look.tall === 2 ? 'tall' : 'regular', garment,

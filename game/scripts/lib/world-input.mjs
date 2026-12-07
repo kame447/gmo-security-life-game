@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 
 const directions = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 const keys = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
-const chords = { up: ['ArrowUp', 'ArrowRight'], right: ['ArrowDown', 'ArrowRight'],
-  down: ['ArrowDown', 'ArrowLeft'], left: ['ArrowUp', 'ArrowLeft'] };
 const vectors = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 /** Tests plan routes in world tiles; actual keys/stick gestures still go through the game's UI and collision code. */
@@ -16,7 +14,7 @@ export async function startWorldDirection(page, directionOrKey, { touch = false,
     // while placement editing may explicitly request an orthographic view.
     return app.renderer.stats.projection === 'isometric';
   }, editor);
-  const activeKeys = isometric ? chords[direction] : [keys[direction]];
+  const activeKeys = [keys[direction]];
   if (!touch) {
     const pressed = [];
     try { for (const key of activeKeys) { await page.keyboard.down(key); pressed.push(key); } }
