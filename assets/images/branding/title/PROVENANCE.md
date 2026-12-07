@@ -105,6 +105,8 @@ Use case: stylized-concept. Original 2D pixel-art blue-sky background for a game
 Use case: stylized-concept. Original 2D pixel-art panoramic establishing view of a friendly Japanese semi-urban town, wide 16:9 composition intended logical size 480x270. Camera slightly elevated looking across town, not top-down map, not isometric. Lower two thirds contain lived-in tiled-roof houses, a few low and medium-rise apartment buildings, small trees, a modest station area and railway tracks continuing horizontally out of frame, a quiet neighborhood shopping street with blank facades. Distant low green mountains on the horizon. The TOP THIRD is broad calm blue sky with just small restrained clouds at far sides and a clear central area for a title that will be added later. Warm cream walls, terracotta and slate roofs, muted sage green vegetation, pastel blue sky, gentle morning daylight. Deliberate crisp chunky square pixels, 32-48 color feel, no antialiasing, no photographic or painterly texture. No people, animals, cars, readable signs, text, letters, numbers, logos, brands, watermarks, UI or border.
 ```
 
+- 2026-12-08 以降、ゲームでは使っていません。和風の家並みが本編の町と合わないため、同じ構図をコードで描いた `game/src/opening/town-panorama.ts` に置き換えました（`game/src/opening/art.ts` の `CODE_ONLY`）。ファイルは記録のため残しています。
+
 ## opening-dust.png
 
 - 生成日: 2026-11-14（JST）。

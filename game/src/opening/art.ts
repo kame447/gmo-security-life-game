@@ -4,6 +4,7 @@
  * 仮の絵は画像と同じ寸法にして、演出側が出どころを区別せずに描けるようにする。
  */
 import { hash } from './core';
+import { paintTownPanorama } from './town-panorama';
 
 export type ArtId =
   | 'a-street' | 'a-pit'
@@ -45,15 +46,11 @@ function sky(c: C2D, w: number, h: number, seed: number): void {
   bands.forEach((color, i) => R(c, color, 0, (h * i) / bands.length, w, h / bands.length + 1));
   for (let i = 0; i < 6; i++) cloud(c, 40 + hash(seed + i) * (w - 80), 24 + hash(seed + i * 7) * h * 0.45, 1 + (i % 2));
 }
-function house(c: C2D, x: number, base: number, w: number, h: number, i: number): void {
-  const walls = ['#f2e2c4', '#e8d3b0', '#dfe6ea', '#f0d9c8'], roofs = ['#b5574b', '#4f6d8c', '#6f8f5a', '#8a5a44'];
-  R(c, walls[i % 4], x, base - h, w, h);
-  R(c, roofs[i % 4], x - 3, base - h - 8, w + 6, 9);
-  R(c, '#2a2140', x - 3, base - h + 1, w + 6, 1);
-  R(c, '#7fb6d9', x + 5, base - h + 8, 8, 8);
-  if (w > 40) R(c, '#7fb6d9', x + w - 14, base - h + 8, 8, 8);
-  R(c, '#7a5a40', x + w / 2 - 4, base - 14, 8, 14);
-}
+/**
+ * 画像があってもコードの絵を使うもの。C案の町は、生成画像の和風の家並みが本編のモダンな町と合わないため、
+ * 同じ構図を本編の配色で描いた town-panorama.ts を使う（2026-12-08）。
+ */
+const CODE_ONLY: ReadonlySet<ArtId> = new Set(['c-town']);
 
 const FALLBACK: Record<ArtId, () => HTMLCanvasElement> = {
   'a-street': () => canvas(480, 270, (c, w, h) => {
@@ -98,18 +95,7 @@ const FALLBACK: Record<ArtId, () => HTMLCanvasElement> = {
     }
   }),
   'c-sky': () => canvas(480, 270, (c, w, h) => sky(c, w, h, 11)),
-  'c-town': () => canvas(480, 270, (c, w, h) => {
-    sky(c, w, h, 21);
-    for (let x = 0; x < w; x += 4) R(c, '#8fb0a0', x, 150 - Math.sin((x / w) * Math.PI * 2.4) * 24, 4, 60);
-    R(c, '#7fae62', 0, 176, w, h - 176);
-    for (let i = 0; i < 9; i++) {
-      const bw = 26 + hash(i) * 22, bh = 30 + hash(i + 5) * 46, x = 14 + i * 52;
-      R(c, i % 2 ? '#93a8bb' : '#a9b9c6', x, 186 - bh, bw, bh);
-      for (let wy = 190 - bh; wy < 180; wy += 8) for (let wx = x + 4; wx < x + bw - 5; wx += 8) R(c, '#dbe7ee', wx, wy, 4, 4);
-    }
-    R(c, '#6c7078', 0, 204, w, 8); for (let x = 0; x < w; x += 12) R(c, '#3c3f47', x, 204, 2, 8);
-    for (let i = 0; i < 10; i++) house(c, 6 + i * 50, 262 - (i % 2) * 6, 36, 26 + (i % 3) * 6, i);
-  }),
+  'c-town': () => canvas(480, 270, (c) => paintTownPanorama(c)),
   dust: () => canvas(96, 24, (c) => {
     for (let f = 0; f < 4; f++) {
       const r = 4 + f * 2;
@@ -133,7 +119,7 @@ export async function loadArt(): Promise<Art> {
   const pictures = new Map<ArtId, Picture>(), sources = new Map<ArtId, 'image' | 'code'>();
   await Promise.all((Object.keys(FALLBACK) as ArtId[]).map(async (id) => {
     const key = Object.keys(urls).find((path) => path.endsWith(`/opening-${id}.png`));
-    const img = key ? await loadImage(urls[key]) : undefined;
+    const img = key && !CODE_ONLY.has(id) ? await loadImage(urls[key]) : undefined;
     pictures.set(id, img ?? FALLBACK[id]());
     sources.set(id, img ? 'image' : 'code');
   }));

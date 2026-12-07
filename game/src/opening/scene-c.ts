@@ -5,7 +5,6 @@ import { drawCover, drawStrip } from './art';
 import { easeInOut, easeOut, hash, lerp, seg } from './core';
 import { drawGlyph } from './glyphs';
 import { fade, type Scene, type SceneEnv } from './scene';
-import { townView } from './town-view';
 
 const RISE_FROM = 2.6, RISE_TO = 4.8, TILT_TO = 6.5, STAMP_FROM = 6.3, END = 8.3;
 const MAX_ZOOM = 9;
@@ -44,18 +43,8 @@ function draw(env: SceneEnv, time: number): void {
     drawStrip(c, art.get('c-sky'), t * 9, Math.round(-h * 0.3 * tilt), w);
     c.save();
     c.translate(0, Math.round((1 - tilt) * h * 0.75));
-    // 町は本編と同じ描画で画面ちょうどの大きさに焼く。描けなかったときだけ従来の絵を使う。
-    const view = townView(w, h, env.portrait);
-    const town = view ?? art.get('c-town');
-    if (view) {
-      c.drawImage(view, 0, 0);
-      // 見下ろしの町には地平線がないため、せり上がる間だけ上端を空色の段でかすませ、空との境目をやわらげる。
-      const haze = Math.min(1, (1 - tilt) * 2.5);
-      for (let i = 0; i < 8 && haze > 0; i++) {
-        c.fillStyle = `rgba(126,192,255,${(0.95 - i * 0.12) * haze})`;
-        c.fillRect(0, i * 8, w, 8);
-      }
-    } else if (env.portrait) {
+    const town = art.get('c-town');
+    if (env.portrait) {
       // 縦画面は空の上端を少し省き、街の奥行きが見える連続した倍率で切り出す。
       const sy = Math.round(town.height * 0.12), sh = town.height - sy;
       const scale = Math.max(w / town.width, h / sh);
