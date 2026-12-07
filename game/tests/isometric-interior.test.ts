@@ -19,23 +19,24 @@ import { T } from '../src/world/tiles';
 
 type Paint={color:string;x:number;y:number;w:number;h:number};
 class Context{
-  fillStyle='';imageSmoothingEnabled=false;globalAlpha=1;font='10px sans-serif';textBaseline='top';
+  fillStyle='';imageSmoothingEnabled=false;globalAlpha=1;
   readonly painted:Paint[]=[];
   readonly images:{canvas:Canvas;x:number;y:number}[]=[];
+  font='10px sans-serif';textBaseline='top';
   fillRect(x:number,y:number,w:number,h:number){this.painted.push({color:this.fillStyle,x,y,w,h});}
-  fillText(text: string, x: number, y: number) {
-    // A full glyph cell keeps fallback lettering in the bounds check without depending on an installed font.
-    const size = Math.ceil(Number.parseFloat(this.font.match(/([\d.]+)px/)?.[1] ?? '10'));
-    this.fillRect(x, y, [...text].length * size, size);
+  // Deterministic glyph cells, matching the high-school equipment bounds test.
+  fillText(text:string,x:number,y:number){
+    const size=Math.ceil(Number.parseFloat(this.font.match(/([\d.]+)px/)?.[1]??'10'));
+    this.fillRect(x,y,[...text].length*size,size);
   }
-  getImageData(x: number, y: number, w: number, h: number) {
-    const data = new Uint8ClampedArray(w * h * 4);
-    for (const rect of this.painted) {
-      const left = Math.max(0, Math.ceil(rect.x - x)), right = Math.min(w, Math.ceil(rect.x + rect.w - x));
-      const top = Math.max(0, Math.ceil(rect.y - y)), bottom = Math.min(h, Math.ceil(rect.y + rect.h - y));
-      for (let yy = top; yy < bottom; yy++) for (let xx = left; xx < right; xx++) data[(yy * w + xx) * 4 + 3] = 255;
+  getImageData(x:number,y:number,w:number,h:number){
+    const data=new Uint8ClampedArray(w*h*4);
+    for(const rect of this.painted){
+      const left=Math.max(0,Math.ceil(rect.x-x)),right=Math.min(w,Math.ceil(rect.x+rect.w-x));
+      const top=Math.max(0,Math.ceil(rect.y-y)),bottom=Math.min(h,Math.ceil(rect.y+rect.h-y));
+      for(let yy=top;yy<bottom;yy++)for(let xx=left;xx<right;xx++)data[(yy*w+xx)*4+3]=255;
     }
-    return { data };
+    return {data};
   }
   drawImage(canvas:Canvas,x:number,y:number){this.images.push({canvas,x,y});}
   setTransform(){}save(){}restore(){}beginPath(){}rect(){}clip(){}translate(){}scale(){}clearRect(){}

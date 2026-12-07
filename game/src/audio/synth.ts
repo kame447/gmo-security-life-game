@@ -59,13 +59,12 @@ export class BgmPlayer {
   /** Current bar (0-based) of the loop, for display. */
   get bar(): number { return Math.floor(this.index(this.step) / this.song.stepsPerBar); }
 
-  play(startSeconds = 0): void {
+  play(): void {
     const ctx = this.ctx ?? this.setup();
     void ctx.resume();
     if (this.timer) return;
-    // Start at the next beat of an already-running scene, not at its intro.
-    this.step = Math.ceil(Math.max(0, startSeconds) / this.stepSeconds);
-    this.nextTime = ctx.currentTime + 0.05 + Math.max(0, this.step * this.stepSeconds - startSeconds);
+    this.step = 0;
+    this.nextTime = ctx.currentTime + 0.05;
     this.timer = setInterval(() => this.schedule(), TICK_MS);
     this.schedule();
   }
