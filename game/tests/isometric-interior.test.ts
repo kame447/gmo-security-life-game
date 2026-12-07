@@ -5,6 +5,8 @@ import { facingToHeading, projectWorld } from '../src/core/projection';
 import type { ObjectDef } from '../src/core/types';
 import { FURNITURE } from '../src/render/furniture/catalog';
 import { interiorSeatPose, projectedInteriorFurniture } from '../src/render/furniture/isometric';
+import { stairHeightAt } from '../src/render/furniture/isometric-stairs';
+import { isSolidTile } from '../src/world/runtime';
 import { interiorProjectedBounds, projectedInteriorTerrain } from '../src/render/isometric-interior';
 import { interiorWallHeight } from '../src/render/isometric-interior-walls';
 import { projectedPlayerSprite } from '../src/render/people/isometric';
@@ -61,6 +63,34 @@ describe('native isometric interiors',()=>{
     expect(indoor.length).toBeGreaterThanOrEqual(70);
     expect([...new Set(missing)]).toEqual([]);
     expect(invalid).toEqual([]);
+  });
+
+  it('connects each ascending and descending stair flight to its real portal and keeps its walking lane clear',()=>{
+    const world=buildWorld(undefined,{includeHighSchoolPreview:true});
+    let count=0;
+    for(const area of world.areas.values()) {
+      const stairs=area.objects.filter(o=>o.kind==='stairs');
+      for(const stair of stairs){
+        const portal=area.def.portals.find(p=>p.from.x===stair.x && p.from.y===(stair.facing==='up'?stair.y+stair.h-1:stair.y));
+        expect(portal,stair.id).toBeDefined();
+        expect(portal!.from.w??1,stair.id).toBe(stair.w);
+        expect(stair.h,stair.id).toBeGreaterThanOrEqual(area.def.id.startsWith('home-')?2:3);
+        for(let y=stair.y;y<stair.y+stair.h;y++)for(let x=stair.x;x<stair.x+stair.w;x++)
+          expect(isSolidTile(area,x,y),stair.id).toBe(false);
+        const target=world.areas.get(portal!.to.areaId)!;
+        expect(isSolidTile(target,portal!.to.x,portal!.to.y),portal!.id).toBe(false);
+        expect(target.portalAt.has(portal!.to.y*target.width+portal!.to.x),portal!.id).toBe(false);
+        const up=area.def.id==='home-family-interior' || portal!.id.endsWith('-up') || area.def.id==='university-lobby-interior';
+        const near=(stair.y+(stair.facing==='up'?0:stair.h-1))*TILE+8;
+        const far=(stair.y+(stair.facing==='up'?stair.h-1:0))*TILE+8;
+        const nearZ=stairHeightAt(stair,stair.x*TILE+8,near),farZ=stairHeightAt(stair,stair.x*TILE+8,far);
+        expect(up?farZ>nearZ:farZ<nearZ,stair.id).toBe(true);
+        expect(up?farZ>0:farZ<0,stair.id).toBe(true);
+        expect(projectedInteriorFurniture(stair)!.length,stair.id).toBe(3);
+        count++;
+      }
+    }
+    expect(count).toBe(22);
   });
 
   it('preserves ground, portals and authored interaction positions while projecting every interior',()=>{

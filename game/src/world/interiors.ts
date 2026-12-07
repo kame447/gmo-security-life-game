@@ -84,8 +84,8 @@ export function createHomeUpstairs(): AreaDef {
   furnish(a, 'toybox', 1, 4, 1, 1); furnish(a, 'bookshelf', 6, 1, 1, 1);
   furnish(a, 'sofa', 6, 6, 2, 1); a.objects[a.objects.length - 1].facing = 'up';
   furnish(a, 'plant', 8, 6, 1, 1);
-  // 1 階と同じ、上の壁へ向かって上る縦長の階段（横 1 × 縦 2 マス）。
-  furnish(a, 'stairs', 8, 1, 1, 2, false);
+  // 2階側は床に開いた階段室から下りる。出入口の座標は維持する。
+  furnish(a, 'stairs', 8, 1, 1, 2, false, 'stairs-down-home');
   a.portals = [{ id: 'home-stairs-down', from: { x: 8, y: 1 }, to: { ...INTERIOR_ENTRIES.homeDownstairs } }];
   a.interactions = [
     { id: 'home-study-desk', kind: 'object', name: '学習机', x: 4, y: 1, w: 2, solid: true, eventKey: 'home.desk', lines: ['鉛筆とノートをそろえた。宿題も頑張ろう。'] },

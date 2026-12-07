@@ -1,6 +1,7 @@
 import { TILE } from '../../core/coords';
 import type { ObjectDef } from '../../core/types';
 import { shadeIso } from '../isometric-props';
+import { stairParts } from './isometric-stairs';
 import { CREAM, GOODS, INK, WOOD, book, cup, furniturePart, monitor, orientedFootprint, plant, shelf, table, type FurnitureArtPart, type FurniturePainter } from './isometric-common';
 
 /** The cushion, arms and backrest have separate ground edges around the seated hip. */
@@ -146,10 +147,6 @@ export function homeFurniture(o:ObjectDef,kind:string):FurnitureArtPart[]|undefi
     p.box(2,3,p.w-4,p.d-5,0,8,'#c38c5a');p.box(4,4,4,4,8,3,GOODS[2]);p.box(8,6,4,4,8,4,GOODS[0]);
     p.front(4,p.d-2,4,p.w-8,2,'#f0cf8a');
   },{height:16})];
-  if(kind==='stairs')return[furniturePart(o,p=>{
-    const steps=Math.max(3,Math.ceil(p.d/5));
-    for(let n=0;n<steps;n++){const y=p.d-(n+1)*p.d/steps;const h=2+n*2;p.box(1,y,p.w-2,p.d/steps,0,h,'#b9a38a');p.line([2,y,h],[p.w-2,y,h],'#efe0bd');}
-    p.line([1,1,steps*2+7],[1,p.d-2,9],'#807b67',2);
-  },{height:Math.ceil(o.h*TILE/5)*2+10})];
+  if(kind==='stairs')return stairParts(o);
   return undefined;
 }

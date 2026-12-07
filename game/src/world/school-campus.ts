@@ -207,7 +207,7 @@ function corridor(campus: Campus, grade: Grade): AreaDef {
     const from = { x: goingUp ? STAIR_UP_X : STAIR_DOWN_X, y: NORTH_DOOR_Y, w: 2 };
     paintThreshold(a, from);
     furnish(a, 'school-label', from.x, 0, 2, 1, false, `${goingUp ? 'up' : 'down'}-${floor}`);
-    furnish(a, 'stairs', from.x, from.y, 2, 1, false);
+    fixture(a, 'stairs', from.x, from.y, 2, 3, false, 'down', goingUp ? 'stairs-up' : 'stairs-down');
     a.portals.push({ id: `${a.id}-stairs-${goingUp ? 'up' : 'down'}`, from,
       to: { areaId: corridorId(campus, floor), x: STAIR_LANDING_X, y: NORTH_DOOR_Y + 2, facing: 'down' } });
   }

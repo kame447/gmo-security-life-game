@@ -17,6 +17,7 @@ import { projectedTraffic } from './isometric-traffic';
 import { groundQuad, pixelLine, pixelPolygon } from './isometric-raster';
 import { projectedCharacterSprite, projectedPlayerSprite } from './people/isometric';
 import { projectedInteriorFurniture } from './furniture/isometric';
+import { stairHeightAt } from './furniture/isometric-stairs';
 import { drawInteriorGroundTile, interiorProjectedBounds, projectedInteriorTerrain, seatedInteriorPose } from './isometric-interior';
 import type { RenderCamera, Renderer, RenderView } from './renderer';
 
@@ -381,6 +382,11 @@ export class IsometricRenderer {
       const sprite=projectedPlayerSprite(view.appearance,{heading,action:seated?'seated':!actor&&view.riding?'ride':moving?running?'run':'walk':'idle',
         frame,stage:stageId,actorId:'player',areaId:area.def.id,seat});
       playerItem=push(sprite,focus.x,focus.y,characterGround(focus.x,focus.y,seat),true);
+      if (indoor && playerItem && !seated) {
+        const stair=area.objects.find(o=>o.kind==='stairs' && focus.x>=o.x*TILE && focus.x<(o.x+o.w)*TILE
+          && focus.y>=o.y*TILE && focus.y<(o.y+o.h)*TILE);
+        if (stair) playerItem.y-=Math.round(stairHeightAt(stair,focus.x,focus.y));
+      }
     }
     if(timing){const now=performance.now();timing.gatherMs=now-mark;mark=now;}
     const sorted=sortIsometricItems(items);
@@ -394,6 +400,10 @@ export class IsometricRenderer {
     }c.globalAlpha=1;
     if(timing){const now=performance.now();timing.spritesMs=now-mark;mark=now;}
     for(const portal of area.def.portals){
+      // Stair noses and the open stairwell already identify the route; a ground-level
+      // portal dot would float through the raised steps or obscure the recessed opening.
+      if(indoor&&area.objects.some(o=>o.kind==='stairs'&&portal.from.x>=o.x&&portal.from.x<o.x+o.w
+        &&portal.from.y>=o.y&&portal.from.y<o.y+o.h))continue;
       const x=(portal.from.x+(portal.from.w??1)/2)*TILE,y=indoor?portal.from.y*TILE+10:(portal.from.y+1)*TILE+4,p=projectWorld(x,y);
       if(!visible(p.x-4,p.y-7,9,12))continue;
       groundQuad(c,x-3,y-3,6,6,'#526d6a');groundQuad(c,x-2,y-2,4,4,'#fff1bf');

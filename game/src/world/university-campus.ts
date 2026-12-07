@@ -80,7 +80,7 @@ function hall(floor: 1 | 2): AreaDef {
   for (const [x, side] of [[1, 'west'], [64, 'east']] as const) {
     door(a, `${a.id}-stairs-${side}`, { x, y: 0, w: 2 }, { areaId: hallId(floor === 1 ? 2 : 1), x, y: 3, facing: 'down' });
     a.objects = a.objects.filter(o => !(o.kind === 'school-door' && o.x === x && o.y === 0));
-    f(a, 'stairs', x, 0, 2, 1, 'down', false);
+    f(a, 'stairs', x, 0, 2, 3, 'down', false, floor === 1 ? 'stairs-up' : 'stairs-down');
     notice(a, side === 'west' ? x + 3 : x - 3, 0, 2, `${floor === 1 ? '2階へ' : '1階へ'}`, [`${floor === 1 ? '図書・共用PC・ゼミ・研究室のある2階へ。' : '講義室・学生窓口・キャリア支援のある1階へ。'}`], floor === 1 ? '2F' : '1F');
   }
   return a;

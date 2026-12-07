@@ -36,7 +36,7 @@ export function connectHighSchoolSpecialRooms(a: AreaDef, floor: 1 | 2 | 3): voi
     door(a, `${a.id}-west-stairs-${up ? 'up' : 'down'}`, { x, y: SCHOOL_HALL.hallBottom, w: 2 },
       { areaId: `high-school-corridor-${target}f`, x: 3, y: 4, facing: 'up' });
     a.objects = a.objects.filter(o => !(o.kind === 'school-door' && o.x === x && o.y === SCHOOL_HALL.hallBottom));
-    f(a, 'stairs', x, SCHOOL_HALL.hallBottom, 2, 1, 'up', false);
+    f(a, 'stairs', x, SCHOOL_HALL.hallBottom - 2, 2, 3, 'up', false, up ? 'stairs-up' : 'stairs-down');
   }
   // A room or connector replaces the corresponding window bay, including retained toilet doors.
   a.objects = a.objects.filter(o => o.kind !== 'window' || !a.portals.some(p =>
