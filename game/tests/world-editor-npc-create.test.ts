@@ -19,14 +19,15 @@ function put(model:WorldEditorModel,areaId:string,sprite='friend',x=4,y=7){
   const npc={...model.createNpc(sprite,areaId),x,y};model.commit(model.npcCandidate(npc,true));return npc;
 }
 describe('実ワールドに置く人物と保存の境界',()=>{
-  it('父親・中高/大学/会社の人物とアオイ・ハルを含む40種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
-    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(40);
+  it('父親・中高/大学/会社の人物とアオイ・ハルを含む42種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
+    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(42);
     expect(EDITABLE_PEOPLE.map(person=>person.id)).toEqual(expect.arrayContaining([
       'father', 'hs-student', 'hs-student-girl', 'hs-student-seated', 'hs-student-girl-seated', 'hs-teacher',
       'univ-student', 'univ-student-girl', 'professor', 'office-worker', 'office-worker-2', 'office-junior', 'office-senior',
       'office-worker-seated', 'office-worker-2-seated', 'office-junior-seated', 'office-senior-seated',
       'school-student-short','school-student-bob','school-student-tied',
       'school-student-short-seated','school-student-bob-seated','school-student-tied-seated',
+      'teacher-seated', 'hs-teacher-seated',
     ]));
     for(const person of EDITABLE_PEOPLE)expect(model.document.catalogs.sprites).toContain(person.id);
     expect(EDITABLE_PEOPLE.some(person=>person.id==='player')).toBe(false);
