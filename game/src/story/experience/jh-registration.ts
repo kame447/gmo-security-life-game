@@ -157,7 +157,7 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
 
   const practice: InteractionDef = {
     id: 'jh-admissions-practice', eventKey: JH_TEACHER_PRACTICE_ACTOR, kind: 'object', solid: false,
-    ...SCHOOL_CLASSROOM.teacherDesk, name: '担任の対策プリント', lines: ['入試の対策プリントだ。先生に練習をお願いできる。'],
+    ...SCHOOL_CLASSROOM.teacherDesk, name: '高校入試対策プリント', lines: ['教卓に高校入試対策のプリントが置いてある。'],
   };
 
   return {
