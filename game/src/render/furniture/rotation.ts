@@ -172,6 +172,10 @@ const OFFICE_FIXED_KINDS = new Set([
 type RotationObject = Pick<ObjectDef, 'catalogId' | 'kind' | 'facing'>;
 
 export function objectRotationRule(object: RotationObject): RotationRule | undefined {
+  if (object.kind.startsWith('high-school-')) return {
+    placement: ['high-school-teaching-board', 'high-school-project-display', 'high-school-directory'].includes(object.kind) ? 'wall' : 'floor',
+    directions: [object.facing ?? 'down'], reason: '高校の設備は教室の壁・座席・通路に合わせた向きで固定しています',
+  };
   if (['school-stage', 'school-stage-curtain', 'school-flowers', 'school-celebration-ribbon', 'school-ceremony-sign', 'school-ceremony-flag'].includes(object.kind)) return {
     placement: 'floor', directions: [object.facing ?? 'down'], reason: '式典の設備は通路と客席に合わせた向きで固定しています',
   };

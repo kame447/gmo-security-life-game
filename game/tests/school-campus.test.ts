@@ -82,7 +82,7 @@ describe('school campus maps', () => {
         const incoming = corridor.def.portals.filter(portal => portal.to.areaId === room.def.id);
         expect(incoming).toHaveLength(2);
         expect(room.def.portals.filter(portal => portal.to.areaId === corridor.def.id)).toHaveLength(2);
-        const board = room.objects.find(object => object.kind === 'blackboard')!;
+        const board = room.objects.find(object => object.kind === 'blackboard' || object.kind === 'high-school-teaching-board')!;
         expect(board.x).toBe(0);
         expect(board.facing).toBe('right');
         for (const exit of room.def.portals) expect(exit.from.y).toBe(room.height - 1);
@@ -156,7 +156,9 @@ describe('school campus maps', () => {
         walkPortal(game, classroom(grade, section));
         const { def } = game.area;
         expect(def.name).toContain(`${grade}年${section}組`);
-        expect(def.objects.map(o => o.kind)).toEqual(expect.arrayContaining(['blackboard', 'tdesk', 'window', 'shelf', 'school-bulletin']));
+        expect(def.objects.map(o => o.kind)).toEqual(expect.arrayContaining(highSchool
+          ? ['high-school-teaching-board', 'high-school-teacher-console', 'window', 'high-school-lockers', 'school-bulletin']
+          : ['blackboard', 'tdesk', 'window', 'shelf', 'school-bulletin']));
         expect(def.objects.filter(o => o.kind === 'sdesk').length).toBeGreaterThanOrEqual(12);
         expect(def.interactions.some(i => i.kind === 'npc' && i.lines.some(Boolean))).toBe(true);
         walkPortal(game, corridor(grade));
