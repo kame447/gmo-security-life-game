@@ -273,18 +273,77 @@ async function exerciseLocomotion() {
   record('locomotion', { points, state: await c.state() });
 }
 
+async function playMemoLinkWithHaru() {
+  const progress = await page.evaluate(() => window.__slg.game.phone.memoLinkProgress);
+  if (!progress.installed) {
+    await c.openPhone('store');
+    await c.click('[data-store-app="class-puzzle"]');
+  }
+  await c.openPhone('class-puzzle');
+  if (await page.locator('[data-puzzle-setup]').count()) {
+    await page.getByRole('button', { name: 'メールアプリで確認', exact: true }).click();
+    await c.click('[data-mail-account-open]');
+    await c.click('[data-mail-address-copy]');
+    await c.click('#phone-home');
+    await c.click('[data-app="class-puzzle"]');
+    await c.click('[data-mail-address-paste]');
+    await page.locator('[data-password-field="new"]').fill('fictional-memo-life-42');
+    await page.locator('[data-password-field="confirm"]').fill('fictional-memo-life-42');
+    await c.click('[data-password-submit]');
+    await page.locator('[data-registration-code]').waitFor();
+    await page.getByRole('button', { name: 'メールを確認', exact: true }).click();
+    await page.locator('[data-mail^="login-code-class-puzzle-"]').filter({ hasText: 'アカウント登録認証コード' }).first().click();
+    const code = (await page.locator('[data-mail-detail]').innerText()).match(/認証コード：([0-9]{6})/)?.[1];
+    assert.ok(code, 'Registration code is available in the in-game email');
+    await c.click('#phone-home'); await c.click('[data-app="class-puzzle"]');
+    await page.locator('[data-login-code]').fill(code);
+    await c.click('[data-code-submit]');
+  }
+  await page.locator('[data-puzzle-app]').waitFor();
+  if (await page.locator('[data-memo-tutorial]').count()) await c.click('[data-memo-tutorial-skip]');
+  await c.click('[data-match-friends]'); await c.click('[data-match-friend="haru"]');
+  // Learn only the visible card faces. No inspection of hidden tiles or game mutations.
+  const remembered = new Map();
+  const deadline = Date.now() + 5 * 60_000;
+  while (Date.now() < deadline && !await page.locator('.memo-result').count()) {
+    const tiles = await page.locator('[data-puzzle-tile]').evaluateAll(nodes => nodes.map(node => ({
+      id: node.dataset.puzzleTile, owner: node.dataset.owner, enabled: !node.disabled,
+      first: node.classList.contains('memo-first-card'),
+      face: node.classList.contains('revealed') ? node.getAttribute('aria-label')?.split('：')[1] : undefined,
+    })));
+    for (const tile of tiles) {
+      if (tile.owner) remembered.delete(tile.id);
+      else if (tile.face) remembered.set(tile.id, tile.face);
+    }
+    const available = tiles.filter(tile => tile.enabled);
+    if (!available.length) { await page.waitForTimeout(150); continue; }
+    const first = tiles.find(tile => tile.first);
+    const unknown = available.find(tile => !remembered.has(tile.id));
+    const target = first
+      ? available.find(tile => remembered.get(tile.id) === remembered.get(first.id) && remembered.has(tile.id)) ?? unknown ?? available[0]
+      : available.find(tile => remembered.has(tile.id) && available.some(other => other.id !== tile.id && remembered.get(other.id) === remembered.get(tile.id))) ?? unknown ?? available[0];
+    await c.click('[data-puzzle-tile="' + target.id + '"]');
+  }
+  await page.locator('.memo-result').waitFor();
+  await c.closePhone();
+}
+
 async function playStep(info) {
   if (info.classList) { await c.talk(info.classList.eventKey); return; }
   if (info.entrance) { await c.talk(info.entrance.eventKey); return; }
   if (info.awaitingClubDay) { await c.talk('home.bed', 'home-family-2f'); return; }
   if (info.step === 'story.jh.club') { await c.talk('school.teacher', 'school-classroom-interior'); return; }
   if (info.step === 'story.jh.first-account') {
-    await c.openPhone('messages');
-    const thread = await page.evaluate(async () => (await import('/src/story/experience/jh-account.ts')).JH_ACCOUNT_THREAD);
-    await c.click(`[data-chat-thread="${thread}"]`);
-    await page.getByRole('button', { name: '今日は遊ばない', exact: true }).click();
-    await c.click('.phone-chat-send');
-    await c.closePhone(); return;
+    if (!info.choices['story.jh.first-account']) {
+      await c.openPhone('messages');
+      const thread = await page.evaluate(async () => (await import('/src/story/experience/jh-account.ts')).JH_ACCOUNT_THREAD);
+      await c.click(`[data-chat-thread="${thread}"]`);
+      await page.getByRole('button', { name: '遊んでみる', exact: true }).click();
+      await c.click('.phone-chat-send');
+      await c.closePhone();
+    }
+    if (!await page.evaluate(() => window.__slg.game.phone.memoLinkProgress.playedWithHaru)) await playMemoLinkWithHaru();
+    return;
   }
   // The first teacher conversation unlocks the preparation period and application.
   if (info.step === 'story.jh.admissions.application' && !info.admissionsOrientationDone) {

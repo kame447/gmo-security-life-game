@@ -1,6 +1,6 @@
 import type { PhoneModel } from '../phone/model';
 import { copyGameMailAddress } from './phone-mail-clipboard';
-import type { MailLink } from '../phone/mail/types';
+import type { MailFilter, MailFolder, MailLink } from '../phone/mail/types';
 import { personalize } from '../core/player-name';
 
 /** View-only mail data. The phone model owns the inbox, read state and persistence. */
@@ -14,6 +14,10 @@ export interface MailView {
   links: readonly MailLink[];
   time: string;
   unread: boolean;
+  folder?: MailFolder;
+  starred?: true;
+  authentication?: 'pass' | 'fail';
+  dateTime?: string;
 }
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] => {
@@ -25,10 +29,89 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, 
 
 const subjectText = (mail: MailView) => mail.subject || '（件名なし）';
 
+type MailTab = MailFolder | 'starred' | 'unread' | 'all';
+const tabNames: Record<MailTab, string> = { inbox: '受信トレイ', starred: 'スター付き', unread: '未読', archive: 'アーカイブ', spam: '迷惑メール', trash: 'ゴミ箱', all: 'すべてのメール' };
+const fieldNames: Record<MailFilter['field'], string> = { sender: '差出人', subject: '件名', domain: 'ドメイン', address: 'メールアドレス（完全一致）' };
+const filterFolders = ['archive', 'spam', 'trash'] as const;
+const states = new WeakMap<PhoneModel, { tab: MailTab; query: string; settings: boolean }>();
+// Authentication mail remains reachable even if a previous filter moved it.
+export function prepareMailView(model: PhoneModel, all = false): void {
+  states.set(model, { tab: all ? 'all' : 'inbox', query: '', settings: false });
+}
+function action(label: string, click: () => void, cls = 'phone-mail-action'): HTMLButtonElement {
+  const button = make('button', cls, label);
+  button.type = 'button'; button.addEventListener('click', click);
+  return button;
+}
+function choices<T extends string>(label: string, values: readonly T[], names: Record<T, string>, selected: T): HTMLSelectElement {
+  const select = make('select', 'phone-mail-select');
+  select.setAttribute('aria-label', label);
+  for (const value of values) {
+    const option = make('option', '', names[value]); option.value = value; select.append(option);
+  }
+  select.value = selected; return select;
+}
+function starButton(mail: MailView, model: PhoneModel): HTMLButtonElement {
+  const button = action(mail.starred ? '★' : '☆', () => model.toggleMailStar(mail.id), 'phone-mail-star');
+  button.dataset.mailStar = mail.id; button.setAttribute('aria-pressed', String(!!mail.starred));
+  button.setAttribute('aria-label', mail.starred ? 'スターを外す' : 'スターを付ける');
+  return button;
+}
+function renderFilters(model: PhoneModel): HTMLElement {
+  const section = make('section', 'phone-mail-filter-panel');
+  section.append(make('h2', '', '受信設定'), make('p', '', '条件に一致する今後のメールを、指定したフォルダに移動します。上から順に適用します。'));
+  const notice = action(model.mailNotifications ? '通知：オン' : '通知：オフ', () => model.setMailNotifications(!model.mailNotifications));
+  notice.setAttribute('aria-pressed', String(model.mailNotifications)); section.append(notice);
+  const form = make('form', 'phone-mail-filter-form');
+  let editing: number | null = null;
+  const field = choices('条件', ['sender','subject','domain','address'] as const, fieldNames, 'sender');
+  const value = make('input', 'phone-mail-input'); value.placeholder = '条件の文字列'; value.maxLength = 72; value.required = true;
+  value.setAttribute('aria-label', '条件の文字列');
+  const folder = choices('移動先', filterFolders, tabNames, 'spam');
+  const save = make('button', 'phone-mail-action', 'フィルターを追加'); save.type = 'submit';
+  const status = make('p', 'phone-mail-copy-status'); status.setAttribute('role', 'status');
+  const cancel = action('編集をキャンセル', () => {
+    editing = null; form.reset(); save.textContent = 'フィルターを追加'; cancel.hidden = true;
+  });
+  cancel.hidden = true;
+  form.append(field, value, folder, save, cancel, status);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!model.setMailFilter(editing, { field: field.value as MailFilter['field'], value: value.value, folder: folder.value as MailFilter['folder'] })) {
+      status.textContent = '条件またはフィルターの件数を確認してください。';
+    }
+  });
+  model.mailFilters.forEach((filter, index) => {
+    const row = make('div', 'phone-mail-filter-row');
+    const label = make('p', '', fieldNames[filter.field] + '：' + filter.value + ' → ' + tabNames[filter.folder]);
+    const edit = action('編集', () => {
+      editing = index; field.value = filter.field; value.value = filter.value; folder.value = filter.folder;
+      save.textContent = '変更を保存'; cancel.hidden = false; value.focus();
+    });
+    const remove = action(filter.field === 'address' && filter.folder === 'spam' ? 'ブロック解除' : '削除', () => model.removeMailFilter(index));
+    row.append(label, edit, remove); section.append(row);
+  });
+  section.append(form); return section;
+}
+
 /** Inbox in the order a mail app reads: sender and time, subject, then a one-line preview. */
 export function renderMailList(mails: readonly MailView[], open: (id: string) => void, model: PhoneModel): HTMLElement {
   const view = make('section', 'phone-mail-list');
-  view.append(make('h1', 'phone-mail-title', '受信トレイ'));
+  const state = states.get(model) ?? { tab: 'inbox' as MailTab, query: '', settings: false };
+  states.set(model, state);
+  const title = make('h1', 'phone-mail-title', tabNames[state.tab]); view.append(title);
+  const toolbar = make('div', 'phone-mail-toolbar');
+  const tabs = choices('メールボックス', Object.keys(tabNames) as MailTab[], tabNames, state.tab);
+  tabs.dataset.mailFolder = '';
+  const search = make('input', 'phone-mail-input'); search.type = 'search'; search.placeholder = 'メールを検索';
+  search.setAttribute('aria-label', 'メールを検索'); search.value = state.query; search.dataset.mailSearch = '';
+  const settings = action('受信設定', () => {
+    state.settings = !state.settings; filterPanel.hidden = !state.settings;
+    settings.setAttribute('aria-expanded', String(state.settings));
+  });
+  settings.dataset.mailSettings = ''; settings.setAttribute('aria-expanded', String(state.settings));
+  const filterPanel = renderFilters(model); filterPanel.hidden = !state.settings;
+  toolbar.append(search, tabs, settings); view.append(toolbar, filterPanel);
   const account = make('div', 'phone-mail-account');
   const toggle = make('button', 'phone-mail-account-toggle', 'アカウント情報');
   toggle.type = 'button'; toggle.dataset.mailAccountOpen = ''; toggle.setAttribute('aria-expanded', 'false');
@@ -43,33 +126,51 @@ export function renderMailList(mails: readonly MailView[], open: (id: string) =>
   copy.type = 'button'; copy.dataset.mailAddressCopy = '';
   const status = make('p', 'phone-mail-copy-status');
   status.setAttribute('role', 'status');
-  copy.addEventListener('click', () => {
-    copyGameMailAddress(model);
-    status.textContent = 'コピーしました';
+  copy.addEventListener('click', async () => {
+    const copied = await copyGameMailAddress(model);
+    status.textContent = copied ? 'コピーしました' : 'ゲーム内にコピーしました。登録画面の「貼り付け」を使ってください。';
   });
   info.append(card, copy, status);
   toggle.addEventListener('click', () => {
     info.hidden = !info.hidden; toggle.setAttribute('aria-expanded', String(!info.hidden));
   });
   account.append(toggle, info); view.append(account);
-  if (!mails.length) view.append(make('p', 'phone-mail-empty', 'メールはありません'));
   const rows = make('div', 'phone-mail-rows');
-  for (const mail of mails) {
-    const button = make('button', `phone-mail-row${mail.unread ? ' is-unread' : ''}`);
-    button.type = 'button'; button.dataset.mail = mail.id;
-    button.setAttribute('aria-label', `${mail.unread ? '未読 ' : ''}${mail.from}　${subjectText(mail)}　${mail.time}`);
-    const dot = make('span', 'phone-mail-dot'); dot.setAttribute('aria-hidden', 'true');
-    const summary = make('span', 'phone-mail-summary');
-    const head = make('span', 'phone-mail-head');
-    head.append(make('strong', 'phone-mail-from', mail.from), make('time', 'phone-mail-time', mail.time));
-    summary.append(head, make('span', 'phone-mail-subject', subjectText(mail)),
-      make('span', 'phone-mail-preview', mail.body.replace(/\n/g, ' ')));
-    button.append(dot, summary);
-    button.addEventListener('click', () => open(mail.id));
-    rows.append(button);
+  const count = make('p', 'phone-mail-count');
+  function redraw(): void {
+    rows.replaceChildren();
+    const query = state.query.trim().normalize('NFKC').toLowerCase();
+    const visible = mails.filter(mail => {
+      const folder = mail.folder ?? 'inbox';
+      const matchesTab = state.tab === 'all' || (state.tab === 'starred' ? !!mail.starred && folder !== 'trash' :
+        state.tab === 'unread' ? mail.unread && folder === 'inbox' : folder === state.tab);
+      return matchesTab && (!query || [mail.from, mail.fromAddress, mail.subject, mail.body, mail.to].some(
+        text => text.normalize('NFKC').toLowerCase().includes(query)));
+    });
+    if (!visible.length) rows.append(make('p', 'phone-mail-empty', 'メールはありません'));
+    for (const mail of visible) {
+      const wrapper = make('div', 'phone-mail-row-wrap');
+      const button = make('button', `phone-mail-row${mail.unread ? ' is-unread' : ''}`);
+      button.type = 'button'; button.dataset.mail = mail.id;
+      button.setAttribute('aria-label', `${mail.unread ? '未読 ' : ''}${mail.from}　${subjectText(mail)}　${mail.time}`);
+      const dot = make('span', 'phone-mail-dot'); dot.setAttribute('aria-hidden', 'true');
+      const summary = make('span', 'phone-mail-summary');
+      const head = make('span', 'phone-mail-head');
+      head.append(make('strong', 'phone-mail-from', mail.from), make('time', 'phone-mail-time', mail.time));
+      summary.append(head, make('span', 'phone-mail-subject', subjectText(mail)),
+        make('span', 'phone-mail-preview', mail.body.replace(/\n/g, ' ')));
+      if (state.tab === 'all' && mail.folder) summary.append(make('span','phone-mail-preview',tabNames[mail.folder]));
+      button.append(dot, summary);
+      button.addEventListener('click', () => open(mail.id));
+      wrapper.append(button, starButton(mail, model)); rows.append(wrapper);
+    }
+    const unread = visible.filter(mail => mail.unread).length;
+    count.textContent = `${visible.length}件のメール${unread ? `・未読${unread}件` : ''}`;
   }
-  const unread = mails.filter(mail => mail.unread).length;
-  view.append(rows, make('p', 'phone-mail-count', `${mails.length}件のメール${unread ? `・未読${unread}件` : ''}`));
+  tabs.addEventListener('change', () => { state.tab = tabs.value as MailTab; title.textContent = tabNames[state.tab]; redraw(); });
+  search.addEventListener('input', () => { state.query = search.value; redraw(); });
+  redraw();
+  view.append(rows, count);
   return view;
 }
 
@@ -95,7 +196,7 @@ function renderLink(link: MailLink, open?: (href: string) => void): HTMLElement 
   return item;
 }
 
-export function renderMailDetail(mail: MailView, open?: (href: string) => void): HTMLElement {
+export function renderMailDetail(mail: MailView, open?: (href: string) => void, model?: PhoneModel): HTMLElement {
   const view = make('article', 'phone-mail-detail'); view.dataset.mailDetail = mail.id;
   const header = make('header', 'phone-mail-detail-header');
   header.append(make('h1', 'phone-mail-detail-subject', subjectText(mail)));
@@ -116,8 +217,9 @@ export function renderMailDetail(mail: MailView, open?: (href: string) => void):
     address.hidden = !address.hidden;
     details.setAttribute('aria-expanded', String(!address.hidden));
   });
-  top.append(details, make('time', 'phone-mail-time', mail.time));
+  top.append(details, make('time', 'phone-mail-time', mail.dateTime ?? mail.time));
   info.append(top, address);
+  info.append(make('p', 'phone-mail-detail-auth', '送信元認証：' + (mail.authentication === 'pass' ? '成功' : mail.authentication === 'fail' ? '失敗' : '不明')));
   info.append(make('p', 'phone-mail-detail-to', `宛先：${mail.to || '自分'}`));
   sender.append(avatar, info);
   header.append(sender);
@@ -125,5 +227,23 @@ export function renderMailDetail(mail: MailView, open?: (href: string) => void):
   for (const paragraph of mail.body.split('\n')) body.append(make('p', '', paragraph));
   for (const link of mail.links) body.append(renderLink(link, open));
   view.append(header, body);
+  if (model) {
+    const controls = make('div', 'phone-mail-detail-actions');
+    controls.append(starButton(mail, model), action('未読にする', () => { model.markMailUnread(mail.id); model.back(); }));
+    const current = mail.folder ?? 'inbox';
+    const move = (folder: MailFolder) => { if (model.setMailFolder(mail.id, folder)) model.back(); };
+    if (current !== 'inbox') controls.append(action('受信トレイに戻す', () => move('inbox')));
+    if (current !== 'archive') controls.append(action('アーカイブ', () => move('archive')));
+    if (current !== 'spam') controls.append(action('迷惑メールを報告', () => move('spam')));
+    if (current !== 'trash') controls.append(action('ゴミ箱に移動', () => move('trash')));
+    if (mail.fromAddress) {
+      const blocked = model.mailFilters.findIndex(rule => rule.field === 'address' && rule.folder === 'spam' && rule.value === mail.fromAddress.toLowerCase());
+      controls.append(action(blocked >= 0 ? '送信者のブロックを解除' : '送信者をブロック', () => {
+        if (blocked >= 0) model.removeMailFilter(blocked);
+        else if (model.setMailFilter(null, { field: 'address', value: mail.fromAddress, folder: 'spam' })) move('spam');
+      }));
+    }
+    view.append(controls);
+  }
   return view;
 }

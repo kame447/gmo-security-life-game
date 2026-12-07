@@ -1,0 +1,36 @@
+{
+  "commit": "5fecf906677d771b0188760b3b84ee45237d4d18",
+  "worktree": "",
+  "entry": [],
+  "dialogue": [],
+  "headings": [
+    {
+      "device": "pc",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "file": "pc-high-school-03-class-list.png",
+      "normalSavePreserved": true,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "mobile-high-school-03-class-list.png",
+      "normalSavePreserved": true,
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "layouts": [
+    "jh-classroom.png",
+    "hs-classroom.png",
+    "jh-entrance.png",
+    "hs-entrance.png"
+  ]
+}

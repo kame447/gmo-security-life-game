@@ -13,6 +13,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  SLG_ENABLE_EDITOR_TESTS: ${{ vars.SLG_ENABLE_EDITOR_TESTS }}
+
 jobs:
   ci-plan:
     runs-on: ubuntu-latest
@@ -73,8 +76,8 @@ jobs:
           cache-dependency-path: game/package-lock.json
       - run: npm ci
       - run: npm run build
-      - name: Node CLI tests
-        run: node --test tests/editor-cli.test.mjs tests/map-persistence-cli.test.mjs tests/world-editor-save-multi.test.mjs
+      - name: Node CLI tests (editor opt-in)
+        run: npm run test:cli
 
   # Vitest をファイル単位で3分割して並列に実行する。
   game-unit:

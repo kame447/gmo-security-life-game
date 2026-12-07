@@ -1,7 +1,8 @@
 /**
  * 看板用のドット絵の文字（10×10 ドット）。端末のフォントを縮小すると細いかなや濁点が欠けるため、
  * 看板に使う文字だけを 1 文字 = 1 図案で持つ。'#' が文字の点、それ以外は透明。
- * 本体は横に 2 ドットの太字で描き、濁点・半濁点は細いまま右上に離して置く（DAKUTEN・HANDAKUTEN）。
+ * 正面描画ではかなを横に 2 ドットで描き、漢字の空白と、右上に離した濁点・半濁点を保つ。
+ * 斜め描画では元の字形と空白を一緒に拡大し、各文字の縦横をつぶさず壁沿いに並べる。
  */
 import { R, type C2D } from './draw';
 
@@ -559,6 +560,46 @@ const INK = -0.35;
 
 export interface GlyphDots { body: [number, number][]; marks: [number, number][] }
 
+/** Compact source drawings shared by room signs and ceremony boards. */
+const ROOM_GLYPHS: Record<string, readonly string[]> = {
+  '1':['.#.','##.','.#.','.#.','###'],'2':['##.','..#','.#.','#..','###'],'3':['##.','..#','.#.','..#','##.'],
+  'F':['###','#..','##.','#..','#..'],'-':['...','...','###','...','...'],
+  '↑':['.#.','###','.#.','.#.','.#.'],'↓':['.#.','.#.','.#.','###','.#.'],
+  'ト':['.#...','.#...','.###.','.#..#','.#...','.#...','.#...','.#...','.#...'],
+  'イ':['....#','...#.','..##.','.#.#.','#..#.','...#.','...#.','...#.','...#.'],
+  'レ':['#....','#....','#....','#....','#....','#...#','#..#.','#.#..','##...'],
+  'W':['#.#','#.#','#.#','###','.#.'],'C':['.##','#..','#..','#..','.##'],
+  '入':['..###...','....#...','....#...','...#.#..','...#.#..','..#...#.','..#...#.','.#.....#','#......#'],
+  '式':['.....#..','.....#.#','########','.....#..','.###.#..','..#..#..','..#...#.','.####.#.','##.....#'],
+  '職':['###..#..','#.#.####','###..#.#','#.#.###.','###.#.##','#.#.###.','###.#.##','..#.#..#','..#..##.'],
+  '員':['.######.','.#....#.','.######.','........','########','#......#','########','#......#','########','.#....#.'],
+  '室':['...##...','########','#......#','..####..','...#....','..#####.','...#..#.','.######.','...#....','########'],
+  '体':['..#.#...','..#.#...','.#..#...','##.#####','.#..#...','.#.###..','.#.#.#..','..#.#.#.','.#.###.#','.#..#...'],
+  '育':['...#....','########','..#..#..','.######.','.....#..','.######.','.#....#.','.######.','.#....#.','.#...##.'],
+  '館':['..#..#..','.#.#####','#.#.#..#','.##.####','#.#.#...','###.###.','#.#.#.#.','###.###.','#...#.#.','#######.'],
+  '男':['#######.','#..#..#.','#######.','#..#..#.','#######.','...#....','########','...#...#','..#....#','##...##.'],
+  '女':['...#....','...#....','..#.....','########','.#...#..','#...#...','.###....','...##...','..#..#..','##....#.'],
+};
+
+export interface ReadableSignGlyph extends GlyphDots { width: number; height: number }
+
+/** Grow the grid itself, including its empty cells. Dilation would close the counters of dense kanji. */
+export function readableSignGlyph(ch: string, height = 12, custom?: readonly string[]): ReadableSignGlyph | undefined {
+  const rows = custom ?? ROOM_GLYPHS[ch], source = rows ? {
+    body: rows.flatMap((row, y) => [...row].flatMap((dot, x) => dot === '#' ? [[x, y] as [number, number]] : [])), marks: [],
+  } : glyphDots(ch);
+  if (!source) return;
+  const oldWidth = rows?.[0].length ?? GLYPH_W, oldHeight = rows?.length ?? GLYPH_H;
+  const width = Math.ceil(oldWidth * height / oldHeight);
+  const grow = (dots: readonly [number, number][]): [number, number][] => dots.flatMap(([x, y]) => {
+    const result: [number, number][] = [];
+    for (let yy = Math.floor(y * height / oldHeight); yy < Math.floor((y + 1) * height / oldHeight); yy++)
+      for (let xx = Math.floor(x * width / oldWidth); xx < Math.floor((x + 1) * width / oldWidth); xx++) result.push([xx, yy]);
+    return result;
+  });
+  return { width, height, body: grow(source.body), marks: grow(source.marks) };
+}
+
 /** The dots of one character, or undefined when the sign font does not have it. */
 export function glyphDots(ch: string): GlyphDots | undefined {
   const marked = MARKED[ch];
@@ -585,18 +626,26 @@ function darken(hex: string, factor: number): string {
 }
 
 /**
- * Draw bold text centred on `center`, with the top of the 10-dot cell at `y` (marks rise up to 2 dots above it).
+ * Draw text centred on `center`, with the top of the source cell at `y` (marks rise above it).
  * The colour is the sign's colour; the text is drawn darker than it.
  */
 /** ink は文字の色（省略時は看板の色を暗くした色）。bold を false にすると点を横に広げず、画数の多い漢字がつぶれにくい。 */
-export interface SignTextStyle { readonly ink?: string; readonly bold?: boolean }
+export interface SignTextStyle { readonly ink?: string; readonly bold?: boolean; readonly fontSize?: number }
+
+type SignTextRenderer = (text: string, center: number, y: number, ink: string, style: SignTextStyle) => void;
+const projectedRenderers = new WeakMap<C2D, SignTextRenderer>();
+export function registerSignTextRenderer(c: C2D, render: SignTextRenderer): void { projectedRenderers.set(c, render); }
+export function hasProjectedSignText(c: C2D): boolean { return projectedRenderers.has(c); }
 
 export function drawSignText(c: C2D, text: string, center: number, y: number, color: string, style: SignTextStyle = {}): void {
-  const ink = style.ink ?? darken(color, INK), width = style.bold === false ? 1 : 2;
+  const ink = style.ink ?? darken(color, INK);
+  const projected = projectedRenderers.get(c);
+  if (projected) { projected(text, center, y, ink, style); return; }
   let x = Math.round(center - signTextWidth(text) / 2);
   for (const ch of text) {
     const dots = glyphDots(ch);
     if (dots) {
+      const width = (style.bold ?? !/[一-龯]/.test(ch)) ? 2 : 1;
       for (const [dx, dy] of dots.body) R(c, ink, x + dx, y + dy, width, 1);
       for (const [dx, dy] of dots.marks) R(c, ink, x + dx, y + dy, 1, 1);
     }

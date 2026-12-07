@@ -17,6 +17,7 @@ import { projectedTraffic } from './isometric-traffic';
 import { groundQuad, pixelLine, pixelPolygon } from './isometric-raster';
 import { projectedCharacterSprite, projectedPlayerSprite } from './people/isometric';
 import { projectedInteriorFurniture } from './furniture/isometric';
+import { projectedSchoolOutdoorDecor } from './school-outdoor-decor';
 import { stairHeightAt } from './furniture/isometric-stairs';
 import { drawInteriorGroundTile, interiorProjectedBounds, projectedInteriorTerrain, seatedInteriorPose } from './isometric-interior';
 import type { RenderCamera, Renderer, RenderView } from './renderer';
@@ -25,9 +26,13 @@ export interface GroundRect { x: number; y: number; w: number; h: number }
 export interface IsometricItem {
   sprite: Sprite; x: number; y: number; depth: number; footprint: GroundRect;
   decal?: boolean; character?: boolean; opacity?: number; highRise?: boolean;
+  actorId?: string;
 }
 interface Chunk { canvas: HTMLCanvasElement; x: number; y: number; water: {x:number;y:number;phase:number}[] }
-interface AreaIndex { items: IsometricItem[]; buckets: Map<string, IsometricItem[]> }
+interface IndexSource { objects: AreaRuntime['objects']; interactions: AreaRuntime['interactions']; ground: AreaRuntime['ground'] }
+interface AreaIndex extends IndexSource { items: IsometricItem[]; buckets: Map<string, IsometricItem[]> }
+interface IndexWork extends IndexSource { build: Generator<void, AreaIndex>; }
+const sameSource = (source: IndexSource, area: AreaRuntime) => source.objects === area.objects && source.interactions === area.interactions && source.ground === area.ground;
 const CACHE_LIMIT = 24;
 
 const overlaps = (a: IsometricItem, b: IsometricItem) => a.x < b.x+b.sprite.canvas.width &&
@@ -99,15 +104,58 @@ function onGround(sprite: Sprite): Sprite {
 /** Shared world projection. Logical maps, saves, pathfinding and train schedules remain ground coordinates. */
 export class IsometricRenderer {
   private area?: AreaRuntime;
-  private readonly chunks = new Map<string,Chunk>();
+  private chunks = new Map<string,Chunk>();
+  private readonly areaChunks = new Map<AreaRuntime, { ground: Uint8Array; chunks: Map<string, Chunk> }>();
   private readonly fringeChunks = new Map<string,Chunk>();
   private readonly spriteMasks = new WeakMap<HTMLCanvasElement,Uint8ClampedArray>();
   private indices = new WeakMap<AreaRuntime,AreaIndex>();
+  private indexWork = new WeakMap<AreaRuntime,IndexWork>();
   private fadeAt: number|null=null;
   private stageId?: string;
   private inactive = true;
   constructor(private readonly canvas: HTMLCanvasElement, private readonly c: C2D) {}
   leave():void { this.inactive = true; }
+
+  private setStage(stageId?: string): void {
+    if (stageId === this.stageId) return;
+    this.stageId = stageId;
+    this.indices = new WeakMap();
+    this.indexWork = new WeakMap();
+  }
+
+  private chunksFor(area: AreaRuntime): Map<string, Chunk> {
+    const previous = this.areaChunks.get(area);
+    const entry = previous?.ground === area.ground ? previous : { ground: area.ground, chunks: new Map<string, Chunk>() };
+    this.areaChunks.delete(area);
+    this.areaChunks.set(area, entry);
+    // Keep nearby rooms, without retaining terrain for every map in the world.
+    while (this.areaChunks.size > 4) this.areaChunks.delete(this.areaChunks.keys().next().value!);
+    return entry.chunks;
+  }
+
+  prepare(area: AreaRuntime, stageId?: string, budgetMs = 2): boolean {
+    if (!Number.isFinite(budgetMs) || budgetMs <= 0) return false;
+    this.setStage(stageId);
+    const deadline = performance.now() + Math.min(budgetMs, 4);
+    let index = this.indices.get(area);
+    if (!index || !sameSource(index, area)) {
+      const work = this.workFor(area);
+      do {
+        const result = work.build.next();
+        if (result.done) {
+          this.indices.set(area, result.value); this.indexWork.delete(area); index = result.value; break;
+        }
+      } while (performance.now() < deadline);
+      if (!index || !sameSource(index, area)) return false;
+    }
+    const chunks = this.chunksFor(area);
+    for (let cy = 0; cy < Math.ceil(area.height / CHUNK_TILES); cy++) for (let cx = 0; cx < Math.ceil(area.width / CHUNK_TILES); cx++) {
+      if (chunks.has(`${cx},${cy}`)) continue;
+      if (performance.now() >= deadline) return false;
+      this.ground(area, cx, cy);
+    }
+    return true;
+  }
 
   /** Ignore transparent sprite corners and ground shadows when preserving the player's visibility. */
   private coversPlayer(building:IsometricItem,player:IsometricItem):boolean{
@@ -128,8 +176,8 @@ export class IsometricRenderer {
   }
 
   private ground(area: AreaRuntime,cx:number,cy:number): Chunk {
-    const key=`${cx},${cy}`, cached=this.chunks.get(key);
-    if(cached){this.chunks.delete(key);this.chunks.set(key,cached);return cached;}
+    const chunks=this.chunksFor(area),key=`${cx},${cy}`, cached=chunks.get(key);
+    if(cached){chunks.delete(key);chunks.set(key,cached);return cached;}
     const [flat,g]=makeCanvas(CHUNK_PX,CHUNK_PX);
     const indoor=area.def.kind==='indoor';
     const get=(x:number,y:number)=>x<0||y<0||x>=area.width||y>=area.height?(indoor?T.VOID:T.GRASS):area.ground[y*area.width+x];
@@ -147,7 +195,7 @@ export class IsometricRenderer {
     const [canvas,c]=makeCanvas(CHUNK_PX*2,CHUNK_PX);
     c.setTransform(1,0.5,-1,0.5,CHUNK_PX,0);c.drawImage(flat,0,0);
     const p=projectWorld(cx*CHUNK_PX,cy*CHUNK_PX),chunk={canvas,x:p.x-CHUNK_PX,y:p.y,water};
-    this.chunks.set(key,chunk);return chunk;
+    chunks.set(key,chunk);return chunk;
   }
 
   /** Distant scenery continues beyond the finite playable map without adding walkable tiles. */
@@ -231,14 +279,35 @@ export class IsometricRenderer {
   }
 
   private index(area:AreaRuntime):AreaIndex{
-    const cached=this.indices.get(area);if(cached)return cached;
+    const cached=this.indices.get(area);if(cached&&sameSource(cached,area))return cached;
+    const work=this.workFor(area);
+    let result=work.build.next();
+    while(!result.done)result=work.build.next();
+    this.indices.set(area,result.value);this.indexWork.delete(area);return result.value;
+  }
+
+  private workFor(area: AreaRuntime): IndexWork {
+    const previous=this.indexWork.get(area);
+    if(previous&&sameSource(previous,area))return previous;
+    const work={objects:area.objects,interactions:area.interactions,ground:area.ground,build:this.buildIndex(area)};
+    this.indexWork.set(area,work);return work;
+  }
+
+  private *buildIndex(area:AreaRuntime):Generator<void,AreaIndex>{
     const items=this.terrain(area);
+    yield;
     if(area.def.kind==='indoor')items.push(...projectedInteriorTerrain(area).map(placedPart));
+    yield;
     for(const o of area.objects){
+      if(area.def.kind==='outdoor'){
+        const decoration=projectedSchoolOutdoorDecor(o);
+        if(decoration){items.push(placedPart(decoration));continue;}
+      }
       if(area.def.kind==='indoor'){
         const parts=projectedInteriorFurniture(o);
-        if(parts){items.push(...parts.map(placedPart));continue;}
+        if(parts){items.push(...parts.map(placedPart));yield;continue;}
       }
+      yield;
       const ground=objectGroundFootprint(o),footprint={x:ground.x*TILE,y:ground.y*TILE,w:ground.w*TILE,h:ground.h*TILE};
       if(isExteriorBuilding(o)){
         const sprite=projectedObjectBuilding(o,facadeDoor(area,o));
@@ -260,21 +329,23 @@ export class IsometricRenderer {
       const pose={heading:facingToHeading(npc.facing??'down'),action:'idle' as const,frame:0,stage:this.stageId,actorId:npc.id,areaId:area.def.id,seat};
       const first=projectedCharacterSprite(id,pose);
       const sprite=id.includes('-reading-')?animatedSprite([first,projectedCharacterSprite(id,{...pose,frame:1})],.7):first;
-      const item=placement(sprite,feet.x,feet.y,characterGround(feet.x,feet.y,seat));item.character=true;items.push(item);
+      const item=placement(sprite,feet.x,feet.y,characterGround(feet.x,feet.y,seat));item.character=true;item.actorId=npc.id;items.push(item);
+      yield;
     }
     const buckets=new Map<string,IsometricItem[]>();
     for(const item of items)for(let cy=Math.floor(item.y/CHUNK_PX);cy<=Math.floor((item.y+item.sprite.canvas.height-1)/CHUNK_PX);cy++)for(let cx=Math.floor(item.x/CHUNK_PX);cx<=Math.floor((item.x+item.sprite.canvas.width-1)/CHUNK_PX);cx++){
       const key=`${cx},${cy}`,list=buckets.get(key)??[];list.push(item);buckets.set(key,list);
     }
-    const index={items,buckets};this.indices.set(area,index);return index;
+    return {items,buckets,objects:area.objects,interactions:area.interactions,ground:area.ground};
   }
 
   draw(view:RenderView,time:number,zoom:number,stats:Renderer['stats'],stageId?:string,camera?:RenderCamera):void{
     const area=view.area,indoor=area.def.kind==='indoor',profiling=!!stats.timings,start=profiling?performance.now():0,timing=stats.timings;
     if(timing)for(const key of Object.keys(timing) as (keyof typeof timing)[])timing[key]=0;
     let mark=start;
-    if(stageId!==this.stageId){this.stageId=stageId;this.indices=new WeakMap();}
-    if(this.area!==area||this.inactive){this.fadeAt=this.area?time:null;if(this.area!==area){this.chunks.clear();this.fringeChunks.clear();}this.area=area;this.inactive=false;}
+    this.setStage(stageId);
+    if(this.area!==area||this.inactive){this.fadeAt=this.area?time:null;if(this.area!==area)this.fringeChunks.clear();this.area=area;this.inactive=false;}
+    this.chunks=this.chunksFor(area);
     if(view.instant||stationScene.isFadeSuppressed())this.fadeAt=null;
     const c=this.c,viewW=Math.ceil(this.canvas.width/zoom),viewH=Math.ceil(this.canvas.height/zoom);
     const scene=stationScene.get(area.def.id),actor=scene?.actor,focus=actor??view.player;
@@ -328,6 +399,7 @@ export class IsometricRenderer {
     if(timing){const now=performance.now();timing.waterMs=now-mark;mark=now;}
     const index=this.index(area),items:IsometricItem[]=[],seen=new Set<IsometricItem>();
     for(let cy=Math.floor(camY/CHUNK_PX);cy<=Math.floor(bottom/CHUNK_PX);cy++)for(let cx=Math.floor(camX/CHUNK_PX);cx<=Math.floor(right/CHUNK_PX);cx++)for(const item of index.buckets.get(`${cx},${cy}`)??[]){
+      if(item.actorId&&view.hiddenActorIds?.has(item.actorId))continue;
       if(seen.has(item)||!visible(item.x,item.y,item.sprite.canvas.width,item.sprite.canvas.height))continue;seen.add(item);
       if(item.decal){c.drawImage(spriteCanvas(item.sprite,time),item.x,item.y);stats.spritesDrawn++;}else items.push(item);
     }
@@ -416,6 +488,7 @@ export class IsometricRenderer {
       groundQuad(c,x-3,y-3,6,6,'#526d6a');groundQuad(c,x-2,y-2,4,4,'#fff1bf');
     }
     if(!view.dialog)for(const interaction of area.interactions){
+      if(view.hiddenActorIds?.has(interaction.id))continue;
       const feet=feetAtTile(interaction.x,interaction.y);if(Math.hypot(feet.x-view.player.x,feet.y-view.player.y)>3*TILE)continue;
       const p=projectWorld(feet.x,feet.y,interaction.kind==='npc'?39:24),x=Math.round(p.x),y=Math.round(p.y);
       R(c,'#526d6a',x-5,y,10,7);R(c,'#fff1db',x-4,y+1,8,5);R(c,'#526d6a',x-1,y+7,2,2);

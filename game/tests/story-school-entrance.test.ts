@@ -4,7 +4,7 @@ import { LifeState } from '../src/events/life-state';
 import { StoryDirector, type StoryPresentation } from '../src/story/director';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
-import { JH_ADMISSIONS, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
+import { JH_ADMISSIONS, JH_COURSES, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
 import { SCHOOL_ENTRANCES } from '../src/story/experience/school-entrance';
 import { storyMapGoals } from '../src/story/map-goals';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
@@ -104,7 +104,7 @@ describe('school entrance ceremonies', () => {
     const t = setup(saved, true, state);
     t.walk('high-school-interior');
     expect(t.story.currentStep?.eventId).toBe('story.hs.entrance');
-    expect(t.spoken[0]).toBe('担任の先生');
+    expect(t.spoken[0]).toBe('森先生');
     t.walk('high-school-gym-interior');
     expect(t.interact('high-school-gym-interior', 'school.high.gym.seat')?.lines[0]).toContain('席に座った');
     for (let i = 0; i < 3; i++) t.story.tick(0, true);
@@ -152,24 +152,49 @@ describe('school entrance ceremonies', () => {
     expect(resumed.interact(school.gym, school.seat)).toBeUndefined();
     expect(resumed.interact(school.classroom, school.classmate)?.speaker).toBe('アオイ');
     expect(resumed.story.stepsDone).toContain(id);
-    expect(resumed.story.awaitingClubDay).toBe(false);
+    expect(resumed.story.awaitingClubDay).toBe(middle);
     expect(resumed.presented).toEqual([]);
+    if (middle) {
+      expect(storyMapGoals(resumed.story)?.targets).toMatchObject([{ eventKey: 'home.bed' }]);
+      expect(resumed.story.save().clubDayReady).toBeUndefined();
+      expect(resumed.interact(school.classroom, 'school.teacher')?.lines.join()).toContain('解散');
+      expect(resumed.life.pending).toBeNull();
+      resumed.walk(school.classroom);
+      resumed.story.tick(1000, true);
+      expect(resumed.presented).toEqual([]);
+      const next = setup(parseStorySave(resumed.story.save())!, true, new LifeState(), true);
+      expect(next.story.awaitingClubDay).toBe(true);
+      next.interact('home-family-2f', 'home.bed');
+      next.story.tick(0, true);
+      expect(next.presented).toEqual([{ kind: 'time', title: '入学式の翌朝' }]);
+      next.story.tick(0, true);
+      next.walk(school.classroom);
+      expect(next.interact(school.classroom, 'school.teacher')?.lines.join()).toContain('今日の授業はここまで');
+      expect(next.life.pending?.event.id).toBe('story.jh.club');
+      expect(next.presented).toEqual([{ kind: 'time', title: '入学式の翌朝' }]);
+    }
   });
 
-  it('introduces the enrolled high-school course from the classroom seat', () => {
+  it.each(JH_COURSES)('keeps $name teacher identity through the homeroom and ceremony', course => {
     const state = new LifeState();
-    state.apply([{ kind: 'flag', flag: jhEnrollmentFlag('academic') }]);
+    state.apply([{ kind: 'flag', flag: jhEnrollmentFlag(course.id) }]);
     const t = setup({
       ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage', stageIndex: 1,
-      stepsDone: ['story.hs.arrival.academic.meet'],
+      stepsDone: [`story.hs.arrival.${course.id}.meet`],
     }, true, state, true);
     t.interact('high-school-corridor-1f', 'high-school.class-list');
+    expect(t.story.schoolDay).toBe('before-ceremony');
     expect(t.interact('high-school-interior', 'school.high.teacher')?.lines[0]).toContain('座って');
-    expect(t.story.currentStep?.eventId).toBe('story.hs.arrival.academic.classroom');
+    expect(t.story.currentStep?.eventId).toBe(`story.hs.arrival.${course.id}.classroom`);
     t.interact('high-school-interior', 'school.high.classroom.seat');
-    advanceUntil(t, () => t.spoken.includes('森先生'));
-    expect(t.spoken).toContain('森先生');
+    advanceUntil(t, () => t.spoken.includes(course.firstDay.teacher));
     expect(t.story.currentStep?.eventId).toBe('story.hs.entrance');
+    advanceUntil(t, () => t.story.save().entranceCeremony === 'story.hs.entrance');
+    expect(t.spoken).not.toContain('担任の先生');
+    expect(t.spoken.filter(line => line === course.firstDay.teacher)).toHaveLength(3);
+    expect(t.story.schoolDay).toBe('after-ceremony');
+    const resumed = setup(parseStorySave(t.story.save(), STORY_EXPERIENCES.layout)!, true, LifeState.from(state.toJSON()), true);
+    expect(resumed.story.schoolDay).toBe('after-ceremony');
   });
 
   it('continues an older homeroom save from the gym without requiring an animation player', () => {

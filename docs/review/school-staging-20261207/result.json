@@ -1,0 +1,102 @@
+[
+  {
+    "label": "pc-school",
+    "pupils": 71,
+    "entrancePeople": 11,
+    "observedAreas": [
+      "school-corridor-1f",
+      "school-classroom-interior",
+      "school-corridor-1f",
+      "school-gym-interior"
+    ],
+    "observedPhases": [
+      "teacher-entry",
+      "homeroom",
+      "to-gym",
+      "ceremony"
+    ],
+    "corridorFrames": 133,
+    "closestPupils": 15.291883296123684,
+    "reloadPhase": "teacher-entry",
+    "legacySavedSeat": [
+      11,
+      10
+    ]
+  },
+  {
+    "label": "pc-high-school",
+    "pupils": 71,
+    "entrancePeople": 11,
+    "observedAreas": [
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-corridor-1f",
+      "high-school-gym-interior"
+    ],
+    "observedPhases": [
+      "teacher-entry",
+      "homeroom",
+      "to-gym",
+      "ceremony"
+    ],
+    "corridorFrames": 133,
+    "closestPupils": 15.294562593243716,
+    "reloadPhase": "teacher-entry",
+    "legacySavedSeat": [
+      11,
+      10
+    ]
+  },
+  {
+    "label": "mobile-school",
+    "pupils": 71,
+    "entrancePeople": 11,
+    "observedAreas": [
+      "school-corridor-1f",
+      "school-classroom-interior",
+      "school-corridor-1f",
+      "school-classroom-interior",
+      "school-corridor-1f",
+      "school-gym-interior"
+    ],
+    "observedPhases": [
+      "teacher-entry",
+      "homeroom",
+      "to-gym",
+      "ceremony"
+    ],
+    "corridorFrames": 161,
+    "closestPupils": 15.291859630292414,
+    "reloadPhase": "to-gym",
+    "legacySavedSeat": [
+      11,
+      9
+    ]
+  },
+  {
+    "label": "mobile-high-school",
+    "pupils": 71,
+    "entrancePeople": 11,
+    "observedAreas": [
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-corridor-1f",
+      "high-school-gym-interior"
+    ],
+    "observedPhases": [
+      "teacher-entry",
+      "homeroom",
+      "to-gym",
+      "ceremony"
+    ],
+    "corridorFrames": 162,
+    "closestPupils": 15.291859630292405,
+    "reloadPhase": "to-gym",
+    "legacySavedSeat": [
+      11,
+      9
+    ]
+  }
+]

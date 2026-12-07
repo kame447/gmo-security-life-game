@@ -1,4 +1,5 @@
 import { createSchoolEntrance, createSchoolGym } from './world/school-campus';
+import { schoolOutdoorWelcomeDays, syncSchoolOutdoorWelcome } from './world/school-outdoor-welcome';
 import { toRuntime } from './world/runtime';
 import { selectAmbientSeed } from './world/ambient-variation';
 /** 起動：各部品を組み立てて接続するだけ。個別の処理は app/・ui/・input/ 以下に置く。 */
@@ -8,6 +9,7 @@ import { bagReviewOptions } from './app/bag-review';
 import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
+import { SchoolRenderPreparation } from './app/school-render-preparation';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
 import { feetAtTile } from './core/coords';
@@ -132,7 +134,7 @@ const dialogueContext = () => {
   const stage = story && (story.phase === 'stage' || story.phase === 'milestone' || story.phase === 'finished') ? story.stage.id : 'prologue';
   return { stage: stage === 'university' ? highSchoolRoute(lifeState) : stage,
     phase: story?.phase, stepId: story?.currentStep?.eventId, stepsDone: story?.stepsDone ?? [],
-    choices: story?.choices, life: lifeState };
+    choices: story?.choices, schoolDay: story?.schoolDay, life: lifeState };
 };
 const knownFriendName = (name: string): boolean => !story ||
   story.knowsFriend(name === 'ハル' ? 'haru' : 'aoi');
@@ -173,6 +175,7 @@ const ambientTraffic = new AmbientTraffic(canvas);
 const controls = new Controls();
 const frames = new FrameRecorder();
 const schoolProcession = new SchoolProcession(game);
+const schoolRenderPreparation = new SchoolRenderPreparation(game, renderer);
 
 let savingSuspended = false;
 let lastSaveFailure: SaveFailure | undefined;
@@ -361,6 +364,7 @@ story?.attach({
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   softwareUpdate: () => game.phone.softwareUpdate,
+  memoLinkProgress: () => game.phone.memoLinkProgress,
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   hasFriendContact: id => game.phone.friendAccounts.some(friend => friend.id === id),
   nearbyFriend: ids => {
@@ -387,6 +391,7 @@ story?.attach({
 });
 let currentPlacements: ExperiencePlacement[] = [];
 let currentGymMode: string | undefined;
+let currentOutdoorWelcomeMode: string | undefined;
 let restorePlacements: (() => void) | undefined;
 let chatStep: string | undefined;
 function deliverStoryChat(chat: { threadId: string; id: string; text: string }): void {
@@ -403,8 +408,14 @@ function syncStoryExperiences(): void {
   const highCeremony = position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
     (!!position.stepId?.startsWith('story.hs.arrival.') && position.stepId.endsWith('.classroom')));
   const gymMode = `${juniorCeremony}:${highCeremony}`;
-  if (gymMode !== currentGymMode || placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
+  const outdoorDays = schoolOutdoorWelcomeDays({ ...position, awaitingClubDay: story?.awaitingClubDay });
+  const outdoorMode = `${outdoorDays.school}:${outdoorDays['high-school']}`;
+  if (gymMode !== currentGymMode || outdoorMode !== currentOutdoorWelcomeMode || placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
     restorePlacements?.();
+    if (outdoorMode !== currentOutdoorWelcomeMode) {
+      syncSchoolOutdoorWelcome(world, outdoorDays);
+      currentOutdoorWelcomeMode = outdoorMode;
+    }
     if (gymMode !== currentGymMode) {
       for (const [prefix, ceremony] of [['school', juniorCeremony], ['high-school', highCeremony]] as const) {
         const gym = createSchoolGym(prefix, ceremony);
@@ -430,7 +441,16 @@ function syncStoryExperiences(): void {
   }
 }
 const localEventReview = installLocalEventReview(game, story);
-game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }));
+game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }, offer => {
+  const domain = new URL(offer.address).hostname;
+  game.phone.deliverMail({
+    id: 'bicycle-order-' + offer.choiceId, from: offer.seller, fromAddress: 'order@' + domain,
+    to: game.phone.gameMailAddress, subject: 'ご注文受付のお知らせ',
+    body: 'ご注文ありがとうございます。以下の内容で注文を受け付けました。\n\n商品：通学用シティサイクル\n商品価格：' +
+      offer.priceYen.toLocaleString('ja-JP') + '円\n\nご注文内容は購入先の案内をご確認ください。\n\n' + offer.seller + '　注文受付窓口',
+    atMs: Date.now(),
+  });
+}));
 const storyHud = story && new StoryHud(story, !storySaved);
 const lifeProfile = new LifeProfilePanel($<HTMLElement>('#stage'), $<HTMLElement>('#hud'), lifeState, () => {
   controls.clear(); ui.update(); ui.focusMap();
@@ -460,8 +480,8 @@ game.on(event => {
   if (event.type === 'area-enter') save();
 });
 // Mail can arrive while exploring; an open inbox already shows it.
-game.phone.onMailArrive(() => {
-  if (game.phone.isOwned && !(game.phone.isOpen && game.phone.currentApp?.id === 'mail')) hud.showToast('メールが とどきました（P）');
+game.phone.onMailArrive(mail => {
+  if (!mail.folder && game.phone.mailNotifications && game.phone.isOwned && !(game.phone.isOpen && game.phone.currentApp?.id === 'mail')) hud.showToast('メールが とどきました（P）');
 });
 window.addEventListener('pagehide', () => { controls.clear(); save(); });
 if (!review.temporary) {
@@ -504,6 +524,7 @@ const loop = startLoop({
     setPostSchoolRoute(story?.postSchoolRoute);
     renderer.draw(schoolProcession.view(game, { width: canvas.width, height: canvas.height }), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
+    if (!document.hidden) schoolRenderPreparation.tick(story?.schoolTeacherPending ?? story?.schoolSequence?.school);
   },
   measuring: () => frames.recording,
   afterFrame: (now, frame, input) => {

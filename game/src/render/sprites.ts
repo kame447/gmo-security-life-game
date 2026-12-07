@@ -5,7 +5,7 @@ import { isExteriorBuilding } from '../core/object-geometry';
 import { DEFAULT_APPEARANCE, normalizeAppearance, appearanceKey, type PlayerAppearance } from '../core/appearance';
 import { makeCanvas, R, type C2D } from './draw';
 import type { AreaRuntime } from '../world/runtime';
-import { drawSignText, hasGlyphs } from './sign-font';
+import { drawSignText, hasGlyphs, hasProjectedSignText } from './sign-font';
 import { buildingRepresentativeColor } from './building-colors';
 import { drawPlayer, drawSeatedPlayer, PLAYER_H, PLAYER_W, stageLook, type PlayerFrame } from './player-sprite';
 import { drawNpc, NPC_H, NPC_W } from './npc-sprite';
@@ -55,7 +55,7 @@ function door(c: C2D, center: number, bottom: number, w = TILE): void {
  * then thresholding alpha for a hard pixel edge.
  */
 function label(c: C2D, text: string, center: number, y: number, color = ink): void {
-  if (hasGlyphs(text)) { drawSignText(c, text, center, y + 3, color); return; }
+  if (hasGlyphs(text) || hasProjectedSignText(c)) { drawSignText(c, text, center, y + 3, color); return; }
   const [tmp, t] = makeCanvas(text.length * 11 + 4, 13);
   t.font = 'bold 10px sans-serif'; t.textBaseline = 'top'; t.fillStyle = '#fff'; t.fillText(text, 2, 1);
   const pixels = t.getImageData(0, 0, tmp.width, tmp.height).data;

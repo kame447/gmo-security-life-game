@@ -32,6 +32,21 @@ describe('installed phone apps', () => {
     expect(parseInstalledApps({v:1,installed:['class-puzzle'],memoLinkTutorialSeen:'true'})?.memoLinkTutorialSeen).toBeUndefined();
   });
 
+  it('only persists the Haru match after a real friend-match result, not random matches', () => {
+    const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
+    phone.open(); phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
+    expect(registerGameAccount(phone, 'class-puzzle', ACCOUNT)).toBe(true);
+    expect(phone.memoLinkProgress.playedWithHaru).toBe(false);
+    expect(phone.recordPuzzle(12, 'win', { size: 24, points: 24 }, 'haru')).toBe(false);
+    deliverJuniorHighAccountInvite({ stageId: 'junior-high', stepId: JH_ACCOUNT_ID }, phone, 1);
+    expect(phone.recordPuzzle(12, 'win', { size: 24, points: 24 })).toBe(true);
+    expect(phone.recordPuzzle(6, 'win', { size: 24, points: 24 }, 'haru')).toBe(false);
+    expect(phone.memoLinkProgress.playedWithHaru).toBe(false);
+    expect(phone.recordPuzzle(12, 'draw', { size: 24, points: 12 }, 'haru')).toBe(true);
+    const restored = new PhoneModel(PHONE_CONTENT, { initialOwned: false, saved: phone.save() });
+    expect(restored.memoLinkProgress.playedWithHaru).toBe(true);
+  });
+
   it('requires the store and installation before launch; keeps existing home apps', () => {
     const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
     expect(phone.content.apps.map(a => a.id)).toEqual(['messages','mail','web','life','store','data','settings']);
