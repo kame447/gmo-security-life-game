@@ -130,7 +130,7 @@ export function parkProjectRegistration(stages: readonly StoryStage[]): Experien
       scene(notebook, 'junior-high', 'park.friend', ['town-main'], true),
       scene(park, 'junior-high', 'park.friend', ['town-main']),
       scene(map, 'high-school', 'optional.bookstore.friend', ['shop-bookstore-interior', 'neighbor-shop-bookstore-interior']),
-      scene(guide, 'high-school', 'school.high.club', ['high-school-interior']),
+      scene(guide, 'high-school', 'school.high.club', ['high-school-gym-interior']),
     ],
   };
 }

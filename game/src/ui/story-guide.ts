@@ -18,9 +18,9 @@ const CONTROLS = [
 ].map((page, index) => ({ ...page, image: index + 1 }));
 const GUIDE: readonly { title: string; desktop: string; touch: string; keys: string; image: number | false }[] = [...INTRO, ...CONTROLS];
 const ITEMS = {
-  phone: { title: 'スマホを手に入れた！', text: '右上のスマホボタン、または P キーで開けるよ。', id: 'guide-phone' },
-  bike: { title: '自転車を手に入れた！', text: '外で B キー、または「じてんしゃ」で乗り降りできるよ。走るときと同じ操作で加速できるよ。', id: 'guide-bike' },
-  ic: { title: '交通系ICカードを手に入れた！', text: 'もちものの重要アイテムに追加されたよ。券売機でチャージして改札で使おう。', id: 'transit-ic-card' },
+  phone: { title: 'スマホを手に入れた！', desktop: '右上のスマホボタン、または P キーで開けるよ。', touch: '画面上のスマホボタンをタップして開こう。', id: 'guide-phone' },
+  bike: { title: '自転車を手に入れた！', desktop: '外で B キー、または「じてんしゃ」で乗り降りできるよ。走るときと同じ操作で加速できるよ。', touch: '外で「じてんしゃ」ボタンをタップすると乗り降りできるよ。走るときと同じ操作で加速できるよ。', id: 'guide-bike' },
+  ic: { title: '交通系ICカードを手に入れた！', desktop: 'もちものの重要アイテムに追加されたよ。券売機でチャージして改札で使おう。', touch: 'もちものの重要アイテムに追加されたよ。券売機でチャージして改札で使おう。', id: 'transit-ic-card' },
 } as const;
 
 interface GuideImage {
@@ -42,13 +42,19 @@ export class StoryGuidePanel {
   private readonly root = document.createElement('section');
   private current: StoryGuidePresentation = { kind: 'guide' };
   private page = 0;
-  private readonly touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-  private readonly images: readonly (GuideImage | undefined)[];
+  private touch = false;
+  private readonly imageSets = new Map<boolean, readonly (GuideImage | undefined)[]>();
+  private get images(): readonly (GuideImage | undefined)[] {
+    const cached = this.imageSets.get(this.touch);
+    if (cached) return cached;
+    const images = GUIDE.map(info => info.image === false ? undefined :
+      preloadGuideImage('/tutorial/' + (this.touch ? 'touch' : 'desktop') + '-' + info.image + '.png', info.title + 'のゲーム画面'));
+    this.imageSets.set(this.touch, images);
+    return images;
+  }
   private pending = false;
   private generation = 0;
-  constructor(stage: HTMLElement, private readonly onClose: () => void) {
-    this.images = GUIDE.map(info => info.image === false ? undefined :
-      preloadGuideImage('/tutorial/' + (this.touch ? 'touch' : 'desktop') + '-' + info.image + '.png', info.title + 'のゲーム画面'));
+  constructor(stage: HTMLElement, private readonly onClose: () => void, private readonly isTouchEnabled: () => boolean) {
     this.root.id = 'story-guide'; this.root.hidden = true;
     this.root.setAttribute('role', 'dialog'); this.root.setAttribute('aria-modal', 'true');
     this.root.setAttribute('aria-labelledby', 'story-guide-title');
@@ -58,6 +64,7 @@ export class StoryGuidePanel {
   open(presentation: StoryGuidePresentation) {
     this.generation++;
     this.pending = false;
+    this.touch = this.isTouchEnabled();
     this.current = presentation; this.page = 0;
     this.root.hidden = false; this.render();
   }
@@ -150,7 +157,7 @@ export class StoryGuidePanel {
       card.append(title, text, this.button('つづける', () => this.close(), 'story-guide-primary'));
     } else {
       const data = ITEMS[this.current.kind];
-      title.textContent = data.title; text.textContent = data.text;
+      title.textContent = data.title; text.textContent = this.touch ? data.touch : data.desktop;
       const art = document.createElement('div'); art.className = 'story-guide-item'; art.append(itemIcon(data.id));
       card.append(art, title, text, this.button('わかった！', () => this.close(), 'story-guide-primary'));
     }

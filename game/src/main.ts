@@ -1,3 +1,5 @@
+import { createSchoolEntrance, createSchoolGym } from './world/school-campus';
+import { toRuntime } from './world/runtime';
 import { selectAmbientSeed } from './world/ambient-variation';
 /** 起動：各部品を組み立てて接続するだけ。個別の処理は app/・ui/・input/ 以下に置く。 */
 import { exposeDebug, FrameRecorder } from './app/debug';
@@ -5,6 +7,7 @@ import { startLoop } from './app/loop';
 import { bagReviewOptions } from './app/bag-review';
 import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
+import { SchoolProcession } from './app/school-procession';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
 import { feetAtTile } from './core/coords';
@@ -28,6 +31,7 @@ import { Renderer } from './render/renderer';
 import { PHONE_INITIAL_OWNED } from './phone/config';
 import { PHONE_BUDGET_PROTOTYPE } from './phone/budget-config';
 import { Game } from './session/game';
+import { recoverInteriorPosition } from './state/save';
 import { TRAIN_NETWORK, TRAVEL_STATIONS } from './travel/network';
 import { TrainTravelPanel } from './travel/panel';
 import { AvatarPanel } from './ui/avatar-panel';
@@ -35,6 +39,7 @@ import { HotbarPanel } from './ui/bag-hotbar/panel';
 import { UiController } from './ui/controller';
 import { $ } from './ui/dom';
 import { Hud } from './ui/hud';
+import { ElevatorPanel } from './ui/elevator-panel';
 import { LifeEventPanel } from './ui/life-event-panel';
 import { LifeProfilePanel } from './ui/life-profile';
 import { Smartphone } from './ui/smartphone';
@@ -167,6 +172,7 @@ const renderer = new Renderer(canvas);
 const ambientTraffic = new AmbientTraffic(canvas);
 const controls = new Controls();
 const frames = new FrameRecorder();
+const schoolProcession = new SchoolProcession(game);
 
 let savingSuspended = false;
 let lastSaveFailure: SaveFailure | undefined;
@@ -197,10 +203,11 @@ const avatar = new AvatarPanel(game, commit => {
   if (commit) save();
   ui.focusMap();
 }, () => lookStageFor(story, game.area.def.id));
-const minimap: Minimap = new Minimap(game, (): boolean => ui.mode === 'explore',
+const minimap: Minimap = new Minimap(game, (): boolean => ui.mode === 'explore' && !game.inputLocked,
   () => { controls.clear(); ui.update(); },
   () => { controls.clear(); ui.update(); ui.focusMap(); }, () => storyMapGoals(story, lifeState), knownFriendName);
 const ui: UiController = new UiController(game, controls, canvas, minimap, () => train);
+ui.installElevator(new ElevatorPanel(game, $<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); }));
 ui.registerPanel({ id: 'avatar', panel: avatar, open: () => avatar.open(), button: $<HTMLButtonElement>('#btn-avatar') });
 const closeBag = () => { controls.clear(); ui.update(); ui.focusMap(); };
 const bag = new HotbarPanel(game, closeBag, () => { controls.clear(); ui.focusMap(); }, save);
@@ -325,7 +332,7 @@ if (storyResult && story) {
   ui.registerPanel({ id: 'result', panel: storyResult, open: () => { bgm.setEnding(true); storyResult.open(story.evaluate(), lifeState.changeHistory()); },
     shortcut: 'KeyR', canOpen: () => story.phase === 'finished' });
 }
-const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
+const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); }, () => ui.touchEnabled);
 ui.registerPanel({ id: 'story-guide', panel: guide, open: () => guide.open({ kind: 'guide' }), shortcut: 'KeyF', allowDuringDialog: true });
 const cutscene = new CutscenePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
 ui.registerPanel({ id: 'story-cutscene', panel: cutscene, allowDuringDialog: true });
@@ -334,9 +341,15 @@ helpButton.type = 'button'; helpButton.className = 'panel story-guide-help'; hel
 helpButton.addEventListener('click', () => ui.openPanel('story-guide'));
 $<HTMLElement>('#stage').append(helpButton);
 story?.attach({
-  present: presentation => presentation.kind === 'cutscene'
-    ? ui.openPanel('story-cutscene', () => cutscene.open(presentation.scene, storyCutscene(presentation.scene, game.appearance, story.stage.id)))
-    : ui.openPanel('story-guide', () => guide.open(presentation)),
+  present: presentation => {
+    if (presentation.kind === 'school') {
+      controls.clear();
+      return schoolProcession.start(presentation.school, presentation.phase);
+    }
+    return presentation.kind === 'cutscene'
+      ? ui.openPanel('story-cutscene', () => cutscene.open(presentation.scene, storyCutscene(presentation.scene, game.appearance, story.stage.id)))
+      : ui.openPanel('story-guide', () => guide.open(presentation));
+  },
   experienceAssets: useExperiences ? game.assets : undefined,
   useWebShopping: true,
   say: (speaker, lines, sources) => game.say(speaker, lines, sources),
@@ -344,6 +357,7 @@ story?.attach({
   areaId: () => game.player.areaId,
   hasMapInteraction: (areaId, eventKey, kind) => game.world.areas.get(areaId)?.interactions.some(actor =>
     actor.eventKey === eventKey && (!kind || actor.kind === kind)) ?? false,
+  seatAt: (areaId, eventKey) => game.seatAt(eventKey, areaId),
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   softwareUpdate: () => game.phone.softwareUpdate,
@@ -372,6 +386,7 @@ story?.attach({
   },
 });
 let currentPlacements: ExperiencePlacement[] = [];
+let currentGymMode: string | undefined;
 let restorePlacements: (() => void) | undefined;
 let chatStep: string | undefined;
 function deliverStoryChat(chat: { threadId: string; id: string; text: string }): void {
@@ -384,10 +399,26 @@ function syncStoryExperiences(): void {
   if (!story || !useExperiences) return;
   const position = story.experiencePosition;
   const placements = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState);
-  if (placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
+  const juniorCeremony = position.stageId === 'junior-high' && position.stepId === 'story.jh.entrance';
+  const highCeremony = position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
+    (!!position.stepId?.startsWith('story.hs.arrival.') && position.stepId.endsWith('.classroom')));
+  const gymMode = `${juniorCeremony}:${highCeremony}`;
+  if (gymMode !== currentGymMode || placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
     restorePlacements?.();
+    if (gymMode !== currentGymMode) {
+      for (const [prefix, ceremony] of [['school', juniorCeremony], ['high-school', highCeremony]] as const) {
+        const gym = createSchoolGym(prefix, ceremony);
+        world.areas.set(gym.id, toRuntime(gym));
+        const entrance = createSchoolEntrance(prefix, ceremony);
+        world.areas.set(entrance.id, toRuntime(entrance));
+        if (game.player.areaId === gym.id && game.seated) game.player = { ...game.player };
+      }
+      currentGymMode = gymMode;
+    }
     restorePlacements = installExperiencePlacements(world, placements);
     currentPlacements = placements;
+    const recovered = !schoolProcession.active && recoverInteriorPosition(game.area, game.player, game.seated);
+    if (recovered) game.player = recovered;
   }
   if (chatStep !== position.stepId) {
     chatStep = position.stepId;
@@ -413,11 +444,12 @@ if (storyResult) {
 }
 // 「じたくへ」：ストーリー中は今の住まい（一人暮らしなら隣町のアパート）へ戻る。
 // reset で会話・選択を閉じてから、必要なら今の住まいへ移す。
-ui.bind({ onReset: () => { game.reset(); if (story) game.warp(story.homePoint); save(); } });
-window.addEventListener('keydown', event => bag.handleHudKey(event, ui.mode === 'explore'));
+ui.bind({ onReset: () => { if (game.inputLocked) return; game.reset(); if (story) game.warp(story.homePoint); save(); } });
+window.addEventListener('keydown', event => bag.handleHudKey(event, ui.mode === 'explore' && !game.inputLocked));
 exposeDebug(game, renderer, frames);
 // Verification hook for scripts/e2e-story.mjs (read-only use; does not change the game).
 if (story) (window as unknown as { __slgStory?: StoryDirector }).__slgStory = story;
+(window as unknown as { __slgSchoolProcession?: SchoolProcession }).__slgSchoolProcession = schoolProcession;
 if (shopReview && new URLSearchParams(location.search).get('shopScene') !== '1') game.action();
 if (new URLSearchParams(location.search).get('localReview') === 'mail') {
   game.phone.open(); game.phone.launch('mail'); game.phone.openMail('local-review-library');
@@ -453,9 +485,16 @@ const loop = startLoop({
   input: () => ui.movementInput(),
   update: (dt, input) => {
     syncStoryExperiences();
+    schoolProcession.setTeacherPending(story?.schoolTeacherPending);
+    schoolProcession.setCeremonyView(story?.schoolSequence?.phase === 'ceremony');
+    const locked = !!story?.schoolSequence || schoolProcession.active;
+    if (game.inputLocked !== locked) { controls.clear(); game.setInputLocked(locked); }
     game.advanceAmbient(dt);
-    if (!minimap.isOpen) game.update(dt, input);
-    if (!localEventReview?.freezeProgress) story?.tick(dt, ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
+    if (schoolProcession.active) {
+      if (ui.mode === 'explore' && !document.hidden) schoolProcession.update(dt);
+    } else if (!minimap.isOpen) game.update(dt, input);
+    if (!localEventReview?.freezeProgress) story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
+    if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
   },
   draw: now => {
     const seconds = now / 1000;
@@ -463,7 +502,7 @@ const loop = startLoop({
     renderer.lifeStage = lookStageFor(story, game.area.def.id);
     setChatReplyStage(story?.stage.id);
     setPostSchoolRoute(story?.postSchoolRoute);
-    renderer.draw(game, seconds);
+    renderer.draw(schoolProcession.view(game, { width: canvas.width, height: canvas.height }), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
   },
   measuring: () => frames.recording,
@@ -481,9 +520,9 @@ const loop = startLoop({
       storyResult.button.disabled = ui.mode !== 'explore';
     }
     hud.update(now);
-    lifeProfile.button.disabled = ui.mode !== 'explore';
+    lifeProfile.button.disabled = ui.mode !== 'explore' || game.inputLocked;
     ui.update();
-    bag.update(ui.mode === 'explore');
+    bag.update(ui.mode === 'explore' && !game.inputLocked);
     minimap.update();
   },
 });

@@ -30,6 +30,7 @@ export class Game {
   private ambient?: AmbientLife;
   private readonly dialogs = new DialogController();
   private seatExit?: PlayerPosition;
+  private scriptedInputLocked = false;
   private readonly sink?: MapEventSink;
   private readonly listeners = new Set<(e: MapEvent) => void>();
   /** New-game and reset position. Defaults to the world start; the story starts in the upstairs bedroom. */
@@ -71,6 +72,11 @@ export class Game {
   get player(): PlayerPosition { return this.explorer.player; }
   set player(p: PlayerPosition) { this.seatExit = undefined; this.phone.tick(this.phoneLocation(p.areaId)); this.explorer.player = p; }
   get seated(): boolean { return this.seatExit !== undefined; }
+  get inputLocked(): boolean { return this.scriptedInputLocked; }
+  setInputLocked(locked: boolean): void {
+    this.scriptedInputLocked = locked;
+    if (locked) this.explorer.halt();
+  }
   get area(): AreaRuntime { return this.explorer.area; }
   get ambientLife(): AmbientLife {
     if (this.ambientArea !== this.area || !this.ambient) {
@@ -134,7 +140,7 @@ export class Game {
 
   /** Movement pauses while a dialog is open. */
   update(dt: number, input: InputState): void {
-    if (this.dialogs.current) { this.explorer.halt(); return; }
+    if (this.dialogs.current || this.inputLocked) { this.explorer.halt(); return; }
     if (this.seatExit) {
       if (!input.dir) return;
       // Return to the clear approach tile before normal collision-aware movement.
@@ -147,7 +153,7 @@ export class Game {
 
   /** Get on or off the bicycle (outdoors only, not during a dialog). */
   toggleBicycle(): boolean {
-    if (this.dialogs.current || (!this.explorer.riding && !this.rideAllowed())) return false;
+    if (this.inputLocked || this.dialogs.current || (!this.explorer.riding && !this.rideAllowed())) return false;
     return this.explorer.toggleBicycle();
   }
 
@@ -167,6 +173,7 @@ export class Game {
   /** Advance an open dialog, or interact with what the player faces. */
   action(): void {
     if (this.dialogs.current) { this.dialogs.advance(); return; }
+    if (this.inputLocked) return;
     const target = this.explorer.facingInteraction();
     if (!target || this.seated) return;
     const response = this.emit({ type: 'interact', areaId: this.player.areaId, interactionId: target.id, eventKey: target.eventKey });
@@ -185,6 +192,29 @@ export class Game {
 
   setAppearance(a: PlayerAppearance): void {
     this.appearance = normalizeAppearance(a);
+  }
+
+  /** Seat a scripted arrival without emitting another story interaction. */
+  seatAt(eventKey: string, areaId = this.player.areaId): boolean {
+    const area = this.world.areas.get(areaId);
+    const target = area?.interactions.find(actor => actor.kind === 'object' && actor.eventKey === eventKey);
+    if (!area || !target) return false;
+    const chair = area.objects.find(object => object.kind === 'chair-wood' && object.w === 1 && object.h === 1 &&
+      object.x >= target.x && object.y >= target.y && object.x < target.x + (target.w ?? 1) && object.y < target.y + (target.h ?? 1) &&
+      !area.interactions.some(actor => actor.kind === 'npc' && actor.x === object.x && actor.y === object.y));
+    if (!chair) return false;
+    const facing = chair.facing ?? 'up';
+    const approaches = Object.values(DIR).map(({ dx, dy }) =>
+      positionAt({ areaId, x: chair.x + dx, y: chair.y + dy, facing }));
+    const exit = approaches.find(point => canStand(area, point.x, point.y) &&
+      !area.portalAt.has(pxToTile(point.y - 4) * area.width + pxToTile(point.x)));
+    if (!exit) return false;
+    const changedArea = this.player.areaId !== areaId;
+    this.player = positionAt({ areaId, x: chair.x, y: chair.y, facing });
+    this.seatExit = exit;
+    this.explorer.halt();
+    if (changedArea) this.emit({ type: 'area-enter', areaId });
+    return true;
   }
 
   /** The travel session confirms the trip; Game validates landing and emits the normal area notification. */
@@ -212,6 +242,7 @@ export class Game {
 
   /** Back to the start point. Appearance, money and inventory are kept. */
   reset(): void {
+    if (this.inputLocked) return;
     this.seatExit = undefined;
     this.explorer.reset(positionAt(this.start));
     this.updatePhoneLocation();

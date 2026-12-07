@@ -30,6 +30,17 @@ export interface RenderCamera {
   centerY: number;
   zoom: number;
 }
+/** Temporary actors move through the ordinary map and share its depth ordering. */
+export interface ScriptedMapActor {
+  id: string;
+  sprite: string;
+  x: number;
+  y: number;
+  facing: Facing;
+  moving: boolean;
+  walkTime: number;
+  seated?: boolean;
+}
 /** 描画に必要な読み取り専用の状態。ゲーム本体（session/）には依存しない。 */
 export interface RenderView {
   readonly area: AreaRuntime;
@@ -51,6 +62,7 @@ export interface RenderView {
   readonly facingVector?: { readonly x: number; readonly y: number };
   /** Actual displacement after sliding along walls; interaction facing remains independent. */
   readonly visualFacingVector?: { readonly x: number; readonly y: number };
+  readonly scriptedActors?: readonly ScriptedMapActor[];
 }
 export interface RenderTimings {
   totalMs: number; clearMs: number; groundMs: number; bakeMs: number;
@@ -421,6 +433,13 @@ export class Renderer {
       const x = Math.round(walker.x) + sprite.ox, y = Math.round(walker.y) + sprite.oy;
       if (x >= right || y >= bottom || x + sprite.canvas.width <= camX || y + sprite.canvas.height <= camY) continue;
       this.sorted.push({ sprite, x, y, depth: walker.y, decal: false, character: true, seen: this.tick });
+    }
+    for (const actor of game.scriptedActors ?? []) {
+      const frame = actor.moving ? (Math.floor(actor.walkTime / 0.15) % 2 + 1) as 1 | 2 : 0;
+      const sprite = characterSprite(actor.seated ? `${actor.sprite}-seated` : actor.sprite, actor.facing, frame, this.lifeStage);
+      const x = Math.round(actor.x) + sprite.ox, y = Math.round(actor.y) + sprite.oy;
+      if (x >= right || y >= bottom || x + sprite.canvas.width <= camX || y + sprite.canvas.height <= camY) continue;
+      this.sorted.push({ sprite, x, y, depth: actor.y, decal: false, character: true, seen: this.tick });
     }
     this.sorted.sort((a, b) => a.depth - b.depth || a.x - b.x);
     if (profiling) { const now = performance.now(); timing.sortMs = now - mark; mark = now; }

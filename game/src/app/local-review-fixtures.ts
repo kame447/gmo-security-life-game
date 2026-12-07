@@ -7,7 +7,8 @@ import { STORY_EVENTS } from '../story/events';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../story/state';
 import { STORY_EXPERIENCES } from '../story/experience/integration';
 import type { World } from '../world';
-import { SCHOOL_CLASSROOM } from '../world/school-layout';
+import { HIGH_SCHOOL_LOCATIONS, SCHOOL_CLASSROOM } from '../world/school-layout';
+import { UNIVERSITY_LOCATIONS } from '../world/university-campus';
 import { LocalSaveStore, SAVE_KEY, type SaveStorage } from './local-save';
 import { localEventReviewScene, type LocalEventReviewId, type LocalEventReviewScene } from './local-event-review-catalog';
 import { createJhAdmissionsReviewSave, isJhAdmissionsReview, type JhAdmissionsReviewId } from './jh-admissions-review';
@@ -18,7 +19,7 @@ const classroomArrival = { x: SCHOOL_CLASSROOM.frontDoor.x, y: SCHOOL_CLASSROOM.
 export const REVIEW_SCENES = {
   'junior-high': { title: '中学校の昼休み', areaId: 'school-classroom-interior', ...classroomArrival, stageIndex: 0 },
   'high-school': { title: '高校の放課後', areaId: 'high-school-interior', ...classroomArrival, stageIndex: 1 },
-  university: { title: '大学の交流室', areaId: 'university-interior', x: 11, y: 14, stageIndex: 2 },
+  university: { title: '大学の交流室', ...UNIVERSITY_LOCATIONS.circle, x: UNIVERSITY_LOCATIONS.circle.x + 1, y: UNIVERSITY_LOCATIONS.circle.y + 1, stageIndex: 2 },
   office: { title: '会社の休憩時間', areaId: 'office-interior', x: 10, y: 12, stageIndex: 3 },
   cafe: { title: 'カフェで昔の友達と', areaId: 'shop-cafe-interior', x: 8, y: 12, stageIndex: 4 },
   ending: { title: '人生の振り返り', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 4 },
@@ -27,8 +28,8 @@ export const REVIEW_SCENES = {
 } as const;
 const EXPERIENCE_REVIEW_SCENES = {
   'jh-invite': { title: 'ハルからメモリンクの誘い', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0, stepId: 'story.jh.first-account' },
-  'hs-career': { title: '高校卒業後の進路', areaId: 'high-school-interior', ...classroomArrival, stageIndex: 1, stepId: 'story.hs.career' },
-  'univ-career': { title: '進路の先輩と企業を比べる', areaId: 'university-interior', x: 11, y: 14, stageIndex: 2, stepId: 'story.univ.job-hunt.briefing' },
+  'hs-career': { title: '高校卒業後の進路', ...HIGH_SCHOOL_LOCATIONS.career, x: HIGH_SCHOOL_LOCATIONS.career.x + 1, stageIndex: 1, stepId: 'story.hs.career' },
+  'univ-career': { title: '進路の先輩と企業を比べる', ...UNIVERSITY_LOCATIONS.career, x: UNIVERSITY_LOCATIONS.career.x + 1, stageIndex: 2, stepId: 'story.univ.job-hunt.briefing' },
   'work-invoice': { title: '後輩と請求書を確かめる', areaId: 'office-interior', x: 10, y: 12, stageIndex: 3, stepId: 'story.work.invoice' },
   'later-reunion': { title: 'ハルとの再会', areaId: 'neighbor-shop-cafe-interior', x: 8, y: 12, stageIndex: 4, stepId: 'story.later.reunion' },
 } as const;

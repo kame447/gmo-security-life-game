@@ -520,23 +520,24 @@ function station(c: C2D, urban: boolean, w: number, h: number, center: number, d
 }
 
 function office(c: C2D, w: number, h: number, center: number, doorWidth: number, helpers: DesignedFacadeHelpers): void {
-  const towerW = Math.floor(w * 0.7);
-  box(c, 4, 2, towerW, h - 2, helpers.topColor);
-  box(c, towerW + 3, 24, w - towerW - 7, h - 24, '#c3d0cc');
-  wallDepth(c, 4, 2, towerW, h - 2);
-  wallDepth(c, towerW + 3, 24, w - towerW - 7, h - 24);
-  roof(c, 3, 1, towerW + 2, 19, 'flat', helpers.topColor);
-  roof(c, towerW + 3, 19, w - towerW - 6, 12, 'flat', '#a0b1b0');
-  for (let y = 25; y < h - 35; y += 23) {
-    for (let x = 10; x < towerW - 18; x += 23) {
-      helpers.glass(c, x, y, 17, 17); R(c, '#d5e5dd', x + 3, y + 4, 2, 9);
+  const top = 24, storey = (h - top) / 12;
+  box(c, 3, top, w - 6, h - top, '#c3d0cc'); wallDepth(c, 3, top, w - 6, h - top);
+  roof(c, 2, 1, w - 4, top, 'flat', helpers.topColor);
+  // Eleven upper levels plus the glazed ground-floor lobby match the lift directory.
+  for (let level = 11; level >= 1; level--) {
+    const y = Math.round(h - (level + 1) * storey), bottom = Math.round(h - level * storey);
+    R(c, '#667f84', 5, y, w - 10, 2);
+    for (let x = 10; x < w - 20; x += 24) {
+      helpers.glass(c, x, y + 5, 17, Math.max(8, bottom - y - 9));
+      R(c, '#d5e5dd', x + 3, y + 7, 2, Math.max(4, bottom - y - 14));
     }
-    R(c, '#3e646f', 7, y + 20, towerW - 4, 2);
+    R(c, '#e0e5d8', 5, bottom - 2, w - 10, 2);
   }
-  for (let y = 36; y < h - 28; y += 22) helpers.glass(c, towerW + 10, y, Math.max(12, w - towerW - 25), 13);
-  R(c, '#e0e5d8', 5, h - 31, w - 10, 6);
-  for (let x = 11; x < w - 21; x += 29) { if (Math.abs(x + 10 - center) > doorWidth / 2 + 12) helpers.glass(c, x, h - 24, 21, 22); }
-  box(c, center - 24, h - 44, 48, 15, '#edf0da'); helpers.label(c, '会社', center, h - 43, '#4c7680');
+  const lobbyTop = Math.round(h - storey);
+  for (let x = 10; x < w - 22; x += 28) if (Math.abs(x + 10 - center) > doorWidth / 2 + 10) {
+    helpers.glass(c, x, lobbyTop + 3, 21, h - lobbyTop - 5);
+  }
+  box(c, center - 24, lobbyTop - 12, 48, 13, '#edf0da'); helpers.label(c, '会社', center, lobbyTop - 11, '#4c7680');
   helpers.door(c, center, h, doorWidth); planter(c, 10, h - 8, 18); planter(c, w - 27, h - 8, 18);
 }
 
@@ -586,7 +587,7 @@ export function buildingElevationProfile(design: BuildingDesign, o: ObjectDef, w
     form = urban ? 'stepped' : 'hip'; top = urban ? 2 : 1; roofH = urban ? 24 : 33;
     wall = urban ? '#dce6df' : '#e4dac1'; material = urban ? 'tile' : 'timber'; floors = 1;
   } else if (design.kind === 'office') {
-    wall = '#c3d0cc'; roofH = 30; floors = Math.max(3, Math.floor((h - 25) / 23));
+    wall = '#c3d0cc'; top = 1; roofH = 23; floors = 12;
   } else if (design.kind === 'gym') {
     const high = design.id === 'neighbor-gym';
     form = high ? 'hip' : 'barrel'; top = high ? 3 : 0; roofH = Math.round(h * 0.35);

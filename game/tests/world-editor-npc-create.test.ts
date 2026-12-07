@@ -12,19 +12,22 @@ import {prepareSave} from '../src/world-editor/persistence';
 import {Game} from '../src/session/game';
 import {feetAtTile} from '../src/core/coords';
 import {objectGroundFootprint} from '../src/core/object-geometry';
+import {officeLiftConnections,officeLiftFloor} from '../src/world/office-lift-network';
 
 function fixture(){const world=buildWorld();return{world,model:new WorldEditorModel(world)};}
 function put(model:WorldEditorModel,areaId:string,sprite='friend',x=4,y=7){
   const npc={...model.createNpc(sprite,areaId),x,y};model.commit(model.npcCandidate(npc,true));return npc;
 }
 describe('実ワールドに置く人物と保存の境界',()=>{
-  it('父親・中高/大学/会社の人物とアオイ・ハルを含む36種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
-    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(36);
+  it('父親・中高/大学/会社の人物とアオイ・ハルを含む42種を宣言し、主人公と汎用fallbackを追加/変更/直接保存でも拒否する',()=>{
+    const{world,model}=fixture();expect(EDITABLE_PEOPLE).toHaveLength(42);
     expect(EDITABLE_PEOPLE.map(person=>person.id)).toEqual(expect.arrayContaining([
       'father', 'hs-student', 'hs-student-girl', 'hs-student-seated', 'hs-student-girl-seated', 'hs-teacher',
       'univ-student', 'univ-student-girl', 'professor', 'office-worker', 'office-worker-2', 'office-junior', 'office-senior',
+      'office-worker-seated', 'office-worker-2-seated', 'office-junior-seated', 'office-senior-seated',
       'school-student-short','school-student-bob','school-student-tied',
       'school-student-short-seated','school-student-bob-seated','school-student-tied-seated',
+      'teacher-seated', 'hs-teacher-seated',
     ]));
     for(const person of EDITABLE_PEOPLE)expect(model.document.catalogs.sprites).toContain(person.id);
     expect(EDITABLE_PEOPLE.some(person=>person.id==='player')).toBe(false);
@@ -113,6 +116,7 @@ function freeNpcCell(model: WorldEditorModel, npc: EditorInteraction): EditorInt
 describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰（N1）', () => {
   const world = buildWorld(), initial = new WorldEditorModel(world).initial;
   const editableAreas = initial.areas.filter(area => isEditableArea(initial, area.id));
+  const liftConnections = officeLiftConnections(world);
 
   it('編集可能エリアをすべて列挙する', () => {
     expect(editableAreas.length).toBeGreaterThanOrEqual(4);
@@ -160,12 +164,15 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
 
     const targets: [string, { x: number; y: number } | undefined][] = [
       ['wall', wall],
-      ['solid-object', solidObject && objectGroundFootprint(solidObject)],
       ['portal', portal],
       ['arrival', arrival],
     ];
+    if (solidObject) targets.push(['solid-object', objectGroundFootprint(solidObject)]);
     if (otherNpc) targets.push(['other-npc', otherNpc]);
     if (otherInteraction) targets.push(['other-interaction', otherInteraction]);
+    const liftStands = new Map(liftConnections.filter(link => link.from.areaId === area.id)
+      .map(link => [`${link.from.x},${link.from.y}`, link.from]));
+    for (const [position, point] of liftStands) targets.push([`lift-panel-stand:${position}`, point]);
     if (area.kind === 'outdoor') {
       for (const [name, point] of Object.entries({
         schoolGate: LANDMARKS.schoolGate,
@@ -184,10 +191,42 @@ describe('実ワールド全エリアのNPC追加・削除・配置拒否回帰�
       expect(model.document).toEqual(before);
     }
 
+    if (!solidObject) {
+      // Lift rails and controls are wall decals. Add a real obstacle through the
+      // editor so empty lift cabins still exercise solid-object rejection.
+      expect(area.id).toMatch(/^office-elevator-(?:[1-9]|1[0-2])$/);
+      const obstacleModel = new WorldEditorModel(world);
+      const chair = obstacleModel.create('chair-wood', area.id);
+      let spot: { x: number; y: number } | undefined;
+      for (let y = 1; y < area.height - 1 && !spot; y++) {
+        for (let x = 1; x < area.width - 1; x++) {
+          if (!obstacleModel.issues(obstacleModel.candidate({ ...chair, x, y }, true)).length) {
+            spot = { x, y };
+            break;
+          }
+        }
+      }
+      expect(spot, `Missing legal chair position in ${area.id}`).toBeDefined();
+      const placedChair = { ...chair, ...spot! };
+      obstacleModel.commit(obstacleModel.candidate(placedChair, true));
+      const withObstacle = obstacleModel.document;
+      const overlappingNpc = {
+        ...obstacleModel.createNpc('friend', area.id), ...objectGroundFootprint(placedChair),
+      };
+      const candidate = obstacleModel.npcCandidate(overlappingNpc, true);
+      expect(obstacleModel.issues(candidate).length, `solid-object should be rejected in ${area.id}`).toBeGreaterThan(0);
+      expect(() => obstacleModel.commit(candidate)).toThrow();
+      expect(obstacleModel.document).toEqual(withObstacle);
+    }
+
     if (area.kind === 'indoor' && arrival) {
       const sealModel = new WorldEditorModel(world);
-      const neighbors = [[0, -1], [1, 0], [0, 1], [-1, 0]]
-        .map(([dx, dy]) => ({ x: arrival.x + dx, y: arrival.y + dy }))
+      // A lift panel's standing position is protected as a travel endpoint.
+      // Cut the exit aisle below it instead of placing a blocker on that endpoint.
+      const cut = officeLiftFloor(area.id) === undefined
+        ? [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => ({ x: arrival.x + dx, y: arrival.y + dy }))
+        : Array.from({ length: area.width - 2 }, (_, offset) => ({ x: offset + 1, y: arrival.y + 1 }));
+      const neighbors = cut
         .filter(point => {
           const tile = area.ground[point.y * area.width + point.x];
           if (point.x < 0 || point.y < 0 || point.x >= area.width || point.y >= area.height || isSolidGround(tile)) return false;

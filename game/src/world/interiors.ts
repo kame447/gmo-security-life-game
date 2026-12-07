@@ -4,9 +4,10 @@ import { LANDMARKS, STATION_ACCESS } from './landmarks';
 import { getStationFlow, STATION_FLOW_LAYOUT, STATION_FLOW_PLATFORMS, stationAlightingSign, stationStaffDesk } from './station-flow';
 import { T } from './tiles';
 import { shopCustomers } from './shop-customers';
-import { counterSides } from './shops';
+import { MAIN_KONBINI_FURNISHINGS } from './shop-facilities';
 import { furnish, room } from './indoor-room';
 import { JUNIOR_HIGH_ENTRY } from './school-campus';
+import { stationFacilities } from './station-facilities';
 
 export { createClassroom } from './school-campus';
 
@@ -83,8 +84,8 @@ export function createHomeUpstairs(): AreaDef {
   furnish(a, 'toybox', 1, 4, 1, 1); furnish(a, 'bookshelf', 6, 1, 1, 1);
   furnish(a, 'sofa', 6, 6, 2, 1); a.objects[a.objects.length - 1].facing = 'up';
   furnish(a, 'plant', 8, 6, 1, 1);
-  // 1 階と同じ、上の壁へ向かって上る縦長の階段（横 1 × 縦 2 マス）。
-  furnish(a, 'stairs', 8, 1, 1, 2, false);
+  // 2階側は床に開いた階段室から下りる。出入口の座標は維持する。
+  furnish(a, 'stairs', 8, 1, 1, 2, false, 'stairs-down-home');
   a.portals = [{ id: 'home-stairs-down', from: { x: 8, y: 1 }, to: { ...INTERIOR_ENTRIES.homeDownstairs } }];
   a.interactions = [
     { id: 'home-study-desk', kind: 'object', name: '学習机', x: 4, y: 1, w: 2, solid: true, eventKey: 'home.desk', lines: ['鉛筆とノートをそろえた。宿題も頑張ろう。'] },
@@ -95,26 +96,13 @@ export function createHomeUpstairs(): AreaDef {
 
 export function createKonbini(): AreaDef {
   const a = room('shop-konbini-interior', 'コンビニ', 14, T.FLOOR_CLASS, 10);
-  furnish(a, 'shop-floor', 1, 1, 12, 8, false, 'tile');
-  furnish(a, 'shop-rug', 5, a.height - 2, 4, 1, false, 'konbini');
-  furnish(a, 'konbini-cooler', 1, 1, 4, 1, true, 'drinks');
-  furnish(a, 'konbini-cooler', 5, 1, 4, 1, true, 'chilled-food');
-  furnish(a, 'konbini-magazine', 9, 1, 4, 1);
-  // Two vertical shelf columns create north-south convenience aisles distinct from island layouts
-  furnish(a, 'konbini-snack-shelf', 2, 3, 2, 2);
-  furnish(a, 'konbini-daily-shelf', 2, 5, 2, 2);
-  furnish(a, 'konbini-food-shelf', 5, 3, 2, 2);
-  furnish(a, 'konbini-food-shelf', 5, 5, 2, 2);
-  furnish(a, 'konbini-ice-freezer', 11, 6, 2, 1);
-  furnish(a, 'konbini-counter', 8, 3, 3, 1);
-  furnish(a, 'konbini-counter', 11, 3, 2, 1, true, 'side');
-  a.objects.push(...counterSides(a.id, 10, 2));
-  furnish(a, 'counter-side-panel', 12, 2, 1, 1);
+  a.objects = MAIN_KONBINI_FURNISHINGS.map(item => ({ ...item, id: `${a.id}-${item.id}`,
+    solid: item.solid ?? true, layer: item.layer ?? 'sorted' }));
   a.portals = [{ id: 'konbini-exit', from: { x: 6, y: 9, w: 2 }, to: toTown(LANDMARKS.konbiniDoorFront), facilityId: 'shop-konbini' }];
   a.interactions = [
-    { id: 'konbini-clerk', kind: 'npc', name: '店員さん', x: 10, y: 2, sprite: 'clerk', facing: 'down', solid: true, eventKey: 'shopping.konbini.clerk', lines: ['いらっしゃいませ。おやつも飲み物もあるよ。ゆっくり見てね。'] },
-    { id: 'konbini-snacks', kind: 'object', name: 'お菓子の棚', x: 2, y: 3, w: 2, h: 2, solid: true, eventKey: 'shopping.konbini.snacks', lines: ['甘いお菓子と、しょっぱいお菓子。どちらもおいしそう！'] },
-    { id: 'konbini-drinks', kind: 'object', name: '飲み物のケース', x: 1, y: 1, w: 4, solid: true, eventKey: 'shopping.konbini.drinks', lines: ['お茶にジュース、牛乳。冷たく冷えているよ。'] },
+    { id: 'konbini-clerk', kind: 'npc', name: '店員さん', x: 10, y: 4, sprite: 'clerk', facing: 'down', solid: true, eventKey: 'shopping.konbini.clerk', lines: ['いらっしゃいませ。おやつも飲み物もあるよ。ゆっくり見てね。'] },
+    { id: 'konbini-snacks', kind: 'object', name: 'お菓子の棚', x: 3, y: 4, w: 1, h: 3, solid: true, eventKey: 'shopping.konbini.snacks', lines: ['甘いお菓子と、しょっぱいお菓子。どちらもおいしそう！'] },
+    { id: 'konbini-drinks', kind: 'object', name: '飲み物のケース', x: 4, y: 1, w: 3, solid: true, eventKey: 'shopping.konbini.drinks', lines: ['お茶にジュース、牛乳。冷たく冷えているよ。'] },
     ...shopCustomers('konbini'),
   ];
   return a;
@@ -143,7 +131,7 @@ export function createStation(): AreaDef {
   furnish(a, 'bench', 3, 6, 3, 1); furnish(a, 'bench', 27, 6, 3, 1);
   const { machine } = getStationFlow(STATION_ACCESS.stationId);
   const staffDesk = stationStaffDesk(f, 'station-staff', 'station.staff');
-  a.objects.push({ ...machine.object }, ...staffDesk.fixtures);
+  a.objects.push(...stationFacilities(f, machine.object, staffDesk.fixtures));
   a.portals = [{ id: STATION_ACCESS.exitPortalId, from: { x: 17, y: 17, w: 2 },
     to: toTown(LANDMARKS.stationFront), facilityId: STATION_ACCESS.stationId }];
   a.interactions = [

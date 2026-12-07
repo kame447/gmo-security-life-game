@@ -10,7 +10,7 @@ import { storyMapGoals } from '../src/story/map-goals';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
 import { PlayerAssets } from '../src/state/assets';
 
-function setup(saved: StorySave, gymAvailable = true, state = new LifeState(), classroomSeat = false, supportsFilm = true) {
+function setup(saved: StorySave, gymAvailable = true, state = new LifeState(), classroomSeat = false, supportsSchool = true) {
   const life = new LifeEventDirector(saved.stepLayout ? storyExperienceEvents(state) : STORY_EVENTS, state);
   const story = StoryDirector.resume(saved, life);
   let area = 'school-corridor-1f';
@@ -19,8 +19,10 @@ function setup(saved: StorySave, gymAvailable = true, state = new LifeState(), c
   story.attach({
     say: (speaker, lines) => { spoken.push(speaker, ...lines); return true; },
     present: presentation => {
-      if (presentation.kind === 'cutscene' && !supportsFilm) return false;
+      if (presentation.kind === 'school' && !supportsSchool) return false;
       presented.push(presentation);
+      // The world animation finishes before the next exploring tick.
+      if (presentation.kind === 'school' && presentation.phase === 'to-gym') area = SCHOOL_ENTRANCES[presentation.school].gym;
       return true;
     },
     areaId: () => area,
@@ -30,7 +32,7 @@ function setup(saved: StorySave, gymAvailable = true, state = new LifeState(), c
       : Object.values(SCHOOL_ENTRANCES).some(school =>
         (gymAvailable && school.gym === areaId && school.seat === eventKey) ||
         (classroomSeat && school.classroom === areaId && school.classroomSeat === eventKey)),
-    warp: () => true, setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true,
+    warp: spawn => { area = spawn.areaId; return true; }, setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true,
     money: () => 0, itemCount: () => 0, notice: () => {}, deliverMail: () => {},
   });
   return {
@@ -38,6 +40,11 @@ function setup(saved: StorySave, gymAvailable = true, state = new LifeState(), c
     walk: (areaId: string) => { area = areaId; story.tick(0, true); },
     interact: (areaId: string, eventKey: string) => story.onMapEvent({ type: 'interact', areaId, eventKey, interactionId: eventKey }),
   };
+}
+
+function advanceUntil(t: ReturnType<typeof setup>, done: () => boolean): void {
+  for (let i = 0; i < 24 && !done(); i++) t.story.tick(0, true);
+  expect(done()).toBe(true);
 }
 
 describe('school entrance ceremonies', () => {
@@ -132,12 +139,13 @@ describe('school entrance ceremonies', () => {
     expect(t.interact(school.classroom, school.classroomSeat)?.lines[0]).toContain('クラス案内');
     t.interact(`${school.facilityId}-corridor-1f`, school.classList);
     expect(t.interact(school.classroom, school.classroomSeat)?.lines[0]).toContain('自分の席');
-    t.story.tick(0, true);
+    advanceUntil(t, () => t.story.save().entranceCeremony === id);
     expect(t.spoken).toContain('担任の先生');
-    expect(t.interact(school.gym, school.seat)?.lines[0]).toContain('席に座った');
-    t.story.tick(0, true);
-    expect(t.presented).toEqual([{ kind: 'cutscene', scene: 'entrance-ceremony' }]);
-    for (let i = 0; i < 3; i++) t.story.tick(0, true);
+    expect(t.spoken).toContain('校長先生');
+    expect(t.presented).toEqual([
+      { kind: 'school', school: id, phase: 'teacher-entry' },
+      { kind: 'school', school: id, phase: 'to-gym' },
+    ]);
     expect(t.story.stepsDone).not.toContain(id);
     expect(storyMapGoals(t.story)?.targets).toMatchObject([{ eventKey: school.classmate }]);
     const resumed = setup(parseStorySave(t.story.save())!, true, new LifeState(), true);
@@ -159,12 +167,12 @@ describe('school entrance ceremonies', () => {
     expect(t.interact('high-school-interior', 'school.high.teacher')?.lines[0]).toContain('座って');
     expect(t.story.currentStep?.eventId).toBe('story.hs.arrival.academic.classroom');
     t.interact('high-school-interior', 'school.high.classroom.seat');
-    t.story.tick(0, true);
+    advanceUntil(t, () => t.spoken.includes('森先生'));
     expect(t.spoken).toContain('森先生');
     expect(t.story.currentStep?.eventId).toBe('story.hs.entrance');
   });
 
-  it('continues to the principal and classmates when the cutscene player is unavailable', () => {
+  it('continues an older homeroom save from the gym without requiring an animation player', () => {
     const t = setup({ ...newStoryState(), phase: 'stage', classConfirmed: true, entranceHomeroom: 'story.jh.entrance' },
       true, new LifeState(), true, false);
     t.interact('school-gym-interior', 'school.gym.seat');
@@ -175,5 +183,70 @@ describe('school entrance ceremonies', () => {
     t.story.tick(0, true);
     expect(t.interact('school-classroom-interior', 'school.classmate')?.speaker).toBe('アオイ');
     expect(t.story.stepsDone).toEqual(['story.jh.entrance']);
+  });
+
+  it('waits for the teacher to enter before homeroom and does not advance while the world animation is active', () => {
+    const id = 'story.jh.entrance', school = SCHOOL_ENTRANCES[id];
+    const t = setup({ ...newStoryState(), phase: 'stage', classConfirmed: true }, true, new LifeState(), true);
+    t.interact(school.classroom, school.classroomSeat);
+    t.story.tick(0, true);
+    expect(t.presented).toEqual([{ kind: 'school', school: id, phase: 'teacher-entry' }]);
+    expect(t.spoken).not.toContain('担任の先生');
+    const checkpoint = t.story.save();
+    for (let frame = 0; frame < 30; frame++) t.story.tick(1 / 60, false);
+    expect(t.story.save()).toEqual(checkpoint);
+    expect(t.spoken).not.toContain('担任の先生');
+    advanceUntil(t, () => t.spoken.includes('担任の先生'));
+    expect(t.spoken.join()).toContain('二列');
+  });
+
+  it.each(['teacher-entry', 'homeroom', 'to-gym', 'ceremony'] as const)(
+    'resumes the %s checkpoint through the ceremony without completing the classmate step twice', phase => {
+      const id = 'story.jh.entrance', school = SCHOOL_ENTRANCES[id];
+      const saved: StorySave = { ...newStoryState(), phase: 'stage', classConfirmed: true,
+        entranceSequence: { school: id, phase },
+        ...(phase === 'to-gym' || phase === 'ceremony' ? { entranceHomeroom: id } : {}) };
+      const t = setup(parseStorySave(JSON.parse(JSON.stringify(saved)))!, true, new LifeState(), true);
+      advanceUntil(t, () => t.story.save().entranceCeremony === id);
+      expect(t.story.save().entranceSequence).toBeUndefined();
+      expect(t.presented.some(item => item.kind === 'cutscene')).toBe(false);
+      expect(t.presented.filter(item => item.kind === 'school' && item.phase === 'teacher-entry')).toHaveLength(phase === 'teacher-entry' ? 1 : 0);
+      expect(t.presented.filter(item => item.kind === 'school' && item.phase === 'to-gym')).toHaveLength(phase === 'ceremony' ? 0 : 1);
+      expect(t.spoken.filter(line => line === '校長先生')).toHaveLength(1);
+      expect(t.story.stepsDone).not.toContain(id);
+      expect(t.interact(school.classroom, school.classmate)?.speaker).toBe('アオイ');
+      const history = t.life.state.toJSON();
+      t.interact(school.classroom, school.classmate);
+      t.interact(school.gym, school.seat);
+      t.story.tick(0, true);
+      expect(t.story.stepsDone.filter(step => step === id)).toHaveLength(1);
+      expect(t.life.state.toJSON()).toEqual(history);
+    });
+
+  it('starts a single procession even when the classroom seat is activated repeatedly', () => {
+    const id = 'story.jh.entrance', school = SCHOOL_ENTRANCES[id];
+    const t = setup({ ...newStoryState(), phase: 'stage', classConfirmed: true }, true, new LifeState(), true);
+    t.interact(school.classroom, school.classroomSeat);
+    t.interact(school.classroom, school.classroomSeat);
+    t.interact(school.gym, school.seat);
+    advanceUntil(t, () => t.story.save().entranceCeremony === id);
+    expect(t.presented.filter(item => item.kind === 'school' && item.phase === 'teacher-entry')).toHaveLength(1);
+    expect(t.presented.filter(item => item.kind === 'school' && item.phase === 'to-gym')).toHaveLength(1);
+    expect(t.spoken.filter(line => line === '校長先生')).toHaveLength(1);
+  });
+
+  it('retains a manual gym route when a host cannot run the world procession', () => {
+    const id = 'story.jh.entrance', school = SCHOOL_ENTRANCES[id];
+    const t = setup({ ...newStoryState(), phase: 'stage', classConfirmed: true }, true, new LifeState(), true, false);
+    t.interact(school.classroom, school.classroomSeat);
+    advanceUntil(t, () => t.story.save().entranceHomeroom === id && !t.story.save().entranceSequence);
+    expect(t.story.save().entranceCeremony).toBeUndefined();
+    expect(t.story.schoolEntranceTarget).toMatchObject({ eventKey: school.seat });
+    expect(t.spoken).not.toContain('校長先生');
+    t.walk(school.gym);
+    expect(t.interact(school.gym, school.seat)?.seat).toBe(true);
+    advanceUntil(t, () => t.story.save().entranceCeremony === id);
+    expect(t.presented).toEqual([]);
+    expect(t.spoken.filter(line => line === '校長先生')).toHaveLength(1);
   });
 });

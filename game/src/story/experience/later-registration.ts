@@ -59,7 +59,7 @@ export const LATER_REGISTRATION = {
       when: { eventId: LATER_REFUND_CALL.event.id, choiceIds: ['atm'] } },
   ],
   scenes: [
-    { scene: { event: promotion, trigger: { type: 'interact', areaIds: office.areaIds, eventKey: WORK_INVOICE_ACTOR.eventKey } },
+    { scene: { event: promotion, trigger: { type: 'interact', areaIds: [...office.areaIds, 'office-floor-3'], eventKey: WORK_INVOICE_ACTOR.eventKey } },
       mode: 'required', at: at(promotion.id) },
     ...games.map(scene => ({ scene, mode: 'required' as const, at: at(scene.event.id) })),
     { scene: LATER_PARENTS_GREETING, mode: 'preparation', at: parents },
@@ -78,6 +78,10 @@ export const LATER_REGISTRATION = {
   mail: [{ ...LATER_REFUND_CALL_MAIL, at: refundCall }, refundAftermathMail],
   placements: [
     { at: at(promotion.id), areaId: office.areaIds[0], interaction: WORK_INVOICE_ACTOR },
+    { at: { ...at(promotion.id), when: [{ kind: 'chose', eventId: 'story.work.job-offer', choiceId: 'move' }] },
+      areaId: office.areaIds[0], removeInteractionIds: [WORK_INVOICE_ACTOR.id] },
+    { at: { ...at(promotion.id), when: [{ kind: 'chose', eventId: 'story.work.job-offer', choiceId: 'move' }] },
+      areaId: 'office-floor-3', interaction: { ...WORK_INVOICE_ACTOR, x: 10, y: 9 } },
     ...games.flatMap(scene => LATER_GAME_LOCATIONS.map(area => ({
       at: at(scene.event.id), areaId: area.id, interaction: laterGameActor(area, scene === LATER_CHILD_GAME),
     }))),

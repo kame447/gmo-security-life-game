@@ -74,7 +74,10 @@ export class ShopPanel {
             <p id="shop-description"></p>
           </div>
           <section id="shop-checkout" class="shop-checkout" aria-label="購入の確認" hidden>
-            <p class="shop-checkout-item"><strong id="shop-item-name"></strong><span id="shop-owned"></span></p>
+            <div class="shop-checkout-heading">
+              <p class="shop-checkout-item"><strong id="shop-item-name"></strong><span id="shop-owned"></span></p>
+              <p id="shop-notice" role="status" aria-live="polite" hidden></p>
+            </div>
             <div class="shop-quantity" role="group" aria-label="個数">
               <button type="button" id="shop-less" data-action="less" aria-label="個数を減らす">−</button>
               <output id="shop-quantity" aria-live="polite"></output>
@@ -84,7 +87,6 @@ export class ShopPanel {
               <div><dt>購入後</dt><dd id="shop-after"></dd></div></dl>
             <div class="shop-actions"><button type="button" id="shop-confirm" data-action="confirm">買う</button>
               <button type="button" id="shop-back" data-action="back">やめる</button></div>
-            <p id="shop-notice" role="status" aria-live="polite" hidden></p>
           </section>
         </div>
       </div>`;
@@ -347,8 +349,10 @@ export class ShopPanel {
     // The bar carries one thing at a time: the clerk's words, the product under the cursor, or the purchase check.
     const greeting = this.greeted && flow.phase === 'catalog', speaking = greeting || receipt;
     this.el('#shop-icon').replaceChildren(...(item ? [itemIcon(item.id)] : []));
-    this.el('#shop-icon').hidden = speaking || !item;
-    this.el('#shop-conversation').classList.toggle('is-plain', speaking || !item);
+    // The confirmation already names the item. Give its quantity, totals and
+    // actions the full bar width so portrait screens keep the actors visible.
+    this.el('#shop-icon').hidden = confirming || speaking || !item;
+    this.el('#shop-conversation').classList.toggle('is-plain', confirming || speaking || !item);
     this.el('#shop-description').hidden = speaking || !item;
     this.text('#shop-item-name', item?.name ?? '');
     this.text('#shop-description', item?.description ?? '');

@@ -37,7 +37,7 @@ export function createShopInterior(shop: ShopInteriorDefinition): AreaDef {
       ...(item.facing ? { facing: item.facing } : {}),
       ...(item.style ? { style: item.style } : {}),
       layer: item.layer ?? (item.solid === false ? 'decal' : 'sorted'),
-    })), ...counterSides(id, shop.clerk.x, shop.clerk.y)],
+    })), ...(shop.clerkEnclosure === false ? [] : counterSides(id, shop.clerk.x, shop.clerk.y))],
     interactions: [
       { id: `${shop.id}-indoor-clerk`, kind: 'npc', name: shop.clerk.name,
         x: shop.clerk.x, y: shop.clerk.y, sprite: shop.clerk.sprite, facing: shop.clerk.facing ?? 'down', solid: true,

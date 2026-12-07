@@ -130,13 +130,13 @@ describe('isometric character artwork', () => {
     expect(before).toMatchObject({ identity: 'office-colleague', age: 'adult', hair: 'part', face: 'square',
       eyes: 'calm', build: 'regular', garment: 'suit', bottom: 'pants', accessories: ['lanyard'] });
     const replacements = STORY_EXPERIENCES.placements.filter(placement =>
-      placement.areaId === 'office-interior' && placement.interaction?.id === original.id);
+      placement.areaId === 'office-floor-3' && placement.interaction?.id === 'office-transfer-colleague');
     expect(replacements.map(placement => placement.at.stageId)).toEqual(['work', 'later']);
     for (const placement of replacements) {
       const npc = placement.interaction!;
       const after = characterProfile(npc.sprite!, { actorId: npc.id, areaId: placement.areaId, stage: placement.at.stageId });
       expect(npc.eventKey).toBe(original.eventKey);
-      expect(after).toMatchObject({ age: 'adult', garment: 'blazer', bottom: 'pants' });
+      expect(after).toMatchObject({ age: 'adult', garment: 'cardigan', bottom: 'pants' });
       expect(after.identity).not.toBe(before.identity);
       expect([after.hair, after.face, after.build]).not.toEqual([before.hair, before.face, before.build]);
       expect(after.colors.c).not.toBe(before.colors.c);

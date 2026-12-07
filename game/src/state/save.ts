@@ -38,13 +38,26 @@ export function createSave(world: World, player: PlayerPosition, appearance: Pla
     assets: normalizeAssets(assets), phone: parsePhoneSave(phone, PHONE_INITIAL_OWNED, config) };
 }
 
-/** Keep old school saves in the same room when the rebuilt furniture covers their feet. */
-function recoverSchoolPosition(area: AreaRuntime, player: PlayerPosition): PlayerPosition | undefined {
-  if (area.def.kind !== 'indoor' || !/^(school-|high-school-)/.test(area.def.id)
+/** Recover blocked indoor feet after a renovation or actor placement. Active seats are intentional overlaps. */
+export function recoverInteriorPosition(area: AreaRuntime, player: PlayerPosition, seated = false): PlayerPosition | undefined {
+  if (seated || canStand(area, player.x, player.y) || area.def.kind !== 'indoor'
     || player.x < 0 || player.y < 0 || player.x >= area.width * TILE || player.y >= area.height * TILE) return;
+  // A nearby open pocket is not enough: the restored position must lead to a real exit.
+  const reachable = new Set<number>(), queue: number[] = [];
+  const visit = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= area.width || y >= area.height) return;
+    const cell = y * area.width + x, feet = feetAtTile(x, y);
+    if (reachable.has(cell) || !canStand(area, feet.x, feet.y)) return;
+    reachable.add(cell); queue.push(cell);
+  };
+  for (const cell of area.portalAt.keys()) visit(cell % area.width, Math.floor(cell / area.width));
+  for (let head = 0; head < queue.length; head++) {
+    const cell = queue[head], x = cell % area.width, y = Math.floor(cell / area.width);
+    visit(x - 1, y); visit(x + 1, y); visit(x, y - 1); visit(x, y + 1);
+  }
   let nearest: PlayerPosition | undefined, distance = Infinity;
   for (let y = 1; y < area.height - 1; y++) for (let x = 1; x < area.width - 1; x++) {
-    if (area.portalAt.has(y * area.width + x)) continue;
+    if (!reachable.has(y * area.width + x) || area.portalAt.has(y * area.width + x)) continue;
     const feet = feetAtTile(x, y);
     const candidateDistance = (feet.x - player.x) ** 2 + (feet.y - player.y) ** 2;
     if (candidateDistance >= distance || !canStand(area, feet.x, feet.y)) continue;
@@ -66,7 +79,7 @@ export function parseSave(raw: unknown, world: World, initialPhoneOwned = PHONE_
     ? { areaId: area.def.id, x: s.x, y: s.y, facing: s.facing as Facing }
     : undefined;
   const player = area && candidate
-    ? (canStand(area, candidate.x, candidate.y) ? candidate : recoverSchoolPosition(area, candidate)) ?? positionAt(world.start)
+    ? (canStand(area, candidate.x, candidate.y) ? candidate : recoverInteriorPosition(area, candidate)) ?? positionAt(world.start)
     : positionAt(world.start);
   return { v: 1, variantId: world.variant.id, ...player,
     appearance: normalizeAppearance(s.appearance), assets: normalizeAssets(s.assets),

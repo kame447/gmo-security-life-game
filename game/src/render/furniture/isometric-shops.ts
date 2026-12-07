@@ -1,5 +1,6 @@
 import type { ObjectDef } from '../../core/types';
 import { CREAM, GOODS, INK, WOOD, book, cup, furniturePart, monitor, shelf, table, type FurnitureArtPart, type FurniturePainter } from './isometric-common';
+import { facilityFurniture } from './isometric-facilities';
 
 function food(p:FurniturePainter,x:number,y:number,z:number,kind='bread',n=0):void{
   if(kind==='fruit'||kind==='greens'){
@@ -71,6 +72,7 @@ function displayCase(p:FurniturePainter,bread=false):void{
 }
 
 export function shopFurniture(o:ObjectDef,kind:string):FurnitureArtPart[]|undefined{
+  const fixture=facilityFurniture(o,kind);if(fixture)return fixture;
   if(kind==='shop-floor')return[furniturePart(o,p=>{
     const color=o.style==='dark-wood'?'#9e7959':o.style==='doma'?'#b8ab90':o.style==='tile-mint'?'#c5d6bd':'#dddccc';
     p.top(0,0,p.w,p.d,0,color);
@@ -94,8 +96,21 @@ export function shopFurniture(o:ObjectDef,kind:string):FurnitureArtPart[]|undefi
     counter(p,'cafe-counter',true);p.box(4,2,Math.min(20,p.w-8),p.d-5,15,10,'#b6c6bd');
     p.front(5,p.d-3,18,Math.min(18,p.w-10),5,'#46636a');
     for(const x of [7,14]){p.front(x,p.d-2,16,1,4,'#d5e0d0');cup(p,x-1,p.d-6,15);}
-    if(p.w>35)for(let z=0;z<3;z++)p.box(p.w-9,4,5,5,15+z,1,CREAM);
-  },{height:29})];
+    if(p.w>42){
+      p.box(29,3,7,7,15,7,'#657c73');p.roundedBox(30,3,5,5,22,6,'#b9b296',1);
+      p.top(31,4,3,3,28.1,'#826747');p.box(30,10,5,3,15,2,'#c7ccba');
+    }
+    if(p.w>58){
+      p.box(42,3,10,9,15,2,'#917b58');p.roundedBox(44,5,5,5,17,5,'#afc7bf',1);
+      p.top(45,6,3,3,22.1,'#7e6045');p.box(44,3,1,2,18,10,'#a3b7a8');
+      p.box(43,3,8,2,27,1,'#d4c7a5');
+    }
+    if(p.w>68)for(let x=58;x<p.w-6;x+=9){
+      for(let z=0;z<3;z++)p.roundedBox(x,4,5,5,15+z,1,CREAM,1);
+      cup(p,x,10,15,'#a2b8a3');
+    }
+    for(let x=4;x<p.w-8;x+=15){p.front(x,p.d-1,3,12,8,'#b18b62');p.front(x+8,p.d-1,9,3,1,'#775f49');}
+  },{height:34})];
   if(kind==='cafe-menu-board')return[furniturePart(o,p=>{
     for(const x of [3,p.w-5])p.box(x,Math.max(2,p.d/2),2,3,0,23,WOOD);
     p.box(2,Math.max(1,p.d/2-1),p.w-4,2,7,18,'#5a7868');

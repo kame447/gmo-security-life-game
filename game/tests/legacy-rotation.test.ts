@@ -82,95 +82,104 @@ function findClearSpot(model: WorldEditorModel, areaId: string, objectId: string
 }
 
 describe('legacy and indoor rotation contract', () => {
-  // Model rotations each validate the whole world. Allow for slower CI workers.
-  it('verifies every object in every indoor area is either rotatable floor furniture or an explained wall item', () => {
+  const indoorAreaIds = [...buildWorld().areas.values()].filter(area => area.def.kind === 'indoor').map(area => area.def.id);
+  // All food-store kinds and `shop-rug` are registered in FOOD_STORE_ROTATION_ENTRIES.
+  const PENDING_FOOD_STORE_KINDS: readonly string[] = [];
+
+  it('includes every indoor factory and identifies every still-unregistered furniture kind', () => {
     const world = buildWorld();
     const factories = new Map(AREA_FACTORIES.map(create => { const def = create(); return [def.id, def]; }));
-    const indoorAreas = [...world.areas.values()].filter(area => area.def.kind === 'indoor');
-    expect(indoorAreas.map(area => area.def.id).sort()).toEqual(
+    expect([...indoorAreaIds].sort()).toEqual(
       [...factories.values()].filter(area => area.kind === 'indoor').map(area => area.id).sort(),
     );
-
-    const model = new WorldEditorModel(world);
-    // All food-store kinds and `shop-rug` (`fixtures-food.ts`) are now registered in `FOOD_STORE_ROTATION_ENTRIES`.
-    const PENDING_FOOD_STORE_KINDS: readonly string[] = [];
-    const unregisteredKinds = new Set<string>();
-
-    for (const area of indoorAreas) {
-      const areaId = area.def.id;
-      const doc = model.document;
-      for (const baseObj of area.def.objects) {
-        const o = model.object(baseObj.id!, model.initial, areaId)!;
-        const target = model.object(baseObj.id!, doc, areaId)!;
-        const rule = objectRotationRule(o);
-        if (!rule) {
-          expect(PENDING_FOOD_STORE_KINDS, `${areaId}/${o.id} (${o.kind})`).toContain(o.kind);
-          unregisteredKinds.add(o.kind);
-          continue;
-        }
-
-        if (rule.directions.length <= 1) {
-          expect(rule.directions).toHaveLength(1);
-          expect(rule.directions).toContain(o.facing ?? 'down');
-          expect(canRotateObject(o)).toBe(false);
-          expect(objectRotationReason(o)).toBe(rule.reason);
-          expect(objectRotationRestrictionReason(o)).toBe(rule.reason);
-          expect(() => model.rotate(o.id, areaId)).toThrow(rule.reason);
-
-          for (const badFacing of FOUR_DIRECTIONS.filter(facing => !rule.directions.includes(facing))) {
-            target.facing = badFacing;
-            expect(() => assertInteriorEdit(model.initial, doc, areaId)).toThrow(rule.reason);
-          }
-          target.facing = o.facing;
-          continue;
-        }
-
-        expect(canRotateObject(o), `${areaId}/${o.id}`).toBe(true);
-        expect(objectRotationReason(o)).toBe('');
-        const expectedDirs = rule.directions;
-        if (rule.placement === 'rug') {
-          expect(expectedDirs).toEqual(['down', 'left']);
-          expect(objectRotationRestrictionReason(o)).toBe('');
-        } else if (expectedDirs.length === 3) {
-          expect(expectedDirs).toEqual(['down', 'left', 'right']);
-          expect(rule.reason).toBe(STORE_WALL_SIDE_REASON);
-          expect(objectRotationRestrictionReason(o)).toBe(STORE_WALL_SIDE_REASON);
-        } else {
-          expect(expectedDirs).toEqual(FOUR_DIRECTIONS);
-          expect(objectRotationRestrictionReason(o)).toBe('');
-        }
-
-        // Verify disallowed facings (e.g. 'up' for Type B) are rejected by interior policy.
-        const linked = doc.interactions.filter(i => i.objectId === o.id);
-        for (const badFacing of FOUR_DIRECTIONS.filter(d => !expectedDirs.includes(d))) {
-          const prevFacing = target.facing;
-          target.facing = badFacing;
-          expect(() => assertInteriorEdit(model.initial, doc, areaId)).toThrow(rule.reason || undefined);
-          target.facing = prevFacing;
-        }
-
-        // Verify rotation metadata, full facing cycle, and interior policy for every permitted direction.
-        const startFacing = expectedDirs.includes(o.facing ?? 'down') ? (o.facing ?? 'down') : expectedDirs[0];
-        const startIndex = expectedDirs.indexOf(startFacing);
-        for (let step = 1; step <= expectedDirs.length; step++) {
-          const nextVariant = rotatedObjectVariant(target);
-          const expectedDir = expectedDirs[(startIndex + step) % expectedDirs.length];
-          const expectedSize = rotatedDimensions(o, expectedDir);
-          expect(nextVariant.facing).toBe(expectedDir);
-          expect([nextVariant.w, nextVariant.h]).toEqual([expectedSize.w, expectedSize.h]);
-          Object.assign(target, nextVariant);
-          for (const link of linked) Object.assign(link, { x: target.x, y: target.y, w: target.w, h: target.h });
-          expect(() => assertInteriorEdit(model.initial, doc, areaId), `${areaId}/${o.id}/${nextVariant.facing}`).not.toThrow();
-        }
-        expect(target.id).toBe(o.id);
-        expect(target.kind).toBe(o.kind);
-        expect(target.catalogId).toBe(o.catalogId);
-        expect(target.facing).toBe(startFacing);
-        target.facing = o.facing;
-      }
-    }
+    const unregisteredKinds = new Set(indoorAreaIds.flatMap(id => world.areas.get(id)!.def.objects)
+      .filter(object => !objectRotationRule(object)).map(object => object.kind));
     expect([...unregisteredKinds].sort()).toEqual([...PENDING_FOOD_STORE_KINDS].sort());
+  });
 
+  // Separate cases keep the full rotation checks and name the failing room without a whole-world timeout.
+  it.each(indoorAreaIds)('%s furniture is rotatable or has an explained fixed orientation', areaId => {
+    const world = buildWorld(), area = world.areas.get(areaId)!;
+    const model = new WorldEditorModel(world);
+    const doc = model.document;
+    for (const baseObj of area.def.objects) {
+      const o = model.object(baseObj.id!, model.initial, areaId)!;
+      const target = model.object(baseObj.id!, doc, areaId)!;
+      const rule = objectRotationRule(o);
+      if (!rule) {
+        expect(PENDING_FOOD_STORE_KINDS, `${areaId}/${o.id} (${o.kind})`).toContain(o.kind);
+        continue;
+      }
+
+      if (rule.directions.length <= 1) {
+        expect(rule.directions).toHaveLength(1);
+        expect(rule.directions).toContain(o.facing ?? 'down');
+        expect(canRotateObject(o)).toBe(false);
+        expect(objectRotationReason(o)).toBe(rule.reason);
+        expect(objectRotationRestrictionReason(o)).toBe(rule.reason);
+        expect(() => model.rotate(o.id, areaId)).toThrow(rule.reason);
+
+        for (const badFacing of FOUR_DIRECTIONS.filter(facing => !rule.directions.includes(facing))) {
+          target.facing = badFacing;
+          expect(() => assertInteriorEdit(model.initial, doc, areaId)).toThrow(rule.reason);
+        }
+        target.facing = o.facing;
+        continue;
+      }
+
+      expect(canRotateObject(o), `${areaId}/${o.id}`).toBe(true);
+      expect(objectRotationReason(o)).toBe('');
+      const expectedDirs = rule.directions;
+      if (rule.placement === 'rug') {
+        expect(expectedDirs).toEqual(o.kind === 'izakaya-zabuton' ? FOUR_DIRECTIONS : ['down', 'left']);
+        expect(objectRotationRestrictionReason(o)).toBe('');
+      } else if (expectedDirs.length === 3) {
+        expect(expectedDirs).toEqual(['down', 'left', 'right']);
+        expect(rule.reason).toBe(STORE_WALL_SIDE_REASON);
+        expect(objectRotationRestrictionReason(o)).toBe(STORE_WALL_SIDE_REASON);
+      } else {
+        expect(expectedDirs).toEqual(FOUR_DIRECTIONS);
+        expect(objectRotationRestrictionReason(o)).toBe('');
+      }
+
+      // Verify disallowed facings (e.g. 'up' for Type B) are rejected by interior policy.
+      const linked = doc.interactions.filter(i => i.objectId === o.id);
+      for (const badFacing of FOUR_DIRECTIONS.filter(d => !expectedDirs.includes(d))) {
+        const prevFacing = target.facing;
+        target.facing = badFacing;
+        expect(() => assertInteriorEdit(model.initial, doc, areaId)).toThrow(rule.reason || undefined);
+        target.facing = prevFacing;
+      }
+
+      // Verify rotation metadata, full facing cycle, and interior policy for every permitted direction.
+      const startFacing = expectedDirs.includes(o.facing ?? 'down') ? (o.facing ?? 'down') : expectedDirs[0];
+      const startIndex = expectedDirs.indexOf(startFacing);
+      for (let step = 1; step <= expectedDirs.length; step++) {
+        const nextVariant = rotatedObjectVariant(target);
+        const expectedDir = expectedDirs[(startIndex + step) % expectedDirs.length];
+        const expectedSize = rotatedDimensions(o, expectedDir);
+        expect(nextVariant.facing).toBe(expectedDir);
+        expect([nextVariant.w, nextVariant.h]).toEqual([expectedSize.w, expectedSize.h]);
+        Object.assign(target, nextVariant);
+        for (const link of linked) Object.assign(link, { x: target.x, y: target.y, w: target.w, h: target.h });
+        // A long table can reach an arrival after turning in place. Keep the
+        // entrance rejection, then verify rotation at a legal clear position.
+        try {
+          assertInteriorEdit(model.initial, doc, areaId);
+        } catch (error) {
+          expect(['出入口のマスには置けません', '出入口の到着位置には置けません']).toContain((error as Error).message);
+          Object.assign(target, findClearSpot(model, areaId, o.id));
+          for (const link of linked) Object.assign(link, { x: target.x, y: target.y, w: target.w, h: target.h });
+        }
+        expect(() => assertInteriorEdit(model.initial, doc, areaId), `${areaId}/${o.id}/${nextVariant.facing}`).not.toThrow();
+      }
+      expect(target.id).toBe(o.id);
+      expect(target.kind).toBe(o.kind);
+      expect(target.catalogId).toBe(o.catalogId);
+      expect(target.facing).toBe(startFacing);
+      Object.assign(target, { x: o.x, y: o.y, facing: o.facing });
+      for (const link of linked) Object.assign(link, { x: target.x, y: target.y, w: target.w, h: target.h });
+    }
   });
 
   it('cycles and saves representative furniture across the classroom, home, and stores', () => {

@@ -14,7 +14,7 @@ const world = buildWorld();
 const classroom = world.areas.get('high-school-interior')!;
 const actor = (key: string) => classroom.interactions.find(item => item.eventKey === key)!;
 const friend = actor('school.high.friend');
-const club = actor('school.high.club');
+const club = world.areas.get('high-school-gym-interior')!.interactions.find(item => item.eventKey === 'school.high.club')!;
 const teacher = actor('school.high.teacher');
 const life = () => LifeState.fresh();
 

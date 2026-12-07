@@ -3,6 +3,7 @@ import { T } from '../tiles';
 import { applyRailSwitches, townRailLayout } from '../rail-layout';
 import { applyRailProtection } from '../rail-protection';
 import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, NEIGHBOR_FLOW_PLATFORMS, stationAlightingSign, stationStaffDesk } from '../station-flow';
+import { stationFacilities } from '../station-facilities';
 import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
 import { NEIGHBOR_LIVING_BUILDINGS, NEIGHBOR_LIVING_ENTRANCES } from '../neighbor-living';
 import { NEIGHBOR_PLAN, NEIGHBOR_PLACES, NEIGHBOR_RESIDENTIAL_PLOTS } from './neighbor-plan';
@@ -232,7 +233,7 @@ export function createNeighborTown(): AreaDef {
   };
 }
 
-/** 島式1面2線の構内。北の線が下り、南の線が上り。構造は本町の駅と同じ（station-flow.ts）。 */
+/** 単式ホーム1面・線路1本。乗降と改札の座標は station-flow.ts の共通契約を使う。 */
 export function createNeighborStation(): AreaDef {
   const f = NEIGHBOR_FLOW_LAYOUT, width = f.width, height = f.height;
   const ground = new Uint8Array(width * height).fill(T.FLOOR_CLASS);
@@ -252,7 +253,7 @@ export function createNeighborStation(): AreaDef {
   const staffDesk = stationStaffDesk(f, 'neighbor-station-staff', 'neighbor.station.staff');
   return {
     id: f.areaId, name: '隣町の駅', kind: 'indoor', width, height, ground,
-    objects: [{ id: 'neighbor-station-bench', kind: 'bench', x: 2, y: 5, w: 2, h: 1, solid: true }, { id: 'neighbor-station-bench-2', kind: 'bench', x: 24, y: 5, w: 2, h: 1, solid: true }, { ...machine.object }, ...staffDesk.fixtures],
+    objects: [{ id: 'neighbor-station-bench', kind: 'bench', x: 2, y: 5, w: 2, h: 1, solid: true }, { id: 'neighbor-station-bench-2', kind: 'bench', x: 24, y: 5, w: 2, h: 1, solid: true }, ...stationFacilities(f, machine.object, staffDesk.fixtures)],
     portals: [{ id: 'neighbor-station-exit', from: { x: f.gateXs[0], y: height - 1 }, to: { ...NEIGHBOR_STATION_ACCESS.townFront }, facilityId: NEIGHBOR_STATION_ACCESS.stationId }],
     interactions: [
       { ...machine.interaction },

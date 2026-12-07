@@ -2,6 +2,7 @@ import type { AreaDef, FacilityDef, ObjectDef, PortalDef, SpawnPoint } from '../
 import { createShopInterior, type ShopInteriorDefinition } from './shops';
 import { NEIGHBOR_PLACES } from './towns/neighbor-plan';
 import { T } from './tiles';
+import { cafePlan, conveniencePlan, IZAKAYA_FURNISHINGS } from './shop-facilities';
 
 export const NEIGHBOR_HOME_ID = 'neighbor-home';
 export const NEIGHBOR_HOME_AREA = 'neighbor-home-interior';
@@ -60,15 +61,10 @@ const neighborShops: Readonly<Record<typeof shops[number]['kind'], ShopInteriorD
   cafe: {
     id: 'cafe', name: '隣町のカフェ', width: 20, height: 15, floor: T.FLOOR_WOOD, doorX: 9,
     outdoorDoor: NEIGHBOR_PLACES.cafe.door,
-    clerk: { name: 'カフェのマスター', sprite: 'clerk', x: 16, y: 1, line: '大学通りの散歩帰りかな。ひきたてのコーヒーをどうぞ。' },
+    clerk: { name: 'カフェのマスター', sprite: 'clerk', x: 16, y: 2, line: '大学通りの散歩帰りかな。ひきたてのコーヒーをどうぞ。' },
     furnishings: [
       { id: 'entry-rug', kind: 'shop-rug', style: 'cafe', x: 8, y: 13, w: 4, h: 1, solid: false, layer: 'decal' },
       { id: 'lounge-rug', kind: 'shop-rug', style: 'cafe', x: 12, y: 10, w: 6, h: 3, solid: false, layer: 'decal' },
-      { id: 'brew-bar', kind: 'cafe-brew-bar', x: 1, y: 1, w: 7, h: 1, name: '長いコーヒーバー', line: '豆の瓶とサイフォンが並ぶ、木造の長いカウンター。' },
-      { id: 'cake-case', kind: 'cafe-cake-case', x: 9, y: 1, w: 3, h: 1, name: '今日のケーキ', line: '手書きの札を添えたケーキが、少しずつ並んでいる。' },
-      { id: 'counter', kind: 'cafe-counter', x: 14, y: 2, w: 3, h: 1 },
-      { id: 'counter-side', kind: 'cafe-counter', style: 'side', x: 17, y: 2, w: 2, h: 1 },
-      { id: 'end-cap', kind: 'counter-side-panel', x: 18, y: 1, w: 1, h: 1 },
       { id: 'window-west', kind: 'window', x: 1, y: 0, w: 4, h: 1, solid: false, layer: 'decal' },
       { id: 'chair-nw-l', kind: 'cafe-chair', facing: 'right', x: 2, y: 4, w: 1, h: 1 },
       { id: 'table-north-west', kind: 'cafe-table', style: 'coffee-cake', x: 3, y: 4, w: 2, h: 1, name: '窓際の読書席', line: '窓から大学通りを眺められる、小さな読書席。' },
@@ -114,25 +110,15 @@ const neighborShops: Readonly<Record<typeof shops[number]['kind'], ShopInteriorD
   konbini: {
     id: 'konbini', name: '隣町のコンビニ', width: 17, height: 12, floor: T.FLOOR_CLASS, doorX: 8,
     outdoorDoor: NEIGHBOR_PLACES.konbini.door,
-    clerk: { name: 'コンビニの店員', sprite: 'clerk', x: 13, y: 2, line: 'お昼のお弁当も、通学途中の飲み物もそろっていますよ。' },
-    furnishings: [
-      { id: 'floor', kind: 'shop-floor', style: 'tile', x: 1, y: 1, w: 15, h: 10, solid: false, layer: 'decal' },
-      { id: 'entry-rug', kind: 'shop-rug', style: 'konbini', x: 7, y: 10, w: 4, h: 1, solid: false, layer: 'decal' },
-      { id: 'drinks', kind: 'konbini-cooler', style: 'drinks', x: 1, y: 1, w: 8, h: 1, name: '飲み物のケース', line: '通学や仕事の合間に持っていけるお茶とジュースが冷えている。' },
-      { id: 'magazines', kind: 'konbini-magazine', x: 10, y: 1, w: 6, h: 1 },
-      { id: 'lunch', kind: 'konbini-food-shelf', x: 2, y: 4, w: 7, h: 1, name: 'お弁当の島', line: 'おにぎりやお弁当を選びやすい、横に長い陳列台。' },
-      { id: 'snacks', kind: 'konbini-snack-shelf', x: 2, y: 7, w: 3, h: 1, name: 'お菓子の棚', line: '小分けのお菓子と、みんなで食べる袋のお菓子。' },
-      { id: 'daily', kind: 'konbini-daily-shelf', x: 7, y: 7, w: 3, h: 1, name: '日用品の棚', line: 'ノートやペン、電池など、急に必要になったものが並ぶ。' },
-      { id: 'freezer', kind: 'konbini-ice-freezer', x: 12, y: 8, w: 3, h: 1 },
-      { id: 'counter', kind: 'konbini-counter', x: 11, y: 3, w: 3, h: 1 },
-      { id: 'counter-side', kind: 'konbini-counter', style: 'side', x: 14, y: 3, w: 2, h: 1 },
-      { id: 'end-cap', kind: 'counter-side-panel', x: 15, y: 2, w: 1, h: 1 },
-    ],
+    clerk: { name: 'コンビニの店員', sprite: 'clerk', x: 13, y: 4, line: 'お昼のお弁当も、通学途中の飲み物もそろっていますよ。' },
+    furnishings: [], // conveniencePlan supplies the branch's checkout, shelves and service rooms.
   },
 };
 
 function shopRoom(place: typeof shops[number]): AreaDef {
-  const source = createShopInterior(neighborShops[place.kind]);
+  const definition = neighborShops[place.kind];
+  const source = createShopInterior(place.kind === 'cafe' ? cafePlan(definition, true)
+    : place.kind === 'konbini' ? conveniencePlan(definition) : definition);
   const id = `${facilityId(place)}-interior`;
   return { ...source, id, name: `隣町の${place.name}`,
     objects: source.objects.map(item => ({ ...item, id: `neighbor-${item.id}` })),
@@ -153,11 +139,8 @@ function izakayaRoom(): AreaDef {
     id: NEIGHBOR_IZAKAYA_AREA, name: '隣町の居酒屋', kind: 'indoor', width, height, ground,
     portals: [exit(izakaya, { x: 7, y: height - 1, w: 2 })], interactions: [], objects: [],
   };
-  const furnish = (kind: string, x: number, y: number, w = 1, h = 1, solid = true) =>
-    area.objects.push({ id: `${area.id}-${kind}-${x}-${y}`, kind, x, y, w, h, solid, layer: solid ? 'sorted' : 'decal' });
-  // 奥にカウンターと厨房、手前に座敷の長机。
-  furnish('kitchen', 1, 1, 5); furnish('fridge', 6, 1); furnish('kitchen', 10, 1, 5);
-  furnish('rug', 2, 4, 12, 4, false); furnish('lowtable', 3, 5, 4); furnish('lowtable', 9, 5, 4);
+  area.objects = IZAKAYA_FURNISHINGS.map(item => ({ ...item, id: `${area.id}-${item.id}`,
+    solid: item.solid ?? true, layer: item.layer ?? 'sorted' }));
   area.interactions.push({ id: 'neighbor-izakaya-staff', kind: 'npc', name: '店員さん', x: 8, y: 2, solid: true, sprite: 'shopkeeper',
     facing: 'down', eventKey: 'izakaya.clerk', lines: ['いらっしゃいませ！ 奥の座敷へどうぞ。'] });
   return area;

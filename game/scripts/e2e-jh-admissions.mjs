@@ -33,6 +33,7 @@ const cases = [
 
 const browser = await chromium.launch({
   ...(process.env.SLG_BROWSER_PATH ? { executablePath: process.env.SLG_BROWSER_PATH } : {}),
+  args: process.env.SLG_BROWSER_ARGS?.split(' ').filter(Boolean) ?? [],
 });
 if (shots) await mkdir(shots, { recursive: true });
 
@@ -142,16 +143,22 @@ async function checkSeatedPlayer(page, eventKey, captureName) {
   if (shots && captureName) await page.screenshot({ path: `${shots}/${captureName}.png` });
 }
 
-async function finishEntranceCeremony(page, touch) {
+async function finishEntranceCeremony(page, touch, captureName) {
+  let checkedGymSeat = false;
   for (let n = 0; n < 20; n++) {
     const next = await page.waitForFunction(() => {
       if (window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.friend') return 'done';
       const cutscene = document.querySelector('#story-cutscene');
       return window.__slg.game.dialog || (cutscene && !cutscene.hidden) ? 'read' : false;
-    });
+    }, undefined, { timeout: 60_000 });
     const state = await next.jsonValue();
     await next.dispose();
-    if (state === 'done') return;
+    if (state === 'done') { assert.ok(checkedGymSeat, 'the procession automatically seats the protagonist in the gym'); return; }
+    if (!checkedGymSeat && await page.evaluate(() => window.__slgStory.schoolSequence?.phase === 'ceremony')) {
+      await checkSeatedPlayer(page, 'school.high.gym.seat', captureName);
+      checkedGymSeat = true;
+    }
+    assert.equal(await page.locator('#story-cutscene').isVisible(), false, 'entrance day remains on the ordinary map');
     await readDialogue(page, touch);
   }
   assert.fail('Entrance ceremony did not reach the return-to-classroom step');
@@ -494,19 +501,14 @@ async function runCase(scenario) {
     assert.equal(await page.evaluate(() => window.__slg.game.player.areaId), 'town-neighbor');
     await talk(page, touch, schoolStep + '.meet', true);
     await waitStep(page, schoolStep + '.classroom');
-    await talk(page, touch, teacher);
-    await waitStep(page, schoolStep + '.classroom');
     await talk(page, touch, 'high-school.class-list');
     const captureSeat = place => ['normal-pass', 'review-pass'].includes(scenario.name)
       ? `${touch ? 'mobile' : 'desktop'}-${place}-seated` : undefined;
     await talk(page, touch, 'school.high.classroom.seat', false,
       () => checkSeatedPlayer(page, 'school.high.classroom.seat', captureSeat('classroom')));
+    await finishEntranceCeremony(page, touch, captureSeat('gym'));
     await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), schoolStep + '.classroom');
     await waitStep(page, 'story.hs.entrance');
-    await page.waitForFunction(() => window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.gym.seat');
-    await talk(page, touch, 'school.high.gym.seat', false,
-      () => checkSeatedPlayer(page, 'school.high.gym.seat', captureSeat('gym')));
-    await finishEntranceCeremony(page, touch);
     await talk(page, touch, 'school.high.friend');
     await page.waitForFunction(() => window.__slgStory.stepsDone.includes('story.hs.entrance'));
     if (scenario.review) assert.equal(await checkpoint(page, saveKey), null);

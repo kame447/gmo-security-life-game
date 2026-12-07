@@ -14,6 +14,8 @@ const labelGlyphs:Record<string,readonly string[]>={
   'イ':['....#','...#.','..##.','.#.#.','#..#.','...#.','...#.','...#.','...#.'],
   'レ':['#....','#....','#....','#....','#....','#...#','#..#.','#.#..','##...'],
   'W':['#.#','#.#','#.#','###','.#.'],'C':['.##','#..','#..','#..','.##'],
+  '入':['..###...','....#...','....#...','...#.#..','...#.#..','..#...#.','..#...#.','.#.....#','#......#'],
+  '式':['.....#..','.....#.#','########','.....#..','.###.#..','..#..#..','..#...#.','.####.#.','##.....#'],
   '職':['###..#..','#.#.####','###..#.#','#.#.###.','###.#.##','#.#.###.','###.#.##','..#.#..#','..#..##.'],
   '員':['.######.','.#....#.','.######.','........','########','#......#','########','#......#','########','.#....#.'],
   '室':['...##...','########','#......#','..####..','...#....','..#####.','...#..#.','.######.','...#....','########'],
@@ -79,7 +81,84 @@ function panel(p:FurniturePainter,kind:string,style?:string):void{
   }
 }
 
+function ceremonyText(p:FurniturePainter,text:string,y:number,z:number):void{
+  const chars=[...text].map(ch=>{
+    const rows=labelGlyphs[ch],body=rows?rows.flatMap((row,yy)=>[...row].flatMap((dot,xx)=>dot==='#'?[[xx,yy] as const]:[])):glyphDots(ch)?.body??[];
+    return{body,w:rows?rows[0].length:10,h:rows?rows.length:10};
+  });
+  const width=chars.reduce((n,ch)=>n+ch.w+2,0)-2;
+  if(p.facing==='up'||p.facing==='left')chars.reverse();
+  const scale=Math.max(1,Math.min(2,Math.floor((p.w-8)/Math.max(1,width))));
+  let x=(p.w-width*scale)/2;
+  for(const ch of chars){
+    const at=p.raw.point(p.transform([x+ch.w*scale/2,y,z]));
+    for(const [xx,yy]of ch.body)R(p.raw.c,'#344d47',Math.round(at.x-ch.w*scale/2)+xx*scale,Math.round(at.y-ch.h*scale/2)+yy*scale,scale,scale);
+    x+=(ch.w+2)*scale;
+  }
+}
+
+function flowers(p:FurniturePainter):void{
+  const center=p.w/2,depth=p.d/2;
+  p.roundedBox(center-5,depth-4,10,8,0,7,'#a77b62',2);
+  p.box(center-6,depth-5,12,10,6,2,'#d7b693');
+  for(const [dx,dy,z]of [[-7,0,14],[5,1,17],[-3,-2,21],[1,3,14],[7,-2,23],[-5,3,26]]){
+    p.line([center,depth,7],[center+dx,depth+dy,z],'#638b62',2);
+    p.dot([center+dx-3,depth+dy,z-4],'#85a76b',4,3);
+    const point=p.raw.point(p.transform([center+dx,depth+dy,z]));
+    const colors=['#ecb1bf','#f4e5b4','#fbefd8'],color=colors[(z+dx+dy)%3];
+    R(p.raw.c,color,Math.round(point.x)-3,Math.round(point.y)-1,7,3);
+    R(p.raw.c,color,Math.round(point.x)-1,Math.round(point.y)-3,3,7);
+    R(p.raw.c,'#d9a657',Math.round(point.x),Math.round(point.y),2,2);
+  }
+  p.front(center-4,p.d-2,3,8,3,'#ece0bd');
+}
+
 export function schoolFurniture(o:ObjectDef,kind:string):FurnitureArtPart[]|undefined{
+  if(kind==='school-flowers')return[furniturePart(o,flowers,{height:32})];
+  if(kind==='school-stage')return[furniturePart(o,p=>{
+    p.box(0,0,p.w,p.d,0,4,'#a97550');
+    p.top(2,2,p.w-4,p.d-4,4.1,'#b68b62');
+    for(let x=8;x<p.w;x+=16)p.line([x,2,4.2],[x,p.d-2,4.2],'#c69b6d');
+    for(let x=0;x<p.w;x+=12){
+      p.front(x,p.d,0,Math.min(12,p.w-x),4,(x/12)%2?'#ede2c9':'#b95858');
+      p.back(x,0,0,Math.min(12,p.w-x),4,(x/12)%2?'#ede2c9':'#b95858');
+    }
+  },{height:30,decal:true})];
+  if(kind==='school-stage-curtain')return[furniturePart(o,p=>{
+    p.box(2,2,p.w-4,p.d-4,4,21,'#984f58');
+    for(let x=3;x<p.w-3;x+=3)p.line([x,p.d-2,5],[x,p.d-2,24],'#c27573');
+    p.box(1,2,p.w-2,3,14,2,'#d9b471');
+  },{height:30})];
+  if(kind==='school-celebration-ribbon')return[furniturePart(o,p=>{
+    p.line([0,p.d,27],[p.w,p.d,27],'#ae8b63');
+    for(let x=5,index=0;x<p.w;x+=9,index++){
+      const color=['#d68d9e','#e4c27e','#8aa99b'][index%3];
+      p.face([[x-3,p.d,26],[x+3,p.d,26],[x,p.d,20]],color);
+      p.dot([x,p.d,27],'#edddbe',2,2);
+    }
+  },{height:30})];
+  if(kind==='school-ceremony-sign')return[furniturePart(o,p=>{
+    const classSign=o.style?.startsWith('class-'),stand=o.style==='entrance'||classSign;
+    const y=p.d/2,z=stand?12:5,h=stand?24:22;
+    if(stand)for(const x of [3,p.w-5])p.box(x,y-3,2,6,0,z,'#8e7960');
+    p.box(1,y-2,p.w-2,3,z,h,'#eadfc3');
+    p.face([[3,y+1,z+2],[p.w-3,y+1,z+2],[p.w-3,y+1,z+h-2],[3,y+1,z+h-2]],'#f4ecd7','#b89670');
+    const text=classSign?o.style!.slice(6):'入学式';
+    ceremonyText(p,text,y+2,z+h/2);
+    if(!classSign){
+      for(const x of [5,p.w-7])p.dot([x,y+2,z+h-4],'#d891a2',3,3);
+    }
+  },{height:42})];
+  if(kind==='school-ceremony-flag')return[furniturePart(o,p=>{
+    const y=p.d/2;
+    p.box(1,y-2,p.w-2,2,5,24,'#ece9db');
+    p.face([[3,y+1,7],[p.w-3,y+1,7],[p.w-3,y+1,27],[3,y+1,27]],'#f6f0de');
+    const point=p.raw.point(p.transform([p.w/2,y+2,17]));
+    for(let row=-6;row<=6;row++){
+      const width=Math.floor(Math.sqrt(36-row*row));
+      R(p.raw.c,'#b74f5b',Math.round(point.x)-width,Math.round(point.y)+row,width*2+1,1);
+    }
+  },{height:32})];
   if(mounted.has(kind)){
     const side=o.facing==='left'||o.facing==='right',w=(side?o.h:o.w)*TILE,d=(side?o.w:o.h)*TILE;
     // A mounted plane sits just in front of its wall, not inside the wall's sorting volume.

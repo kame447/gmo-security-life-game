@@ -1,3 +1,4 @@
+import { UNIVERSITY_LOCATIONS } from '../../world/university-campus';
 import { UNIV_JOBS, UNIV_RECRUITMENT_ADDRESS, UNIV_RECRUITMENT_QUERY } from '../../data/univ-career-web';
 import { characterLine, narrationLine } from '../../events/dialog';
 import type { LifeCondition } from '../../events/life-events';
@@ -51,7 +52,7 @@ export function hasComparedEmployers(life: { flag(id: string): boolean }): boole
 
 export const UNIV_COMPARISON_EFFECT = { kind: 'flag', flag: compared } as const;
 export const UNIV_CAREER_VENUE = {
-  areaId: 'university-interior',
+  areaId: UNIVERSITY_LOCATIONS.career.areaId,
   eventKey: 'univ.career.senior',
   name: '進路の先輩',
 } as const;
@@ -69,7 +70,7 @@ export const UNIV_CAREER_MAIL = {
   id: 'story.univ.career-open-day',
   from: '隣町しごと案内', fromAddress: 'desk@jobs.tonarimachi.example',
   subject: '隣町の合同説明会のお知らせ',
-  body: '隣町大学の交流室で合同説明会を開きます。在学生も、働き方を見直したい方も参加できます。求人票をご覧のうえ、交流室の先輩へ声をかけてください。',
+  body: '大学1階103キャリア支援室で合同説明会を開きます。在学生も、働き方を見直したい方も参加できます。求人票をご覧のうえ、キャリア支援室の先輩へ声をかけてください。',
   links: [{ label: '合同説明会の求人', href: UNIV_RECRUITMENT_ADDRESS }],
 };
 
@@ -105,7 +106,7 @@ export const UNIV_CAREER_NOTES: ExperienceScene = {
 
 export const UNIV_CAREER_CONSULTATION: ExperienceScene = {
   trigger: teacher,
-  handoff: { kind: 'show', itemId: 'notebook', unavailable: ['手元のノートを一緒に見ながら話そう。交流室で借りられるよ。'] },
+  handoff: { kind: 'show', itemId: 'notebook', unavailable: ['手元のノートを一緒に見ながら話そう。キャリア支援室で借りられるよ。'] },
   event: event({
     id: UNIV_CAREER.consult, title: '比較メモを先生に見せる', speaker: '指導の先生', when: [briefed()],
     intro: [

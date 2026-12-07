@@ -1,3 +1,5 @@
+import { CAMPUS_PERSON_DESIGNS } from './campus-profiles';
+import { OFFICE_ACTOR_DESIGNS } from './office-profiles';
 import { appearanceKey, normalizeAppearance, type PlayerAppearance } from '../../core/appearance';
 import { agedNpcId, agedHairColors } from '../family-aging';
 import { npcParts, SEATED_NPC_SPRITES } from '../npc-sprite';
@@ -52,6 +54,14 @@ const ALIASES: Readonly<Record<string, string>> = {
   'candy-shopkeeper': 'candy-owner', 'candy-indoor-clerk': 'candy-owner',
   'school-teacher': 'junior-form-teacher', 'school-staff-room-interior-teacher': 'junior-form-teacher',
   'high-school-teacher': 'high-form-teacher', 'high-school-staff-room-interior-teacher': 'high-form-teacher',
+  'school-corridor-1f-welcome-guide': 'school-classroom-2-1-speaker',
+  'high-school-corridor-1f-welcome-guide': 'high-school-classroom-2-1-speaker',
+  'school-gym-interior-teacher-14': 'junior-form-teacher',
+  'school-gym-interior-teacher-26': 'school-classroom-2-1-speaker',
+  'school-gym-interior-teacher-38': 'school-classroom-3-1-speaker',
+  'high-school-gym-interior-teacher-14': 'high-form-teacher',
+  'high-school-gym-interior-teacher-26': 'high-school-classroom-2-1-speaker',
+  'high-school-gym-interior-teacher-38': 'high-school-classroom-3-1-speaker',
   'office-mentor': 'office-mentor', 'work-welcome-mentor': 'office-mentor',
   'univ.career.senior': 'career-adviser', 'work-career-senior': 'career-adviser',
   'work-welcome-guide': 'work-peer', 'work-welcome-colleague': 'work-peer',
@@ -59,6 +69,10 @@ const ALIASES: Readonly<Record<string, string>> = {
 
 /** Store and story roles are designed individually, including differently dressed clerks. */
 const ACTOR_DESIGNS: Readonly<Record<string, Change>> = {
+  ...OFFICE_ACTOR_DESIGNS,
+  ...CAMPUS_PERSON_DESIGNS,
+  'office-transfer-supervisor': { age: 'senior', hair: 'part', face: 'angular', eyes: 'narrow', build: 'tall', garment: 'suit', bottom: 'pants', accessories: ['square-glasses', 'watch'], detail: 3, colors: { h: '#85807b', H: '#aaa49b', d: '#575b60', c: '#566a5b', C: '#39483e', r: '#ae785a' } },
+  'office-transfer-colleague': { age: 'adult', hair: 'wave', face: 'round', eyes: 'wide', build: 'regular', garment: 'cardigan', bottom: 'pants', accessories: ['lanyard', 'hairpin'], detail: 2, colors: { h: '#684329', H: '#9a6b44', d: '#422c20', c: '#c29971', C: '#977450', r: '#628e91' } },
   'neighbor-grandma': { hair: 'bun', face: 'round', build: 'stooped', accessories: ['round-glasses', 'tote'], detail: 3 },
   'school-guard': { face: 'square', build: 'broad', accessories: ['cap', 'badge', 'watch'] },
   'candy-owner': { age: 'senior', hair: 'swept', face: 'round', eyes: 'narrow', build: 'broad', accessories: ['round-glasses'], detail: 3 },
@@ -159,6 +173,11 @@ const REGISTERS: Readonly<Record<string, readonly Student[]>> = {
     ['ponytail','round','regular','open','ribbon',3], ['crop','square','slim','wide','badge',2,-1],
     ['bob','oval','tall','narrow','hairpin',0], ['swept','round','broad','open','square-glasses',1],
     ['tied','square','petite','calm','ribbon',1,-1], ['long','oval','slim','wide','badge',3],
+    ['swept','angular','regular','wide','hairpin',2,-1], ['bun','square','tall','open','watch',0],
+    ['crop','round','broad','calm','ribbon',1,-1], ['ponytail','angular','petite','narrow','square-glasses',0],
+    ['part','square','slim','wide','round-glasses',3,-1], ['wave','oval','regular','narrow','badge',2],
+    ['bob','angular','broad','open','watch',1,-1], ['spiky','round','petite','calm','hairpin',0],
+    ['long','square','regular','open','ribbon',2,-1], ['tied','angular','tall','wide','watch',3],
   ],
   '1-2': [
     ['bob','angular','slim','open','hairpin',2], ['ponytail','oval','petite','calm','ribbon',3,-1],
@@ -168,6 +187,11 @@ const REGISTERS: Readonly<Record<string, readonly Student[]>> = {
     ['bob','square','regular','wide','ribbon',0,-1], ['long','round','slim','narrow','hairpin',1],
     ['swept','angular','broad','calm','badge',2], ['bun','oval','petite','open','round-glasses',3],
     ['tied','round','tall','wide','ribbon',2], ['part','square','slim','narrow','watch',0,-1],
+    ['bun','angular','regular','wide','badge',1], ['crop','square','petite','narrow','ribbon',3,-1],
+    ['long','oval','broad','open','watch',0], ['swept','round','slim','wide','hairpin',2,-1],
+    ['ponytail','square','tall','calm','round-glasses',1], ['bob','oval','petite','open','badge',3,-1],
+    ['spiky','angular','broad','narrow','watch',0], ['wave','round','tall','wide','ribbon',2,-1],
+    ['tied','square','regular','narrow','square-glasses',3], ['part','angular','petite','open','hairpin',1,-1],
   ],
   '1-3': [
     ['tied','round','petite','wide','ribbon',3], ['wave','angular','regular','open','badge',2,-1],
@@ -177,6 +201,11 @@ const REGISTERS: Readonly<Record<string, readonly Student[]>> = {
     ['tied','angular','tall','narrow','hairpin',2,-1], ['long','square','petite','wide','ribbon',3],
     ['swept','oval','slim','calm','badge',0], ['bun','round','regular','open','hairpin',1,-1],
     ['wave','square','tall','wide','watch',0], ['crop','round','slim','narrow','square-glasses',2,-1],
+    ['long','round','broad','calm','badge',1,-1], ['bun','square','slim','wide','watch',2],
+    ['part','oval','regular','narrow','ribbon',3,-1], ['ponytail','round','tall','open','square-glasses',0],
+    ['spiky','square','petite','wide','watch',2,-1], ['swept','angular','broad','open','hairpin',1],
+    ['tied','oval','regular','narrow','badge',0,-1], ['wave','round','petite','calm','round-glasses',3],
+    ['bob','square','tall','wide','watch',2,-1], ['crop','angular','slim','open','ribbon',1],
   ],
   '2-1': [
     ['long','oval','regular','calm','hairpin',3,-1], ['part','angular','tall','open','badge',1],
@@ -248,6 +277,10 @@ function studentDesign(id: string, base: Design): { identity: string; change: Ch
   let school = id.startsWith('high-school-') ? 'high' : 'junior';
   let room = id.match(/classroom-(\d-\d)/)?.[1] ?? (id.includes('interior') ? '1-1' : undefined);
   let index = Number(id.match(/-pupil-(\d+)$/)?.[1]);
+  const hall = id.match(/corridor-(\d)f-(?:hall|welcome)-pupil-(\d+)$/);
+  if (hall) { room = `${hall[1]}-2`; index = Number(hall[2]); }
+  const assemblyClass = id.match(/gym-interior-class-([123])-pupil-(\d+)$/);
+  if (assemblyClass) { room = `1-${assemblyClass[1]}`; index = Number(assemblyClass[2]); }
   const ceremony = id.match(/gym-interior-pupil-(\d+)-(\d+)$/);
   if (ceremony) {
     const columns = [5, 7, 9, 14, 16, 18], row = Math.max(0, (Number(ceremony[2]) - 7) / 3);

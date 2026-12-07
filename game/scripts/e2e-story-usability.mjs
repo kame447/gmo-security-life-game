@@ -345,10 +345,11 @@ try {
         await alignColumn(page, exit.from.x);
         await walkUntil(page, 'ArrowDown', areaId => window.__slg.game.player.areaId === areaId, exit.to.areaId);
       });
-      await check(label + ' shows Haru’s name after his introduction without a map nameplate', async () => {
+      await check(label + ' shows Haru’s name after reconnecting with his childhood friend without a map nameplate', async () => {
         await face(page, 'park.friend');
         await page.waitForFunction(() => document.querySelector('#dialog .who')?.textContent === 'ハル');
-        assert.match(await page.locator('#dialog .text').innerText(), /僕はハル/);
+        assert.match(await page.locator('#dialog .text').innerText(), /久しぶり/);
+        assert.match(await page.evaluate(() => window.__slg.game.dialog.lines.join('')), /スマホもらったんだ！ それなら連絡先交換しようよ/);
         await readAll(page, touch);
         assert.match(await page.locator('#hint').textContent(), /ハル/);
         assert.deepEqual(await page.evaluate(() => window.__friendNamePaints), []);

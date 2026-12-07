@@ -136,3 +136,47 @@ describe('restoring story positions across step insertions', () => {
     });
   });
 });
+
+describe('saving an entrance-day world sequence', () => {
+  it.each(['teacher-entry', 'homeroom', 'to-gym', 'ceremony'] as const)('preserves the %s checkpoint across JSON save/load', phase => {
+    for (const [school, stageIndex] of [['story.jh.entrance', 0], ['story.hs.entrance', 1]] as const) {
+      const saved = { ...newStoryState(), phase: 'stage', stageIndex,
+        entranceSequence: { school, phase } };
+      const restored = parseStorySave(JSON.parse(JSON.stringify(saved)))!;
+      expect(restored.entranceSequence).toEqual(saved.entranceSequence);
+      expect(parseStorySave(JSON.parse(JSON.stringify(restored)))).toEqual(restored);
+    }
+  });
+
+  it.each([
+    null,
+    ['story.jh.entrance', 'to-gym'],
+    { school: 'story.jh.club', phase: 'to-gym' },
+    { school: 'story.jh.entrance', phase: 'unknown' },
+    { school: 'story.jh.entrance' },
+    { phase: 'teacher-entry' },
+  ])('ignores a damaged checkpoint without discarding the existing story: %j', entranceSequence => {
+    const saved = { ...newStoryState(), phase: 'stage', classConfirmed: true,
+      bikeChoice: 'site-a', entranceSequence };
+    const restored = parseStorySave(saved)!;
+    expect(restored).toMatchObject({ phase: 'stage', classConfirmed: true, bikeChoice: 'site-a' });
+    expect(restored.entranceSequence).toBeUndefined();
+  });
+
+  it('keeps old homeroom and completed-ceremony saves readable without inventing a new sequence', () => {
+    const saved = { ...newStoryState(), phase: 'stage', classConfirmed: true,
+      entranceHomeroom: 'story.jh.entrance', entranceCeremony: 'story.jh.entrance' };
+    expect(parseStorySave(saved)).toEqual(saved);
+  });
+
+  it.each([
+    { phase: 'milestone' },
+    { stageIndex: 1 },
+    { stepsDone: ['story.jh.entrance'] },
+    { entranceCeremony: 'story.jh.entrance' },
+  ])('does not replay a stale entrance checkpoint after its stage or ceremony: %j', completed => {
+    const saved = { ...newStoryState(), phase: 'stage',
+      entranceSequence: { school: 'story.jh.entrance', phase: 'to-gym' }, ...completed };
+    expect(parseStorySave(saved)?.entranceSequence).toBeUndefined();
+  });
+});

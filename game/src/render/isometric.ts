@@ -17,13 +17,14 @@ import { projectedTraffic } from './isometric-traffic';
 import { groundQuad, pixelLine, pixelPolygon } from './isometric-raster';
 import { projectedCharacterSprite, projectedPlayerSprite } from './people/isometric';
 import { projectedInteriorFurniture } from './furniture/isometric';
+import { stairHeightAt } from './furniture/isometric-stairs';
 import { drawInteriorGroundTile, interiorProjectedBounds, projectedInteriorTerrain, seatedInteriorPose } from './isometric-interior';
 import type { RenderCamera, Renderer, RenderView } from './renderer';
 
 export interface GroundRect { x: number; y: number; w: number; h: number }
 export interface IsometricItem {
   sprite: Sprite; x: number; y: number; depth: number; footprint: GroundRect;
-  decal?: boolean; character?: boolean; opacity?: number;
+  decal?: boolean; character?: boolean; opacity?: number; highRise?: boolean;
 }
 interface Chunk { canvas: HTMLCanvasElement; x: number; y: number; water: {x:number;y:number;phase:number}[] }
 interface AreaIndex { items: IsometricItem[]; buckets: Map<string, IsometricItem[]> }
@@ -100,12 +101,31 @@ export class IsometricRenderer {
   private area?: AreaRuntime;
   private readonly chunks = new Map<string,Chunk>();
   private readonly fringeChunks = new Map<string,Chunk>();
+  private readonly spriteMasks = new WeakMap<HTMLCanvasElement,Uint8ClampedArray>();
   private indices = new WeakMap<AreaRuntime,AreaIndex>();
   private fadeAt: number|null=null;
   private stageId?: string;
   private inactive = true;
   constructor(private readonly canvas: HTMLCanvasElement, private readonly c: C2D) {}
   leave():void { this.inactive = true; }
+
+  /** Ignore transparent sprite corners and ground shadows when preserving the player's visibility. */
+  private coversPlayer(building:IsometricItem,player:IsometricItem):boolean{
+    if(!overlaps(building,player))return false;
+    const mask=(sprite:Sprite)=>{
+      let data=this.spriteMasks.get(sprite.canvas);
+      if(!data){data=sprite.canvas.getContext('2d')!.getImageData(0,0,sprite.canvas.width,sprite.canvas.height).data;
+        this.spriteMasks.set(sprite.canvas,data);}
+      return data;
+    };
+    const a=mask(building.sprite),b=mask(player.sprite),aw=building.sprite.canvas.width,bw=player.sprite.canvas.width;
+    const left=Math.max(building.x,player.x),right=Math.min(building.x+aw,player.x+bw);
+    const top=Math.max(building.y,player.y),bottom=Math.min(building.y+building.sprite.canvas.height,player.y+player.sprite.canvas.height);
+    for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+      if(a[((y-building.y)*aw+x-building.x)*4+3]>0&&b[((y-player.y)*bw+x-player.x)*4+3]>=200)return true;
+    }
+    return false;
+  }
 
   private ground(area: AreaRuntime,cx:number,cy:number): Chunk {
     const key=`${cx},${cy}`, cached=this.chunks.get(key);
@@ -222,7 +242,7 @@ export class IsometricRenderer {
       const ground=objectGroundFootprint(o),footprint={x:ground.x*TILE,y:ground.y*TILE,w:ground.w*TILE,h:ground.h*TILE};
       if(isExteriorBuilding(o)){
         const sprite=projectedObjectBuilding(o,facadeDoor(area,o));
-        if(sprite)items.push(placement(sprite,o.x*TILE,o.y*TILE,footprint));
+        if(sprite)items.push({...placement(sprite,o.x*TILE,o.y*TILE,footprint),highRise:o.kind==='office'});
       }else{
         const legacy=objectSprite(o);
         if(o.layer==='decal')items.push(placement(onGround(legacy),o.x*TILE,o.y*TILE,footprint,true));
@@ -313,7 +333,7 @@ export class IsometricRenderer {
     }
     const push=(sprite:Sprite,x:number,y:number,footprint:GroundRect,character=false,depth?:number)=>{
       const item=placement(sprite,x,y,footprint);item.character=character;if(depth!==undefined)item.depth=depth;
-      if(visible(item.x,item.y,sprite.canvas.width,sprite.canvas.height))items.push(item);
+      if(visible(item.x,item.y,sprite.canvas.width,sprite.canvas.height)){items.push(item);return item;}
     };
     const pushPart=(part:ProjectedItem)=>push(part.sprite,part.worldX,part.worldY,part.footprint,part.character,part.depth);
     if(view.ambientLife){
@@ -328,6 +348,13 @@ export class IsometricRenderer {
           frame:walking?Math.floor((walker.walkTime??0)/.12)%4:0,stage:stageId,actorId:walker.id,areaId:area.def.id});
         push(sprite,walker.x,walker.y,characterGround(walker.x,walker.y),true);
       }
+    }
+    for(const actor of view.scriptedActors??[]){
+      const seat=actor.seated?seatedInteriorPose(area,actor.x,actor.y):undefined;
+      const sprite=projectedCharacterSprite(actor.sprite,{heading:facingToHeading(actor.facing),
+        action:actor.seated?'seated':actor.moving?'walk':'idle',frame:actor.moving?Math.floor(actor.walkTime/.12)%4:0,
+        stage:stageId,actorId:actor.id,areaId:area.def.id,seat});
+      push(sprite,actor.x,actor.y,characterGround(actor.x,actor.y,seat),true);
     }
     for(const train of townTrainPaints(area,time)){
       const f=train.frame;
@@ -355,19 +382,35 @@ export class IsometricRenderer {
     const fallback=facingToHeading(actor?actor.facing:view.player.facing);
     const heading=vector?worldVectorToHeading(vector.x,vector.y,fallback):fallback;
     const frame=moving?Math.floor((actor?actor.walkTime??0:view.walkTime)/(running?.09:.12))%4:0;
-    if(!view.hidePlayer&&(!actor||actor.visible)){
+    let playerItem:IsometricItem|undefined;
+    // A hidden-player comparison must keep the same building opacity as the visible frame.
+    const highRiseInView=!indoor&&items.some(item=>item.highRise);
+    if((!view.hidePlayer||highRiseInView)&&(!actor||actor.visible)){
       const sprite=projectedPlayerSprite(view.appearance,{heading,action:seated?'seated':!actor&&view.riding?'ride':moving?running?'run':'walk':'idle',
         frame,stage:stageId,actorId:'player',areaId:area.def.id,seat});
-      push(sprite,focus.x,focus.y,characterGround(focus.x,focus.y,seat),true);
+      playerItem=push(sprite,focus.x,focus.y,characterGround(focus.x,focus.y,seat),true);
+      if (indoor && playerItem && !seated) {
+        const stair=area.objects.find(o=>o.kind==='stairs' && focus.x>=o.x*TILE && focus.x<(o.x+o.w)*TILE
+          && focus.y>=o.y*TILE && focus.y<(o.y+o.h)*TILE);
+        if (stair) playerItem.y-=Math.round(stairHeightAt(stair,focus.x,focus.y));
+      }
     }
     if(timing){const now=performance.now();timing.gatherMs=now-mark;mark=now;}
     const sorted=sortIsometricItems(items);
     if(timing){const now=performance.now();timing.sortMs=now-mark;mark=now;}
+    let playerDrawn=false;
     for(const item of sorted){
-      c.globalAlpha=item.opacity??1;c.drawImage(spriteCanvas(item.sprite,time),Math.round(item.x),Math.round(item.y));stats.spritesDrawn++;
+      if(item===playerItem){playerDrawn=true;if(view.hidePlayer)continue;}
+      const obscures=playerDrawn&&item.highRise&&playerItem&&this.coversPlayer(item,playerItem);
+      c.globalAlpha=(item.opacity??1)*(obscures?.3:1);
+      c.drawImage(spriteCanvas(item.sprite,time),Math.round(item.x),Math.round(item.y));stats.spritesDrawn++;
     }c.globalAlpha=1;
     if(timing){const now=performance.now();timing.spritesMs=now-mark;mark=now;}
     for(const portal of area.def.portals){
+      // Stair noses and the open stairwell already identify the route; a ground-level
+      // portal dot would float through the raised steps or obscure the recessed opening.
+      if(indoor&&area.objects.some(o=>o.kind==='stairs'&&portal.from.x>=o.x&&portal.from.x<o.x+o.w
+        &&portal.from.y>=o.y&&portal.from.y<o.y+o.h))continue;
       const x=(portal.from.x+(portal.from.w??1)/2)*TILE,y=indoor?portal.from.y*TILE+10:(portal.from.y+1)*TILE+4,p=projectWorld(x,y);
       if(!visible(p.x-4,p.y-7,9,12))continue;
       groundQuad(c,x-3,y-3,6,6,'#526d6a');groundQuad(c,x-2,y-2,4,4,'#fff1bf');

@@ -15,8 +15,8 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { build as esbuild } from 'esbuild';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_GAME_DIR = path.resolve(SCRIPT_DIR, '..');
@@ -142,38 +142,17 @@ function findTilePath(area, from, to) {
 }
 
 async function bundleAndLoadWorld(gameDir) {
-  const workTmp = await mkdtemp(path.join(tmpdir(), 'slg-audit-bundle-'));
+  // Load through the same Vite transform as the game, including saved-layout glob imports.
+  const server = await createServer({ root: gameDir, configFile: path.join(gameDir, 'vite.config.ts'),
+    server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
-    const worldEntry = path.join(gameDir, 'src/world/index.ts');
-    const networkEntry = path.join(gameDir, 'src/travel/network.ts');
-    const runtimeEntry = path.join(gameDir, 'src/world/runtime.ts');
-    const geometryEntry = path.join(gameDir, 'src/core/object-geometry.ts');
-    const stationFlowEntry = path.join(gameDir, 'src/world/station-flow.ts');
-    const hasNetwork = existsSync(networkEntry);
-    const hasStationFlow = existsSync(stationFlowEntry);
-    const wrapperPath = path.join(workTmp, 'entry.ts');
-    const wrapperLines = [
-      `export * as worldMod from ${JSON.stringify(worldEntry)};`,
-      existsSync(runtimeEntry) ? `export * as runtimeMod from ${JSON.stringify(runtimeEntry)};` : 'export const runtimeMod = null;',
-      existsSync(geometryEntry) ? `export * as geometryMod from ${JSON.stringify(geometryEntry)};` : 'export const geometryMod = null;',
-      hasNetwork ? `export * as networkMod from ${JSON.stringify(networkEntry)};` : `export const networkMod = null;`,
-      hasStationFlow ? `export * as stationFlowMod from ${JSON.stringify(stationFlowEntry)};` : `export const stationFlowMod = null;`,
-    ];
-    await writeFile(wrapperPath, wrapperLines.join('\n'));
-    const outFile = path.join(workTmp, 'bundle.mjs');
-    await esbuild({
-      entryPoints: [wrapperPath],
-      bundle: true,
-      platform: 'node',
-      format: 'esm',
-      outfile: outFile,
-      logLevel: 'silent',
-    });
-    const mod = await import(pathToFileURL(outFile).href);
-    return mod;
-  } finally {
-    await rm(workTmp, { recursive: true, force: true });
-  }
+    const entries = { worldMod: 'world/index.ts', runtimeMod: 'world/runtime.ts', geometryMod: 'core/object-geometry.ts',
+      networkMod: 'travel/network.ts', stationFlowMod: 'world/station-flow.ts' };
+    return Object.fromEntries(await Promise.all(Object.entries(entries).map(async ([name, file]) => {
+      const target = path.join(gameDir, 'src', file);
+      return [name, existsSync(target) ? await server.ssrLoadModule(target) : null];
+    })));
+  } finally { await server.close(); }
 }
 
 async function extractGitTree(gitRoot, ref) {
@@ -252,6 +231,7 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
       departures.set(key, list);
     };
     for (const link of railLinks ?? []) addDep(link.from, link.to);
+    for (const link of worldMod.officeLiftConnections?.(world) ?? []) addDep(link.from, link.to);
     const stationFlowIds = stationFlowMod?.STATION_FLOW_IDS ?? worldMod.STATION_FLOW_IDS;
     const getStationFlow = stationFlowMod?.getStationFlow ?? worldMod.getStationFlow;
     if (typeof getStationFlow === 'function' && Array.isArray(stationFlowIds)) {
@@ -564,10 +544,12 @@ export async function auditGameDir(gameDir, label = 'working-tree') {
         if (!rectsOverlap(o, inter)) continue;
         // Non-solid floor decals have no collision; the actor and the merchandise may stand on them.
         // Keep genuine solid-object and trigger overlaps subject to the usual audit.
-        if (o.solid === false && o.layer === 'decal' && o.kind === 'shop-floor') continue;
+        if (o.solid === false && o.layer === 'decal' &&
+            ['shop-floor', 'rug', 'izakaya-tatami', 'izakaya-zabuton', 'school-court-line', 'school-stage'].includes(o.kind)) continue;
         // Seated cafe customers intentionally occupy the corresponding chair, not an arbitrary solid object.
-        if ((o.kind === 'cafe-chair' || (o.kind === 'chair-wood' && o.style === 'school-seat' && !o.solid)) && o.layer === 'decal' && inter.kind === 'npc' &&
-            /-seated$/.test(inter.sprite ?? '') && sameRect(o, inter) && o.facing === inter.facing) continue;
+        if ((['cafe-chair', 'office-chair', 'office-sofa'].includes(o.kind) || (o.kind === 'chair-wood' && o.style === 'school-seat' && !o.solid)) && o.layer === 'decal' && inter.kind === 'npc' &&
+            /-seated$/.test(inter.sprite ?? '') && inter.x >= o.x && inter.y >= o.y &&
+            inter.x + (inter.w ?? 1) <= o.x + o.w && inter.y + (inter.h ?? 1) <= o.y + o.h && o.facing === inter.facing) continue;
         if (inter.kind !== 'npc' && (sameRect(o, inter) || (!o.solid && o.kind === 'rug'))) continue;
         addFinding({
           id: `${areaId}:obj-inter-overlap:${o.id ?? o.kind}+${inter.id}@${inter.x},${inter.y}`,

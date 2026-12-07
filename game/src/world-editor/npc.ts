@@ -1,6 +1,6 @@
 import type { EditorDocument, EditorInteraction } from '../editor/types';
-import { SHOP_CATALOGS, shopCatalog, type ShopCatalog } from '../data/shop-catalogs';
-import { ALL_STORE_CONTACTS, storeForClerk, type StoreContact } from '../data/stores';
+import { ALL_SHOP_CATALOGS, shopCatalog, type ShopCatalog } from '../data/shop-catalogs';
+import { ALL_CLERK_CONTACTS, storeForClerk, type StoreContact } from '../data/stores';
 import type { LifeEventDef } from '../events/life-events';
 import { CHILDHOOD_SAMPLE_EVENTS } from '../events/samples/childhood';
 import { clerkVisit } from '../shop/clerk-visit';
@@ -39,8 +39,8 @@ export function npcReferences(
   options?: NpcReferenceOptions,
 ): NpcReferences {
   const area = document.areas.find(candidate => candidate.id === npc.areaId);
-  const stores = options?.stores ?? ALL_STORE_CONTACTS;
-  const catalogs = options?.catalogs ?? SHOP_CATALOGS;
+  const stores = options?.stores ?? ALL_CLERK_CONTACTS;
+  const catalogs = options?.catalogs ?? ALL_SHOP_CATALOGS;
   const events = (options?.events ?? CHILDHOOD_SAMPLE_EVENTS).filter(
     event => event.trigger.eventKey === npc.eventKey,
   );

@@ -5,7 +5,7 @@
 import { sanitizePlayerName } from '../core/player-name';
 import { STORY_ERRANDS, STORY_STAGES, type StoryStage } from './config';
 import { UNIV_CARD_FIRST_DEBIT_YEN } from './experience/univ-security';
-import { isSchoolEntrance, type SchoolEntranceId } from './experience/school-entrance';
+import { isSchoolEntrance, isSchoolEntrancePhase, type SchoolEntranceId, type SchoolEntranceSequence } from './experience/school-entrance';
 
 export type StoryPhase =
   /** 序章：目覚めたあと、1階の母親と話すまで（玄関から出られない・スマホなし）。 */
@@ -67,6 +67,8 @@ export interface StorySave {
   entranceHomeroom?: SchoolEntranceId;
   /** The gym portion has finished and the player can return to the classroom. */
   entranceCeremony?: SchoolEntranceId;
+  /** Replay the current short world sequence after a reload; completed stages never repeat. */
+  entranceSequence?: SchoolEntranceSequence;
   clubDayReady?: true;
   /** A completed event whose time transition has not yet returned the player home. */
   pendingHomeReturn?: HomeReturnEvent;
@@ -155,6 +157,12 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
   const stepsDone = restoreStepsDone(s, stage, layout);
   const stepElapsed = typeof s.stepElapsed === 'number' && Number.isFinite(s.stepElapsed) ? Math.max(s.stepElapsed, 0) : 0;
   const cardDebit = s.univCardDebitYen;
+  const sequence = s.entranceSequence as Partial<SchoolEntranceSequence> | undefined;
+  const entranceSequence = phase === 'stage' && sequence && typeof sequence === 'object' &&
+    isSchoolEntrance(sequence.school) && isSchoolEntrancePhase(sequence.phase) &&
+    (sequence.school === 'story.jh.entrance' ? stageIndex === 0 : stageIndex === 1) &&
+    s.entranceCeremony !== sequence.school && !stepsDone.includes(sequence.school)
+    ? { school: sequence.school, phase: sequence.phase } : undefined;
   return {
     v: 2,
     phase: phase as StoryPhase,
@@ -167,6 +175,7 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     ...(s.highSchoolClassConfirmed === true ? { highSchoolClassConfirmed: true as const } : {}),
     ...(isSchoolEntrance(s.entranceHomeroom) ? { entranceHomeroom: s.entranceHomeroom } : {}),
     ...(isSchoolEntrance(s.entranceCeremony) ? { entranceCeremony: s.entranceCeremony } : {}),
+    ...(entranceSequence ? { entranceSequence } : {}),
     ...(s.clubDayReady === true ? { clubDayReady: true as const } : {}),
     stageIndex,
     stepsDone,

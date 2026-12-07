@@ -1,3 +1,5 @@
+import { createHighSchoolClassroom, createSchoolGym } from '../../world/school-campus';
+import { HIGH_SCHOOL_LOCATIONS as H } from '../../world/school-layout';
 import { DEFAULT_APPEARANCE, type PlayerAppearance } from '../../core/appearance';
 import { HS_AOI_CONTACT, HS_AOI_THREAD, HS_CAREER_MAIL, HS_LEAK_MAIL, HS_LEAK_WEB_PAGE,
   HS_TRIP_ANSWERS, HS_TRIP_MESSAGE, HS_TRIP_THREAD, type HighSchoolTripChoice } from '../../data/hs-phone';
@@ -20,14 +22,18 @@ import { HS_CHORES_ID, HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_DAILY_EVENTS, H
 import { deliverHighSchoolTripPhoto, highSchoolLeakNoticeFor, highSchoolTripChoice, HS_FESTIVAL_PHOTO, HS_FESTIVAL_PHOTO_ID,
   HS_LEAK_CHANGE_SHARED, HS_LEAK_NOTICE, HS_LEAK_NOTICE_ID, HS_PHOTO_FOLLOWUP, HS_PHOTO_FOLLOWUP_ID, HS_SNS_PROFILE,
   HS_SNS_PROFILE_ID, HS_TRIP_PHOTO, HS_TRIP_PHOTO_ID } from './hs-photo';
-import type { ExperiencePosition, ExperienceRegistration, RegisteredExperienceScene } from './registry';
+import type { ExperiencePlacement, ExperiencePosition, ExperienceRegistration, RegisteredExperienceScene } from './registry';
 import type { ExperienceScene, ExperienceTrigger } from './scene';
 
 const STAGE = 'high-school';
 const HIGH_SCHOOL = { name: '隣町の高校', areaIds: [HS_SCHOOL_AREA], facilityId: 'high-school' } satisfies StoryPlace;
+const SPORTS: StoryPlace = { name: '高校1階 体育館', areaIds: [H.sports.areaId], facilityId: 'high-school' };
+const CULTURE: StoryPlace = { name: '高校3階 特別教室棟・文化部室', areaIds: [H.culture.areaId], facilityId: 'high-school' };
+const STUDY: StoryPlace = { name: '高校2階 特別教室棟・図書室', areaIds: [H.study.areaId], facilityId: 'high-school' };
+const CAREER: StoryPlace = { name: '高校1階 特別教室棟・進路相談室', areaIds: [H.career.areaId], facilityId: 'high-school' };
 const KONBINI = { name: '隣町のコンビニ', areaIds: ['neighbor-shop-konbini-interior'], facilityId: 'neighbor-shop-konbini' } satisfies StoryPlace;
 const NEIGHBOR_STATION = { name: '隣町の駅', areaIds: ['station-neighbor-interior'], facilityId: 'station-neighbor' } satisfies StoryPlace;
-const map = (eventKey: string, place = HIGH_SCHOOL): ExperienceTrigger =>
+const map = (eventKey: string, place: StoryPlace = HIGH_SCHOOL): ExperienceTrigger =>
   ({ type: 'interact', eventKey, areaIds: place.areaIds });
 const step = (eventId: string, place: StoryPlace = HIGH_SCHOOL, when?: StoryStep['when']): StoryStep =>
   ({ eventId, trigger: { kind: 'place', place }, ...(when ? { when } : {}) });
@@ -47,24 +53,36 @@ export const HS_STEP_INSERTIONS = [
   { after: HS_CAREER_CHECK, eventIds: HS_CAREER_RECOVERY.map(event => event.id) },
 ] as const;
 
+/** Move the same person, preserving their identity and conversation history. */
+function moveSchoolActor(id: string, destination: { areaId: string; x: number; y: number }, stepIds: readonly string[], fromGym = false): ExperiencePlacement[] {
+  const source = fromGym ? createSchoolGym('high-school', false) : createHighSchoolClassroom();
+  const actor = source.interactions.find(person => person.id === id);
+  if (!actor) throw new Error(`Missing high-school actor: ${id}`);
+  const at = { stageId: STAGE, stepIds };
+  return [
+    { at, areaId: source.id, removeInteractionIds: [id] },
+    { at, areaId: destination.areaId, interaction: { ...actor, x: destination.x, y: destination.y, facing: 'down' } },
+  ];
+}
+
 export const HS_REGISTRATION = {
   events: [HS_STUDY.event, HS_PRACTICE.event, HS_CONSULTATION.event, HS_CAREER, ...HS_CAREER_RECOVERY,
     ...HS_DAILY_EVENTS, HS_FESTIVAL_PHOTO, HS_PHOTO_FOLLOWUP, HS_TRIP_PHOTO, HS_SNS_PROFILE, HS_LEAK_NOTICE],
   steps: [
-    step(HS_CLUB_SPORTS_ID, HIGH_SCHOOL, club(...SPORTS_CLUB_CHOICES)), step(HS_CLUB_CULTURE_ID, HIGH_SCHOOL, club(...CULTURE_CLUB_CHOICES)),
+    step(HS_CLUB_SPORTS_ID, SPORTS, club(...SPORTS_CLUB_CHOICES)), step(HS_CLUB_CULTURE_ID, CULTURE, club(...CULTURE_CLUB_CHOICES)),
     step(HS_PART_TIME_ID, KONBINI, club('none')), step(HS_SNS_PROFILE_ID),
     step(HS_TRIP_ID, NEIGHBOR_STATION), step(HS_TRIP_PHOTO_ID),
     step(HS_LEAK_NOTICE_ID, HIGH_SCHOOL, { eventId: JH_ACCOUNT_ID, choiceIds: LEGACY_GAME_ACCOUNT_CHOICES }),
     step(HS_FESTIVAL_ID), step(HS_FESTIVAL_MATERIALS_ID),
     // 写真の出来事が続きすぎないよう、修学旅行の写真を放置した人（大学で結果が返る）には文化祭の写真を出さない。
     step(HS_FESTIVAL_PHOTO_ID, undefined, { eventId: HS_TRIP_PHOTO_ID, choiceIds: ['ask'] }),
-    step(HS_STUDY_ID),
+    step(HS_STUDY_ID, STUDY),
     step(HS_PHOTO_FOLLOWUP_ID, HIGH_SCHOOL, { eventId: HS_FESTIVAL_PHOTO_ID, choiceIds: ['public', 'public-partial'] }),
-    step(HS_CAREER_CHECK), ...HS_CAREER_RECOVERY.map(event => step(event.id)),
+    step(HS_CAREER_CHECK, CAREER), ...HS_CAREER_RECOVERY.map(event => step(event.id, CAREER)),
   ],
   scenes: [
-    required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club')),
-    required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.friend')),
+    required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club', SPORTS)),
+    required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.friend', CULTURE)),
     required(dailyEvent(HS_PART_TIME_ID), map('shopping.konbini.clerk', KONBINI)),
     required(HS_SNS_PROFILE, map('school.high.friend')),
     required(HS_TRIP_PHOTO, map('school.high.club')),
@@ -75,8 +93,8 @@ export const HS_REGISTRATION = {
     required(HS_FESTIVAL_PHOTO, map('school.high.friend')),
     required(HS_PHOTO_FOLLOWUP, map('school.high.teacher')),
     required(HS_STUDY.event, HS_STUDY.trigger),
-    required(HS_CAREER, map('school.high.teacher')),
-    ...HS_CAREER_RECOVERY.map(event => required(event, map('school.high.teacher'))),
+    required(HS_CAREER, map('school.high.teacher', CAREER)),
+    ...HS_CAREER_RECOVERY.map(event => required(event, map('school.high.teacher', CAREER))),
     preparation(HS_CONSULTATION, [HS_FESTIVAL_MATERIALS_ID, HS_FESTIVAL_PHOTO_ID, HS_STUDY_ID]),
     preparation(HS_PRACTICE, [HS_CAREER_CHECK, HS_CAREER_RETRY]),
     preparation({ event: dailyEvent(HS_CHORES_ID),
@@ -84,12 +102,18 @@ export const HS_REGISTRATION = {
     [HS_CLUB_SPORTS_ID, HS_CLUB_CULTURE_ID, HS_PART_TIME_ID, HS_SNS_PROFILE_ID, HS_FESTIVAL_ID, HS_STUDY_ID, HS_CAREER_CHECK, HS_CAREER_RETRY]),
   ],
   webPages: [HS_LEAK_WEB_PAGE],
+  placements: [
+    ...moveSchoolActor('high-school-classmate', H.culture, [HS_CLUB_CULTURE_ID]),
+    ...moveSchoolActor('high-school-classmate', H.study, [HS_STUDY_ID, HS_CAREER_CHECK, HS_CAREER_RETRY]),
+    ...moveSchoolActor('high-school-teacher', H.career, [HS_FESTIVAL_MATERIALS_ID, HS_FESTIVAL_PHOTO_ID, HS_STUDY_ID, HS_CAREER_CHECK, ...HS_CAREER_RECOVERY.map(event => event.id)]),
+    ...moveSchoolActor('high-school-clubmate', { areaId: HS_SCHOOL_AREA, x: 18, y: 14 }, [HS_TRIP_PHOTO_ID], true),
+  ],
   mail: [
     { id: 'story.hs.photo-followup.notice', from: 'ひよこSNS', fromAddress: 'notice@hiyoko.example',
       subject: '新しいメッセージが届きました',
       body: '知らないアカウントからのメッセージ：文化祭の写真を見たよ。写り込んでいたものを手がかりに、このアカウントを見つけたよ。今度会えない？\n\n心当たりのない連絡は、返信せずに周りの人に相談することもできます。',
       at: { stageId: STAGE, stepIds: [HS_PHOTO_FOLLOWUP_ID] } },
-    { ...HS_CAREER_MAIL, id: 'story.story.hs.career', at: { stageId: STAGE, stepIds: [HS_STUDY_ID, HS_CAREER_CHECK] } },
+    { ...HS_CAREER_MAIL, body: `${HS_CAREER_MAIL.body}\n準備は2階特別教室棟の図書室、担任との面談は1階特別教室棟の進路相談室です。`, id: 'story.story.hs.career', at: { stageId: STAGE, stepIds: [HS_STUDY_ID, HS_CAREER_CHECK] } },
     { ...HS_LEAK_MAIL, id: 'story.story.hs.leak-notice', at: { stageId: STAGE, stepIds: [HS_LEAK_NOTICE_ID] } },
     { from: '高校の担任', fromAddress: 'info@school.example', subject: '修学旅行のお知らせ',
       body: '当日の朝、隣町の駅に集合してください。ハルたちも改札前で待っています。',

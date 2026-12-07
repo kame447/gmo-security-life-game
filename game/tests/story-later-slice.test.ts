@@ -102,6 +102,7 @@ it('updates purchase approval and card settings only for the selected actions', 
 it('uses clear tiles for later actors and handoffs', () => {
   const world = buildWorld();
   for (const { areaId, interaction: actor } of LATER_REGISTRATION.placements) {
+    if (!actor) continue; // A removal placement has no new footprint.
     expect(isSolidTile(world.areas.get(areaId)!, actor.x, actor.y), actor.id).toBe(false);
   }
 });

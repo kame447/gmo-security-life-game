@@ -5,6 +5,7 @@ import { projectWorld } from '../src/core/projection';
 import type { ObjectDef } from '../src/core/types';
 import { buildingRepresentativeColor } from '../src/render/building-colors';
 import { buildingDesign } from '../src/render/buildings/designs';
+import { buildingElevationProfile } from '../src/render/buildings/exteriors';
 import { isometricBuildingBounds, isometricBuildingSprite } from '../src/render/buildings/isometric';
 import { facadeDoor, objectSprite, projectedObjectBuilding } from '../src/render/sprites';
 import { OUTDOOR } from '../src/render/outdoor/catalog';
@@ -31,6 +32,21 @@ const sample: ObjectDef = { kind: 'shop', style: 'bookstore', facilityId: 'shop-
 describe('upright isometric buildings', () => {
   beforeAll(() => vi.stubGlobal('document', { createElement: () => new Canvas() }));
   afterAll(() => vi.unstubAllGlobals());
+
+  it('raises the restored company to twelve floors without expanding the occupied lot', () => {
+    const area = buildWorld().areas.get('town-neighbor')!;
+    const office = area.objects.find(object => object.facilityId === 'office' && object.kind === 'office')!;
+    const foot = objectGroundFootprint(office), bounds = isometricBuildingBounds(office);
+    const profile = buildingElevationProfile(buildingDesign(office)!, office, bounds.frontage, bounds.elevation, '#557e91');
+    expect(profile.floors).toBe(12);
+    expect(bounds.elevation).toBeGreaterThan(office.h * TILE);
+    expect(bounds.depth).toBe(foot.h * TILE);
+    expect(bounds.front).toBe((foot.y - office.y + foot.h) * TILE);
+    const entry = facadeDoor(area, office)!;
+    expect(entry).toBeDefined();
+    expect(entry.x).toBeGreaterThanOrEqual(0);
+    expect(entry.x + entry.width).toBeLessThanOrEqual(bounds.frontage);
+  });
 
   it('fits all 67 authored exteriors on their actual projected ground footprint without fractional paint', () => {
     let count = 0;

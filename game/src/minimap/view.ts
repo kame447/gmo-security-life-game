@@ -4,6 +4,7 @@ import { AreaMapCache, fitProjection, localProjection, playerMapAngle, playerMap
 import { drawGoalMark, layoutGoalMarks, type GoalLocation, type MinimapGoals } from './goals';
 import { resolveGoalLocations } from './targets';
 import { namedFriendName } from '../world/named-friends';
+import { officeCurrentFloor } from '../world/office-tower';
 import { drawFacilityIcon, layoutFacilityIcons, layoutFacilityLabels } from './markers';
 import './minimap.css';
 
@@ -33,6 +34,7 @@ export class Minimap {
   private readonly stage = document.querySelector<HTMLElement>('#stage')!;
   private readonly overlay: HTMLElement;
   private readonly mini: HTMLCanvasElement;
+  private readonly floorLabel = document.createElement('span');
   private readonly full: HTMLCanvasElement;
   private readonly closeButton: HTMLButtonElement;
   private readonly cache: AreaMapCache;
@@ -67,6 +69,9 @@ export class Minimap {
     this.mini.height = 128;
     this.mini.setAttribute('aria-hidden', 'true');
     this.button.append(this.mini);
+    this.floorLabel.className = 'minimap-floor';
+    this.floorLabel.hidden = true;
+    this.button.append(this.floorLabel);
     this.button.addEventListener('click', () => this.open());
     this.stage.append(this.button);
 
@@ -119,6 +124,9 @@ export class Minimap {
 
   update(): void {
     const area = this.game.area;
+    const floor = officeCurrentFloor(area.def.id);
+    this.floorLabel.hidden = floor === undefined;
+    this.floorLabel.textContent = floor === undefined ? '' : `${floor}F`;
     const known = ['ハル', 'アオイ'].filter(this.knownFriendName);
     const knownFriends = known.join(',');
     if (area !== this.currentArea || knownFriends !== this.knownFriends) {

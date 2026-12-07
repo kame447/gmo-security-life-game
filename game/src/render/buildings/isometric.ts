@@ -31,7 +31,8 @@ export function isometricBuildingBounds(object: ObjectDef): IsometricBuildingBou
   const foot = objectGroundFootprint(object);
   const frontage = object.w * TILE, back = (foot.y - object.y) * TILE;
   const front = (foot.y - object.y + foot.h) * TILE, depth = foot.h * TILE;
-  const elevation = object.h * TILE;
+  // Twelve occupied storeys rise above the same lot; height must never enlarge collision.
+  const elevation = object.kind === 'office' ? Math.max(object.h * TILE, 312) : object.h * TILE;
   return {
     width: frontage + depth + 5,
     height: elevation + (frontage + depth) / 2 + 6,
@@ -181,7 +182,7 @@ function legacyProfile(object: ObjectDef, bounds: IsometricBuildingBounds, roofC
     top = 4; eave = 14; material = 'brick'; wall = '#b4664f'; floors = 3;
     roofline = [[0, top], [w, top]];
   } else if (object.kind === 'office') {
-    wall = roofColor; eave = 19; floors = Math.max(3, Math.floor((h - 23) / 20)); material = 'tile';
+    wall = roofColor; eave = 24; floors = 12; material = 'tile';
   } else if (object.kind === 'gym') {
     eave = 62; floors = 1;
     roofline = Array.from({ length: 13 }, (_, i) => {

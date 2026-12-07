@@ -2,6 +2,7 @@ import type { Facing } from '../../core/coords';
 import type { ObjectDef } from '../../core/types';
 import { T } from '../tiles';
 import { mainShopDoor } from '../towns/main-plan';
+import { cafePlan } from '../shop-facilities';
 
 export interface ShopFurnishing extends Pick<ObjectDef, 'kind' | 'x' | 'y' | 'w' | 'h' | 'facing'> {
   readonly id: string;
@@ -20,6 +21,8 @@ export interface ShopInteriorDefinition {
   readonly floor: number;
   readonly doorX: number;
   readonly outdoorDoor: { readonly x: number; readonly y: number };
+  /** Authored staff aisles do not use the legacy one-tile clerk enclosure. */
+  readonly clerkEnclosure?: boolean;
   readonly clerk: {
     readonly name: string;
     readonly sprite: string;
@@ -36,7 +39,7 @@ export interface ShopInteriorDefinition {
  * 商品カタログ・価格・開閉条件はここには含めない。
  * 施設未紐付けのcafe外観と、既存コンビニはこの追加データに含めない。
  */
-export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
+const SHOP_INTERIOR_BASES: readonly ShopInteriorDefinition[] = [
   {
     id: 'greengrocer', name: '八百屋', width: 16, height: 12, floor: T.FLOOR_CLASS, doorX: 7,
     outdoorDoor: mainShopDoor('greengrocer'),
@@ -106,16 +109,11 @@ export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
   {
     id: 'cafe', name: 'カフェ', width: 18, height: 14, floor: T.FLOOR_WOOD, doorX: 8,
     outdoorDoor: mainShopDoor('cafe'),
-    clerk: { name: '店員さん', sprite: 'clerk', x: 14, y: 1, facing: 'down', line: 'いらっしゃいませ。ひきたてのコーヒーとケーキをどうぞ。' },
+    clerk: { name: '店員さん', sprite: 'clerk', x: 14, y: 2, facing: 'down', line: 'いらっしゃいませ。ひきたてのコーヒーとケーキをどうぞ。' },
     furnishings: [
       { id: 'floor', kind: 'shop-floor', style: 'dark-wood', x: 1, y: 1, w: 16, h: 12, solid: false, layer: 'decal' },
       { id: 'entry-rug', kind: 'shop-rug', style: 'cafe', x: 7, y: 11, w: 4, h: 1, solid: false, layer: 'decal' },
       { id: 'lounge-rug', kind: 'shop-rug', style: 'cafe', x: 12, y: 8, w: 3, h: 2, solid: false, layer: 'decal' },
-      { id: 'brew-bar', kind: 'cafe-brew-bar', x: 1, y: 1, w: 4, h: 1, name: 'コーヒーカウンター', line: 'エスプレッソマシンとサイフォンが、コーヒーのよい香りを立てている。' },
-      { id: 'cake-case', kind: 'cafe-cake-case', x: 6, y: 1, w: 3, h: 1, name: 'スイーツのケース', line: 'ショートケーキとプリンが並ぶ、ガラスのショーケース。' },
-      { id: 'counter', kind: 'cafe-counter', x: 12, y: 2, w: 3, h: 1 },
-      { id: 'end-cap', kind: 'counter-side-panel', x: 16, y: 1, w: 1, h: 1 },
-      { id: 'counter-side', kind: 'cafe-counter', style: 'side', x: 15, y: 2, w: 2, h: 1 },
       { id: 'chair-nw-l', kind: 'cafe-chair', facing: 'right', x: 2, y: 4, w: 1, h: 1 },
       { id: 'table-north-west', kind: 'cafe-table', style: 'coffee-cake', x: 3, y: 4, w: 2, h: 1, name: 'コーヒーとケーキの席', line: '温かいコーヒーといちごのケーキが置かれた、窓際のテーブル。' },
       { id: 'chair-nw-r', kind: 'cafe-chair', facing: 'left', x: 5, y: 4, w: 1, h: 1, layer: 'decal' },
@@ -152,3 +150,6 @@ export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = [
     ],
   },
 ];
+
+export const SHOP_INTERIORS: readonly ShopInteriorDefinition[] = SHOP_INTERIOR_BASES.map(shop =>
+  shop.id === 'cafe' ? cafePlan(shop) : shop);

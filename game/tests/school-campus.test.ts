@@ -9,8 +9,10 @@ import { STORY_EVENTS } from '../src/story/events';
 import { newStoryState } from '../src/story/state';
 import { buildWorld, findPath, LANDMARKS, validateWorld } from '../src/world';
 import { isSolidGround } from '../src/world/tiles';
-import { HIGH_SCHOOL_PREVIEW_ENTRY } from '../src/world/school-campus';
-import { SCHOOL_CLASSROOM, SCHOOL_HALL } from '../src/world/school-layout';
+import { createSchoolGym, HIGH_SCHOOL_PREVIEW_ENTRY } from '../src/world/school-campus';
+import { HIGH_SCHOOL_LOCATIONS, SCHOOL_CLASSROOM, SCHOOL_HALL } from '../src/world/school-layout';
+import { HIGH_SCHOOL_SPECIAL_ROOMS } from '../src/world/campus-high-school';
+import { toRuntime } from '../src/world/runtime';
 
 const grades = [1, 2, 3];
 const legacyRoom = 'school-classroom-interior';
@@ -33,6 +35,41 @@ function walkPortal(game: Game, destination: string, portalId?: string) {
 }
 
 describe('school campus maps', () => {
+  it('connects every high-school specialist room to the correct floor with accessible work areas', () => {
+    const world = buildWorld();
+    for (const spec of HIGH_SCHOOL_SPECIAL_ROOMS) {
+      const hallId = `high-school-special-corridor-${spec.floor}f`, roomId = `high-school-${spec.key}-interior`;
+      const hall = world.areas.get(hallId)!, entry = hall.def.portals.find(p => p.to.areaId === roomId)!;
+      const game = new Game(world, { start: { areaId: hallId, x: 1, y: 2, facing: 'right' } });
+      walkPortal(game, roomId);
+      expect(game.area.def.name).toContain(spec.name);
+      for (const person of game.area.interactions.filter(i => i.kind === 'npc')) {
+        expect(Object.values(DIR).some(d => findPath(game.area, entry.to, { x: person.x + d.dx, y: person.y + d.dy }) !== null), person.id).toBe(true);
+      }
+      walkPortal(game, hallId);
+    }
+    for (const { areaId, x, y } of Object.values(HIGH_SCHOOL_LOCATIONS)) {
+      const area = world.areas.get(areaId)!;
+      const arrival = [...world.areas.values()].flatMap(a => a.def.portals).find(p => p.to.areaId === areaId)!.to;
+      expect(Object.values(DIR).some(d => findPath(area, arrival, { x: x + d.dx, y: y + d.dy }) !== null), areaId).toBe(true);
+    }
+  });
+
+  it.each(['school', 'high-school'] as const)('uses the same %s gym and entrance for ordinary sport and ceremony setups', prefix => {
+    const normal = toRuntime(createSchoolGym(prefix, false)), ceremony = toRuntime(createSchoolGym(prefix, true));
+    expect(normal.def.id).toBe(ceremony.def.id);
+    expect(normal.def.portals).toEqual(ceremony.def.portals);
+    expect(normal.objects.some(o => o.kind === 'chair-wood')).toBe(false);
+    expect(normal.interactions.some(i => i.id.includes('-pupil-'))).toBe(false);
+    expect(normal.objects.filter(o => o.kind === 'goal')).toHaveLength(2);
+    expect(ceremony.interactions.filter(i => i.id.includes('-pupil-'))).toHaveLength(71);
+    const seat = ceremony.interactions.find(i => i.eventKey === (prefix === 'school' ? 'school.gym.seat' : 'school.high.gym.seat'))!;
+    expect(seat).toMatchObject({ x: 11, y: 10 });
+    const from = { x: 4, y: 2 };
+    expect(findPath(normal, from, { x: 11, y: 10 })).not.toBeNull();
+    expect(findPath(ceremony, from, { x: seat.x, y: seat.y + 1 })).not.toBeNull();
+  });
+
   it('keeps both classroom doors beside the teaching wall with room-width spacing in the corridor', () => {
     const world = buildWorld(undefined, { includeHighSchoolPreview: true });
     const corridors = [...world.areas.values()].filter(area => /^(school|high-school|school-preview-high-school)-corridor-/.test(area.def.id));

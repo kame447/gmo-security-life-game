@@ -31,7 +31,8 @@ describe('background conversations', () => {
       expect(lines.join()).not.toMatch(/休み時間|放課後|次の授業|部活|文化祭|また来た|何度も/);
       expect(lines.join()).toMatch(/受験番号|試験|筆記用具/);
       const name = schoolConversationName(actor, context('junior-high', JH_ADMISSIONS.exam));
-      if (areaId === 'high-school-interior') expect(name).toMatch(/試験監督|受験生/);
+      if (['school.high.friend', 'school.high.club'].includes(actor.eventKey)) expect(name).toBe('受験生');
+      else if (areaId === 'high-school-interior') expect(name).toMatch(/試験監督|受験生/);
       else expect(name).toMatch(/入試係|高校の生徒/);
     }
   });

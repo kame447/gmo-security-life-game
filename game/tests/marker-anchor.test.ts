@@ -104,7 +104,7 @@ describe('interaction marker anchoring', () => {
     expect(nonNpcCount).toBeGreaterThanOrEqual(17);
   });
 
-  it('restores exact pre-floor marker y coordinates for cafe, konbini, greengrocer, pharmacy and home', () => {
+  it('anchors current shop fixtures and unchanged home furniture above their own surfaces', () => {
     const world = buildWorld();
     const renderer = new Renderer(document.createElement('canvas'));
 
@@ -115,8 +115,8 @@ describe('interaction marker anchoring', () => {
     };
 
     const cafe = byId('shop-cafe-interior');
-    expect(cafe.get('shop-cafe-interior-brew-bar-inspect')).toMatchObject({ x: 48, y: -7 });
-    expect(cafe.get('shop-cafe-interior-cake-case-inspect')).toMatchObject({ x: 120, y: -3 });
+    expect(cafe.get('shop-cafe-interior-brew-bar-inspect')).toMatchObject({ x: 200, y: -7 });
+    expect(cafe.get('shop-cafe-interior-cake-case-inspect')).toMatchObject({ x: 152, y: 29 });
     expect(cafe.get('shop-cafe-interior-table-north-west-inspect')).toMatchObject({ x: 64, y: 50 });
     expect(cafe.get('shop-cafe-interior-table-north-east-inspect')).toMatchObject({ x: 144, y: 50 });
     expect(cafe.get('shop-cafe-interior-table-south-west-inspect')).toMatchObject({ x: 64, y: 114 });
@@ -124,8 +124,8 @@ describe('interaction marker anchoring', () => {
     expect(cafe.get('shop-cafe-interior-menu-board-inspect')).toMatchObject({ x: 104, y: 162 });
 
     const konbini = byId('shop-konbini-interior');
-    expect(konbini.get('konbini-snacks')).toMatchObject({ x: 48, y: 39 });
-    expect(konbini.get('konbini-drinks')).toMatchObject({ x: 48, y: -9 });
+    expect(konbini.get('konbini-snacks')).toMatchObject({ x: 56, y: 55 });
+    expect(konbini.get('konbini-drinks')).toMatchObject({ x: 88, y: -9 });
 
     const pharmacy = byId('shop-pharmacy-interior');
     expect(pharmacy.get('shop-pharmacy-interior-medicine-inspect')).toMatchObject({ x: 48, y: -9 });
