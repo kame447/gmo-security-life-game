@@ -2,7 +2,7 @@ import type { CharacterCreation } from '../app/start-mode';
 import { DEFAULT_APPEARANCE, type PlayerAppearance } from '../core/appearance';
 import { ABILITY_LABELS, DEFAULT_LIFE_PROFILE, PERSONALITY_IDS, describePersonality,
   type AbilityId, type GenderId, type PersonalityId } from '../life';
-import { drawPlayer, PLAYER_H, PLAYER_W } from '../render/player-sprite';
+import { projectedPlayerSprite } from '../render/people/isometric';
 import { PLAYER_NAME_FALLBACK, PLAYER_NAME_MAX_LENGTH, sanitizePlayerName } from '../core/player-name';
 import './character-create.css';
 
@@ -87,8 +87,8 @@ export function createCharacterDialog(confirm: (character: CharacterCreation) =>
   const preview = document.createElement('figure');
   preview.className = 'character-create__preview';
   const canvas = document.createElement('canvas');
-  canvas.width = PLAYER_W;
-  canvas.height = PLAYER_H;
+  canvas.width = 36;
+  canvas.height = 40;
   canvas.setAttribute('aria-hidden', 'true');
   const context = canvas.getContext('2d')!;
   const caption = document.createElement('figcaption');
@@ -111,8 +111,11 @@ export function createCharacterDialog(confirm: (character: CharacterCreation) =>
   document.body.append(dialog);
 
   function drawPreview(): void {
-    context.clearRect(0, 0, PLAYER_W, PLAYER_H);
-    drawPlayer(context, GENDERS[gender].appearance, 'down', 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingEnabled = false;
+    const sprite = projectedPlayerSprite(GENDERS[gender].appearance,
+      { heading: 'sw', action: 'idle', frame: 0, stage: 'childhood' });
+    context.drawImage(sprite.canvas, Math.floor(canvas.width / 2) + sprite.ox, canvas.height - 4 + sprite.oy);
   }
 
   function show(nextStep: Step): void {

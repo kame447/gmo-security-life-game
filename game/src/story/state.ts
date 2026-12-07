@@ -25,6 +25,12 @@ const PHASES: readonly StoryPhase[] = ['meet-mother', 'errands', 'return-home', 
 
 export const EXPERIENCE_STEP_LAYOUT = 'experiences-v1';
 
+const HOME_RETURN_EVENTS = ['story.jh.exam', 'story.jh.admissions.exam', 'story.jh.admissions.retry-exam', 'story.hs.trip'] as const;
+export type HomeReturnEvent = typeof HOME_RETURN_EVENTS[number];
+export function isHomeReturnEvent(id: unknown): id is HomeReturnEvent {
+  return HOME_RETURN_EVENTS.some(event => event === id);
+}
+
 /** Required steps added before an existing checkpoint. The first experience rollout is revision 1. */
 export interface LegacyStepInsertion {
   stageId: string;
@@ -60,6 +66,8 @@ export interface StorySave {
   /** The gym portion has finished and the player can return to the classroom. */
   entranceCeremony?: SchoolEntranceId;
   clubDayReady?: true;
+  /** A completed event whose time transition has not yet returned the player home. */
+  pendingHomeReturn?: HomeReturnEvent;
   stageIndex: number;
   /** 現在のステージで経験した必須イベントの id。 */
   stepsDone: string[];
@@ -142,6 +150,7 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
   const stageIndex = typeof s.stageIndex === 'number' && Number.isInteger(s.stageIndex)
     ? Math.min(Math.max(s.stageIndex, 0), stages.length - 1) : 0;
   const stage = stages[stageIndex];
+  const stepsDone = restoreStepsDone(s, stage, layout);
   const stepElapsed = typeof s.stepElapsed === 'number' && Number.isFinite(s.stepElapsed) ? Math.max(s.stepElapsed, 0) : 0;
   const cardDebit = s.univCardDebitYen;
   return {
@@ -158,7 +167,9 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     ...(isSchoolEntrance(s.entranceCeremony) ? { entranceCeremony: s.entranceCeremony } : {}),
     ...(s.clubDayReady === true ? { clubDayReady: true as const } : {}),
     stageIndex,
-    stepsDone: restoreStepsDone(s, stage, layout),
+    stepsDone,
+    ...(phase === 'stage' && isHomeReturnEvent(s.pendingHomeReturn) && stepsDone.includes(s.pendingHomeReturn)
+      ? { pendingHomeReturn: s.pendingHomeReturn } : {}),
     stepElapsed: s.v === 1 ? 0 : stepElapsed,
     ...(typeof cardDebit === 'number' && Number.isSafeInteger(cardDebit) && cardDebit >= 0 &&
         cardDebit <= UNIV_CARD_FIRST_DEBIT_YEN ? { univCardDebitYen: cardDebit } : {}),

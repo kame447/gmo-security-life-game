@@ -1,0 +1,651 @@
+{
+  "reviewer": "rear_lanes",
+  "method": "Every one of the 70 production Renderer full-room PNGs opened individually using view_image, after native isometric wallpaper and school-label fixes. Images are at 2x native pixels.",
+  "scope": "Visual full-room review of all authored 58 interiors plus 12 high-school preview rooms. This does not assert full gameplay completion or moving train visual review.",
+  "summary": {
+    "rooms": 70,
+    "reviewed": 70,
+    "passed": 70,
+    "remainingVisualDefects": [],
+    "fixedDuringReview": [
+      "Saved wallpaper patterns mapped onto upright wall faces",
+      "School floor, classroom, stairs and service labels were blank; native glyphs added"
+    ],
+    "validation": [
+      "npm run typecheck: exit 0",
+      "isometric-interior.test.ts + surfaces-render.test.ts: 15 / 15 passed"
+    ]
+  },
+  "rooms": [
+    {
+      "category": "interior",
+      "areaId": "home-family-interior",
+      "file": "interiors/001-home-family-interior.png",
+      "status": "passed",
+      "notes": "L 字キッチン、食卓と椅子、ソファ、テレビ、階段、植木を個別に確認。家具の欠けや人物との不自然な前後反転なし。",
+      "sha256": "3b914085e93f928e21cf2d0c59ae960c41ec955082ef93511aeaec51264db9d2",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "home-family-2f",
+      "file": "interiors/002-home-family-2f.png",
+      "status": "passed",
+      "notes": "ベッド、机、本棚、階段とソファの全体が画像内に収まり、天板・側面が共通の投影になっている。",
+      "sha256": "729972e4c46e05c640296a6152458d27b4e89c9b69eb405be79e768993807869",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-corridor-1f",
+      "file": "interiors/003-school-corridor-1f.png",
+      "status": "passed",
+      "notes": "廊下の全長、教室扉、窓、階段、掲示板と案内板を確認。階数・教室番号・矢印の空白不具合を修正後に再確認。手前壁は低く、各出入口の位置が見える。",
+      "sha256": "d1228468ad34ac7875648609f718f1e1c2788f0ad581e9da904d168813eaf227",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-classroom-interior",
+      "file": "interiors/004-school-classroom-interior.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "3a18c1592f3bed5b8b9b05c18fa13b60351593cc2f27f25364407f70ba38dca4",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-classroom-1-2",
+      "file": "interiors/005-school-classroom-1-2.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "7128d3265d485d0e8b0ad2a3e47088e362844dec65223d35d16e4e7979c742df",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-classroom-1-3",
+      "file": "interiors/006-school-classroom-1-3.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "67f22ca485a6f5e633a4eaa38b7a29c67d06ab2e2e7e4453a9d02a698819b76f",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-staff-room-interior",
+      "file": "interiors/007-school-staff-room-interior.png",
+      "status": "passed",
+      "notes": "職員机の天板・脚、モニター、コピー機、本棚、窓、人物と出口を確認。机の奥の人物と画面の前後が整合。",
+      "sha256": "97825ea149de698580b1bf644de06b4e2f0633a0210c351f5eba01db458e4dbd",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-toilets-interior",
+      "file": "interiors/008-school-toilets-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-girls-toilets-interior",
+      "file": "interiors/009-school-girls-toilets-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-gym-interior",
+      "file": "interiors/010-school-gym-interior.png",
+      "status": "passed",
+      "notes": "床のコート線、整列した椅子と着席した生徒、教卓、教師、窓と出口を確認。腰が座面に乗り背もたれの前に描かれる。",
+      "sha256": "407392992f57e1669084698ea094f7e919f0c0e5ddd4afc66e24568cd8ef7c2e",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-corridor-2f",
+      "file": "interiors/011-school-corridor-2f.png",
+      "status": "passed",
+      "notes": "廊下の全長、教室扉、窓、階段、掲示板と案内板を確認。階数・教室番号・矢印の空白不具合を修正後に再確認。手前壁は低く、各出入口の位置が見える。",
+      "sha256": "63d06de01f25c70196d7cea27c1f7d7f160660fbc7f84ace2da6b1971d207ebe",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-classroom-2-1",
+      "file": "interiors/012-school-classroom-2-1.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "635804e4d94b9e01bd21529f7b71da7b1a9b34c2d561ad082a6b657a600a2e4c",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-classroom-2-2",
+      "file": "interiors/013-school-classroom-2-2.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "eb1f033ec98625a9ca2d126d20c79ffabfe3ab9014911c681b5a99d59026c0e7",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-classroom-2-3",
+      "file": "interiors/014-school-classroom-2-3.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "96b09afbe59d0e8b0708dd6a6e28fffb6d9becca854e9ceb16a4222a2114b48a",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-toilets-2f-interior",
+      "file": "interiors/015-school-toilets-2f-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-girls-toilets-2f-interior",
+      "file": "interiors/016-school-girls-toilets-2f-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-corridor-3f",
+      "file": "interiors/017-school-corridor-3f.png",
+      "status": "passed",
+      "notes": "廊下の全長、教室扉、窓、階段、掲示板と案内板を確認。階数・教室番号・矢印の空白不具合を修正後に再確認。手前壁は低く、各出入口の位置が見える。",
+      "sha256": "d7d85c50dbc82b97c94668664d733cc4fcaa1667c380639f5669a2ad67064c93",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-classroom-3-1",
+      "file": "interiors/018-school-classroom-3-1.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "a7fc38c8c42b7e4ef64cd4c70f0a399590f4addd03b5ffe1f6fa7b04bf1d3dda",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-classroom-3-2",
+      "file": "interiors/019-school-classroom-3-2.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "6e2a125ba646a9aed5f89d74683467294d310ab1622a36cad25de9510c71fecf",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-classroom-3-3",
+      "file": "interiors/020-school-classroom-3-3.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "3ec11f145c4d3ce0fc66a5f9333b023c21e814bb3f5bb475dbc0c134155288e2",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-toilets-3f-interior",
+      "file": "interiors/021-school-toilets-3f-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-girls-toilets-3f-interior",
+      "file": "interiors/022-school-girls-toilets-3f-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "shop-konbini-interior",
+      "file": "interiors/023-shop-konbini-interior.png",
+      "status": "passed",
+      "notes": "冷蔵ケース、両面の商品棚、レジと店員、入口マットを確認。棚の裏の客は棚の高さに従って部分的に隠れる。",
+      "sha256": "fb2799257c50cfc07a44cc17324543725ee45410af1b6030cc39215dc64677ef",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "shop-greengrocer-interior",
+      "file": "interiors/024-shop-greengrocer-interior.png",
+      "status": "passed",
+      "notes": "野菜台の脚、品物、レジ、店員、客、入口を確認。通路に床の欠けなし。",
+      "sha256": "bf1c7bc2c35905fa5f9b8c966d8521efa59fa364bef834e2a86b329bcaf3a6cf",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "shop-bookstore-interior",
+      "file": "interiors/025-shop-bookstore-interior.png",
+      "status": "passed",
+      "notes": "壁面書架、低書架、平積みテーブル、雑誌棚、レジと客を確認。",
+      "sha256": "a9428d8b9272766be42dc1261a0ce31be4b1e9d3968aa2f27d83be2278018dc7",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "shop-candy-interior",
+      "file": "interiors/026-shop-candy-interior.png",
+      "status": "passed",
+      "notes": "駄菓子の陳列台・瓶・吊り商品・レジ・客を確認。",
+      "sha256": "7b9261228780258eb5774ebd6ea5529d850a73b6fd4f5b923056551038c74731",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "shop-bakery-interior",
+      "file": "interiors/027-shop-bakery-interior.png",
+      "status": "passed",
+      "notes": "パンの棚と卓、オーブン、ガラスケース、レジを確認。異なる設備に固有の形を保っている。",
+      "sha256": "ef5830e79b3eb513d47d3feb633e7ae96081798942a83f6ff43f47a8e7c321e0",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "shop-cafe-interior",
+      "file": "interiors/028-shop-cafe-interior.png",
+      "status": "passed",
+      "notes": "コーヒー設備、ケース、食器、ソファと机、着席客の腰・椅子の背もたれを確認。",
+      "sha256": "e78f9f4dc4f29bacb4f3c026e62b711fecd710b0c01b0b41ba365873109118a9",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "shop-pharmacy-interior",
+      "file": "interiors/029-shop-pharmacy-interior.png",
+      "status": "passed",
+      "notes": "薬棚、長い受付、レジ、ソファと客を確認。棚裏の客の部分遮蔽は配置に整合。",
+      "sha256": "c59b466de5578758d5734a37ba49dc55ac9876c825bfc7add8df98d118735e7a",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "station-main-interior",
+      "file": "interiors/030-station-main-interior.png",
+      "status": "passed",
+      "notes": "改札、窓口、ホーム、線路、柵、乗降サイン、ベンチ、入口を全景確認。列車未設定の静的カタログ。列車と開閉ドアは別検証。",
+      "sha256": "1cfc2189ef8ae5145e76186e38d7c8ec53c0617c58996a1c47453d3ae7407ba4",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "station-neighbor-interior",
+      "file": "interiors/031-station-neighbor-interior.png",
+      "status": "passed",
+      "notes": "異なる幅の駅で改札、窓口、ホーム、線路、柵、乗降サイン、ベンチ、入口を全景確認。列車は別検証。",
+      "sha256": "c1c71a6c7953baf173c02b0356d4fb1b3dda2aa9961b654bc2496b608b7ec9a5",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-interior",
+      "file": "interiors/032-high-school-interior.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "af699600e5025793b702db5d1e559a4542761de655eefb40bbabc3c418ce4215",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "university-interior",
+      "file": "interiors/033-university-interior.png",
+      "status": "passed",
+      "notes": "講義机、黒板・ホワイトボード、打合せ机、ソファ、本棚、人物、保存済み壁模様を確認。",
+      "sha256": "21972af64d50a5422a519990c019d778493c091d375a371668827e0fda0fd4b9",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "office-interior",
+      "file": "interiors/034-office-interior.png",
+      "status": "passed",
+      "notes": "複数のモニター付き机、会議机、コピー機、ソファ、人物、保存済み壁模様を確認。追加 12 階の会社 PR はこの取得時点の world に未統合。",
+      "sha256": "10fdd6ac6335101791149663a3e0421eba380a2c56771733c30404733418dc2b",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-corridor-1f",
+      "file": "interiors/035-high-school-corridor-1f.png",
+      "status": "passed",
+      "notes": "廊下の全長、教室扉、窓、階段、掲示板と案内板を確認。階数・教室番号・矢印の空白不具合を修正後に再確認。手前壁は低く、各出入口の位置が見える。",
+      "sha256": "d1228468ad34ac7875648609f718f1e1c2788f0ad581e9da904d168813eaf227",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-classroom-1-2",
+      "file": "interiors/036-high-school-classroom-1-2.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "f2150ccde431d3024f0c738a8f767033ed7fa83ef7deb923ab03bb21a932fd5b",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-classroom-1-3",
+      "file": "interiors/037-high-school-classroom-1-3.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "a499df0f6670af6fb6956e71add0cfc16ac11c8d9adbe76b049bed8b3fd821fa",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-staff-room-interior",
+      "file": "interiors/038-high-school-staff-room-interior.png",
+      "status": "passed",
+      "notes": "職員机の天板・脚、モニター、コピー機、本棚、窓、人物と出口を確認。机の奥の人物と画面の前後が整合。",
+      "sha256": "0d8043832d5ac36699a22ec3ae473939c20e821783b757950b51c2a3865bb28d",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-toilets-interior",
+      "file": "interiors/039-high-school-toilets-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-girls-toilets-interior",
+      "file": "interiors/040-high-school-girls-toilets-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-gym-interior",
+      "file": "interiors/041-high-school-gym-interior.png",
+      "status": "passed",
+      "notes": "床のコート線、整列した椅子と着席した生徒、教卓、教師、窓と出口を確認。腰が座面に乗り背もたれの前に描かれる。",
+      "sha256": "7e579bce85c7446f6d883abf86d2ee27d3ddbb11044c406808d59a0f30c4e85f",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-corridor-2f",
+      "file": "interiors/042-high-school-corridor-2f.png",
+      "status": "passed",
+      "notes": "廊下の全長、教室扉、窓、階段、掲示板と案内板を確認。階数・教室番号・矢印の空白不具合を修正後に再確認。手前壁は低く、各出入口の位置が見える。",
+      "sha256": "63d06de01f25c70196d7cea27c1f7d7f160660fbc7f84ace2da6b1971d207ebe",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-classroom-2-1",
+      "file": "interiors/043-high-school-classroom-2-1.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "56a27e065854373dbda82f3f0b91d391451d6e4c80a7c6a220d7eff556b00f7a",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-classroom-2-2",
+      "file": "interiors/044-high-school-classroom-2-2.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "37974147f7e962b119dd0b4b39ee69483aa894d7288cdc33e749fbcab6176194",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-classroom-2-3",
+      "file": "interiors/045-high-school-classroom-2-3.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "47202cf4c85a74743e21919270fbeb1db0f70ab6c44299eccd3a70966f1a79e9",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-toilets-2f-interior",
+      "file": "interiors/046-high-school-toilets-2f-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-girls-toilets-2f-interior",
+      "file": "interiors/047-high-school-girls-toilets-2f-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-corridor-3f",
+      "file": "interiors/048-high-school-corridor-3f.png",
+      "status": "passed",
+      "notes": "廊下の全長、教室扉、窓、階段、掲示板と案内板を確認。階数・教室番号・矢印の空白不具合を修正後に再確認。手前壁は低く、各出入口の位置が見える。",
+      "sha256": "d7d85c50dbc82b97c94668664d733cc4fcaa1667c380639f5669a2ad67064c93",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-classroom-3-1",
+      "file": "interiors/049-high-school-classroom-3-1.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "8d218fe12c4fae9482392a5d48d9ce6fbefe3ea30b2fc24777b5abff69803fc9",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-classroom-3-2",
+      "file": "interiors/050-high-school-classroom-3-2.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "325ca88b7b92d35deb13a13dc52e53b2a28fb34acb2af8f1d684f1a48c754cd9",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-classroom-3-3",
+      "file": "interiors/051-high-school-classroom-3-3.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "a7dcfc68b431928fb42fed62b526af3d881dea72ad9e4804ae2bb8181c33b4f3",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-toilets-3f-interior",
+      "file": "interiors/052-high-school-toilets-3f-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "high-school-girls-toilets-3f-interior",
+      "file": "interiors/053-high-school-girls-toilets-3f-interior.png",
+      "status": "passed",
+      "notes": "個室の低い壁、扉、便器、洗面台、出口と男女案内板を確認。案内板の文字を修正後に再確認。",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "neighbor-shop-cafe-interior",
+      "file": "interiors/054-neighbor-shop-cafe-interior.png",
+      "status": "passed",
+      "notes": "本町と異なる配置の長机、椅子、ソファ、カウンターと着席客を確認。",
+      "sha256": "15645083bbfe6054af12015c60904576cde7b1e9591a550330742660d058f970",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "neighbor-shop-bookstore-interior",
+      "file": "interiors/055-neighbor-shop-bookstore-interior.png",
+      "status": "passed",
+      "notes": "複数の書架列、平積みテーブル、雑誌棚、ベンチとレジの前後を確認。",
+      "sha256": "4899ac187a236cc41b82d33588636afa750948082a4d52ccbba7a352be6b0356",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "neighbor-shop-konbini-interior",
+      "file": "interiors/056-neighbor-shop-konbini-interior.png",
+      "status": "passed",
+      "notes": "細長い商品棚、冷蔵ケース、レジ、客、入口を確認。",
+      "sha256": "2d6c06f3ab4a3094e16c4b2059a0445f94a52005e55262a841a1a51b16bfd278",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "neighbor-home-interior",
+      "file": "interiors/057-neighbor-home-interior.png",
+      "status": "passed",
+      "notes": "ベッド、作業机、台所、冷蔵庫、ソファとラグを確認。",
+      "sha256": "73e01bee9b736a2eeb2b5c4e5a91283e8d369e6e34a646f6a3447016da20f43f",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "neighbor-izakaya-interior",
+      "file": "interiors/058-neighbor-izakaya-interior.png",
+      "status": "passed",
+      "notes": "厨房、冷蔵庫、座卓、敷物、店員と入口を確認。元の地面配置を維持。",
+      "sha256": "1825df0ada4668ca859746ba692b63ae86102e7e8a8618877afe8077ab48021f",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-corridor-1f",
+      "file": "interiors/059-school-preview-high-school-corridor-1f.png",
+      "status": "passed",
+      "notes": "廊下の全長、教室扉、窓、階段、掲示板と案内板を確認。階数・教室番号・矢印の空白不具合を修正後に再確認。手前壁は低く、各出入口の位置が見える。",
+      "sha256": "024eb3885acd4ca5f586a3b5cd22dfcc3711dbce5ad6d5ab97f3a23ef67ccaf1",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-classroom-1-1",
+      "file": "interiors/060-school-preview-high-school-classroom-1-1.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "e72f76d4fddf9372d1d661a61a9344c7bd3ddb1a404e4991b58d1cb53749e283",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-classroom-1-2",
+      "file": "interiors/061-school-preview-high-school-classroom-1-2.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "f2150ccde431d3024f0c738a8f767033ed7fa83ef7deb923ab03bb21a932fd5b",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-classroom-1-3",
+      "file": "interiors/062-school-preview-high-school-classroom-1-3.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "a499df0f6670af6fb6956e71add0cfc16ac11c8d9adbe76b049bed8b3fd821fa",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-corridor-2f",
+      "file": "interiors/063-school-preview-high-school-corridor-2f.png",
+      "status": "passed",
+      "notes": "廊下の全長、教室扉、窓、階段、掲示板と案内板を確認。階数・教室番号・矢印の空白不具合を修正後に再確認。手前壁は低く、各出入口の位置が見える。",
+      "sha256": "6e0dad22cb73b38ce67257f0d7a4589b73368b9b8d23efa5a55ccb7045751231",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-classroom-2-1",
+      "file": "interiors/064-school-preview-high-school-classroom-2-1.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "56a27e065854373dbda82f3f0b91d391451d6e4c80a7c6a220d7eff556b00f7a",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-classroom-2-2",
+      "file": "interiors/065-school-preview-high-school-classroom-2-2.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "37974147f7e962b119dd0b4b39ee69483aa894d7288cdc33e749fbcab6176194",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-classroom-2-3",
+      "file": "interiors/066-school-preview-high-school-classroom-2-3.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "47202cf4c85a74743e21919270fbeb1db0f70ab6c44299eccd3a70966f1a79e9",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-corridor-3f",
+      "file": "interiors/067-school-preview-high-school-corridor-3f.png",
+      "status": "passed",
+      "notes": "廊下の全長、教室扉、窓、階段、掲示板と案内板を確認。階数・教室番号・矢印の空白不具合を修正後に再確認。手前壁は低く、各出入口の位置が見える。",
+      "sha256": "41d571d27a96a0800586d00c4caa5bda114305f1565009a1f0a10ac2f78b5934",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-classroom-3-1",
+      "file": "interiors/068-school-preview-high-school-classroom-3-1.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "8d218fe12c4fae9482392a5d48d9ce6fbefe3ea30b2fc24777b5abff69803fc9",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-classroom-3-2",
+      "file": "interiors/069-school-preview-high-school-classroom-3-2.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "325ca88b7b92d35deb13a13dc52e53b2a28fb34acb2af8f1d684f1a48c754cd9",
+      "reviewer": "rear_lanes"
+    },
+    {
+      "category": "interior",
+      "areaId": "school-preview-high-school-classroom-3-3",
+      "file": "interiors/070-school-preview-high-school-classroom-3-3.png",
+      "status": "passed",
+      "notes": "教室全景を個別確認。黒板、窓、机と椅子、生徒、後方の本棚・小物、二つの出入口が表示される。座った腰と背もたれの前後が整合。",
+      "sha256": "a7dcfc68b431928fb42fed62b526af3d881dea72ad9e4804ae2bb8181c33b4f3",
+      "reviewer": "rear_lanes"
+    }
+  ]
+}

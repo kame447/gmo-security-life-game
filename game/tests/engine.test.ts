@@ -101,7 +101,7 @@ describe('Phase 4-D1 feet-only indoor prototype', () => {
   });
 });
 
-describe('Phase 4-D2 indoor rendering', () => {
+describe('orthographic indoor plan rendering compatibility', () => {
   class DrawPath {
     readonly rectangles: [number, number, number, number][] = [];
     rect(x: number, y: number, w: number, h: number) { this.rectangles.push([x, y, w, h]); }
@@ -148,7 +148,7 @@ describe('Phase 4-D2 indoor rendering', () => {
         x: 4, y: 3, sprite: 'friend', facing: 'up', solid: true, eventKey: 'd2.npc', lines: [] }] });
     const canvas = new Canvas(), renderer = new Renderer(canvas as unknown as HTMLCanvasElement);
     const view = { area, player: { x: 75, y: 62, facing: 'up' as const }, appearance: DEFAULT_APPEARANCE,
-      moving: false, walkTime: 0, dialog: {}, instant: true };
+      moving: false, walkTime: 0, dialog: {}, instant: true, projection: 'orthographic' as const };
     return { canvas, renderer, view, objectSprite, windowSprite: objectSprite(window).canvas as unknown as Canvas,
       playerCanvas: playerSprite(DEFAULT_APPEARANCE, 'up', 0).canvas as unknown as Canvas,
       npcCanvas: characterSprite('friend', 'up', 0).canvas as unknown as Canvas };
@@ -251,7 +251,7 @@ describe('Phase 4-D2 indoor rendering', () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
-  it('keeps the rounded indoor head inside a short viewport and uses the outdoor ground projection', async () => {
+  it('keeps the plan-view head inside a short viewport and restores the gameplay ground projection', async () => {
     try {
       const f = await fixture();
       f.renderer.resize(844, 390, 2);
@@ -261,13 +261,19 @@ describe('Phase 4-D2 indoor rendering', () => {
       expect(view.player.y - PLAYER_H - f.renderer.stats.camY).toBe(0);
       f.renderer.draw({ ...view, camera: { centerX: 80, centerY: 100, zoom: 2 } }, 1);
       expect(f.renderer.stats.camY).toBe(-95); // 780 physical pixels / zoom 2, centered at 100.
-      f.renderer.draw({ ...view, area: { ...view.area, def: { ...view.area.def, kind: 'outdoor' } } }, 1);
+      f.renderer.draw({ ...view, projection: undefined, area: { ...view.area, def: { ...view.area.def, kind: 'outdoor' } } }, 1);
       expect(f.renderer.stats.projection).toBe('isometric');
       const screen = f.renderer.areaToScreen(view.player.x, view.player.y);
       const world = f.renderer.screenToArea(screen.x, screen.y);
       expect(world.x).toBeCloseTo(view.player.x);
       expect(world.y).toBeCloseTo(view.player.y);
       expect(screen.y).toBeGreaterThan(PLAYER_H);
+      f.renderer.draw({ ...view, projection: undefined }, 1);
+      expect(f.renderer.stats).toMatchObject({ projection: 'isometric', indoor: true });
+      const indoorScreen = f.renderer.areaToScreen(view.player.x, view.player.y);
+      const indoorWorld = f.renderer.screenToArea(indoorScreen.x, indoorScreen.y);
+      expect(indoorWorld.x).toBeCloseTo(view.player.x);
+      expect(indoorWorld.y).toBeCloseTo(view.player.y);
     } finally { vi.unstubAllGlobals(); }
   });
 

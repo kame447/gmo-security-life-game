@@ -11,6 +11,9 @@ export interface JourneyWalker extends Point {
   sprite: string;
   facing: Facing;
   frame: 0 | 1 | 2;
+  /** Clock and exact ground heading for projected animation, including lateral passing. */
+  walkTime?: number;
+  facingVector?: Point;
   visible: boolean;
   from: JourneyPlace;
   to: JourneyPlace;
@@ -30,6 +33,8 @@ type State = {
   progress: number;
   stalled: number;
   retry: number;
+  // Seconds spent beside the player on the porch of the door it came out of.
+  doorWait?: number;
   detour?: CrowdDetour;
 };
 
@@ -336,6 +341,8 @@ export class PedestrianJourneys {
     const playerDoor = this.network.doorApproach(player);
     for (const [actor, state] of this.states.entries()) {
       const { walker: w } = state;
+      const before = { x: w.x, y: w.y };
+      try {
       if (state.delay > 0) { state.delay -= STEP; w.frame = 0; continue; }
       const plan = state.plans[state.circuit % state.plans.length];
       const trip = plan[state.trip];
@@ -352,9 +359,20 @@ export class PedestrianJourneys {
       if (!w.visible) {
         // Wait behind the door until there is room to take the first step out.
         const doorstep = trip.from.threshold ? trip.points[1] : w;
-        if (playerDoor === trip.from.id || obstacle(w, w) || obstacle(doorstep, w) || pedestrianOverlap(w, player) > 0 ||
+        if (playerDoor === trip.from.id || Math.hypot(player.x - doorstep.x, player.y - doorstep.y) < TILE || obstacle(w, w) || obstacle(doorstep, w) || pedestrianOverlap(w, player) > 0 ||
             others.some(a => pedestrianOverlap(w, a) > 0 || pedestrianOverlap(doorstep, a) > 0)) continue;
         w.visible = true;
+      }
+      // Just outside its own door, step back inside rather than pin the player
+      // against the porch. The hidden walker comes out again once it is clear.
+      state.doorWait = trip.from.threshold && this.network.doorApproach(w) === trip.from.id &&
+        Math.hypot(player.x - w.x, player.y - w.y) < TILE ? (state.doorWait ?? 0) + STEP : 0;
+      if (state.doorWait > YIELD_RETREAT_SECONDS) {
+        Object.assign(w, trip.points[0]);
+        w.visible = false; w.frame = 0;
+        state.segment = 1; state.blocked = 0; state.retreating = false; state.doorWait = 0;
+        state.progress = -Infinity; state.stalled = 0; state.detour = undefined;
+        continue;
       }
       const target = trip.points[state.segment];
       if (!target) {
@@ -554,6 +572,16 @@ export class PedestrianJourneys {
           if (retreat()) continue;
         }
         if (state.blocked > YIELD_RETREAT_SECONDS) retreat();
+      }
+      } finally {
+        const dx = w.x - before.x, dy = w.y - before.y;
+        const distance = Math.hypot(dx, dy);
+        if (w.visible && distance > EPSILON) {
+          w.facing = face(before, w);
+          w.facingVector = { x: dx / distance, y: dy / distance };
+          w.walkTime = (w.walkTime ?? 0) + distance / state.speed;
+          w.frame = (Math.floor(w.walkTime / .16) % 2 + 1) as 1 | 2;
+        } else w.frame = 0;
       }
     }
   }

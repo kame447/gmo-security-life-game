@@ -27,7 +27,7 @@ import {
 } from './config';
 import { STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION } from './events';
 import { evaluateLife, resultLines, type LifeEvaluation, type StoryChoiceDef } from './score';
-import { bikeOwned, EXPERIENCE_STEP_LAYOUT, newStoryState, phoneGiven, type StorySave } from './state';
+import { bikeOwned, EXPERIENCE_STEP_LAYOUT, isHomeReturnEvent, newStoryState, phoneGiven, type HomeReturnEvent, type StorySave } from './state';
 import { availableOptionalEvent, isOptionalEvent } from './optional';
 import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START, NEIGHBOR_IZAKAYA_START } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
@@ -121,7 +121,6 @@ const DAY_CARDS: Readonly<Record<string, {
   },
   'story.hs.trip': {
     before: { title: '修学旅行の朝', detail: '2泊3日の旅に出発する。隣町の駅に班のみんなが集まった' },
-    after: { title: '3日後', detail: '修学旅行から帰ってきた', lines: ['（家族にお土産を配った。スマホには班のみんなとの写真がたくさん増えた。）'] },
   },
   'story.work.welcome': { after: { title: '歓迎会のあと', detail: '駅前でみんなと別れた' } },
   'story.hs.festival': { after: { title: '文化祭まであと2週間', detail: '放課後はクラスで準備をする日が続いた' } },
@@ -156,6 +155,7 @@ export class StoryDirector implements MapEventSink {
     setPlayerName(state.playerName);
     if (fresh) this.queue.push({ speaker: STORY_SELF_NAME, lines: WAKE_LINES }, { speaker: '', lines: [], presentation: { kind: 'guide' } });
     if (state.phase === 'return-home' && state.bikeChoice) this.queueBicycleDelivery(state.bikeChoice);
+    if (state.pendingHomeReturn) this.queueHomeReturn(state.pendingHomeReturn);
   }
 
   /** 「はじめから」：2階の自室で目覚めるところから始める。 */
@@ -799,11 +799,30 @@ export class StoryDirector implements MapEventSink {
       this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: afterCard.title, detail: afterCard.detail } });
       if (afterCard.lines?.length) this.queue.push({ speaker: STORY_SELF_NAME, lines: afterCard.lines });
     }
-    // 入試は日をまたぐ。試験の場面と合格発表を同じ時間に続けない。
-    if (id === 'story.jh.exam' || id === JH_ADMISSIONS.exam || id === JH_ADMISSIONS.retryExam) {
-      this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '数日後', detail: '合格発表の日。結果はスマホに届く' } });
+    if (isHomeReturnEvent(id) && !outcome.replayed) {
+      s.pendingHomeReturn = id;
+      this.queueHomeReturn(id);
     }
     if (id === 'story.univ.living' && this.livesInNeighbor) this.host?.warp(NEIGHBOR_HOME_START);
+  }
+
+  /** 日付の演出を閉じてから玄関へ帰る。保存を挟んでも未完了の帰宅を再開する。 */
+  private queueHomeReturn(id: HomeReturnEvent): void {
+    const trip = id === 'story.hs.trip';
+    this.queue.push({
+      speaker: '', lines: [],
+      presentation: trip
+        ? { kind: 'time', title: '3日後', detail: '修学旅行から自宅に帰ってきた' }
+        : { kind: 'time', title: '数日後', detail: '帰宅して数日が経ち、合格発表の日を迎えた。結果はスマホに届く' },
+      after: () => {
+        if (this.host?.warp(INTERIOR_ENTRIES.home)) {
+          delete this.state.pendingHomeReturn;
+          this.host.saveProgress?.();
+        }
+      },
+    });
+    if (trip) this.queue.push({ speaker: STORY_SELF_NAME,
+      lines: ['（家族にお土産を配った。スマホには班のみんなとの写真がたくさん増えた。）'] });
   }
 
   /** Money can be lost only down to zero. Returns the change actually applied. */

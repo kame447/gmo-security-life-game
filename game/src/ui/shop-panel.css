@@ -76,6 +76,13 @@
 .shop-actions button:disabled { border-style: dashed; color: var(--shop-muted); }
 #shop-notice { flex: 1 1 100%; font-size: max(11px, calc(var(--u) * 5)); color: #8c3427; }
 
+/* A warning adds a third checkout row. Preserve the actors above the bar on
+   short landscape screens without shrinking text or the 44px controls. */
+@media (orientation: landscape) and (max-height: 450px) {
+  .shop-panel[data-phase="confirm"] .shop-bar { padding-block: calc(var(--u) * 2); }
+  .shop-panel[data-phase="confirm"] .shop-checkout { row-gap: var(--u); }
+}
+
 
 /* Touch guidance is local to the product list. */
 .shop-touch-help { display: none; }
