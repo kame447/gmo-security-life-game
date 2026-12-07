@@ -98,13 +98,14 @@ describe('high-school PicDays integration', () => {
     expect(device.installedAppState.picDaysProfile?.audience).toBe('friends');
     expect(createPhone(device.save()).picDaysProgress.profileChoice).toBe('friends-extra');
   });
-  it('publishes the actual festival photo and retains its exact masks and historical audience', () => {
+  it.each(['ask', 'leave'] as const)('publishes the festival photo after trip=%s and retains its masks and audience', tripChoice => {
     const device = createPhone(); device.exchangeFriendContact('aoi'); installed(device); register(device);
-    const { story, events, life } = atStep(HS_FESTIVAL_PHOTO_ID,device,new LifeState(),{[HS_TRIP_PHOTO_ID]:'ask'});
+    const { story, events, life } = atStep(HS_FESTIVAL_PHOTO_ID,device,new LifeState(),{[HS_TRIP_PHOTO_ID]:tripChoice});
     expect(story.onMapEvent(aoi)?.lines.join('')).toContain('PicDays');
     expect(events.pending).toBeNull();
     story.tick(0,true);
     expect(story.currentStep?.eventId).toBe(HS_FESTIVAL_PHOTO_ID);
+    expect(story.completePicDaysMessage('consult')).toBeNull();
     const photo = { audience:'public' as const, covered:['name-tag' as const] };
     expect(device.publishPicDaysFestivalPhoto(photo)).toBe(true);
     expect(device.publishPicDaysFestivalPhoto(photo)).toBe(false);
@@ -113,12 +114,12 @@ describe('high-school PicDays integration', () => {
     expect(life.chose(HS_FESTIVAL_PHOTO_ID,'public-partial')).toBe(true);
     expect(story.choices[HS_FESTIVAL_PHOTO_ID]).toBe('public-partial');
     expect(story.stepsDone).toContain(HS_FESTIVAL_PHOTO_ID);
+    expect(story.currentStep?.eventId).toBe(HS_PHOTO_FOLLOWUP_ID);
+    expect(life.experienced(HS_PHOTO_FOLLOWUP_ID)).toBe(false);
+    expect(story.status().detail).toContain('メッセージ');
+    expect(story.completePicDaysMessage('consult')?.choice.id).toBe('consult');
     expect(story.completePicDaysMessage('consult')).toBeNull();
-    const response = atStep(HS_PHOTO_FOLLOWUP_ID,device,life,{[HS_TRIP_PHOTO_ID]:'ask',[HS_FESTIVAL_PHOTO_ID]:'public-partial'});
-    expect(response.story.status().detail).toContain('メッセージ');
-    expect(response.story.completePicDaysMessage('consult')?.choice.id).toBe('consult');
-    expect(response.story.completePicDaysMessage('consult')).toBeNull();
-    expect(response.life.chose(HS_PHOTO_FOLLOWUP_ID,'consult')).toBe(true);
+    expect(life.chose(HS_PHOTO_FOLLOWUP_ID,'consult')).toBe(true);
     device.open(); device.launch('picdays');
     expect(device.removePicDaysFestivalPhoto()).toBe(true);
     expect(createPhone(device.save()).installedAppState.picDaysFestivalPhoto).toBeUndefined();

@@ -25,7 +25,8 @@ const PHASES: readonly StoryPhase[] = ['meet-mother', 'errands', 'return-home', 
 
 export const EXPERIENCE_STEP_LAYOUT = 'experiences-v1';
 
-const HOME_RETURN_EVENTS = ['story.jh.exam', 'story.jh.admissions.exam', 'story.jh.admissions.retry-exam', 'story.hs.trip'] as const;
+const HOME_RETURN_EVENTS = ['story.jh.exam', 'story.jh.admissions.exam', 'story.jh.admissions.retry-exam', 'story.hs.trip',
+  'story.hs.career-exam', 'story.hs.career-retry-exam'] as const;
 export type HomeReturnEvent = typeof HOME_RETURN_EVENTS[number];
 export function isHomeReturnEvent(id: unknown): id is HomeReturnEvent {
   return HOME_RETURN_EVENTS.some(event => event === id);
@@ -37,6 +38,8 @@ export interface LegacyStepInsertion {
   beforeEventId: string;
   stepIds: readonly string[];
   sinceRevision?: number;
+  /** A formerly skipped branch can be kept skipped when its prerequisite changed. */
+  whenChoice?: { eventId: string; choiceIds: readonly string[] };
 }
 
 export interface StorySaveLayout {
@@ -72,6 +75,8 @@ export interface StorySave {
   clubDayReady?: true;
   /** A completed event whose time transition has not yet returned the player home. */
   pendingHomeReturn?: HomeReturnEvent;
+  /** High-school calendar cards already shown; resuming never repeats a school-year jump. */
+  highSchoolTimeCards?: string[];
   stageIndex: number;
   /** 現在のステージで経験した必須イベントの id。 */
   stepsDone: string[];
@@ -131,6 +136,7 @@ function restoreStepsDone(saved: Record<string, unknown>, stage: StoryStage, lay
   for (const insertion of layout.insertions) {
     const since = insertion.sinceRevision ?? 1;
     if (insertion.stageId !== stage.id || since <= revision) continue;
+    if (insertion.whenChoice && !insertion.whenChoice.choiceIds.includes(choices(saved.choices)[insertion.whenChoice.eventId])) continue;
     // The first rollout replaced parts of the legacy order. Later additions use a retained checkpoint.
     if (since === 1 && done.some(id => !legacyIds.includes(id))) continue;
     const order = since === 1 ? legacyIds : currentIds;
@@ -179,6 +185,8 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     ...(s.clubDayReady === true ? { clubDayReady: true as const } : {}),
     stageIndex,
     stepsDone,
+    ...(Array.isArray(s.highSchoolTimeCards) ? { highSchoolTimeCards: strings(s.highSchoolTimeCards,
+      stages.find(item => item.id === 'high-school')?.steps.map(step => step.eventId) ?? []) } : {}),
     ...(phase === 'stage' && isHomeReturnEvent(s.pendingHomeReturn) && stepsDone.includes(s.pendingHomeReturn)
       ? { pendingHomeReturn: s.pendingHomeReturn } : {}),
     stepElapsed: s.v === 1 ? 0 : stepElapsed,

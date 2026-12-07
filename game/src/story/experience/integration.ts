@@ -4,9 +4,10 @@ import type { StorySave, StorySaveLayout } from '../state';
 import { JH_ADMISSIONS, JH_COURSES, jhEnrollmentFlag } from './jh-admissions';
 import { jhAdmissionsRegistration } from './jh-registration';
 import { JH_GIFT_ID, juniorHighGiftRegistration } from './jh-gift';
-import { HS_CAREER_RECOVERY, nextHighSchoolCareerEvent } from './hs-career';
+import { highSchoolCareerFlowApplies } from './hs-career-flow';
 import { HS_FATHER_REGISTRATION } from './hs-father';
-import { HS_REGISTRATION, HS_STEP_INSERTIONS } from './hs-registration';
+import { HS_ACTIVITY_EVENT_IDS, highSchoolActivityEvent } from './hs-school-life';
+import { HS_FLOW_REGISTRATION, HS_FLOW_SAVE_INSERTIONS, highSchoolFlowStage } from '../hs-flow';
 import { UNIV_CAREER, nextUnivCareerEvent } from './univ-career';
 import { UNIV_DAILY } from './univ-daily';
 import { UNIV_EMPLOYMENT } from './univ-employment';
@@ -34,7 +35,6 @@ function replaceSteps(base: readonly StoryStep[], registration: ExperienceRegist
 export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: StoryPlace; bookstore: StoryPlace }, legacyStages: readonly StoryStage[]) {
   const junior = jhAdmissionsRegistration(places);
   const gift = juniorHighGiftRegistration();
-  const seniorSteps = new Map(HS_REGISTRATION.steps.map(step => [step.eventId, step]));
   const stages = legacyStages.map(stage => {
     switch (stage.id) {
       case JH_STAGE:
@@ -44,15 +44,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
           return [step];
         }), unlocked: ['中学校での用事を終えた。高校の先生か、自室のベッドに向かおう。'] };
       case HS_STAGE:
-        return { ...stage, steps: replaceSteps(stage.steps, HS_REGISTRATION).flatMap(step => [
-          ...(step.eventId === junior.firstCommute.legacyStepId ? junior.firstCommute.steps : []),
-          step,
-          ...(HS_STEP_INSERTIONS.find(entry => entry.after === step.eventId)?.eventIds.flatMap(id => {
-            const addition = seniorSteps.get(id);
-            return addition ? [addition] : [];
-          }) ?? []),
-        ]), unlocked: ['高校での用事を終えた。自室のベッドで次の時期へ進める。'],
-        milestone: ['高校を卒業した。春から新しい生活が始まる。'] };
+        return highSchoolFlowStage(stage, junior.firstCommute.steps);
       case 'university': return univStage(stage, 'university');
       case 'work': return { ...stage, steps: replaceSteps(stage.steps, WORK_REGISTRATION) };
       case 'later': return { ...stage, steps: replaceSteps(stage.steps, LATER_REGISTRATION).flatMap(step =>
@@ -61,7 +53,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     }
   });
   const registrations: readonly ExperienceRegistration[] = [
-    junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
+    junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, HS_FLOW_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
     LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, parkProjectRegistration(stages), LIFE_CHANGES_REGISTRATION,
   ];
   const postSchool = legacyStages.find(stage => stage.id === 'university')!;
@@ -73,6 +65,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     { stageId: HS_STAGE, beforeEventId: junior.firstCommute.legacyStepId, stepIds: junior.firstCommute.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: 'story.hs.photo', stepIds: ['story.hs.festival-materials'] },
     { stageId: JH_STAGE, beforeEventId: JH_ADMISSIONS.application, stepIds: [JH_ADMISSIONS.schoolLife], sinceRevision: 4 },
+    ...HS_FLOW_SAVE_INSERTIONS,
     ...UNIV_LEGACY_STEP_INSERTIONS,
     ...LATER_FATHER_LEGACY_INSERTIONS.map(insertion => ({ ...insertion, sinceRevision: 3 })),
   ] };
@@ -87,7 +80,6 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
   };
 }
 
-const highSchoolRecovery = new Set(HS_CAREER_RECOVERY.map(event => event.id));
 const univRecovery = new Set<string>([UNIV_CAREER.review, UNIV_CAREER.retry, UNIV_CAREER.alternative]);
 
 /** Branch conditions decide which required step exists. Scene conditions can still require preparation. */
@@ -99,7 +91,9 @@ export function experienceStepApplies(id: string, story: StorySave, life: LifeSt
   if (id.startsWith('story.jh.admissions.')) return !legacyAdmissions && meetsConditions(id);
   if (id.startsWith('story.hs.arrival.')) return meetsConditions(id);
   if (id === 'story.hs.entrance') return hasHighSchoolCeremony || !JH_COURSES.some(course => life.flag(jhEnrollmentFlag(course.id)));
-  if (highSchoolRecovery.has(id)) return nextHighSchoolCareerEvent(life) === id;
+  if (HS_ACTIVITY_EVENT_IDS.some(activity => activity === id)) return highSchoolActivityEvent(story.choices) === id;
+  const careerFlow = highSchoolCareerFlowApplies(id, life);
+  if (careerFlow !== undefined) return careerFlow;
   if (univRecovery.has(id)) return nextUnivCareerEvent(life) === id;
   // Existing employment saves may have completed the former café or job-search steps.
   // Keep those choices and rewards; do not replay their replacements.

@@ -15,6 +15,7 @@ import { SPORTS_CLUB_CHOICES, CULTURE_CLUB_CHOICES } from './jh-club';
 import { JH_ACCOUNT_ID, LEGACY_GAME_ACCOUNT_CHOICES } from './jh-account';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { HS_CAREER, HS_CAREER_CHECK, HS_CAREER_RECOVERY, HS_CAREER_RETRY, HS_PREPARATION } from './hs-career';
+import { bindHighSchoolCareerFlow, highSchoolApplicationCheck } from './hs-career-flow';
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER, HS_SCHOOL_AREA,
   HS_STUDY, HS_STUDY_ID } from './hs-career-scenes';
 import { HS_CHORES_ID, HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_DAILY_EVENTS, HS_FESTIVAL_ID, HS_FESTIVAL_MATERIALS_ID,
@@ -124,7 +125,7 @@ export const HS_REGISTRATION = {
 
 /** Apply to the definitions passed to LifeEventDirector after the run's LifeState is available. */
 export function bindHighSchoolHistory(events: readonly StoryEventDef[], life: Pick<LifeState, 'chose'>): StoryEventDef[] {
-  return events.map(event => event.id === HS_LEAK_NOTICE_ID ? highSchoolLeakNoticeFor(life) : event);
+  return bindHighSchoolCareerFlow(events.map(event => event.id === HS_LEAK_NOTICE_ID ? highSchoolLeakNoticeFor(life) : event), life);
 }
 
 /** Use beside the precedent for retired bicycle offers in STORY_EVALUATION_EVENTS. */
@@ -226,7 +227,7 @@ export function renderHighSchoolChoice(container: HTMLElement, pending: PendingL
   if (renderEventEvidenceChoice(container, pending, choose, appearance)) return true;
   const { id, choices } = pending.event;
   if (id === HS_CAREER_CHECK || id === HS_CAREER_RETRY) {
-    renderHighSchoolCareerOptions(container, choices as readonly StoryChoiceDef[], choose, life);
+    renderHighSchoolCareerOptions(container, choices as readonly StoryChoiceDef[], choose, life, id === HS_CAREER_RETRY ? 2 : 1);
     return true;
   }
   if (id !== HS_STUDY_ID && id !== HS_PRACTICE_ID && id !== HS_FESTIVAL_MATERIALS_ID) return false;
@@ -311,7 +312,7 @@ function renderFestivalBoard(life: Pick<LifeState, 'ability' | 'chose'>): HTMLEl
 }
 
 function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly StoryChoiceDef[], choose: (id: string) => void,
-  life: Pick<LifeState, 'previewCheck'>): void {
+  life: Pick<LifeState, 'previewCheck'>, attempt: 1 | 2): void {
   const view = document.createElement('div');
   view.className = 'evidence-career';
   const groups = document.createElement('div');
@@ -335,7 +336,8 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
       for (const other of groupButtons) other.setAttribute('aria-pressed', String(other === button));
       details.replaceChildren();
       for (const choice of choices) {
-        if (choice.check?.success.id !== route) continue;
+        const check = choice.check ?? highSchoolApplicationCheck(choice.id, attempt);
+        if (!check || check.success.id !== route) continue;
         const option = document.createElement('button');
         option.type = 'button';
         option.className = 'life-choice-option';
@@ -349,9 +351,9 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           description.textContent = experience;
           option.append(description);
         }
-        option.append(lifeCheckDetails(life.previewCheck(choice.check), probabilityLabel));
+        option.append(lifeCheckDetails(life.previewCheck(check), probabilityLabel));
         option.addEventListener('click', () => {
-          // Selecting a candidate is only a preview. A distinct confirmation commits the draw.
+          // Choosing a candidate only previews it. Submission and examination are separate events.
           const summary = document.createElement('section');
           summary.className = 'evidence-career-confirmation';
           const heading = document.createElement('h3');
@@ -359,7 +361,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           const selected = document.createElement('p');
           selected.textContent = name;
           const warning = document.createElement('p');
-          warning.textContent = 'まだ応募していません。確定すると今回の応募結果が決まります。';
+          warning.textContent = 'まだ応募していません。確定すると書類を提出し、後日の試験・面接へ進みます。結果は受験後に届きます。';
           const back = document.createElement('button');
           back.type = 'button';
           back.className = 'life-choice-option';
@@ -375,7 +377,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           confirm.dataset.careerConfirm = choice.id;
           confirm.textContent = 'この進路に応募する';
           confirm.addEventListener('click', () => { confirm.disabled = true; choose(choice.id); });
-          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(choice.check!), probabilityLabel), warning, back, confirm);
+          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(check), probabilityLabel), warning, back, confirm);
           details.replaceChildren(summary);
           back.focus({ preventScroll: true });
         });

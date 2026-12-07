@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_APPEARANCE } from '../src/core/appearance';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
+import { PlayerAssets } from '../src/state/assets';
 import { cutsceneFrame } from '../src/scenes/cutscene';
 import { STORY_SHOT_MS, storyCutscene, type StoryCutsceneId } from '../src/scenes/library';
 import { STORY_ADVANCE_GO, STORY_BEDROOM, STORY_BED_KEY } from '../src/story/config';
 import { StoryDirector, type StoryPresentation } from '../src/story/director';
 import { JH_CLUB_ID, JH_CLUB_VISIT } from '../src/story/experience/jh-club';
+import { HS_CONSULTATION_ID, HS_STUDY_ID } from '../src/story/experience/hs-career-scenes';
+import { HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { WORK_FIRST_DAY_ID } from '../src/story/experience/work-followups';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../src/story/state';
@@ -39,11 +43,13 @@ describe('story cutscenes', () => {
   });
 
   function attach(save: StorySave, areaId: string, play: boolean) {
-    const events = new LifeEventDirector(STORY_EVENTS);
+    const life = new LifeState();
+    const events = new LifeEventDirector(save.stepLayout === EXPERIENCE_STEP_LAYOUT ? storyExperienceEvents(life) : STORY_EVENTS, life);
     const story = StoryDirector.resume(save, events);
     const presentations: StoryPresentation[] = [];
     const spoken: string[] = [];
     story.attach({
+      experienceAssets: new PlayerAssets(),
       present: clip => { presentations.push(clip); return play; },
       say: (_speaker, lines) => { spoken.push(...lines); return true; },
       warp: () => false, areaId: () => areaId, setPhoneOwned: () => {}, changeMoney: () => true,
@@ -129,13 +135,41 @@ describe('story cutscenes', () => {
     expect(resumed.presentations).toEqual([]);
   });
 
-  it('plays the high-school lesson from the optional study interaction', () => {
+  function highSchoolSaveAt(eventId: string): StorySave {
+    const steps = STORY_EXPERIENCES.layout.stages.find(stage => stage.id === 'high-school')!.steps;
+    const index = steps.findIndex(step => step.eventId === eventId);
+    expect(index).toBeGreaterThanOrEqual(0);
+    return { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage', stageIndex: 1,
+      stepsDone: steps.slice(0, index).map(step => step.eventId) };
+  }
+
+  it.each([true, false])('keeps the required high-school lesson choice when movie playback is %s', play => {
     const areaId = 'high-school-interior';
-    const { events, story, presentations } = attach({ ...newStoryState(), phase: 'stage', stageIndex: 1 }, areaId, true);
+    const { events, story, presentations } = attach(highSchoolSaveAt(HS_SCHOOL_LIFE.lesson), areaId, play);
+    const talk = { type: 'interact', eventKey: 'school.high.teacher', areaId, interactionId: 'high-school-teacher' } as const;
+    const before = events.state.toJSON();
+    expect(story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
+    expect(events.pending?.event.id).toBe(HS_SCHOOL_LIFE.lesson);
+    expect(presentations).toEqual([{ kind: 'cutscene', scene: 'high-school-lesson' }]);
+    expect(events.state.toJSON()).toEqual(before);
+    story.onLifeOutcome(events.choose('solve')!);
+    expect(story.save().stepsDone).toContain(HS_SCHOOL_LIFE.lesson);
+    expect(story.save().choices[HS_SCHOOL_LIFE.lesson]).toBe('solve');
+    expect(story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
+    expect(events.pending?.event.id).toBe(HS_SCHOOL_LIFE.activity);
+    expect(presentations).toHaveLength(1);
+  });
+
+  it('opens the optional career consultation without replaying the lesson movie', () => {
+    const areaId = 'high-school-career-interior';
+    const { events, story, presentations } = attach(highSchoolSaveAt(HS_STUDY_ID), areaId, true);
     const talk = { type: 'interact', eventKey: 'school.high.teacher', areaId, interactionId: 'high-school-teacher' } as const;
     expect(story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
-    expect(events.pending?.event.id).toBe('story.optional.hs.study');
-    expect(presentations).toEqual([{ kind: 'cutscene', scene: 'high-school-lesson' }]);
+    expect(events.pending?.event.id).toBe(HS_CONSULTATION_ID);
+    expect(presentations).toEqual([]);
+    story.onLifeOutcome(events.choose('compare-routines')!);
+    expect(story.currentStep?.eventId).toBe(HS_STUDY_ID);
+    expect(story.save().stepsDone).not.toContain(HS_STUDY_ID);
   });
 });
 

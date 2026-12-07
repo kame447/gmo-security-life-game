@@ -1,6 +1,7 @@
 import { characterLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
-import { HS_CAREER_CHECK } from './hs-career';
+import { HS_CAREER_CHECK, HS_CAREER_RETRY } from './hs-career';
+import { HS_CAREER_SURVEY_ID } from './hs-career-flow';
 import { HS_STUDY_ID } from './hs-career-scenes';
 import { HS_FESTIVAL_ID, HS_FESTIVAL_MATERIALS_ID } from './hs-daily';
 import type { ExperienceRegistration, RegisteredExperienceScene } from './registry';
@@ -40,7 +41,7 @@ const festival: RegisteredExperienceScene = {
 
 const career: RegisteredExperienceScene = {
   mode: 'preparation',
-  at: { stageId: 'high-school', stepIds: [HS_STUDY_ID, HS_CAREER_CHECK] },
+  at: { stageId: 'high-school', stepIds: [HS_CAREER_SURVEY_ID, HS_STUDY_ID, HS_CAREER_CHECK, HS_CAREER_RETRY] },
   scene: {
     trigger: father,
     event: {

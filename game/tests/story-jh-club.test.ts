@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION } from '../src/story/events';
+import { STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
 import { JH_CLUB_ID, JH_CLUB_VISIT, SELECTABLE_CLUB_IDS, SPORTS_CLUB_CHOICES, CULTURE_CLUB_CHOICES } from '../src/story/experience/jh-club';
 import { STORY_STAGES } from '../src/story/config';
 import { laterHaruGreeting } from '../src/story/experience/later-reunion';
 import { evaluateLife } from '../src/story/score';
 import { LifeState } from '../src/events/life-state';
+import { LifeEventDirector } from '../src/events/director';
+import { StoryDirector } from '../src/story/director';
+import { HS_ACTIVITY_EVENT_IDS, HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 
 describe('club visit', () => {
@@ -17,14 +21,12 @@ describe('club visit', () => {
     expect(replacement.choices?.filter(c => SELECTABLE_CLUB_IDS.includes(c.id)).map(c => c.id))
       .toEqual(['soccer','basketball','drawing','music','none']);
   });
-  it('preserves the concrete club choice and follows the appropriate high-school route', () => {
-    for (const stages of [STORY_STAGES, STORY_EXPERIENCES.layout.stages]) {
-      const steps = stages.find(s => s.id === 'high-school')!.steps;
-      expect(steps.find(s => s.eventId === 'story.hs.club-sports')!.when)
-        .toEqual({ eventId: JH_CLUB_ID, choiceIds: SPORTS_CLUB_CHOICES });
-      expect(steps.find(s => s.eventId === 'story.hs.club-culture')!.when)
-        .toEqual({ eventId: JH_CLUB_ID, choiceIds: CULTURE_CLUB_CHOICES });
-    }
+  it('preserves concrete middle-school memories and the legacy stage routes', () => {
+    const steps = STORY_STAGES.find(stage => stage.id === 'high-school')!.steps;
+    expect(steps.find(step => step.eventId === 'story.hs.club-sports')!.when)
+      .toEqual({ eventId: JH_CLUB_ID, choiceIds: SPORTS_CLUB_CHOICES });
+    expect(steps.find(step => step.eventId === 'story.hs.club-culture')!.when)
+      .toEqual({ eventId: JH_CLUB_ID, choiceIds: CULTURE_CLUB_CHOICES });
     for (const [id, category] of [['soccer','sports'], ['basketball','sports'], ['drawing','culture'], ['music','culture']] as const) {
       const old = evaluateLife({[JH_CLUB_ID]: category}, 12000, STORY_EXPERIENCE_EVALUATION);
       const next = evaluateLife({[JH_CLUB_ID]: id}, 12000, STORY_EXPERIENCE_EVALUATION);
@@ -35,6 +37,31 @@ describe('club visit', () => {
         .toBe(laterHaruGreeting(new LifeState(), {[JH_CLUB_ID]: category}));
     }
   });
+  function nextHighSchoolActivity(choices: Record<string, string>): string | undefined {
+    const steps = STORY_EXPERIENCES.layout.stages.find(stage => stage.id === 'high-school')!.steps;
+    const index = steps.findIndex(step => HS_ACTIVITY_EVENT_IDS.some(id => id === step.eventId));
+    const save = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage' as const, stageIndex: 1,
+      stepsDone: steps.slice(0, index).map(step => step.eventId), choices };
+    const life = new LifeState();
+    return StoryDirector.resume(save, new LifeEventDirector(storyExperienceEvents(life), life)).currentStep?.eventId;
+  }
+
+  it.each([
+    ['music', 'soccer', 'story.hs.club-sports'], ['culture', 'basketball', 'story.hs.club-sports'],
+    ['none', 'drawing', HS_SCHOOL_LIFE.art], ['soccer', 'music', HS_SCHOOL_LIFE.music],
+    ['drawing', 'part-time', 'story.hs.part-time'], ['soccer', 'free', HS_SCHOOL_LIFE.freeTime],
+  ] as const)('follows high-school %s → %s independently of the earlier club', (middleSchool, highSchool, eventId) => {
+    expect(nextHighSchoolActivity({ [JH_CLUB_ID]: middleSchool, [HS_SCHOOL_LIFE.activity]: highSchool })).toBe(eventId);
+  });
+
+  it.each([
+    ['sports', 'story.hs.club-sports'], ['soccer', 'story.hs.club-sports'], ['basketball', 'story.hs.club-sports'],
+    ['culture', 'story.hs.club-culture'], ['drawing', 'story.hs.club-culture'], ['music', 'story.hs.club-culture'],
+    ['none', 'story.hs.part-time'],
+  ] as const)('keeps the saved %s route when no high-school choice exists', (middleSchool, eventId) => {
+    expect(nextHighSchoolActivity({ [JH_CLUB_ID]: middleSchool })).toBe(eventId);
+  });
+
   it('does not add another mandatory event or change the step sequence', () => {
     const steps = STORY_EXPERIENCES.layout.stages.find(s => s.id === 'junior-high')!.steps;
     expect(steps.filter(s => s.eventId === JH_CLUB_ID)).toHaveLength(1);

@@ -59,7 +59,8 @@ export class StoryHud {
   update(): void {
     this.root.hidden = this.story.phase === 'errands' && this.story.errandsRevealed?.length === 0;
     const status = this.story.status();
-    const preparation = this.story.admissionPreparationTasks;
+    const highSchoolPreparation = this.story.highSchoolPreparationTasks;
+    const preparation = highSchoolPreparation.length ? highSchoolPreparation : this.story.admissionPreparationTasks;
     const tasks = preparation.length ? preparation : storyTasks(this.story);
     const text = JSON.stringify([status, tasks, Boolean(preparation.length)]);
     if (text !== this.text) {
@@ -67,8 +68,8 @@ export class StoryHud {
       this.title.textContent = personalize(status.title);
       this.detail.textContent = personalize(status.detail);
       this.detail.hidden = tasks.length > 0 && !preparation.length;
-      if (preparation.length) this.detail.textContent = '準備（任意）・志望先が決まったら担任へ';
-      this.tasks.setAttribute('aria-label', preparation.length ? '入試の準備（任意）' : '今日の予定');
+      if (preparation.length && !highSchoolPreparation.length) this.detail.textContent = '準備（任意）・志望先が決まったら担任へ';
+      this.tasks.setAttribute('aria-label', preparation.length ? '進路の準備（任意）' : '今日の予定');
       this.tasks.hidden = tasks.length === 0;
       this.tasks.replaceChildren(...tasks.map(task => {
         const row = document.createElement('li');
