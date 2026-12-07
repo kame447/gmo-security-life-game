@@ -1,5 +1,6 @@
 import type { ObjectDef } from '../../core/types';
 import { TILE } from '../../core/coords';
+import { drawProjectedSignText } from '../projected-sign-text';
 import { INK, book, cup, furniturePart, monitor, orientedFootprint, shelf, table,
   type FurnitureArtPart, type FurniturePainter } from './isometric-common';
 
@@ -24,14 +25,10 @@ const font: Record<string, string[]> = {
 };
 
 function lettering(p: FurniturePainter, value: string, y: number, z: number): void {
-  const text = value.toUpperCase(), scale = text.length <= 4 && p.w >= 40 ? 2 : 1;
-  let x = Math.max(3, Math.floor((p.w - (text.length * 4 - 1) * scale) / 2));
-  for (const c of text) {
-    for (const [row, dots] of (font[c] ?? font['-']).entries()) for (let col = 0; col < dots.length; col++) {
-      if (dots[col] === '#') p.front(x + col * scale, y, z - row * scale, scale, scale, '#37585a');
-    }
-    x += 4 * scale;
-  }
+  if(p.facing!=='down'&&p.facing!=='right')return;
+  const text=value.toUpperCase(),fontSize=text.length<=4?10:8;
+  drawProjectedSignText(p.raw.c,text,p.w/2,0,(x,yy)=>p.raw.point(p.transform([x,y,z-yy])),
+    {ink:'#294448',fontSize,maxWidth:p.w-8,glyphs:font});
 }
 
 function papers(p: FurniturePainter, z: number, count = 2): void {
@@ -47,8 +44,8 @@ function paint(p: FurniturePainter, o: ObjectDef): void {
   const signText = o.style?.replace(/^campus-sign-/, '');
   if (kind === 'campus-room-sign') {
     const wallY = d + .25;
-    p.box(1, wallY - 2, w - 2, 2, 15, 13, '#a7b5a3'); p.front(3, wallY, 16, w - 6, 10, '#eef0da', INK);
-    lettering(p, signText ?? '', wallY, 23);
+    p.box(1, wallY - 2, w - 2, 2, 13, 19, '#a7b5a3'); p.front(3, wallY, 14, w - 6, 17, '#eef0da', INK);
+    lettering(p, signText ?? '', wallY, 27);
   } else if (kind === 'campus-directory' || kind === 'campus-pinboard') {
     for (const x of [3, w - 6]) p.box(x, d - 5, 3, 3, 0, 25, '#747d6d');
     p.box(1, d - 6, w - 2, 3, 10, 22, '#b2956b'); p.front(3, d - 3, 12, w - 6, 18, kind.endsWith('directory') ? '#e4e7d6' : '#bdac82');

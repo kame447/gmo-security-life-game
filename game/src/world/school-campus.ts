@@ -245,8 +245,10 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
     const id = schoolRoomId(campus, service.id, grade);
     paintThreshold(a, from);
     fixture(a, 'school-door', from.x, from.y, 2, 1, false, 'up');
-    furnish(a, 'school-label', from.x + 2, from.y, 2, 1, false, service.label);
-    a.interactions.push({ id: `${id}-sign`, kind: 'sign', name: service.name, x: from.x + 2, y: from.y, w: 2,
+    const labelX = campus === HIGH_SCHOOL && grade === 1 && service.id === 'toilets' ? from.x - 3 : from.x + 2;
+    fixture(a, 'school-label', labelX, from.y, 3, 1, false, undefined, service.label,
+      `${a.id}-school-label-${from.x + 2}-${from.y}`);
+    a.interactions.push({ id: `${id}-sign`, kind: 'sign', name: service.name, x: labelX, y: from.y, w: 3,
       solid: false, eventKey: `${id}.sign`, lines: [`${grade}階の${service.name}。隣の扉から入れる。`] });
     a.portals.push({ id: `${id}-enter`, from,
       to: { areaId: id, x: service.entryX, y: 2, facing: 'down' } });
@@ -389,7 +391,7 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number], grad
         wall(11, 4); wall(12, 4);
       }
       bulletin(area, 6, 0, 3, service.name, ['個室と洗面台がある。使ったあとには、手を洗おう。']);
-      furnish(area, 'school-label', service.id === 'toilets' ? 10 : 2, 0, 2, 1, false, service.label);
+      furnish(area, 'school-label', service.id === 'toilets' ? 10 : 2, 0, 3, 1, false, service.label);
       break;
     }
     case 'gym':
