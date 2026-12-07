@@ -346,7 +346,8 @@ export class ClassPuzzleView {
       const reviewing = puzzle.hasMismatch;
       const visibleTurn = reviewing ? (puzzle.turn === 'player' ? 'npc' : 'player') : puzzle.turn;
       const activeName = visibleTurn === 'player' ? 'あなた' : opponent.name;
-      if(puzzle.completed&&!this.savedRound)this.savedRound=model.recordPuzzle(puzzle.moves,puzzle.outcome,{size:puzzle.size,points:puzzle.playerPoints});
+      if(puzzle.completed&&!this.savedRound)this.savedRound=model.recordPuzzle(puzzle.moves,puzzle.outcome,{size:puzzle.size,points:puzzle.playerPoints},
+        this.mode==='friend'&&(opponent.id==='haru'||opponent.id==='aoi')?opponent.id:undefined);
       const current=model.installedAppState;
       const hud=el('div','memo-hud');
       const meta=el('div','memo-match-meta');

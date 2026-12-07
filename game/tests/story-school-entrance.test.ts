@@ -152,8 +152,27 @@ describe('school entrance ceremonies', () => {
     expect(resumed.interact(school.gym, school.seat)).toBeUndefined();
     expect(resumed.interact(school.classroom, school.classmate)?.speaker).toBe('アオイ');
     expect(resumed.story.stepsDone).toContain(id);
-    expect(resumed.story.awaitingClubDay).toBe(false);
+    expect(resumed.story.awaitingClubDay).toBe(middle);
     expect(resumed.presented).toEqual([]);
+    if (middle) {
+      expect(storyMapGoals(resumed.story)?.targets).toMatchObject([{ eventKey: 'home.bed' }]);
+      expect(resumed.story.save().clubDayReady).toBeUndefined();
+      expect(resumed.interact(school.classroom, 'school.teacher')?.lines.join()).toContain('解散');
+      expect(resumed.life.pending).toBeNull();
+      resumed.walk(school.classroom);
+      resumed.story.tick(1000, true);
+      expect(resumed.presented).toEqual([]);
+      const next = setup(parseStorySave(resumed.story.save())!, true, new LifeState(), true);
+      expect(next.story.awaitingClubDay).toBe(true);
+      next.interact('home-family-2f', 'home.bed');
+      next.story.tick(0, true);
+      expect(next.presented).toEqual([{ kind: 'time', title: '入学式の翌朝' }]);
+      next.story.tick(0, true);
+      next.walk(school.classroom);
+      expect(next.interact(school.classroom, 'school.teacher')?.lines.join()).toContain('今日の授業はここまで');
+      expect(next.life.pending?.event.id).toBe('story.jh.club');
+      expect(next.presented).toEqual([{ kind: 'time', title: '入学式の翌朝' }]);
+    }
   });
 
   it.each(JH_COURSES)('keeps $name teacher identity through the homeroom and ceremony', course => {
