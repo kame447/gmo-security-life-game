@@ -27,7 +27,7 @@ export function univCardRefundLine(refundedYen: number): string {
     : 'このケースでは返金はなかった。';
 }
 
-export const UNIV_CARD_OPENING = '明日使うカードについて、こもれびカードを名乗る連絡が来た。スマホの受信トレイに届いている。';
+export const UNIV_CARD_OPENING = '新生活で作ったこもれびカードを、明日の日用品の買い足しに使う予定だ。そのカード会社を名乗る連絡が、スマホの受信トレイに届いている。';
 
 export const UNIV_CARD_PHISHING: ExperienceScene = {
   trigger: { type: 'mail', target: UNIV_CARD_REVIEW_MAIL_ID },

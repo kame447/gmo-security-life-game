@@ -8,7 +8,8 @@ import { storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { activeExperiencePlacements, findExperienceScene, installExperiencePlacements } from '../src/story/experience/registry';
 import { UNIV_CAREER, type PostSchoolRoute } from '../src/story/experience/univ-career';
-import { UNIV_DAILY } from '../src/story/experience/univ-daily';
+import { UNIV_CAFE_AREA, UNIV_CAFE_COUNTER_KEY, UNIV_CAFE_CUSTOMER_KEY, UNIV_DAILY, UNIV_RESEARCH_FLOW_FLAG } from '../src/story/experience/univ-daily';
+import { UNIV_SECURITY } from '../src/story/experience/univ-security';
 import { storyMapGoals } from '../src/story/map-goals';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
 import { buildWorld, isSolidTile } from '../src/world';
@@ -53,6 +54,71 @@ function attach(save: StorySave, life: LifeState, areaId: string) {
 }
 
 describe('post-school destinations and continuity', () => {
+  it.each(['university', 'vocational'] as const)('hires through the master before serving a customer and pays the existing shift amount only once (%s)', route => {
+    const { life, save } = checkpoint(route, UNIV_DAILY.cafeHiring);
+    const run = attach(save, life, UNIV_CAFE_AREA);
+    run.story.tick(0, true);
+    expect(run.story.onMapEvent(signal(UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY))).toBeUndefined();
+    expect(run.story.onMapEvent(signal(UNIV_CAFE_AREA, UNIV_CAFE_COUNTER_KEY))).toBeTruthy();
+    expect(run.director.pending?.event.id).toBe(UNIV_DAILY.cafeHiring);
+    run.story.onLifeOutcome(run.director.choose('schedule')!);
+    expect(run.assets.moneyYen).toBe(200_000);
+    expect(run.story.currentStep?.eventId).toBe(UNIV_DAILY.cafeOrder);
+
+    const restoredSave = parseStorySave(JSON.parse(JSON.stringify(run.story.save())), STORY_EXPERIENCES.layout)!;
+    const restoredLife = LifeState.from(life.toJSON());
+    const resumed = attach(restoredSave, restoredLife, UNIV_CAFE_AREA);
+    expect(resumed.story.currentStep?.eventId).toBe(UNIV_DAILY.cafeOrder);
+    expect(resumed.story.onMapEvent(signal(UNIV_CAFE_AREA, UNIV_CAFE_COUNTER_KEY))).toBeUndefined();
+    expect(resumed.story.onMapEvent(signal(UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY))).toBeTruthy();
+    resumed.story.onLifeOutcome(resumed.director.choose('iced')!);
+    expect(resumed.assets.moneyYen).toBe(200_000);
+    expect(resumed.story.currentStep?.eventId).toBe(UNIV_DAILY.partTime);
+    expect(resumed.story.onMapEvent(signal(UNIV_CAFE_AREA, UNIV_CAFE_COUNTER_KEY))).toBeTruthy();
+    const outcome = resumed.director.choose('few')!;
+    resumed.story.onLifeOutcome(outcome);
+    resumed.story.onLifeOutcome(outcome);
+    expect(resumed.assets.moneyYen).toBe(280_000);
+    expect(restoredLife.flag(UNIV_RESEARCH_FLOW_FLAG)).toBe(route === 'university');
+    expect(resumed.story.currentStep?.eventId).toBe(route === 'university' ? UNIV_DAILY.researchStart : UNIV_SECURITY.captcha);
+  });
+
+  it('requires the university teacher for research and resumes after the conversation without charging or rewarding twice', () => {
+    const { life, save } = checkpoint('university', UNIV_DAILY.researchStart);
+    life.apply([{ kind: 'flag', flag: UNIV_RESEARCH_FLOW_FLAG }]);
+    const run = attach(save, life, 'university-interior');
+    run.story.tick(0, true);
+    expect(run.story.currentStep?.eventId).toBe(UNIV_DAILY.researchStart);
+    expect(run.story.onMapEvent(signal('university-interior', 'univ.career.senior'))).toBeUndefined();
+    expect(run.story.onMapEvent(signal('university-interior', 'school.university.teacher'))).toBeTruthy();
+    run.story.onLifeOutcome(run.director.choose('lecture')!);
+    expect(run.assets.moneyYen).toBe(200_000);
+    expect(run.story.currentStep?.eventId).toBe(UNIV_SECURITY.captcha);
+    const parsed = parseStorySave(JSON.parse(JSON.stringify(run.story.save())), STORY_EXPERIENCES.layout)!;
+    const resumed = attach(parsed, LifeState.from(life.toJSON()), 'university-interior');
+    expect(resumed.story.currentStep?.eventId).toBe(UNIV_SECURITY.captcha);
+    expect(resumed.story.choices[UNIV_DAILY.researchStart]).toBe('lecture');
+    expect(parsed.stepsDone.filter(id => id === UNIV_DAILY.researchStart)).toHaveLength(1);
+    for (const route of ['vocational', 'employment'] as const) {
+      expect(STORY_EXPERIENCES.postSchool[route].steps.map(step => step.eventId)).not.toContain(UNIV_DAILY.researchStart);
+    }
+  });
+
+  it('does not insert hiring or research before already completed old cafe work', () => {
+    const { life, save } = checkpoint('university', UNIV_DAILY.cafeHiring);
+    save.stepsDone.push(UNIV_DAILY.cafeOrder, UNIV_DAILY.partTime);
+    save.choices[UNIV_DAILY.partTime] = 'few';
+    life.record(UNIV_DAILY.cafeOrder, 'tea');
+    life.record(UNIV_DAILY.partTime, 'few');
+    const parsed = parseStorySave(JSON.parse(JSON.stringify(save)), STORY_EXPERIENCES.layout)!;
+    const run = attach(parsed, LifeState.from(life.toJSON()), UNIV_CAFE_AREA);
+    expect(run.story.currentStep?.eventId).toBe(UNIV_SECURITY.captcha);
+    expect(run.assets.moneyYen).toBe(200_000);
+    expect(run.story.choices[UNIV_DAILY.partTime]).toBe('few');
+    expect(run.story.choices[UNIV_DAILY.cafeHiring]).toBeUndefined();
+    expect(run.story.choices[UNIV_DAILY.researchStart]).toBeUndefined();
+  });
+
   it.each(routes)('delivers the actual photo-consultation invitation and points to the correct person (%s)', route => {
     const { life, save } = checkpoint(route, footprint);
     const employed = route === 'employment';

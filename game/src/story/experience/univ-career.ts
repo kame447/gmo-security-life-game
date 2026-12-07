@@ -25,6 +25,10 @@ export const UNIV_CAREER = {
   memory: 'post-school.career-notes',
 } as const;
 
+/** Only new applications enter the interview flow; completed applications in older saves stay completed. */
+export const univSelectionStartedFlag = (attempt: 1 | 2): string => `univ.career.selection.${attempt}.started`;
+export const univSelectionResultFlag = (attempt: 1 | 2): string => `univ.career.selection.${attempt}.result-seen`;
+
 function briefed(): LifeCondition {
   return { kind: 'experienced', eventId: UNIV_CAREER.briefing };
 }
@@ -201,10 +205,13 @@ function jobChoices(attempt: 1 | 2): StoryChoiceDef[] {
           attempt === 1 ? '進路の先輩に話せば、次の募集回と地域の合同募集を聞ける。' : '進路の先輩が、地域の合同募集で研修から始める道を案内してくれる。',
         ],
       },
+      reveal: 'later',
     };
     return {
       id: `apply-${job.id}`, label: `${job.employer}に応募する`,
-      result: [`${job.employer}に応募した。`], check,
+      result: [`${job.employer}に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。`,
+        '面接の日に、部屋の奥にいる採用担当者へ声をかけよう。'], check,
+      effects: [{ kind: 'flag', flag: univSelectionStartedFlag(attempt) }],
       memory: `${job.employer}の仕事を知り、応募した。`,
     };
   });
@@ -317,6 +324,10 @@ export function univCareerReview(route: PostSchoolRoute): ExperienceScene {
 
 /** Read already-committed records to decide the post-application scene. */
 export function nextUnivCareerEvent(life: { meets(when?: readonly LifeCondition[]): boolean; experienced(id: string): boolean }): string | undefined {
+  if (([1, 2] as const).some(attempt => life.meets([
+    { kind: 'flag', flag: univSelectionStartedFlag(attempt) },
+    { kind: 'flag', flag: univSelectionResultFlag(attempt), value: false },
+  ]))) return undefined;
   if (life.meets([failed(2)]) && !life.experienced(UNIV_CAREER.alternative)) return UNIV_CAREER.alternative;
   if (life.meets([failed(1)]) && !life.experienced(UNIV_CAREER.review)) return UNIV_CAREER.review;
   if (life.meets([failed(1), { kind: 'flag', flag: reviewed }]) && !life.experienced(UNIV_CAREER.retry)) {

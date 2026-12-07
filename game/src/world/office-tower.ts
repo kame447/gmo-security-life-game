@@ -9,7 +9,7 @@ export { OFFICE_LIFT_KEY, officeLiftArrival, officeLiftId, officeLiftFloor } fro
 export const OFFICE_FLOORS = [
   { floor: 1, name: '受付・ロビー', surface: 'floor-office-white' },
   { floor: 2, name: '業務部（配属先）', surface: 'floor-office-white' },
-  { floor: 3, name: '営業部', surface: 'floor-carpet-beige' },
+  { floor: 3, name: '別会社・営業オフィス', surface: 'floor-carpet-beige' },
   { floor: 4, name: '経理・総務', surface: 'floor-wood-light' },
   { floor: 5, name: '人事・採用', surface: 'floor-carpet-beige' },
   { floor: 6, name: '情報システム室', surface: 'floor-office-white' },
@@ -98,7 +98,7 @@ export function createOfficeFloor(floor: number, exterior: { x: number; y: numbe
   switch (floor) {
     case 1:
       item(a, 'office-reception-counter', 4, 9, 5, 1);
-      person(a, 'office-receptionist', '受付スタッフ', 6, 8, 'office-worker-2', ['おはようございます。ご用件をお伺いします。', '配属先の業務部は2階です。中央のエレベーターをご利用ください。']);
+      person(a, 'office-receptionist', '受付スタッフ', 6, 8, 'office-worker-2', ['おはようございます。ご用件をお伺いします。', 'このビルには複数の会社が入っています。2階は業務オフィス、3階は別会社の営業オフィスです。', '訪問先の会社と階を確認して、中央のエレベーターをご利用ください。']);
       item(a, 'office-digital-directory', 15, 3, 4, 2);
       sign(a, 'directory', 'デジタル案内板', 15, 3, 4, OFFICE_FLOORS.map(f => `${f.floor}F：${f.name}`));
       a.interactions.at(-1)!.h = 2;
@@ -130,7 +130,7 @@ export function createOfficeFloor(floor: number, exterior: { x: number; y: numbe
       item(a, 'whiteboard', 3, 2, 5, 1);
       for (const y of [4, 8]) for (const x of [3, 7, 13, 17]) { desk(a, x, y); chair(a, x + 1, y + 1); }
       item(a, 'bookshelf', 2, 11, 5); item(a, 'copier', 19, 11);
-      staff(a, '営業担当', 12, 6, ['次の訪問先に向けて見積書を確認しています。']);
+      staff(a, '営業担当', 12, 6, ['ここは3階の会社の営業オフィスです。2階の会社とは別の受付になります。', '次の訪問先に向けて見積書を確認しています。']);
       seated(a, 'phone', '営業社員', 4, 5, '午後の訪問日程を調整しています。');
       seated(a, 'proposal', '営業社員', 8, 5, '提案書を仕上げています。', 'up', 'office-worker-2');
       seated(a, 'quote', '営業社員', 14, 5, '見積金額の根拠を確認しています。', 'up', 'office-junior');

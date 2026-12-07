@@ -1,4 +1,5 @@
 import type { StoryEventDef } from '../score';
+import { narrationLine } from '../../events/dialog';
 import { shopCatalog } from '../../data/shop-catalogs';
 
 // Four ordinary breads for the family, at the existing bakery price.
@@ -16,7 +17,8 @@ export const UNIV_EMPLOYMENT = {
 export const UNIV_EMPLOYMENT_EVENTS: readonly StoryEventDef[] = [
   {
     id: UNIV_EMPLOYMENT.mentor, title: '先輩に仕事を教わる', category: 'daily', speaker: '職場の先輩', trigger: { eventKey: UNIV_EMPLOYMENT.mentor },
-    intro: ['最初に任せた備品の手配、進め方が分かってきたね。今度は届いた荷物を確かめて棚に分けるところも、一緒に覚えよう。',
+    intro: [narrationLine('店舗で働き始めてからしばらくして、本部での研修に来た。店でも使う荷物の受け取り方を、先輩と練習する。'),
+      '接客や売り場の仕事にも慣れてきたね。最初に覚えた備品の手配に続いて、届いた荷物を確かめて棚に分けるところも、一緒に覚えよう。',
       '新しい作業で分からないことがあるのは当たり前だよ。どう覚えていく？'],
     prompt: '仕事をどう覚える？',
     choices: [

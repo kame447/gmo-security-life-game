@@ -22,6 +22,7 @@ import { assertSavedStoryChoices, experienceEventDefinitions } from './experienc
 import { activeUnivExperienceEvent } from './experience/univ-registration';
 import { UNIV_CARD_RESPONSE_MEMORY } from './experience/univ-security';
 import { activeWorkExperienceEvent } from './experience/work-followups';
+import { bindWorkCareerHistory, workCareerEvaluationEvents } from './experience/work-career-history';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
 import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED } from '../phone/puzzle-permissions';
@@ -356,7 +357,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['新入生だよね？ うちのサークル、見学していかない？'],
     prompt: 'どうする？',
     choices: [
-      { id: 'circle', label: 'サークルに入る', result: ['一生付き合える友達ができた。'], score: { ties: 2 }, memory: '大学のサークルで、一生の友達ができた。' },
+      { id: 'circle', label: 'サークルに入る', result: ['サークルで、友達と過ごす時間を楽しんだ。'], score: { ties: 2 }, memory: '大学のサークルで、友達と過ごす時間を楽しんだ。' },
       { id: 'study', label: '勉強に集中する', result: ['授業の後は図書館にこもった。成績は上々だ。'], score: { growth: 2 } },
     ],
   }),
@@ -872,8 +873,8 @@ export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.ma
   ] };
 });
 
-export const STORY_EXPERIENCE_EVALUATION = juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
-  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS);
+export const STORY_EXPERIENCE_EVALUATION = workCareerEvaluationEvents(juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
+  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS));
 assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
 
 export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0): readonly StoryEventDef[] {
@@ -881,11 +882,12 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
     .map((definition): StoryEventDef => ({ ...definition, narrateResults: true }));
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
     activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
-  return bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity).map(event => {
+  const resolved = bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get title() { return current().title; }, get speaker() { return current().speaker; },
       get intro() { return current().intro; }, get choices() { return current().choices; },
       get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
   });
+  return bindWorkCareerHistory(resolved, life);
 }
