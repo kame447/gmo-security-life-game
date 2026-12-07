@@ -130,6 +130,14 @@ describe('untagged saves made before independent rollout tracking', () => {
 });
 
 describe('feature metadata round trips', () => {
+  it('records a known empty list when the supplied layout has not introduced any named flow yet', () => {
+    const base = flowLayout(false, false);
+    const fresh = newStoryState(EXPERIENCE_STEP_LAYOUT, base);
+    expect(fresh.stepFeatures).toEqual([]);
+    const older = { ...fresh, stepFeatures: undefined };
+    expect(parseStorySave(older, base)?.stepFeatures).toEqual([]);
+  });
+
   it('retains unknown feature IDs and removes duplicates without dropping saved progress', () => {
     const raw = { ...savedAfter(both, 'later', retire),
       stepFeatures: [laterFeature, 'future-flow-v2', highSchoolFeature, laterFeature] };
@@ -138,6 +146,9 @@ describe('feature metadata round trips', () => {
     expect(restored.stepsDone).toEqual(raw.stepsDone);
     expect(restored.choices).toEqual(raw.choices);
     expect(parseStorySave(restored)?.stepFeatures).toEqual(restored.stepFeatures);
+    const throughAnotherBranch = parseStorySave(restored, flowLayout(false, true))!;
+    expect(throughAnotherBranch.stepFeatures).toEqual(restored.stepFeatures);
+    expect(restore(throughAnotherBranch)).toEqual(restored);
     expect(restore(restored)).toEqual(restored);
   });
 

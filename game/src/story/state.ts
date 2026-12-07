@@ -131,7 +131,7 @@ function experienceLayoutFields(layout?: StorySaveLayout, savedRevision = 0,
   const featureIds = layout?.insertions.flatMap(item => item.featureId ? [item.featureId] : []) ?? [];
   const stepFeatures = [...new Set([...(savedFeatures ?? []), ...featureIds])];
   return { stepLayout: EXPERIENCE_STEP_LAYOUT, ...(stepRevision > 1 ? { stepRevision } : {}),
-    ...(savedFeatures || featureIds.length ? { stepFeatures } : {}) };
+    ...(layout || savedFeatures ? { stepFeatures } : {}) };
 }
 
 function lastCompletedIndex(ids: readonly string[], completed: ReadonlySet<string>): number {
