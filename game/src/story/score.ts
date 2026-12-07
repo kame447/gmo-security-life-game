@@ -81,7 +81,7 @@ export const SECURITY_SEVERITY: Readonly<Record<string, SecuritySeverity>> = {
   'story.later.refund-call': 3, 'story.later.refund-aftermath': 3, 'story.univ.phishing': 3, 'story.univ.card-fraud': 3,
   'story.univ.free-wifi': 3, 'story.work.bank-fraud': 3, 'story.univ.captcha': 3, 'story.univ.pc-infected': 3,
   'story.work.usb': 3, 'story.work.account-takeover': 3,
-  'story.hs.trip-photo': 1, 'story.hs.photo': 1, 'story.univ.footprint': 1,
+  'story.jh.memo-link-ranking': 1, 'story.hs.trip-photo': 1, 'story.hs.photo': 1, 'story.univ.footprint': 1,
   'story.later.child-game': 1, 'story.later.nephew-game': 1,
 };
 export const securitySeverity = (eventId: string): SecuritySeverity => SECURITY_SEVERITY[eventId] ?? 2;

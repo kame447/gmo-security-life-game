@@ -78,8 +78,10 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
         const dialog = game.dialog;
         const procession = window.__slgSchoolProcession;
         const view = procession?.segment === 'corridor' ? procession.view(game) : null;
+        const principal = procession?.segment === 'gym' ? procession.view(game).scriptedActors?.find(actor => actor.id.endsWith('-principal')) : undefined;
         return { player: { ...game.player }, seated: game.seated,
           active: procession?.active ?? false,
+          principalMoving: principal?.moving ?? false,
           formation: view && [...(view.scriptedActors ?? []), ...(!view.hidePlayer ? [{ ...game.player, id: 'player' }] : [])]
             .map(actor => ({ id: actor.id, x: actor.x, y: actor.y, facing: actor.facing })),
           phase: saved.entranceSequence?.phase,
@@ -315,6 +317,8 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
         await shot(`04b-gym-turn-${frame + 1}`);
         await page.clock.runFor(100);
       }
+      await advanceUntil(state => state.principalMoving && state.seated, 'principal walks onto the stage after seating');
+      await shot('04c-principal-entry');
       const ceremony = await advanceUntil(state => state.player.areaId === school.gym && state.dialog?.speaker === '校長先生', 'gym ceremony');
       assert.equal(ceremony.seated, true, 'The procession seats the player without another interaction');
       assert.deepEqual([ceremony.player.x, ceremony.player.y], [21 * 16 + 8, 16 * 16 + 14]);
@@ -342,7 +346,10 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
           `${person} is visible in the assembly: ${JSON.stringify(assemblyFrame)}`);
       }
       await shot('05-ceremony');
-      await advanceUntil(state => state.ceremony === id && !state.dialog, 'ceremony dismissal');
+      const dismissed = await advanceUntil(state => state.ceremony === id && !state.dialog, 'ceremony dismissal');
+      assert.equal(dismissed.player.areaId, school.classroom, 'Automatically return to the classroom');
+      assert.ok(dismissed.seated, 'Return to the original classroom seat');
+      await shot('06-classroom-return');
       assert.equal(await page.evaluate(() => window.__slg.game.inputLocked), false, 'Normal input resumes after the ceremony');
       assert.equal(await page.locator('#btn-reset').isDisabled(), false, 'Returning home becomes available after the ceremony');
       assert.equal(await page.locator('#btn-phone').isDisabled(), false, 'The phone becomes available after the ceremony');
@@ -363,7 +370,8 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
       const resumed = await advanceUntil(state => state.dialog?.speaker === '校長先生', 'ceremony from the former saved seat');
       assert.equal(resumed.seated, true);
       assert.deepEqual([resumed.player.x, resumed.player.y], [21 * 16 + 8, 16 * 16 + 14]);
-      await advanceUntil(state => state.ceremony === id && !state.dialog, 'resumed ceremony dismissal');
+      const resumedDismissal = await advanceUntil(state => state.ceremony === id && !state.dialog, 'resumed ceremony dismissal');
+      assert.equal(resumedDismissal.player.areaId, school.classroom, 'Old save also automatically returns to the classroom');
       assert.equal((await snapshot()).completed.includes(id), false, 'Restoring the old seat does not complete the classmate event');
       assert.deepEqual(errors, []);
       results.push({ label, pupils, entrancePeople, observedAreas, observedPhases, corridorFrames, closestPupils,

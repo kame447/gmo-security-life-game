@@ -101,6 +101,13 @@ export const RANDOM_PUZZLE_LEVELS = [
 export const FRIEND_PUZZLE_SIZE: PuzzleSize = 24;
 export const FRIEND_PUZZLE_TUNING: NpcPuzzleTuning = {recall:0.36,charge:0.12};
 
+export interface MemoLinkPrivacy { ranking: boolean; history: boolean }
+export type MemoLinkHaruExposure = 'private' | 'rank' | 'history';
+export interface MemoLinkPublicRecord {
+  bestPoints: number;
+  lastMatch?: { points: number; friendId?: 'haru' | 'aoi' };
+}
+export const MEMO_LINK_DEFAULT_PRIVACY: Readonly<MemoLinkPrivacy> = { ranking: true, history: true };
 export interface MemoLinkResult { size: PuzzleSize; points: number }
 export interface MemoLinkRecord { streak: number; bestStreak: number; bestPoints: Partial<Record<PuzzleSize,number>> }
 
@@ -125,6 +132,10 @@ export interface InstalledAppsSave {
   memoLink?: MemoLinkRecord;
   memoLinkTutorialSeen?: true;
   memoLinkHaruPlayed?: true;
+  memoLinkPrivacy?: MemoLinkPrivacy;
+  memoLinkPublic?: MemoLinkPublicRecord;
+  /** Retain the most revealing disclosure from actual Haru matches, even after removal. */
+  memoLinkHaruExposure?: MemoLinkHaruExposure;
 }
 const empty = (): InstalledAppsSave => ({ v: 1, installed: [], likes: [], following: [], posts: [], puzzle: { completed: 0, bestMoves: null } });
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -186,6 +197,22 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
     if (boundedInt(puzzle.completed, 0, 1_000_000)) state.puzzle.completed = puzzle.completed;
     if (state.puzzle.completed && boundedInt(puzzle.bestMoves, 6, 10_000)) state.puzzle.bestMoves = puzzle.bestMoves;
     if (state.puzzle.completed && value.memoLinkHaruPlayed === true) state.memoLinkHaruPlayed = true;
+    const privacy = record(value.memoLinkPrivacy);
+    if (typeof privacy.ranking === 'boolean' && typeof privacy.history === 'boolean')
+      state.memoLinkPrivacy = { ranking: privacy.ranking, history: privacy.history };
+    const publication = record(value.memoLinkPublic);
+    const settings = state.memoLinkPrivacy ?? MEMO_LINK_DEFAULT_PRIVACY;
+    if (settings.ranking && state.puzzle.completed && boundedInt(publication.bestPoints, 0, 100)) {
+      state.memoLinkPublic = { bestPoints: publication.bestPoints };
+      const match = record(publication.lastMatch);
+      if (settings.history && boundedInt(match.points, 0, publication.bestPoints)) {
+        state.memoLinkPublic.lastMatch = { points: match.points,
+          ...(match.friendId === 'haru' || match.friendId === 'aoi' ? { friendId: match.friendId } : {}) };
+      }
+    }
+    const exposure = value.memoLinkHaruExposure;
+    if (state.memoLinkHaruPlayed && (exposure === 'private' || exposure === 'rank' || exposure === 'history'))
+      state.memoLinkHaruExposure = exposure;
     const matches = record(value.matches);
     if (boundedInt(matches.win,0,1_000_000) && boundedInt(matches.lose,0,1_000_000) && boundedInt(matches.draw,0,1_000_000))
       state.matches = {win:matches.win,lose:matches.lose,draw:matches.draw};
@@ -313,11 +340,33 @@ export class InstalledApps {
     return true;
   }
   get memoLinkHaruPlayed(): boolean { return this.state.memoLinkHaruPlayed === true; }
+  get memoLinkPrivacy(): MemoLinkPrivacy { return { ...(this.state.memoLinkPrivacy ?? MEMO_LINK_DEFAULT_PRIVACY) }; }
+  get memoLinkHaruExposure(): MemoLinkHaruExposure | undefined { return this.state.memoLinkHaruExposure; }
+  setMemoLinkPrivacy(privacy: MemoLinkPrivacy): boolean {
+    if (!this.has('class-puzzle') || typeof privacy.ranking !== 'boolean' || typeof privacy.history !== 'boolean') return false;
+    this.state.memoLinkPrivacy = { ...privacy };
+    if (!privacy.ranking) delete this.state.memoLinkPublic;
+    else if (!privacy.history && this.state.memoLinkPublic) delete this.state.memoLinkPublic.lastMatch;
+    return true;
+  }
   completePuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult, friendId?: FriendAccount['id']): boolean {
     if (!this.has('class-puzzle') || !boundedInt(moves, 6, 10_000)) return false;
     if (result && (!PUZZLE_SIZES.includes(result.size) || moves < result.size/2 || !boundedInt(result.points,0,100) ||
         (outcome !== 'win' && outcome !== 'lose' && outcome !== 'draw'))) return false;
-    if (friendId === 'haru' && result?.size === FRIEND_PUZZLE_SIZE) this.state.memoLinkHaruPlayed = true;
+    if (result?.size === FRIEND_PUZZLE_SIZE) {
+      const privacy = this.memoLinkPrivacy;
+      if (privacy.ranking) {
+        const published = this.state.memoLinkPublic ??= { bestPoints: 0 };
+        published.bestPoints = Math.max(published.bestPoints, result.points);
+        if (privacy.history) published.lastMatch = { points: result.points, ...(friendId ? { friendId } : {}) };
+      }
+      if (friendId === 'haru') {
+        this.state.memoLinkHaruPlayed = true;
+        const exposure: MemoLinkHaruExposure = !privacy.ranking ? 'private' : privacy.history ? 'history' : 'rank';
+        const previous = this.state.memoLinkHaruExposure;
+        if (!previous || previous === 'private' || exposure === 'history') this.state.memoLinkHaruExposure = exposure;
+      }
+    }
     const record = this.state.puzzle;
     record.completed = Math.min(1_000_000, record.completed + 1);
     if (!result || result.size === 12) record.bestMoves = record.bestMoves === null ? moves : Math.min(record.bestMoves, moves);

@@ -2,7 +2,7 @@ import { pxToTile, type Facing } from '../core/coords';
 import type { MapEvent, SpawnPoint } from '../core/types';
 import type { PlayerPosition } from '../map/explorer';
 
-/** 乗車は、ホームのこのタイルから指定された対象を向いて操作したときだけ始まる。 */
+/** 乗車操作を行うタイルと対象。現在の駅では改札の前。 */
 export interface RailwayStation {
   readonly id: string;
   readonly name: string;

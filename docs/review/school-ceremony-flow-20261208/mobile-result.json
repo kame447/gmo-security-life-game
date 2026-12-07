@@ -1,0 +1,31 @@
+[
+  {
+    "label": "mobile-high-school",
+    "pupils": 71,
+    "entrancePeople": 11,
+    "observedAreas": [
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-corridor-1f",
+      "high-school-gym-interior",
+      "high-school-interior",
+      "high-school-gym-interior",
+      "high-school-interior"
+    ],
+    "observedPhases": [
+      "teacher-entry",
+      "homeroom",
+      "to-gym",
+      "ceremony"
+    ],
+    "corridorFrames": 162,
+    "closestPupils": 15.291859630292405,
+    "reloadPhase": "to-gym",
+    "legacySavedSeat": [
+      11,
+      9
+    ]
+  }
+]
