@@ -1,0 +1,1317 @@
+{
+  "sourceCommit": "3732366",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "profiles": [
+    {
+      "index": 0,
+      "variant": "type-a",
+      "stage": "prologue",
+      "profile": {
+        "identity": "player:type-a:short:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-a",
+            "hairStyle": "short",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          }
+        },
+        "label": "主人公",
+        "age": "child",
+        "hair": "part",
+        "part": 1,
+        "face": "round",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "jacket",
+        "bottom": "shorts",
+        "accessories": [],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "c": "#3e64b0",
+          "C": "#2d487f",
+          "L": "#829acc",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#c9a062",
+          "P": "#9d7d4c",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#f6f4ee",
+          "k": "#385a9e",
+          "K": "#f2f2ee"
+        }
+      },
+      "stages": [
+        "prologue"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-a:short:brown:jacket:blue",
+      "file": "profile-000.png",
+      "frames": 160,
+      "sha256": "9f4ba578f704cdf0b194d3782cc854ebbf88eb45fd90f2285c3bed4e5e7c9732"
+    },
+    {
+      "index": 1,
+      "variant": "type-a",
+      "stage": "junior-high",
+      "profile": {
+        "identity": "player:type-a:short:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-a",
+            "hairStyle": "short",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "junior-high"
+        },
+        "label": "主人公",
+        "age": "child",
+        "hair": "part",
+        "part": 1,
+        "face": "round",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "uniform",
+        "bottom": "pants",
+        "accessories": [],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "c": "#5b6b91",
+          "C": "#3e4b6a",
+          "L": "#7684a8",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#dad8be",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#454b5a",
+          "P": "#303543",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#3b2a24",
+          "K": "#f2f2ee",
+          "n": "#3e4b6a",
+          "N": "#dad8be",
+          "z": "#6b6f7f",
+          "Z": "#4f5262"
+        }
+      },
+      "stages": [
+        "junior-high"
+      ],
+      "placements": [],
+      "duplicatePriorReview": {
+        "review": "../review.json",
+        "gait": "../00-gait.png",
+        "actions": "../00-actions.png",
+        "frames": 160
+      },
+      "identity": "player:type-a:short:brown:jacket:blue",
+      "file": "profile-001.png",
+      "frames": 160,
+      "sha256": "68b8e361d27823fc7df447139d725b0b9ab90b93c4b80894d029b9b85ab38745"
+    },
+    {
+      "index": 2,
+      "variant": "type-a",
+      "stage": "high-school",
+      "profile": {
+        "identity": "player:type-a:short:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-a",
+            "hairStyle": "short",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "high-school"
+        },
+        "label": "主人公",
+        "age": "teen",
+        "hair": "part",
+        "part": 1,
+        "face": "oval",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "blazer",
+        "bottom": "pants",
+        "accessories": [],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f7c99e",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c96e5b",
+          "c": "#34477a",
+          "C": "#25335a",
+          "L": "#4d6299",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#e0b44a",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#6f7482",
+          "P": "#565a66",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#3b2a24",
+          "K": "#f2f2ee",
+          "n": "#b2393f",
+          "N": "#e8d8a8"
+        }
+      },
+      "stages": [
+        "high-school"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-a:short:brown:jacket:blue",
+      "file": "profile-002.png",
+      "frames": 160,
+      "sha256": "9704e20fcef0648ae567caecac9b92aefc7931b395f4626d6eaf8f91a8e08a3e"
+    },
+    {
+      "index": 3,
+      "variant": "type-a",
+      "stage": "high-school-casual",
+      "profile": {
+        "identity": "player:type-a:short:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-a",
+            "hairStyle": "short",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "high-school-casual"
+        },
+        "label": "主人公",
+        "age": "teen",
+        "hair": "part",
+        "part": 1,
+        "face": "oval",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "shirt",
+        "bottom": "pants",
+        "accessories": [
+          "satchel"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f7c99e",
+          "e": "#2b1a14",
+          "w": "#f8f6f0",
+          "m": "#c96e5b",
+          "c": "#3e64b0",
+          "C": "#2d487f",
+          "L": "#829acc",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#c9a062",
+          "P": "#a8844c",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#f6f4ee",
+          "k": "#4f6fb5",
+          "K": "#f2f2ee",
+          "q": "#5d5650"
+        }
+      },
+      "stages": [
+        "high-school-casual"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-a:short:brown:jacket:blue",
+      "file": "profile-003.png",
+      "frames": 160,
+      "sha256": "2b9a6110da9acc1688a42ddbaed119c6716e3f0e1bf38ef4f06b7e047b06aba0"
+    },
+    {
+      "index": 4,
+      "variant": "type-a",
+      "stage": "university",
+      "profile": {
+        "identity": "player:type-a:short:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-a",
+            "hairStyle": "short",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "university"
+        },
+        "label": "主人公",
+        "age": "adult",
+        "hair": "part",
+        "part": 1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "tall",
+        "garment": "shirt",
+        "bottom": "pants",
+        "accessories": [
+          "satchel"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f7c99e",
+          "e": "#2b1a14",
+          "w": "#f8f6f0",
+          "m": "#d38568",
+          "c": "#3e64b0",
+          "C": "#2d487f",
+          "L": "#829acc",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#c9a062",
+          "P": "#a8844c",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#f6f4ee",
+          "k": "#4f6fb5",
+          "K": "#f2f2ee",
+          "q": "#5d5650"
+        }
+      },
+      "stages": [
+        "university"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-a:short:brown:jacket:blue",
+      "file": "profile-004.png",
+      "frames": 160,
+      "sha256": "8da4066d6ddc3ec7665db5c938eda4dc857e23a3ee3922b5ef1f2fe18a96895e"
+    },
+    {
+      "index": 5,
+      "variant": "type-a",
+      "stage": "work",
+      "profile": {
+        "identity": "player:type-a:short:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-a",
+            "hairStyle": "short",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "work"
+        },
+        "label": "主人公",
+        "age": "adult",
+        "hair": "part",
+        "part": 1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "tall",
+        "garment": "suit",
+        "bottom": "pants",
+        "accessories": [
+          "watch"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f7c99e",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#d38568",
+          "c": "#2f3b5e",
+          "C": "#212a44",
+          "L": "#47557e",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#2b3552",
+          "P": "#1f263b",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#2a2422",
+          "K": "#f2f2ee",
+          "n": "#4f7fc9",
+          "q": "#3b302b"
+        }
+      },
+      "stages": [
+        "work"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-a:short:brown:jacket:blue",
+      "file": "profile-005.png",
+      "frames": 160,
+      "sha256": "2810e65087154ca9700a1c5dc8e1978b1990f144f4283fe12d8e48a96ad07496"
+    },
+    {
+      "index": 6,
+      "variant": "type-a",
+      "stage": "later-working",
+      "profile": {
+        "identity": "player:type-a:short:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-a",
+            "hairStyle": "short",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "later-working"
+        },
+        "label": "主人公",
+        "age": "senior",
+        "hair": "part",
+        "part": 1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "stooped",
+        "garment": "suit",
+        "bottom": "pants",
+        "accessories": [
+          "watch"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#b8ab9e",
+          "H": "#dcd2c7",
+          "d": "#8a8075",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f5be99",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#d38568",
+          "c": "#2f3b5e",
+          "C": "#212a44",
+          "L": "#47557e",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#2b3552",
+          "P": "#1f263b",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#2a2422",
+          "K": "#f2f2ee",
+          "n": "#4f7fc9",
+          "q": "#3b302b"
+        }
+      },
+      "stages": [
+        "later-working"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-a:short:brown:jacket:blue",
+      "file": "profile-006.png",
+      "frames": 160,
+      "sha256": "cffb611d76d9c7ab32b25e33b4415f8410808976d484f513e8fd726e3efd986c"
+    },
+    {
+      "index": 7,
+      "variant": "type-a",
+      "stage": "later",
+      "profile": {
+        "identity": "player:type-a:short:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-a",
+            "hairStyle": "short",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "later"
+        },
+        "label": "主人公",
+        "age": "senior",
+        "hair": "part",
+        "part": 1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "stooped",
+        "garment": "cardigan",
+        "bottom": "pants",
+        "accessories": [
+          "cane"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#b8ab9e",
+          "H": "#dcd2c7",
+          "d": "#8a8075",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f3b393",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#d38568",
+          "c": "#6b7687",
+          "C": "#585d68",
+          "L": "#979fab",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#55402f",
+          "P": "#3f2f23",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#4d3a2c",
+          "k": "#6b4a33",
+          "K": "#f2f2ee",
+          "v": "#8b5a3c",
+          "V": "#64402a",
+          "q": "#9a6a3e"
+        }
+      },
+      "stages": [
+        "later"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-a:short:brown:jacket:blue",
+      "file": "profile-007.png",
+      "frames": 160,
+      "sha256": "59fc8af0a71076d56a341be357341c51ddfa0101b9aa7a0aeba45b28d856b3af"
+    },
+    {
+      "index": 8,
+      "variant": "type-b",
+      "stage": "prologue",
+      "profile": {
+        "identity": "player:type-b:bob:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-b",
+            "hairStyle": "bob",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          }
+        },
+        "label": "主人公",
+        "age": "child",
+        "hair": "bob",
+        "part": 1,
+        "face": "round",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "jacket",
+        "bottom": "shorts",
+        "accessories": [],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "c": "#3e64b0",
+          "C": "#2d487f",
+          "L": "#829acc",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#c9a062",
+          "P": "#9d7d4c",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#f6f4ee",
+          "k": "#385a9e",
+          "K": "#f2f2ee"
+        }
+      },
+      "stages": [
+        "prologue"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-b:bob:brown:jacket:blue",
+      "file": "profile-008.png",
+      "frames": 160,
+      "sha256": "5e71f51e3c349b9f8c2783b7f862e1cfe88fb16f443970d504d661ac2ebb0190"
+    },
+    {
+      "index": 9,
+      "variant": "type-b",
+      "stage": "junior-high",
+      "profile": {
+        "identity": "player:type-b:bob:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-b",
+            "hairStyle": "bob",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "junior-high"
+        },
+        "label": "主人公",
+        "age": "child",
+        "hair": "bob",
+        "part": 1,
+        "face": "round",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "uniform",
+        "bottom": "skirt",
+        "accessories": [],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "c": "#5b6b91",
+          "C": "#3e4b6a",
+          "L": "#7684a8",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#dad8be",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#454b5a",
+          "P": "#303543",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#3b2a24",
+          "K": "#f2f2ee",
+          "n": "#3e4b6a",
+          "N": "#dad8be",
+          "z": "#6b6f7f",
+          "Z": "#4f5262"
+        }
+      },
+      "stages": [
+        "junior-high"
+      ],
+      "placements": [],
+      "duplicatePriorReview": {
+        "review": "../review.json",
+        "gait": "../01-gait.png",
+        "actions": "../01-actions.png",
+        "frames": 160
+      },
+      "identity": "player:type-b:bob:brown:jacket:blue",
+      "file": "profile-009.png",
+      "frames": 160,
+      "sha256": "89b92f408226314df9dd301805d4224638f73c67320b20a50fcff541ae9baaef"
+    },
+    {
+      "index": 10,
+      "variant": "type-b",
+      "stage": "high-school",
+      "profile": {
+        "identity": "player:type-b:bob:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-b",
+            "hairStyle": "bob",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "high-school"
+        },
+        "label": "主人公",
+        "age": "teen",
+        "hair": "bob",
+        "part": 1,
+        "face": "oval",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "blazer",
+        "bottom": "pants",
+        "accessories": [],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f7c99e",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c96e5b",
+          "c": "#34477a",
+          "C": "#25335a",
+          "L": "#4d6299",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#e0b44a",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#6f7482",
+          "P": "#565a66",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#3b2a24",
+          "K": "#f2f2ee",
+          "n": "#b2393f",
+          "N": "#e8d8a8"
+        }
+      },
+      "stages": [
+        "high-school"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-b:bob:brown:jacket:blue",
+      "file": "profile-010.png",
+      "frames": 160,
+      "sha256": "fd07514b661681e5e34d4e164afbd404e9b474f0c44fe176e9cfe3f7e32af97e"
+    },
+    {
+      "index": 11,
+      "variant": "type-b",
+      "stage": "high-school-casual",
+      "profile": {
+        "identity": "player:type-b:bob:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-b",
+            "hairStyle": "bob",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "high-school-casual"
+        },
+        "label": "主人公",
+        "age": "teen",
+        "hair": "bob",
+        "part": 1,
+        "face": "oval",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "shirt",
+        "bottom": "pants",
+        "accessories": [
+          "satchel"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f7c99e",
+          "e": "#2b1a14",
+          "w": "#f8f6f0",
+          "m": "#c96e5b",
+          "c": "#3e64b0",
+          "C": "#2d487f",
+          "L": "#829acc",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#c9a062",
+          "P": "#a8844c",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#f6f4ee",
+          "k": "#4f6fb5",
+          "K": "#f2f2ee",
+          "q": "#5d5650"
+        }
+      },
+      "stages": [
+        "high-school-casual"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-b:bob:brown:jacket:blue",
+      "file": "profile-011.png",
+      "frames": 160,
+      "sha256": "62b01c7b3f630c18fe335e2cab1cab4a63a37cd0e53ea7a86d80d6011b694def"
+    },
+    {
+      "index": 12,
+      "variant": "type-b",
+      "stage": "university",
+      "profile": {
+        "identity": "player:type-b:bob:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-b",
+            "hairStyle": "bob",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "university"
+        },
+        "label": "主人公",
+        "age": "adult",
+        "hair": "bob",
+        "part": 1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "tall",
+        "garment": "shirt",
+        "bottom": "pants",
+        "accessories": [
+          "satchel"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f7c99e",
+          "e": "#2b1a14",
+          "w": "#f8f6f0",
+          "m": "#d38568",
+          "c": "#3e64b0",
+          "C": "#2d487f",
+          "L": "#829acc",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#c9a062",
+          "P": "#a8844c",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#f6f4ee",
+          "k": "#4f6fb5",
+          "K": "#f2f2ee",
+          "q": "#5d5650"
+        }
+      },
+      "stages": [
+        "university"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-b:bob:brown:jacket:blue",
+      "file": "profile-012.png",
+      "frames": 160,
+      "sha256": "b2ae6b6b9a422f4f4240d0dd00fabcf2eb872ab40b7477644c373bb62f54495d"
+    },
+    {
+      "index": 13,
+      "variant": "type-b",
+      "stage": "work",
+      "profile": {
+        "identity": "player:type-b:bob:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-b",
+            "hairStyle": "bob",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "work"
+        },
+        "label": "主人公",
+        "age": "adult",
+        "hair": "bob",
+        "part": 1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "tall",
+        "garment": "suit",
+        "bottom": "pants",
+        "accessories": [
+          "watch"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f7c99e",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#d38568",
+          "c": "#2f3b5e",
+          "C": "#212a44",
+          "L": "#47557e",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#2b3552",
+          "P": "#1f263b",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#2a2422",
+          "K": "#f2f2ee",
+          "n": "#4f7fc9",
+          "q": "#3b302b"
+        }
+      },
+      "stages": [
+        "work"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-b:bob:brown:jacket:blue",
+      "file": "profile-013.png",
+      "frames": 160,
+      "sha256": "43accfcdf864ad58b6c0753889b32c0ebbf1fb9dc54cf910a114bfc1a5135e86"
+    },
+    {
+      "index": 14,
+      "variant": "type-b",
+      "stage": "later-working",
+      "profile": {
+        "identity": "player:type-b:bob:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-b",
+            "hairStyle": "bob",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "later-working"
+        },
+        "label": "主人公",
+        "age": "senior",
+        "hair": "bob",
+        "part": 1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "stooped",
+        "garment": "suit",
+        "bottom": "pants",
+        "accessories": [
+          "watch"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#b8ab9e",
+          "H": "#dcd2c7",
+          "d": "#8a8075",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f5be99",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#d38568",
+          "c": "#2f3b5e",
+          "C": "#212a44",
+          "L": "#47557e",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#2b3552",
+          "P": "#1f263b",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#2a2422",
+          "K": "#f2f2ee",
+          "n": "#4f7fc9",
+          "q": "#3b302b"
+        }
+      },
+      "stages": [
+        "later-working"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-b:bob:brown:jacket:blue",
+      "file": "profile-014.png",
+      "frames": 160,
+      "sha256": "cb4eef8c1b9032c1be8576b75518c68263d1a6a5e5c3f144ea4eaa521316afa5"
+    },
+    {
+      "index": 15,
+      "variant": "type-b",
+      "stage": "later",
+      "profile": {
+        "identity": "player:type-b:bob:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-b",
+            "hairStyle": "bob",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "later"
+        },
+        "label": "主人公",
+        "age": "senior",
+        "hair": "bob",
+        "part": 1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "stooped",
+        "garment": "cardigan",
+        "bottom": "pants",
+        "accessories": [
+          "cane"
+        ],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#b8ab9e",
+          "H": "#dcd2c7",
+          "d": "#8a8075",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#f3b393",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#d38568",
+          "c": "#6b7687",
+          "C": "#585d68",
+          "L": "#979fab",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#55402f",
+          "P": "#3f2f23",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#4d3a2c",
+          "k": "#6b4a33",
+          "K": "#f2f2ee",
+          "v": "#8b5a3c",
+          "V": "#64402a",
+          "q": "#9a6a3e"
+        }
+      },
+      "stages": [
+        "later"
+      ],
+      "placements": [],
+      "duplicatePriorReview": null,
+      "identity": "player:type-b:bob:brown:jacket:blue",
+      "file": "profile-015.png",
+      "frames": 160,
+      "sha256": "b8539d166b01ac6dd92e57b7e2568ff00da3e7105b3f9266176ace909946cb51"
+    }
+  ],
+  "framesPerAppearance": 160,
+  "totalFrames": 2560,
+  "scope": "player-ages",
+  "headings": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "poses": [
+    {
+      "action": "idle",
+      "frame": 0
+    },
+    {
+      "action": "walk",
+      "frame": 0
+    },
+    {
+      "action": "walk",
+      "frame": 1
+    },
+    {
+      "action": "walk",
+      "frame": 2
+    },
+    {
+      "action": "walk",
+      "frame": 3
+    },
+    {
+      "action": "run",
+      "frame": 0
+    },
+    {
+      "action": "run",
+      "frame": 1
+    },
+    {
+      "action": "run",
+      "frame": 2
+    },
+    {
+      "action": "run",
+      "frame": 3
+    },
+    {
+      "action": "ride",
+      "frame": 0
+    },
+    {
+      "action": "ride",
+      "frame": 1
+    },
+    {
+      "action": "ride",
+      "frame": 2
+    },
+    {
+      "action": "ride",
+      "frame": 3
+    },
+    {
+      "action": "seated",
+      "frame": 0
+    },
+    {
+      "action": "reading",
+      "frame": 0
+    },
+    {
+      "action": "reading",
+      "frame": 1
+    },
+    {
+      "action": "dog-walk",
+      "frame": 0
+    },
+    {
+      "action": "dog-walk",
+      "frame": 1
+    },
+    {
+      "action": "dog-walk",
+      "frame": 2
+    },
+    {
+      "action": "dog-walk",
+      "frame": 3
+    }
+  ],
+  "appearances": 16,
+  "scale": 2,
+  "imageWidth": 1600,
+  "imageHeight": 1156,
+  "layout": {
+    "headings": [
+      "s",
+      "se",
+      "e",
+      "ne",
+      "n",
+      "nw",
+      "w",
+      "sw"
+    ],
+    "leftRows": [
+      {
+        "action": "idle",
+        "frame": 0
+      },
+      {
+        "action": "walk",
+        "frame": 0
+      },
+      {
+        "action": "walk",
+        "frame": 1
+      },
+      {
+        "action": "walk",
+        "frame": 2
+      },
+      {
+        "action": "walk",
+        "frame": 3
+      },
+      {
+        "action": "run",
+        "frame": 0
+      },
+      {
+        "action": "run",
+        "frame": 1
+      },
+      {
+        "action": "run",
+        "frame": 2
+      },
+      {
+        "action": "run",
+        "frame": 3
+      },
+      {
+        "action": "ride",
+        "frame": 0
+      }
+    ],
+    "rightRows": [
+      {
+        "action": "ride",
+        "frame": 1
+      },
+      {
+        "action": "ride",
+        "frame": 2
+      },
+      {
+        "action": "ride",
+        "frame": 3
+      },
+      {
+        "action": "seated",
+        "frame": 0
+      },
+      {
+        "action": "reading",
+        "frame": 0
+      },
+      {
+        "action": "reading",
+        "frame": 1
+      },
+      {
+        "action": "dog-walk",
+        "frame": 0
+      },
+      {
+        "action": "dog-walk",
+        "frame": 1
+      },
+      {
+        "action": "dog-walk",
+        "frame": 2
+      },
+      {
+        "action": "dog-walk",
+        "frame": 3
+      }
+    ]
+  },
+  "method": "Production humanPixels. Each native pixel is one 2x2 rectangle, without interpolation or generated art. Only semitransparent contact shadows omitted to inspect feet.",
+  "reviews": "Image generation is not visual review. See review.json or the assigned range review JSONs."
+}

@@ -1,0 +1,207 @@
+{
+  "status": "completed",
+  "sourceCommit": "3732366",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "reviewer": "human_polish",
+  "reviewedProfiles": 16,
+  "reviewedFrames": 2560,
+  "newProfilesBeyondRepresentativeAudit": 14,
+  "newFramesBeyondRepresentativeAudit": 2240,
+  "duplicatePriorFrames": 320,
+  "method": "Each 160-frame PNG opened at native 2x and inspected in full, for all eight headings and all twenty action/frame rows. Actual production integer pixels, no interpolation or generated artwork.",
+  "scope": "A default short hair and B bob hair across prologue, junior-high, high-school uniform, high-school casual, university, work, later-working and later. Covers the two established protagonist looks across all age and clothing stages, not every customizable color and hair combination.",
+  "observations": [
+    "Original short/bob face and hair artwork remains recognizable through all stage palettes; adult eye changes, gray hair and stooped later posture match authored stage profiles.",
+    "Shoulders, elbows, torso and feet remain connected across all gait and action frames; uniform skirts and later cane accessory do not introduce new body breaks.",
+    "The two junior-high A/B profiles duplicate the existing 00/01 representative full-frame audit; their 320 frames are explicitly not counted as newly covered poses."
+  ],
+  "profiles": [
+    {
+      "index": 0,
+      "variant": "type-a",
+      "stage": "prologue",
+      "file": "profile-000.png",
+      "sha256": "9f4ba578f704cdf0b194d3782cc854ebbf88eb45fd90f2285c3bed4e5e7c9732",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 1,
+      "variant": "type-a",
+      "stage": "junior-high",
+      "file": "profile-001.png",
+      "sha256": "68b8e361d27823fc7df447139d725b0b9ab90b93c4b80894d029b9b85ab38745",
+      "frames": 160,
+      "duplicatePriorReview": {
+        "review": "../review.json",
+        "gait": "../00-gait.png",
+        "actions": "../00-actions.png",
+        "frames": 160
+      },
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 2,
+      "variant": "type-a",
+      "stage": "high-school",
+      "file": "profile-002.png",
+      "sha256": "9704e20fcef0648ae567caecac9b92aefc7931b395f4626d6eaf8f91a8e08a3e",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 3,
+      "variant": "type-a",
+      "stage": "high-school-casual",
+      "file": "profile-003.png",
+      "sha256": "2b9a6110da9acc1688a42ddbaed119c6716e3f0e1bf38ef4f06b7e047b06aba0",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 4,
+      "variant": "type-a",
+      "stage": "university",
+      "file": "profile-004.png",
+      "sha256": "8da4066d6ddc3ec7665db5c938eda4dc857e23a3ee3922b5ef1f2fe18a96895e",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 5,
+      "variant": "type-a",
+      "stage": "work",
+      "file": "profile-005.png",
+      "sha256": "2810e65087154ca9700a1c5dc8e1978b1990f144f4283fe12d8e48a96ad07496",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 6,
+      "variant": "type-a",
+      "stage": "later-working",
+      "file": "profile-006.png",
+      "sha256": "cffb611d76d9c7ab32b25e33b4415f8410808976d484f513e8fd726e3efd986c",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 7,
+      "variant": "type-a",
+      "stage": "later",
+      "file": "profile-007.png",
+      "sha256": "59fc8af0a71076d56a341be357341c51ddfa0101b9aa7a0aeba45b28d856b3af",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 8,
+      "variant": "type-b",
+      "stage": "prologue",
+      "file": "profile-008.png",
+      "sha256": "5e71f51e3c349b9f8c2783b7f862e1cfe88fb16f443970d504d661ac2ebb0190",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 9,
+      "variant": "type-b",
+      "stage": "junior-high",
+      "file": "profile-009.png",
+      "sha256": "89b92f408226314df9dd301805d4224638f73c67320b20a50fcff541ae9baaef",
+      "frames": 160,
+      "duplicatePriorReview": {
+        "review": "../review.json",
+        "gait": "../01-gait.png",
+        "actions": "../01-actions.png",
+        "frames": 160
+      },
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 10,
+      "variant": "type-b",
+      "stage": "high-school",
+      "file": "profile-010.png",
+      "sha256": "fd07514b661681e5e34d4e164afbd404e9b474f0c44fe176e9cfe3f7e32af97e",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 11,
+      "variant": "type-b",
+      "stage": "high-school-casual",
+      "file": "profile-011.png",
+      "sha256": "62b01c7b3f630c18fe335e2cab1cab4a63a37cd0e53ea7a86d80d6011b694def",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 12,
+      "variant": "type-b",
+      "stage": "university",
+      "file": "profile-012.png",
+      "sha256": "b2ae6b6b9a422f4f4240d0dd00fabcf2eb872ab40b7477644c373bb62f54495d",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 13,
+      "variant": "type-b",
+      "stage": "work",
+      "file": "profile-013.png",
+      "sha256": "43accfcdf864ad58b6c0753889b32c0ebbf1fb9dc54cf910a114bfc1a5135e86",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 14,
+      "variant": "type-b",
+      "stage": "later-working",
+      "file": "profile-014.png",
+      "sha256": "cb4eef8c1b9032c1be8576b75518c68263d1a6a5e5c3f144ea4eaa521316afa5",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 15,
+      "variant": "type-b",
+      "stage": "later",
+      "file": "profile-015.png",
+      "sha256": "b8539d166b01ac6dd92e57b7e2568ff00da3e7105b3f9266176ace909946cb51",
+      "frames": 160,
+      "duplicatePriorReview": null,
+      "visualStatus": "reviewed",
+      "findings": []
+    }
+  ],
+  "findings": []
+}

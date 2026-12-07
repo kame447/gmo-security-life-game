@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "cde7963",
+  "sourceFile": "game/src/scenes/isometric-art.ts",
+  "sourceSha256": "b8a55da766610786cae54a01577c631eafb6020c340b95630222c899bf50e86c",
+  "method": "Production storyCutscene shots draw at progress .5, full native scene at integer 6x; inspect PR270 added seated office staff and soccer bench spectators.",
+  "pageErrors": [],
+  "records": [
+    {
+      "sceneId": "first-workday",
+      "stage": "work",
+      "shot": 0,
+      "progress": 0.5,
+      "file": "first-workday-0.png",
+      "sha256": "80a4b126433a33a78a8b028e833701d07c9c062766ff9b2dc734f14a3cd86bbd",
+      "visualStatus": "pending"
+    },
+    {
+      "sceneId": "first-workday",
+      "stage": "work",
+      "shot": 1,
+      "progress": 0.5,
+      "file": "first-workday-1.png",
+      "sha256": "07c85098ce181de1ee761e249a11ee2320ff3621e075567259c534ebffe7a492",
+      "visualStatus": "pending"
+    },
+    {
+      "sceneId": "first-workday",
+      "stage": "work",
+      "shot": 2,
+      "progress": 0.5,
+      "file": "first-workday-2.png",
+      "sha256": "07c85098ce181de1ee761e249a11ee2320ff3621e075567259c534ebffe7a492",
+      "visualStatus": "pending"
+    },
+    {
+      "sceneId": "soccer",
+      "stage": "junior-high",
+      "shot": 0,
+      "progress": 0.5,
+      "file": "soccer-0.png",
+      "sha256": "1c0d512d1987fde0dc3276f1cd38d3d7e4bf7f41f815f79d2c689e2dcdc64666",
+      "visualStatus": "pending"
+    },
+    {
+      "sceneId": "soccer",
+      "stage": "junior-high",
+      "shot": 1,
+      "progress": 0.5,
+      "file": "soccer-1.png",
+      "sha256": "05320c072055c4f66b9f8d33551bba6be92d8833b9af78a50ed2bcaf240155ce",
+      "visualStatus": "pending"
+    },
+    {
+      "sceneId": "soccer",
+      "stage": "junior-high",
+      "shot": 2,
+      "progress": 0.5,
+      "file": "soccer-2.png",
+      "sha256": "8aeaaa2f617b54f2bbfa54913c150782ad05a0e908ad994c2a70748998d85862",
+      "visualStatus": "pending"
+    }
+  ]
+}

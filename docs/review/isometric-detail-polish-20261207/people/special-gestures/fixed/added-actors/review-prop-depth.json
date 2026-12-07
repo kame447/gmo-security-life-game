@@ -1,0 +1,81 @@
+{
+  "reviewedBy": "prop_depth",
+  "sourceCommit": "cde7963",
+  "sourceFile": "game/src/scenes/isometric-art.ts",
+  "sourceWorkingTreeChanges": [
+    "M game/src/scenes/isometric-art.ts"
+  ],
+  "sourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+  "baselineSourceSha256": "b8a55da766610786cae54a01577c631eafb6020c340b95630222c899bf50e86c",
+  "method": "Independent visual inspection of actual production storyCutscene renderer images, all three soccer shots, progress 0.5, native 256x160 displayed at integer 6x.",
+  "allPassed": true,
+  "unresolvedFindings": 0,
+  "visualFrames": 6,
+  "records": [
+    {
+      "sceneId": "soccer",
+      "stage": "junior-high",
+      "shot": 0,
+      "progress": 0.5,
+      "file": "soccer-0.png",
+      "sha256": "9ba2a9a86e1f86463589b96ffb7a171205049e146c6ea1e139db7257dec10a18",
+      "visualStatus": "pass",
+      "before": {
+        "file": "../../added-actors/soccer-0.png",
+        "sha256": "1c0d512d1987fde0dc3276f1cd38d3d7e4bf7f41f815f79d2c689e2dcdc64666",
+        "status": "fail",
+        "observations": [
+          "座面と脚が生成されず、背板が観客の胸や腕を横切り、腰が浮いて見える。"
+        ]
+      },
+      "observations": [
+        "2人とも腰が奥行きのある座面に接続し、背もたれ・座面・脚が読める。",
+        "背板が胸や腕を横切る問題が解消しており、隣の先生とも分離している。"
+      ]
+    },
+    {
+      "sceneId": "soccer",
+      "stage": "junior-high",
+      "shot": 1,
+      "progress": 0.5,
+      "file": "soccer-1.png",
+      "sha256": "8821a3b5b07761f4168d5d040aff4438cbb208018d420f7c525f38fcee22adba",
+      "visualStatus": "pass",
+      "before": {
+        "file": "../../added-actors/soccer-1.png",
+        "sha256": "05320c072055c4f66b9f8d33551bba6be92d8833b9af78a50ed2bcaf240155ce",
+        "status": "fail",
+        "observations": [
+          "座面と脚が生成されず、背板が観客の胸や腕を横切り、腰が浮いて見える。"
+        ]
+      },
+      "observations": [
+        "2人とも腰が奥行きのある座面に接続し、背もたれ・座面・脚が読める。",
+        "背板が胸や腕を横切る問題が解消しており、隣の先生とも分離している。"
+      ]
+    },
+    {
+      "sceneId": "soccer",
+      "stage": "junior-high",
+      "shot": 2,
+      "progress": 0.5,
+      "file": "soccer-2.png",
+      "sha256": "bd3dee670dcb2da541e75febd5ad7d5b692eb02da651281702f998d884fa494f",
+      "visualStatus": "pass",
+      "before": {
+        "file": "../../added-actors/soccer-2.png",
+        "sha256": "8aeaaa2f617b54f2bbfa54913c150782ad05a0e908ad994c2a70748998d85862",
+        "status": "fail",
+        "observations": [
+          "座面と脚が生成されず、背板が観客の胸や腕を横切り、腰が浮いて見える。"
+        ]
+      },
+      "observations": [
+        "2人とも腰が奥行きのある座面に接続し、背もたれ・座面・脚が読める。",
+        "背板が胸や腕を横切る問題が解消しており、隣の先生とも分離している。"
+      ]
+    }
+  ],
+  "additionalSceneryReview": "../../extra-scenes/prop-depth-manifest.json",
+  "scopeLimit": "Soccer added bench and spectators, ceremony/graduation added decoration only; other existing animation audits are recorded separately."
+}

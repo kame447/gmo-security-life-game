@@ -1,0 +1,1829 @@
+{
+  "sourceCommit": "37323660618c1df9bb6eb7699c58522e0245f474",
+  "status": "completed",
+  "reviewer": "root",
+  "count": 70,
+  "scope": "Individually opened all 70 production-renderer room PNGs: furniture depth, support connections, NPC/chair/table ordering, doors and stairs. Fixed NPCs rendered; player hidden. Visual review is distinct from actual end-to-end portal traversal.",
+  "rooms": [
+    {
+      "id": "home-family-interior",
+      "name": "自宅 1階",
+      "file": "001-home-family-interior.png",
+      "sha256": "a6b94665e2a412a822e2b9b5cfe529c625072dec80236b176fd8aad10e5d360b",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -196,
+          "y": -48,
+          "width": 456,
+          "height": 276
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 57,
+          "chunks": 1
+        },
+        "width": 976,
+        "height": 616
+      },
+      "objects": 20,
+      "actors": 2,
+      "portals": 2
+    },
+    {
+      "id": "home-family-2f",
+      "name": "自分の部屋（2階）",
+      "file": "002-home-family-2f.png",
+      "sha256": "1430c4f1c229143f571c495f1a019ff2548bb9e3c5917673ef2e2c1b8017257d",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -132,
+          "y": -48,
+          "width": 296,
+          "height": 196
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 29,
+          "chunks": 1
+        },
+        "width": 656,
+        "height": 456
+      },
+      "objects": 11,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "school-corridor-1f",
+      "name": "中学校 1階 廊下",
+      "file": "003-school-corridor-1f.png",
+      "sha256": "48b6a6fa3c9c2d4d6da0cc2bbb6a6f7da724bd526c6e0ba50b98ae44484200fc",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 1544,
+          "height": 820
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 92,
+          "chunks": 10
+        },
+        "width": 3152,
+        "height": 1704
+      },
+      "objects": 33,
+      "actors": 0,
+      "portals": 12
+    },
+    {
+      "id": "school-classroom-interior",
+      "name": "中学校 1年1組",
+      "file": "004-school-classroom-interior.png",
+      "sha256": "1393b4ca9fb0ca2148225f16051540baac0c6494a99ba9e68f8e0a54d43f68e0",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 108,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 42,
+      "actors": 11,
+      "portals": 2
+    },
+    {
+      "id": "school-classroom-1-2",
+      "name": "中学校 1年2組",
+      "file": "005-school-classroom-1-2.png",
+      "sha256": "899f7a6299633a3aae997a4759b0ea5cc1307902d30f2b2e0f0a441786dcf007",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 102,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 8,
+      "portals": 2
+    },
+    {
+      "id": "school-classroom-1-3",
+      "name": "中学校 1年3組",
+      "file": "006-school-classroom-1-3.png",
+      "sha256": "369b5404d5e83c04dd9a2acaafc7d01ea84e8227dac763aeffb4f1647b79646d",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 103,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 9,
+      "portals": 2
+    },
+    {
+      "id": "school-staff-room-interior",
+      "name": "中学校 1階 職員室",
+      "file": "007-school-staff-room-interior.png",
+      "sha256": "4d563fe21d57f3f123d92f8c3e7be99d7c5409e4389dd190c22f73cf3c4c8712",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -196,
+          "y": -48,
+          "width": 456,
+          "height": 276
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 37,
+          "chunks": 1
+        },
+        "width": 976,
+        "height": 616
+      },
+      "objects": 11,
+      "actors": 1,
+      "portals": 1
+    },
+    {
+      "id": "school-toilets-interior",
+      "name": "中学校 1階 男子トイレ",
+      "file": "008-school-toilets-interior.png",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 58,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 13,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "school-girls-toilets-interior",
+      "name": "中学校 1階 女子トイレ",
+      "file": "009-school-girls-toilets-interior.png",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 55,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 11,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "school-gym-interior",
+      "name": "中学校 1階 体育館",
+      "file": "010-school-gym-interior.png",
+      "sha256": "718c1a22570c07eaa1b8ec92ff2d1595474e20ce2f8b4f9f246bafa380655fe9",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -356,
+          "y": -48,
+          "width": 744,
+          "height": 420
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 110,
+          "chunks": 4
+        },
+        "width": 1552,
+        "height": 904
+      },
+      "objects": 27,
+      "actors": 19,
+      "portals": 1
+    },
+    {
+      "id": "school-corridor-2f",
+      "name": "中学校 2階 廊下",
+      "file": "011-school-corridor-2f.png",
+      "sha256": "18d3b9771c997e1078f03c960b9151ac21394b9a8953422577afbe0fac1516e6",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -148,
+          "y": -48,
+          "width": 1400,
+          "height": 748
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 70,
+          "chunks": 5
+        },
+        "width": 2864,
+        "height": 1560
+      },
+      "objects": 32,
+      "actors": 0,
+      "portals": 10
+    },
+    {
+      "id": "school-classroom-2-1",
+      "name": "中学校 2年1組",
+      "file": "012-school-classroom-2-1.png",
+      "sha256": "6a9892406c647542288ef7dbc24e23955b0c8b53cb5bb80d172c37314332bcda",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 102,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 8,
+      "portals": 2
+    },
+    {
+      "id": "school-classroom-2-2",
+      "name": "中学校 2年2組",
+      "file": "013-school-classroom-2-2.png",
+      "sha256": "947686722dfb4ed78750a3b23d333811d2e73a91242940efe8e01c76c316e0ae",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 105,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 11,
+      "portals": 2
+    },
+    {
+      "id": "school-classroom-2-3",
+      "name": "中学校 2年3組",
+      "file": "014-school-classroom-2-3.png",
+      "sha256": "279d1478a2d98a2fcc0a0af04e2eb0f531092d2ebfba921f25c95f2519d141ba",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 103,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 9,
+      "portals": 2
+    },
+    {
+      "id": "school-toilets-2f-interior",
+      "name": "中学校 2階 男子トイレ",
+      "file": "015-school-toilets-2f-interior.png",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 58,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 13,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "school-girls-toilets-2f-interior",
+      "name": "中学校 2階 女子トイレ",
+      "file": "016-school-girls-toilets-2f-interior.png",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 55,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 11,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "school-corridor-3f",
+      "name": "中学校 3階 廊下",
+      "file": "017-school-corridor-3f.png",
+      "sha256": "d3f2807986ab2d01cd51758bb8c0eb267b332e2165179f2c4aa6eba95a9acdd5",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -148,
+          "y": -48,
+          "width": 1400,
+          "height": 748
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 68,
+          "chunks": 5
+        },
+        "width": 2864,
+        "height": 1560
+      },
+      "objects": 30,
+      "actors": 0,
+      "portals": 9
+    },
+    {
+      "id": "school-classroom-3-1",
+      "name": "中学校 3年1組",
+      "file": "018-school-classroom-3-1.png",
+      "sha256": "243a0d0e5ff79398c046d2c00f917a370232f05d0745c8da57362cb2c981916a",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 101,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 38,
+      "actors": 10,
+      "portals": 2
+    },
+    {
+      "id": "school-classroom-3-2",
+      "name": "中学校 3年2組",
+      "file": "019-school-classroom-3-2.png",
+      "sha256": "ebf71b397cfbe55758d54479becb1be910473cfb30d4b9640da61ca153fc03cb",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 98,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 38,
+      "actors": 7,
+      "portals": 2
+    },
+    {
+      "id": "school-classroom-3-3",
+      "name": "中学校 3年3組",
+      "file": "020-school-classroom-3-3.png",
+      "sha256": "70b1244da4bd90333f87622e2f1ccdc05c571efe85dbc25af6b71a416f5f65f2",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 100,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 38,
+      "actors": 9,
+      "portals": 2
+    },
+    {
+      "id": "school-toilets-3f-interior",
+      "name": "中学校 3階 男子トイレ",
+      "file": "021-school-toilets-3f-interior.png",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 58,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 13,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "school-girls-toilets-3f-interior",
+      "name": "中学校 3階 女子トイレ",
+      "file": "022-school-girls-toilets-3f-interior.png",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 55,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 11,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "shop-konbini-interior",
+      "name": "コンビニ",
+      "file": "023-shop-konbini-interior.png",
+      "sha256": "f73cc44b042c6511fcafaa2f6ffca13307dedece593377d4084589f515d5059a",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -164,
+          "y": -48,
+          "width": 392,
+          "height": 244
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 39,
+          "chunks": 1
+        },
+        "width": 848,
+        "height": 552
+      },
+      "objects": 15,
+      "actors": 2,
+      "portals": 1
+    },
+    {
+      "id": "shop-greengrocer-interior",
+      "name": "八百屋",
+      "file": "024-shop-greengrocer-interior.png",
+      "sha256": "aa4abbad7ca663aea00cf5648c9f7d05d2a93f32e8f0c7aed29a6900f2275a68",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -196,
+          "y": -48,
+          "width": 456,
+          "height": 276
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 40,
+          "chunks": 1
+        },
+        "width": 976,
+        "height": 616
+      },
+      "objects": 12,
+      "actors": 2,
+      "portals": 1
+    },
+    {
+      "id": "shop-bookstore-interior",
+      "name": "本屋",
+      "file": "025-shop-bookstore-interior.png",
+      "sha256": "98961273775d201b95e4cd3d5417dd360fe5742095e56f45281e0c93a684f09c",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -196,
+          "y": -48,
+          "width": 488,
+          "height": 292
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 41,
+          "chunks": 2
+        },
+        "width": 1040,
+        "height": 648
+      },
+      "objects": 13,
+      "actors": 2,
+      "portals": 1
+    },
+    {
+      "id": "shop-candy-interior",
+      "name": "駄菓子屋",
+      "file": "026-shop-candy-interior.png",
+      "sha256": "ca74d7efe7d1371ceab325a8c62638f70cc496ad56241d4653fd932f593a7c8a",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -164,
+          "y": -48,
+          "width": 392,
+          "height": 244
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 32,
+          "chunks": 1
+        },
+        "width": 848,
+        "height": 552
+      },
+      "objects": 8,
+      "actors": 2,
+      "portals": 1
+    },
+    {
+      "id": "shop-bakery-interior",
+      "name": "パン屋",
+      "file": "027-shop-bakery-interior.png",
+      "sha256": "7bfc713e7758e72dfd5afadb8b94b6414948afd9c37505b8a4828f11cf4ab9b1",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -196,
+          "y": -48,
+          "width": 456,
+          "height": 276
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 41,
+          "chunks": 1
+        },
+        "width": 976,
+        "height": 616
+      },
+      "objects": 13,
+      "actors": 2,
+      "portals": 1
+    },
+    {
+      "id": "shop-cafe-interior",
+      "name": "カフェ",
+      "file": "028-shop-cafe-interior.png",
+      "sha256": "3cf29186f8701902665b38450389724778054a60893dec106c7a92c866fbb5e4",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -228,
+          "y": -48,
+          "width": 520,
+          "height": 308
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 70,
+          "chunks": 2
+        },
+        "width": 1104,
+        "height": 680
+      },
+      "objects": 26,
+      "actors": 3,
+      "portals": 1
+    },
+    {
+      "id": "shop-pharmacy-interior",
+      "name": "薬局",
+      "file": "029-shop-pharmacy-interior.png",
+      "sha256": "19817cabfd0871bc167150969355c1360d77d5eeb277e19e2d8738c2744980c0",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -196,
+          "y": -48,
+          "width": 456,
+          "height": 276
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 41,
+          "chunks": 1
+        },
+        "width": 976,
+        "height": 616
+      },
+      "objects": 12,
+      "actors": 2,
+      "portals": 1
+    },
+    {
+      "id": "station-main-interior",
+      "name": "町の駅 構内",
+      "file": "030-station-main-interior.png",
+      "sha256": "c60a3f5d8b2a821ed3a8c19960fb55d5b36c649f91e3fd6617daeef741983681",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 872,
+          "height": 484
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 115,
+          "chunks": 6
+        },
+        "width": 1808,
+        "height": 1032
+      },
+      "objects": 6,
+      "actors": 1,
+      "portals": 1
+    },
+    {
+      "id": "station-neighbor-interior",
+      "name": "隣町の駅",
+      "file": "031-station-neighbor-interior.png",
+      "sha256": "01694a262e8a9f52f0faa33b5c41212e5545b07b8aee68f54ac56579d3e2a195",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -260,
+          "y": -48,
+          "width": 776,
+          "height": 436
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 103,
+          "chunks": 2
+        },
+        "width": 1616,
+        "height": 936
+      },
+      "objects": 6,
+      "actors": 1,
+      "portals": 1
+    },
+    {
+      "id": "high-school-interior",
+      "name": "隣町高校 1年1組",
+      "file": "032-high-school-interior.png",
+      "sha256": "877071aec7b6a35e3392aa1da1fc09de5ff3b151fb79e9dc660406eadfa5b093",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 109,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 42,
+      "actors": 12,
+      "portals": 2
+    },
+    {
+      "id": "university-interior",
+      "name": "隣町大学の講義室・交流室",
+      "file": "033-university-interior.png",
+      "sha256": "5823d24e39c96c9f6ecfd3eb3f11ac7328c5fb80b6c625b655eecad1f2f76e01",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -260,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 57,
+          "chunks": 2
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 17,
+      "actors": 3,
+      "portals": 1
+    },
+    {
+      "id": "office-interior",
+      "name": "会社のオフィス",
+      "file": "034-office-interior.png",
+      "sha256": "57a14e66852b47ab8627c96bc639c1882908a155793c19c5ffe3a2b1679587da",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -228,
+          "y": -48,
+          "width": 584,
+          "height": 340
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 62,
+          "chunks": 2
+        },
+        "width": 1232,
+        "height": 744
+      },
+      "objects": 27,
+      "actors": 2,
+      "portals": 1
+    },
+    {
+      "id": "high-school-corridor-1f",
+      "name": "隣町高校 1階 廊下",
+      "file": "035-high-school-corridor-1f.png",
+      "sha256": "48b6a6fa3c9c2d4d6da0cc2bbb6a6f7da724bd526c6e0ba50b98ae44484200fc",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 1544,
+          "height": 820
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 92,
+          "chunks": 10
+        },
+        "width": 3152,
+        "height": 1704
+      },
+      "objects": 33,
+      "actors": 0,
+      "portals": 12
+    },
+    {
+      "id": "high-school-classroom-1-2",
+      "name": "隣町高校 1年2組",
+      "file": "036-high-school-classroom-1-2.png",
+      "sha256": "86230df0052b016824b96a4491e57028365aeca4188805191d48f8a25062a113",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 102,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 8,
+      "portals": 2
+    },
+    {
+      "id": "high-school-classroom-1-3",
+      "name": "隣町高校 1年3組",
+      "file": "037-high-school-classroom-1-3.png",
+      "sha256": "97f412f14791a643063dd0f4f301bbb9a7b4acfe43104c0fc584be7ceafc23e4",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 103,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 9,
+      "portals": 2
+    },
+    {
+      "id": "high-school-staff-room-interior",
+      "name": "隣町高校 1階 職員室",
+      "file": "038-high-school-staff-room-interior.png",
+      "sha256": "4434282ed213db3db65449e9b90aba2a8b896535e799f613d3551e7cfd08ce7c",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -196,
+          "y": -48,
+          "width": 456,
+          "height": 276
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 37,
+          "chunks": 1
+        },
+        "width": 976,
+        "height": 616
+      },
+      "objects": 11,
+      "actors": 1,
+      "portals": 1
+    },
+    {
+      "id": "high-school-toilets-interior",
+      "name": "隣町高校 1階 男子トイレ",
+      "file": "039-high-school-toilets-interior.png",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 58,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 13,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "high-school-girls-toilets-interior",
+      "name": "隣町高校 1階 女子トイレ",
+      "file": "040-high-school-girls-toilets-interior.png",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 55,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 11,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "high-school-gym-interior",
+      "name": "隣町高校 1階 体育館",
+      "file": "041-high-school-gym-interior.png",
+      "sha256": "3f238ed088abef5509779ee02ca828cc8b0fbddc283898716ce5d205fc6eb5bd",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -356,
+          "y": -48,
+          "width": 744,
+          "height": 420
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 110,
+          "chunks": 4
+        },
+        "width": 1552,
+        "height": 904
+      },
+      "objects": 27,
+      "actors": 19,
+      "portals": 1
+    },
+    {
+      "id": "high-school-corridor-2f",
+      "name": "隣町高校 2階 廊下",
+      "file": "042-high-school-corridor-2f.png",
+      "sha256": "18d3b9771c997e1078f03c960b9151ac21394b9a8953422577afbe0fac1516e6",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -148,
+          "y": -48,
+          "width": 1400,
+          "height": 748
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 70,
+          "chunks": 5
+        },
+        "width": 2864,
+        "height": 1560
+      },
+      "objects": 32,
+      "actors": 0,
+      "portals": 10
+    },
+    {
+      "id": "high-school-classroom-2-1",
+      "name": "隣町高校 2年1組",
+      "file": "043-high-school-classroom-2-1.png",
+      "sha256": "72b10778caa579dd471406a9f9779d4c3730178c403e2bc97839beb6ccbe32a1",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 102,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 8,
+      "portals": 2
+    },
+    {
+      "id": "high-school-classroom-2-2",
+      "name": "隣町高校 2年2組",
+      "file": "044-high-school-classroom-2-2.png",
+      "sha256": "e639a06e05c34a1be1468a51978128aec5a140126f45c2297032341ba00d29ef",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 105,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 11,
+      "portals": 2
+    },
+    {
+      "id": "high-school-classroom-2-3",
+      "name": "隣町高校 2年3組",
+      "file": "045-high-school-classroom-2-3.png",
+      "sha256": "2191abf47ed4fb6d6d0ff178043a11c5acd263ceef13930b0003391e66e2eaa0",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 103,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 9,
+      "portals": 2
+    },
+    {
+      "id": "high-school-toilets-2f-interior",
+      "name": "隣町高校 2階 男子トイレ",
+      "file": "046-high-school-toilets-2f-interior.png",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 58,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 13,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "high-school-girls-toilets-2f-interior",
+      "name": "隣町高校 2階 女子トイレ",
+      "file": "047-high-school-girls-toilets-2f-interior.png",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 55,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 11,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "high-school-corridor-3f",
+      "name": "隣町高校 3階 廊下",
+      "file": "048-high-school-corridor-3f.png",
+      "sha256": "d3f2807986ab2d01cd51758bb8c0eb267b332e2165179f2c4aa6eba95a9acdd5",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -148,
+          "y": -48,
+          "width": 1400,
+          "height": 748
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 68,
+          "chunks": 5
+        },
+        "width": 2864,
+        "height": 1560
+      },
+      "objects": 30,
+      "actors": 0,
+      "portals": 9
+    },
+    {
+      "id": "high-school-classroom-3-1",
+      "name": "隣町高校 3年1組",
+      "file": "049-high-school-classroom-3-1.png",
+      "sha256": "711c6ad1b9ed4cb008a230d4eb42f96b2097c28dd244746d8e53d50ab52d4a92",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 101,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 38,
+      "actors": 10,
+      "portals": 2
+    },
+    {
+      "id": "high-school-classroom-3-2",
+      "name": "隣町高校 3年2組",
+      "file": "050-high-school-classroom-3-2.png",
+      "sha256": "5770de4b034e6af4436007c7009eb312718a909a9f0eedf362af976237777097",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 98,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 38,
+      "actors": 7,
+      "portals": 2
+    },
+    {
+      "id": "high-school-classroom-3-3",
+      "name": "隣町高校 3年3組",
+      "file": "051-high-school-classroom-3-3.png",
+      "sha256": "6912b9d8d5d465e9b69c6ccf7da19621c13be4f8be6631ba1b5339db1faaf967",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 100,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 38,
+      "actors": 9,
+      "portals": 2
+    },
+    {
+      "id": "high-school-toilets-3f-interior",
+      "name": "隣町高校 3階 男子トイレ",
+      "file": "052-high-school-toilets-3f-interior.png",
+      "sha256": "3ed26aecd7f2826645ee9d21ed01b82c84698851f3b0d4737d709a7765c72056",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 58,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 13,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "high-school-girls-toilets-3f-interior",
+      "name": "隣町高校 3階 女子トイレ",
+      "file": "053-high-school-girls-toilets-3f-interior.png",
+      "sha256": "3e83d0a35d29dd8ca7f4eb80105e648bdf010f35432c00f349401e64df90d8a5",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -212,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 55,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 11,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "neighbor-shop-cafe-interior",
+      "name": "隣町のカフェ",
+      "file": "054-neighbor-shop-cafe-interior.png",
+      "sha256": "4907385f375101d7491a815a1078f6d0b4f71468ad658cef8718b0d18f2eda78",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -244,
+          "y": -48,
+          "width": 568,
+          "height": 332
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 72,
+          "chunks": 2
+        },
+        "width": 1200,
+        "height": 728
+      },
+      "objects": 26,
+      "actors": 3,
+      "portals": 1
+    },
+    {
+      "id": "neighbor-shop-bookstore-interior",
+      "name": "隣町の本屋",
+      "file": "055-neighbor-shop-bookstore-interior.png",
+      "sha256": "f409a8d9fbeeaf9cf459c6c14191571ffa48d306d2b787719814fad5c1b8d559",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -228,
+          "y": -48,
+          "width": 568,
+          "height": 332
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 50,
+          "chunks": 2
+        },
+        "width": 1200,
+        "height": 728
+      },
+      "objects": 17,
+      "actors": 2,
+      "portals": 1
+    },
+    {
+      "id": "neighbor-shop-konbini-interior",
+      "name": "隣町のコンビニ",
+      "file": "056-neighbor-shop-konbini-interior.png",
+      "sha256": "416e800b877cb86eb4f8bafd241522b327a05baec45e4aac108cac95883cca2d",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -196,
+          "y": -48,
+          "width": 472,
+          "height": 284
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 41,
+          "chunks": 2
+        },
+        "width": 1008,
+        "height": 632
+      },
+      "objects": 13,
+      "actors": 2,
+      "portals": 1
+    },
+    {
+      "id": "neighbor-home-interior",
+      "name": "自宅（隣町のアパート）",
+      "file": "057-neighbor-home-interior.png",
+      "sha256": "c1d7c4c993c640c4a5c690c7ce6f761d318cb91a4e966cdd4cab40625dec7312",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -164,
+          "y": -48,
+          "width": 360,
+          "height": 228
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 34,
+          "chunks": 1
+        },
+        "width": 784,
+        "height": 520
+      },
+      "objects": 9,
+      "actors": 0,
+      "portals": 1
+    },
+    {
+      "id": "neighbor-izakaya-interior",
+      "name": "隣町の居酒屋",
+      "file": "058-neighbor-izakaya-interior.png",
+      "sha256": "e9f0d0e9be350494fc3c4e2dc10b94b3f4d721e1712da053ddb84bf71ea76e34",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -180,
+          "y": -48,
+          "width": 440,
+          "height": 268
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 31,
+          "chunks": 1
+        },
+        "width": 944,
+        "height": 600
+      },
+      "objects": 6,
+      "actors": 1,
+      "portals": 1
+    },
+    {
+      "id": "school-preview-high-school-corridor-1f",
+      "name": "高校 1階 廊下",
+      "file": "059-school-preview-high-school-corridor-1f.png",
+      "sha256": "27b2a9ad574a5ac2a4304f017c743e174ba09c7665d618b71e2cddab1f2292a4",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 1544,
+          "height": 820
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 73,
+          "chunks": 10
+        },
+        "width": 3152,
+        "height": 1704
+      },
+      "objects": 24,
+      "actors": 0,
+      "portals": 7
+    },
+    {
+      "id": "school-preview-high-school-classroom-1-1",
+      "name": "高校 1年1組",
+      "file": "060-school-preview-high-school-classroom-1-1.png",
+      "sha256": "cb18fa763f4142dffbb08095fa2967432b6e1a29c15ab716c05f88c7efd09a8e",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 104,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 10,
+      "portals": 2
+    },
+    {
+      "id": "school-preview-high-school-classroom-1-2",
+      "name": "高校 1年2組",
+      "file": "061-school-preview-high-school-classroom-1-2.png",
+      "sha256": "86230df0052b016824b96a4491e57028365aeca4188805191d48f8a25062a113",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 102,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 8,
+      "portals": 2
+    },
+    {
+      "id": "school-preview-high-school-classroom-1-3",
+      "name": "高校 1年3組",
+      "file": "062-school-preview-high-school-classroom-1-3.png",
+      "sha256": "97f412f14791a643063dd0f4f301bbb9a7b4acfe43104c0fc584be7ceafc23e4",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 103,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 9,
+      "portals": 2
+    },
+    {
+      "id": "school-preview-high-school-corridor-2f",
+      "name": "高校 2階 廊下",
+      "file": "063-school-preview-high-school-corridor-2f.png",
+      "sha256": "5e9187ee032d139cd91da5f1738141af33e047aa30399fbc2f2e15e238b49fb9",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -148,
+          "y": -48,
+          "width": 1400,
+          "height": 748
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 62,
+          "chunks": 5
+        },
+        "width": 2864,
+        "height": 1560
+      },
+      "objects": 28,
+      "actors": 0,
+      "portals": 8
+    },
+    {
+      "id": "school-preview-high-school-classroom-2-1",
+      "name": "高校 2年1組",
+      "file": "064-school-preview-high-school-classroom-2-1.png",
+      "sha256": "72b10778caa579dd471406a9f9779d4c3730178c403e2bc97839beb6ccbe32a1",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 102,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 8,
+      "portals": 2
+    },
+    {
+      "id": "school-preview-high-school-classroom-2-2",
+      "name": "高校 2年2組",
+      "file": "065-school-preview-high-school-classroom-2-2.png",
+      "sha256": "e639a06e05c34a1be1468a51978128aec5a140126f45c2297032341ba00d29ef",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 105,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 11,
+      "portals": 2
+    },
+    {
+      "id": "school-preview-high-school-classroom-2-3",
+      "name": "高校 2年3組",
+      "file": "066-school-preview-high-school-classroom-2-3.png",
+      "sha256": "2191abf47ed4fb6d6d0ff178043a11c5acd263ceef13930b0003391e66e2eaa0",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 103,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 40,
+      "actors": 9,
+      "portals": 2
+    },
+    {
+      "id": "school-preview-high-school-corridor-3f",
+      "name": "高校 3階 廊下",
+      "file": "067-school-preview-high-school-corridor-3f.png",
+      "sha256": "b52413f51132e359eda108cc3cd5e41b0b5e3cea01d933114a69adfd4db9bef9",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -148,
+          "y": -48,
+          "width": 1400,
+          "height": 748
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 60,
+          "chunks": 5
+        },
+        "width": 2864,
+        "height": 1560
+      },
+      "objects": 26,
+      "actors": 0,
+      "portals": 7
+    },
+    {
+      "id": "school-preview-high-school-classroom-3-1",
+      "name": "高校 3年1組",
+      "file": "068-school-preview-high-school-classroom-3-1.png",
+      "sha256": "711c6ad1b9ed4cb008a230d4eb42f96b2097c28dd244746d8e53d50ab52d4a92",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 101,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 38,
+      "actors": 10,
+      "portals": 2
+    },
+    {
+      "id": "school-preview-high-school-classroom-3-2",
+      "name": "高校 3年2組",
+      "file": "069-school-preview-high-school-classroom-3-2.png",
+      "sha256": "5770de4b034e6af4436007c7009eb312718a909a9f0eedf362af976237777097",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 98,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 38,
+      "actors": 7,
+      "portals": 2
+    },
+    {
+      "id": "school-preview-high-school-classroom-3-3",
+      "name": "高校 3年3組",
+      "file": "070-school-preview-high-school-classroom-3-3.png",
+      "sha256": "6912b9d8d5d465e9b69c6ccf7da19621c13be4f8be6631ba1b5339db1faaf967",
+      "result": "visually-reviewed-no-new-render-defect-observed",
+      "render": {
+        "bounds": {
+          "x": -292,
+          "y": -48,
+          "width": 648,
+          "height": 372
+        },
+        "stats": {
+          "projection": "isometric",
+          "indoor": true,
+          "sprites": 100,
+          "chunks": 4
+        },
+        "width": 1360,
+        "height": 808
+      },
+      "objects": 38,
+      "actors": 9,
+      "portals": 2
+    }
+  ]
+}

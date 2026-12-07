@@ -1,0 +1,36 @@
+{
+  "sourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "initialDetailSource": "37323660618c1df9bb6eb7699c58522e0245f474",
+  "roleCorrectionSource": "91e35736cd95a4299b4de2282db72a2ea7090a19",
+  "mainIntegrationSource": "cde7963d11fea4d974d54fe56afaef4d3d67bab7",
+  "integratedMain": "9c66961acae19d731f9c4e5f5d6cb6d68f774329",
+  "sourceTree": "bec6e6b7f95a72ebebaee28003c1eafe09a76769",
+  "gameTree": "6608135031959cf62c3a9fcd5a9916355a910854",
+  "assetsTree": "c038e2c8eedd69292b0d87815e4ed1586481c983",
+  "changedRuntimeFilesSinceRoleCorrection": [
+    "game/src/scenes/isometric-art.ts"
+  ],
+  "unchangedPathsSinceRoleCorrection": [
+    "game/src/render/people",
+    "game/src/render/furniture",
+    "game/src/render/isometric-props.ts",
+    "game/src/render/isometric-traffic.ts",
+    "game/src/world",
+    "game/src/input",
+    "game/src/main.ts"
+  ],
+  "finalSceneSha256": "6bfd84644edc4e3800772b0e1e2f53dd5e4c90008cbe02735b56d6af3b22be99",
+  "sceneFixes": [
+    "basketball bench seat and backrest depth",
+    "soccer bench dimensions and seated anchors",
+    "office chairs under two seated employees",
+    "music pupil spacing so clarinet remains visible",
+    "soccer event uses the production 3D goal sprite"
+  ],
+  "reviewReuse": [
+    "275 NPC profiles and renderer equal to 3732366; five corrected profiles individually reviewed at 91e3573",
+    "All human/profile/furniture/world/input source unchanged from 91e3573 to final",
+    "70-room fixed-NPC capture excludes the two experience-spawned role variants; their actual scenes have separate reviews",
+    "Scene reuse is proved in people/special-gestures/final-source-compatibility.json and fixed/goal-final/reuse.json"
+  ]
+}

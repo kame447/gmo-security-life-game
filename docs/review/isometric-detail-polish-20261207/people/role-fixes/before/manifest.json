@@ -1,0 +1,41 @@
+{
+  "sourceCommit": "3732366",
+  "purpose": "Original all-frame sheets for age and adult family wardrobe findings, before the targeted profile correction.",
+  "profiles": [
+    {
+      "index": 272,
+      "identity": "later-game-family",
+      "file": "profile-272.png",
+      "sha256": "8f11da5ebccad1f63c2a1fcdaaf4c6336d06c92f60ceb6af3bc00ef8cb0ea9f6",
+      "status": "needs-family-wardrobe-fix"
+    },
+    {
+      "index": 273,
+      "identity": "later-game-family",
+      "file": "profile-273.png",
+      "sha256": "121b8cd624df5f67d9b99e70754551ec2a1e78af6dee62cfe9bc87576b00a119",
+      "status": "needs-family-wardrobe-fix"
+    },
+    {
+      "index": 274,
+      "identity": "later-game-family",
+      "file": "profile-274.png",
+      "sha256": "ef3c0c596ced4ec42c4f7809c21c19378cace3681f6038b8bf46c84acc0e252e",
+      "status": "needs-family-wardrobe-fix"
+    },
+    {
+      "index": 275,
+      "identity": "later-game-family",
+      "file": "profile-275.png",
+      "sha256": "b2500bc547d6c3657264c7b853711103f1e7504c12e2ab0daf095aea8d89cfa7",
+      "status": "needs-family-wardrobe-fix"
+    },
+    {
+      "index": 278,
+      "identity": "office-colleague",
+      "file": "profile-278.png",
+      "sha256": "86e7ebb62603658ddee8c2ec8c9582dadca3c76e8d28720402cba162ecbaaf91",
+      "status": "needs-profile-age-fix"
+    }
+  ]
+}

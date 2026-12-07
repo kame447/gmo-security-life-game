@@ -1,0 +1,151 @@
+{
+  "sourceCommit": "91e35736cd95a4299b4de2282db72a2ea7090a19",
+  "status": "passed",
+  "script": "game/scripts/e2e-full-life.mjs",
+  "runMode": "new-game",
+  "durationMs": 1135026,
+  "finalPhase": "finished",
+  "stageOrder": [
+    "junior-high",
+    "high-school",
+    "university",
+    "work",
+    "later"
+  ],
+  "areas": [
+    "home-family-2f",
+    "home-family-interior",
+    "town-main",
+    "shop-konbini-interior",
+    "station-main-interior",
+    "school-corridor-1f",
+    "school-classroom-interior",
+    "school-gym-interior",
+    "station-neighbor-interior",
+    "town-neighbor",
+    "high-school-corridor-1f",
+    "high-school-interior",
+    "high-school-gym-interior",
+    "university-interior",
+    "neighbor-shop-cafe-interior",
+    "neighbor-shop-bookstore-interior",
+    "office-interior",
+    "neighbor-izakaya-interior"
+  ],
+  "actions": 1236,
+  "eventCounts": {
+    "portal": 116,
+    "area-enter": 139,
+    "interact": 93
+  },
+  "trainJourneys": 15,
+  "frameCounts": {
+    "total": 266106,
+    "walking": 417,
+    "running": 122234,
+    "riding": 205,
+    "seated": 2372
+  },
+  "invalid": [],
+  "errors": [],
+  "errorEvidence": "The script asserts errors=[] immediately before recording the finished action and printing PASS.",
+  "choices": {
+    "story.bike-purchase": "site-a",
+    "story.jh.club": "drawing",
+    "story.jh.first-account": "guest-skip",
+    "story.jh.admissions.school-life": "research",
+    "story.jh.admissions.application": "technical",
+    "story.jh.admissions.exam": "mark",
+    "story.jh.admissions.next-opportunity": "alternate",
+    "story.jh.admissions.enroll.alternate.1.technical": "academic",
+    "story.hs.club-culture": "game",
+    "story.hs.sns-profile": "minimal",
+    "story.hs.trip": "plan",
+    "story.hs.trip-photo": "ask",
+    "story.hs.festival": "cafe",
+    "story.hs.festival-materials": "notebook",
+    "story.hs.photo": "friends",
+    "story.hs.study": "group",
+    "story.hs.career": "apply-info",
+    "story.univ.living": "home",
+    "story.univ.entrance": "circle",
+    "story.univ.shared-pc": "sign-out-both",
+    "story.univ.part-time.order": "tea",
+    "story.univ.part-time": "many",
+    "story.univ.captcha": "close",
+    "story.univ.phishing": "ignore",
+    "story.univ.job-hunt": "apply-it",
+    "story.univ.thesis": "deep",
+    "story.univ.confession": "date",
+    "story.work.first-day": "ask",
+    "story.work.account-sale": "check",
+    "story.work.welcome": "speech",
+    "story.work.mistake": "report",
+    "story.work.usb": "report",
+    "story.work.partner.plans": "weekdays",
+    "story.work.partner": "marry",
+    "story.work.newlife": "share",
+    "story.work.invoice": "call",
+    "story.work.job-offer": "move",
+    "story.later.promotion": "mentor",
+    "story.later.child-game": "scold",
+    "story.later.home": "build",
+    "story.later.father-tools": "sort",
+    "story.later.parents": "together",
+    "story.later.retire": "retire",
+    "story.later.refund-call": "atm",
+    "story.later.refund-aftermath": "silent",
+    "story.later.reunion.map": "river",
+    "story.later.reunion": "talk",
+    "story.later.partner-time": "travel",
+    "story.later.grandchild": "safety"
+  },
+  "method": "New game from title. Ordinary keyboard and pointer UI; no assigned player positions, fabricated progress, collision overrides or time scaling. Observed game frames are not distinct animation cels.",
+  "limitations": "One continuous complete choice route, not every combination of story choices.",
+  "files": [
+    {
+      "file": "actions.json",
+      "sha256": "85490116a3aeff761645c43c29ed1d1ec320e12801f4d09d0761363cedbe507c"
+    },
+    {
+      "file": "bicycle-real-input.png",
+      "sha256": "5da6982c87b2933dc8e388e27afac21fc1fe502714bf23f4fa694ed5be3a180f"
+    },
+    {
+      "file": "finished.png",
+      "sha256": "67027bbb59eeb30028f5d3e99bd2d2a76949cb8db11c926ada8fd80d20c9f038"
+    },
+    {
+      "file": "latest-state.json",
+      "sha256": "500de9445a3de0688bee62bc1aa9635a0b49054624b3ab3475d0f9561159968e"
+    },
+    {
+      "file": "progress.jsonl",
+      "sha256": "7121a8b90c6ca19816f5e5b457a2e180a4d719c75168ce9ad0e83caae6dd5ea8"
+    },
+    {
+      "file": "run.log",
+      "sha256": "383c7254406006e3baf93a5fc0fe620481cfc85827acc1ecc30fe7feb97baae0"
+    },
+    {
+      "file": "stage-high-school.png",
+      "sha256": "3e5bdc1d7885a75822244c0c1826fee57364e5bf98bc5d7fb73b9cd5f03af712"
+    },
+    {
+      "file": "stage-junior-high.png",
+      "sha256": "05e03b998bccdc80555cf8e3d13ea4fabef5290e761bbd79011a97e1fbe9b42f"
+    },
+    {
+      "file": "stage-later.png",
+      "sha256": "6f446648025e7bc28feac24836e1a81fc2be7435d5821f5b02772e87809bf6a7"
+    },
+    {
+      "file": "stage-university.png",
+      "sha256": "779350a9b4b42da2903a357da699199e52ff0ae9d13cb1cb85b191218edb9948"
+    },
+    {
+      "file": "stage-work.png",
+      "sha256": "f64e22262adb513bfaab084e732bb0e4f1aecec9b7f788ccca6640fd842020ff"
+    }
+  ]
+}

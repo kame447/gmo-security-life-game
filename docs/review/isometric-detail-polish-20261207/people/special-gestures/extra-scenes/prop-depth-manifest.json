@@ -1,0 +1,95 @@
+{
+  "sourceCommit": "cde7963d11fea4d974d54fe56afaef4d3d67bab7",
+  "sourceFile": "game/src/scenes/isometric-art.ts",
+  "sourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+  "sourceAfterSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+  "stableDuringCapture": true,
+  "sourceWorkingTreeChanges": [
+    "M game/src/scenes/isometric-art.ts"
+  ],
+  "method": "Production isometric-art scene functions; native 256x160 rendered to PNG at nearest-neighbor 6x. Targeted check of only PR270 curtain, flowers, gate and petals additions.",
+  "pageErrors": [],
+  "records": [
+    {
+      "name": "ceremony",
+      "shot": 0,
+      "stage": "junior-high",
+      "progress": 0.5,
+      "file": "prop-depth-ceremony-0.png",
+      "sha256": "b7c56e9ecee202272dbfb4bd2207e77f1210ac9f9743ef08617da54572e42248",
+      "visualStatus": "pass",
+      "observations": [
+        "追加された紅白幕は壁面に沿い、花と花器は壇上に接地している。",
+        "追加物が人物や椅子を不正に覆う重なりは見当たらない。"
+      ]
+    },
+    {
+      "name": "ceremony",
+      "shot": 1,
+      "stage": "junior-high",
+      "progress": 0.5,
+      "file": "prop-depth-ceremony-1.png",
+      "sha256": "28b0d0334ad4ecac7d509d5e73fb87aab318d48468644951642df0e84ffaa818",
+      "visualStatus": "pass",
+      "observations": [
+        "追加された紅白幕は壁面に沿い、花と花器は壇上に接地している。",
+        "追加物が人物や椅子を不正に覆う重なりは見当たらない。"
+      ]
+    },
+    {
+      "name": "ceremony",
+      "shot": 2,
+      "stage": "junior-high",
+      "progress": 0.5,
+      "file": "prop-depth-ceremony-2.png",
+      "sha256": "28b0d0334ad4ecac7d509d5e73fb87aab318d48468644951642df0e84ffaa818",
+      "visualStatus": "pass",
+      "observations": [
+        "追加された紅白幕は壁面に沿い、花と花器は壇上に接地している。",
+        "追加物が人物や椅子を不正に覆う重なりは見当たらない。"
+      ]
+    },
+    {
+      "name": "graduation",
+      "shot": 0,
+      "stage": "junior-high",
+      "progress": 0.5,
+      "file": "prop-depth-graduation-0.png",
+      "sha256": "26349af904468579ee57aeb2422fcf753a1068cdc91f5ae12b9ac436f720fdfd",
+      "visualStatus": "pass",
+      "observations": [
+        "追加された紅白幕は壁面に沿い、花と花器は壇上に接地している。",
+        "追加物が人物や椅子を不正に覆う重なりは見当たらない。"
+      ]
+    },
+    {
+      "name": "graduation",
+      "shot": 1,
+      "stage": "junior-high",
+      "progress": 0.5,
+      "file": "prop-depth-graduation-1.png",
+      "sha256": "9da5bfb325cffaf3d9afe2ece3bb9b423088c004fb5d9a50cafea745d0b2b1b7",
+      "visualStatus": "pass",
+      "observations": [
+        "追加された紅白幕は壁面に沿い、花と花器は壇上に接地している。",
+        "追加物が人物や椅子を不正に覆う重なりは見当たらない。"
+      ]
+    },
+    {
+      "name": "graduation",
+      "shot": 2,
+      "stage": "junior-high",
+      "progress": 0.5,
+      "file": "prop-depth-graduation-2.png",
+      "sha256": "10ce49d8398cedd56d045c20eef230ef2e33c78ae82a8254d73d98ef078afccd",
+      "visualStatus": "pass",
+      "observations": [
+        "追加門柱は地面に接地し、既存の通路・看板に矛盾しない。",
+        "桜・花びらの追加で人物の顔や身体が不正に隠れる重なりは見当たらない。"
+      ]
+    }
+  ],
+  "reviewedBy": "prop_depth",
+  "reviewScope": "Only PR270 added scenery, all 3 ceremony and all 3 graduation shots at progress 0.5.",
+  "allPassed": true
+}

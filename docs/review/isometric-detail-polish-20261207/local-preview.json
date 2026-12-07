@@ -1,0 +1,9 @@
+{
+  "sourceCommit": "91e35736cd95a4299b4de2282db72a2ea7090a19",
+  "url": "http://127.0.0.1:5466/?review=1&townReview=main",
+  "browser": "connected Brave extension",
+  "file": "local-preview.png",
+  "sha256": "36d611e830fd58071014ef2d8b2ee984789159c3ebd0bf0060b62c38426a8ec0",
+  "browserErrors": [],
+  "scope": "Opened the actual local game and visually inspected town and characters. This screenshot inspection is separate from the continuous full-life test."
+}
