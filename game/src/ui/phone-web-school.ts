@@ -1,4 +1,4 @@
-import { JH_ADMISSIONS_GUIDE_ADDRESS, JH_COURSE_COMPARISON, JH_SCHOOL_ACCESS } from '../data/jh-admissions-web';
+import { JH_ADMISSIONS_GUIDE_ADDRESS, JH_COURSE_COMPARISON, JH_SCHOOL_ACCESS, VOICES_ADDRESS } from '../data/jh-admissions-web';
 import type { WebPage } from '../phone/web/types';
 import {
   JH_APPLICATION_ADDRESS, JH_COURSE_GUIDE_ADDRESS, JH_COURSES, jhCourseAddress, type JhCourse,
@@ -118,7 +118,70 @@ function admissions(page: WebPage, open: (href: string) => void): HTMLElement[] 
   return [el('h2', '', '出願から試験当日まで'), steps, el('h2', '', 'コース別の入試で見る点'), courses];
 }
 
+/** 在校生の吹き出し。名前の頭文字を丸いアイコンにし、コースの色で縁取る。 */
+function voiceBubble(voice: { name: string; comment: string }, courseId: string): HTMLElement {
+  const item = el('li', `voices-item voices-course-${courseId}`);
+  const icon = el('span', 'voices-icon', voice.name.slice(0, 1));
+  icon.setAttribute('aria-hidden', 'true');
+  const bubble = el('div', 'voices-bubble');
+  bubble.append(el('p', 'voices-name', voice.name), el('p', 'voices-comment', `「${voice.comment}」`));
+  item.append(icon, bubble);
+  return item;
+}
+
+function voicesCard(course: JhCourse, open: (href: string) => void, full: boolean): HTMLElement {
+  const card = el('section', `voices-card voices-course-${course.id}`);
+  const head = el('div', 'voices-card-head');
+  const art = schoolCourseArt(course.id, true);
+  art.classList.add('voices-card-art');
+  head.append(art, el('h2', '', course.name));
+  const list = el('ul', 'voices-list');
+  for (const voice of full ? course.voices : course.voices.slice(0, 1)) list.append(voiceBubble(voice, course.id));
+  card.append(head, list);
+  if (!full) card.append(link(`${course.name}の在校生の声をもっと読む`, `${VOICES_ADDRESS}/${course.id}`, open, 'voices-more'));
+  return card;
+}
+
+/**
+ * 「まちの学校だより」の在校生の声。3コースの比較のページと同じく、見出し・イラスト・カードで見せる
+ * （2026-12-08 のテストプレイで「簡素すぎる」と指摘があったため）。
+ */
+function renderSchoolVoices(page: WebPage, open: (href: string) => void): HTMLElement | null {
+  const course = JH_COURSES.find(course => page.address === `${VOICES_ADDRESS}/${course.id}`);
+  if (page.address !== VOICES_ADDRESS && !course) return null;
+  const root = el('article', 'phone-web-page school-site voices-site');
+  const header = el('header', 'school-site-header');
+  const nav = el('nav', 'school-nav');
+  nav.setAttribute('aria-label', '学校だよりのナビゲーション');
+  if (course) nav.append(link('在校生の声', VOICES_ADDRESS, open));
+  else { const current = el('span', 'school-nav-current', '在校生の声'); current.setAttribute('aria-current', 'page'); nav.append(current); }
+  nav.append(link('3コース', JH_COURSE_GUIDE_ADDRESS, open));
+  header.append(el('p', 'school-name', page.site), nav);
+  const hero = el('div', 'school-hero school-hero-guide voices-hero');
+  const intro = el('div', '');
+  intro.append(el('p', 'voices-kicker', '隣町高校'), el('h1', 'phone-web-title', course ? `${course.name}の在校生に聞きました` : '在校生の声'),
+    el('p', '', course ? page.summary : page.paragraphs[0]));
+  hero.append(intro, course ? schoolCourseArt(course.id) : campusArt());
+  const body = el('div', 'school-site-body');
+  if (course) {
+    body.append(voicesCard(course, open, true));
+    const more = el('div', 'voices-links');
+    more.append(link(`${course.name}の学校案内`, jhCourseAddress(course.id), open),
+      ...JH_COURSES.filter(other => other.id !== course.id).map(other => link(`${other.name}の在校生の声`, `${VOICES_ADDRESS}/${other.id}`, open)));
+    body.append(more);
+  } else {
+    body.append(el('p', 'voices-lead', page.summary), ...JH_COURSES.map(item => voicesCard(item, open, false)));
+    const more = el('div', 'voices-links');
+    more.append(link('3コースを比べる（隣町高校のサイト）', JH_COURSE_GUIDE_ADDRESS, open));
+    body.append(more);
+  }
+  root.append(header, hero, body);
+  return root;
+}
+
 export function renderSchoolWebsite(page: WebPage, open: (href: string) => void): HTMLElement | null {
+  const voices = renderSchoolVoices(page, open);
+  if (voices) return voices;
   const isGuide = page.address === JH_COURSE_GUIDE_ADDRESS;
   const isAdmissions = page.address === JH_ADMISSIONS_GUIDE_ADDRESS || page.address === JH_APPLICATION_ADDRESS;
   const course = JH_COURSES.find(course => jhCourseAddress(course.id) === page.address);
