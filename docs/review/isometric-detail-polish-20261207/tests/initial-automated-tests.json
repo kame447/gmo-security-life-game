@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "37323660618c1df9bb6eb7699c58522e0245f474",
+  "build": "passed",
+  "vitest": {
+    "filesPassed": 215,
+    "testsPassed": 2779,
+    "expectedFailures": 1,
+    "durationSeconds": 382.17
+  },
+  "nodeTests": {
+    "passed": 38,
+    "failed": 0,
+    "durationMs": 16153.151008
+  },
+  "fullLife": {
+    "status": "passed",
+    "report": "full-life/report.json",
+    "runMode": "new-game",
+    "durationMs": 1209815
+  },
+  "ci": {
+    "status": "passed",
+    "head": "37323660618c1df9bb6eb7699c58522e0245f474",
+    "runs": [
+      {
+        "id": 47749131135,
+        "name": "CI",
+        "conclusion": "success"
+      },
+      {
+        "id": 47749131161,
+        "name": "Scope Guard",
+        "conclusion": "success"
+      },
+      {
+        "id": 47749131250,
+        "name": "Browser E2E",
+        "conclusion": "success",
+        "shards": 5
+      }
+    ]
+  }
+}

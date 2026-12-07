@@ -1,0 +1,12 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v5.1.0 /workspace/scratch/96ef28580cee/gmo-life-game/game
+
+
+ Test Files  215 passed (215)
+      Tests  2779 passed | 1 expected fail (2780)
+   Start at  04:25:42
+   Duration  382.17s (tests 96%, import 3%)
+
+    Isolate  215 workers spawned · ~141ms startup each (spawn + environment, per file)
+             at least ~14.98s faster with isolate: false — reuses workers across files instead of one per file

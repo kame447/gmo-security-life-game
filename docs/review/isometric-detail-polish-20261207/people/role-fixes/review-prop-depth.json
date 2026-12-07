@@ -1,0 +1,62 @@
+{
+  "reviewer": "prop_depth",
+  "sourceCommit": "91e3573",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "reviewedAt": "2026-12-07T04:53:18.532240+00:00",
+  "method": "Independent visual review with view_image of every cell in all five native 2x production sheets; 8 headings x 20 poses each. Original 3732366 problem sheets retained under before/.",
+  "appearancesInspected": 5,
+  "framesInspected": 800,
+  "allPassed": true,
+  "compatibility": "compatibility.json confirms the other 275 complete profiles and human.ts are unchanged from the fully reviewed 3732366 corpus.",
+  "profiles": [
+    {
+      "priorIndex": 272,
+      "identity": "later-game-sister",
+      "file": "profile-272.png",
+      "sha256": "f3d118e926337dd1aa52775ccf3279e9e016548999d7c18efb123756f95119a4",
+      "framesInspected": 160,
+      "status": "pass",
+      "observations": "成人の姉として緑のカーディガンと長いスカートへ変更。丸い子ども服の形から大人の体格になり、8方向すべての歩行/走行/乗車、着席/読書/散歩姿勢で袖と手、裾と脚が連続する。"
+    },
+    {
+      "priorIndex": 273,
+      "identity": "later-game-sister",
+      "file": "profile-273.png",
+      "sha256": "c9cca4e1bfbedb1867603b9744fb3182aaf4fe5e8a9dbeb5446444d665810410",
+      "framesInspected": 160,
+      "status": "pass",
+      "observations": "大学期の姉も大人の体格・緑のカーディガンと長いスカートになっている。茶髪の明暗と顔の方向が一貫し、全160コマで腕と膝の接続、乗車の四位相、読書の両手を確認。"
+    },
+    {
+      "priorIndex": 274,
+      "identity": "later-game-sister",
+      "file": "profile-274.png",
+      "sha256": "bf4d998f7ea825851e4f107c0a4ac46aa71e71cc185fd0fc929e01ff3588f3b7",
+      "framesInspected": 160,
+      "status": "pass",
+      "observations": "就職期の姉：灰茶色の髪、大人の肩幅と緑のカーディガン/長いスカート。全160コマで顔と胴の向き、腕振り、膝と裾、乗車・着席・読書の手元を確認。"
+    },
+    {
+      "priorIndex": 275,
+      "identity": "later-game-sister",
+      "file": "profile-275.png",
+      "sha256": "caef816e7512eb20191226e8020b30b3cc472072c7929f9bec3b2d450d4d38d4",
+      "framesInspected": 160,
+      "status": "pass",
+      "observations": "後半期の姉：白髪になっても大人用のカーディガン/長いスカートを維持。8方向で髪の陰影と横顔、全歩行/走行/乗車、座位/読書/散歩の腕脚に欠けや分離なし。"
+    },
+    {
+      "priorIndex": 278,
+      "identity": "new-office-colleague",
+      "file": "profile-278.png",
+      "sha256": "8444f549cd1e6da8da5139671d31346bc10370eb775bb5d6abab888608815906",
+      "framesInspected": 160,
+      "status": "pass",
+      "observations": "転職後の同僚：成人の細身の体格、落ち着いた青緑のブレザーとズボン・眼鏡/首ひもになった。子ども年齢の誤分類が解消。8方向20姿勢で顔/肩/袖/手/腰/脚の連続、全乗車位相と読書の手元を確認。"
+    }
+  ],
+  "findingsResolved": [
+    "office-colleague child age after career change",
+    "adult later-game-family sister inheriting child shirt/shorts styling"
+  ]
+}

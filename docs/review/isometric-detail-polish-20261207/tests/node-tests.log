@@ -1,0 +1,52 @@
+▶ editor JSON apply command
+  ✔ exports, previews, applies and reloads matching runtime data; no other source is changed (1081.914967ms)
+  ✔ rejects stale/replayed changes and preserves exact file bytes on rejection (550.146789ms)
+  ✔ refuses invalid-id before any persistent write (165.418274ms)
+  ✔ refuses bounds before any persistent write (167.55593ms)
+  ✔ refuses reference before any persistent write (173.090208ms)
+  ✔ refuses unknown-command before any persistent write (156.024546ms)
+  ✔ refuses extra-target before any persistent write (221.090245ms)
+  ✔ refuses bad-json before any persistent write (136.628446ms)
+  ✔ does not partially apply a valid operation followed by an invalid operation (220.165395ms)
+  ✔ honors an existing apply lock without deleting it (173.111957ms)
+  ✔ refuses a symlink target without touching the linked file (219.586291ms)
+  ✔ refuses a symlink data directory (201.02061ms)
+  ✔ rejects CLI output-target overrides and leaves no-op applies byte-identical (320.75368ms)
+✔ editor JSON apply command (3788.966488ms)
+▶ map persistence evaluation CLI
+  ✔ emits reproducible inventory JSON and an area table without writing a destination (2833.840844ms)
+  ✔ reports raw reconstruction and strict-backend refusal as separate measurements (1123.131128ms)
+  ✔ refuses actual source incompatibilities with exit 2 and no candidate (909.781932ms)
+  ✔ writes only fresh fixed-name temporary artifacts even when TMPDIR points into the source tree (773.483135ms)
+  ✔ writes and reloads a successful fictional candidate in a temporary directory (10.447998ms)
+  ✔ rejects stale fingerprints and refuses arbitrary output/apply arguments (1627.492188ms)
+  ✔ refuses malformed/symlink input and ignores no unrecognized patch field (2299.648484ms)
+✔ map persistence evaluation CLI (10418.083469ms)
+▶ ワールド全体の複数ファイル保存
+  ✔ 2ファイルを一度に保存し、新しいVite loaderで文書全文を再読込する (1784.063743ms)
+  ✔ 3ファイルを一度に保存し、新しいVite loaderで文書全文を再読込する (1712.401361ms)
+  ✔ 公開保存APIでまちの2ファイルを保存し、新しいloaderで文書全文が一致する (1799.814931ms)
+  ✔ 公開保存APIは教室を含む屋内保存を受け入れ、不正なエリアと余計な欄を拒否し、自宅の旧hintに互換である (6293.300282ms)
+  ✔ write-second: 既存1・新規2の一部まで進んでも、元の全bytesと不在状態を復元する (164.748189ms)
+  ✔ sync-second: 既存1・新規2の一部まで進んでも、元の全bytesと不在状態を復元する (155.316182ms)
+  ✔ rename-2: 既存1・新規2の一部まで進んでも、元の全bytesと不在状態を復元する (149.858337ms)
+  ✔ rename-3: 既存1・新規2の一部まで進んでも、元の全bytesと不在状態を復元する (165.43884ms)
+  ✔ restore-rename: 復旧失敗の全対象を案内し、元backupと残存ファイルの状態を保つ (162.11359ms)
+  ✔ rollback-unlink: 復旧失敗の全対象を案内し、元backupと残存ファイルの状態を保つ (154.732835ms)
+  ✔ recovery-both: 復旧失敗の全対象を案内し、元backupと残存ファイルの状態を保つ (172.196303ms)
+  ✔ rollback-unlink (symlink root): 復旧失敗の全対象を案内し、元backupと残存ファイルの状態を保つ (154.705094ms)
+  ✔ recovery-both (symlink root): 復旧失敗の全対象を案内し、元backupと残存ファイルの状態を保つ (157.047973ms)
+  ✔ 最後の対象に他者lockがあれば、先に得たlockだけを解放し、書込みを始めない (4.816181ms)
+  ✔ 準備中に別の編集が入ったら上書きせず、その変更を保つ (4.175246ms)
+  ✔ 同じ基準の同時保存は1件だけ通り、別の保存のlockや新規ファイルを消さない (7.21883ms)
+  ✔ 既存のlayout symlinkと配置directory symlinkを拒否し、外のsentinelは不変 (5.09907ms)
+  ✔ trusted保存計画も固定パス・areaId・重複を検査し、部分保存は始めない (6.759902ms)
+✔ ワールド全体の複数ファイル保存 (15889.361259ms)
+ℹ tests 38
+ℹ suites 3
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16153.151008

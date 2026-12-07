@@ -1,0 +1,49 @@
+{
+  "finalSourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "status": "verified",
+  "reviewer": "human_polish",
+  "capturedSpecialStates": 32,
+  "capturedOfficeShots": 3,
+  "finalSoccerShots": 3,
+  "normalNpcAudit": "Unchanged human/profiles source; see role-fixes and all-frames manifests for unique-profile coverage. This additional evidence does not add those frames again.",
+  "sourceChecks": [
+    {
+      "file": "game/src/scenes/library.ts",
+      "capturedSha256": "6d2a3be2c50b526c2a596f36ac25534892c540d7d03a58a1537d74293f64a4f0",
+      "finalCommitSha256": "6d2a3be2c50b526c2a596f36ac25534892c540d7d03a58a1537d74293f64a4f0",
+      "unchanged": true,
+      "evidenceReuseBasis": "Exact source byte identity"
+    },
+    {
+      "file": "game/src/scenes/isometric-art.ts",
+      "capturedSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "finalCommitSha256": "6bfd84644edc4e3800772b0e1e2f53dd5e4c90008cbe02735b56d6af3b22be99",
+      "unchanged": false,
+      "evidenceReuseBasis": "Only soccer goal code differs; verified full reconstruction in fixed/goal-final/reuse.json"
+    },
+    {
+      "file": "game/src/render/people/human.ts",
+      "capturedSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+      "finalCommitSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+      "unchanged": true,
+      "evidenceReuseBasis": "Exact source byte identity"
+    },
+    {
+      "file": "game/src/render/people/profiles.ts",
+      "capturedSha256": "f92528019662afd37feca3405375fb99ccdad4c4a7923cdfdb562a3555c11c22",
+      "finalCommitSha256": "f92528019662afd37feca3405375fb99ccdad4c4a7923cdfdb562a3555c11c22",
+      "unchanged": true,
+      "evidenceReuseBasis": "Exact source byte identity"
+    },
+    {
+      "file": "game/src/render/furniture/isometric.ts",
+      "capturedSha256": "0c97bb21579ab61653128a5223f15835b091dcfc145b60101a6594185b186fb9",
+      "finalCommitSha256": "0c97bb21579ab61653128a5223f15835b091dcfc145b60101a6594185b186fb9",
+      "unchanged": true,
+      "evidenceReuseBasis": "Exact source byte identity"
+    }
+  ],
+  "finalGoalReview": "fixed/goal-final/review-human-polish.json",
+  "retainedSpecialReview": "fixed/review-human-polish.json",
+  "retainedOfficeReview": "fixed/added-actors/review-human-polish.json"
+}

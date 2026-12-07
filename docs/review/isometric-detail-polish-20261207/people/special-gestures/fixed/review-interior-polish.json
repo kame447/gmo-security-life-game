@@ -1,0 +1,412 @@
+{
+  "reviewer": "/root/interior_polish",
+  "reviewedAtUtc": "2026-12-07T05:15:27.715Z",
+  "complete": true,
+  "passed": true,
+  "finalSourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "sourceFile": "game/src/scenes/isometric-art.ts",
+  "finalSceneSourceSha256": "6bfd84644edc4e3800772b0e1e2f53dd5e4c90008cbe02735b56d6af3b22be99",
+  "captureCommit": "cde7963",
+  "capturedWorkingTreeChanges": [
+    "M game/src/scenes/isometric-art.ts"
+  ],
+  "method": "Opened each of these 22 actual Chromium PNGs at full image size, at most two separate images per tool call. Reviewed after the production scene placements were changed; no render overlays or review-only actor replacements were used.",
+  "scope": "All eight captured basketball states across player A/B, all four captured music states across player A/B as full scenes plus details, and all three authored shots of the office and soccer scenes at progress 0.5. This is visual scene acceptance, not another full game play-through.",
+  "finalGoalOnlyChange": {
+    "previousSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+    "finalSceneSourceSha256": "6bfd84644edc4e3800772b0e1e2f53dd5e4c90008cbe02735b56d6af3b22be99",
+    "verified": true,
+    "method": "Restored only the replaced soccer-goal block in memory and recomputed SHA-256; it equals the prior 9f52318c source exactly. No other code changed between these captures.",
+    "retainedScenes": [
+      "basketball",
+      "music",
+      "first-workday"
+    ],
+    "recapturedScenes": [
+      "soccer"
+    ]
+  },
+  "geometryChecks": {
+    "basketball": {
+      "bench": {
+        "x": 2,
+        "y": 40,
+        "width": 16,
+        "depth": 32,
+        "facing": "right",
+        "seatHeight": 8
+      },
+      "people": [
+        {
+          "origin": [
+            10,
+            58
+          ],
+          "hipGround": [
+            10,
+            52
+          ]
+        },
+        {
+          "origin": [
+            10,
+            70
+          ],
+          "hipGround": [
+            10,
+            64
+          ]
+        }
+      ],
+      "explanation": "The shared seated offset is (0,-6). Actor ground-footprint left edge x=6 is at the backrest right edge x=6, so the backrest sorts behind each occupant instead of covering the face by its long-strip depth."
+    },
+    "office": {
+      "chairs": [
+        {
+          "x": 26,
+          "y": 32,
+          "width": 16,
+          "depth": 16,
+          "facing": "up"
+        },
+        {
+          "x": 84,
+          "y": 32,
+          "width": 16,
+          "depth": 16,
+          "facing": "up"
+        }
+      ],
+      "hips": [
+        [
+          34,
+          40
+        ],
+        [
+          92,
+          40
+        ]
+      ],
+      "seatHeight": 8
+    },
+    "soccer": {
+      "bench": {
+        "x": 56,
+        "y": 0,
+        "width": 32,
+        "depth": 16,
+        "facing": "down",
+        "seatHeight": 8
+      },
+      "hips": [
+        [
+          64,
+          8
+        ],
+        [
+          80,
+          8
+        ]
+      ],
+      "teacher": [
+        96,
+        4
+      ],
+      "goal": {
+        "kind": "goal",
+        "x": 111,
+        "y": 31,
+        "width": 14,
+        "depth": 34,
+        "facing": "left"
+      }
+    },
+    "music": {
+      "foregroundPupil": [
+        112,
+        68
+      ],
+      "aoi": [
+        92,
+        68
+      ],
+      "projectedHorizontalSeparationPixels": 20
+    }
+  },
+  "casesReviewed": 18,
+  "imageCount": 22,
+  "pageErrors": [],
+  "images": [
+    {
+      "file": "basketball-type-a-hold-scene.png",
+      "sha256": "17e38814e43fd5a4fc7b8d437aa56be877880640b5eaf58e140c3ff6a95791a7",
+      "sceneId": "basketball",
+      "variant": "type-a",
+      "shot": 1,
+      "progress": 0,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "ベンチの座面が2人の腰を支え、背板は頭・顔・胸を横切らない。上げた腕・ボール・ハルとの前後関係に新たな破綻は見られない。"
+    },
+    {
+      "file": "basketball-type-a-release-scene.png",
+      "sha256": "3feb70183993b42fbe4f3e718a38b45a61fdccfefd9681b828a2c698294edbc3",
+      "sceneId": "basketball",
+      "variant": "type-a",
+      "shot": 1,
+      "progress": 0.125,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "ベンチの座面が2人の腰を支え、背板は頭・顔・胸を横切らない。上げた腕・ボール・ハルとの前後関係に新たな破綻は見られない。"
+    },
+    {
+      "file": "basketball-type-a-arc-scene.png",
+      "sha256": "5f0f91d52a147aafc26465e9bfcdbdbc4b03a36110e7f6fb93a4e651f627272f",
+      "sceneId": "basketball",
+      "variant": "type-a",
+      "shot": 1,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "ベンチの座面が2人の腰を支え、背板は頭・顔・胸を横切らない。上げた腕・ボール・ハルとの前後関係に新たな破綻は見られない。"
+    },
+    {
+      "file": "basketball-type-a-follow-scene.png",
+      "sha256": "4ed6c5c8d538e425e586e1a1d37ff7a3abbadbf7a85dd511c77b2fb2f92ac3b5",
+      "sceneId": "basketball",
+      "variant": "type-a",
+      "shot": 2,
+      "progress": 0.25,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "ベンチの座面が2人の腰を支え、背板は頭・顔・胸を横切らない。上げた腕・ボール・ハルとの前後関係に新たな破綻は見られない。"
+    },
+    {
+      "file": "music-type-a-raised-scene.png",
+      "sha256": "1511740deeef2278833eaedb89d17be6d946e5704c796cc500e6643f55fa18d8",
+      "sceneId": "music",
+      "variant": "type-a",
+      "shot": 1,
+      "progress": 0.2,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "トランペットとクラリネットを持ち上げた状態で口・手・楽器の接続が見える。移動後の右生徒はAoiの胴体・楽器を隠さず、両人の足元を区別できる。"
+    },
+    {
+      "file": "music-type-a-raised-detail.png",
+      "sha256": "9e06cd97ec814062b5cca80de5ea223c2b892901cc4672b9f7128eb8378798a6",
+      "sceneId": "music",
+      "variant": "type-a",
+      "shot": 1,
+      "progress": 0.2,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "トランペットとクラリネットを持ち上げた状態で口・手・楽器の接続が見える。移動後の右生徒はAoiの胴体・楽器を隠さず、両人の足元を区別できる。"
+    },
+    {
+      "file": "music-type-a-lowered-scene.png",
+      "sha256": "9a7fbcbf3898d8156b17c0826b8d1ffc0b37dd13f21656a6846440f623b54b8f",
+      "sceneId": "music",
+      "variant": "type-a",
+      "shot": 2,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "楽器を下げた状態でAoiの手元とクラリネット下部、脚が確認できる。右生徒は横に分離し、Aoiの体へ重ならない。"
+    },
+    {
+      "file": "music-type-a-lowered-detail.png",
+      "sha256": "026c60f8426fc0e4d6b5677ab85ded7c63a5a4de9ff9509721feeb31e049c0c4",
+      "sceneId": "music",
+      "variant": "type-a",
+      "shot": 2,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "楽器を下げた状態でAoiの手元とクラリネット下部、脚が確認できる。右生徒は横に分離し、Aoiの体へ重ならない。"
+    },
+    {
+      "file": "basketball-type-b-hold-scene.png",
+      "sha256": "b8fd6ba4b08d6daf035a7efbf8573c4e3b98f4b21498251d1249d5fce070ba03",
+      "sceneId": "basketball",
+      "variant": "type-b",
+      "shot": 1,
+      "progress": 0,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "ベンチの座面が2人の腰を支え、背板は頭・顔・胸を横切らない。上げた腕・ボール・ハルとの前後関係に新たな破綻は見られない。"
+    },
+    {
+      "file": "basketball-type-b-release-scene.png",
+      "sha256": "c7435ceae9ab43b9cb308b5241721c6b32bcb5258da96e1328e20c1f0b1e47d7",
+      "sceneId": "basketball",
+      "variant": "type-b",
+      "shot": 1,
+      "progress": 0.125,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "ベンチの座面が2人の腰を支え、背板は頭・顔・胸を横切らない。上げた腕・ボール・ハルとの前後関係に新たな破綻は見られない。"
+    },
+    {
+      "file": "basketball-type-b-arc-scene.png",
+      "sha256": "b4a9d0d3045615278823e8a3319e597c7d8ac99ee5d342f56666018c971457d3",
+      "sceneId": "basketball",
+      "variant": "type-b",
+      "shot": 1,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "ベンチの座面が2人の腰を支え、背板は頭・顔・胸を横切らない。上げた腕・ボール・ハルとの前後関係に新たな破綻は見られない。"
+    },
+    {
+      "file": "basketball-type-b-follow-scene.png",
+      "sha256": "50ae0d61680616c28007ba54bef83a4f22734b2a03515f2317e32dab5bee6e91",
+      "sceneId": "basketball",
+      "variant": "type-b",
+      "shot": 2,
+      "progress": 0.25,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "ベンチの座面が2人の腰を支え、背板は頭・顔・胸を横切らない。上げた腕・ボール・ハルとの前後関係に新たな破綻は見られない。"
+    },
+    {
+      "file": "music-type-b-raised-scene.png",
+      "sha256": "8c530a39ea482bcfa433c80f038fb8389bc805e4574089bf69338e62f795b06f",
+      "sceneId": "music",
+      "variant": "type-b",
+      "shot": 1,
+      "progress": 0.2,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "トランペットとクラリネットを持ち上げた状態で口・手・楽器の接続が見える。移動後の右生徒はAoiの胴体・楽器を隠さず、両人の足元を区別できる。"
+    },
+    {
+      "file": "music-type-b-raised-detail.png",
+      "sha256": "e7036f03d642cf83f9b36be2477f1a45de27024d8c4315c45fc93d763f32696f",
+      "sceneId": "music",
+      "variant": "type-b",
+      "shot": 1,
+      "progress": 0.2,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "トランペットとクラリネットを持ち上げた状態で口・手・楽器の接続が見える。移動後の右生徒はAoiの胴体・楽器を隠さず、両人の足元を区別できる。"
+    },
+    {
+      "file": "music-type-b-lowered-scene.png",
+      "sha256": "7d28dba4cb71c3a13ea76274a9a030d50ca201ada18b3ae51f3f58425042e6d9",
+      "sceneId": "music",
+      "variant": "type-b",
+      "shot": 2,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "楽器を下げた状態でAoiの手元とクラリネット下部、脚が確認できる。右生徒は横に分離し、Aoiの体へ重ならない。"
+    },
+    {
+      "file": "music-type-b-lowered-detail.png",
+      "sha256": "cc38cdc6fcd58cb5f120993119a21a010c8b108a9b0dd189af44b108a1703f12",
+      "sceneId": "music",
+      "variant": "type-b",
+      "shot": 2,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "楽器を下げた状態でAoiの手元とクラリネット下部、脚が確認できる。右生徒は横に分離し、Aoiの体へ重ならない。"
+    },
+    {
+      "file": "added-actors/first-workday-0.png",
+      "sha256": "92064fff38d47a4e49da0f38e7ddb015b7c075fbd169f857dd027817e1fe69a0",
+      "sceneId": "first-workday",
+      "shot": 0,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "2人の腰が追加された事務椅子の座面に載り、背もたれ・支柱・キャスターで支持されている。椅子が顔を隠さず、机の下の脚と前後関係も自然。"
+    },
+    {
+      "file": "added-actors/first-workday-1.png",
+      "sha256": "e6294133f641d6c069d0bb950ad4595afecd83cf5009ff58c7bc9f1d5746f13b",
+      "sceneId": "first-workday",
+      "shot": 1,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "2人の腰が追加された事務椅子の座面に載り、背もたれ・支柱・キャスターで支持されている。椅子が顔を隠さず、机の下の脚と前後関係も自然。"
+    },
+    {
+      "file": "added-actors/first-workday-2.png",
+      "sha256": "e6294133f641d6c069d0bb950ad4595afecd83cf5009ff58c7bc9f1d5746f13b",
+      "sceneId": "first-workday",
+      "shot": 2,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "2人の腰が追加された事務椅子の座面に載り、背もたれ・支柱・キャスターで支持されている。椅子が顔を隠さず、机の下の脚と前後関係も自然。"
+    },
+    {
+      "file": "goal-final/soccer-0.png",
+      "sha256": "b7a4c34634c34cb00dd5f19108eb33bc444f49cc5121cbd44b9b0dc3a743796a",
+      "sceneId": "soccer",
+      "shot": 0,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "6bfd84644edc4e3800772b0e1e2f53dd5e4c90008cbe02735b56d6af3b22be99",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "2観客の座面と脚の支持、背板が体を横切らないこと、教師の分離を確認。ゴールは本番の奥行きある形で、上面・側面・背面の網と床枠を持ち、開口を単一の正面網で塞いでいない。"
+    },
+    {
+      "file": "goal-final/soccer-1.png",
+      "sha256": "fc48c464325ae5454531e7af725b67637534e9b5d63d7245abe4a928543fe372",
+      "sceneId": "soccer",
+      "shot": 1,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "6bfd84644edc4e3800772b0e1e2f53dd5e4c90008cbe02735b56d6af3b22be99",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "2観客の座面と脚の支持、背板が体を横切らないこと、教師の分離を確認。ゴールは本番の奥行きある形で、上面・側面・背面の網と床枠を持ち、開口を単一の正面網で塞いでいない。"
+    },
+    {
+      "file": "goal-final/soccer-2.png",
+      "sha256": "2f422e9eb6e67b50fc38cfe5ac42a7985e581af2db4b17e05911fc9b73ed528c",
+      "sceneId": "soccer",
+      "shot": 2,
+      "progress": 0.5,
+      "captureSceneSourceSha256": "6bfd84644edc4e3800772b0e1e2f53dd5e4c90008cbe02735b56d6af3b22be99",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "2観客の座面と脚の支持、背板が体を横切らないこと、教師の分離を確認。ゴールは本番の奥行きある形で、上面・側面・背面の網と床枠を持ち、開口を単一の正面網で塞いでいない。"
+    }
+  ],
+  "resolvedFindings": [
+    "Basketball bench backrest crossed seated faces and torsos.",
+    "Music foreground pupil hid Aoi and the clarinet.",
+    "Office seated workers had no chairs.",
+    "Soccer bench depth six generated no seat or support, and seated origins were outside it.",
+    "Soccer cutscene retained a flat front-net goal instead of the shared depth-aware goal."
+  ],
+  "unresolvedFindings": [],
+  "limitations": [
+    "Basketball detail crops focus on the shooting player and were independently reviewed by human_polish; this record uses the full scenes to inspect the bench.",
+    "Other writing/painting states and all NPC frame sheets are covered by their separate records; they are not re-counted here.",
+    "The final goal-only change does not alter the retained basketball, music or office source; the source identity check documents reuse without relabeling old capture hashes."
+  ]
+}

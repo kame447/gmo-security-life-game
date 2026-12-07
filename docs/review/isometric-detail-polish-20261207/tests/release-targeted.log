@@ -1,0 +1,9 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v5.1.0 /tmp/gmo-detail-integrated/game
+
+
+ Test Files  4 passed (4)
+      Tests  30 passed (30)
+   Start at  05:14:00
+   Duration  13.42s (tests 91%, transform 4%, import 4%)

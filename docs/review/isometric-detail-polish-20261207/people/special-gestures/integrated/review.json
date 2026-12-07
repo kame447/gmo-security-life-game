@@ -1,0 +1,890 @@
+{
+  "sourceCommit": "cde7963",
+  "status": "completed-with-findings",
+  "reviewer": "human_polish",
+  "newDetailImagesActuallyViewed": 16,
+  "unchangedDetailReviewsReusedByByteIdentity": 16,
+  "newFullScenesActuallyViewed": 4,
+  "pageErrors": [],
+  "scope": "Production special-gesture scene states only. New main-actor tool connections remain intact, but two added scene placements need correction. No game source edits were made by this review.",
+  "findings": [
+    {
+      "id": "integrated-bench-occlusion",
+      "status": "reported-awaiting-parent-fix",
+      "scene": "basketball",
+      "description": "New right-facing bench at (2,40,8,32) draws its backrest across the blue-uniform seated pupil; this new placement was absent from 91e3573. Protagonist shoot gesture remains intact.",
+      "evidence": "basketball-type-a-hold-scene.png"
+    },
+    {
+      "id": "integrated-music-student-overlap",
+      "status": "reported-awaiting-parent-fix",
+      "scene": "music",
+      "description": "New pupil at (112,84) projects almost directly in front of Aoi at (92,68), obscuring the torso and lowered clarinet. Depth order is coherent, but gesture readability regressed.",
+      "evidence": "music-type-a-lowered-detail.png"
+    }
+  ],
+  "records": [
+    {
+      "key": "class-lesson-type-a-write-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "class-lesson-type-a-write-0-scene.png",
+          "sha256": "3cf3cb534ff235f6f5d5c448a94ef0568af9d0d081fd0cc4b39576b424908642",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "class-lesson-type-a-write-0-detail.png",
+          "sha256": "cce1df1296f700da706cb23f450ac732352e407700ca3cc9202fa1a87f7ecc27",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "class-lesson-type-a-write-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "class-lesson-type-a-write-1-scene.png",
+          "sha256": "50516d0ebb50dd547bf4887eab5a464c1245516c383932c1874c95978d98e484",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "class-lesson-type-a-write-1-detail.png",
+          "sha256": "e2ddc285a1d03ca557c23a26a1554c3c1a932565f5ae8006340143a2bf8e284f",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "high-school-lesson-type-a-write-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "high-school-lesson-type-a-write-0-scene.png",
+          "sha256": "8473b47c33d4e3fc7acb4a477d8b55046be9dd6a35e02f638702f0d576923212",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "high-school-lesson-type-a-write-0-detail.png",
+          "sha256": "6af227068d63749f9bca123d8993fbdbb0dd3c3fc768f477be559a4188ad8802",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "high-school-lesson-type-a-write-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "high-school-lesson-type-a-write-1-scene.png",
+          "sha256": "cf5e8f50c5820808c5787c89c0304d7360011e9449dc3f0b3a5b8ef0bd42de75",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "high-school-lesson-type-a-write-1-detail.png",
+          "sha256": "1a1b12d4e52e7a9e430b360e9690f893b57bf6af348821a34a9544b2e03ef5c6",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "university-lecture-type-a-write-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "university-lecture-type-a-write-0-scene.png",
+          "sha256": "d4867a12734bbd3a61cc61de33a87e99ec09fbed74dd5164a793488a9063bf22",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "university-lecture-type-a-write-0-detail.png",
+          "sha256": "f84790b4f65298d14c884c8c37b93c5cf1ec809a7a3ca925017d0729ba9577ca",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "university-lecture-type-a-write-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "university-lecture-type-a-write-1-scene.png",
+          "sha256": "59ff992fe4050ece10edc95d31cd25d49d289f4756feba70ab264e67d6de82eb",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "university-lecture-type-a-write-1-detail.png",
+          "sha256": "0ef3d2de4724244dbf7fc5e60771630e7422acfe40770cdad4f5b1f83d531498",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "vocational-lesson-type-a-write-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "vocational-lesson-type-a-write-0-scene.png",
+          "sha256": "d4867a12734bbd3a61cc61de33a87e99ec09fbed74dd5164a793488a9063bf22",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "vocational-lesson-type-a-write-0-detail.png",
+          "sha256": "f84790b4f65298d14c884c8c37b93c5cf1ec809a7a3ca925017d0729ba9577ca",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "vocational-lesson-type-a-write-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "vocational-lesson-type-a-write-1-scene.png",
+          "sha256": "59ff992fe4050ece10edc95d31cd25d49d289f4756feba70ab264e67d6de82eb",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "vocational-lesson-type-a-write-1-detail.png",
+          "sha256": "0ef3d2de4724244dbf7fc5e60771630e7422acfe40770cdad4f5b1f83d531498",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "basketball-type-a-hold",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "basketball-type-a-hold-scene.png",
+          "sha256": "fdcf37b996a69f237445bc179b38e444ce4fe486ec1d0eaaf91a71ee800f0010",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "basketball-type-a-hold-detail.png",
+          "sha256": "6c78444a75e72dee643cfec916432423df1f6ea896669f0834b806a03bdbf761",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-bench-occlusion"
+      ],
+      "priorObservation": "Raised shoulders and bent arms form continuous sleeves; held ball touches the grip at progress 0. Release and arc deliberately detach the ball; player rises above contact shadow without detached feet."
+    },
+    {
+      "key": "basketball-type-a-release",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "basketball-type-a-release-scene.png",
+          "sha256": "e8f57785db519a6428a4cf8d8d466a59baf98b6df456bc8dae18063c43089142",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "basketball-type-a-release-detail.png",
+          "sha256": "d8a93bd5bb466c3052c8e78175ee89247cf8abf395a43c6cfe09756c93b9467d",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-bench-occlusion"
+      ],
+      "priorObservation": "Raised shoulders and bent arms form continuous sleeves; held ball touches the grip at progress 0. Release and arc deliberately detach the ball; player rises above contact shadow without detached feet."
+    },
+    {
+      "key": "basketball-type-a-arc",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "basketball-type-a-arc-scene.png",
+          "sha256": "2b008c3272c20c31dc38131bbf4df62d99a5b494894203179fe109b99b423671",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "basketball-type-a-arc-detail.png",
+          "sha256": "c2df269e89ad1c5349c355c59bd33e2035f48ebe399e1727fd80dfb72cdbd760",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-bench-occlusion"
+      ],
+      "priorObservation": "Raised shoulders and bent arms form continuous sleeves; held ball touches the grip at progress 0. Release and arc deliberately detach the ball; player rises above contact shadow without detached feet."
+    },
+    {
+      "key": "basketball-type-a-follow",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "basketball-type-a-follow-scene.png",
+          "sha256": "90d7f5561a4644c35f382235794b5973cb8d31571e74b7186bc4fbb8c118c2f9",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "basketball-type-a-follow-detail.png",
+          "sha256": "6af3308308e22570f82bbce9bb23ccce6157fc8b1f22d83e5aed0deecb85d09f",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-bench-occlusion"
+      ],
+      "priorObservation": "Arms return to the idle pose without detached wrists, skirt hem or shoes. Basketball continues toward the hoop outside some detail crop bounds."
+    },
+    {
+      "key": "drawing-type-a-stroke-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "drawing-type-a-stroke-0-scene.png",
+          "sha256": "43d8fdaad95d683270edf69380ba1739489282ce3e7b179cd7f5b124dd10203a",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "drawing-type-a-stroke-0-detail.png",
+          "sha256": "33a1d84c6f6718b27fa21228ab2d859ac1c28c6401fb17457a800eb86d0df9fb",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [],
+      "priorObservation": "Both protagonist and Aoi retain connected raised right arms; both brush stroke positions stay at the hand/easel; left-hand palettes stay attached. Brush tip is partly occluded by the easel lip."
+    },
+    {
+      "key": "drawing-type-a-stroke-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "drawing-type-a-stroke-1-scene.png",
+          "sha256": "5189fa9481705e4909e29cf6a0626e63bc0ca087e8eaf41d177dc08b2e492143",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "drawing-type-a-stroke-1-detail.png",
+          "sha256": "5885732b3262c7487348e9f1144a5723f7bc349101f94a5c17ac8988f360f7f1",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [],
+      "priorObservation": "Both protagonist and Aoi retain connected raised right arms; both brush stroke positions stay at the hand/easel; left-hand palettes stay attached. Brush tip is partly occluded by the easel lip."
+    },
+    {
+      "key": "music-type-a-raised",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "music-type-a-raised-scene.png",
+          "sha256": "7a4e18f5de030f733519855998763b5688428862f1fbaba64844d76b73250b39",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "music-type-a-raised-detail.png",
+          "sha256": "5590f1c99cbe8ea3c396b64bb1e1167d25537336717b48aa089854cb6dd9ce21",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-music-student-overlap"
+      ],
+      "priorObservation": "Trumpet mouthpiece and supporting sleeves remain connected; Aoi has continuous mouth/hand/clarinet alignment where visible. Clarinet partly overlaps the music-stand post, so hidden pixels are not claimed as visually verified."
+    },
+    {
+      "key": "music-type-a-lowered",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "music-type-a-lowered-scene.png",
+          "sha256": "9bf1bb8ff8715840a6515251bae8308d5890a940a6c35ed908a02ba6f55aef65",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "music-type-a-lowered-detail.png",
+          "sha256": "1dc2c8ba4d4cf22acc45a4dbbc442ef8d2e337c346be5c2cb55e3e1d5cd63d6f",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-music-student-overlap"
+      ],
+      "priorObservation": "Trumpet moves from the mouth to the lowered hand; Aoi lowers the clarinet with the arm. Both instruments remain connected to their visible carrying hand; stand occlusion remains consistent."
+    },
+    {
+      "key": "class-lesson-type-b-write-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "class-lesson-type-b-write-0-scene.png",
+          "sha256": "47c2f246a1267394f703de9f779670d3e2c78659e9ce101cbf0efa16e5fd4df3",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "class-lesson-type-b-write-0-detail.png",
+          "sha256": "3b9cf1f2b3f5ddd9bca5ae74d1de622a3e98c4ae00194faa548de5b22053ac09",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "class-lesson-type-b-write-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "class-lesson-type-b-write-1-scene.png",
+          "sha256": "9717d21310630fd25d7d50e77c4cbdac96f091a499aa6f2297d1397937f90442",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "class-lesson-type-b-write-1-detail.png",
+          "sha256": "47ceeca7a50a2d30f84592c29fd298e36f374934c22107737eb02b3822776f8c",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "high-school-lesson-type-b-write-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "high-school-lesson-type-b-write-0-scene.png",
+          "sha256": "93df4976d4d914f3ad735e4292be2e7723bb05c99815c372b50035ede088a255",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "high-school-lesson-type-b-write-0-detail.png",
+          "sha256": "d13dd11ec5301b226dedfef5e08682e2e7b98401321660a3274e37b32cf02ecc",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "high-school-lesson-type-b-write-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "high-school-lesson-type-b-write-1-scene.png",
+          "sha256": "c4a62ab1702f369ce7fc4653553de27956b84298bc1190ce4bca5322bc1b6566",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "high-school-lesson-type-b-write-1-detail.png",
+          "sha256": "7b4d2b5dce6d83f36eccc94f307a168f5829bb0cbca662cbbbb739d342ed235e",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "university-lecture-type-b-write-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "university-lecture-type-b-write-0-scene.png",
+          "sha256": "6dc2b1e265f2a7b07068e024380fdb1950f1c9eb6905241a6b049b16f71f5b02",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "university-lecture-type-b-write-0-detail.png",
+          "sha256": "a9e4e1d5f9c339d4cb14d9f3b187d9c41d07f1fa5ae53fcaa203b695483a7ef8",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "university-lecture-type-b-write-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "university-lecture-type-b-write-1-scene.png",
+          "sha256": "012b939b41a3440274916b4afbeb7739335c79a6845abdd49489b167d101b70b",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "university-lecture-type-b-write-1-detail.png",
+          "sha256": "be6fbd22c5a974e958a41c5de44ba389aac67919bffa011f85f92a75cb268cbd",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "vocational-lesson-type-b-write-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "vocational-lesson-type-b-write-0-scene.png",
+          "sha256": "6dc2b1e265f2a7b07068e024380fdb1950f1c9eb6905241a6b049b16f71f5b02",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "vocational-lesson-type-b-write-0-detail.png",
+          "sha256": "a9e4e1d5f9c339d4cb14d9f3b187d9c41d07f1fa5ae53fcaa203b695483a7ef8",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "vocational-lesson-type-b-write-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "vocational-lesson-type-b-write-1-scene.png",
+          "sha256": "012b939b41a3440274916b4afbeb7739335c79a6845abdd49489b167d101b70b",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "vocational-lesson-type-b-write-1-detail.png",
+          "sha256": "be6fbd22c5a974e958a41c5de44ba389aac67919bffa011f85f92a75cb268cbd",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": true
+        }
+      ],
+      "findings": [],
+      "priorObservation": "2 writing poses checked individually; shoulder/elbow/forearm stay connected, pencil follows the raised right hand, left arm stays supported near the desk; hip remains on the chair and both shoes stay attached. Thin pencil partly overlaps the rear-view head at this angle."
+    },
+    {
+      "key": "basketball-type-b-hold",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "basketball-type-b-hold-scene.png",
+          "sha256": "998f1a31333ded5a86baced13188058bb96b863377f5a0897d8c2b9a20226d19",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "basketball-type-b-hold-detail.png",
+          "sha256": "62a08f0b0cfa78e28f7ef798717c405daa3d98da3bf69e271764bf62101dc377",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-bench-occlusion"
+      ],
+      "priorObservation": "Raised shoulders and bent arms form continuous sleeves; held ball touches the grip at progress 0. Release and arc deliberately detach the ball; player rises above contact shadow without detached feet."
+    },
+    {
+      "key": "basketball-type-b-release",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "basketball-type-b-release-scene.png",
+          "sha256": "146802fd06b2878a99668158473d16ae137e2c75e857ae9bbaa610da0eb0a61d",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "basketball-type-b-release-detail.png",
+          "sha256": "8eb17028a00315b0bdfd6866b104fdb50d4442433b7219c67f5f89ed710eec9e",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-bench-occlusion"
+      ],
+      "priorObservation": "Raised shoulders and bent arms form continuous sleeves; held ball touches the grip at progress 0. Release and arc deliberately detach the ball; player rises above contact shadow without detached feet."
+    },
+    {
+      "key": "basketball-type-b-arc",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "basketball-type-b-arc-scene.png",
+          "sha256": "9b3df0d17cc70dd9b1dc1ef55fc415412a02aa97b144bb87d1efb3caa020e124",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "basketball-type-b-arc-detail.png",
+          "sha256": "b92505632ad7e096115cdf7dfd1f5e1d503c7d39d4ec20bb85e0be96f9f2b659",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-bench-occlusion"
+      ],
+      "priorObservation": "Raised shoulders and bent arms form continuous sleeves; held ball touches the grip at progress 0. Release and arc deliberately detach the ball; player rises above contact shadow without detached feet."
+    },
+    {
+      "key": "basketball-type-b-follow",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "basketball-type-b-follow-scene.png",
+          "sha256": "e33033207982267b9ad26da247c0b6bdf794530e180ffeca507afc96a6c56c74",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "basketball-type-b-follow-detail.png",
+          "sha256": "99e5c73c650032bc934dd612727dc97d6d1c98295a1fe0e6035eaadd86b920ec",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-bench-occlusion"
+      ],
+      "priorObservation": "Arms return to the idle pose without detached wrists, skirt hem or shoes. Basketball continues toward the hoop outside some detail crop bounds."
+    },
+    {
+      "key": "drawing-type-b-stroke-0",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "drawing-type-b-stroke-0-scene.png",
+          "sha256": "f472e5b343609dae5d471b3623c3df0a5fa4305a9d35fd76ed330156ac6f1841",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "drawing-type-b-stroke-0-detail.png",
+          "sha256": "e1114bc38833ea1b7fc555d5e509316228897d863654fd7269462c45caf9c539",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [],
+      "priorObservation": "Both protagonist and Aoi retain connected raised right arms; both brush stroke positions stay at the hand/easel; left-hand palettes stay attached. Brush tip is partly occluded by the easel lip."
+    },
+    {
+      "key": "drawing-type-b-stroke-1",
+      "status": "pass",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "drawing-type-b-stroke-1-scene.png",
+          "sha256": "e41fca8f6e4db78a7b69956b5b668f5c641b6658e35b5991044e86f44801e5c4",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "drawing-type-b-stroke-1-detail.png",
+          "sha256": "07ec2f8efad05e14dca79bcd3d3463bea755bda84baff76ec6574dd16e720599",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [],
+      "priorObservation": "Both protagonist and Aoi retain connected raised right arms; both brush stroke positions stay at the hand/easel; left-hand palettes stay attached. Brush tip is partly occluded by the easel lip."
+    },
+    {
+      "key": "music-type-b-raised",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "music-type-b-raised-scene.png",
+          "sha256": "d3837feea9bd0b5a7d209fbadb25da4a69cf3d36574832577541c2d583e8fad4",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "music-type-b-raised-detail.png",
+          "sha256": "47311ff31b6b0658fd8949dd46cb7ea5b502b59be7eb72fcf78f8d93ac69cba0",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-music-student-overlap"
+      ],
+      "priorObservation": "Trumpet mouthpiece and supporting sleeves remain connected; Aoi has continuous mouth/hand/clarinet alignment where visible. Clarinet partly overlaps the music-stand post, so hidden pixels are not claimed as visually verified."
+    },
+    {
+      "key": "music-type-b-lowered",
+      "status": "main-gesture-pass-with-context-finding",
+      "images": [
+        {
+          "kind": "scene",
+          "file": "music-type-b-lowered-scene.png",
+          "sha256": "bc9f3dff8af9f14a95224f694f8be16a29f683da12b7238814eba7915e1aaf70",
+          "scale": 4,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": false,
+          "priorReviewReused": false
+        },
+        {
+          "kind": "detail",
+          "file": "music-type-b-lowered-detail.png",
+          "sha256": "4b62246404b5e90e59f0ece59c32570875565a0f1d04bf07be91f2e85224c066",
+          "scale": 8,
+          "hashVerified": true,
+          "actuallyViewedInIntegratedAudit": true,
+          "priorReviewReused": false
+        }
+      ],
+      "findings": [
+        "integrated-music-student-overlap"
+      ],
+      "priorObservation": "Trumpet moves from the mouth to the lowered hand; Aoi lowers the clarinet with the arm. Both instruments remain connected to their visible carrying hand; stand occlusion remains consistent."
+    }
+  ],
+  "followupResolution": {
+    "status": "resolved-in-followup-source",
+    "fixedSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+    "review": "../fixed/review-human-polish.json",
+    "originalCapturePreserved": true
+  }
+}

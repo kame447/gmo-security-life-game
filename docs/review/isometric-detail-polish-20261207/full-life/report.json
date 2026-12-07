@@ -1,0 +1,148 @@
+{
+  "sourceCommit": "37323660618c1df9bb6eb7699c58522e0245f474",
+  "status": "passed",
+  "script": "game/scripts/e2e-full-life.mjs",
+  "runMode": "new-game",
+  "durationMs": 1209815,
+  "finalPhase": "finished",
+  "finalTitle": "おしまい",
+  "stageOrder": [
+    "junior-high",
+    "high-school",
+    "university",
+    "work",
+    "later"
+  ],
+  "areas": [
+    "home-family-2f",
+    "home-family-interior",
+    "town-main",
+    "shop-konbini-interior",
+    "station-main-interior",
+    "school-corridor-1f",
+    "school-classroom-interior",
+    "school-gym-interior",
+    "station-neighbor-interior",
+    "town-neighbor",
+    "high-school-corridor-1f",
+    "high-school-interior",
+    "high-school-gym-interior",
+    "university-interior",
+    "neighbor-shop-cafe-interior",
+    "neighbor-shop-bookstore-interior",
+    "office-interior",
+    "neighbor-izakaya-interior"
+  ],
+  "eventCounts": {
+    "portal": 116,
+    "area-enter": 139,
+    "interact": 92
+  },
+  "frameCounts": {
+    "total": 250725,
+    "walking": 349,
+    "running": 109775,
+    "riding": 186,
+    "seated": 2134
+  },
+  "invalid": [],
+  "errors": [],
+  "choices": {
+    "story.bike-purchase": "site-a",
+    "story.jh.club": "drawing",
+    "story.jh.first-account": "guest-skip",
+    "story.jh.admissions.school-life": "research",
+    "story.jh.admissions.application": "technical",
+    "story.jh.admissions.exam": "mark",
+    "story.hs.club-culture": "game",
+    "story.hs.sns-profile": "minimal",
+    "story.hs.trip": "plan",
+    "story.hs.trip-photo": "ask",
+    "story.hs.festival": "cafe",
+    "story.hs.festival-materials": "notebook",
+    "story.hs.photo": "friends",
+    "story.hs.study": "group",
+    "story.hs.career": "apply-info",
+    "story.univ.living": "home",
+    "story.univ.entrance": "circle",
+    "story.univ.shared-pc": "sign-out-both",
+    "story.univ.part-time.order": "tea",
+    "story.univ.part-time": "many",
+    "story.univ.captcha": "close",
+    "story.univ.phishing": "ignore",
+    "story.univ.job-hunt": "apply-it",
+    "story.univ.thesis": "deep",
+    "story.univ.confession": "date",
+    "story.work.first-day": "ask",
+    "story.work.account-sale": "check",
+    "story.work.welcome": "speech",
+    "story.work.mistake": "report",
+    "story.work.usb": "report",
+    "story.work.partner.plans": "weekdays",
+    "story.work.partner": "marry",
+    "story.work.newlife": "share",
+    "story.work.invoice": "call",
+    "story.work.job-offer": "move",
+    "story.later.promotion": "mentor",
+    "story.later.child-game": "scold",
+    "story.later.home": "build",
+    "story.later.father-tools": "sort",
+    "story.later.parents": "together",
+    "story.later.retire": "retire",
+    "story.later.refund-call": "atm",
+    "story.later.refund-aftermath": "silent",
+    "story.later.reunion.map": "river",
+    "story.later.reunion": "talk",
+    "story.later.partner-time": "travel",
+    "story.later.grandchild": "safety"
+  },
+  "method": "Isolated browser; new game from title; physical keyboard / pointer UI; no position, story, collision or clock assignments. Pose counts are observed game frames, not distinct animation cels.",
+  "limitations": "One continuous full-life choice route. This does not enumerate every possible combination of story choices.",
+  "files": [
+    {
+      "file": "actions.json",
+      "sha256": "d83f319db64b15a38f97dab71cb77970919da56cbec4dfa8fd9b2c197d2865fc"
+    },
+    {
+      "file": "bicycle-real-input.png",
+      "sha256": "2004c27f2c25c6b56785b7dd262e1b4ac30a02b47bfb920d4f2a56df08bd6d8f"
+    },
+    {
+      "file": "finished.png",
+      "sha256": "855f97dd9bb6177fcb6de1819f736915783514f704197bdfc54c4e695d9a0b41"
+    },
+    {
+      "file": "latest-state.json",
+      "sha256": "e1bbe7f9be873288f42e069b23fb8a35cbaef0d8b3bf262957baeac79691a6e9"
+    },
+    {
+      "file": "progress.jsonl",
+      "sha256": "b71aa7ff1de3af081d6ec970a04799ff7a5235a7ae34bb0c8fe55a95f4d2a015"
+    },
+    {
+      "file": "run.log",
+      "sha256": "9f1a5e44269b81fd4ad2f797b76f2cebea4e4ba52475eb1a4c9b0cfe3bf68c73"
+    },
+    {
+      "file": "stage-high-school.png",
+      "sha256": "4dde79c8b33d467e67d8d4258770fcfc3a2c75030a10596d2480f4189dcc52a5"
+    },
+    {
+      "file": "stage-junior-high.png",
+      "sha256": "05e03b998bccdc80555cf8e3d13ea4fabef5290e761bbd79011a97e1fbe9b42f"
+    },
+    {
+      "file": "stage-later.png",
+      "sha256": "6f446648025e7bc28feac24836e1a81fc2be7435d5821f5b02772e87809bf6a7"
+    },
+    {
+      "file": "stage-university.png",
+      "sha256": "52d674cad417c58ee1a9bc5b0d912084f1b9b06057313b7c5336ca670de2b865"
+    },
+    {
+      "file": "stage-work.png",
+      "sha256": "f64e22262adb513bfaab084e732bb0e4f1aecec9b7f788ccca6640fd842020ff"
+    }
+  ],
+  "trainJourneys": 15
+}

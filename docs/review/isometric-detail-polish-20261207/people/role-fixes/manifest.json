@@ -1,0 +1,561 @@
+{
+  "sourceCommit": "91e3573",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "profiles": [
+    {
+      "index": 272,
+      "priorIndex": 272,
+      "profile": {
+        "age": "adult",
+        "hair": "swept",
+        "part": -1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "regular",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "earrings",
+          "necklace"
+        ],
+        "detail": 3,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#bd9276",
+          "R": "#906d56",
+          "h": "#674b3c",
+          "H": "#947360",
+          "d": "#463329",
+          "c": "#78958a",
+          "C": "#56776d",
+          "z": "#79636d",
+          "Z": "#594751",
+          "p": "#79636d",
+          "P": "#594751",
+          "L": "#a2b6a8"
+        },
+        "identity": "later-game-sister",
+        "label": "later-game-family"
+      },
+      "stages": [
+        "prologue",
+        "junior-high",
+        "high-school",
+        "high-school-casual"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "home-family-interior",
+          "sprite": "mother"
+        },
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "neighbor-home-interior",
+          "sprite": "mother"
+        }
+      ],
+      "identity": "later-game-sister",
+      "file": "profile-272.png",
+      "frames": 160,
+      "sha256": "f3d118e926337dd1aa52775ccf3279e9e016548999d7c18efb123756f95119a4"
+    },
+    {
+      "index": 273,
+      "priorIndex": 273,
+      "profile": {
+        "age": "adult",
+        "hair": "swept",
+        "part": -1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "regular",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "earrings",
+          "necklace"
+        ],
+        "detail": 3,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#bd9276",
+          "R": "#906d56",
+          "h": "#806a5d",
+          "H": "#a98f7f",
+          "d": "#5b4c42",
+          "c": "#78958a",
+          "C": "#56776d",
+          "z": "#79636d",
+          "Z": "#594751",
+          "p": "#79636d",
+          "P": "#594751",
+          "L": "#a2b6a8"
+        },
+        "identity": "later-game-sister",
+        "label": "later-game-family"
+      },
+      "stages": [
+        "university"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "home-family-interior",
+          "sprite": "mother"
+        },
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "neighbor-home-interior",
+          "sprite": "mother"
+        }
+      ],
+      "identity": "later-game-sister",
+      "file": "profile-273.png",
+      "frames": 160,
+      "sha256": "c9cca4e1bfbedb1867603b9744fb3182aaf4fe5e8a9dbeb5446444d665810410"
+    },
+    {
+      "index": 274,
+      "priorIndex": 274,
+      "profile": {
+        "age": "adult",
+        "hair": "swept",
+        "part": -1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "regular",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "earrings",
+          "necklace"
+        ],
+        "detail": 3,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#bd9276",
+          "R": "#906d56",
+          "h": "#9d8f84",
+          "H": "#c1b1a4",
+          "d": "#746b61",
+          "c": "#78958a",
+          "C": "#56776d",
+          "z": "#79636d",
+          "Z": "#594751",
+          "p": "#79636d",
+          "P": "#594751",
+          "L": "#a2b6a8"
+        },
+        "identity": "later-game-sister",
+        "label": "later-game-family"
+      },
+      "stages": [
+        "work"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "home-family-interior",
+          "sprite": "mother"
+        },
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "neighbor-home-interior",
+          "sprite": "mother"
+        }
+      ],
+      "identity": "later-game-sister",
+      "file": "profile-274.png",
+      "frames": 160,
+      "sha256": "bf4d998f7ea825851e4f107c0a4ac46aa71e71cc185fd0fc929e01ff3588f3b7"
+    },
+    {
+      "index": 275,
+      "priorIndex": 275,
+      "profile": {
+        "age": "adult",
+        "hair": "swept",
+        "part": -1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "regular",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "earrings",
+          "necklace"
+        ],
+        "detail": 3,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#bd9276",
+          "R": "#906d56",
+          "h": "#bfbbb2",
+          "H": "#ded9d0",
+          "d": "#928e84",
+          "c": "#78958a",
+          "C": "#56776d",
+          "z": "#79636d",
+          "Z": "#594751",
+          "p": "#79636d",
+          "P": "#594751",
+          "L": "#a2b6a8"
+        },
+        "identity": "later-game-sister",
+        "label": "later-game-family"
+      },
+      "stages": [
+        "later-working",
+        "later"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "home-family-interior",
+          "sprite": "mother"
+        },
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "neighbor-home-interior",
+          "sprite": "mother"
+        }
+      ],
+      "identity": "later-game-sister",
+      "file": "profile-275.png",
+      "frames": 160,
+      "sha256": "caef816e7512eb20191226e8020b30b3cc472072c7929f9bec3b2d450d4d38d4"
+    },
+    {
+      "index": 278,
+      "priorIndex": 278,
+      "profile": {
+        "age": "adult",
+        "hair": "wave",
+        "part": -1,
+        "face": "angular",
+        "eyes": "narrow",
+        "build": "slim",
+        "garment": "blazer",
+        "bottom": "pants",
+        "accessories": [
+          "square-glasses",
+          "lanyard"
+        ],
+        "detail": 1,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#af7659",
+          "R": "#835742",
+          "h": "#40332b",
+          "H": "#695447",
+          "d": "#2b241f",
+          "c": "#657c77",
+          "C": "#485f5b",
+          "L": "#8da29a",
+          "g": "#2f8f8a",
+          "G": "#23706c",
+          "u": "#e3dbc5",
+          "U": "#b6b29c",
+          "Y": "#f4f1e2",
+          "p": "#454f60",
+          "P": "#333c4b"
+        },
+        "identity": "new-office-colleague",
+        "label": "office-colleague"
+      },
+      "stages": [
+        "prologue",
+        "junior-high",
+        "high-school",
+        "high-school-casual",
+        "university",
+        "work",
+        "later-working",
+        "later"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "office-colleague",
+          "areaId": "office-interior",
+          "sprite": "friend"
+        }
+      ],
+      "identity": "new-office-colleague",
+      "file": "profile-278.png",
+      "frames": 160,
+      "sha256": "8444f549cd1e6da8da5139671d31346bc10370eb775bb5d6abab888608815906"
+    }
+  ],
+  "framesPerAppearance": 160,
+  "totalFrames": 800,
+  "scope": "all-placed-appearances",
+  "headings": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "poses": [
+    {
+      "action": "idle",
+      "frame": 0
+    },
+    {
+      "action": "walk",
+      "frame": 0
+    },
+    {
+      "action": "walk",
+      "frame": 1
+    },
+    {
+      "action": "walk",
+      "frame": 2
+    },
+    {
+      "action": "walk",
+      "frame": 3
+    },
+    {
+      "action": "run",
+      "frame": 0
+    },
+    {
+      "action": "run",
+      "frame": 1
+    },
+    {
+      "action": "run",
+      "frame": 2
+    },
+    {
+      "action": "run",
+      "frame": 3
+    },
+    {
+      "action": "ride",
+      "frame": 0
+    },
+    {
+      "action": "ride",
+      "frame": 1
+    },
+    {
+      "action": "ride",
+      "frame": 2
+    },
+    {
+      "action": "ride",
+      "frame": 3
+    },
+    {
+      "action": "seated",
+      "frame": 0
+    },
+    {
+      "action": "reading",
+      "frame": 0
+    },
+    {
+      "action": "reading",
+      "frame": 1
+    },
+    {
+      "action": "dog-walk",
+      "frame": 0
+    },
+    {
+      "action": "dog-walk",
+      "frame": 1
+    },
+    {
+      "action": "dog-walk",
+      "frame": 2
+    },
+    {
+      "action": "dog-walk",
+      "frame": 3
+    }
+  ],
+  "appearances": 5,
+  "scale": 2,
+  "imageWidth": 1600,
+  "imageHeight": 1156,
+  "layout": {
+    "headings": [
+      "s",
+      "se",
+      "e",
+      "ne",
+      "n",
+      "nw",
+      "w",
+      "sw"
+    ],
+    "leftRows": [
+      {
+        "action": "idle",
+        "frame": 0
+      },
+      {
+        "action": "walk",
+        "frame": 0
+      },
+      {
+        "action": "walk",
+        "frame": 1
+      },
+      {
+        "action": "walk",
+        "frame": 2
+      },
+      {
+        "action": "walk",
+        "frame": 3
+      },
+      {
+        "action": "run",
+        "frame": 0
+      },
+      {
+        "action": "run",
+        "frame": 1
+      },
+      {
+        "action": "run",
+        "frame": 2
+      },
+      {
+        "action": "run",
+        "frame": 3
+      },
+      {
+        "action": "ride",
+        "frame": 0
+      }
+    ],
+    "rightRows": [
+      {
+        "action": "ride",
+        "frame": 1
+      },
+      {
+        "action": "ride",
+        "frame": 2
+      },
+      {
+        "action": "ride",
+        "frame": 3
+      },
+      {
+        "action": "seated",
+        "frame": 0
+      },
+      {
+        "action": "reading",
+        "frame": 0
+      },
+      {
+        "action": "reading",
+        "frame": 1
+      },
+      {
+        "action": "dog-walk",
+        "frame": 0
+      },
+      {
+        "action": "dog-walk",
+        "frame": 1
+      },
+      {
+        "action": "dog-walk",
+        "frame": 2
+      },
+      {
+        "action": "dog-walk",
+        "frame": 3
+      }
+    ]
+  },
+  "method": "Production humanPixels. Each native pixel is one 2x2 rectangle, without interpolation or generated art. Only semitransparent contact shadows omitted to inspect feet.",
+  "reviews": "Image generation is not visual review. See review.json or the assigned range review JSONs."
+}

@@ -1,0 +1,298 @@
+{
+  "variant": "before",
+  "reports": [
+    {
+      "areaId": "home-family-interior",
+      "name": "自宅 1階",
+      "dimensions": {
+        "width": 1464,
+        "height": 924
+      },
+      "playerSeat": {
+        "objectId": "home-family-interior-sofa-3seat-3-4",
+        "kind": "sofa-3seat",
+        "facing": "down",
+        "feet": {
+          "x": 56,
+          "y": 78
+        },
+        "seat": {
+          "offsetX": 0,
+          "offsetY": -6,
+          "height": 8
+        }
+      },
+      "npcSeats": [],
+      "sourceGeometry": "{\"objects\":[{\"h\":2,\"id\":\"home-family-interior-stairs-1-1\",\"kind\":\"stairs\",\"layer\":\"decal\",\"solid\":false,\"w\":1,\"x\":1,\"y\":1},{\"catalogId\":\"bookshelf-tall\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-bookshelf-4-1\",\"kind\":\"bookshelf\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":4,\"y\":1},{\"catalogId\":\"plant-tall\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-plant-5-1\",\"kind\":\"plant\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":5,\"y\":1},{\"catalogId\":\"sofa-3seat\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-sofa-3seat-3-4\",\"kind\":\"sofa-3seat\",\"layer\":\"sorted\",\"solid\":true,\"w\":3,\"x\":3,\"y\":4},{\"catalogId\":\"rug-large\",\"facing\":\"down\",\"h\":2,\"id\":\"home-family-interior-rug-3-6\",\"kind\":\"rug\",\"layer\":\"decal\",\"solid\":false,\"w\":3,\"x\":3,\"y\":6},{\"catalogId\":\"tv-stand-wide\",\"facing\":\"up\",\"h\":1,\"id\":\"home-family-interior-tv-stand-wide-3-9\",\"kind\":\"tv-stand-wide\",\"layer\":\"sorted\",\"solid\":true,\"w\":3,\"x\":3,\"y\":9},{\"catalogId\":\"toybox\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-toybox-1-10\",\"kind\":\"toybox\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":1,\"y\":10},{\"catalogId\":\"window-wall\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-window-10-0\",\"kind\":\"window\",\"layer\":\"decal\",\"solid\":false,\"w\":2,\"x\":10,\"y\":0},{\"catalogId\":\"fridge\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-fridge-14-1\",\"kind\":\"fridge\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":14,\"y\":1},{\"catalogId\":\"kitchen-sink-long\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-kitchen-sink-long-10-3\",\"kind\":\"kitchen-sink-long\",\"layer\":\"sorted\",\"solid\":true,\"w\":3,\"x\":10,\"y\":3},{\"catalogId\":\"table-dining-long\",\"facing\":\"down\",\"h\":2,\"id\":\"home-family-interior-table-dining-long-10-7\",\"kind\":\"table-dining-long\",\"layer\":\"sorted\",\"solid\":true,\"w\":4,\"x\":10,\"y\":7},{\"catalogId\":\"chair-wood\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-chair-wood-11-6\",\"kind\":\"chair-wood\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":11,\"y\":6},{\"catalogId\":\"chair-wood\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-chair-wood-12-6\",\"kind\":\"chair-wood\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":12,\"y\":6},{\"catalogId\":\"chair-wood\",\"facing\":\"up\",\"h\":1,\"id\":\"home-family-interior-chair-wood-11-9\",\"kind\":\"chair-wood\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":11,\"y\":9},{\"catalogId\":\"chair-wood\",\"facing\":\"up\",\"h\":1,\"id\":\"home-family-interior-chair-wood-12-9\",\"kind\":\"chair-wood\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":12,\"y\":9},{\"catalogId\":\"chair-wood\",\"facing\":\"right\",\"h\":1,\"id\":\"home-family-interior-chair-wood-9-7\",\"kind\":\"chair-wood\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":9,\"y\":7},{\"catalogId\":\"chair-wood\",\"facing\":\"left\",\"h\":1,\"id\":\"home-family-interior-chair-wood-14-7\",\"kind\":\"chair-wood\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":14,\"y\":7},{\"catalogId\":\"plant-tall\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-plant-14-10\",\"kind\":\"plant\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":14,\"y\":10},{\"catalogId\":\"kitchen-stove\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-kitchen-stove-1\",\"kind\":\"kitchen-stove\",\"layer\":\"sorted\",\"solid\":true,\"w\":1,\"x\":11,\"y\":1},{\"catalogId\":\"cabinet-low\",\"facing\":\"down\",\"h\":1,\"id\":\"home-family-interior-cabinet-low-1\",\"kind\":\"cabinet-low\",\"layer\":\"sorted\",\"solid\":true,\"w\":2,\"x\":12,\"y\":1}],\"portals\":[{\"facilityId\":\"home-family\",\"from\":{\"w\":2,\"x\":7,\"y\":11},\"id\":\"home-exit\",\"to\":{\"areaId\":\"town-main\",\"facing\":\"down\",\"x\":35,\"y\":32}},{\"from\":{\"x\":1,\"y\":1},\"id\":\"home-stairs-up\",\"to\":{\"areaId\":\"home-family-2f\",\"facing\":\"left\",\"x\":7,\"y\":1}}],\"interactions\":[{\"eventKey\":\"home.mother\",\"facing\":\"down\",\"id\":\"home-mother\",\"kind\":\"npc\",\"lines\":[\"おかえり！ 手を洗ったら、おやつにしよう。\"],\"name\":\"お母さん\",\"solid\":true,\"sprite\":\"mother\",\"x\":12,\"y\":2},{\"eventKey\":\"home.father\",\"facing\":\"down\",\"id\":\"home-father\",\"kind\":\"npc\",\"lines\":[\"いすの脚がぐらついててね。いっしょに直すなら、どの脚が浮くか見てくれる？\"],\"name\":\"お父さん\",\"solid\":true,\"sprite\":\"father\",\"x\":7,\"y\":4},{\"eventKey\":\"home.tablet\",\"h\":2,\"id\":\"home-tablet\",\"kind\":\"object\",\"lines\":[\"家族で使うタブレットだ。次は何を見ようかな。\"],\"name\":\"家族のタブレット\",\"solid\":true,\"w\":4,\"x\":10,\"y\":7}]}",
+      "stats": {
+        "projection": "isometric",
+        "indoor": true,
+        "sprites": 58
+      },
+      "file": "home-family-interior-before.png"
+    },
+    {
+      "areaId": "school-classroom-interior",
+      "name": "中学校 1年1組",
+      "dimensions": {
+        "width": 2040,
+        "height": 1212
+      },
+      "playerSeat": {
+        "objectId": "school-classroom-interior-chair-wood-11-9",
+        "kind": "chair-wood",
+        "facing": "left",
+        "feet": {
+          "x": 184,
+          "y": 158
+        },
+        "seat": {
+          "offsetX": 0,
+          "offsetY": -6,
+          "height": 8
+        }
+      },
+      "npcSeats": [
+        {
+          "id": "school-classroom-interior-pupil-0",
+          "sprite": "school-student-short-seated",
+          "facing": "left",
+          "feet": {
+            "x": 120,
+            "y": 62
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        },
+        {
+          "id": "school-classroom-interior-pupil-1",
+          "sprite": "school-student-bob-seated",
+          "facing": "left",
+          "feet": {
+            "x": 120,
+            "y": 110
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        },
+        {
+          "id": "school-classroom-interior-pupil-2",
+          "sprite": "school-student-tied-seated",
+          "facing": "left",
+          "feet": {
+            "x": 120,
+            "y": 158
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        },
+        {
+          "id": "school-classroom-interior-pupil-4",
+          "sprite": "school-student-short-seated",
+          "facing": "left",
+          "feet": {
+            "x": 184,
+            "y": 62
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        },
+        {
+          "id": "school-classroom-interior-pupil-5",
+          "sprite": "school-student-bob-seated",
+          "facing": "left",
+          "feet": {
+            "x": 184,
+            "y": 110
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        },
+        {
+          "id": "school-classroom-interior-pupil-8",
+          "sprite": "school-student-tied-seated",
+          "facing": "left",
+          "feet": {
+            "x": 248,
+            "y": 62
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        },
+        {
+          "id": "school-classroom-interior-pupil-9",
+          "sprite": "school-student-short-seated",
+          "facing": "left",
+          "feet": {
+            "x": 248,
+            "y": 110
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        },
+        {
+          "id": "school-classroom-interior-pupil-10",
+          "sprite": "school-student-bob-seated",
+          "facing": "left",
+          "feet": {
+            "x": 248,
+            "y": 158
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        },
+        {
+          "id": "school-classroom-interior-pupil-12",
+          "sprite": "school-student-tied-seated",
+          "facing": "left",
+          "feet": {
+            "x": 312,
+            "y": 62
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        }
+      ],
+      "sourceGeometry": "{\"objects\":[{\"id\":\"school-classroom-interior-blackboard-5-0\",\"kind\":\"blackboard\",\"x\":0,\"y\":4,\"w\":1,\"h\":8,\"solid\":false,\"layer\":\"decal\",\"facing\":\"right\"},{\"id\":\"school-classroom-interior-tdesk-8-2\",\"kind\":\"tdesk\",\"x\":2,\"y\":7,\"w\":1,\"h\":2,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"right\"},{\"id\":\"school-classroom-interior-sdesk-6-3\",\"kind\":\"sdesk\",\"x\":6,\"y\":3,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-6-6\",\"kind\":\"sdesk\",\"x\":6,\"y\":6,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-6-9\",\"kind\":\"sdesk\",\"x\":6,\"y\":9,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-6-12\",\"kind\":\"sdesk\",\"x\":6,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-10-3\",\"kind\":\"sdesk\",\"x\":10,\"y\":3,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-10-6\",\"kind\":\"sdesk\",\"x\":10,\"y\":6,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-10-9\",\"kind\":\"sdesk\",\"x\":10,\"y\":9,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-10-12\",\"kind\":\"sdesk\",\"x\":10,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-14-3\",\"kind\":\"sdesk\",\"x\":14,\"y\":3,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-14-6\",\"kind\":\"sdesk\",\"x\":14,\"y\":6,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-14-9\",\"kind\":\"sdesk\",\"x\":14,\"y\":9,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-14-12\",\"kind\":\"sdesk\",\"x\":14,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-18-3\",\"kind\":\"sdesk\",\"x\":18,\"y\":3,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-18-6\",\"kind\":\"sdesk\",\"x\":18,\"y\":6,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-18-9\",\"kind\":\"sdesk\",\"x\":18,\"y\":9,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-sdesk-18-12\",\"kind\":\"sdesk\",\"x\":18,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-shelf-1-10\",\"kind\":\"shelf\",\"x\":18,\"y\":1,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"down\"},{\"id\":\"school-classroom-interior-shelf-14-10\",\"kind\":\"shelf\",\"x\":20,\"y\":4,\"w\":1,\"h\":3,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-window-2-0\",\"kind\":\"window\",\"x\":6,\"y\":0,\"w\":2,\"h\":1,\"solid\":false,\"layer\":\"decal\"},{\"id\":\"school-classroom-interior-window-14-0\",\"kind\":\"window\",\"x\":14,\"y\":0,\"w\":2,\"h\":1,\"solid\":false,\"layer\":\"decal\"},{\"id\":\"school-classroom-interior-plant-20-11\",\"kind\":\"plant\",\"x\":20,\"y\":11,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"school-classroom-interior-school-bulletin-10-0\",\"kind\":\"school-bulletin\",\"x\":10,\"y\":0,\"w\":3,\"h\":1,\"solid\":false,\"layer\":\"decal\"},{\"id\":\"school-classroom-interior-school-door-4-17\",\"kind\":\"school-door\",\"x\":4,\"y\":17,\"w\":2,\"h\":1,\"solid\":false,\"layer\":\"decal\",\"facing\":\"up\"},{\"id\":\"school-classroom-interior-school-door-18-17\",\"kind\":\"school-door\",\"x\":18,\"y\":17,\"w\":2,\"h\":1,\"solid\":false,\"layer\":\"decal\",\"facing\":\"up\"},{\"id\":\"school-classroom-interior-chair-wood-11-9\",\"kind\":\"chair-wood\",\"x\":11,\"y\":9,\"w\":1,\"h\":1,\"solid\":true,\"style\":\"school-seat\",\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-7-3\",\"kind\":\"chair-wood\",\"x\":7,\"y\":3,\"w\":1,\"h\":1,\"solid\":false,\"style\":\"school-seat\",\"layer\":\"decal\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-7-6\",\"kind\":\"chair-wood\",\"x\":7,\"y\":6,\"w\":1,\"h\":1,\"solid\":false,\"style\":\"school-seat\",\"layer\":\"decal\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-7-9\",\"kind\":\"chair-wood\",\"x\":7,\"y\":9,\"w\":1,\"h\":1,\"solid\":false,\"style\":\"school-seat\",\"layer\":\"decal\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-7-12\",\"kind\":\"chair-wood\",\"x\":7,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"style\":\"school-seat\",\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-11-3\",\"kind\":\"chair-wood\",\"x\":11,\"y\":3,\"w\":1,\"h\":1,\"solid\":false,\"style\":\"school-seat\",\"layer\":\"decal\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-11-6\",\"kind\":\"chair-wood\",\"x\":11,\"y\":6,\"w\":1,\"h\":1,\"solid\":false,\"style\":\"school-seat\",\"layer\":\"decal\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-11-12\",\"kind\":\"chair-wood\",\"x\":11,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"style\":\"school-seat\",\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-15-3\",\"kind\":\"chair-wood\",\"x\":15,\"y\":3,\"w\":1,\"h\":1,\"solid\":false,\"style\":\"school-seat\",\"layer\":\"decal\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-15-6\",\"kind\":\"chair-wood\",\"x\":15,\"y\":6,\"w\":1,\"h\":1,\"solid\":false,\"style\":\"school-seat\",\"layer\":\"decal\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-15-9\",\"kind\":\"chair-wood\",\"x\":15,\"y\":9,\"w\":1,\"h\":1,\"solid\":false,\"style\":\"school-seat\",\"layer\":\"decal\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-15-12\",\"kind\":\"chair-wood\",\"x\":15,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"style\":\"school-seat\",\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-19-3\",\"kind\":\"chair-wood\",\"x\":19,\"y\":3,\"w\":1,\"h\":1,\"solid\":false,\"style\":\"school-seat\",\"layer\":\"decal\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-19-6\",\"kind\":\"chair-wood\",\"x\":19,\"y\":6,\"w\":1,\"h\":1,\"solid\":true,\"style\":\"school-seat\",\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-19-9\",\"kind\":\"chair-wood\",\"x\":19,\"y\":9,\"w\":1,\"h\":1,\"solid\":true,\"style\":\"school-seat\",\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"school-classroom-interior-chair-wood-19-12\",\"kind\":\"chair-wood\",\"x\":19,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"style\":\"school-seat\",\"layer\":\"sorted\",\"facing\":\"left\"}],\"portals\":[{\"id\":\"school-classroom-interior-door\",\"from\":{\"x\":4,\"y\":17,\"w\":2},\"to\":{\"areaId\":\"school-corridor-1f\",\"x\":5,\"y\":3,\"facing\":\"down\"}},{\"id\":\"school-classroom-interior-door-rear\",\"from\":{\"x\":18,\"y\":17,\"w\":2},\"to\":{\"areaId\":\"school-corridor-1f\",\"x\":19,\"y\":3,\"facing\":\"down\"}}],\"interactions\":[{\"id\":\"school-classroom-interior-notice\",\"kind\":\"sign\",\"name\":\"学級目標\",\"x\":10,\"y\":0,\"w\":3,\"solid\":false,\"eventKey\":\"school-classroom-interior.notice\",\"lines\":[\"あいさつから始めよう。今月の学級目標が貼ってある。\"]},{\"id\":\"school-teacher\",\"kind\":\"npc\",\"name\":\"先生\",\"x\":3,\"y\":5,\"sprite\":\"teacher\",\"facing\":\"right\",\"solid\":true,\"eventKey\":\"school.teacher\",\"lines\":[\"時間割と今日のプリントを確認しておこう。分からないところは聞いてね。\"]},{\"id\":\"school-classmate\",\"kind\":\"npc\",\"name\":\"アオイ\",\"x\":4,\"y\":12,\"sprite\":\"school-student-bob\",\"facing\":\"right\",\"solid\":true,\"eventKey\":\"school.classmate\",\"lines\":[\"おはよう！ 今日はどの教室から見て回る？\"]},{\"id\":\"school-classroom-interior-own-seat\",\"kind\":\"object\",\"name\":\"自分の席\",\"x\":11,\"y\":9,\"solid\":false,\"eventKey\":\"school.classroom.seat\",\"lines\":[\"自分の名前が書かれた席だ。\"]},{\"id\":\"school-classroom-interior-pupil-0\",\"kind\":\"npc\",\"name\":\"クラスの生徒\",\"x\":7,\"y\":3,\"sprite\":\"school-student-short-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"school-classroom-interior.pupil.0\",\"lines\":[\"時間割を見てた。理科の実験、最初は何をするんだろう。\"]},{\"id\":\"school-classroom-interior-pupil-1\",\"kind\":\"npc\",\"name\":\"クラスの生徒\",\"x\":7,\"y\":6,\"sprite\":\"school-student-bob-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"school-classroom-interior.pupil.1\",\"lines\":[\"休み時間に校庭を見てこようかな。どの階段が近いんだろう？\"]},{\"id\":\"school-classroom-interior-pupil-2\",\"kind\":\"npc\",\"name\":\"クラスの生徒\",\"x\":7,\"y\":9,\"sprite\":\"school-student-tied-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"school-classroom-interior.pupil.2\",\"lines\":[\"給食の献立を見た？ カレーの日が楽しみだな。\"]},{\"id\":\"school-classroom-interior-pupil-4\",\"kind\":\"npc\",\"name\":\"クラスの生徒\",\"x\":11,\"y\":3,\"sprite\":\"school-student-short-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"school-classroom-interior.pupil.4\",\"lines\":[\"新しい上履き、まだちょっと足になじまないんだ。\"]},{\"id\":\"school-classroom-interior-pupil-5\",\"kind\":\"npc\",\"name\":\"クラスの生徒\",\"x\":11,\"y\":6,\"sprite\":\"school-student-bob-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"school-classroom-interior.pupil.5\",\"lines\":[\"図書委員になるか、放送委員になるか迷ってる。\"]},{\"id\":\"school-classroom-interior-pupil-8\",\"kind\":\"npc\",\"name\":\"クラスの生徒\",\"x\":15,\"y\":3,\"sprite\":\"school-student-tied-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"school-classroom-interior.pupil.8\",\"lines\":[\"駅で買ったノート、表紙が同じ子がいてびっくりしたよ。\"]},{\"id\":\"school-classroom-interior-pupil-9\",\"kind\":\"npc\",\"name\":\"クラスの生徒\",\"x\":15,\"y\":6,\"sprite\":\"school-student-short-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"school-classroom-interior.pupil.9\",\"lines\":[\"黒板の字が見やすい席でよかった。窓の外もよく見えるし。\"]},{\"id\":\"school-classroom-interior-pupil-10\",\"kind\":\"npc\",\"name\":\"クラスの生徒\",\"x\":15,\"y\":9,\"sprite\":\"school-student-bob-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"school-classroom-interior.pupil.10\",\"lines\":[\"体育館まで行ってみた？ 1階の廊下から行けるよ。\"]},{\"id\":\"school-classroom-interior-pupil-12\",\"kind\":\"npc\",\"name\":\"クラスの生徒\",\"x\":19,\"y\":3,\"sprite\":\"school-student-tied-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"school-classroom-interior.pupil.12\",\"lines\":[\"放課後は寄り道せず帰るつもり。今日は家で夕飯を手伝うんだ。\"]}]}",
+      "stats": {
+        "projection": "isometric",
+        "indoor": true,
+        "sprites": 109
+      },
+      "file": "school-classroom-interior-before.png"
+    },
+    {
+      "areaId": "shop-cafe-interior",
+      "name": "カフェ",
+      "dimensions": {
+        "width": 1656,
+        "height": 1020
+      },
+      "playerSeat": {
+        "objectId": "shop-cafe-interior-chair-nw-l",
+        "kind": "cafe-chair",
+        "facing": "right",
+        "feet": {
+          "x": 40,
+          "y": 78
+        },
+        "seat": {
+          "offsetX": 0,
+          "offsetY": -6,
+          "height": 8
+        }
+      },
+      "npcSeats": [
+        {
+          "id": "cafe-customer-reader",
+          "sprite": "grandma-reading-seated",
+          "facing": "left",
+          "feet": {
+            "x": 88,
+            "y": 78
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        },
+        {
+          "id": "cafe-customer-friend",
+          "sprite": "haru-seated",
+          "facing": "left",
+          "feet": {
+            "x": 168,
+            "y": 142
+          },
+          "seat": {
+            "offsetX": 0,
+            "offsetY": -6,
+            "height": 8
+          }
+        }
+      ],
+      "sourceGeometry": "{\"objects\":[{\"id\":\"shop-cafe-interior-floor\",\"kind\":\"shop-floor\",\"x\":1,\"y\":1,\"w\":16,\"h\":12,\"solid\":false,\"style\":\"dark-wood\",\"layer\":\"decal\"},{\"id\":\"shop-cafe-interior-entry-rug\",\"kind\":\"shop-rug\",\"x\":7,\"y\":12,\"w\":4,\"h\":1,\"solid\":false,\"style\":\"cafe\",\"layer\":\"decal\"},{\"id\":\"shop-cafe-interior-lounge-rug\",\"kind\":\"shop-rug\",\"x\":12,\"y\":8,\"w\":3,\"h\":2,\"solid\":false,\"style\":\"cafe\",\"layer\":\"decal\"},{\"id\":\"shop-cafe-interior-brew-bar\",\"kind\":\"cafe-brew-bar\",\"x\":1,\"y\":1,\"w\":4,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-cake-case\",\"kind\":\"cafe-cake-case\",\"x\":6,\"y\":1,\"w\":3,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-counter\",\"kind\":\"cafe-counter\",\"x\":12,\"y\":2,\"w\":3,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-end-cap\",\"kind\":\"counter-side-panel\",\"x\":16,\"y\":1,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-counter-side\",\"kind\":\"cafe-counter\",\"x\":15,\"y\":2,\"w\":2,\"h\":1,\"solid\":true,\"style\":\"side\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-chair-nw-l\",\"kind\":\"cafe-chair\",\"x\":2,\"y\":4,\"w\":1,\"h\":1,\"solid\":true,\"facing\":\"right\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-table-north-west\",\"kind\":\"cafe-table\",\"x\":3,\"y\":4,\"w\":2,\"h\":1,\"solid\":true,\"style\":\"coffee-cake\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-chair-nw-r\",\"kind\":\"cafe-chair\",\"x\":5,\"y\":4,\"w\":1,\"h\":1,\"solid\":true,\"facing\":\"left\",\"layer\":\"decal\"},{\"id\":\"shop-cafe-interior-chair-nc-l\",\"kind\":\"cafe-chair\",\"x\":7,\"y\":4,\"w\":1,\"h\":1,\"solid\":true,\"facing\":\"right\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-table-north-east\",\"kind\":\"cafe-table\",\"x\":8,\"y\":4,\"w\":2,\"h\":1,\"solid\":true,\"style\":\"morning-toast\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-chair-nc-r\",\"kind\":\"cafe-chair\",\"x\":10,\"y\":4,\"w\":1,\"h\":1,\"solid\":true,\"facing\":\"left\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-chair-sw-l\",\"kind\":\"cafe-chair\",\"x\":2,\"y\":8,\"w\":1,\"h\":1,\"solid\":true,\"facing\":\"right\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-table-south-west\",\"kind\":\"cafe-table\",\"x\":3,\"y\":8,\"w\":2,\"h\":1,\"solid\":true,\"style\":\"teapot\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-chair-sw-r\",\"kind\":\"cafe-chair\",\"x\":5,\"y\":8,\"w\":1,\"h\":1,\"solid\":true,\"facing\":\"left\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-chair-se-l\",\"kind\":\"cafe-chair\",\"x\":7,\"y\":8,\"w\":1,\"h\":1,\"solid\":true,\"facing\":\"right\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-table-south-east\",\"kind\":\"cafe-table\",\"x\":8,\"y\":8,\"w\":2,\"h\":1,\"solid\":true,\"style\":\"soda\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-chair-se-r\",\"kind\":\"cafe-chair\",\"x\":10,\"y\":8,\"w\":1,\"h\":1,\"solid\":true,\"facing\":\"left\",\"layer\":\"decal\"},{\"id\":\"shop-cafe-interior-sofa\",\"kind\":\"cafe-sofa\",\"x\":12,\"y\":7,\"w\":3,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-lounge-table\",\"kind\":\"cafe-table\",\"x\":12,\"y\":9,\"w\":2,\"h\":1,\"solid\":true,\"style\":\"coffee-cake\",\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-menu-board\",\"kind\":\"cafe-menu-board\",\"x\":6,\"y\":11,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-plant\",\"kind\":\"cafe-plant\",\"x\":15,\"y\":11,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-side-13\",\"kind\":\"counter-side-panel\",\"x\":13,\"y\":1,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-cafe-interior-side-15\",\"kind\":\"counter-side-panel\",\"x\":15,\"y\":1,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"}],\"portals\":[{\"id\":\"cafe-exit\",\"facilityId\":\"shop-cafe\",\"from\":{\"x\":8,\"y\":13,\"w\":2},\"to\":{\"areaId\":\"town-main\",\"x\":18,\"y\":74,\"facing\":\"down\"}}],\"interactions\":[{\"id\":\"cafe-indoor-clerk\",\"kind\":\"npc\",\"name\":\"店員さん\",\"x\":14,\"y\":1,\"sprite\":\"clerk\",\"facing\":\"down\",\"solid\":true,\"eventKey\":\"shopping.cafe.clerk\",\"lines\":[\"いらっしゃいませ。ひきたてのコーヒーとケーキをどうぞ。\"]},{\"id\":\"cafe-customer-reader\",\"kind\":\"npc\",\"name\":\"読書中の客\",\"x\":5,\"y\":4,\"sprite\":\"grandma-reading-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"customer.cafe.reader\",\"lines\":[\"窓際のこの席で本を読むのが楽しみなの。少しずつ、ゆっくり読んでいるのよ。\"]},{\"id\":\"cafe-customer-friend\",\"kind\":\"npc\",\"name\":\"カフェの友達\",\"x\":10,\"y\":8,\"sprite\":\"haru-seated\",\"facing\":\"left\",\"solid\":true,\"eventKey\":\"optional.cafe.friend\",\"lines\":[\"ここ、落ち着くね。席に座って、ひと息ついていたんだ。よかったら近況を聞かせて。\"]},{\"id\":\"shop-cafe-interior-brew-bar-inspect\",\"kind\":\"object\",\"name\":\"コーヒーカウンター\",\"x\":1,\"y\":1,\"w\":4,\"h\":1,\"solid\":true,\"eventKey\":\"shopping.cafe.brew-bar\",\"lines\":[\"エスプレッソマシンとサイフォンが、コーヒーのよい香りを立てている。\"]},{\"id\":\"shop-cafe-interior-cake-case-inspect\",\"kind\":\"object\",\"name\":\"スイーツのケース\",\"x\":6,\"y\":1,\"w\":3,\"h\":1,\"solid\":true,\"eventKey\":\"shopping.cafe.cake-case\",\"lines\":[\"ショートケーキとプリンが並ぶ、ガラスのショーケース。\"]},{\"id\":\"shop-cafe-interior-table-north-west-inspect\",\"kind\":\"object\",\"name\":\"コーヒーとケーキの席\",\"x\":3,\"y\":4,\"w\":2,\"h\":1,\"solid\":true,\"eventKey\":\"shopping.cafe.table-north-west\",\"lines\":[\"温かいコーヒーといちごのケーキが置かれた、窓際のテーブル。\"]},{\"id\":\"shop-cafe-interior-table-north-east-inspect\",\"kind\":\"object\",\"name\":\"モーニングの席\",\"x\":8,\"y\":4,\"w\":2,\"h\":1,\"solid\":true,\"eventKey\":\"shopping.cafe.table-north-east\",\"lines\":[\"厚切りトーストとブレンドコーヒーの席。\"]},{\"id\":\"shop-cafe-interior-table-south-west-inspect\",\"kind\":\"object\",\"name\":\"紅茶の席\",\"x\":3,\"y\":8,\"w\":2,\"h\":1,\"solid\":true,\"eventKey\":\"shopping.cafe.table-south-west\",\"lines\":[\"ティーポットとカップが並ぶ、ゆったりしたテーブル。\"]},{\"id\":\"shop-cafe-interior-table-south-east-inspect\",\"kind\":\"object\",\"name\":\"クリームソーダの席\",\"x\":8,\"y\":8,\"w\":2,\"h\":1,\"solid\":true,\"eventKey\":\"shopping.cafe.table-south-east\",\"lines\":[\"緑色のクリームソーダとプリンが載っている！\"]},{\"id\":\"shop-cafe-interior-menu-board-inspect\",\"kind\":\"object\",\"name\":\"メニューボード\",\"x\":6,\"y\":11,\"w\":1,\"h\":1,\"solid\":true,\"eventKey\":\"shopping.cafe.menu-board\",\"lines\":[\"今日のブレンドと、いちごケーキのメニューが書いてある。\"]}]}",
+      "stats": {
+        "projection": "isometric",
+        "indoor": true,
+        "sprites": 71
+      },
+      "file": "shop-cafe-interior-before.png"
+    },
+    {
+      "areaId": "shop-bookstore-interior",
+      "name": "本屋",
+      "dimensions": {
+        "width": 1560,
+        "height": 972
+      },
+      "playerSeat": null,
+      "npcSeats": [],
+      "sourceGeometry": "{\"objects\":[{\"id\":\"shop-bookstore-interior-entry-rug\",\"kind\":\"shop-rug\",\"x\":7,\"y\":9,\"w\":4,\"h\":2,\"solid\":false,\"style\":\"bookstore\",\"layer\":\"decal\"},{\"id\":\"shop-bookstore-interior-back-books-west\",\"kind\":\"bookstore-tall-shelf\",\"x\":1,\"y\":1,\"w\":4,\"h\":1,\"solid\":true,\"style\":\"a\",\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-back-books-east\",\"kind\":\"bookstore-tall-shelf\",\"x\":6,\"y\":1,\"w\":4,\"h\":1,\"solid\":true,\"style\":\"b\",\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-picture-books\",\"kind\":\"bookstore-picture-shelf\",\"x\":2,\"y\":4,\"w\":3,\"h\":2,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-flat-novels\",\"kind\":\"bookstore-flat-table\",\"x\":7,\"y\":4,\"w\":3,\"h\":2,\"solid\":true,\"style\":\"novels\",\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-comics-table\",\"kind\":\"bookstore-flat-table\",\"x\":12,\"y\":5,\"w\":3,\"h\":2,\"solid\":true,\"style\":\"comics\",\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-magazines\",\"kind\":\"bookstore-magazine-rack\",\"x\":2,\"y\":8,\"w\":3,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-counter\",\"kind\":\"bookstore-counter\",\"x\":12,\"y\":2,\"w\":3,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-end-cap\",\"kind\":\"counter-side-panel\",\"x\":16,\"y\":1,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-counter-side\",\"kind\":\"bookstore-counter\",\"x\":15,\"y\":2,\"w\":2,\"h\":1,\"solid\":true,\"style\":\"side\",\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-plant\",\"kind\":\"plant\",\"x\":1,\"y\":3,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-side-13\",\"kind\":\"counter-side-panel\",\"x\":13,\"y\":1,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"shop-bookstore-interior-side-15\",\"kind\":\"counter-side-panel\",\"x\":15,\"y\":1,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"}],\"portals\":[{\"id\":\"bookstore-exit\",\"facilityId\":\"shop-bookstore\",\"from\":{\"x\":8,\"y\":11,\"w\":2},\"to\":{\"areaId\":\"town-main\",\"x\":34,\"y\":51,\"facing\":\"down\"}}],\"interactions\":[{\"id\":\"bookstore-indoor-clerk\",\"kind\":\"npc\",\"name\":\"本屋の店員\",\"x\":14,\"y\":1,\"sprite\":\"clerk\",\"facing\":\"down\",\"solid\":true,\"eventKey\":\"shopping.bookstore.clerk\",\"lines\":[\"いらっしゃいませ。お探しの本があれば声をかけてね。\"]},{\"id\":\"bookstore-customer-reader\",\"kind\":\"npc\",\"name\":\"本を探す友達\",\"x\":8,\"y\":6,\"sprite\":\"classmate\",\"facing\":\"up\",\"solid\":true,\"eventKey\":\"optional.bookstore.friend\",\"lines\":[\"この本、面白そうだね。気に入った本を教え合うのも楽しいよ。\"]},{\"id\":\"shop-bookstore-interior-picture-books-inspect\",\"kind\":\"object\",\"name\":\"絵本の棚\",\"x\":2,\"y\":4,\"w\":3,\"h\":2,\"solid\":true,\"eventKey\":\"shopping.bookstore.picture-books\",\"lines\":[\"楽しい絵の表紙が見えるように、絵本が並んでいる。\"]},{\"id\":\"shop-bookstore-interior-flat-novels-inspect\",\"kind\":\"object\",\"name\":\"平積みの台\",\"x\":7,\"y\":4,\"w\":3,\"h\":2,\"solid\":true,\"eventKey\":\"shopping.bookstore.flat-novels\",\"lines\":[\"おすすめの紹介文と一緒に、話題の本が平積みにされている。\"]},{\"id\":\"shop-bookstore-interior-comics-table-inspect\",\"kind\":\"object\",\"name\":\"新刊の台\",\"x\":12,\"y\":5,\"w\":3,\"h\":2,\"solid\":true,\"eventKey\":\"shopping.bookstore.comics-table\",\"lines\":[\"新刊の漫画や文庫本がきれいに積まれている。\"]},{\"id\":\"shop-bookstore-interior-magazines-inspect\",\"kind\":\"object\",\"name\":\"雑誌の棚\",\"x\":2,\"y\":8,\"w\":3,\"h\":1,\"solid\":true,\"eventKey\":\"shopping.bookstore.magazines\",\"lines\":[\"週刊誌や趣味の雑誌が見やすく並んでいる。\"]}]}",
+      "stats": {
+        "projection": "isometric",
+        "indoor": true,
+        "sprites": 41
+      },
+      "file": "shop-bookstore-interior-before.png"
+    },
+    {
+      "areaId": "office-interior",
+      "name": "会社のオフィス",
+      "dimensions": {
+        "width": 1848,
+        "height": 1116
+      },
+      "playerSeat": {
+        "objectId": "office-interior-sofa-15-10",
+        "kind": "sofa",
+        "feet": {
+          "x": 248,
+          "y": 174
+        },
+        "seat": {
+          "offsetX": 0,
+          "offsetY": -6,
+          "height": 8
+        }
+      },
+      "npcSeats": [],
+      "sourceGeometry": "{\"objects\":[{\"id\":\"office-interior-window-2-0\",\"kind\":\"window\",\"x\":2,\"y\":0,\"w\":3,\"h\":1,\"solid\":false,\"layer\":\"decal\"},{\"id\":\"office-interior-window-7-0\",\"kind\":\"window\",\"x\":7,\"y\":0,\"w\":3,\"h\":1,\"solid\":false,\"layer\":\"decal\"},{\"id\":\"office-interior-whiteboard-14-0\",\"kind\":\"whiteboard\",\"x\":14,\"y\":0,\"w\":5,\"h\":1,\"solid\":false,\"layer\":\"decal\"},{\"id\":\"office-interior-office-desk-2-3\",\"kind\":\"office-desk\",\"x\":2,\"y\":3,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-office-desk-2-4\",\"kind\":\"office-desk\",\"x\":2,\"y\":4,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"up\"},{\"id\":\"office-interior-office-desk-4-3\",\"kind\":\"office-desk\",\"x\":4,\"y\":3,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-office-desk-4-4\",\"kind\":\"office-desk\",\"x\":4,\"y\":4,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"up\"},{\"id\":\"office-interior-office-desk-7-3\",\"kind\":\"office-desk\",\"x\":7,\"y\":3,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-office-desk-7-4\",\"kind\":\"office-desk\",\"x\":7,\"y\":4,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"up\"},{\"id\":\"office-interior-office-desk-9-3\",\"kind\":\"office-desk\",\"x\":9,\"y\":3,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-office-desk-9-4\",\"kind\":\"office-desk\",\"x\":9,\"y\":4,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"up\"},{\"id\":\"office-interior-office-desk-2-7\",\"kind\":\"office-desk\",\"x\":2,\"y\":7,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-office-desk-2-8\",\"kind\":\"office-desk\",\"x\":2,\"y\":8,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"up\"},{\"id\":\"office-interior-office-desk-4-7\",\"kind\":\"office-desk\",\"x\":4,\"y\":7,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-office-desk-4-8\",\"kind\":\"office-desk\",\"x\":4,\"y\":8,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"up\"},{\"id\":\"office-interior-office-desk-7-7\",\"kind\":\"office-desk\",\"x\":7,\"y\":7,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-office-desk-7-8\",\"kind\":\"office-desk\",\"x\":7,\"y\":8,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"up\"},{\"id\":\"office-interior-office-desk-9-7\",\"kind\":\"office-desk\",\"x\":9,\"y\":7,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-office-desk-9-8\",\"kind\":\"office-desk\",\"x\":9,\"y\":8,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"up\"},{\"id\":\"office-interior-table-14-3\",\"kind\":\"table\",\"x\":14,\"y\":3,\"w\":4,\"h\":2,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-bookshelf-20-1\",\"kind\":\"bookshelf\",\"x\":20,\"y\":1,\"w\":1,\"h\":3,\"solid\":true,\"layer\":\"sorted\",\"facing\":\"left\"},{\"id\":\"office-interior-copier-19-6\",\"kind\":\"copier\",\"x\":19,\"y\":6,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-copier-20-6\",\"kind\":\"copier\",\"x\":20,\"y\":6,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-sofa-15-10\",\"kind\":\"sofa\",\"x\":15,\"y\":10,\"w\":3,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-lowtable-15-12\",\"kind\":\"lowtable\",\"x\":15,\"y\":12,\"w\":2,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-plant-1-12\",\"kind\":\"plant\",\"x\":1,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"},{\"id\":\"office-interior-plant-20-12\",\"kind\":\"plant\",\"x\":20,\"y\":12,\"w\":1,\"h\":1,\"solid\":true,\"layer\":\"sorted\"}],\"portals\":[{\"id\":\"office-exit\",\"facilityId\":\"office\",\"from\":{\"x\":10,\"y\":13,\"w\":2},\"to\":{\"areaId\":\"town-neighbor\",\"x\":66,\"y\":61,\"facing\":\"down\"}}],\"interactions\":[{\"id\":\"office-colleague\",\"kind\":\"npc\",\"name\":\"同僚\",\"x\":6,\"y\":5,\"solid\":true,\"sprite\":\"office-worker\",\"facing\":\"down\",\"eventKey\":\"office.colleague\",\"lines\":[\"少し休憩しよう。困ったことは一人で抱え込まなくていいよ。\"]},{\"id\":\"office-mentor\",\"kind\":\"npc\",\"name\":\"先輩\",\"x\":16,\"y\":6,\"solid\":true,\"sprite\":\"office-senior\",\"facing\":\"down\",\"eventKey\":\"office.mentor\",\"lines\":[\"仕事の進め方、一緒に振り返ってみようか。\"]}]}",
+      "stats": {
+        "projection": "isometric",
+        "indoor": true,
+        "sprites": 63
+      },
+      "file": "office-interior-before.png"
+    }
+  ],
+  "browserErrors": []
+}

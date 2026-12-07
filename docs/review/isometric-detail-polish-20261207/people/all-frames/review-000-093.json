@@ -1,0 +1,868 @@
+{
+  "sourceCommit": "3732366",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "reviewer": "human_polish",
+  "rangeInclusive": [
+    0,
+    93
+  ],
+  "method": "Opened each actual production-pixel sheet at native 2x. Inspected all 160 cells per profile: eight headings for idle, walk4, run4, ride4, seated, reading2, dog-walk4.",
+  "scope": "Human body continuity, original head attachment, clothing contour, arm/leg connections, frame-to-frame gait and ride articulation. Complete game scenes, pet/leash composition and events are reviewed separately.",
+  "profiles": [
+    {
+      "index": 0,
+      "identity": "neighbor-grandma",
+      "file": "profile-000.png",
+      "sha256": "4588c20fa34e25e893c6d6db2693d2131e699c2aa5c048ab34520012796b3043",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 1,
+      "identity": "school-guard",
+      "file": "profile-001.png",
+      "sha256": "8e964a31215c09ecbbe903a7632c3045f14eeb3f95fe8be35bd9f82b314bcad5",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 2,
+      "identity": "haru",
+      "file": "profile-002.png",
+      "sha256": "4f32b71e29581f2f32f3ff605a043c82af744dcdce59a70619e2b5e8f7bee684",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 3,
+      "identity": "haru",
+      "file": "profile-003.png",
+      "sha256": "6a02243619834c2929709256a3ea7ac385e47c3b6bad8fbbd3d4d5585e59b8ce",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 4,
+      "identity": "haru",
+      "file": "profile-004.png",
+      "sha256": "bf3c557a0b663bf80378b6f34dfbbbf9e5d646689f8b2d368c6d3cca0e020e69",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 5,
+      "identity": "candy-owner",
+      "file": "profile-005.png",
+      "sha256": "657de876f00e822a60d885f6c2f29eb27a8f1101d80c9cf8cd0849178a40fa1c",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 6,
+      "identity": "journey-town-main-21",
+      "file": "profile-006.png",
+      "sha256": "2345d26fc314d041379ef4b9067a0b7340ce6c20d5bec77516be5e2b078fe709",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 7,
+      "identity": "journey-town-main-22",
+      "file": "profile-007.png",
+      "sha256": "8e38ff128930277be67e91412aa42843150dbdd6975f23e84eb40dbb4d77b3de",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 8,
+      "identity": "journey-town-main-23",
+      "file": "profile-008.png",
+      "sha256": "3d904964090d08b23eb8410aa1c17efe1a088ceab5ac29d74f752d84e6735539",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 9,
+      "identity": "journey-town-main-24",
+      "file": "profile-009.png",
+      "sha256": "9d5a7f6112650db29c8855314f882ee430ec6490bcf4f118a9523a3f465029f0",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 10,
+      "identity": "journey-town-main-25",
+      "file": "profile-010.png",
+      "sha256": "4d2303bbdb85f496b9d3816a500284716f1dcfad826de744536c8f4163952b92",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 11,
+      "identity": "journey-town-main-26",
+      "file": "profile-011.png",
+      "sha256": "199b7137d55d7108cd31fc9d682ac730e371472ab6507b6e1e8cdb3bfc63d3d7",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 12,
+      "identity": "ambient-town-main-0",
+      "file": "profile-012.png",
+      "sha256": "62bd41428ec5aa7ad1d6344eed19e0e7c440ebefd9e9bc0116ff9513208f74e2",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 13,
+      "identity": "mother",
+      "file": "profile-013.png",
+      "sha256": "3b110a5ec9c832cbdf7598d9766e2d9084418480f5ebe5270e58c650abb5dac7",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 14,
+      "identity": "mother",
+      "file": "profile-014.png",
+      "sha256": "01228d665efa906ea1314246839e746f4f886f09c5a43723bdb337a1fdf16ea1",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 15,
+      "identity": "mother",
+      "file": "profile-015.png",
+      "sha256": "e99c358106c6edaf03fd83229e32d6479d40641e082c8a5da26801f5e82a4732",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 16,
+      "identity": "mother",
+      "file": "profile-016.png",
+      "sha256": "bd2ba82fc55175c1aa27b925dd8f27595f0bd0ff7c108f82a1994b3ab6c3b18b",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 17,
+      "identity": "father",
+      "file": "profile-017.png",
+      "sha256": "9986a00b52d6914a9a07418213789f7b87588757d351f902964d2e0169c035f9",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 18,
+      "identity": "father",
+      "file": "profile-018.png",
+      "sha256": "f934f12e5003314791828c99218c729b61edc00a2c1d23d20ace5e8588f29d03",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 19,
+      "identity": "father",
+      "file": "profile-019.png",
+      "sha256": "9d85e656f884dc2136b2270794480ef300c1b52b563bdfce35dc30f8a7b7d0a0",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 20,
+      "identity": "father",
+      "file": "profile-020.png",
+      "sha256": "179c068da1fa124638118b478260a5ad803bfdd13702f7e631bb9b6464327415",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 21,
+      "identity": "junior-form-teacher",
+      "file": "profile-021.png",
+      "sha256": "e4e7fb3533e03dd515b9f77dc0d06bc630cce127c2787d495ae626d4975f0a6e",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 22,
+      "identity": "aoi",
+      "file": "profile-022.png",
+      "sha256": "62b038062e8bbd0762f41330b63ae3100c4cf9aaf814aa4280dc86715bf28270",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 23,
+      "identity": "aoi",
+      "file": "profile-023.png",
+      "sha256": "949334470a48bc720f7bba02a3f39293d4e7c7c3bc4a71c250e3971a69e29507",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 24,
+      "identity": "aoi",
+      "file": "profile-024.png",
+      "sha256": "df67365b28c55ff9c691fb57f4da19b7c8dd9913c9e264b824568f5885ad10ae",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 25,
+      "identity": "junior-pupil-1-1-0",
+      "file": "profile-025.png",
+      "sha256": "7676c9ccf39ae1753d9d93a1562cbf0260ff4790be56873b3dd075d574d3411e",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 26,
+      "identity": "junior-pupil-1-1-1",
+      "file": "profile-026.png",
+      "sha256": "2b8a444dae656da7ebddefb7c66d9df294aa36b0ec773492c2e6a4d27ac475a4",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 27,
+      "identity": "junior-pupil-1-1-2",
+      "file": "profile-027.png",
+      "sha256": "73d1004915a75817a264ab995ad1faef349f19caea184ad7274dd1e2f0acc239",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 28,
+      "identity": "junior-pupil-1-1-4",
+      "file": "profile-028.png",
+      "sha256": "50b3bc8d3be6c8299d4bbf0f266d68fdad560cc358182365e626b184cb50e9fb",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 29,
+      "identity": "junior-pupil-1-1-5",
+      "file": "profile-029.png",
+      "sha256": "8332ab4c1a37388eed60e073a758579b75d37fbc6bf0b4712a6d1fad4194c1e1",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 30,
+      "identity": "junior-pupil-1-1-8",
+      "file": "profile-030.png",
+      "sha256": "f985808213a81e4a3a61398284acee5962c496894f5fb86e5e02ae18b1dc5df4",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 31,
+      "identity": "junior-pupil-1-1-9",
+      "file": "profile-031.png",
+      "sha256": "c49265f32fc42443234c1d39912cd5644307c75635e9fe43dd3641727305e9d4",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 32,
+      "identity": "junior-pupil-1-1-10",
+      "file": "profile-032.png",
+      "sha256": "1b35a20dad654bc0048090e6e9fc7bca24204b9b4c3ed3192b0da53ba5cabd4e",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 33,
+      "identity": "junior-pupil-1-1-12",
+      "file": "profile-033.png",
+      "sha256": "10c44cbef98aff714f97acdebbf8d7190398d4df321c2c1169c483d37207a995",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 34,
+      "identity": "junior-pupil-1-2-13",
+      "file": "profile-034.png",
+      "sha256": "fcd3b3a5001d12d25873d20072c2bd362b669584d5c2a246ef78836b292f5dd3",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 35,
+      "identity": "junior-pupil-1-2-0",
+      "file": "profile-035.png",
+      "sha256": "372198e78d0df42921e9950f92df613a8fc03ed7ef358d489196832404eee03f",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 36,
+      "identity": "junior-pupil-1-2-1",
+      "file": "profile-036.png",
+      "sha256": "e2a7d91536a1cdb912c42e5d5347f53173e5b86ba49d3e330fb22272b87d4079",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 37,
+      "identity": "junior-pupil-1-2-3",
+      "file": "profile-037.png",
+      "sha256": "5f045839589badf09344dac00c858d7be4349b0a29453c796f9cfc26bb164ab8",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 38,
+      "identity": "junior-pupil-1-2-4",
+      "file": "profile-038.png",
+      "sha256": "dd358c80806c7fc429c692b23fed534b301b3d4ddd36348801c7991cd0918710",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 39,
+      "identity": "junior-pupil-1-2-5",
+      "file": "profile-039.png",
+      "sha256": "db33146163ac48493fb3303e9f08e87bf802404c52efea1c2cffd46378c49dbe",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 40,
+      "identity": "junior-pupil-1-2-7",
+      "file": "profile-040.png",
+      "sha256": "ecd089ef5dad8a010fb9d3716047c95113ebbf4682dcd81d2642f6c5aef8a632",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 41,
+      "identity": "junior-pupil-1-2-8",
+      "file": "profile-041.png",
+      "sha256": "51b3efdd1a8ce3ea9bcb654730f92e00b8454afbbdf2bb2451413690db3aa93a",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 42,
+      "identity": "junior-pupil-1-3-13",
+      "file": "profile-042.png",
+      "sha256": "6c632ab88a2fd7b5b65c47c06ec23825aeae63508d82d19c35a1c8a3662c4aa4",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 43,
+      "identity": "junior-pupil-1-3-0",
+      "file": "profile-043.png",
+      "sha256": "b13518c835368932af301f67426418640dfe84ac38785ed0ca265f0257958352",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 44,
+      "identity": "junior-pupil-1-3-2",
+      "file": "profile-044.png",
+      "sha256": "98b2f1c48cd41164cd09480e3a9f62b323f9be36459df6b9691676e5fe54b7e1",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 45,
+      "identity": "junior-pupil-1-3-3",
+      "file": "profile-045.png",
+      "sha256": "a2de0206cf4425e61f204eca3a5dde8a590b18c08b12af3d4ed121c2ce1efbf7",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 46,
+      "identity": "junior-pupil-1-3-4",
+      "file": "profile-046.png",
+      "sha256": "2ec2eb9355de3b6a7f12c0e66f285d69a21b58bbbc43d20c16f977dac05edf87",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 47,
+      "identity": "junior-pupil-1-3-6",
+      "file": "profile-047.png",
+      "sha256": "14cec4cc733aa307c28cd5c7f69bf3a830da4a21019532b853c20450dacb956e",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 48,
+      "identity": "junior-pupil-1-3-7",
+      "file": "profile-048.png",
+      "sha256": "e7da04003776b4d9454b0faf62e8d3449ac21b20108b9ad4201bcfa50c42bdaa",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 49,
+      "identity": "junior-pupil-1-3-8",
+      "file": "profile-049.png",
+      "sha256": "9630922dba46a34ea3c4cd8623c03ecb69555e146f445377e9ffa27388b4fa17",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 50,
+      "identity": "junior-pupil-1-3-10",
+      "file": "profile-050.png",
+      "sha256": "2d13cc83030e116067980f46cce46ed7c185b17f702a643de0e1bef05438a7a8",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 51,
+      "identity": "junior-pupil-3-1-0",
+      "file": "profile-051.png",
+      "sha256": "9b270a8a05096fc0af14381a74b223975ee80b59b190cc8099ad7ff4a62951e2",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 52,
+      "identity": "junior-pupil-3-1-1",
+      "file": "profile-052.png",
+      "sha256": "d530a4313972b72ecc1f3f2903a888732021de9226692b55e98c90550671a157",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 53,
+      "identity": "junior-pupil-3-2-0",
+      "file": "profile-053.png",
+      "sha256": "71a1310363e7186bed174b5b674e9987976a48cc69f510258b46423e9f98675b",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 54,
+      "identity": "junior-pupil-3-2-1",
+      "file": "profile-054.png",
+      "sha256": "7807f8ea972388e69061a60eaf2538163495fa1c08cdb46ea89e38fe467298cb",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 55,
+      "identity": "junior-pupil-3-3-0",
+      "file": "profile-055.png",
+      "sha256": "d0f35e72519dcd91892fe4f1bf29089d549b028e4b7c14c1476ef325176adee4",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 56,
+      "identity": "junior-pupil-3-3-1",
+      "file": "profile-056.png",
+      "sha256": "0204daaf42fa9e52866a2ca33022f022a13f879f38b86f1d526f49abc12ea765",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 57,
+      "identity": "junior-pupil-3-1-4",
+      "file": "profile-057.png",
+      "sha256": "f0aed338fc901509701579fa9407ea8c1dcfac5cf3ff3661ae4833ca20c16e58",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 58,
+      "identity": "junior-pupil-3-1-5",
+      "file": "profile-058.png",
+      "sha256": "1776bbde1d9c037da41e0103665685d63c720e634e8e3d3328e979688e53e244",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 59,
+      "identity": "junior-pupil-3-2-4",
+      "file": "profile-059.png",
+      "sha256": "fd443ac0d768cf23130cc7ac2ac0b6346b68fdab10e6c3ebfb41114521f6a59c",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 60,
+      "identity": "junior-pupil-3-2-5",
+      "file": "profile-060.png",
+      "sha256": "740850c8b22e699652fa9a1b8eaf535948965c9f60d0776d8bea1286a1e7822b",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 61,
+      "identity": "junior-pupil-3-3-4",
+      "file": "profile-061.png",
+      "sha256": "e51220401715b50fe544fc72857872168e26b837db8fa267417792a819dd878c",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 62,
+      "identity": "junior-pupil-3-3-5",
+      "file": "profile-062.png",
+      "sha256": "4efabc42f626706ba8410db34ba0d27be0c6daba6784302d9f2b0e8857a53d17",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 63,
+      "identity": "junior-pupil-3-1-8",
+      "file": "profile-063.png",
+      "sha256": "834342e43df9f4b1cc4c8613858a347c9af9ff6b6b422523bdb5b342115b27c7",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 64,
+      "identity": "junior-pupil-3-1-9",
+      "file": "profile-064.png",
+      "sha256": "d26217b37ef38ff56edda0e6cdf043331f9242f47aea8c4fdfc00a8451c8939c",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 65,
+      "identity": "junior-pupil-3-2-8",
+      "file": "profile-065.png",
+      "sha256": "905285e4a07bc7c3af0908b81860a252d5e0a7802af15a2839c6d69877cf3326",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 66,
+      "identity": "junior-pupil-3-2-9",
+      "file": "profile-066.png",
+      "sha256": "783332f90a1cb9dea3a0e66911e17a72034071d2de6254dac2bb705ae90ce066",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 67,
+      "identity": "junior-pupil-3-3-8",
+      "file": "profile-067.png",
+      "sha256": "5f579070ec062ff6670ea6efe6bd0e41621a972827b7a298e760ff5aa7db4c61",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 68,
+      "identity": "junior-pupil-3-3-9",
+      "file": "profile-068.png",
+      "sha256": "bf53748f763f29e6162a67b136202de7e2f7dd7ddbda3b3cc88525bbf5038701",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 69,
+      "identity": "school-gym-interior-principal",
+      "file": "profile-069.png",
+      "sha256": "71307eea3a989b82c4601525cf6b5fb2af01e9c8dcd770c080fa51bb78e3d5e4",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 70,
+      "identity": "school-classroom-2-1-speaker",
+      "file": "profile-070.png",
+      "sha256": "430880c5df7573418838d909b2b40951bb8d80492fa999790d1e323656c8ca42",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 71,
+      "identity": "junior-pupil-2-1-1",
+      "file": "profile-071.png",
+      "sha256": "fa86c407b4ed7eb0efd7f3e6be6c65705be85d370c43b916e3985a0cd3c19312",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 72,
+      "identity": "junior-pupil-2-1-2",
+      "file": "profile-072.png",
+      "sha256": "838178f6a27816c0c2564ef4e70a94e136ba3d3b91ab23d34f23df8d4dbfd241",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 73,
+      "identity": "junior-pupil-2-1-3",
+      "file": "profile-073.png",
+      "sha256": "64495c7e535f7aed550e4768fb7b62064c2eaefa3567a6f835a54f6f53d6883e",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 74,
+      "identity": "junior-pupil-2-1-5",
+      "file": "profile-074.png",
+      "sha256": "fb729d37f61bab5a5b7e6d19adbdbeedd481171d675e6cba63052dcac4863acf",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 75,
+      "identity": "junior-pupil-2-1-6",
+      "file": "profile-075.png",
+      "sha256": "1963975f7f34edeca808e1390df024aa5ab9291ff6eb256fc63bf7231d63709c",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 76,
+      "identity": "junior-pupil-2-1-7",
+      "file": "profile-076.png",
+      "sha256": "fa855d3137b7476b7673783b3626d24710b9f4dca733546d7b77cab0cb741f43",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 77,
+      "identity": "junior-pupil-2-1-9",
+      "file": "profile-077.png",
+      "sha256": "b588dede42d41b36f4401da0c0df86dced5cb037a0bfa94b10c1c5ce1b3f84cf",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 78,
+      "identity": "junior-pupil-2-2-13",
+      "file": "profile-078.png",
+      "sha256": "463f5ee683170427b9cc1f556613f0ac3534d30eca3cb7b3616d9122cc9fce62",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 79,
+      "identity": "junior-pupil-2-2-0",
+      "file": "profile-079.png",
+      "sha256": "b143546c3bdd62f466c12992ab9540793caf64f60e63635db597ced763882008",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 80,
+      "identity": "junior-pupil-2-2-1",
+      "file": "profile-080.png",
+      "sha256": "058dccc3aed2e038679c5645bbec56b7dd755882d1403bd3cc48313b60da08f5",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 81,
+      "identity": "junior-pupil-2-2-2",
+      "file": "profile-081.png",
+      "sha256": "2739920aa0da8258411c7a25985e3bbc2a5f619ef997a19d3e596c03675835ac",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 82,
+      "identity": "junior-pupil-2-2-4",
+      "file": "profile-082.png",
+      "sha256": "6a3c265d4a127b81c1ae62bda6738dc63d7ccba8c878d7e7cdd4008f46360cb1",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 83,
+      "identity": "junior-pupil-2-2-5",
+      "file": "profile-083.png",
+      "sha256": "0fff070481e68a23a96b56ea2cc362886c8a293744f1ce6bcfe22b655acc82bb",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 84,
+      "identity": "junior-pupil-2-2-6",
+      "file": "profile-084.png",
+      "sha256": "cbe5028d79da872891871b0a1dbaa55115f2aad3aadc790f570fab2b47d56070",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 85,
+      "identity": "junior-pupil-2-2-8",
+      "file": "profile-085.png",
+      "sha256": "810a6d2d9d5f7a584eeafb08ae71ea7d551d75d3e4e45d81e0d8a78dd02db781",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 86,
+      "identity": "junior-pupil-2-2-9",
+      "file": "profile-086.png",
+      "sha256": "ebda9606b198014e4e3d1b47a3f141196f6fc3d2248c3fd2c1495c7acb80bf65",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 87,
+      "identity": "junior-pupil-2-2-10",
+      "file": "profile-087.png",
+      "sha256": "07f1ff9d94f1b4d9ae59bbbdf2195348aab36c20b4e6f213f230a0506d5a50f8",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 88,
+      "identity": "junior-pupil-2-2-12",
+      "file": "profile-088.png",
+      "sha256": "299f5ee3f5208994a37c6a5c6c6452fe7efb02d0aaec46090f875b10743ed8f4",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 89,
+      "identity": "junior-pupil-2-3-13",
+      "file": "profile-089.png",
+      "sha256": "b788e1796e5a71f6fa04b6faaa7fb21402a0f034be22f5d8cd548d5aad1ea5c5",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 90,
+      "identity": "junior-pupil-2-3-0",
+      "file": "profile-090.png",
+      "sha256": "fef1143e6cab1686682bacbf68d16721f1b64a4e9f7b2ac069d737db0a3b6837",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 91,
+      "identity": "junior-pupil-2-3-1",
+      "file": "profile-091.png",
+      "sha256": "02e7b5c46a26128ca3ca68053d537a15d08f2e4330e5c906264b29501f6f56f2",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 92,
+      "identity": "junior-pupil-2-3-3",
+      "file": "profile-092.png",
+      "sha256": "85d7d2d789015a78a03ca18bafd49dcdf57163110ab9881228ff8aac61c34801",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "index": 93,
+      "identity": "junior-pupil-2-3-4",
+      "file": "profile-093.png",
+      "sha256": "d3d91850664b2228df3945d33fe9e72f615507dcab2627d5a34e1e8abf7370b9",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    }
+  ],
+  "status": "completed",
+  "reviewedProfiles": 94,
+  "reviewedFrames": 15040,
+  "findings": [],
+  "observations": [
+    "Each of profiles 000–093 was opened and all 160 cells inspected at native 2x, including all eight headings and all enumerated action frames. No additional visible head/body separation, shoulder block seams, detached elbows or knees, hem protrusions or inconsistent cycling/seated connections were observed.",
+    "Child, adult and senior profiles retain their authored head, hair and clothing differences. Long hair naturally overlaps the rear torso. The changed shoulders and sleeves connect continuously through front, side and rear headings.",
+    "Skirts retain continuous hems during gait, running, seated, reading and cycling rows. Foot origins, raised cycling knees, reading arms and dog-walk human poses were checked visually; complete pet/leash scene timing and event progression belong to the separate scene and end-to-end checks."
+  ]
+}

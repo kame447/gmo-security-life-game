@@ -1,0 +1,69 @@
+{
+  "sourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "build": {
+    "status": "passed",
+    "record": "tests/release-build.json",
+    "log": "tests/release-build.log"
+  },
+  "targetedTests": {
+    "status": "passed",
+    "filesPassed": 4,
+    "testsPassed": 30,
+    "durationSeconds": 13.42,
+    "log": "tests/release-targeted.log"
+  },
+  "fullLife": {
+    "status": "passed",
+    "runMode": "new-game",
+    "report": "full-life-final/report.json",
+    "durationMs": 1144600,
+    "areas": 18,
+    "portalTraversals": 116,
+    "trainJourneys": 15,
+    "browserErrors": 0,
+    "invalidGroundFrames": 0
+  },
+  "ci": {
+    "status": "passed",
+    "head": "2926097dbeb337fbde0a93088da21a1f664c3617",
+    "runs": [
+      {
+        "id": 47754838659,
+        "name": "CI",
+        "conclusion": "success"
+      },
+      {
+        "id": 47754838645,
+        "name": "Browser E2E",
+        "conclusion": "success",
+        "shards": 5
+      },
+      {
+        "id": 47754838559,
+        "name": "Scope Guard",
+        "conclusion": "success"
+      }
+    ],
+    "actualCheckout": "4915c09fdac10740c29f3d64381ce2fc734f803c",
+    "sourceEquivalence": "tests/release-ci-source.json"
+  },
+  "earlierVerifications": {
+    "initial": "tests/initial-automated-tests.json",
+    "roleCorrectionLife": "full-life-role-fix/report.json",
+    "roleCorrectionCI": "tests/final-ci-excerpts.json"
+  },
+  "notes": "Earlier records identify their own source revisions and are not labeled as final-run evidence.",
+  "vitest": {
+    "status": "passed",
+    "filesPassed": 215,
+    "testsPassed": 2781,
+    "expectedFailures": 1,
+    "evidence": "tests/release-ci-excerpts.json"
+  },
+  "nodeTests": {
+    "status": "passed",
+    "testsPassed": 38,
+    "failed": 0,
+    "evidence": "tests/release-ci-excerpts.json"
+  }
+}
