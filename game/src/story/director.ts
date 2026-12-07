@@ -29,6 +29,7 @@ import { STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION } from './events';
 import { evaluateLife, resultLines, type LifeEvaluation, type StoryChoiceDef } from './score';
 import { bikeOwned, EXPERIENCE_STEP_LAYOUT, isHomeReturnEvent, newStoryState, phoneGiven, type HomeReturnEvent, type StorySave } from './state';
 import { availableOptionalEvent, isOptionalEvent } from './optional';
+import { juniorHighDailyTasks, type JuniorHighTask } from './jh-optional-tasks';
 import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START, NEIGHBOR_IZAKAYA_START } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
 import { JH_ADMISSIONS, JH_COURSES, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
@@ -230,7 +231,15 @@ export class StoryDirector implements MapEventSink {
         done: life.experienced('story.jh.admissions.study-together') },
       { id: 'friend', label: this.knowsFriend('haru') ? '公園のハル：体力・会話' : '公園の友達：体力・会話',
         done: life.experienced('story.jh.admissions.ask-friend') },
+      { id: 'mother', label: '自宅で母に受験当日の相談をする', done: life.experienced('story.jh.admissions.ask-mother') },
     ];
+  }
+
+  get juniorHighOptionalTasks(): readonly JuniorHighTask[] {
+    if (!this.experiences || this.careerOrientationSpeaking || !this.host) return [];
+    const host = this.host;
+    return juniorHighDailyTasks(this.state, this.experiencePosition, this.lifeEvents.state,
+      id => host.itemCount(id), (area, key) => host.hasMapInteraction?.(area, key) ?? true);
   }
 
   /** 新しく始めたとき・「じたくへ」で戻る位置（ストーリーでは homePoint を使う）。 */
