@@ -24,6 +24,7 @@ beforeEach(() => {
   cpSync(join(source, 'src/core/coords.ts'), join(directory, 'src/core/coords.ts'));
   cpSync(join(source, 'src/core/object-geometry.ts'), join(directory, 'src/core/object-geometry.ts'));
   cpSync(join(source, 'src/world/runtime.ts'), join(directory, 'src/world/runtime.ts'));
+  cpSync(join(source, 'src/world/office-lift-network.ts'), join(directory, 'src/world/office-lift-network.ts'));
   cpSync(join(source, 'src/world/tiles.ts'), join(directory, 'src/world/tiles.ts'));
   cpSync(join(source, 'src/render/furniture/catalog.ts'), join(directory, 'src/render/furniture/catalog.ts'));
   cpSync(join(source, 'scripts/editor.mjs'), join(directory, 'scripts/editor.mjs'));

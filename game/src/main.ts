@@ -30,6 +30,7 @@ import { Renderer } from './render/renderer';
 import { PHONE_INITIAL_OWNED } from './phone/config';
 import { PHONE_BUDGET_PROTOTYPE } from './phone/budget-config';
 import { Game } from './session/game';
+import { recoverInteriorPosition } from './state/save';
 import { TRAIN_NETWORK, TRAVEL_STATIONS } from './travel/network';
 import { TrainTravelPanel } from './travel/panel';
 import { AvatarPanel } from './ui/avatar-panel';
@@ -405,6 +406,8 @@ function syncStoryExperiences(): void {
     }
     restorePlacements = installExperiencePlacements(world, placements);
     currentPlacements = placements;
+    const recovered = recoverInteriorPosition(game.area, game.player, game.seated);
+    if (recovered) game.player = recovered;
   }
   if (chatStep !== position.stepId) {
     chatStep = position.stepId;

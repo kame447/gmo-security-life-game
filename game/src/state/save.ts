@@ -38,9 +38,9 @@ export function createSave(world: World, player: PlayerPosition, appearance: Pla
     assets: normalizeAssets(assets), phone: parsePhoneSave(phone, PHONE_INITIAL_OWNED, config) };
 }
 
-/** Keep an existing indoor save in its room when a renovation moves furniture over the old position. */
-function recoverInteriorPosition(area: AreaRuntime, player: PlayerPosition): PlayerPosition | undefined {
-  if (area.def.kind !== 'indoor'
+/** Recover blocked indoor feet after a renovation or actor placement. Active seats are intentional overlaps. */
+export function recoverInteriorPosition(area: AreaRuntime, player: PlayerPosition, seated = false): PlayerPosition | undefined {
+  if (seated || canStand(area, player.x, player.y) || area.def.kind !== 'indoor'
     || player.x < 0 || player.y < 0 || player.x >= area.width * TILE || player.y >= area.height * TILE) return;
   // A nearby open pocket is not enough: the restored position must lead to a real exit.
   const reachable = new Set<number>(), queue: number[] = [];
