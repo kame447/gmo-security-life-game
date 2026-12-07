@@ -1,4 +1,4 @@
-import { characterLine, narrationLine } from '../../events/dialog';
+import { characterLine, narrationLine, systemLine } from '../../events/dialog';
 import type { LifeCondition, LifeEffect } from '../../events/life-events';
 import type { AbilityId, GrowthAmount, LifeCheckDef } from '../../life';
 import { EXAM_TICKET_ITEM_ID } from '../../data/items';
@@ -37,7 +37,7 @@ export const JH_ORIENTATION = scene({
   intro: [
     '3年生になって半年ほど経ったね。そろそろ高校のことを考え始めようか。まだ志望先を決めていなくても大丈夫。',
     `隣町高校には3つのコースがあるよ。授業や部活の違いを、スマホで「${JH_COURSE_SEARCH}」と検索して調べてみよう。学校の公式サイトや在校生の話が参考になるよ。`,
-    '教卓の対策プリントや、アオイたちとの勉強で準備できるよ。志望先を決めたくなったら、また私に話しかけてね。',
+    '教卓に入試対策のプリントを置いておくね。友達と勉強してもいいよ。志望先が決まったら、また相談に来てね。',
   ],
 });
 
@@ -81,7 +81,7 @@ export const JH_PREPARATION: readonly PreparationScene[] = [
   preparation('school.classmate', 'school.junior-high.classmate', 'jh.exam.study-together', {
     id: 'story.jh.admissions.study-together', title: 'アオイと出題し合う', speaker: 'アオイ',
     intro: [
-      '割合の問題、私が作ってきたよ。「120人のうち30人が電車通学。電車通学の人は何パーセント？」',
+      '一緒に受験勉強しない？ 割合の問題を作ってきたよ。「120人のうち30人が電車通学。電車通学の人は何パーセント？」',
       '答えに丸をつけるだけだと私も分からないままだから、どう考えたか教えて。次は私が、あなたの苦手な問題を説明するね。',
     ],
     prompt: 'アオイにどう説明する？',
@@ -122,7 +122,7 @@ export const JH_PREPARATION: readonly PreparationScene[] = [
         result: ['歩くうちに体が温まった。ハルは「一緒のコースじゃなくても、帰りの電車で最近のことを話せるよ」と笑った。'],
         memory: '受験前、ハルと歩きながら高校の放課後を想像した。' },
       { id: 'listen', label: 'ベンチでお互いの気になる部活を話す', abilities: [['communication', 'medium']],
-        result: ['ハルは話を聞いて「見学で聞きたいことが一つ決まったね。私は練習の日を聞こうかな」とメモした。'],
+        result: ['ハルは話を聞いて「見学で聞きたいことが一つ決まったね。僕は練習の日を聞こうかな」とメモした。'],
         memory: 'ハルと部活の見学で尋ねたいことを考えた。' },
     ],
   }),
@@ -180,14 +180,14 @@ export const JH_TICKET = scene({
 
 export const JH_RECEPTION = scene({
   id: JH_ADMISSIONS.reception, title: '受験票を見せる', speaker: '受付係',
-  intro: ['受験票を確認しました。1階の1年1組へどうぞ。黒板に近い列の、窓側から3番目があなたの席です。受験番号の席を調べて試験を始めてください。スマホは電源を切って、かばんへ。'],
+  intro: ['受験票を確認しました。1階の1年1組へどうぞ。黒板に近い列の、窓側から3番目があなたの席です。スマホは電源を切って、かばんにしまってください。', systemLine('受験番号の席を調べて試験を始めましょう。')],
 });
 
 export const JH_EXAM_WAITING_LINES = ['まもなく試験が始まります。席で静かにお待ちください。'];
 
 export const JH_EXAM = scene({
   id: JH_ADMISSIONS.exam, title: '高校入試', speaker: '試験監督',
-  intro: ['（受験票と同じ番号の席に座り、筆記用具を机に並べた。）', '始めてください。', '最初のページに、解き方がすぐに思いつかない問題があった。'],
+  intro: [narrationLine('（受験票と同じ番号の席に座り、筆記用具を机に並べた。）'), '始めてください。', narrationLine('最初のページに、解き方がすぐに思いつかない問題があった。')],
   prompt: '何から手をつける？',
   choices: [
     { id: 'mark', label: '印をつけて、次の問題を先に読む',
@@ -265,7 +265,7 @@ export const JH_RETRY_APPLICATION = scene({
 export const JH_RETRY_EXAM = scene({
   id: JH_ADMISSIONS.retryExam, title: '二次募集の試験', speaker: '試験監督',
   when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.retryApplication }],
-  intro: ['（二次募集の受験番号の席に座った。）', 'では問題を配ります。まず、三つの場面から説明しやすいものを一つ選んでください。'],
+  intro: [narrationLine('二次募集の受験番号の席に座った。'), 'では問題を配ります。三つの場面から、説明しやすいものを一つ選んでください。'],
   prompt: '最初の一行に何を書く？',
   choices: [
     { id: 'outline', label: '気づいた違いを並べ、最初に話すことを決める', result: ['一つずつ比べて書き、最後に自分の結論をまとめて提出した。'] },

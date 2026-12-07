@@ -9,11 +9,12 @@ import { LifeState } from '../src/events/life-state';
 import { STORY_EVENTS } from '../src/story/events';
 import type { StoryInteraction } from '../src/story/friend-introductions';
 import type { DialogReply } from '../src/events/dialog';
+import { SCHOOL_ENTRANCES } from '../src/story/experience/school-entrance';
 
 const phone = (owned = true, saved?: unknown) => new PhoneModel(PHONE_CONTENT, { initialOwned: owned, saved, clock: () => 0, epochClock: () => 1000 });
 const names = (p: PhoneModel) => p.chatThreads.map(t => t.contact.name);
 const event = (eventKey: string, areaId: string) => ({ type: 'interact' as const, areaId, interactionId: eventKey, eventKey });
-function attach(story: StoryDirector, device: PhoneModel, nearbyFriend?: () => StoryInteraction | undefined, opened: DialogReply[] = []) {
+function attach(story: StoryDirector, device: PhoneModel, nearbyFriend?: () => StoryInteraction | undefined, opened: DialogReply[] = [], ceremony = false) {
   story.attach({
     say: (speaker, lines, sources) => { opened.push({ speaker, lines: [...lines], sources }); return true; },
     warp: () => true, areaId: () => 'town-main',
@@ -21,6 +22,9 @@ function attach(story: StoryDirector, device: PhoneModel, nearbyFriend?: () => S
     exchangeFriendContact: id => device.exchangeFriendContact(id),
     hasFriendContact: id => device.friendAccounts.some(friend => friend.id === id),
     nearbyFriend,
+    hasMapInteraction: ceremony ? (areaId, eventKey) => Object.values(SCHOOL_ENTRANCES).some(school =>
+      (school.gym === areaId && school.seat === eventKey) ||
+      (school.classroom === areaId && school.classroomSeat === eventKey)) : undefined,
     changeMoney: () => true, addItem: () => true, money: () => 1000, itemCount: () => 0,
     notice: () => {}, deliverMail: () => {},
   });
@@ -59,6 +63,38 @@ describe('contact exchange in the story', () => {
     expect(opened).toHaveLength(1);
     expect(reloadedPhone.chatMessages('aoi')).toHaveLength(1);
     expect(resumed.knowsFriend('aoi')).toBe(true);
+  });
+
+  it.each([false, true])('does not introduce Aoi twice at the ceremony (previously known: %s)', known => {
+    const device = phone();
+    const state = LifeState.fresh();
+    if (known) {
+      state.record('story.jh.aoi.meet', null);
+      device.exchangeFriendContact('aoi');
+    }
+    const life = new LifeEventDirector(STORY_EVENTS, state);
+    const saved = StoryDirector.newGame(life).save();
+    saved.phase = 'stage';
+    saved.stageIndex = 0;
+    saved.schoolOnboarding = true;
+    saved.classConfirmed = true;
+    saved.entranceHomeroom = 'story.jh.entrance';
+    saved.entranceCeremony = 'story.jh.entrance';
+    const story = StoryDirector.resume(saved, life);
+    attach(story, device, undefined, [], true);
+    const interaction = event('school.classmate', 'school-classroom-interior');
+    const reply = story.onMapEvent(interaction);
+    expect(reply?.speaker).toBe('アオイ');
+    expect(reply?.lines.join('')).toContain('同じクラス');
+    expect(reply?.lines.join('').match(/私はアオイ/g)?.length ?? 0).toBe(known ? 0 : 1);
+    expect(story.stepsDone).toContain('story.jh.entrance');
+    expect(device.chatMessages('aoi')).toHaveLength(1);
+    const restored = phone(true, device.save());
+    const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(STORY_EVENTS, LifeState.from(state.toJSON())));
+    attach(resumed, restored);
+    const next = resumed.onMapEvent(interaction);
+    expect(next?.lines.join('') ?? '').not.toContain('私はアオイ');
+    expect(restored.chatMessages('aoi')).toHaveLength(1);
   });
 
   it('starts with parents only, including when the phone is first acquired', () => {

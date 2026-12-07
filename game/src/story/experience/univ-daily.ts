@@ -77,7 +77,7 @@ type EventCopy = Pick<StoryEventDef, 'title' | 'speaker' | 'intro' | 'prompt' | 
 
 const universityEntrance: EventCopy = {
   title: '大学の新生活', speaker: '進路の先輩',
-  intro: ['最初の授業では、気になったことを一行ずつノートに書いたよ。教室が閉まる前に、ここでどう過ごすか考えてみようか。'],
+  intro: ['大学生活にはもう慣れた？ 授業のほかにも、サークルや友達との勉強会があるよ。気になることから始めてみたら？'],
   prompt: '授業のあと、何をしてみる？',
   choices: [
     {
@@ -161,7 +161,7 @@ export const UNIV_CAFE_ORDER: ExperienceScene = {
   trigger: { type: 'interact', eventKey: UNIV_CAFE_CUSTOMER_KEY, areaIds: [UNIV_CAFE_AREA] },
   event: event({
     id: UNIV_DAILY.cafeOrder, title: 'カフェで注文を聞く', speaker: 'アオイ',
-    intro: ['こんにちは。マスター、忙しそうだね。注文を伝えるのを手伝ってくれる？ 私はあったかい紅茶を一つお願い。'],
+    intro: ['あ、来てたんだ！ マスター、忙しそうだね。ついでに私の注文も伝えてもらえる？ 温かい紅茶を一つお願い。'],
     prompt: '注文票に何を書く？',
     choices: [
       {

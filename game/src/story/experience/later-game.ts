@@ -1,3 +1,4 @@
+import { systemLine } from '../../events/dialog';
 import type { InteractionDef } from '../../core/types';
 import type { LifeEffect } from '../../events/life-events';
 import type { StoryEventDef } from '../score';
@@ -28,8 +29,8 @@ export const LATER_CHILD_GAME = {
     id: LATER_CHILD_GAME_ID, title: '子どものゲーム課金', category: 'security', speaker: '子ども',
     trigger: { eventKey: LATER_CHILD_GAME_ID },
     intro: [
-      'ゲームは無料だったよ。でもステージを増やしたときに買うボタンが出た。どこに代金が載っているの？',
-      '購入履歴を一緒に見るなら、Web で「購入履歴」を探せるよ。ここで端末の購入設定も見てみよう。',
+      '無料のゲームだったんだけど、新しいステージの購入ボタンを押しちゃった。お金がかかるなんて知らなかったよ。',
+      systemLine('スマホのウェブで「購入履歴」を検索すると、購入内容を確認できます。端末の購入設定も確認しましょう。'),
     ],
     prompt: '購入ごとの保護者の承認は「オフ」。どうする？',
     choices: [
@@ -52,7 +53,8 @@ export const LATER_NEPHEW_GAME = {
     trigger: { eventKey: LATER_NEPHEW_GAME_ID },
     intro: [
       'うちの子が、前にもらった端末でゲームをしていたら、購入の通知が来たの。ちょっと一緒に見てくれる？',
-      'Web で「購入履歴」を探せば、何を買ったか分かるよ。支払いに使うカードは、端末にまだ登録されているね。',
+      'あなたのカードが、あの端末に登録されたままみたい。',
+      systemLine('スマホのウェブで「購入履歴」を検索すると、購入内容を確認できます。'),
     ],
     prompt: '登録カードは「あり」。購入ごとの保護者の承認は「オフ」。どうする？',
     choices: [

@@ -1,3 +1,4 @@
+import { innerLine } from '../../events/dialog';
 import { UNIV_CARD_REVIEW_MAIL_ID, UNIV_CARD_SEARCH, UNIV_CARD_STATUS } from '../../data/univ-card-mail';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
@@ -197,8 +198,8 @@ export const UNIV_PC_INFECTED = event({
 
 export const UNIV_WIFI = event({
   id: UNIV_SECURITY.wifi, title: 'カフェの無料Wi-Fi', speaker: 'カフェのマスター',
-  intro: ['休憩していく？ お店のWi-Fiも使えるよ。詳しい案内はメニューボードにも書いてある。', '飲み物を待つ間に、口座の残高を見たい。'],
-  prompt: 'どの入口で残高を確認する？',
+  intro: ['いらっしゃい。Wi-Fiも使えるから、必要ならメニューボードの案内を見てね。', innerLine('飲み物を待つ間に、口座の残高を確認しておこうかな。')],
+  prompt: 'どうやって口座の残高を確認する？',
   choices: [
     {
       id: 'login', label: '表示された残高照会を使う',
