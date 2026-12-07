@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { startWorldDirection } from './world-input.mjs';
+import { waitForRouteSnapshot } from './route-snapshot.mjs';
 
 /** Acceptance driver. Browser evaluations only inspect the game; all changes
  * come from ordinary keys, clicks, portals, seats and the game's travel UI. */
@@ -60,7 +61,7 @@ export class FullLifeControls {
     await this.read();
     await this.unseat();
     const start = await this.state();
-    const plan = (correctionAxis = 'x') => page.evaluate(async ({ target, correctionAxis }) => {
+    const snapshot = (correctionAxis = 'x') => page.evaluate(async ({ target, correctionAxis }) => {
       const { findPath } = await import('/src/world/path.ts');
       const { ROAD_SCENE } = await import('/src/world/ambient-life.ts');
       const game = window.__slg.game, area = game.area, life = game.ambientLife;
@@ -89,8 +90,12 @@ export class FullLifeControls {
       // The player can share a tile with the edge of an actor without their
       // feet overlapping. Leave that tile instead of steering into its centre.
       const firstAxis = occupiedStart && points?.[1] ? points[1].x !== from.x ? 'x' : 'y' : correctionAxis;
-      return { route: occupiedStart ? points?.slice(1) : points, firstAxis, occupiedStart };
+      return { route: occupiedStart ? points?.slice(1) : points, firstAxis, occupiedStart,
+        staticReachable: !!points || !!findPath(area, from, target), from };
     }, { target, correctionAxis });
+    const plan = (axis = 'x') => waitForRouteSnapshot(() => snapshot(axis), ms => page.waitForTimeout(ms), {
+      onBlocked: state => this.record('route-occupied', { target, from: state.from, occupiedStart: state.occupiedStart }),
+    });
     let { route, firstAxis } = await plan(), index = 0, replans = 0;
     assert.ok(route, 'No route: ' + JSON.stringify({ start, target }));
     this.record('route-plan', { from: start, target, firstAxis, via: route.slice(0, 6) });
