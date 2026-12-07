@@ -5,7 +5,7 @@
 使い方: python3 repaint-roofs.py <入力PNG> <出力PNG>
 """
 import sys
-from PIL import Image
+from PIL import Image, ImageDraw
 
 TEAL = {(0x42, 0x5a, 0x5d), (0x73, 0x83, 0x8d), (0x86, 0x95, 0x90), (0x87, 0xa9, 0x9d)}
 TERRACOTTA = {(0x95, 0x67, 0x5b), (0xcb, 0x82, 0x68), (0xdc, 0x9c, 0x80)}
@@ -24,10 +24,18 @@ ROOFS = [
     (112, 193, 210, 224),  # 中央左の家
     (124, 224, 176, 234),  # 中央左の家の下屋
     (176, 177, 250, 200),  # 中央の家
-    (46, 172, 120, 194),   # 左奥の家
+    (44, 172, 120, 194),   # 左奥の家（線路と接するので、下の POLYGON の内側だけを塗る）
     (426, 183, 480, 212),  # 右の家
     (426, 228, 472, 250),  # 右の家の下屋
 ]
+# 線路の砂利も赤茶色なので、範囲の四角では線路まで塗ってしまう屋根。屋根の外形の多角形の内側だけを塗る。
+POLYGON = {
+    (44, 172, 120, 194): [(66, 173), (100, 173), (100, 175), (119, 175), (119, 188), (56, 188), (45, 193),
+                          (44, 189), (54, 182), (62, 177)],
+}
+# 屋根ごとに色を指定する範囲。線路の赤茶色と見分けがつくよう、左奥の家はスレート色にする。
+FORCE = {(44, 172, 120, 194): 'SLATE'}
+
 # 塗り替え後の色：(地の色, 横線)。青緑の瓦はスレート色、赤茶の瓦は茶色にする。
 SLATE = ((0x73, 0x83, 0x8d), (0x6a, 0x60, 0x64))
 BROWN = ((0x95, 0x67, 0x5b), (0x6a, 0x60, 0x64))
@@ -43,6 +51,25 @@ def repaint(im: Image.Image) -> Image.Image:
         for x in range(left, min(right, im.width)):
             for y in range(top, min(bottom, im.height)):
                 top_of.setdefault((x, y), top)
+    allowed = set(boxes)
+    force: dict[tuple[int, int], tuple] = {}
+    for box in ROOFS:
+        left, top, right, bottom = box
+        inside = None
+        if box in POLYGON:
+            mask = Image.new('L', im.size, 0)
+            ImageDraw.Draw(mask).polygon(POLYGON[box], fill=1)
+            inside = mask.load()
+        for x in range(left, min(right, im.width)):
+            for y in range(top, min(bottom, im.height)):
+                if inside is not None and not inside[x, y]:
+                    # 別の屋根の範囲に含まれない限り、多角形の外は塗らない。
+                    if not any(b != box and b[0] <= x < b[2] and b[1] <= y < b[3] for b in ROOFS):
+                        allowed.discard((x, y))
+                    continue
+                if box in FORCE:
+                    force[x, y] = SLATE if FORCE[box] == 'SLATE' else BROWN
+    boxes = [p for p in boxes if p in allowed]
     for x, y in boxes:
         rgb = src[x, y][:3]
         if rgb in TEAL: kind[x, y] = SLATE
@@ -72,6 +99,8 @@ def repaint(im: Image.Image) -> Image.Image:
                         added[x, y] = k; break
         if not added: break
         kind.update(added)
+    for p, k in force.items():
+        if p in kind: kind[p] = k
     out = im.copy()
     px = out.load()
     for (x, y), (base, line) in kind.items():
