@@ -39,7 +39,7 @@
 }
 #life-choice:has(.club-visit .pixel-cutscene) {
   width: min(680px, calc(100% - 28px));
-  padding: 12px;
+  padding: 8px;
 }
 #life-choice .club-visit .pixel-cutscene canvas { --cutscene-limit: 46dvh; }
 @media (max-width: 620px) {
@@ -56,7 +56,11 @@
     max-height: calc(100% - 24px);
   }
   #life-choice .pixel-cutscene canvas { --cutscene-limit: 24dvh; }
-  #life-choice .club-visit .pixel-cutscene canvas { --cutscene-limit: 49dvh; }
+  #life-choice.has-custom-choice:has(.club-visit .pixel-cutscene) {
+    bottom: 116px;
+    max-height: calc(100% - 136px);
+  }
+  #life-choice .club-visit .pixel-cutscene canvas { --cutscene-limit: 34dvh; }
   .pixel-cutscene { gap: 6px; }
 }
 .pixel-cutscene button {
@@ -90,4 +94,14 @@
   border: 2px solid #e9dcc6;
   border-radius: 8px;
   background: #242a31;
+}
+
+/* A club clip and its return screen share the same bottom edge, including landscape phones. */
+@media (max-height: 500px) {
+  #life-choice.has-custom-choice:has(.club-visit),
+  #life-choice.has-custom-choice:has(.club-visit .pixel-cutscene) {
+    bottom: 12px;
+    max-height: calc(100% - 24px);
+  }
+  #life-choice .club-visit .pixel-cutscene canvas { --cutscene-limit: 44dvh; }
 }
