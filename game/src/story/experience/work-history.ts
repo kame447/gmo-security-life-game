@@ -5,9 +5,10 @@ import { workCareerGreeting } from './work-followups';
 
 const takeoverId = 'story.work.account-takeover';
 const aftermathId = 'story.work.invoice-aftermath';
+const trainingId = 'story.later.training';
 const livingAway = ['alone', 'move-for-school', 'move-for-work'];
 
-const incidentChoices: Readonly<Record<string, readonly StoryChoiceDef[]>> = {
+const currentChoices: Readonly<Record<string, readonly StoryChoiceDef[]>> = {
   [takeoverId]: [
     { id: 'share', label: '覚えていることと使い回した先を、今すぐ担当者に伝える',
       result: [
@@ -37,12 +38,26 @@ const incidentChoices: Readonly<Record<string, readonly StoryChoiceDef[]>> = {
       ], score: { response: false, ties: -1 },
       memory: '請求書の被害では、記録をそろえることを優先して経理への連絡が遅れた。' },
   ],
+  [trainingId]: [
+    { id: 'practice', label: '研修で確認した手順を、普段の業務で実践する',
+      result: [
+        '研修で、外部の記憶媒体や落とし物を扱う手順と、困ったときの相談先を確認した。',
+        '担当業務に戻り、確認した手順を毎日の仕事で守ることにした。改善活動には参加せず、業務で気づいた点を担当者へ伝える。',
+      ], score: { judgment: 'safe', growth: 1 },
+      memory: '定期研修で確認した安全な手順を、普段の仕事で実践することにした。' },
+    { id: 'improve', label: '担当業務と時間を調整して、改善活動にも参加する',
+      result: [
+        '研修で手順を確認したうえで、上司と担当業務の時間を調整し、改善活動にも加わった。',
+        '過去の経験と今の業務を照らし合わせ、迷ったときの相談先や確認手順をチームで使える資料にまとめた。',
+      ], score: { judgment: 'safe', growth: 2 },
+      memory: '定期研修で学び直し、担当業務と時間を調整して安全な手順の改善にも加わった。' },
+  ],
 };
 
-/** Add the new responses without reinterpreting penalties or memories already stored under old IDs. */
+/** Add current choices without reinterpreting judgments or memories already stored under old IDs. */
 export function workEvaluationEvents(events: readonly StoryEventDef[]): StoryEventDef[] {
   return events.map(event => {
-    const additions = incidentChoices[event.id];
+    const additions = currentChoices[event.id];
     if (!additions) return event;
     const old = event.choices ?? [];
     return { ...event, choices: [...old, ...additions.filter(choice => !old.some(saved => saved.id === choice.id))] };
@@ -67,7 +82,7 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
               : []),
           '原因は調査中です。覚えている操作や設定、気づいたことを、分かる範囲で教えてください。',
         ],
-        prompt: '担当者の調査に、どう協力する？', choices: [...incidentChoices[takeoverId]],
+        prompt: '担当者の調査に、どう協力する？', choices: [...currentChoices[takeoverId]],
       };
     }
     case aftermathId:
@@ -76,7 +91,7 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
           '先週の青葉什器への支払い、先方では入金を確認できないそうだよ。受信した請求書と、実際に送金した記録を確認しよう。',
           'まだ原因は決めつけられない。経理から銀行へ相談してもらう準備と、取引の経緯の確認を手分けしよう。',
         ],
-        prompt: '問い合わせを受けて、どう分担する？', choices: [...incidentChoices[aftermathId]],
+        prompt: '問い合わせを受けて、どう分担する？', choices: [...currentChoices[aftermathId]],
       };
     case 'story.work.account-frozen':
       return { choices: event.choices?.map(choice => ({ ...choice, result: [
@@ -146,6 +161,22 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
           ...choice.result,
         ] })),
       };
+    case trainingId:
+      return { intro: [
+        '今年の定期セキュリティ研修では、落とし物や外部の記憶媒体を扱う手順を見直します。',
+        ...(life.chose('story.work.usb', 'plug') ? [innerLine(life.chose('story.work.job-offer', 'move')
+          ? '以前の職場でUSBメモリをつないだ経験を思い出した。当時の調査と対応は済んでいる。今の職場でも、同じことを防ぐ手順に生かせそうだ。'
+          : 'この職場で、若いころにUSBメモリをつないだ経験を思い出した。当時の調査と対応は済んでいる。仕事のやり方が変わった今も、手順を確かめ直したい。')] : []),
+        '研修のあと、現在の業務に合う対策をまとめる活動も予定しています。参加できる場合は、担当の仕事と時間を調整しましょう。',
+      ], prompt: '研修で確認したことを、これからどう生かす？', choices: [...currentChoices[trainingId]] };
+    case 'story.later.promotion':
+      if (!life.chose('story.work.job-offer', 'move')) return {};
+      return { intro: [
+        narrationLine('前の職場で一緒に働いていた後輩も、自分が転職してから数年後にこの会社へ移ってきた。'),
+        '3階のこの会社で一緒に仕事を重ねて、何年もたちましたね。今は私も、入ったばかりの人に仕事を教えています。',
+        '上司が、来月の体制について相談したいそうです。課長を引き受ける道も、現場で専門を深める道もあります。',
+        'いまのチームだとどちらの人がいても心強いです。あなたはどんな仕事を続けたいですか？',
+      ] };
     case 'story.later.home':
       if (!life.chose('story.work.account-frozen', 'explain')) return {};
       return { intro: [
@@ -173,7 +204,8 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
 
 const connectedEvents = new Set([
   takeoverId, aftermathId, 'story.work.account-frozen', 'story.work.bank-fraud', 'story.work.newlife', 'story.work.job-offer', 'story.work.welcome',
-  'story.work.next-team', 'story.work.payday', 'story.work.career-review', 'story.later.home', 'story.later.home-loan-denied',
+  'story.work.next-team', 'story.work.payday', 'story.work.career-review',
+  trainingId, 'story.later.promotion', 'story.later.home', 'story.later.home-loan-denied',
 ]);
 
 /** Read history when a scene opens, including choices made since this catalog was constructed. */

@@ -11,8 +11,10 @@ import {
   activeExperiencePlacements, assertSavedStoryChoices, experienceWindowOpen, installExperiencePlacements,
 } from '../src/story/experience/registry';
 import { WORK_USB_ID, WORK_USB_PC, WORK_USB_SUPPORT } from '../src/story/experience/work-followups';
-import { WORK_TIMELINE } from '../src/story/experience/work-timeline';
+import { WORK_TIMELINE, WORK_TIMELINE_REGISTRATION, workStepApplies } from '../src/story/experience/work-timeline';
 import { type StoryChoiceDef } from '../src/story/score';
+import { securityReport } from '../src/story/security-report';
+import { hasAuthoredCharacter } from '../src/render/people/profiles';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
 
@@ -132,6 +134,25 @@ function setup(route: Route = 'university', saved?: StorySave, previousLife?: Li
 }
 
 describe('work life connections', () => {
+  it('carries the known colleague appearance and account-specific explanation into the new activities', () => {
+    const lunch = WORK_TIMELINE_REGISTRATION.placements.find(item => item.at.stepIds.includes(WORK_TIMELINE.payday))!.interaction;
+    expect(hasAuthoredCharacter(lunch.sprite!, lunch.id)).toBe(true);
+    const account = storyExperienceEvents(new LifeState()).find(item => item.id === WORK_TIMELINE.accountSetup)!;
+    for (const choice of account.choices ?? []) {
+      expect(securityReport(account, choice)?.lesson).toMatch(/会社用と私用.*追加の認証/);
+    }
+  });
+
+  it.each(['story.later.father-tools', 'story.later.father-tools.ask', 'story.later.father-tools.inspect',
+    'story.later.parents.greeting', 'story.later.parents.father'])(
+    'does not go back to housing while an older save is already preparing %s', id => {
+      const life = new LifeState();
+      life.record(id, null);
+      const saved = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stageIndex: 4 } satisfies StorySave;
+      expect(workStepApplies('story.later.home', saved, life)).toBe(false);
+      expect(workStepApplies('story.later.home-loan-denied', saved, life)).toBe(false);
+    });
+
   it('keeps old scores and memories while accepting all new recorded choices', () => {
     expect(() => assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION)).not.toThrow();
     const life = new LifeState();

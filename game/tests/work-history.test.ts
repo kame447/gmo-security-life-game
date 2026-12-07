@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { dialogReply } from '../src/events/dialog';
 import { LifeState } from '../src/events/life-state';
-import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
+import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
 import { LIFE_CHANGES_REGISTRATION } from '../src/story/experience/life-changes';
+import { LATER_REGISTRATION } from '../src/story/experience/later-registration';
 import { activeWorkExperienceEvent } from '../src/story/experience/work-followups';
 import { bindWorkHistory, workEvaluationEvents } from '../src/story/experience/work-history';
 import { WORK_PARTNER_GREETING } from '../src/story/experience/work-partner';
 import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
 import { activeExperiencePlacements, assertSavedStoryChoices, experienceEventDefinitions, installExperiencePlacements } from '../src/story/experience/registry';
 import { evaluateLife, type StoryChoiceDef, type StoryEventDef } from '../src/story/score';
+import { securityReport } from '../src/story/security-report';
 import { buildWorld, isSolidTile } from '../src/world';
 import { characterProfile, hasAuthoredCharacter } from '../src/render/people/profiles';
 
@@ -73,6 +75,32 @@ describe('work history and incident responses', () => {
       .toEqual(previous.choices?.map(choice => [choice.id, choice.score, choice.memory]));
     expect(current.choices).toHaveLength(2);
     expect(current.choices?.find(choice => choice.id.startsWith('report'))?.result.join('')).toContain('銀行窓口から取引の停止と調査');
+  });
+
+  it.each([['practice', 1], ['improve', 2]] as const)('treats the new training choice %s as safe without rewriting old responses', (choiceId, growth) => {
+    const id = 'story.later.training';
+    const previous = STORY_EVENTS.find(event => event.id === id)!;
+    const catalog = STORY_EXPERIENCE_EVALUATION.find(event => event.id === id)!;
+    assertSavedStoryChoices([previous], [catalog]);
+    expect(catalog.choices?.find(choice => choice.id === 'avoid')?.score).toEqual({ response: false });
+    expect(catalog.choices?.find(choice => choice.id === 'learn')?.score).toEqual({ response: true, growth: 2 });
+
+    const life = new LifeState();
+    life.record('story.work.usb', 'plug');
+    const director = new LifeEventDirector(storyExperienceEvents(life), life);
+    expect(director.begin(id, { areaId: 'office-interior' })).not.toBeNull();
+    expect(director.pending?.event.choices?.map(choice => choice.id)).toEqual(['practice', 'improve']);
+    expect(director.choose('avoid')).toBeNull();
+    const outcome = director.choose(choiceId)!;
+    const choice = outcome.choice as StoryChoiceDef;
+    expect(choice.score).toEqual({ judgment: 'safe', growth });
+    expect(securityReport(outcome.event, choice)).toMatchObject({ verdict: 'safe', damage: false });
+    expect(life.chose(id, choiceId)).toBe(true);
+    expect(evaluateLife({ [id]: choiceId }, 0, STORY_EXPERIENCE_EVALUATION)).toMatchObject({
+      growth, judgments: { safe: 1, normal: 0, risky: 0 }, securityMemories: [choice.memory],
+    });
+    expect(evaluateLife({ [id]: 'avoid' }, 0, STORY_EXPERIENCE_EVALUATION))
+      .toEqual(evaluateLife({ [id]: 'avoid' }, 0, [previous]));
   });
 
   it('uses an agreed payroll method instead of paying into the frozen account', () => {
@@ -191,6 +219,27 @@ describe('the same relationship and home across stages', () => {
     expect(text(review)).toContain(expected);
     expect(text(review)).not.toContain(absent);
     expect(review.choices).toEqual(choices);
+  });
+
+  it.each(['move', 'stay'])('continues into later working life without reopening an old incident (%s)', choice => {
+    const life = new LifeState();
+    const events = storyExperienceEvents(life);
+    const training = events.find(event => event.id === 'story.later.training')!;
+    const promotion = events.find(event => event.id === 'story.later.promotion')!;
+    const previousPromotion: StoryEventDef = LATER_REGISTRATION.events.find(event => event.id === promotion.id)!;
+    life.record('story.work.usb', 'plug');
+    life.record('story.work.job-offer', choice);
+    expect(text(training)).toContain('定期セキュリティ研修');
+    expect(text(training)).toContain('当時の調査と対応は済んでいる');
+    expect(text(training)).toContain(choice === 'move' ? '以前の職場' : 'この職場');
+    expect(text(training)).not.toContain('USBメモリの件のあと、全社で');
+    if (choice === 'move') {
+      expect(text(promotion)).toContain('前の職場で一緒に働いていた後輩も、自分が転職してから数年後に');
+      expect(text(promotion)).toContain('3階のこの会社で一緒に仕事を重ねて、何年も');
+      expect(text(promotion)).not.toMatch(/締めの資料|請求書/);
+    } else expect(promotion.intro).toEqual(previousPromotion.intro);
+    expect(training.choices?.map(item => item.id)).toEqual(['practice', 'improve']);
+    expect(promotion.choices).toEqual(previousPromotion.choices);
   });
 
   it('recognizes the submitted account records and leaves a concrete recovery path for missing records', () => {

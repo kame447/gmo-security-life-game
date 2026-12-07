@@ -6,7 +6,7 @@ Issue #85 / PR #312。基準 `0b587bd4` からの社会人編改修。2026-12-08
 
 ## 確認済み
 
-`game/tests/work-life-timeline.test.ts` の22テストが成功した。
+関連7ファイルの186テスト、`npx tsc --noEmit`、`npm run build` が成功した。うち `game/tests/work-life-timeline.test.ts` は28件、`game/tests/work-history.test.ts` は28件。後年の研修・育成への接続と、住まい選択の準備中にある旧保存の回帰検査を含む。
 
 - 大学・専門学校・高校卒業後の就職の3経路で、安全側と被害側の社会人編を最後の面談まで進めた。
 - 入館後の準備、歓迎会、最初の見積書、給与、仕事の修正、1年目の案件、USB、3年目の後輩、暮らし、請求書、5年目の進路検討、転職・残留後の面談が順に進む。
@@ -17,10 +17,12 @@ Issue #85 / PR #312。基準 `0b587bd4` からの社会人編改修。2026-12-08
 - 以前の社会人編の序盤・中盤・終盤の保存が、初日の準備や過去の給与へ戻らない。旧版の転職完了後に新しい転職体験を繰り返さない。
 - 口座への事後対応を住宅の相談に引き継ぐ。通常相談と追加確認が二重に起きず、退職済みの旧保存へ住宅イベントを差し込まない。
 - 会社で設定したパスワードを原因に使い、古い中学の履歴だけを根拠に会社の設定を決めつけない。旧履歴の評価・思い出は保持する。
+- 同期とアオイは既存の人物の姿を引き継ぎ、会社用アカウントの判断カードには、その設定に合う説明を表示する。
+- 後年の研修は過去の事件の未処理として扱わず、受講後の実践・改善活動の両方を安全な判断にする。旧選択の評価は保つ。転職後の育成相談では、同じ後輩も後から転職してきた経緯を説明する。
 
 ```sh
 cd game
-npx vitest run tests/work-life-timeline.test.ts
+npx vitest run tests/story.test.ts tests/story-work-slice.test.ts tests/story-later-slice.test.ts tests/story-optional.test.ts tests/work-history.test.ts tests/work-life-timeline.test.ts tests/facility-interiors-events.test.ts
 ```
 
 テストでは年代・保存の開始状態を用意し、移動は会話可能な位置へ配置して検査している。新規ゲームから通常のキー操作だけで全人生を遊んだ記録ではない。
