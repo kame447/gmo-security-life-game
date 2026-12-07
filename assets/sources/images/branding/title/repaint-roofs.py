@@ -14,7 +14,10 @@ TERRACOTTA = {(0x95, 0x67, 0x5b), (0xcb, 0x82, 0x68), (0xdc, 0x9c, 0x80)}
 SPECK = {
     (0x43, 0x43, 0x4a), (0x6a, 0x60, 0x64), (0xb2, 0x99, 0x8e), (0xcb, 0xab, 0x9f), (0xe4, 0xb8, 0x9b),
     (0xfd, 0xe5, 0xbc), (0xf4, 0xcf, 0xb6), (0xb9, 0xae, 0xaf), (0xd2, 0xb4, 0xa2), (0xfb, 0xed, 0xdc),
+    (0xdb, 0xc8, 0xbe), (0xe9, 0xdc, 0xc6), (0x97, 0x84, 0x80),
 }
+# 輪郭にも使う暗い色。横に長く続くもの（屋根や軒の輪郭）は残し、短い点だけを塗り替える。
+OUTLINE = {(0x43, 0x43, 0x4a), (0x6a, 0x60, 0x64)}
 # 屋根ごとの範囲 (左, 上, 右, 下)。手前の数軒だけを対象にする。
 ROOFS = [
     (0, 203, 112, 240),    # 左下の家
@@ -44,14 +47,29 @@ def repaint(im: Image.Image) -> Image.Image:
         rgb = src[x, y][:3]
         if rgb in TEAL: kind[x, y] = SLATE
         elif rgb in TERRACOTTA: kind[x, y] = BROWN
-    # 内側の点は、隣の屋根の点から広げて決める（2つ並んだ点も消えるよう数回くり返す）。
-    for _ in range(3):
+    def outline_run(x: int, y: int) -> bool:
+        run = 1
+        for step in (-1, 1):
+            nx = x + step
+            while 0 <= nx < im.width and src[nx, y][:3] in OUTLINE:
+                run += 1; nx += step
+        return run >= 6
+
+    # 内側の点は、隣の屋根の点から広げて決める（並んだ点も消えるよう数回くり返す）。
+    for _ in range(6):
         added = {}
         for x, y in boxes:
             if (x, y) in kind or src[x, y][:3] not in SPECK: continue
+            if src[x, y][:3] in OUTLINE and outline_run(x, y): continue
             for a, b in (((x - 1, y), (x + 1, y)), ((x, y - 1), (x, y + 1)), ((x - 1, y), (x + 2, y)), ((x, y - 1), (x, y + 2))):
                 if kind.get(a) and kind.get(a) == kind.get(b):
                     added[x, y] = kind[a]; break
+            else:
+                # 上下左右のうち3方向以上が同じ屋根なら、固まった点も屋根の内側とみなす。
+                near = [kind.get(n) for n in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))]
+                for k in (SLATE, BROWN):
+                    if near.count(k) >= 3:
+                        added[x, y] = k; break
         if not added: break
         kind.update(added)
     out = im.copy()
