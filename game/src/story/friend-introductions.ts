@@ -9,7 +9,8 @@ export type StoryInteraction = Extract<MapEvent, { type: 'interact' }>;
 export const STORY_FRIEND_IDS: readonly StoryFriendId[] = ['haru', 'aoi'];
 export const FRIEND_INTRODUCTIONS = {
   haru: { name: 'ハル', personId: 'town.park.friend', eventId: 'story.haru.meet',
-    greeting: 'やあ！ 僕はハル。この公園によく遊びに来るんだ。', contact: 'よかったら連絡先交換しようよ。今度はトークで待ち合わせできるね。' },
+    greeting: 'おっ、久しぶり！', contact: 'そういえば、まだ連絡先交換してなかったよね。交換しようよ！',
+    newPhoneContact: 'スマホもらったんだ！ それなら連絡先交換しようよ。これからはトークで遊ぶ約束ができるね。' },
   aoi: { name: 'アオイ', personId: 'school.junior-high.classmate', eventId: JH_AOI_MEET_ID,
     greeting: 'こんにちは。私はアオイ。休み時間によく本を読んでるんだ。', contact: 'よかったら連絡先を交換しよう。あとでトークでも話そうね。' },
 } as const;
