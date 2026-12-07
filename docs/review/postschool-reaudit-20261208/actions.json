@@ -1,0 +1,4230 @@
+[
+  {
+    "case": "desktop-university-it",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      }
+    ]
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "face",
+    "eventKey": "univ.career.application",
+    "approach": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "interact",
+    "eventKey": "univ.career.application",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "気になる求人は見つかった？ 仕事内容や研修の内容を比べて、どこに応募するか考えてみよう。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "choice",
+    "choiceId": "apply-it",
+    "input": "click"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "まちのシステム工房に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "面接の日に、部屋の奥にいる採用担当者へ声をかけよう。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      },
+      {
+        "x": 7,
+        "y": 8
+      },
+      {
+        "x": 7,
+        "y": 7
+      },
+      {
+        "x": 7,
+        "y": 6
+      },
+      {
+        "x": 7,
+        "y": 5
+      },
+      {
+        "x": 7,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 185.06666666666644,
+      "y": 77.66666666666694,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "face",
+    "eventKey": "univ.career.interviewer",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 185.06666666666644,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "interact",
+    "eventKey": "univ.career.interviewer",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 185.06666666666644,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "応募から数日後。案内された面接の日に、キャリア支援室の面談席へ来た。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "応募書類を読みました。これまで、周りの人と一緒に何かを進めたときのことを聞かせてください。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "choice",
+    "choiceId": "experience",
+    "input": "click"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "相手の話を聞いてから、自分が何を変えたのか、具体的な場面を挙げて話した。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "工夫した理由がよく分かりました。では、一日の仕事の流れも説明しますね。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 2,
+    "text": "仕事内容と勤務の予定を確かめ、面接を終えた。選考結果は後日メールで届く。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 185.06666666666644,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.it.offer"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 185.06666666666644,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.it.offer"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 185.06666666666644,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.it.offer"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "click",
+    "selector": "[data-mail=\"story.univ.job-hunt.selection.result.1.it.offer\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 185.06666666666644,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.it.offer"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 185.06666666666644,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "面接から数日後、応募先から届いた結果のメールを開いた。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 1,
+    "text": "まちのシステム工房から採用の連絡が来た。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 2,
+    "text": "最初の担当は、窓口の人と一緒に予約画面を見直す仕事だ。"
+  },
+  {
+    "case": "desktop-university-it",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 185.06666666666644,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      }
+    ]
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "face",
+    "eventKey": "univ.career.application",
+    "approach": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "interact",
+    "eventKey": "univ.career.application",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "気になる求人は見つかった？ 仕事内容や研修の内容を比べて、どこに応募するか考えてみよう。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "choice",
+    "choiceId": "apply-service",
+    "input": "click"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "まちのひろば運営に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "面接の日に、部屋の奥にいる採用担当者へ声をかけよう。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      },
+      {
+        "x": 7,
+        "y": 8
+      },
+      {
+        "x": 7,
+        "y": 7
+      },
+      {
+        "x": 7,
+        "y": 6
+      },
+      {
+        "x": 7,
+        "y": 5
+      },
+      {
+        "x": 7,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 186.1333333333331,
+      "y": 77.66666666666694,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "face",
+    "eventKey": "univ.career.interviewer",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 186.1333333333331,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "interact",
+    "eventKey": "univ.career.interviewer",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 186.1333333333331,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "応募から数日後。案内された面接の日に、キャリア支援室の面談席へ来た。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "応募書類を読みました。これまで、周りの人と一緒に何かを進めたときのことを聞かせてください。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "choice",
+    "choiceId": "experience",
+    "input": "click"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "相手の話を聞いてから、自分が何を変えたのか、具体的な場面を挙げて話した。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "工夫した理由がよく分かりました。では、一日の仕事の流れも説明しますね。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 2,
+    "text": "仕事内容と勤務の予定を確かめ、面接を終えた。選考結果は後日メールで届く。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 186.1333333333331,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.service.offer"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 186.1333333333331,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.service.offer"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 186.1333333333331,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.service.offer"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "click",
+    "selector": "[data-mail=\"story.univ.job-hunt.selection.result.1.service.offer\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 186.1333333333331,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.service.offer"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 186.1333333333331,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "面接から数日後、応募先から届いた結果のメールを開いた。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 1,
+    "text": "まちのひろば運営から採用の連絡が来た。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 2,
+    "text": "まず催しの受付に入り、初めて来る人を案内する。"
+  },
+  {
+    "case": "desktop-vocational-service",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 186.1333333333331,
+      "y": 79.46666666666692,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      }
+    ]
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "face",
+    "eventKey": "univ.career.application",
+    "approach": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "interact",
+    "eventKey": "univ.career.application",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "気になる求人は見つかった？ 仕事内容や研修の内容を比べて、どこに応募するか考えてみよう。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "choice",
+    "choiceId": "apply-it",
+    "input": "click"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "まちのシステム工房に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "面接の日に、部屋の奥にいる採用担当者へ声をかけよう。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      },
+      {
+        "x": 7,
+        "y": 8
+      },
+      {
+        "x": 7,
+        "y": 7
+      },
+      {
+        "x": 7,
+        "y": 6
+      },
+      {
+        "x": 7,
+        "y": 5
+      },
+      {
+        "x": 7,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 76.60000000000028,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "face",
+    "eventKey": "univ.career.interviewer",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "interact",
+    "eventKey": "univ.career.interviewer",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "応募から数日後。案内された面接の日に、キャリア支援室の面談席へ来た。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "応募書類を読みました。これまで、周りの人と一緒に何かを進めたときのことを聞かせてください。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "choice",
+    "choiceId": "experience",
+    "input": "click"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "相手の話を聞いてから、自分が何を変えたのか、具体的な場面を挙げて話した。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "工夫した理由がよく分かりました。では、一日の仕事の流れも説明しますね。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 2,
+    "text": "仕事内容と勤務の予定を確かめ、面接を終えた。選考結果は後日メールで届く。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.it.declined"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.it.declined"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.it.declined"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "[data-mail=\"story.univ.job-hunt.selection.result.1.it.declined\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.it.declined"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "面接から数日後、応募先から届いた結果のメールを開いた。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 1,
+    "text": "まちのシステム工房から選考結果が届いた。今回は採用の連絡ではなかった。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 2,
+    "text": "進路の先輩に話せば、次の募集回と地域の合同募集を聞ける。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 11,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "face",
+    "eventKey": "univ.career.senior",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "interact",
+    "eventKey": "univ.career.senior",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "合同募集なら研修から始められるよ。次の募集回で応募するなら、求人票を見直して、面接で伝える話を一つまとめよう。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "choice",
+    "choiceId": "retry",
+    "input": "click"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "先輩とメモを読み直し、聞かれたことに具体例で答える練習をした。次の募集回の案内を受け取った。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.retry",
+      "target": "univ.career.senior"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 11,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.retry",
+      "target": "univ.career.senior"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.retry",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "face",
+    "eventKey": "univ.career.senior",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.retry",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "interact",
+    "eventKey": "univ.career.senior",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.retry",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "次の募集回が始まったよ。前にまとめ直した話で申し込める。合同募集を選ぶこともできるよ。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "choice",
+    "choiceId": "apply-local",
+    "input": "click"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "みどり設備に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "面接の日に、部屋の奥にいる採用担当者へ声をかけよう。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.2",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.2",
+      "target": "univ.career.interviewer"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 11,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.2",
+      "target": "univ.career.interviewer"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.2",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "face",
+    "eventKey": "univ.career.interviewer",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.2",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "interact",
+    "eventKey": "univ.career.interviewer",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.2",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "次の募集回の面接の日。先輩と見直したメモを持って、キャリア支援室へ来た。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "応募書類を読みました。これまで、周りの人と一緒に何かを進めたときのことを聞かせてください。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "choice",
+    "choiceId": "experience",
+    "input": "click"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "相手の話を聞いてから、自分が何を変えたのか、具体的な場面を挙げて話した。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "工夫した理由がよく分かりました。では、一日の仕事の流れも説明しますね。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 2,
+    "text": "仕事内容と勤務の予定を確かめ、面接を終えた。選考結果は後日メールで届く。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.2.local.offer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.2.local.offer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.2.local.offer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "[data-mail=\"story.univ.job-hunt.selection.result.2.local.offer\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.2.local.offer"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "面接から数日後、応募先から届いた結果のメールを開いた。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 1,
+    "text": "みどり設備から採用の連絡が来た。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 2,
+    "text": "最初は先輩と点検に回り、作業の記録をつける。"
+  },
+  {
+    "case": "desktop-retry-local",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      }
+    ]
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "face",
+    "eventKey": "univ.career.application",
+    "approach": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "interact",
+    "eventKey": "univ.career.application",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "気になる求人は見つかった？ 仕事内容や研修の内容を比べて、どこに応募するか考えてみよう。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "choice",
+    "choiceId": "apply-local",
+    "input": "click"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "みどり設備に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "面接の日に、部屋の奥にいる採用担当者へ声をかけよう。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      },
+      {
+        "x": 7,
+        "y": 8
+      },
+      {
+        "x": 7,
+        "y": 7
+      },
+      {
+        "x": 7,
+        "y": 6
+      },
+      {
+        "x": 7,
+        "y": 5
+      },
+      {
+        "x": 7,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 76.60000000000028,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "face",
+    "eventKey": "univ.career.interviewer",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "interact",
+    "eventKey": "univ.career.interviewer",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "応募から数日後。案内された面接の日に、キャリア支援室の面談席へ来た。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "応募書類を読みました。これまで、周りの人と一緒に何かを進めたときのことを聞かせてください。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "choice",
+    "choiceId": "experience",
+    "input": "click"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "相手の話を聞いてから、自分が何を変えたのか、具体的な場面を挙げて話した。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "工夫した理由がよく分かりました。では、一日の仕事の流れも説明しますね。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 2,
+    "text": "仕事内容と勤務の予定を確かめ、面接を終えた。選考結果は後日メールで届く。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.local.declined"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.local.declined"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.local.declined"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "click",
+    "selector": "[data-mail=\"story.univ.job-hunt.selection.result.1.local.declined\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.local.declined"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "面接から数日後、応募先から届いた結果のメールを開いた。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 1,
+    "text": "みどり設備から選考結果が届いた。今回は採用の連絡ではなかった。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 2,
+    "text": "進路の先輩に話せば、次の募集回と地域の合同募集を聞ける。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 11,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 77.20000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "face",
+    "eventKey": "univ.career.senior",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "interact",
+    "eventKey": "univ.career.senior",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.review",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "合同募集なら研修から始められるよ。次の募集回で応募するなら、求人票を見直して、面接で伝える話を一つまとめよう。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "choice",
+    "choiceId": "regional",
+    "input": "click"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "地域の合同募集で仕事内容を聞いた。窓口で案内を教わりながら、最初の仕事を始めることになった。"
+  },
+  {
+    "case": "desktop-regional",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 182.9333333333331,
+      "y": 79.60000000000025,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 16,
+        "y": 5
+      }
+    ]
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    }
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "face",
+    "eventKey": "office.mentor",
+    "approach": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "click",
+    "selector": "#story-cutscene [data-cutscene-skip]",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "まちのシステム工房に入社し、担当の研修が始まった。2階の事務所で、これから一緒に働く先輩に挨拶した。"
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "施設の予約画面の改善を担当するよ。窓口の人から困り事を聞き、画面を直し、練習用の環境で確かめてから利用者に確認してもらうのが、私たちの仕事の流れなんだ。"
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "事務所は資料の準備や打ち合わせに使う。現場へ出る日も、分からないことは一緒に確かめていこう。"
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "choice",
+    "choiceId": "it-ask",
+    "input": "click"
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "窓口の人から困り事を聞き、画面を直し、練習用の環境で確かめてから利用者に確認してもらう。先輩と一つの例を見ながら流れを追った。"
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "同僚に挨拶し、相談する相手と資料を保管する場所をメモした。"
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "職場の先輩との関係が「顔見知り」に（まちのシステム工房で、先輩と施設の予約画面の改善の進め方を確かめた。）"
+  },
+  {
+    "case": "desktop-work-it",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.account-sale",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 16,
+        "y": 5
+      }
+    ]
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    }
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "face",
+    "eventKey": "office.mentor",
+    "approach": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "click",
+    "selector": "#story-cutscene [data-cutscene-skip]",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "みどり設備に入社し、担当の研修が始まった。2階の事務所で、これから一緒に働く先輩に挨拶した。"
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "町の建物の設備点検を担当するよ。点検の台帳を確かめ、先輩と現場を回り、帰社後に記録を見直して次の作業を相談するのが、私たちの仕事の流れなんだ。"
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "事務所は資料の準備や打ち合わせに使う。現場へ出る日も、分からないことは一緒に確かめていこう。"
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "choice",
+    "choiceId": "local-ask",
+    "input": "click"
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "点検の台帳を確かめ、先輩と現場を回り、帰社後に記録を見直して次の作業を相談する。先輩と一つの例を見ながら流れを追った。"
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "同僚に挨拶し、相談する相手と資料を保管する場所をメモした。"
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "職場の先輩との関係が「顔見知り」に（みどり設備で、先輩と町の建物の設備点検の進め方を確かめた。）"
+  },
+  {
+    "case": "desktop-work-local",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.account-sale",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 16,
+        "y": 5
+      }
+    ]
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    }
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "face",
+    "eventKey": "office.mentor",
+    "approach": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "click",
+    "selector": "#story-cutscene [data-cutscene-skip]",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "まちのひろば運営に入社し、担当の研修が始まった。2階の事務所で、これから一緒に働く先輩に挨拶した。"
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "交流施設の受付と催しの運営を担当するよ。施設の予約と利用者の希望を聞き、会場や案内を準備し、当日の受付をチームで担当するのが、私たちの仕事の流れなんだ。"
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "事務所は資料の準備や打ち合わせに使う。現場へ出る日も、分からないことは一緒に確かめていこう。"
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "choice",
+    "choiceId": "service-ask",
+    "input": "click"
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "施設の予約と利用者の希望を聞き、会場や案内を準備し、当日の受付をチームで担当する。先輩と一つの例を見ながら流れを追った。"
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "同僚に挨拶し、相談する相手と資料を保管する場所をメモした。"
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "職場の先輩との関係が「顔見知り」に（まちのひろば運営で、先輩と交流施設の受付と催しの運営の進め方を確かめた。）"
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.account-sale",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "人事担当と同じ名前のアカウントから、給与口座についてのメッセージが届いた。"
+  },
+  {
+    "case": "desktop-work-service",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 1,
+    "text": "次の給与日が近い。会社の案内と見比べて、必要な手続きを考えよう。"
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 16,
+        "y": 5
+      }
+    ]
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    }
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "face",
+    "eventKey": "office.mentor",
+    "approach": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "click",
+    "selector": "#story-cutscene [data-cutscene-skip]",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "地域の店で接客や売り場の仕事を続け、数年が過ぎた。次は店の運営会社の本部で新しい担当に進むことになり、2階の事務所へ来た。"
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "これまで売り場で見てきたことも役に立つよ。このチームでは、店舗からの注文を整理し、取引先への見積もりや納品の予定を確かめるんだ。"
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "まずは資料の場所と相談する相手を確認しよう。新しい担当の仕事は、私と一緒に進めていこうね。"
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "choice",
+    "choiceId": "ask",
+    "input": "click"
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "書類を受け取ってから確認するまで、先輩が実際の順を見せてくれた。"
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "職場の先輩との関係が「顔見知り」に（新しい担当の仕事を先輩と進めた）"
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.account-sale",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "人事担当と同じ名前のアカウントから、給与口座についてのメッセージが届いた。"
+  },
+  {
+    "case": "desktop-employment-assignment",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 1,
+    "text": "次の給与日が近い。会社の案内と見比べて、必要な手続きを考えよう。"
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 248,
+      "y": 46,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.hiring",
+      "target": "shopping.cafe.brew-bar"
+    },
+    "target": {
+      "x": 15,
+      "y": 2,
+      "facing": "right",
+      "id": "neighbor-cafe-indoor-clerk",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 15,
+        "y": 2
+      }
+    ]
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "walk",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 248,
+      "y": 46,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.hiring",
+      "target": "shopping.cafe.brew-bar"
+    },
+    "target": {
+      "x": 15,
+      "y": 2,
+      "facing": "right",
+      "id": "neighbor-cafe-indoor-clerk",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 248,
+      "y": 46,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.hiring",
+      "target": "shopping.cafe.brew-bar"
+    }
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "face",
+    "eventKey": "shopping.cafe.clerk",
+    "approach": {
+      "x": 15,
+      "y": 2,
+      "facing": "right",
+      "id": "neighbor-cafe-indoor-clerk",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 250.99999999999997,
+      "y": 46,
+      "facing": "right",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.hiring",
+      "target": "shopping.cafe.clerk"
+    }
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 0,
+    "text": "学校での生活にも慣れたころ。募集を見て、隣町のカフェへ相談に来た。授業の時間割をマスターと確かめる。"
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 1,
+    "text": "授業のあとに、短い時間から働けそうだね。研修中も給料は出るよ。時給や勤務時間、休みの取り方を、この書面で一緒に確認しよう。"
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 2,
+    "text": "条件が合えば、今日からお願いしたいな。最初は私がついて、注文を聞いて伝えるところから教えるよ。"
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "choice",
+    "choiceId": "schedule",
+    "input": "click"
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 0,
+    "text": "試験の日程は早めに教えてね。学業の予定を先に決めて、無理のないシフトを組もう。"
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 1,
+    "text": "勤務条件を確認して採用が決まり、有給の研修を始めた。注文の書き方を教わり、アオイの席へ向かう。"
+  },
+  {
+    "case": "desktop-cafe-hiring",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 250.99999999999997,
+      "y": 46,
+      "facing": "right",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.order",
+      "target": "shopping.cafe.clerk"
+    }
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 30,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.research-start"
+    },
+    "target": {
+      "x": 9,
+      "y": 1,
+      "facing": "down",
+      "id": "university-professor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 9,
+        "y": 1
+      }
+    ]
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 30,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.research-start"
+    },
+    "target": {
+      "x": 9,
+      "y": 1,
+      "facing": "down",
+      "id": "university-professor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 30,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.research-start"
+    }
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "face",
+    "eventKey": "school.university.teacher",
+    "approach": {
+      "x": 9,
+      "y": 1,
+      "facing": "down",
+      "id": "university-professor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 31.800000000000004,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.research-start",
+      "target": "school.university.teacher"
+    }
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 0,
+    "text": "授業とアルバイトを続け、学年が進んだ。専門の学びを深めるゼミが始まり、先生に調べたいことを相談する。"
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 1,
+    "text": "自分の専門の授業で気になったことから、長く調べてみたいテーマを一つ選ぼう。"
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 2,
+    "text": "最初から答えを決めなくていいよ。資料の出どころと調べた条件を残して、あとから比べられるようにしよう。"
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "choice",
+    "choiceId": "lecture",
+    "input": "click"
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 0,
+    "text": "講義で気になった問いを先生と絞り、関連する資料を探し始めた。出典と調べた条件をノートに残すことにした。"
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "ライブの先行受付を調べていると、検索結果に空席案内が出ていた。バンドの公式ページには、別の販売窓口も掲載されている。"
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 1,
+    "text": "空席案内のページで「アクセスが集中しているため、購入前に確認を行います」と表示された。"
+  },
+  {
+    "case": "desktop-research-start",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 2,
+    "text": "手順には「Windowsキー＋R を押す」「コピー済みの内容を貼り付けて実行」とある。チケットの枚数はまだ選んでいない。"
+  },
+  {
+    "case": "desktop-third-floor",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-elevator-2",
+      "x": 104,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 4,
+      "y": 2,
+      "facing": "up",
+      "id": "office-lift-panel-2",
+      "cost": 6
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 6,
+        "y": 5
+      },
+      {
+        "x": 6,
+        "y": 4
+      },
+      {
+        "x": 6,
+        "y": 3
+      },
+      {
+        "x": 6,
+        "y": 2
+      },
+      {
+        "x": 5,
+        "y": 2
+      },
+      {
+        "x": 4,
+        "y": 2
+      }
+    ]
+  },
+  {
+    "case": "desktop-third-floor",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-elevator-2",
+      "x": 104,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 4,
+      "y": 2,
+      "facing": "up",
+      "id": "office-lift-panel-2",
+      "cost": 6
+    },
+    "arrived": {
+      "areaId": "office-elevator-2",
+      "x": 72.00000000000011,
+      "y": 40.6666666666667,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.elevator.panel"
+    }
+  },
+  {
+    "case": "desktop-third-floor",
+    "kind": "face",
+    "eventKey": "office.elevator.panel",
+    "approach": {
+      "x": 4,
+      "y": 2,
+      "facing": "up",
+      "id": "office-lift-panel-2",
+      "cost": 6
+    },
+    "state": {
+      "areaId": "office-elevator-2",
+      "x": 72.00000000000011,
+      "y": 40.0666666666667,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.elevator.panel"
+    }
+  },
+  {
+    "case": "desktop-third-floor",
+    "kind": "interact",
+    "eventKey": "office.elevator.panel",
+    "state": {
+      "areaId": "office-elevator-2",
+      "x": 72.00000000000011,
+      "y": 40.0666666666667,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.elevator.panel"
+    }
+  },
+  {
+    "case": "desktop-third-floor",
+    "kind": "click",
+    "selector": "#office-elevator-panel [data-floor=\"3\"]",
+    "state": {
+      "areaId": "office-elevator-3",
+      "x": 56,
+      "y": 62,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      }
+    ]
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    },
+    "target": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 158,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "face",
+    "eventKey": "univ.career.application",
+    "approach": {
+      "x": 7,
+      "y": 9,
+      "facing": "down",
+      "id": "univ.career.application",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "interact",
+    "eventKey": "univ.career.application",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt",
+      "target": "univ.career.application"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "気になる求人は見つかった？ 仕事内容や研修の内容を比べて、どこに応募するか考えてみよう。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "choice",
+    "choiceId": "apply-service",
+    "input": "tap"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "まちのひろば運営に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "面接の日に、部屋の奥にいる採用担当者へ声をかけよう。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 9
+      },
+      {
+        "x": 7,
+        "y": 8
+      },
+      {
+        "x": 7,
+        "y": 7
+      },
+      {
+        "x": 7,
+        "y": 6
+      },
+      {
+        "x": 7,
+        "y": 5
+      },
+      {
+        "x": 7,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 120,
+      "y": 159.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 183.99999999999977,
+      "y": 79.80000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "face",
+    "eventKey": "univ.career.interviewer",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.interviewer",
+      "cost": 12
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 183.99999999999977,
+      "y": 79.80000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "interact",
+    "eventKey": "univ.career.interviewer",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 183.99999999999977,
+      "y": 79.80000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.interview.1",
+      "target": "univ.career.interviewer"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "応募から数日後。案内された面接の日に、キャリア支援室の面談席へ来た。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "応募書類を読みました。これまで、周りの人と一緒に何かを進めたときのことを聞かせてください。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "choice",
+    "choiceId": "experience",
+    "input": "tap"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 0,
+    "text": "相手の話を聞いてから、自分が何を変えたのか、具体的な場面を挙げて話した。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 1,
+    "text": "工夫した理由がよく分かりました。では、一日の仕事の流れも説明しますね。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "採用担当者",
+    "index": 2,
+    "text": "仕事内容と勤務の予定を確かめ、面接を終えた。選考結果は後日メールで届く。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 183.99999999999977,
+      "y": 79.80000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.service.offer"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 183.99999999999977,
+      "y": 79.80000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.service.offer"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 183.99999999999977,
+      "y": 79.80000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.service.offer"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "click",
+    "selector": "[data-mail=\"story.univ.job-hunt.selection.result.1.service.offer\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 183.99999999999977,
+      "y": 79.80000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.selection.result.1.service.offer"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 183.99999999999977,
+      "y": 79.80000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "面接から数日後、応募先から届いた結果のメールを開いた。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 1,
+    "text": "まちのひろば運営から採用の連絡が来た。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 2,
+    "text": "まず催しの受付に入り、初めて来る人を案内する。"
+  },
+  {
+    "case": "mobile-vocational-service",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 183.99999999999977,
+      "y": 79.80000000000027,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 16,
+        "y": 5
+      }
+    ]
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day"
+    }
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "face",
+    "eventKey": "office.mentor",
+    "approach": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "click",
+    "selector": "#story-cutscene [data-cutscene-skip]",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.first-day",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "みどり設備に入社し、担当の研修が始まった。2階の事務所で、これから一緒に働く先輩に挨拶した。"
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "町の建物の設備点検を担当するよ。点検の台帳を確かめ、先輩と現場を回り、帰社後に記録を見直して次の作業を相談するのが、私たちの仕事の流れなんだ。"
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "事務所は資料の準備や打ち合わせに使う。現場へ出る日も、分からないことは一緒に確かめていこう。"
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "choice",
+    "choiceId": "local-ask",
+    "input": "tap"
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "点検の台帳を確かめ、先輩と現場を回り、帰社後に記録を見直して次の作業を相談する。先輩と一つの例を見ながら流れを追った。"
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "同僚に挨拶し、相談する相手と資料を保管する場所をメモした。"
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "職場の先輩との関係が「顔見知り」に（みどり設備で、先輩と町の建物の設備点検の進め方を確かめた。）"
+  },
+  {
+    "case": "mobile-work-local",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.account-sale",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 248,
+      "y": 46,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.hiring",
+      "target": "shopping.cafe.brew-bar"
+    },
+    "target": {
+      "x": 15,
+      "y": 2,
+      "facing": "right",
+      "id": "neighbor-cafe-indoor-clerk",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 15,
+        "y": 2
+      }
+    ]
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "walk",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 248,
+      "y": 46,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.hiring",
+      "target": "shopping.cafe.brew-bar"
+    },
+    "target": {
+      "x": 15,
+      "y": 2,
+      "facing": "right",
+      "id": "neighbor-cafe-indoor-clerk",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 248,
+      "y": 46,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.hiring",
+      "target": "shopping.cafe.brew-bar"
+    }
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "face",
+    "eventKey": "shopping.cafe.clerk",
+    "approach": {
+      "x": 15,
+      "y": 2,
+      "facing": "right",
+      "id": "neighbor-cafe-indoor-clerk",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 250.99999999999997,
+      "y": 46,
+      "facing": "right",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.hiring",
+      "target": "shopping.cafe.clerk"
+    }
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 0,
+    "text": "学校での生活にも慣れたころ。募集を見て、隣町のカフェへ相談に来た。授業の時間割をマスターと確かめる。"
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 1,
+    "text": "授業のあとに、短い時間から働けそうだね。研修中も給料は出るよ。時給や勤務時間、休みの取り方を、この書面で一緒に確認しよう。"
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 2,
+    "text": "条件が合えば、今日からお願いしたいな。最初は私がついて、注文を聞いて伝えるところから教えるよ。"
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "choice",
+    "choiceId": "schedule",
+    "input": "tap"
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 0,
+    "text": "試験の日程は早めに教えてね。学業の予定を先に決めて、無理のないシフトを組もう。"
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "dialog",
+    "speaker": "カフェのマスター",
+    "index": 1,
+    "text": "勤務条件を確認して採用が決まり、有給の研修を始めた。注文の書き方を教わり、アオイの席へ向かう。"
+  },
+  {
+    "case": "mobile-cafe-hiring",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 250.99999999999997,
+      "y": 46,
+      "facing": "right",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.part-time.order",
+      "target": "shopping.cafe.clerk"
+    }
+  }
+]
