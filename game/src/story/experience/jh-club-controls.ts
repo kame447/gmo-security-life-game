@@ -39,8 +39,11 @@ export function renderClubChoiceContent(
   }, true);
   const overview = el('div');
   overview.className = 'club-overview';
+  const body = el('div');
+  body.className = 'club-overview-body';
   const status = el('p', '気になる活動を試して、放課後の過ごし方を決めよう。');
   status.setAttribute('role', 'status');
+  status.className = 'club-status';
   const clip = el('div');
   clip.hidden = true;
   for (const group of CLUB_GROUPS) {
@@ -67,7 +70,7 @@ export function renderClubChoiceContent(
       trials.append(trigger);
     }
     section.append(el('h3', group.label), el('p', group.effect), trials);
-    overview.append(section);
+    body.append(section);
   }
 
   const submit = el('div');
@@ -80,6 +83,7 @@ export function renderClubChoiceContent(
   question.id = 'club-confirm-question';
   confirmation.setAttribute('aria-labelledby', question.id);
   const detail = el('p', '決定すると入部先が確定します。');
+  detail.className = 'club-status';
   let selected: string | undefined;
   let committed = false;
   const back = button('選び直す', () => {
@@ -99,7 +103,7 @@ export function renderClubChoiceContent(
   const actions = el('div');
   actions.className = 'club-confirm-actions';
   actions.append(back, yes);
-  confirmation.append(question, detail, actions);
+  confirmation.append(question, actions, detail);
   for (const choice of pending.event.choices ?? []) {
     if (!SELECTABLE_CLUB_IDS.includes(choice.id)) continue;
     const label = choice.id === 'none' ? '部活に入らない' : choice.label;
@@ -116,7 +120,9 @@ export function renderClubChoiceContent(
     trigger.dataset.clubChoice = choice.id;
     submit.append(trigger);
   }
-  overview.append(status, el('h3', '入部先を選ぶ'), submit);
+  body.append(el('h3', '入部先を選ぶ'), submit);
+  // Leave the playback button's bottom strip non-interactive after returning.
+  overview.append(body, status);
   root.append(overview, clip, confirmation);
   container.replaceChildren(root);
   return true;

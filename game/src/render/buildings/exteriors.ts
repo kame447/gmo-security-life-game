@@ -333,14 +333,14 @@ function shop(c: C2D, o: ObjectDef, id: string, w: number, h: number, center: nu
   const signs: Record<string, string> = { greengrocer: 'やおや', bookstore: 'ほん', candy: 'だがし', konbini: 'コンビニ', bakery: 'パン', cafe: 'カフェ', pharmacy: 'くすり' };
   const accent = signColors[style] ?? '#6b8179';
   if (style === 'candy') {
-    box(c, Math.round(w / 2) - 25, signY - 2, 50, 15, '#f1ddb2'); helpers.label(c, signs[style], w / 2, signY - 1, '#8b4d40');
+    box(c, Math.round(w / 2) - 25, signY - 8, 50, 21, '#f1ddb2'); helpers.label(c, signs[style], w / 2, signY - 6, '#704033');
   } else if (style === 'bakery' || style === 'cafe') {
-    box(c, Math.round(w / 2) - 27, signY - 2, 54, 15, '#eee0bb'); helpers.label(c, signs[style], w / 2, signY - 1, accent);
+    box(c, Math.round(w / 2) - 27, signY - 8, 54, 21, '#eee0bb'); helpers.label(c, signs[style], w / 2, signY - 6, accent);
   } else {
-    box(c, 6, signY - 2, w - 12, 15, '#f5ecd6', accent);
-    R(c, accent, 7, signY - 1, 4, 13); R(c, accent, w - 11, signY - 1, 4, 13);
-    helpers.label(c, signs[style] ?? '', w / 2, signY - 1, '#355a50');
-    if (style === 'konbini') R(c, '#cfb86e', 7, signY + 11, w - 14, 3);
+    box(c, 6, signY - 8, w - 12, 21, '#f5ecd6', accent);
+    R(c, accent, 7, signY - 7, 4, 19); R(c, accent, w - 11, signY - 7, 4, 19);
+    helpers.label(c, signs[style] ?? '', w / 2, signY - 6, '#355a50');
+    if (style === 'konbini') R(c, '#cfb86e', 7, signY + 12, w - 14, 1);
   }
   if (style !== 'konbini' && style !== 'pharmacy') awning(c, 6, signY + 13, w - 12, accent, !urban);
   else {
@@ -417,11 +417,11 @@ function izakaya(c: C2D, w: number, h: number, center: number, doorWidth: number
     R(c, '#c0a277', x, roofBottom + 1, 1, h - roofBottom - 3);
   }
   const signW = Math.min(64, w - 24), signY = Math.max(roofBottom + 4, h - 70);
-  box(c, Math.round(w / 2 - signW / 2), signY, signW, 19, '#d5af79', '#5b4330');
+  box(c, Math.round(w / 2 - signW / 2), signY, signW, 22, '#d5af79', '#5b4330');
   R(c, '#ebc992', Math.round(w / 2 - signW / 2) + 2, signY + 2, signW - 4, 1);
-  drawSignText(c, '居酒屋', Math.round(w / 2), signY + 5, '#67442d', { ink: '#493327', bold: false });
+  drawSignText(c, '居酒屋', Math.round(w / 2), signY + 4, '#67442d', { ink: '#493327', bold: false });
 
-  const windowY = Math.max(h - 42, signY + 21), windowH = Math.min(29, h - windowY - 13);
+  const windowY = Math.max(h - 42, signY + 24), windowH = Math.min(29, h - windowY - 13);
   for (const panel of [{ x: 12, end: center - doorWidth / 2 - 23 }, { x: center + doorWidth / 2 + 22, end: w - 12 }]) {
     const width = Math.floor(panel.end - panel.x);
     if (width < 12) continue;
@@ -505,14 +505,14 @@ function station(c: C2D, urban: boolean, w: number, h: number, center: number, d
     R(c, '#abc9cd', 1, h - 29, w - 2, 5); R(c, INK, 1, h - 24, w - 2, 2);
     for (let x = 8; x < w - 3; x += 32) { if (Math.abs(x - center) > doorWidth / 2 + 3) R(c, '#698389', x, h - 22, 3, 21); }
     clock(c, w - 29, 14, 8);
-    box(c, center - 31, h - 49, 62, 14, '#edf0da', '#496f7a'); helpers.label(c, 'えき', center, h - 48, '#24424b');
+    box(c, center - 31, h - 54, 62, 22, '#edf0da', '#496f7a'); helpers.label(c, 'えき', center, h - 53, '#24424b');
   } else {
     roof(c, 1, 1, w - 2, 33, 'hip', helpers.topColor);
     material(c, 7, 37, w - 14, h - 39, 'timber');
     for (let x = 15; x < w - 23; x += 27) helpers.glass(c, x, 39, 19, Math.max(10, h - 72), true);
     roof(c, 2, h - 31, w - 4, 10, 'shed', '#687f70');
     for (let x = 12; x < w - 8; x += 36) { if (Math.abs(x - center) > doorWidth / 2 + 3) R(c, '#a08d69', x, h - 19, 4, 18); }
-    box(c, center - 24, 28, 48, 17, '#eee3c5'); helpers.label(c, 'えき', center, 30, '#2f4038');
+    box(c, center - 24, 24, 48, 23, '#eee3c5'); helpers.label(c, 'えき', center, 27, '#2f4038');
     box(c, w - 29, h - 20, 16, 18, '#8b9d8a'); R(c, '#475f59', w - 26, h - 17, 10, 7);
   }
   helpers.door(c, center, h, doorWidth);
@@ -537,7 +537,7 @@ function office(c: C2D, w: number, h: number, center: number, doorWidth: number,
   for (let x = 10; x < w - 22; x += 28) if (Math.abs(x + 10 - center) > doorWidth / 2 + 10) {
     helpers.glass(c, x, lobbyTop + 3, 21, h - lobbyTop - 5);
   }
-  box(c, center - 24, lobbyTop - 12, 48, 13, '#edf0da'); helpers.label(c, '会社', center, lobbyTop - 11, '#4c7680');
+  box(c, center - 24, lobbyTop - 20, 48, 21, '#edf0da'); helpers.label(c, '会社', center, lobbyTop - 19, '#345867');
   helpers.door(c, center, h, doorWidth); planter(c, 10, h - 8, 18); planter(c, w - 27, h - 8, 18);
 }
 

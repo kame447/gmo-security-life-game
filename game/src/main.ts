@@ -1,4 +1,5 @@
 import { createSchoolEntrance, createSchoolGym } from './world/school-campus';
+import { schoolOutdoorWelcomeDays, syncSchoolOutdoorWelcome } from './world/school-outdoor-welcome';
 import { toRuntime } from './world/runtime';
 import { selectAmbientSeed } from './world/ambient-variation';
 /** 起動：各部品を組み立てて接続するだけ。個別の処理は app/・ui/・input/ 以下に置く。 */
@@ -133,7 +134,7 @@ const dialogueContext = () => {
   const stage = story && (story.phase === 'stage' || story.phase === 'milestone' || story.phase === 'finished') ? story.stage.id : 'prologue';
   return { stage: stage === 'university' ? highSchoolRoute(lifeState) : stage,
     phase: story?.phase, stepId: story?.currentStep?.eventId, stepsDone: story?.stepsDone ?? [],
-    choices: story?.choices, life: lifeState };
+    choices: story?.choices, schoolDay: story?.schoolDay, life: lifeState };
 };
 const knownFriendName = (name: string): boolean => !story ||
   story.knowsFriend(name === 'ハル' ? 'haru' : 'aoi');
@@ -389,6 +390,7 @@ story?.attach({
 });
 let currentPlacements: ExperiencePlacement[] = [];
 let currentGymMode: string | undefined;
+let currentOutdoorWelcomeMode: string | undefined;
 let restorePlacements: (() => void) | undefined;
 let chatStep: string | undefined;
 function deliverStoryChat(chat: { threadId: string; id: string; text: string }): void {
@@ -405,8 +407,14 @@ function syncStoryExperiences(): void {
   const highCeremony = position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
     (!!position.stepId?.startsWith('story.hs.arrival.') && position.stepId.endsWith('.classroom')));
   const gymMode = `${juniorCeremony}:${highCeremony}`;
-  if (gymMode !== currentGymMode || placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
+  const outdoorDays = schoolOutdoorWelcomeDays({ ...position, awaitingClubDay: story?.awaitingClubDay });
+  const outdoorMode = `${outdoorDays.school}:${outdoorDays['high-school']}`;
+  if (gymMode !== currentGymMode || outdoorMode !== currentOutdoorWelcomeMode || placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
     restorePlacements?.();
+    if (outdoorMode !== currentOutdoorWelcomeMode) {
+      syncSchoolOutdoorWelcome(world, outdoorDays);
+      currentOutdoorWelcomeMode = outdoorMode;
+    }
     if (gymMode !== currentGymMode) {
       for (const [prefix, ceremony] of [['school', juniorCeremony], ['high-school', highCeremony]] as const) {
         const gym = createSchoolGym(prefix, ceremony);

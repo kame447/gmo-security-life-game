@@ -2,9 +2,9 @@
   "jh": {
     "v": 1,
     "variantId": "childhood",
-    "areaId": "school-corridor-1f",
-    "x": 600,
-    "y": 254,
+    "areaId": "town-main",
+    "x": 1624,
+    "y": 606,
     "facing": "up",
     "appearance": {
       "silhouette": "type-a",
@@ -54,9 +54,9 @@
   "hs": {
     "v": 1,
     "variantId": "childhood",
-    "areaId": "high-school-corridor-1f",
-    "x": 600,
-    "y": 254,
+    "areaId": "town-neighbor",
+    "x": 280,
+    "y": 478,
     "facing": "up",
     "appearance": {
       "silhouette": "type-a",

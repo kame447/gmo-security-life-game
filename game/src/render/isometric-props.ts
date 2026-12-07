@@ -4,6 +4,7 @@ import type { ObjectDef } from '../core/types';
 import { carPalette } from './car-sprite';
 import { makeCanvas, R, type C2D } from './draw';
 import { drawSignText } from './sign-font';
+import { registerProjectedSignText } from './projected-sign-text';
 import type { Sprite } from './sprites';
 
 export type IsoPoint = readonly [number, number, number];
@@ -90,6 +91,7 @@ export class IsoPainter {
       },
       set(target, key, value) { return Reflect.set(target, key, value, target); },
     });
+    registerProjectedSignText(faceContext, c, (xx, yy) => painter.point([x + xx, y, z - yy]));
     drawSignText(faceContext, text, w / 2, 0, color);
   }
 }
@@ -256,7 +258,7 @@ export function projectedPropSprite(object: ObjectDef, legacy?: Sprite): Sprite 
       goal(p, object, w, d);
     } else if (object.kind === 'school-gatepost') {
       p.box(1, 2, w - 2, d - 4, 0, 25, '#bdc4ba'); p.box(0, 1, w, d - 2, 25, 3, '#d5d8c9');
-      if (object.style === 'nameplate') { p.front(3, d - 2, 9, w - 6, 14, '#e5d4a9', '#867450'); p.sign('中学', 3, d - 2, 21, w - 6, '#75613a'); }
+      if (object.style === 'nameplate') { p.front(2, d - 2, 4, w - 4, 21, '#eee2be', '#867450'); p.sign('中学', 2, d - 2, 21, w - 4, '#57492f'); }
     } else if (object.kind === 'vending') {
       p.box(2, 3, w - 4, d - 5, 0, 25, '#c26456');
       p.front(4, d - 2, 10, w - 8, 12, '#ceded8', EDGE);

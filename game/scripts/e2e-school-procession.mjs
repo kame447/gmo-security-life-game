@@ -66,6 +66,7 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
     const page = await context.newPage();
     const touch = device === 'mobile' ? await context.newCDPSession(page) : null;
     const errors = [], observedAreas = [], observedPhases = [], spoken = [];
+    let previousFormation = new Map(), corridorFrames = 0, closestPupils = Infinity;
     const url = gameplayUrl(origin + '/?localReview=school-procession');
     const shot = name => page.screenshot({ path: `${output}/${label}-${name}.png` });
     page.on('pageerror', error => errors.push(error.message));
@@ -75,8 +76,12 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
         const { game } = window.__slg;
         const saved = window.__slgStory.save();
         const dialog = game.dialog;
+        const procession = window.__slgSchoolProcession;
+        const view = procession?.segment === 'corridor' ? procession.view(game) : null;
         return { player: { ...game.player }, seated: game.seated,
-          active: window.__slgSchoolProcession?.active ?? false,
+          active: procession?.active ?? false,
+          formation: view && [...(view.scriptedActors ?? []), ...(!view.hidePlayer ? [{ ...game.player, id: 'player' }] : [])]
+            .map(actor => ({ id: actor.id, x: actor.x, y: actor.y, facing: actor.facing })),
           phase: saved.entranceSequence?.phase,
           ceremony: saved.entranceCeremony, completed: saved.stepsDone,
           dialog: dialog && { speaker: dialog.speaker, text: dialog.lines[dialog.index] },
@@ -84,6 +89,22 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
         };
       });
       assert.equal(state.cutscene, false, 'The entrance day never opens the old film');
+      if (state.formation) {
+        corridorFrames++;
+        for (const actor of state.formation) {
+          const before = previousFormation.get(actor.id);
+          if (before) assert.ok(actor.x >= before.x - 0.01 && actor.y >= before.y - 0.01,
+            `${actor.id} never doubles back in the corridor`);
+          assert.ok(['down', 'right'].includes(actor.facing), `${actor.id} faces along the procession`);
+        }
+        const pupils = state.formation.filter(actor => !actor.id.includes('teacher'));
+        for (let i = 0; i < pupils.length; i++) for (let j = i + 1; j < pupils.length; j++) {
+          const distance = Math.hypot(pupils[i].x - pupils[j].x, pupils[i].y - pupils[j].y);
+          closestPupils = Math.min(closestPupils, distance);
+          assert.ok(distance >= 14.8, `${pupils[i].id} and ${pupils[j].id} keep separate positions at a corner (${distance}px)`);
+        }
+        previousFormation = new Map(state.formation.map(actor => [actor.id, actor]));
+      } else previousFormation = new Map();
       if (observedAreas.at(-1) !== state.player.areaId) observedAreas.push(state.player.areaId);
       if (state.phase && observedPhases.at(-1) !== state.phase) observedPhases.push(state.phase);
       if (state.dialog && spoken.at(-1) !== state.dialog.text) spoken.push(state.dialog.text);
@@ -203,6 +224,16 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
       const portal = await page.evaluate(classroom => window.__slg.game.area.def.portals.find(p => p.to.areaId === classroom), school.classroom);
       assert.ok(portal, 'The classroom is reached through its real corridor door');
       await walk(portal.from, school.classroom);
+      const classmate = await page.evaluate(key => {
+        const { game } = window.__slg;
+        const actor = game.area.interactions.find(actor => actor.eventKey === key);
+        const chair = game.area.objects.find(object => object.kind === 'chair-wood' && object.x === actor.x && object.y === actor.y);
+        return { actor, chair };
+      }, school.classmate);
+      assert.match(classmate.actor.sprite, /-seated$/);
+      assert.deepEqual([classmate.actor.x, classmate.actor.y, classmate.actor.facing], [11, 6, 'left']);
+      assert.ok(classmate.chair, 'The familiar classmate begins seated on a real chair');
+      await shot('01b-classroom-seated');
       await approach(school.classroomSeat); await act();
       assert.equal((await snapshot()).seated, true, 'The classroom event begins from the real chair');
       await advanceUntil(state => state.active && state.phase === 'teacher-entry', 'teacher entering');
@@ -235,15 +266,47 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
       await advanceUntil(state => state.phase === 'to-gym' && state.active, 'leaving classroom in two columns');
       await advanceUntil(state => state.player.areaId === `${school.facilityId}-corridor-1f` && state.active,
         'the class walking along the corridor');
-      await page.clock.runFor(2500);
+      for (let frame = 0; frame < 7; frame++) {
+        await page.clock.runFor(frame ? 400 : 200);
+        await snapshot();
+        await shot(`04a-turn-${frame + 1}`);
+      }
       assert.equal((await snapshot()).active, true, 'Several pairs walk together before the gym entrance');
       await shot('04-procession');
       if (device === 'mobile') await reloadDuring('to-gym');
+      await advanceUntil(state => state.player.areaId === `${school.facilityId}-corridor-1f` && state.player.x >= 61 * 16,
+        'the turn into the gym');
+      for (let frame = 0; frame < 9; frame++) {
+        if ((await snapshot()).player.areaId !== `${school.facilityId}-corridor-1f`) break;
+        await shot(`04b-gym-turn-${frame + 1}`);
+        await page.clock.runFor(100);
+      }
       const ceremony = await advanceUntil(state => state.player.areaId === school.gym && state.dialog?.speaker === '校長先生', 'gym ceremony');
       assert.equal(ceremony.seated, true, 'The procession seats the player without another interaction');
+      assert.deepEqual([ceremony.player.x, ceremony.player.y], [21 * 16 + 8, 16 * 16 + 14]);
       assert.equal(ceremony.completed.includes(id), false, 'Classmate conversation remains available after the ceremony');
       const pupils = await page.evaluate(() => window.__slg.game.area.interactions.filter(item => item.id.includes('-pupil-')).length);
       assert.ok(pupils >= 36, `The whole grade is represented by at least 36 pupils; observed ${pupils}`);
+      const teacherCopies = await page.evaluate(async teacherId => {
+        const { characterProfile } = await import('/src/render/people/profiles.ts');
+        const { game } = window.__slg, view = window.__slgSchoolProcession.view(game);
+        const identity = characterProfile('teacher', { actorId: teacherId }).identity;
+        return [...view.area.interactions.filter(actor => actor.kind === 'npc' && !view.hiddenActorIds?.has(actor.id)),
+          ...(view.scriptedActors ?? [])].filter(actor => characterProfile(actor.sprite ?? 'friend', { actorId: actor.id }).identity === identity).length;
+      }, `${school.facilityId}-teacher`);
+      assert.equal(teacherCopies, 1, 'The same form teacher is present once, even when the seated copy has a different actor ID');
+      await page.clock.runFor(32);
+      const assemblyFrame = await page.evaluate(() => {
+        const { game, renderer } = window.__slg, canvas = document.querySelector('#view'), size = canvas.getBoundingClientRect();
+        const principal = game.area.interactions.find(actor => actor.id.endsWith('-principal'));
+        return { width: size.width, height: size.height, player: renderer.areaToScreen(game.player.x, game.player.y),
+          principal: renderer.areaToScreen(principal.x * 16 + 8, principal.y * 16 + 14) };
+      });
+      for (const person of ['player', 'principal']) {
+        const point = assemblyFrame[person];
+        assert.ok(point.x >= 8 && point.x <= assemblyFrame.width - 8 && point.y >= 30 && point.y <= assemblyFrame.height - 8,
+          `${person} is visible in the assembly: ${JSON.stringify(assemblyFrame)}`);
+      }
       await shot('05-ceremony');
       await advanceUntil(state => state.ceremony === id && !state.dialog, 'ceremony dismissal');
       assert.equal(await page.evaluate(() => window.__slg.game.inputLocked), false, 'Normal input resumes after the ceremony');
@@ -253,8 +316,24 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
       assert.ok(observedAreas.includes(`${school.facilityId}-corridor-1f`));
       assert.ok(observedAreas.includes(school.gym));
       assert.ok(spoken.some(text => /二列/.test(text)), 'The teacher explains the two-column formation');
+      await page.evaluate(({ key, id, gym, oldY }) => {
+        const saved = window.__slg.game.serialize();
+        saved.story = window.__slgStory.save();
+        delete saved.story.entranceCeremony;
+        saved.story.entranceSequence = { school: id, phase: 'ceremony' };
+        saved.areaId = gym; saved.x = 11 * 16 + 8; saved.y = oldY * 16 + 14;
+        localStorage.setItem(key, JSON.stringify(saved));
+      }, { key: slot, id, gym: school.gym, oldY: device === 'pc' ? 10 : 9 });
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForFunction(() => !!window.__slgStory);
+      const resumed = await advanceUntil(state => state.dialog?.speaker === '校長先生', 'ceremony from the former saved seat');
+      assert.equal(resumed.seated, true);
+      assert.deepEqual([resumed.player.x, resumed.player.y], [21 * 16 + 8, 16 * 16 + 14]);
+      await advanceUntil(state => state.ceremony === id && !state.dialog, 'resumed ceremony dismissal');
+      assert.equal((await snapshot()).completed.includes(id), false, 'Restoring the old seat does not complete the classmate event');
       assert.deepEqual(errors, []);
-      results.push({ label, pupils, entrancePeople, observedAreas, observedPhases, reloadPhase: device === 'pc' ? 'teacher-entry' : 'to-gym' });
+      results.push({ label, pupils, entrancePeople, observedAreas, observedPhases, corridorFrames, closestPupils,
+        reloadPhase: device === 'pc' ? 'teacher-entry' : 'to-gym', legacySavedSeat: [11, device === 'pc' ? 10 : 9] });
       console.log(`PASS ${label}: entry, real seat, teacher entrance, automatic procession, gym, reload, no film`);
     } catch (error) {
       await shot('failure');
