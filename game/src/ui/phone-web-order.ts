@@ -72,7 +72,10 @@ export function renderWebOrder(quote: WebOrderQuote, purchase: () => WebOrderRes
     });
     panel.replaceChildren(order);
   };
-  showStart();
+  // Receiving an order email can synchronously rebuild the phone UI.
+  // Derive completion from the confirmed purchase, not the replaced DOM.
+  if (quote.ordered) panel.append(make('p', 'phone-web-order-complete', '注文完了'));
+  else showStart();
   root.append(message, panel);
   return root;
 }
