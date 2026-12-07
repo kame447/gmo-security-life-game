@@ -30,7 +30,12 @@ const literal = (...values: unknown[]): Check => {
   const check: Check = (v, p, e) => { if (!accepts(v)) issue(e, p, 'value', `Expected ${values.join(' | ')}`); };
   scalarChecks.set(check, accepts); return check;
 };
-const optional = (check: Check): Check => (v, p, e) => { if (v !== undefined) check(v, p, e); };
+const optional = (check: Check): Check => {
+  const accepts = scalarChecks.get(check);
+  const wrapped: Check = (v, p, e) => { if (v !== undefined) check(v, p, e); };
+  scalarChecks.set(wrapped, v => v === undefined || (accepts?.(v) ?? false));
+  return wrapped;
+};
 const array = (check: Check, max = 10000): Check => {
   const accepts = scalarChecks.get(check);
   return (v, p, e) => {
@@ -38,13 +43,19 @@ const array = (check: Check, max = 10000): Check => {
     for (let n = 0; n < v.length; n++) if (!accepts || !accepts(v[n])) check(v[n], `${p}[${n}]`, e);
   };
 };
-export const shape = (fields: Fields): Check => (v, p, e) => {
-  if (!v || typeof v !== 'object' || Array.isArray(v) || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) {
-    issue(e, p, 'type', 'Expected plain JSON object'); return;
-  }
-  const object = v as Record<string, unknown>;
-  for (const key of Object.keys(object)) if (!Object.hasOwn(fields, key)) issue(e, `${p}.${key}`, 'unknown-field', 'Unknown field');
-  for (const [key, check] of Object.entries(fields)) check(Object.hasOwn(object, key) ? object[key] : undefined, `${p}.${key}`, e);
+export const shape = (fields: Fields): Check => {
+  const entries = Object.entries(fields).map(([key, check]) => ({ key, check, accepts: scalarChecks.get(check) }));
+  return (v, p, e) => {
+    if (!v || typeof v !== 'object' || Array.isArray(v) || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) {
+      issue(e, p, 'type', 'Expected plain JSON object'); return;
+    }
+    const object = v as Record<string, unknown>;
+    for (const key of Object.keys(object)) if (!Object.hasOwn(fields, key)) issue(e, `${p}.${key}`, 'unknown-field', 'Unknown field');
+    for (const { key, check, accepts } of entries) {
+      const value = Object.hasOwn(object, key) ? object[key] : undefined;
+      if (!accepts?.(value)) check(value, `${p}.${key}`, e);
+    }
+  };
 };
 const record = (keyCheck: Check, valueCheck: Check, max = 10000): Check => (v, p, e) => {
   if (!v || typeof v !== 'object' || Array.isArray(v) || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) {
