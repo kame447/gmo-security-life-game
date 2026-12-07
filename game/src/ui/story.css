@@ -10,7 +10,7 @@
 #story-hud .is-done .story-task-label { text-decoration: line-through; }
 #story-hud.warn { border-color: #ff9a7a; }
 #story-hud.warn .story-title { color: #ffb39b; }
-#stage.modal-open #story-hud, #stage.map-open #story-hud { visibility: hidden; }
+#stage.modal-open #story-hud, #stage.map-open #story-hud, #stage.life-choosing #story-hud { visibility: hidden; }
 @media (max-width: 640px) {
   #story-hud { top: 80px; padding: 5px 7px; max-width: calc(100% - 158px); font-size: 11px; }
 }
