@@ -38,6 +38,8 @@ import { availableJuniorHighBirthday, JH_GIFT_ID, juniorHighGiftKind } from './e
 import { friendAtInteraction, friendMayIntroduce, FRIEND_INTRODUCTIONS, previouslyMetFriend, STORY_FRIEND_IDS,
   type StoryFriendId, type StoryInteraction } from './friend-introductions';
 import { JH_ACCOUNT_ID } from './experience/jh-account';
+import type { PicDaysProgress } from '../phone/picdays-story';
+import { HS_SNS_PROFILE_ID, HS_FESTIVAL_PHOTO_ID, HS_PHOTO_FOLLOWUP_ID } from './experience/hs-photo';
 import { highSchoolRoute } from './experience/hs-career';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
@@ -78,6 +80,7 @@ export interface StoryHost {
   playerPosition?(): { areaId: string; x: number; y: number };
   setPhoneOwned(owned: boolean): void;
   softwareUpdate?(): SoftwareUpdateSave | undefined;
+  picDaysProgress?(): PicDaysProgress;
   memoLinkProgress?(): { installed: boolean; signedIn: boolean; playedWithHaru: boolean };
   /** True only on a new, successful in-person exchange. */
   exchangeFriendContact?(id: StoryFriendId): boolean;
@@ -196,10 +199,34 @@ export class StoryDirector implements MapEventSink {
     return this.experiences && this.state.stageIndex >= 2 ? highSchoolRoute(this.lifeEvents.state) : undefined;
   }
   get experiencePosition() { return { stageId: this.stage.id, stepId: this.currentStep?.eventId }; }
+  private get picDaysStep(): boolean {
+    const id = this.currentStep?.eventId;
+    return this.experiences && this.stage.id === 'high-school' && !!this.host?.picDaysProgress &&
+      (id === HS_SNS_PROFILE_ID || id === HS_FESTIVAL_PHOTO_ID || id === HS_PHOTO_FOLLOWUP_ID);
+  }
+
+  private picDaysTaskHint(): string | undefined {
+    if (!this.picDaysStep) return;
+    const id = this.currentStep?.eventId;
+    const progress = this.host!.picDaysProgress!();
+    if (id === HS_SNS_PROFILE_ID && !this.host?.hasFriendContact?.('aoi')) return '教室でアオイと話し、連絡先を交換しよう';
+    if (!progress.installed) return 'スマホのストアでPicDaysを入手しよう';
+    if (!progress.signedIn) return 'PicDaysでアカウントを登録・ログインしよう';
+    if (id === HS_SNS_PROFILE_ID) {
+      if (!progress.profileChoice) return 'PicDaysのプロフィールを設定しよう';
+      if (!progress.followedAoi) return 'PicDaysの友達からアオイをフォローしよう';
+      return 'アオイとPicDaysでつながった。スマホを閉じよう';
+    }
+    if (id === HS_FESTIVAL_PHOTO_ID) return progress.festivalChoice
+      ? '文化祭の写真を投稿した。スマホを閉じよう' : 'PicDaysで文化祭の写真を投稿しよう';
+    return 'PicDaysに届いた新しいメッセージを確認しよう';
+  }
+
   /** Use the same required scene registration as the interaction handler.
    *  Optional tasks and legacy area-triggered steps must not steal the goal. */
   get highSchoolInteractionTarget(): { eventKey: string; hint: string } | undefined {
     const step = this.currentStep;
+    if (this.picDaysStep && !(step?.eventId === HS_SNS_PROFILE_ID && !this.host?.hasFriendContact?.('aoi'))) return;
     if (!this.experiences || this.stage.id !== 'high-school' ||
         step?.trigger.kind !== 'place' || step.trigger.place.facilityId !== 'high-school') return;
     const position = this.experiencePosition;
@@ -403,6 +430,7 @@ export class StoryDirector implements MapEventSink {
     if (this.awaitingClubDay) return { pending: [STORY_HOME_FACILITY], done: [] };
     if (s.phase === 'milestone') return { pending: [this.milestoneTarget.id], done: [] };
     const step = this.currentStep;
+    if (this.picDaysStep && !(step?.eventId === HS_SNS_PROFILE_ID && !this.host?.hasFriendContact?.('aoi'))) return undefined;
     if (step?.trigger.kind === 'place' && step.trigger.place.facilityId) return { pending: [step.trigger.place.facilityId], done: [] };
     return undefined;
   }
@@ -505,6 +533,8 @@ export class StoryDirector implements MapEventSink {
             : !progress.signedIn ? 'メモリンクを開き、アカウントの初回設定をしよう'
               : 'メモリンクのフレンドマッチでハルと1回対戦しよう' };
         }
+        const picDaysHint = this.picDaysTaskHint();
+        if (picDaysHint) return { title: stageTitle, detail: picDaysHint };
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう`
           : step ? anywhereDetail(step, s.stepElapsed) : '自由に過ごそう';
         const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
@@ -605,6 +635,19 @@ export class StoryDirector implements MapEventSink {
     }
     if (this.experiences && s.phase === 'stage' && !this.lifeEvents.pending) {
       const entry = findExperienceScene(STORY_EXPERIENCES.scenes, this.experiencePosition, this.lifeEvents.state, e);
+      if (entry && this.picDaysStep && entry.mode === 'required') {
+        const id = entry.scene.event.id;
+        if (id === HS_SNS_PROFILE_ID) {
+          // A legacy save can remember the friendship but lack the phone's contact.
+          // Restore it only at the actual in-person interaction.
+          if (this.lifeEvents.state.experienced(FRIEND_INTRODUCTIONS.aoi.eventId) && !this.host?.hasFriendContact?.('aoi')) {
+            if (this.host?.exchangeFriendContact?.('aoi')) this.host.saveProgress?.();
+          }
+          return { speaker: 'アオイ', lines: ['PicDaysやってる？ 写真や近況を載せてるんだ。よかったらフォローしてね！'] };
+        }
+        if (id === HS_FESTIVAL_PHOTO_ID) return { speaker: 'アオイ', lines: ['文化祭、楽しかったね！ 来られなかった子にもPicDaysで写真を見せたいな。'] };
+        if (id === HS_PHOTO_FOLLOWUP_ID) return { speaker: this.teacherName(), lines: ['気になるメッセージがあったら、PicDaysで内容を確認してから相談してね。'] };
+      }
       if (entry) return this.beginRegisteredScene(entry, e.areaId, e.interactionId);
     }
     const stepId = this.currentStep?.eventId;
@@ -1128,6 +1171,29 @@ export class StoryDirector implements MapEventSink {
     return outcome;
   }
 
+  /** Called by the app only for the current DM. Profile and festival choices come from saved app state. */
+  completePicDaysMessage(choiceId: 'ignore' | 'consult'): LifeEventOutcome | null {
+    if (!this.picDaysStep || this.currentStep?.eventId !== HS_PHOTO_FOLLOWUP_ID ||
+        !this.host?.picDaysProgress?.().signedIn) return null;
+    return this.finishPicDaysChoice(HS_PHOTO_FOLLOWUP_ID, choiceId);
+  }
+
+  private finishPicDaysChoice(id: string, choiceId: string): LifeEventOutcome | null {
+    if (!this.picDaysStep || this.currentStep?.eventId !== id || !this.host || this.lifeEvents.pending ||
+        !this.lifeEvents.meetsConditions(id)) return null;
+    if (!this.lifeEvents.begin(id, { areaId: this.host.areaId() })) return null;
+    this.inProgress = id;
+    const outcome = this.lifeEvents.choose(choiceId);
+    if (outcome) {
+      this.onLifeOutcome(outcome);
+      this.host.saveProgress?.();
+    } else {
+      this.lifeEvents.cancel();
+      this.inProgress = null;
+    }
+    return outcome;
+  }
+
   completeTripPhoto(choiceId: string): LifeEventOutcome | null {
     if (!this.experiences || this.currentStep?.eventId !== 'story.hs.trip-photo' || !this.host || this.lifeEvents.pending) return null;
     const id = this.currentStep.eventId;
@@ -1243,6 +1309,15 @@ export class StoryDirector implements MapEventSink {
         if (this.lifeEvents.state.experienced(JH_ACCOUNT_ID) && host.memoLinkProgress?.().playedWithHaru) {
           this.finishStep(JH_ACCOUNT_ID);
           host.saveProgress?.();
+        }
+        return;
+      }
+      if (this.picDaysStep) {
+        const progress = host.picDaysProgress!();
+        if (step.eventId === HS_SNS_PROFILE_ID && progress.signedIn && progress.followedAoi && progress.profileChoice) {
+          this.finishPicDaysChoice(HS_SNS_PROFILE_ID, progress.profileChoice);
+        } else if (step.eventId === HS_FESTIVAL_PHOTO_ID && progress.signedIn && progress.festivalChoice) {
+          this.finishPicDaysChoice(HS_FESTIVAL_PHOTO_ID, progress.festivalChoice);
         }
         return;
       }

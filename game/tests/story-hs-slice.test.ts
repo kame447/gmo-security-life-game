@@ -230,7 +230,8 @@ describe('high school photo and history compatibility', () => {
     expect(experienceWindowOpen(notice.at, { stageId: 'high-school', stepId: HS_FESTIVAL_PHOTO_ID }, life)).toBe(false);
     expect(experienceWindowOpen(notice.at, { stageId: 'high-school', stepId: 'story.hs.study' }, life)).toBe(false);
     expect(experienceWindowOpen(notice.at, { stageId: 'high-school', stepId: 'story.hs.photo-followup' }, life)).toBe(true);
-    expect(notice.body).toContain('知らないアカウント');
+    expect(notice.body).toContain('PicDaysのアプリから確認');
+    expect(notice.body).not.toContain('今度会えない');
     const photo = HS_REGISTRATION.events.find(event => event.id === HS_FESTIVAL_PHOTO_ID)!;
     for (const id of ['public', 'public-partial']) {
       const choice = photo.choices!.find(choice => choice.id === id)!;
