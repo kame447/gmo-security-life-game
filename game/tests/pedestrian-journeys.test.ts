@@ -207,6 +207,24 @@ describe('destination-based town pedestrians', () => {
     expect(visitor.y).toBeGreaterThan(entrance.y);
   });
 
+  it('steps back into the office instead of pinning the player beside its door', () => {
+    const areaId = 'town-neighbor', neighbor = world.areas.get(areaId)!;
+    const door = neighbor.def.portals.find(portal => portal.id === 'office-enter')!;
+    const game = new Game(world, { start: { areaId, x: door.from.x, y: door.from.y + 3, facing: 'up' } });
+    const porch = feetAtTile(door.from.x, door.from.y + 1);
+    const leaving = () => game.ambientLife.journeys.walkers.find(walker =>
+      walker.visible && walker.from.id === door.id && Math.abs(walker.y - porch.y) < 5);
+    for (let tick = 0; tick < 600 * 60 && !leaving(); tick++) game.advanceAmbient(1 / 60);
+    expect(leaving()).toBeDefined();
+    // Where the CI player stood, beside the worker, when both stopped moving.
+    game.player = { areaId, x: porch.x - 3.6, y: porch.y + 1.8, facing: 'up' };
+    for (let tick = 0; tick < 15 * 60 && game.player.areaId === areaId; tick++) {
+      game.advanceAmbient(1 / 60);
+      game.update(1 / 60, { dir: game.player.x < porch.x - 2 ? 'right' : 'up', run: false });
+    }
+    expect(game.player.areaId).toBe(door.to.areaId);
+  });
+
   it('only creates journeys on outdoor maps', () => {
     for (const area of world.areas.values()) if (area.def.kind === 'indoor') expect(new AmbientLife(area).journeys.walkers).toHaveLength(0);
     expect(new AmbientLife(world.areas.get('town-neighbor')!).journeys.walkers.length).toBeGreaterThan(0);

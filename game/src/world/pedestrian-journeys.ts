@@ -33,6 +33,8 @@ type State = {
   progress: number;
   stalled: number;
   retry: number;
+  // Seconds spent beside the player on the porch of the door it came out of.
+  doorWait?: number;
   detour?: CrowdDetour;
 };
 
@@ -357,9 +359,20 @@ export class PedestrianJourneys {
       if (!w.visible) {
         // Wait behind the door until there is room to take the first step out.
         const doorstep = trip.from.threshold ? trip.points[1] : w;
-        if (playerDoor === trip.from.id || obstacle(w, w) || obstacle(doorstep, w) || pedestrianOverlap(w, player) > 0 ||
+        if (playerDoor === trip.from.id || Math.hypot(player.x - doorstep.x, player.y - doorstep.y) < TILE || obstacle(w, w) || obstacle(doorstep, w) || pedestrianOverlap(w, player) > 0 ||
             others.some(a => pedestrianOverlap(w, a) > 0 || pedestrianOverlap(doorstep, a) > 0)) continue;
         w.visible = true;
+      }
+      // Just outside its own door, step back inside rather than pin the player
+      // against the porch. The hidden walker comes out again once it is clear.
+      state.doorWait = trip.from.threshold && this.network.doorApproach(w) === trip.from.id &&
+        Math.hypot(player.x - w.x, player.y - w.y) < TILE ? (state.doorWait ?? 0) + STEP : 0;
+      if (state.doorWait > YIELD_RETREAT_SECONDS) {
+        Object.assign(w, trip.points[0]);
+        w.visible = false; w.frame = 0;
+        state.segment = 1; state.blocked = 0; state.retreating = false; state.doorWait = 0;
+        state.progress = -Infinity; state.stalled = 0; state.detour = undefined;
+        continue;
       }
       const target = trip.points[state.segment];
       if (!target) {
