@@ -17,6 +17,7 @@ import { projectedTraffic } from './isometric-traffic';
 import { groundQuad, pixelLine, pixelPolygon } from './isometric-raster';
 import { projectedCharacterSprite, projectedPlayerSprite } from './people/isometric';
 import { projectedInteriorFurniture } from './furniture/isometric';
+import { projectedSchoolOutdoorDecor } from './school-outdoor-decor';
 import { stairHeightAt } from './furniture/isometric-stairs';
 import { drawInteriorGroundTile, interiorProjectedBounds, projectedInteriorTerrain, seatedInteriorPose } from './isometric-interior';
 import type { RenderCamera, Renderer, RenderView } from './renderer';
@@ -235,6 +236,10 @@ export class IsometricRenderer {
     const items=this.terrain(area);
     if(area.def.kind==='indoor')items.push(...projectedInteriorTerrain(area).map(placedPart));
     for(const o of area.objects){
+      if(area.def.kind==='outdoor'){
+        const decoration=projectedSchoolOutdoorDecor(o);
+        if(decoration){items.push(placedPart(decoration));continue;}
+      }
       if(area.def.kind==='indoor'){
         const parts=projectedInteriorFurniture(o);
         if(parts){items.push(...parts.map(placedPart));continue;}
