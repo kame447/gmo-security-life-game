@@ -11,13 +11,14 @@ export function bicycleCommerce(story: StoryDirector | undefined, onOrdered: (la
       const offer = BICYCLE_WEB_OFFERS.find(item => item.address === address);
       if (!offer) return null;
       const ready = story?.canOrderBicycle ?? false;
+      const bikeChoice = story?.save().bikeChoice;
       const withinBudget = offer.priceYen <= STORY_BIKE.budgetYen;
       const checkout = bicycleCheckout(offer);
       return { product: '通学用シティサイクル', seller: offer.seller, priceYen: offer.priceYen,
         budgetYen: STORY_BIKE.budgetYen, paymentMethod: checkout.payment,
         ...(checkout.transferDetails ? { transferDetails: checkout.transferDetails } : {}),
-        ...(checkout.paymentOptions ? { paymentOptions: checkout.paymentOptions } : {}), available: ready && withinBudget,
-        message: story?.save().bikeChoice ? '自転車は注文済みです。スマホを閉じて続きを進めよう。'
+        ...(checkout.paymentOptions ? { paymentOptions: checkout.paymentOptions } : {}), available: ready && withinBudget, ordered: bikeChoice === offer.choiceId,
+        message: bikeChoice ? '自転車は注文済みです。スマホを閉じて続きを進めよう。'
           : !ready ? '入学の準備が終わったら、家のお母さんに相談しよう。'
             : !withinBudget ? 'お母さんからの予算を超えています。ほかのお店も確かめよう。'
               : 'お母さんからの購入予算で注文します。' };
