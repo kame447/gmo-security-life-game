@@ -21,6 +21,19 @@ test('discovery matches the existing E2E filename convention', () => {
   }
 });
 
+test('editor-only browser scenarios can be paused without removing gameplay scenarios', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'e2e-editor-pause-'));
+  try {
+    const ordinary = ['e2e.mjs', 'e2e-full-life.mjs', 'e2e-minimap.mjs'];
+    const editor = ['e2e-editor.mjs', 'e2e-map-editor.mjs', 'e2e-world-editor-outdoor.mjs', 'e2e-world-editor-new.mjs'];
+    for (const name of [...ordinary, ...editor]) writeFileSync(join(directory, name), '');
+    assert.deepEqual(discoverScenarios(directory, { includeEditor: false }), [...ordinary].sort());
+    assert.deepEqual(discoverScenarios(directory, { includeEditor: true }), [...ordinary, ...editor].sort());
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('every discovered scenario is assigned exactly once, including new scripts', () => {
   const names = [...discoverScenarios(), 'e2e-new-unmeasured-scenario.mjs'];
   const shards = planShards(names, 5);

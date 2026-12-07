@@ -13,6 +13,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  SLG_ENABLE_EDITOR_TESTS: ${{ vars.SLG_ENABLE_EDITOR_TESTS }}
+
 jobs:
   browser-plan:
     runs-on: ubuntu-latest
