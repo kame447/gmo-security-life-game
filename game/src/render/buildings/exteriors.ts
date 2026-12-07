@@ -505,14 +505,14 @@ function station(c: C2D, urban: boolean, w: number, h: number, center: number, d
     R(c, '#abc9cd', 1, h - 29, w - 2, 5); R(c, INK, 1, h - 24, w - 2, 2);
     for (let x = 8; x < w - 3; x += 32) { if (Math.abs(x - center) > doorWidth / 2 + 3) R(c, '#698389', x, h - 22, 3, 21); }
     clock(c, w - 29, 14, 8);
-    box(c, center - 31, h - 49, 62, 14, '#edf0da', '#496f7a'); helpers.label(c, 'えき', center, h - 48, '#3e6773');
+    box(c, center - 31, h - 49, 62, 14, '#edf0da', '#496f7a'); helpers.label(c, 'えき', center, h - 48, '#24424b');
   } else {
     roof(c, 1, 1, w - 2, 33, 'hip', helpers.topColor);
     material(c, 7, 37, w - 14, h - 39, 'timber');
     for (let x = 15; x < w - 23; x += 27) helpers.glass(c, x, 39, 19, Math.max(10, h - 72), true);
     roof(c, 2, h - 31, w - 4, 10, 'shed', '#687f70');
     for (let x = 12; x < w - 8; x += 36) { if (Math.abs(x - center) > doorWidth / 2 + 3) R(c, '#a08d69', x, h - 19, 4, 18); }
-    box(c, center - 24, 28, 48, 17, '#eee3c5'); helpers.label(c, 'えき', center, 30, '#586b5e');
+    box(c, center - 24, 28, 48, 17, '#eee3c5'); helpers.label(c, 'えき', center, 30, '#2f4038');
     box(c, w - 29, h - 20, 16, 18, '#8b9d8a'); R(c, '#475f59', w - 26, h - 17, 10, 7);
   }
   helpers.door(c, center, h, doorWidth);

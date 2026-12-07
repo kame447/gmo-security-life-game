@@ -10,7 +10,7 @@ export const ACTION_KEYS: ReadonlySet<string> = new Set(['KeyZ', 'Space', 'Enter
 export const RUN_KEYS: ReadonlySet<string> = new Set(['ShiftLeft', 'ShiftRight']);
 export const BICYCLE_KEYS: ReadonlySet<string> = new Set(['KeyB']);
 
-/** The newest input source wins; isometric keyboard/pad chords follow the road axes. */
+/** Single keyboard/pad arrows follow the four visible road axes; the stick remains screen-directed. */
 export class Controls {
   private readonly held = new Map<string, Facing>();
   private readonly vectors = new Map<string, { x: number; y: number }>();
@@ -30,18 +30,19 @@ export class Controls {
     const latest = [...this.held.entries()].at(-1), run = this.runs.size > 0;
     if (!latest || projection === 'orthographic') return { dir: latest?.[1] ?? null, run };
     const [source] = latest;
-    let screen = this.vectors.get(source);
+    const screen = this.vectors.get(source);
+    let vector: { x: number; y: number };
     if (!screen) {
-      // Two keys (or editor pad buttons) follow the visible 2:1 road axes.
-      // A single arrow still moves exactly up/down/left/right on the screen.
+      // Down is +world Y (screen SW), right is +world X (SE).
+      // Up/left are their opposites. Chords use the sum of the two axes.
       const keyboard = Object.hasOwn(DIRECTION_KEYS, source), pad = source.startsWith('touch-');
       const directions = new Set([...this.held.entries()].filter(([key]) => keyboard
         ? Object.hasOwn(DIRECTION_KEYS, key) : pad ? key.startsWith('touch-') : key === source).map(([, dir]) => dir));
       const x = Number(directions.has('right')) - Number(directions.has('left'));
       const y = Number(directions.has('down')) - Number(directions.has('up'));
-      screen = { x, y: x && y ? y / 2 : y };
-    }
-    const vector = screenVectorToWorld(screen.x, screen.y);
+      const length = Math.hypot(x, y);
+      vector = length ? { x: x / length, y: y / length } : { x: 0, y: 0 };
+    } else vector = screenVectorToWorld(screen.x, screen.y);
     if (Math.hypot(vector.x, vector.y) < 1e-9) return { dir: null, run };
     const dir = worldVectorToFacing(vector.x, vector.y);
     return { dir, run, vector };

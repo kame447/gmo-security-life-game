@@ -192,6 +192,7 @@ export function office(c:C2D,f:SceneFrame):void {
   s.furniture('whiteboard',64,0,48,4);s.furniture('plant',2,80);s.furniture('office-desk',18,20,32,20);
   s.furniture('office-desk',75,20,36,20);s.furniture('desk',64,60,32,18);
   wallClock(s,42);notices(s,112,['#f4eddb','#cfe0e8']);s.furniture('copier',2,30,14,14);s.furniture('bookshelf',2,48,14,20);
+  for(const x of[34,92])s.furniture('office-chair',x-8,32,16,16,'up');
   s.npc('office-colleague','office-colleague',34,46,'up','seated');s.npc('office-worker','office-worker',92,46,'up','seated');
   s.npc('office-senior','office-mentor',99,81,'left');
   s.player(f.shot===0?36+26*f.progress:62,82,'right',f.shot===0?'walk':'idle');
@@ -211,20 +212,14 @@ function pitch(s:Scene):void {
   for(const y of [10,88])p.line([8,y,0],[120,y,0],CREAM);
   for(const x of [8,64,120])p.line([x,10,0],[x,88,0],CREAM);
   p.line([96,28,0],[96,70,0],CREAM);p.line([96,28,0],[120,28,0],CREAM);p.line([96,70,0],[120,70,0],CREAM);
-  s.art('soccer-goal',114,33,10,30,22,p=>{
-    for(const y of [0,30])p.box(0,y,2,2,0,21,CREAM);
-    p.box(0,0,2,32,20,2,CREAM);
-    for(let y=0;y<=30;y+=5)p.line([1,y,0],[1,y,21],'#b1c6a6');
-    for(let z=0;z<=20;z+=4)p.line([1,0,z],[1,30,z],'#b1c6a6');
-    p.line([1,0,0],[10,0,0],CREAM);p.line([1,30,0],[10,30,0],CREAM);
-  });
+  s.furniture('goal',111,31,14,34,'left');
 }
 export function soccer(c:C2D,f:SceneFrame):void {
   const s=new Scene(c,{...f,stage:'junior-high'},'grass',undefined,sky);pitch(s);
   s.art('pitch-fence',0,-4,128,2,14,p=>{for(let x=0;x<=128;x+=8)p.box(x,0,1,1,0,12,'#8c9a9a');for(const z of[4,8,12])p.line([0,1,z],[128,1,z],'#a4b2b2');},-300);
-  s.furniture('tree',0,0,20,20);s.furniture('bench',56,-2,24,6);
-  s.npc('school-student-short','school-classroom-interior-pupil-4',62,2,'down','seated');s.npc('school-student-bob','school-classroom-interior-pupil-5',74,2,'down','seated');
-  s.npc('school-teacher','school-teacher',88,4,'down');
+  s.furniture('tree',0,0,20,20);s.furniture('bench',56,0,32,16);
+  s.npc('school-student-short','school-classroom-interior-pupil-4',64,14,'down','seated');s.npc('school-student-bob','school-classroom-interior-pupil-5',80,14,'down','seated');
+  s.npc('school-teacher','school-teacher',96,4,'down');
   for(const [x,y]of[[20,30],[34,30],[48,30]] as const)s.art('cone',x,y,4,4,6,p=>{p.box(1,1,3,3,0,2,'#e07a3e');p.box(1.5,1.5,2,2,2,3,'#e07a3e');p.dot([2,2,4],CREAM);});
   const playerX=30+(f.shot===0?12*f.progress:12);
   const friendX=f.shot===0?66+12*f.progress:f.shot===1?78+14*f.progress:92;
@@ -246,8 +241,9 @@ export function basketball(c:C2D,f:SceneFrame):void {
   });
   s.art('scoreboard',40,-2,30,2,26,p=>{p.front(0,2,8,30,14,'#2f3a3d',INK);p.front(3,2,12,9,7,'#e2c046');p.front(18,2,12,9,7,'#e2c046');p.line([14,2,15],[16,2,15],'#e2c046');},-200);
   wallClock(s,80);
-  s.furniture('bench',2,40,8,32,'right');s.npc('aoi','aoi',8,52,'right','seated');
-  s.npc('school-student-tied','school-classroom-interior-pupil-8',8,64,'right','seated');
+  // Seated sprites move the hip six ground pixels north; keep it on the seat and ahead of its backrest.
+  s.furniture('bench',2,40,16,32,'right');s.npc('aoi','aoi',10,58,'right','seated');
+  s.npc('school-student-tied','school-classroom-interior-pupil-8',10,70,'right','seated');
   s.npc('haru','haru',32,78,'right');
   const x=50+(f.shot===0?17*f.progress:17);
   const shooting=f.shot===1;
@@ -306,7 +302,7 @@ function instrument(kind:'trumpet'|'clarinet',raised:boolean){return(c:C2D,x:num
 export function music(c:C2D,f:SceneFrame):void {
   const s=new Scene(c,f,'wood','#ccd0dc');window(s,8);s.furniture('bookshelf',90,0,32,12);wallClock(s,44);
   s.art('piano',2,20,14,34,26,p=>{p.box(0,0,14,34,0,22,'#2f3438');p.box(10,1,6,32,10,2,'#f6f1e6');for(let y=3;y<33;y+=3)p.dot([13,y,12],'#2f3438',1,1);});
-  s.npc('school-student-bob','school-classroom-interior-pupil-9',22,84,'ne');s.npc('school-student-short','school-classroom-interior-pupil-10',112,84,'nw');
+  s.npc('school-student-bob','school-classroom-interior-pupil-9',22,84,'ne');s.npc('school-student-short','school-classroom-interior-pupil-10',112,68,'nw');
   const raised=f.shot===1||(f.shot===2&&f.progress<.35);
   s.npc('teacher','school-teacher',67,27,'down');
   s.player(39,68,'e','idle',0,instrument('trumpet',raised),raised?'trumpet':undefined);
