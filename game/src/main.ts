@@ -330,7 +330,7 @@ if (storyResult && story) {
   ui.registerPanel({ id: 'result', panel: storyResult, open: () => { bgm.setEnding(true); storyResult.open(story.evaluate(), lifeState.changeHistory()); },
     shortcut: 'KeyR', canOpen: () => story.phase === 'finished' });
 }
-const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
+const guide = new StoryGuidePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); }, () => ui.touchEnabled);
 ui.registerPanel({ id: 'story-guide', panel: guide, open: () => guide.open({ kind: 'guide' }), shortcut: 'KeyF', allowDuringDialog: true });
 const cutscene = new CutscenePanel($<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
 ui.registerPanel({ id: 'story-cutscene', panel: cutscene, allowDuringDialog: true });

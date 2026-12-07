@@ -42,6 +42,8 @@ export class UiController implements ModalPanelHost {
     this.panels = new ModalPanels(() => !!this.game.dialog, () => this.clearInput());
   }
 
+  get touchEnabled(): boolean { return this.touch.classList.contains('on'); }
+
   get mode(): UiMode { return this.minimap?.isOpen ? 'map' : this.travel?.()?.isOpen ? 'travel' : this.panels.mode; }
 
   installElevator(elevator: ElevatorPanel): void {
