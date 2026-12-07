@@ -38,6 +38,10 @@ export interface LegacyStepInsertion {
   beforeEventId: string;
   stepIds: readonly string[];
   sinceRevision?: number;
+  /** Independent rollouts can share a numeric revision; this identifies the installed flow. */
+  featureId?: string;
+  /** In untagged saves, a required first step proves that this flow was already installed. */
+  introductionStepId?: string;
   /** A formerly skipped branch can be kept skipped when its prerequisite changed. */
   whenChoice?: { eventId: string; choiceIds: readonly string[] };
 }
@@ -56,6 +60,8 @@ export interface StorySave {
   stepLayout?: typeof EXPERIENCE_STEP_LAYOUT;
   /** 最新の必須ステップが保存時に属していた版。未設定の体験版は版1。 */
   stepRevision?: number;
+  /** Installed flow IDs, independent of revision numbers used by other stages. Absent means unknown. */
+  stepFeatures?: string[];
   /** 済ませたお使いの id。 */
   errandsDone: string[];
   /** 自転車の購入で選んだ選択肢（未購入なら null）。 */
@@ -114,9 +120,18 @@ function savedStepRevision(saved: Record<string, unknown>): number {
   return typeof revision === 'number' && Number.isSafeInteger(revision) && revision > 1 ? revision : 1;
 }
 
-function experienceLayoutFields(layout?: StorySaveLayout, savedRevision = 0): Pick<StorySave, 'stepLayout' | 'stepRevision'> {
+function savedStepFeatures(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw) || !raw.every((value): value is string => typeof value === 'string' && value.length > 0)) return;
+  return [...new Set(raw)];
+}
+
+function experienceLayoutFields(layout?: StorySaveLayout, savedRevision = 0,
+  savedFeatures?: string[]): Pick<StorySave, 'stepLayout' | 'stepRevision' | 'stepFeatures'> {
   const stepRevision = Math.max(1, savedRevision, ...(layout?.insertions.map(item => item.sinceRevision ?? 1) ?? []));
-  return { stepLayout: EXPERIENCE_STEP_LAYOUT, ...(stepRevision > 1 ? { stepRevision } : {}) };
+  const featureIds = layout?.insertions.flatMap(item => item.featureId ? [item.featureId] : []) ?? [];
+  const stepFeatures = [...new Set([...(savedFeatures ?? []), ...featureIds])];
+  return { stepLayout: EXPERIENCE_STEP_LAYOUT, ...(stepRevision > 1 ? { stepRevision } : {}),
+    ...(savedFeatures || featureIds.length ? { stepFeatures } : {}) };
 }
 
 function lastCompletedIndex(ids: readonly string[], completed: ReadonlySet<string>): number {
@@ -131,12 +146,20 @@ function restoreStepsDone(saved: Record<string, unknown>, stage: StoryStage, lay
   if (!layout || saved.phase !== 'stage') return done;
 
   const revision = savedStepRevision(saved);
+  const features = savedStepFeatures(saved.stepFeatures);
+  const savedChoices = choices(saved.choices);
   const original = new Set(done);
   const completed = new Set(done);
   for (const insertion of layout.insertions) {
     const since = insertion.sinceRevision ?? 1;
-    if (insertion.stageId !== stage.id || since <= revision) continue;
-    if (insertion.whenChoice && !insertion.whenChoice.choiceIds.includes(choices(saved.choices)[insertion.whenChoice.eventId])) continue;
+    if (insertion.stageId !== stage.id) continue;
+    const missingIntroduction = insertion.introductionStepId && !original.has(insertion.introductionStepId) &&
+      !(insertion.introductionStepId in savedChoices);
+    const missingFeature = insertion.featureId && features
+      ? !features.includes(insertion.featureId)
+      : since > revision || Boolean(missingIntroduction);
+    if (!missingFeature) continue;
+    if (insertion.whenChoice && !insertion.whenChoice.choiceIds.includes(savedChoices[insertion.whenChoice.eventId])) continue;
     // The first rollout replaced parts of the legacy order. Later additions use a retained checkpoint.
     if (since === 1 && done.some(id => !legacyIds.includes(id))) continue;
     const order = since === 1 ? legacyIds : currentIds;
@@ -172,7 +195,8 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
   return {
     v: 2,
     phase: phase as StoryPhase,
-    ...(layout || s.stepLayout === EXPERIENCE_STEP_LAYOUT ? experienceLayoutFields(layout, savedStepRevision(s)) : {}),
+    ...(layout || s.stepLayout === EXPERIENCE_STEP_LAYOUT
+      ? experienceLayoutFields(layout, savedStepRevision(s), savedStepFeatures(s.stepFeatures)) : {}),
     errandsDone: strings(s.errandsDone, STORY_ERRANDS.map(e => e.id)),
     bikeChoice: typeof s.bikeChoice === 'string' ? s.bikeChoice : null,
     ...(s.bikeOrderReady === true ? { bikeOrderReady: true as const } : {}),
