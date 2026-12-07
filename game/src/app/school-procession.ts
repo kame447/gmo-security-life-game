@@ -152,7 +152,7 @@ export class SchoolProcession {
     Object.assign(area, toRuntime({ ...area.def, objects: area.objects,
       interactions: area.interactions.filter(actor => actor.id !== teacher.id) }));
     this.pendingSource = area;
-    this.pendingArea = toRuntime({ ...area.def, objects: area.objects, interactions: area.interactions });
+    this.pendingArea = area;
   }
 
   private restorePendingTeacher(): void {
@@ -221,7 +221,7 @@ export class SchoolProcession {
 
   private setArea(area: AreaRuntime, hidden: Set<string>): void {
     this.sourceArea = area; this.hidden = hidden;
-    this.renderArea = toRuntime({ ...area.def, interactions: area.interactions.filter(actor => !hidden.has(actor.id)), objects: area.objects });
+    this.renderArea = area;
   }
 
   update(dt: number): void {
@@ -326,8 +326,7 @@ export class SchoolProcession {
     if (!this.running && !actors && this.pendingTeacher && game.player.areaId === SCHOOL_ENTRANCES[this.pendingTeacher].classroom) {
       if (this.pendingSource !== area) {
         this.pendingSource = area;
-        this.pendingArea = toRuntime({ ...area.def, objects: area.objects,
-          interactions: area.interactions.filter(actor => actor.eventKey !== teacherKey(this.pendingTeacher!)) });
+        this.pendingArea = area;
       }
       area = this.pendingArea!;
     }
@@ -341,7 +340,8 @@ export class SchoolProcession {
       seated: game.seated, riding: game.riding, running: false,
       facingVector: this.running && playerTrack ? undefined : game.facingVector,
       visualFacingVector: this.running && playerTrack ? undefined : game.visualFacingVector,
-      scriptedActors: actors, hidePlayer: this.running && !!playerTrack && !playerTrack.visible, instant: true };
+      scriptedActors: actors, hiddenActorIds: actors ? this.hidden : undefined,
+      hidePlayer: this.running && !!playerTrack && !playerTrack.visible, instant: true };
   }
 
   private teacherEntryCamera(area: AreaRuntime, player: Point, viewport: { width: number; height: number }): RenderView['camera'] {

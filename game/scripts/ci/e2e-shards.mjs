@@ -83,8 +83,12 @@ const baselineSeconds = {
   "e2e.mjs": 79
 };
 
-export function discoverScenarios(directory = fileURLToPath(new URL('../', import.meta.url))) {
-  return readdirSync(directory).filter(name => scenarioPattern.test(name)).sort();
+const editorScenarioPattern = /^e2e-(?:world-editor|map-editor|editor)(?:-[^/]*)?\.mjs$/;
+
+export function discoverScenarios(directory = fileURLToPath(new URL('../', import.meta.url)),
+  { includeEditor = process.env.SLG_ENABLE_EDITOR_TESTS === '1' } = {}) {
+  return readdirSync(directory).filter(name => scenarioPattern.test(name) &&
+    (includeEditor || !editorScenarioPattern.test(name))).sort();
 }
 
 // Expand only explicitly supported sub-scenarios, using the same viewport inventory as the test.

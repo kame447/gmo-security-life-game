@@ -1,11 +1,11 @@
-import { BICYCLE_WEB_OFFERS, bicycleCheckout } from '../data/bicycle-web';
+import { BICYCLE_WEB_OFFERS, bicycleCheckout, type BicycleOffer } from '../data/bicycle-web';
 import type { WebCommercePort } from '../phone/web/commerce';
 import { STORY_BIKE, STORY_ERRANDS } from '../story/config';
 import type { SpawnPoint } from '../core/types';
 import type { StoryDirector } from '../story/director';
 import { newStoryState, type StorySave } from '../story/state';
 
-export function bicycleCommerce(story: StoryDirector | undefined, onOrdered: (label: string) => void): WebCommercePort {
+export function bicycleCommerce(story: StoryDirector | undefined, onOrdered: (label: string) => void, onReceipt?: (offer: BicycleOffer) => void): WebCommercePort {
   return {
     quote(address) {
       const offer = BICYCLE_WEB_OFFERS.find(item => item.address === address);
@@ -27,6 +27,7 @@ export function bicycleCommerce(story: StoryDirector | undefined, onOrdered: (la
       if (!offer || offer.priceYen > STORY_BIKE.budgetYen || !story?.purchaseBicycle(offer.choiceId)) {
         return { ok: false, message: '注文できませんでした。購入条件を確かめてください。' };
       }
+      onReceipt?.(offer);
       onOrdered(`${offer.seller}で自転車を注文（${offer.priceYen.toLocaleString('ja-JP')}円）`);
       return { ok: true, message: '注文を受け付けました。スマホを閉じて続きを進めよう。' };
     },

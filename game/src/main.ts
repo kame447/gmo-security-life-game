@@ -9,6 +9,7 @@ import { bagReviewOptions } from './app/bag-review';
 import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
+import { SchoolRenderPreparation } from './app/school-render-preparation';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
 import { feetAtTile } from './core/coords';
@@ -174,6 +175,7 @@ const ambientTraffic = new AmbientTraffic(canvas);
 const controls = new Controls();
 const frames = new FrameRecorder();
 const schoolProcession = new SchoolProcession(game);
+const schoolRenderPreparation = new SchoolRenderPreparation(game, renderer);
 
 let savingSuspended = false;
 let lastSaveFailure: SaveFailure | undefined;
@@ -438,7 +440,16 @@ function syncStoryExperiences(): void {
   }
 }
 const localEventReview = installLocalEventReview(game, story);
-game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }));
+game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }, offer => {
+  const domain = new URL(offer.address).hostname;
+  game.phone.deliverMail({
+    id: 'bicycle-order-' + offer.choiceId, from: offer.seller, fromAddress: 'order@' + domain,
+    to: game.phone.gameMailAddress, subject: 'ご注文受付のお知らせ',
+    body: 'ご注文ありがとうございます。以下の内容で注文を受け付けました。\n\n商品：通学用シティサイクル\n商品価格：' +
+      offer.priceYen.toLocaleString('ja-JP') + '円\n\nご注文内容は購入先の案内をご確認ください。\n\n' + offer.seller + '　注文受付窓口',
+    atMs: Date.now(),
+  });
+}));
 const storyHud = story && new StoryHud(story, !storySaved);
 const lifeProfile = new LifeProfilePanel($<HTMLElement>('#stage'), $<HTMLElement>('#hud'), lifeState, () => {
   controls.clear(); ui.update(); ui.focusMap();
@@ -468,8 +479,8 @@ game.on(event => {
   if (event.type === 'area-enter') save();
 });
 // Mail can arrive while exploring; an open inbox already shows it.
-game.phone.onMailArrive(() => {
-  if (game.phone.isOwned && !(game.phone.isOpen && game.phone.currentApp?.id === 'mail')) hud.showToast('メールが とどきました（P）');
+game.phone.onMailArrive(mail => {
+  if (!mail.folder && game.phone.mailNotifications && game.phone.isOwned && !(game.phone.isOpen && game.phone.currentApp?.id === 'mail')) hud.showToast('メールが とどきました（P）');
 });
 window.addEventListener('pagehide', () => { controls.clear(); save(); });
 if (!review.temporary) {
@@ -512,6 +523,7 @@ const loop = startLoop({
     setPostSchoolRoute(story?.postSchoolRoute);
     renderer.draw(schoolProcession.view(game, { width: canvas.width, height: canvas.height }), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
+    if (!document.hidden) schoolRenderPreparation.tick(story?.schoolTeacherPending ?? story?.schoolSequence?.school);
   },
   measuring: () => frames.recording,
   afterFrame: (now, frame, input) => {
