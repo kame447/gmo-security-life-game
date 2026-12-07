@@ -250,6 +250,44 @@ describe('junior-high admissions scene definitions', () => {
     expect(director.state.relationship(personId).memories).toContainEqual({ id: memoryId, label: event.title });
   });
 
+  it.each([['evidence', 'study', 'creativity'], ['diagram', 'creativity', 'study']] as const)(
+    'introduces the printed problem before the teacher, explains the answer, and awards %s once',
+    (choiceId, ability, otherAbility) => {
+      const registration = jhAdmissionsRegistration(STORY_PLACES);
+      const life = new LifeEventDirector(registration.events);
+      const assets = new PlayerAssets();
+      const position = { stageId: 'junior-high', stepId: JH_ADMISSIONS.application };
+      const signal = { type: 'interact', areaId: STORY_PLACES.juniorHigh.areaIds[0], interactionId: 'jh-admissions-practice', eventKey: 'school.admissions.practice' } as const;
+      life.state.record(JH_ADMISSIONS.orientation, null);
+      const entry = findExperienceScene(registration.scenes, position, life.state, signal)!;
+      const before = life.state.toJSON();
+      const initialAbility = life.state.ability(ability);
+      const initialOtherAbility = life.state.ability(otherAbility);
+      expect(entry.scene.event.intro).toMatchObject([
+        { voice: 'narration', text: expect.stringContaining('プリント') },
+        { voice: 'narration', text: expect.stringContaining('4月が80人、5月が100人') },
+        { voice: 'character', text: expect.stringContaining('割合の問題') },
+      ]);
+      expect(entry.scene.event.prompt).toContain('4月80人、5月100人');
+      expect(beginExperienceScene(entry, position, life, assets, signal).kind).toBe('started');
+      expect(life.choose('leave')?.deferred).toBe(true);
+      expect(life.state.toJSON()).toEqual(before);
+      expect(findExperienceScene(registration.scenes, position, life.state, signal)).toBe(entry);
+      expect(beginExperienceScene(entry, position, life, assets, signal).kind).toBe('started');
+      const outcome = life.choose(choiceId)!;
+      expect(outcome.lines.join('')).toContain('25％');
+      expect(outcome.sources?.map(source => source?.voice)).toEqual(['narration', 'character']);
+      expect(life.state.ability(ability)).toBeGreaterThan(initialAbility);
+      expect(life.state.ability(otherAbility)).toBe(initialOtherAbility);
+      expect(life.state.experienced(entry.scene.event.id)).toBe(true);
+      expect(findExperienceScene(registration.scenes, position, life.state, signal)).toBeUndefined();
+      expect(life.state.previewCheck(JH_APPLICATION.choices![0].check!).contributions
+        .find(row => row.kind === 'help' && row.label === '担任と入試の対策')?.points).toBeGreaterThan(0);
+      const teacher = { ...signal, eventKey: 'school.teacher', interactionId: 'teacher' };
+      expect(findExperienceScene(registration.scenes, position, life.state, teacher)?.scene.event.id).toBe(JH_ADMISSIONS.application);
+    },
+  );
+
   it('allows leaving the optional family consultation without changing progress or awarding preparation', () => {
     const registration = jhAdmissionsRegistration(STORY_PLACES);
     const life = new LifeEventDirector(registration.events);

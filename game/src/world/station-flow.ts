@@ -26,8 +26,6 @@ export interface InteriorStationLayout {
 export interface StationPlatform {
   readonly id: string;
   readonly direction: RailDirection;
-  /** のりばの案内（両方向で同じ）。ホームの tile 上の solid な操作対象。 */
-  readonly sign: { readonly interactionId: string; readonly eventKey: string; readonly x: number; readonly y: number; readonly facing: 'up' | 'down' };
   readonly boardTile: { readonly areaId: string; readonly x: number; readonly y: number; readonly facing: 'up' | 'down' };
   /** 停車した車両のドアの tile（線路の行上）。両方向で同じ。 */
   readonly door: { readonly x: number; readonly y: number };
@@ -76,13 +74,11 @@ export const NEIGHBOR_FLOW_LAYOUT: InteriorStationLayout = {
   northFenceY: 1, trackY: 2, platformTop: 3, platformBottom: 7, gateY: 8, gateXs: [6, 7], doorX: 16,
 };
 
-function platformsOf(layout: InteriorStationLayout, prefix: string, signId: string, eventKey: string): StationPlatform[] {
+function platformsOf(layout: InteriorStationLayout, prefix: string): StationPlatform[] {
   const mk = (direction: RailDirection): StationPlatform => {
     const x = layout.doorX, frontY = layout.platformTop;
     return {
       id: `${prefix}-${direction}`, direction,
-      // のりばの案内は、ドアへ歩く列を避けて横に置く。
-      sign: { interactionId: signId, eventKey, x: x + 3, y: frontY, facing: 'up' },
       boardTile: { areaId: layout.areaId, x, y: frontY + 1, facing: 'up' },
       door: { x, y: layout.trackY },
       doorFront: { x, y: frontY, facing: 'up' },
@@ -133,11 +129,9 @@ export function stationStaffDesk(layout: InteriorStationLayout, id: string, even
   };
 }
 
-/** Arrival guide on the opposite side of the shared train door. */
-export const stationAlightingSign = (layout: InteriorStationLayout) => ({ x: layout.doorX - 3, y: layout.platformTop });
 
-export const STATION_FLOW_PLATFORMS: readonly StationPlatform[] = platformsOf(STATION_FLOW_LAYOUT, 'main', 'station-boarding', 'travel.station.board');
-export const NEIGHBOR_FLOW_PLATFORMS: readonly StationPlatform[] = platformsOf(NEIGHBOR_FLOW_LAYOUT, 'neighbor', 'neighbor-station-boarding', 'travel.station.board');
+export const STATION_FLOW_PLATFORMS: readonly StationPlatform[] = platformsOf(STATION_FLOW_LAYOUT, 'main');
+export const NEIGHBOR_FLOW_PLATFORMS: readonly StationPlatform[] = platformsOf(NEIGHBOR_FLOW_LAYOUT, 'neighbor');
 
 const flows: Readonly<Record<string, StationFlow>> = {
   station: flowOf('station', STATION_FLOW_LAYOUT, [...STATION_FLOW_PLATFORMS], 'station-ticket', 'station.ticket'),

@@ -14,6 +14,7 @@ import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
 import { JH_ACCOUNT_ID, deliverJuniorHighAccountInvite } from '../src/story/experience/jh-account';
+import { JH_MEMO_RANKING_ID } from '../src/story/experience/jh-memo-ranking';
 import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
 import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-father';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
@@ -195,7 +196,7 @@ describe('story flow', () => {
     const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;
     const t = setup(resumed, undefined, false, 6);
     expect(t.story.currentStep?.eventId).toBe('story.later.retire');
-    expect(resumed.stepRevision).toBe(4);
+    expect(resumed.stepRevision).toBe(5);
     expect(resumed.choices).toEqual(previous.choices);
     expect(t.life.state.experienced(LATER_FATHER_EXPERIENCE.steps[0].eventId)).toBe(false);
   });
@@ -247,6 +248,11 @@ describe('story flow', () => {
         const phone = t.game.phone;
         phone.open(); phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
         expect(registerGameAccount(phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
+        if (route === 'safe') {
+          phone.navigate('preferences');
+          expect(phone.setMemoLinkPrivacy({ ranking: false, history: false })).toBe(true);
+          phone.back();
+        }
         expect(phone.recordPuzzle(12, 'win', { size: 24, points: 24 }, 'haru')).toBe(true);
         phone.close(); t.tick(0);
         passed.add(step.eventId); continue;
@@ -330,6 +336,12 @@ describe('story flow', () => {
     expect(phone.recordPuzzle(12, 'lose', { size: 24, points: 12 }, 'haru')).toBe(true);
     phone.close(); t.tick(0);
     expect(t.story.stepsDone).toContain(JH_ACCOUNT_ID);
+    expect(t.story.currentStep?.eventId).toBe(JH_MEMO_RANKING_ID);
+    expect(phone.memoLinkProgress.haruExposure).toBe('history');
+    t.tick(0); t.closeDialogs();
+    t.talk('school.classmate', ['school-classroom-interior']);
+    expect(t.story.stepsDone).toContain(JH_MEMO_RANKING_ID);
+    expect(t.story.choices[JH_MEMO_RANKING_ID]).toBe('history');
     expect(t.story.currentStep?.eventId).toBe(PUZZLE_PERMISSIONS_EVENT_ID);
   });
 
