@@ -20,6 +20,7 @@ export interface SecurityReport {
 /** 出来事ごとの「見抜くポイント・次にすること」。載っていない出来事は一般的な文を出す。 */
 const LESSONS: Readonly<Record<string, string>> = {
   'story.bike-purchase': '相場より極端に安い・会社の住所や電話が無い・支払いが銀行振込だけ、の店は偽サイトを疑う。店名で検索して評判を確かめよう。',
+  'story.jh.memo-link-ranking': 'ランキング参加や対戦履歴など、サービスの初期設定と公開範囲を確かめよう。公開しなくても友達と遊べる。',
   'story.jh.first-account': 'パスワードの使い回しは、どこか1つが漏れると全部に入られる。サービスごとに別のパスワードにしよう。',
   'story.jh.app-permission': 'アプリの機能に関係ない権限（連絡先・位置情報など）は許可しない。必要になったときに設定から許可すればよい。',
   'story.jh.os-update': 'アップデートは見つかった弱点をふさぐもの。先延ばしにせず、充電できる時間に済ませよう。',
