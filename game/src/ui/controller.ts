@@ -18,6 +18,7 @@ export type UiMode = PanelUiMode | 'map' | 'travel';
 
 const TOUCH_LABELS: Record<Facing, string> = { up: 'うえ', down: 'した', left: 'ひだり', right: 'みぎ' };
 const NO_INPUT: InputState = { dir: null, run: false };
+const DURING_SCHOOL_SEQUENCE = new Set<ModalPanelId>(['log', 'save', 'story-guide']);
 
 export class UiController implements ModalPanelHost {
   private readonly touch = $<HTMLElement>('#touch');
@@ -69,6 +70,7 @@ export class UiController implements ModalPanelHost {
 
   openPanel(id: ModalPanelId, openOverride?: () => void): boolean {
     if (this.minimap?.isOpen || this.travel?.()?.isOpen) return false;
+    if (this.game.inputLocked && !DURING_SCHOOL_SEQUENCE.has(id)) return false;
     try { return this.panels.open(id, openOverride); }
     finally { this.update(); }
   }
@@ -80,8 +82,10 @@ export class UiController implements ModalPanelHost {
     this.stage.classList.toggle('modal-open', !!active || traveling);
     this.stage.classList.toggle('dialog-open', !!this.game.dialog);
     for (const entry of this.panels.registrations) {
-      if (entry.button) entry.button.disabled = traveling || !!this.minimap?.isOpen || !this.panels.canOpen(entry.id);
+      if (entry.button) entry.button.disabled = traveling || !!this.minimap?.isOpen ||
+        (this.game.inputLocked && !DURING_SCHOOL_SEQUENCE.has(entry.id)) || !this.panels.canOpen(entry.id);
     }
+    $<HTMLButtonElement>('#btn-reset').disabled = this.game.inputLocked || traveling || !!this.minimap?.isOpen || !!active;
     if (this.previousPanel && !active) {
       this.controls.clear();
       this.focusMap();
@@ -93,7 +97,7 @@ export class UiController implements ModalPanelHost {
 
   /** Movement input for this frame. Held keys survive a dialog; the session itself pauses movement then. */
   movementInput(): InputState {
-    const blocked = this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen;
+    const blocked = this.game.inputLocked || this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen;
     if (!this.canHoldDirection()) this.clearStick();
     const screenInput = blocked ? NO_INPUT : this.controls.state();
     const current = blocked ? NO_INPUT : this.controls.state('isometric');
@@ -102,6 +106,7 @@ export class UiController implements ModalPanelHost {
 
   /** Decide / talk / advance: shared by keys, the dialog box and the touch A button. */
   primaryAction(): void {
+    if (this.game.inputLocked && !this.game.dialog) return;
     if (!this.panels.active && !this.minimap?.isOpen && !this.travel?.()?.isOpen) {
       if (!this.game.dialog && this.elevator?.canOpen()) this.openPanel('office-elevator');
       else this.game.action();
@@ -125,7 +130,7 @@ export class UiController implements ModalPanelHost {
     this.canvas.addEventListener('pointerdown', () => this.focusMap());
 
     $<HTMLButtonElement>('#btn-reset').addEventListener('click', () => {
-      if (this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen) return;
+      if (this.game.inputLocked || this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen) return;
       this.clearInput();
       handlers.onReset();
       this.focusMap();
@@ -165,6 +170,10 @@ export class UiController implements ModalPanelHost {
       return;
     }
     const dir = DIRECTION_KEYS[event.code];
+    if (this.game.inputLocked && (dir || RUN_KEYS.has(event.code) || BICYCLE_KEYS.has(event.code))) {
+      event.preventDefault();
+      return;
+    }
     if (dir) {
       event.preventDefault();
       if (!event.repeat) {
@@ -208,7 +217,7 @@ export class UiController implements ModalPanelHost {
   }
 
   private canHoldDirection(): boolean {
-    return this.touch.classList.contains('on') && !document.hidden && this.mode === 'explore' && !this.stage.classList.contains('life-choosing');
+    return this.touch.classList.contains('on') && !this.game.inputLocked && !document.hidden && this.mode === 'explore' && !this.stage.classList.contains('life-choosing');
   }
 
   private activeStick(): StickSample | undefined {

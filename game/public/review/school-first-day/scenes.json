@@ -1,0 +1,110 @@
+{
+  "jh": {
+    "v": 1,
+    "variantId": "childhood",
+    "areaId": "school-corridor-1f",
+    "x": 600,
+    "y": 254,
+    "facing": "up",
+    "appearance": {
+      "silhouette": "type-a",
+      "hairStyle": "short",
+      "hairColor": "brown",
+      "outfit": "jacket",
+      "outfitColor": "blue"
+    },
+    "assets": {
+      "moneyYen": 12000,
+      "items": []
+    },
+    "phone": {
+      "v": 1,
+      "owned": true,
+      "dataBudget": {
+        "v": 1,
+        "remainingMb": 5000,
+        "capacityMb": 5000
+      }
+    },
+    "story": {
+      "v": 2,
+      "phase": "stage",
+      "stepLayout": "experiences-v1",
+      "stepRevision": 4,
+      "errandsDone": [
+        "school",
+        "konbini",
+        "park",
+        "station"
+      ],
+      "bikeChoice": "site-a",
+      "stageIndex": 0,
+      "stepsDone": [],
+      "stepElapsed": 0,
+      "choices": {},
+      "schoolOnboarding": true
+    },
+    "life": {
+      "v": 1,
+      "stats": {},
+      "flags": {},
+      "history": []
+    }
+  },
+  "hs": {
+    "v": 1,
+    "variantId": "childhood",
+    "areaId": "high-school-corridor-1f",
+    "x": 600,
+    "y": 254,
+    "facing": "up",
+    "appearance": {
+      "silhouette": "type-a",
+      "hairStyle": "short",
+      "hairColor": "brown",
+      "outfit": "jacket",
+      "outfitColor": "blue"
+    },
+    "assets": {
+      "moneyYen": 12000,
+      "items": []
+    },
+    "phone": {
+      "v": 1,
+      "owned": true,
+      "dataBudget": {
+        "v": 1,
+        "remainingMb": 5000,
+        "capacityMb": 5000
+      }
+    },
+    "story": {
+      "v": 2,
+      "phase": "stage",
+      "stepLayout": "experiences-v1",
+      "stepRevision": 4,
+      "errandsDone": [
+        "school",
+        "konbini",
+        "park",
+        "station"
+      ],
+      "bikeChoice": "site-a",
+      "stageIndex": 1,
+      "stepsDone": [
+        "story.hs.arrival.academic.meet"
+      ],
+      "stepElapsed": 0,
+      "choices": {},
+      "schoolOnboarding": true
+    },
+    "life": {
+      "v": 1,
+      "stats": {},
+      "flags": {
+        "jh.admissions.enrolled.academic": true
+      },
+      "history": []
+    }
+  }
+}

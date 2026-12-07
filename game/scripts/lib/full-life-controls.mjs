@@ -23,7 +23,7 @@ export class FullLifeControls {
 
   async read() {
     const page = this.page;
-    for (let count = 0, quiet = 0; count < 240; count++) {
+    for (let count = 0, quiet = 0; count < 1000; count++) {
       if (await page.locator('#story-guide').isVisible()) {
         await this.click('#story-guide .story-guide-primary'); quiet = 0; continue;
       }
@@ -42,6 +42,8 @@ export class FullLifeControls {
       if (dialog) {
         this.record('dialog', dialog);
         await page.keyboard.press('KeyZ'); quiet = 0;
+      } else if (await page.evaluate(() => !!window.__slgStory?.schoolSequence || !!window.__slgSchoolProcession?.active)) {
+        quiet = 0;
       } else if (++quiet >= 5) return 'exploring';
       await page.waitForTimeout(60);
     }

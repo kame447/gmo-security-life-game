@@ -349,6 +349,13 @@ export class IsometricRenderer {
         push(sprite,walker.x,walker.y,characterGround(walker.x,walker.y),true);
       }
     }
+    for(const actor of view.scriptedActors??[]){
+      const seat=actor.seated?seatedInteriorPose(area,actor.x,actor.y):undefined;
+      const sprite=projectedCharacterSprite(actor.sprite,{heading:facingToHeading(actor.facing),
+        action:actor.seated?'seated':actor.moving?'walk':'idle',frame:actor.moving?Math.floor(actor.walkTime/.12)%4:0,
+        stage:stageId,actorId:actor.id,areaId:area.def.id,seat});
+      push(sprite,actor.x,actor.y,characterGround(actor.x,actor.y,seat),true);
+    }
     for(const train of townTrainPaints(area,time)){
       const f=train.frame;
       for(const item of projectedTrainParts(f,train.layout))pushPart(item);

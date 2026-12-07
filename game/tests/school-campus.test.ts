@@ -62,7 +62,7 @@ describe('school campus maps', () => {
     expect(normal.objects.some(o => o.kind === 'chair-wood')).toBe(false);
     expect(normal.interactions.some(i => i.id.includes('-pupil-'))).toBe(false);
     expect(normal.objects.filter(o => o.kind === 'goal')).toHaveLength(2);
-    expect(ceremony.interactions.filter(i => i.id.includes('-pupil-'))).toHaveLength(18);
+    expect(ceremony.interactions.filter(i => i.id.includes('-pupil-'))).toHaveLength(71);
     const seat = ceremony.interactions.find(i => i.eventKey === (prefix === 'school' ? 'school.gym.seat' : 'school.high.gym.seat'))!;
     expect(seat).toMatchObject({ x: 11, y: 10 });
     const from = { x: 4, y: 2 };

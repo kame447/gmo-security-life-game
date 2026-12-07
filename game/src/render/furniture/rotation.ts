@@ -172,6 +172,9 @@ const OFFICE_FIXED_KINDS = new Set([
 type RotationObject = Pick<ObjectDef, 'catalogId' | 'kind' | 'facing'>;
 
 export function objectRotationRule(object: RotationObject): RotationRule | undefined {
+  if (['school-stage', 'school-stage-curtain', 'school-flowers', 'school-celebration-ribbon', 'school-ceremony-sign', 'school-ceremony-flag'].includes(object.kind)) return {
+    placement: 'floor', directions: [object.facing ?? 'down'], reason: '式典の設備は通路と客席に合わせた向きで固定しています',
+  };
   if (object.kind === 'station-ticket-machine') return {
     placement: 'floor', directions: [object.facing ?? 'down'], reason: '券売機は駅の利用動線に合わせた向きで固定しています',
   };

@@ -82,6 +82,7 @@ function schoolBackground(actor: InteractionDef, context: Context, visit: School
   const ownSchool = high ? context.stage === 'high-school' && visit !== 'visit'
     : context.stage === 'junior-high' && context.phase !== 'milestone' && context.phase !== 'finished';
   if (entrance) {
+    if (actor.id.includes('-welcome-')) return actor.lines;
     if (principal) return ['入学おめでとうございます。クラスごとの席を確認してください。', '困ったときは近くの先生に声をかけてくださいね。', '新しい学校生活を楽しみにしてください。'];
     if (teacher) return ['新入生のみなさん、入学おめでとう。', 'クラスと集合場所は昇降口の掲示を確認してね。', '校舎の場所が分からなければ、遠慮なく聞いてください。'];
     // Upperclassmen need not pretend to be new entrants.
