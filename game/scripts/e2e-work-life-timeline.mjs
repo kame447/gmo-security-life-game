@@ -171,8 +171,9 @@ try {
         if (!dialog) return false;
         const line = dialog.lines[dialog.index];
         if (spoken.at(-1) !== line) spoken.push(line);
-        if (device === 'mobile') await page.locator('#dialog').tap();
-        else await page.keyboard.press('KeyZ');
+        // The choice UI can open between reading the line and sending the input.
+        // A pointer scoped to the dialog cannot confirm the newly opened choice.
+        await tapOrClick(page.locator('#dialog'));
         return true;
       };
       const closeCard = async () => {
