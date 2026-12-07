@@ -31,6 +31,7 @@ export class StoryHud {
   private readonly root = document.createElement('div');
   private readonly title = document.createElement('div');
   private readonly detail = document.createElement('div');
+  private readonly help = document.createElement('div');
   private readonly tasks = document.createElement('ul');
   private readonly preparationTitle = document.createElement('div');
   private readonly optional = document.createElement('details');
@@ -39,7 +40,7 @@ export class StoryHud {
   private readonly bikeButton = document.querySelector<HTMLButtonElement>('#touch [data-bike]');
   private text = '';
 
-  constructor(private readonly story: StoryDirector, wake: boolean) {
+  constructor(private readonly story: StoryDirector, wake: boolean, private readonly helpText: () => string | undefined = () => undefined) {
     const stage = $<HTMLElement>('#stage');
     this.root.id = 'story-hud';
     this.root.className = 'panel';
@@ -60,7 +61,9 @@ export class StoryHud {
     // Keyboard interaction with the disclosure must not also trigger an in-world action.
     this.optional.addEventListener('keydown', event => event.stopPropagation());
     this.optional.addEventListener('keyup', event => event.stopPropagation());
-    this.root.append(this.title, this.detail, this.preparationTitle, this.tasks, this.optional);
+    this.help.className = 'story-detail';
+    this.help.hidden = true;
+    this.root.append(this.title, this.detail, this.preparationTitle, this.tasks, this.optional, this.help);
     $<HTMLElement>('#hud').after(this.root);
     if (wake) {
       const fade = document.createElement('div');
@@ -77,9 +80,12 @@ export class StoryHud {
     const preparation = this.story.admissionPreparationTasks;
     const tasks = preparation.length ? preparation : storyTasks(this.story);
     const optional = this.story.juniorHighOptionalTasks;
-    const text = JSON.stringify([status, tasks, Boolean(preparation.length), optional]);
+    const help = this.helpText();
+    const text = JSON.stringify([status, tasks, Boolean(preparation.length), optional, help]);
     if (text !== this.text) {
       this.text = text;
+      this.help.textContent = help ?? '';
+      this.help.hidden = !help;
       this.title.textContent = personalize(status.title);
       this.detail.textContent = personalize(status.detail);
       this.detail.hidden = tasks.length > 0 && !preparation.length;

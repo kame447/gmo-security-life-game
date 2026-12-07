@@ -85,7 +85,12 @@ describe('bicycle orders in the phone', () => {
     const t = setup(), offer = BICYCLE_WEB_OFFERS[0];
     t.phone.open(); t.phone.launch('web'); t.phone.webOpen(offer.address);
     expect(t.phone.webPurchase(BICYCLE_WEB_OFFERS[2].address).ok).toBe(false);
+    expect(t.phone.webOrderQuote?.ordered).toBe(false);
     expect(t.phone.webPurchase(offer.address).ok).toBe(true);
+    expect(t.phone.webOrderQuote).toMatchObject({ available: false, ordered: true });
+    expect(t.commerce.quote(BICYCLE_WEB_OFFERS[2].address)).toMatchObject({ available: false, ordered: false });
+    const restored = StoryDirector.resume(parseStorySave(t.story.save())!, t.life);
+    expect(bicycleCommerce(restored, vi.fn()).quote(offer.address)).toMatchObject({ available: false, ordered: true });
     expect(t.phone.webPurchase(offer.address).ok).toBe(false);
     expect(t.assets.moneyYen).toBe(40 + STORY_BIKE.budgetYen - STORY_BIKE.fairPriceYen);
     expect(t.story.save().choices[STORY_BIKE.eventId]).toBe('site-a');

@@ -39,6 +39,8 @@ import { availableJuniorHighBirthday, JH_GIFT_ID, juniorHighGiftKind } from './e
 import { friendAtInteraction, friendMayIntroduce, FRIEND_INTRODUCTIONS, previouslyMetFriend, STORY_FRIEND_IDS,
   type StoryFriendId, type StoryInteraction } from './friend-introductions';
 import { JH_ACCOUNT_ID } from './experience/jh-account';
+import { JH_MEMO_RANKING_ID } from './experience/jh-memo-ranking';
+import type { MemoLinkHaruExposure } from '../phone/installed-apps';
 import { highSchoolRoute } from './experience/hs-career';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
@@ -79,7 +81,7 @@ export interface StoryHost {
   playerPosition?(): { areaId: string; x: number; y: number };
   setPhoneOwned(owned: boolean): void;
   softwareUpdate?(): SoftwareUpdateSave | undefined;
-  memoLinkProgress?(): { installed: boolean; signedIn: boolean; playedWithHaru: boolean };
+  memoLinkProgress?(): { installed: boolean; signedIn: boolean; playedWithHaru: boolean; haruExposure?: MemoLinkHaruExposure };
   /** True only on a new, successful in-person exchange. */
   exchangeFriendContact?(id: StoryFriendId): boolean;
   hasFriendContact?(id: StoryFriendId): boolean;
@@ -315,6 +317,8 @@ export class StoryDirector implements MapEventSink {
   }
 
   private applies(step: StoryStep): boolean {
+    // Old saves without a recorded disclosure do not acquire a new mandatory encounter.
+    if (step.eventId === JH_MEMO_RANKING_ID) return this.host?.memoLinkProgress?.().haruExposure !== undefined;
     if (INCIDENT_NOTICES.has(step.eventId) &&
         (this.state.choices[step.eventId] || this.lifeEvents.state.experienced(step.eventId))) return false;
     if (step.eventId === 'story.hs.phone-hijack') {
@@ -1093,6 +1097,20 @@ export class StoryDirector implements MapEventSink {
   private beginRegisteredScene(entry: RegisteredExperienceScene, areaId: string, interactionId?: string) {
     const assets = this.host?.experienceAssets;
     if (!assets) return;
+    if (entry.scene.event.id === JH_MEMO_RANKING_ID) {
+      const exposure = this.host?.memoLinkProgress?.().haruExposure;
+      if (!exposure || this.currentStep?.eventId !== JH_MEMO_RANKING_ID || this.lifeEvents.pending) return;
+      // The branch is the actual saved publication, not a second hypothetical choice.
+      const begun = this.lifeEvents.begin(JH_MEMO_RANKING_ID, { areaId, interactionId, choiceIds: [exposure] });
+      if (!begun) return;
+      const outcome = this.lifeEvents.choose(exposure);
+      if (!outcome) { this.lifeEvents.cancel(); return; }
+      this.state.choices[JH_MEMO_RANKING_ID] = outcome.choice.id;
+      this.finishStep(JH_MEMO_RANKING_ID);
+      this.host?.saveProgress?.();
+      return { speaker: begun.speaker, lines: [...begun.lines, ...outcome.lines],
+        sources: [...(begun.sources ?? begun.lines.map(() => undefined)), ...(outcome.sources ?? outcome.lines.map(() => undefined))] };
+    }
     if (entry.scene.event.id === WORK_USB_ID && !workUsbHeld(assets)) {
       return { speaker: '自分', lines: ['会議室で見つけた USB メモリを手元に持ってきてから、どう扱うか考えよう。'] };
     }
@@ -1251,6 +1269,8 @@ export class StoryDirector implements MapEventSink {
       if (step.eventId === JH_ACCOUNT_ID) {
         if (this.lifeEvents.state.experienced(JH_ACCOUNT_ID) && host.memoLinkProgress?.().playedWithHaru) {
           this.finishStep(JH_ACCOUNT_ID);
+          if (this.currentStep?.eventId === JH_MEMO_RANKING_ID)
+            this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '翌日', detail: '学校でアオイと話してみよう' } });
           host.saveProgress?.();
         }
         return;
@@ -1297,6 +1317,7 @@ function anywhereDetail(step: StoryStep, elapsed: number): string {
 
 function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.first-account') return 'スマホのトークで、ハルからの誘いに返事をしよう。';
+  if (id === JH_MEMO_RANKING_ID) return '中学校の教室でアオイに話しかけよう。';
   if (id === JH_ADMISSIONS.schoolLife) return '学校で担任に話し、班の発表を準備しよう。';
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
   if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';
