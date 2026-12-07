@@ -12,6 +12,7 @@ import { HS_FLOW } from '../src/story/hs-flow';
 import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAIN, HS_CAREER_RECOVERY,
   HS_CAREER_RETRY, HS_CAREER_REVIEW } from '../src/story/experience/hs-career';
 import { HS_CAREER_EXAM_ID, HS_CAREER_RESULT_IDS, HS_CAREER_RETRY_EXAM_ID } from '../src/story/experience/hs-career-flow';
+import { HS_STEP_INSERTIONS } from '../src/story/experience/hs-registration';
 import { HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
@@ -153,7 +154,10 @@ function oldFailedCareer(pollutedRevision6: boolean) {
   const oldEvents = new LifeEventDirector([HS_CAREER, ...HS_CAREER_RECOVERY], life);
   expect(oldEvents.begin(HS_CAREER_CHECK, { areaId: H.career.areaId })).toBeTruthy();
   expect(oldEvents.choose('apply-info')?.check?.succeeded).toBe(false);
-  const oldIds = STORY_STAGES[1].steps.map(step => step.eventId);
+  // Revision 4 already used the experience registration's inserted material-preparation
+  // step. STORY_STAGES alone is the earlier, pre-experience order.
+  const oldIds = STORY_STAGES[1].steps.flatMap(step => [step.eventId,
+    ...HS_STEP_INSERTIONS.filter(insertion => insertion.after === step.eventId).flatMap(insertion => insertion.eventIds)]);
   const saved: StorySave = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stageIndex: 1, stepRevision: 4,
     choices: { 'story.jh.club': 'none', 'story.hs.trip-photo': 'leave', [HS_CAREER_CHECK]: 'apply-info' },
     stepsDone: oldIds.slice(0, oldIds.indexOf(HS_CAREER_CHECK) + 1) };
