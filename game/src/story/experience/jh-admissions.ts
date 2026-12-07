@@ -58,7 +58,6 @@ export interface JhCourse {
     /** 同級生の見た目（高校の制服）。 */
     classmateSprite: 'hs-student' | 'hs-student-girl';
     classmateLine: string;
-    clubLine: string;
   };
 }
 
@@ -80,9 +79,8 @@ export const JH_COURSES: readonly JhCourse[] = [
     ],
     firstDay: {
       meeting: { ...NEIGHBOR_PLAN.commuteMeetings.academic, label: '西の踏切' },
-      teacher: '森先生', teacherLine: '普通科の森です。最初の授業では同じ短い記事を読み、どこが気になったか聞き合いましょう。',
+      teacher: '森先生', teacherLine: 'おはようございます。普通科の森です。',
       classmate: 'シオリ', classmateSprite: 'hs-student-girl', classmateLine: '昼休みに図書室を見に行かない？ おすすめの棚があるんだ。',
-      clubLine: '放課後は文芸部が文化祭の短編集を作っています。一人一ページから参加できますよ。',
     },
   },
   {
@@ -101,9 +99,8 @@ export const JH_COURSES: readonly JhCourse[] = [
     ],
     firstDay: {
       meeting: { ...NEIGHBOR_PLAN.commuteMeetings.technical, label: '東の踏切' },
-      teacher: '佐伯先生', teacherLine: '情報技術科の佐伯です。最初は、駅からここまでの道を初めて来る人にどう案内するか考えてみましょう。',
+      teacher: '佐伯先生', teacherLine: 'おはようございます。情報技術科の佐伯です。',
       classmate: 'ナギ', classmateSprite: 'hs-student', classmateLine: '明日もこの踏切で待ち合わせて、一緒に学校へ行かない？ 同じ班になったらよろしく。',
-      clubLine: 'ものづくり部では段ボールのコースを走る車を作っています。気になった人は放課後に見に行ってみましょう。',
     },
   },
   {
@@ -122,9 +119,8 @@ export const JH_COURSES: readonly JhCourse[] = [
     ],
     firstDay: {
       meeting: { ...NEIGHBOR_PLAN.commuteMeetings.applied, label: '駅前広場' },
-      teacher: '高瀬先生', teacherLine: '総合実務科の高瀬です。駅前の交流会では係を交代します。今日は班で最初に担当したい仕事を話しましょう。',
+      teacher: '高瀬先生', teacherLine: 'おはようございます。総合実務科の高瀬です。',
       classmate: 'ミオ', classmateSprite: 'hs-student-girl', classmateLine: '駅前の交流会では、受付や道案内をするんだって。どんな係がいいかな。',
-      clubLine: '地域活動部は駅前の催しで地図を配ります。放課後、一緒に準備する人を募集していますよ。',
     },
   },
 ];

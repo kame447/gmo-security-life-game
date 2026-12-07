@@ -192,6 +192,18 @@ describe('school entrance ceremonies', () => {
     advanceUntil(t, () => t.story.save().entranceCeremony === 'story.hs.entrance');
     expect(t.spoken).not.toContain('担任の先生');
     expect(t.spoken.filter(line => line === course.firstDay.teacher)).toHaveLength(3);
+    const school = SCHOOL_ENTRANCES['story.hs.entrance'];
+    const introductions: Record<string, string> = {
+      academic: 'おはようございます。普通科の森です。',
+      technical: 'おはようございます。情報技術科の佐伯です。',
+      applied: 'おはようございます。総合実務科の高瀬です。',
+    };
+    expect(t.spoken).toEqual([
+      course.firstDay.teacher, introductions[course.id],
+      course.firstDay.teacher, ...school.homeroom,
+      '校長先生', ...school.address,
+      course.firstDay.teacher, '式はこれでおしまいです。教室へ戻って、同じクラスの人と話してみましょう。',
+    ]);
     expect(t.story.schoolDay).toBe('after-ceremony');
     const resumed = setup(parseStorySave(t.story.save(), STORY_EXPERIENCES.layout)!, true, LifeState.from(state.toJSON()), true);
     expect(resumed.story.schoolDay).toBe('after-ceremony');
