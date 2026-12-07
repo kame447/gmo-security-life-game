@@ -3,8 +3,8 @@ import { BOARDING_SIGN_BOARD, BOARDING_SIGN_FACE, drawBoardingSign } from '../sr
 import { hasGlyphs } from '../src/render/sign-font';
 import { createStation } from '../src/world/interiors';
 import { createNeighborStation } from '../src/world/towns/neighbor';
-import { STATION_FLOW_LAYOUT, NEIGHBOR_FLOW_LAYOUT, stationAlightingSign } from '../src/world/station-flow';
-import { T, isSolidGround } from '../src/world/tiles';
+import { STATION_FLOW_LAYOUT, NEIGHBOR_FLOW_LAYOUT } from '../src/world/station-flow';
+import { T } from '../src/world/tiles';
 import { projectedInteriorTerrain } from '../src/render/isometric-interior';
 import { toRuntime } from '../src/world/runtime';
 
@@ -78,14 +78,16 @@ describe('boarding sign', () => {
   });
 });
 
-describe('station arrival guide', () => {
-  it.each([[createStation, STATION_FLOW_LAYOUT], [createNeighborStation, NEIGHBOR_FLOW_LAYOUT]] as const)('places both signs without blocking the train door', (create, layout) => {
-    const area = create();
-    const arrival = stationAlightingSign(layout);
-    expect(area.ground[arrival.y * area.width + arrival.x]).toBe(T.ALIGHTING_SIGN);
-    expect(area.ground[layout.platformTop * area.width + layout.doorX + 3]).toBe(T.BOARDING_SIGN);
-    expect(area.ground[layout.platformTop * area.width + layout.doorX]).toBe(T.PLATFORM);
-    expect(isSolidGround(T.ALIGHTING_SIGN)).toBe(true);
-    expect(area.interactions.find(i => i.name === 'おりば')).toMatchObject({ ...arrival, solid: true, kind: 'sign' });
+describe('sign-free station platforms', () => {
+  it.each([[createStation, STATION_FLOW_LAYOUT], [createNeighborStation, NEIGHBOR_FLOW_LAYOUT]] as const)('keeps both former sign positions walkable', (create, layout) => {
+    const area = create(), runtime = toRuntime(area);
+    expect([...area.ground]).not.toContain(T.BOARDING_SIGN);
+    expect([...area.ground]).not.toContain(T.ALIGHTING_SIGN);
+    for (const dx of [-3, 0, 3]) {
+      const index = layout.platformTop * area.width + layout.doorX + dx;
+      expect(area.ground[index]).toBe(T.PLATFORM);
+      expect(runtime.solid[index]).toBe(0);
+      expect(runtime.interactionAt.has(index)).toBe(false);
+    }
   });
 });

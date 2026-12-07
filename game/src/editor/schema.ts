@@ -404,7 +404,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
       const x = link.from.x + dx, y = link.from.y + dy;
       if (x < 0 || y < 0 || x >= source.width || y >= source.height) continue;
       const original = source.interactionAt.get(y * source.width + x);
-      if (!original || !['travel.station.board', 'office.elevator.panel'].includes(original.eventKey)) continue;
+      if (!original || !['travel.station.board', 'station.ticket', 'neighbor.station.ticket', 'office.elevator.panel'].includes(original.eventKey)) continue;
       const changed = x < current.width && y < current.height ? current.interactionAt.get(y * current.width + x) : undefined;
       if (!changed || changed.id !== original.id || changed.eventKey !== original.eventKey) {
         error(`context.railLinks[${n}].from`, 'rail-link', 'Source boarding interaction must remain actionable');

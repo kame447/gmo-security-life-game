@@ -144,7 +144,7 @@ export class TrainTravelSession {
     if (kind === 'ride' && destinations.length === 1) this.menu.select(destinations[0].id);
   }
 
-  /** 券売機と改札を受け取り、のりばの案内などは通常の会話に渡す。 */
+  /** 券売機と改札を受け取り、その他の操作は通常の会話に渡す。 */
   begin(event: MapEvent): boolean {
     if (event.type !== 'interact' || this.isOpen || this.game.dialog) return false;
     for (const flow of this.flows) {
