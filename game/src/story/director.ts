@@ -498,9 +498,13 @@ export class StoryDirector implements MapEventSink {
     const friend = FRIEND_INTRODUCTIONS[id];
     const life = this.lifeEvents.state;
     life.record(friend.eventId, null);
-    if (!known) life.apply([{ kind: 'relationship', personId: friend.personId, gain: 'small', reason: `${friend.name}と自己紹介した` }]);
+    if (!known) life.apply([{ kind: 'relationship', personId: friend.personId, gain: 'small',
+      reason: id === 'haru' ? 'ハルと連絡先を交換した' : `${friend.name}と自己紹介した` }]);
+    // Haru is a childhood friend; only the prologue follows the phone gift.
+    const contact = id === 'haru' && (this.state.phase === 'errands' || this.state.phase === 'return-home')
+      ? FRIEND_INTRODUCTIONS.haru.newPhoneContact : friend.contact;
     return dialogReply(friend.name, [
-      ...(known ? [] : [friend.greeting]), friend.contact, systemLine(`${friend.name}をトークの連絡先に追加しました。`),
+      ...(known ? [] : [friend.greeting]), contact, systemLine(`${friend.name}をトークの連絡先に追加しました。`),
     ]);
   }
 
