@@ -1,0 +1,389 @@
+{
+  "description": "Representative saved-state UI checks, not a new-game playthrough. Only fixture creation sets starting progress, preparations, inventory, elapsed time and position. After loading, choices and saving use keyboard/click/touch UI; game hooks are read-only assertions.",
+  "failures": 0,
+  "results": [
+    {
+      "case": "pc-job-offer",
+      "status": "passed",
+      "step": "story.work.job-offer",
+      "actorArea": "neighbor-shop-cafe-interior",
+      "actor": "work-career-senior",
+      "fixture": {
+        "preparations": [
+          "USB pickup already completed in the starting save",
+          "Aoi greeting and weekly-plan comparison already completed in the starting save"
+        ],
+        "skipped": [
+          "story.work.account-frozen",
+          "story.work.bank-fraud",
+          "story.work.account-takeover",
+          "story.work.newlife",
+          "story.work.invoice-aftermath"
+        ],
+        "wallet": 700000,
+        "heldUsb": 0,
+        "startsWithElapsedSeconds": 0
+      },
+      "available": [
+        "move",
+        "stay"
+      ],
+      "choiceText": "書類\n現職と内定先の条件を比べる\n\n面談を終えて、勤務条件の書面を受け取りました。返答する前に、今の仕事と同じ項目で確認します。\n\n項目\t現職\t内定先\n担当する仕事\t既存の取引先の担当と後輩の育成\t新しい取引先の担当\n勤務時間\t平日の9時から18時\t平日の9時から18時\n忙しい時期\t月末の締め\t納品前\n毎月の給与\t現在の月給\t今の会社と同じ水準\n入社時の支度金\tなし\t300,000円（一度のみ）\n職場と仕事の進め方\t同じビル2階。慣れたチームで仕事を続ける\t同じビル3階。初めの3か月は上司と同行\n条件を確認して内定を受け、新しい仕事へ進む\n内定を辞退し、今の会社で仕事を続ける",
+      "spoken": [
+        "今日は来てくれてありがとう。今の仕事で続けたいことや、次に試してみたいことを聞かせて。",
+        "応募してから数週間。採用担当との面談を重ね、内定と勤務条件の書面が届いた。返答期限の前に先輩と会い、今の会社の予定と同じ項目で比べる。",
+        "仕事は、今の会社なら既存の取引先の担当と後輩の育成を続けられる。3階のうちの会社では新しい取引先の担当になり、初めの3か月は上司と同行で仕事を覚えることになるよ。",
+        "勤務はどちらも平日の9時から18時。今の会社は月末の締め、うちの会社は納品前が忙しい。残業が必要になる時期や予定の調整方法は、両社の担当者に確認してきたんだね。",
+        "書面の月給は今の会社と同じ水準。新しい会社には入社時の支度金30万円があるが、これは一度だけで、毎月の給与には加わらない。通勤先は同じビルの2階から3階へ変わる。",
+        "どちらにも続けたいことや、慣れるまでの負担があるね。比べて残った疑問は採用担当に確認してから、返事をしよう。",
+        "採用担当に勤務条件と入社日を確認して内定を受けた。今の会社の上司に伝え、担当案件と後輩への引き継ぎの期間を決めた。",
+        "引き継ぎを終え、約束した入社日に3階の新しい会社へ。新しい上司から入館証と仕事の案内を受け取った。",
+        "条件書に記載された入社時の支度金30万円が振り込まれた（+300,000円）。"
+      ],
+      "cards": [],
+      "before": {
+        "money": 700000,
+        "next": "story.work.job-offer",
+        "phase": "stage",
+        "area": "neighbor-shop-cafe-interior",
+        "heldUsb": 0,
+        "evaluation": {
+          "moneyYen": 700000,
+          "ties": 11,
+          "growth": 8,
+          "daily": {
+            "money": 75,
+            "ties": 55,
+            "growth": 40,
+            "total": 57
+          },
+          "judgments": {
+            "safe": 4,
+            "normal": 0,
+            "risky": 0
+          },
+          "damages": 0,
+          "responses": 0,
+          "severeRisks": 0,
+          "security": {
+            "judgment": 100,
+            "damage": 100,
+            "response": 100,
+            "total": 100
+          },
+          "dailyMemories": [
+            "大学を卒業する前に、アオイと付き合い始めた。",
+            "配属初日に、仕事の役割と正規の給与手続きを先輩と確かめた。",
+            "歓迎会で、職場の人たちと打ち解けた。",
+            "最初の見積書を確認表で照合し、先輩の確認を受けて納品につなげた。",
+            "給与と生活費を確かめ、無理のない貯金を始めた。",
+            "1年目の案件で、チームの予定を調整して納品を終えた。",
+            "後輩と一件の仕事を進め、途中でも相談できる関係を作った。",
+            "仕事と自分の時間を大切に生きることにした。",
+            "今の仕事と別会社の募集を比べ、任される役割を確かめた。"
+          ],
+          "securityMemories": [
+            "会社用アカウントを私用と分け、追加の認証と復旧窓口を確認した。",
+            "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+            "拾ったUSBメモリは開かずに届け、会社を守った。",
+            "振込先の変更メールは、アドレスの違いに気づき電話で確かめて防いだ。"
+          ]
+        }
+      },
+      "after": {
+        "choice": "move",
+        "money": 1000000,
+        "next": "story.work.next-team",
+        "phase": "stage",
+        "area": "neighbor-shop-cafe-interior",
+        "heldUsb": 0,
+        "evaluation": {
+          "moneyYen": 1000000,
+          "ties": 11,
+          "growth": 10,
+          "daily": {
+            "money": 81,
+            "ties": 55,
+            "growth": 50,
+            "total": 62
+          },
+          "judgments": {
+            "safe": 4,
+            "normal": 0,
+            "risky": 0
+          },
+          "damages": 0,
+          "responses": 0,
+          "severeRisks": 0,
+          "security": {
+            "judgment": 100,
+            "damage": 100,
+            "response": 100,
+            "total": 100
+          },
+          "dailyMemories": [
+            "大学を卒業する前に、アオイと付き合い始めた。",
+            "配属初日に、仕事の役割と正規の給与手続きを先輩と確かめた。",
+            "歓迎会で、職場の人たちと打ち解けた。",
+            "最初の見積書を確認表で照合し、先輩の確認を受けて納品につなげた。",
+            "給与と生活費を確かめ、無理のない貯金を始めた。",
+            "1年目の案件で、チームの予定を調整して納品を終えた。",
+            "後輩と一件の仕事を進め、途中でも相談できる関係を作った。",
+            "仕事と自分の時間を大切に生きることにした。",
+            "今の仕事と別会社の募集を比べ、任される役割を確かめた。",
+            "思い切って転職し、新しい仕事に挑戦した。"
+          ],
+          "securityMemories": [
+            "会社用アカウントを私用と分け、追加の認証と復旧窓口を確認した。",
+            "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+            "拾ったUSBメモリは開かずに届け、会社を守った。",
+            "振込先の変更メールは、アドレスの違いに気づき電話で確かめて防いだ。"
+          ]
+        }
+      },
+      "resumed": {
+        "choice": "move",
+        "money": 1000000,
+        "next": "story.work.next-team",
+        "phase": "stage",
+        "area": "neighbor-shop-cafe-interior",
+        "heldUsb": 0,
+        "evaluation": {
+          "moneyYen": 1000000,
+          "ties": 11,
+          "growth": 10,
+          "daily": {
+            "money": 81,
+            "ties": 55,
+            "growth": 50,
+            "total": 62
+          },
+          "judgments": {
+            "safe": 4,
+            "normal": 0,
+            "risky": 0
+          },
+          "damages": 0,
+          "responses": 0,
+          "severeRisks": 0,
+          "security": {
+            "judgment": 100,
+            "damage": 100,
+            "response": 100,
+            "total": 100
+          },
+          "dailyMemories": [
+            "大学を卒業する前に、アオイと付き合い始めた。",
+            "配属初日に、仕事の役割と正規の給与手続きを先輩と確かめた。",
+            "歓迎会で、職場の人たちと打ち解けた。",
+            "最初の見積書を確認表で照合し、先輩の確認を受けて納品につなげた。",
+            "給与と生活費を確かめ、無理のない貯金を始めた。",
+            "1年目の案件で、チームの予定を調整して納品を終えた。",
+            "後輩と一件の仕事を進め、途中でも相談できる関係を作った。",
+            "仕事と自分の時間を大切に生きることにした。",
+            "今の仕事と別会社の募集を比べ、任される役割を確かめた。",
+            "思い切って転職し、新しい仕事に挑戦した。"
+          ],
+          "securityMemories": [
+            "会社用アカウントを私用と分け、追加の認証と復旧窓口を確認した。",
+            "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+            "拾ったUSBメモリは開かずに届け、会社を守った。",
+            "振込先の変更メールは、アドレスの違いに気づき電話で確かめて防いだ。"
+          ]
+        }
+      }
+    },
+    {
+      "case": "mobile-job-offer",
+      "status": "passed",
+      "step": "story.work.job-offer",
+      "actorArea": "neighbor-shop-cafe-interior",
+      "actor": "work-career-senior",
+      "fixture": {
+        "preparations": [
+          "USB pickup already completed in the starting save",
+          "Aoi greeting and weekly-plan comparison already completed in the starting save"
+        ],
+        "skipped": [
+          "story.work.account-frozen",
+          "story.work.bank-fraud",
+          "story.work.account-takeover",
+          "story.work.newlife",
+          "story.work.invoice-aftermath"
+        ],
+        "wallet": 700000,
+        "heldUsb": 0,
+        "startsWithElapsedSeconds": 0
+      },
+      "available": [
+        "move",
+        "stay"
+      ],
+      "choiceText": "書類\n現職と内定先の条件を比べる\n\n面談を終えて、勤務条件の書面を受け取りました。返答する前に、今の仕事と同じ項目で確認します。\n\n項目\t現職\t内定先\n担当する仕事\t既存の取引先の担当と後輩の育成\t新しい取引先の担当\n勤務時間\t平日の9時から18時\t平日の9時から18時\n忙しい時期\t月末の締め\t納品前\n毎月の給与\t現在の月給\t今の会社と同じ水準\n入社時の支度金\tなし\t300,000円（一度のみ）\n職場と仕事の進め方\t同じビル2階。慣れたチームで仕事を続ける\t同じビル3階。初めの3か月は上司と同行\n条件を確認して内定を受け、新しい仕事へ進む\n内定を辞退し、今の会社で仕事を続ける",
+      "spoken": [
+        "今日は来てくれてありがとう。今の仕事で続けたいことや、次に試してみたいことを聞かせて。",
+        "応募してから数週間。採用担当との面談を重ね、内定と勤務条件の書面が届いた。返答期限の前に先輩と会い、今の会社の予定と同じ項目で比べる。",
+        "仕事は、今の会社なら既存の取引先の担当と後輩の育成を続けられる。3階のうちの会社では新しい取引先の担当になり、初めの3か月は上司と同行で仕事を覚えることになるよ。",
+        "勤務はどちらも平日の9時から18時。今の会社は月末の締め、うちの会社は納品前が忙しい。残業が必要になる時期や予定の調整方法は、両社の担当者に確認してきたんだね。",
+        "書面の月給は今の会社と同じ水準。新しい会社には入社時の支度金30万円があるが、これは一度だけで、毎月の給与には加わらない。通勤先は同じビルの2階から3階へ変わる。",
+        "どちらにも続けたいことや、慣れるまでの負担があるね。比べて残った疑問は採用担当に確認してから、返事をしよう。",
+        "採用担当に勤務条件と入社日を確認して内定を受けた。今の会社の上司に伝え、担当案件と後輩への引き継ぎの期間を決めた。",
+        "引き継ぎを終え、約束した入社日に3階の新しい会社へ。新しい上司から入館証と仕事の案内を受け取った。",
+        "条件書に記載された入社時の支度金30万円が振り込まれた（+300,000円）。"
+      ],
+      "cards": [],
+      "before": {
+        "money": 700000,
+        "next": "story.work.job-offer",
+        "phase": "stage",
+        "area": "neighbor-shop-cafe-interior",
+        "heldUsb": 0,
+        "evaluation": {
+          "moneyYen": 700000,
+          "ties": 11,
+          "growth": 8,
+          "daily": {
+            "money": 75,
+            "ties": 55,
+            "growth": 40,
+            "total": 57
+          },
+          "judgments": {
+            "safe": 4,
+            "normal": 0,
+            "risky": 0
+          },
+          "damages": 0,
+          "responses": 0,
+          "severeRisks": 0,
+          "security": {
+            "judgment": 100,
+            "damage": 100,
+            "response": 100,
+            "total": 100
+          },
+          "dailyMemories": [
+            "大学を卒業する前に、アオイと付き合い始めた。",
+            "配属初日に、仕事の役割と正規の給与手続きを先輩と確かめた。",
+            "歓迎会で、職場の人たちと打ち解けた。",
+            "最初の見積書を確認表で照合し、先輩の確認を受けて納品につなげた。",
+            "給与と生活費を確かめ、無理のない貯金を始めた。",
+            "1年目の案件で、チームの予定を調整して納品を終えた。",
+            "後輩と一件の仕事を進め、途中でも相談できる関係を作った。",
+            "仕事と自分の時間を大切に生きることにした。",
+            "今の仕事と別会社の募集を比べ、任される役割を確かめた。"
+          ],
+          "securityMemories": [
+            "会社用アカウントを私用と分け、追加の認証と復旧窓口を確認した。",
+            "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+            "拾ったUSBメモリは開かずに届け、会社を守った。",
+            "振込先の変更メールは、アドレスの違いに気づき電話で確かめて防いだ。"
+          ]
+        }
+      },
+      "after": {
+        "choice": "move",
+        "money": 1000000,
+        "next": "story.work.next-team",
+        "phase": "stage",
+        "area": "neighbor-shop-cafe-interior",
+        "heldUsb": 0,
+        "evaluation": {
+          "moneyYen": 1000000,
+          "ties": 11,
+          "growth": 10,
+          "daily": {
+            "money": 81,
+            "ties": 55,
+            "growth": 50,
+            "total": 62
+          },
+          "judgments": {
+            "safe": 4,
+            "normal": 0,
+            "risky": 0
+          },
+          "damages": 0,
+          "responses": 0,
+          "severeRisks": 0,
+          "security": {
+            "judgment": 100,
+            "damage": 100,
+            "response": 100,
+            "total": 100
+          },
+          "dailyMemories": [
+            "大学を卒業する前に、アオイと付き合い始めた。",
+            "配属初日に、仕事の役割と正規の給与手続きを先輩と確かめた。",
+            "歓迎会で、職場の人たちと打ち解けた。",
+            "最初の見積書を確認表で照合し、先輩の確認を受けて納品につなげた。",
+            "給与と生活費を確かめ、無理のない貯金を始めた。",
+            "1年目の案件で、チームの予定を調整して納品を終えた。",
+            "後輩と一件の仕事を進め、途中でも相談できる関係を作った。",
+            "仕事と自分の時間を大切に生きることにした。",
+            "今の仕事と別会社の募集を比べ、任される役割を確かめた。",
+            "思い切って転職し、新しい仕事に挑戦した。"
+          ],
+          "securityMemories": [
+            "会社用アカウントを私用と分け、追加の認証と復旧窓口を確認した。",
+            "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+            "拾ったUSBメモリは開かずに届け、会社を守った。",
+            "振込先の変更メールは、アドレスの違いに気づき電話で確かめて防いだ。"
+          ]
+        }
+      },
+      "resumed": {
+        "choice": "move",
+        "money": 1000000,
+        "next": "story.work.next-team",
+        "phase": "stage",
+        "area": "neighbor-shop-cafe-interior",
+        "heldUsb": 0,
+        "evaluation": {
+          "moneyYen": 1000000,
+          "ties": 11,
+          "growth": 10,
+          "daily": {
+            "money": 81,
+            "ties": 55,
+            "growth": 50,
+            "total": 62
+          },
+          "judgments": {
+            "safe": 4,
+            "normal": 0,
+            "risky": 0
+          },
+          "damages": 0,
+          "responses": 0,
+          "severeRisks": 0,
+          "security": {
+            "judgment": 100,
+            "damage": 100,
+            "response": 100,
+            "total": 100
+          },
+          "dailyMemories": [
+            "大学を卒業する前に、アオイと付き合い始めた。",
+            "配属初日に、仕事の役割と正規の給与手続きを先輩と確かめた。",
+            "歓迎会で、職場の人たちと打ち解けた。",
+            "最初の見積書を確認表で照合し、先輩の確認を受けて納品につなげた。",
+            "給与と生活費を確かめ、無理のない貯金を始めた。",
+            "1年目の案件で、チームの予定を調整して納品を終えた。",
+            "後輩と一件の仕事を進め、途中でも相談できる関係を作った。",
+            "仕事と自分の時間を大切に生きることにした。",
+            "今の仕事と別会社の募集を比べ、任される役割を確かめた。",
+            "思い切って転職し、新しい仕事に挑戦した。"
+          ],
+          "securityMemories": [
+            "会社用アカウントを私用と分け、追加の認証と復旧窓口を確認した。",
+            "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+            "拾ったUSBメモリは開かずに届け、会社を守った。",
+            "振込先の変更メールは、アドレスの違いに気づき電話で確かめて防いだ。"
+          ]
+        }
+      }
+    }
+  ],
+  "sourceCommit": "f8270097dbf893482263471c7f5b060cf9b14c46"
+}
