@@ -145,12 +145,14 @@ describe('Issue #24 全屋内エリアの編集・回転・重なり・将来統
     const unlinkedKonbiniObjs = model.initial.objects.filter(o =>
       o.areaId === konbini && !model.initial.interactions.some(i => i.objectId === o.id));
     const room = model.initial.areas.find(area => area.id === konbini)!;
+    const chairPosition = { x: 4, y: 6 };
     let movedKonbini = false;
     for (const object of unlinkedKonbiniObjs) {
       for (let y = 1; y < room.height - object.h - 1 && !movedKonbini; y++) {
         for (let x = 1; x < room.width - object.w - 1; x++) {
           if (x === object.x && y === object.y) continue;
-          if (x <= 3 && x + object.w > 3 && y <= 8 && y + object.h > 8) continue;
+          if (x <= chairPosition.x && x + object.w > chairPosition.x &&
+              y <= chairPosition.y && y + object.h > chairPosition.y) continue;
           if (model.issues(model.candidate({ ...object, x, y })).length) continue;
           model.move(object.id, x, y, konbini);
           movedKonbini = true;
@@ -160,7 +162,7 @@ describe('Issue #24 全屋内エリアの編集・回転・重なり・将来統
       if (movedKonbini) break;
     }
     expect(movedKonbini).toBe(true);
-    const konbiniChair = { ...model.create('chair-wood', konbini), x: 3, y: 8 };
+    const konbiniChair = { ...model.create('chair-wood', konbini), ...chairPosition };
     model.commit(model.candidate(konbiniChair, true));
     model.updateNpc('konbini-clerk', { lines: ['いらっしゃいませ、棚も動かせます。'] }, konbini);
 

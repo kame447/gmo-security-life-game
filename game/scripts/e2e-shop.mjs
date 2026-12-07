@@ -3,7 +3,8 @@ import { chromium } from 'playwright';
 import { startWorldDirection } from './lib/world-input.mjs';
 import { afterPointer, assets, assertFits, closeShop, observe, openClerk, phase, position, ready, restrictNetwork, seed, shopUrl, tabTo, VIEWPORTS } from './shop-review-helpers.mjs';
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true,
+  ...(process.env.SLG_BROWSER_PATH ? { executablePath: process.env.SLG_BROWSER_PATH } : {}) });
 let passed = 0, crossSaveSeed;
 const pass = (label, details) => { passed++; console.log(`PASS ${label}`, JSON.stringify(details ?? {})); };
 const clean = (errors, network) => { assert.deepEqual(errors, []); assert.deepEqual(network.blocked, []); assert.deepEqual(network.downloads, []); };

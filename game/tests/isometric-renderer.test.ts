@@ -1,16 +1,33 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_APPEARANCE } from '../src/core/appearance';
+import { feetAtTile } from '../src/core/coords';
 import { projectWorld, screenVectorToWorld, unprojectWorld } from '../src/core/projection';
 import { Renderer, type RenderView } from '../src/render/renderer';
 import { sortIsometricItems, type IsometricItem } from '../src/render/isometric';
+import { facadeDoor, projectedObjectBuilding } from '../src/render/sprites';
+import { buildWorld } from '../src/world';
 import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
 
 class Context {
   fillStyle=''; imageSmoothingEnabled=false; globalAlpha=1;
-  readonly images:{canvas:Canvas;x:number;y:number}[]=[];
-  fillRect(){}setTransform(){}save(){}restore(){}beginPath(){}rect(){}clip(){}translate(){}scale(){}
-  drawImage(canvas:Canvas,x:number,y:number){this.images.push({canvas,x,y});}
+  readonly images:{canvas:Canvas;x:number;y:number;alpha:number}[]=[];
+  readonly rectangles:{x:number;y:number;w:number;h:number;alpha:number}[]=[];
+  fillRect(x:number,y:number,w:number,h:number){
+    const alpha=this.fillStyle.startsWith('rgba')?Number(this.fillStyle.split(',')[3]?.replace(')','')):1;
+    this.rectangles.push({x,y,w,h,alpha:Math.round(alpha*255)});
+  }
+  clearRect(){}fillText(){}setTransform(){}save(){}restore(){}beginPath(){}rect(){}clip(){}translate(){}scale(){}
+  drawImage(canvas:Canvas,x:number,y:number){this.images.push({canvas,x,y,alpha:this.globalAlpha});}
+  getImageData(x:number,y:number,w:number,h:number){
+    const data=new Uint8ClampedArray(w*h*4);
+    for(const p of this.rectangles){
+      const left=Math.max(0,Math.ceil(p.x-x)),right=Math.min(w,Math.ceil(p.x+p.w-x));
+      const top=Math.max(0,Math.ceil(p.y-y)),bottom=Math.min(h,Math.ceil(p.y+p.h-y));
+      for(let row=top;row<bottom;row++)for(let col=left;col<right;col++)data[(row*w+col)*4+3]=p.alpha;
+    }
+    return{data};
+  }
 }
 class Canvas {
   width=640;height=480;clientWidth=640;clientHeight=480;style:Record<string,string>={};
@@ -81,5 +98,33 @@ describe('shared isometric ground and screen coordinates',()=>{
     expect(sorted.indexOf(rear)).toBeLessThan(sorted.indexOf(house));
     expect(sorted.indexOf(south)).toBeGreaterThan(sorted.indexOf(house));
     expect(sorted.indexOf(east)).toBeGreaterThan(sorted.indexOf(house));
+  });
+
+  it('reveals the real bookshop frontage only through a high-rise that covers the player',()=>{
+    const area=buildWorld().areas.get('town-neighbor')!;
+    const office=area.objects.find(o=>o.id==='office-building')!,bookshop=area.objects.find(o=>o.facilityId==='neighbor-shop-bookstore')!;
+    const officeCanvas=projectedObjectBuilding(office,facadeDoor(area,office))!.canvas as unknown as Canvas;
+    const shopCanvas=projectedObjectBuilding(bookshop,facadeDoor(area,bookshop))!.canvas as unknown as Canvas;
+    const canvas=new Canvas(),renderer=new Renderer(canvas as unknown as HTMLCanvasElement);
+    renderer.resize(960,640,1);
+    const draw=(x:number,y:number,hidePlayer=false)=>{
+      canvas.context.images.length=0;
+      const player={...feetAtTile(x,y),facing:'up' as const};
+      renderer.draw({...view(),area,player,hidePlayer,camera:{centerX:player.x,centerY:player.y,zoom:2}},0);
+      return{office:canvas.context.images.find(i=>i.canvas===officeCanvas)?.alpha,
+        bookshop:canvas.context.images.find(i=>i.canvas===shopCanvas)?.alpha};
+    };
+    // The twelve-floor tower is south of the bookstore, but its upper floors cover this public sidewalk.
+    const hidden=draw(56,43);
+    expect(hidden.office).toBeGreaterThan(0);expect(hidden.office).toBeLessThan(.5);
+    expect(hidden.bookshop).toBe(1);
+    expect(draw(56,43,true).office).toBe(hidden.office);
+    // Bounding rectangles overlap here, but the player lies in the transparent corner above the sloped roof.
+    expect(draw(40,40).office).toBe(1);
+    // Leaving the projected silhouette restores the same cached tower, rather than leaving it transparent.
+    expect(draw(61,43).office).toBe(1);
+    expect(draw(66,62).office).toBe(1);
+    expect(draw(61,38).bookshop).toBe(1);
+    expect(canvas.context.globalAlpha).toBe(1);
   });
 });

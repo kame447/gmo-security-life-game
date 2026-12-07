@@ -129,7 +129,7 @@ describe('legacy and indoor rotation contract', () => {
         expect(objectRotationReason(o)).toBe('');
         const expectedDirs = rule.directions;
         if (rule.placement === 'rug') {
-          expect(expectedDirs).toEqual(['down', 'left']);
+          expect(expectedDirs).toEqual(o.kind === 'izakaya-zabuton' ? FOUR_DIRECTIONS : ['down', 'left']);
           expect(objectRotationRestrictionReason(o)).toBe('');
         } else if (expectedDirs.length === 3) {
           expect(expectedDirs).toEqual(['down', 'left', 'right']);
@@ -160,13 +160,23 @@ describe('legacy and indoor rotation contract', () => {
           expect([nextVariant.w, nextVariant.h]).toEqual([expectedSize.w, expectedSize.h]);
           Object.assign(target, nextVariant);
           for (const link of linked) Object.assign(link, { x: target.x, y: target.y, w: target.w, h: target.h });
+          // A long table can reach an arrival after turning in place. Keep the
+          // entrance rejection, then verify rotation at a legal clear position.
+          try {
+            assertInteriorEdit(model.initial, doc, areaId);
+          } catch (error) {
+            expect(['出入口のマスには置けません', '出入口の到着位置には置けません']).toContain((error as Error).message);
+            Object.assign(target, findClearSpot(model, areaId, o.id));
+            for (const link of linked) Object.assign(link, { x: target.x, y: target.y, w: target.w, h: target.h });
+          }
           expect(() => assertInteriorEdit(model.initial, doc, areaId), `${areaId}/${o.id}/${nextVariant.facing}`).not.toThrow();
         }
         expect(target.id).toBe(o.id);
         expect(target.kind).toBe(o.kind);
         expect(target.catalogId).toBe(o.catalogId);
         expect(target.facing).toBe(startFacing);
-        target.facing = o.facing;
+        Object.assign(target, { x: o.x, y: o.y, facing: o.facing });
+        for (const link of linked) Object.assign(link, { x: target.x, y: target.y, w: target.w, h: target.h });
       }
     }
     expect([...unregisteredKinds].sort()).toEqual([...PENDING_FOOD_STORE_KINDS].sort());

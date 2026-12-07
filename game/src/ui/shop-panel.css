@@ -61,7 +61,8 @@
 #shop-description { display: block; }
 
 .shop-checkout { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 2) calc(var(--u) * 5); }
-.shop-checkout-item { flex: 1 1 100%; display: flex; align-items: baseline; gap: calc(var(--u) * 5); }
+.shop-checkout-heading { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--u) calc(var(--u) * 5); }
+.shop-checkout-item { flex: 1 1 auto; display: flex; align-items: baseline; gap: calc(var(--u) * 5); }
 .shop-checkout-item strong { font-weight: 400; }
 #shop-owned { font-size: max(11px, calc(var(--u) * 5)); color: var(--shop-muted); font-variant-numeric: tabular-nums; }
 .shop-quantity { display: flex; align-items: center; gap: calc(var(--u) * 2); }
@@ -74,10 +75,10 @@
 .shop-actions button { min-width: max(56px, calc(var(--u) * 24)); }
 .shop-actions .is-cursor { border-color: var(--shop-cursor); }
 .shop-actions button:disabled { border-style: dashed; color: var(--shop-muted); }
-#shop-notice { flex: 1 1 100%; font-size: max(11px, calc(var(--u) * 5)); color: #8c3427; }
+#shop-notice { flex: 0 1 auto; font-size: max(11px, calc(var(--u) * 5)); color: #8c3427; }
 
-/* A warning adds a third checkout row. Preserve the actors above the bar on
-   short landscape screens without shrinking text or the 44px controls. */
+/* Keep the heading and controls compact on short landscape screens without
+   shrinking text or the 44px controls. Warnings wrap within the heading. */
 @media (orientation: landscape) and (max-height: 450px) {
   .shop-panel[data-phase="confirm"] .shop-bar { padding-block: calc(var(--u) * 2); }
   .shop-panel[data-phase="confirm"] .shop-checkout { row-gap: var(--u); }

@@ -10,7 +10,12 @@ import { StoryDirector } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
 import { OPTIONAL_STORY_EVENTS } from '../src/story/optional';
 import { parseStorySave, type StorySave } from '../src/story/state';
-import { buildWorld } from '../src/world';
+import { buildWorld, findPath } from '../src/world';
+import { DIR, type Facing } from '../src/core/coords';
+import { canStand } from '../src/map/explorer';
+import { interactionFacing } from '../src/world/runtime';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 
 const world = buildWorld();
 const noticeReviews: Record<string, { subject: string; body: string }> = {
@@ -37,6 +42,28 @@ function setup(id: typeof LOCAL_EVENT_REVIEW_SCENES[number]['id'], savedState?: 
 }
 
 describe('direct review of one event', () => {
+  it.each([
+    ['hs-career', 'high-school', 'story.hs.career', 'school.high.teacher', 'high-school-career-interior'],
+    ['univ-career', 'university', 'story.univ.job-hunt.briefing', 'univ.career.senior', 'university-career-interior'],
+    ['university', 'university', undefined, 'school.university.circle', 'university-lounge-interior'],
+    ['later-reunion', 'later', 'story.later.reunion', 'optional.cafe.friend', 'neighbor-shop-cafe-interior'],
+  ] as const)('starts %s in the real actor room with a clear route to the conversation', (id, stageId, stepId, eventKey, areaId) => {
+    const reviewWorld = buildWorld(), saved = createReviewSave(reviewWorld, id), life = new LifeEventDirector(STORY_EVENTS);
+    installExperiencePlacements(reviewWorld, activeExperiencePlacements(STORY_EXPERIENCES.placements, { stageId, stepId }, life.state));
+    const game = new Game(reviewWorld, { save: saved }), area = game.area;
+    expect(saved.areaId).toBe(areaId);
+    expect(game.player.x).toBe(saved.x); expect(game.player.y).toBe(saved.y);
+    expect(canStand(area, game.player.x, game.player.y)).toBe(true);
+    const actor = area.interactions.find(item => item.eventKey === eventKey);
+    expect(actor).toBeDefined();
+    const from = { x: Math.floor(game.player.x / 16), y: Math.floor((game.player.y - 4) / 16) };
+    const approaches = (Object.keys(DIR) as Facing[]).map(facing => ({
+      x: actor!.x - DIR[facing].dx, y: actor!.y - DIR[facing].dy, facing,
+    })).filter(point => interactionFacing(area, point.x, point.y, point.facing)?.id === actor!.id);
+    expect(approaches.some(point => findPath(area, from, point) !== null)).toBe(true);
+    expect(area.portalAt.has(from.y * area.width + from.x)).toBe(false);
+  });
+
   it('covers exactly the added optional events and gives every scene a distinct isolated save key', () => {
     const optional = LOCAL_EVENT_REVIEW_SCENES.filter(scene => scene.group === 'optional');
     expect(optional.map(scene => scene.eventId).sort()).toEqual(OPTIONAL_STORY_EVENTS.map(item => item.event.id).sort());
