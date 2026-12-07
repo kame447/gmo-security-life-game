@@ -54,12 +54,13 @@ describe('gate boarding and exit', () => {
     expect(travel.isOpen).toBe(false);
   });
 
-  it('leaves platform signs to the ordinary conversation', () => {
-    const down = flow.platforms.find(p => p.direction === 'down')!;
-    const front = { areaId: STATION_ACCESS.areaId, x: down.sign.x, y: down.sign.y + (down.sign.facing === 'up' ? 1 : -1), facing: down.sign.facing };
-    const { game, travel } = station(front);
-    expect(travel.begin(event(game))).toBe(false);
-    expect(travel.isOpen).toBe(false);
+  it('has no interaction at either former platform sign', () => {
+    const door = flow.platform.doorFront;
+    for (const dx of [-3, 3]) {
+      const { game, travel } = station({ areaId: STATION_ACCESS.areaId, x: door.x + dx, y: door.y + 1, facing: 'up' });
+      expect(game.facingInteraction() ?? null).toBeNull();
+      expect(travel.isOpen).toBe(false);
+    }
   });
 
   it('exits from the north in one operation without a ticket', () => {
