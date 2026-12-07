@@ -185,8 +185,12 @@ async function begin() {
   }
   await page.waitForFunction(() => !!window.__slg?.game && !!window.__slgStory);
   await page.evaluate(async () => {
-    const { canStand } = await import('/src/map/explorer.ts');
-    const audit = { frames: 0, walking: 0, running: 0, riding: 0, seated: 0,
+    const [{ canStand }, { toRuntime }, { SCHOOL_ENTRANCES }, { createGroundAudit }] = await Promise.all([
+      import('/src/map/explorer.ts'), import('/src/world/runtime.ts'),
+      import('/src/story/experience/school-entrance.ts'), import('/scripts/lib/full-life-ground-audit.mjs'),
+    ]);
+    const groundStatus = createGroundAudit({ canStand, toRuntime, schools: SCHOOL_ENTRANCES });
+    const audit = { frames: 0, walking: 0, running: 0, riding: 0, seated: 0, schoolSeatTransitions: 0,
       invalid: [], areas: [], events: [], stageTransitions: [], lastStage: null };
     window.__fullLifeAudit = audit;
     window.__slg.game.on(event => audit.events.push({ ...event, at: performance.now() }));
@@ -199,8 +203,11 @@ async function begin() {
       if (game.seated) audit.seated++;
       if (!audit.areas.includes(game.player.areaId)) audit.areas.push(game.player.areaId);
       if (story.stage.id !== audit.lastStage) { audit.stageTransitions.push({ stage: story.stage.id, at: performance.now() }); audit.lastStage = story.stage.id; }
-      if (!game.seated && !canStand(game.area, game.player.x, game.player.y) && audit.invalid.length < 40) {
-        audit.invalid.push({ ...game.player, phase: story.phase, stage: story.stage.id, step: story.currentStep?.eventId });
+      const ground = groundStatus(game, story.schoolSequence, window.__slgSchoolProcession);
+      if (ground === 'seat-transition') audit.schoolSeatTransitions++;
+      if (ground === 'blocked' && audit.invalid.length < 40) {
+        audit.invalid.push({ ...game.player, phase: story.phase, stage: story.stage.id, step: story.currentStep?.eventId,
+          schoolSequence: story.schoolSequence, segment: window.__slgSchoolProcession?.segment, inputLocked: game.inputLocked });
       }
       requestAnimationFrame(sample);
     };
@@ -328,7 +335,7 @@ try {
       await page.locator('#story-result').waitFor({ state: 'visible' });
       const audit = await page.evaluate(() => window.__fullLifeAudit);
       if (!resume) assert.deepEqual(audit.stageTransitions.map(row => row.stage), ['junior-high', 'high-school', 'university', 'work', 'later']);
-      assert.deepEqual(audit.invalid, [], 'Every normal gameplay frame stays on walkable ground');
+      assert.deepEqual(audit.invalid, [], 'Every unseated frame stays on walkable ground or its verified school seat transition');
       if (!resume) {
         assert.ok(audit.events.some(event => event.type === 'portal'), 'Actual portal traversal recorded');
         assert.ok(log.some(row => row.kind === 'train'), 'Actual train UI journey recorded');
