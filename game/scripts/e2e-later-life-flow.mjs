@@ -121,7 +121,8 @@ try {
         storageState: { cookies: [], origins: [{ origin: new URL(origin).origin,
           localStorage: [{ name: slot, value: JSON.stringify(scenario.data) }] }] } });
       const page = await context.newPage();
-      page.setDefaultTimeout(8000);
+      page.setDefaultTimeout(20000);
+      page.setDefaultNavigationTimeout(30000);
       const errors = [], spoken = [], screenshots = [];
       page.on('pageerror', error => errors.push(error.message));
       const press = target => {

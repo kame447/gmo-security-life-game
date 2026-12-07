@@ -2,36 +2,18 @@ diff --git a/game/tests/postschool-adult-connections.test.ts b/game/tests/postsc
 index 8e2e0c94..ba22bc68 100644
 --- a/game/tests/postschool-adult-connections.test.ts
 +++ b/game/tests/postschool-adult-connections.test.ts
-@@ -8,6 +8,7 @@ import { STORY_EXPERIENCES } from '../src/story/experience/integration';
- import { WORK_JOB_FATHER, WORK_JOB_OFFER } from '../src/story/experience/work-followups';
- import { WORK_INVOICE, WORK_INVOICE_ACTOR } from '../src/story/experience/work-invoice';
- import { WORK_PARTNER_ID } from '../src/story/experience/work-partner';
+@@ -10,0 +11 @@ import { WORK_PARTNER_ID } from '../src/story/experience/work-partner';
 +import { WORK_TIMELINE } from '../src/story/experience/work-timeline';
- import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
- 
- function resumeBefore(stageId: string, eventId: string, choices: Record<string, string> = {}) {
-@@ -49,6 +50,11 @@ it('delivers the career invitation before the optional father consultation and o
-   expect(life.pending?.event.id).toBe(WORK_INVOICE.event.id);
-   const outcome = life.choose('call')!;
-   story.onLifeOutcome(outcome);
+@@ -51,0 +53,5 @@ it('delivers the career invitation before the optional father consultation and o
 +  expect(story.currentStep?.eventId).toBe(WORK_TIMELINE.careerReview);
 +  expect(mails).not.toContain('work-career-invitation');
 +  talk('office-interior', 'office.mentor');
 +  expect(life.pending?.event.id).toBe(WORK_TIMELINE.careerReview);
 +  story.onLifeOutcome(life.choose('role')!);
-   expect(story.currentStep?.eventId).toBe(WORK_JOB_OFFER.event.id);
-   story.tick(0, true);
-   story.tick(0, true);
 diff --git a/game/tests/story-dialogue-voices.test.ts b/game/tests/story-dialogue-voices.test.ts
 index 9ca9bd85..5c5083b7 100644
 --- a/game/tests/story-dialogue-voices.test.ts
 +++ b/game/tests/story-dialogue-voices.test.ts
-@@ -39,7 +39,7 @@ describe('event speech and narrative remain separate', () => {
- 
-   it('separates the partner backstory from Aoi’s spoken greeting', () => {
-     const lines = intro(WORK_PARTNER_GREETING.event);
+@@ -42 +42 @@ describe('event speech and narrative remain separate', () => {
 -    expect(lines[0]).toMatchObject({ voice: 'narration', text: expect.stringContaining('付き合い始めてから') });
 +    expect(lines[0]).toMatchObject({ voice: 'narration', text: expect.stringContaining('以前から付き合っている') });
-     expect(lines[1]).toMatchObject({ speaker: 'アオイ', voice: 'character', text: expect.stringContaining('席が空いてた') });
-     expect(lines[1].text).not.toContain('紅茶の席');
-     expect(intro(WORK_PARTNER.event).at(-1)?.text).toContain('二人で決めて');
