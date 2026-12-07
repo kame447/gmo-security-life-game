@@ -18,13 +18,17 @@ const errors = [];
 page.on('pageerror', e => errors.push(String(e)));
 
 async function opening(variant = 'c') {
-  // The animation starts without a gesture. Audio joins after a real interaction.
-  await page.waitForFunction(expected => document.querySelector('#opening')?.dataset.variant === expected, variant);
-  assert.equal(await page.locator('#opening-tap').count(), 0);
-  assert.equal(await page.locator('#opening-skip').isVisible(), true);
+  // 音を出すには操作が要るため、「タップで開始」を押すまで演出も曲も始めない。押すと両方を頭から同時に始める。
+  const tap = page.locator('#opening-tap');
+  await tap.waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#opening-skip').isVisible(), false);
+  assert.equal(await page.locator('#opening-menu').isVisible(), false);
   assert.equal(await page.evaluate(() => window.__audioContexts.length), 0);
-  await page.locator('#opening-view').click({ position: { x: 100, y: 100 } });
+  await tap.click();
+  assert.equal(await tap.isHidden(), true);
+  await page.waitForFunction(expected => document.querySelector('#opening')?.dataset.variant === expected, variant);
   await page.waitForFunction(() => window.__audioContexts.at(-1)?.state === 'running');
+  assert.equal(await page.locator('#opening-skip').isVisible(), true);
   await page.locator('#opening-menu [data-id="new"]').waitFor({ state: 'attached' });
   assert.equal(await page.locator('#opening').isVisible(), true);
 }
@@ -73,7 +77,7 @@ try {
     const calmPage = await calmContext.newPage();
     await calmPage.goto(base.href);
     await calmPage.locator('#opening-menu [data-id="new"]').waitFor({ state: 'visible' });
-    assert.equal(await calmPage.locator('#opening-tap').count(), 0);
+    assert.equal(await calmPage.locator('#opening-tap').isHidden(), true);
   } finally {
     await calmContext.close();
   }
@@ -84,6 +88,7 @@ try {
   try {
     const unsafePage = await unsafeContext.newPage();
     await unsafePage.goto(base.href);
+    await unsafePage.locator('#opening-tap').click();
     await unsafePage.waitForFunction(() => document.querySelector('#opening')?.dataset.variant === 'c');
     await unsafePage.locator('#opening-skip').click();
     await unsafePage.locator('#opening-menu [data-id="new"]').waitFor({ state: 'attached' });
@@ -98,7 +103,7 @@ try {
   }
 
   assert.deepEqual(errors, []);
-  console.log('PASS automatic opening C with BGM after interaction, reduced motion without BGM, new/continue, malformed save guard, A/B previews');
+  console.log('PASS opening C with tap-to-start and BGM from the top, reduced motion without BGM, new/continue, malformed save guard, A/B previews');
 } finally {
   await browser.close();
 }
