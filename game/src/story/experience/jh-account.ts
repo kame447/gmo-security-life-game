@@ -23,6 +23,7 @@ const LEGACY_SETUP_CHOICES = ACCOUNT_WORDS.flatMap((word, i) => ACCOUNT_SUFFIXES
 export const LEGACY_GAME_ACCOUNT_CHOICES = ['reuse', 'unique', ...LEGACY_SETUP_CHOICES.map(choice => choice.id)];
 
 const LEGACY_GUEST_CHOICES = [
+  { id: 'guest-skip', label: '今日は遊ばない', result: ['了解！ また今度ね。'] },
   { id: 'guest-rock', label: 'グー', result: ['ハルもグー。あいこだ！', '「また遊ぼうね！」'] },
   { id: 'guest-scissors', label: 'チョキ', result: ['ハルはグー。今回はハルの勝ち。', '「また遊ぼうね！」'] },
   { id: 'guest-paper', label: 'パー', result: ['ハルはグー。今回は自分の勝ち！', '「また遊ぼうね！」'] },
@@ -33,32 +34,31 @@ export const JH_ACCOUNT: StoryEventDef = {
   intro: ['最近メモリンクっていうゲームで遊んでるんだ。よかったら一緒にやらない？'],
   prompt: 'ハルからの誘いにどう返そう？',
   choices: [
-    { id: 'friend-play', label: 'あとで一緒に遊ぶ', result: [characterLine('ストアでメモリンクを入手してね。アプリの初回設定が済んだら、フレンドマッチで僕を選べるよ！')] },
-    { id: 'guest-skip', label: '今日は遊ばない', result: [characterLine('了解！ また今度ね。')] },
+    { id: 'friend-play', label: '遊んでみる', result: [characterLine('ストアでメモリンクを入手してね。アプリの初回設定が済んだら、フレンドマッチで僕を選べるよ！')] },
+    { id: 'reply-later', label: 'あとで返信する', defer: true, result: ['スマホのトークから返事をしよう。'] },
   ],
 };
 /** Retain both generations of retired registration history without offering them to new players. */
 export function juniorHighAccountEvaluationEvents(events: readonly StoryEventDef[], legacy: readonly StoryEventDef[]): StoryEventDef[] {
   const previous = legacy.find(event => event.id === JH_ACCOUNT_ID);
   return events.map(event => event.id === JH_ACCOUNT_ID && previous ? {
-    ...event, category: previous.category, choices: [...(event.choices ?? []), ...LEGACY_GUEST_CHOICES, ...LEGACY_SETUP_CHOICES, ...(previous.choices ?? [])],
+    ...event, category: previous.category, choices: [...(event.choices ?? []).filter(choice => !choice.defer), ...LEGACY_GUEST_CHOICES, ...LEGACY_SETUP_CHOICES, ...(previous.choices ?? [])],
   } : event);
 }
 /** 誘いには、会話の選択肢ではなくスマホのトークの返事ボタンで答える（juniorHighInviteChatScene）。 */
 export const JH_ACCOUNT_REGISTRATION: ExperienceRegistration = { events: [JH_ACCOUNT] };
 
-export type JuniorHighInviteChoice = 'friend-play' | 'guest-skip';
+export type JuniorHighInviteChoice = 'friend-play';
 /** トークの返事ボタンで送る文と、ハルの返事。選んだ ID は従来の選択肢と同じ。 */
 export const JH_ACCOUNT_ANSWERS: Readonly<Record<JuniorHighInviteChoice, { label: string; outgoing: string; reply: string }>> = {
   'friend-play': {
     label: '遊んでみる', outgoing: 'いいね、やってみる！ ストアで入れてみるよ。',
     reply: 'やった！ ストアでメモリンクを入手して、初回設定が済んだらフレンドマッチで僕を選んでね！',
   },
-  'guest-skip': { label: '今日は遊ばない', outgoing: 'ごめん、今日はやめておくね。', reply: '了解！ また今度ね。' },
 };
 export const JH_ACCOUNT_REPLY = 'jh-first-account-reply';
 
-/** 誘いのステップの間だけ、ハルのトークに「遊んでみる／今日は遊ばない」の返事ボタンを出す。 */
+/** 誘いのステップの間だけ、ハルのトークに「遊んでみる」の返事ボタンを出す。 */
 export function juniorHighInviteChatScene(threadId: string, position: ExperiencePosition,
   life: Pick<LifeState, 'experienced'>, commit: (choice: JuniorHighInviteChoice) => void): ChatScene | undefined {
   if (threadId !== JH_ACCOUNT_THREAD || position.stageId !== 'junior-high' || position.stepId !== JH_ACCOUNT_ID ||

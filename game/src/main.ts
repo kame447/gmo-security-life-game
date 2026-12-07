@@ -364,6 +364,7 @@ story?.attach({
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   softwareUpdate: () => game.phone.softwareUpdate,
+  memoLinkProgress: () => game.phone.memoLinkProgress,
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   hasFriendContact: id => game.phone.friendAccounts.some(friend => friend.id === id),
   nearbyFriend: ids => {

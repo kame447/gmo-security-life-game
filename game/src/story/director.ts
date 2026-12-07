@@ -37,6 +37,7 @@ import { JH_EXAM_WAITING_LINES } from './experience/jh-admissions-scenes';
 import { availableJuniorHighBirthday, JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
 import { friendAtInteraction, friendMayIntroduce, FRIEND_INTRODUCTIONS, previouslyMetFriend, STORY_FRIEND_IDS,
   type StoryFriendId, type StoryInteraction } from './friend-introductions';
+import { JH_ACCOUNT_ID } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
@@ -77,6 +78,7 @@ export interface StoryHost {
   playerPosition?(): { areaId: string; x: number; y: number };
   setPhoneOwned(owned: boolean): void;
   softwareUpdate?(): SoftwareUpdateSave | undefined;
+  memoLinkProgress?(): { installed: boolean; signedIn: boolean; playedWithHaru: boolean };
   /** True only on a new, successful in-person exchange. */
   exchangeFriendContact?(id: StoryFriendId): boolean;
   hasFriendContact?(id: StoryFriendId): boolean;
@@ -497,6 +499,12 @@ export class StoryDirector implements MapEventSink {
         if (step?.eventId === 'story.jh.club' && s.schoolOnboarding) return { title: stageTitle, detail: '学校で担任の先生と話し、部活動を選ぼう' };
         if (step?.eventId === JH_ADMISSIONS.application) return { title: stageTitle, detail: this.admissionPreparationTasks.length
           ? '志望先が決まったら担任に相談しよう' : '放課後、教室で担任の先生に話しかけよう' };
+        if (this.experiences && step?.eventId === JH_ACCOUNT_ID && this.lifeEvents.state.experienced(JH_ACCOUNT_ID)) {
+          const progress = this.host?.memoLinkProgress?.();
+          return { title: stageTitle, detail: !progress?.installed ? 'スマホのストアでメモリンクを入手しよう'
+            : !progress.signedIn ? 'メモリンクを開き、アカウントの初回設定をしよう'
+              : 'メモリンクのフレンドマッチでハルと1回対戦しよう' };
+        }
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう`
           : step ? anywhereDetail(step, s.stepElapsed) : '自由に過ごそう';
         const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
@@ -1110,12 +1118,13 @@ export class StoryDirector implements MapEventSink {
 
   /** ハルのメモリンクの誘いに、スマホのトークの返事ボタンで答える（会話の選択肢は出さない）。 */
   completeJuniorHighInvite(choiceId: string): LifeEventOutcome | null {
-    if (!this.experiences || this.currentStep?.eventId !== 'story.jh.first-account' || !this.host || this.lifeEvents.pending) return null;
-    const id = this.currentStep.eventId;
-    if (!this.lifeEvents.meetsConditions(id) || !this.lifeEvents.begin(id, { areaId: this.host.areaId() })) return null;
-    this.inProgress = id;
+    if (!this.experiences || this.currentStep?.eventId !== JH_ACCOUNT_ID || !this.host || this.lifeEvents.pending ||
+        choiceId !== 'friend-play' || this.lifeEvents.state.experienced(JH_ACCOUNT_ID)) return null;
+    if (!this.lifeEvents.meetsConditions(JH_ACCOUNT_ID) || !this.lifeEvents.begin(JH_ACCOUNT_ID, { areaId: this.host.areaId() })) return null;
     const outcome = this.lifeEvents.choose(choiceId);
-    if (outcome) this.onLifeOutcome(outcome);
+    if (outcome) this.state.choices[JH_ACCOUNT_ID] = outcome.choice.id;
+    else this.lifeEvents.cancel();
+    // Replying is not completion: the required task remains until a match with Haru finishes.
     return outcome;
   }
 
@@ -1228,6 +1237,14 @@ export class StoryDirector implements MapEventSink {
       if (queued) {
         const dialogue = this.beginRegisteredScene(queued, host.areaId());
         if (dialogue) { host.say(dialogue.speaker ?? '', dialogue.lines, dialogue.sources); return; }
+      }
+      // The invitation belongs to the phone, never the automatic map-dialogue path.
+      if (step.eventId === JH_ACCOUNT_ID) {
+        if (this.lifeEvents.state.experienced(JH_ACCOUNT_ID) && host.memoLinkProgress?.().playedWithHaru) {
+          this.finishStep(JH_ACCOUNT_ID);
+          host.saveProgress?.();
+        }
+        return;
       }
       const scene = STORY_EXPERIENCES.scenes.some(entry => entry.mode === 'required' && entry.scene.event.id === step.eventId);
       if (scene) return;
