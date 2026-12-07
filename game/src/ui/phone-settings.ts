@@ -1,3 +1,6 @@
+import { prepareMailView } from './phone-mail';
+import { memoCardArt } from './memolink-art';
+import './memolink.css';
 import { copiedGameMailAddress } from './phone-mail-clipboard';
 import type { PhoneModel } from '../phone/model';
 import { fictionalAccountToken } from '../phone/fictional-account-token';
@@ -19,10 +22,32 @@ function passwordField(label:string, key:string){
   input.type='password'; input.autocomplete='off'; input.spellcheck=false; input.maxLength=64; input.dataset.passwordField=key;
   wrapper.append(input); return {wrapper,input};
 }
+function memoRegistrationHeader(root:HTMLElement,verifying:boolean):void{
+  root.classList.add('memo-registration');
+  const hero=el('header','memo-registration-hero');
+  const art=el('div','memo-hero-cards memo-registration-cards');
+  art.setAttribute('aria-hidden','true');
+  for(const value of [5,0,1]){
+    const card=el('div','memo-hero-card');card.append(memoCardArt(value));art.append(card);
+  }
+  hero.append(art,el('div','memo-wordmark','MEMOLINK'),el('h1','','メモリンク'),
+    el('p','memo-registration-tagline','記憶をつなぎ、勝利をつかめ。'));
+  const steps=el('div','memo-registration-steps');
+  steps.setAttribute('aria-label',verifying?'ステップ2 / 2：メール認証':'ステップ1 / 2：アカウント登録');
+  for(const [index,label] of ['アカウント登録','メール認証'].entries()){
+    const step=el('span','memo-registration-step');
+    if(index===Number(verifying))step.setAttribute('aria-current','step');
+    step.append(el('span','memo-registration-step-number',String(index+1)),el('span','',label));
+    steps.append(step);
+  }
+  root.append(hero,steps);
+}
 function renderLoginCode(model:PhoneModel,id:StoreAppId,onDone:()=>void,onCancel:()=>void,registering=false):HTMLElement{
   const root=el('section','social-app settings-password'); root.dataset.appPassword='code';
   if(registering)root.dataset.registrationCode='';
-  root.append(el('h1','',names[id]),el('h2','',registering?'メールアドレスの確認・二段階認証':'二段階認証'),el('p','social-muted','入力したメールアドレスに6桁の認証コードを送りました。メールを確認してから、このアプリに戻って入力してください。'));
+  if(id==='class-puzzle'&&registering)memoRegistrationHeader(root,true);
+  else root.append(el('h1','',names[id]));
+  root.append(el('h2','',registering?'メールアドレスの確認・二段階認証':'二段階認証'),el('p','social-muted','入力したメールアドレスに6桁の認証コードを送りました。メールを確認してから、このアプリに戻って入力してください。'));
   if(registering)root.append(el('p','social-muted','認証すると登録が完了し、次回からのログインでも二段階認証が有効になります。'));
   const form=el('form','settings-form'), label=el('label','settings-field','6桁の認証コード'), input=el('input','game-password');
   input.type='text'; input.inputMode='numeric'; input.autocomplete='off'; input.maxLength=6; input.pattern='[0-9]{6}'; input.required=true; input.dataset.loginCode='';
@@ -35,7 +60,7 @@ function renderLoginCode(model:PhoneModel,id:StoreAppId,onDone:()=>void,onCancel
       root.replaceWith(renderAppPassword(model,id,'create',onDone,onCancel));
     }else{model.cancelAppLogin(id);onDone();}
   };
-  form.append(label,status,submit,button('メールを確認',()=>model.launch('mail')),button('最初からやり直す',restart),button('キャンセル',()=>{if(registering)model.cancelAppRegistration(id);else model.cancelAppLogin(id);onCancel();}));
+  form.append(label,status,submit,button('メールを確認',()=>{prepareMailView(model,true);model.launch('mail');}),button('最初からやり直す',restart),button('キャンセル',()=>{if(registering)model.cancelAppRegistration(id);else model.cancelAppLogin(id);onCancel();}));
   form.addEventListener('submit',event=>{
     event.preventDefault();
     const result=registering?model.verifyAppRegistrationCode(id,input.value.trim()):model.verifyAppLoginCode(id,input.value.trim());input.value='';
@@ -51,17 +76,19 @@ export function renderAppPassword(model:PhoneModel,id:StoreAppId,mode:'create'|'
   const root=el('section','social-app settings-password'); root.dataset.appPassword=mode;
   if(id==='class-puzzle'&&mode==='create')root.dataset.puzzleSetup='';
   const title=mode==='login'?'ログイン':mode==='change'?'パスワードを変更':'アカウントを作成';
-  root.append(el('h1','',names[id]),el('h2','',title),el('p','social-muted',mode==='login'?'ゲーム内のメールアドレスとパスワードを入力してください。':'このゲームの中だけで使うパスワードを決めてください。実際に使っているものは入力しないでください。'));
+  if(id==='class-puzzle'&&mode==='create')memoRegistrationHeader(root,false);
+  else root.append(el('h1','',names[id]));
+  root.append(el('h2','',title),el('p','social-muted',mode==='login'?'ゲーム内のメールアドレスとパスワードを入力してください。':'このゲームの中だけで使うパスワードを決めてください。実際に使っているものは入力しないでください。'));
   const form=el('form','settings-form'); form.autocomplete='off';
   const email=el('input','game-password');email.type='email';email.autocomplete='off';email.spellcheck=false;email.maxLength=80;email.dataset.accountEmail='';
   email.setAttribute('autocapitalize','none');
   if(mode!=='change'){
     email.required=true; const field=el('label','settings-field','メールアドレス');field.append(email);form.append(field);
     if(mode==='create')form.append(el('p','social-muted','自分のメールアドレスはメールアプリのアカウント情報で確認できます。'),
-      button('メールアプリで確認',()=>{if(model.openAppRegistration(id))model.launch('mail');}));
+      button('メールアプリで確認',()=>{if(model.openAppRegistration(id)){prepareMailView(model);model.launch('mail');}}));
     const paste=button('貼り付け',()=>{
       const address=copiedGameMailAddress(model);
-      if(address){email.value=address;email.focus();}
+      if(address){email.value=address;email.focus();email.dispatchEvent(new Event('input',{bubbles:true}));}
     });
     paste.dataset.mailAddressPaste='';
     paste.disabled=!copiedGameMailAddress(model);

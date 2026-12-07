@@ -13,6 +13,7 @@ import { errandPrice, meetsCondition, StoryDirector } from '../src/story/directo
 import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { HS_FATHER_CAREER_ID, HS_FATHER_FESTIVAL_ID } from '../src/story/experience/hs-father';
+import { JH_ACCOUNT_ID, deliverJuniorHighAccountInvite } from '../src/story/experience/jh-account';
 import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
 import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-father';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
@@ -56,6 +57,7 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, us
       hasFriendContact: (id: 'haru' | 'aoi') => game.phone.friendAccounts.some(friend => friend.id === id),
     } : {}),
     softwareUpdate: () => game.phone.softwareUpdate,
+    memoLinkProgress: () => game.phone.memoLinkProgress,
     addItem: id => game.assets.addItem(id, 1).ok, money: () => game.assets.moneyYen,
     itemCount: id => game.assets.quantity(id), notice: t => { notices.push(t); },
     deliverMail: (id, mail) => {
@@ -239,7 +241,16 @@ describe('story flow', () => {
         continue;
       }
       // ハルのメモリンクの誘いには、スマホのトークの返事ボタンで答える。
-      if (step.eventId === 'story.jh.first-account' && t.story.completeJuniorHighInvite('friend-play')) { passed.add(step.eventId); continue; }
+      if (step.eventId === JH_ACCOUNT_ID) {
+        deliverJuniorHighAccountInvite(t.story.experiencePosition, t.game.phone, 1);
+        expect(t.story.completeJuniorHighInvite('friend-play')).not.toBeNull();
+        const phone = t.game.phone;
+        phone.open(); phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
+        expect(registerGameAccount(phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
+        expect(phone.recordPuzzle(12, 'win', { size: 24, points: 24 }, 'haru')).toBe(true);
+        phone.close(); t.tick(0);
+        passed.add(step.eventId); continue;
+      }
       const position = t.story.experiencePosition;
       const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, t.life.state);
       if (active.length !== installed.length || active.some((item, index) => item !== installed[index])) {
@@ -290,6 +301,38 @@ describe('story flow', () => {
     }
     console.table(eventRatioRows(route === 'safe' ? '安全経路' : '被害連鎖経路', seen));
   });
+  it('keeps the phone-only invitation active until a completed match with Haru', () => {
+    const seed = setup(undefined, undefined, false, 123);
+    const saved = { ...seed.story.save(), phase: 'stage' as const, stageIndex: 0,
+      stepsDone: ['story.jh.entrance', 'story.jh.club'] };
+    const t = setup(saved, undefined, false, 123);
+    t.tick(60);
+    expect(t.game.dialog).toBeNull();
+    expect(t.life.pending).toBeNull();
+    expect(t.story.currentStep?.eventId).toBe(JH_ACCOUNT_ID);
+    expect(t.story.completeJuniorHighInvite('guest-skip')).toBeNull();
+    deliverJuniorHighAccountInvite(t.story.experiencePosition, t.game.phone, 1);
+    expect(t.story.completeJuniorHighInvite('friend-play')).not.toBeNull();
+    expect(t.story.completeJuniorHighInvite('friend-play')).toBeNull();
+    t.tick(60);
+    expect(t.story.currentStep?.eventId).toBe(JH_ACCOUNT_ID);
+    expect(t.story.status().detail).toContain('ストア');
+    const phone = t.game.phone;
+    phone.open(); phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
+    expect(t.story.status().detail).toContain('初回設定');
+    expect(registerGameAccount(phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
+    expect(phone.markMemoLinkTutorialSeen()).toBe(true);
+    expect(phone.recordPuzzle(12, 'win', { size: 24, points: 24 })).toBe(true);
+    phone.close(); t.tick(60);
+    expect(t.story.currentStep?.eventId).toBe(JH_ACCOUNT_ID);
+    expect(t.story.status().detail).toContain('ハルと1回対戦');
+    phone.open(); phone.launch('class-puzzle');
+    expect(phone.recordPuzzle(12, 'lose', { size: 24, points: 12 }, 'haru')).toBe(true);
+    phone.close(); t.tick(0);
+    expect(t.story.stepsDone).toContain(JH_ACCOUNT_ID);
+    expect(t.story.currentStep?.eventId).toBe(PUZZLE_PERMISSIONS_EVENT_ID);
+  });
+
   it('resumes story and possessions at an old stair landing without restarting progression', () => {
     const t = setup();
     finishPrologue(t);

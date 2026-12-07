@@ -90,6 +90,15 @@ try{
    await page.goto(gameplayUrl(new URL('/?localReview=jh-invite',process.env.SLG_URL||'http://127.0.0.1:5173')));
    await page.waitForFunction(()=>!!window.__slg?.game);
    await press('#btn-phone');
+   await press('[data-app="messages"]');
+   await press('[data-chat-thread="friend"]');
+   assert.equal(await page.getByRole('button',{name:'今日は遊ばない',exact:true}).count(),0);
+   await shot('required-invitation');
+   await press(page.getByRole('button',{name:'遊んでみる',exact:true}));
+   await press('.phone-chat-send');
+   await press('#phone-close');
+   assert.equal(await page.evaluate(()=>window.__slgStory.currentStep.eventId),'story.jh.first-account');
+   await press('#btn-phone');
    await press('[data-app="store"]');
    await press('[data-store-app="class-puzzle"]');
    await press('[data-app="class-puzzle"]');
@@ -123,6 +132,22 @@ try{
    await press('[data-puzzle-restart]');
    assert.equal(await page.locator('.memo-result').count(),0);
    assert.equal(await page.locator('.puzzle-tile.matched').count(),0);
+   await press('#phone-close');
+   assert.equal(await page.evaluate(()=>window.__slgStory.currentStep.eventId),'story.jh.first-account');
+   await press('#btn-phone');await press('[data-app="class-puzzle"]');
+   if(await page.locator('[data-match-lobby]').count())await press('[data-match-lobby]');
+   if(await page.locator('[data-match-friends]').count())await press('[data-match-friends]');
+   await page.evaluate(()=>{window.__memoOriginalRandom=Math.random;Math.random=()=>0.999999;});
+   await press('[data-match-friend="haru"]');
+   await page.evaluate(()=>{Math.random=window.__memoOriginalRandom;delete window.__memoOriginalRandom;});
+   for(let pair=0;pair<12;pair++){
+    await press('[data-puzzle-tile="'+pair+'"]');
+    await press('[data-puzzle-tile="'+(pair+12)+'"]');
+   }
+   await page.locator('.memo-result').waitFor();
+   await shot('required-match-finished');
+   await press('#phone-close');
+   await page.waitForFunction(()=>window.__slgStory.stepsDone.includes('story.jh.first-account'));
    assert.deepEqual(errors,[]);
    console.log('PASS '+name+': tutorial, lobby, four random levels, 48-card scrolling, friend route, combo, victory, rematch, permission route');
   }finally{await context.close();}
