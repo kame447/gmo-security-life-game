@@ -43,8 +43,10 @@ function uniqueProfiles(rows: readonly Placement[]): PersonProfile[] {
 }
 
 describe('complete placed-character acceptance', () => {
+  const rows = placements();
+  const profiles = uniqueProfiles(rows);
+
   it('covers fixed, preview, journey, ambient and conditional story actors without fallback people', () => {
-    const rows = placements();
     expect(new Set(rows.map(row => row.source))).toEqual(new Set(['fixed', 'journey', 'ambient', 'experience']));
     expect(rows.some(row => row.areaId.startsWith('school-preview-'))).toBe(true);
     expect(rows.filter(row => !hasAuthoredCharacter(row.sprite, row.actorId))).toEqual([]);
@@ -52,7 +54,7 @@ describe('complete placed-character acceptance', () => {
 
   it('gives different identities different complete eight-direction idle artwork, including all life stages', () => {
     const grouped = new Map<string, Set<string>>();
-    for (const profile of uniqueProfiles(placements())) {
+    for (const profile of profiles) {
       const pixels = PERSON_HEADINGS.map(heading => humanPixels(profile, { heading, action: 'idle', frame: 0 }).pixels);
       const signature = JSON.stringify(pixels);
       const identities = grouped.get(signature) ?? new Set<string>();
@@ -61,9 +63,10 @@ describe('complete placed-character acceptance', () => {
     expect([...grouped.values()].filter(identities => identities.size > 1).map(identities => [...identities])).toEqual([]);
   });
 
-  it('keeps every placed person grounded with visible integer pixels in every authored animation frame', () => {
+  it.each(profiles.map((profile, index) => ({ profile, caseName: `${index + 1}: ${profile.identity}` })))
+  ('keeps $caseName grounded with visible integer pixels in every authored animation frame', ({ profile }) => {
     const failures: { person: string; heading: string; action: string; frame: number; reason: string }[] = [];
-    for (const profile of uniqueProfiles(placements())) for (const heading of PERSON_HEADINGS) for (const action of PERSON_ACTIONS) {
+    for (const heading of PERSON_HEADINGS) for (const action of PERSON_ACTIONS) {
       for (let frame = 0; frame < PERSON_FRAME_COUNTS[action]; frame++) {
         const drawing = humanPixels(profile, { heading, action, frame });
         let reason = '';
@@ -75,5 +78,5 @@ describe('complete placed-character acceptance', () => {
       }
     }
     expect(failures).toEqual([]);
-  }, 30_000);
+  });
 });
