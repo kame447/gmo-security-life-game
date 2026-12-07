@@ -2,10 +2,7 @@ diff --git a/game/src/scenes/isometric-art.ts b/game/src/scenes/isometric-art.ts
 index b76d6e3..63e937e 100644
 --- a/game/src/scenes/isometric-art.ts
 +++ b/game/src/scenes/isometric-art.ts
-@@ -112,8 +112,48 @@ function stage(s:Scene,label:string,color:string):void {
-   },-100);
- }
- 
+@@ -114,0 +115,40 @@ function stage(s:Scene,label:string,color:string):void {
 +/** Clock and notices on the back wall so rooms do not read as empty boxes. */
 +function wallClock(s:Scene,x:number):void {
 +  s.art('wall-clock',x,-2,10,2,26,p=>{p.front(0,2,14,10,10,'#f8f3e3',INK);p.line([5,2,19],[5,2,22],INK);p.line([5,2,19],[7,2,19],INK);},-200);
@@ -46,37 +43,19 @@ index b76d6e3..63e937e 100644
 +  for(let x=0;x<ISO_SCENE_SIZE.width;x++){const top=Math.round(58+6*Math.sin(x/23)+3*Math.sin(x/7));R(c,'#9fc09f',x,top,1,ISO_SCENE_SIZE.height-top);}
 +}
 +
- export function ceremony(c:C2D,f:SceneFrame,label='にゅうがく'):void {
+@@ -116 +156 @@ export function ceremony(c:C2D,f:SceneFrame,label='にゅうがく'):void {
 -  const s=new Scene(c,f,'wood','#d8ceba');stage(s,label,'#8d5364');
 +  const s=new Scene(c,f,'wood','#d8ceba');stage(s,label,'#8d5364');kohaku(s);flowers(s,104,8,5);flowers(s,16,8,5);
-   s.npc(f.stage==='university'?'professor':f.stage==='high-school'?'hs-teacher':'teacher',
-     f.stage==='university'?'university-professor':f.stage==='high-school'?'high-school-teacher':'school-teacher',64+(f.shot===0?24*(1-f.progress):0),14,
-     f.shot===0?'left':'down',f.shot===0?'walk':'idle',5);
-@@ -125,7 +165,7 @@ export function ceremony(c:C2D,f:SceneFrame,label='にゅうがく'):void {
- 
- export function lesson(c:C2D,f:SceneFrame):void {
-   const s=new Scene(c,f,'class','#ded8c3');window(s,8);s.furniture(f.stage==='university'?'screen':'blackboard',54,0,56,4);
+@@ -128 +168 @@ export function lesson(c:C2D,f:SceneFrame):void {
 -  s.furniture('bookshelf',2,19,16,16);
 +  s.furniture('bookshelf',2,19,16,16);wallClock(s,42);notices(s,112,['#f4eddb','#e8c9a8']);s.furniture('plant',112,22);
-   const writing=f.shot===1;
-   const pencil=(c:C2D,x:number,y:number,sprite:PersonSprite)=>{
-     const hand=sprite.anchors.prop??sprite.anchors.rightHand;
-@@ -149,8 +189,10 @@ export function lesson(c:C2D,f:SceneFrame):void {
- 
- export function office(c:C2D,f:SceneFrame):void {
-   const s=new Scene(c,{...f,stage:'work'},'class','#c5d3d2');window(s,8);
+@@ -152 +192 @@ export function office(c:C2D,f:SceneFrame):void {
 -  s.furniture('whiteboard',64,0,48,4);s.furniture('plant',2,68);s.furniture('office-desk',18,20,32,20);
 +  s.furniture('whiteboard',64,0,48,4);s.furniture('plant',2,80);s.furniture('office-desk',18,20,32,20);
-   s.furniture('office-desk',75,20,36,20);s.furniture('desk',64,60,32,18);
+@@ -153,0 +194,2 @@ export function office(c:C2D,f:SceneFrame):void {
 +  wallClock(s,42);notices(s,112,['#f4eddb','#cfe0e8']);s.furniture('copier',2,30,14,14);s.furniture('bookshelf',2,48,14,20);
 +  s.npc('office-colleague','office-colleague',34,46,'up','seated');s.npc('office-worker','office-worker',92,46,'up','seated');
-   s.npc('office-senior','office-mentor',99,81,'left');
-   s.player(f.shot===0?36+26*f.progress:62,82,'right',f.shot===0?'walk':'idle');
-   if(f.shot>=1)paper(s,f.shot===1?85-16*f.progress:69,65,13,3);
-@@ -178,7 +220,12 @@ function pitch(s:Scene):void {
-   });
- }
- export function soccer(c:C2D,f:SceneFrame):void {
+@@ -181 +223,6 @@ export function soccer(c:C2D,f:SceneFrame):void {
 -  const s=new Scene(c,{...f,stage:'junior-high'},'grass');pitch(s);
 +  const s=new Scene(c,{...f,stage:'junior-high'},'grass',undefined,sky);pitch(s);
 +  s.art('pitch-fence',0,-4,128,2,14,p=>{for(let x=0;x<=128;x+=8)p.box(x,0,1,1,0,12,'#8c9a9a');for(const z of[4,8,12])p.line([0,1,z],[128,1,z],'#a4b2b2');},-300);
@@ -84,60 +63,29 @@ index b76d6e3..63e937e 100644
 +  s.npc('school-student-short','school-classroom-interior-pupil-4',62,2,'down','seated');s.npc('school-student-bob','school-classroom-interior-pupil-5',74,2,'down','seated');
 +  s.npc('school-teacher','school-teacher',88,4,'down');
 +  for(const [x,y]of[[20,30],[34,30],[48,30]] as const)s.art('cone',x,y,4,4,6,p=>{p.box(1,1,3,3,0,2,'#e07a3e');p.box(1.5,1.5,2,2,2,3,'#e07a3e');p.dot([2,2,4],CREAM);});
-   const playerX=30+(f.shot===0?12*f.progress:12);
-   const friendX=f.shot===0?66+12*f.progress:f.shot===1?78+14*f.progress:92;
-   s.player(playerX,72,'right',f.shot===0?'run':'idle');s.npc('haru','haru',friendX,49,'right',f.shot<2?'run':'idle');
-@@ -197,6 +244,10 @@ export function basketball(c:C2D,f:SceneFrame):void {
-     q.face([[2,5,26],[12,5,26],[12,13,26],[2,13,26]],'#d78a52',INK);
-     for(const y of [6,11])q.line([3,y,25],[7,y,19],CREAM);
-   });
+@@ -199,0 +247,4 @@ export function basketball(c:C2D,f:SceneFrame):void {
 +  s.art('scoreboard',40,-2,30,2,26,p=>{p.front(0,2,8,30,14,'#2f3a3d',INK);p.front(3,2,12,9,7,'#e2c046');p.front(18,2,12,9,7,'#e2c046');p.line([14,2,15],[16,2,15],'#e2c046');},-200);
 +  wallClock(s,80);
 +  s.furniture('bench',2,40,8,32,'right');s.npc('aoi','aoi',8,52,'right','seated');
 +  s.npc('school-student-tied','school-classroom-interior-pupil-8',8,64,'right','seated');
-   s.npc('haru','haru',32,78,'right');
-   const x=50+(f.shot===0?17*f.progress:17);
-   const shooting=f.shot===1;
-@@ -224,6 +275,8 @@ function easel(s:Scene,x:number,y:number,detail:number,alternate:boolean):void {
- }
- export function drawing(c:C2D,f:SceneFrame):void {
-   const s=new Scene(c,f,'class','#dbc8b8');window(s,8);s.furniture('bookshelf',86,1,36,12);
+@@ -226,0 +278,2 @@ export function drawing(c:C2D,f:SceneFrame):void {
 +  notices(s,48,['#9ac6d5','#e9d584','#88a878']);s.furniture('plant',2,80);
 +  s.art('still-life',56,20,12,10,22,p=>{p.box(0,0,12,10,0,12,'#cdb79a');p.box(3,3,4,4,12,6,'#c8574a');p.box(7,4,3,3,12,4,'#e9d584');});
-   for(const [i,x]of[29,80].entries()){
-     easel(s,x,40,f.shot+f.progress+.2,i===1);s.furniture('table',x-19,56,16,15);
-     s.art(`paints-${i}`,x-17,57,12,10,17,p=>{
-@@ -251,7 +304,9 @@ function instrument(kind:'trumpet'|'clarinet',raised:boolean){return(c:C2D,x:num
-   }else{for(let n=0;n<11;n++){R(c,'#37404b',px+Math.floor(n/3),py+n,2,1);if(n%3===2)R(c,'#d8d9c8',px+Math.floor(n/3),py+n,1,1);}R(c,'#37404b',px+3,py+10,4,2);}
- };}
- export function music(c:C2D,f:SceneFrame):void {
+@@ -254 +307,3 @@ export function music(c:C2D,f:SceneFrame):void {
 -  const s=new Scene(c,f,'wood','#ccd0dc');window(s,8);s.furniture('bookshelf',90,0,32,12);
 +  const s=new Scene(c,f,'wood','#ccd0dc');window(s,8);s.furniture('bookshelf',90,0,32,12);wallClock(s,44);
 +  s.art('piano',2,20,14,34,26,p=>{p.box(0,0,14,34,0,22,'#2f3438');p.box(10,1,6,32,10,2,'#f6f1e6');for(let y=3;y<33;y+=3)p.dot([13,y,12],'#2f3438',1,1);});
 +  s.npc('school-student-bob','school-classroom-interior-pupil-9',22,84,'ne');s.npc('school-student-short','school-classroom-interior-pupil-10',112,84,'nw');
-   const raised=f.shot===1||(f.shot===2&&f.progress<.35);
-   s.npc('teacher','school-teacher',67,27,'down');
-   s.player(39,68,'e','idle',0,instrument('trumpet',raised),raised?'trumpet':undefined);
-@@ -268,16 +323,18 @@ export function music(c:C2D,f:SceneFrame):void {
- export function graduation(c:C2D,f:SceneFrame,kind:'junior-high'|'high-school'|'university'|'vocational'):void {
-   const frame={...f,stage:kind==='vocational'?'university':kind};
-   if(f.shot===0){ceremony(c,frame,'そつぎょう');return;}
+@@ -271 +326 @@ export function graduation(c:C2D,f:SceneFrame,kind:'junior-high'|'high-school'|'
 -  const outdoors=f.shot===2,s=new Scene(c,frame,outdoors?'grass':'wood',outdoors?undefined:'#ddd0b9');
 +  const outdoors=f.shot===2,s=new Scene(c,frame,outdoors?'grass':'wood',outdoors?undefined:'#ddd0b9',outdoors?sky:undefined);
-   if(!outdoors){
+@@ -273 +328 @@ export function graduation(c:C2D,f:SceneFrame,kind:'junior-high'|'high-school'|'
 -    stage(s,'そつぎょう','#5b647c');
 +    stage(s,'そつぎょう','#5b647c');kohaku(s);flowers(s,104,8,5);flowers(s,16,8,5);
-     s.npc(kind==='university'||kind==='vocational'?'professor':kind==='high-school'?'hs-teacher':'teacher',
-       kind==='university'||kind==='vocational'?'university-professor':kind==='high-school'?'high-school-teacher':'school-teacher',85,56,'left');
-     s.player(39+24*Math.min(1,f.progress*2),56,'right',f.progress<.5?'walk':'idle');
-     paper(s,78-13*Math.max(0,(f.progress-.5)*2),53,16,3);
-   }else{
+@@ -279,2 +334,4 @@ export function graduation(c:C2D,f:SceneFrame,kind:'junior-high'|'high-school'|'
 -    s.furniture('school-gatepost',25,18,16,16);s.furniture('school-gatepost',98,18,16,16);s.furniture('tree',0,14,20,20);
 -    s.furniture('tree',106,53,20,20);s.player(65,75,'s');s.npc('aoi','aoi',42,75,'s');s.npc('haru','haru',89,75,'s');paper(s,62,70,13,3);
 +    ground(s,40,0,p=>{p.face([[0,0,0],[56,0,0],[56,96,0],[0,96,0]],'#d8cdb2');});
 +    s.furniture('school-gatepost',25,18,16,16);s.furniture('school-gatepost',98,18,16,16);sakura(s,0,14);sakura(s,106,53);sakura(s,4,60);
 +    standSign(s,'graduation',30,0,'そつぎょう',62);
 +    for(let i=0;i<6;i++){const t=(f.progress+i/6)%1;s.plane.dot([10+i*19+6*Math.sin(t*6),20+t*70,30*(1-t)],'#f2c3cf',2,1);}s.player(65,75,'s');s.npc('aoi','aoi',42,75,'s');s.npc('haru','haru',89,75,'s');paper(s,62,70,13,3);
-   }s.finish();
- }
- 
