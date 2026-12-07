@@ -46,7 +46,9 @@ jobs:
     needs: browser-plan
     if: needs.browser-plan.outputs.mode == 'full' || needs.browser-plan.outputs.mode == 'targeted'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Longest scenario (e2e-full-life, up to ~27 min in recent runs) plus checkout,
+    # npm ci and a bounded browser setup (<= 10 min); setup variance no longer hits it.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.browser-plan.outputs.matrix) }}
@@ -71,7 +73,28 @@ jobs:
           cache-dependency-path: game/package-lock.json
       - run: npm ci
       # Scenarios launch the default headless shell. Keep the system dependencies.
-      - run: npx playwright install --with-deps --only-shell chromium
+      # Setup time varied from 25 s to 12 min (apt), eating into the job limit, so
+      # cache the browser by Playwright version and bound each install step.
+      - name: Resolve Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browser
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-shell-${{ steps.playwright.outputs.version }}
+      - name: Install Playwright browser and system dependencies
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
+        run: npx playwright install --with-deps --only-shell chromium
+      # With the browser cached, run apt only when the runner image lacks a library.
+      - name: Install system dependencies if launch fails
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 10
+        run: |
+          node -e "import('playwright').then(({chromium})=>chromium.launch()).then(b=>b.close())" \
+            || npx playwright install-deps chromium
       - name: Run browser scenarios
         run: |
           set -euo pipefail
