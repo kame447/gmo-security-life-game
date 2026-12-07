@@ -148,7 +148,7 @@ try {
         }
         throw new Error('Area route exceeded 30 portals: ' + areaId);
       }
-    
+
       async face(eventKey, areaId) {
         if (areaId) await this.goTo(areaId);
         else {
@@ -191,7 +191,7 @@ try {
         assert.equal(await this.page.evaluate(() => window.__slg.game.facingInteraction()?.id), approach.id, 'Faces ' + eventKey);
         this.record('face', { eventKey, approach, state: await this.state() });
       }
-    
+
       async talk(key, area) {
         await this.face(key, area);
         if (mobile) await press('#touch [data-act]');
@@ -357,7 +357,7 @@ try {
           this.record('walk', { from: start, target, arrived });
         } finally { await page.keyboard.up('Shift'); await rules.dispose(); }
       }
-    
+
     }
     const cdp = mobile ? await context.newCDPSession(page) : undefined;
     const c = new Controls(page, record, { touch: mobile, cdp });
