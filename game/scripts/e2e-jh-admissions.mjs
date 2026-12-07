@@ -58,6 +58,9 @@ async function openReviewScene(menu, touch, id) {
 
 async function continueGame(page, touch) {
   const resume = page.locator('#opening-menu [data-id="continue"]');
+  const tap = page.locator('#opening-tap');
+  await page.waitForFunction(() => !document.querySelector('#opening-tap')?.hidden || document.querySelector('#opening-menu [data-id="continue"]'));
+  if (await tap.isVisible()) await select(tap, touch);
   await resume.waitFor({ state: 'attached' });
   // Reduced motion can open the menu immediately. Escape skips only while the animation is playing.
   if (!await resume.isVisible()) await page.keyboard.press('Escape');

@@ -95,7 +95,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.jh.club', title: '部活を決める', category: 'daily', speaker: '担任の先生',
-    intro: ['放課後は部活動を体験できるよ。', '興味がある活動を選んで、これからの放課後の過ごし方を考えよう。'],
+    intro: ['今日の授業はここまで。これから部活動の体験が始まるよ。', '興味がある活動を選んで、これからの放課後の過ごし方を考えよう。'],
     prompt: 'どの部活に入る？',
     choices: [
       ...SPECIFIC_CLUB_CHOICES,

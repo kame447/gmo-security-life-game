@@ -61,7 +61,7 @@ async function check(name, fn) {
 }
 
 const cutsceneCases = [
-  { scene: 'class-lesson', eventId: 'story.jh.club', stageIndex: 0, areaId: 'school-classroom-interior', actor: 'school-teacher' },
+  { scene: null, eventId: 'story.jh.club', stageIndex: 0, areaId: 'school-classroom-interior', actor: 'school-teacher' },
   { scene: 'first-workday', eventId: 'story.work.first-day', stageIndex: 3, areaId: 'office-interior', actor: 'office-mentor' },
 ];
 
@@ -99,7 +99,7 @@ async function readCutsceneDialogue(page, select) {
 async function checkStoryCutscene(settings, scenario, storageState) {
   const { viewport, hasTouch } = settings;
   const { scene, eventId, areaId, actor } = scenario;
-  const club = scene === 'class-lesson';
+  const club = eventId === 'story.jh.club';
   const page = await openPage({ ...settings, reducedMotion: 'reduce', storageState });
   const select = button => hasTouch ? button.tap() : button.click();
   const act = () => hasTouch ? select(page.locator('#touch [data-act]')) : page.keyboard.press('KeyZ');
@@ -125,6 +125,11 @@ async function checkStoryCutscene(settings, scenario, storageState) {
   }
   async function startCutscene() {
     await act();
+    if (!scene) {
+      await page.locator('#dialog').waitFor({ state: 'visible' });
+      assert.equal(await cutscene.isVisible(), false, 'club orientation must not play a lesson movie');
+      return;
+    }
     await cutscene.waitFor();
     assert.equal(await cutscene.getAttribute('data-scene'), scene);
     assert.ok(await cutscene.locator('canvas').isVisible());
@@ -141,7 +146,7 @@ async function checkStoryCutscene(settings, scenario, storageState) {
       await page.locator('#view').focus();
       await startCutscene();
     }
-    await skip(cutscene);
+    if (scene) await skip(cutscene);
     await readCutsceneDialogue(page, select);
     await choice(page).waitFor();
     const before = await storyState();
@@ -327,7 +332,7 @@ try {
     { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
   ]) {
     for (const [index, scenario] of cutsceneCases.entries()) {
-      await check(`${settings.viewport.width}px: ${scenario.scene} playback, skip and save resume`,
+      await check(`${settings.viewport.width}px: ${scenario.scene ?? 'club orientation'} playback, skip and save resume`,
         () => checkStoryCutscene(settings, scenario, fixtures[index]));
     }
   }

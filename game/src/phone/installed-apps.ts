@@ -119,6 +119,7 @@ export interface InstalledAppsSave {
   matches?: { win: number; lose: number; draw: number };
   memoLink?: MemoLinkRecord;
   memoLinkTutorialSeen?: true;
+  memoLinkHaruPlayed?: true;
 }
 const empty = (): InstalledAppsSave => ({ v: 1, installed: [], likes: [], following: [], posts: [], puzzle: { completed: 0, bestMoves: null } });
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -173,6 +174,7 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
     const puzzle = record(value.puzzle);
     if (boundedInt(puzzle.completed, 0, 1_000_000)) state.puzzle.completed = puzzle.completed;
     if (state.puzzle.completed && boundedInt(puzzle.bestMoves, 6, 10_000)) state.puzzle.bestMoves = puzzle.bestMoves;
+    if (state.puzzle.completed && value.memoLinkHaruPlayed === true) state.memoLinkHaruPlayed = true;
     const matches = record(value.matches);
     if (boundedInt(matches.win,0,1_000_000) && boundedInt(matches.lose,0,1_000_000) && boundedInt(matches.draw,0,1_000_000))
       state.matches = {win:matches.win,lose:matches.lose,draw:matches.draw};
@@ -265,10 +267,12 @@ export class InstalledApps {
     this.state.memoLinkTutorialSeen = true;
     return true;
   }
-  completePuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult): boolean {
+  get memoLinkHaruPlayed(): boolean { return this.state.memoLinkHaruPlayed === true; }
+  completePuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult, friendId?: FriendAccount['id']): boolean {
     if (!this.has('class-puzzle') || !boundedInt(moves, 6, 10_000)) return false;
     if (result && (!PUZZLE_SIZES.includes(result.size) || moves < result.size/2 || !boundedInt(result.points,0,100) ||
         (outcome !== 'win' && outcome !== 'lose' && outcome !== 'draw'))) return false;
+    if (friendId === 'haru' && result?.size === FRIEND_PUZZLE_SIZE) this.state.memoLinkHaruPlayed = true;
     const record = this.state.puzzle;
     record.completed = Math.min(1_000_000, record.completed + 1);
     if (!result || result.size === 12) record.bestMoves = record.bestMoves === null ? moves : Math.min(record.bestMoves, moves);
