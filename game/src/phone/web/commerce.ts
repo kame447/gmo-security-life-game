@@ -13,6 +13,7 @@ export interface WebOrderQuote {
   paymentOptions?: readonly WebPaymentOption[];
   transferDetails?: readonly (readonly [string, string])[];
   available: boolean;
+  ordered?: boolean;
   message: string;
 }
 
