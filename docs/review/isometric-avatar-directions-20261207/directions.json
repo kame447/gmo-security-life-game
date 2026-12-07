@@ -1,0 +1,69 @@
+{
+  "results": [
+    {
+      "key": "ArrowDown",
+      "delta": {
+        "x": 0,
+        "y": 32.40000000000123
+      },
+      "heading": "sw"
+    },
+    {
+      "key": "KeyS",
+      "delta": {
+        "x": 0,
+        "y": 7.200000000000273
+      },
+      "heading": "sw"
+    },
+    {
+      "key": "ArrowRight",
+      "delta": {
+        "x": 14.400000000000546,
+        "y": 0
+      },
+      "heading": "se"
+    },
+    {
+      "key": "KeyD",
+      "delta": {
+        "x": 12.000000000000455,
+        "y": 0
+      },
+      "heading": "se"
+    },
+    {
+      "key": "ArrowUp",
+      "delta": {
+        "x": 0,
+        "y": -13.2000000000005
+      },
+      "heading": "ne"
+    },
+    {
+      "key": "KeyW",
+      "delta": {
+        "x": 0,
+        "y": -14.400000000000546
+      },
+      "heading": "ne"
+    },
+    {
+      "key": "ArrowLeft",
+      "delta": {
+        "x": -14.400000000000546,
+        "y": 0
+      },
+      "heading": "nw"
+    },
+    {
+      "key": "KeyA",
+      "delta": {
+        "x": -14.400000000000546,
+        "y": 0
+      },
+      "heading": "nw"
+    }
+  ],
+  "errors": []
+}

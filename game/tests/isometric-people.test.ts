@@ -3,6 +3,8 @@ import { DEFAULT_APPEARANCE, APPEARANCE_OPTIONS } from '../src/core/appearance';
 import { projectWorld } from '../src/core/projection';
 import { buildWorld } from '../src/world';
 import { NPC_IDS } from '../src/render/npc-sprite';
+import { avatarHeadGrid } from '../src/render/people/player-identity';
+import { head, stageLook } from '../src/render/player-sprite';
 import { humanPixels } from '../src/render/people/human';
 import { projectedPlayerSprite } from '../src/render/people/isometric';
 import { animalPixels } from '../src/render/people/animals';
@@ -89,6 +91,28 @@ describe('isometric character artwork', () => {
     expect(characterProfile('aoi-adult').age).toBe('adult');
     expect(characterProfile('aoi-senior-seated@gray3').age).toBe('senior');
     expect(playerProfile({ ...DEFAULT_APPEARANCE, silhouette: 'type-b' }, 'junior-high').bottom).toBe('skirt');
+  });
+
+  it('uses the original authored head pixels instead of generic head geometry at every age and hairstyle', () => {
+    for (const hairStyle of ['short', 'bob', 'tied'] as const) for (const stage of [undefined, 'junior-high', 'high-school', 'university', 'work', 'later']) {
+      const appearance = { ...DEFAULT_APPEARANCE, hairStyle }, profile = playerProfile(appearance, stage);
+      const avatar = profile.legacyAvatar!;
+      expect(avatarHeadGrid(avatar, 's')).toEqual(head('front', hairStyle, stageLook(stage)));
+      expect(avatarHeadGrid(avatar, 'n')).toEqual(head('back', hairStyle, stageLook(stage)));
+      expect(avatarHeadGrid(avatar, 'e')).toEqual(head('side', hairStyle, stageLook(stage)));
+      for (const heading of PERSON_HEADINGS) {
+        const grid = avatarHeadGrid(avatar, heading);
+        expect(grid.length).toBe(13);
+        expect(grid.every(row => row.length === 16)).toBe(true);
+        const drawing = humanPixels(profile, { heading, action: 'idle', frame: 0 });
+        const pixels = new Map(drawing.pixels.map(p => [`${p.x},${p.y}`, p.color]));
+        const neck = { x: drawing.anchors.head.x, y: drawing.anchors.head.y + 7 };
+        for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid[y].length; x++) {
+          const token = grid[y][x];
+          if (token !== '.') expect(pixels.get(`${neck.x - 8 + x},${neck.y - 12 + y}`)).toBe(profile.colors[token]);
+        }
+      }
+    }
   });
 
   it('gives each shop role and class pupil authored shape features rather than palette-only copies', () => {

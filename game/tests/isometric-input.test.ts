@@ -53,40 +53,42 @@ function screenInput(direction: Facing): InputState {
   return controls.state('isometric');
 }
 
+// Explicit continuous stick vectors keep diagonal collision/interaction tests independent of key mapping.
+function stickInput(direction: Facing): InputState {
+  const d = DIR[direction], vector = screenVectorToWorld(d.dx, d.dy);
+  return { dir: direction, run: false, vector };
+}
+const roadDirection: Record<Facing, Facing> = { up: 'up', right: 'right', down: 'down', left: 'left' };
 describe('isometric input boundary', () => {
-  it.each(['up', 'down', 'left', 'right'] as const)('moves a single %s arrow in that exact screen direction at unchanged ground speed', direction => {
+  it.each(['up', 'down', 'left', 'right'] as const)('moves a single %s arrow along the road at unchanged ground speed', direction => {
+    const d = DIR[roadDirection[direction]], heading = facingToHeading(roadDirection[direction]);
     for (const run of [false, true]) {
       const world = fixture(), explorer = new MapExplorer(world, positionAt(world.start), () => {});
       const before = { ...explorer.player }, input = { ...screenInput(direction), run };
       explorer.update(.25, input);
       const dx = explorer.player.x - before.x, dy = explorer.player.y - before.y;
-      const projected = projectWorld(dx, dy), expected = DIR[direction];
-      expect(Math.hypot(dx, dy)).toBeCloseTo((run ? RUN_SPEED : WALK_SPEED) * .25, 8);
-      if (expected.dx) { expect(projected.y).toBeCloseTo(0, 8); expect(Math.sign(projected.x)).toBe(expected.dx); }
-      else { expect(projected.x).toBeCloseTo(0, 8); expect(Math.sign(projected.y)).toBe(expected.dy); }
+      expect(dx).toBeCloseTo(d.dx * (run ? RUN_SPEED : WALK_SPEED) * .25, 8);
+      expect(dy).toBeCloseTo(d.dy * (run ? RUN_SPEED : WALK_SPEED) * .25, 8);
+      expect(worldVectorToHeading(dx, dy)).toBe(heading);
       expect(canStand(explorer.area, explorer.player.x, explorer.player.y)).toBe(true);
     }
   });
 
   it.each([
-    ['up', 'up', 'right'], ['right', 'right', 'down'], ['down', 'down', 'left'], ['left', 'left', 'up'],
-  ] as const)('uses two arrows for the exact world %s road axis', (worldDirection, first, second) => {
+    ['e', 'up', 'right'], ['s', 'right', 'down'], ['w', 'down', 'left'], ['n', 'left', 'up'],
+  ] as const)('combines two road keys into screen heading %s without speed gain', (heading, first, second) => {
     const controls = new Controls(); controls.press(keyFor[first], first); controls.press(keyFor[second], second);
     const state = controls.state('isometric');
-    expect(state.dir).toBe(worldDirection);
-    expect(state.vector!.x).toBeCloseTo(DIR[worldDirection].dx, 12);
-    expect(state.vector!.y).toBeCloseTo(DIR[worldDirection].dy, 12);
-    const world = fixture(), explorer = new MapExplorer(world, positionAt(world.start), () => {}), before = { ...explorer.player };
-    explorer.update(.1, state);
-    expect(explorer.player.x - before.x).toBeCloseTo(DIR[worldDirection].dx * WALK_SPEED * .1);
-    expect(explorer.player.y - before.y).toBeCloseTo(DIR[worldDirection].dy * WALK_SPEED * .1);
+    expect(Math.hypot(state.vector!.x, state.vector!.y)).toBeCloseTo(1, 12);
+    expect(worldVectorToHeading(state.vector!.x, state.vector!.y)).toBe(heading);
     controls.release(keyFor[second]);
     expect(controls.state('isometric')).toEqual(screenInput(first));
   });
 
   it('cancels opposing keys, ignores duplicate W/Up votes and clears released input', () => {
     const controls = new Controls(); controls.press('ArrowUp', 'up'); controls.press('KeyW', 'up'); controls.press('ArrowRight', 'right');
-    expect(controls.state('isometric').vector).toEqual({ x: 0, y: -1 });
+    expect(controls.state('isometric').vector!.x).toBeCloseTo(Math.SQRT1_2);
+    expect(controls.state('isometric').vector!.y).toBeCloseTo(-Math.SQRT1_2);
     controls.release('ArrowRight'); controls.press('ArrowDown', 'down');
     expect(controls.state('isometric')).toEqual({ dir: null, run: false });
     controls.pressRun('ShiftLeft'); controls.clear();
@@ -111,7 +113,7 @@ describe('isometric input boundary', () => {
 
   it('allows two editor touch buttons to follow a road and preserves legacy indoor/cardinal callers', () => {
     const controls = new Controls(); controls.press('touch-1', 'up'); controls.press('touch-2', 'left');
-    expect(controls.state('isometric')).toEqual({ dir: 'left', run: false, vector: { x: -1, y: 0 } });
+    expect(worldVectorToHeading(controls.state('isometric').vector!.x, controls.state('isometric').vector!.y)).toBe('n');
     expect(controls.state()).toEqual({ dir: 'left', run: false });
     expect(controls.state('orthographic')).toEqual({ dir: 'left', run: false });
   });
@@ -208,14 +210,14 @@ describe('vector movement keeps existing collision and interaction rules', () =>
       to: { areaId: 'input-room', x: 2, y: 2, facing: 'down' } }] }));
     const events: MapEvent[] = [], explorer = new MapExplorer(world, positionAt(world.start), event => events.push(event));
     explorer.portalGuard = () => allowed;
-    explorer.update(10, screenInput('right'));
+    explorer.update(10, stickInput('right'));
     if (allowed) {
       expect(explorer.player).toEqual(positionAt({ areaId: 'input-room', x: 2, y: 2, facing: 'down' }));
       expect(events.map(event => event.type)).toEqual(['portal', 'area-enter']);
       expect(explorer.facingVector).toEqual({ x: 0, y: 1 });
     } else {
       expect(explorer.player.areaId).toBe(original.id);
-      const before = { ...explorer.player }; explorer.update(10, screenInput('right'));
+      const before = { ...explorer.player }; explorer.update(10, stickInput('right'));
       expect(explorer.player).toEqual(before);
       expect(events.map(event => event.type)).toEqual(['portal-blocked']);
       expect(canStand(explorer.area, explorer.player.x, explorer.player.y)).toBe(true);
@@ -226,14 +228,14 @@ describe('vector movement keeps existing collision and interaction rules', () =>
     const npc = (id: string, x: number, y: number): InteractionDef => ({ id, x, y, kind: 'npc', solid: true,
       name: id, eventKey: `input.${id}`, lines: ['こんにちは'] });
     const world = fixture([npc('west', 9, 10), npc('east', 11, 10)]), game = new Game(world);
-    game.update(.001, screenInput('up'));
+    game.update(.001, stickInput('up'));
     expect(game.facingInteraction()?.id).toBe('west');
     game.action(); expect(game.dialog?.speaker).toBe('west');
   });
 
   it('keeps a north-up map heading consistent with screen movement, pause, legacy movement and warp', () => {
     const world = fixture(), game = new Game(world);
-    game.update(.05, screenInput('up'));
+    game.update(.05, stickInput('up'));
     const heading = game.facingVector;
     expect(playerMapAngle(game.player.facing, heading)).toBeCloseTo(-Math.PI / 4);
     game.update(.05, { dir: null, run: false });
@@ -259,7 +261,7 @@ describe('isometric controls at the real railway crossings', () => {
         const explorer = new MapExplorer(world, { areaId, x: (crossing.left + crossing.right) / 2,
           y: north ? crossing.northWaitY : crossing.southWaitY, facing: north ? 'down' : 'up' }, () => {});
         for (let i = 0; i < 30; i++) {
-          explorer.update(1 / 120, screenInput(north ? 'down' : 'up'));
+          explorer.update(1 / 120, stickInput(north ? 'down' : 'up'));
           expect(crossingContains(crossing, explorer.player.x, explorer.player.y)).toBe(false);
           expect(canStand(area, explorer.player.x, explorer.player.y)).toBe(true);
         }

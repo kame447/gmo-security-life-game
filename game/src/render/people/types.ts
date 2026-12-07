@@ -1,3 +1,4 @@
+import type { PlayerAppearance } from '../../core/appearance';
 import type { ViewHeading } from '../../core/projection';
 import type { Sprite } from '../sprites';
 import type { Palette } from '../player-sprite';
@@ -57,6 +58,10 @@ export type Accessory = 'round-glasses' | 'square-glasses' | 'satchel' | 'tote' 
 
 export interface PersonProfile {
   readonly identity: string;
+  /** Original authored avatar artwork, independent of the articulated pose. */
+  readonly legacyAvatar?: { readonly appearance: PlayerAppearance; readonly stage?: string };
+  /** Existing named character head artwork (not a shared generic NPC face). */
+  readonly legacyNpcHead?: { readonly spriteId: string; readonly cap: boolean };
   readonly label: string;
   readonly age: 'child' | 'teen' | 'adult' | 'senior';
   readonly hair: HairStyle;

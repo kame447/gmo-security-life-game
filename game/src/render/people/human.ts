@@ -1,4 +1,6 @@
 import { projectWorld, type ViewHeading } from '../../core/projection';
+import { avatarMouth, drawAvatarCloth, drawAvatarHead } from './player-identity';
+import { stageLook } from '../player-sprite';
 import { PixelArt, tint, type NativePixel } from './pixels';
 import { PERSON_FRAME_COUNTS, type PersonAnchors, type PersonPose, type PersonProfile, type PixelPoint } from './types';
 
@@ -22,9 +24,10 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   const moving = ['walk', 'run', 'dog-walk'].includes(pose.action), running = pose.action === 'run';
   const young = profile.age === 'child', teen = profile.age === 'teen';
   const stocky = profile.build === 'broad', petite = profile.build === 'petite', slim = profile.build === 'slim';
-  const shoulderWidth = stocky ? 5.5 : slim || petite ? 4 : 4.5;
-  const bodyHeight = young ? petite ? 6 : 7 : teen ? 8 : profile.build === 'tall' ? 9 : 8;
-  const hipHeight = young ? 7 : profile.build === 'tall' ? 9 : petite ? 7 : 8;
+  const original = profile.legacyAvatar, originalLook = original ? stageLook(original.stage) : undefined;
+  const shoulderWidth = original ? 5.5 : stocky ? 5.5 : slim || petite ? 4 : 4.5;
+  const bodyHeight = original ? 8 : young ? petite ? 6 : 7 : teen ? 8 : profile.build === 'tall' ? 9 : 8;
+  const hipHeight = originalLook ? 5 + originalLook.tall : young ? 7 : profile.build === 'tall' ? 9 : petite ? 7 : 8;
   const seat = pose.seat ?? { offsetX: 0, offsetY: 0, height: 8 };
   const offset = seated ? projectWorld(seat.offsetX, seat.offsetY) : { x: 0, y: 0 };
   const bob = moving && (frame === 1 || frame === 3) ? (running ? 2 : 1) : 0;
@@ -39,7 +42,7 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   const front = f[1] >= 0, phase = [1, 0, -1, 0][frame];
   const hip = p(0, bodyFore, hipZ), head = p(0, shoulderFore, shoulderZ + 1);
   const faceSign=pose.heading.includes('e')?1:pose.heading.includes('w')?-1:0;
-  const mouth={x:head.x+faceSign*(pose.heading==='e'||pose.heading==='w'||pose.heading==='ne'||pose.heading==='nw'?4:2),y:head.y-3};
+  const mouth=avatarMouth(profile,pose.heading,head,{x:head.x+faceSign*(pose.heading==='e'||pose.heading==='w'||pose.heading==='ne'||pose.heading==='nw'?4:2),y:head.y-3});
   const lowerColor = profile.bottom === 'pants' ? colors.p ?? colors.c : colors.s;
   const lowerShadow = profile.bottom === 'pants' ? colors.P ?? tint(lowerColor, -.25) : colors.S;
   const cloth = colors.c ?? '#7d9485', clothDark = colors.C ?? tint(cloth, -.26), clothLight = colors.L ?? tint(cloth, .22);
@@ -155,7 +158,10 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   art.polygon([top(-1,-1),top(1,-1),top(1,1),top(-1,1)],clothLight,edge);
   const clothPoint=(x:number,z:number)=>p(x,bodyFore+(shoulderFore-bodyFore)*(z-hipZ)/(shoulderZ-hipZ)+(front?depth:-depth),z);
   const seam=(x1:number,z1:number,x2:number,z2:number,color:string,width=1)=>art.line(clothPoint(x1,z1),clothPoint(x2,z2),color,width);
-  if(front){
+  if(original){
+    if(front)drawAvatarCloth(art,profile,clothPoint,waist,hipZ,shoulderZ);
+    else seam(-waist+1,shoulderZ-2,waist-1,shoulderZ-2,colors.C);
+  }else if(front){
     const shirt=colors.t??'#f2e7ce',trim=colors.W??'#d6c49a';
     if(['suit','blazer','uniform','coat','cardigan'].includes(profile.garment)){
       seam(-2,shoulderZ-1,0,shoulderZ-4,shirt);seam(2,shoulderZ-1,0,shoulderZ-4,shirt);
@@ -232,7 +238,8 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
     for(const zz of [0,1])art.line(p(-3,5+zz,z),p(-1,6+zz,z-1),'#ab9b7c');
     if(open)art.line(p(1,5,z+1),p(2,7,z),'#c8bda2');
   }
-  drawHead(art,profile,pose.heading,head);
+  if(original || profile.legacyNpcHead)drawAvatarHead(art,profile,pose.heading,head);
+  else drawHead(art,profile,pose.heading,head);
   if(pose.gesture){
     for(const a of arms.sort((a,b)=>a.depth-b.depth))arm(a);
     // Fingers sit on the held object; the crossing forearm must not erase either grip.

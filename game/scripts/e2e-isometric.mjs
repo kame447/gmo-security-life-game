@@ -15,7 +15,7 @@ const browser=await chromium.launch({headless:true,...(process.env.SLG_BROWSER_P
   ...(process.env.SLG_BROWSER_ARGS?{args:JSON.parse(process.env.SLG_BROWSER_ARGS)}:{})});
 const manifest={source:'Real game, keyboard and native touch; no substituted artwork',checks:[],errors:[]};
 const screenDirections={right:[1,.5],left:[-1,-.5],up:[1,-.5],down:[-1,.5]};
-const keys={right:['ArrowRight','ArrowDown'],left:['ArrowLeft','ArrowUp'],up:['ArrowRight','ArrowUp'],down:['ArrowLeft','ArrowDown']};
+const keys={right:['ArrowRight'],left:['ArrowLeft'],up:['ArrowUp'],down:['ArrowDown']};
 
 async function hold(page,touch,dir,operation){
   if(!touch){for(const key of keys[dir])await page.keyboard.down(key);try{await operation();}finally{for(const key of keys[dir])await page.keyboard.up(key);}return;}

@@ -265,6 +265,7 @@ export function characterProfile(spriteId: string, pose: Pick<PersonPose, 'actor
   const student = studentDesign(actor, base);
   let change = ACTOR_DESIGNS[actor] ?? student?.change ?? {};
   let identity = student?.identity ?? actor;
+  let legacyNpcHead: PersonProfile['legacyNpcHead'];
   if (actor === 'aoi' || actor === 'haru') {
     const family = source.id.startsWith(`${actor}-`) ? source : npcBase(actor, pose.stage);
     const familyDesign = BASE_DESIGNS[family.id] ?? base;
@@ -274,10 +275,13 @@ export function characterProfile(spriteId: string, pose: Pick<PersonPose, 'actor
     } } : familyDesign;
     if (!atSchool) { base = familyDesign; source.colors = family.colors; }
     identity = actor;
+    legacyNpcHead = { spriteId: family.id, cap: family.id === 'friend' && !atSchool };
+  } else if (actor === 'mother' || actor === 'father') {
+    legacyNpcHead = { spriteId: actor, cap: false };
   }
   const colors = { ...source.colors, ...change.colors };
   if (source.tone && change.colors) Object.assign(colors, agedHairColors(colors, source.tone));
-  return { ...base, ...change, identity, label: change.label ?? pose.actorId ?? spriteId, colors };
+  return { ...base, ...change, identity, legacyNpcHead, label: change.label ?? pose.actorId ?? spriteId, colors };
 }
 
 export function hasAuthoredCharacter(spriteId: string, actorId?: string): boolean {
@@ -295,7 +299,7 @@ export function playerProfile(input: PlayerAppearance, stage?: string): PersonPr
   const garment = look.outfit === 'jh-uniform' ? 'uniform' : look.outfit === 'blazer' ? 'blazer' :
     look.outfit === 'suit' ? 'suit' : look.outfit === 'cardigan' ? 'cardigan' : look.outfit === 'casual' ? 'shirt' :
       a.outfit === 'overalls' ? 'overalls' : a.outfit === 'shirt' ? 'shirt' : 'jacket';
-  return { identity: `player:${appearanceKey(a)}`, label: '主人公', age,
+  return { identity: `player:${appearanceKey(a)}`, legacyAvatar: { appearance: a, stage }, label: '主人公', age,
     hair: a.hairStyle === 'bob' ? 'bob' : a.hairStyle === 'tied' ? 'tied' : 'part', part: 1,
     face: age === 'child' ? 'round' : 'oval', eyes: look.face === 2 ? 'calm' : 'open',
     build: look.aged ? 'stooped' : look.tall === 2 ? 'tall' : 'regular', garment,
