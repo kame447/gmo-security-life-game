@@ -33,7 +33,7 @@ export const WORK_PARTNER_GREETING = {
     id: greetingId, title: 'アオイと待ち合わせ', category: 'daily', speaker: 'アオイ',
     trigger: { eventKey: greetingId },
     intro: [
-      narrationLine('中学の同級生のアオイとは、社会人になってから二人で会うようになり、今では付き合っている。'),
+      narrationLine('今のチームに配属されて3年。以前から付き合っているアオイとは、仕事や休日の予定を合わせながら会い続けてきた。'),
       'こっちの席が空いてたよ。仕事や休みの予定、一緒に見てみない？',
     ],
   },
@@ -80,10 +80,10 @@ export const WORK_PARTNER = {
     choices: [
       { id: 'marry', label: '結婚して、二人の暮らしを考える（支度 30万円）', result: [
         characterLine('うん。一緒に暮らしながら、それぞれの仕事や一人の時間も大事にしよう。'),
-        '次に会う木曜は、夕ごはんを作りながらこれからの話をすることにした。',
+        '次に会う木曜に、住まいと生活費、必要な手続きを一緒に書き出して、結婚の準備を始めることにした。',
       ], effects: agreed, payUpToBalance: true, score: { ties: 2, moneyYen: -300_000 }, memory: '大切な人と家族になった。' },
-      { id: 'career', label: 'それぞれの暮らしと仕事を続ける', result: [
-        characterLine('うん。今の暮らしを続けながら、お互いの話を聞く時間も作っていこう。'),
+      { id: 'career', label: '今の住まいと仕事を続けながら、交際を続ける', result: [
+        characterLine('うん。今は別々に暮らしながら、これからも付き合っていこう。会う時間は二人で相談しようね。'),
         '次の木曜にこの席でまた会って、仕事や読書会の話をすることにした。',
       ], effects: agreed, score: { growth: 1 }, memory: '仕事と自分の時間を大切に生きることにした。' },
     ],

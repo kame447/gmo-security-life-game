@@ -20,25 +20,29 @@ export const WORK_JOB_OFFER_ID = 'story.work.job-offer';
 export const WORK_FIRST_DAY = {
   id: WORK_FIRST_DAY_ID, title: '新しい担当での初日', category: 'daily', speaker: '職場の先輩',
   trigger: { eventKey: WORK_FIRST_DAY_ID },
-  intro: ['今日からこのチームで働くんだね。最初の仕事は、私が資料の場所を案内するよ。'],
+  intro: [narrationLine('新しい担当への配属初日。2階のオフィスで、これから一緒に働く先輩に挨拶した。'),
+    'このチームでは、取引先の注文を確認して、見積書や納品の予定をまとめる仕事をしているよ。',
+    '今日は机と資料の場所、相談する相手を確かめよう。最初の案件は私と一緒に進めるからね。'],
   prompt: '新しい仕事をどう覚える？',
   choices: [
-    { id: 'ask', label: '先輩に実際の仕事の流れを聞く', result: ['書類を受け取ってから確認するまで、先輩が実際の順を見せてくれた。'],
+    { id: 'ask', label: '先輩に実際の仕事の流れを聞く', result: ['注文票で品目と数量を確かめ、見積書を作り、担当者どうしで確認してから送る。先輩と一つの例を見ながら流れを追った。',
+      '仕事で困ったら先輩へ、給与の手続きは人事へ、PCの不具合は情報システムへ相談するとメモした。'],
       score: { ties: 1, growth: 1 },
       effects: [{ kind: 'relationship', personId: mentor, gain: 'small', reason: '新しい担当の仕事を先輩と進めた' }] },
-    { id: 'self', label: '手順書を読んでから、分からない点を聞く', result: ['手順書に付箋をつけておいたので、聞きたいことを一つずつ確かめられた。'],
+    { id: 'self', label: '手順書を読んでから、分からない点を聞く', result: ['注文票から見積書を作る手順を読み、確認を頼む相手や送付先について先輩に聞いた。',
+      '仕事の相談は先輩へ、給与は人事へ、PCは情報システムへ。手順書の連絡先にも付箋をつけた。'],
       score: { growth: 1 } },
   ],
 } satisfies StoryEventDef;
 
-/** 会社で歓迎会に誘う同期。話しかけると、終業後に駅前の居酒屋へ移る。 */
+/** 同じ時期に配属された同期。話しかけると、終業後に駅前の居酒屋へ移る。 */
 export const WORK_WELCOME_GUIDE = {
   id: 'work-welcome-guide', kind: 'npc', name: '同期', sprite: 'office-worker-2',
   x: 12, y: 9, facing: 'up', solid: true, eventKey: 'story.work.welcome-guide',
-  lines: ['お疲れさま！ 今日は新人の歓迎会だよ。駅前の居酒屋に行こう。'],
+  lines: ['配属初日、お疲れさま！ 今日は新しいメンバーの歓迎会だよ。仕事が終わったら、駅前の居酒屋に行こう。'],
 } satisfies InteractionDef;
 
-/** 居酒屋の座敷で待っている同期。話しかけると歓迎会が始まる。 */
+/** 居酒屋の座敷で待っている配属同期。話しかけると歓迎会が始まる。 */
 export const WORK_WELCOME_ACTOR = {
   id: 'work-welcome-colleague', kind: 'npc', name: '同期', sprite: 'office-worker-2',
   x: 7, y: 5, facing: 'down', solid: true, eventKey: 'story.work.welcome-colleague',
@@ -55,13 +59,14 @@ export const WORK_WELCOME_GUESTS: readonly InteractionDef[] = [
 
 export const WORK_WELCOME = {
   event: {
-    id: 'story.work.welcome', title: '歓迎会', category: 'daily', speaker: '同期',
+    id: 'story.work.welcome', title: '部署の歓迎会', category: 'daily', speaker: '同期',
     trigger: { eventKey: 'story.work.welcome' },
-    intro: [narrationLine('駅前の居酒屋の座敷に、部署のみんながそろった。'), 'それじゃあ、新人さんから一言あいさつをお願いします！'],
-    prompt: 'どうする？',
+    intro: [narrationLine('配属初日の仕事を終え、同じ時期にこの部署へ配属された同期と、駅前の居酒屋に集まった。昼間に教わった先輩も、部署の仲間もいる。'),
+      '改めて、これからよろしくね。よかったら、好きなことを一つ教えて！'],
+    prompt: '仲間にどんな挨拶をする？',
     choices: [
       { id: 'speech', label: '趣味の話で場を盛り上げる', result: ['意外な趣味が受けて、先輩と話が弾んだ。'], score: { ties: 2 }, memory: '歓迎会で、職場の人たちと打ち解けた。' },
-      { id: 'short', label: '短くまとめる', result: ['落ち着いたあいさつで、まじめな新人だと思われた。'], score: { ties: 1 } },
+      { id: 'short', label: '短く挨拶し、隣の人と話す', result: ['挨拶を終えると、隣の同僚が通勤の話を振ってくれた。自分のペースで少しずつ話せた。'], score: { ties: 1 } },
     ],
   },
   trigger: { type: 'interact', eventKey: WORK_WELCOME_ACTOR.eventKey, areaIds: ['neighbor-izakaya-interior'] },
@@ -69,10 +74,11 @@ export const WORK_WELCOME = {
 
 export const WORK_MISTAKE = {
   event: {
-    id: mistakeId, title: '仕事の失敗', category: 'daily', speaker: '職場の先輩',
+    id: mistakeId, title: '配属2か月・見積書の訂正', category: 'daily', speaker: '職場の先輩',
     trigger: { eventKey: mistakeId },
     intro: [
-      '送った見積書に「24箱」と書いてあるね。注文票は「42箱」。取引先は明日の発注に、うちの見積書を使う予定だよ。',
+      narrationLine('配属から2か月。最初の案件を終え、別の取引先の見積もりもチームで担当するようになった。'),
+      '今回チームで送った見積書に「24箱」と書いてあるね。注文票は「42箱」。取引先は明日の発注に、この見積書を使う予定だよ。',
       '先方への連絡と、正しい見積書の用意がいるね。どこから手をつけようか？',
     ],
     prompt: '書類の誤りにどう対応する？',
@@ -106,7 +112,8 @@ export const WORK_USB_PICKUP = {
   event: {
     id: usbPickupId, title: '会議室の落とし物', category: 'security', speaker: '職場の先輩',
     trigger: { eventKey: usbPickupId },
-    intro: ['会議室に落ちていたんだね。「会議資料」と書いたラベルがついている。',
+    intro: [narrationLine('担当した案件の報告会を終えて、会議室の片付けをしていた。'),
+      'テーブルの下に落ちていたんだね。「会議資料」と書いたラベルがついている。',
       '拾った場所と時刻を覚えておいて。自分の机は手前に、情報システムの受付は奥にあるよ。'],
   },
   trigger: { type: 'interact', eventKey: WORK_USB_OBJECT.eventKey, areaIds: [office] },
@@ -135,12 +142,14 @@ export const WORK_USB = {
   prompt: '拾ったUSBメモリをどうする？',
   choices: [
     { id: 'plug', label: '自席のPCにつなぎ、持ち主の情報を探す', result: [
-      'つないだ直後、端末の動きがおかしくなった。情報システムの担当者が対応に来た。',
-      'あとで、USBに意図しない処理を起こす仕掛けが見つかった。社内ネットワークも調査することになった。',
+      'つないだ直後、端末の動きがおかしくなった。作業を止めて情報システムへ連絡し、担当者の指示で端末をネットワークから切り離した。',
+      'USBには意図しない処理を起こす仕掛けがあり、社内のほかの端末にも影響が出ていた。担当者に拾った場所と接続した時刻を伝え、調査に協力した。',
+      '復旧後、チームで外部機器と落とし物の扱いを確認した。業務は代わりの端末で再開した。',
     ], score: { judgment: 'risky', damage: true }, memory: '会議資料と書かれたUSBメモリの持ち主を探そうと接続して、会社にウイルスを広げてしまった。' },
     { id: 'report', label: '見つけた場所を伝え、情報システムの担当者へ渡す', result: [
       '会議室のテーブルの下で拾ったことを伝え、担当者に預けた。',
-      '後日、担当者からUSBに仕掛けが見つかったと連絡があった。会社では落とし物として記録を残し、調査を進めた。',
+      '数日後、担当者からUSBに仕掛けが見つかったと連絡があった。会社のPCには接続せずに済んだ。',
+      'チームでも落とし物は情報システムへ預ける手順を確認し、次の案件の準備を進めた。',
     ], score: { judgment: 'safe' }, memory: '拾ったUSBメモリは開かずに届け、会社を守った。' },
     { id: 'back', label: 'USBメモリを持ったまま、考え直す', defer: true,
       result: ['USBメモリをかばんに戻した。'] },
@@ -161,20 +170,20 @@ export function finishWorkUsbHandoff(assets: Pick<PlayerAssets, 'removeItem'>,
 export const WORK_ENCOUNTER_SENIOR = {
   id: 'work-career-senior', kind: 'npc', name: '進路の先輩', sprite: 'office-worker-2',
   x: 11, y: 7, facing: 'left', solid: true, eventKey: 'story.work.career-senior',
-  lines: ['久しぶり。新しい仕事の話で少し相談してもいい？'],
+  lines: ['来てくれてありがとう。仕事の条件について、気になっていることを話そう。'],
 } satisfies InteractionDef;
 
 export function workCareerGreeting(life: Pick<LifeState, 'relationship'>): string {
   return life.relationship(senior).memories.some(memory => memory.id === 'post-school.career-notes')
     ? '一緒に書いた進路のメモ、今も見返すことがあるよ。あのとき大事だと言っていたこと、今はどう？'
-    : '前にこの町で仕事の話をしたよね。続けたい仕事や、今だからできそうなことを聞かせて。';
+    : '今日はありがとう。続けたい仕事や、これから取り組んでみたいことを聞かせて。';
 }
 
 export const WORK_JOB_FATHER = {
   event: {
     id: WORK_JOB_OFFER_ID + '.father', title: '父と仕事の条件を並べる', category: 'daily', speaker: '父',
     trigger: { eventKey: WORK_JOB_OFFER_ID + '.father' },
-    intro: ['転職の話か。私も定年の前に考えたよ。通勤、続けたい仕事、一緒に働く人。条件を並べると、自分が大事にしたいことが見えた。',
+    intro: ['転職の話か。私も仕事を選ぶときは、通勤、続けたい仕事、一緒に働く人を並べて考えたよ。大事にしたい条件は人によって違うからね。',
       '先輩に会ったら、忙しい日の仕事がどう進むかも聞いてみるといい。'],
   },
   trigger: { type: 'interact', eventKey: 'home.father', areaIds: ['home-family-interior'] },
@@ -182,17 +191,25 @@ export const WORK_JOB_FATHER = {
 
 export const WORK_JOB_OFFER = {
   event: {
-    id: WORK_JOB_OFFER_ID, title: '転職の誘い', category: 'daily', speaker: '進路の先輩',
+    id: WORK_JOB_OFFER_ID, title: '配属5年・次の職場を選ぶ', category: 'daily', speaker: '進路の先輩',
     trigger: { eventKey: WORK_JOB_OFFER_ID },
     intro: [
-      '今のチームで一緒に働く人を探している。慣れるまでは大変だけど、新しい取引先の仕事に関われるよ。',
-      '今の会社にも、続けたい仕事や一緒に働きたい人がいるだろう。少し話して考えよう。',
+      narrationLine('今の担当になって5年。今後の仕事を考え、紹介された会社と面談を重ねた。採用担当から内定と勤務条件の書面が届き、返事をする前に先輩に会った。'),
+      'うちの会社は同じビルの3階だよ。新しい取引先の担当になるので、初めの3か月は上司と一緒に仕事を覚えてもらう。',
+      '給与や勤務時間、入社時の支度金は条件書のとおり。今の会社で続けたい仕事とも比べて、気になるところは採用担当に確かめてから決めよう。',
     ],
     prompt: '今の仕事と新しい誘いを、どう考える？',
     choices: [
-      { id: 'move', label: '新しい会社で仕事の幅を広げる', result: ['先輩と引き継ぎの計画を作り、新しいチームで働き始めた（+300,000円）。'],
+      { id: 'move', label: '条件を確認して内定を受け、新しい仕事へ進む', result: [
+        '採用担当に勤務条件と入社日を確認して内定を受けた。今の会社の上司に伝え、担当案件と後輩への引き継ぎの期間を決めた。',
+        '引き継ぎを終え、約束した入社日に3階の新しい会社へ。新しい上司から入館証と仕事の案内を受け取った。',
+        '条件書に記載された入社時の支度金30万円が振り込まれた（+300,000円）。',
+      ],
         score: { growth: 2, moneyYen: 300_000 }, memory: '思い切って転職し、新しい仕事に挑戦した。' },
-      { id: 'stay', label: '今の会社で仲間との仕事を続ける', result: ['今の仕事で取り組みたいことを先輩に話せた。後日、続けたい仕事について職場の仲間とも相談した。'],
+      { id: 'stay', label: '内定を辞退し、今の会社で仲間との仕事を続ける', result: [
+        '今の会社で続けたい仕事を整理し、採用担当に内定を辞退する返事をした。先輩も選択を尊重してくれた。',
+        '翌週、2階の職場で上司と今後の担当を相談した。これまでの仲間と、後輩の育成も続けていくことにした。',
+      ],
         score: { ties: 2 }, memory: '同じ会社で働き続け、後輩に頼られた。' },
     ],
   },

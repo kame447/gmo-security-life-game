@@ -10,6 +10,7 @@ import type { LifeCondition } from '../../events/life-events';
 import type { ExperiencePlacement, ExperienceRegistration, ExperienceWindow } from './registry';
 
 const married: LifeCondition = { kind: 'chose', eventId: 'story.work.partner', choiceId: 'marry' };
+const dating: LifeCondition = { kind: 'chose', eventId: 'story.work.partner', choiceId: 'career' };
 const movedJob: LifeCondition = { kind: 'chose', eventId: 'story.work.job-offer', choiceId: 'move' };
 const careService: LifeCondition = { kind: 'chose', eventId: 'story.later.parents', choiceId: 'service' };
 
@@ -34,6 +35,20 @@ const atHome = (at: (living: LifeCondition) => ExperienceWindow, interaction: (x
 const partnerPlacements: ExperiencePlacement[] = [
   ...atHome(living => whole('work', married, living), partner),
   ...atHome(living => whole('later', married, living), partner),
+];
+
+const datingPartner: InteractionDef = {
+  id: 'later-partner', kind: 'npc', name: 'アオイ', sprite: 'aoi-seated',
+  x: 5, y: 8, facing: 'left', solid: true, eventKey: 'work.dating.aoi',
+  lines: ['今日は読書会の帰りなんだ。時間があったら一緒にお茶しよう。',
+    '別々に暮らしていても、次に会う日は二人で決めていこうね。',
+    '仕事の予定が変わりそうなら教えて。あなたが続けたいことも聞きたいな。'],
+};
+const datingPlacements: ExperiencePlacement[] = [
+  ...['work', 'later'].map(stageId => ({ at: whole(stageId, dating), areaId: 'neighbor-shop-cafe-interior', interaction: datingPartner })),
+  // The decision scene owns this seat until it finishes, including the frame in which its choice is saved.
+  { at: { stageId: 'work', stepIds: ['story.work.partner'] }, areaId: 'neighbor-shop-cafe-interior',
+    removeInteractionIds: [datingPartner.id] },
 ];
 
 /** 孫の出来事の間だけ、家に孫がいる（姿が見えないの指摘）。 */
@@ -83,5 +98,5 @@ const carePlacements: ExperiencePlacement[] = [
 
 export const LIFE_CHANGES_REGISTRATION = {
   events: [],
-  placements: [...partnerPlacements, ...grandchildPlacements, confessionPlacement, ...newCompany('work'), ...newCompany('later'), ...carePlacements],
+  placements: [...partnerPlacements, ...datingPlacements, ...grandchildPlacements, confessionPlacement, ...newCompany('work'), ...newCompany('later'), ...carePlacements],
 } satisfies ExperienceRegistration;

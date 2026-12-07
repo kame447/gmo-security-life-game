@@ -18,7 +18,8 @@ const job = at(WORK_JOB_OFFER.event.id);
 const accountSale = {
   id: 'story.work.account-sale', title: '給与口座の手続き', category: 'security', speaker: '自分',
   trigger: { eventKey: 'story.work.account-sale' },
-  intro: ['人事担当と同じ名前のアカウントから、給与口座についてのメッセージが届いた。', '次の給与日が近い。会社の案内と見比べて、必要な手続きを考えよう。'],
+  intro: ['配属からまもなく1か月。給与日が近づいたころ、人事担当と同じ名前のアカウントから、口座を変更するというメッセージが届いた。',
+    '配属時に社内ポータルで確認した内容から、手続きが変わったのだろうか。会社の案内と見比べてみよう。'],
   prompt: '給与口座の案内を確認する',
   choices: [
     { id: 'check', label: '社内の連絡先から問い合わせる', result: ['社内の連絡先から人事に回収手順を問い合わせると、変更も回収も案内していないと言われた。', '差出人の名前が一致していても、口座を使える物を相手に渡す理由にはならなかった。'],
@@ -119,7 +120,7 @@ export const WORK_REGISTRATION = {
     subject: '配属初日のご案内', body: '配属初日は隣町のオフィスへお越しください。入ったら奥の先輩に声をかけてください。',
     at: at(WORK_FIRST_DAY.id) }, {
       id: 'work-welcome-invitation', from: '同期', fromAddress: 'colleague@company.example',
-      subject: '歓迎会のお知らせ', body: '今日は新人の歓迎会です。仕事が終わったらオフィスで声をかけてね。みんなで隣町の駅の南にある居酒屋に行こう。',
+      subject: '歓迎会のお知らせ', body: '同じ時期にこの部署へ配属されたみんなの歓迎会です。仕事が終わったら2階で声をかけてね。隣町の駅の南にある居酒屋に行こう。',
       at: at(WORK_WELCOME.event.id),
     }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
   placements: [
