@@ -50,7 +50,7 @@ export interface ObjectDef {
   /** decal は地面の直後に描き、前後関係の並べ替えに参加しない。 */
   layer?: 'decal' | 'sorted';
   facilityId?: string;
-  /** Furniture front; omitted means down. Non-catalog objects ignore this field. */
+  /** Furniture front (default down), or a goal's open side (default along its short ground axis). */
   facing?: Facing;
   /** Explicitly opt into catalog artwork. Legacy kind alone never selects it. */
   catalogId?: string;

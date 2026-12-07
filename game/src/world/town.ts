@@ -185,7 +185,9 @@ export function createTown(): AreaDef {
   rect(101, 20, 5, 1, T.PLAZA); rect(96, 21, 26, 2, T.PLAZA);
   rect(96, 23, 2, 12, T.PARKPATH); rect(96, 33, 7, 2, T.PARKPATH);
   object('track', 98, 23, 16, 9, undefined, false);
-  object('goal', 94, 26, 1, 2); object('goal', 118, 26, 1, 2);
+  for (const [x, facing] of [[94, 'right'], [118, 'left']] as const) {
+    objects.push({ id: `town-goal-${x}-26`, kind: 'goal', x, y: 26, w: 1, h: 2, solid: true, layer: 'sorted', facing });
+  }
   object('tree', 92, 17, 1, 1, 'cherry'); object('tree', 92, 33, 1, 1, 'cherry');
   object('tree', 120, 23, 1, 1, 'cherry', true, undefined, 'town-tree-120-22');
   object('tree', 120, 33, 1, 1, 'cherry');
