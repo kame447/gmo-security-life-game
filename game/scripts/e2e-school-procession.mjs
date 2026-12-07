@@ -211,12 +211,15 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
     try {
       const now = new Date('2026-12-07T12:00:00Z');
       await page.clock.install({ time: now });
+      // The high-school film starts as soon as the saved entrance hall loads.
+      // Freeze before navigation so fast-forwarding cannot skip the film.
+      if (school.facilityId === 'high-school') await page.clock.pauseAt(new Date(+now + 60_000));
       await page.goto(url, { waitUntil: 'networkidle' });
       await page.waitForFunction(() => !!window.__slgStory);
-      await page.clock.pauseAt(new Date(+now + 60_000));
+      if (school.facilityId === 'school') await page.clock.pauseAt(new Date(+now + 60_000));
       if (touch && !await page.locator('#touch').evaluate(node => node.classList.contains('on'))) await page.locator('#btn-touch').tap();
       if (school.facilityId === 'high-school') {
-        await advanceUntil(state => state.cutscene, 'high-school entrance movie');
+        await advanceUntil(state => state.cutscene, 'high-school entrance movie', 15_000);
         await shot('01-short-entrance-movie');
         await advanceUntil(state => state.player.areaId === school.classroom && state.dialog?.speaker === '森先生', 'classroom homeroom after the movie');
         await shot('02-homeroom');
@@ -238,7 +241,7 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
         }, { key: slot, id, gym: school.gym });
         await page.reload({ waitUntil: 'networkidle' });
         await page.waitForFunction(() => !!window.__slgStory);
-        await advanceUntil(state => state.cutscene, 'movie from old gym save');
+        await advanceUntil(state => state.cutscene, 'movie from old gym save', 15_000);
         await advanceUntil(state => state.ceremony === id && !state.dialog && !state.cutscene, 'resumed high-school homeroom');
         assert.equal((await snapshot()).player.areaId, school.classroom);
         assert.deepEqual(errors, []);
