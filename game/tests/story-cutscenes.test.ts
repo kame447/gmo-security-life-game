@@ -101,14 +101,14 @@ describe('story cutscenes', () => {
     expect(presentations).toHaveLength(scene ? 1 : 0);
   });
 
-  it('opens the lesson on the club day, then resumes at the unconfirmed club event', () => {
+  it('opens the club event without an unrelated lesson movie, then resumes the unconfirmed choice', () => {
     const areaId = 'school-classroom-interior';
     const save: StorySave = { ...newStoryState(), phase: 'stage', schoolOnboarding: true, classConfirmed: true,
       clubDayReady: true, stepsDone: ['story.jh.entrance'] };
     const first = attach(save, areaId, true);
     const talk = { type: 'interact', eventKey: 'school.teacher', areaId, interactionId: 'school-teacher' } as const;
     expect(first.story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
-    expect(first.presentations).toEqual([{ kind: 'cutscene', scene: 'class-lesson' }]);
+    expect(first.presentations).toEqual([]);
     expect(first.events.pending?.event.id).toBe(JH_CLUB_ID);
     expect(first.story.save()).toEqual(save);
     expect(attach(first.story.save(), areaId, false).story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
