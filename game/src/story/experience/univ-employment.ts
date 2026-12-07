@@ -16,7 +16,8 @@ export const UNIV_EMPLOYMENT = {
 export const UNIV_EMPLOYMENT_EVENTS: readonly StoryEventDef[] = [
   {
     id: UNIV_EMPLOYMENT.mentor, title: '先輩に仕事を教わる', category: 'daily', speaker: '職場の先輩', trigger: { eventKey: UNIV_EMPLOYMENT.mentor },
-    intro: ['おはよう。今日から、届いた荷物を確かめて棚に分ける仕事を一緒に覚えよう。', '最初は分からなくて当たり前だよ。どう覚えていく？'],
+    intro: ['最初に任せた備品の手配、進め方が分かってきたね。今度は届いた荷物を確かめて棚に分けるところも、一緒に覚えよう。',
+      '新しい作業で分からないことがあるのは当たり前だよ。どう覚えていく？'],
     prompt: '仕事をどう覚える？',
     choices: [
       {
@@ -33,7 +34,7 @@ export const UNIV_EMPLOYMENT_EVENTS: readonly StoryEventDef[] = [
   },
   {
     id: UNIV_EMPLOYMENT.payday, title: '初めての給料の使い道', category: 'daily', speaker: 'お母さん', trigger: { eventKey: UNIV_EMPLOYMENT.payday },
-    intro: ['おかえり。仕事を始めて、初めてのお給料も受け取ったね。', '自分で働いて受け取ったお金だね。これからどう使うか考えてみようか。'],
+    intro: ['おかえり。この前受け取った初めてのお給料、使い道は考えた？', '自分で働いて受け取ったお金だね。これからの生活にどう使うか、一緒に考えてみようか。'],
     prompt: '初めての給料をどう使う？',
     choices: [
       {

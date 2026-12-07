@@ -1,0 +1,2706 @@
+[
+  {
+    "case": "desktop-university-photo",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 11,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "face",
+    "eventKey": "univ.career.senior",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 79.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "interact",
+    "key": "univ.career.senior",
+    "area": "university-career-interior"
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "卒業後の仕事を考え始め、合同説明会に先立ってキャリア支援室で相談した。話題になったのは、公開中のSNSだった。"
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "あなたの高校時代の写真を見かけたよ。修学旅行かな。寝顔まで載っていたけど、公開したままで大丈夫？"
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 2,
+    "text": "あのとき、友達に消してもらわなかった写真だ。名前で検索すると、今でも出てくる。"
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "choice",
+    "choice": "delete",
+    "input": "click"
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "久しぶりに友達に連絡して消してもらった。検索結果の削除も申し込んだ。"
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "「あのときはごめん」と言われ、また仲良くなった。"
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "click",
+    "selector": "#story-guide .story-guide-primary",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 79.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.briefing",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-university-photo",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 79.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.briefing",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 11,
+        "y": 4
+      }
+    ]
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    },
+    "target": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 78,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "face",
+    "eventKey": "univ.career.senior",
+    "approach": {
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "id": "univ.career.senior",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 79.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "interact",
+    "key": "univ.career.senior",
+    "area": "university-career-interior"
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "卒業後の仕事を考え始め、合同説明会に先立ってキャリア支援室で相談した。話題になったのは、公開中のSNSだった。"
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "あなたの高校時代の写真を見かけたよ。修学旅行かな。寝顔まで載っていたけど、公開したままで大丈夫？"
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 2,
+    "text": "あのとき、友達に消してもらわなかった写真だ。名前で検索すると、今でも出てくる。"
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "choice",
+    "choice": "delete",
+    "input": "click"
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 0,
+    "text": "久しぶりに友達に連絡して消してもらった。検索結果の削除も申し込んだ。"
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "dialog",
+    "speaker": "進路の先輩",
+    "index": 1,
+    "text": "「あのときはごめん」と言われ、また仲良くなった。"
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "click",
+    "selector": "#story-guide .story-guide-primary",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 79.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.briefing",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-vocational-photo",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-career-interior",
+      "x": 184,
+      "y": 79.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.job-hunt.briefing",
+      "target": "univ.career.senior"
+    }
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 16,
+        "y": 5
+      }
+    ]
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "face",
+    "eventKey": "office.mentor",
+    "approach": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "interact",
+    "key": "office.mentor",
+    "area": "office-interior"
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "職場での休憩中、先輩からSNSに残っている写真のことを聞かれた。"
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "あなたの高校時代の写真を見かけたよ。修学旅行かな。寝顔まで載っていたけど、公開したままで大丈夫？"
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "あのとき、友達に消してもらわなかった写真だ。名前で検索すると、今でも出てくる。"
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "choice",
+    "choice": "delete",
+    "input": "click"
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "久しぶりに友達に連絡して消してもらった。検索結果の削除も申し込んだ。"
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "「あのときはごめん」と言われ、また仲良くなった。"
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "click",
+    "selector": "#story-guide .story-guide-primary",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.employment.payday",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-employment-photo",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.employment.payday",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 30,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    },
+    "target": {
+      "x": 9,
+      "y": 1,
+      "facing": "down",
+      "id": "university-professor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 9,
+        "y": 1
+      }
+    ]
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 30,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    },
+    "target": {
+      "x": 9,
+      "y": 1,
+      "facing": "down",
+      "id": "university-professor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 30,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "face",
+    "eventKey": "school.university.teacher",
+    "approach": {
+      "x": 9,
+      "y": 1,
+      "facing": "down",
+      "id": "university-professor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 31.800000000000004,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis",
+      "target": "school.university.teacher"
+    }
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "interact",
+    "key": "school.university.teacher",
+    "area": "university-interior"
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 0,
+    "text": "授業で関心を持った町の変化を、ゼミで調べてきた。卒業後の進路を決め、いよいよ論文の提出時期。集めた資料と原稿を持って先生に相談する。"
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 1,
+    "text": "図書室や本屋で集めた資料は、同じ町でも違う時期の記録が混ざっているね。どう整理して読み手に伝えようか。"
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "choice",
+    "choice": "deep",
+    "input": "click"
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 0,
+    "text": "資料を年代順に並べ、出来事の前後で何が変わったのか、根拠を示して書き直した。"
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 1,
+    "text": "先生に最終稿を確認してもらい、卒業論文を提出した。区切りがついたのでアオイに連絡し、カフェで会う約束をした。"
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 2,
+    "text": "学力 +1（読み手に伝わるように資料を見直した）"
+  },
+  {
+    "case": "desktop-university-final-project",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 31.800000000000004,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.confession",
+      "target": "school.university.teacher"
+    }
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-workshop-interior",
+      "x": 248,
+      "y": 142,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    },
+    "target": {
+      "x": 15,
+      "y": 8,
+      "facing": "down",
+      "id": "university-workshop-tutor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 15,
+        "y": 8
+      }
+    ]
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-workshop-interior",
+      "x": 248,
+      "y": 142,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    },
+    "target": {
+      "x": 15,
+      "y": 8,
+      "facing": "down",
+      "id": "university-workshop-tutor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-workshop-interior",
+      "x": 248,
+      "y": 142,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "face",
+    "eventKey": "university.workshop.tutor",
+    "approach": {
+      "x": 15,
+      "y": 8,
+      "facing": "down",
+      "id": "university-workshop-tutor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-workshop-interior",
+      "x": 248,
+      "y": 143.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis",
+      "target": "university.workshop.tutor"
+    }
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "interact",
+    "key": "university.workshop.tutor",
+    "area": "university-workshop-interior"
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "dialog",
+    "speaker": "実習の先生",
+    "index": 0,
+    "text": "最初の実習から改良を重ねた町の案内マップが、卒業制作になった。卒業後の進路も決まり、実習室で展示前の確認をする。"
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "dialog",
+    "speaker": "実習の先生",
+    "index": 1,
+    "text": "卒業制作の案内マップを展示しよう。その前に、初めて見る人でも迷わず使えるか確かめておきたいね。"
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "choice",
+    "choice": "test-drawing",
+    "input": "click"
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "dialog",
+    "speaker": "実習の先生",
+    "index": 0,
+    "text": "実際に順番どおりに確かめて、分かりにくかった所を直した。"
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "dialog",
+    "speaker": "実習の先生",
+    "index": 1,
+    "text": "先生に確認してもらい、完成したマップを展示した。区切りがついたのでアオイに連絡し、カフェで会う約束をした。"
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "dialog",
+    "speaker": "実習の先生",
+    "index": 2,
+    "text": "創造力 +1（読み手に伝わるように資料を見直した）"
+  },
+  {
+    "case": "desktop-vocational-final-project",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-workshop-interior",
+      "x": 248,
+      "y": 143.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.confession",
+      "target": "university.workshop.tutor"
+    }
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 16,
+        "y": 5
+      }
+    ]
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "face",
+    "eventKey": "office.mentor",
+    "approach": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "interact",
+    "key": "office.mentor",
+    "area": "office-interior"
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "仕事を続けるうちに、一人で任されることが増えた。次の担当へ進む前に、これまでの仕事を引き継ぐ準備をする。"
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "最初に作った引継ぎメモ、よく使っているよ。次に使う人のために、もう少し見やすくしようか。"
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "choice",
+    "choice": "clarify-handoff",
+    "input": "click"
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "実際に順番どおりに確かめて、分かりにくかった所を直した。"
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "先輩と手順を確かめ、次の人へ引継ぎメモを渡した。仕事の区切りにアオイへ連絡し、カフェで会う約束をした。"
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "創造力 +1（読み手に伝わるように資料を見直した）"
+  },
+  {
+    "case": "desktop-employment-final-project",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 95.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.confession",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 126,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.confession"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "univ-confession-aoi",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 5,
+        "y": 7
+      }
+    ]
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "walk",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 126,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.confession"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "univ-confession-aoi",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 126,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.confession"
+    }
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "face",
+    "eventKey": "univ.confession.aoi",
+    "approach": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "univ-confession-aoi",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.confession",
+      "target": "univ.confession.aoi"
+    }
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "interact",
+    "key": "univ.confession.aoi",
+    "area": "neighbor-shop-cafe-interior"
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "働き始めてからも休日に会ってきたアオイと、次の担当へ進む前にカフェで待ち合わせた。"
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 1,
+    "text": "次の担当でも忙しくなりそうだね。これからも、二人で会う時間を作りたいな。……あのね、私たち、付き合ってみない？"
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "choice",
+    "choice": "friends",
+    "input": "click"
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "アオイは少し驚いて、それから「分かった。これからもよろしくね」と言った。"
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "dialog",
+    "speaker": "自分",
+    "index": 0,
+    "text": "この時期の用事を終えた。自宅のベッドで次に進める。"
+  },
+  {
+    "case": "desktop-employment-promise",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "milestone",
+      "stage": "university"
+    }
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 126,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 5,
+        "y": 7
+      }
+    ]
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "walk",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 126,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 126,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    }
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "face",
+    "eventKey": "story.work.aoi",
+    "approach": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "story.work.aoi"
+    }
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "interact",
+    "key": "story.work.aoi",
+    "area": "neighbor-shop-cafe-interior"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "今日は時間を作ってくれてありがとう。これからの話もしてみたいな。"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 1,
+    "text": "アオイと付き合い始めてから、仕事や休みの予定を合わせて会う日々を重ねてきた。今日は、これからの暮らしについて話す約束をしている。"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 2,
+    "text": "こっちの席が空いてたよ。仕事や休みの予定、一緒に見てみない？"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "story.work.aoi"
+    },
+    "target": {
+      "x": 4,
+      "y": 7,
+      "facing": "down",
+      "id": "neighbor-shop-cafe-interior-table-south-west-inspect",
+      "cost": 2
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 5,
+        "y": 7
+      },
+      {
+        "x": 4,
+        "y": 7
+      }
+    ]
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "walk",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "story.work.aoi"
+    },
+    "target": {
+      "x": 4,
+      "y": 7,
+      "facing": "down",
+      "id": "neighbor-shop-cafe-interior-table-south-west-inspect",
+      "cost": 2
+    },
+    "arrived": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 73.06666666666672,
+      "y": 127.79999999999998,
+      "facing": "left",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    }
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "face",
+    "eventKey": "shopping.cafe.table-south-west",
+    "approach": {
+      "x": 4,
+      "y": 7,
+      "facing": "down",
+      "id": "neighbor-shop-cafe-interior-table-south-west-inspect",
+      "cost": 2
+    },
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 73.06666666666672,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "shopping.cafe.table-south-west"
+    }
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "interact",
+    "key": "shopping.cafe.table-south-west",
+    "area": "neighbor-shop-cafe-interior"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "仕事の予定と、町の読書会の案内を持ってきた。あなたが続けたいことも教えて。"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "choice",
+    "choice": "weekdays",
+    "input": "click"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "帰りが遅い日は先に夕ごはんを済ませよう。忙しい週も、木曜なら一緒に帰れそう。"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 1,
+    "text": "見比べてみると、相手に合わせなくても、空いた時間が重なる日を見つけられた。"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 73.06666666666672,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "shopping.cafe.table-south-west"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 2
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 4,
+        "y": 7
+      },
+      {
+        "x": 5,
+        "y": 7
+      }
+    ]
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "walk",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 73.06666666666672,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "shopping.cafe.table-south-west"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 2
+    },
+    "arrived": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 86.93333333333334,
+      "y": 127.79999999999998,
+      "facing": "right",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    }
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "face",
+    "eventKey": "story.work.aoi",
+    "approach": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 2
+    },
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 86.93333333333334,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "story.work.aoi"
+    }
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "interact",
+    "key": "story.work.aoi",
+    "area": "neighbor-shop-cafe-interior"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "会える時間を先に決めておくと、お互いにやりたいことを続けやすそうだね。"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 1,
+    "text": "これからのことも、二人で決めていきたいな。今はどんなふうに考えてる？"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "choice",
+    "choice": "marry",
+    "input": "click"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "うん。一緒に暮らしながら、それぞれの仕事や一人の時間も大事にしよう。"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 1,
+    "text": "次に会う木曜は、夕ごはんを作りながらこれからの話をすることにした。"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 2,
+    "text": "コミュニケーション +1（アオイとお互いの予定や希望を伝え合った）"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 3,
+    "text": "アオイとの関係が「顔見知り」に（アオイとこれからの暮らし方を相談した）"
+  },
+  {
+    "case": "desktop-partner",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 86.93333333333334,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.newlife"
+    }
+  },
+  {
+    "case": "desktop-job-invitation",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "home-family-interior",
+      "x": 120,
+      "y": 62,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.job-offer"
+    }
+  },
+  {
+    "case": "desktop-job-invitation",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "home-family-interior",
+      "x": 120,
+      "y": 62,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.job-offer"
+    }
+  },
+  {
+    "case": "desktop-job-invitation",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "home-family-interior",
+      "x": 120,
+      "y": 62,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.job-offer"
+    }
+  },
+  {
+    "case": "desktop-job-invitation",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "home-family-interior",
+      "x": 120,
+      "y": 62,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.job-offer"
+    },
+    "target": {
+      "x": 7,
+      "y": 3,
+      "facing": "down",
+      "id": "home-father",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 7,
+        "y": 3
+      }
+    ]
+  },
+  {
+    "case": "desktop-job-invitation",
+    "kind": "walk",
+    "from": {
+      "areaId": "home-family-interior",
+      "x": 120,
+      "y": 62,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.job-offer"
+    },
+    "target": {
+      "x": 7,
+      "y": 3,
+      "facing": "down",
+      "id": "home-father",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "home-family-interior",
+      "x": 120,
+      "y": 62,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.job-offer"
+    }
+  },
+  {
+    "case": "desktop-job-invitation",
+    "kind": "face",
+    "eventKey": "home.father",
+    "approach": {
+      "x": 7,
+      "y": 3,
+      "facing": "down",
+      "id": "home-father",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "home-family-interior",
+      "x": 120,
+      "y": 63.800000000000004,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.job-offer",
+      "target": "home.father"
+    }
+  },
+  {
+    "case": "desktop-job-invitation",
+    "kind": "interact",
+    "key": "home.father",
+    "area": "home-family-interior"
+  },
+  {
+    "case": "desktop-job-invitation",
+    "kind": "dialog",
+    "speaker": "父",
+    "index": 0,
+    "text": "転職の話か。私も定年の前に考えたよ。通勤、続けたい仕事、一緒に働く人。条件を並べると、自分が大事にしたいことが見えた。"
+  },
+  {
+    "case": "desktop-job-invitation",
+    "kind": "dialog",
+    "speaker": "父",
+    "index": 1,
+    "text": "先輩に会ったら、忙しい日の仕事がどう進むかも聞いてみるといい。"
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-floor-3",
+      "x": 168,
+      "y": 142,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "later",
+      "step": "story.later.promotion"
+    },
+    "target": {
+      "x": 10,
+      "y": 8,
+      "facing": "down",
+      "id": "work-office-junior",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 10,
+        "y": 8
+      }
+    ]
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-floor-3",
+      "x": 168,
+      "y": 142,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "later",
+      "step": "story.later.promotion"
+    },
+    "target": {
+      "x": 10,
+      "y": 8,
+      "facing": "down",
+      "id": "work-office-junior",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "office-floor-3",
+      "x": 168,
+      "y": 142,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "later",
+      "step": "story.later.promotion"
+    }
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "face",
+    "eventKey": "story.work.junior",
+    "approach": {
+      "x": 10,
+      "y": 8,
+      "facing": "down",
+      "id": "work-office-junior",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "office-floor-3",
+      "x": 168,
+      "y": 143.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "later",
+      "step": "story.later.promotion",
+      "target": "story.work.junior"
+    }
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "interact",
+    "key": "story.work.junior",
+    "area": "office-floor-3"
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "dialog",
+    "speaker": "職場の後輩",
+    "index": 0,
+    "text": "この職場で一緒に仕事を重ねるうちに、私も入ったばかりの人に仕事を教える立場になりました。"
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "dialog",
+    "speaker": "職場の後輩",
+    "index": 1,
+    "text": "上司が、来月の体制について相談したいそうです。課長を引き受ける道も、現場で専門を深める道もあります。"
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "dialog",
+    "speaker": "職場の後輩",
+    "index": 2,
+    "text": "いまのチームだとどちらの人がいても心強いです。あなたはどんな仕事を続けたいですか？"
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "choice",
+    "choice": "expert",
+    "input": "click"
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "dialog",
+    "speaker": "職場の後輩",
+    "index": 0,
+    "text": "現場から、専門家として後輩が困っている案件を手伝った（+300,000円）。"
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "dialog",
+    "speaker": "職場の後輩",
+    "index": 1,
+    "text": "職場の後輩との関係が「顔見知り」に（詳しい手順を後輩と確かめた）"
+  },
+  {
+    "case": "desktop-transferred-promotion",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "office-floor-3",
+      "x": 168,
+      "y": 143.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "later",
+      "step": "story.later.nephew-game"
+    }
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "click",
+    "selector": "#btn-phone",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "click",
+    "selector": "[data-app=\"mail\"]",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "click",
+    "selector": "#phone-close",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 16,
+        "y": 5
+      }
+    ]
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "walk",
+    "from": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    },
+    "target": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint"
+    }
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "face",
+    "eventKey": "office.mentor",
+    "approach": {
+      "x": 16,
+      "y": 5,
+      "facing": "down",
+      "id": "office-mentor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94.6,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.footprint",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "interact",
+    "key": "office.mentor",
+    "area": "office-interior"
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "職場での休憩中、先輩からSNSに残っている写真のことを聞かれた。"
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "あなたの高校時代の写真を見かけたよ。修学旅行かな。寝顔まで載っていたけど、公開したままで大丈夫？"
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 2,
+    "text": "あのとき、友達に消してもらわなかった写真だ。名前で検索すると、今でも出てくる。"
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "choice",
+    "choice": "delete",
+    "input": "tap"
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 0,
+    "text": "久しぶりに友達に連絡して消してもらった。検索結果の削除も申し込んだ。"
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "dialog",
+    "speaker": "職場の先輩",
+    "index": 1,
+    "text": "「あのときはごめん」と言われ、また仲良くなった。"
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "click",
+    "selector": "#story-guide .story-guide-primary",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94.6,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.employment.payday",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "mobile-employment-photo",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "office-interior",
+      "x": 264,
+      "y": 94.6,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.employment.payday",
+      "target": "office.mentor"
+    }
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 30,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    },
+    "target": {
+      "x": 9,
+      "y": 1,
+      "facing": "down",
+      "id": "university-professor",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 9,
+        "y": 1
+      }
+    ]
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "walk",
+    "from": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 30,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    },
+    "target": {
+      "x": 9,
+      "y": 1,
+      "facing": "down",
+      "id": "university-professor",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 30,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis"
+    }
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "face",
+    "eventKey": "school.university.teacher",
+    "approach": {
+      "x": 9,
+      "y": 1,
+      "facing": "down",
+      "id": "university-professor",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 31.200000000000003,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.thesis",
+      "target": "school.university.teacher"
+    }
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "interact",
+    "key": "school.university.teacher",
+    "area": "university-interior"
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 0,
+    "text": "授業で関心を持った町の変化を、ゼミで調べてきた。卒業後の進路を決め、いよいよ論文の提出時期。集めた資料と原稿を持って先生に相談する。"
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 1,
+    "text": "図書室や本屋で集めた資料は、同じ町でも違う時期の記録が混ざっているね。どう整理して読み手に伝えようか。"
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "choice",
+    "choice": "deep",
+    "input": "tap"
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 0,
+    "text": "資料を年代順に並べ、出来事の前後で何が変わったのか、根拠を示して書き直した。"
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 1,
+    "text": "先生に最終稿を確認してもらい、卒業論文を提出した。区切りがついたのでアオイに連絡し、カフェで会う約束をした。"
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "dialog",
+    "speaker": "指導の先生",
+    "index": 2,
+    "text": "学力 +1（読み手に伝わるように資料を見直した）"
+  },
+  {
+    "case": "mobile-university-final-project",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "university-interior",
+      "x": 152,
+      "y": 31.200000000000003,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "university",
+      "step": "story.univ.confession",
+      "target": "school.university.teacher"
+    }
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 126,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 1
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 5,
+        "y": 7
+      }
+    ]
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "walk",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 126,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 1
+    },
+    "arrived": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 126,
+      "facing": "up",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    }
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "face",
+    "eventKey": "story.work.aoi",
+    "approach": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 1
+    },
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "story.work.aoi"
+    }
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "interact",
+    "key": "story.work.aoi",
+    "area": "neighbor-shop-cafe-interior"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "今日は時間を作ってくれてありがとう。これからの話もしてみたいな。"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 1,
+    "text": "アオイと付き合い始めてから、仕事や休みの予定を合わせて会う日々を重ねてきた。今日は、これからの暮らしについて話す約束をしている。"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 2,
+    "text": "こっちの席が空いてたよ。仕事や休みの予定、一緒に見てみない？"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "story.work.aoi"
+    },
+    "target": {
+      "x": 4,
+      "y": 7,
+      "facing": "down",
+      "id": "neighbor-shop-cafe-interior-table-south-west-inspect",
+      "cost": 2
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 5,
+        "y": 7
+      },
+      {
+        "x": 4,
+        "y": 7
+      }
+    ]
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "walk",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 88,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "story.work.aoi"
+    },
+    "target": {
+      "x": 4,
+      "y": 7,
+      "facing": "down",
+      "id": "neighbor-shop-cafe-interior-table-south-west-inspect",
+      "cost": 2
+    },
+    "arrived": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 73.06666666666672,
+      "y": 127.79999999999998,
+      "facing": "left",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    }
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "face",
+    "eventKey": "shopping.cafe.table-south-west",
+    "approach": {
+      "x": 4,
+      "y": 7,
+      "facing": "down",
+      "id": "neighbor-shop-cafe-interior-table-south-west-inspect",
+      "cost": 2
+    },
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 73.06666666666672,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "shopping.cafe.table-south-west"
+    }
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "interact",
+    "key": "shopping.cafe.table-south-west",
+    "area": "neighbor-shop-cafe-interior"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "仕事の予定と、町の読書会の案内を持ってきた。あなたが続けたいことも教えて。"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "choice",
+    "choice": "weekdays",
+    "input": "tap"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "帰りが遅い日は先に夕ごはんを済ませよう。忙しい週も、木曜なら一緒に帰れそう。"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 1,
+    "text": "見比べてみると、相手に合わせなくても、空いた時間が重なる日を見つけられた。"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "route-plan",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 73.06666666666672,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "shopping.cafe.table-south-west"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 2
+    },
+    "firstAxis": "x",
+    "via": [
+      {
+        "x": 4,
+        "y": 7
+      },
+      {
+        "x": 5,
+        "y": 7
+      }
+    ]
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "walk",
+    "from": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 73.06666666666672,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "shopping.cafe.table-south-west"
+    },
+    "target": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 2
+    },
+    "arrived": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 86.93333333333334,
+      "y": 127.79999999999998,
+      "facing": "right",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner"
+    }
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "face",
+    "eventKey": "story.work.aoi",
+    "approach": {
+      "x": 5,
+      "y": 7,
+      "facing": "down",
+      "id": "work-partner-aoi",
+      "cost": 2
+    },
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 86.93333333333334,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.partner",
+      "target": "story.work.aoi"
+    }
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "interact",
+    "key": "story.work.aoi",
+    "area": "neighbor-shop-cafe-interior"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "会える時間を先に決めておくと、お互いにやりたいことを続けやすそうだね。"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 1,
+    "text": "これからのことも、二人で決めていきたいな。今はどんなふうに考えてる？"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "choice",
+    "choice": "marry",
+    "input": "tap"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 0,
+    "text": "うん。一緒に暮らしながら、それぞれの仕事や一人の時間も大事にしよう。"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 1,
+    "text": "次に会う木曜は、夕ごはんを作りながらこれからの話をすることにした。"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 2,
+    "text": "コミュニケーション +1（アオイとお互いの予定や希望を伝え合った）"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "dialog",
+    "speaker": "アオイ",
+    "index": 3,
+    "text": "アオイとの関係が「顔見知り」に（アオイとこれからの暮らし方を相談した）"
+  },
+  {
+    "case": "mobile-partner",
+    "kind": "click",
+    "selector": "#btn-save",
+    "state": {
+      "areaId": "neighbor-shop-cafe-interior",
+      "x": 86.93333333333334,
+      "y": 127.79999999999998,
+      "facing": "down",
+      "seated": false,
+      "riding": false,
+      "phase": "stage",
+      "stage": "work",
+      "step": "story.work.newlife"
+    }
+  }
+]

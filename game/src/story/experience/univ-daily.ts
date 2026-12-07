@@ -1,4 +1,4 @@
-import { characterLine } from '../../events/dialog';
+import { characterLine, narrationLine } from '../../events/dialog';
 import type { StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
 import type { PostSchoolRoute } from './univ-career';
@@ -9,6 +9,7 @@ export const UNIV_DAILY = {
   cafeOrder: 'story.univ.part-time.order',
   partTime: 'story.univ.part-time',
   thesis: 'story.univ.thesis',
+  confession: 'story.univ.confession',
 } as const;
 
 export const UNIV_CAFE_AREA = 'neighbor-shop-cafe-interior';
@@ -77,7 +78,8 @@ type EventCopy = Pick<StoryEventDef, 'title' | 'speaker' | 'intro' | 'prompt' | 
 
 const universityEntrance: EventCopy = {
   title: '大学の新生活', speaker: '進路の先輩',
-  intro: ['大学生活にはもう慣れた？ 授業のほかにも、サークルや友達との勉強会があるよ。気になることから始めてみたら？'],
+  intro: ['初めての講義はどうだった？ これからは授業のほかにも、サークルや友達との勉強会があるよ。気になることから始めてみたら？',
+    '講義で気になったことを調べるときは、図書室や共用PC室も使えるよ。まずは今日の資料を整理してみよう。'],
   prompt: '授業のあと、何をしてみる？',
   choices: [
     {
@@ -100,7 +102,8 @@ const vocationalEntrance: EventCopy = {
   title: '初めての実習　町の案内マップ作り', speaker: '実習の先生',
   intro: [
     '今日の実習は、駅に置く「町の案内マップ」作りだよ。初めてこの町に来た人が、迷わずに歩けるかどうかが大事なんだ。',
-    '実際に使ってもらうと分かりやすいからね。アオイさんが、できたマップを持って駅から歩いてみてくれるって。',
+    narrationLine('最初の案内マップを作り、アオイに駅から歩いてもらった。目印が足りず、曲がり角で迷ったようだ。'),
+    '実際に使ってもらうと、直すところが見えてくるね。アオイさんの感想をもとに、案内を見直してみよう。',
   ],
   prompt: 'マップをどう作る？',
   choices: [
@@ -131,7 +134,8 @@ const employmentEntrance: EventCopy = {
   choices: [
     {
       id: 'read-together', label: '先輩と依頼を読み合わせ、受け取り日を先頭に書く',
-      result: ['先輩がメモを受け取って、受け取り日と品目を指さして確認した。先に日付があるので次の担当も予定を組める。', 'この期間の給料を受け取った。'],
+      result: ['先輩がメモを受け取って、受け取り日と品目を指さして確認した。先に日付があるので次の担当も予定を組める。',
+        'その後も先輩と仕事を進め、最初の給料を受け取る時期になった。働いた分の18万円を受け取った。'],
       score: { moneyYen: 180_000, ties: 1 },
       effects: [
         { kind: 'ability', ability: 'communication', gain: 'medium', reason: '先輩と依頼を確認して引継ぎメモを渡した' },
@@ -141,7 +145,8 @@ const employmentEntrance: EventCopy = {
     },
     {
       id: 'checklist', label: '品目を受け取り順に並べ、後から動く人に渡す',
-      result: ['先輩がメモを受け取った。受け取り場所も書いておくと、次の担当が迷わず動けそうだ。', 'この期間の給料を受け取った。'],
+      result: ['先輩がメモを受け取った。受け取り場所も書いておくと、次の担当が迷わず動けそうだ。',
+        'その後も先輩と仕事を進め、最初の給料を受け取る時期になった。働いた分の18万円を受け取った。'],
       score: { moneyYen: 180_000, growth: 1 },
       effects: [{ kind: 'ability', ability: 'living', gain: 'medium', reason: '受け取る物と場所を分かる順に整理した' }],
       memory: '最初に任された仕事で、次の人が動ける引継ぎメモを渡した。',
@@ -161,7 +166,8 @@ export const UNIV_CAFE_ORDER: ExperienceScene = {
   trigger: { type: 'interact', eventKey: UNIV_CAFE_CUSTOMER_KEY, areaIds: [UNIV_CAFE_AREA] },
   event: event({
     id: UNIV_DAILY.cafeOrder, title: 'カフェで注文を聞く', speaker: 'アオイ',
-    intro: ['あ、来てたんだ！ マスター、忙しそうだね。ついでに私の注文も伝えてもらえる？ 温かい紅茶を一つお願い。'],
+    intro: [narrationLine('学校での生活にも慣れたころ。アルバイトの募集を見て、隣町のカフェへ相談に来た。マスターに、まず注文の聞き方を教わった。'),
+      'あ、今日はお店の仕事を体験してるんだね。じゃあ、私の注文をお願い。温かい紅茶を一つください。'],
     prompt: '注文票に何を書く？',
     choices: [
       {
@@ -183,13 +189,16 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
     event: event({
       id: UNIV_DAILY.partTime, title: employed ? 'カフェの手伝い' : 'カフェのアルバイト', speaker: 'カフェのマスター',
       when: [{ kind: 'experienced', eventId: UNIV_DAILY.cafeOrder }],
-      intro: ['注文票を持ってきてくれてありがとう。温かい紅茶を一つだね。こちらで用意して席へ届けるよ。', '助かったよ。よかったら、これからも空いている日に店を手伝ってみない？'],
+      intro: ['注文票を持ってきてくれてありがとう。温かい紅茶を一つだね。こちらで用意して席へ届けるよ。',
+        employed ? '助かったよ。よかったら、これからも空いている日に店を手伝ってみない？'
+          : 'アルバイトの募集についても話そうか。授業の予定を先に聞かせてね。仕事は一つずつ教えるから、無理なく通える日を決めよう。'],
       prompt: employed ? '手伝いの誘いにどう答える？' : 'これからどれくらい手伝う？',
       choices: [
         {
           id: employed ? 'help-often' : 'many', label: employed ? '店が忙しい日に手伝う' : '週5日入る',
           result: employed ? ['休みの日に店が忙しい時間を手伝った。仕事のある日は自分の時間も確保する。'] :
-            ['それから数か月、週5日のシフトに入り、バイト代を20万円貯めた。授業がある日は、前の晩に持ち物を用意することにした。'],
+            ['授業後の短いシフトを中心に週5日入ることにした。最初はマスターに教わりながら、注文から片付けまでを覚えた。',
+              'それから数か月、授業とアルバイトを続け、バイト代を20万円貯めた。授業がある日は、前の晩に持ち物を用意することにした。'],
           score: employed ? { growth: 1 } : { moneyYen: 200_000 },
           effects: [
             { kind: 'ability', ability: 'fitness', gain: 'small', reason: '店が立て込む時間に接客した' },
@@ -200,7 +209,8 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
         {
           id: employed ? 'help-sometimes' : 'few', label: employed ? '空いた休日にときどき手伝う' : '週2日にして、授業や友達との時間を取る',
           result: employed ? ['空いた休日に顔を出して常連と話した。マスターから「自分の時間も大切に」と声をかけられた。'] :
-            ['それから数か月、週2日のシフトに入り、バイト代を8万円貯めた。常連の話を聞くうちに顔なじみになり、授業や友達との予定も組めた。'],
+            ['授業や友達との予定を確かめ、週2日入ることにした。最初はマスターに教わりながら、注文から片付けまでを覚えた。',
+              'それから数か月、授業とアルバイトを続け、バイト代を8万円貯めた。常連とも顔なじみになり、アオイとも帰りに話す時間ができた。'],
           score: employed ? { ties: 1 } : { moneyYen: 80_000, ties: 1 },
           effects: [
             { kind: 'ability', ability: 'communication', gain: 'small', reason: '常連の注文を聞いて案内した' },
@@ -218,40 +228,68 @@ export function univCafeShift(route: PostSchoolRoute): ExperienceScene {
   };
 }
 
-const finalProjects: Record<PostSchoolRoute, { title: string; intro: string; deep: string; team: string; speaker: string }> = {
+const finalProjects: Record<PostSchoolRoute, { title: string; lead: string; intro: string; deep: string; team: string; speaker: string; completed: string }> = {
   university: {
-    title: '卒業論文', intro: '本屋で集めた資料は、同じ町でも違う時期の記録が混ざっているね。どう整理して読み手に伝えようか。',
+    title: '卒業論文', lead: '授業で関心を持った町の変化を、ゼミで調べてきた。卒業後の進路を決め、いよいよ論文の提出時期。集めた資料と原稿を持って先生に相談する。',
+    intro: '図書室や本屋で集めた資料は、同じ町でも違う時期の記録が混ざっているね。どう整理して読み手に伝えようか。',
     deep: '一つの出来事について、前後の時期の資料を読み比べる', team: 'アオイとお互いの原稿を読み、分かりにくい箇所を伝え合う', speaker: '指導の先生',
+    completed: '先生に最終稿を確認してもらい、卒業論文を提出した。区切りがついたのでアオイに連絡し、カフェで会う約束をした。',
   },
   vocational: {
-    title: '卒業制作の展示', intro: '卒業制作の案内マップを展示しよう。その前に、初めて見る人でも迷わず使えるか確かめておきたいね。',
+    title: '卒業制作の展示', lead: '最初の実習から改良を重ねた町の案内マップが、卒業制作になった。卒業後の進路も決まり、実習室で展示前の確認をする。',
+    intro: '卒業制作の案内マップを展示しよう。その前に、初めて見る人でも迷わず使えるか確かめておきたいね。',
     deep: '自分でマップのとおりに歩いて、分かりにくい所を直す', team: 'アオイにマップで歩いてもらい、迷った所を聞く', speaker: '実習の先生',
+    completed: '先生に確認してもらい、完成したマップを展示した。区切りがついたのでアオイに連絡し、カフェで会う約束をした。',
   },
   employment: {
-    title: '次の担当への引継ぎ', intro: '最初に作った引継ぎメモ、よく使っているよ。次に使う人のために、もう少し見やすくしようか。',
+    title: '次の担当への引継ぎ', lead: '仕事を続けるうちに、一人で任されることが増えた。次の担当へ進む前に、これまでの仕事を引き継ぐ準備をする。',
+    intro: '最初に作った引継ぎメモ、よく使っているよ。次に使う人のために、もう少し見やすくしようか。',
     deep: '手順を読み直し、迷いやすい受け取り場所を図にする', team: '同僚とメモを見ながら、迷ったところを一緒に直す', speaker: '職場の先輩',
+    completed: '先輩と手順を確かめ、次の人へ引継ぎメモを渡した。仕事の区切りにアオイへ連絡し、カフェで会う約束をした。',
   },
 };
 
 export function univFinalProject(route: PostSchoolRoute): StoryEventDef {
   const final = finalProjects[route];
   return event({
-    id: UNIV_DAILY.thesis, title: final.title, speaker: final.speaker, intro: [final.intro],
+    id: UNIV_DAILY.thesis, title: final.title, speaker: final.speaker, intro: [narrationLine(final.lead), final.intro],
     prompt: 'どう仕上げる？',
     choices: [
       {
         id: route === 'university' ? 'deep' : route === 'vocational' ? 'test-drawing' : 'clarify-handoff', label: final.deep,
-        result: ['実際に順番どおりに確かめて、分かりにくかった所を直した。'],
+        result: [route === 'university' ? '資料を年代順に並べ、出来事の前後で何が変わったのか、根拠を示して書き直した。'
+          : '実際に順番どおりに確かめて、分かりにくかった所を直した。', final.completed],
         score: { growth: 2 },
         ...(route === 'university' ? { memory: '卒業論文を、とことん調べて書き上げた。' } : {}),
         effects: [{ kind: 'ability', ability: route === 'university' ? 'study' : 'creativity', gain: 'small', reason: '読み手に伝わるように資料を見直した' }],
       },
       {
         id: route === 'university' ? 'team' : route === 'vocational' ? 'show-drawing' : 'share-handoff', label: final.team,
-        result: ['ほかの人に見てもらうと、自分では分かりやすいと思っていた所でつまずいていた。もらった意見を取り入れて仕上げた。'],
+        result: ['ほかの人に見てもらうと、自分では分かりやすいと思っていた所でつまずいていた。もらった意見を取り入れて仕上げた。', final.completed],
         score: { growth: 1, ties: 1 },
         effects: [{ kind: 'ability', ability: 'communication', gain: 'small', reason: '相手の話を聞いて資料を直した' }],
       },
+    ],
+  });
+}
+
+export function univConfession(route: PostSchoolRoute): StoryEventDef {
+  const opening = {
+    university: '授業やアルバイトの合間に会ってきたアオイと、卒業前にカフェで待ち合わせた。',
+    vocational: '実習の案内マップを一緒に試してくれたアオイと、専門学校の卒業前にカフェで待ち合わせた。',
+    employment: '働き始めてからも休日に会ってきたアオイと、次の担当へ進む前にカフェで待ち合わせた。',
+  }[route];
+  return event({
+    id: UNIV_DAILY.confession, title: 'アオイとの約束', speaker: 'アオイ',
+    intro: [narrationLine(opening),
+      route === 'employment' ? '次の担当でも忙しくなりそうだね。これからも、二人で会う時間を作りたいな。……あのね、私たち、付き合ってみない？'
+        : '卒業して生活が変わっても、二人で会う時間を作りたいな。……あのね、私たち、付き合ってみない？'],
+    prompt: 'どう答える？',
+    choices: [
+      { id: 'date', label: '「うん、付き合おう」', result: ['アオイがほっとしたように笑った。帰り道、次に会う日を二人で決めた。'],
+        score: { ties: 2 }, memory: 'アオイと、これからも会う約束をして付き合い始めた。' },
+      { id: 'friends', label: '「今は、友達のままでいたい」', result: ['アオイは少し驚いて、それから「分かった。これからもよろしくね」と言った。'],
+        score: { ties: 1 }, memory: 'アオイとは、これからも友達でいることにした。' },
     ],
   });
 }
