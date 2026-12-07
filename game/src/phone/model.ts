@@ -118,9 +118,14 @@ export class PhoneModel {
     return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
       this.appAction('class-puzzle', () => this.downloaded.markMemoLinkTutorialSeen());
   }
-  recordPuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult): boolean {
+  get memoLinkProgress() {
+    return { installed: this.downloaded.has('class-puzzle'), signedIn: this.appHasAccount('class-puzzle') && !this.appNeedsLogin('class-puzzle'),
+      playedWithHaru: this.downloaded.memoLinkHaruPlayed };
+  }
+  recordPuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult, friendId?: FriendAccount['id']): boolean {
+    if (friendId && !this.friendAccounts.some(friend => friend.id === friendId)) return false;
     return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
-      this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome, result));
+      this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome, result, friendId));
   }
   get friendAccounts(): readonly FriendAccount[] {
     const contacts = this.chatThreads.map(thread => thread.contact);
