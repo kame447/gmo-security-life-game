@@ -35,7 +35,7 @@ describe.each(['school', 'high-school'] as const)('%s welcome day', prefix => {
     }
   });
 
-  it('seats a complete grade in three blocks while keeping aisle access and the saved player seat', () => {
+  it('seats a complete grade with the protagonist in the central first class and accessible aisles', () => {
     const gym = toRuntime(createSchoolGym(prefix, true));
     const students = gym.interactions.filter(actor => actor.id.includes('-pupil-'));
     expect([gym.width, gym.height]).toEqual([SCHOOL_GYM.width, SCHOOL_GYM.height]);
@@ -47,7 +47,11 @@ describe.each(['school', 'high-school'] as const)('%s welcome day', prefix => {
       expect(Object.values(DIR).some(({ dx, dy }) => findPath(gym, SCHOOL_GYM.entry, { x: actor.x + dx, y: actor.y + dy }) !== null), actor.id).toBe(true);
     }
     const ownSeat = gym.interactions.find(actor => actor.eventKey.endsWith('gym.seat'))!;
-    expect(ownSeat).toMatchObject({ x: 11, y: 10 });
+    expect(ownSeat).toMatchObject({ x: 21, y: 16 });
+    const firstClass = students.filter(actor => actor.id.includes('-class-1-'));
+    expect(firstClass.every(actor => actor.x >= 17 && actor.x <= 23)).toBe(true);
+    expect(gym.objects.find(object => object.kind === 'school-ceremony-sign' && object.style === 'class-1-1'))
+      .toMatchObject({ x: 17, y: 25 });
     expect(students.some(actor => actor.x === ownSeat.x && actor.y === ownSeat.y)).toBe(false);
     expect(gym.objects.some(object => object.kind === 'school-stage')).toBe(true);
     expect(gym.objects.some(object => object.kind === 'campus-lectern')).toBe(true);

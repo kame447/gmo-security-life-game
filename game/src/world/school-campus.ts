@@ -298,9 +298,10 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
       eventKey: legacy ? 'school.teacher' : 'school.high.teacher',
       lines: [legacy ? '時間割と今日のプリントを確認しておこう。分からないところは聞いてね。' : '分からないところがあれば、放課後に一緒に考えよう。'] });
     a.interactions.push({ id: legacy ? 'school-classmate' : 'high-school-classmate', kind: 'npc', name: legacy ? 'アオイ' : '高校のクラスメイト',
-      ...CLASS.classmate, sprite: legacy ? 'school-student-bob' : 'hs-student-girl', facing: 'right', solid: true,
+      ...CLASS.classmate, sprite: legacy ? 'school-student-bob-seated' : 'hs-student-girl-seated', facing: 'left', solid: true,
       eventKey: legacy ? 'school.classmate' : 'school.high.friend',
       lines: [legacy ? 'おはよう！ 今日はどの教室から見て回る？' : '次の授業まで少し時間があるね。昼休み、一緒に過ごさない？'] });
+    schoolChair(a, CLASS.classmate.x, CLASS.classmate.y, true, 'left');
     if (highLegacy) {
       const notice = a.interactions.find(item => item.kind === 'sign')!;
       notice.id = 'high-school-main-class-notice'; notice.eventKey = 'high-school.main.notice';

@@ -7,6 +7,7 @@ import { STORY_PLACES } from '../src/story/config';
 import { StoryDirector } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
 import { newStoryState } from '../src/story/state';
+import { HS_REGISTRATION } from '../src/story/experience/hs-registration';
 import { buildWorld, findPath, LANDMARKS, validateWorld } from '../src/world';
 import { isSolidGround } from '../src/world/tiles';
 import { createSchoolGym, HIGH_SCHOOL_PREVIEW_ENTRY } from '../src/world/school-campus';
@@ -64,9 +65,9 @@ describe('school campus maps', () => {
     expect(normal.objects.filter(o => o.kind === 'goal')).toHaveLength(2);
     expect(ceremony.interactions.filter(i => i.id.includes('-pupil-'))).toHaveLength(71);
     const seat = ceremony.interactions.find(i => i.eventKey === (prefix === 'school' ? 'school.gym.seat' : 'school.high.gym.seat'))!;
-    expect(seat).toMatchObject({ x: 11, y: 10 });
+    expect(seat).toMatchObject({ x: 21, y: 16 });
     const from = { x: 4, y: 2 };
-    expect(findPath(normal, from, { x: 11, y: 10 })).not.toBeNull();
+    expect(findPath(normal, from, { x: 21, y: 16 })).not.toBeNull();
     expect(findPath(ceremony, from, { x: seat.x, y: seat.y + 1 })).not.toBeNull();
   });
 
@@ -320,5 +321,21 @@ describe('school campus maps', () => {
     const reply = director.onMapEvent({ type: 'portal-blocked', areaId: 'town-main', portalId: 'school-enter' });
     expect(reply?.lines.join()).toContain('通う中学校');
     expect(director.errandsDone).toContain('school');
+  });
+
+  it('seats the familiar classmates at real desks and stands them when moved to another room', () => {
+    const world = buildWorld();
+    for (const [areaId, key] of [['school-classroom-interior', 'school.classmate'], ['high-school-interior', 'school.high.friend']]) {
+      const area = world.areas.get(areaId)!, friend = area.interactions.find(actor => actor.eventKey === key)!;
+      expect(friend).toMatchObject({ x: 11, y: 6, facing: 'left' });
+      expect(friend.sprite).toMatch(/-seated$/);
+      expect(area.objects.find(object => object.kind === 'chair-wood' && object.x === 11 && object.y === 6))
+        .toMatchObject({ facing: 'left', solid: false });
+      expect(area.interactions.filter(actor => actor.x === 11 && actor.y === 6)).toHaveLength(1);
+      expect(findPath(area, { x: 4, y: 16 }, { x: 11, y: 7 })).not.toBeNull();
+    }
+    const moved = HS_REGISTRATION.placements.filter(placement => 'interaction' in placement && placement.interaction?.id === 'high-school-classmate');
+    expect(moved).toHaveLength(2);
+    for (const placement of moved) if ('interaction' in placement) expect(placement.interaction?.sprite).toBe('hs-student-girl');
   });
 });
