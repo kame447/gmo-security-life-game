@@ -17,7 +17,7 @@ const locations = [
   ['high-school', 'story.hs.club-culture', 'school.high.friend', 'high-school-activities-interior'],
   ['high-school', 'story.hs.study', 'school.high.friend', 'high-school-library-interior'],
   ['high-school', 'story.hs.career', 'school.high.teacher', 'high-school-career-interior'],
-  ['high-school', 'story.hs.trip-photo', 'school.high.club', 'high-school-interior'],
+  ['high-school', 'story.hs.trip-photo', 'school.high.club', 'high-school-classroom-2-1'],
   ['university', 'story.univ.shared-pc', 'univ.shared-pc.terminal', 'university-computer-interior'],
   ['university', 'story.univ.job-hunt.briefing', 'univ.career.senior', 'university-career-interior'],
   ['university', 'story.univ.job-hunt', 'univ.career.application', 'university-career-interior'],
