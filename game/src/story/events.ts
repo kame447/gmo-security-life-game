@@ -23,6 +23,7 @@ import { activeUnivExperienceEvent } from './experience/univ-registration';
 import { UNIV_CARD_RESPONSE_MEMORY } from './experience/univ-security';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { bindWorkHistory, workEvaluationEvents } from './experience/work-history';
+import { bindLaterHistory, laterEvaluationEvents } from './experience/later-life';
 import { bindWorkCareerHistory, workCareerEvaluationEvents } from './experience/work-career-history';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
@@ -874,8 +875,8 @@ export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.ma
   ] };
 });
 
-export const STORY_EXPERIENCE_EVALUATION = workEvaluationEvents(workCareerEvaluationEvents(juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
-  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS)));
+export const STORY_EXPERIENCE_EVALUATION = laterEvaluationEvents(workEvaluationEvents(workCareerEvaluationEvents(juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
+  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS))));
 assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
 
 export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0,
@@ -891,5 +892,5 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
       get intro() { return current().intro; }, get choices() { return current().choices; },
       get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
   });
-  return bindWorkHistory(bindWorkCareerHistory(resolved, life), life, moneyYen);
+  return bindLaterHistory(bindWorkHistory(bindWorkCareerHistory(resolved, life), life, moneyYen), life, moneyYen);
 }

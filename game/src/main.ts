@@ -78,6 +78,7 @@ import { renderClubChoiceContent } from './story/experience/jh-club-controls';
 import { CutscenePanel } from './scenes/cutscene';
 import { storyCutscene } from './scenes/library';
 import { recordUnivWebVisit } from './story/experience/univ-registration';
+import { recordLaterRefundContactVisit } from './story/experience/later-refund-call';
 import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
 import { LATER_REUNION_CHAT, LATER_REUNION_CONFIRMATION } from './story/experience/later-registration';
@@ -232,6 +233,7 @@ game.phone.onChange(() => {
   if (signal && story) {
     if (signal.type === 'web') recordUnivWebVisit(signal.target, story.experiencePosition, lifeState);
     if (story.currentStep?.eventId === WORK_INVOICE_ID) markWorkInvoiceEvidence(lifeState, signal);
+    recordLaterRefundContactVisit(story.experiencePosition, lifeState, signal);
     story.observeExperiencePhone(signal);
   }
   save(); ui.update();

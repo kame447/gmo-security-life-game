@@ -3,6 +3,8 @@ import { DEFAULT_APPEARANCE, APPEARANCE_OPTIONS } from '../src/core/appearance';
 import { projectWorld } from '../src/core/projection';
 import { buildWorld } from '../src/world';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { activeExperiencePlacements } from '../src/story/experience/registry';
+import { LifeState } from '../src/events/life-state';
 import { NPC_IDS } from '../src/render/npc-sprite';
 import { avatarHeadGrid } from '../src/render/people/player-identity';
 import { head, stageLook } from '../src/render/player-sprite';
@@ -148,8 +150,17 @@ describe('isometric character artwork', () => {
     const placements = STORY_EXPERIENCES.placements.filter(placement => placement.interaction?.id === 'later-game-family');
     const children = placements.filter(placement => placement.interaction!.name === '子ども');
     const sisters = placements.filter(placement => placement.interaction!.name === '姉');
-    expect(children.map(placement => placement.areaId).sort()).toEqual(['home-family-interior', 'neighbor-home-interior']);
-    expect(sisters.map(placement => placement.areaId).sort()).toEqual(['home-family-interior', 'neighbor-home-interior']);
+    expect([...new Set(children.map(placement => placement.areaId))].sort()).toEqual(['home-family-interior', 'neighbor-home-interior']);
+    expect([...new Set(sisters.map(placement => placement.areaId))].sort()).toEqual(['home-family-interior', 'neighbor-home-interior']);
+    for (const living of [undefined, 'home', 'alone', 'move-for-school', 'move-for-work']) {
+      const life = new LifeState();
+      if (living) life.record('story.univ.living', living);
+      const home = !living || living === 'home' ? 'home-family-interior' : 'neighbor-home-interior';
+      for (const stepId of ['story.later.child-game', 'story.later.nephew-game']) {
+        const active = activeExperiencePlacements(placements, { stageId: 'later', stepId }, life);
+        expect(active.map(placement => placement.areaId)).toEqual([home]);
+      }
+    }
     for (const placement of children) {
       const npc = placement.interaction!;
       expect(characterProfile(npc.sprite!, { actorId: npc.id, areaId: placement.areaId, stage: placement.at.stageId }))

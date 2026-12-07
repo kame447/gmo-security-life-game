@@ -133,8 +133,11 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
   switch (actor.eventKey) {
     case 'home.mother':
       if (actor.id !== 'home-mother') return;
-      if (stage === 'later' && chose('story.later.parents', 'service')) {
-        return ['ヘルパーさんが買い物や掃除を手伝ってくれるの。家で過ごせて助かってるよ。', '手伝いに来てもらえる日が決まっていると安心ね。'];
+      if (stage === 'later' && ['service', 'community-support'].some(choice => chose('story.later.parents', choice))) {
+        return ['決めた日にヘルパーさんが買い物や掃除を手伝ってくれるの。家で過ごせて助かってるよ。', '手伝いに来てもらえる日が決まっていると安心ね。'];
+      }
+      if (stage === 'later' && chose('story.later.parents', 'share-support')) {
+        return ['手伝ってもらえる日が分かると、買い物の予定も立てやすいね。', 'できることは自分で続けたいし、難しい日は遠慮せず頼むよ。'];
       }
       if (stage === 'junior-high' || stage === 'high-school') {
         return ['学校はどう？ 何か面白いことあった？', 'お茶でもいれようか。少し休んでいったら？'];
@@ -146,6 +149,9 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
       return [...actor.lines, '出かけるなら、何時ごろ帰るか教えてね。'];
     case 'home.father':
       if (actor.id !== 'home-father') return;
+      if (stage === 'later' && chose('story.later.parents', 'share-support')) {
+        return ['買い物の日を分けたから、私も修理会の予定を立てやすくなった。', '困ったことが増えたら、家族だけで抱えず窓口にも相談しよう。'];
+      }
       if (stage === 'high-school' || stage === 'university' || stage === 'vocational' || stage === 'employment') {
         return ['駅前は混むから気をつけてな。', '疲れてたら、家ではゆっくりしていいんだぞ。'];
       }

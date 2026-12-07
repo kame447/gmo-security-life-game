@@ -1,0 +1,725 @@
+{
+  "description": "Representative saved-state UI checks, not a complete new-game playthrough. Only fixture construction assigns initial progress and position; loaded scenarios use actual keyboard/touch, dialog, phone, search, choice and save UI.",
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "case": "pc-child-billing",
+      "passed": true,
+      "step": "story.later.child-game",
+      "area": "home-family-interior",
+      "spoken": [
+        "アオイと家庭を築いてから年月が過ぎ、子どもも家のスマホでゲームをする年齢になった。ある日、覚えのない購入通知が届いた。",
+        "無料で始められたから、追加のステージやアイテムも同じだと思って買っちゃった。お金がかかっていたんだね。",
+        "スマホのウェブで「購入履歴」を検索すると、購入内容を確認できます。端末の購入設定も確認しましょう。",
+        "設定はそのままにした。確認できたらまた話そう。",
+        "アオイと家庭を築いてから年月が過ぎ、子どもも家のスマホでゲームをする年齢になった。ある日、覚えのない購入通知が届いた。",
+        "無料で始められたから、追加のステージやアイテムも同じだと思って買っちゃった。お金がかかっていたんだね。",
+        "スマホのウェブで「購入履歴」を検索すると、購入内容を確認できます。端末の購入設定も確認しましょう。",
+        "自分のアカウントからログアウトし、子ども用のアカウントを保護者が管理するようにした。購入前の承認もオンにした。",
+        "子どもと予算と遊ぶ時間を話し合い、これまでの購入を運営に相談した。このケースでは一部を返してもらえた。",
+        "仕事と家の暮らしを重ね、これからも住み続ける場所を考えるようになった。現在は実家で暮らしている。",
+        "家計と住まいの情報を整理し、購入する場合の予算や手続きについて相談した。",
+        "今の家での暮らしも大切にしながら、仕事や家族の予定に合う住まいを考えたい。",
+        "住み慣れた実家での暮らしを続けることにした。購入を急がず、これからの生活に使える貯金を残しておく。"
+      ],
+      "choice": "configure-approval",
+      "walletBefore": 700000,
+      "walletAfter": 685000,
+      "evaluationBefore": {
+        "moneyYen": 700000,
+        "ties": 9,
+        "growth": 3,
+        "daily": {
+          "money": 75,
+          "ties": 45,
+          "growth": 15,
+          "total": 45
+        },
+        "judgments": {
+          "safe": 2,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 0,
+        "responses": 0,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 100,
+          "response": 100,
+          "total": 100
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学を卒業する前に、アオイと付き合い始めた。",
+          "大切な人と家族になった。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "週末に二人で料理するのが楽しみになった。",
+          "仕事ぶりが認められて課長になり、部下を育てた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。"
+        ]
+      },
+      "evaluationAfter": {
+        "moneyYen": 685000,
+        "ties": 10,
+        "growth": 4,
+        "daily": {
+          "money": 74,
+          "ties": 50,
+          "growth": 20,
+          "total": 48
+        },
+        "judgments": {
+          "safe": 3,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 1,
+        "responses": 1,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 86,
+          "response": 100,
+          "total": 95
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学を卒業する前に、アオイと付き合い始めた。",
+          "大切な人と家族になった。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "週末に二人で料理するのが楽しみになった。",
+          "仕事ぶりが認められて課長になり、部下を育てた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "子どもの購入が分かり、保護者の承認設定を見直して運営に相談した。"
+        ]
+      },
+      "resumed": {
+        "choice": "configure-approval",
+        "money": 685000,
+        "next": "story.later.father-tools",
+        "phase": "stage",
+        "flags": {
+          "later.device.approval-on": true
+        }
+      },
+      "screenshots": [
+        "pc-child-billing-actor.png",
+        "pc-child-billing-initial-billing.png",
+        "pc-child-billing-purchase-history.png",
+        "pc-child-billing-judgment-child-game.png",
+        "pc-child-billing-after.png"
+      ]
+    },
+    {
+      "case": "pc-refund-low",
+      "passed": true,
+      "step": "story.later.refund-call",
+      "area": "neighbor-home-interior",
+      "spoken": [
+        "市の担当者を名乗る人から、医療費の払い戻しについて着信があった。",
+        "「申請期限は今日です。ATMでお手続きできます」と伝えられた。",
+        "相手の案内に従って操作した。直後に明細を見ると、払い戻しを受けるはずが、自分の口座から150,000円を送金していた。",
+        "電話はつながらなくなった。振込先と金額を手元に残し、次の対応を考える。",
+        "ATMからの振込：−150,000円。振込先は知らない個人名義の口座だった。",
+        "払い戻しを受けるつもりだったのに、お金を送る操作になっていた。",
+        "いま分かっている振込先と金額を伝えれば、相談できそうだ。すぐ連絡しよう。",
+        "分かっている振込先と金額を伝え、すぐに銀行と警察へ連絡した。詳しい経緯は、その後で記録を見ながら整理した。",
+        "銀行から、相手の口座の状況を確認し、残っている資金などに応じて手続きを案内すると説明を受けた。返金されるかや金額は、まだ決まっていない。",
+        "受付内容を控え、正式な窓口からの連絡を待つことにした。身近な人にも話し、今後の連絡を一緒に確かめてもらえるようにした。"
+      ],
+      "choice": "atm-transfer",
+      "walletBefore": 150000,
+      "walletAfter": 0,
+      "evaluationBefore": {
+        "moneyYen": 150000,
+        "ties": 7,
+        "growth": 9,
+        "daily": {
+          "money": 49,
+          "ties": 35,
+          "growth": 45,
+          "total": 43
+        },
+        "judgments": {
+          "safe": 3,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 0,
+        "responses": 0,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 100,
+          "response": 100,
+          "total": 100
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学で一人暮らしを始め、自分で暮らす大変さを知った。",
+          "アオイとは、これからも友達でいることにした。",
+          "仕事と自分の時間を大切に生きることにした。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "仕事ぶりが認められて課長になり、部下を育てた。",
+          "父と道具を用途ごとに分け、修理会で借りる人に向けて札を付けた。",
+          "介護サービスを使いながら、週末は母に会いに行った。",
+          "定年で退職し、趣味の時間を楽しんだ。",
+          "定年後、町の写真を撮る楽しみを見つけ、ハルにも見せた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "甥の課金をきっかけに、カードを外して設定を見直した。"
+        ]
+      },
+      "evaluationAfter": {
+        "moneyYen": 0,
+        "ties": 7,
+        "growth": 9,
+        "daily": {
+          "money": 0,
+          "ties": 35,
+          "growth": 45,
+          "total": 27
+        },
+        "judgments": {
+          "safe": 3,
+          "normal": 0,
+          "risky": 1
+        },
+        "damages": 1,
+        "responses": 1,
+        "severeRisks": 1,
+        "security": {
+          "judgment": 70,
+          "damage": 70,
+          "response": 100,
+          "total": 72
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学で一人暮らしを始め、自分で暮らす大変さを知った。",
+          "アオイとは、これからも友達でいることにした。",
+          "仕事と自分の時間を大切に生きることにした。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "仕事ぶりが認められて課長になり、部下を育てた。",
+          "父と道具を用途ごとに分け、修理会で借りる人に向けて札を付けた。",
+          "介護サービスを使いながら、週末は母に会いに行った。",
+          "定年で退職し、趣味の時間を楽しんだ。",
+          "定年後、町の写真を撮る楽しみを見つけ、ハルにも見せた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "甥の課金をきっかけに、カードを外して設定を見直した。",
+          "「お金が戻る」という電話を信じて送金し、直後の明細で被害に気づいた。",
+          "還付金詐欺に気づき、銀行と警察へすぐ連絡して、確認と手続きにつなげた。"
+        ]
+      },
+      "resumed": {
+        "choice": "atm-transfer",
+        "money": 0,
+        "next": "story.later.reunion",
+        "phase": "stage",
+        "flags": {}
+      },
+      "screenshots": [
+        "pc-refund-low-choice.png",
+        "pc-refund-low-judgment-refund-call.png",
+        "pc-refund-low-immediate-followup.png",
+        "pc-refund-low-transfer-record.png",
+        "pc-refund-low-judgment-refund-aftermath.png",
+        "pc-refund-low-after.png"
+      ]
+    },
+    {
+      "case": "pc-refund-safe",
+      "passed": true,
+      "step": "story.later.refund-call",
+      "area": "neighbor-home-interior",
+      "spoken": [
+        "市の担当者を名乗る人から、医療費の払い戻しについて着信があった。",
+        "「申請期限は今日です。ATMでお手続きできます」と伝えられた。",
+        "電話を切った。スマホのウェブで「市役所 代表番号」と検索し、「みなと市役所の総合案内」を開いて窓口を確かめよう。",
+        "確認したら、メールの着信メモをもう一度開いて考えよう。",
+        "市の担当者を名乗る人から、医療費の払い戻しについて着信があった。",
+        "「申請期限は今日です。ATMでお手続きできます」と伝えられた。",
+        "電話をいったん切った。身近な人にも相談できる。市の窓口は、スマホのウェブで「市役所 代表番号」と検索して確かめよう。",
+        "着信メモはメールでいつでも見返せる。",
+        "市の担当者を名乗る人から、医療費の払い戻しについて着信があった。",
+        "「申請期限は今日です。ATMでお手続きできます」と伝えられた。",
+        "電話を切り、自分で開いた市の公式案内に載る代表窓口へかけ直した。",
+        "市は、還付金を受け取るためにATMを操作するよう案内することはないという。相手が氏名と住所を知っていても、信用できる証拠にはならなかった。"
+      ],
+      "choice": "verify-contact",
+      "walletBefore": 700000,
+      "walletAfter": 700000,
+      "evaluationBefore": {
+        "moneyYen": 700000,
+        "ties": 7,
+        "growth": 9,
+        "daily": {
+          "money": 75,
+          "ties": 35,
+          "growth": 45,
+          "total": 52
+        },
+        "judgments": {
+          "safe": 3,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 0,
+        "responses": 0,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 100,
+          "response": 100,
+          "total": 100
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学で一人暮らしを始め、自分で暮らす大変さを知った。",
+          "アオイとは、これからも友達でいることにした。",
+          "仕事と自分の時間を大切に生きることにした。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "仕事ぶりが認められて課長になり、部下を育てた。",
+          "父と道具を用途ごとに分け、修理会で借りる人に向けて札を付けた。",
+          "介護サービスを使いながら、週末は母に会いに行った。",
+          "定年で退職し、趣味の時間を楽しんだ。",
+          "定年後、町の写真を撮る楽しみを見つけ、ハルにも見せた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "甥の課金をきっかけに、カードを外して設定を見直した。"
+        ]
+      },
+      "evaluationAfter": {
+        "moneyYen": 700000,
+        "ties": 8,
+        "growth": 9,
+        "daily": {
+          "money": 75,
+          "ties": 40,
+          "growth": 45,
+          "total": 53
+        },
+        "judgments": {
+          "safe": 4,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 0,
+        "responses": 0,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 100,
+          "response": 100,
+          "total": 100
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学で一人暮らしを始め、自分で暮らす大変さを知った。",
+          "アオイとは、これからも友達でいることにした。",
+          "仕事と自分の時間を大切に生きることにした。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "仕事ぶりが認められて課長になり、部下を育てた。",
+          "父と道具を用途ごとに分け、修理会で借りる人に向けて札を付けた。",
+          "介護サービスを使いながら、週末は母に会いに行った。",
+          "定年で退職し、趣味の時間を楽しんだ。",
+          "定年後、町の写真を撮る楽しみを見つけ、ハルにも見せた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "甥の課金をきっかけに、カードを外して設定を見直した。",
+          "還付を名乗る着信を止め、自分で開いた市の公式案内の窓口へ確認して、送金を防いだ。"
+        ]
+      },
+      "resumed": {
+        "choice": "verify-contact",
+        "money": 700000,
+        "next": "story.later.reunion",
+        "phase": "stage",
+        "flags": {}
+      },
+      "screenshots": [
+        "pc-refund-safe-official-contact.png",
+        "pc-refund-safe-choice.png",
+        "pc-refund-safe-judgment-refund-call.png",
+        "pc-refund-safe-after.png"
+      ]
+    },
+    {
+      "case": "mobile-child-billing",
+      "passed": true,
+      "step": "story.later.child-game",
+      "area": "home-family-interior",
+      "spoken": [
+        "アオイと家庭を築いてから年月が過ぎ、子どもも家のスマホでゲームをする年齢になった。ある日、覚えのない購入通知が届いた。",
+        "無料で始められたから、追加のステージやアイテムも同じだと思って買っちゃった。お金がかかっていたんだね。",
+        "スマホのウェブで「購入履歴」を検索すると、購入内容を確認できます。端末の購入設定も確認しましょう。",
+        "設定はそのままにした。確認できたらまた話そう。",
+        "アオイと家庭を築いてから年月が過ぎ、子どもも家のスマホでゲームをする年齢になった。ある日、覚えのない購入通知が届いた。",
+        "無料で始められたから、追加のステージやアイテムも同じだと思って買っちゃった。お金がかかっていたんだね。",
+        "スマホのウェブで「購入履歴」を検索すると、購入内容を確認できます。端末の購入設定も確認しましょう。",
+        "自分のアカウントからログアウトし、子ども用のアカウントを保護者が管理するようにした。購入前の承認もオンにした。",
+        "子どもと予算と遊ぶ時間を話し合い、これまでの購入を運営に相談した。このケースでは一部を返してもらえた。",
+        "仕事と家の暮らしを重ね、これからも住み続ける場所を考えるようになった。現在は実家で暮らしている。",
+        "家計と住まいの情報を整理し、購入する場合の予算や手続きについて相談した。",
+        "今の家での暮らしも大切にしながら、仕事や家族の予定に合う住まいを考えたい。",
+        "住み慣れた実家での暮らしを続けることにした。購入を急がず、これからの生活に使える貯金を残しておく。"
+      ],
+      "choice": "configure-approval",
+      "walletBefore": 700000,
+      "walletAfter": 685000,
+      "evaluationBefore": {
+        "moneyYen": 700000,
+        "ties": 9,
+        "growth": 3,
+        "daily": {
+          "money": 75,
+          "ties": 45,
+          "growth": 15,
+          "total": 45
+        },
+        "judgments": {
+          "safe": 2,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 0,
+        "responses": 0,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 100,
+          "response": 100,
+          "total": 100
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学を卒業する前に、アオイと付き合い始めた。",
+          "大切な人と家族になった。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "週末に二人で料理するのが楽しみになった。",
+          "仕事ぶりが認められて課長になり、部下を育てた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。"
+        ]
+      },
+      "evaluationAfter": {
+        "moneyYen": 685000,
+        "ties": 10,
+        "growth": 4,
+        "daily": {
+          "money": 74,
+          "ties": 50,
+          "growth": 20,
+          "total": 48
+        },
+        "judgments": {
+          "safe": 3,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 1,
+        "responses": 1,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 86,
+          "response": 100,
+          "total": 95
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学を卒業する前に、アオイと付き合い始めた。",
+          "大切な人と家族になった。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "週末に二人で料理するのが楽しみになった。",
+          "仕事ぶりが認められて課長になり、部下を育てた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "子どもの購入が分かり、保護者の承認設定を見直して運営に相談した。"
+        ]
+      },
+      "resumed": {
+        "choice": "configure-approval",
+        "money": 685000,
+        "next": "story.later.father-tools",
+        "phase": "stage",
+        "flags": {
+          "later.device.approval-on": true
+        }
+      },
+      "screenshots": [
+        "mobile-child-billing-actor.png",
+        "mobile-child-billing-initial-billing.png",
+        "mobile-child-billing-purchase-history.png",
+        "mobile-child-billing-judgment-child-game.png",
+        "mobile-child-billing-after.png"
+      ]
+    },
+    {
+      "case": "mobile-refund-low",
+      "passed": true,
+      "step": "story.later.refund-call",
+      "area": "neighbor-home-interior",
+      "spoken": [
+        "市の担当者を名乗る人から、医療費の払い戻しについて着信があった。",
+        "「申請期限は今日です。ATMでお手続きできます」と伝えられた。",
+        "相手の案内に従って操作した。直後に明細を見ると、払い戻しを受けるはずが、自分の口座から150,000円を送金していた。",
+        "電話はつながらなくなった。振込先と金額を手元に残し、次の対応を考える。",
+        "ATMからの振込：−150,000円。振込先は知らない個人名義の口座だった。",
+        "払い戻しを受けるつもりだったのに、お金を送る操作になっていた。",
+        "いま分かっている振込先と金額を伝えれば、相談できそうだ。すぐ連絡しよう。",
+        "分かっている振込先と金額を伝え、すぐに銀行と警察へ連絡した。詳しい経緯は、その後で記録を見ながら整理した。",
+        "銀行から、相手の口座の状況を確認し、残っている資金などに応じて手続きを案内すると説明を受けた。返金されるかや金額は、まだ決まっていない。",
+        "受付内容を控え、正式な窓口からの連絡を待つことにした。身近な人にも話し、今後の連絡を一緒に確かめてもらえるようにした。"
+      ],
+      "choice": "atm-transfer",
+      "walletBefore": 150000,
+      "walletAfter": 0,
+      "evaluationBefore": {
+        "moneyYen": 150000,
+        "ties": 7,
+        "growth": 9,
+        "daily": {
+          "money": 49,
+          "ties": 35,
+          "growth": 45,
+          "total": 43
+        },
+        "judgments": {
+          "safe": 3,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 0,
+        "responses": 0,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 100,
+          "response": 100,
+          "total": 100
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学で一人暮らしを始め、自分で暮らす大変さを知った。",
+          "アオイとは、これからも友達でいることにした。",
+          "仕事と自分の時間を大切に生きることにした。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "仕事ぶりが認められて課長になり、部下を育てた。",
+          "父と道具を用途ごとに分け、修理会で借りる人に向けて札を付けた。",
+          "介護サービスを使いながら、週末は母に会いに行った。",
+          "定年で退職し、趣味の時間を楽しんだ。",
+          "定年後、町の写真を撮る楽しみを見つけ、ハルにも見せた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "甥の課金をきっかけに、カードを外して設定を見直した。"
+        ]
+      },
+      "evaluationAfter": {
+        "moneyYen": 0,
+        "ties": 7,
+        "growth": 9,
+        "daily": {
+          "money": 0,
+          "ties": 35,
+          "growth": 45,
+          "total": 27
+        },
+        "judgments": {
+          "safe": 3,
+          "normal": 0,
+          "risky": 1
+        },
+        "damages": 1,
+        "responses": 1,
+        "severeRisks": 1,
+        "security": {
+          "judgment": 70,
+          "damage": 70,
+          "response": 100,
+          "total": 72
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学で一人暮らしを始め、自分で暮らす大変さを知った。",
+          "アオイとは、これからも友達でいることにした。",
+          "仕事と自分の時間を大切に生きることにした。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "仕事ぶりが認められて課長になり、部下を育てた。",
+          "父と道具を用途ごとに分け、修理会で借りる人に向けて札を付けた。",
+          "介護サービスを使いながら、週末は母に会いに行った。",
+          "定年で退職し、趣味の時間を楽しんだ。",
+          "定年後、町の写真を撮る楽しみを見つけ、ハルにも見せた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "甥の課金をきっかけに、カードを外して設定を見直した。",
+          "「お金が戻る」という電話を信じて送金し、直後の明細で被害に気づいた。",
+          "還付金詐欺に気づき、銀行と警察へすぐ連絡して、確認と手続きにつなげた。"
+        ]
+      },
+      "resumed": {
+        "choice": "atm-transfer",
+        "money": 0,
+        "next": "story.later.reunion",
+        "phase": "stage",
+        "flags": {}
+      },
+      "screenshots": [
+        "mobile-refund-low-choice.png",
+        "mobile-refund-low-judgment-refund-call.png",
+        "mobile-refund-low-immediate-followup.png",
+        "mobile-refund-low-transfer-record.png",
+        "mobile-refund-low-judgment-refund-aftermath.png",
+        "mobile-refund-low-after.png"
+      ]
+    },
+    {
+      "case": "mobile-refund-safe",
+      "passed": true,
+      "step": "story.later.refund-call",
+      "area": "neighbor-home-interior",
+      "spoken": [
+        "市の担当者を名乗る人から、医療費の払い戻しについて着信があった。",
+        "「申請期限は今日です。ATMでお手続きできます」と伝えられた。",
+        "電話を切った。スマホのウェブで「市役所 代表番号」と検索し、「みなと市役所の総合案内」を開いて窓口を確かめよう。",
+        "確認したら、メールの着信メモをもう一度開いて考えよう。",
+        "市の担当者を名乗る人から、医療費の払い戻しについて着信があった。",
+        "「申請期限は今日です。ATMでお手続きできます」と伝えられた。",
+        "着信を受けてどうする？",
+        "電話をいったん切った。身近な人にも相談できる。市の窓口は、スマホのウェブで「市役所 代表番号」と検索して確かめよう。",
+        "着信メモはメールでいつでも見返せる。",
+        "市の担当者を名乗る人から、医療費の払い戻しについて着信があった。",
+        "「申請期限は今日です。ATMでお手続きできます」と伝えられた。",
+        "着信を受けてどうする？",
+        "電話を切り、自分で開いた市の公式案内に載る代表窓口へかけ直した。",
+        "市は、還付金を受け取るためにATMを操作するよう案内することはないという。相手が氏名と住所を知っていても、信用できる証拠にはならなかった。"
+      ],
+      "choice": "verify-contact",
+      "walletBefore": 700000,
+      "walletAfter": 700000,
+      "evaluationBefore": {
+        "moneyYen": 700000,
+        "ties": 7,
+        "growth": 9,
+        "daily": {
+          "money": 75,
+          "ties": 35,
+          "growth": 45,
+          "total": 52
+        },
+        "judgments": {
+          "safe": 3,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 0,
+        "responses": 0,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 100,
+          "response": 100,
+          "total": 100
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学で一人暮らしを始め、自分で暮らす大変さを知った。",
+          "アオイとは、これからも友達でいることにした。",
+          "仕事と自分の時間を大切に生きることにした。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "仕事ぶりが認められて課長になり、部下を育てた。",
+          "父と道具を用途ごとに分け、修理会で借りる人に向けて札を付けた。",
+          "介護サービスを使いながら、週末は母に会いに行った。",
+          "定年で退職し、趣味の時間を楽しんだ。",
+          "定年後、町の写真を撮る楽しみを見つけ、ハルにも見せた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "甥の課金をきっかけに、カードを外して設定を見直した。"
+        ]
+      },
+      "evaluationAfter": {
+        "moneyYen": 700000,
+        "ties": 8,
+        "growth": 9,
+        "daily": {
+          "money": 75,
+          "ties": 40,
+          "growth": 45,
+          "total": 53
+        },
+        "judgments": {
+          "safe": 4,
+          "normal": 0,
+          "risky": 0
+        },
+        "damages": 0,
+        "responses": 0,
+        "severeRisks": 0,
+        "security": {
+          "judgment": 100,
+          "damage": 100,
+          "response": 100,
+          "total": 100
+        },
+        "dailyMemories": [
+          "中学では放課後に町を歩き回った。",
+          "大学で一人暮らしを始め、自分で暮らす大変さを知った。",
+          "アオイとは、これからも友達でいることにした。",
+          "仕事と自分の時間を大切に生きることにした。",
+          "同じ会社で働き続け、後輩に頼られた。",
+          "仕事ぶりが認められて課長になり、部下を育てた。",
+          "父と道具を用途ごとに分け、修理会で借りる人に向けて札を付けた。",
+          "介護サービスを使いながら、週末は母に会いに行った。",
+          "定年で退職し、趣味の時間を楽しんだ。",
+          "定年後、町の写真を撮る楽しみを見つけ、ハルにも見せた。"
+        ],
+        "securityMemories": [
+          "拾ったUSBメモリは開かずに届け、会社を守った。",
+          "SNSの口座回収案内を社内の連絡先に問い合わせ、実際の手続きと違うことを確かめた。",
+          "甥の課金をきっかけに、カードを外して設定を見直した。",
+          "還付を名乗る着信を止め、自分で開いた市の公式案内の窓口へ確認して、送金を防いだ。"
+        ]
+      },
+      "resumed": {
+        "choice": "verify-contact",
+        "money": 700000,
+        "next": "story.later.reunion",
+        "phase": "stage",
+        "flags": {}
+      },
+      "screenshots": [
+        "mobile-refund-safe-official-contact.png",
+        "mobile-refund-safe-choice.png",
+        "mobile-refund-safe-judgment-refund-call.png",
+        "mobile-refund-safe-after.png"
+      ]
+    }
+  ]
+}

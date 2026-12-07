@@ -1,0 +1,58 @@
+PASS pc-child-billing
+PASS pc-nephew-billing
+PASS pc-refund-risk
+PASS pc-refund-low
+PASS pc-refund-empty
+PASS pc-refund-safe
+PASS pc-partner
+PASS pc-partner-low
+PASS pc-partner-exact
+PASS pc-grandchild
+PASS pc-grandchild-photo
+PASS mobile-child-billing
+PASS mobile-nephew-billing
+PASS mobile-refund-risk
+PASS mobile-refund-low
+PASS mobile-refund-empty
+FAIL mobile-refund-safe: locator.tap: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('#btn-save')[22m
+[2m    - locator resolved to <button disabled id="btn-save" type="button" class="panel" aria-label="保存と復元" data-modal-trigger="true">保存</button>[22m
+[2m  - attempting tap action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+[2m      - waiting 100ms[22m
+[2m    23 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying tap action[22m
+[2m       - waiting 500ms[22m
+
+PASS mobile-partner
+PASS mobile-partner-low
+PASS mobile-partner-exact
+PASS mobile-grandchild
+PASS mobile-grandchild-photo
+E2E ambient seed: classic
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 1 later-life UI scenarios failed; see /tmp/gmo-later-audit-20261208/docs/review/later-life-flow-20261208/audit/browser/report.json
+
+1 !== 0
+
+    at file:///private/tmp/gmo-later-audit-20261208/game/scripts/e2e-later-life-flow.mjs:345:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

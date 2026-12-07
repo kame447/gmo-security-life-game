@@ -8,6 +8,7 @@ import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { WORK_JOB_FATHER, WORK_JOB_OFFER } from '../src/story/experience/work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR } from '../src/story/experience/work-invoice';
 import { WORK_PARTNER_ID } from '../src/story/experience/work-partner';
+import { WORK_TIMELINE } from '../src/story/experience/work-timeline';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
 
 function resumeBefore(stageId: string, eventId: string, choices: Record<string, string> = {}) {
@@ -49,11 +50,19 @@ it('delivers the career invitation before the optional father consultation and o
   expect(life.pending?.event.id).toBe(WORK_INVOICE.event.id);
   const outcome = life.choose('call')!;
   story.onLifeOutcome(outcome);
-  expect(story.currentStep?.eventId).toBe(WORK_JOB_OFFER.event.id);
+  // The working-life timeline places a career review between the invoice and the offer. The invitation arrives with it.
+  expect(story.currentStep?.eventId).toBe(WORK_TIMELINE.careerReview);
   story.tick(0, true);
   story.tick(0, true);
   expect(mails.filter(id => id === 'work-career-invitation')).toHaveLength(1);
   expect(life.state.experienced(WORK_JOB_FATHER.event.id)).toBe(false);
+  talk('office-interior', 'office.mentor');
+  expect(life.pending?.event.id).toBe(WORK_TIMELINE.careerReview);
+  story.onLifeOutcome(life.choose('role')!);
+  expect(story.currentStep?.eventId).toBe(WORK_JOB_OFFER.event.id);
+  story.tick(0, true);
+  story.tick(0, true);
+  expect(mails.filter(id => id === 'work-career-invitation')).toHaveLength(1);
 
   expect(talk('home-family-interior', 'home.father')).toBeDefined();
   expect(life.state.experienced(WORK_JOB_FATHER.event.id)).toBe(true);

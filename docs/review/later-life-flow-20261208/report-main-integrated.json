@@ -1,0 +1,81 @@
+{
+  "sourceCommit": "cb7f18273a2a1a14018b0bc4d94fa41d1f36e0c4",
+  "gameWorkingTreeClean": true,
+  "verifiedAt": "2026-12-07T21:00:36.873Z",
+  "environment": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "node": "v24.22.1",
+    "browser": "Google Chrome for Testing 158.0.8127.18",
+    "headless": true,
+    "viewports": {
+      "pc": [
+        1280,
+        800
+      ],
+      "mobile": [
+        390,
+        844
+      ]
+    }
+  },
+  "laterLife": {
+    "script": "game/scripts/e2e-later-life-flow.mjs",
+    "method": "Representative save fixtures initialize each scenario; subsequent input, conversations, phone actions, choices, saving and reload use the real UI. This is not a full new-game playthrough.",
+    "passed": 20,
+    "failed": 0,
+    "exitCode": 0,
+    "runtimeSeconds": 176.11,
+    "passedCases": [
+      "pc-week-stay",
+      "pc-week-retire",
+      "pc-child-billing",
+      "pc-nephew-billing",
+      "pc-refund-risk",
+      "pc-refund-safe",
+      "pc-reunion-photo",
+      "pc-reunion-walk",
+      "pc-partner",
+      "pc-grandchild",
+      "mobile-week-stay",
+      "mobile-week-retire",
+      "mobile-child-billing",
+      "mobile-nephew-billing",
+      "mobile-refund-risk",
+      "mobile-refund-safe",
+      "mobile-reunion-photo",
+      "mobile-reunion-walk",
+      "mobile-partner",
+      "mobile-grandchild"
+    ]
+  },
+  "bicycle": {
+    "script": "game/scripts/e2e-bicycle-reputation.mjs",
+    "passed": 20,
+    "failed": 0,
+    "exitCode": 0,
+    "runtimeSeconds": 102.42,
+    "passedChecks": [
+      "desktop comparison, mixed reviews, low rating and independent URL",
+      "desktop site-a shop, conditions, budget and cancel",
+      "desktop site-b shop, conditions, budget and cancel",
+      "desktop site-c shop, conditions, budget and cancel",
+      "desktop site-j shop, conditions, budget and cancel",
+      "desktop site-i shop, conditions, budget and cancel",
+      "desktop site-a order and distinct outcome",
+      "desktop site-c order and distinct outcome",
+      "desktop site-j order and distinct outcome",
+      "desktop site-i order and distinct outcome",
+      "phone comparison, mixed reviews, low rating and independent URL",
+      "phone site-a shop, conditions, budget and cancel",
+      "phone site-b shop, conditions, budget and cancel",
+      "phone site-c shop, conditions, budget and cancel",
+      "phone site-j shop, conditions, budget and cancel",
+      "phone site-i shop, conditions, budget and cancel",
+      "phone site-a order and distinct outcome",
+      "phone site-c order and distinct outcome",
+      "phone site-j order and distinct outcome",
+      "phone site-i order and distinct outcome"
+    ]
+  }
+}

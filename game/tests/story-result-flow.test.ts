@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
+import { PlayerAssets } from '../src/state/assets';
 import { STORY_ADVANCE_GO, STORY_BED_KEY, STORY_BEDROOM, STORY_STAGES } from '../src/story/config';
 import { StoryDirector, type StoryHost } from '../src/story/director';
 import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
@@ -18,20 +19,27 @@ function setup(saved?: StorySave) {
   const story = StoryDirector.resume(state, life);
   let dialog = false;
   let money = 600_000;
+  let areaId = STORY_BEDROOM.areaId;
   const showResult = vi.fn<(evaluation: LifeEvaluation) => void>();
   const host: StoryHost = {
-    say: () => { dialog = true; return true; }, warp: () => true, areaId: () => STORY_BEDROOM.areaId,
+    experienceAssets: new PlayerAssets(),
+    say: () => { dialog = true; return true; }, warp: () => true, areaId: () => areaId,
     setPhoneOwned: () => {}, changeMoney: delta => { money += delta; return true; },
     addItem: () => true, money: () => money, itemCount: () => 0, notice: () => {}, deliverMail: () => {}, showResult,
   };
   story.attach(host);
   const chooseAtBed = (choiceId: string) => {
+    areaId = STORY_BEDROOM.areaId;
     story.onMapEvent({ type: 'interact', areaId: STORY_BEDROOM.areaId, interactionId: 'bed', eventKey: STORY_BED_KEY });
     const outcome = life.choose(choiceId);
     expect(outcome).not.toBeNull();
     story.onLifeOutcome(outcome!);
   };
   return { story, life, showResult, host, chooseAtBed, tick: () => story.tick(0, !dialog),
+    talkAtHome: (eventKey: string) => {
+      areaId = 'home-family-interior';
+      return story.onMapEvent({ type: 'interact', areaId, interactionId: eventKey, eventKey });
+    },
     closeDialog: () => { dialog = false; }, get dialog() { return dialog; } };
 }
 
@@ -146,12 +154,16 @@ describe('the last later-life step after reunion', () => {
     // 結婚した人は、再会のあとに結婚記念日、その次に孫の出来事がある。
     expect(t.story.currentStep?.eventId).toBe('story.later.partner-time');
     t.tick();
+    expect(t.life.pending).toBeNull();
+    t.talkAtHome('later.partner');
     expect(t.life.pending?.event.id).toBe('story.later.partner-time');
     t.story.onLifeOutcome(t.life.choose('cook')!);
     t.closeDialog();
     expect(t.story.currentStep?.eventId).toBe(grandchild);
     t.tick();
     expect(t.story.phase).toBe('stage');
+    expect(t.life.pending).toBeNull();
+    t.talkAtHome('later.grandchild');
     expect(t.life.pending?.event.id).toBe(grandchild);
     const outcome = t.life.choose('safety')!;
     t.story.onLifeOutcome(outcome);
