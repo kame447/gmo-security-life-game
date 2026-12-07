@@ -71,7 +71,7 @@ describe('the later-life checkpoint and older saves', () => {
   });
 
   it.each([undefined, 4, 5])('keeps the next task of an already-retired save from revision %s', revision => {
-    const raw = savedBefore(week, { stepRevision: revision });
+    const raw = { ...savedBefore(week, { stepRevision: revision }), stepFeatures: undefined };
     const parsed = parseStorySave(JSON.parse(JSON.stringify(raw)), STORY_EXPERIENCES.layout)!;
     expect(parsed.stepsDone).toContain(week);
     const t = setup(parsed);

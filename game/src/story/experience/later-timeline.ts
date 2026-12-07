@@ -36,6 +36,7 @@ export const LATER_TIMELINE_REGISTRATION = {
 // A save that already passed retirement keeps its next action. It need not replay a new life setup.
 export const LATER_TIMELINE_INSERTIONS = [{
   stageId: 'later', beforeEventId: 'story.later.retire', stepIds: [week.id], sinceRevision: 6,
+  featureId: 'later-week-v1',
 }] as const;
 
 export function laterStage(stage: StoryStage): StoryStage {
