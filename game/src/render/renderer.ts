@@ -21,9 +21,9 @@ import { IsometricRenderer } from './isometric';
 
 const CACHE_LIMIT = 24;
 interface Chunk { canvas: HTMLCanvasElement; water: { x: number; y: number; phase: number }[] }
-interface Item { sprite: Sprite; x: number; y: number; depth: number; decal: boolean; character: boolean; seen: number; paint?: (c: C2D) => void }
-interface Marker { x: number; y: number; feetX: number; feetY: number }
-interface AreaIndex { buckets: Map<string, Item[]>; markers: Marker[]; occlusion?: IndoorOcclusion }
+interface Item { sprite: Sprite; x: number; y: number; depth: number; decal: boolean; character: boolean; seen: number; actorId?: string; paint?: (c: C2D) => void }
+interface Marker { x: number; y: number; feetX: number; feetY: number; actorId: string }
+interface AreaIndex { buckets: Map<string, Item[]>; markers: Marker[]; occlusion?: IndoorOcclusion; objects: AreaRuntime['objects']; interactions: AreaRuntime['interactions']; ground: AreaRuntime['ground'] }
 export interface RenderCamera {
   /** Area pixels at the center of the canvas; zoom is an integer in physical pixels. */
   centerX: number;
@@ -63,6 +63,8 @@ export interface RenderView {
   /** Actual displacement after sliding along walls; interaction facing remains independent. */
   readonly visualFacingVector?: { readonly x: number; readonly y: number };
   readonly scriptedActors?: readonly ScriptedMapActor[];
+  /** Hide authored actors while the choreography supplies their moving versions. */
+  readonly hiddenActorIds?: ReadonlySet<string>;
 }
 export interface RenderTimings {
   totalMs: number; clearMs: number; groundMs: number; bakeMs: number;
@@ -110,6 +112,11 @@ export class Renderer {
     this.c = c;
     this.isometric = new IsometricRenderer(canvas, c);
     this.resize(canvas.clientWidth || 640, canvas.clientHeight || 480, 1);
+  }
+
+  /** Prepare the next room in short slices without drawing it or changing the camera. */
+  prepare(area: AreaRuntime, budgetMs = 2): boolean {
+    return this.isometric.prepare(area, this.stageId, budgetMs);
   }
 
   resize(cssW: number, cssH: number, dpr: number, tilesAcross = 26): void {
@@ -206,10 +213,10 @@ export class Renderer {
 
   private index(area: AreaRuntime): AreaIndex {
     const existing = this.indices.get(area);
-    if (existing) return existing;
+    if (existing && existing.objects === area.objects && existing.interactions === area.interactions && existing.ground === area.ground) return existing;
     const buckets = new Map<string, Item[]>();
-    const insert = (sprite: Sprite, x: number, y: number, depth: number, decal: boolean, character = false) => {
-      const item: Item = { sprite, x: x + sprite.ox, y: y + sprite.oy, depth, decal, character, seen: -1 };
+    const insert = (sprite: Sprite, x: number, y: number, depth: number, decal: boolean, character = false, actorId?: string) => {
+      const item: Item = { sprite, x: x + sprite.ox, y: y + sprite.oy, depth, decal, character, seen: -1, actorId };
       // Bucket by the rendered bounds, including a tree crown / roof above its footprint.
       const left = Math.floor(item.x / CHUNK_PX), right = Math.floor((item.x + sprite.canvas.width - 1) / CHUNK_PX);
       const top = Math.floor(item.y / CHUNK_PX), bottom = Math.floor((item.y + sprite.canvas.height - 1) / CHUNK_PX);
@@ -230,7 +237,7 @@ export class Renderer {
     for (const npc of area.interactions) {
       if (npc.kind !== 'npc') continue;
       const feet = feetAtTile(npc.x, npc.y);
-      insert(characterSprite(npc.sprite ?? 'friend', npc.facing ?? 'down', 0, this.lifeStage), feet.x, feet.y, feet.y, false, true);
+      insert(characterSprite(npc.sprite ?? 'friend', npc.facing ?? 'down', 0, this.lifeStage), feet.x, feet.y, feet.y, false, true, npc.id);
     }
     const markers = area.interactions.map(interaction => {
       const feet = feetAtTile(interaction.x, interaction.y);
@@ -241,12 +248,12 @@ export class Renderer {
         const object = area.objects.find(o => !(o.layer === 'decal' && !o.solid) && interaction.x >= o.x && interaction.x < o.x + o.w && interaction.y >= o.y && interaction.y < o.y + o.h);
         if (object) y = object.y * TILE + objectSprite(object).oy - 9;
       }
-      return { x, y, feetX: x, feetY: (interaction.y + (interaction.h ?? 1)) * TILE - 2 };
+      return { x, y, feetX: x, feetY: (interaction.y + (interaction.h ?? 1)) * TILE - 2, actorId: interaction.id };
     });
     // Keep wall terrain in the tile chunks and draw wall decals from their
     // live sprite canvases. A second bake here would freeze late-loaded art.
     const occlusion = area.def.kind === 'indoor' ? new IndoorOcclusion(area) : undefined;
-    const index = { buckets, markers, occlusion };
+    const index = { buckets, markers, occlusion, objects: area.objects, interactions: area.interactions, ground: area.ground };
     this.indices.set(area, index);
     return index;
   }
@@ -359,6 +366,7 @@ export class Renderer {
       const list = index.buckets.get(`${cx},${cy}`);
       if (!list) continue;
       for (const item of list) {
+        if (item.actorId && game.hiddenActorIds?.has(item.actorId)) continue;
         if (item.seen === this.tick) continue;
         item.seen = this.tick;
         if (item.x >= right || item.y >= bottom || item.x + item.sprite.canvas.width <= camX || item.y + item.sprite.canvas.height <= camY) continue;
@@ -477,6 +485,7 @@ export class Renderer {
       c.restore();
     }
     if (!game.dialog) for (const marker of index.markers) {
+      if (game.hiddenActorIds?.has(marker.actorId)) continue;
       if (Math.hypot(marker.feetX - game.player.x, marker.feetY - game.player.y) > 3 * TILE) continue;
       if (marker.x < camX - 6 || marker.x > right + 6 || marker.y < camY - 10 || marker.y > bottom) continue;
       R(c, '#526d6a', marker.x - 5, marker.y, 10, 7);
