@@ -1,0 +1,70 @@
+{
+  "dateJapan": "2026-12-08",
+  "purpose": "Isolated integration audit; no main update or external push",
+  "worktree": "/workspace/scratch/bac5ef3cf5e2/gmo-work-audit-combined",
+  "combinedHead": "13be957c436b0ff729ccd8e481385d1b4ef6c992",
+  "sources": {
+    "work": "13f0117806f5e0f1706faa39a6b49ea74c8d1755",
+    "university": "c389d3bb0074400533845ba94b7b3497cf3d4351",
+    "later": "a0a981731a858ab77d9112d01093e959ff0fc7cb"
+  },
+  "mergeSequence": [
+    "9d5bcf3c",
+    "c389d3bb",
+    "1743cec4",
+    "a0a981731a858ab77d9112d01093e959ff0fc7cb",
+    "cherry-pick 13f0117806f5e0f1706faa39a6b49ea74c8d1755"
+  ],
+  "integrationDecisions": [
+    "Keep current three-year partner introduction and wallet-aware preparation budget.",
+    "Recruitment invitation belongs at career-review; written offer belongs at job-offer.",
+    "Compose evaluation catalog as laterEvaluationEvents(workEvaluationEvents(...)).",
+    "Compose live events as bindLaterHistory(bindWorkHistory(..., life, moneyYen), life).",
+    "Keep both work/later registrations and save insertions; wrap later stage including USB training condition plug or plug-report.",
+    "Combine work and later step guards, rejecting a replay if either guard returns false.",
+    "Retain newlife cohabitation gate and continued dating placements alongside later caregiving, retirement and grandchild placements.",
+    "Keep periodic-training UI and new practice/improve IDs; retain later purchase-history and refund report-now changes.",
+    "Use later housing plan/replan choices without an unseen purchase or debit."
+  ],
+  "adjustedTests": [
+    {
+      "file": "game/tests/postschool-adult-connections.test.ts",
+      "reason": "Add career-review between invoice and written offer; prove invitation and written offer each arrive once in their own phase."
+    },
+    {
+      "file": "game/tests/story-dialogue-voices.test.ts",
+      "reason": "Expect three-year backstory as narration, Aoi speech separately, and wallet budget as trailing narration."
+    }
+  ],
+  "validation": {
+    "passingTestFiles": 16,
+    "passingTests": 279,
+    "files": [
+      "game/tests/work-security-response.test.ts",
+      "game/tests/work-household-continuity.test.ts",
+      "game/tests/work-career-continuity.test.ts",
+      "game/tests/work-history.test.ts",
+      "game/tests/work-life-timeline.test.ts",
+      "game/tests/app-screens.test.ts",
+      "game/tests/postschool-adult-connections.test.ts",
+      "game/tests/postschool-university-connections.test.ts",
+      "game/tests/later-life-flow.test.ts",
+      "game/tests/later-life-save.test.ts",
+      "game/tests/later-security-consistency.test.ts",
+      "game/tests/story-result-flow.test.ts",
+      "game/tests/story-dialogue-voices.test.ts",
+      "game/tests/story.test.ts",
+      "game/tests/isometric-people.test.ts",
+      "game/tests/npc-dialogue.test.ts"
+    ],
+    "note": "Targeted batches; two outdated combined-fixture assertions failed before adaptation, then their files passed. No additional production-code defect was found.",
+    "typecheck": "npm --prefix game run typecheck: exit 0 at final combined head",
+    "whitespace": "git diff --check: exit 0",
+    "browser": "Not rerun on the combined worktree; main PR browser checks are separate.",
+    "workingTree": "Clean detached HEAD"
+  },
+  "artifacts": {
+    "combinedCodePatch": "combined-code.patch.gz",
+    "fixturePatch": "combined-tests.patch.gz"
+  }
+}
