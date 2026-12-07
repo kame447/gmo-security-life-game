@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "ciCheckout": "4915c09fdac10740c29f3d64381ce2fc734f803c",
+  "runId": 47754838659,
+  "recordedResults": [
+    {
+      "jobId": 146415810691,
+      "checkout": "4915c09fdac10740c29f3d64381ce2fc734f803c",
+      "lines": [
+        "2026-12-07T05:15:10.3595656Z HEAD is now at 4915c09 Merge 2926097dbeb337fbde0a93088da21a1f664c3617 into 9c66961acae19d731f9c4e5f5d6cb6d68f774329",
+        "2026-12-07T05:15:50.5694786Z  Test Files  72 passed (72)",
+        "2026-12-07T05:15:50.5700432Z       Tests  740 passed (740)",
+        "2026-12-07T05:15:50.5723680Z    Duration  33.87s (tests 78%, import 14%, transform 7%)"
+      ]
+    },
+    {
+      "jobId": 146415810699,
+      "checkout": "4915c09fdac10740c29f3d64381ce2fc734f803c",
+      "lines": [
+        "2026-12-07T05:15:19.3590866Z HEAD is now at 4915c09 Merge 2926097dbeb337fbde0a93088da21a1f664c3617 into 9c66961acae19d731f9c4e5f5d6cb6d68f774329",
+        "2026-12-07T05:17:48.4553433Z  Test Files  72 passed (72)",
+        "2026-12-07T05:17:48.4554123Z       Tests  1065 passed (1065)",
+        "2026-12-07T05:17:48.4555381Z    Duration  144.26s (tests 94%, import 4%, transform 2%)"
+      ]
+    },
+    {
+      "jobId": 146415810762,
+      "checkout": "4915c09fdac10740c29f3d64381ce2fc734f803c",
+      "lines": [
+        "2026-12-07T05:15:09.2152384Z HEAD is now at 4915c09 Merge 2926097dbeb337fbde0a93088da21a1f664c3617 into 9c66961acae19d731f9c4e5f5d6cb6d68f774329",
+        "2026-12-07T05:20:05.8457003Z  Test Files  71 passed (71)",
+        "2026-12-07T05:20:05.8457548Z       Tests  976 passed | 1 expected fail (977)",
+        "2026-12-07T05:20:05.8458366Z    Duration  293.92s (tests 97%, import 2%, transform 1%)"
+      ]
+    },
+    {
+      "jobId": 146415810685,
+      "checkout": "4915c09fdac10740c29f3d64381ce2fc734f803c",
+      "lines": [
+        "2026-12-07T05:15:09.9745425Z HEAD is now at 4915c09 Merge 2926097dbeb337fbde0a93088da21a1f664c3617 into 9c66961acae19d731f9c4e5f5d6cb6d68f774329",
+        "2026-12-07T05:15:40.8150915Z ℹ tests 38",
+        "2026-12-07T05:15:40.8152230Z ℹ pass 38",
+        "2026-12-07T05:15:40.8152627Z ℹ fail 0",
+        "2026-12-07T05:15:40.8154293Z ℹ duration_ms 14805.722261"
+      ]
+    }
+  ],
+  "vitest": {
+    "filesPassed": 215,
+    "testsPassed": 2781,
+    "expectedFailures": 1
+  },
+  "nodeTests": {
+    "passed": 38,
+    "failed": 0
+  },
+  "note": "CI jobs ran in parallel; their durations are not a combined wall-clock time."
+}

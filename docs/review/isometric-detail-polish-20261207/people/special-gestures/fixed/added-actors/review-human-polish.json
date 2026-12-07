@@ -1,0 +1,52 @@
+{
+  "sourceCommit": "cde7963",
+  "sourceWorkingTreeChanges": [
+    "M game/src/scenes/isometric-art.ts"
+  ],
+  "sourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+  "reviewer": "human_polish",
+  "status": "completed-pass",
+  "imagesActuallyViewed": 3,
+  "resolvedFindings": [
+    "integrated-office-missing-chairs"
+  ],
+  "newFindings": [],
+  "records": [
+    {
+      "sceneId": "first-workday",
+      "stage": "work",
+      "shot": 0,
+      "progress": 0.5,
+      "file": "first-workday-0.png",
+      "sha256": "92064fff38d47a4e49da0f38e7ddb015b7c075fbd169f857dd027817e1fe69a0",
+      "visualStatus": "pass",
+      "actuallyViewed": true,
+      "hashVerified": true,
+      "observation": "Both added seated office NPCs now sit on office-chair seats. Backrest, hip, legs and caster base are coherent in depth; neither chair intersects the adjacent walking player or mentor."
+    },
+    {
+      "sceneId": "first-workday",
+      "stage": "work",
+      "shot": 1,
+      "progress": 0.5,
+      "file": "first-workday-1.png",
+      "sha256": "e6294133f641d6c069d0bb950ad4595afecd83cf5009ff58c7bc9f1d5746f13b",
+      "visualStatus": "pass",
+      "actuallyViewed": true,
+      "hashVerified": true,
+      "observation": "Both added seated office NPCs now sit on office-chair seats. Backrest, hip, legs and caster base are coherent in depth; neither chair intersects the adjacent walking player or mentor."
+    },
+    {
+      "sceneId": "first-workday",
+      "stage": "work",
+      "shot": 2,
+      "progress": 0.5,
+      "file": "first-workday-2.png",
+      "sha256": "e6294133f641d6c069d0bb950ad4595afecd83cf5009ff58c7bc9f1d5746f13b",
+      "visualStatus": "pass",
+      "actuallyViewed": true,
+      "hashVerified": true,
+      "observation": "Both added seated office NPCs now sit on office-chair seats. Backrest, hip, legs and caster base are coherent in depth; neither chair intersects the adjacent walking player or mentor."
+    }
+  ]
+}

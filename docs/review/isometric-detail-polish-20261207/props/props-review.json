@@ -1,0 +1,66 @@
+{
+  "status": "visually-reviewed",
+  "date": "2026-12-07",
+  "baselineCommit": "24dbf1c19477511093eb36e3b3f891ce6ff7fdb9",
+  "afterSource": "37323660618c1df9bb6eb7699c58522e0245f474",
+  "nativeSpriteComparisons": 7,
+  "sceneComparisons": 3,
+  "sourceOfPixels": "Actual production projectedPropSprite and Renderer output; no generated artwork",
+  "spriteComparison": "sprite-comparison.png",
+  "observations": [
+    {
+      "case": "goal-right",
+      "result": "Open front, grounded posts and rear/side/top net occupy different ground depths."
+    },
+    {
+      "case": "goal-left",
+      "result": "Opposite mouth faces the field; the nearer rear net correctly overlaps the far opening."
+    },
+    {
+      "case": "goal-down",
+      "result": "Wide horizontal footprint retains a clear mouth and sloping roof net."
+    },
+    {
+      "case": "goal-up",
+      "result": "Rear and side mesh remain visible without a grid across the mouth."
+    },
+    {
+      "case": "bench",
+      "result": "Rear supports now connect both back planks to the seat and legs."
+    },
+    {
+      "case": "slide",
+      "result": "Chute runs along a ground axis, showing its width and side thickness; ladder rungs and both railings connect to supports."
+    },
+    {
+      "case": "postbox",
+      "result": "Mailbox has a top and two walls with physical depth, mounted on its pedestal."
+    },
+    {
+      "case": "main-school-goals",
+      "before": "before/main-school-goals.png",
+      "after": "after/main-school-goals.png",
+      "result": "Both unchanged goal plots face the playing field and show depth on the actual school ground."
+    },
+    {
+      "case": "neighbor-school-goals",
+      "before": "before/neighbor-school-goals.png",
+      "after": "after/neighbor-school-goals.png",
+      "result": "The high-school pair has the same inward-facing relationship and readable net depth."
+    },
+    {
+      "case": "playground-slide",
+      "before": "before/playground-slide.png",
+      "after": "after/playground-slide.png",
+      "result": "The wider visible chute and attached ladder/railings read clearly beside the swing and nearby person."
+    }
+  ],
+  "tests": {
+    "command": "npx vitest run tests/isometric-props.test.ts tests/isometric-prop-depth.test.ts",
+    "filesPassed": 2,
+    "testsPassed": 8,
+    "browserExceptions": []
+  },
+  "reproduceScenes": "From game/: SLG_URL=http://127.0.0.1:5173 node ../docs/review/isometric-detail-polish-20261207/capture-props.mjs",
+  "limits": "These pictures verify outdoor artwork. Full-life story progression and character-animation acceptance are recorded separately. Existing goal positions, dimensions and solid footprints are retained."
+}

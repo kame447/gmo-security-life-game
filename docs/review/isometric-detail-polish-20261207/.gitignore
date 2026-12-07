@@ -1,0 +1,3 @@
+# Rendered images are persisted in the existing private review Site.
+# Keep source references, manifests and SHA-256 reviews versioned here.
+*.png

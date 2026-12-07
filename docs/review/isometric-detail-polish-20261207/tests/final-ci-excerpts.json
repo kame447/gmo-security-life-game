@@ -1,0 +1,73 @@
+{
+  "sourceCommit": "91e35736cd95a4299b4de2282db72a2ea7090a19",
+  "runId": 47752182286,
+  "recordedResults": [
+    {
+      "jobId": 146407395197,
+      "lines": [
+        "2026-12-07T04:51:56.7325552Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed",
+        "2026-12-07T04:52:01.6307047Z HEAD is now at cde7963 Merge 91e35736cd95a4299b4de2282db72a2ea7090a19 into 9c66961acae19d731f9c4e5f5d6cb6d68f774329",
+        "2026-12-07T04:52:01.6371921Z [command]/usr/bin/git log -1 --format=%H",
+        "2026-12-07T04:52:01.6390096Z cde7963d11fea4d974d54fe56afaef4d3d67bab7",
+        "2026-12-07T04:52:05.4104134Z Cache hit for: node-cache-Linux-x64-npm-aa27a6e02b278071359bd47b5eaafcdacc5fb238b85cb7c0542ac946429e61e9",
+        "2026-12-07T04:52:06.2041816Z Cache restored from key: node-cache-Linux-x64-npm-aa27a6e02b278071359bd47b5eaafcdacc5fb238b85cb7c0542ac946429e61e9",
+        "2026-12-07T04:52:33.4082579Z  Test Files  72 passed (72)",
+        "2026-12-07T04:52:33.4083698Z       Tests  740 passed (740)",
+        "2026-12-07T04:52:33.4085051Z    Duration  24.85s (tests 77%, import 15%, transform 8%)"
+      ]
+    },
+    {
+      "jobId": 146407395207,
+      "lines": [
+        "2026-12-07T04:51:56.3971433Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed",
+        "2026-12-07T04:52:01.1235288Z HEAD is now at cde7963 Merge 91e35736cd95a4299b4de2282db72a2ea7090a19 into 9c66961acae19d731f9c4e5f5d6cb6d68f774329",
+        "2026-12-07T04:52:01.1308621Z [command]/usr/bin/git log -1 --format=%H",
+        "2026-12-07T04:52:01.1329939Z cde7963d11fea4d974d54fe56afaef4d3d67bab7",
+        "2026-12-07T04:52:01.7183402Z Cache hit for: node-cache-Linux-x64-npm-aa27a6e02b278071359bd47b5eaafcdacc5fb238b85cb7c0542ac946429e61e9",
+        "2026-12-07T04:52:01.9887940Z Cache restored from key: node-cache-Linux-x64-npm-aa27a6e02b278071359bd47b5eaafcdacc5fb238b85cb7c0542ac946429e61e9",
+        "2026-12-07T04:54:24.2551420Z  Test Files  72 passed (72)",
+        "2026-12-07T04:54:24.2552336Z       Tests  1065 passed (1065)",
+        "2026-12-07T04:54:24.2553472Z    Duration  140.85s (tests 95%, import 4%, transform 2%)"
+      ]
+    },
+    {
+      "jobId": 146407395279,
+      "lines": [
+        "2026-12-07T04:51:56.3902106Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed",
+        "2026-12-07T04:52:00.8870890Z HEAD is now at cde7963 Merge 91e35736cd95a4299b4de2282db72a2ea7090a19 into 9c66961acae19d731f9c4e5f5d6cb6d68f774329",
+        "2026-12-07T04:52:00.8948686Z [command]/usr/bin/git log -1 --format=%H",
+        "2026-12-07T04:52:00.8971819Z cde7963d11fea4d974d54fe56afaef4d3d67bab7",
+        "2026-12-07T04:52:01.4877017Z Cache hit for: node-cache-Linux-x64-npm-aa27a6e02b278071359bd47b5eaafcdacc5fb238b85cb7c0542ac946429e61e9",
+        "2026-12-07T04:52:02.0986786Z Cache restored from key: node-cache-Linux-x64-npm-aa27a6e02b278071359bd47b5eaafcdacc5fb238b85cb7c0542ac946429e61e9",
+        "2026-12-07T04:55:49.2710399Z  Test Files  71 passed (71)",
+        "2026-12-07T04:55:49.2711031Z       Tests  976 passed | 1 expected fail (977)",
+        "2026-12-07T04:55:49.2712022Z    Duration  225.95s (tests 96%, import 2%, transform 1%)"
+      ]
+    },
+    {
+      "jobId": 146407395128,
+      "lines": [
+        "2026-12-07T04:51:56.5408053Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed",
+        "2026-12-07T04:52:01.3000721Z HEAD is now at cde7963 Merge 91e35736cd95a4299b4de2282db72a2ea7090a19 into 9c66961acae19d731f9c4e5f5d6cb6d68f774329",
+        "2026-12-07T04:52:01.3084402Z [command]/usr/bin/git log -1 --format=%H",
+        "2026-12-07T04:52:01.3110530Z cde7963d11fea4d974d54fe56afaef4d3d67bab7",
+        "2026-12-07T04:52:02.1553095Z Cache hit for: node-cache-Linux-x64-npm-aa27a6e02b278071359bd47b5eaafcdacc5fb238b85cb7c0542ac946429e61e9",
+        "2026-12-07T04:52:02.3926476Z Cache restored from key: node-cache-Linux-x64-npm-aa27a6e02b278071359bd47b5eaafcdacc5fb238b85cb7c0542ac946429e61e9",
+        "2026-12-07T04:52:35.6113169Z ℹ tests 38",
+        "2026-12-07T04:52:35.6114353Z ℹ pass 38",
+        "2026-12-07T04:52:35.6114905Z ℹ fail 0",
+        "2026-12-07T04:52:35.6116702Z ℹ duration_ms 18638.701864"
+      ]
+    }
+  ],
+  "vitest": {
+    "filesPassed": 215,
+    "testsPassed": 2781,
+    "expectedFailures": 1
+  },
+  "nodeTests": {
+    "passed": 38,
+    "failed": 0
+  },
+  "note": "CI logs. Independent jobs ran in parallel; durations are not summed as a wall-clock runtime."
+}

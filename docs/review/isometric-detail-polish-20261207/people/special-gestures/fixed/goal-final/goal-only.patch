@@ -1,0 +1,17 @@
+--- isometric-art.ts@9f52318c
++++ isometric-art.ts@6bfd8464
+@@ -212,13 +212,7 @@
+   for(const y of [10,88])p.line([8,y,0],[120,y,0],CREAM);
+   for(const x of [8,64,120])p.line([x,10,0],[x,88,0],CREAM);
+   p.line([96,28,0],[96,70,0],CREAM);p.line([96,28,0],[120,28,0],CREAM);p.line([96,70,0],[120,70,0],CREAM);
+-  s.art('soccer-goal',114,33,10,30,22,p=>{
+-    for(const y of [0,30])p.box(0,y,2,2,0,21,CREAM);
+-    p.box(0,0,2,32,20,2,CREAM);
+-    for(let y=0;y<=30;y+=5)p.line([1,y,0],[1,y,21],'#b1c6a6');
+-    for(let z=0;z<=20;z+=4)p.line([1,0,z],[1,30,z],'#b1c6a6');
+-    p.line([1,0,0],[10,0,0],CREAM);p.line([1,30,0],[10,30,0],CREAM);
+-  });
++  s.furniture('goal',111,31,14,34,'left');
+ }
+ export function soccer(c:C2D,f:SceneFrame):void {
+   const s=new Scene(c,{...f,stage:'junior-high'},'grass',undefined,sky);pitch(s);

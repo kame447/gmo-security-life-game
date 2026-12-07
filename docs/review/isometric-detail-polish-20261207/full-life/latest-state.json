@@ -1,0 +1,2387 @@
+{
+  "saved": "{\"v\":1,\"variantId\":\"childhood\",\"areaId\":\"home-family-2f\",\"x\":56.46666666666684,\"y\":44.93333333333337,\"facing\":\"left\",\"appearance\":{\"silhouette\":\"type-a\",\"hairStyle\":\"short\",\"hairColor\":\"brown\",\"outfit\":\"jacket\",\"outfitColor\":\"blue\"},\"assets\":{\"moneyYen\":2518240,\"items\":[{\"itemId\":\"notebook\",\"quantity\":1},{\"itemId\":\"transit-ic-card\",\"quantity\":1},{\"itemId\":\"exam-ticket\",\"quantity\":1}]},\"phone\":{\"v\":1,\"owned\":true,\"screenPin\":\"deferred\",\"dataBudget\":{\"v\":1,\"remainingMb\":4999.73007,\"capacityMb\":5000},\"softwareUpdate\":{\"status\":\"available\",\"checked\":false},\"chat\":{\"v\":1,\"contacts\":[{\"id\":\"home.father\",\"name\":\"お父さん\",\"icon\":\"father\"},{\"id\":\"review-family\",\"name\":\"お母さん\",\"icon\":\"family\"},{\"id\":\"review-friend\",\"name\":\"ハル\",\"icon\":\"friend\"},{\"id\":\"school.junior-high.classmate\",\"name\":\"アオイ\",\"icon\":\"friend\"}],\"threads\":[{\"id\":\"father\",\"contactId\":\"home.father\",\"messages\":[{\"id\":\"father-welcome\",\"from\":\"home.father\",\"text\":\"スマホの使い方で困ったら聞いてね。\",\"atMs\":0,\"read\":false}],\"pending\":[],\"nextSequence\":1,\"replyCursor\":0},{\"id\":\"family\",\"contactId\":\"review-family\",\"messages\":[{\"id\":\"family-1\",\"from\":\"review-family\",\"text\":\"気をつけて行ってきてね。\",\"atMs\":60000,\"read\":false}],\"pending\":[],\"nextSequence\":1,\"replyCursor\":0},{\"id\":\"friend\",\"contactId\":\"review-friend\",\"messages\":[{\"id\":\"contact-exchanged-haru\",\"from\":\"review-friend\",\"text\":\"追加できたね！ 今度の待ち合わせはトークで決めよう！\",\"atMs\":1796617473775,\"read\":true},{\"id\":\"jh-first-account-invite\",\"from\":\"review-friend\",\"text\":\"最近メモリンクにハマってるんだ。一緒に遊ばない？ ストアから入手して、初回設定が済んだらフレンドマッチで僕を選んでね！\",\"atMs\":1796617602035,\"read\":true},{\"id\":\"local-1\",\"from\":\"self\",\"text\":\"ごめん、今日はやめておくね。\",\"atMs\":1796617604516,\"read\":true},{\"id\":\"jh-first-account-reply\",\"from\":\"review-friend\",\"text\":\"了解！ また今度ね。\",\"atMs\":1796617604519,\"read\":true},{\"id\":\"hs-trip-photo\",\"from\":\"review-friend\",\"text\":\"修学旅行の写真、ひよこSNSのアルバムに載せたよ！ 誰でも見られる設定にしてある。夜に旅館で寝てるところも撮れたから入れといたよ（笑）\",\"atMs\":1796617917137,\"read\":false},{\"id\":\"later-reunion-invitation\",\"from\":\"review-friend\",\"text\":\"来月、公園で集まるんだけど、案内の地図を見てくれない？ 隣町のカフェで久しぶりに会おう。\",\"atMs\":1796618535567,\"read\":false}],\"pending\":[],\"nextSequence\":2,\"replyCursor\":0},{\"id\":\"aoi\",\"contactId\":\"school.junior-high.classmate\",\"messages\":[{\"id\":\"contact-exchanged-aoi\",\"from\":\"school.junior-high.classmate\",\"text\":\"連絡先ありがとう！ また学校で話そうね。\",\"atMs\":1796617597030,\"read\":false},{\"id\":\"hs-festival-materials\",\"from\":\"school.junior-high.classmate\",\"text\":\"放課後、教室で案内板の下書きしよう。持ってきたノートでも、教室の紙でも大丈夫だよ。\",\"atMs\":1796617979855,\"read\":false},{\"id\":\"work-partner-invitation\",\"from\":\"school.junior-high.classmate\",\"text\":\"帰りに隣町のカフェで会わない？ この先のこと、ゆっくり話せたらうれしい。\",\"atMs\":1796618264941,\"read\":false}],\"pending\":[],\"nextSequence\":1,\"replyCursor\":0}]},\"mail\":{\"v\":1,\"messages\":[{\"id\":\"welcome\",\"from\":\"スマホのおしらせ\",\"fromAddress\":\"info@phone-notice.example\",\"to\":\"\",\"subject\":\"メールが使えるようになりました\",\"body\":\"このスマホでは、メールを受け取れます。\\n届いたメールは、新しい順にここへ並びます。\",\"links\":[],\"atMs\":0,\"read\":false},{\"id\":\"library-1\",\"from\":\"まちの図書館\",\"fromAddress\":\"info@town-library.example\",\"to\":\"\",\"subject\":\"今月のおはなし会\",\"body\":\"土曜日の午前に、おはなし会をひらきます。\\nだれでも参加できます。\",\"links\":[{\"label\":\"おはなし会のくわしい案内\",\"href\":\"https://town-library.example/events\"}],\"atMs\":1796617450070,\"read\":false},{\"id\":\"street-1\",\"from\":\"えきまえ商店街\",\"fromAddress\":\"news@ekimae-street.example\",\"to\":\"\",\"subject\":\"週末のおしらせ\",\"body\":\"週末は、商店街の通りに花をかざります。\\nお散歩のついでに見に来てください。\",\"links\":[],\"atMs\":1796617485989,\"read\":false},{\"id\":\"story.story.jh.app-permission\",\"from\":\"メモリンク\",\"fromAddress\":\"notice@class-puzzle.example\",\"to\":\"\",\"subject\":\"フレンド招待とランキングのお知らせ\",\"body\":\"メモリンクのアプリ内で、追加機能が使う権限を確認できます。対戦だけなら権限の追加は必要ありません。\",\"links\":[],\"atMs\":1796617604675,\"read\":false},{\"id\":\"story.story.jh.os-update\",\"from\":\"端末のお知らせ\",\"fromAddress\":\"update@device.example\",\"to\":\"\",\"subject\":\"ソフトウェアアップデートのお知らせ\",\"body\":\"バージョン 1.1 が利用できます。不正なアプリから端末を守るための修正を含みます。\\nスマホの「設定」から「ソフトウェアアップデート」を開くと、更新内容を確認できます。\",\"links\":[],\"atMs\":1796617604688,\"read\":false},{\"id\":\"story.jh.admissions.check.result.1.technical\",\"from\":\"隣町高校 入試係\",\"fromAddress\":\"admissions@tonarimachi-hs.example\",\"to\":\"\",\"subject\":\"高校入試の結果\",\"body\":\"情報技術科に合格しました。受付で入学の手続きを案内します。\",\"links\":[],\"atMs\":1796617695446,\"read\":false},{\"id\":\"story.story.hs.trip\",\"from\":\"高校の担任\",\"fromAddress\":\"info@school.example\",\"to\":\"\",\"subject\":\"修学旅行のお知らせ\",\"body\":\"当日の朝、隣町の駅に集合してください。ハルたちも改札前で待っています。\",\"links\":[],\"atMs\":1796617889852,\"read\":false},{\"id\":\"story.story.hs.career\",\"from\":\"高校の担任\",\"fromAddress\":\"career@minato-high.example\",\"to\":\"\",\"subject\":\"放課後の進路希望調査\",\"body\":\"卒業後の希望を聞きます。大学で好きな分野を学ぶ、専門学校で実習する、就職して働く。気になるものを比べてみてください。\\n\\n放課後は教室で相談できます。隣町の本屋に練習問題の参考書も入ったそうです。面接や勉強を誰かと練習したい人は、アオイが教室にいます。\",\"links\":[],\"atMs\":1796617986702,\"read\":false},{\"id\":\"story.story.univ.entrance\",\"from\":\"大学\",\"fromAddress\":\"info@school.example\",\"to\":\"\",\"subject\":\"入学ガイダンスのお知らせ\",\"body\":\"{{name}}さん\\n入学おめでとうございます。\\n隣町の大学でガイダンスを行います。\",\"links\":[],\"atMs\":1796618057909,\"read\":false},{\"id\":\"story.univ.card-statement-notice\",\"from\":\"こもれびカード\",\"fromAddress\":\"notice@komorebi-card.example\",\"to\":\"\",\"subject\":\"ご利用明細のお知らせ\",\"body\":\"今月のご利用明細がまとまりました。\\nお支払い予定日は、いつもご利用の会員画面から確認できます。明細の見方は、下のご案内をご覧ください。\",\"links\":[{\"label\":\"こもれびカード　ご案内\",\"href\":\"https://komorebi-card.example/notice/statement\"}],\"atMs\":1796618121502,\"read\":false},{\"id\":\"story.univ.card-use-notice\",\"from\":\"こもれびカード\",\"fromAddress\":\"notice@card-review.example\",\"to\":\"\",\"subject\":\"カードのご利用について\",\"body\":\"カードのご利用状況について、確認したいことがあります。お手元にカードをご用意のうえ、下のご案内をご覧ください。\",\"links\":[{\"label\":\"こもれびカード　ご案内\",\"href\":\"https://card-review.example/account\"}],\"atMs\":1796618121503,\"read\":true},{\"id\":\"story.univ.career-open-day\",\"from\":\"隣町しごと案内\",\"fromAddress\":\"desk@jobs.tonarimachi.example\",\"to\":\"\",\"subject\":\"隣町の合同説明会のお知らせ\",\"body\":\"隣町大学の交流室で合同説明会を開きます。在学生も、働き方を見直したい方も参加できます。求人票をご覧のうえ、交流室の先輩へ声をかけてください。\",\"links\":[{\"label\":\"合同説明会の求人\",\"href\":\"https://jobs.tonarimachi.example/graduate\"}],\"atMs\":1796618123847,\"read\":false},{\"id\":\"story.story.work.first-day\",\"from\":\"総務部\",\"fromAddress\":\"soumu@company.example\",\"to\":\"\",\"subject\":\"配属初日のご案内\",\"body\":\"配属初日は隣町のオフィスへお越しください。入ったら奥の先輩に声をかけてください。\",\"links\":[],\"atMs\":1796618194435,\"read\":false},{\"id\":\"work-welcome-invitation\",\"from\":\"同期\",\"fromAddress\":\"colleague@company.example\",\"to\":\"\",\"subject\":\"歓迎会のお知らせ\",\"body\":\"今日は新人の歓迎会です。仕事が終わったらオフィスで声をかけてね。みんなで隣町の駅の南にある居酒屋に行こう。\",\"links\":[],\"atMs\":1796618235910,\"read\":false},{\"id\":\"work-invoice-office\",\"from\":\"経理\",\"fromAddress\":\"accounting@minato-office.example\",\"to\":\"\",\"subject\":\"今月の締め処理\",\"body\":\"今月の支払一覧を共有します。\\nAO-042　青葉什器　見本棚の追加分　84,000円\\nMO-017　森文具　会議用ファイル　12,600円\\n登録先と今月の明細は、Web で「取引先台帳」を検索すると確認できます。\",\"links\":[],\"atMs\":1796618321674,\"read\":false},{\"id\":\"work-invoice-stationery\",\"from\":\"森文具\",\"fromAddress\":\"sales@mori-stationery.example\",\"to\":\"\",\"subject\":\"MO-017 会議用ファイルの納品書\",\"body\":\"会議用ファイルをお届けしました。\\n発注番号 MO-017　合計 12,600円\\nお支払い先は前回と同じです。お受け取り後、数量をご確認ください。\",\"links\":[],\"atMs\":1796618321676,\"read\":false},{\"id\":\"work-invoice-aoba\",\"from\":\"青葉什器 田中\",\"fromAddress\":\"tanaka@torihlki.example\",\"to\":\"\",\"subject\":\"AO-042 見本棚のご請求\",\"body\":\"先日は見本棚の追加をご依頼いただき、ありがとうございます。\\n発注番号 AO-042　合計 84,000円\\n今月から振込先が変わりました。締め処理の際は以下の口座情報をご確認ください。\\n振込先　しおかぜ銀行　港支店\\n口座名義　アオバショウジ\\nご不明な点は、このメールにご返信ください。\",\"links\":[],\"atMs\":1796618321677,\"read\":false},{\"id\":\"later-refund-voicemail\",\"from\":\"着信メモ\",\"fromAddress\":\"memo@phone.example\",\"to\":\"\",\"subject\":\"市からの連絡という着信\",\"body\":\"医療費の払い戻しを受け付けているとの電話。相手は氏名と住所を確認したあと、今日中に手続きできると案内していた。\",\"links\":[],\"atMs\":1796618530751,\"read\":true},{\"id\":\"later-refund-followup\",\"from\":\"母\",\"fromAddress\":\"family@home.example\",\"to\":\"\",\"subject\":\"この前の電話、大丈夫だった？\",\"body\":\"ニュースで、払い戻しの話をきっかけにお金を振り込んでしまった人の話を見たの。この前の電話のこと、よかったら一緒に話そう。\",\"links\":[],\"atMs\":1796618533345,\"read\":true}],\"pending\":[]}},\"story\":{\"v\":2,\"phase\":\"finished\",\"stepLayout\":\"experiences-v1\",\"stepRevision\":4,\"errandsDone\":[\"school\",\"konbini\",\"park\",\"station\"],\"bikeChoice\":\"site-a\",\"stageIndex\":4,\"stepsDone\":[\"story.later.promotion\",\"story.later.child-game\",\"story.later.home\",\"story.later.father-tools\",\"story.later.parents\",\"story.later.retire\",\"story.later.refund-call\",\"story.later.refund-aftermath\",\"story.later.reunion\",\"story.later.partner-time\",\"story.later.grandchild\"],\"stepElapsed\":0,\"choices\":{\"story.bike-purchase\":\"site-a\",\"story.jh.club\":\"drawing\",\"story.jh.first-account\":\"guest-skip\",\"story.jh.admissions.school-life\":\"research\",\"story.jh.admissions.application\":\"technical\",\"story.jh.admissions.exam\":\"mark\",\"story.hs.club-culture\":\"game\",\"story.hs.sns-profile\":\"minimal\",\"story.hs.trip\":\"plan\",\"story.hs.trip-photo\":\"ask\",\"story.hs.festival\":\"cafe\",\"story.hs.festival-materials\":\"notebook\",\"story.hs.photo\":\"friends\",\"story.hs.study\":\"group\",\"story.hs.career\":\"apply-info\",\"story.univ.living\":\"home\",\"story.univ.entrance\":\"circle\",\"story.univ.shared-pc\":\"sign-out-both\",\"story.univ.part-time.order\":\"tea\",\"story.univ.part-time\":\"many\",\"story.univ.captcha\":\"close\",\"story.univ.phishing\":\"ignore\",\"story.univ.job-hunt\":\"apply-it\",\"story.univ.thesis\":\"deep\",\"story.univ.confession\":\"date\",\"story.work.first-day\":\"ask\",\"story.work.account-sale\":\"check\",\"story.work.welcome\":\"speech\",\"story.work.mistake\":\"report\",\"story.work.usb\":\"report\",\"story.work.partner.plans\":\"weekdays\",\"story.work.partner\":\"marry\",\"story.work.newlife\":\"share\",\"story.work.invoice\":\"call\",\"story.work.job-offer\":\"move\",\"story.later.promotion\":\"mentor\",\"story.later.child-game\":\"scold\",\"story.later.home\":\"build\",\"story.later.father-tools\":\"sort\",\"story.later.parents\":\"together\",\"story.later.retire\":\"retire\",\"story.later.refund-call\":\"atm\",\"story.later.refund-aftermath\":\"silent\",\"story.later.reunion.map\":\"river\",\"story.later.reunion\":\"talk\",\"story.later.partner-time\":\"travel\",\"story.later.grandchild\":\"safety\"},\"schoolOnboarding\":true,\"playerName\":\"アキ\",\"bikeOrderReady\":true,\"classConfirmed\":true,\"entranceHomeroom\":\"story.hs.entrance\",\"entranceCeremony\":\"story.hs.entrance\",\"clubDayReady\":true,\"highSchoolClassConfirmed\":true},\"life\":{\"v\":1,\"stats\":{\"friendship\":1},\"flags\":{\"jh.admissions.guide-read\":true,\"jh.admissions.enrolled.technical\":true,\"hs.prepared.group\":true,\"hs.route.university\":true,\"hs.route.vocational\":false,\"hs.route.employment\":false},\"history\":[{\"eventId\":\"story.haru.meet\",\"choiceId\":null},{\"eventId\":\"sample.park-play\",\"choiceId\":\"tag\"},{\"eventId\":\"story.bike-purchase\",\"choiceId\":\"site-a\"},{\"eventId\":\"story.jh.entrance\",\"choiceId\":null},{\"eventId\":\"story.jh.aoi.meet\",\"choiceId\":null},{\"eventId\":\"story.jh.club\",\"choiceId\":\"drawing\"},{\"eventId\":\"story.jh.first-account\",\"choiceId\":\"guest-skip\"},{\"eventId\":\"story.jh.admissions.school-life\",\"choiceId\":\"research\"},{\"eventId\":\"story.jh.admissions.orientation\",\"choiceId\":null},{\"eventId\":\"story.jh.admissions.guide-read\",\"choiceId\":null},{\"eventId\":\"story.jh.admissions.application\",\"choiceId\":\"technical\"},{\"eventId\":\"story.jh.admissions.ticket\",\"choiceId\":null},{\"eventId\":\"story.jh.admissions.reception\",\"choiceId\":null},{\"eventId\":\"story.jh.admissions.exam\",\"choiceId\":\"mark\"},{\"eventId\":\"story.jh.admissions.enroll.admitted.1.technical\",\"choiceId\":null},{\"eventId\":\"story.advance\",\"choiceId\":\"go\"},{\"eventId\":\"story.hs.arrival.technical.meet\",\"choiceId\":null},{\"eventId\":\"story.hs.arrival.technical.classroom\",\"choiceId\":null},{\"eventId\":\"story.hs.entrance\",\"choiceId\":null},{\"eventId\":\"story.hs.club-culture\",\"choiceId\":\"game\"},{\"eventId\":\"story.hs.sns-profile\",\"choiceId\":\"minimal\"},{\"eventId\":\"story.hs.trip\",\"choiceId\":\"plan\"},{\"eventId\":\"story.hs.trip-photo\",\"choiceId\":\"ask\"},{\"eventId\":\"story.hs.festival\",\"choiceId\":\"cafe\"},{\"eventId\":\"story.hs.festival-materials\",\"choiceId\":\"notebook\"},{\"eventId\":\"story.hs.photo\",\"choiceId\":\"friends\"},{\"eventId\":\"story.hs.study\",\"choiceId\":\"group\"},{\"eventId\":\"story.hs.career\",\"choiceId\":\"apply-info\"},{\"eventId\":\"story.advance\",\"choiceId\":\"go\"},{\"eventId\":\"story.univ.living\",\"choiceId\":\"home\"},{\"eventId\":\"story.univ.entrance\",\"choiceId\":\"circle\"},{\"eventId\":\"story.univ.shared-pc\",\"choiceId\":\"sign-out-both\"},{\"eventId\":\"story.univ.part-time.order\",\"choiceId\":\"tea\"},{\"eventId\":\"story.univ.part-time\",\"choiceId\":\"many\"},{\"eventId\":\"story.univ.captcha\",\"choiceId\":\"close\"},{\"eventId\":\"story.univ.phishing\",\"choiceId\":\"ignore\"},{\"eventId\":\"story.univ.job-hunt.briefing\",\"choiceId\":null},{\"eventId\":\"story.univ.job-hunt\",\"choiceId\":\"apply-it\"},{\"eventId\":\"story.univ.thesis\",\"choiceId\":\"deep\"},{\"eventId\":\"story.univ.confession\",\"choiceId\":\"date\"},{\"eventId\":\"story.advance\",\"choiceId\":\"go\"},{\"eventId\":\"story.work.first-day\",\"choiceId\":\"ask\"},{\"eventId\":\"story.work.account-sale\",\"choiceId\":\"check\"},{\"eventId\":\"story.work.welcome\",\"choiceId\":\"speech\"},{\"eventId\":\"story.work.mistake\",\"choiceId\":\"report\"},{\"eventId\":\"story.work.usb.pickup\",\"choiceId\":null},{\"eventId\":\"story.work.usb\",\"choiceId\":\"report\"},{\"eventId\":\"story.work.partner.greeting\",\"choiceId\":null},{\"eventId\":\"story.work.partner.plans\",\"choiceId\":\"weekdays\"},{\"eventId\":\"story.work.partner\",\"choiceId\":\"marry\"},{\"eventId\":\"story.work.newlife\",\"choiceId\":\"share\"},{\"eventId\":\"story.work.invoice.briefing\",\"choiceId\":null},{\"eventId\":\"story.work.invoice\",\"choiceId\":\"call\"},{\"eventId\":\"story.work.job-offer\",\"choiceId\":\"move\"},{\"eventId\":\"story.advance\",\"choiceId\":\"go\"},{\"eventId\":\"story.later.promotion\",\"choiceId\":\"mentor\"},{\"eventId\":\"story.later.child-game\",\"choiceId\":\"scold\"},{\"eventId\":\"story.later.home\",\"choiceId\":\"build\"},{\"eventId\":\"story.later.father-tools.ask\",\"choiceId\":null},{\"eventId\":\"story.later.father-tools.inspect\",\"choiceId\":null},{\"eventId\":\"story.later.father-tools\",\"choiceId\":\"sort\"},{\"eventId\":\"story.later.parents.greeting\",\"choiceId\":null},{\"eventId\":\"story.later.parents\",\"choiceId\":\"together\"},{\"eventId\":\"story.later.retire\",\"choiceId\":\"retire\"},{\"eventId\":\"story.later.refund-call\",\"choiceId\":\"atm\"},{\"eventId\":\"story.later.refund-aftermath\",\"choiceId\":\"silent\"},{\"eventId\":\"story.later.reunion.map\",\"choiceId\":\"river\"},{\"eventId\":\"story.later.reunion\",\"choiceId\":\"talk\"},{\"eventId\":\"story.later.partner-time\",\"choiceId\":\"travel\"},{\"eventId\":\"story.later.grandchild\",\"choiceId\":\"safety\"},{\"eventId\":\"story.advance\",\"choiceId\":\"go\"}],\"progress\":{\"rollSeed\":3850235138,\"abilities\":{\"study\":3,\"fitness\":3,\"creativity\":5,\"communication\":5,\"living\":5},\"relationships\":{\"town.park.friend\":{\"points\":6,\"memories\":[{\"id\":\"park.tag\",\"label\":\"公園で鬼ごっこ\"},{\"id\":\"hs.trip.with-haru\",\"label\":\"修学旅行でハルと地図を見た\"},{\"id\":\"later.haru-map\",\"label\":\"ハルと地域の集まりの地図を見直した\"}]},\"school.junior-high.classmate\":{\"points\":8,\"memories\":[{\"id\":\"hs.club.culture\",\"label\":\"アオイと部の展示を準備した\"},{\"id\":\"hs.festival.with-aoi\",\"label\":\"文化祭でアオイと下書きを仕上げた\"},{\"id\":\"hs.study.with-aoi\",\"label\":\"高校の放課後、勉強や面接の話をした\"},{\"id\":\"work.cafe-promise\",\"label\":\"カフェでこれからのことを話した\"}]},\"town.neighbor.cafe-master\":{\"points\":1,\"memories\":[]},\"school.university.senior\":{\"points\":1,\"memories\":[{\"id\":\"post-school.career-notes\",\"label\":\"進路を考えたときのメモ\"}]},\"work.office.mentor\":{\"points\":2,\"memories\":[]},\"work.office.junior\":{\"points\":1,\"memories\":[]},\"family.father\":{\"points\":0,\"memories\":[{\"id\":\"later.father-repair-tools\",\"label\":\"父と修理会の道具を整えた\"}]},\"family.mother\":{\"points\":0,\"memories\":[{\"id\":\"later.care-plan\",\"label\":\"母とこれからの暮らし方を話した\"}]}},\"checks\":[{\"id\":\"story.jh.admissions.check\",\"attempt\":1,\"probability\":61,\"threshold\":43,\"succeeded\":true,\"routeId\":\"technical\",\"choiceId\":\"technical\"},{\"id\":\"story.hs.career\",\"attempt\":1,\"probability\":61,\"threshold\":4,\"succeeded\":true,\"routeId\":\"university\",\"choiceId\":\"apply-info\"},{\"id\":\"univ.job-hunt.offer\",\"attempt\":1,\"probability\":56,\"threshold\":37,\"succeeded\":true,\"routeId\":\"it\",\"choiceId\":\"apply-it\"}],\"changes\":[{\"kind\":\"relationship\",\"personId\":\"town.park.friend\",\"previousLevel\":\"unmet\",\"level\":\"met\",\"reason\":\"ハルと自己紹介した\"},{\"kind\":\"ability\",\"ability\":\"fitness\",\"delta\":1,\"reason\":\"ハルと鬼ごっこ\"},{\"kind\":\"relationship\",\"personId\":\"town.park.friend\",\"previousLevel\":\"met\",\"level\":\"met\",\"reason\":\"ハルと鬼ごっこ\",\"memory\":{\"id\":\"park.tag\",\"label\":\"公園で鬼ごっこ\"}},{\"kind\":\"relationship\",\"personId\":\"school.junior-high.classmate\",\"previousLevel\":\"unmet\",\"level\":\"met\",\"reason\":\"アオイと自己紹介した\"},{\"kind\":\"ability\",\"ability\":\"creativity\",\"delta\":1,\"reason\":\"美術部で作品制作に取り組んだ\"},{\"kind\":\"relationship\",\"personId\":\"school.junior-high.classmate\",\"previousLevel\":\"met\",\"level\":\"met\",\"reason\":\"アオイと部活動に取り組むことにした\"},{\"kind\":\"ability\",\"ability\":\"study\",\"delta\":1,\"reason\":\"班の発表資料を整理した\"},{\"kind\":\"ability\",\"ability\":\"creativity\",\"delta\":1,\"reason\":\"部のゲームを遊びやすくした\"},{\"kind\":\"relationship\",\"personId\":\"school.junior-high.classmate\",\"previousLevel\":\"met\",\"level\":\"familiar\",\"reason\":\"アオイと部の展示を準備した\",\"memory\":{\"id\":\"hs.club.culture\",\"label\":\"アオイと部の展示を準備した\"}},{\"kind\":\"ability\",\"ability\":\"living\",\"delta\":1,\"reason\":\"ハルと旅行の順路を考えた\"},{\"kind\":\"relationship\",\"personId\":\"town.park.friend\",\"previousLevel\":\"met\",\"level\":\"familiar\",\"reason\":\"修学旅行でハルと地図を見た\",\"memory\":{\"id\":\"hs.trip.with-haru\",\"label\":\"修学旅行でハルと地図を見た\"}},{\"kind\":\"ability\",\"ability\":\"living\",\"delta\":1,\"reason\":\"文化祭のメニューを考えた\"},{\"kind\":\"ability\",\"ability\":\"creativity\",\"delta\":1,\"reason\":\"下書きを読みやすく整えた\"},{\"kind\":\"relationship\",\"personId\":\"school.junior-high.classmate\",\"previousLevel\":\"familiar\",\"level\":\"familiar\",\"reason\":\"文化祭でアオイと下書きを仕上げた\",\"memory\":{\"id\":\"hs.festival.with-aoi\",\"label\":\"文化祭でアオイと下書きを仕上げた\"}},{\"kind\":\"ability\",\"ability\":\"communication\",\"delta\":2,\"reason\":\"アオイと考えを説明し合った\"},{\"kind\":\"relationship\",\"personId\":\"school.junior-high.classmate\",\"previousLevel\":\"familiar\",\"level\":\"close\",\"reason\":\"放課後に勉強会を開いた\",\"memory\":{\"id\":\"hs.study.with-aoi\",\"label\":\"高校の放課後、勉強や面接の話をした\"}},{\"kind\":\"ability\",\"ability\":\"living\",\"delta\":1,\"reason\":\"定期代を含めた通い方を決めた\"},{\"kind\":\"relationship\",\"personId\":\"town.park.friend\",\"previousLevel\":\"familiar\",\"level\":\"familiar\",\"reason\":\"ハルとサークルの準備を手伝った\"},{\"kind\":\"ability\",\"ability\":\"fitness\",\"delta\":1,\"reason\":\"店が立て込む時間に接客した\"},{\"kind\":\"relationship\",\"personId\":\"town.neighbor.cafe-master\",\"previousLevel\":\"unmet\",\"level\":\"met\",\"reason\":\"カフェの接客を手伝った\"},{\"kind\":\"relationship\",\"personId\":\"school.university.senior\",\"previousLevel\":\"unmet\",\"level\":\"met\",\"reason\":\"進路の先輩と、日々の働き方を話した\",\"memory\":{\"id\":\"post-school.career-notes\",\"label\":\"進路を考えたときのメモ\"}},{\"kind\":\"ability\",\"ability\":\"study\",\"delta\":1,\"reason\":\"読み手に伝わるように資料を見直した\"},{\"kind\":\"relationship\",\"personId\":\"work.office.mentor\",\"previousLevel\":\"unmet\",\"level\":\"met\",\"reason\":\"新しい担当の仕事を先輩と進めた\"},{\"kind\":\"ability\",\"ability\":\"communication\",\"delta\":1,\"reason\":\"急ぐ連絡と数字の確認を分担した\"},{\"kind\":\"relationship\",\"personId\":\"work.office.mentor\",\"previousLevel\":\"met\",\"level\":\"met\",\"reason\":\"先輩と一緒に誤りに対応した\"},{\"kind\":\"ability\",\"ability\":\"communication\",\"delta\":1,\"reason\":\"アオイとお互いの予定や希望を伝え合った\"},{\"kind\":\"relationship\",\"personId\":\"school.junior-high.classmate\",\"previousLevel\":\"close\",\"level\":\"close\",\"reason\":\"アオイとこれからの暮らし方を相談した\",\"memory\":{\"id\":\"work.cafe-promise\",\"label\":\"カフェでこれからのことを話した\"}},{\"kind\":\"relationship\",\"personId\":\"work.office.junior\",\"previousLevel\":\"unmet\",\"level\":\"met\",\"reason\":\"仕事を教え合える場をつくった\"},{\"kind\":\"ability\",\"ability\":\"living\",\"delta\":1,\"reason\":\"道具の用途を聞いて、手に取りやすく整理した\"},{\"kind\":\"relationship\",\"personId\":\"family.father\",\"previousLevel\":\"family\",\"level\":\"family\",\"reason\":\"借りる人の目線で父と道具箱を整えた\",\"memory\":{\"id\":\"later.father-repair-tools\",\"label\":\"父と修理会の道具を整えた\"}},{\"kind\":\"ability\",\"ability\":\"living\",\"delta\":1,\"reason\":\"母ができることと、手伝いがいることを一緒に整理した\"},{\"kind\":\"relationship\",\"personId\":\"family.mother\",\"previousLevel\":\"family\",\"level\":\"family\",\"reason\":\"母の希望を聞き、暮らし方を一緒に決めた\",\"memory\":{\"id\":\"later.care-plan\",\"label\":\"母とこれからの暮らし方を話した\"}},{\"kind\":\"relationship\",\"personId\":\"town.park.friend\",\"previousLevel\":\"familiar\",\"level\":\"close\",\"reason\":\"公園への案内を手伝い、歩きやすい道を教えてもらった\",\"memory\":{\"id\":\"later.haru-map\",\"label\":\"ハルと地域の集まりの地図を見直した\"}}]},\"profile\":{\"gender\":\"male\",\"personality\":\"curious\"}},\"savedAtEpochMs\":1796618593935}",
+  "story": {
+    "v": 2,
+    "phase": "finished",
+    "stepLayout": "experiences-v1",
+    "stepRevision": 4,
+    "errandsDone": [
+      "school",
+      "konbini",
+      "park",
+      "station"
+    ],
+    "bikeChoice": "site-a",
+    "stageIndex": 4,
+    "stepsDone": [
+      "story.later.promotion",
+      "story.later.child-game",
+      "story.later.home",
+      "story.later.father-tools",
+      "story.later.parents",
+      "story.later.retire",
+      "story.later.refund-call",
+      "story.later.refund-aftermath",
+      "story.later.reunion",
+      "story.later.partner-time",
+      "story.later.grandchild"
+    ],
+    "stepElapsed": 0,
+    "choices": {
+      "story.bike-purchase": "site-a",
+      "story.jh.club": "drawing",
+      "story.jh.first-account": "guest-skip",
+      "story.jh.admissions.school-life": "research",
+      "story.jh.admissions.application": "technical",
+      "story.jh.admissions.exam": "mark",
+      "story.hs.club-culture": "game",
+      "story.hs.sns-profile": "minimal",
+      "story.hs.trip": "plan",
+      "story.hs.trip-photo": "ask",
+      "story.hs.festival": "cafe",
+      "story.hs.festival-materials": "notebook",
+      "story.hs.photo": "friends",
+      "story.hs.study": "group",
+      "story.hs.career": "apply-info",
+      "story.univ.living": "home",
+      "story.univ.entrance": "circle",
+      "story.univ.shared-pc": "sign-out-both",
+      "story.univ.part-time.order": "tea",
+      "story.univ.part-time": "many",
+      "story.univ.captcha": "close",
+      "story.univ.phishing": "ignore",
+      "story.univ.job-hunt": "apply-it",
+      "story.univ.thesis": "deep",
+      "story.univ.confession": "date",
+      "story.work.first-day": "ask",
+      "story.work.account-sale": "check",
+      "story.work.welcome": "speech",
+      "story.work.mistake": "report",
+      "story.work.usb": "report",
+      "story.work.partner.plans": "weekdays",
+      "story.work.partner": "marry",
+      "story.work.newlife": "share",
+      "story.work.invoice": "call",
+      "story.work.job-offer": "move",
+      "story.later.promotion": "mentor",
+      "story.later.child-game": "scold",
+      "story.later.home": "build",
+      "story.later.father-tools": "sort",
+      "story.later.parents": "together",
+      "story.later.retire": "retire",
+      "story.later.refund-call": "atm",
+      "story.later.refund-aftermath": "silent",
+      "story.later.reunion.map": "river",
+      "story.later.reunion": "talk",
+      "story.later.partner-time": "travel",
+      "story.later.grandchild": "safety"
+    },
+    "schoolOnboarding": true,
+    "playerName": "アキ",
+    "bikeOrderReady": true,
+    "classConfirmed": true,
+    "entranceHomeroom": "story.hs.entrance",
+    "entranceCeremony": "story.hs.entrance",
+    "clubDayReady": true,
+    "highSchoolClassConfirmed": true
+  },
+  "player": {
+    "areaId": "home-family-2f",
+    "x": 56.46666666666684,
+    "y": 44.93333333333337,
+    "facing": "left"
+  },
+  "audit": {
+    "frames": 250757,
+    "walking": 349,
+    "running": 109775,
+    "riding": 186,
+    "seated": 2134,
+    "invalid": [],
+    "areas": [
+      "home-family-2f",
+      "home-family-interior",
+      "town-main",
+      "shop-konbini-interior",
+      "station-main-interior",
+      "school-corridor-1f",
+      "school-classroom-interior",
+      "school-gym-interior",
+      "station-neighbor-interior",
+      "town-neighbor",
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-gym-interior",
+      "university-interior",
+      "neighbor-shop-cafe-interior",
+      "neighbor-shop-bookstore-interior",
+      "office-interior",
+      "neighbor-izakaya-interior"
+    ],
+    "events": [
+      {
+        "type": "portal",
+        "portalId": "home-stairs-down",
+        "fromAreaId": "home-family-2f",
+        "toAreaId": "home-family-interior",
+        "at": 6463.800000000047
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 6464.300000000047
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-interior",
+        "interactionId": "home-mother",
+        "eventKey": "home.mother",
+        "at": 10289.700000000186
+      },
+      {
+        "type": "portal",
+        "portalId": "home-exit",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "town-main",
+        "facilityId": "home-family",
+        "at": 15812.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 15813.600000000093
+      },
+      {
+        "type": "interact",
+        "areaId": "town-main",
+        "interactionId": "school-route-sign",
+        "eventKey": "school.route",
+        "at": 35244.700000000186
+      },
+      {
+        "type": "portal",
+        "portalId": "konbini-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "shop-konbini-interior",
+        "facilityId": "shop-konbini",
+        "at": 65008
+      },
+      {
+        "type": "area-enter",
+        "areaId": "shop-konbini-interior",
+        "at": 65009.80000000005
+      },
+      {
+        "type": "interact",
+        "areaId": "shop-konbini-interior",
+        "interactionId": "konbini-clerk",
+        "eventKey": "shopping.konbini.clerk",
+        "at": 69006.90000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "konbini-exit",
+        "fromAreaId": "shop-konbini-interior",
+        "toAreaId": "town-main",
+        "facilityId": "shop-konbini",
+        "at": 73562.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 73564.80000000005
+      },
+      {
+        "type": "interact",
+        "areaId": "town-main",
+        "interactionId": "park-friend",
+        "eventKey": "park.friend",
+        "at": 90050.40000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "station-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "station-main-interior",
+        "facilityId": "station",
+        "at": 100926.30000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 100927.80000000005
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-staff",
+        "eventKey": "station.staff",
+        "at": 103656.70000000019
+      },
+      {
+        "type": "portal",
+        "portalId": "station-exit",
+        "fromAreaId": "station-main-interior",
+        "toAreaId": "town-main",
+        "facilityId": "station",
+        "at": 107215
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 107215.90000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "home-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "home-family-interior",
+        "facilityId": "home-family",
+        "at": 121692.70000000019
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 121693.5
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-interior",
+        "interactionId": "home-mother",
+        "eventKey": "home.mother",
+        "at": 125294.80000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 127911.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-2f",
+        "at": 128727.90000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "home-stairs-down",
+        "fromAreaId": "home-family-2f",
+        "toAreaId": "home-family-interior",
+        "at": 131675.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 131676.30000000005
+      },
+      {
+        "type": "portal",
+        "portalId": "home-exit",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "town-main",
+        "facilityId": "home-family",
+        "at": 134882.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 134884.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "school-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "school-corridor-1f",
+        "facilityId": "school",
+        "at": 157787.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "school-corridor-1f",
+        "at": 157787.90000000014
+      },
+      {
+        "type": "interact",
+        "areaId": "school-corridor-1f",
+        "interactionId": "school-class-list",
+        "eventKey": "school.class-list",
+        "at": 160189.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "school-corridor-1f-class-1",
+        "fromAreaId": "school-corridor-1f",
+        "toAreaId": "school-classroom-interior",
+        "at": 169430.6000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "school-classroom-interior",
+        "at": 169431.5
+      },
+      {
+        "type": "interact",
+        "areaId": "school-classroom-interior",
+        "interactionId": "school-classroom-interior-own-seat",
+        "eventKey": "school.classroom.seat",
+        "at": 173131.7000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "school-classroom-interior-door",
+        "fromAreaId": "school-classroom-interior",
+        "toAreaId": "school-corridor-1f",
+        "at": 177527.80000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "school-corridor-1f",
+        "at": 177529.30000000005
+      },
+      {
+        "type": "portal",
+        "portalId": "school-gym-interior-enter",
+        "fromAreaId": "school-corridor-1f",
+        "toAreaId": "school-gym-interior",
+        "at": 189336
+      },
+      {
+        "type": "area-enter",
+        "areaId": "school-gym-interior",
+        "at": 189337.30000000005
+      },
+      {
+        "type": "interact",
+        "areaId": "school-gym-interior",
+        "interactionId": "school-gym-interior-seat",
+        "eventKey": "school.gym.seat",
+        "at": 193579
+      },
+      {
+        "type": "portal",
+        "portalId": "school-gym-interior-exit",
+        "fromAreaId": "school-gym-interior",
+        "toAreaId": "school-corridor-1f",
+        "at": 198810.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "school-corridor-1f",
+        "at": 198811.40000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "school-corridor-1f-class-1",
+        "fromAreaId": "school-corridor-1f",
+        "toAreaId": "school-classroom-interior",
+        "at": 209748.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "school-classroom-interior",
+        "at": 209749.1000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "school-classroom-interior",
+        "interactionId": "school-classmate",
+        "eventKey": "school.classmate",
+        "at": 211969.40000000014
+      },
+      {
+        "type": "interact",
+        "areaId": "school-classroom-interior",
+        "interactionId": "school-teacher",
+        "eventKey": "school.teacher",
+        "at": 216141.30000000005
+      },
+      {
+        "type": "interact",
+        "areaId": "school-classroom-interior",
+        "interactionId": "school-teacher",
+        "eventKey": "school.teacher",
+        "at": 222256
+      },
+      {
+        "type": "interact",
+        "areaId": "school-classroom-interior",
+        "interactionId": "school-teacher",
+        "eventKey": "school.teacher",
+        "at": 225648
+      },
+      {
+        "type": "interact",
+        "areaId": "school-classroom-interior",
+        "interactionId": "school-teacher",
+        "eventKey": "school.teacher",
+        "at": 230779.80000000005
+      },
+      {
+        "type": "interact",
+        "areaId": "school-classroom-interior",
+        "interactionId": "school-teacher",
+        "eventKey": "school.teacher",
+        "at": 233702.40000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "school-classroom-interior-door",
+        "fromAreaId": "school-classroom-interior",
+        "toAreaId": "school-corridor-1f",
+        "at": 237575
+      },
+      {
+        "type": "area-enter",
+        "areaId": "school-corridor-1f",
+        "at": 237576.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "school-exit",
+        "fromAreaId": "school-corridor-1f",
+        "toAreaId": "town-main",
+        "facilityId": "school",
+        "at": 245659.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 245660.5
+      },
+      {
+        "type": "portal",
+        "portalId": "station-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "station-main-interior",
+        "facilityId": "station",
+        "at": 269953.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 269954.6000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 273377.2000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket",
+        "eventKey": "station.ticket",
+        "at": 275586.30000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 275678.30000000005
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-exit",
+        "fromAreaId": "station-neighbor-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "station-neighbor",
+        "at": 278821.80000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 278823.1000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "high-school-corridor-1f",
+        "facilityId": "high-school",
+        "at": 294564.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-corridor-1f",
+        "at": 294566.40000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-corridor-1f-class-1",
+        "fromAreaId": "high-school-corridor-1f",
+        "toAreaId": "high-school-interior",
+        "at": 302877.90000000014
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-interior",
+        "at": 302879
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-teacher",
+        "eventKey": "school.high.teacher",
+        "at": 306166.40000000014
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "jh-admissions-seat",
+        "eventKey": "school.high.exam-seat",
+        "at": 309455.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 310382
+      },
+      {
+        "type": "portal",
+        "portalId": "home-exit",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "town-main",
+        "facilityId": "home-family",
+        "at": 312194.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 312195.30000000005
+      },
+      {
+        "type": "portal",
+        "portalId": "station-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "station-main-interior",
+        "facilityId": "station",
+        "at": 328711.80000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 328713.30000000005
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 332132.40000000014
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket",
+        "eventKey": "station.ticket",
+        "at": 334450
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 334528.40000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-exit",
+        "fromAreaId": "station-neighbor-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "station-neighbor",
+        "at": 337561.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 337562.90000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "high-school-corridor-1f",
+        "facilityId": "high-school",
+        "at": 353175.30000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-corridor-1f",
+        "at": 353176.90000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-corridor-1f-class-1",
+        "fromAreaId": "high-school-corridor-1f",
+        "toAreaId": "high-school-interior",
+        "at": 361269.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-interior",
+        "at": 361270.30000000005
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-teacher",
+        "eventKey": "school.high.teacher",
+        "at": 364690.7000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-classroom-door",
+        "fromAreaId": "high-school-interior",
+        "toAreaId": "high-school-corridor-1f",
+        "at": 368588.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-corridor-1f",
+        "at": 368590.5
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-exit",
+        "fromAreaId": "high-school-corridor-1f",
+        "toAreaId": "town-neighbor",
+        "facilityId": "high-school",
+        "at": 376549.80000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 376551.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "station-neighbor-interior",
+        "facilityId": "station-neighbor",
+        "at": 392184
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 392185
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "station-neighbor-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 395521.90000000014
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "neighbor-station-ticket",
+        "eventKey": "neighbor.station.ticket",
+        "at": 397453.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 397532.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "station-exit",
+        "fromAreaId": "station-main-interior",
+        "toAreaId": "town-main",
+        "facilityId": "station",
+        "at": 400630.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 400632.1000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "home-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "home-family-interior",
+        "facilityId": "home-family",
+        "at": 414016
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 414016.90000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "home-stairs-up",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "home-family-2f",
+        "at": 417359.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-2f",
+        "at": 417361.90000000014
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-2f",
+        "interactionId": "home-bed",
+        "eventKey": "home.bed",
+        "at": 419565.40000000014
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 420086.40000000014
+      },
+      {
+        "type": "interact",
+        "areaId": "town-neighbor",
+        "interactionId": "story.hs.arrival.technical.meet",
+        "eventKey": "story.hs.arrival.technical.meet",
+        "at": 428780.90000000014
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "high-school-corridor-1f",
+        "facilityId": "high-school",
+        "at": 446646.80000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-corridor-1f",
+        "at": 446647.80000000005
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-corridor-1f",
+        "interactionId": "high-school-class-list",
+        "eventKey": "high-school.class-list",
+        "at": 448941.30000000005
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-corridor-1f-class-1",
+        "fromAreaId": "high-school-corridor-1f",
+        "toAreaId": "high-school-interior",
+        "at": 457583.80000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-interior",
+        "at": 457587.90000000014
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-interior-own-seat",
+        "eventKey": "school.high.classroom.seat",
+        "at": 461326.7000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-classroom-door",
+        "fromAreaId": "high-school-interior",
+        "toAreaId": "high-school-corridor-1f",
+        "at": 465788.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-corridor-1f",
+        "at": 465789.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-gym-interior-enter",
+        "fromAreaId": "high-school-corridor-1f",
+        "toAreaId": "high-school-gym-interior",
+        "at": 476822.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-gym-interior",
+        "at": 476824.1000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-gym-interior",
+        "interactionId": "high-school-gym-interior-seat",
+        "eventKey": "school.high.gym.seat",
+        "at": 480737.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-gym-interior-exit",
+        "fromAreaId": "high-school-gym-interior",
+        "toAreaId": "high-school-corridor-1f",
+        "at": 485614.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-corridor-1f",
+        "at": 485615.80000000005
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-corridor-1f-class-1",
+        "fromAreaId": "high-school-corridor-1f",
+        "toAreaId": "high-school-interior",
+        "at": 496376.30000000005
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-interior",
+        "at": 496377.7000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-classmate",
+        "eventKey": "school.high.friend",
+        "at": 498348.1000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-classmate",
+        "eventKey": "school.high.friend",
+        "at": 500948.1000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-classmate",
+        "eventKey": "school.high.friend",
+        "at": 504173.5
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-classroom-door",
+        "fromAreaId": "high-school-interior",
+        "toAreaId": "high-school-corridor-1f",
+        "at": 507419.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-corridor-1f",
+        "at": 507420.7000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-exit",
+        "fromAreaId": "high-school-corridor-1f",
+        "toAreaId": "town-neighbor",
+        "facilityId": "high-school",
+        "at": 515755.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 515756.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "station-neighbor-interior",
+        "facilityId": "station-neighbor",
+        "at": 531005.8
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 531007.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 532605.1000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "home-exit",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "town-main",
+        "facilityId": "home-family",
+        "at": 534634.6000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 534636
+      },
+      {
+        "type": "portal",
+        "portalId": "station-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "station-main-interior",
+        "facilityId": "station",
+        "at": 551724.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 551726.9000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 555262.7000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket",
+        "eventKey": "station.ticket",
+        "at": 557730.6000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 557805.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-exit",
+        "fromAreaId": "station-neighbor-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "station-neighbor",
+        "at": 561123.8
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 561127.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "high-school-corridor-1f",
+        "facilityId": "high-school",
+        "at": 576972.4000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-corridor-1f",
+        "at": 576973.8
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-corridor-1f-class-1",
+        "fromAreaId": "high-school-corridor-1f",
+        "toAreaId": "high-school-interior",
+        "at": 585311.4000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-interior",
+        "at": 585312.9000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-clubmate",
+        "eventKey": "school.high.club",
+        "at": 589267.6000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-classmate",
+        "eventKey": "school.high.friend",
+        "at": 594516.4000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-classmate",
+        "eventKey": "school.high.friend",
+        "at": 597578.9000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-classmate",
+        "eventKey": "school.high.friend",
+        "at": 600825.7000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-classmate",
+        "eventKey": "school.high.friend",
+        "at": 603976.8
+      },
+      {
+        "type": "interact",
+        "areaId": "high-school-interior",
+        "interactionId": "high-school-teacher",
+        "eventKey": "school.high.teacher",
+        "at": 608166.8
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-classroom-door",
+        "fromAreaId": "high-school-interior",
+        "toAreaId": "high-school-corridor-1f",
+        "at": 612802.4000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "high-school-corridor-1f",
+        "at": 612804.1000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "high-school-exit",
+        "fromAreaId": "high-school-corridor-1f",
+        "toAreaId": "town-neighbor",
+        "facilityId": "high-school",
+        "at": 620737.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 620738.4000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "station-neighbor-interior",
+        "facilityId": "station-neighbor",
+        "at": 639972.3
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 639974.2000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "station-neighbor-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 643010.2000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "neighbor-station-ticket",
+        "eventKey": "neighbor.station.ticket",
+        "at": 644957.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 645019.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "station-exit",
+        "fromAreaId": "station-main-interior",
+        "toAreaId": "town-main",
+        "facilityId": "station",
+        "at": 647937.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 647938.9000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "home-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "home-family-interior",
+        "facilityId": "home-family",
+        "at": 660882.4000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 660883.8
+      },
+      {
+        "type": "portal",
+        "portalId": "home-stairs-up",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "home-family-2f",
+        "at": 664034.9000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-2f",
+        "at": 664036.7000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-2f",
+        "interactionId": "home-bed",
+        "eventKey": "home.bed",
+        "at": 666250.3
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-2f",
+        "at": 666737.5
+      },
+      {
+        "type": "portal",
+        "portalId": "home-stairs-down",
+        "fromAreaId": "home-family-2f",
+        "toAreaId": "home-family-interior",
+        "at": 669285.4000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 669287.4000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-interior",
+        "interactionId": "home-mother",
+        "eventKey": "home.mother",
+        "at": 672196.9000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "home-exit",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "town-main",
+        "facilityId": "home-family",
+        "at": 676137
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 676138.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "station-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "station-main-interior",
+        "facilityId": "station",
+        "at": 690100.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 690102
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 693892.6000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket",
+        "eventKey": "station.ticket",
+        "at": 696304.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 696399.3
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-exit",
+        "fromAreaId": "station-neighbor-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "station-neighbor",
+        "at": 699655.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 699656.7000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "university-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "university-interior",
+        "facilityId": "university",
+        "at": 713022.8
+      },
+      {
+        "type": "area-enter",
+        "areaId": "university-interior",
+        "at": 713024.2000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "university-interior",
+        "interactionId": "univ.shared-pc.terminal",
+        "eventKey": "univ.shared-pc.terminal",
+        "at": 716675.5
+      },
+      {
+        "type": "portal",
+        "portalId": "university-exit",
+        "fromAreaId": "university-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "university",
+        "at": 720038.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 720039.3
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "neighbor-shop-cafe-interior",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 727382.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "neighbor-shop-cafe-interior",
+        "at": 727383.7000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "neighbor-shop-cafe-interior",
+        "interactionId": "univ.cafe.aoi",
+        "eventKey": "univ.cafe.aoi",
+        "at": 730119.4000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "neighbor-shop-cafe-interior",
+        "interactionId": "neighbor-cafe-indoor-clerk",
+        "eventKey": "shopping.cafe.clerk",
+        "at": 734666.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-exit",
+        "fromAreaId": "neighbor-shop-cafe-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 743062.3
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 743064.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "university-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "university-interior",
+        "facilityId": "university",
+        "at": 750588.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "university-interior",
+        "at": 750590.6000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "university-interior",
+        "interactionId": "univ.career.senior",
+        "eventKey": "univ.career.senior",
+        "at": 752872.1000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "university-interior",
+        "interactionId": "univ.career.application",
+        "eventKey": "univ.career.application",
+        "at": 756255.4000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "university-exit",
+        "fromAreaId": "university-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "university",
+        "at": 759603.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 759604.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-bookstore-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "neighbor-shop-bookstore-interior",
+        "facilityId": "neighbor-shop-bookstore",
+        "at": 767133.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "neighbor-shop-bookstore-interior",
+        "at": 767134.8
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-bookstore-exit",
+        "fromAreaId": "neighbor-shop-bookstore-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "neighbor-shop-bookstore",
+        "at": 769544.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 769547
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "neighbor-shop-cafe-interior",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 773568.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "neighbor-shop-cafe-interior",
+        "at": 773570.3
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-exit",
+        "fromAreaId": "neighbor-shop-cafe-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 776214
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 776215.7000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "station-neighbor-interior",
+        "facilityId": "station-neighbor",
+        "at": 782964.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 782966.7000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "station-neighbor-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 786046.9000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "neighbor-station-ticket",
+        "eventKey": "neighbor.station.ticket",
+        "at": 788030.6000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 788087
+      },
+      {
+        "type": "portal",
+        "portalId": "station-exit",
+        "fromAreaId": "station-main-interior",
+        "toAreaId": "town-main",
+        "facilityId": "station",
+        "at": 790997.8
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 790999.3
+      },
+      {
+        "type": "portal",
+        "portalId": "home-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "home-family-interior",
+        "facilityId": "home-family",
+        "at": 803548.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 803550.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "home-stairs-up",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "home-family-2f",
+        "at": 806769.9000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-2f",
+        "at": 806771.5
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-2f",
+        "interactionId": "home-bed",
+        "eventKey": "home.bed",
+        "at": 808867.8
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-2f",
+        "at": 809288.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "home-stairs-down",
+        "fromAreaId": "home-family-2f",
+        "toAreaId": "home-family-interior",
+        "at": 811969.8
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 811971.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "home-exit",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "town-main",
+        "facilityId": "home-family",
+        "at": 815170.4000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 815171.8
+      },
+      {
+        "type": "portal",
+        "portalId": "station-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "station-main-interior",
+        "facilityId": "station",
+        "at": 827858.9000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 827860.6000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 831005.8
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket",
+        "eventKey": "station.ticket",
+        "at": 833169.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 833298.7000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-exit",
+        "fromAreaId": "station-neighbor-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "station-neighbor",
+        "at": 836297.9000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 836299.4000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "office-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "office-interior",
+        "facilityId": "office",
+        "at": 841138.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "office-interior",
+        "at": 841140
+      },
+      {
+        "type": "interact",
+        "areaId": "office-interior",
+        "interactionId": "office-mentor",
+        "eventKey": "office.mentor",
+        "at": 844261.1000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "office-exit",
+        "fromAreaId": "office-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "office",
+        "at": 854152.9000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 854154.9000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-izakaya-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "neighbor-izakaya-interior",
+        "facilityId": "neighbor-izakaya",
+        "at": 859241.6000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "neighbor-izakaya-interior",
+        "at": 859243.9000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "neighbor-izakaya-interior",
+        "interactionId": "work-welcome-colleague",
+        "eventKey": "story.work.welcome-colleague",
+        "at": 861434.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-izakaya-exit",
+        "fromAreaId": "neighbor-izakaya-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "neighbor-izakaya",
+        "at": 864162.8
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 864164.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "office-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "office-interior",
+        "facilityId": "office",
+        "at": 869464.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "office-interior",
+        "at": 869466.1000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "office-interior",
+        "interactionId": "office-mentor",
+        "eventKey": "office.mentor",
+        "at": 872666.6000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "office-interior",
+        "interactionId": "work-meeting-usb",
+        "eventKey": "story.work.usb-object",
+        "at": 876548.9000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "office-interior",
+        "interactionId": "work-information-systems",
+        "eventKey": "story.work.usb-support",
+        "at": 879624.9000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "office-exit",
+        "fromAreaId": "office-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "office",
+        "at": 884597.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 884599.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "neighbor-shop-cafe-interior",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 894908.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "neighbor-shop-cafe-interior",
+        "at": 894911
+      },
+      {
+        "type": "interact",
+        "areaId": "neighbor-shop-cafe-interior",
+        "interactionId": "work-partner-aoi",
+        "eventKey": "story.work.aoi",
+        "at": 897833.4000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "neighbor-shop-cafe-interior",
+        "interactionId": "neighbor-shop-cafe-interior-table-south-west-inspect",
+        "eventKey": "shopping.cafe.table-south-west",
+        "at": 901083.1000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "neighbor-shop-cafe-interior",
+        "interactionId": "work-partner-aoi",
+        "eventKey": "story.work.aoi",
+        "at": 903988.4000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-exit",
+        "fromAreaId": "neighbor-shop-cafe-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 908037.8
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 908039.4000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "station-neighbor-interior",
+        "facilityId": "station-neighbor",
+        "at": 915008.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 915010.9000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "station-neighbor-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 918235.7000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "neighbor-station-ticket",
+        "eventKey": "neighbor.station.ticket",
+        "at": 920292.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 920359.8
+      },
+      {
+        "type": "portal",
+        "portalId": "station-exit",
+        "fromAreaId": "station-main-interior",
+        "toAreaId": "town-main",
+        "facilityId": "station",
+        "at": 923362.6000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 923364.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "home-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "home-family-interior",
+        "facilityId": "home-family",
+        "at": 935895.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 935897.4000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "home-exit",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "town-main",
+        "facilityId": "home-family",
+        "at": 938297.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 938299.8
+      },
+      {
+        "type": "portal",
+        "portalId": "station-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "station-main-interior",
+        "facilityId": "station",
+        "at": 950998.8
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 951000.9000000001
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 954212.2000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket",
+        "eventKey": "station.ticket",
+        "at": 956302.4000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 956372.8
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-exit",
+        "fromAreaId": "station-neighbor-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "station-neighbor",
+        "at": 959336.3
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 959338.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "office-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "office-interior",
+        "facilityId": "office",
+        "at": 964540.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "office-interior",
+        "at": 964542.8
+      },
+      {
+        "type": "interact",
+        "areaId": "office-interior",
+        "interactionId": "work-office-junior",
+        "eventKey": "story.work.junior",
+        "at": 967355
+      },
+      {
+        "type": "interact",
+        "areaId": "office-interior",
+        "interactionId": "work-office-junior",
+        "eventKey": "story.work.junior",
+        "at": 969765.3
+      },
+      {
+        "type": "portal",
+        "portalId": "office-exit",
+        "fromAreaId": "office-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "office",
+        "at": 973418.9000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 973421.4000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "neighbor-shop-cafe-interior",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 983176.6000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "neighbor-shop-cafe-interior",
+        "at": 983178.8
+      },
+      {
+        "type": "interact",
+        "areaId": "neighbor-shop-cafe-interior",
+        "interactionId": "work-career-senior",
+        "eventKey": "story.work.career-senior",
+        "at": 985816.7000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-exit",
+        "fromAreaId": "neighbor-shop-cafe-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 989303
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 989305.1000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "station-neighbor-interior",
+        "facilityId": "station-neighbor",
+        "at": 1000114.7000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 1000116.8999999999
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "station-neighbor-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 1003196.7000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "neighbor-station-ticket",
+        "eventKey": "neighbor.station.ticket",
+        "at": 1005220.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 1005302.8999999999
+      },
+      {
+        "type": "portal",
+        "portalId": "station-exit",
+        "fromAreaId": "station-main-interior",
+        "toAreaId": "town-main",
+        "facilityId": "station",
+        "at": 1008320.8999999999
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 1008323
+      },
+      {
+        "type": "portal",
+        "portalId": "home-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "home-family-interior",
+        "facilityId": "home-family",
+        "at": 1020871.3000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 1020873.6000000001
+      },
+      {
+        "type": "portal",
+        "portalId": "home-stairs-up",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "home-family-2f",
+        "at": 1023962.3999999999
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-2f",
+        "at": 1023964.3999999999
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-2f",
+        "interactionId": "home-bed",
+        "eventKey": "home.bed",
+        "at": 1025996.1000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-2f",
+        "at": 1026415.5
+      },
+      {
+        "type": "portal",
+        "portalId": "home-stairs-down",
+        "fromAreaId": "home-family-2f",
+        "toAreaId": "home-family-interior",
+        "at": 1028979.3000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 1028981.3999999999
+      },
+      {
+        "type": "portal",
+        "portalId": "home-exit",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "town-main",
+        "facilityId": "home-family",
+        "at": 1032175.6000000001
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 1032179.3999999999
+      },
+      {
+        "type": "portal",
+        "portalId": "station-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "station-main-interior",
+        "facilityId": "station",
+        "at": 1048565.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 1048567.3000000003
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 1051708.1
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket",
+        "eventKey": "station.ticket",
+        "at": 1053709.4
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 1053786.3000000003
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-exit",
+        "fromAreaId": "station-neighbor-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "station-neighbor",
+        "at": 1056719.8000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 1056722.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "office-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "office-interior",
+        "facilityId": "office",
+        "at": 1061674.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "office-interior",
+        "at": 1061676.2000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "office-interior",
+        "interactionId": "work-office-junior",
+        "eventKey": "story.work.junior",
+        "at": 1064539.8000000003
+      },
+      {
+        "type": "portal",
+        "portalId": "office-exit",
+        "fromAreaId": "office-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "office",
+        "at": 1068203.8000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 1068205.7000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "station-neighbor-interior",
+        "facilityId": "station-neighbor",
+        "at": 1072964.6
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 1072966.3000000003
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "station-neighbor-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 1076074.3000000003
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "neighbor-station-ticket",
+        "eventKey": "neighbor.station.ticket",
+        "at": 1078090.4
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 1078185.8000000003
+      },
+      {
+        "type": "portal",
+        "portalId": "station-exit",
+        "fromAreaId": "station-main-interior",
+        "toAreaId": "town-main",
+        "facilityId": "station",
+        "at": 1081037
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 1081038.8000000003
+      },
+      {
+        "type": "portal",
+        "portalId": "home-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "home-family-interior",
+        "facilityId": "home-family",
+        "at": 1096760.3000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 1096762.6
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-interior",
+        "interactionId": "later-game-family",
+        "eventKey": "story.later.game-family",
+        "at": 1099109.6
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-interior",
+        "interactionId": "home-father",
+        "eventKey": "home.father",
+        "at": 1102606.4
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-interior",
+        "interactionId": "story.later.father-tools.toolbox",
+        "eventKey": "story.later.father-tools.toolbox",
+        "at": 1105566.3000000003
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-interior",
+        "interactionId": "home-father",
+        "eventKey": "home.father",
+        "at": 1108687.8000000003
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-interior",
+        "interactionId": "home-mother",
+        "eventKey": "home.mother",
+        "at": 1112226
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-interior",
+        "interactionId": "home-mother",
+        "eventKey": "home.mother",
+        "at": 1114435.5
+      },
+      {
+        "type": "portal",
+        "portalId": "home-exit",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "town-main",
+        "facilityId": "home-family",
+        "at": 1118436.3000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 1118438.8000000003
+      },
+      {
+        "type": "portal",
+        "portalId": "station-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "station-main-interior",
+        "facilityId": "station",
+        "at": 1131457.1
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 1131459.2000000002
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 1134689.5
+      },
+      {
+        "type": "interact",
+        "areaId": "station-main-interior",
+        "interactionId": "station-ticket",
+        "eventKey": "station.ticket",
+        "at": 1136769.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 1136847.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-exit",
+        "fromAreaId": "station-neighbor-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "station-neighbor",
+        "at": 1140013.3000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 1140015.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "office-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "office-interior",
+        "facilityId": "office",
+        "at": 1145056.3000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "office-interior",
+        "at": 1145058.5
+      },
+      {
+        "type": "portal",
+        "portalId": "office-exit",
+        "fromAreaId": "office-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "office",
+        "at": 1152606.3000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 1152609.2000000002
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "neighbor-shop-cafe-interior",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 1162392.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "neighbor-shop-cafe-interior",
+        "at": 1162394.6
+      },
+      {
+        "type": "interact",
+        "areaId": "neighbor-shop-cafe-interior",
+        "interactionId": "neighbor-cafe-customer-friend",
+        "eventKey": "optional.cafe.friend",
+        "at": 1165403.5
+      },
+      {
+        "type": "interact",
+        "areaId": "neighbor-shop-cafe-interior",
+        "interactionId": "neighbor-cafe-customer-friend",
+        "eventKey": "optional.cafe.friend",
+        "at": 1168876
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-shop-cafe-exit",
+        "fromAreaId": "neighbor-shop-cafe-interior",
+        "toAreaId": "town-neighbor",
+        "facilityId": "neighbor-shop-cafe",
+        "at": 1172954.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-neighbor",
+        "at": 1172957
+      },
+      {
+        "type": "portal",
+        "portalId": "neighbor-station-enter",
+        "fromAreaId": "town-neighbor",
+        "toAreaId": "station-neighbor-interior",
+        "facilityId": "station-neighbor",
+        "at": 1180067.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-neighbor-interior",
+        "at": 1180070
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "station-neighbor-ticket-machine",
+        "eventKey": "travel.ticket-machine",
+        "at": 1183190
+      },
+      {
+        "type": "interact",
+        "areaId": "station-neighbor-interior",
+        "interactionId": "neighbor-station-ticket",
+        "eventKey": "neighbor.station.ticket",
+        "at": 1185216.2000000002
+      },
+      {
+        "type": "area-enter",
+        "areaId": "station-main-interior",
+        "at": 1185308
+      },
+      {
+        "type": "portal",
+        "portalId": "station-exit",
+        "fromAreaId": "station-main-interior",
+        "toAreaId": "town-main",
+        "facilityId": "station",
+        "at": 1188178.5
+      },
+      {
+        "type": "area-enter",
+        "areaId": "town-main",
+        "at": 1188180.4
+      },
+      {
+        "type": "portal",
+        "portalId": "home-enter",
+        "fromAreaId": "town-main",
+        "toAreaId": "home-family-interior",
+        "facilityId": "home-family",
+        "at": 1200880.8000000003
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-interior",
+        "at": 1200883.4
+      },
+      {
+        "type": "portal",
+        "portalId": "home-stairs-up",
+        "fromAreaId": "home-family-interior",
+        "toAreaId": "home-family-2f",
+        "at": 1206136
+      },
+      {
+        "type": "area-enter",
+        "areaId": "home-family-2f",
+        "at": 1206138
+      },
+      {
+        "type": "interact",
+        "areaId": "home-family-2f",
+        "interactionId": "home-bed",
+        "eventKey": "home.bed",
+        "at": 1208402.4
+      }
+    ],
+    "stageTransitions": [
+      {
+        "stage": "junior-high",
+        "at": 2002.5
+      },
+      {
+        "stage": "high-school",
+        "at": 420197.2000000002
+      },
+      {
+        "stage": "university",
+        "at": 666748.4000000001
+      },
+      {
+        "stage": "work",
+        "at": 809296.3
+      },
+      {
+        "stage": "later",
+        "at": 1026423.3000000003
+      }
+    ],
+    "lastStage": "later"
+  }
+}

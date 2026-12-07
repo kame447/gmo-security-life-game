@@ -1,0 +1,9 @@
+{
+  "sourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "url": "http://127.0.0.1:5466/?review=1&townReview=main",
+  "browser": "connected Brave extension",
+  "file": "local-preview-final.png",
+  "sha256": "bf88a5a2e3daaa3662e447a8e6367058b7e115e6fe09efda4a831c569fe2b10c",
+  "browserErrors": [],
+  "scope": "Viewed the actual Mac preview after the final source update, following a reload request and a fresh DOM/screenshot. This is separate from the full-life acceptance run."
+}

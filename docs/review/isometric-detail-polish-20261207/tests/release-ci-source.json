@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "ciCheckout": "4915c09fdac10740c29f3d64381ce2fc734f803c",
+  "status": "all-files-identical",
+  "comparison": {
+    "repository_full_name": "kame447/gmo-security-life-game",
+    "base": "2926097dbeb337fbde0a93088da21a1f664c3617",
+    "head": "4915c09fdac10740c29f3d64381ce2fc734f803c",
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "too_large": null,
+    "base_commit": {
+      "sha": "2926097dbeb337fbde0a93088da21a1f664c3617",
+      "url": "https://api.github.com/repos/kame447/gmo-security-life-game/commits/2926097dbeb337fbde0a93088da21a1f664c3617",
+      "html_url": "https://github.com/kame447/gmo-security-life-game/commit/2926097dbeb337fbde0a93088da21a1f664c3617"
+    },
+    "merge_base_commit": {
+      "sha": "2926097dbeb337fbde0a93088da21a1f664c3617",
+      "url": "https://api.github.com/repos/kame447/gmo-security-life-game/commits/2926097dbeb337fbde0a93088da21a1f664c3617",
+      "html_url": "https://github.com/kame447/gmo-security-life-game/commit/2926097dbeb337fbde0a93088da21a1f664c3617"
+    },
+    "files": []
+  }
+}

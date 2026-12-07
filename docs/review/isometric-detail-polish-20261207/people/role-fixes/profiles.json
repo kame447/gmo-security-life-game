@@ -1,0 +1,344 @@
+{
+  "sourceCommit": "91e3573",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "profiles": [
+    {
+      "index": 272,
+      "priorIndex": 272,
+      "profile": {
+        "age": "adult",
+        "hair": "swept",
+        "part": -1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "regular",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "earrings",
+          "necklace"
+        ],
+        "detail": 3,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#bd9276",
+          "R": "#906d56",
+          "h": "#674b3c",
+          "H": "#947360",
+          "d": "#463329",
+          "c": "#78958a",
+          "C": "#56776d",
+          "z": "#79636d",
+          "Z": "#594751",
+          "p": "#79636d",
+          "P": "#594751",
+          "L": "#a2b6a8"
+        },
+        "identity": "later-game-sister",
+        "label": "later-game-family"
+      },
+      "stages": [
+        "prologue",
+        "junior-high",
+        "high-school",
+        "high-school-casual"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "home-family-interior",
+          "sprite": "mother"
+        },
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "neighbor-home-interior",
+          "sprite": "mother"
+        }
+      ]
+    },
+    {
+      "index": 273,
+      "priorIndex": 273,
+      "profile": {
+        "age": "adult",
+        "hair": "swept",
+        "part": -1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "regular",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "earrings",
+          "necklace"
+        ],
+        "detail": 3,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#bd9276",
+          "R": "#906d56",
+          "h": "#806a5d",
+          "H": "#a98f7f",
+          "d": "#5b4c42",
+          "c": "#78958a",
+          "C": "#56776d",
+          "z": "#79636d",
+          "Z": "#594751",
+          "p": "#79636d",
+          "P": "#594751",
+          "L": "#a2b6a8"
+        },
+        "identity": "later-game-sister",
+        "label": "later-game-family"
+      },
+      "stages": [
+        "university"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "home-family-interior",
+          "sprite": "mother"
+        },
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "neighbor-home-interior",
+          "sprite": "mother"
+        }
+      ]
+    },
+    {
+      "index": 274,
+      "priorIndex": 274,
+      "profile": {
+        "age": "adult",
+        "hair": "swept",
+        "part": -1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "regular",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "earrings",
+          "necklace"
+        ],
+        "detail": 3,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#bd9276",
+          "R": "#906d56",
+          "h": "#9d8f84",
+          "H": "#c1b1a4",
+          "d": "#746b61",
+          "c": "#78958a",
+          "C": "#56776d",
+          "z": "#79636d",
+          "Z": "#594751",
+          "p": "#79636d",
+          "P": "#594751",
+          "L": "#a2b6a8"
+        },
+        "identity": "later-game-sister",
+        "label": "later-game-family"
+      },
+      "stages": [
+        "work"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "home-family-interior",
+          "sprite": "mother"
+        },
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "neighbor-home-interior",
+          "sprite": "mother"
+        }
+      ]
+    },
+    {
+      "index": 275,
+      "priorIndex": 275,
+      "profile": {
+        "age": "adult",
+        "hair": "swept",
+        "part": -1,
+        "face": "oval",
+        "eyes": "calm",
+        "build": "regular",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "earrings",
+          "necklace"
+        ],
+        "detail": 3,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#bd9276",
+          "R": "#906d56",
+          "h": "#bfbbb2",
+          "H": "#ded9d0",
+          "d": "#928e84",
+          "c": "#78958a",
+          "C": "#56776d",
+          "z": "#79636d",
+          "Z": "#594751",
+          "p": "#79636d",
+          "P": "#594751",
+          "L": "#a2b6a8"
+        },
+        "identity": "later-game-sister",
+        "label": "later-game-family"
+      },
+      "stages": [
+        "later-working",
+        "later"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "home-family-interior",
+          "sprite": "mother"
+        },
+        {
+          "source": "experience",
+          "actorId": "later-game-family",
+          "areaId": "neighbor-home-interior",
+          "sprite": "mother"
+        }
+      ]
+    },
+    {
+      "index": 278,
+      "priorIndex": 278,
+      "profile": {
+        "age": "adult",
+        "hair": "wave",
+        "part": -1,
+        "face": "angular",
+        "eyes": "narrow",
+        "build": "slim",
+        "garment": "blazer",
+        "bottom": "pants",
+        "accessories": [
+          "square-glasses",
+          "lanyard"
+        ],
+        "detail": 1,
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#af7659",
+          "R": "#835742",
+          "h": "#40332b",
+          "H": "#695447",
+          "d": "#2b241f",
+          "c": "#657c77",
+          "C": "#485f5b",
+          "L": "#8da29a",
+          "g": "#2f8f8a",
+          "G": "#23706c",
+          "u": "#e3dbc5",
+          "U": "#b6b29c",
+          "Y": "#f4f1e2",
+          "p": "#454f60",
+          "P": "#333c4b"
+        },
+        "identity": "new-office-colleague",
+        "label": "office-colleague"
+      },
+      "stages": [
+        "prologue",
+        "junior-high",
+        "high-school",
+        "high-school-casual",
+        "university",
+        "work",
+        "later-working",
+        "later"
+      ],
+      "placements": [
+        {
+          "source": "experience",
+          "actorId": "office-colleague",
+          "areaId": "office-interior",
+          "sprite": "friend"
+        }
+      ]
+    }
+  ]
+}

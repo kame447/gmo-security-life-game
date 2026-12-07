@@ -1,0 +1,50 @@
+{
+  "sourceCommitAtCapture": "cde7963",
+  "sourceWorkingTreeChangesAtCapture": [
+    "M game/src/scenes/isometric-art.ts"
+  ],
+  "sourceSha256": "6bfd84644edc4e3800772b0e1e2f53dd5e4c90008cbe02735b56d6af3b22be99",
+  "finalSourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "reviewer": "human_polish",
+  "status": "completed-pass",
+  "actualSceneImagesViewed": 3,
+  "scope": "Three soccer shot samples at progress 0.5, full production canvas at integer 6x. These samples validate visible geometry and do not claim every intermediate ball position.",
+  "records": [
+    {
+      "sceneId": "soccer",
+      "stage": "junior-high",
+      "shot": 0,
+      "progress": 0.5,
+      "file": "soccer-0.png",
+      "sha256": "b7a4c34634c34cb00dd5f19108eb33bc444f49cc5121cbd44b9b0dc3a743796a",
+      "visualStatus": "pass",
+      "actuallyViewed": true,
+      "hashVerified": true,
+      "observation": "Goal has a separated opening, depth, side/back net and rear support, while spectators remain visibly supported by the repaired bench. Player/Haru poses and ball remain coherent at this shot sample."
+    },
+    {
+      "sceneId": "soccer",
+      "stage": "junior-high",
+      "shot": 1,
+      "progress": 0.5,
+      "file": "soccer-1.png",
+      "sha256": "fc48c464325ae5454531e7af725b67637534e9b5d63d7245abe4a928543fe372",
+      "visualStatus": "pass",
+      "actuallyViewed": true,
+      "hashVerified": true,
+      "observation": "Goal has a separated opening, depth, side/back net and rear support, while spectators remain visibly supported by the repaired bench. Player/Haru poses and ball remain coherent at this shot sample."
+    },
+    {
+      "sceneId": "soccer",
+      "stage": "junior-high",
+      "shot": 2,
+      "progress": 0.5,
+      "file": "soccer-2.png",
+      "sha256": "2f422e9eb6e67b50fc38cfe5ac42a7985e581af2db4b17e05911fc9b73ed528c",
+      "visualStatus": "pass",
+      "actuallyViewed": true,
+      "hashVerified": true,
+      "observation": "Goal has a separated opening, depth, side/back net and rear support, while spectators remain visibly supported by the repaired bench. Player/Haru poses and ball remain coherent at this shot sample."
+    }
+  ]
+}

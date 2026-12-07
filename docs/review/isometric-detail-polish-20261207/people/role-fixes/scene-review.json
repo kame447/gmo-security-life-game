@@ -1,0 +1,138 @@
+{
+  "sourceCommit": "91e35736cd95a4299b4de2282db72a2ea7090a19",
+  "reviewer": "/root/interior_polish",
+  "reviewedAtUtc": "2026-12-07T05:04:49.644Z",
+  "complete": true,
+  "passed": true,
+  "method": "Opened all eight current PNGs individually or as two separate full-size images per tool call. Read the actual runtime actor, age/profile, collision approach, interaction event, dialog speaker and pending choice origin from scene-capture.json.",
+  "scope": "Two authored conditional scenes in the normal game. This is a seeded branch scene inspection and normal Z interaction through the choice panel, not an additional start-to-end run or a claim to walk every route.",
+  "sourceHashes": {
+    "game/src/render/people/profiles.ts": "f92528019662afd37feca3405375fb99ccdad4c4a7923cdfdb562a3555c11c22",
+    "game/src/render/people/human.ts": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+    "game/src/story/experience/life-changes.ts": "ee77c782b91f3404917ca932a70fd408e162a19f3c1cc300c1b0c742ae5bfd0a",
+    "game/src/story/experience/later-game.ts": "99d35fd9ef926bb3ee8eebc03c0068758e6da9e894be46338cd29cc9cc7236ef"
+  },
+  "capture": {
+    "file": "scene-capture.json",
+    "sha256": "69d6779c006f43e6521fdc944f60d6e8df367c3235f37930f9d3ad6b69ccdb07"
+  },
+  "reproduction": {
+    "script": "capture-scenes.mjs",
+    "command": "SLG_BROWSER_PATH=/tmp/chromium SLG_SHOTS=/tmp/role-scenes-recapture node docs/review/isometric-detail-polish-20261207/people/role-fixes/capture-scenes.mjs",
+    "notes": [
+      "Run from the repository root with installed game dependencies and a Chromium executable.",
+      "Use a fresh output directory; the script refuses an existing scene-capture.json.",
+      "The script records the current Git source commit and hashes. Production source files must be clean.",
+      "Each case uses a separate isolated browser context and review save; the normal-save sentinel is preserved."
+    ]
+  },
+  "checks": {
+    "caseCount": 2,
+    "imageCount": 8,
+    "adultProfiles": 2,
+    "legalAdjacentConversationPositions": 2,
+    "conditionalActorsInstalledOnce": 2,
+    "actorFurnitureFootprintConflicts": 0,
+    "correctInteractionEvents": 2,
+    "correctPendingChoiceOrigins": 2,
+    "pageErrors": []
+  },
+  "cases": [
+    {
+      "id": "new-office-colleague",
+      "areaId": "office-interior",
+      "stage": "work",
+      "lookStage": "work",
+      "actorId": "office-colleague",
+      "mapName": "新しい職場の同僚",
+      "dialogueSpeaker": "同僚",
+      "identity": "new-office-colleague",
+      "age": "adult",
+      "garment": "blazer",
+      "eventId": "story.optional.work.break",
+      "interactionId": "office-colleague",
+      "normalSavePreserved": true,
+      "passed": true
+    },
+    {
+      "id": "later-game-sister",
+      "areaId": "home-family-interior",
+      "stage": "later",
+      "lookStage": "later-working",
+      "actorId": "later-game-family",
+      "mapName": "姉",
+      "dialogueSpeaker": "姉",
+      "identity": "later-game-sister",
+      "age": "adult",
+      "garment": "cardigan",
+      "eventId": "story.later.nephew-game",
+      "interactionId": "later-game-family",
+      "normalSavePreserved": true,
+      "passed": true
+    }
+  ],
+  "images": [
+    {
+      "file": "new-office-colleague-game.png",
+      "sha256": "06daf856cf8227c2d131e2b4462a8e735f344d49c696492b58f40156ab2e5e95",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "通常のゲーム画面で、同僚は机の島の間の通路に立つ。主人公や前景モニターとの前後関係に逆転は見られず、話しかける対象の表示は「新しい職場の同僚」。"
+    },
+    {
+      "file": "new-office-colleague-detail.png",
+      "sha256": "92e02cb3aab9b20899098f619212829a24115bea9b67bad1ff229bd05fcd0d2d",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "成人の身長・顔、ウェーブ髪、眼鏡、ブレザーと名札が読める。首・肩・腕がつながり、子どもの短パンや幼い体格に戻っていない。脚の手前に重なるモニターは前景の机に属し、机や家具の地面占有域に人物の足元は入っていない。"
+    },
+    {
+      "file": "new-office-colleague-dialogue.png",
+      "sha256": "4d59556e7504c41340ed421fe1080868d23e53678930f47c05957786909fff08",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "通常の Z 入力で会話を開き、同じ actorId=office-colleague / eventKey=office.colleague から「同僚との休憩」の導入が出る。話者「同僚」は既存イベントの定義どおりの役割名で、マップ名「新しい職場の同僚」と別人を示していない。"
+    },
+    {
+      "file": "new-office-colleague-choices.png",
+      "sha256": "2e9ac7e7dd9f03bffda6157f2fdeea35dfd15e4042e3f3c401740d88398dc110",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "既存の休憩イベントの3選択肢が表示され、会話の入力先はこの同僚に保持される。背景の成人同僚と家具の描画は維持される。"
+    },
+    {
+      "file": "later-game-sister-game.png",
+      "sha256": "25221764ed5445c086ce974119fa1e86333e0c8f83cf6ef6e9af1aa3aca84452",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "実家のテーブル奥側に姉、左隣に主人公が表示され、前景の天板と椅子が下半身を隠す。右の台所の母と別の髪型・衣装で区別でき、話しかける対象は「姉」。"
+    },
+    {
+      "file": "later-game-sister-detail.png",
+      "sha256": "e332f2327377ca4759ac976acef3ee355c050821f23f95d16a5bff88b8bc0d3a",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "姉は成人の頭身、流した前髪、緑のカーディガンと首元の飾りで表示される。later-working の白髪色は年代に合い、子どものシャツ・短パンではない。天板に隠れる下半身は正常な前後関係で、手・顔が家具へ不自然に刺さる箇所は見られない。"
+    },
+    {
+      "file": "later-game-sister-dialogue.png",
+      "sha256": "c07d9e0f589f47b8e48c147b0cf51976195b66d5a444b9b2cac012719cb5d298",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "通常の Z 入力で姉が「うちの子」の購入通知について話す。actorId=later-game-family / eventKey=story.later.game-family が一致し、子ども版の話者や台詞にはならない。"
+    },
+    {
+      "file": "later-game-sister-choices.png",
+      "sha256": "4bc808152922b31dbdd5efcdd09e40d97e509d3686b96be51c673f4ca30f5bc4",
+      "openedAndVisuallyReviewed": true,
+      "passed": true,
+      "observation": "「甥のゲーム課金」のカード登録・購入承認に関する選択肢が表示される。pending eventId と interactionId が姉の分岐に一致し、誤って child-game へ進まない。"
+    }
+  ],
+  "findings": [],
+  "limitations": [
+    "The eight images show the standing conversation pose; all 160 animation frames of the five changed appearance groups are covered separately by role-fixes/review.json and review-prop-depth.json.",
+    "This inspection uses the family home for the sister. The alternate apartment placement has the same corrected profile; it was not separately played here.",
+    "Choices are displayed but not selected by the final scene capture. End-to-end route verification is recorded separately by the parent agent."
+  ]
+}
