@@ -1,3 +1,4 @@
+import { innerLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
 import type { ExperienceScene } from './scene';
@@ -23,12 +24,12 @@ const toolboxKey = `${id}.toolbox`;
 const inspect: ExperienceScene = {
   trigger: { type: 'interact', eventKey: toolboxKey, areaIds: home.areaIds },
   event: {
-    id: `${id}.inspect`, title: '食卓の道具箱を確かめる', category: 'daily',
+    id: `${id}.inspect`, title: '食卓の道具箱を確かめる', category: 'daily', speaker: '自分',
     trigger: { eventKey: `${id}.inspect` },
     when: [{ kind: 'experienced', eventId: ask.event.id }],
     intro: [
-      '似た大きさのドライバーが何本か、一つの仕切りに入っている。よく使うものを探すのに少し手間取りそうだ。',
-      '箱の隅には貸出メモと鉛筆がある。父のところに戻って、見つけたことを伝えよう。',
+      innerLine('似た大きさのドライバーが何本も入っている。初めて使う人は、どれを選べばいいか迷いそうだ。'),
+      innerLine('貸出メモと鉛筆も入っている。お父さんに気づいたことを伝えよう。'),
     ],
   },
 };

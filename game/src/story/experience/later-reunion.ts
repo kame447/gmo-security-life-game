@@ -16,10 +16,10 @@ export const LATER_REUNION_MESSAGE = {
 
 export function laterHaruGreeting(life: Pick<LifeState, 'chose'>, choices: Readonly<Record<string, string>>): string {
   const chose = (id: string, choice: string) => life.chose(id, choice) || choices[id] === choice;
-  if (SPORTS_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '部活帰りに通った道、まだ覚えてる？ 練習が終わる頃に公園で待っていたっけ。';
-  if (CULTURE_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '文化部の発表、見に行ったのを覚えてるよ。今日の地図も見てもらえる？';
-  if (chose('story.jh.club', 'none')) return '放課後によくこの辺を歩いたよね。今度も、道を知っている人がいると心強いよ。';
-  return '久しぶり！ 川沿いの公園、前に待ち合わせたのを思い出してた。';
+  if (SPORTS_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '中学の頃は運動部だったよね。今でも体を動かすことはある？';
+  if (CULTURE_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '中学の頃は文化部だったよね。今でも何か作ったりしてる？';
+  if (chose('story.jh.club', 'none')) return '中学の頃は帰宅部だったよね。今はどんなふうに時間を過ごしてる？';
+  return '久しぶり！ またこうして話せるなんてうれしいよ。';
 }
 
 export const LATER_REUNION_MAP = {
@@ -28,7 +28,7 @@ export const LATER_REUNION_MAP = {
     trigger: { eventKey: mapId },
     intro: [
       '駅から公園までの案内を描いてきたよ。初めて来る人は、どの辺で迷うかな？',
-      'あなたが前に話していた階段の少ない道も、帰りに一緒に見に行けるよ。',
+      '階段の少ない道もあるから、帰りに一緒に見に行かない？',
     ],
     prompt: '地図に何を書き足す？',
     choices: [

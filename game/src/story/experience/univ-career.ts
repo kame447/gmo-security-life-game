@@ -1,6 +1,6 @@
 import { UNIVERSITY_LOCATIONS } from '../../world/university-campus';
 import { UNIV_JOBS, UNIV_RECRUITMENT_ADDRESS, UNIV_RECRUITMENT_QUERY } from '../../data/univ-career-web';
-import { characterLine } from '../../events/dialog';
+import { characterLine, narrationLine } from '../../events/dialog';
 import type { LifeCondition } from '../../events/life-events';
 import type { LifeCheckDef, LifeGrowthEffect } from '../../life/types';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
@@ -75,7 +75,7 @@ export const UNIV_CAREER_MAIL = {
 };
 
 const openingByRoute: Record<PostSchoolRoute, string> = {
-  university: 'ここに通い始めた頃は、仕事のことなんて考えられなかったよね。今日は、どんな一日になるかを会社の人に聞いてみよう。',
+  university: '就職活動は進んでる？ 今日は会社の人に、普段どんな仕事をしているのか聞いてみようか。',
   vocational: '実習の案内マップみたいに、「使う人のことを考える」のは仕事でも同じだよ。会社の人にも、そこを聞いてみるといい。',
   employment: '働き始めて覚えたことを、次にどう使いたい？ 今の職場で続ける話も、ほかの職場の話も、ここで聞けるよ。',
 };
@@ -110,7 +110,7 @@ export const UNIV_CAREER_CONSULTATION: ExperienceScene = {
   event: event({
     id: UNIV_CAREER.consult, title: '比較メモを先生に見せる', speaker: '指導の先生', when: [briefed()],
     intro: [
-      '（調べた内容をノートで見せた。）',
+      narrationLine('調べた内容をまとめたノートを、先生に見せた。'),
       '同じ「研修あり」でも、一緒に現場へ行くところと、練習をしてから仕事に入るところがあるね。',
       '「最初に困ったとき、誰に聞けますか」と面接で聞けそうだね。求人票の一行を、具体的な質問に直せたよ。',
     ],
@@ -203,7 +203,7 @@ export function univJobApplication(route: PostSchoolRoute): ExperienceScene {
     event: event({
       id: UNIV_CAREER.apply, speaker: '進路の先輩', when: [briefed()],
       title: employed ? 'これからの働き方' : '就職活動',
-      intro: ['求人ごとに、今のあなたの準備と経験から見込まれる内定の割合を出したよ。応募する前に、どこが自分に合いそうか見ておこう。'],
+      intro: ['気になる求人は見つかった？ 仕事内容や研修の内容を比べて、どこに応募するか考えてみよう。'],
       prompt: employed ? '次はどこで働く？' : 'どの募集に応募する？',
       choices: [...jobChoices(1), ...(employed ? [stay] : []), goPrepare],
     }),

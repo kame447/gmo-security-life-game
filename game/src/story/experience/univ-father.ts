@@ -1,3 +1,4 @@
+import { narrationLine } from '../../events/dialog';
 import type { LifeGrowthEffect } from '../../life/types';
 import { UNIV_DAILY } from './univ-daily';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
@@ -30,7 +31,7 @@ const notebook: ExperienceScene = {
     trigger: { eventKey: UNIV_FATHER.notebook },
     intro: [
       '初日は、着いてすぐ使うものが出てこないと困る。要るものと順番を、これに一緒に書いてみよう。',
-      '（父からノートを受け取った。）',
+      narrationLine('父からノートを受け取った。'),
     ],
   },
 };

@@ -96,7 +96,7 @@ const prepareLater: StoryChoiceDef = {
 
 export const HS_CAREER = teacherEvent(HS_CAREER_CHECK, {
   title: '卒業後の進路を決める',
-  intro: ['同じ町から、学びに通う人も、働き始める人もいる。それぞれの次の春を考えてみよう。'],
+  intro: ['そろそろ卒業後の進路を決める時期だね。大学や専門学校に進むことも、就職することもできるよ。興味のあることから一緒に考えよう。'],
   prompt: 'どこへ応募する？',
   choices: [...APPLICATIONS.map(application => applicationChoice(application, 1)), prepareLater],
 });
@@ -137,7 +137,7 @@ export const HS_CAREER_RECOVERY = [
   teacherEvent(HS_CAREER_ALTERNATE, {
     title: '春から始める道を決める',
     when: [{ kind: 'check-route', checkId: HS_CAREER_CHECK, routeId: 'pending', succeeded: false }],
-    intro: ['春から始められる進路を一緒に確認した。やってみたいことがある道を選ぼう。'],
+    intro: ['まだ春から進める学校や職場があるよ。それぞれの内容を見て、興味のあるところを選ぼう。'],
     prompt: 'どの道を選ぶ？',
     choices: [
       { id: 'university', label: '大学の地域連携コースへ進む', result: ['地域の課題を調べるコースに進むことにした。'],

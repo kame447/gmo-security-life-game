@@ -1,4 +1,5 @@
 import type { StoryChoiceDef, StoryEventDef } from './score';
+import type { HighSchoolRoute } from './experience/hs-career';
 import { JH_FATHER_BIKE } from './experience/jh-father';
 import { innerLine, narrationLine } from '../events/dialog';
 
@@ -20,7 +21,7 @@ function optional(stageIds: readonly string[], areaId: string, eventKey: string,
   speaker: string, intro: string, prompt: string, choices: StoryChoiceDef[]): OptionalStoryEvent {
   return { stageIds, areaId, eventKey, event: {
     id, title, category: 'daily', speaker, trigger: { eventKey: id }, intro: [intro], prompt,
-    choices: [...choices, { id: 'skip', label: '今回は見送る', result: [innerLine('今は自分の予定を優先しよう。またゆっくり話しに来よう。')] }],
+    choices: [...choices, { id: 'skip', label: '今回は見送る', result: [innerLine('今回は自分の予定を優先しよう。')] }],
   } };
 }
 
@@ -28,14 +29,14 @@ function optional(stageIds: readonly string[], areaId: string, eventKey: string,
 export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
   JH_FATHER_BIKE,
   optional(['junior-high'], 'school-classroom-interior', 'school.teacher', 'story.optional.jh.study', '放課後の質問', '先生',
-    '今日の理科では、午前と午後で影の向きが変わったね。分からなかったところを一緒に振り返ろうか。', 'どう復習する？', [
+    '午前と午後では影の向きが変わるんだ。光と影の関係を一緒に確かめてみようか。', 'どう復習する？', [
       studyChoice(choice('ask', '影の向きが変わった理由を先生に聞く', '窓のそばで光の向きと影を見比べ、影は光が来る方と反対に伸びると分かった。', '中学の放課後、先生に質問する習慣ができた。', { growth: 1 }),
         '理科の観察を先生と振り返った'),
       studyChoice(choice('review', '観察ノートの絵を見比べ、疑問をまとめる', '午前と午後の絵に太陽の位置を書き足すと、光の来る向きと影の関係が見えてきた。', '中学で、ノートに疑問を整理する方法を覚えた。', { growth: 1 }),
         '理科の観察をノートで復習した'),
     ]),
   optional(['junior-high'], 'school-classroom-interior', 'school.classmate', 'story.optional.jh.lunch', '友達との昼休み', 'アオイ',
-    '昼休み、一緒に過ごさない？ 最近はまっていることを聞かせてよ。', '何を話そう？', [
+    '今、少し話せる？ 最近はまっていることを聞かせてよ。', '何を話そう？', [
       ...[
         choice('listen', '友達の好きなことを聞く', '知らなかった趣味の話で盛り上がった。明日も話す約束をした。', '中学の昼休みに、友達の好きなことを知った。', { ties: 1 }),
         choice('share', '自分の好きなことを紹介する', '少し緊張したけれど、同じものが好きだと分かってうれしくなった。', '中学で自分の趣味を話し、気の合う友達ができた。', { ties: 1 }),
@@ -44,7 +45,7 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
       ] })),
     ]),
   optional(['high-school'], 'high-school-interior', 'school.high.teacher', 'story.optional.hs.study', '試験前の学習計画', '高校の先生',
-    '数学の小テストで、文章題から式を作るところに苦戦していたね。今日はそこを練習してみよう。', 'どう準備する？', [
+    '数学の文章題は、図にすると式を立てやすくなるよ。一緒に練習してみようか。', 'どう準備する？', [
       studyChoice(choice('plan', '問題文の分かっている数字を図に書き込む', '聞かれている量を図の空欄にして、他の数との関係から式を立てられた。', '高校で、苦手なことを小さく分けて取り組んだ。', { growth: 1 }),
         '文章題を図にして練習した'),
       studyChoice(choice('group', '友達と、どの数字を式に使うか説明し合う', '友達に説明しているうちに、式に使わない数字を見分けられるようになった。', '高校の試験前、友達と教え合って勉強した。', { growth: 1, ties: 1 }),
@@ -109,31 +110,31 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
       choice('hide', '公園でかくれんぼをしようと誘う', '日が暮れるまで遊んだ。久しぶりに思いきり走った。', '中学の放課後、公園でかくれんぼをした。', { ties: 1 }),
     ]),
   optional(['high-school'], 'shop-konbini-interior', 'customer.konbini.after-school', 'story.optional.hs.hangout', '放課後の寄り道', '同じ高校の生徒',
-    'テスト終わったし、みんなでどこか寄っていかない？', 'どう過ごす？', [
+    '時間が合うなら、みんなでどこか寄っていかない？', 'どう過ごす？', [
       choice('karaoke', 'みんなでカラオケに行く（1,500円）', '歌が苦手な友達も最後はマイクを持った。帰り道もずっと笑っていた。', '高校の放課後、友達とカラオケで盛り上がった。', { ties: 2, moneyYen: -1_500 }),
       choice('library', '図書館で一緒に宿題を片づける', '分からないところを教え合い、早めに帰れた。', '高校の放課後、友達と図書館で宿題をした。', { ties: 1, growth: 1 }),
     ]),
-  optional(['high-school'], 'shop-candy-interior', 'customer.candy.snack', 'story.optional.hs.shift', '駄菓子屋の店番', '駄菓子屋のおっちゃんの孫',
-    'じいちゃんが腰を痛めちゃって。週末だけ店番のアルバイトをしてくれる人を探してるんだ。', 'どうする？', [
+  optional(['high-school'], 'shop-candy-interior', 'customer.candy.snack', 'story.optional.hs.shift', '駄菓子屋の店番', '駄菓子を選ぶ子',
+    '店長さん、週末だけ店番を手伝ってくれる人を探してるんだって。聞いてみる？', 'どうする？', [
       choice('work', '週末の店番を引き受ける（バイト代 5,000円）', '小さい子にお釣りを渡し、在庫も数えた。週末の終わりにバイト代を受け取った（+5,000円）。', '高校の週末、駄菓子屋で店番のアルバイトをした。', { growth: 1, moneyYen: 5_000 }),
     ]),
   // 一人暮らしの初期費用（最大15万円）に向けて、高校のうちに貯められる収入。
   optional(['high-school'], 'shop-bakery-interior', 'customer.bakery.bread', 'story.optional.hs.summer-job', '夏休みの短期アルバイト', 'パン屋の常連さん',
     '店長さんが、夏休みの間だけ朝の仕込みと店番をしてくれる高校生を探しているんだって。紹介しようか？', 'どうする？', [
       choice('work', '夏休みの間、毎朝働く（バイト代 60,000円）', '早起きは大変だったけれど、最後まで続けた。夏休みの終わりにバイト代を受け取った（+60,000円）。', '高校の夏休みに、パン屋で短期のアルバイトをした。', { growth: 1, moneyYen: 60_000 }),
-      choice('part', '週に2日だけ働く（バイト代 20,000円）', '部活や宿題と両立しながら働いた（+20,000円）。', '高校の夏休みに、パン屋で週2日のアルバイトをした。', { moneyYen: 20_000 }),
+      choice('part', '週に2日だけ働く（バイト代 20,000円）', '学校の予定や自分の時間と両立しながら働いた（+20,000円）。', '高校の夏休みに、パン屋で週2日のアルバイトをした。', { moneyYen: 20_000 }),
     ]),
   optional(['university'], 'town-neighbor', 'neighbor.friend', 'story.optional.univ.moving', '引っ越しの手伝い', '町の人',
     '引っ越しの荷物運びで人手が足りなくてね。日払いのアルバイトをしてみない？', 'どうする？', [
       choice('work', '一日だけ手伝う（日払い 15,000円）', '段ボールを運び続けてくたくたになった。日払いでバイト代を受け取った（+15,000円）。', '大学のころ、引っ越しの日払いアルバイトをした。', { growth: 1, moneyYen: 15_000 }),
     ]),
-  optional(['university'], 'shop-cafe-interior', 'customer.cafe.reader', 'story.optional.univ.trip', '友達との旅行の計画', '旅行好きの友達',
+  optional(['university'], 'shop-cafe-interior', 'optional.cafe.friend', 'story.optional.univ.trip', '友達との旅行の計画', 'カフェの友達',
     '長い休みに、みんなで旅行に行かない？ 予算に合わせて行き先を決めよう。', 'どうする？', [
       choice('travel', '二泊の旅行に行く（40,000円）', '知らない町を歩き回り、夜遅くまで語り合った。一生の思い出になった。', '大学の長い休みに、友達と旅行に出かけた。', { ties: 2, growth: 1, moneyYen: -40_000 }),
       choice('daytrip', '近場の日帰りにする（8,000円）', '電車で隣の県まで行き、名物を食べて帰ってきた。', '大学のころ、友達と日帰り旅行に出かけた。', { ties: 1, moneyYen: -8_000 }),
     ]),
-  optional(['work'], 'shop-cafe-interior', 'customer.cafe.reader', 'story.optional.work.course', '資格の勉強', '勉強中の客',
-    'その本、私も読んでるよ。仕事の資格を取ろうと思っていて。あなたも何か学んでみたら？', 'どうする？', [
+  optional(['work'], 'shop-cafe-interior', 'customer.cafe.reader', 'story.optional.work.course', '資格の勉強', '読書中の客',
+    '読書をしていると、新しいことを学びたくなるのよ。仕事に役立つ勉強を始めてみるのもいいかもしれないね。', 'どうする？', [
       choice('course', '仕事に役立つ講座に申し込む（50,000円）', '週末の講座に通い、資格を取った。任される仕事の幅が広がった。', '社会人になってから、講座に通って資格を取った。', { growth: 2, moneyYen: -50_000 }),
       choice('library', '図書館の本で少しずつ学ぶ', 'お金はかからないけれど、続けるのは大変だった。少しずつ身についた。', '社会人になってから、図書館の本で学び直した。', { growth: 1 }),
     ]),
@@ -153,8 +154,10 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
     ]),
 ];
 
-export function availableOptionalEvent(stageId: string, areaId: string, eventKey: string, choices: Readonly<Record<string, string>>): OptionalStoryEvent | undefined {
+export function availableOptionalEvent(stageId: string, areaId: string, eventKey: string, choices: Readonly<Record<string, string>>, route: HighSchoolRoute = 'university'): OptionalStoryEvent | undefined {
   return OPTIONAL_STORY_EVENTS.find(item => item.stageIds.includes(stageId) && (item.areaId === areaId || `neighbor-${item.areaId}` === areaId) && item.eventKey === eventKey &&
+    // The post-school save stage is shared; only actual university students should record university-specific memories.
+    (route === 'university' || !item.event.id.startsWith('story.optional.univ.')) &&
     !Object.hasOwn(choices, item.event.id));
 }
 
