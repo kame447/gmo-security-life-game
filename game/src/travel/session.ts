@@ -61,7 +61,8 @@ export class TrainTravelSession {
     private readonly railway: RailwayNetwork, private readonly arrive?: TravelArrival,
     private readonly flows: readonly StationFlow[] = readStationFlows(), private readonly lineOrder: readonly string[] = TRAVEL_LINES[0].stations,
     private readonly canSpend: (amount: number) => boolean = () => true,
-    private readonly allowFareSupport: () => boolean = () => false) {}
+    private readonly allowFareSupport: (originId: string, destinationId: string) => boolean = () => false,
+    private readonly onInsufficientFunds: (price: number) => string | undefined = () => undefined) {}
 
   get isOpen(): boolean { return this.mode !== 'closed'; }
   get isRiding(): boolean { return this.mode === 'riding' || this.mode === 'arriving'; }
@@ -105,7 +106,7 @@ export class TrainTravelSession {
   canReceiveFareSupport(originId: string, destinationId: string): boolean {
     const fare = stationFare(originId, destinationId);
     const available = this.game.assets.moneyYen + (this.hasICCard ? this.icBalance : 0);
-    return !!fare && this.allowFareSupport() && available < fare.priceYen && this.game.assets.quantity(fare.itemId) === 0;
+    return !!fare && this.allowFareSupport(originId, destinationId) && available < fare.priceYen && this.game.assets.quantity(fare.itemId) === 0;
   }
 
   private receiveFareSupport(fare: StationFare): PurchaseResult {
@@ -122,6 +123,13 @@ export class TrainTravelSession {
     const flow = this.flows.find(f => f.gate.areaId === this.game.player.areaId);
     if (!flow || !this.facing(flow.gate.areaId, flow.machine.interaction.id, flow.machine.interaction.eventKey)) return false;
     this.menu.cancel();
+    if (this.game.assets.moneyYen < amount) {
+      const help = this.onInsufficientFunds(amount);
+      if (help) {
+        this.showNotice('buy', `所持金が足りません。 ${help}`);
+        return false;
+      }
+    }
     if (!this.canSpend(amount)) { this.showNotice('buy', 'ノートを買うお金は残しておこう。'); return false; }
     const result = this.game.assets.apply({ moneyDeltaYen: -amount, icDeltaYen: amount, itemDeltas: [] });
     this.showNotice('buy', result.ok ? `${amount}円チャージしました。ICカード残高：${this.icBalance}円` : '所持金またはカードの上限を確認してください。');
@@ -181,6 +189,13 @@ export class TrainTravelSession {
       const { id, eventKey } = flow.machine.interaction;
       if (!this.facing(gate.areaId, id, eventKey)) return null;
       if (useFareSupport) return { kind, result: this.receiveFareSupport(fare) };
+      if (this.game.assets.moneyYen < fare.priceYen) {
+        const help = this.onInsufficientFunds(fare.priceYen);
+        if (help) {
+          this.showNotice(kind, `お金が足りません。運賃は${fare.priceYen}円、所持金は${this.game.assets.moneyYen}円です。 ${help}`);
+          return { kind, result: { ok: false, reason: 'insufficient-funds' } };
+        }
+      }
       if (!this.canSpend(fare.priceYen)) {
         this.showNotice(kind, 'ノートを買うお金は残しておこう。');
         return { kind, result: { ok: false, reason: 'unavailable' } };
