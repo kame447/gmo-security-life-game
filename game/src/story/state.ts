@@ -26,7 +26,7 @@ const PHASES: readonly StoryPhase[] = ['meet-mother', 'errands', 'return-home', 
 export const EXPERIENCE_STEP_LAYOUT = 'experiences-v1';
 
 const HOME_RETURN_EVENTS = ['story.jh.exam', 'story.jh.admissions.exam', 'story.jh.admissions.retry-exam', 'story.hs.trip',
-  'story.hs.career-exam', 'story.hs.career-retry-exam'] as const;
+  'story.hs.career-exam', 'story.hs.career-retry-exam', 'story.hs.career-alternate'] as const;
 export type HomeReturnEvent = typeof HOME_RETURN_EVENTS[number];
 export function isHomeReturnEvent(id: unknown): id is HomeReturnEvent {
   return HOME_RETURN_EVENTS.some(event => event === id);

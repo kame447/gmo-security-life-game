@@ -15,6 +15,7 @@ export const HS_CAREER_RETRY_EXAM_ID = 'story.hs.career-retry-exam';
 export const HS_CAREER_GUIDE_ID = 'story.optional.hs.career-guide';
 export const HS_CAREER_GUIDE_ADDRESS = 'https://minato-high.example/career';
 export const HS_CAREER_SUBMITTED = { 1: 'hs.career.submitted.1', 2: 'hs.career.submitted.2' } as const;
+export const HS_CAREER_ALTERNATE_SUBMITTED = 'hs.career.alternate.submitted';
 
 const STAGE = 'high-school';
 const ROUTES = ['university', 'vocational', 'employment'] as const;
@@ -24,7 +25,26 @@ const attempts = [1, 2] as const;
 type Attempt = typeof attempts[number];
 type ResultRoute = typeof RESULT_ROUTES[number];
 const resultId = (attempt: Attempt, route: ResultRoute) => 'story.hs.career-result.' + attempt + '.' + route;
-export const HS_CAREER_RESULT_IDS = attempts.flatMap(attempt => RESULT_ROUTES.map(route => resultId(attempt, route)));
+const alternateResultId = (route: typeof ROUTES[number]) => 'story.hs.career-alternate-result.' + route;
+export const HS_CAREER_ALTERNATE_RESULT_IDS = ROUTES.map(alternateResultId);
+export const HS_CAREER_RESULT_IDS = [
+  ...attempts.flatMap(attempt => RESULT_ROUTES.map(route => resultId(attempt, route))), ...HS_CAREER_ALTERNATE_RESULT_IDS,
+];
+
+export const HS_CAREER_ALTERNATIVES = [
+  { route: 'university', choiceId: 'apply-university', name: '大学の地域連携コース',
+    daily: '午前は基礎の授業。午後は地域のお店や暮らしを調べ、レポートをまとめる。',
+    support: '担当教員に調査の進め方を相談できる。まずは短い調査と発表から始める。',
+    firstDay: '春の説明会で、時間割と最初の調査テーマを確認する。' },
+  { route: 'vocational', choiceId: 'apply-vocational', name: '専門学校の制作基礎コース',
+    daily: '道具の使い方を実習で学び、小さな課題を作って説明する。',
+    support: '作品がまだなくても基礎課題から始められる。制作中に講師へ相談できる。',
+    firstDay: '春のガイダンスで、実習室と学校で使える道具を確認する。' },
+  { route: 'employment', choiceId: 'apply-employment', name: '新人研修のある地域の店',
+    daily: '最初は先輩と売り場や接客を覚え、慣れてから担当を受け持つ。',
+    support: '初めの研修には先輩がつく。勤務時間と休日は入社前の説明で確認する。',
+    firstDay: '春の初出勤で、店長に挨拶し、先輩と一日の段取りを確かめる。' },
+] as const;
 const submitted = (attempt: Attempt): LifeCondition => ({ kind: 'flag', flag: HS_CAREER_SUBMITTED[attempt] });
 const failedFirst: LifeCondition = { kind: 'check-route', checkId: HS_CAREER_CHECK, attempt: 1, routeId: 'pending', succeeded: false };
 const applicationId = (attempt: Attempt) => attempt === 1 ? HS_CAREER_CHECK : HS_CAREER_RETRY;
@@ -101,11 +121,11 @@ function examination(attempt: Attempt): StoryEventDef {
         const source = legacyApplication(attempt).choices!.find(choice => choice.id === id)!;
         const activity = id === 'employment'
           ? '職場へ行き、面接を受ける'
-          : id === 'vocational' ? '専門学校へ行き、作品説明と面接を受ける' : '大学へ行き、試験を受ける';
+          : id === 'vocational' ? '専門学校へ行き、説明課題と面接を受ける' : '大学へ行き、試験を受ける';
         const action = id === 'employment'
-          ? '面接で、学校生活で自分から工夫したことを話した。仕事の流れや新人研修についても質問できた。'
-          : id === 'vocational' ? '制作物を見せ、何を工夫したか説明した。実習で学びたいことも伝えた。'
-            : '試験会場で問題に取り組んだ。授業や勉強で確かめてきたことを思い出し、最後まで答案を埋めた。';
+          ? '面接で、人と協力して仕事を覚える考えを伝えた。仕事について知りたい点を質問し、担当者の説明を聞いた。'
+          : id === 'vocational' ? '会場で作った案内の説明メモを見せ、読み手に伝える順序と、その理由を説明した。'
+            : '試験会場で資料を読み、回答とその根拠を確かめて答案を提出した。';
         return { id, label: source.label.split('｜')[0] + '：' + activity, check: highSchoolApplicationCheck(id, attempt),
           result: [action, '今日の試験・面接を終えた。自宅へ帰って、後日届く結果を確認しよう。'] };
       }),
@@ -136,8 +156,37 @@ function result(attempt: Attempt, route: ResultRoute): StoryEventDef {
 
 const applications = attempts.map(application);
 const exams = attempts.map(examination);
-const results = attempts.flatMap(attempt => RESULT_ROUTES.map(route => result(attempt, route)));
-const recovery = HS_CAREER_RECOVERY.filter(event => event.id !== HS_CAREER_RETRY);
+const alternateApplication = {
+  ...HS_CAREER_RECOVERY.find(event => event.id === HS_CAREER_ALTERNATE)!,
+  title: '別の候補を比べて申し込む',
+  intro: ['担任が、追加の受け入れを行っている学校と職場に連絡してくれた。',
+    'どの候補も、内容を確認して必要な申込書を出せば受け入れられると回答が来ている。学ぶ内容や毎日の過ごし方を比べよう。',
+    '今日は申込まで。先方が書類を確認したら、後日自宅に受け入れの通知が届くよ。'],
+  prompt: 'どの候補を詳しく見る？',
+  choices: [
+    ...HS_CAREER_RECOVERY.find(event => event.id === HS_CAREER_ALTERNATE)!.choices!,
+    ...HS_CAREER_ALTERNATIVES.map(candidate => ({
+      id: candidate.choiceId, label: candidate.name + 'へ申し込む',
+      result: [candidate.name + 'の内容と受け入れ条件を確認し、担任と申込書を提出した。',
+        '今日は自宅へ帰ろう。書類確認後の通知が届いたら、家で春からの予定を確かめる。'],
+      effects: [{ kind: 'flag' as const, flag: HS_CAREER_ALTERNATE_SUBMITTED }],
+      memory: candidate.name + 'について担任と相談し、内容を確認して申し込んだ。',
+    })),
+    { id: 'prepare-later', label: 'もう少し考える', defer: true as const,
+      result: ['申込書はまだ出していない。気になる点を整理してから、もう一度担任に話そう。'] },
+  ],
+} satisfies StoryEventDef;
+const alternateResults = HS_CAREER_ALTERNATIVES.map(candidate => define(alternateResultId(candidate.route), '受け入れの通知を確認する', [
+  candidate.name + 'から、申込書の確認を終えて受け入れが決まったと通知が届いた。',
+  candidate.firstDay, '家族に知らせ、担任にも報告した。これから高校生活の最後の時間を過ごそう。',
+], {
+  speaker: '自分',
+  when: [{ kind: 'flag', flag: HS_CAREER_ALTERNATE_SUBMITTED },
+    { kind: 'chose', eventId: HS_CAREER_ALTERNATE, choiceId: candidate.choiceId }],
+  effects: routeEffects(candidate.route),
+}));
+const results = [...attempts.flatMap(attempt => RESULT_ROUTES.map(route => result(attempt, route))), ...alternateResults];
+const recovery = HS_CAREER_RECOVERY.filter(event => event.id !== HS_CAREER_RETRY && event.id !== HS_CAREER_ALTERNATE);
 
 const guide = define(HS_CAREER_GUIDE_ID, '卒業後の進路を調べる', [
   '大学の授業、専門学校の実習、仕事の研修を読み比べた。費用だけでなく、通う時間や一日の流れも確認した。',
@@ -161,10 +210,10 @@ const guidePage: WebPage = {
 export const HS_CAREER_FLOW_ORDER: readonly string[] = [
   HS_CAREER_CHECK, HS_CAREER_EXAM_ID, ...RESULT_ROUTES.map(route => resultId(1, route)),
   HS_CAREER_REVIEW, HS_CAREER_PREPARE_AGAIN, HS_CAREER_RETRY, HS_CAREER_RETRY_EXAM_ID,
-  ...RESULT_ROUTES.map(route => resultId(2, route)), HS_CAREER_ALTERNATE,
+  ...RESULT_ROUTES.map(route => resultId(2, route)), HS_CAREER_ALTERNATE, ...HS_CAREER_ALTERNATE_RESULT_IDS,
 ];
 export const HS_CAREER_FLOW_SCHOOL_STEPS = HS_CAREER_FLOW_ORDER.filter(id => !HS_CAREER_RESULT_IDS.includes(id));
-const events = [HS_CAREER_SURVEY, ...applications, ...exams, ...results, ...recovery, guide];
+const events: StoryEventDef[] = [HS_CAREER_SURVEY, ...applications, ...exams, ...results, ...recovery, alternateApplication, guide];
 const eventFor = (id: string) => events.find(event => event.id === id)!;
 
 function required(event: StoryEventDef, eventKey: string, place: StoryPlace): RegisteredExperienceScene {
@@ -175,7 +224,11 @@ function required(event: StoryEventDef, eventKey: string, place: StoryPlace): Re
 const scenes: RegisteredExperienceScene[] = [
   required(HS_CAREER_SURVEY, 'school.high.teacher', CLASSROOM),
   ...HS_CAREER_FLOW_SCHOOL_STEPS.filter(id => id !== HS_CAREER_EXAM_ID && id !== HS_CAREER_RETRY_EXAM_ID)
-    .map(id => required(eventFor(id), 'school.high.teacher', CAREER)),
+    .map(id => {
+      const entry = required(eventFor(id), 'school.high.teacher', CAREER);
+      return id === HS_CAREER_ALTERNATE ? { ...entry,
+        scene: { ...entry.scene, choiceIds: [...HS_CAREER_ALTERNATIVES.map(candidate => candidate.choiceId), 'prepare-later'] } } : entry;
+    }),
   ...attempts.flatMap(attempt => APPLICATION_IDS.map(id => {
     const scene = required(eventFor(examId(attempt)), 'school.high.teacher', CAREER);
     return { ...scene, at: { ...scene.at, when: [{ kind: 'chose' as const, eventId: applicationId(attempt), choiceId: id }] },
@@ -202,13 +255,28 @@ export const HS_CAREER_FLOW = {
   webPages: [guidePage],
   mail: results.map(event => ({
     id: event.id + '.notice', from: '応募先 連絡窓口', fromAddress: 'result@career.example',
-    subject: event.id.includes('.2.') ? '二次募集の選考結果が届きました' : '選考結果が届きました',
-    body: '先日受けた試験・面接の結果をお知らせします。落ち着いて結果を確認し、今後の予定を担任と相談してください。',
+    subject: HS_CAREER_ALTERNATE_RESULT_IDS.includes(event.id) ? '追加の申込について受け入れの通知が届きました'
+      : event.id.includes('.2.') ? '二次募集の選考結果が届きました' : '選考結果が届きました',
+    body: HS_CAREER_ALTERNATE_RESULT_IDS.includes(event.id)
+      ? '先日提出いただいた申込書の確認を終えました。受け入れの通知と春からの予定を確認してください。'
+      : '先日受けた試験・面接の結果をお知らせします。落ち着いて結果を確認し、今後の予定を担任と相談してください。',
     at: { stageId: STAGE, stepIds: [event.id] },
   })),
 } satisfies ExperienceRegistration;
 
 type CareerState = Pick<LifeState, 'flag' | 'experienced' | 'chose' | 'checkResult'>;
+
+/** Revision 6 once marked all future career steps done when migrating an old application.
+ * Keep actual examinations/results, but let a later new application reach its unplayed steps. */
+export function restoreHighSchoolCareerSteps(stepsDone: readonly string[], life: Pick<LifeState, 'experienced' | 'checkResult'>): string[] {
+  return stepsDone.filter(id => {
+    if (id === HS_CAREER_EXAM_ID) return life.checkResult(HS_CAREER_CHECK, 1) !== undefined;
+    if (id === HS_CAREER_RETRY_EXAM_ID) return life.checkResult(HS_CAREER_CHECK, 2) !== undefined;
+    if (HS_CAREER_RESULT_IDS.includes(id)) return life.experienced(id);
+    return true;
+  });
+}
+
 function resultSeen(life: CareerState, attempt: Attempt): boolean {
   return RESULT_ROUTES.some(route => life.experienced(resultId(attempt, route)));
 }
@@ -217,6 +285,10 @@ function resultSeen(life: CareerState, attempt: Attempt): boolean {
 export function highSchoolCareerFlowApplies(id: string, life: CareerState): boolean | undefined {
   const examAttempt = id === HS_CAREER_EXAM_ID ? 1 : id === HS_CAREER_RETRY_EXAM_ID ? 2 : undefined;
   if (examAttempt) return life.flag(HS_CAREER_SUBMITTED[examAttempt]) && !life.checkResult(HS_CAREER_CHECK, examAttempt);
+  if (HS_CAREER_ALTERNATE_RESULT_IDS.includes(id)) {
+    const candidate = HS_CAREER_ALTERNATIVES.find(item => alternateResultId(item.route) === id)!;
+    return life.flag(HS_CAREER_ALTERNATE_SUBMITTED) && life.chose(HS_CAREER_ALTERNATE, candidate.choiceId);
+  }
   if (HS_CAREER_RESULT_IDS.includes(id)) {
     const event = eventFor(id);
     const route = event.when!.find(condition => condition.kind === 'check-route')!;

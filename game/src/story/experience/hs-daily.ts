@@ -12,6 +12,8 @@ export const HS_TRIP_ID = 'story.hs.trip';
 export const HS_CLUB_SPORTS_ID = 'story.hs.club-sports';
 export const HS_CLUB_CULTURE_ID = 'story.hs.club-culture';
 export const HS_PART_TIME_ID = 'story.hs.part-time';
+export const HS_FESTIVAL_PLAN_CHOICES = ['cafe-plan', 'play-plan'] as const;
+export const HS_PART_TIME_CHOICES = ['confirm-price', 'record-check'] as const;
 
 const ability = (name: AbilityId, reason: string): LifeEffect => ({ kind: 'ability', ability: name, gain: 'small', reason });
 const together = (personId: PersonId, id: string, label: string): LifeEffect =>
@@ -29,14 +31,28 @@ export const HS_FESTIVAL = daily(HS_FESTIVAL_ID, {
       effects: [ability('living', '文化祭のメニューを考えた')], score: { ties: 1 }, memory: '文化祭で、クラスの喫茶店を大盛況にした。' },
     { id: 'play', label: '劇。小道具をみんなで作る', result: [characterLine('遠くからでも何か分かる道具がほしいね。紙とペンを用意するよ。')],
       effects: [ability('creativity', '文化祭の舞台を考えた')], score: { growth: 1, ties: 1 } },
+    { id: 'cafe-plan', label: '喫茶店。メニューと注文の流れを考える',
+      result: [characterLine('まずは入口の案内と注文票を用意しよう。お客さんが来たら、番号で注文を確かめる係が必要だね。')],
+      effects: [ability('living', '文化祭のメニューを考えた')], score: { ties: 1 },
+      memory: '文化祭の企画で、クラス喫茶店を提案して準備を始めた。' },
+    { id: 'play-plan', label: '劇。小道具と場面転換を考える',
+      result: [characterLine('入口の案内と、場面ごとの合図を用意しよう。袖で小道具を渡す係も相談したいね。')],
+      effects: [ability('creativity', '文化祭の舞台を考えた')], score: { growth: 1, ties: 1 },
+      memory: '文化祭の企画で、クラス劇を提案して準備を始めた。' },
   ],
 });
 
 /** Preview only: both designs and all material routes remain available at every ability level. */
 export function festivalBoardPlan(life: Pick<LifeState, 'chose' | 'ability'>) {
-  const title = life.chose(HS_FESTIVAL_ID, 'cafe') ? 'クラス喫茶店'
-    : life.chose(HS_FESTIVAL_ID, 'play') ? 'クラス劇' : '文化祭の出し物';
+  const title = highSchoolFestivalPlan(life) === 'cafe' ? 'クラス喫茶店'
+    : highSchoolFestivalPlan(life) === 'play' ? 'クラス劇' : '文化祭の出し物';
   return { title, prepared: life.ability('creativity') >= 3 };
+}
+
+export function highSchoolFestivalPlan(life: Pick<LifeState, 'chose'>): 'cafe' | 'play' | undefined {
+  if (life.chose(HS_FESTIVAL_ID, 'cafe') || life.chose(HS_FESTIVAL_ID, 'cafe-plan')) return 'cafe';
+  if (life.chose(HS_FESTIVAL_ID, 'play') || life.chose(HS_FESTIVAL_ID, 'play-plan')) return 'play';
+  return undefined;
 }
 
 export const HS_FESTIVAL_MATERIALS = daily(HS_FESTIVAL_MATERIALS_ID, {
@@ -100,7 +116,8 @@ export const HS_DAILY_EVENTS = [
   }),
   daily(HS_PART_TIME_ID, {
     title: '初めてのアルバイト', speaker: '店長',
-    intro: ['まずはレジの練習をしよう。値札と画面を見て、違う所があったら知らせてね。今日はハルも袋詰めを手伝ってくれる。'],
+    intro: ['今日が最初のシフトだね。まずはレジの練習をしよう。値札と画面を見て、違う所があったら知らせてね。',
+      '袋詰めは先輩が担当するよ。初日は一緒に確かめながら進めよう。'],
     prompt: '値札と画面の値段が違う。どうする？',
     choices: [
       { id: 'ask', label: 'ハルと品物を確かめて、店長に聞く', result: ['値札の差替えが終わっていなかった。店長と一緒に直してから会計した。', '最初のお給料で、家族にケーキを買った。'],
@@ -108,6 +125,16 @@ export const HS_DAILY_EVENTS = [
         memory: '初めてのアルバイト代で、家族にケーキを買った。' },
       { id: 'alone', label: '品物を見直して、気づいたことを記録する', result: ['バーコードで品物を照合し、値札が古いと気づいた。店長にメモを渡してから会計した。', '最初のお給料を受け取った。'],
         effects: [ability('living', 'レジの照合を覚えた')], score: { moneyYen: 30_000 } },
+      { id: 'confirm-price', label: '値札とレジを照合して、店長と確認する',
+        result: ['店長と商品番号・売場の値札・レジの登録を照合してから会計した。初日は先輩に教わりながら、仕事の流れを覚えた。',
+          'その後も学校に合わせてシフトを続けた。ひと月後の給料日に、明細を確かめて3万円を受け取った。'],
+        effects: [ability('communication', '店長に商品と金額の違いを伝えた')], score: { moneyYen: 30_000, ties: 1 },
+        memory: '高校のアルバイトで会計を確認する習慣をつけ、ひと月の給料を受け取った。' },
+      { id: 'record-check', label: '商品番号を調べ、確認メモを店長に渡す',
+        result: ['商品番号を調べて金額の違いをメモし、店長の確認を受けてから会計した。初日は先輩に教わりながら、仕事の流れを覚えた。',
+          'その後も学校に合わせてシフトを続けた。ひと月後の給料日に、明細を確かめて3万円を受け取った。'],
+        effects: [ability('living', '商品番号と金額を照合して確認を記録した')], score: { moneyYen: 30_000 },
+        memory: '高校のアルバイトで売場とレジを照合し、ひと月の給料を受け取った。' },
     ],
   }),
   daily(HS_CHORES_ID, {

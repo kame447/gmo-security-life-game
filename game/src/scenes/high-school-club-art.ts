@@ -141,7 +141,8 @@ export function badminton(c: C2D, frame: SceneFrame): void {
   const left = { x: 29, y: 67 }, right = { x: 99, y: 48 };
   s.person(player, left.x, left.y, 0, racket('badminton', 1, leftSwing));
   s.person(opponent, right.x, right.y, 0, racket('badminton', -1, rightSwing));
-  s.npc('hs-student', 'haru', 26, 37, 'right', 'idle', 0, racket('badminton', 1, .15), 'paint');
+  s.npc('hs-student', 'high-school-interior-pupil-6', 26, 37, 'right', 'idle', 0, racket('badminton', 1, .15), 'paint');
+  s.npc('hs-student', 'haru', 32, 22, 'right', 'seated');
   s.npc('hs-student-girl', 'high-school-interior-pupil-5', 105, 80, 'left', 'idle', 0, racket('badminton', -1, .15), 'paint');
   const contactLeft = handPoint(player, left.x, left.y, racketHead('badminton', 1, 1), 25);
   const contactRight = handPoint(opponent, right.x, right.y, racketHead('badminton', -1, 1), 25);
@@ -201,12 +202,15 @@ export function tableTennis(c: C2D, frame: SceneFrame): void {
   const returning = f.shot === 1, startAt = .14, endAt = .88;
   const leftSwing = strokePhase(t, returning ? endAt : startAt);
   const rightSwing = strokePhase(t, returning ? startAt : endAt);
-  const player = actor(f, facingToHeading('right')), haru = actor(f, facingToHeading('left'), 'haru');
+  const player = actor(f, facingToHeading('right'));
+  const opponent = projectedCharacterSprite('hs-student', { heading: facingToHeading('left'), action: 'idle',
+    gesture: 'paint', frame: 0, stage: 'high-school', actorId: 'high-school-interior-pupil-6', areaId: 'high-school-interior' });
   const left = { x: 30, y: 58 }, right = { x: 100, y: 48 };
   s.person(player, left.x, left.y, 0, racket('table-tennis', 1, leftSwing));
-  s.person(haru, right.x, right.y, 0, racket('table-tennis', -1, rightSwing));
+  s.person(opponent, right.x, right.y, 0, racket('table-tennis', -1, rightSwing));
+  s.npc('hs-student', 'haru', 32, 22, 'right', 'seated');
   const contactLeft = handPoint(player, left.x, left.y, racketHead('table-tennis', 1, 1), 22);
-  const contactRight = handPoint(haru, right.x, right.y, racketHead('table-tennis', -1, 1), 22);
+  const contactRight = handPoint(opponent, right.x, right.y, racketHead('table-tennis', -1, 1), 22);
   const from = returning ? contactRight : contactLeft, to = returning ? contactLeft : contactRight;
   const travel = clamp((t - startAt) / (endAt - startAt));
   tennisBall(s, { x: mix(from.x, to.x, travel), y: mix(from.y, to.y, travel),
@@ -270,7 +274,7 @@ export function photography(c: C2D, frame: SceneFrame): void {
     // The print meets the exact empty board position before it leaves the hand.
     const to = { x: 86 - offset.x, y: 15 - offset.y }, travel = ease(t / .65);
     s.person(sprite, to.x + 10 * (1 - travel), to.y + 15 * (1 - travel), 0, mounted ? undefined : heldPhoto(0));
-    s.npc('hs-student-girl', 'aoi', 44, 43, 'up', 'idle', 0, undefined, 'paint');
+    s.npc('hs-student-girl', 'aoi', 44, 43, 'up');
   } else {
     s.player(58, 83, 'up');
     s.npc('hs-student-girl', 'aoi', 88, 78, 'up');
@@ -356,7 +360,9 @@ export function lightMusic(c: C2D, frame: SceneFrame): void {
   s.npc('hs-student', 'high-school-interior-pupil-8', 77, 28, 'down', 'seated', 0, drumsticks(playing ? beat : 0), 'write');
   drumKit(s);
   s.player(40, 77, 'se', 'idle', 0, guitar('#b96958', strum), 'paint');
-  s.npc('hs-student-girl', 'aoi', 93, 79, 'sw', 'idle', 0, guitar('#5d819b', -strum), 'paint');
+  s.npc('hs-student-girl', 'high-school-interior-pupil-5', 93, 79, 'sw', 'idle', 0, guitar('#5d819b', -strum), 'paint');
+  s.furniture('chair-wood', 8, 52, 16, 16, 'right');
+  s.npc('hs-student-girl', 'aoi', 16, 66, 'right', 'seated');
   s.finish();
   if (playing) {
     for (const [x, y, phase] of [[47, 70, 0], [91, 72, .4]]) {

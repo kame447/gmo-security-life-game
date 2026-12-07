@@ -14,25 +14,25 @@ type SceneDefinition = {
 };
 
 const SCENES = {
-  'high-school-badminton': { title: 'バドミントン部の練習', draw: badminton, captions: [
-    '体育館で、ハルと声をかけ合ってダブルスの練習。',
-    'シャトルの落ちる位置を見て、ラケットを振る。',
-    '打ち返したら中央へ。次の一球に備えよう。',
+  'high-school-badminton': { title: 'バドミントン部の振り返り', draw: badminton, captions: [
+    '体育館で部の仲間とダブルスの練習。ハルは見学に来た。',
+    'ペアと声をかけ、シャトルの落ちる位置を確かめた。',
+    '本番で試した動きを振り返り、次に練習することを話した。',
   ] },
-  'high-school-table-tennis': { title: '卓球部の練習', draw: tableTennis, captions: [
-    'ハルと卓球台を挟み、サーブから練習を始めた。',
-    '台で弾んだ球を見て、短く打ち返す。',
-    'ラリーを続けながら、返す場所を確かめよう。',
+  'high-school-table-tennis': { title: '卓球部の振り返り', draw: tableTennis, captions: [
+    '部員と卓球台を挟み、サーブと返球を練習した。',
+    '台で弾んだ球を見て、返すコースを確かめた。',
+    '応援に来たハルと、大会で試したことを話した。',
   ] },
-  'high-school-photography': { title: '写真部の作品選び', draw: photography, captions: [
-    '部活動室で、アオイと撮った写真を並べた。',
-    '光や構図を見比べ、展示する一枚を選ぶ。',
-    '選んだ写真を飾り、少し離れて見直した。',
+  'high-school-photography': { title: '写真部の振り返り', draw: photography, captions: [
+    '町で撮った写真を並べ、アオイに見てもらった。',
+    '光や構図を見比べ、展示する一枚を選んだ。',
+    '作品を見に来てくれた人の反応を、次の制作につなげた。',
   ] },
-  'high-school-light-music': { title: '軽音楽部のバンド練習', draw: lightMusic, captions: [
-    '音楽室で、アオイと楽器を構えて準備した。',
-    'ドラムの合図に合わせ、ギターとベースを重ねる。',
-    'フレーズの終わりをそろえ、次の練習につなげよう。',
+  'high-school-light-music': { title: '軽音楽部の振り返り', draw: lightMusic, captions: [
+    '部の仲間と楽器を準備し、アオイには客席で聴いてもらった。',
+    'ドラムの合図に合わせ、ギターとベースを重ねた。',
+    'ライブの音量や合図を振り返り、次に練習することを話した。',
   ] },
   'entrance-ceremony': { title: '入学式', draw: ceremony, captions: [
     '新入生が着席し、校長先生が登壇した。',
@@ -45,7 +45,7 @@ const SCENES = {
     '隣の席の子と、解き方を見せ合った。',
   ] },
   'high-school-lesson': { title: '高校の授業', draw: lesson, captions: [
-    '買い物のデータをまとめた課題が配られた。',
+    '模擬販売の売上と材料費を比べる課題が配られた。',
     '表の数字や単位を確かめ、気づいたことを書き留める。',
     '計算、話し合い、図の工夫。どこから取り組もう。',
   ] },

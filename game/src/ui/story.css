@@ -20,3 +20,33 @@
               animation: story-wake 1.8s ease-in forwards; }
 @keyframes story-wake { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #story-fade { animation-duration: 0.3s; } }
+
+/* School activities use the same choice panel, with their working material kept next to the actions. */
+#stage.life-choosing:has(#life-choice :is(.hs-school-exercise, .evidence-trip-plan, .evidence-career-exam, .evidence-career-alternatives)) #dialog { visibility: hidden; }
+#life-choice.has-custom-choice:has(:is(.hs-school-exercise, .evidence-trip-plan, .evidence-career-exam, .evidence-career-alternatives)) {
+  bottom: 18px; max-height: calc(100% - 110px); width: min(560px, calc(100% - 28px)); max-width: none;
+}
+.hs-school-exercise, .hs-experience, .evidence-career-exam, .evidence-career-alternatives { overflow-wrap: anywhere; }
+.hs-school-table { margin: 8px 0 12px; }
+.hs-school-table th, .hs-school-table td { padding: 6px 5px; border-bottom: 1px solid #bec9c4; text-align: left; }
+.hs-school-table th { background: #e1e8e0; font-weight: 600; }
+.hs-experience-step { color: #48655c; font-size: 12px; }
+.hs-experience-feedback, .evidence-career-source, .evidence-career-answer {
+  padding: 10px; margin: 10px 0; border: 1px solid #bac6c0; background: #fffdf6;
+}
+.evidence-career-source h3 { margin: 0 0 6px; font-size: 14px; }
+.evidence-career-memo { padding: 12px; margin: 10px 0; border: 2px solid #587167; background: #fff8db; text-align: center; }
+.evidence-career-exam .evidence-settings[aria-pressed="true"] { background: #d6e6de; border-color: #26534b; box-shadow: inset 3px 0 #26534b; }
+.evidence-composer .evidence-settings:disabled { opacity: .6; cursor: default; }
+.hs-trip-picture, .evidence-career-exam figure canvas {
+  display: block; width: min(100%, 420px); height: auto; aspect-ratio: 8 / 5; margin: 8px auto; image-rendering: pixelated;
+}
+.evidence-career-exam figure { margin: 8px 0; }
+.hs-trip-route-warning { padding: 8px; border-left: 3px solid #966524; background: #fff4d8; }
+.picdays-safety-progress { padding-left: 1.4em; font-size: 12px; line-height: 1.7; }
+.picdays-safety-progress .is-done { color: #456853; }
+.picdays-safety-result { padding: 10px; border-left: 3px solid #416859; background: #edf5ef; color: #253b30; }
+@media (max-width: 480px) {
+  .evidence-trip-routes { grid-template-columns: 1fr; }
+  .hs-trip-picture, .evidence-career-exam figure canvas { max-height: 24dvh; width: auto; max-width: 100%; }
+}

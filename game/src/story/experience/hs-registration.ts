@@ -16,10 +16,13 @@ import { JH_ACCOUNT_ID, LEGACY_GAME_ACCOUNT_CHOICES } from './jh-account';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { HS_CAREER, HS_CAREER_CHECK, HS_CAREER_RECOVERY, HS_CAREER_RETRY, HS_PREPARATION } from './hs-career';
 import { bindHighSchoolCareerFlow, highSchoolApplicationCheck } from './hs-career-flow';
+import { renderHighSchoolCareerChoice } from './hs-career-controls';
+import { renderHighSchoolSchoolChoice } from './hs-school-controls';
+import { renderHighSchoolTrip, renderHighSchoolTripPlan } from './hs-trip-controls';
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER, HS_SCHOOL_AREA,
   HS_STUDY, HS_STUDY_ID } from './hs-career-scenes';
 import { HS_CHORES_ID, HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_DAILY_EVENTS, HS_FESTIVAL_ID, HS_FESTIVAL_MATERIALS_ID,
-  HS_PART_TIME_ID, HS_TRIP_ID, festivalBoardPlan } from './hs-daily';
+  HS_PART_TIME_ID, HS_TRIP_ID, HS_FESTIVAL_PLAN_CHOICES, HS_PART_TIME_CHOICES, festivalBoardPlan } from './hs-daily';
 import { deliverHighSchoolTripPhoto, highSchoolLeakNoticeFor, highSchoolTripChoice, HS_FESTIVAL_PHOTO, HS_FESTIVAL_PHOTO_ID,
   HS_LEAK_CHANGE_SHARED, HS_LEAK_NOTICE, HS_LEAK_NOTICE_ID, HS_PHOTO_FOLLOWUP, HS_PHOTO_FOLLOWUP_ID, HS_SNS_PROFILE,
   HS_SNS_PROFILE_ID, HS_TRIP_PHOTO, HS_TRIP_PHOTO_ID } from './hs-photo';
@@ -85,12 +88,14 @@ export const HS_REGISTRATION = {
   scenes: [
     required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club', SPORTS)),
     required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.friend', CULTURE)),
-    required(dailyEvent(HS_PART_TIME_ID), map('shopping.konbini.clerk', KONBINI)),
+    { ...required(dailyEvent(HS_PART_TIME_ID), map('shopping.konbini.clerk', KONBINI)),
+      scene: { event: dailyEvent(HS_PART_TIME_ID), trigger: map('shopping.konbini.clerk', KONBINI), choiceIds: HS_PART_TIME_CHOICES } },
     required(HS_SNS_PROFILE, map('school.high.friend')),
     required(HS_TRIP_PHOTO, map('school.high.club')),
     required(HS_LEAK_NOTICE, { type: 'web', target: HS_LEAK_WEB_PAGE.address }),
     required(HS_LEAK_NOTICE, map('school.high.teacher')),
-    required(dailyEvent(HS_FESTIVAL_ID), map('school.high.friend')),
+    { ...required(dailyEvent(HS_FESTIVAL_ID), map('school.high.friend')),
+      scene: { event: dailyEvent(HS_FESTIVAL_ID), trigger: map('school.high.friend'), choiceIds: HS_FESTIVAL_PLAN_CHOICES } },
     required(dailyEvent(HS_FESTIVAL_MATERIALS_ID), map('school.high.friend')),
     required(HS_FESTIVAL_PHOTO, map('school.high.friend')),
     required(HS_PHOTO_FOLLOWUP, map('school.high.teacher')),
@@ -172,7 +177,7 @@ export function deliverPicDaysInvite(position: ExperiencePosition,
   phone: Pick<PhoneModel, 'friendAccounts' | 'chatMessages' | 'deliverChatMessage'>, atMs: number): boolean {
   if (position.stageId !== STAGE || !phone.friendAccounts.some(friend => friend.id === 'aoi')) return false;
   const message = position.stepId === HS_SNS_PROFILE_ID
-    ? { id: 'hs-picdays-invite', text: 'PicDaysやってる？ 私、写真とか載せてるよ。よかったら友達からアオイを探してフォローしてね！' }
+    ? { id: 'hs-picdays-invite', text: 'さっき話したPicDaysの案内を送るね。「友達」からアオイを探してフォローできるよ。プロフィールができたら教えてね！' }
     : position.stepId === HS_FESTIVAL_PHOTO_ID
       ? { id: 'hs-picdays-festival', text: '文化祭楽しかったね！ 写真に写ってる子にも聞いてきたよ。PicDaysで来られなかった子にも見せようよ！' }
       : undefined;
@@ -224,6 +229,15 @@ export function highSchoolBookFundingHint(assets: Pick<PlayerAssets, 'quantity' 
 export function renderHighSchoolChoice(container: HTMLElement, pending: PendingLifeChoice, choose: (id: string) => void,
   assets: Pick<PlayerAssets, 'quantity' | 'moneyYen'>, life: Pick<LifeState, 'flag' | 'previewCheck' | 'ability' | 'chose' | 'experienced'>,
   appearance: PlayerAppearance = DEFAULT_APPEARANCE): boolean {
+  const career = renderHighSchoolCareerChoice(pending, choose, life, appearance);
+  if (career) { container.replaceChildren(career); return true; }
+  if (renderHighSchoolSchoolChoice(container, pending, choose, life)) return true;
+  if (pending.event.id === 'story.hs.trip-plan') {
+    container.replaceChildren(renderHighSchoolTripPlan(pending, choose)); return true;
+  }
+  if (pending.event.id === HS_TRIP_ID) {
+    container.replaceChildren(renderHighSchoolTrip(pending, choose, appearance, life)); return true;
+  }
   if (renderEventEvidenceChoice(container, pending, choose, appearance)) return true;
   const { id, choices } = pending.event;
   if (id === HS_CAREER_CHECK || id === HS_CAREER_RETRY) {

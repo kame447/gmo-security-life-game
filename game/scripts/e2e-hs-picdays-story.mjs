@@ -41,7 +41,7 @@ try {
       assert.equal(await page.locator('#life-choice').isVisible(),false);
       await press('#btn-phone'); await press('[data-app="messages"]');
       await press(page.getByText('アオイ',{exact:true}).first());
-      await page.getByText(/PicDaysやってる/).waitFor();
+      await page.getByText(/さっき話したPicDaysの案内/).waitFor();
       await press('#phone-home'); await press('[data-app="store"]'); await press('[data-store-app="picdays"]');
       await press('[data-app="picdays"]'); await press('[data-social-guest-create]');
       await registerGameFixture(page,press,'picdays','fictional-picdays-demo');

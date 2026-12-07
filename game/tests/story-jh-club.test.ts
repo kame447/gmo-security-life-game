@@ -7,7 +7,7 @@ import { evaluateLife } from '../src/story/score';
 import { LifeState } from '../src/events/life-state';
 import { LifeEventDirector } from '../src/events/director';
 import { StoryDirector } from '../src/story/director';
-import { HS_ACTIVITY_EVENT_IDS, HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
+import { highSchoolActivityEvent, HS_ACTIVITY_EVENT_IDS, HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 
@@ -39,7 +39,7 @@ describe('club visit', () => {
   });
   function nextHighSchoolActivity(choices: Record<string, string>, completedActivity?: string): string | undefined {
     const steps = STORY_EXPERIENCES.layout.stages.find(stage => stage.id === 'high-school')!.steps;
-    const index = steps.findIndex(step => HS_ACTIVITY_EVENT_IDS.some(id => id === step.eventId));
+    const index = steps.findIndex(step => step.eventId === highSchoolActivityEvent(choices));
     const save = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage' as const, stageIndex: 1,
       stepsDone: [...steps.slice(0, index).map(step => step.eventId), ...(completedActivity ? [completedActivity] : [])], choices };
     const life = new LifeState();

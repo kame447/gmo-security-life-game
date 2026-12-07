@@ -51,8 +51,8 @@ const cases = [
   { event: JH_ADMISSIONS.exam, choice: 'mark', stage: 0, modern: true, title: '数日後' },
   { event: JH_ADMISSIONS.retryExam, choice: 'outline', stage: 0, modern: true, title: '数日後' },
   { event: 'story.jh.exam', choice: 'skip', stage: 0, modern: false, title: '数日後' },
-  { event: 'story.hs.trip', choice: 'plan', stage: 1, modern: true, title: '3日後' },
-  { event: 'story.hs.trip', choice: 'follow', stage: 1, modern: false, title: '3日後' },
+  { event: 'story.hs.trip', choice: 'plan', stage: 1, modern: true, title: '旅行3日目・帰宅' },
+  { event: 'story.hs.trip', choice: 'follow', stage: 1, modern: false, title: '旅行3日目・帰宅' },
   { event: HS_CAREER_EXAM_ID, choice: 'employment', stage: 1, modern: true, title: '数日後' },
   { event: HS_CAREER_RETRY_EXAM_ID, choice: 'employment', stage: 1, modern: true, title: '数日後' },
 ] as const;

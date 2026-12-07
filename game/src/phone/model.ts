@@ -1,4 +1,5 @@
-import { profileChoice, festivalPhotoChoice, type PicDaysProfile, type PicDaysFestivalPhoto, type PicDaysProgress } from './picdays-story';
+import { profileChoice, festivalPhotoChoice, type PicDaysProfile, type PicDaysFestivalPhoto, type PicDaysProgress,
+  type PicDaysSafetyAction } from './picdays-story';
 import { mixFriendPosts } from './picdays-catalog';
 import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './content';
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
@@ -132,6 +133,10 @@ export class PhoneModel {
   }
   removePicDaysFestivalPhoto(): boolean {
     return this.socialAction(() => this.downloaded.removePicDaysFestivalPhoto());
+  }
+  get picDaysSafety() { return this.downloaded.picDaysSafety; }
+  takePicDaysSafetyAction(action: PicDaysSafetyAction): boolean {
+    return this.socialAction(() => this.downloaded.takePicDaysSafetyAction(action));
   }
   likeSocialPost(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.socialAction(() => this.downloaded.toggleLike(id)); }
   followSocialAuthor(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.socialAction(() => this.downloaded.toggleFollow(id)); }

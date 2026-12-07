@@ -8,6 +8,7 @@ import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAI
   HS_CAREER_RETRY, HS_CAREER_REVIEW, highSchoolRoute } from '../src/story/experience/hs-career';
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_PRACTICE, HS_STUDY } from '../src/story/experience/hs-career-scenes';
 import { bindHighSchoolCareerFlow, highSchoolApplicationCheck, highSchoolCareerFlowApplies,
+  HS_CAREER_ALTERNATE_RESULT_IDS, HS_CAREER_ALTERNATE_SUBMITTED, HS_CAREER_ALTERNATIVES,
   HS_CAREER_EXAM_ID, HS_CAREER_FLOW, HS_CAREER_RESULT_IDS, HS_CAREER_RETRY_EXAM_ID,
   HS_CAREER_SUBMITTED, HS_CAREER_SURVEY_ID } from '../src/story/experience/hs-career-flow';
 import { beginExperienceScene, findExperienceScene } from '../src/story/experience/registry';
@@ -195,5 +196,72 @@ describe('high school application, examination and result', () => {
     expect(life.previewCheck(check)).toEqual(life.previewCheck(HS_CAREER.choices!.find(choice => choice.id === 'apply-econ')!.check!));
     expect(life.toJSON()).toEqual(before);
     expect(highSchoolApplicationCheck('prepare-later')).toBeUndefined();
+  });
+
+  it.each(HS_CAREER_ALTERNATIVES)('submits $route as an alternative, then confirms it only at home after restoring', candidate => {
+    const life = new LifeState({ rollSeed: seedWhere(first => first > 95) });
+    const director = start(life);
+    choose(director, HS_CAREER_CHECK, 'apply-info');
+    exam(director, 'apply-info');
+    readResult(director);
+    choose(director, HS_CAREER_REVIEW, 'alternate');
+    const position = { stageId: 'high-school', stepId: HS_CAREER_ALTERNATE };
+    const entry = findExperienceScene(HS_CAREER_FLOW.scenes, position, life,
+      { type: 'interact', ...CAREER, eventKey: 'school.high.teacher' });
+    expect(entry?.scene.choiceIds).toEqual([...HS_CAREER_ALTERNATIVES.map(item => item.choiceId), 'prepare-later']);
+    expect(HS_CAREER_ALTERNATE_RESULT_IDS.some(id => highSchoolCareerFlowApplies(id, life))).toBe(false);
+    const firstCheck = life.checkResult(HS_CAREER_CHECK);
+    expect(beginExperienceScene(entry!, position, director, new PlayerAssets({ items: [], moneyYen: 0 }), CAREER).kind).toBe('started');
+    expect(director.choose(candidate.route)).toBeNull();
+    expect(director.choose(candidate.choiceId)?.check).toBeUndefined();
+    expect(life.flag(HS_CAREER_ALTERNATE_SUBMITTED)).toBe(true);
+    expect(life.checkResult(HS_CAREER_CHECK)).toEqual(firstCheck);
+    noRoute(life);
+
+    const loaded = LifeState.from(life.toJSON());
+    const ids = HS_CAREER_ALTERNATE_RESULT_IDS.filter(id => highSchoolCareerFlowApplies(id, loaded));
+    expect(ids).toEqual(['story.hs.career-alternate-result.' + candidate.route]);
+    const home = { type: 'interact' as const, eventKey: 'home.desk', areaId: 'home-family-2f', interactionId: 'home-desk' };
+    const resultPosition = { stageId: 'high-school', stepId: ids[0] };
+    const resultScene = findExperienceScene(HS_CAREER_FLOW.scenes, resultPosition, loaded, home);
+    const assets = new PlayerAssets({ items: [], moneyYen: 0 });
+    expect(beginExperienceScene(resultScene!, resultPosition, start(loaded), assets, home).kind).toBe('started');
+    expect(highSchoolRoute(loaded)).toBe(candidate.route);
+    expect(loaded.flag('hs.route.' + candidate.route)).toBe(true);
+    expect(assets.moneyYen).toBe(0);
+    expect(loaded.checkResult(HS_CAREER_CHECK)).toEqual(firstCheck);
+    expect(findExperienceScene(HS_CAREER_FLOW.scenes, resultPosition, loaded, home)).toBeUndefined();
+    expect(highSchoolRoute(LifeState.from(loaded.toJSON()))).toBe(candidate.route);
+  });
+
+  it('does not add a second application or result to an already determined legacy alternative', () => {
+    const life = new LifeState({ rollSeed: seedWhere(first => first > 95) });
+    const legacy = new LifeEventDirector([HS_CAREER, ...HS_CAREER_RECOVERY], life);
+    choose(legacy, HS_CAREER_CHECK, 'employment');
+    choose(legacy, HS_CAREER_REVIEW, 'alternate');
+    choose(legacy, HS_CAREER_ALTERNATE, 'vocational');
+    const loaded = LifeState.from(life.toJSON());
+    expect(highSchoolRoute(loaded)).toBe('vocational');
+    expect(loaded.flag(HS_CAREER_ALTERNATE_SUBMITTED)).toBe(false);
+    expect(HS_CAREER_ALTERNATE_RESULT_IDS.some(id => highSchoolCareerFlowApplies(id, loaded))).toBe(false);
+    const current = EVENTS.find(event => event.id === HS_CAREER_ALTERNATE)!;
+    const previous = HS_CAREER_RECOVERY.find(event => event.id === HS_CAREER_ALTERNATE)!;
+    for (const option of previous.choices!) {
+      expect(current.choices?.find(item => item.id === option.id)).toEqual(option);
+    }
+  });
+
+  it('can leave alternative comparison before submitting without changing the saved state', () => {
+    const life = new LifeState({ rollSeed: seedWhere(first => first > 95) });
+    const director = start(life);
+    choose(director, HS_CAREER_CHECK, 'employment');
+    exam(director, 'employment');
+    readResult(director);
+    choose(director, HS_CAREER_REVIEW, 'alternate');
+    const before = life.toJSON();
+    expect(choose(director, HS_CAREER_ALTERNATE, 'prepare-later').deferred).toBe(true);
+    expect(life.toJSON()).toEqual(before);
+    expect(life.flag(HS_CAREER_ALTERNATE_SUBMITTED)).toBe(false);
+    noRoute(life);
   });
 });

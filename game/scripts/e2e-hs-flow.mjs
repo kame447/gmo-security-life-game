@@ -29,6 +29,71 @@ async function startWorldDirection(page, direction, options = {}) {
 
 // Only the initial isolated high-school save is seeded. After loading it, all
 // progression, movement, phone actions and save/reload use ordinary controls.
+/** Finish the visible intermediate steps before the event's final saved choice. */
+async function prepareHighSchoolControls(page, click, preferences) {
+  const panel = page.locator('#life-choice');
+  const press = async selector => click(panel.locator(selector).first());
+  for (let step = 0; step < 24; step++) {
+    const career = panel.locator('[data-career-stage]');
+    if (await career.count()) {
+      const phase = await career.getAttribute('data-career-stage');
+      if (phase === 'arrival') await click(panel.getByRole('button', { name: '会場に入る', exact: true }));
+      else if (phase === 'task') {
+        await press('[data-answer-id]');
+        await click(panel.getByRole('button', { name: '回答を見直す', exact: true }));
+      } else if (phase === 'compare') {
+        const requested = preferences.find(id => id.startsWith('apply-')) ?? 'apply-university';
+        const candidate = panel.locator('[data-career-candidate="' + requested + '"]');
+        await click(await candidate.count() ? candidate : panel.locator('[data-career-candidate]').first());
+      } else return;
+      continue;
+    }
+    const school = panel.locator('[data-hs-school-step]');
+    if (await school.count()) {
+      if (await panel.locator('[data-school-action="finish"]').count()) return;
+      const phase = await school.getAttribute('data-hs-school-step');
+      const selectors = {
+        'lesson-method': '[data-school-action="lesson-' + (preferences[0] ?? 'solve') + '"]',
+        'lesson-work': '[data-school-action="lesson-answer-profit"], [data-school-action="lesson-answer-condition"]',
+        'activity-list': '[data-school-action="activity-preview-' + (preferences[0] ?? 'light-music') + '"]',
+        'activity-trial': '[data-school-action^="activity-try-"]',
+        'club-preparation': '[data-school-action^="club-prepare-"]',
+        'club-practice': '[data-school-action^="club-practice-"]',
+        'club-practice-result': '[data-school-action="club-performance"]',
+        'club-performance': '[data-school-action^="club-perform-"]',
+        'work-confirmed': '[data-school-action="work-change"]',
+        'work-first-shift': '[data-school-action="work-payday"]',
+        'festival-role': '[data-school-action="festival-role-' + (preferences[0] ?? 'role') + '"]',
+        'festival-work': '[data-school-action="festival-work-correct"]',
+      };
+      if (phase === 'work-check') {
+        await press('[data-school-action="work-inspect-shelf"]');
+        await press('[data-school-action="work-inspect-register"]');
+        await press('[data-school-action^="work-approach-"]:enabled');
+      } else {
+        assert.ok(selectors[phase], 'Unrecognised school interaction: ' + phase);
+        await press(selectors[phase]);
+      }
+      continue;
+    }
+    const trip = panel.locator('[data-hs-experience="trip"]');
+    if (await trip.count()) {
+      const phase = await trip.getAttribute('data-trip-stage');
+      if (phase === 'return') return;
+      if (!phase) {
+        await press('[data-choice-id]');
+        const skip = panel.locator('[data-cutscene-skip]');
+        if (await skip.isVisible()) await click(skip);
+        await panel.locator('[data-trip-stage="1"]').waitFor();
+      } else await press('[data-hs-experience="trip"] button:enabled');
+      continue;
+    }
+    return;
+  }
+  throw new Error('High-school interaction did not reach its final action');
+}
+
+
 const base = new URL(process.env.SLG_URL ?? 'http://127.0.0.1:5198');
 const url = new URL('/?localReview=hs-start&skipOpening=1', base).href;
 const root = resolve(process.env.SLG_SHOTS ?? fileURLToPath(new URL('../../docs/review/high-school-flow-20261208', import.meta.url)));
@@ -429,7 +494,7 @@ try {
     async function profile() {
       await c.openPhone('messages');
       await press('[data-chat-thread="aoi"]');
-      await page.getByText(/PicDaysやってる/).waitFor();
+      await page.locator('.phone-chat-bubble').filter({ hasText: 'PicDays' }).first().waitFor();
       await shot('sns-invitation');
       await c.openPhone('store');
       await press('[data-store-app="picdays"]');
@@ -472,7 +537,12 @@ try {
       await c.openPhone('picdays'); await press('[data-picdays-messages]');
       await page.locator('[data-picdays-inbox]').waitFor();
       await shot('photo-followup');
-      await press(page.getByRole('button', { name: 'メッセージを残し、担任と家族に相談する', exact: true }));
+      const consult = page.getByRole('button', { name: 'メッセージを残し、担任と家族に相談する', exact: true });
+      if (await consult.isVisible()) await press(consult);
+      for (let action = 0; action < 5 && await page.locator('[data-picdays-safety-action]').count(); action++) {
+        await press('[data-picdays-safety-action]');
+      }
+      await press(page.getByRole('button', { name: '対応の記録を確認して閉じる', exact: true }));
       await c.closePhone();
     }
 
@@ -480,14 +550,15 @@ try {
     const application = mobile ? 'employment' : 'apply-info';
     const preferred = {
       'story.advance': ['go'], 'story.hs.lesson': [mobile ? 'discuss' : 'solve'],
-      'story.hs.activity': [activity], 'story.hs.free-time': ['walk'], 'story.hs.club-badminton': ['practice'],
-      'story.hs.trip': [mobile ? 'follow' : 'plan'], 'story.hs.festival': [mobile ? 'play' : 'cafe'],
+      'story.hs.activity': [activity], 'story.hs.free-time': ['walk'], 'story.hs.club-badminton': ['prepare-practice'],
+      'story.hs.trip-plan': [mobile ? 'follow' : 'plan'],
+      'story.hs.trip': [mobile ? 'follow' : 'plan'], 'story.hs.festival': [mobile ? 'play-plan' : 'cafe-plan'],
       'story.hs.festival-materials': ['stock'], 'story.hs.festival-day': [mobile ? 'help' : 'role'],
       'story.hs.career-survey': [mobile ? 'undecided' : 'university'], 'story.hs.study': ['group'],
       'story.hs.career': [application], 'story.hs.career-exam': [application],
       'story.hs.career-review': [mobile ? 'alternate' : 'second-round'],
       'story.hs.career-prepare-again': ['practice'], 'story.hs.career-retry': [application],
-      'story.hs.career-retry-exam': [application], 'story.hs.career-alternate': [mobile ? 'employment' : 'university'],
+      'story.hs.career-retry-exam': [application], 'story.hs.career-alternate': [mobile ? 'apply-employment' : 'apply-university'],
     };
     async function choose(info) {
       const id = info.pending?.id ?? info.step;
@@ -495,6 +566,7 @@ try {
       if (await page.locator('#life-choice [data-cutscene-skip]').isVisible()) {
         await press('#life-choice [data-cutscene-skip]'); await c.read(); return;
       }
+      await prepareHighSchoolControls(page, press, preferred[id] ?? []);
       const route = mobile ? 'employment' : 'university';
       if (await page.locator('#life-choice [data-career-route="' + route + '"]').isVisible()) {
         await press('#life-choice [data-career-route="' + route + '"]');
@@ -527,7 +599,7 @@ try {
       if (info.step === 'story.hs.photo') return festivalPhoto();
       if (info.step === 'story.hs.photo-followup') return directMessage();
       if (info.step === 'story.hs.career-exam' && !applicationReloaded) return reloadApplication();
-      const scene = info.step?.startsWith('story.hs.career-result.')
+      const scene = info.step?.startsWith('story.hs.career-result.') || info.step?.startsWith('story.hs.career-alternate-result.')
         ? info.scenes.find(scene => scene.type === 'mail') ?? info.scenes[0]
         : info.scenes.find(scene => scene.type === 'interact') ?? info.scenes[0];
       if (scene?.type === 'interact') {

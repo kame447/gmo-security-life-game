@@ -34,6 +34,23 @@ export interface PicDaysFestivalPhoto {
   audience: FestivalPhotoVisibility;
   covered: FestivalPhotoRegion[];
 }
+export const PICDAYS_SAFETY_ACTIONS = ['save-message', 'consult', 'remove-photo', 'block', 'report'] as const;
+export type PicDaysSafetyAction = typeof PICDAYS_SAFETY_ACTIONS[number];
+export interface PicDaysSafety {
+  completed: PicDaysSafetyAction[];
+  savedPhoto?: PicDaysFestivalPhoto;
+}
+export function parsePicDaysSafety(raw: unknown): PicDaysSafety | undefined {
+  if (!raw || typeof raw !== 'object') return;
+  const state = raw as Partial<PicDaysSafety>;
+  if (!Array.isArray(state.completed) || state.completed.length > PICDAYS_SAFETY_ACTIONS.length ||
+      state.completed.some((action, index) => action !== PICDAYS_SAFETY_ACTIONS[index])) return;
+  return { completed: [...state.completed], ...(parsePicDaysFestivalPhoto(state.savedPhoto)
+    ? { savedPhoto: parsePicDaysFestivalPhoto(state.savedPhoto)! } : {}) };
+}
+export function picDaysSafetyComplete(safety?: Readonly<PicDaysSafety>): boolean {
+  return PICDAYS_SAFETY_ACTIONS.every(action => safety?.completed.includes(action));
+}
 export interface PicDaysProgress {
   installed: boolean;
   signedIn: boolean;

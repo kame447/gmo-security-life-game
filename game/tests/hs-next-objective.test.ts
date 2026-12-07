@@ -1,26 +1,36 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
 import { STORY_STAGES } from '../src/story/config';
 import { StoryDirector } from '../src/story/director';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
 import { JH_COURSES, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
 import { storyMapGoals } from '../src/story/map-goals';
-import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../src/story/state';
 
-function atStep(id: string, modern = true, choices: Record<string, string> = {}, life = new LifeState()) {
+function atStep(id: string, modern = true, choices: Record<string, string> = {}, life = new LifeState(),
+  progress: Partial<Pick<StorySave, 'stepsDone' | 'highSchoolTimeCards'>> = {}) {
   const stage = (modern ? STORY_EXPERIENCES.layout.stages : STORY_STAGES)[1];
   const index = stage.steps.findIndex(step => step.eventId === id);
   expect(index).toBeGreaterThanOrEqual(0);
   const saved = {
     ...(modern ? newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout) : newStoryState()),
-    phase: 'stage' as const, stageIndex: 1, choices,
-    stepsDone: stage.steps.slice(0, index).map(step => step.eventId),
+    phase: 'stage' as const, stageIndex: 1, choices, ...progress,
+    stepsDone: [...stage.steps.slice(0, index).map(step => step.eventId), ...(progress.stepsDone ?? [])],
   };
   const story = StoryDirector.resume(saved, new LifeEventDirector(modern ? storyExperienceEvents(life) : STORY_EVENTS, life));
   expect(story.currentStep?.eventId).toBe(id);
   return story;
+}
+
+function attachTimeCards(story: StoryDirector) {
+  const present = vi.fn(() => true);
+  story.attach({ present, say: () => true, warp: () => true, areaId: () => 'high-school-interior',
+    setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+    itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+  return present;
 }
 
 describe('high school next objective', () => {
@@ -41,6 +51,37 @@ describe('high school next objective', () => {
     const story = atStep('story.hs.part-time', true, { 'story.jh.club': 'none' });
     expect(story.status().detail).toBe('アルバイト：隣町のコンビニで店員に話しかけよう');
     expect(storyMapGoals(story, new LifeState())?.targets).toEqual([{ id: 'neighbor-shop-konbini', eventKey: 'shopping.konbini.clerk' }]);
+  });
+
+  it('keeps a new first shift in year one after its calendar card is saved and loaded', () => {
+    const story = atStep('story.hs.part-time', true, { [HS_SCHOOL_LIFE.activity]: 'part-time' });
+    const present = attachTimeCards(story);
+    expect(story.status().title).toMatch(/^高校1年生/);
+    story.tick(0, true);
+    expect(present).toHaveBeenCalledWith(expect.objectContaining({ kind: 'time', title: '高校1年生・初めてのシフト' }));
+    const life = new LifeState();
+    const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), life));
+    const replay = attachTimeCards(resumed);
+    resumed.tick(0, true);
+    expect(resumed.status().title).toMatch(/^高校1年生/);
+    expect(replay).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { evidence: 'completed SNS', progress: { stepsDone: ['story.hs.sns-invite', 'story.hs.sns-profile'] } },
+    { evidence: 'a previous second-year card', progress: { highSchoolTimeCards: ['story.hs.club-sports'] } },
+  ])('keeps the old second-year shift after $evidence, including a reload during the shift', ({ progress }) => {
+    const story = atStep('story.hs.part-time', true, { [HS_SCHOOL_LIFE.activity]: 'part-time' }, new LifeState(), progress);
+    const present = attachTimeCards(story);
+    expect(story.status().title).toMatch(/^高校2年生/);
+    story.tick(0, true);
+    expect(present).toHaveBeenCalledWith(expect.objectContaining({ kind: 'time', title: '高校2年生・初めてのシフト' }));
+    const life = new LifeState();
+    const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), life));
+    const replay = attachTimeCards(resumed);
+    resumed.tick(0, true);
+    expect(resumed.status().title).toMatch(/^高校2年生/);
+    expect(replay).not.toHaveBeenCalled();
   });
 
   it.each(JH_COURSES)('names the actual first-day meeting action ($id)', course => {

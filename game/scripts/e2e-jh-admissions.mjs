@@ -241,6 +241,14 @@ async function walkToExamSeat(page, touch) {
 
 async function choose(page, touch, id) {
   await choicePanel(page).waitFor({ state: 'visible' });
+  const arrival = choicePanel(page).locator('[data-career-stage="arrival"]');
+  if (await arrival.isVisible()) {
+    await select(arrival.getByRole('button', { name: '会場に入る', exact: true }), touch);
+    await select(choicePanel(page).locator('[data-answer-id]').first(), touch);
+    await select(choicePanel(page).getByRole('button', { name: '回答を見直す', exact: true }), touch);
+    assert.equal(await page.evaluate(() => window.__slgStory.lifeEvents.state.checkResult('story.hs.career')), undefined,
+      'Reading the task and reviewing an answer do not resolve the examination');
+  }
   await select(choicePanel(page).locator(`[data-choice-id="${id}"]`), touch);
   await choicePanel(page).waitFor({ state: 'hidden' });
   await readDialogue(page, touch);

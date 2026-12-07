@@ -337,8 +337,10 @@ describe('high school photo and history compatibility', () => {
   });
 
   it('offers the offline conversation regardless of life abilities or relationships', () => {
+    const step = HS_FLOW_REGISTRATION.steps!.find(item => item.eventId === TRIP.stepId)!;
+    if (step.trigger.kind !== 'place') throw new Error('The offline photo response needs a school destination');
     const entry = findExperienceScene(HS_FLOW_REGISTRATION.scenes ?? [], TRIP, new LifeState(),
-      { type: 'interact', areaId: SCHOOL.areaId, interactionId: 'high-school-clubmate', eventKey: 'school.high.club' });
+      { type: 'interact', areaId: step.trigger.place.areaIds[0], interactionId: 'high-school-clubmate', eventKey: 'school.high.club' });
     expect(entry?.scene.event.choices?.map(choice => choice.id)).toEqual(['leave', 'ask']);
     for (const event of HS_REGISTRATION.events.filter(def => def.category === 'security')) {
       expect(event.when).toBeUndefined();
@@ -423,9 +425,9 @@ describe('legacy high school event balance', () => {
 describe('modern high school event balance', () => {
   it.each([
     { risky: false, registered: true, expected: { daily: 19, security: 4 } },
-    { risky: true, registered: true, expected: { daily: 21, security: 7 } },
+    { risky: true, registered: true, expected: { daily: 22, security: 7 } },
     { risky: false, registered: false, expected: { daily: 19, security: 3 } },
-    { risky: true, registered: false, expected: { daily: 21, security: 6 } },
+    { risky: true, registered: false, expected: { daily: 22, security: 6 } },
   ])('records the actual new sequence (risky=$risky, old registration=$registered)', ({ risky, registered, expected }) => {
     const life = new LifeState({ rollSeed: seedWhere(first => risky ? first > 85 : first < 45) });
     const events = storyExperienceEvents(life);
@@ -444,12 +446,13 @@ describe('modern high school event balance', () => {
       if (!event.choices?.length) expect(director.begin(event.id, SCHOOL)).toBeTruthy();
       else {
         const choice = ({
-          [HS_SCHOOL_LIFE.activity]: 'soccer', [HS_SCHOOL_LIFE.lesson]: 'solve',
+          [HS_SCHOOL_LIFE.activity]: 'badminton', [HS_SCHOOL_LIFE.badminton]: 'prepare-practice', [HS_SCHOOL_LIFE.lesson]: 'solve',
+          [HS_FESTIVAL_ID]: 'cafe-plan',
           [HS_SCHOOL_LIFE.festivalDay]: 'role', [HS_CAREER_SURVEY_ID]: 'undecided',
           'story.hs.sns-profile': risky ? 'all' : 'minimal', [HS_TRIP_PHOTO_ID]: risky ? 'leave' : 'ask',
           [HS_LEAK_NOTICE_ID]: risky ? 'ignore' : 'change-affected', [HS_FESTIVAL_PHOTO_ID]: risky ? 'public' : 'friends',
           [HS_STUDY_ID]: 'group', [HS_CAREER_CHECK]: 'employment', [HS_CAREER_EXAM_ID]: 'employment',
-          [HS_CAREER_REVIEW]: 'alternate', [HS_CAREER_ALTERNATE]: 'vocational', 'story.hs.festival-materials': 'stock',
+          [HS_CAREER_REVIEW]: 'alternate', [HS_CAREER_ALTERNATE]: 'apply-vocational', 'story.hs.festival-materials': 'stock',
         } as Record<string, string>)[event.id] ?? event.choices[0].id;
         state.choices[event.id] = choose(director, event.id, choice).choice.id;
       }
@@ -457,7 +460,7 @@ describe('modern high school event balance', () => {
     }
     expect(life.experienced(HS_FLOW.farewell)).toBe(true);
     expect(life.experienced(HS_FESTIVAL_PHOTO_ID)).toBe(true);
-    expect(HS_CAREER_RESULT_IDS.filter(id => life.experienced(id))).toHaveLength(1);
+    expect(HS_CAREER_RESULT_IDS.filter(id => life.experienced(id))).toHaveLength(risky ? 2 : 1);
     expect(life.checkResult(HS_CAREER_CHECK)?.succeeded).toBe(!risky);
     expect(highSchoolRoute(life)).toBe(risky ? 'vocational' : 'employment');
     const counts = { daily: 0, security: 0 };

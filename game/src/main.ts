@@ -242,9 +242,14 @@ if (story && useExperiences) phone.setPicDaysStory(() => {
     dm: inHighSchool && current.stepId === HS_PHOTO_FOLLOWUP_ID ? 'pending'
       : lifeState.chose(HS_PHOTO_FOLLOWUP_ID, 'consult') ? 'consult'
       : lifeState.chose(HS_PHOTO_FOLLOWUP_ID, 'ignore') ? 'ignore' : undefined,
+    safety: game.phone.picDaysSafety,
+    takeSafetyAction: action => {
+      if (!inHighSchool || current.stepId !== HS_PHOTO_FOLLOWUP_ID || !game.phone.takePicDaysSafetyAction(action)) return false;
+      save(); return true;
+    },
     respond: choice => {
-      if (!game.phone.networkAllowed || !story.completePicDaysMessage(choice)) return false;
-      if (choice === 'consult') game.phone.removePicDaysFestivalPhoto();
+      if (choice === 'consult' && !game.phone.picDaysSafety?.completed.includes('report')) return false;
+      if (!story.completePicDaysMessage(choice)) return false;
       save(); return true;
     },
   };

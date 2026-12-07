@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
+import { deterministicPercent } from '../src/life';
 import { PlayerAssets } from '../src/state/assets';
 import { PUZZLE_PERMISSIONS_EVENT_ID } from '../src/phone/puzzle-permissions';
 import { HIGH_SCHOOL_LOCATIONS as H } from '../src/world/school-layout';
@@ -8,7 +9,9 @@ import { STORY_BED_KEY, STORY_BEDROOM, STORY_STAGES } from '../src/story/config'
 import { StoryDirector, type StoryHost } from '../src/story/director';
 import { storyExperienceEvents } from '../src/story/events';
 import { HS_FLOW } from '../src/story/hs-flow';
-import { HS_CAREER_EXAM_ID, HS_CAREER_RESULT_IDS } from '../src/story/experience/hs-career-flow';
+import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAIN, HS_CAREER_RECOVERY,
+  HS_CAREER_RETRY, HS_CAREER_REVIEW } from '../src/story/experience/hs-career';
+import { HS_CAREER_EXAM_ID, HS_CAREER_RESULT_IDS, HS_CAREER_RETRY_EXAM_ID } from '../src/story/experience/hs-career-flow';
 import { HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
@@ -20,8 +23,7 @@ function saveAt(id: string, choices: Record<string, string> = {}): StorySave {
   return { ...newStoryState(EXPERIENCE_STEP_LAYOUT, layout), phase: 'stage', stageIndex: 1,
     choices, stepsDone: ids.slice(0, ids.indexOf(id)) };
 }
-function attached(save: StorySave, area = 'high-school-interior', extra: Partial<StoryHost> = {}) {
-  const life = new LifeState();
+function attached(save: StorySave, area = 'high-school-interior', extra: Partial<StoryHost> = {}, life = new LifeState()) {
   const events = new LifeEventDirector(storyExperienceEvents(life), life);
   const story = StoryDirector.resume(save, events);
   const assets = new PlayerAssets({ moneyYen: 0, items: [] });
@@ -104,7 +106,11 @@ describe('high-school flow and save compatibility', () => {
       if (old.indexOf(checkpoint) >= old.indexOf('story.hs.study')) {
         expect(restored.stepsDone).toEqual(expect.arrayContaining([HS_SCHOOL_LIFE.festivalDay, 'story.hs.photo', 'story.hs.career-survey']));
       }
-      if (checkpoint === 'story.hs.career') expect(restored.stepsDone).toEqual(expect.arrayContaining([HS_CAREER_EXAM_ID, ...HS_CAREER_RESULT_IDS]));
+      if (checkpoint === 'story.hs.career') {
+        expect(restored.stepsDone).not.toContain(HS_CAREER_EXAM_ID);
+        expect(restored.stepsDone).not.toContain(HS_CAREER_RETRY_EXAM_ID);
+        expect(HS_CAREER_RESULT_IDS.some(id => restored.stepsDone.includes(id))).toBe(false);
+      }
     });
 
   it('a completed high-school save remains at its graduation milestone', () => {
@@ -137,5 +143,108 @@ describe('high-school flow and save compatibility', () => {
     expect(t.events.pending?.event.choices?.some(choice => choice.id === 'ready')).toBe(true);
     t.story.onLifeOutcome(t.events.choose('ready')!);
     expect(t.story.currentStep?.eventId).toBe('story.hs.career');
+  });
+});
+
+function oldFailedCareer(pollutedRevision6: boolean) {
+  const seed = Array.from({ length: 2_000 }, (_, index) => index)
+    .find(value => deterministicPercent(value, HS_CAREER_CHECK) > 95)!;
+  const life = new LifeState({ rollSeed: seed });
+  const oldEvents = new LifeEventDirector([HS_CAREER, ...HS_CAREER_RECOVERY], life);
+  expect(oldEvents.begin(HS_CAREER_CHECK, { areaId: H.career.areaId })).toBeTruthy();
+  expect(oldEvents.choose('apply-info')?.check?.succeeded).toBe(false);
+  const oldIds = STORY_STAGES[1].steps.map(step => step.eventId);
+  const saved: StorySave = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stageIndex: 1, stepRevision: 4,
+    choices: { 'story.jh.club': 'none', 'story.hs.trip-photo': 'leave', [HS_CAREER_CHECK]: 'apply-info' },
+    stepsDone: oldIds.slice(0, oldIds.indexOf(HS_CAREER_CHECK) + 1) };
+  const restored = parseStorySave(saved, layout)!;
+  if (pollutedRevision6) {
+    // This is what the previous revision-6 migration stored before this repair.
+    restored.stepsDone.push(HS_CAREER_EXAM_ID, HS_CAREER_RETRY_EXAM_ID,
+      ...HS_CAREER_RESULT_IDS.filter(id => id.startsWith('story.hs.career-result.')));
+  }
+  return { saved: restored, life };
+}
+
+function careerSession(saved: StorySave, life: LifeState) {
+  let area: string = H.career.areaId;
+  const t = attached(saved, area, { areaId: () => area, warp: destination => { area = destination.areaId; return true; } }, life);
+  const choose = (eventId: string, choiceId: string) => {
+    expect(t.story.currentStep?.eventId).toBe(eventId);
+    expect(t.story.onMapEvent({ type: 'interact', areaId: area, eventKey: 'school.high.teacher', interactionId: 'high-school-teacher' })).toBeTruthy();
+    expect(t.events.pending?.event.id).toBe(eventId);
+    const outcome = t.events.choose(choiceId);
+    expect(outcome).toBeTruthy();
+    t.story.onLifeOutcome(outcome!);
+  };
+  const readAfterReturning = (eventId: string) => {
+    expect(t.story.save().pendingHomeReturn).toBeTruthy();
+    t.story.tick(0, true); // show the saved time transition
+    t.story.tick(0, false); // keep the card open
+    expect(area).toBe(H.career.areaId);
+    t.story.tick(0, true); // close it and actually return home
+    expect(area).toBe('home-family-interior');
+    expect(t.story.save().pendingHomeReturn).toBeUndefined();
+    expect(t.story.currentStep?.eventId).toBe(eventId);
+    expect(t.story.onMapEvent({ type: 'interact', areaId: area, eventKey: 'home.mother', interactionId: 'mother' })).toBeTruthy();
+    expect(life.experienced(eventId)).toBe(true);
+  };
+  return { ...t, choose, readAfterReturning };
+}
+
+describe('old failed high-school applications can still recover after migration', () => {
+  it.each([false, true])('keeps the new alternate notification reachable (already migrated revision 6=%s)', polluted => {
+    const fixture = oldFailedCareer(polluted);
+    const t = careerSession(fixture.saved, fixture.life);
+    const originalCheck = fixture.life.checkResult(HS_CAREER_CHECK);
+    t.choose(HS_CAREER_REVIEW, 'alternate');
+    t.choose(HS_CAREER_ALTERNATE, 'apply-employment');
+    const resultId = 'story.hs.career-alternate-result.employment';
+    expect(t.story.currentStep?.eventId).toBe(resultId);
+    expect(fixture.life.flag('hs.route.employment')).toBe(false);
+    const savedLife = fixture.life.toJSON();
+    const resumed = careerSession(parseStorySave(t.story.save(), layout)!, LifeState.from(savedLife));
+    expect(resumed.life.toJSON()).toEqual(savedLife);
+    resumed.readAfterReturning(resultId);
+    expect(resumed.life.flag('hs.route.employment')).toBe(true);
+    expect(resumed.life.checkResult(HS_CAREER_CHECK)).toEqual(originalCheck);
+    expect(resumed.life.checkResult(HS_CAREER_CHECK, 2)).toBeUndefined();
+    const finished = careerSession(parseStorySave(resumed.story.save(), layout)!, LifeState.from(resumed.life.toJSON()));
+    expect(finished.story.currentStep?.eventId).toBe(HS_FLOW.farewell);
+    expect(finished.life.history.filter(row => row.eventId === resultId)).toHaveLength(1);
+  });
+
+  it.each([false, true])('reaches a new second-round exam without repeating a completed attempt (already migrated revision 6=%s)', polluted => {
+    const fixture = oldFailedCareer(polluted);
+    const t = careerSession(fixture.saved, fixture.life);
+    const firstCheck = fixture.life.checkResult(HS_CAREER_CHECK);
+    t.choose(HS_CAREER_REVIEW, 'second-round');
+    t.choose(HS_CAREER_PREPARE_AGAIN, 'practice');
+    t.choose(HS_CAREER_RETRY, 'employment');
+    expect(t.story.currentStep?.eventId).toBe(HS_CAREER_RETRY_EXAM_ID);
+    expect(fixture.life.checkResult(HS_CAREER_CHECK, 2)).toBeUndefined();
+    const pendingLife = fixture.life.toJSON();
+    const pendingSave = t.story.save();
+    const resumed = careerSession(parseStorySave(pendingSave, layout)!, LifeState.from(pendingLife));
+    expect(resumed.story.save().stepsDone).toEqual(pendingSave.stepsDone);
+    expect(resumed.life.toJSON()).toEqual(pendingLife);
+    resumed.choose(HS_CAREER_RETRY_EXAM_ID, 'employment');
+    const check = resumed.life.checkResult(HS_CAREER_CHECK, 2)!;
+    expect(check).toBeTruthy();
+    expect(resumed.life.checkResult(HS_CAREER_CHECK)).toEqual(firstCheck);
+    const resultId = 'story.hs.career-result.2.' + check.routeId;
+    const examinedLife = resumed.life.toJSON();
+    const examined = careerSession(parseStorySave(resumed.story.save(), layout)!, LifeState.from(examinedLife));
+    expect(examined.story.save().stepsDone).toContain(HS_CAREER_RETRY_EXAM_ID);
+    expect(examined.story.currentStep?.eventId).toBe(resultId);
+    expect(examined.life.toJSON()).toEqual(examinedLife);
+    examined.readAfterReturning(resultId);
+    const readLife = examined.life.toJSON();
+    const finished = careerSession(parseStorySave(examined.story.save(), layout)!, LifeState.from(readLife));
+    expect(finished.story.save().stepsDone).toContain(resultId);
+    expect(finished.story.currentStep?.eventId).not.toBe(HS_CAREER_RETRY_EXAM_ID);
+    expect(finished.story.currentStep?.eventId).not.toBe(resultId);
+    expect(finished.life.toJSON()).toEqual(readLife);
+    expect(finished.life.toJSON().progress?.checks).toHaveLength(2);
   });
 });

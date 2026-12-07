@@ -35,7 +35,9 @@ function atStep(stepId: string, device: PhoneModel, life = new LifeState(), choi
   const events = new LifeEventDirector(storyExperienceEvents(life),life);
   const story = StoryDirector.resume(saved,events);
   const assets = new PlayerAssets();
-  story.attach({ experienceAssets: assets, say: () => true, warp: () => true, areaId: () => aoi.areaId,
+  const location = stage.steps[index].trigger;
+  const areaId = location.kind === 'place' ? location.place.areaIds[0] : aoi.areaId;
+  story.attach({ experienceAssets: assets, say: () => true, warp: () => true, areaId: () => areaId,
     setPhoneOwned: owned => device.setOwned(owned), picDaysProgress: () => device.picDaysProgress,
     exchangeFriendContact: id => device.exchangeFriendContact(id), hasFriendContact: id => device.friendAccounts.some(friend => friend.id === id),
     changeMoney: () => true, money: () => 1000, addItem: () => true, itemCount: () => 0,
@@ -101,7 +103,7 @@ describe('high-school PicDays integration', () => {
   it.each(['ask', 'leave'] as const)('publishes the festival photo after trip=%s and retains its masks and audience', tripChoice => {
     const device = createPhone(); device.exchangeFriendContact('aoi'); installed(device); register(device);
     const { story, events, life } = atStep(HS_FESTIVAL_PHOTO_ID,device,new LifeState(),{[HS_TRIP_PHOTO_ID]:tripChoice});
-    expect(story.onMapEvent(aoi)?.lines.join('')).toContain('PicDays');
+    expect(story.onMapEvent({ ...aoi, areaId: 'high-school-classroom-2-1' })?.lines.join('')).toContain('PicDays');
     expect(events.pending).toBeNull();
     story.tick(0,true);
     expect(story.currentStep?.eventId).toBe(HS_FESTIVAL_PHOTO_ID);
@@ -129,5 +131,40 @@ describe('high-school PicDays integration', () => {
     expect(parseInstalledApps({...base,picDaysProfile:{...profile,pet:'true'}})?.picDaysProfile).toBeUndefined();
     expect(parseInstalledApps({...base,picDaysFestivalPhoto:{audience:'public',covered:['invalid']}})?.picDaysFestivalPhoto).toBeUndefined();
     expect(parseInstalledApps({...base,installed:[],picDaysProfile:profile})?.picDaysProfile).toBeUndefined();
+  });
+});
+
+
+describe('PicDays photo response actions', () => {
+  it('keeps the evidence and completed actions across reload, deletes the real post, and blocks/report once', () => {
+    let device = createPhone(); installed(device); register(device);
+    const photo = { audience: 'public' as const, covered: ['name-tag' as const] };
+    expect(device.publishPicDaysFestivalPhoto(photo)).toBe(true);
+    expect(device.takePicDaysSafetyAction('report')).toBe(false);
+    expect(device.takePicDaysSafetyAction('remove-photo')).toBe(false);
+    for (const action of ['save-message', 'consult', 'remove-photo', 'block', 'report'] as const) {
+      expect(device.takePicDaysSafetyAction(action)).toBe(true);
+      expect(device.takePicDaysSafetyAction(action)).toBe(false);
+      device = createPhone(device.save()); device.open(); device.launch('picdays');
+      expect(device.picDaysSafety?.completed).toContain(action);
+      expect(device.picDaysSafety?.savedPhoto).toEqual(photo);
+    }
+    expect(device.installedAppState.picDaysFestivalPhoto).toBeUndefined();
+    expect(device.picDaysSafety?.completed).toEqual(['save-message', 'consult', 'remove-photo', 'block', 'report']);
+    const snapshot = device.picDaysSafety!; snapshot.completed.length = 0;
+    expect(device.picDaysSafety?.completed).toHaveLength(5);
+  });
+  it('can preserve a message after the player already removed their own post', () => {
+    const device = createPhone(); installed(device); register(device);
+    expect(device.takePicDaysSafetyAction('save-message')).toBe(true);
+    expect(device.picDaysSafety?.savedPhoto).toBeUndefined();
+    expect(device.takePicDaysSafetyAction('consult')).toBe(true);
+    expect(device.takePicDaysSafetyAction('remove-photo')).toBe(true);
+  });
+  it('rejects an out-of-order completion list and ignores data without PicDays', () => {
+    const base = {v:1,installed:['picdays'],likes:[],following:[],posts:[],puzzle:{completed:0,bestMoves:null}};
+    expect(parseInstalledApps({...base,picDaysSafety:{completed:['report']}})?.picDaysSafety).toBeUndefined();
+    expect(parseInstalledApps({...base,picDaysSafety:{completed:['save-message','save-message']}})?.picDaysSafety).toBeUndefined();
+    expect(parseInstalledApps({...base,installed:[],picDaysSafety:{completed:['save-message']}})?.picDaysSafety).toBeUndefined();
   });
 });

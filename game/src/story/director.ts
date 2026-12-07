@@ -41,7 +41,7 @@ import { JH_ACCOUNT_ID } from './experience/jh-account';
 import type { PicDaysProgress } from '../phone/picdays-story';
 import { HS_SNS_PROFILE_ID, HS_FESTIVAL_PHOTO_ID, HS_PHOTO_FOLLOWUP_ID } from './experience/hs-photo';
 import { highSchoolRoute } from './experience/hs-career';
-import { HS_CAREER_EXAM_ID, HS_CAREER_RETRY_EXAM_ID, HS_CAREER_RESULT_IDS } from './experience/hs-career-flow';
+import { HS_CAREER_EXAM_ID, HS_CAREER_RETRY_EXAM_ID, HS_CAREER_RESULT_IDS, restoreHighSchoolCareerSteps } from './experience/hs-career-flow';
 import { HS_SCHOOL_LIFE } from './experience/hs-school-life';
 import { HS_FLOW, highSchoolTimeCard, highSchoolYear } from './hs-flow';
 import { highSchoolPreparationTasks } from './hs-optional-tasks';
@@ -141,6 +141,10 @@ const DAY_CARDS: Readonly<Record<string, {
 
 const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', systemLine('階段は部屋の右上です。')];
 const INCIDENT_NOTICES = new Set<string>([CONTACT_SPAM_EVENT_ID, PICDAYS_RECOVERY_EVENT_ID, UNIV_SECURITY.sharedPcAftermath]);
+const HS_CLUB_RECAPS: Readonly<Record<string, StoryCutsceneId>> = {
+  [HS_SCHOOL_LIFE.badminton]: 'high-school-badminton', [HS_SCHOOL_LIFE.tableTennis]: 'high-school-table-tennis',
+  [HS_SCHOOL_LIFE.photography]: 'high-school-photography', [HS_SCHOOL_LIFE.lightMusic]: 'high-school-light-music',
+};
 
 export class StoryDirector implements MapEventSink {
   private state: StorySave;
@@ -164,6 +168,10 @@ export class StoryDirector implements MapEventSink {
 
   private constructor(state: StorySave, private readonly lifeEvents: LifeEventDirector, fresh: boolean) {
     this.state = state;
+    if (state.stepLayout === EXPERIENCE_STEP_LAYOUT && state.phase === 'stage' &&
+        STORY_EXPERIENCES.layout.stages[state.stageIndex]?.id === 'high-school') {
+      state.stepsDone = restoreHighSchoolCareerSteps(state.stepsDone, lifeEvents.state);
+    }
     setPlayerName(state.playerName);
     if (fresh) this.queue.push({ speaker: STORY_SELF_NAME, lines: WAKE_LINES }, { speaker: '', lines: [], presentation: { kind: 'guide' } });
     if (state.phase === 'return-home' && state.bikeChoice) this.queueBicycleDelivery(state.bikeChoice);
@@ -519,7 +527,7 @@ export class StoryDirector implements MapEventSink {
 
   status(): StoryStatus {
     const s = this.state;
-    const name = this.experiences && this.stage.id === 'high-school' ? highSchoolYear(this.currentStep?.eventId) : this.stage.name;
+    const name = this.experiences && this.stage.id === 'high-school' ? highSchoolYear(this.currentStep?.eventId, s) : this.stage.name;
     const stageTitle = `${name}（${s.stageIndex + 1}/${STORY_STAGES.length}）`;
     switch (s.phase) {
       case 'meet-mother': return { title: '序章', detail: '1階のお母さんに話しかけよう' };
@@ -665,7 +673,7 @@ export class StoryDirector implements MapEventSink {
           if (this.lifeEvents.state.experienced(FRIEND_INTRODUCTIONS.aoi.eventId) && !this.host?.hasFriendContact?.('aoi')) {
             if (this.host?.exchangeFriendContact?.('aoi')) this.host.saveProgress?.();
           }
-          return { speaker: 'アオイ', lines: ['PicDaysやってる？ 写真や近況を載せてるんだ。よかったらフォローしてね！'] };
+          return { speaker: 'アオイ', lines: ['PicDaysの「友達」からアオイを探せるよ。プロフィールができたら、アカウント名も教えてね。'] };
         }
         if (id === HS_FESTIVAL_PHOTO_ID) return { speaker: 'アオイ', lines: ['文化祭、楽しかったね！ 来られなかった子にもPicDaysで写真を見せたいな。'] };
         if (id === HS_PHOTO_FOLLOWUP_ID) return { speaker: this.teacherName(), lines: ['気になるメッセージがあったら、PicDaysで内容を確認してから相談してね。'] };
@@ -998,14 +1006,21 @@ export class StoryDirector implements MapEventSink {
     this.preparationInProgress = false;
     if (preparation || isOptionalEvent(id)) { this.inProgress = null; return; }
     this.finishStep(id);
+    const recap = HS_CLUB_RECAPS[id];
+    if (recap && !outcome.replayed) {
+      this.queue.push({ speaker: STORY_SELF_NAME, lines: ['練習から本番まで、部の仲間と過ごした時間を振り返った。'] },
+        { speaker: '', lines: [], presentation: { kind: 'cutscene', scene: recap } });
+    }
     const afterCard = DAY_CARDS[id]?.after;
     if (afterCard && !outcome.replayed) {
       this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: afterCard.title, detail: afterCard.detail } });
       if (afterCard.lines?.length) this.queue.push({ speaker: STORY_SELF_NAME, lines: afterCard.lines });
     }
     if (isHomeReturnEvent(id) && !outcome.replayed) {
-      s.pendingHomeReturn = id;
-      this.queueHomeReturn(id);
+      if (id !== 'story.hs.career-alternate' || outcome.choice.id.startsWith('apply-')) {
+        s.pendingHomeReturn = id;
+        this.queueHomeReturn(id);
+      }
     }
     if (id === 'story.univ.living' && this.livesInNeighbor) this.host?.warp(NEIGHBOR_HOME_START);
   }
@@ -1016,8 +1031,10 @@ export class StoryDirector implements MapEventSink {
     this.queue.push({
       speaker: '', lines: [],
       presentation: trip
-        ? { kind: 'time', title: '3日後', detail: '修学旅行から自宅に帰ってきた' }
-        : { kind: 'time', title: '数日後', detail: id === HS_CAREER_EXAM_ID || id === HS_CAREER_RETRY_EXAM_ID
+        ? { kind: 'time', title: '旅行3日目・帰宅', detail: '2泊3日の修学旅行を終え、自宅に帰ってきた' }
+        : { kind: 'time', title: '数日後', detail: id === 'story.hs.career-alternate'
+          ? '申込書の確認が終わり、自宅に受け入れの通知が届いた'
+          : id === HS_CAREER_EXAM_ID || id === HS_CAREER_RETRY_EXAM_ID
           ? '帰宅して数日が経ち、応募先から選考結果が届く日を迎えた'
           : '帰宅して数日が経ち、合格発表の日を迎えた。結果はスマホに届く' },
       after: () => {
@@ -1158,10 +1175,7 @@ export class StoryDirector implements MapEventSink {
     let scene: StoryCutsceneId;
     if (eventId === JH_ADMISSIONS.schoolLife) scene = 'class-lesson';
     else if (eventId === HS_SCHOOL_LIFE.lesson) scene = 'high-school-lesson';
-    else if (eventId === HS_SCHOOL_LIFE.badminton) scene = 'high-school-badminton';
-    else if (eventId === HS_SCHOOL_LIFE.tableTennis) scene = 'high-school-table-tennis';
-    else if (eventId === HS_SCHOOL_LIFE.photography) scene = 'high-school-photography';
-    else if (eventId === HS_SCHOOL_LIFE.lightMusic) scene = 'high-school-light-music';
+    else if (HS_CLUB_RECAPS[eventId]) return;
     else if (eventId === 'story.hs.club-sports') scene =
       (this.choices[HS_SCHOOL_LIFE.activity] ?? this.choices['story.jh.club']) === 'basketball' ? 'high-school-basketball' : 'high-school-soccer';
     else if (eventId === HS_SCHOOL_LIFE.art) scene = 'high-school-art';
@@ -1374,7 +1388,7 @@ export class StoryDirector implements MapEventSink {
     }
     if (this.experiences) {
       if (this.stage.id === 'high-school') {
-        const card = highSchoolTimeCard(step.eventId);
+        const card = highSchoolTimeCard(step.eventId, s);
         if (card && !s.highSchoolTimeCards?.includes(step.eventId)) {
           (s.highSchoolTimeCards ??= []).push(step.eventId);
           host.saveProgress?.();

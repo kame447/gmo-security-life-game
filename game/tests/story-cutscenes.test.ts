@@ -167,12 +167,12 @@ describe('story cutscenes', () => {
     ['table-tennis', HS_SCHOOL_LIFE.tableTennis, 'high-school-table-tennis', 'high-school-gym-interior', 'school.high.club', 'ハル'],
     ['photography', HS_SCHOOL_LIFE.photography, 'high-school-photography', 'high-school-activities-interior', 'school.high.friend', 'アオイ'],
     ['light-music', HS_SCHOOL_LIFE.lightMusic, 'high-school-light-music', 'high-school-music-interior', 'school.high.friend', 'アオイ'],
-  ] as const)('plays the selected %s club scene and preserves its ordinary event', (choice, eventId, scene, areaId, eventKey, companion) => {
+  ] as const)('plays the selected %s club recap only after its playable event is committed', (choice, eventId, scene, areaId, eventKey, companion) => {
     const save = { ...highSchoolSaveAt(eventId), choices: { [HS_SCHOOL_LIFE.activity]: choice } };
     const { events, story, presentations } = attach(save, areaId, true);
     expect(story.currentStep?.eventId).toBe(eventId);
     expect(story.onMapEvent({ type: 'interact', eventKey, areaId, interactionId: 'club-companion' })?.lines.length).toBeGreaterThan(0);
-    expect(presentations).toEqual([{ kind: 'cutscene', scene }]);
+    expect(presentations).toEqual([]);
     expect(events.pending?.event.id).toBe(eventId);
     const clip = storyCutscene(scene, DEFAULT_APPEARANCE, 'high-school');
     expect(clip.shots.map(shot => shot.caption).join('')).toContain(companion);
@@ -180,6 +180,14 @@ describe('story cutscenes', () => {
     expect(outcome).not.toBeNull();
     story.onLifeOutcome(outcome!);
     expect(story.save().stepsDone).toContain(eventId);
+    expect(presentations).toEqual([]);
+    story.tick(0, true);
+    expect(presentations).toEqual([]);
+    story.tick(0, true);
+    expect(presentations).toEqual([{ kind: 'cutscene', scene }]);
+    const resumed = attach(story.save(), areaId, true);
+    resumed.story.tick(0, true);
+    expect(resumed.presentations.some(presentation => presentation.kind === 'cutscene' && presentation.scene === scene)).toBe(false);
   });
 
   it('opens the optional career consultation without replaying the lesson movie', () => {

@@ -1,5 +1,5 @@
 import type { PhoneModel } from '../phone/model';
-import type { PicDaysProfile } from '../phone/picdays-story';
+import { PICDAYS_SAFETY_ACTIONS, picDaysSafetyComplete, type PicDaysProfile, type PicDaysSafety, type PicDaysSafetyAction } from '../phone/picdays-story';
 import { HS_TRIP_THREAD } from '../data/hs-phone';
 import { renderTripPhoto } from './event-evidence-view';
 
@@ -9,6 +9,8 @@ export interface PicDaysStoryScene {
   trip?: 'current' | 'visible';
   dm?: 'pending' | 'ignore' | 'consult';
   respond?: (choice: 'ignore' | 'consult') => boolean;
+  safety?: Readonly<PicDaysSafety>;
+  takeSafetyAction?: (action: PicDaysSafetyAction) => boolean;
 }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag); node.className = cls;
@@ -79,8 +81,46 @@ export function renderPicDaysInbox(scene: PicDaysStoryScene, close: () => void, 
   const card = el('article', 'social-post');
   card.append(el('h2', '', '知らないアカウント'), el('p', '', '文化祭の写真を見たよ。写り込んでいたものを手がかりに、このアカウントを見つけたよ。今度会えない？'));
   if (scene.dm === 'pending') {
-    card.append(button('返信せず、様子を見る', () => { if (scene.respond?.('ignore')) refresh(); }),
-      button('メッセージを残し、担任と家族に相談する', () => { if (scene.respond?.('consult')) refresh(); }));
-  } else card.append(el('p', 'social-muted', scene.dm === 'consult' ? '投稿を削除し、このアカウントをブロック・報告しました。' : '返信していません。'));
+    const actions = el('div', 'picdays-safety-actions');
+    const showSafety = () => {
+      actions.replaceChildren();
+      const completed = scene.safety?.completed ?? [];
+      const labels: Record<PicDaysSafetyAction, string> = {
+        'save-message': '相手・メッセージ・投稿の記録を保存する', consult: '保存した記録を担任と家族に見せる',
+        'remove-photo': '自分の文化祭の投稿を削除する', block: 'このアカウントをブロックする', report: 'このメッセージをPicDaysに報告する',
+      };
+      const result: Record<PicDaysSafetyAction, string> = {
+        'save-message': '相手のアカウントとメッセージを保存しました。投稿を消しても、この記録は残ります。',
+        consult: '担任「返信や待ち合わせはせず、まず一緒に記録を確認しよう。家族にも話しておこう。」家族と担任が、これからの対応を一緒に確かめてくれた。',
+        'remove-photo': '文化祭の投稿はプロフィールから削除しました。すでに保存された画像まで取り消せるわけではありません。',
+        block: 'このアカウントからの新しいメッセージを受け取らない設定にしました。',
+        report: 'このメッセージを運営へ報告しました。確認結果を待ち、また困った連絡が来たら一人で抱えず相談します。',
+      };
+      const list = el('ol', 'picdays-safety-progress');
+      for (const id of PICDAYS_SAFETY_ACTIONS) list.append(el('li', completed.includes(id) ? 'is-done' : '',
+        (completed.includes(id) ? '済 · ' : '') + labels[id]));
+      actions.append(list);
+      const latest = completed.at(-1);
+      if (latest) actions.append(el('p', 'picdays-safety-result', result[latest]));
+      if (picDaysSafetyComplete(scene.safety)) {
+        actions.append(button('対応の記録を確認して閉じる', () => { if (scene.respond?.('consult')) refresh(); }, 'social-primary'));
+      } else {
+        const next = PICDAYS_SAFETY_ACTIONS[completed.length];
+        const status = el('p', 'social-muted'); status.setAttribute('role', 'status');
+        const take = button(labels[next], () => {
+          if (scene.takeSafetyAction?.(next)) refresh();
+          else status.textContent = '処理できませんでした。通信状況を確認して、もう一度試してください。';
+        }, 'social-primary');
+        take.dataset.picdaysSafetyAction = next;
+        actions.append(take, status);
+      }
+    };
+    if (scene.safety?.completed.length) showSafety();
+    else actions.append(button('返信せず、様子を見る', () => { if (scene.respond?.('ignore')) refresh(); }),
+      button('メッセージを残し、担任と家族に相談する', showSafety));
+    card.append(actions);
+  } else card.append(el('p', 'social-muted', scene.dm === 'consult'
+    ? '記録を残して相談し、投稿の削除とブロック・報告を行いました。困ったときには、続けて周りの人に相談できます。'
+    : '返信していません。相手に追加の情報を送る必要はありません。'));
   view.append(card); return view;
 }

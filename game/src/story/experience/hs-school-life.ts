@@ -1,6 +1,7 @@
 import type { StoryPlace, StoryStep } from '../config';
-import type { StoryEventDef } from '../score';
+import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { LifeEffect } from '../../events/life-events';
+import { characterLine, narrationLine, type DialogLine } from '../../events/dialog';
 import type { AbilityId, PersonId } from '../../life';
 import { HIGH_SCHOOL_LOCATIONS as H } from '../../world/school-layout';
 import { createHighSchoolClassroom, createSchoolGym } from '../../world/school-campus';
@@ -36,8 +37,8 @@ const together = (personId: PersonId, id: string, label: string): LifeEffect =>
 
 export const HS_LESSON = daily(HS_SCHOOL_LIFE.lesson, {
   title: '高校での初めての課題', speaker: '高校の担任',
-  intro: ['入学から一週間。今日は、身近な買い物のデータから分かったことをまとめてみよう。',
-    '数を比べたり、図にしたり、隣の人に説明したり。取り組みやすいところから始めてごらん。'],
+  intro: ['入学から一週間。今日は、模擬販売の二つの案をデータで比べてみよう。売上だけで、どちらがよいと言えるかな？',
+    '材料費を引いた金額と、売れる個数の予想にも目を向けてごらん。計算・説明・図の中から、取り組み方を選ぼう。'],
   prompt: 'どう取り組む？',
   choices: [
     { id: 'solve', label: '表の数を比べ、問題を順番に解く',
@@ -58,20 +59,20 @@ export const HS_LESSON = daily(HS_SCHOOL_LIFE.lesson, {
 export const HS_AFTER_SCHOOL = daily(HS_SCHOOL_LIFE.activity, {
   title: '高校の放課後を決める', speaker: '高校の担任',
   intro: ['高校の生活にも少し慣れてきたかな。放課後はどんなことをしてみたい？',
-    '中学での経験も大切にしながら、気になることを始めてみよう。アルバイトや、自分の時間を大切にする過ごし方もある。'],
+    '今日は活動紹介の体験コーナーを見てから決めよう。アルバイトや、自分の時間を大切にする過ごし方も比べられるよ。'],
   prompt: '高校では何をして過ごす？',
   choices: [
     { id: 'badminton', label: 'バドミントン部に入る',
-      result: ['高校のバドミントン部に入部届を出した。ハルと体育館へ行き、ラケットの持ち方から練習した。'],
+      result: ['返球の体験をして、高校のバドミントン部に入部届を出した。次の放課後から、体育館で部員たちと練習する。'],
       memory: '高校ではバドミントン部で仲間と練習することにした。' },
     { id: 'table-tennis', label: '卓球部に入る',
-      result: ['高校の卓球部に入部届を出した。ハルと台を挟み、少しずつラリーを続けられるようになった。'],
+      result: ['返すコースの体験をして、高校の卓球部に入部届を出した。次の放課後から、体育館で部員たちと練習する。'],
       memory: '高校では卓球部で仲間と練習することにした。' },
     { id: 'photography', label: '写真部に入る',
-      result: ['高校の写真部に入部届を出した。アオイと町で撮ってみたい風景を話した。'],
+      result: ['写真の切り取り方を試し、高校の写真部に入部届を出した。アオイには、作品ができたら見てもらう約束をした。'],
       memory: '高校では写真部で風景を撮り、展示することにした。' },
     { id: 'light-music', label: '軽音楽部に入る',
-      result: ['高校の軽音楽部に入部届を出した。アオイと演奏したい曲や、担当する楽器を相談した。'],
+      result: ['音量のバランスを試し、高校の軽音楽部に入部届を出した。練習は部員たちと行い、アオイはライブを見に来てくれることになった。'],
       memory: '高校では軽音楽部でバンドの演奏に取り組むことにした。' },
     // Saved choices stay in the catalog; the scene offers only HS_SELECTABLE_ACTIVITY_IDS.
     { id: 'soccer', label: 'サッカー部に入る',
@@ -149,7 +150,7 @@ export const HS_MUSIC = daily(HS_SCHOOL_LIFE.music, {
   ],
 });
 
-export const HS_BADMINTON = daily(HS_SCHOOL_LIFE.badminton, {
+const HS_BADMINTON_LEGACY = daily(HS_SCHOOL_LIFE.badminton, {
   title: 'バドミントン部の大会', speaker: 'ハル',
   intro: ['ダブルスの大会が近づいてきたね。シャトルを追うとき、二人の動きが重ならないように合わせてみよう。'],
   prompt: '大会に向けて何をする？',
@@ -167,7 +168,7 @@ export const HS_BADMINTON = daily(HS_SCHOOL_LIFE.badminton, {
   ],
 });
 
-export const HS_TABLE_TENNIS = daily(HS_SCHOOL_LIFE.tableTennis, {
+const HS_TABLE_TENNIS_LEGACY = daily(HS_SCHOOL_LIFE.tableTennis, {
   title: '卓球部の大会', speaker: 'ハル',
   intro: ['大会の前に、狙ったところへボールを返す練習をしよう。僕が相手をするから、少しずつコースを変えてみて。'],
   prompt: '大会に向けて何をする？',
@@ -185,7 +186,7 @@ export const HS_TABLE_TENNIS = daily(HS_SCHOOL_LIFE.tableTennis, {
   ],
 });
 
-export const HS_PHOTOGRAPHY = daily(HS_SCHOOL_LIFE.photography, {
+const HS_PHOTOGRAPHY_LEGACY = daily(HS_SCHOOL_LIFE.photography, {
   title: '写真部の展示', speaker: 'アオイ',
   intro: ['町の風景を撮った写真が集まったね。部活動室で並べて、展示でどんなふうに見てもらうか考えよう。'],
   prompt: '展示に向けて何をする？',
@@ -203,7 +204,7 @@ export const HS_PHOTOGRAPHY = daily(HS_SCHOOL_LIFE.photography, {
   ],
 });
 
-export const HS_LIGHT_MUSIC = daily(HS_SCHOOL_LIFE.lightMusic, {
+const HS_LIGHT_MUSIC_LEGACY = daily(HS_SCHOOL_LIFE.lightMusic, {
   title: '軽音楽部のライブ', speaker: 'アオイ',
   intro: ['ライブまであと少しだね。音楽室で通して演奏して、リズムと各パートの音量を確かめよう。'],
   prompt: 'どこを意識して練習する？',
@@ -221,11 +222,60 @@ export const HS_LIGHT_MUSIC = daily(HS_SCHOOL_LIFE.lightMusic, {
   ],
 });
 
+/** New choices describe the playable preparation and performance; saved choices keep their memories. */
+function clubExperience(legacy: StoryEventDef, intro: DialogLine[], memories: readonly [string, string],
+  companion: PersonId, companionMemory: string): StoryEventDef {
+  const current = legacy.choices!.map((choice, index): StoryChoiceDef => ({
+    ...choice, id: `prepare-${choice.id}`,
+    result: ['練習で確かめたことを、本番の判断にも使ってみた。うまくいったところと、次に直したいところを部員たちと振り返った。', companionMemory],
+    effects: [choice.effects![0], together(companion, `${legacy.id}.support`, companionMemory)],
+    memory: memories[index],
+  }));
+  return { ...legacy, intro, choices: [...legacy.choices!, ...current] };
+}
+
+export const HS_BADMINTON = clubExperience(HS_BADMINTON_LEGACY,
+  [narrationLine('大会前の放課後、ハルが練習を見に来てくれた。試合に出るのは、同じ部の仲間とのペアだ。'),
+    characterLine('見ていて気づいたことなら伝えられるよ。今日は何を確かめる？')],
+  ['高校のバドミントン部で返球を練習し、部の仲間と大会に出た。', '高校ではバドミントン部の練習と勉強の時間を分け、大会に臨んだ。'],
+  HS_HARU, '応援に来たハルと、大会の動きを振り返った。');
+export const HS_TABLE_TENNIS = clubExperience(HS_TABLE_TENNIS_LEGACY,
+  [narrationLine('大会を前に、部員同士で返球の練習をする。ハルは練習と試合を見に来てくれた。'),
+    characterLine('台のどこに返るか、見ておくね。練習と本番で試してみよう。')],
+  ['高校の卓球部で返すコースを練習し、大会で試した。', '高校では卓球部の練習と勉強の予定を立て、大会に臨んだ。'],
+  HS_HARU, '応援に来たハルに、返球の工夫を話した。');
+export const HS_PHOTOGRAPHY = clubExperience(HS_PHOTOGRAPHY_LEGACY,
+  [narrationLine('部活動で撮った町の写真から、展示する作品を選ぶ日だ。アオイには、初めて見る人として感想を頼んだ。'),
+    characterLine('部のことは詳しくないけど、どこに目が向くかなら話せるよ。')],
+  ['高校の写真部で構図を比べ、町の写真を展示した。', '高校の写真部で写真の順番や説明を工夫し、来場者の反応を確かめた。'],
+  HS_AOI, '展示を見に来たアオイと、写真の伝わり方を話した。');
+export const HS_LIGHT_MUSIC = clubExperience(HS_LIGHT_MUSIC_LEGACY,
+  [narrationLine('部のバンドでライブに向けて練習する。アオイは客席側で音の聞こえ方を確かめてくれる。'),
+    characterLine('ここからだと歌が少し埋もれるね。部の仲間と音量を合わせてみよう。')],
+  ['高校の軽音楽部で音量を調整し、仲間とライブに出た。', '高校では軽音楽部の練習と勉強を両立し、ライブに臨んだ。'],
+  HS_AOI, 'ライブを見に来たアオイに、客席からの聞こえ方を教えてもらった。');
+
+export const HS_CURRENT_SCHOOL_CHOICES: Readonly<Record<string, readonly string[]>> = {
+  [HS_SCHOOL_LIFE.badminton]: ['prepare-practice', 'prepare-balance'],
+  [HS_SCHOOL_LIFE.tableTennis]: ['prepare-practice', 'prepare-balance'],
+  [HS_SCHOOL_LIFE.photography]: ['prepare-select', 'prepare-display'],
+  [HS_SCHOOL_LIFE.lightMusic]: ['prepare-ensemble', 'prepare-balance'],
+};
+
 export const HS_TRIP_PLAN = daily(HS_SCHOOL_LIFE.tripPlan, {
   title: '修学旅行のしおり', speaker: 'ハル',
   intro: ['来週はいよいよ修学旅行だね。今回はアオイと僕も同じ班になったよ。',
     '自由時間の候補と、駅に戻る時刻をしおりに書いておこう。歩く順番も、みんなの希望も見ながら考えよう。',
     '出発は来週の朝、隣町の駅に集合だよ。集合場所を確かめたら、今日は準備して帰ろう。'],
+  prompt: '来週の自由行動はどう計画する？',
+  choices: [
+    { id: 'plan', label: '13時の集合から逆算し、資料館と展望公園を回る',
+      result: ['10時に資料館、11時30分に展望公園、13時に駅集合。一週間後の予定をしおりに書いた。出発当日は隣町の駅に集まる。'],
+      memory: '修学旅行の前に、集合時刻から逆算した順路をしおりにまとめた。' },
+    { id: 'follow', label: 'ハルの商店街とアオイの川沿いの希望をまとめる',
+      result: ['10時に商店街、11時30分に川沿い、13時に駅集合。二人の希望を聞き、一週間後の予定をしおりに書いた。出発当日は隣町の駅に集まる。'],
+      memory: '修学旅行の前に、班の希望と集合時刻をしおりにまとめた。' },
+  ],
 });
 
 export const HS_FESTIVAL_DAY = daily(HS_SCHOOL_LIFE.festivalDay, {
@@ -318,7 +368,8 @@ export const HS_SCHOOL_LIFE_REGISTRATION = {
     trigger: { kind: 'place', place: eventPlace(event.id) } })),
   scenes: EVENTS.map((event): RegisteredExperienceScene => ({
     scene: { event, trigger: { type: 'interact', eventKey: eventKey(event.id), areaIds: eventPlace(event.id).areaIds },
-      ...(event.id === HS_SCHOOL_LIFE.activity ? { choiceIds: HS_SELECTABLE_ACTIVITY_IDS } : {}) },
+      ...(event.id === HS_SCHOOL_LIFE.activity ? { choiceIds: HS_SELECTABLE_ACTIVITY_IDS }
+        : HS_CURRENT_SCHOOL_CHOICES[event.id] ? { choiceIds: HS_CURRENT_SCHOOL_CHOICES[event.id] } : {}) },
     mode: 'required', at: { stageId: 'high-school', stepIds: [event.id] },
   })),
   placements: [
