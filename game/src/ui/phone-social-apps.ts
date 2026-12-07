@@ -320,7 +320,7 @@ export class ClassPuzzleView {
           for(const [i,row] of rows.entries()){
             const entry=el('div','memo-ranking-row');
             if(row.self)entry.dataset.memoRankingSelf='';
-            entry.append(el('strong','memo-ranking-place',String(i+1)),el('span','memo-ranking-name',row.name+(row.self?'（あなた）':'')),
+            entry.append(el('strong','memo-ranking-place',String(i+1)),el('span','memo-ranking-name',row.name+(row.self&&row.name!=='あなた'?'（あなた）':'')),
               el('strong','memo-ranking-points',row.points+' pt'));
             list.append(entry);
           }
