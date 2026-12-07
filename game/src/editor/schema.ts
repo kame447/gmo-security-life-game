@@ -2,7 +2,7 @@ import { isAccessible, trappedIndoorArrivals } from '../world/runtime.ts';
 import { officeLobbyArrivalIssues } from '../world/office-lift-network.ts';
 import { T, isSolidGround } from '../world/tiles.ts';
 import { furnitureById, furnitureVariant } from '../render/furniture/catalog.ts';
-import type { ObjectDef } from '../core/types.ts';
+import type { ObjectDef, PortalDef } from '../core/types.ts';
 import { objectGroundFootprint } from '../core/object-geometry.ts';
 import { assembleEditorWorld } from './runtime.ts';
 import { EDITOR_TABLES, EditorValidationError, type EditorDocument, type EditorEntity, type EditorTable, type EditorValidationContext, type ValidationIssue } from './types.ts';
@@ -255,6 +255,14 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   }
   // Existing facility entrances and return destinations move with their source building.
   // The trusted world supplies these relationships, never untrusted JSON declarations.
+  // Index trusted facility portals once instead of rescanning every room for each building.
+  const sourcePortalsByFacility = new Map<string, { areaId: string; portal: PortalDef }[]>();
+  if (context) for (const [areaId, area] of context.baselineWorld.areas) for (const portal of area.def.portals) {
+    if (!portal.facilityId) continue;
+    const group = sourcePortalsByFacility.get(portal.facilityId);
+    if (group) group.push({ areaId, portal });
+    else sourcePortalsByFacility.set(portal.facilityId, [{ areaId, portal }]);
+  }
   if (context) for (const [sourceAreaId, sourceArea] of context.baselineWorld.areas) {
     for (const source of sourceArea.def.objects) {
       if (!source.id || !source.facilityId) continue;
@@ -271,8 +279,7 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
       }
       const dx = current.x - source.x, dy = current.y - source.y;
       const endpoints: { path: string; dx: number; dy: number }[] = [];
-      for (const [portalAreaId, portalArea] of context.baselineWorld.areas) for (const original of portalArea.def.portals) {
-        if (original.facilityId !== source.facilityId) continue;
+      for (const { areaId: portalAreaId, portal: original } of sourcePortalsByFacility.get(source.facilityId) ?? []) {
         const changed = portalsById.get(original.id);
         if (!changed || changed.facilityId !== original.facilityId) {
           error(`portals.${original.id}`, 'facility-link', 'Source facility portal must remain linked');
@@ -423,11 +430,10 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   }
   const reached = new Map(d.areas.map(a => [a.id, new Set<number>()]));
   const queue: { areaId: string; x: number; y: number }[] = [];
-  const visit = (areaId: string, x: number, y: number) => {
-    const a = world.areas.get(areaId)!;
-    if (!walkable(areaId, x, y)) return;
-    const index = y * a.width + x, seen = reached.get(areaId)!;
-    if (!seen.has(index)) { seen.add(index); queue.push({ areaId, x, y }); }
+  const visit = (areaId: string, x: number, y: number, a = world.areas.get(areaId)!, seen = reached.get(areaId)!) => {
+    if (x < 0 || y < 0 || x >= a.width || y >= a.height) return;
+    const index = y * a.width + x;
+    if (a.solid[index] === 0 && !seen.has(index)) { seen.add(index); queue.push({ areaId, x, y }); }
   };
   visit(d.start.areaId, d.start.x, d.start.y);
   for (let head = 0; head < queue.length; head++) {
@@ -437,7 +443,9 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
     if (door) { visit(door.to.areaId, door.to.x, door.to.y); continue; }
     // Only explicit links supplied by the trusted caller model an optional boarding action.
     for (const to of departures.get(p.areaId)?.get(p.y * a.width + p.x) ?? []) visit(to.areaId, to.x, to.y);
-    visit(p.areaId, p.x - 1, p.y); visit(p.areaId, p.x + 1, p.y); visit(p.areaId, p.x, p.y - 1); visit(p.areaId, p.x, p.y + 1);
+    const seen = reached.get(p.areaId)!;
+    visit(p.areaId, p.x - 1, p.y, a, seen); visit(p.areaId, p.x + 1, p.y, a, seen);
+    visit(p.areaId, p.x, p.y - 1, a, seen); visit(p.areaId, p.x, p.y + 1, a, seen);
   }
   for (const a of d.areas) if (!reached.get(a.id)!.size) error(`areas.${a.id}`, 'unreachable', 'Area is unreachable from start');
   for (const p of d.portals) if (!cells(p.from, areas.get(p.areaId)!.width).some(index => reached.get(p.areaId)!.has(index))) error(`portals.${p.id}`, 'unreachable', 'Portal is unreachable from start');
