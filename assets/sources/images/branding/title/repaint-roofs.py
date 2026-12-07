@@ -33,6 +33,9 @@ POLYGON = {
     (44, 172, 120, 194): [(66, 173), (100, 173), (100, 175), (119, 175), (119, 188), (56, 188), (45, 193),
                           (44, 189), (54, 182), (62, 177)],
 }
+# 外周を輪郭線の色（元の画像の暗い色）で1ドット囲む屋根。線路と接する屋根の形をはっきりさせる。
+OUTLINED = {(44, 172, 120, 194)}
+OUTLINE_COLOR = (0x43, 0x43, 0x4a)
 # 屋根ごとに色を指定する範囲。線路の赤茶色と見分けがつくよう、左奥の家はスレート色にする。
 FORCE = {(44, 172, 120, 194): 'SLATE'}
 
@@ -105,6 +108,14 @@ def repaint(im: Image.Image) -> Image.Image:
     px = out.load()
     for (x, y), (base, line) in kind.items():
         px[x, y] = (line if (y - top_of[x, y]) % 4 == 3 else base) + tuple(src[x, y][3:])
+    # 外周の線：屋根の点のうち、上下左右のどれかが屋根でない点を輪郭線の色にする。
+    for box in OUTLINED:
+        left, top, right, bottom = box
+        for x in range(left, min(right, im.width)):
+            for y in range(top, min(bottom, im.height)):
+                if (x, y) not in kind or (x, y) not in force: continue
+                if any(n not in kind for n in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
+                    px[x, y] = OUTLINE_COLOR + tuple(src[x, y][3:])
     return out
 
 
