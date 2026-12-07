@@ -116,7 +116,7 @@ export type ExperienceStart =
 /** Recheck after a phone view closes. A failed handoff leaves the event and story step available. */
 export function beginExperienceScene(entry: RegisteredExperienceScene, position: ExperiencePosition,
   life: Pick<LifeEventDirector, 'state' | 'pending' | 'meetsConditions' | 'begin'>,
-  assets: HandoffAssets, origin: { areaId: string; interactionId?: string }): ExperienceStart {
+  assets: HandoffAssets, origin: { areaId: string; interactionId?: string; speaker?: string }): ExperienceStart {
   const { event, handoff } = entry.scene;
   if (life.pending || !sceneAvailable(entry, position, life.state) ||
       !life.meetsConditions(event.id)) return { kind: 'unavailable' };

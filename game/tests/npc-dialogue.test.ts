@@ -115,7 +115,7 @@ describe('high school conversation follows the visit', () => {
     const line = (entry: InteractionDef, stage: string, stepId?: string, phase?: 'milestone') =>
       new NpcDialogue().next(entry, classroom.def.id, { stage, stepId, phase, stepsDone: [], life: state })?.join();
     expect(line(friend, 'junior-high', undefined, 'milestone')).toMatch(/春から/);
-    expect(line(friend, 'high-school', 'story.hs.entrance')).toMatch(/今日から/);
+    expect(line(friend, 'high-school', 'story.hs.entrance')).toMatch(/同じクラス.*席/);
     expect(line(friend, 'high-school', 'story.hs.sns-profile')).toMatch(/図書室/);
     expect(line(club, 'high-school', 'story.hs.club-sports')).toMatch(/放課後/);
     expect(line(club, 'high-school', undefined, 'milestone')).toMatch(/部活の予定/);

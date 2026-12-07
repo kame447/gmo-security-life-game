@@ -4,6 +4,7 @@ import { JH_ADMISSIONS } from '../story/experience/jh-admissions';
 import type { StoryPhase } from '../story/state';
 import { relationshipMeetsLevel } from './checks';
 import { backgroundDialogue, backgroundSchoolName, isBackgroundHighSchool } from './background-dialogue';
+import { highSchoolTeacherName, isHighSchoolHomeroomTeacher } from '../story/experience/school-teacher';
 
 interface DialogueContext {
   stage: string;
@@ -11,6 +12,7 @@ interface DialogueContext {
   stepId?: string;
   stepsDone: readonly string[];
   choices?: Readonly<Record<string, string>>;
+  schoolDay?: 'before-ceremony' | 'after-ceremony';
   life: LifeState;
 }
 
@@ -47,6 +49,10 @@ export function schoolConversationName(actor: InteractionDef, context: DialogueC
     if (actor.eventKey === 'school.university.circle') return '専門学校の生徒';
   }
   const visit = schoolVisit(context);
+  if ((context.stage === 'high-school' || visit === 'visit') && isHighSchoolHomeroomTeacher(actor)) {
+    const name = highSchoolTeacherName(context.life);
+    if (name) return name;
+  }
   if (!SCHOOL_ACTORS.includes(actor.eventKey)) return backgroundSchoolName(actor, visit === 'festival-prep' ? 'class' : visit);
   if (actor.eventKey === 'school.high.teacher') {
     if (visit === 'exam') return '試験監督';
@@ -80,7 +86,9 @@ function schoolLines(actor: InteractionDef, context: DialogueContext): readonly 
       case 'results': return ['結果は学校からの案内で確認できます。手続きについて分からないことがあれば聞いてください。'];
       case 'prospective': return ['学校見学ですか？ 授業や部活動について知りたいことがあれば、気軽に聞いてください。'];
       case 'admitted': return ['春になったら、玄関にクラスの案内を掲示するよ。入学の書類に抜けがないか見ておこう。'];
-      case 'entrance': return ['入学おめでとう。クラスと集合場所は、昇降口の案内で確認してね。'];
+      case 'entrance': return context.schoolDay === 'after-ceremony'
+        ? ['入学式、お疲れさまでした。明日の持ち物をプリントで確認しておこう。', '帰る前に、机のまわりに忘れ物がないか見てくださいね。']
+        : ['入学おめでとう。自分の席を確認したら、教室で待っていてね。', 'ホームルームのあと、クラスのみんなで体育館へ向かいます。'];
       case 'visit': return ['ようこそ。授業や行事の場所を知りたいときは、玄関の案内を見てください。'];
       case 'festival-prep': return ['文化祭の準備は順調かな？ 必要なものがあったら相談してね。', '準備はみんなで分担して、無理のないようにね。'];
       case 'after-school': return ['部活動で困ったことがあったら、顧問の先生にも相談してね。', '学校での生活には慣れたかな？ 何かあったら声をかけてね。'];
@@ -93,7 +101,13 @@ function schoolLines(actor: InteractionDef, context: DialogueContext): readonly 
     case 'exam': return ['受験番号の席は確認した？ 始まるまでは静かに待とう。', '鉛筆をもう一本用意しておこう。あとで慌てずに済みそう。'];
     case 'results': return ['試験、お疲れさま。駅までの道を歩いたら少し落ち着きそう。', '帰ったらひと休みして、学校からの連絡を待とうと思う。'];
     case 'admitted': return ['春からここに来るんだね。時間割は入学してからだって。', '制服を受け取ったら、通学の準備をしておこうかな。'];
-    case 'entrance': return ['今日からこの学校だね。まず自分のクラスを確かめよう。', 'まだ教室の場所を覚えてないんだ。案内を見ながら歩こう。'];
+    case 'entrance': return context.schoolDay === 'after-ceremony'
+      ? actor.eventKey === 'school.high.club'
+        ? ['高校の入学式も終わったね。帰りの電車が一緒だったら、駅まで話しながら行こう。', '部活の見学はいつからかな。案内を確かめておこう。']
+        : ['入学式、お疲れさま。教室へ戻る道、もう覚えられた？', '明日の持ち物を、一緒にプリントで確認しておこう。']
+      : actor.eventKey === 'school.high.club'
+        ? ['高校の体育館も広いね。クラスの案内を見たら、教室で会おう。', '先生と並んで式へ行くんだって。先に教室へ戻っておこう。']
+        : ['高校でも同じクラスだね。自分の席は見つかった？', '新しい教室って少し緊張するね。先生が来るまで待っていよう。'];
     case 'festival-prep': return ['文化祭、どんな出し物になるか楽しみだね。', '準備で手が足りないところがあったら教えてね。'];
     case 'after-school': return actor.eventKey === 'school.high.club'
       ? ['放課後は部活を少し見てから帰るつもり。駅で会えたら一緒に帰ろう。', '帰りの電車、一本遅らせようかな。まだ見てない部があるんだ。']
@@ -142,6 +156,9 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
     case 'school.classmate':
       if (actor.id !== 'school-classmate') return;
       if (stage !== 'junior-high' && stage !== 'prologue') return ['こんにちは。学校に何かご用ですか？', '職員室なら1階の案内を見てみてください。'];
+      if (context.stepId === 'story.jh.entrance' || context.schoolDay) return context.schoolDay === 'after-ceremony'
+        ? ['入学式、お疲れさま。今日は少し緊張したね。', '明日の持ち物、一緒にプリントを見て確認しない？']
+        : ['同じクラスだね。自分の席はもう見つけた？', '教室の前の扉から、先生が来るんだって。どんな先生かな。'];
       if (life.experienced('story.jh.gift')) {
         return ['今度、図書室でそれぞれ好きな本を探してみない？', 'またゆっくり話せてうれしいな。'];
       }
@@ -259,8 +276,8 @@ export class NpcDialogue {
     if (actor.kind !== 'npc' && !SCHOOL_SIGNS.includes(actor.eventKey)) return;
     const visit = schoolVisit(context);
     const lines = linesFor(actor, areaId, context) ?? backgroundDialogue(actor, areaId, context, visit === 'festival-prep' ? 'class' : visit);
-    const key = `${areaId}/${actor.id}`;
-    const situation = JSON.stringify([context.stage, context.phase, context.stepId]);
+    const situation = JSON.stringify([context.stage, context.phase, context.stepId, context.schoolDay]);
+    const key = `${areaId}/${actor.id}/${situation}`;
     if (this.repeatContext !== situation) {
       this.repeatCounts.clear();
       this.repeatContext = situation;
@@ -268,7 +285,8 @@ export class NpcDialogue {
     if (actor.kind === 'npc' && !isExamConversation(actor, context) && (lines?.length || actor.lines.length)) {
       const count = (this.repeatCounts.get(key) ?? 0) + 1;
       this.repeatCounts.set(key, count);
-      if (count >= 4 && (count - 4) % 3 === 0) {
+      const backgroundPupil = actor.eventKey.includes('.pupil.') || /\.(?:hall|welcome)\./.test(actor.eventKey);
+      if (!backgroundPupil && count >= 4 && (count - 4) % 3 === 0) {
         const reactions = repeatLines(actor, context);
         return [reactions[((count - 4) / 3) % reactions.length]];
       }

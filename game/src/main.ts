@@ -132,7 +132,7 @@ const dialogueContext = () => {
   const stage = story && (story.phase === 'stage' || story.phase === 'milestone' || story.phase === 'finished') ? story.stage.id : 'prologue';
   return { stage: stage === 'university' ? highSchoolRoute(lifeState) : stage,
     phase: story?.phase, stepId: story?.currentStep?.eventId, stepsDone: story?.stepsDone ?? [],
-    choices: story?.choices, life: lifeState };
+    choices: story?.choices, schoolDay: story?.schoolDay, life: lifeState };
 };
 const knownFriendName = (name: string): boolean => !story ||
   story.knowsFriend(name === 'ハル' ? 'haru' : 'aoi');

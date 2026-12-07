@@ -32,6 +32,7 @@ import { availableOptionalEvent, isOptionalEvent } from './optional';
 import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START, NEIGHBOR_IZAKAYA_START } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
 import { JH_ADMISSIONS, JH_COURSES, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
+import { highSchoolEventSpeaker, highSchoolTeacherName } from './experience/school-teacher';
 import { JH_EXAM_WAITING_LINES } from './experience/jh-admissions-scenes';
 import { availableJuniorHighBirthday, JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
 import { friendAtInteraction, friendMayIntroduce, FRIEND_INTRODUCTIONS, previouslyMetFriend, STORY_FRIEND_IDS,
@@ -211,7 +212,7 @@ export class StoryDirector implements MapEventSink {
     const eventKey = entry.scene.trigger.eventKey;
     const person = eventKey === 'school.high.club' ? (this.knowsFriend('haru') ? 'ハル' : '部活の友達')
       : eventKey === 'school.high.friend' ? (this.knowsFriend('aoi') ? 'アオイ' : 'クラスメイト')
-        : eventKey === 'school.high.teacher' ? '担任の先生' : undefined;
+        : eventKey === 'school.high.teacher' ? this.teacherName() : undefined;
     if (!person) return;
     return { eventKey, hint: `${step.trigger.place.name}で${person}に話そう（${entry.scene.event.title}）` };
   }
@@ -348,6 +349,17 @@ export class StoryDirector implements MapEventSink {
 
   get schoolSequence() { return this.state.entranceSequence; }
 
+  get schoolDay(): 'before-ceremony' | 'after-ceremony' | undefined {
+    const id = this.schoolEntranceId;
+    if (id) return this.state.entranceCeremony === id ? 'after-ceremony' : 'before-ceremony';
+    if (this.awaitingClubDay) return 'after-ceremony';
+  }
+
+  private teacherName(id?: SchoolEntranceId): string {
+    const high = id ? id === 'story.hs.entrance' : this.stage.id === 'high-school';
+    return (high ? highSchoolTeacherName(this.lifeEvents.state) : undefined) ?? '担任の先生';
+  }
+
   /** The teacher comes through the classroom door only after the player sits down. */
   get schoolTeacherPending(): SchoolEntranceId | undefined {
     const id = this.schoolEntranceId;
@@ -365,7 +377,7 @@ export class StoryDirector implements MapEventSink {
     const sequence = this.state.entranceSequence;
     if (sequence?.school === id) {
       const hint = sequence.phase === 'to-gym' ? 'クラスのみんなと二列で体育館へ移動中'
-        : sequence.phase === 'ceremony' ? '入学式に出席中' : '担任の先生の話を聞こう';
+        : sequence.phase === 'ceremony' ? '入学式に出席中' : `${this.teacherName(id)}の話を聞こう`;
       return { id: facilityId, eventKey: sequence.phase === 'teacher-entry' || sequence.phase === 'homeroom' ? classroomSeat : seat, hint };
     }
     if (this.state.entranceHomeroom !== id) {
@@ -522,7 +534,7 @@ export class StoryDirector implements MapEventSink {
 
   onMapEvent(e: MapEvent): DialogReply | void {
     if (e.type !== 'interact') return this.handleMapEvent(e);
-    if (this.state.entranceSequence) return { speaker: '担任の先生', lines: ['今はクラスのみんなと一緒に行動しましょう。'] };
+    if (this.state.entranceSequence) return { speaker: this.teacherName(this.state.entranceSequence.school), lines: ['今はクラスのみんなと一緒に行動しましょう。'] };
     const id = friendAtInteraction(e);
     if (!id || this.friendContactKnown(id)) return this.handleMapEvent(e);
     const known = this.knowsFriend(id);
@@ -607,7 +619,8 @@ export class StoryDirector implements MapEventSink {
           s.phase === 'stage' && !s.stepsDone.includes('story.jh.entrance')) return;
       if (optional && !(entrance && optional.areaId === SCHOOL_ENTRANCES[entrance].classroom) &&
           (!this.experiences || !STORY_EXPERIENCES.scenes.some(entry => entry.scene.event.id === optional.event.id))) {
-        const begun = this.lifeEvents.begin(optional.event.id, { areaId: e.areaId, interactionId: e.interactionId });
+        const begun = this.lifeEvents.begin(optional.event.id, { areaId: e.areaId, interactionId: e.interactionId,
+          speaker: highSchoolEventSpeaker(this.stage.id, optional.event, this.lifeEvents.state) });
         if (begun) {
           this.inProgress = optional.event.id;
           this.presentEventCutscene(this.inProgress);
@@ -658,7 +671,7 @@ export class StoryDirector implements MapEventSink {
       return { speaker: STORY_SELF_NAME, lines: ['自分の席に座った。教室の前の扉が開く音がした。'], seat: true };
     }
     if (e.areaId === school.classroom && modern && this.highSchoolFirstClassroomStep && e.eventKey === 'school.high.teacher') {
-      return { speaker: '担任の先生', lines: [guide ? '昇降口のクラス案内を確認してね。' : '自分の席が分かったら座ってください。'] };
+      return { speaker: this.teacherName(entrance), lines: [guide ? '昇降口のクラス案内を確認してね。' : '自分の席が分かったら座ってください。'] };
     }
     if (e.areaId === school.gym && e.eventKey === school.seat && s.entranceHomeroom === entrance &&
         s.entranceCeremony !== entrance && this.lifeEvents.meetsConditions(entrance)) {
@@ -670,7 +683,7 @@ export class StoryDirector implements MapEventSink {
       }
       this.schoolCeremonyInProgress = true;
       this.queue.push({ speaker: '校長先生', lines: school.address },
-      { speaker: '担任の先生', lines: [school.dismissal],
+      { speaker: this.teacherName(entrance), lines: [school.dismissal],
         after: () => {
           this.schoolCeremonyInProgress = false;
           this.finishSchoolEntrance(entrance, e);
@@ -698,9 +711,9 @@ export class StoryDirector implements MapEventSink {
         const event = { type: 'interact' as const, areaId: school.classroom, eventKey: school.classroomSeat, interactionId: school.classroomSeat };
         const entry = findExperienceScene(STORY_EXPERIENCES.scenes, this.experiencePosition, this.lifeEvents.state, event);
         const welcome = entry && this.beginRegisteredScene(entry, school.classroom, school.classroomSeat);
-        if (welcome) this.queue.push({ speaker: welcome.speaker ?? '担任の先生', lines: welcome.lines });
+        if (welcome) this.queue.push({ speaker: welcome.speaker ?? this.teacherName(id), lines: welcome.lines });
       }
-      this.queue.push({ speaker: '担任の先生', lines: school.homeroom, after: () => {
+      this.queue.push({ speaker: this.teacherName(id), lines: school.homeroom, after: () => {
         this.state.entranceHomeroom = id;
         this.queueSchoolSequence(id, 'to-gym');
       } });
@@ -713,7 +726,7 @@ export class StoryDirector implements MapEventSink {
       this.schoolCeremonyInProgress = true;
       this.host?.seatAt?.(school.gym, school.seat);
       this.queue.push({ speaker: '校長先生', lines: school.address },
-        { speaker: '担任の先生', lines: ['式はこれでおしまいです。教室へ戻って、同じクラスの人と話してみましょう。'], after: () => {
+        { speaker: this.teacherName(id), lines: ['式はこれでおしまいです。教室へ戻って、同じクラスの人と話してみましょう。'], after: () => {
           this.schoolCeremonyInProgress = false;
           this.state.entranceCeremony = id;
           delete this.state.entranceSequence;
@@ -1028,7 +1041,9 @@ export class StoryDirector implements MapEventSink {
         after: () => { if (this.currentStep?.eventId === step.eventId && !this.inProgress) this.beginStep(step); } });
       return;
     }
-    const begun = this.lifeEvents.begin(step.eventId, { areaId: host.areaId() });
+    const event = this.lifeEvents.available(step.eventId);
+    const begun = this.lifeEvents.begin(step.eventId, { areaId: host.areaId(),
+      speaker: event && highSchoolEventSpeaker(this.stage.id, event, this.lifeEvents.state) });
     if (!begun) return;
     if (this.lifeEvents.pending?.event.id === step.eventId) this.inProgress = step.eventId;
     else this.finishStep(step.eventId);
@@ -1048,7 +1063,9 @@ export class StoryDirector implements MapEventSink {
     if (entry.scene.event.id === WORK_USB_ID && !workUsbHeld(assets)) {
       return { speaker: '自分', lines: ['会議室で見つけた USB メモリを手元に持ってきてから、どう扱うか考えよう。'] };
     }
-    const result = beginExperienceScene(entry, this.experiencePosition, this.lifeEvents, assets, { areaId, interactionId });
+    const origin = { areaId, interactionId,
+      speaker: highSchoolEventSpeaker(this.stage.id, entry.scene.event, this.lifeEvents.state) };
+    const result = beginExperienceScene(entry, this.experiencePosition, this.lifeEvents, assets, origin);
     if (result.kind === 'unavailable') return;
     if (result.kind === 'started') {
       if (result.awaitsChoice) {
@@ -1123,7 +1140,7 @@ export class StoryDirector implements MapEventSink {
           this.schoolMovementUnavailable = true;
           delete this.state.entranceSequence;
           this.schoolSequenceQueued = false;
-          host.say('担任の先生', ['体育館へ向かい、1年1組の席に座ってください。']);
+          host.say(this.teacherName(next.presentation.school), ['体育館へ向かい、1年1組の席に座ってください。']);
           return;
         }
         if (next.lines.length) {
@@ -1208,7 +1225,7 @@ export class StoryDirector implements MapEventSink {
         return;
       }
       const { classroom, homeroom } = SCHOOL_ENTRANCES[entrance];
-      if (s.entranceHomeroom !== entrance && host.areaId() === classroom && host.say('担任の先生', homeroom)) {
+      if (s.entranceHomeroom !== entrance && host.areaId() === classroom && host.say(this.teacherName(entrance), homeroom)) {
         s.entranceHomeroom = entrance;
       }
       return;
