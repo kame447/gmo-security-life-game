@@ -13,7 +13,7 @@ export const HS_TRIP_THREAD = 'friend';
 export const HS_TRIP_CONTACT: Contact = { id: 'review-friend', name: 'ハル', icon: 'friend' };
 export const HS_AOI_THREAD = 'aoi';
 export const HS_AOI_CONTACT: Contact = { id: 'school.junior-high.classmate', name: 'アオイ', icon: 'friend' };
-export const HS_TRIP_MESSAGE = { id: 'hs-trip-photo', text: '修学旅行の写真、ひよこSNSのアルバムに載せたよ！ 誰でも見られる設定にしてある。夜に旅館で寝てるところも撮れたから入れといたよ（笑）' } as const;
+export const HS_TRIP_MESSAGE = { id: 'hs-trip-photo', text: '修学旅行の写真、PicDaysのアルバムに載せたよ！ 誰でも見られる設定にしてある。夜に旅館で寝てるところも撮れたから入れといたよ（笑）' } as const;
 export const HS_TRIP_ANSWERS = {
   ask: {
     outgoing: 'この写真、消してもらえる？ 写真を載せる前に聞いてほしいな。',

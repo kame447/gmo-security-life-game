@@ -110,9 +110,9 @@ export const HS_REGISTRATION = {
     ...moveSchoolActor('high-school-clubmate', { areaId: HS_SCHOOL_AREA, x: 18, y: 14 }, [HS_TRIP_PHOTO_ID], true),
   ],
   mail: [
-    { id: 'story.hs.photo-followup.notice', from: 'ひよこSNS', fromAddress: 'notice@hiyoko.example',
+    { id: 'story.hs.photo-followup.notice', from: 'PicDays', fromAddress: 'notice@picdays.example',
       subject: '新しいメッセージが届きました',
-      body: '知らないアカウントからのメッセージ：文化祭の写真を見たよ。写り込んでいたものを手がかりに、このアカウントを見つけたよ。今度会えない？\n\n心当たりのない連絡は、返信せずに周りの人に相談することもできます。',
+      body: 'PicDaysに新しいメッセージが届きました。内容はPicDaysのアプリから確認できます。',
       at: { stageId: STAGE, stepIds: [HS_PHOTO_FOLLOWUP_ID] } },
     { ...HS_CAREER_MAIL, body: `${HS_CAREER_MAIL.body}\n準備は2階特別教室棟の図書室、担任との面談は1階特別教室棟の進路相談室です。`, id: 'story.story.hs.career', at: { stageId: STAGE, stepIds: [HS_STUDY_ID, HS_CAREER_CHECK] } },
     { ...HS_LEAK_MAIL, id: 'story.story.hs.leak-notice', at: { stageId: STAGE, stepIds: [HS_LEAK_NOTICE_ID] } },
@@ -164,6 +164,20 @@ export function deliverHighSchoolChat(position: ExperiencePosition, phone: Pick<
       atMs,
     });
   }
+}
+
+/** Existing contact only: no implicit exchange or duplicate messages after reopening. */
+export function deliverPicDaysInvite(position: ExperiencePosition,
+  phone: Pick<PhoneModel, 'friendAccounts' | 'chatMessages' | 'deliverChatMessage'>, atMs: number): boolean {
+  if (position.stageId !== STAGE || !phone.friendAccounts.some(friend => friend.id === 'aoi')) return false;
+  const message = position.stepId === HS_SNS_PROFILE_ID
+    ? { id: 'hs-picdays-invite', text: 'PicDaysやってる？ 私、写真とか載せてるよ。よかったら友達からアオイを探してフォローしてね！' }
+    : position.stepId === HS_FESTIVAL_PHOTO_ID
+      ? { id: 'hs-picdays-festival', text: '文化祭楽しかったね！ 写真に写ってる子にも聞いてきたよ。PicDaysで来られなかった子にも見せようよ！' }
+      : undefined;
+  if (!message) return false;
+  if (phone.chatMessages(HS_AOI_THREAD).some(item => item.id === message.id)) return true;
+  return phone.deliverChatMessage(HS_AOI_THREAD, { ...message, from: HS_AOI_CONTACT.id, atMs }).ok;
 }
 
 /** Set on Smartphone; commitTrip must recheck the required step before choosing and saving. */

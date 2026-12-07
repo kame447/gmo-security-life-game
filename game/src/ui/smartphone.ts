@@ -12,6 +12,7 @@ import { renderPhoneScreenPin } from './phone-screen-pin';
 import './phone-chat.css';
 import './phone-mail.css';
 import './phone-web.css';
+import type { PicDaysStoryScene } from './phone-picdays-story';
 import { renderAppStore, renderPicDays, ClassPuzzleView } from './phone-social-apps';
 import { renderPhoneSettings, renderAppPassword, renderAppSettings, renderSoftwareUpdate } from './phone-settings';
 import { SOFTWARE_UPDATE_SCREEN } from '../phone/software-update';
@@ -61,6 +62,7 @@ export class Smartphone {
   private readonly closeButton = make('button', 'smartphone-nav-button', '×');
   private readonly chatDrafts = new Map<string, string>();
   private chatScenes?: (threadId: string) => ChatScene | undefined;
+  private picDaysStory?: () => PicDaysStoryScene | undefined;
   private picDaysRecovery?: () => PicDaysRecovery | undefined;
   private picDaysActivity?: () => PicDaysActivity | undefined;
   private chatSceneView?: ReturnType<typeof renderChatConversation>;
@@ -120,6 +122,8 @@ export class Smartphone {
     this.chatScenes = provider;
     this.sync();
   }
+
+  setPicDaysStory(provider: () => PicDaysStoryScene | undefined): void { this.picDaysStory = provider; }
 
   setPicDaysRecovery(provider: () => PicDaysRecovery | undefined): void {
     this.picDaysRecovery = provider;
@@ -283,7 +287,7 @@ export class Smartphone {
     }
     if (isStoreApp(app.id) && screen.id==='preferences') { this.body.append(renderAppSettings(this.model,app.id));return; }
     if (app.id === 'store') { this.body.append(renderAppStore(this.model)); return; }
-    if (app.id === 'picdays') { this.body.append(renderPicDays(this.model)); return; }
+    if (app.id === 'picdays') { this.body.append(renderPicDays(this.model, () => this.picDaysStory?.())); return; }
     if (app.id === 'class-puzzle') { this.body.append(this.puzzleApp.render(this.model)); return; }
     this.renderApp(app, screen);
   }
