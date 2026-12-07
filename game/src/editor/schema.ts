@@ -1,4 +1,5 @@
 import { isAccessible, trappedIndoorArrivals } from '../world/runtime.ts';
+import { officeLobbyArrivalIssues } from '../world/office-lift-network.ts';
 import { T, isSolidGround } from '../world/tiles.ts';
 import { furnitureById, furnitureVariant } from '../render/furniture/catalog.ts';
 import type { ObjectDef } from '../core/types.ts';
@@ -445,6 +446,9 @@ export function validateDocument(raw: unknown, context?: EditorValidationContext
   }
   for (const portal of trappedIndoorArrivals(world, context?.railLinks)) {
     error(`portals.${portal.id}.to`, 'unreachable', 'Arrival cannot reach an exit in its destination area');
+  }
+  for (const message of officeLobbyArrivalIssues(world)) {
+    error('areas.office-lobby', 'unreachable', message);
   }
   return errors;
 }

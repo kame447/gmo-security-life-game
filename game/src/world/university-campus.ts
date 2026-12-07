@@ -61,13 +61,12 @@ function hall(floor: 1 | 2): AreaDef {
     }
     wall(a, 28, 10, 1, 8); wall(a, 41, 10, 1, 8);
     for (let x = 1; x < a.width - 1; x++) if (x < 29 || x > 40) wall(a, x, 9, 1);
-    f(a, 'campus-directory', 38, 13, 2, 1, 'down', true, '1F');
     f(a, 'bench', 29, 12, 3, 1); f(a, 'plant', 39, 11);
     door(a, 'university-exit', { x: 34, y: 17, w: 2 }, { areaId: 'town-neighbor', ...NEIGHBOR_PLACES.university.front, facing: 'down' }, 'university');
-    notice(a, 32, 10, 3, '大学の総合案内', [
+    notice(a, 38, 13, 2, '大学の総合案内', [
       '1階北側は101講義室・102学生窓口・103キャリア支援室。南側は104ラウンジとエントランスです。',
       '2階北側は201図書室・202共用PC室・203研究室。南側は204ゼミ室・205実習室。階段は両端、お手洗いは各階の右側です。',
-    ], 'MAP');
+    ], '1F', true);
   } else {
     f(a, 'bench', 18, 8, 3, 1, 'up'); f(a, 'plant', 23, 7);
     f(a, 'window', 42, 9, 4, 1, 'up', false);
@@ -82,7 +81,7 @@ function hall(floor: 1 | 2): AreaDef {
     door(a, `${a.id}-stairs-${side}`, { x, y: 0, w: 2 }, { areaId: hallId(floor === 1 ? 2 : 1), x, y: 3, facing: 'down' });
     a.objects = a.objects.filter(o => !(o.kind === 'school-door' && o.x === x && o.y === 0));
     f(a, 'stairs', x, 0, 2, 1, 'down', false);
-    notice(a, x, 1, 2, `${floor === 1 ? '2階へ' : '1階へ'}`, [`${floor === 1 ? '図書・共用PC・ゼミ・研究室のある2階へ。' : '講義室・学生窓口・キャリア支援のある1階へ。'}`], floor === 1 ? '2F' : '1F');
+    notice(a, side === 'west' ? x + 3 : x - 3, 0, 2, `${floor === 1 ? '2階へ' : '1階へ'}`, [`${floor === 1 ? '図書・共用PC・ゼミ・研究室のある2階へ。' : '講義室・学生窓口・キャリア支援のある1階へ。'}`], floor === 1 ? '2F' : '1F');
   }
   return a;
 }

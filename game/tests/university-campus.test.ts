@@ -8,6 +8,7 @@ import { initialLayout } from '../src/world/layouts/codec';
 import { validateDocument } from '../src/editor/schema';
 import { worldDocument } from '../src/world-editor/document';
 import { trustedContext, worldRailLinks } from '../src/world-editor/trusted-context';
+import { isSolidGround } from '../src/world/tiles';
 
 function walkPortal(game: Game, portalId: string): void {
   const area = game.area, portal = area.def.portals.find(p => p.id === portalId)!;
@@ -58,6 +59,15 @@ describe('university teaching and student-service buildings', () => {
         expect(intersects, `${area.def.id}: ${o.id} covers ${portal.id}`).toBe(false);
       }
     }
+  });
+  it('mounts room plaques on real wall tiles and uses a supported directory in the lobby', () => {
+    const world = buildWorld();
+    for (const area of world.areas.values()) for (const o of area.objects.filter(o => o.kind === 'campus-room-sign')) {
+      expect(isSolidGround(area.ground[o.y * area.width + o.x]), o.id).toBe(true);
+    }
+    const lobby = world.areas.get(UNIVERSITY_ENTRY.areaId)!;
+    const directory = lobby.objects.find(o => o.kind === 'campus-directory')!;
+    expect(lobby.interactions.find(i => i.name === '大学の総合案内')).toMatchObject({ x: directory.x, y: directory.y, w: directory.w });
   });
   it('matches corridor door positions to non-overlapping full-width room bays on each floor', () => {
     const world = buildWorld();

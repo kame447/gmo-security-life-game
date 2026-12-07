@@ -32,9 +32,9 @@ export function campusPortal(a: AreaDef, id: string, from: PortalDef['from'], to
   a.portals.push({ id, from, to, ...(facilityId ? { facilityId } : {}) });
 }
 
-export function campusNotice(a: AreaDef, x: number, y: number, w: number, name: string, lines: string[], code: string): void {
-  campusFixture(a, 'campus-room-sign', x, y, w, 1, 'down', false, code);
-  a.interactions.push({ id: `${a.id}-notice-${x}-${y}`, kind: 'sign', name, x, y, w, solid: false,
+export function campusNotice(a: AreaDef, x: number, y: number, w: number, name: string, lines: string[], code: string, freestanding = false): void {
+  campusFixture(a, freestanding ? 'campus-directory' : 'campus-room-sign', x, y, w, 1, 'down', freestanding, code);
+  a.interactions.push({ id: `${a.id}-notice-${x}-${y}`, kind: 'sign', name, x, y, w, solid: freestanding,
     eventKey: `${a.id}.notice.${x}.${y}`, lines });
 }
 

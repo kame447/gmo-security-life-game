@@ -27,6 +27,12 @@ const RUG_RULE: RotationRule = Object.freeze({
   reason: '',
 });
 
+const CUSHION_RULE: RotationRule = Object.freeze({
+  placement: 'rug',
+  directions: FOUR_DIRECTIONS,
+  reason: '',
+});
+
 /** 階段は上下階の出入口と重なるため、向きを固定する。 */
 const STAIRS_RULE: RotationRule = Object.freeze({
   placement: 'floor',
@@ -103,7 +109,7 @@ export const LEGACY_ROTATION_RULES: ReadonlyMap<string, RotationRule> = new Map<
   ['station-notice', FLOOR_RULE],
   ['facility-service-bin', FLOOR_RULE],
   ['izakaya-tatami', RUG_RULE],
-  ['izakaya-zabuton', RUG_RULE],
+  ['izakaya-zabuton', CUSHION_RULE],
   ['campus-room-sign', WALL_RULE],
   ['campus-directory', FLOOR_RULE],
   ['campus-lectern', FLOOR_RULE],
@@ -180,6 +186,10 @@ export function objectRotationRule(object: RotationObject): RotationRule | undef
     if (directions.length <= 1) return { placement: entry.placement, directions, reason: 'この家具は向きを変えられません' };
     return { placement: entry.placement, directions, reason: '' };
   }
+  if (object.kind === 'window') return {
+    placement: 'wall', directions: [object.facing ?? 'down'], reason: '窓は設置された壁に合わせた向きで固定しています',
+  };
+  if (object.kind === 'stairs') return { ...STAIRS_RULE, directions: [object.facing ?? 'down'] };
   return LEGACY_ROTATION_RULES.get(object.kind) ?? STORE_ROTATION_RULES.get(object.kind);
 }
 

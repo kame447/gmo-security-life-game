@@ -15,7 +15,7 @@ const registration = parkProjectRegistration(STORY_EXPERIENCES.layout.stages);
 const scenes = registration.scenes!;
 const park = { type: 'interact', areaId: 'town-main', eventKey: 'park.friend', interactionId: 'park-friend' } as const;
 const book = { type: 'interact', areaId: 'shop-bookstore-interior', eventKey: 'optional.bookstore.friend', interactionId: 'reader' } as const;
-const club = { type: 'interact', areaId: 'high-school-interior', eventKey: 'school.high.club', interactionId: 'high-school-clubmate' } as const;
+const club = { type: 'interact', areaId: 'high-school-gym-interior', eventKey: 'school.high.club', interactionId: 'high-school-clubmate' } as const;
 const junior = { stageId: 'junior-high', stepId: 'story.jh.entrance' };
 const senior = { stageId: 'high-school', stepId: 'story.hs.festival' };
 const assets = () => new PlayerAssets({ moneyYen: 0, items: [] });

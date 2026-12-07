@@ -356,7 +356,10 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number], grad
   switch (service.id) {
     case 'staff-room':
       furnish(area, 'window', 2, 0, 3, 1, false);
-      for (const y of [5, 8]) for (const x of [3, 6, 10]) furnish(area, 'office-desk', x, y, 2, 1);
+      for (const y of [5, 8]) for (const x of [3, 6, 10]) {
+        furnish(area, 'office-desk', x, y, 2, 1);
+        fixture(area, 'office-chair', x + 1, y + 1, 1, 1, true, 'up');
+      }
       furnish(area, 'bookshelf', 1, 10, 3, 1);
       furnish(area, 'copier', 13, 9, 1, 1);
       bulletin(area, 10, 0, 3, '職員室のお知らせ', ['用事のある先生へ声をかけてください。入口の前は空けておこう。']);
