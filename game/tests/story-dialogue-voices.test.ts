@@ -66,7 +66,8 @@ describe('event speech and narrative remain separate', () => {
 describe('further dialogue checks on different life choices', () => {
   it.each([LATER_CHILD_GAME.event, LATER_NEPHEW_GAME.event])('separates system instructions from family members in $id', event => {
     const lines = intro(event);
-    expect(lines[0]).toMatchObject({ speaker: event.speaker, voice: 'character' });
+    expect(lines[0]).toMatchObject({ voice: 'narration' });
+    expect(lines[1]).toMatchObject({ speaker: event.speaker, voice: 'character' });
     expect(lines.at(-1)).toMatchObject({ voice: 'system', speaker: 'お知らせ' });
     expect(lines.filter(line => line.voice === 'character').every(line => !line.text.includes('ウェブで「購入履歴」'))).toBe(true);
   });

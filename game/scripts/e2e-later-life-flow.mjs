@@ -164,7 +164,7 @@ try {
       };
       const phoneHome = async () => {
         if (!await page.locator('#phone-device').isVisible()) await press('#btn-phone');
-        await press('#phone-home');
+        if (await page.locator('#phone-home').isEnabled()) await press('#phone-home');
       };
       const openMail = async id => {
         await phoneHome(); await press('[data-app="mail"]'); await press(`[data-mail="${id}"]`);
@@ -203,14 +203,14 @@ try {
           await shot('initial-billing'); await choose('review'); await read();
           assert.equal(await page.evaluate(id => window.__slgStory.choices[id], scenario.id), undefined);
           await search('購入履歴', 'https://family-device.example/purchases');
-          const billing = await page.locator('.phone-web-page').innerText();
+          const billing = await page.locator('article.phone-web-page').innerText();
           assert.match(billing, /今月の合計\s*30,000円/);
           await shot('purchase-history'); await press('#phone-close');
           await act(); await read(true); await choose(scenario.choice);
         } else if (scenario.kind === 'refund' && scenario.choice === 'family') {
           await choose('review'); await read();
           await search('市役所 代表番号', 'https://minato-city.example/contact');
-          const official = await page.locator('.phone-web-page').innerText();
+          const official = await page.locator('article.phone-web-page').innerText();
           assert.match(official, /ゲーム内受付 101/); assert.match(official, /ATMの操作をお願いすることはありません/);
           await shot('official-contact'); await press('#phone-close');
           await openMail('later-refund-voicemail'); await shot('choice'); await choose('family');
@@ -233,6 +233,12 @@ try {
           const flags = await page.evaluate(() => window.__slgStory.lifeEvents.state.toJSON().flags);
           assert.equal(flags['later.device.approval-on'], true);
           assert.equal(flags['later.device.card-removed'] === true, scenario.choice === 'settings');
+          // This location also starts the following housing decision. Complete that real,
+          // zero-cost choice before opening Save rather than modifying or cancelling progress.
+          if (await page.locator('#life-choice').isVisible()) {
+            assert.equal(await page.evaluate(() => window.__slgStory.currentStep?.eventId), 'story.later.home');
+            await choose('rent'); await read();
+          }
         }
         if (scenario.kind === 'refund' && scenario.choice === 'atm') {
           assert.equal(await page.evaluate(() => window.__slgStory.currentStep?.eventId), 'story.later.refund-aftermath');
