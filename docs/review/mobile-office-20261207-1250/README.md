@@ -1,0 +1,1 @@
+main d8861810, Chromium mobile 390×844 and PC 1280×800. Normal mobile save resumed from previous shop entrance, purchase 160 yen, close shop, story flag, manual save/reload. Office uses isolated localReview=work-invoice and real input; pedestrian retreat/reappearance itself was not captured. Browser virtual clock for deterministic inputs; no position assignments.
