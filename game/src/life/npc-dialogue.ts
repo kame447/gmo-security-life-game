@@ -206,6 +206,7 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
     case 'office.colleague':
       if (retired) return ['長いあいだお疲れさまでした。また顔を見せてくださいね。', 'お茶でもどうですか。時間があるときは、いつでも寄ってください。'];
       if (stage === 'work' || stage === 'later') {
+        if (transferred && actor.id === 'office-transfer-colleague') return actor.lines;
         if (transferred) return ['今の職場のやり方で分からないことがあったら聞いてね。', '前の会社での経験も、ここで役に立つといいね。'];
       }
       return stage === 'employment' || stage === 'work' || stage === 'later'
@@ -214,6 +215,7 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
     case 'office.mentor':
       if (retired) return ['一緒に働けてよかったよ。また話せるのを楽しみにしてる。', 'これからの話も、また聞かせてください。'];
       if (stage === 'work' || stage === 'later') {
+        if (transferred && actor.id === 'office-transfer-supervisor') return actor.lines;
         if (transferred) return ['これまでの経験も生かして、今のチームで働いてほしい。', '仕事の進め方で気になることがあれば、遠慮なく相談してください。'];
       }
       return stage === 'employment' || stage === 'work' || stage === 'later'

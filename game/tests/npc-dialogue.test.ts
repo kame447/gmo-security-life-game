@@ -6,6 +6,8 @@ import { LIFE_TUNING } from '../src/life/tuning';
 import { STORY_STAGES } from '../src/story/config';
 import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
 import { JH_EXAM, JH_RECEPTION, JH_RETRY_EXAM } from '../src/story/experience/jh-admissions-scenes';
+import { LIFE_CHANGES_REGISTRATION } from '../src/story/experience/life-changes';
+import { activeExperiencePlacements } from '../src/story/experience/registry';
 import { dialogReply } from '../src/events/dialog';
 import { parseStorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
@@ -201,6 +203,31 @@ describe('office dialogue after the retirement choice', () => {
     };
     expect(afterRetirement('retire')?.[0]).toMatch(retiredGreeting);
     expect(afterRetirement('stay')?.[0]).toMatch(workGreeting);
+  });
+});
+
+describe('ordinary conversation at the transferred workplace', () => {
+  it.each(['work', 'later'])('uses the actual %s actors and their elapsed-time dialogue', stage => {
+    const state = life();
+    state.record('story.work.job-offer', 'move');
+    const placements = activeExperiencePlacements(LIFE_CHANGES_REGISTRATION.placements, { stageId: stage }, state);
+    const staff = placements.filter(placement => placement.areaId === 'office-floor-3').map(placement => placement.interaction!);
+    expect(staff.map(actor => actor.id)).toEqual(['office-transfer-supervisor', 'office-transfer-colleague']);
+    const context = { stage, stepsDone: [], life: state };
+    const dialogue = new NpcDialogue();
+    for (const actor of staff) {
+      const replies = Array.from({ length: actor.lines.length }, () => dialogue.next(actor, 'office-floor-3', context)?.[0]);
+      expect(replies).toEqual(actor.lines);
+      expect(replies.join('')).not.toMatch(/入館証|転職してきたんだよね|役に立つといいね/);
+    }
+    expect(staff[0].lines[0]).toContain(stage === 'work' ? 'この3か月' : '一緒に仕事を重ねてきた');
+
+    if (stage === 'later') {
+      state.record('story.later.retire', 'retire');
+      const retired = new NpcDialogue();
+      expect(retired.next(staff[0], 'office-floor-3', context)?.[0]).toContain('一緒に働けてよかった');
+      expect(retired.next(staff[1], 'office-floor-3', context)?.[0]).toContain('長いあいだお疲れさま');
+    }
   });
 });
 
