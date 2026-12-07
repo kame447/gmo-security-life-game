@@ -55,6 +55,7 @@ import { PICDAYS_RECOVERY_EVENT_ID } from '../data/picdays-recovery';
 import { PICDAYS_ACTIVITY_ACTIONS, PICDAYS_ACTIVITY_FLAGS, type PicDaysActivityAction } from '../data/picdays-shared-pc';
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId, type SchoolEntrancePhase } from './experience/school-entrance';
 import type { StoryCutsceneId } from '../scenes/library';
+import { SCHOOL_CLASSROOM } from '../world/school-layout';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
 import { securityReport, type SecurityReport } from './security-report';
 
@@ -244,9 +245,6 @@ export class StoryDirector implements MapEventSink {
         (this.state.schoolOnboarding || this.hasClassroomSeat('story.jh.entrance'))) {
       return { id: 'school', eventKey: SCHOOL_ENTRANCES['story.jh.entrance'].classList };
     }
-    if (!this.state.highSchoolClassConfirmed && this.schoolEntranceId === 'story.hs.entrance' && this.hasClassroomSeat('story.hs.entrance')) {
-      return { id: 'high-school', eventKey: SCHOOL_ENTRANCES['story.hs.entrance'].classList };
-    }
   }
 
   get needsClassCheck(): boolean { return this.schoolClassListTarget !== undefined; }
@@ -334,7 +332,7 @@ export class StoryDirector implements MapEventSink {
   }
 
   private hasHighSchoolCeremony(): boolean {
-    if (!this.hasSchoolEntrance('story.hs.entrance')) return false;
+    if (!this.hasSchoolEntrance('story.hs.entrance') && !this.hasClassroomSeat('story.hs.entrance')) return false;
     const steps = this.stage.steps;
     const index = steps.findIndex(step => step.eventId === 'story.hs.entrance');
     return !steps.slice(index + 1).some(step => this.state.stepsDone.includes(step.eventId));
@@ -342,8 +340,8 @@ export class StoryDirector implements MapEventSink {
 
   private get schoolEntranceId(): SchoolEntranceId | undefined {
     const id = this.currentStep?.eventId;
-    if (isSchoolEntrance(id) && this.hasSchoolEntrance(id)) return id;
-    if (this.highSchoolFirstClassroomStep && this.hasSchoolEntrance('story.hs.entrance') && this.hasClassroomSeat('story.hs.entrance')) {
+    if (isSchoolEntrance(id) && (this.hasSchoolEntrance(id) || (id === 'story.hs.entrance' && this.hasClassroomSeat(id)))) return id;
+    if (this.highSchoolFirstClassroomStep && this.hasClassroomSeat('story.hs.entrance')) {
       return 'story.hs.entrance';
     }
   }
@@ -364,7 +362,7 @@ export class StoryDirector implements MapEventSink {
   /** The teacher comes through the classroom door only after the player sits down. */
   get schoolTeacherPending(): SchoolEntranceId | undefined {
     const id = this.schoolEntranceId;
-    if (id && this.state.entranceHomeroom !== id &&
+    if (id === 'story.jh.entrance' && this.state.entranceHomeroom !== id &&
       (!this.state.entranceSequence || this.state.entranceSequence.phase === 'teacher-entry')) return id;
   }
 
@@ -376,6 +374,10 @@ export class StoryDirector implements MapEventSink {
       return { id: facilityId, eventKey: classmate, hint: '教室に戻って、クラスメイトと話そう' };
     }
     const sequence = this.state.entranceSequence;
+    if (id === 'story.hs.entrance') {
+      return { id: facilityId, areaIds: ['high-school-corridor-1f', classroom],
+        hint: sequence ? '高校の入学式と最初のホームルーム' : '高校へ登校しよう' };
+    }
     if (sequence?.school === id) {
       const hint = sequence.phase === 'to-gym' ? 'クラスのみんなと二列で体育館へ移動中'
         : sequence.phase === 'ceremony' ? '入学式に出席中' : `${this.teacherName(id)}の話を聞こう`;
@@ -678,15 +680,19 @@ export class StoryDirector implements MapEventSink {
     if (!entrance || this.schoolCeremonyInProgress || this.lifeEvents.pending) return;
     const school = SCHOOL_ENTRANCES[entrance];
     const modern = this.hasClassroomSeat(entrance);
-    if (e.areaId === school.classroom && modern && e.eventKey === school.classroomSeat && s.entranceHomeroom !== entrance) {
+    if (entrance === 'story.hs.entrance' && s.entranceCeremony !== entrance) {
+      if (this.highSchoolArrivalArea(e.areaId)) {
+        this.queueSchoolSequence(entrance, 'high-school-movie');
+        return { speaker: STORY_SELF_NAME, lines: ['高校生活の始まりだ。'] };
+      }
+      return;
+    }
+    if (entrance === 'story.jh.entrance' && e.areaId === school.classroom && modern && e.eventKey === school.classroomSeat && s.entranceHomeroom !== entrance) {
       if (guide) return { speaker: STORY_SELF_NAME, lines: ['昇降口のクラス案内で、自分のクラスを確認しよう。'] };
       this.queueSchoolSequence(entrance, 'teacher-entry');
       return { speaker: STORY_SELF_NAME, lines: ['自分の席に座った。教室の前の扉が開く音がした。'], seat: true };
     }
-    if (e.areaId === school.classroom && modern && this.highSchoolFirstClassroomStep && e.eventKey === 'school.high.teacher') {
-      return { speaker: this.teacherName(entrance), lines: [guide ? '昇降口のクラス案内を確認してね。' : '自分の席が分かったら座ってください。'] };
-    }
-    if (e.areaId === school.gym && e.eventKey === school.seat && s.entranceHomeroom === entrance &&
+    if (entrance === 'story.jh.entrance' && e.areaId === school.gym && e.eventKey === school.seat && s.entranceHomeroom === entrance &&
         s.entranceCeremony !== entrance && this.lifeEvents.meetsConditions(entrance)) {
       if (modern) {
         // Game.action seats the player after this reply; restore the phase on the next tick.
@@ -714,8 +720,53 @@ export class StoryDirector implements MapEventSink {
     }
   }
 
+  private highSchoolArrivalArea(areaId: string): boolean {
+    const school = SCHOOL_ENTRANCES['story.hs.entrance'];
+    return areaId === 'high-school-corridor-1f' || areaId === school.classroom || areaId === school.gym;
+  }
+
+  /** High school uses a short movie instead of repeating junior high's walkable ceremony.
+   * Older in-progress high-school checkpoints also enter this path. */
+  private queueHighSchoolEntrance(phase: SchoolEntrancePhase): void {
+    const id = 'story.hs.entrance';
+    const school = SCHOOL_ENTRANCES[id];
+    const welcome = phase === 'high-school-welcome';
+    this.state.entranceSequence = { school: id, phase: welcome ? 'high-school-welcome' : 'high-school-movie' };
+    this.schoolSequenceQueued = true;
+    if (!welcome) {
+      this.host?.saveProgress?.();
+      this.queue.push({ speaker: '', lines: [], presentation: { kind: 'cutscene', scene: 'entrance-ceremony' },
+        after: () => this.queueHighSchoolEntrance('high-school-welcome') });
+      return;
+    }
+    if (!this.host?.seatAt?.(school.classroom, school.classroomSeat) && this.host?.areaId() !== school.classroom) {
+      this.host?.warp({ areaId: school.classroom, x: SCHOOL_CLASSROOM.frontDoor.x,
+        y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up' });
+    }
+    this.state.highSchoolClassConfirmed = true;
+    let greeting: readonly DialogLine[] = [];
+    if (this.highSchoolFirstClassroomStep) {
+      const signal = { type: 'interact' as const, areaId: school.classroom, eventKey: school.classroomSeat, interactionId: school.classroomSeat };
+      const entry = findExperienceScene(STORY_EXPERIENCES.scenes, this.experiencePosition, this.lifeEvents.state, signal);
+      const reply = entry && this.beginRegisteredScene(entry, school.classroom, school.classroomSeat);
+      greeting = reply?.lines ?? [];
+    }
+    this.host?.saveProgress?.();
+    this.queue.push({ speaker: this.teacherName(id), lines: [...greeting,
+      '入学おめでとうございます。今日からこのクラスの担任です。',
+      '明日の時間割と持ち物を確認しておいてください。今日は同じクラスの人とも話してみましょう。'],
+      after: () => {
+        this.state.entranceHomeroom = id;
+        this.state.entranceCeremony = id;
+        delete this.state.entranceSequence;
+        this.schoolSequenceQueued = false;
+        this.host?.saveProgress?.();
+      } });
+  }
+
   /** Each checkpoint is saved before playback. Reloading replays only this short portion. */
   private queueSchoolSequence(id: SchoolEntranceId, phase: SchoolEntrancePhase): void {
+    if (id === 'story.hs.entrance') { this.queueHighSchoolEntrance(phase); return; }
     const school = SCHOOL_ENTRANCES[id];
     this.state.entranceSequence = { school: id, phase };
     this.schoolSequenceQueued = true;
@@ -724,12 +775,6 @@ export class StoryDirector implements MapEventSink {
         after: () => this.queueSchoolSequence(id, 'homeroom') });
     } else if (phase === 'homeroom') {
       this.host?.seatAt?.(school.classroom, school.classroomSeat);
-      if (id === 'story.hs.entrance' && this.highSchoolFirstClassroomStep) {
-        const event = { type: 'interact' as const, areaId: school.classroom, eventKey: school.classroomSeat, interactionId: school.classroomSeat };
-        const entry = findExperienceScene(STORY_EXPERIENCES.scenes, this.experiencePosition, this.lifeEvents.state, event);
-        const welcome = entry && this.beginRegisteredScene(entry, school.classroom, school.classroomSeat);
-        if (welcome) this.queue.push({ speaker: welcome.speaker ?? this.teacherName(id), lines: welcome.lines });
-      }
       this.queue.push({ speaker: this.teacherName(id), lines: school.homeroom, after: () => {
         this.state.entranceHomeroom = id;
         this.queueSchoolSequence(id, 'to-gym');
@@ -1220,6 +1265,12 @@ export class StoryDirector implements MapEventSink {
       s.phase = 'milestone';
       host.notice('節目を迎えた。' + this.milestoneDetail);
       this.queue.push({ speaker: STORY_SELF_NAME, lines: this.stage.unlocked });
+      return;
+    }
+    if (this.schoolEntranceId === 'story.hs.entrance') {
+      if (s.entranceCeremony !== 'story.hs.entrance' && this.highSchoolArrivalArea(host.areaId())) {
+        this.queueSchoolSequence('story.hs.entrance', 'high-school-movie');
+      }
       return;
     }
     if (this.experiences) {

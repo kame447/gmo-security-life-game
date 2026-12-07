@@ -102,12 +102,12 @@ describe('school entrance ceremonies', () => {
       stepsDone: ['story.hs.arrival.academic.meet', 'story.hs.arrival.academic.classroom'],
     };
     const t = setup(saved, true, state);
-    t.walk('high-school-interior');
+    t.walk('high-school-corridor-1f');
     expect(t.story.currentStep?.eventId).toBe('story.hs.entrance');
+    advanceUntil(t, () => t.story.save().entranceCeremony === 'story.hs.entrance');
     expect(t.spoken[0]).toBe('森先生');
-    t.walk('high-school-gym-interior');
-    expect(t.interact('high-school-gym-interior', 'school.high.gym.seat')?.lines[0]).toContain('席に座った');
-    for (let i = 0; i < 3; i++) t.story.tick(0, true);
+    expect(t.presented).toEqual([{ kind: 'cutscene', scene: 'entrance-ceremony' }]);
+    expect(t.interact('high-school-interior', 'school.high.friend')?.speaker).toBe('アオイ');
     expect(t.story.stepsDone).toContain('story.hs.entrance');
 
     const previous = setup({ ...saved, stepsDone: [...saved.stepsDone, 'story.hs.sns-profile'] }, true, state);
@@ -129,7 +129,7 @@ describe('school entrance ceremonies', () => {
     expect(after.interact('high-school-interior', 'school.high.friend')).toBeUndefined();
   });
 
-  it.each(['story.jh.entrance', 'story.hs.entrance'] as const)('lets the player finish %s with classmates after the ceremony, including after reload', id => {
+  it.each(['story.jh.entrance'] as const)('lets the player finish %s with classmates after the ceremony, including after reload', id => {
     const school = SCHOOL_ENTRANCES[id];
     const middle = id === 'story.jh.entrance';
     const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: middle ? 0 : 1, schoolOnboarding: true }, true, new LifeState(), true);
@@ -175,39 +175,52 @@ describe('school entrance ceremonies', () => {
     }
   });
 
-  it.each(JH_COURSES)('keeps $name teacher identity through the homeroom and ceremony', course => {
+  it.each(JH_COURSES)('shows a short movie then $name homeroom and classmate greeting', course => {
     const state = new LifeState();
     state.apply([{ kind: 'flag', flag: jhEnrollmentFlag(course.id) }]);
     const t = setup({
       ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage', stageIndex: 1,
       stepsDone: [`story.hs.arrival.${course.id}.meet`],
     }, true, state, true);
-    t.interact('high-school-corridor-1f', 'high-school.class-list');
-    expect(t.story.schoolDay).toBe('before-ceremony');
-    expect(t.interact('high-school-interior', 'school.high.teacher')?.lines[0]).toContain('座って');
-    expect(t.story.currentStep?.eventId).toBe(`story.hs.arrival.${course.id}.classroom`);
-    t.interact('high-school-interior', 'school.high.classroom.seat');
-    advanceUntil(t, () => t.spoken.includes(course.firstDay.teacher));
-    expect(t.story.currentStep?.eventId).toBe('story.hs.entrance');
-    advanceUntil(t, () => t.story.save().entranceCeremony === 'story.hs.entrance');
-    expect(t.spoken).not.toContain('担任の先生');
-    expect(t.spoken.filter(line => line === course.firstDay.teacher)).toHaveLength(3);
-    const school = SCHOOL_ENTRANCES['story.hs.entrance'];
-    const introductions: Record<string, string> = {
-      academic: 'おはようございます。普通科の森です。',
-      technical: 'おはようございます。情報技術科の佐伯です。',
-      applied: 'おはようございます。総合実務科の高瀬です。',
-    };
-    expect(t.spoken).toEqual([
-      course.firstDay.teacher, introductions[course.id],
-      course.firstDay.teacher, ...school.homeroom,
-      '校長先生', ...school.address,
-      course.firstDay.teacher, '式はこれでおしまいです。教室へ戻って、同じクラスの人と話してみましょう。',
-    ]);
+    const id = 'story.hs.entrance';
+    const school = SCHOOL_ENTRANCES[id];
+    expect(t.story.schoolClassListTarget).toBeUndefined();
+    expect(t.story.schoolEntranceTarget).toMatchObject({ areaIds: ['high-school-corridor-1f', school.classroom] });
+    t.walk('town-neighbor');
+    expect(t.presented).toEqual([]);
+    t.walk('high-school-corridor-1f');
+    advanceUntil(t, () => t.presented.length === 1);
+    expect(t.presented).toEqual([{ kind: 'cutscene', scene: 'entrance-ceremony' }]);
+    expect(t.spoken).toEqual([]);
+    expect(t.story.save().entranceSequence?.phase).toBe('high-school-movie');
+    for (let frame = 0; frame < 30; frame++) t.story.tick(1 / 60, false);
+    expect(t.spoken).toEqual([]);
+    advanceUntil(t, () => t.story.save().entranceCeremony === id);
+    expect(t.story.currentStep?.eventId).toBe(id);
+    expect(t.spoken.filter(line => line === course.firstDay.teacher)).toHaveLength(1);
+    expect(t.spoken).toContain(course.firstDay.teacherLine);
+    expect(t.spoken.join()).not.toMatch(/二列|体育館へ|校長先生/);
     expect(t.story.schoolDay).toBe('after-ceremony');
     const resumed = setup(parseStorySave(t.story.save(), STORY_EXPERIENCES.layout)!, true, LifeState.from(state.toJSON()), true);
     expect(resumed.story.schoolDay).toBe('after-ceremony');
+    expect(resumed.interact(school.classroom, school.classmate)?.speaker).toBe('アオイ');
+    expect(resumed.story.stepsDone).toContain(id);
+    expect(resumed.presented).toEqual([]);
   });
+
+  it.each(['teacher-entry', 'homeroom', 'to-gym', 'ceremony', 'high-school-movie', 'high-school-welcome'] as const)(
+    'resumes the high-school %s checkpoint without walking to the gym', phase => {
+      const id = 'story.hs.entrance';
+      const school = SCHOOL_ENTRANCES[id];
+      const saved: StorySave = { ...newStoryState(), phase: 'stage', stageIndex: 1,
+        entranceSequence: { school: id, phase } };
+      const t = setup(parseStorySave(JSON.parse(JSON.stringify(saved)))!, true, new LifeState(), true);
+      advanceUntil(t, () => t.story.save().entranceCeremony === id);
+      expect(t.presented).toEqual(phase === 'high-school-welcome' ? [] : [{ kind: 'cutscene', scene: 'entrance-ceremony' }]);
+      expect(t.story.save().entranceSequence).toBeUndefined();
+      expect(t.interact(school.classroom, school.classmate)?.speaker).toBe('アオイ');
+      expect(t.story.stepsDone.filter(step => step === id)).toHaveLength(1);
+    });
 
   it('continues an older homeroom save from the gym without requiring an animation player', () => {
     const t = setup({ ...newStoryState(), phase: 'stage', classConfirmed: true, entranceHomeroom: 'story.jh.entrance' },
