@@ -1,6 +1,6 @@
 import { isChatId, isChatTime } from '../chat/codec';
-import { cleanMailText, parseMailSave } from './codec';
-import type { IncomingMail, MailContent, MailMessage, MailResult, MailSave } from './types';
+import { cleanMailFilter, cleanMailText, parseMailSave } from './codec';
+import type { IncomingMail, MailContent, MailFilter, MailFolder, MailMessage, MailResult, MailSave } from './types';
 
 /** Pure local inbox: no network, global clock, timers or UI selection. */
 export class MailModel {
@@ -19,7 +19,50 @@ export class MailModel {
   /** Newest first. */
   list(): MailMessage[] { return structuredClone(this.state.messages).reverse(); }
   get(id: string): MailMessage | null { return structuredClone(this.state.messages.find(mail => mail.id === id) ?? null); }
-  get unreadCount(): number { return this.state.messages.filter(mail => !mail.read).length; }
+  get unreadCount(): number { return this.state.messages.filter(mail => !mail.read && !mail.folder).length; }
+  get filters(): MailFilter[] { return structuredClone(this.state.filters ?? []); }
+  get notifications(): boolean { return this.state.notifications !== false; }
+  private changed(): void { for (const listener of this.listeners) listener(); }
+  setNotifications(enabled: boolean): void {
+    if (enabled === this.notifications) return;
+    if (enabled) delete this.state.notifications; else this.state.notifications = false;
+    this.changed();
+  }
+  setFilter(index: number | null, raw: MailFilter): boolean {
+    const filter = cleanMailFilter(raw);
+    const filters = this.state.filters ?? [];
+    if (!filter || (index === null ? filters.length >= 30 : !Number.isInteger(index) || index < 0 || index >= filters.length)) return false;
+    if (index === null) filters.push(filter); else filters[index] = filter;
+    this.state.filters = filters; this.changed(); return true;
+  }
+  removeFilter(index: number): boolean {
+    if (!Number.isInteger(index) || index < 0 || index >= (this.state.filters?.length ?? 0)) return false;
+    this.state.filters!.splice(index, 1);
+    if (!this.state.filters!.length) delete this.state.filters;
+    this.changed(); return true;
+  }
+  setFolder(id: string, folder: MailFolder): boolean {
+    const mail = this.state.messages.find(item => item.id === id);
+    if (!mail || (mail.folder ?? 'inbox') === folder) return false;
+    if (folder === 'inbox') delete mail.folder; else mail.folder = folder;
+    this.changed(); return true;
+  }
+  toggleStar(id: string): boolean {
+    const mail = this.state.messages.find(item => item.id === id);
+    if (!mail) return false;
+    if (mail.starred) delete mail.starred; else mail.starred = true;
+    this.changed(); return true;
+  }
+  private applyFilters(mail: MailMessage): void {
+    const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
+    const address = normalize(mail.fromAddress), domain = address.split('@')[1] ?? '';
+    const filter = this.state.filters?.find(rule => {
+      if (rule.field === 'address') return address === rule.value;
+      if (rule.field === 'domain') return domain === rule.value || domain.endsWith('.' + rule.value);
+      return normalize(rule.field === 'sender' ? mail.from + ' ' + address : mail.subject).includes(rule.value);
+    });
+    if (filter) mail.folder = filter.folder;
+  }
   save(): MailSave { return parseMailSave({ ...this.state, pending: this.checkpoint }, this.content); }
   /** Emitted after delivery and reads, not on every countdown decrement. */
   onChange(listener: () => void): () => void { this.listeners.add(listener); return () => this.listeners.delete(listener); }
@@ -42,6 +85,7 @@ export class MailModel {
       return { ok: false, reason: 'duplicate-id' };
     }
     const mail: MailMessage = { id: incoming.id, ...text, atMs: incoming.atMs, read: false };
+    this.applyFilters(mail);
     this.state.messages.push(mail);
     this.received([mail]);
     return { ok: true, mail: structuredClone(mail) };
@@ -66,6 +110,7 @@ export class MailModel {
       if (mail.remainingMs > 0) { this.state.pending.push(mail); continue; }
       const { remainingMs: _, ...text } = mail;
       const message: MailMessage = { ...text, atMs, read: false };
+      this.applyFilters(message);
       this.state.messages.push(message);
       delivered.push(message);
     }
@@ -73,10 +118,10 @@ export class MailModel {
     return delivered.length;
   }
 
-  markRead(id: string): boolean {
+  markRead(id: string, read = true): boolean {
     const mail = this.state.messages.find(item => item.id === id);
-    if (!mail || mail.read) return false;
-    mail.read = true;
+    if (!mail || mail.read === read) return false;
+    mail.read = read;
     for (const listener of this.listeners) listener();
     return true;
   }

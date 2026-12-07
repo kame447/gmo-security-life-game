@@ -1,3 +1,4 @@
+import { prepareMailView } from './phone-mail';
 import { copiedGameMailAddress } from './phone-mail-clipboard';
 import type { PhoneModel } from '../phone/model';
 import { fictionalAccountToken } from '../phone/fictional-account-token';
@@ -35,7 +36,7 @@ function renderLoginCode(model:PhoneModel,id:StoreAppId,onDone:()=>void,onCancel
       root.replaceWith(renderAppPassword(model,id,'create',onDone,onCancel));
     }else{model.cancelAppLogin(id);onDone();}
   };
-  form.append(label,status,submit,button('メールを確認',()=>model.launch('mail')),button('最初からやり直す',restart),button('キャンセル',()=>{if(registering)model.cancelAppRegistration(id);else model.cancelAppLogin(id);onCancel();}));
+  form.append(label,status,submit,button('メールを確認',()=>{prepareMailView(model,true);model.launch('mail');}),button('最初からやり直す',restart),button('キャンセル',()=>{if(registering)model.cancelAppRegistration(id);else model.cancelAppLogin(id);onCancel();}));
   form.addEventListener('submit',event=>{
     event.preventDefault();
     const result=registering?model.verifyAppRegistrationCode(id,input.value.trim()):model.verifyAppLoginCode(id,input.value.trim());input.value='';
@@ -58,10 +59,10 @@ export function renderAppPassword(model:PhoneModel,id:StoreAppId,mode:'create'|'
   if(mode!=='change'){
     email.required=true; const field=el('label','settings-field','メールアドレス');field.append(email);form.append(field);
     if(mode==='create')form.append(el('p','social-muted','自分のメールアドレスはメールアプリのアカウント情報で確認できます。'),
-      button('メールアプリで確認',()=>{if(model.openAppRegistration(id))model.launch('mail');}));
+      button('メールアプリで確認',()=>{if(model.openAppRegistration(id)){prepareMailView(model);model.launch('mail');}}));
     const paste=button('貼り付け',()=>{
       const address=copiedGameMailAddress(model);
-      if(address){email.value=address;email.focus();}
+      if(address){email.value=address;email.focus();email.dispatchEvent(new Event('input',{bubbles:true}));}
     });
     paste.dataset.mailAddressPaste='';
     paste.disabled=!copiedGameMailAddress(model);

@@ -1,7 +1,7 @@
 import { MAIL_PROTOTYPE } from '../../data/mail-prototype';
 import { cleanChatText, isChatId, isChatTime } from '../chat/codec';
 import { MAIL_LIMITS } from './limits';
-import type { MailContent, MailLink, MailMessage, MailSave, MailText, PendingMail } from './types';
+import type { MailContent, MailFilter, MailLink, MailMessage, MailSave, MailText, PendingMail } from './types';
 
 const record = (raw: unknown): Record<string, unknown> | undefined =>
   raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : undefined;
@@ -26,7 +26,7 @@ export function mailSaveBytes(save: MailSave): number {
 }
 
 function defaultRaw(content: MailContent): MailSave {
-  return { v: 1, messages: content.initialMessages as MailMessage[], pending: content.scheduled.map(({ delayMs, ...mail }) => ({
+  return { v: 1, ...(content.catalogVersion ? { catalogVersion: content.catalogVersion } : {}), messages: content.initialMessages as MailMessage[], pending: content.scheduled.map(({ delayMs, ...mail }) => ({
     ...mail, remainingMs: delayMs,
   })) as PendingMail[] };
 }
@@ -67,7 +67,18 @@ export function cleanMailText(value: Record<string, unknown>): MailText | undefi
   const body = cleanMailBody(value.body);
   if (!from || !body) return undefined;
   return { from, fromAddress: cleanMailAddress(value.fromAddress), to: cleanChatText(value.to, MAIL_LIMITS.toCodePoints).trim(),
-    subject, body, links: cleanLinks(value.links) };
+    subject, body, links: cleanLinks(value.links),
+    ...(value.authentication === 'pass' || value.authentication === 'fail' ? { authentication: value.authentication } : {}) };
+}
+
+export function cleanMailFilter(raw: unknown): MailFilter | undefined {
+  const input = record(raw);
+  if (!input || (input.field !== 'sender' && input.field !== 'subject' && input.field !== 'domain' && input.field !== 'address') ||
+      (input.folder !== 'archive' && input.folder !== 'spam' && input.folder !== 'trash')) return undefined;
+  const value = cleanChatText(input.value, 72).trim().normalize('NFKC').toLowerCase();
+  if (!value || (input.field === 'address' && !cleanMailAddress(value)) ||
+      (input.field === 'domain' && !/^[a-z0-9.-]+$/.test(value))) return undefined;
+  return { field: input.field, value, folder: input.folder };
 }
 
 /** Clock-free repair. Missing or broken saves start from the content's initial and scheduled mail. */
@@ -78,15 +89,23 @@ export function parseMailSave(raw: unknown, content: MailContent = MAIL_PROTOTYP
   }
   const ids = new Set<string>();
   const messages: MailMessage[] = [];
-  for (const candidate of list(source.messages).slice(-MAIL_LIMITS.messages)) {
+  for (const candidate of list(source.messages).slice(-MAIL_LIMITS.messages * 4)) {
     const value = record(candidate);
     const parts = value && cleanMailText(value);
     if (!value || !parts || !isChatId(value.id) || ids.has(value.id) || !isChatTime(value.atMs)) continue;
-    messages.push({ id: value.id, ...parts, atMs: value.atMs, read: value.read === true });
+    messages.push({ id: value.id, ...parts, atMs: value.atMs, read: value.read === true,
+      ...(value.folder === 'archive' || value.folder === 'spam' || value.folder === 'trash' ? { folder: value.folder } : {}),
+      ...(value.starred === true ? { starred: true } : {}) });
     ids.add(value.id);
   }
   const pending: PendingMail[] = [];
-  for (const candidate of list(source.pending).slice(0, MAIL_LIMITS.pending)) {
+  const pendingSource = [...list(source.pending)];
+  if (content.catalogVersion && source.catalogVersion !== content.catalogVersion) {
+    for (const { delayMs, ...mail } of content.scheduled.filter(mail => mail.id.startsWith('ambient-'))) {
+      pendingSource.push({ ...mail, remainingMs: delayMs });
+    }
+  }
+  for (const candidate of pendingSource.slice(0, MAIL_LIMITS.pending)) {
     const value = record(candidate);
     const parts = value && cleanMailText(value);
     if (!value || !parts || !isChatId(value.id) || ids.has(value.id) ||
@@ -95,7 +114,13 @@ export function parseMailSave(raw: unknown, content: MailContent = MAIL_PROTOTYP
     ids.add(value.id);
   }
   // Pending mail is small and fixed in number; drop the oldest received mail first to fit the byte budget.
-  const result: MailSave = { v: 1, messages, pending };
-  while (result.messages.length && mailSaveBytes(result) > MAIL_LIMITS.saveBytes) result.messages.shift();
+  const filters = list(source.filters).slice(0, 30).map(cleanMailFilter).filter((filter): filter is MailFilter => !!filter);
+  const result: MailSave = { v: 1, messages, pending, ...(content.catalogVersion ? { catalogVersion: content.catalogVersion } : {}),
+    ...(filters.length ? { filters } : {}), ...(source.notifications === false ? { notifications: false } : {}) };
+  while (result.messages.length && (result.messages.length > MAIL_LIMITS.messages || mailSaveBytes(result) > MAIL_LIMITS.saveBytes)) {
+    const ambient = result.messages.findIndex(mail => mail.id.startsWith('ambient-') && !mail.starred);
+    result.messages.splice(ambient >= 0 ? ambient : 0, 1);
+  }
+  while (result.pending.length && mailSaveBytes(result) > MAIL_LIMITS.saveBytes) result.pending.pop();
   return result;
 }
