@@ -43,6 +43,8 @@ export interface StorySaveLayout {
   stages: readonly StoryStage[];
   legacyStages: readonly StoryStage[];
   insertions: readonly LegacyStepInsertion[];
+  /** Steps that exist only on alternate routes of the same saved stage. */
+  alternateStepIds?: Readonly<Partial<Record<string, readonly string[]>>>;
 }
 
 export interface StorySave {
@@ -118,7 +120,7 @@ function restoreStepsDone(saved: Record<string, unknown>, stage: StoryStage, lay
   if (saved.v === 1) return [];
   const currentIds = stage.steps.map(step => step.eventId);
   const legacyIds = layout?.legacyStages.find(item => item.id === stage.id)?.steps.map(step => step.eventId) ?? [];
-  const done = strings(saved.stepsDone, [...currentIds, ...legacyIds]);
+  const done = strings(saved.stepsDone, [...currentIds, ...legacyIds, ...(layout?.alternateStepIds?.[stage.id] ?? [])]);
   if (!layout || saved.phase !== 'stage') return done;
 
   const revision = savedStepRevision(saved);
