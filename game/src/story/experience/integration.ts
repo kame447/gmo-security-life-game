@@ -8,6 +8,8 @@ import { HS_CAREER_RECOVERY, nextHighSchoolCareerEvent } from './hs-career';
 import { HS_FATHER_REGISTRATION } from './hs-father';
 import { HS_REGISTRATION, HS_STEP_INSERTIONS } from './hs-registration';
 import { UNIV_CAREER, nextUnivCareerEvent } from './univ-career';
+import { UNIV_DAILY } from './univ-daily';
+import { UNIV_EMPLOYMENT } from './univ-employment';
 import { UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, univStage } from './univ-registration';
 import { UNIV_FATHER_EXPERIENCE } from './univ-father';
 import { WORK_REGISTRATION } from './work-registration';
@@ -62,7 +64,11 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, HS_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
     LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, parkProjectRegistration(stages), LIFE_CHANGES_REGISTRATION,
   ];
-  const layout: StorySaveLayout = { stages, legacyStages, insertions: [
+  const postSchool = legacyStages.find(stage => stage.id === 'university')!;
+  const postSchoolRoutes = { university: univStage(postSchool, 'university'), vocational: univStage(postSchool, 'vocational'), employment: univStage(postSchool, 'employment') };
+  const layout: StorySaveLayout = { stages, legacyStages,
+    alternateStepIds: { university: [...new Set(Object.values(postSchoolRoutes).flatMap(stage => stage.steps.map(step => step.eventId)))] },
+    insertions: [
     { stageId: JH_STAGE, beforeEventId: OLD_CAREER, stepIds: junior.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: junior.firstCommute.legacyStepId, stepIds: junior.firstCommute.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: 'story.hs.photo', stepIds: ['story.hs.festival-materials'] },
@@ -70,10 +76,9 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     ...UNIV_LEGACY_STEP_INSERTIONS,
     ...LATER_FATHER_LEGACY_INSERTIONS.map(insertion => ({ ...insertion, sinceRevision: 3 })),
   ] };
-  const postSchool = legacyStages.find(stage => stage.id === 'university')!;
   return {
     layout, registrations,
-    postSchool: { university: univStage(postSchool, 'university'), vocational: univStage(postSchool, 'vocational'), employment: univStage(postSchool, 'employment') },
+    postSchool: postSchoolRoutes,
     firstCommute: junior.firstCommute,
     scenes: registrations.flatMap(item => item.scenes ?? []),
     placements: registrations.flatMap(item => item.placements ?? []),
@@ -96,6 +101,11 @@ export function experienceStepApplies(id: string, story: StorySave, life: LifeSt
   if (id === 'story.hs.entrance') return hasHighSchoolCeremony || !JH_COURSES.some(course => life.flag(jhEnrollmentFlag(course.id)));
   if (highSchoolRecovery.has(id)) return nextHighSchoolCareerEvent(life) === id;
   if (univRecovery.has(id)) return nextUnivCareerEvent(life) === id;
+  // Existing employment saves may have completed the former café or job-search steps.
+  // Keep those choices and rewards; do not replay their replacements.
+  const replaced = id === UNIV_EMPLOYMENT.mentor ? UNIV_DAILY.partTime
+    : id === UNIV_EMPLOYMENT.payday ? UNIV_CAREER.apply : undefined;
+  if (replaced) return !story.stepsDone.includes(replaced) && !life.experienced(replaced) && !life.experienced(id);
   return true;
 }
 
