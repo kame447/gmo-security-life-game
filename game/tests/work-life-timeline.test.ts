@@ -32,13 +32,15 @@ function setup(route: Route = 'university', saved?: StorySave, previousLife?: Li
   for (const [id, choice] of Object.entries(progress.choices)) {
     if (!state.experienced(id)) state.record(id, choice);
   }
-  const life = new LifeEventDirector(storyExperienceEvents(state), state);
+  let wallet = () => moneyYen;
+  const life = new LifeEventDirector(storyExperienceEvents(state, undefined, () => wallet()), state);
   const story = StoryDirector.resume(progress, life);
   const game = new Game(buildWorld(), {
     start: { areaId: 'office-interior', x: 10, y: 10, facing: 'up' },
     sink: { onMapEvent: event => story.onMapEvent(event) ?? life.onMapEvent(event) },
   });
   game.assets.changeMoney(moneyYen - game.assets.moneyYen);
+  wallet = () => game.assets.moneyYen;
   const spoken: string[] = [], moneyChanges: number[] = [];
   story.attach({
     experienceAssets: game.assets,
@@ -224,7 +226,7 @@ describe('work life connections', () => {
   });
 
   it.each(['university', 'vocational', 'employment'] as const)(
-    'can still respond to a Wi-Fi-related bank incident on the %s route when the account was not frozen', route => {
+    'can still respond to an unexplained bank incident after past credential entry on the %s route', route => {
       const t = setup(route, undefined, undefined, 700_000, { 'story.univ.free-wifi': 'login' });
       try {
         for (let turn = 0; turn < 150 && t.life.pending?.event.id !== 'story.work.bank-fraud'; turn++) {
@@ -234,7 +236,7 @@ describe('work life connections', () => {
         expect(t.story.stepsDone).not.toContain('story.work.account-frozen');
         expect(t.life.pending?.event.id).toBe('story.work.bank-fraud');
         const wallet = t.game.assets.moneyYen;
-        t.choose(route === 'university' ? 'report' : 'report-post-school');
+        t.choose('stop-report');
         expect(t.game.assets.moneyYen).toBe(wallet - 100_000);
         expect(t.story.currentStep?.eventId).toBe(WORK_TIMELINE.project);
       } finally { t.dispose(); }

@@ -876,7 +876,8 @@ export const STORY_EXPERIENCE_EVALUATION = workEvaluationEvents(juniorHighAccoun
   experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS));
 assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
 
-export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0): readonly StoryEventDef[] {
+export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0,
+  moneyYen?: () => number): readonly StoryEventDef[] {
   const definitions = experienceEventDefinitions(STORY_EVENTS, STORY_EXPERIENCES.registrations)
     .map((definition): StoryEventDef => ({ ...definition, narrateResults: true }));
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
@@ -887,5 +888,5 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
     return { ...event, get title() { return current().title; }, get speaker() { return current().speaker; },
       get intro() { return current().intro; }, get choices() { return current().choices; },
       get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
-  }), life);
+  }), life, moneyYen);
 }

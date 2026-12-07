@@ -57,7 +57,7 @@ describe('work history and incident responses', () => {
     expect(text(event)).toContain('いま接続を止めて');
     expect(text(event)).not.toContain('報告会から数週間');
     life.record('story.work.project', 'records');
-    expect(text(event)).toContain('配属1年目の報告会から数週間');
+    expect(text(event)).toContain('担当した案件の報告会から数週間');
 
     const legacy = new LifeState();
     legacy.record('story.jh.first-account', 'reuse');
@@ -71,10 +71,11 @@ describe('work history and incident responses', () => {
     const previous = activeWorkExperienceEvent('story.work.bank-fraud', route)!;
     const current = bindWorkHistory([previous], new LifeState())[0];
     expect(text(current)).toContain('この通知だけでは原因は分からない');
-    expect(current.choices?.map(choice => [choice.id, choice.score, choice.memory]))
-      .toEqual(previous.choices?.map(choice => [choice.id, choice.score, choice.memory]));
+    expect(current.choices?.map(choice => choice.id)).toEqual(['delay-review', 'stop-report']);
+    expect(current.choices?.map(choice => choice.score)).toEqual(previous.choices?.map(choice => choice.score));
+    expect(current.choices?.map(choice => choice.memory).join('')).not.toContain('ログインした結果');
     expect(current.choices).toHaveLength(2);
-    expect(current.choices?.find(choice => choice.id.startsWith('report'))?.result.join('')).toContain('銀行窓口から取引の停止と調査');
+    expect(current.choices?.find(choice => choice.id === 'stop-report')?.result.join('')).toContain('銀行窓口から取引の停止と調査');
   });
 
   it.each([['practice', 1], ['improve', 2]] as const)('treats the new training choice %s as safe without rewriting old responses', (choiceId, growth) => {

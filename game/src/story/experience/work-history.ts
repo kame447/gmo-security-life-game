@@ -2,17 +2,40 @@ import { characterLine, innerLine, narrationLine } from '../../events/dialog';
 import type { LifeState } from '../../events/life-state';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { workCareerGreeting } from './work-followups';
+import { workPartnerBudgetChoices } from './work-partner';
 
 const takeoverId = 'story.work.account-takeover';
 const aftermathId = 'story.work.invoice-aftermath';
 const trainingId = 'story.later.training';
+const usbId = 'story.work.usb';
+const bankFraudId = 'story.work.bank-fraud';
 const livingAway = ['alone', 'move-for-school', 'move-for-work'];
 
 const currentChoices: Readonly<Record<string, readonly StoryChoiceDef[]>> = {
+  [usbId]: [
+    { id: 'plug-report', label: '自席のPCにつなぎ、持ち主の情報を探す', result: [
+      'つないだ直後、端末の動きがおかしくなった。作業を止めて情報システムへ連絡し、担当者の指示で端末をネットワークから切り離した。',
+      'USBには意図しない処理を起こす仕掛けがあり、社内のほかの端末にも影響が出ていた。担当者に拾った場所と接続した時刻を伝え、調査に協力した。',
+      '復旧後、チームで外部機器と落とし物の扱いを確認した。業務は代わりの端末で再開した。',
+    ], score: { judgment: 'risky', damage: true, response: true },
+    memory: '拾ったUSBメモリを接続して会社の端末に影響が出たが、すぐ作業を止めて連絡し、担当者の指示で切り離して調査に協力した。' },
+  ],
+  [bankFraudId]: [
+    { id: 'delay-review', label: '取引の停止は待ち、家計の記録を先に照合する', result: [
+      '取引の停止を依頼する前に、自分の家計の記録を調べることにした。',
+      '確認している間にさらに20万円が送られ、合計の被害は40万円になった。その後、銀行に停止と調査を依頼した。',
+    ], score: { response: false, damage: true, moneyYen: -400_000 },
+    memory: '身に覚えのない送金に気づいたが、記録の照合を優先して停止の依頼が遅れ、被害が広がった。原因の確認は銀行に依頼した。' },
+    { id: 'stop-report', label: '取引の停止を依頼し、記録の確認も並行して進める', result: [
+      'いつもの銀行窓口から取引の停止と調査を依頼し、認証情報を変更した。警察にも相談し、利用履歴を提出した。',
+      'このケースでは、その後の確認で10万円が戻り、差し引きの被害は10万円になった。入力した画面などの記録も調査に渡した。',
+    ], score: { response: true, damage: true, moneyYen: -100_000 },
+    memory: '身に覚えのない送金には、原因の確定を待たずに銀行へ停止と調査を依頼し、記録を渡した。このケースでは被害の一部が戻った。' },
+  ],
   [takeoverId]: [
     { id: 'share', label: '覚えていることと使い回した先を、今すぐ担当者に伝える',
       result: [
-        '分かっていることを情報システムの担当者に渡し、社内アカウントの接続を止めてもらった。',
+        '分かっていることを情報システムの担当者に渡し、不審な接続が止まったことを確認した。',
         '担当者と利用履歴を調べながら、同じパスワードを使っていた先も確認して変更した。二段階認証も設定し直した。',
         '持ち出された情報の確認と連絡は会社が進めた。自分も事実を記録し、再発防止の見直しに協力した。',
       ], score: { response: true, damage: true, ties: 1 },
@@ -66,20 +89,26 @@ export function workEvaluationEvents(events: readonly StoryEventDef[]): StoryEve
 
 type LiveFields = Pick<StoryEventDef, 'intro' | 'choices' | 'prompt'>;
 
-function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> {
+function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => number): Partial<LiveFields> {
   switch (event.id) {
+    case 'story.work.partner':
+      return moneyYen ? { choices: workPartnerBudgetChoices(event, moneyYen()) } : {};
+    case usbId:
+      return { choices: [...currentChoices[usbId], ...(event.choices ?? []).filter(choice =>
+        choice.id !== 'plug' && choice.id !== 'plug-report')] };
     case takeoverId: {
       const setup = life.chose('story.work.account-setup', 'reuse');
       const legacy = life.chose('story.jh.first-account', 'reuse') && life.chose('story.hs.leak-notice', 'ignore');
       return {
         intro: [
           ...(setup && life.experienced('story.work.project')
-            ? [narrationLine('配属1年目の報告会から数週間。いつもの仕事をしていると、情報システムの担当者から確認の連絡が来た。')]
+            ? [narrationLine('担当した案件の報告会から数週間。いつもの仕事をしていると、情報システムの担当者から確認の連絡が来た。')]
             : []),
           'あなたの社内アカウントで、心当たりのない接続と顧客資料の持ち出しが確認されました。いま接続を止めて調べています。',
           ...(setup ? [innerLine('配属時に、社内アカウントにも私用と同じパスワードを設定していた。どのサービスで使ったかも伝えよう。')]
             : legacy ? [innerLine('以前から同じパスワードを使っていた先があり、流出の知らせのあとも変更していなかった。社内の設定も含め、覚えていることを確認しよう。')]
               : []),
+          ...(setup ? ['今回はパスワードでの接続で、追加の認証は設定されていませんでした。別のサービスで使っていた認証情報が試された可能性も含め、記録を確認しています。'] : []),
           '原因は調査中です。覚えている操作や設定、気づいたことを、分かる範囲で教えてください。',
         ],
         prompt: '担当者の調査に、どう協力する？', choices: [...currentChoices[takeoverId]],
@@ -98,20 +127,14 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
         ...choice.result,
         narrationLine('銀行はネットバンキングを含め口座の利用を停止した。給与は人事へ正式な受け取り方法を相談する。'),
       ] })) };
-    case 'story.work.bank-fraud':
+    case bankFraudId:
       return {
         intro: [
           'お客さまの口座から、ネットバンキングで20万円が送金されています。お心当たりはありますか？',
           innerLine('身に覚えがない。以前カフェで認証情報を入力したこともあるが、この通知だけでは原因は分からない。'),
           'まず取引を確認します。利用の停止や認証情報の変更について、銀行のいつもの窓口で手続きを進められます。',
         ],
-        choices: event.choices?.map(choice => ({ ...choice, result: choice.id.startsWith('leave') ? [
-          '取引の停止を依頼する前に、自分の家計の記録を調べることにした。',
-          '確認している間にさらに20万円が送られ、合計の被害は40万円になった。その後、銀行に停止と調査を依頼した。',
-        ] : [
-          'いつもの銀行窓口から取引の停止と調査を依頼し、認証情報を変更した。警察にも相談し、利用履歴を提出した。',
-          'このケースでは、その後の確認で10万円が戻り、差し引きの被害は10万円になった。入力した画面などの記録も調査に渡した。',
-        ] })),
+        choices: [...currentChoices[bankFraudId]],
       };
     case 'story.work.newlife': {
       const apartment = livingAway.some(choice => life.chose('story.univ.living', choice));
@@ -164,7 +187,7 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
     case trainingId:
       return { intro: [
         '今年の定期セキュリティ研修では、落とし物や外部の記憶媒体を扱う手順を見直します。',
-        ...(life.chose('story.work.usb', 'plug') ? [innerLine(life.chose('story.work.job-offer', 'move')
+        ...(['plug', 'plug-report'].some(choice => life.chose(usbId, choice)) ? [innerLine(life.chose('story.work.job-offer', 'move')
           ? '以前の職場でUSBメモリをつないだ経験を思い出した。当時の調査と対応は済んでいる。今の職場でも、同じことを防ぐ手順に生かせそうだ。'
           : 'この職場で、若いころにUSBメモリをつないだ経験を思い出した。当時の調査と対応は済んでいる。仕事のやり方が変わった今も、手順を確かめ直したい。')] : []),
         '研修のあと、現在の業務に合う対策をまとめる活動も予定しています。参加できる場合は、担当の仕事と時間を調整しましょう。',
@@ -203,17 +226,18 @@ function liveFields(event: StoryEventDef, life: LifeState): Partial<LiveFields> 
 }
 
 const connectedEvents = new Set([
-  takeoverId, aftermathId, 'story.work.account-frozen', 'story.work.bank-fraud', 'story.work.newlife', 'story.work.job-offer', 'story.work.welcome',
+  usbId, bankFraudId,
+  takeoverId, aftermathId, 'story.work.account-frozen', 'story.work.partner', 'story.work.newlife', 'story.work.job-offer', 'story.work.welcome',
   'story.work.next-team', 'story.work.payday', 'story.work.career-review',
   trainingId, 'story.later.promotion', 'story.later.home', 'story.later.home-loan-denied',
 ]);
 
 /** Read history when a scene opens, including choices made since this catalog was constructed. */
-export function bindWorkHistory(events: readonly StoryEventDef[], life: LifeState): StoryEventDef[] {
+export function bindWorkHistory(events: readonly StoryEventDef[], life: LifeState, moneyYen?: () => number): StoryEventDef[] {
   return events.map(event => !connectedEvents.has(event.id) ? event : {
     ...event,
-    get intro() { return liveFields(event, life).intro ?? event.intro; },
-    get choices() { return liveFields(event, life).choices ?? event.choices; },
-    get prompt() { return liveFields(event, life).prompt ?? event.prompt; },
+    get intro() { return liveFields(event, life, moneyYen).intro ?? event.intro; },
+    get choices() { return liveFields(event, life, moneyYen).choices ?? event.choices; },
+    get prompt() { return liveFields(event, life, moneyYen).prompt ?? event.prompt; },
   });
 }

@@ -27,13 +27,23 @@ const partner = (x: number, y: number): InteractionDef => ({
 const livingChoices = ['alone', 'move-for-school', 'move-for-work'] as const;
 const atHome = (at: (living: LifeCondition) => ExperienceWindow, interaction: (x: number, y: number) => InteractionDef): ExperiencePlacement[] => [
   { at: at({ kind: 'chose', eventId: 'story.univ.living', choiceId: 'home' }), areaId: 'home-family-interior', interaction: interaction(4, 6) },
+  { at: at({ kind: 'experienced', eventId: 'story.univ.living', value: false }), areaId: 'home-family-interior', interaction: interaction(4, 6) },
   ...livingChoices.map(choiceId => ({
     at: at({ kind: 'chose', eventId: 'story.univ.living', choiceId }), areaId: 'neighbor-home-interior', interaction: interaction(3, 7),
   })),
 ];
-// 結婚した後（社会人の時期の残りと、中年・老後）は、家に相手がいる。
+// The café decision starts preparation. Cohabitation begins at newlife, a few months later.
+// Later checkpoints also keep a spouse visible in older saves that lack the newlife record.
+const householdSteps = [
+  'story.work.newlife', 'story.work.invoice', 'story.work.invoice-aftermath',
+  'story.work.career-review', 'story.work.job-offer', 'story.work.next-team',
+];
+const notExperienced = (eventId: string): LifeCondition => ({ kind: 'experienced', eventId, value: false });
 const partnerPlacements: ExperiencePlacement[] = [
-  ...atHome(living => whole('work', married, living), partner),
+  ...atHome(living => ({ stageId: 'work', stepIds: householdSteps,
+    when: [married, living, ...householdSteps.map(notExperienced)] }), partner),
+  ...householdSteps.flatMap((eventId, index) => atHome(living => whole('work', married, living,
+    { kind: 'experienced', eventId }, ...householdSteps.slice(0, index).map(notExperienced)), partner)),
   ...atHome(living => whole('later', married, living), partner),
 ];
 
@@ -69,19 +79,27 @@ const confessionPlacement: ExperiencePlacement = {
 const newCompany = (stageId: string): ExperiencePlacement[] => [
   { at: whole(stageId, movedJob), areaId: 'office-interior', removeInteractionIds: ['office-mentor'], interaction: {
     id: 'office-mentor', kind: 'npc', name: '前の職場の先輩', x: 16, y: 6, solid: true, sprite: 'office-senior', facing: 'down',
-    eventKey: 'office.former.mentor', lines: ['久しぶり。新しい職場は3階だったね。', 'こちらの仕事も引き継いだメモが役立っているよ。', '困ったときは、これからも相談してね。'],
+    eventKey: 'office.former.mentor', lines: stageId === 'work'
+      ? ['3階の仕事はどう？ 引き継いだメモを見ながら、こちらの案件も進んでいるよ。', '同じビルだから、これからも9階で話そう。']
+      : ['一緒に仕事をしていたころが懐かしいね。', '今もこうして顔を合わせられるのはうれしいよ。最近の暮らしの話も聞かせて。'],
   } },
   { at: whole(stageId, movedJob), areaId: 'office-interior', removeInteractionIds: ['office-colleague'], interaction: {
     id: 'office-colleague', kind: 'npc', name: '前の職場の同僚', x: 6, y: 5, solid: true, sprite: 'office-worker', facing: 'down',
-    eventKey: 'office.former.colleague', lines: ['新しい職場には慣れた？ また9階でご飯にしよう。', '引き継ぎのあとも、同じビルだから会えるね。', '今度、そちらの仕事の話も聞かせて。'],
+    eventKey: 'office.former.colleague', lines: stageId === 'work'
+      ? ['別の階で働くようになっても、9階でご飯にできるね。', '今度、そちらの案件の進め方も聞かせて。']
+      : ['会社が変わってからも、長い付き合いになったね。', 'また時間を合わせて、ご飯にしよう。'],
   } },
   { at: whole(stageId, movedJob), areaId: 'office-floor-3', interaction: {
     id: 'office-transfer-supervisor', kind: 'npc', name: '新しい職場の上司', x: 10, y: 6, solid: true, sprite: 'office-senior', facing: 'down',
-    eventKey: 'office.mentor', lines: ['うちの会社はこのビルの3階。前の会社とは階が違うから、入館証を間違えないようにね。', '相談ごとは中央の打ち合わせ席で聞くよ。', 'まずは担当ごとの仕事を一緒に確かめよう。'],
+    eventKey: 'office.mentor', lines: stageId === 'work'
+      ? ['この3か月で、こちらの仕事の進め方もつかめてきたね。', 'これまでの経験を生かせる担当を、中央の打ち合わせ席で相談しよう。']
+      : ['この会社で一緒に仕事を重ねてきたね。', '経験してきたことを次の人へ伝えられるよう、今の担当や相談の時間も確かめよう。'],
   } },
   { at: whole(stageId, movedJob), areaId: 'office-floor-3', interaction: {
     id: 'office-transfer-colleague', kind: 'npc', name: '新しい職場の同僚', x: 12, y: 10, solid: true, sprite: 'office-worker-2', facing: 'down',
-    eventKey: 'office.colleague', lines: ['転職してきたんだよね。前の会社のやり方と違うところがあったら、遠慮なく聞いて。', '来客は北側のホールから案内しているよ。', '資料を探すときは、担当者と更新日を確かめているんだ。'],
+    eventKey: 'office.colleague', lines: stageId === 'work'
+      ? ['一緒に進めている案件の資料、更新しておいたよ。', '気づいたことがあったら声をかけ合おう。来客はいつもの北側のホールへ案内するね。']
+      : ['これまで一緒に確かめた資料が、今も仕事の助けになっているよ。', '都合のよいときに、また9階でゆっくり話そう。'],
   } },
 ];
 

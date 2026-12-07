@@ -13,11 +13,12 @@ import { activeWorkExperienceEvent, finishWorkUsbHandoff, WORK_BANK_FRAUD, WORK_
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING, markWorkInvoiceEvidence, workInvoiceReviewed } from '../src/story/experience/work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS, workPartnerGreeting } from '../src/story/experience/work-partner';
 import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
+import { bindWorkHistory, workEvaluationEvents } from '../src/story/experience/work-history';
 import { evaluateLife, type StoryEventDef } from '../src/story/score';
 import { parseStorySave } from '../src/story/state';
 import { buildWorld, isSolidTile } from '../src/world';
 
-const definitions = experienceEventDefinitions(STORY_EVENTS, [WORK_REGISTRATION]);
+const definitions = workEvaluationEvents(experienceEventDefinitions(STORY_EVENTS, [WORK_REGISTRATION]));
 const interaction = (areaId: string, eventKey: string) => ({ type: 'interact', areaId, eventKey, interactionId: eventKey } as const);
 
 function workInteraction(life: LifeEventDirector, stepId: string, areaId: string, eventKey: string, assets = new PlayerAssets()) {
@@ -130,9 +131,10 @@ it('uses clear tiles in the existing café and office', () => {
 });
 
 it.each([
-  [WORK_USB_PC.eventKey, 'plug'], [WORK_USB_SUPPORT.eventKey, 'report'],
+  [WORK_USB_PC.eventKey, 'plug-report'], [WORK_USB_SUPPORT.eventKey, 'report'],
 ])('picks up, preserves and uses the real USB once at %s', (target, choice) => {
-  let life = new LifeEventDirector(definitions);
+  let state = new LifeState();
+  let life = new LifeEventDirector(bindWorkHistory(definitions, state), state);
   let assets = new PlayerAssets();
   const use = (key: string) => workInteraction(life, WORK_USB.id, 'office-interior', key, assets);
   expect(getItemDefinition(WORK_FOUND_USB.id)).toEqual(WORK_FOUND_USB);
@@ -144,12 +146,13 @@ it.each([
 
   const savedPickup = JSON.stringify({ assets: assets.snapshot(), life: life.state.toJSON() });
   const saved = JSON.parse(savedPickup);
-  life = new LifeEventDirector(definitions, LifeState.from(saved.life));
+  state = LifeState.from(saved.life);
+  life = new LifeEventDirector(bindWorkHistory(definitions, state), state);
   assets = new PlayerAssets(saved.assets);
   expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);
   expect(use(WORK_USB_OBJECT.eventKey)).toBeNull();
   expect(use(target)?.id).toBe(WORK_USB.id);
-  const opposite = choice === 'plug' ? 'report' : 'plug';
+  const opposite = choice === 'plug-report' ? 'report' : 'plug-report';
   expect(life.pending?.event.choices?.map(item => item.id)).toEqual([choice, 'back']);
   expect(life.choose(opposite)).toBeNull();
   expect(assets.quantity(WORK_FOUND_USB.id)).toBe(1);

@@ -17,20 +17,32 @@ export const WORK_USB_ID = 'story.work.usb';
 const usbPickupId = WORK_USB_ID + '.pickup';
 export const WORK_JOB_OFFER_ID = 'story.work.job-offer';
 
+/** Conditions for this fictional vacancy, shared by the comparison screen and dialogue. */
+export const WORK_JOB_CONDITIONS = {
+  current: {
+    role: '既存の取引先の担当と後輩の育成', hours: '平日の9時から18時', busyPeriod: '月末の締め',
+    monthlyPay: '現在の月給', startGrantYen: 0, officeFloor: 2, onboarding: '慣れたチームで仕事を続ける',
+  },
+  offered: {
+    role: '新しい取引先の担当', hours: '平日の9時から18時', busyPeriod: '納品前',
+    monthlyPay: '今の会社と同じ水準', startGrantYen: 300_000, officeFloor: 3, onboarding: '初めの3か月は上司と同行',
+  },
+} as const;
+
 export const WORK_FIRST_DAY = {
   id: WORK_FIRST_DAY_ID, title: '新しい担当での初日', category: 'daily', speaker: '職場の先輩',
   trigger: { eventKey: WORK_FIRST_DAY_ID },
   intro: [narrationLine('新しい担当への配属初日。2階のオフィスで、これから一緒に働く先輩に挨拶した。'),
     'このチームでは、取引先の注文を確認して、見積書や納品の予定をまとめる仕事をしているよ。',
-    '今日は机と資料の場所、相談する相手を確かめよう。最初の案件は私と一緒に進めるからね。'],
-  prompt: '新しい仕事をどう覚える？',
+    'まずは一緒に働く人と、机や資料の場所を紹介するね。そのあとで、給与の手続きと午後のPCの準備を確かめよう。'],
+  prompt: 'チームの人たちと、どう顔を合わせる？',
   choices: [
-    { id: 'ask', label: '先輩に実際の仕事の流れを聞く', result: ['注文票で品目と数量を確かめ、見積書を作り、担当者どうしで確認してから送る。先輩と一つの例を見ながら流れを追った。',
-      '仕事で困ったら先輩へ、給与の手続きは人事へ、PCの不具合は情報システムへ相談するとメモした。'],
+    { id: 'ask', label: '自己紹介して、先輩とチームの席を回る', result: ['先輩と席を回り、同僚の名前と担当を教わった。自分の机と、注文票や手順書の置き場所も確かめた。',
+      '最初の案件は先輩と一緒に進めることになった。挨拶を終え、配属時の手続きを確認する席へ戻った。'],
       score: { ties: 1, growth: 1 },
-      effects: [{ kind: 'relationship', personId: mentor, gain: 'small', reason: '新しい担当の仕事を先輩と進めた' }] },
-    { id: 'self', label: '手順書を読んでから、分からない点を聞く', result: ['注文票から見積書を作る手順を読み、確認を頼む相手や送付先について先輩に聞いた。',
-      '仕事の相談は先輩へ、給与は人事へ、PCは情報システムへ。手順書の連絡先にも付箋をつけた。'],
+      effects: [{ kind: 'relationship', personId: mentor, gain: 'small', reason: '先輩と配属先を回り、チームに挨拶した' }] },
+    { id: 'self', label: '担当表を読み、これから関わる人に挨拶する', result: ['先に担当表を見てから、それぞれの席へ挨拶に行った。資料の置き場所で迷ったところは、先輩に案内してもらった。',
+      '顔と名前が少しずつつながった。挨拶を終え、配属時の手続きを確認する席へ戻った。'],
       score: { growth: 1 } },
   ],
 } satisfies StoryEventDef;
@@ -39,7 +51,7 @@ export const WORK_FIRST_DAY = {
 export const WORK_WELCOME_GUIDE = {
   id: 'work-welcome-guide', kind: 'npc', name: '同期', sprite: 'office-worker-2',
   x: 12, y: 9, facing: 'up', solid: true, eventKey: 'story.work.welcome-guide',
-  lines: ['配属初日、お疲れさま！ 今日は新しいメンバーの歓迎会だよ。仕事が終わったら、駅前の居酒屋に行こう。'],
+  lines: ['お疲れさま！ 今日は新しいメンバーの歓迎会だよ。仕事が終わったら、駅前の居酒屋に行こう。'],
 } satisfies InteractionDef;
 
 /** 居酒屋の座敷で待っている配属同期。話しかけると歓迎会が始まる。 */
@@ -164,7 +176,7 @@ export function workUsbHeld(assets: Pick<PlayerAssets, 'quantity'>): boolean {
 export function finishWorkUsbHandoff(assets: Pick<PlayerAssets, 'removeItem'>,
   outcome: Pick<LifeEventOutcome, 'event' | 'choice' | 'deferred' | 'replayed'>): AssetResult | undefined {
   if (outcome.event.id !== WORK_USB_ID || outcome.deferred || outcome.replayed) return;
-  if (outcome.choice.id === 'plug' || outcome.choice.id === 'report') return assets.removeItem(WORK_FOUND_USB.id, 1);
+  if (outcome.choice.id === 'plug' || outcome.choice.id === 'plug-report' || outcome.choice.id === 'report') return assets.removeItem(WORK_FOUND_USB.id, 1);
 }
 
 export const WORK_ENCOUNTER_SENIOR = {
@@ -194,9 +206,11 @@ export const WORK_JOB_OFFER = {
     id: WORK_JOB_OFFER_ID, title: '配属5年・次の職場を選ぶ', category: 'daily', speaker: '進路の先輩',
     trigger: { eventKey: WORK_JOB_OFFER_ID },
     intro: [
-      narrationLine('今の担当になって5年。今後の仕事を考え、紹介された会社と面談を重ねた。採用担当から内定と勤務条件の書面が届き、返事をする前に先輩に会った。'),
-      'うちの会社は同じビルの3階だよ。新しい取引先の担当になるので、初めの3か月は上司と一緒に仕事を覚えてもらう。',
-      '給与や勤務時間、入社時の支度金は条件書のとおり。今の会社で続けたい仕事とも比べて、気になるところは採用担当に確かめてから決めよう。',
+      narrationLine('応募してから数週間。採用担当との面談を重ね、内定と勤務条件の書面が届いた。返答期限の前に先輩と会い、今の会社の予定と同じ項目で比べる。'),
+      `仕事は、今の会社なら${WORK_JOB_CONDITIONS.current.role}を続けられる。${WORK_JOB_CONDITIONS.offered.officeFloor}階のうちの会社では${WORK_JOB_CONDITIONS.offered.role}になり、${WORK_JOB_CONDITIONS.offered.onboarding}で仕事を覚えることになるよ。`,
+      `勤務はどちらも${WORK_JOB_CONDITIONS.current.hours}。今の会社は${WORK_JOB_CONDITIONS.current.busyPeriod}、うちの会社は${WORK_JOB_CONDITIONS.offered.busyPeriod}が忙しい。残業が必要になる時期や予定の調整方法は、両社の担当者に確認してきたんだね。`,
+      narrationLine(`書面の月給は${WORK_JOB_CONDITIONS.offered.monthlyPay}。新しい会社には入社時の支度金${WORK_JOB_CONDITIONS.offered.startGrantYen / 10_000}万円があるが、これは一度だけで、毎月の給与には加わらない。通勤先は同じビルの${WORK_JOB_CONDITIONS.current.officeFloor}階から${WORK_JOB_CONDITIONS.offered.officeFloor}階へ変わる。`),
+      'どちらにも続けたいことや、慣れるまでの負担があるね。比べて残った疑問は採用担当に確認してから、返事をしよう。',
     ],
     prompt: '今の仕事と新しい誘いを、どう考える？',
     choices: [
@@ -205,7 +219,7 @@ export const WORK_JOB_OFFER = {
         '引き継ぎを終え、約束した入社日に3階の新しい会社へ。新しい上司から入館証と仕事の案内を受け取った。',
         '条件書に記載された入社時の支度金30万円が振り込まれた（+300,000円）。',
       ],
-        score: { growth: 2, moneyYen: 300_000 }, memory: '思い切って転職し、新しい仕事に挑戦した。' },
+        score: { growth: 2, moneyYen: WORK_JOB_CONDITIONS.offered.startGrantYen }, memory: '思い切って転職し、新しい仕事に挑戦した。' },
       { id: 'stay', label: '内定を辞退し、今の会社で仲間との仕事を続ける', result: [
         '今の会社で続けたい仕事を整理し、採用担当に内定を辞退する返事をした。先輩も選択を尊重してくれた。',
         '翌週、2階の職場で上司と今後の担当を相談した。これまでの仲間と、後輩の育成も続けていくことにした。',

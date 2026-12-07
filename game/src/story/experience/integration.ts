@@ -58,6 +58,9 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
       case 'work': return workStage(stage);
       case 'later': return { ...stage, steps: replaceSteps(stage.steps, LATER_REGISTRATION).flatMap(step => {
         if (step.eventId === 'story.later.parents') return [...LATER_FATHER_EXPERIENCE.steps, step];
+        if (step.eventId === 'story.later.training') {
+          return [{ ...step, when: { eventId: 'story.work.usb', choiceIds: ['plug', 'plug-report'] } }];
+        }
         if (step.eventId === 'story.later.home' || step.eventId === 'story.later.home-loan-denied') {
           const { when: _legacyCondition, ...current } = step;
           return [current];

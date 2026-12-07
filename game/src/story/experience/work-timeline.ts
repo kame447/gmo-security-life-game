@@ -26,17 +26,17 @@ const event = (def: Omit<StoryEventDef, 'trigger'>): StoryEventDef => ({ ...def,
 const ability = (reason: string) => ({ kind: 'ability' as const, ability: 'communication' as const, gain: 'small' as const, reason });
 
 const onboarding = event({
-  id: WORK_TIMELINE.onboarding, title: '配属初日・仕事と手続きの確認', category: 'daily', speaker: '職場の先輩',
-  intro: [narrationLine('配属初日の午前。社員証で入館し、2階のチームで担当の説明を聞いた。'),
-    '私たちの担当は、取引先の注文を受け、見積書と納期を確認する仕事だよ。支払いの処理は経理が担当する。',
-    '給与の登録先は社内ポータル。本人名義の口座情報を登録するか、登録済みの内容を確認してね。通帳やカードの現物は会社へ渡さないよ。'],
-  prompt: '配属先で、まず何を確かめる？',
+  id: WORK_TIMELINE.onboarding, title: '配属初日・給与の正式な手続き', category: 'daily', speaker: '職場の先輩',
+  intro: [narrationLine('同じ日の午前。チームへの挨拶を終え、先輩と給与の手続きの案内を開いた。'),
+    '仕事の承認は上司、取引先への送金は経理、給与口座の手続きは人事が担当する。用件ごとに連絡先が違うんだ。',
+    '給与の登録先は人事の社内ポータル。本人名義の口座情報を登録するか、登録済みの内容を確認してね。通帳やカードの現物は会社へ渡さないよ。'],
+  prompt: '給与の登録先と内容を、どう確かめる？',
   choices: [
-    { id: 'contacts', label: '先輩と担当者・相談先を整理する',
+    { id: 'contacts', label: '社内の人事連絡先で、登録先を確かめる',
       result: ['先輩と一緒に人事・経理・情報システムの社内連絡先を確認した。給与口座の内容も正規のポータルで確かめた。'],
       score: { ties: 1 }, effects: [ability('配属先の役割と相談先を確認した')],
       memory: '配属初日に、仕事の役割と正規の給与手続きを先輩と確かめた。' },
-    { id: 'manual', label: '手順書に、仕事と給与手続きのメモを残す',
+    { id: 'manual', label: '手順書を見ながら、給与口座の登録内容を照合する',
       result: ['注文から見積・経理への引き継ぎまでをメモした。給与口座は正規のポータルで確認し、人事の連絡先も控えた。'],
       score: { growth: 1 }, effects: [{ kind: 'ability', ability: 'study', gain: 'small', reason: '担当業務と正式な手続きを整理した' }],
       memory: '仕事と給与手続きのメモを作り、困ったときの連絡先を控えた。' },
@@ -92,8 +92,8 @@ const payday = event({
 });
 
 const project = event({
-  id: WORK_TIMELINE.project, title: '配属1年・チームで仕上げる仕事', category: 'daily', speaker: '職場の先輩',
-  intro: [narrationLine('その後も注文と納品の仕事を重ね、配属から1年が過ぎた。今度はチームで大きな案件を担当する。'),
+  id: WORK_TIMELINE.project, title: '配属1年目の終わり・チームの案件', category: 'daily', speaker: '職場の先輩',
+  intro: [narrationLine('その後も注文と納品の仕事を重ね、配属1年目の終わりが近づいた。今度はチームで大きな案件を担当する。'),
     '今回は複数の店舗へ同じ日に届ける案件だよ。これまでの確認手順を使いながら、チームで分担しよう。'],
   prompt: 'どの役割を引き受ける？',
   choices: [
@@ -129,17 +129,19 @@ const mentor = event({
 });
 
 const careerReview = event({
-  id: WORK_TIMELINE.careerReview, title: '配属5年・これからの働き方', category: 'daily', speaker: '職場の先輩',
+  id: WORK_TIMELINE.careerReview, title: '配属5年・働き方を比べる準備', category: 'daily', speaker: '職場の先輩',
   intro: [narrationLine('配属から5年。仕事を任され、後輩に教える機会も増えた。今の働き方を振り返る面談の日だ。'),
     '今のチームで役割を広げることも、別の環境で経験を積むこともできるね。これから大切にしたい条件を整理してみよう。',
     narrationLine('同じビル3階の別会社で働く先輩から、募集の案内も届いている。仕事内容、給与、勤務時間と家での予定を並べた。')],
-  prompt: '次の働き方で、特に何を確かめる？',
+  prompt: '今の職場に残る道もある。応募先との面談では、特に何を確かめよう？',
   choices: [
     { id: 'role', label: '任される仕事と、学べることを比べる',
-      result: ['今の職場の次の担当と、応募先の業務を比べた。後日、面談で疑問を確かめ、書面の条件と内定の返答期限を受け取った。'],
+      result: ['今の職場で続けられる担当や後輩の育成と、応募先の業務を比べた。新しく覚える仕事や研修について、面談で聞きたいことをメモした。',
+        '応募書類を送り、採用担当との面談に進むことにした。内定を受けるかは、書面の条件を確認してから決める。'],
       score: { growth: 1 }, memory: '今の仕事と別会社の募集を比べ、任される役割を確かめた。' },
     { id: 'life', label: '勤務時間と収入、暮らしの予定を比べる',
-      result: ['繁忙期の働き方や収入を整理し、家で過ごす時間も考えた。後日、面談で疑問を確かめ、書面の条件と内定の返答期限を受け取った。'],
+      result: ['勤務時間や繁忙期、毎月の給与と一度だけの支度金を分けてメモした。暮らしの予定と両立できるか、面談で確かめたいことが見えてきた。',
+        '応募書類を送り、採用担当との面談に進むことにした。内定を受けるかは、書面の条件を確認してから決める。'],
       score: { ties: 1 }, memory: '勤務時間・収入と暮らしの予定を並べ、次の働き方を考えた。' },
   ],
 });
@@ -193,6 +195,7 @@ export const WORK_TIMELINE_REGISTRATION = {
     body: definition.id === payday.id ? '今月の給与明細を確認したら、昼休みに9階の食堂で会いましょう。中央のエレベーターから上がれます。'
       : definition.id === accountSetup.id ? '業務システムの初期設定をお願いします。2階の自席のPCから始められます。'
       : definition.id === mentor.id ? '引き継ぎについて教えてください。2階でお待ちしています。'
+      : definition.id === careerReview.id ? '配属から5年。今の会社で続けたい仕事と、紹介された募集の条件を並べてみましょう。2階でお待ちしています。'
       : definition.id === nextTeam.id ? '働き方を決めて3か月の面談です。今の職場の先輩へ声をかけてください。転職した方は3階、同じ会社の方は2階です。'
       : '担当の仕事について、2階で一緒に話しましょう。先輩へ声をかけてください。',
     at: at(definition.id),
