@@ -120,6 +120,19 @@ describe('local mail model', () => {
     expect(new MailModel(MAIL_PROTOTYPE, mail.save()).save().pending).toEqual([]);
   });
 
+  it('refreshes v1 ambient text without restoring removed mail or losing user state', () => {
+    const book = AMBIENT_MAIL.find(item => item.id === 'ambient-books')!;
+    const rail = AMBIENT_MAIL.find(item => item.id === 'ambient-rail')!;
+    const migrated = parseMailSave({ v: 1, catalogVersion: 1,
+      messages: [{ ...book, body: '旧本文', atMs: 1000, read: true, starred: true, folder: 'archive' }],
+      pending: [{ ...rail, body: '旧本文', remainingMs: 8000 }],
+    }, MAIL_PROTOTYPE);
+    expect(migrated.catalogVersion).toBe(2);
+    expect(migrated.messages).toEqual([expect.objectContaining({ id: book.id, body: book.body, atMs: 1000, read: true, starred: true, folder: 'archive' })]);
+    expect(migrated.pending).toEqual([expect.objectContaining({ id: rail.id, body: rail.body, remainingMs: 8000 })]);
+    expect(parseMailSave(migrated, MAIL_PROTOTYPE)).toEqual(migrated);
+  });
+
   it('repairs broken saves and bounds the number and size of mails', () => {
     expect(parseMailSave(null)).toEqual(parseMailSave(undefined));
     expect(parseMailSave({ v: 1, messages: [{ id: 'x', from: '', subject: '', body: 'a', atMs: 0 }], pending: [] }).messages).toEqual([]);
