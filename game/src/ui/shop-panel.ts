@@ -10,6 +10,9 @@ import { interiorProjectedBounds } from '../render/isometric-interior';
 import { itemIcon } from './bag-hotbar/icons';
 import './shop-panel.css';
 
+/** 商品を選ぶ前に店員が出す案内。 */
+export const SHOP_PROMPT = '何を買いますか？ 商品を選んでね。';
+
 const yen = (amount: number) => `${amount.toLocaleString('ja-JP')}円`;
 const ACTION = new Set(['KeyZ', 'Enter', 'Space']);
 /** How long the clerk's greeting keeps the bar when the cursor is not moved. */
@@ -376,9 +379,11 @@ export class ShopPanel {
     this.button('#shop-confirm').classList.toggle('is-cursor', flow.choiceIndex === 0);
     this.button('#shop-back').classList.toggle('is-cursor', flow.choiceIndex === 1);
     // Only the clerk's short first sentence is used as the greeting.
-    this.text('#shop-line', (flow.greeting.lines[0] ?? '').match(/^[^。！？]*[。！？]?/)![0]);
-    this.el('#shop-line').hidden = !greeting; this.el('#shop-result').hidden = !receipt;
-    this.el('.shop-speaker').hidden = !speaking || !this.el('.shop-speaker').textContent;
+    // 挨拶のあと、商品を選ぶ前は「何を買いますか？」と案内する（2026-12-08 のテストプレイの指摘）。
+    const prompt = flow.phase === 'catalog' && !greeting && !item && !this.onExit;
+    this.text('#shop-line', prompt ? SHOP_PROMPT : (flow.greeting.lines[0] ?? '').match(/^[^。！？]*[。！？]?/)![0]);
+    this.el('#shop-line').hidden = !greeting && !prompt; this.el('#shop-result').hidden = !receipt;
+    this.el('.shop-speaker').hidden = !(speaking || prompt) || !this.el('.shop-speaker').textContent;
     if (flow.result) {
       const result = flow.result;
       this.text('#shop-result', result.ok ? `${item?.name ?? ''}を${result.boughtQuantity}個、どうぞ。` :

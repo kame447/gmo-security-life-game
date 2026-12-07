@@ -1,4 +1,5 @@
 import type { ObjectDef } from '../../core/types';
+import { drawProjectedSignText } from '../projected-sign-text';
 import { CREAM, GOODS, INK, cup, furniturePart, table, type FurnitureArtPart, type FurniturePainter } from './isometric-common';
 
 const letters: Record<string, readonly string[]> = {
@@ -139,17 +140,24 @@ export function facilityFurniture(o: ObjectDef, kind: string): FurnitureArtPart[
     for(const x of [1,p.w-3])p.box(x,1,2,p.d-2,0,16,'#a78055');
   },20);
   if (kind === 'station-ticket-machine') return part(p => {
-    p.box(1,2,p.w-2,p.d-3,0,28,'#91ab9b');
-    p.front(3,p.d-1,10,p.w-6,15,'#d8e3d3');
-    p.front(5,p.d-1,15,p.w-15,8,'#486972',INK);
-    p.front(6,p.d-1,20,p.w-17,2,'#a9d2bf');
-    for(let x=6;x<p.w-12;x+=5)p.front(x,p.d-1,16,3,2,'#e5c47e');
-    p.front(p.w-8,p.d-1,17,2,4,'#465d58');p.front(p.w-9,p.d-1,12,5,2,'#516a64');
-    p.front(6,p.d-1,5,p.w-12,3,'#405c56');p.front(8,p.d-1,5,p.w-16,1,'#e1cf9b');
-    p.front(2,p.d-1,26,p.w-4,2,'#e2ca80');
-    p.box(1,1,p.w-2,2,29,8,'#e1e4cd');
-    for(let x=4;x<p.w-4;x+=5) {p.front(x,3,32,2,2,'#678c7d');p.front(x,3,30,2,1,'#b58d60');}
-  },40);
+    // 自動販売機に見えないよう、腰の高さの機械に斜めの画面・硬貨口・切符の取り出し口を付け、
+    // 上に運賃表（路線図）と「きっぷ」の札を掲げる（2026-12-08 のテストプレイの指摘）。
+    const front=p.d-1;
+    p.box(1,3,p.w-2,p.d-4,0,15,'#cfd7d4');
+    p.face([[2,front-3,15],[p.w-2,front-3,15],[p.w-2,front-1,12],[2,front-1,12]],'#b9c4c0');
+    p.front(3,front,8,p.w-6,5,'#2f5f74',INK);
+    p.front(4,front,11,Math.max(4,p.w-12),1,'#8cc3d2');
+    p.front(4,front,9,Math.max(3,Math.floor((p.w-8)/3)),1,'#d7e8c9');
+    p.front(p.w-7,front,9,3,3,'#e3dcc4');p.front(p.w-6,front,10,1,1,'#3a4744');
+    p.front(4,front,3,p.w-8,2,'#3a4744');p.front(5,front,3,p.w-10,1,'#a1aaa6');
+    p.front(1,front,0,p.w-2,1,'#8b9692');
+    // 運賃表：壁ぎわの白い板に路線の線と駅の点。
+    p.box(1,1,p.w-2,2,17,13,'#f3f1e6');
+    p.front(2,3,22,p.w-4,1,'#c4544f');p.front(2,3,25,p.w-4,1,'#3f7fb0');
+    for(let x=4;x<p.w-3;x+=6){p.front(x,3,21,2,3,'#2f3b3a');p.front(x+3,3,24,2,3,'#2f3b3a');}
+    p.box(1,1,p.w-2,2,30,11,'#2f5f74');
+    drawProjectedSignText(p.raw.c,'きっぷ',p.w/2,0,(x,yy)=>p.raw.point(p.transform([x,3.1,40-yy])),{ink:'#f6f2df',fontSize:8,gap:1,maxWidth:p.w-4});
+  },48);
   if (kind === 'ticket-window-counter') return part(p => {
     p.box(1,1,p.w-2,p.d-2,0,12,'#99b1a0');p.box(0,0,p.w,p.d,12,2,'#d7cfad');
     const center=p.w/2;

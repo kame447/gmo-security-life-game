@@ -9,12 +9,34 @@ export interface ProjectedSignStyle {
   maxWidth?: number;
   reverse?: boolean;
   glyphs?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * 手描きの字（10×10 の点を拡大した字）を太くする。点を右に 1 つ足し、線を 2 ドット幅にする。
+   * 端末のフォントで描く字はもともと太字なので変えない。小さな字（11 ドット以下）はつぶれるので太くしない。
+   */
+  bold?: boolean;
 }
 
 const fallback = new Map<string, ReadableSignGlyph>();
-function glyph(ch: string, height: number, rows?: readonly string[]): ReadableSignGlyph {
+/**
+ * 点を右に 1 つずつ足した太字。幅は 1 ドット広がる。右隣の 1 ドットのすき間を埋めると画数の多い漢字（職など）が
+ * つぶれるので、その先（2 つ右）に点がある所には足さない。
+ */
+function embolden(g: ReadableSignGlyph): ReadableSignGlyph {
+  const thicken = (dots: readonly [number, number][]) => {
+    const original = new Set(dots.map(([x, y]) => `${x},${y}`)), seen = new Set(original);
+    const out = [...dots];
+    for (const [x, y] of dots) {
+      const key = `${x + 1},${y}`;
+      if (seen.has(key) || original.has(`${x + 2},${y}`)) continue;
+      seen.add(key); out.push([x + 1, y]);
+    }
+    return out;
+  };
+  return { ...g, width: g.width + 1, body: thicken(g.body), marks: thicken(g.marks) };
+}
+function glyph(ch: string, height: number, rows?: readonly string[], bold = false): ReadableSignGlyph {
   const authored = readableSignGlyph(ch, height, rows);
-  if (authored) return authored;
+  if (authored) return bold && height >= 12 ? embolden(authored) : authored;
   const key = `${height}:${ch}`, cached = fallback.get(key);
   if (cached) return cached;
   const [canvas, c] = makeCanvas(height + 4, height + 5);
@@ -40,10 +62,10 @@ export function drawProjectedSignText(c: C2D, text: string, center: number, top:
   const letters = [...text];
   if (style.reverse) letters.reverse();
   let height = style.fontSize ?? 12;
-  let chars = letters.map(ch => glyph(ch, height, style.glyphs?.[ch]));
+  let chars = letters.map(ch => glyph(ch, height, style.glyphs?.[ch], style.bold));
   const textWidth = () => chars.reduce((sum, ch) => sum + ch.width, 0) + (chars.length - 1) * gap;
   while (style.maxWidth !== undefined && textWidth() > style.maxWidth && height > 7) {
-    height--; chars = letters.map(ch => glyph(ch, height, style.glyphs?.[ch]));
+    height--; chars = letters.map(ch => glyph(ch, height, style.glyphs?.[ch], style.bold));
   }
   let left = center - textWidth() / 2;
   for (const ch of chars) {
@@ -56,6 +78,7 @@ export function drawProjectedSignText(c: C2D, text: string, center: number, top:
 
 /** Attach only the text path; rectangles, windows and boards retain their normal wall projection. */
 export function registerProjectedSignText(face: C2D, canvas: C2D, project: SignTextProjection): void {
+  // 建物の看板は、ほかの太い字に合わせて手描きの字も太字にする（2026-12-08 のテストプレイの指摘）。
   registerSignTextRenderer(face, (text, center, y, ink, style) =>
-    drawProjectedSignText(canvas, text, center, y, project, { ink, fontSize: style.fontSize ?? 12 }));
+    drawProjectedSignText(canvas, text, center, y, project, { ink, fontSize: style.fontSize ?? 12, bold: style.bold ?? true }));
 }

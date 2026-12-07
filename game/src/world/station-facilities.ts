@@ -1,4 +1,4 @@
-import type { ObjectDef } from '../core/types';
+import type { InteractionDef, ObjectDef } from '../core/types';
 import type { InteriorStationLayout } from './station-flow';
 
 /** Fixtures occupy only the unpaid hall; train, gate and platform geometry stay authoritative. */
@@ -34,6 +34,7 @@ export function stationFacilities(layout: InteriorStationLayout, machine: Object
     wall('toilet-west-front',29,15,1,2);door('toilet-door',29,14,'left','toilet');
     put('toilet-west','school-toilet',31,12);put('toilet-east','school-toilet',33,12);
     wall('toilet-privacy',32,12,1,2,'low');
+    put('toilet-sign','school-label',31,11,3,1,{style:'toilet-all',solid:false,layer:'decal',facing:'down'});
     put('washbasin-west','facility-washbasin',31,16,1,1,{facing:'up'});
     put('washbasin-east','facility-washbasin',33,16,1,1,{facing:'up'});
   } else {
@@ -52,8 +53,23 @@ export function stationFacilities(layout: InteriorStationLayout, machine: Object
     wall('toilet-west-front',25,13,1,2);door('toilet-door',25,12,'left','toilet');
     put('toilet-west','school-toilet',27,10);put('toilet-east','school-toilet',29,10);
     wall('toilet-privacy',28,10,1,2,'low');
+    put('toilet-sign','school-label',27,9,3,1,{style:'toilet-all',solid:false,layer:'decal',facing:'down'});
     put('washbasin-west','facility-washbasin',27,14,1,1,{facing:'up'});
     put('washbasin-east','facility-washbasin',29,14,1,1,{facing:'up'});
   }
   return objects;
+}
+
+/**
+ * 駅のトイレを「しらべる」の対象にする（2026-12-08 のテストプレイの指摘：右下の区画が何か分かりづらい）。
+ * 区画の中の便器の前と、区画の外の壁の前の 2 か所から調べられる。
+ */
+export function stationToiletInteractions(layout: InteriorStationLayout): InteractionDef[] {
+  const main = layout.areaId === 'station-main-interior', x = main ? 30 : 26, y = main ? 12 : 10;
+  const lines = ['駅のトイレだ。だれでも使える。', '電車に乗る前に、寄っておくと安心だね。'];
+  const prefix = main ? 'station' : 'neighbor-station';
+  return [
+    { id: `${prefix}-toilet`, kind: 'object', name: 'トイレ', x: x + 1, y, w: 3, solid: true, eventKey: `${prefix}.toilet`, lines },
+    { id: `${prefix}-toilet-outside`, kind: 'object', name: 'トイレ', x: x - 1, y, solid: true, eventKey: `${prefix}.toilet`, lines },
+  ];
 }

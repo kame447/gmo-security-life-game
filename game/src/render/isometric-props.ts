@@ -258,7 +258,11 @@ export function projectedPropSprite(object: ObjectDef, legacy?: Sprite): Sprite 
       goal(p, object, w, d);
     } else if (object.kind === 'school-gatepost') {
       p.box(1, 2, w - 2, d - 4, 0, 25, '#bdc4ba'); p.box(0, 1, w, d - 2, 25, 3, '#d5d8c9');
-      if (object.style === 'nameplate') { p.front(2, d - 2, 4, w - 4, 21, '#eee2be', '#867450'); p.sign('中学', 2, d - 2, 21, w - 4, '#57492f'); }
+      // 学校の名前は校舎ではなく門の表札に書く（中学は「中学」、高校は「高校」。2026-12-08 のテストプレイの指摘）。
+      if (object.style === 'nameplate' || object.style === 'nameplate-high') {
+        p.front(2, d - 2, 4, w - 4, 21, '#eee2be', '#867450');
+        p.sign(object.style === 'nameplate-high' ? '高校' : '中学', 2, d - 2, 21, w - 4, '#57492f');
+      }
     } else if (object.kind === 'vending') {
       p.box(2, 3, w - 4, d - 5, 0, 25, '#c26456');
       p.front(4, d - 2, 10, w - 8, 12, '#ceded8', EDGE);
