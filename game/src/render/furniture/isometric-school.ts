@@ -5,15 +5,16 @@ import { glyphDots } from '../sign-font';
 import { INK, furniturePart, orientedFootprint, type FurnitureArtPart, type FurniturePainter } from './isometric-common';
 
 const mounted=new Set(['window','window-wall','blackboard','whiteboard','screen','noticeboard','school-bulletin','school-label']);
-const upright=new Set(['♂','♀','W','C']);
+const upright=new Set(['男','女','ト','イ','レ']);
 const labelGlyphs:Record<string,readonly string[]>={
   '1':['.#.','##.','.#.','.#.','###'],'2':['##.','..#','.#.','#..','###'],'3':['##.','..#','.#.','..#','##.'],
   'F':['###','#..','##.','#..','#..'],'-':['...','...','###','...','...'],
   '↑':['.#.','###','.#.','.#.','.#.'],'↓':['.#.','.#.','.#.','###','.#.'],
-  // Toilet pictograms read at this size where 男/女 dot kanji do not.
-  '♂':['..###..','..###..','...#...','.#####.','#.###.#','#.###.#','..###..','..#.#..','..#.#..','..#.#..'],
-  '♀':['..###..','..###..','...#...','..###..','.#####.','#.###.#','.#####.','#######','..#.#..','..#.#..'],
-  'W':['#...#','#...#','#.#.#','#.#.#','.#.#.'],'C':['.##','#..','#..','#..','.##'],
+  // Compact upright glyphs so 男/女トイレ fit a two-tile sign without the slant merging strokes.
+  'ト':['.#...','.#...','.###.','.#..#','.#...','.#...','.#...','.#...','.#...'],
+  'イ':['....#','...#.','..##.','.#.#.','#..#.','...#.','...#.','...#.','...#.'],
+  'レ':['#....','#....','#....','#....','#....','#...#','#..#.','#.#..','##...'],
+  'W':['#.#','#.#','#.#','###','.#.'],'C':['.##','#..','#..','#..','.##'],
   '職':['###..#..','#.#.####','###..#.#','#.#.###.','###.#.##','#.#.###.','###.#.##','..#.#..#','..#..##.'],
   '員':['.######.','.#....#.','.######.','........','########','#......#','########','#......#','########','.#....#.'],
   '室':['...##...','########','#......#','..####..','...#....','..#####.','...#..#.','.######.','...#....','########'],
@@ -27,7 +28,7 @@ const labelGlyphs:Record<string,readonly string[]>={
 function schoolLabel(p:FurniturePainter,y:number,style?:string):void{
   const text=style?.startsWith('floor-')?`${style.slice(-1)}F`:style?.startsWith('class-')?style.slice(6):
     style?.startsWith('up-')?`↑${style.slice(-1)}F`:style?.startsWith('down-')?`↓${style.slice(-1)}F`:
-    ({'staff-room':'職員室','toilet-boys':'♂WC','toilet-girls':'♀WC',gym:'体育館',entrance:'玄関'} as Record<string,string>)[style??'']??'';
+    ({'staff-room':'職員室','toilet-boys':'男トイレ','toilet-girls':'女トイレ',gym:'体育館',entrance:'玄関'} as Record<string,string>)[style??'']??'';
   const chars=[...text].map(ch=>{
     const rows=labelGlyphs[ch],body=rows?rows.flatMap((row,yy)=>[...row].flatMap((dot,xx)=>dot==='#'?[[xx,yy] as const]:[])):glyphDots(ch)?.body??[];
     return{body,w:rows?rows[0].length:10,h:rows?rows.length:10};
@@ -38,7 +39,7 @@ function schoolLabel(p:FurniturePainter,y:number,style?:string):void{
   let x=(p.w-width*scale)/2;
   for(const [i,ch]of chars.entries()){
     if(upright.has([...text][i])){
-      // Pictograms stay upright on the slanted board; only their top-left corner follows the wall.
+      // These glyphs stay upright on the slanted board; only their top-left corner follows the wall.
       const at=p.raw.point(p.transform([x,y,23]));
       for(const [xx,yy]of ch.body)R(p.raw.c,color,Math.round(at.x)+xx,Math.round(at.y)+yy,1,1);
     }else for(const [xx,yy]of ch.body)p.front(x+xx*scale,y,24-(yy+1)*scale,scale,scale,color);
