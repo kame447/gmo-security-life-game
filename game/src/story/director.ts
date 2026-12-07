@@ -37,7 +37,6 @@ import { JH_EXAM_WAITING_LINES } from './experience/jh-admissions-scenes';
 import { availableJuniorHighBirthday, JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
 import { friendAtInteraction, friendMayIntroduce, FRIEND_INTRODUCTIONS, previouslyMetFriend, STORY_FRIEND_IDS,
   type StoryFriendId, type StoryInteraction } from './friend-introductions';
-import { JH_CLUB_ID } from './experience/jh-club';
 import { highSchoolRoute } from './experience/hs-career';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
@@ -583,6 +582,19 @@ export class StoryDirector implements MapEventSink {
     }
     const firstDay = this.handleSchoolFirstDay(e);
     if (firstDay) return firstDay;
+    if (this.awaitingClubDay) {
+      if (e.eventKey === STORY_BED_KEY && e.areaId === STORY_BEDROOM.areaId) {
+        s.clubDayReady = true;
+        this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '入学式の翌朝' } },
+          { speaker: STORY_SELF_NAME, lines: ['今日から授業が始まる。放課後は部活を体験できるみたいだ。学校へ行こう。'] });
+        return { speaker: STORY_SELF_NAME, lines: ['入学式の一日が終わった。今日はゆっくり休もう。'] };
+      }
+      // Dismissal ends the school's events for today, including optional lessons.
+      if (e.eventKey === 'school.teacher') {
+        return { speaker: this.teacherName('story.jh.entrance'), lines: ['今日はもう解散です。気をつけて帰ってくださいね。'] };
+      }
+      if (STORY_PLACES.juniorHigh.areaIds.some(area => area === e.areaId)) return;
+    }
     if (this.experiences && s.phase === 'stage' && !this.lifeEvents.pending) {
       const entry = findExperienceScene(STORY_EXPERIENCES.scenes, this.experiencePosition, this.lifeEvents.state, e);
       if (entry) return this.beginRegisteredScene(entry, e.areaId, e.interactionId);
@@ -593,17 +605,10 @@ export class StoryDirector implements MapEventSink {
       return { speaker: '試験会場', lines: [...JH_EXAM_WAITING_LINES] };
     }
     const entrance = this.schoolEntranceId;
-    if (e.eventKey === STORY_BED_KEY && e.areaId === STORY_BEDROOM.areaId && this.awaitingClubDay) {
-      s.clubDayReady = true;
-      this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '入学式の翌朝' } },
-        { speaker: STORY_SELF_NAME, lines: ['今日は部活を体験できる。学校の先生に、どんな活動があるか聞いてみよう。'] });
-      return { speaker: STORY_SELF_NAME, lines: ['入学式の一日が終わった。今日はゆっくり休もう。'] };
-    }
     if (e.eventKey === 'school.teacher' && this.currentStep?.eventId === 'story.jh.club' && s.schoolOnboarding && s.clubDayReady && !this.lifeEvents.pending) {
       const begun = this.lifeEvents.begin('story.jh.club', { areaId: e.areaId });
       if (begun) {
         this.inProgress = 'story.jh.club';
-        this.presentEventCutscene(this.inProgress);
         return begun;
       }
     }
@@ -691,8 +696,12 @@ export class StoryDirector implements MapEventSink {
       return { speaker: STORY_SELF_NAME, lines: ['1年1組の席に座った。まもなく入学式が始まる。'], seat: true };
     }
     if (e.areaId === school.classroom && e.eventKey === school.classmate && s.entranceCeremony === entrance) {
+      if (entrance === 'story.jh.entrance') {
+        // The modern classroom dismissal uses the same overnight gate as the old gym route.
+        s.schoolOnboarding = true;
+        delete s.clubDayReady;
+      }
       this.finishSchoolEntrance(entrance, e);
-      if (entrance === 'story.jh.entrance') s.clubDayReady = true;
       return { speaker: 'アオイ', lines: [...school.afterCeremony] };
     }
   }
@@ -1027,7 +1036,7 @@ export class StoryDirector implements MapEventSink {
 
   private presentEventCutscene(eventId: string): void {
     let scene: StoryCutsceneId;
-    if (eventId === JH_CLUB_ID || eventId === JH_ADMISSIONS.schoolLife) scene = 'class-lesson';
+    if (eventId === JH_ADMISSIONS.schoolLife) scene = 'class-lesson';
     else if (eventId === 'story.optional.hs.study') scene = 'high-school-lesson';
     else if (eventId === WORK_FIRST_DAY_ID) scene = 'first-workday';
     else if (eventId === UNIV_DAILY.entrance) {
