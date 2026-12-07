@@ -28,6 +28,7 @@ try {
     const hasTouch = width <= 620 || height <= 500;
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', hasTouch });
     const errors = [];
+    let frameTotal = 0;
     page.on('pageerror', e => errors.push(String(e)));
     await page.route(fixture, route => route.fulfill({
       contentType: 'text/html',
@@ -55,7 +56,7 @@ try {
           list.replaceChildren(view);
           root.hidden = false;
           view.querySelector('[data-choice-id="' + id.slice(5) + '"]').click();
-          return 2200;
+          return { ms: 1600, shots: 1 }; // the departure cutscene is one 1600ms shot; the rest of the trip is interactive
         }
         const scene = storyCutscene(id, DEFAULT_APPEARANCE, stage);
         if (['soccer', 'basketball', 'drawing', 'music'].includes(id)) {
@@ -63,17 +64,18 @@ try {
           root.hidden = false;
           list.querySelector('[data-club-trial="' + id + '"]').click();
         } else panel.open(id, scene);
-        return scene.shotMs;
+        return { ms: scene.shotMs, shots: scene.shots.length };
       };
     });
     await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
     await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
     for (const [id, stage] of cases) {
-      const ms = await page.evaluate(([id, stage]) => window.startTestScene(id, stage), [id, stage]);
+      const { ms, shots: shotCount } = await page.evaluate(([id, stage]) => window.startTestScene(id, stage), [id, stage]);
       const frames = [];
+      frameTotal += shotCount;
       let initial;
       const name = id + (id === 'entrance-ceremony' ? '-' + stage : '');
-      for (let shot = 0; shot < 3; shot++) {
+      for (let shot = 0; shot < shotCount; shot++) {
         await page.clock.fastForward(shot === 0 ? Math.floor(ms / 2) : ms);
         const measurement = await page.evaluate(() => {
           const view = document.querySelector('.pixel-cutscene');
@@ -153,7 +155,7 @@ try {
       }
     }
     assert.deepEqual(errors, []);
-    console.log('PASS ' + width + 'x' + height + ': ' + cases.length * 3 + ' frames; stable layout and repeated club skip input');
+    console.log('PASS ' + width + 'x' + height + ': ' + frameTotal + ' frames; stable layout and repeated club skip input');
     await page.close();
   }
   if (shots) {
