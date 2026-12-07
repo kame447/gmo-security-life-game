@@ -3,7 +3,7 @@ import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './c
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
-import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type MemoLinkResult, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
+import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type MemoLinkResult, type MemoLinkPrivacy, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
 import { EmailLoginCodes, GAME_MAIL_ADDRESS, reusedPasswordServices, type AppLoginResult, type CodeResult } from './account-auth';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { legacySoftwareUpdate, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN, type SoftwareUpdateSave } from './software-update';
@@ -120,12 +120,19 @@ export class PhoneModel {
   }
   get memoLinkProgress() {
     return { installed: this.downloaded.has('class-puzzle'), signedIn: this.appHasAccount('class-puzzle') && !this.appNeedsLogin('class-puzzle'),
-      playedWithHaru: this.downloaded.memoLinkHaruPlayed };
+      playedWithHaru: this.downloaded.memoLinkHaruPlayed, haruExposure: this.downloaded.memoLinkHaruExposure };
   }
   recordPuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult, friendId?: FriendAccount['id']): boolean {
     if (friendId && !this.friendAccounts.some(friend => friend.id === friendId)) return false;
     return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
       this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome, result, friendId));
+  }
+  get memoLinkPrivacy(): MemoLinkPrivacy { return this.downloaded.memoLinkPrivacy; }
+  setMemoLinkPrivacy(privacy: MemoLinkPrivacy): boolean {
+    if (!this.isAppPreferences('class-puzzle') || !this.appHasAccount('class-puzzle') ||
+        !this.downloaded.setMemoLinkPrivacy(privacy)) return false;
+    this.changed();
+    return true;
   }
   get friendAccounts(): readonly FriendAccount[] {
     const contacts = this.chatThreads.map(thread => thread.contact);
