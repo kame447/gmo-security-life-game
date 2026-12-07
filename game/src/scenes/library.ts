@@ -91,7 +91,7 @@ export function storyCutscene(id: StoryCutsceneId, appearance: PlayerAppearance,
   const scene = SCENES[id];
   return {
     title: scene.title,
-    shotMs: STORY_SHOT_MS,
+    shotMs: id === 'entrance-ceremony' && stage === 'high-school' ? 2000 : STORY_SHOT_MS,
     size: ISO_SCENE_SIZE,
     shots: scene.captions.map((caption, shot) => ({ caption, draw: (c, progress) => scene.draw(c, { shot, progress, appearance, stage }) })),
   };
