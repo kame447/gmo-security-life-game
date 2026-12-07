@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "label": "pc-school",
+      "samples": 278
+    },
+    {
+      "label": "pc-high-school",
+      "samples": 279
+    },
+    {
+      "label": "mobile-school",
+      "samples": 349
+    },
+    {
+      "label": "mobile-high-school",
+      "samples": 351
+    }
+  ]
+}

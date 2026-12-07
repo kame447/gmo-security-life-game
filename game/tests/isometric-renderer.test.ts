@@ -1,13 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_APPEARANCE } from '../src/core/appearance';
 import { feetAtTile } from '../src/core/coords';
-import { projectWorld, screenVectorToWorld, unprojectWorld } from '../src/core/projection';
+import { facingToHeading, projectWorld, screenVectorToWorld, unprojectWorld } from '../src/core/projection';
 import { Renderer, type RenderView } from '../src/render/renderer';
 import { sortIsometricItems, type IsometricItem } from '../src/render/isometric';
 import { facadeDoor, projectedObjectBuilding } from '../src/render/sprites';
 import { buildWorld } from '../src/world';
 import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
+import { projectedCharacterSprite } from '../src/render/people/isometric';
+import { characterSprite } from '../src/render/sprites';
 
 class Context {
   fillStyle=''; imageSmoothingEnabled=false; globalAlpha=1;
@@ -40,8 +42,18 @@ function view():RenderView{
     player:{x:800,y:700,facing:'down'},appearance:DEFAULT_APPEARANCE,moving:false,walkTime:0,dialog:null,hidePlayer:true,instant:true};
 }
 
+function room(id: string) {
+  return toRuntime({ id, name: id, kind: 'indoor', width: 16, height: 16,
+    ground: new Uint8Array(16 * 16).fill(T.FLOOR_WOOD), objects: [], portals: [], interactions: [
+      { id: 'classmate', kind: 'npc', name: '生徒', x: 7, y: 7, facing: 'down', sprite: 'friend', solid: true, eventKey: 'test.friend', lines: ['おはよう。'] },
+    ] });
+}
+
 describe('shared isometric ground and screen coordinates',()=>{
-  beforeAll(()=>vi.stubGlobal('document',{createElement:()=>new Canvas()}));
+  beforeAll(()=>{
+    vi.stubGlobal('document',{createElement:()=>new Canvas()});
+    vi.stubGlobal('Path2D',class { rect() {} });
+  });
   afterAll(()=>vi.unstubAllGlobals());
 
   it('uses the same two ground axes, keeps height vertical and inverts fractional ground points',()=>{
@@ -86,6 +98,55 @@ describe('shared isometric ground and screen coordinates',()=>{
     renderer.draw(overview,1);expect(renderer.stats.chunksBakedThisFrame).toBe(0);
     renderer.resize(640,480,1);renderer.draw(scene,2);renderer.draw(scene,3);
     expect(renderer.stats.chunksCached).toBeLessThanOrEqual(24);expect(renderer.stats.chunksBakedThisFrame).toBe(0);
+  });
+
+  it('prepares rooms in resumable slices without drawing or moving the camera, and retains their terrain through a transition', () => {
+    const canvas = new Canvas(), renderer = new Renderer(canvas as unknown as HTMLCanvasElement);
+    const first = room('preparation-first'), next = room('preparation-next');
+    const scene = { ...view(), area: first, player: { ...feetAtTile(7, 7), facing: 'down' as const } };
+    renderer.draw(scene, 0);
+    const before = renderer.areaToScreen(112, 112), draws = canvas.context.images.length;
+    expect(renderer.prepare(next, 0)).toBe(false);
+    expect(renderer.prepare(next, Number.NaN)).toBe(false);
+    let clock = 0;
+    const now = vi.spyOn(performance, 'now').mockImplementation(() => clock++);
+    let ready = false, slices = 0;
+    while (!ready && slices++ < 100) ready = renderer.prepare(next, 2);
+    now.mockRestore();
+    expect(ready).toBe(true); expect(slices).toBeGreaterThan(1);
+    expect(canvas.context.images).toHaveLength(draws);
+    expect(renderer.areaToScreen(112, 112)).toEqual(before);
+    renderer.draw({ ...scene, area: next }, 1);
+    expect(renderer.stats.chunksDrawn).toBeGreaterThan(0);
+    expect(renderer.stats.chunksBakedThisFrame).toBe(0);
+    renderer.draw(scene, 2);
+    expect(renderer.stats.chunksBakedThisFrame).toBe(0);
+    // Story placements replace the contents of an existing runtime in place.
+    Object.assign(next, toRuntime({ ...next.def, ground: new Uint8Array(next.ground).fill(T.FLOOR_CLASS) }));
+    renderer.draw({ ...scene, area: next }, 3);
+    expect(renderer.stats.chunksBakedThisFrame).toBeGreaterThan(0);
+  });
+
+  it.each(['isometric', 'orthographic'] as const)('renders each moving classmate once in %s without cloning the map, and refreshes replaced actors', projection => {
+    const canvas = new Canvas(), renderer = new Renderer(canvas as unknown as HTMLCanvasElement), area = room(`hidden-${projection}`);
+    const feet = feetAtTile(7, 7), actor = { id: 'classmate', sprite: 'friend', ...feet, facing: 'down' as const, moving: false, walkTime: 0 };
+    const sprite = projection === 'isometric'
+      ? projectedCharacterSprite('friend', { heading: facingToHeading('down'), action: 'idle', frame: 0, actorId: actor.id, areaId: area.def.id })
+      : characterSprite('friend', 'down', 0);
+    const scene = { ...view(), projection, area, player: { ...feet, facing: 'down' as const }, scriptedActors: [actor] };
+    const count = () => canvas.context.images.filter(image => image.canvas === sprite.canvas as unknown as Canvas).length;
+    renderer.draw(scene, 0); expect(count()).toBe(2);
+    canvas.context.images.length = 0;
+    renderer.draw({ ...scene, hiddenActorIds: new Set([actor.id]) }, 1); expect(count()).toBe(1);
+    expect(area.interactions.map(npc => npc.id)).toEqual(['classmate']);
+    Object.assign(area, toRuntime({ ...area.def, interactions: [] }));
+    canvas.context.images.length = 0;
+    renderer.draw({ ...scene, scriptedActors: undefined }, 2); expect(count()).toBe(0);
+    Object.assign(area, toRuntime({ ...area.def, interactions: [
+      { id: 'classmate', kind: 'npc', name: '生徒', x: 7, y: 7, facing: 'down', sprite: 'friend', solid: true, eventKey: 'test.friend', lines: ['戻ったよ。'] },
+    ] }));
+    canvas.context.images.length = 0;
+    renderer.draw({ ...scene, scriptedActors: undefined }, 3); expect(count()).toBe(1);
   });
 
   it('sorts a person beyond either near wall after a long building, including the low-depth front corner',()=>{

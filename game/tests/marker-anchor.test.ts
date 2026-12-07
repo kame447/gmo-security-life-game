@@ -6,6 +6,7 @@ import { objectSprite } from '../src/render/sprites';
 import { buildWorld, type AreaRuntime } from '../src/world';
 
 interface MarkerPoint {
+  actorId: string;
   x: number;
   y: number;
   feetX: number;
@@ -94,6 +95,7 @@ describe('interaction marker anchoring', () => {
         expect(solidMatch!.kind).not.toBe('shop-floor');
         expect(solidMatch!.kind).not.toBe('shop-rug');
         expect(markers[i]).toEqual({
+          actorId: interaction.id,
           x: interaction.x * TILE + (interaction.w ?? 1) * TILE / 2,
           y: solidMatch!.y * TILE + objectSprite(solidMatch!).oy - 9,
           feetX: interaction.x * TILE + (interaction.w ?? 1) * TILE / 2,
