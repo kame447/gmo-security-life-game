@@ -128,7 +128,7 @@ try {
       const page = await context.newPage();
       page.setDefaultTimeout(20000);
       page.setDefaultNavigationTimeout(30000);
-      const errors = [], spoken = [], screenshots = [];
+      const errors = [], spoken = [], screenshots = [], awaitedReports = [];
       page.on('pageerror', error => errors.push(error.message));
       const press = target => {
         const element = typeof target === 'string' ? page.locator(target) : target;
@@ -147,6 +147,9 @@ try {
         for (let turn = 0; turn < 100; turn++) {
           if (await page.locator('#life-choice').isVisible()) return;
           if (await page.locator('#story-guide').isVisible()) {
+            if ((await page.locator('#story-guide').innerText()).includes('セキュリティの判定') && awaitedReports.length) {
+              await shot('judgment-' + awaitedReports.shift().split('.').at(-1));
+            }
             await press('#story-guide .story-guide-primary'); idle = 0;
           } else {
             const dialog = await page.evaluate(() => window.__slg.game.dialog);
@@ -154,11 +157,12 @@ try {
               const line = dialog.lines[dialog.index];
               if (line && spoken.at(-1) !== line) spoken.push(line);
               await press('#dialog'); idle = 0;
-            } else if (++idle > 4 && !untilChoice) return;
+            } else if (++idle > 4 && !untilChoice && !awaitedReports.length) return;
           }
           await page.waitForTimeout(35);
         }
         if (untilChoice) throw new Error('No choice appeared after reading the scene');
+        assert.equal(awaitedReports.length, 0, 'The security judgment must be read before continuing');
       };
       const choose = async id => {
         const button = page.locator(`#life-choice [data-choice-id="${id}"]`);
@@ -166,6 +170,14 @@ try {
         const box = await button.boundingBox();
         assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1,
           `Choice ${id} is reachable within ${device} viewport`);
+        const report = await page.evaluate(choiceId => {
+          const event = window.__slgStory.lifeEvents.pending?.event;
+          const choice = event?.choices?.find(option => option.id === choiceId);
+          const score = choice?.score ?? {};
+          return event?.category === 'security' && !choice?.defer
+            && (score.judgment || score.response !== undefined || score.damage) ? event.id : null;
+        }, id);
+        if (report) awaitedReports.push(report);
         await press(button);
       };
       const phoneHome = async () => {
@@ -285,6 +297,7 @@ try {
           const record = await page.locator('#life-choice .app-screen').innerText();
           assert.match(record, new RegExp(`${transferred.toLocaleString('ja-JP')}円`));
           if (transferred < 300_000) assert.doesNotMatch(record, /300,000円|30万円/);
+          await shot('transfer-record');
           await choose('report-now'); await read();
           assert.equal(await page.evaluate(() => window.__slgStory.choices['story.later.refund-aftermath']), 'report-now');
         }
