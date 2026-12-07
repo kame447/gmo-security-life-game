@@ -1,0 +1,29 @@
+[
+  {
+    "label": "pc-school",
+    "pupils": 71,
+    "entrancePeople": 11,
+    "observedAreas": [
+      "school-corridor-1f",
+      "school-classroom-interior",
+      "school-corridor-1f",
+      "school-gym-interior",
+      "school-classroom-interior",
+      "school-gym-interior",
+      "school-classroom-interior"
+    ],
+    "observedPhases": [
+      "teacher-entry",
+      "homeroom",
+      "to-gym",
+      "ceremony"
+    ],
+    "corridorFrames": 133,
+    "closestPupils": 15.291883296123684,
+    "reloadPhase": "teacher-entry",
+    "legacySavedSeat": [
+      11,
+      10
+    ]
+  }
+]

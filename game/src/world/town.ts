@@ -258,7 +258,7 @@ export function createTown(): AreaDef {
       { id: 'station-enter', from: { ...MAIN_STATION_LAYOUT.entrance }, to: { ...INTERIOR_ENTRIES.station }, facilityId: 'station' },
     ],
     interactions: [
-      { id: 'neighbor-grandma', kind: 'npc', name: '近所のおばあさん', x: 40, y: 33, sprite: 'grandma', facing: 'left', solid: true, eventKey: 'neighborhood.grandma', lines: ['おかえり。今日も学校は楽しかった？'] },
+      { id: 'neighbor-grandma', kind: 'npc', name: '近所のおばあさん', x: 40, y: 33, sprite: 'grandma', facing: 'down', solid: true, eventKey: 'neighborhood.grandma', lines: ['おかえり。今日も学校は楽しかった？'] },
       { id: 'neighborhood-board', kind: 'sign', name: '町の掲示板', x: 37, y: 36, w: 2, solid: true, eventKey: 'neighborhood.board', lines: ['今度の日曜日は、公園の掃除だって。'] },
       { id: 'neighborhood-cat', kind: 'npc', name: 'ねこ', x: 42, y: 36, sprite: 'cat', facing: 'down', solid: true, eventKey: 'neighborhood.cat', lines: ['にゃあ。日なたでのんびりしている。'] },
       { id: 'school-route-sign', kind: 'sign', name: '中学校の正門', ...gateNameplate, solid: true, eventKey: 'school.route', lines: ['中学校の正門だ。'] },
