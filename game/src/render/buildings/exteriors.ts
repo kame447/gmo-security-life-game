@@ -485,7 +485,10 @@ function campus(c: C2D, id: string, w: number, h: number, center: number, doorWi
     clock(c, center, high ? 31 : 24, high ? 10 : 8);
     for (let y = high ? 49 : 43; y < h - 30; y += 22) helpers.glass(c, center - 10, y, 20, 13);
     R(c, high ? '#7f9297' : '#8c9a86', center - 27, h - 30, 54, 6);
-    helpers.label(c, high ? '高校' : '中学校', Math.min(w - 25, center + 43), h - 23, '#6f6550');
+    // A light board and thin strokes keep dense kanji legible once the facade is slanted.
+    const nameX = Math.min(w - 25, center + 43), nameW = high ? 30 : 40;
+    box(c, nameX - nameW / 2, h - 26, nameW, 16, '#f6f0dc', '#6f6550');
+    drawSignText(c, high ? '高校' : '中学校', nameX, h - 21, '#6f6550', { ink: '#2f2a22', bold: false });
   }
   helpers.door(c, center, h, doorWidth);
   if (!university) {
@@ -505,14 +508,14 @@ function station(c: C2D, urban: boolean, w: number, h: number, center: number, d
     R(c, '#abc9cd', 1, h - 29, w - 2, 5); R(c, INK, 1, h - 24, w - 2, 2);
     for (let x = 8; x < w - 3; x += 32) { if (Math.abs(x - center) > doorWidth / 2 + 3) R(c, '#698389', x, h - 22, 3, 21); }
     clock(c, w - 29, 14, 8);
-    box(c, center - 31, h - 49, 62, 14, '#edf0da', '#496f7a'); helpers.label(c, 'えき', center, h - 48, '#3e6773');
+    box(c, center - 31, h - 49, 62, 14, '#edf0da', '#496f7a'); helpers.label(c, 'えき', center, h - 48, '#24424b');
   } else {
     roof(c, 1, 1, w - 2, 33, 'hip', helpers.topColor);
     material(c, 7, 37, w - 14, h - 39, 'timber');
     for (let x = 15; x < w - 23; x += 27) helpers.glass(c, x, 39, 19, Math.max(10, h - 72), true);
     roof(c, 2, h - 31, w - 4, 10, 'shed', '#687f70');
     for (let x = 12; x < w - 8; x += 36) { if (Math.abs(x - center) > doorWidth / 2 + 3) R(c, '#a08d69', x, h - 19, 4, 18); }
-    box(c, center - 24, 28, 48, 17, '#eee3c5'); helpers.label(c, 'えき', center, 30, '#586b5e');
+    box(c, center - 24, 28, 48, 17, '#eee3c5'); helpers.label(c, 'えき', center, 30, '#2f4038');
     box(c, w - 29, h - 20, 16, 18, '#8b9d8a'); R(c, '#475f59', w - 26, h - 17, 10, 7);
   }
   helpers.door(c, center, h, doorWidth);
