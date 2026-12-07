@@ -18,7 +18,7 @@ export function interiorProjectedBounds(area:Pick<AreaRuntime,'width'|'height'>)
   return{x:-d-4,y:-headroom,width:w+d+8,height:(w+d)/2+headroom+4};
 }
 
-const SIGN_OVERHANG=10;
+const SIGN_OVERHANG=16;
 
 /** Only the horizontal floor texture is sheared into the ground plane. */
 export function drawInteriorGroundTile(c:C2D,area:AreaRuntime,tx:number,ty:number,px:number,py:number):void{
@@ -44,7 +44,7 @@ export function projectedInteriorTerrain(area:AreaRuntime):ProjectedItem[]{
     if(tile!==T.TICKET_GATE&&tile!==T.BOARDING_SIGN&&tile!==T.ALIGHTING_SIGN)continue;
     // The platform signs are wider than their tile so the dot font stays legible, as on the flat map (#111).
     const sign=tile!==T.TICKET_GATE,inset=sign?SIGN_OVERHANG:0;
-    const sprite=makeIsoSprite(TILE+inset*2,TILE,sign?34:27,p=>{
+    const sprite=makeIsoSprite(TILE+inset*2,TILE,sign?39:27,p=>{
       if(!sign){
         for(const xx of [1,12])p.box(xx,1,3,13,0,11,'#8ca99c');
         p.face([[2,3,12],[4,3,12],[4,7,12],[2,7,12]],'#4d8a79');
@@ -52,9 +52,9 @@ export function projectedInteriorTerrain(area:AreaRuntime):ProjectedItem[]{
       }else{
         const w=TILE+inset*2,frame=tile===T.BOARDING_SIGN?'#3f7f95':'#a0793c';
         for(const xx of [4,w-6])p.box(xx,6,2,2,0,18,'#6a7b78');
-        p.box(0,5,w,3,17,15,frame);
-        p.front(1,8,18,w-2,13,'#f6f0dc');
-        p.sign(tile===T.BOARDING_SIGN?BOARDING_SIGN_TEXT:ALIGHTING_SIGN_TEXT,2,8,29,w-4,'#1f2a33');
+        p.box(0,5,w,3,14,23,frame);
+        p.front(1,8,15,w-2,21,'#f6f0dc');
+        p.sign(tile===T.BOARDING_SIGN?BOARDING_SIGN_TEXT:ALIGHTING_SIGN_TEXT,2,8,31,w-4,'#1f2a33');
       }
     });
     const worldX=x*TILE-inset,worldY=y*TILE;

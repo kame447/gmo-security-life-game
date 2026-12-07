@@ -4,6 +4,7 @@ import { projectWorld } from '../../core/projection';
 import type { ObjectDef } from '../../core/types';
 import { makeCanvas, type C2D } from '../draw';
 import { pixelLine, pixelPolygon } from '../isometric-raster';
+import { registerProjectedSignText } from '../projected-sign-text';
 import type { Sprite } from '../sprites';
 import { buildingDesign, isResidentialDesign, type BuildingDesign } from './designs';
 import { buildingElevationProfile, drawBuildingElevation, type DesignedFacadeHelpers } from './exteriors';
@@ -59,7 +60,7 @@ function scene(c: C2D, bounds: IsometricBuildingBounds) {
 
 /** Each native column is placed on the south wall; z stays vertical on screen. */
 function facadeContext(c: C2D, bounds: IsometricBuildingBounds): C2D {
-  return new Proxy(c, {
+  const face = new Proxy(c, {
     get(target, key) {
       if (key === 'fillRect') return (x: number, y: number, w: number, h: number) => {
         const left = Math.round(x), top = Math.round(y), width = Math.round(w), height = Math.round(h);
@@ -74,6 +75,11 @@ function facadeContext(c: C2D, bounds: IsometricBuildingBounds): C2D {
     },
     set(target, key, value) { return Reflect.set(target, key, value, target); },
   });
+  registerProjectedSignText(face, c, (x, y) => {
+    const point = projectWorld(x, bounds.front, bounds.elevation - y);
+    return { x: point.x - bounds.ox, y: point.y - bounds.oy };
+  });
+  return face;
 }
 
 function sideWall(c: C2D, bounds: IsometricBuildingBounds, profile: ObliqueShell): void {

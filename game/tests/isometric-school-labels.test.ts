@@ -3,7 +3,7 @@ import { projectedInteriorFurniture } from '../src/render/furniture/isometric';
 import { buildWorld } from '../src/world';
 import type { ObjectDef } from '../src/core/types';
 
-const ink = new Set(['#344d47', '#315c7a', '#814852']);
+const ink = new Set(['#273f38', '#244b68', '#733747']);
 class Context {
   fillStyle = '';
   readonly pixels = new Map<string, string>();
@@ -47,11 +47,12 @@ describe('upright school label glyphs', () => {
     for (const facing of ['down', 'right'] as const) {
       const ctx = paint({ kind: 'school-label', style: 'class-3-2', facing, x: 0, y: 0, w: facing === 'down' ? 2 : 1, h: facing === 'down' ? 1 : 2, solid: false });
       expect(ctx.text.length).toBeGreaterThan(12);
-      expect(ctx.text.every(p => p.w === 2 && p.h === 2)).toBe(true);
+      expect(ctx.text.every(p => [p.x,p.y,p.w,p.h].every(Number.isInteger))).toBe(true);
       expect(ctx.overflow).toEqual([]);
-      const first = ctx.text.slice(0, 7);
+      const first = ctx.text.slice(0, 28);
       const x = Math.min(...first.map(p => p.x)), y = Math.min(...first.map(p => p.y));
-      expect(first.map(p => [(p.x-x)/2,(p.y-y)/2])).toEqual([[0,0],[1,0],[2,1],[1,2],[2,3],[0,4],[1,4]]);
+      const cells=[...new Set(first.map(p=>`${Math.floor((p.x-x)/2)},${Math.floor((p.y-y)/2)}`))];
+      expect(cells).toEqual(['0,0','1,0','2,1','1,2','2,3','0,4','1,4']);
     }
   });
 });

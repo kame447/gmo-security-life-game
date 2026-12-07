@@ -8,11 +8,12 @@ export function playfieldSize(width: number, height: number, indoor: boolean, ho
   };
 }
 
-/** Portrait touch layouts reserve a clear corridor between the HUD and the movement controls. */
+/** Portrait touch exploration keeps signs readable; indoors it also clears the HUD and controls. */
 export function portraitIndoorLayout(width: number, height: number, indoor: boolean, touch: boolean,
   hotbarTop: number, headerBottom: number, controlsTop: number, wideScene = false) {
   const base = playfieldSize(width, height, indoor, hotbarTop);
-  if (wideScene || !indoor || !touch || width > 640 || width >= height) return { ...base, top: 0, tilesAcross: 26 };
+  if (wideScene || !touch || width > 640 || width >= height) return { ...base, top: 0, tilesAcross: 26 };
+  if (!indoor) return { ...base, top: 0, tilesAcross: 16 };
   const top = Math.max(0, Math.ceil(headerBottom + HUD_GAP));
   const bottom = Math.min(base.height, Math.floor(controlsTop - HUD_GAP));
   const available = bottom - top;
