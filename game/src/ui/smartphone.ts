@@ -159,7 +159,7 @@ export class Smartphone {
   handleKey(event: KeyboardEvent): void {
     const target = event.target;
     // Text boxes keep typed letters, Backspace and arrows; only Escape, Enter and Tab are handled here.
-    if (target instanceof HTMLInputElement && target.matches('.phone-chat-input, .phone-web-input, .game-password') && this.device.contains(target)) {
+    if (target instanceof HTMLInputElement && target.matches('.phone-chat-input, .phone-web-input, .game-password, .phone-mail-input') && this.device.contains(target)) {
       if (event.code === 'Escape') { event.preventDefault(); return; }
       if (event.key === 'Enter') {
         if (!event.isComposing && !event.repeat) { event.preventDefault(); target.form?.requestSubmit(); }
@@ -167,6 +167,7 @@ export class Smartphone {
       }
       if (event.code !== 'Tab') return;
     }
+    if (target instanceof HTMLSelectElement && this.device.contains(target) && event.code !== 'Tab') return;
     if (event.code === 'Escape') { event.preventDefault(); if (!event.repeat) this.model.close(); return; }
     if (event.code === 'Backspace') { event.preventDefault(); if (!event.repeat) this.model.back(); return; }
     if (event.code === 'KeyH') { event.preventDefault(); if (!event.repeat) this.model.home(); return; }
@@ -175,7 +176,7 @@ export class Smartphone {
       if (!event.repeat && document.activeElement instanceof HTMLButtonElement && this.device.contains(document.activeElement)) document.activeElement.click();
       return;
     }
-    const buttons = [...this.device.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')]
+    const buttons = [...this.device.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled)')]
       .filter(button => button.getClientRects().length > 0);
     if (event.code === 'Tab') {
       event.preventDefault();
@@ -371,11 +372,12 @@ export class Smartphone {
   private renderMail(): void {
     const view = (mail: MailMessage): MailView =>
       ({ id: mail.id, from: mail.from, fromAddress: mail.fromAddress, to: mail.to, subject: mail.subject, body: mail.body,
-        links: mail.links, time: this.chatTime(mail.atMs), unread: !mail.read });
+        links: mail.links, time: this.chatTime(mail.atMs), unread: !mail.read, folder: mail.folder, starred: mail.starred, authentication: mail.authentication,
+        dateTime: mail.atMs > 0 ? new Date(mail.atMs).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' }) : undefined });
     const current = this.model.currentMail;
     if (current) this.body.append(renderMailDetail(view(current), href => {
       if (!this.model.openMailLink(href)) this.showNetworkError(this.body);
-    }));
+    }, this.model));
     else this.body.append(renderMailList(this.model.mails.map(view), id => { this.model.openMail(id); }, this.model));
   }
 

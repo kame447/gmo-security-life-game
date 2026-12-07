@@ -152,8 +152,27 @@ describe('school entrance ceremonies', () => {
     expect(resumed.interact(school.gym, school.seat)).toBeUndefined();
     expect(resumed.interact(school.classroom, school.classmate)?.speaker).toBe('アオイ');
     expect(resumed.story.stepsDone).toContain(id);
-    expect(resumed.story.awaitingClubDay).toBe(false);
+    expect(resumed.story.awaitingClubDay).toBe(middle);
     expect(resumed.presented).toEqual([]);
+    if (middle) {
+      expect(storyMapGoals(resumed.story)?.targets).toMatchObject([{ eventKey: 'home.bed' }]);
+      expect(resumed.story.save().clubDayReady).toBeUndefined();
+      expect(resumed.interact(school.classroom, 'school.teacher')?.lines.join()).toContain('解散');
+      expect(resumed.life.pending).toBeNull();
+      resumed.walk(school.classroom);
+      resumed.story.tick(1000, true);
+      expect(resumed.presented).toEqual([]);
+      const next = setup(parseStorySave(resumed.story.save())!, true, new LifeState(), true);
+      expect(next.story.awaitingClubDay).toBe(true);
+      next.interact('home-family-2f', 'home.bed');
+      next.story.tick(0, true);
+      expect(next.presented).toEqual([{ kind: 'time', title: '入学式の翌朝' }]);
+      next.story.tick(0, true);
+      next.walk(school.classroom);
+      expect(next.interact(school.classroom, 'school.teacher')?.lines.join()).toContain('今日の授業はここまで');
+      expect(next.life.pending?.event.id).toBe('story.jh.club');
+      expect(next.presented).toEqual([{ kind: 'time', title: '入学式の翌朝' }]);
+    }
   });
 
   it.each(JH_COURSES)('keeps $name teacher identity through the homeroom and ceremony', course => {
@@ -173,6 +192,18 @@ describe('school entrance ceremonies', () => {
     advanceUntil(t, () => t.story.save().entranceCeremony === 'story.hs.entrance');
     expect(t.spoken).not.toContain('担任の先生');
     expect(t.spoken.filter(line => line === course.firstDay.teacher)).toHaveLength(3);
+    const school = SCHOOL_ENTRANCES['story.hs.entrance'];
+    const introductions: Record<string, string> = {
+      academic: 'おはようございます。普通科の森です。',
+      technical: 'おはようございます。情報技術科の佐伯です。',
+      applied: 'おはようございます。総合実務科の高瀬です。',
+    };
+    expect(t.spoken).toEqual([
+      course.firstDay.teacher, introductions[course.id],
+      course.firstDay.teacher, ...school.homeroom,
+      '校長先生', ...school.address,
+      course.firstDay.teacher, '式はこれでおしまいです。教室へ戻って、同じクラスの人と話してみましょう。',
+    ]);
     expect(t.story.schoolDay).toBe('after-ceremony');
     const resumed = setup(parseStorySave(t.story.save(), STORY_EXPERIENCES.layout)!, true, LifeState.from(state.toJSON()), true);
     expect(resumed.story.schoolDay).toBe('after-ceremony');

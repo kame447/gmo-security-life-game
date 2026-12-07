@@ -36,7 +36,7 @@ export const SPECIFIC_CLUB_CHOICES: StoryChoiceDef[] = CLUB_GROUPS.flatMap((grou
 export const JH_CLUB_VISIT: StoryEventDef = {
   id: JH_CLUB_ID, title: '部活を決める', category: 'daily', speaker: '担任の先生',
   trigger: { eventKey: JH_CLUB_ID },
-  intro: ['今日は放課後の過ごし方を考えてみよう。運動部と文化部では、少しずつ活動を体験できるよ。',
+  intro: ['今日の授業はここまで。これから部活動の体験が始まるよ。運動部と文化部では、少しずつ活動を体験できるよ。',
     '気になった活動を試してから決めても、部活に入らず自分の時間を過ごしてもいいんだ。'],
   prompt: 'どの部活に入る？',
   choices: [

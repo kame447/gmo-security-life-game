@@ -3,7 +3,7 @@ import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './c
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
 import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
-import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type MemoLinkResult, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
+import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type MemoLinkResult, type MemoLinkPrivacy, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
 import { EmailLoginCodes, GAME_MAIL_ADDRESS, reusedPasswordServices, type AppLoginResult, type CodeResult } from './account-auth';
 import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
 import { legacySoftwareUpdate, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN, type SoftwareUpdateSave } from './software-update';
@@ -15,7 +15,7 @@ import type { ChatMessage, ChatResult, ChatThreadSummary, Contact, IncomingMessa
 import { chatWebLinks } from './chat/links';
 import { MAIL_PROTOTYPE } from '../data/mail-prototype';
 import { MailModel } from './mail/model';
-import type { IncomingMail, MailMessage, MailResult } from './mail/types';
+import type { IncomingMail, MailFilter, MailFolder, MailMessage, MailResult } from './mail/types';
 import { WEB_PROTOTYPE } from '../data/web-prototype';
 import { WebModel } from './web/model';
 import type { WebPage, WebView } from './web/types';
@@ -118,9 +118,21 @@ export class PhoneModel {
     return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
       this.appAction('class-puzzle', () => this.downloaded.markMemoLinkTutorialSeen());
   }
-  recordPuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult): boolean {
+  get memoLinkProgress() {
+    return { installed: this.downloaded.has('class-puzzle'), signedIn: this.appHasAccount('class-puzzle') && !this.appNeedsLogin('class-puzzle'),
+      playedWithHaru: this.downloaded.memoLinkHaruPlayed, haruExposure: this.downloaded.memoLinkHaruExposure };
+  }
+  recordPuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult, friendId?: FriendAccount['id']): boolean {
+    if (friendId && !this.friendAccounts.some(friend => friend.id === friendId)) return false;
     return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
-      this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome, result));
+      this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome, result, friendId));
+  }
+  get memoLinkPrivacy(): MemoLinkPrivacy { return this.downloaded.memoLinkPrivacy; }
+  setMemoLinkPrivacy(privacy: MemoLinkPrivacy): boolean {
+    if (!this.isAppPreferences('class-puzzle') || !this.appHasAccount('class-puzzle') ||
+        !this.downloaded.setMemoLinkPrivacy(privacy)) return false;
+    this.changed();
+    return true;
   }
   get friendAccounts(): readonly FriendAccount[] {
     const contacts = this.chatThreads.map(thread => thread.contact);
@@ -213,7 +225,7 @@ export class PhoneModel {
     const now = this.epochClock(), challenge = this.emailLoginCodes.issue(id, now);
     const name = id === 'picdays' ? 'PicDays' : 'メモリンク';
     const result = this.mailModel.deliver({id:challenge.mailId, atMs:now, from:name,
-      fromAddress:'security@'+id+'.example', to:GAME_MAIL_ADDRESS,
+      fromAddress:'security@'+id+'.example', to:GAME_MAIL_ADDRESS, authentication:'pass',
       subject:registering ? 'アカウント登録認証コード' : 'ログイン認証コード',
       body:'認証コード：'+challenge.code+'\n有効期限は5分です。心当たりがない場合はコードを共有しないでください。'});
     if (!result.ok) { this.emailLoginCodes.cancel(id); this.changed(); return false; }
@@ -300,6 +312,14 @@ export class PhoneModel {
   get mails(): readonly MailMessage[] { return this.mailModel.list(); }
   get currentMail(): MailMessage | null { return this.mailOpen ? this.mailModel.get(this.mailOpen) : null; }
   get mailUnreadCount(): number { return this.mailModel.unreadCount; }
+  get mailFilters(): MailFilter[] { return this.mailModel.filters; }
+  get mailNotifications(): boolean { return this.mailModel.notifications; }
+  setMailNotifications(enabled: boolean): void { this.mailModel.setNotifications(enabled); }
+  setMailFilter(index: number | null, filter: MailFilter): boolean { return this.mailModel.setFilter(index, filter); }
+  removeMailFilter(index: number): boolean { return this.mailModel.removeFilter(index); }
+  setMailFolder(id: string, folder: MailFolder): boolean { return this.mailModel.setFolder(id, folder); }
+  toggleMailStar(id: string): boolean { return this.mailModel.toggleStar(id); }
+  markMailUnread(id: string): boolean { return this.mailModel.markRead(id, false); }
   /** The web app's current search box, results or page. Reset whenever the app is left. */
   get webView(): WebView { return this.webModel.view; }
   get webOrderQuote(): WebOrderQuote | null {

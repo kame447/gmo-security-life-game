@@ -9,6 +9,7 @@ import { bagReviewOptions } from './app/bag-review';
 import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
+import { SchoolRenderPreparation } from './app/school-render-preparation';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
 import { feetAtTile } from './core/coords';
@@ -20,6 +21,7 @@ import { startRequest } from './app/start-mode';
 import { installBgm } from './audio/bgm';
 import { LifeEventDirector } from './events/director';
 import { LifeState } from './events/life-state';
+import { EarlyAllowance, earlyAllowanceEligible } from './story/allowance';
 import { CHILDHOOD_SAMPLE_EVENTS } from './events/samples/childhood';
 import { applyBagReviewFixture } from './data/bag-review-fixture';
 import { PICDAYS_RECOVERY_PAGE } from './data/picdays-recovery';
@@ -107,6 +109,7 @@ const townReviewStart = townReviewArea && townReviewPortal ? {
 let train: TrainTravelPanel | undefined;
 const bicycleReview = review.temporary && new URLSearchParams(window.location.search).get('bicycleReview') === '1';
 let shopEvents: MapEventSink | undefined;
+let allowance: EarlyAllowance | undefined;
 const phoneOptions = { initialPhoneOwned: PHONE_INITIAL_OWNED, phoneDataConfig: PHONE_BUDGET_PROTOTYPE };
 const saveStore = new LocalSaveStore(activeSaveKey());
 const initialSave = review.temporary ? undefined : saveStore.inspect(world, phoneOptions);
@@ -155,7 +158,8 @@ const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !sto
   ...(story ? { initialPhoneOwned: false, start: bicycleReview ? BICYCLE_REVIEW_START : story.startPoint,
     portalGuard: portal => story.canUsePortal(portal), canRide: () => story.canRide } : {}), sink: {
   // clerk-event-routing.test.ts evaluates this expression with only shopEvents and lifeEvents bound.
-  onMapEvent: event => (typeof story !== 'undefined' ? story?.onMapEvent(event) : undefined) ?? lifeEvents.onMapEvent(event) ?? shopEvents?.onMapEvent(event)
+  onMapEvent: event => (typeof allowance !== 'undefined' ? allowance?.onMapEvent(event) : undefined)
+    ?? (typeof story !== 'undefined' ? story?.onMapEvent(event) : undefined) ?? lifeEvents.onMapEvent(event) ?? shopEvents?.onMapEvent(event)
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
 giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
@@ -174,6 +178,7 @@ const ambientTraffic = new AmbientTraffic(canvas);
 const controls = new Controls();
 const frames = new FrameRecorder();
 const schoolProcession = new SchoolProcession(game);
+const schoolRenderPreparation = new SchoolRenderPreparation(game, renderer);
 
 let savingSuspended = false;
 let lastSaveFailure: SaveFailure | undefined;
@@ -255,12 +260,17 @@ if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene
   deliverJuniorHighInviteReply(game.phone, choice, Date.now());
   save();
 }));
+allowance = new EarlyAllowance(lifeState, game.assets,
+  () => !!story && earlyAllowanceEligible(story.phase, story.stage.id), save);
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
   onOpen: () => { controls.clear(); save(); ui.update(); },
   onPurchase: save,
   canSpend: amount => story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0 || game.assets.moneyYen - amount >= 160,
-  allowFareSupport: () => story?.phase === 'stage' || story?.phase === 'milestone',
+  // Preserve free return travel if the player is already stranded in the neighboring town.
+  allowFareSupport: origin => allowance?.eligible() ? origin === 'station-neighbor'
+    : story?.phase === 'stage' || story?.phase === 'milestone',
+  onInsufficientFunds: price => allowance?.request(price),
   onClose: () => { controls.clear(); save(); ui.update(); ui.focusMap(); },
   arrive: destination => game.arriveByTrain(destination),
 });
@@ -271,7 +281,7 @@ const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap();
     if (catalog === 'konbini' && item !== 'notebook') return 'あっ、お母さんに頼まれたのはノートだった。先にノートを買おう。';
     if (catalog === 'konbini' && quantity !== 1) return '今日はノートを1冊買えばいいんだった。';
     if (catalog !== 'konbini' && remaining < 160) return 'ノートを買うためのお金は残しておこう。';
-  });
+  }, price => allowance?.request(price));
 ui.registerPanel({ id: 'shop', panel: shop });
 shopEvents = clerkEvents(game, ui, context => {
   const clerk = game.facingInteraction();
@@ -362,6 +372,7 @@ story?.attach({
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   softwareUpdate: () => game.phone.softwareUpdate,
+  memoLinkProgress: () => game.phone.memoLinkProgress,
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   hasFriendContact: id => game.phone.friendAccounts.some(friend => friend.id === id),
   nearbyFriend: ids => {
@@ -374,7 +385,11 @@ story?.attach({
     });
     if (actor) return { type: 'interact', areaId, eventKey: actor.eventKey, interactionId: actor.id } satisfies StoryInteraction;
   },
-  saveProgress: () => { save(); },
+  saveProgress: () => {
+    const target = story?.schoolEntranceTarget;
+    schoolProcession.returnAfterCeremony(target && 'eventKey' in target ? target.eventKey : undefined);
+    save();
+  },
   changeMoney: delta => game.assets.changeMoney(delta).ok,
   addItem: id => game.assets.addItem(id, 1).ok,
   money: () => game.assets.moneyYen,
@@ -438,8 +453,17 @@ function syncStoryExperiences(): void {
   }
 }
 const localEventReview = installLocalEventReview(game, story);
-game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }));
-const storyHud = story && new StoryHud(story, !storySaved);
+game.phone.setWebCommerce(bicycleCommerce(story, label => { dialogLog.choice(label); save(); }, offer => {
+  const domain = new URL(offer.address).hostname;
+  game.phone.deliverMail({
+    id: 'bicycle-order-' + offer.choiceId, from: offer.seller, fromAddress: 'order@' + domain,
+    to: game.phone.gameMailAddress, subject: 'ご注文受付のお知らせ',
+    body: 'ご注文ありがとうございます。以下の内容で注文を受け付けました。\n\n商品：通学用シティサイクル\n商品価格：' +
+      offer.priceYen.toLocaleString('ja-JP') + '円\n\nご注文内容は購入先の案内をご確認ください。\n\n' + offer.seller + '　注文受付窓口',
+    atMs: Date.now(),
+  });
+}));
+const storyHud = story && new StoryHud(story, !storySaved, () => allowance?.hint());
 const lifeProfile = new LifeProfilePanel($<HTMLElement>('#stage'), $<HTMLElement>('#hud'), lifeState, () => {
   controls.clear(); ui.update(); ui.focusMap();
 });
@@ -468,8 +492,8 @@ game.on(event => {
   if (event.type === 'area-enter') save();
 });
 // Mail can arrive while exploring; an open inbox already shows it.
-game.phone.onMailArrive(() => {
-  if (game.phone.isOwned && !(game.phone.isOpen && game.phone.currentApp?.id === 'mail')) hud.showToast('メールが とどきました（P）');
+game.phone.onMailArrive(mail => {
+  if (!mail.folder && game.phone.mailNotifications && game.phone.isOwned && !(game.phone.isOpen && game.phone.currentApp?.id === 'mail')) hud.showToast('メールが とどきました（P）');
 });
 window.addEventListener('pagehide', () => { controls.clear(); save(); });
 if (!review.temporary) {
@@ -512,6 +536,7 @@ const loop = startLoop({
     setPostSchoolRoute(story?.postSchoolRoute);
     renderer.draw(schoolProcession.view(game, { width: canvas.width, height: canvas.height }), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
+    if (!document.hidden) schoolRenderPreparation.tick(story?.schoolTeacherPending ?? story?.schoolSequence?.school);
   },
   measuring: () => frames.recording,
   afterFrame: (now, frame, input) => {

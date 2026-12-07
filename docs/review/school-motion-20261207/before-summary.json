@@ -1,0 +1,624 @@
+{
+  "repo": "/workspace/scratch/1a7d1b721860/gmo-security-life-game",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "segments": {
+    "initial": {
+      "renderMs": {
+        "count": 1,
+        "mean": 75.60000000009313,
+        "p50": 75.60000000009313,
+        "p95": 75.60000000009313,
+        "max": 75.60000000009313
+      },
+      "updateMs": {
+        "count": 0,
+        "mean": null
+      },
+      "timings": {
+        "gatherMs": {
+          "count": 1,
+          "mean": 60.200000000186265,
+          "p50": 60.200000000186265,
+          "p95": 60.200000000186265,
+          "max": 60.200000000186265
+        },
+        "bakeMs": {
+          "count": 1,
+          "mean": 5.699999999720603,
+          "p50": 5.699999999720603,
+          "p95": 5.699999999720603,
+          "max": 5.699999999720603
+        },
+        "sortMs": {
+          "count": 1,
+          "mean": 1.8999999999068677,
+          "p50": 1.8999999999068677,
+          "p95": 1.8999999999068677,
+          "max": 1.8999999999068677
+        }
+      },
+      "worst": [
+        {
+          "segment": "initial",
+          "ms": 75.60000000009313,
+          "actors": 0,
+          "areaId": "school-classroom-interior",
+          "baked": 4,
+          "timings": {
+            "totalMs": 73.6999999997206,
+            "clearMs": 1,
+            "groundMs": 0.20000000018626451,
+            "bakeMs": 5.699999999720603,
+            "gatherMs": 60.200000000186265,
+            "sortMs": 1.8999999999068677,
+            "spritesMs": 4.399999999906868,
+            "waterMs": 0,
+            "markersMs": 0.2999999998137355,
+            "fadeMs": 0
+          }
+        }
+      ]
+    },
+    "gather": {
+      "renderMs": {
+        "count": 243,
+        "mean": 1.7716049382639398,
+        "p50": 1.2000000001862645,
+        "p95": 6.099999999627471,
+        "max": 34.700000000186265
+      },
+      "updateMs": {
+        "count": 527,
+        "mean": 0.02125237192216363,
+        "p50": 0,
+        "p95": 0.10000000009313226,
+        "max": 0.8999999999068677
+      },
+      "timings": {
+        "gatherMs": {
+          "count": 243,
+          "mean": 0.758847736617466,
+          "p50": 0.3000000002793968,
+          "p95": 2.1000000000931323,
+          "max": 26.300000000279397
+        },
+        "bakeMs": {
+          "count": 243,
+          "mean": 0.01646090534979424,
+          "p50": 0,
+          "p95": 0,
+          "max": 4
+        },
+        "sortMs": {
+          "count": 243,
+          "mean": 0.5115226337383405,
+          "p50": 0.40000000037252903,
+          "p95": 0.6000000000931323,
+          "max": 6.899999999906868
+        }
+      },
+      "worst": [
+        {
+          "segment": "gather",
+          "ms": 34.700000000186265,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 4,
+          "timings": {
+            "totalMs": 34.60000000009313,
+            "clearMs": 0.10000000009313226,
+            "groundMs": 0.20000000018626451,
+            "bakeMs": 4,
+            "gatherMs": 26.300000000279397,
+            "sortMs": 1.6999999997206032,
+            "spritesMs": 1.8999999999068677,
+            "waterMs": 0.19999999972060323,
+            "markersMs": 0.20000000018626451,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "gather",
+          "ms": 15.5,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 15.5,
+            "clearMs": 0,
+            "groundMs": 0.10000000009313226,
+            "bakeMs": 0,
+            "gatherMs": 13.899999999906868,
+            "sortMs": 0.6000000000931323,
+            "spritesMs": 0.8999999999068677,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "gather",
+          "ms": 8.100000000093132,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 8,
+            "clearMs": 0,
+            "groundMs": 0.10000000009313226,
+            "bakeMs": 0,
+            "gatherMs": 7.399999999906868,
+            "sortMs": 0.19999999972060323,
+            "spritesMs": 0.3000000002793968,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "gather",
+          "ms": 8,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 8,
+            "clearMs": 0,
+            "groundMs": 0,
+            "bakeMs": 0,
+            "gatherMs": 6.5,
+            "sortMs": 0.5,
+            "spritesMs": 1,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "gather",
+          "ms": 7.899999999906868,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 7.899999999906868,
+            "clearMs": 0,
+            "groundMs": 0.10000000009313226,
+            "bakeMs": 0,
+            "gatherMs": 5,
+            "sortMs": 2.3999999999068677,
+            "spritesMs": 0.39999999990686774,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        }
+      ]
+    },
+    "classroom-exit": {
+      "renderMs": {
+        "count": 36,
+        "mean": 1.3583333332660712,
+        "p50": 1.2000000001862645,
+        "p95": 3.1999999997206032,
+        "max": 3.7999999998137355
+      },
+      "updateMs": {
+        "count": 72,
+        "mean": 0.051388888897943415,
+        "p50": 0,
+        "p95": 0.10000000009313226,
+        "max": 2.2999999998137355
+      },
+      "timings": {
+        "gatherMs": {
+          "count": 36,
+          "mean": 0.6027777777441466,
+          "p50": 0.2999999998137355,
+          "p95": 2.2000000001862645,
+          "max": 2.900000000372529
+        },
+        "bakeMs": {
+          "count": 36,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "sortMs": {
+          "count": 36,
+          "mean": 0.4027777777777778,
+          "p50": 0.39999999990686774,
+          "p95": 0.6000000000931323,
+          "max": 0.7000000001862645
+        }
+      },
+      "worst": [
+        {
+          "segment": "classroom-exit",
+          "ms": 3.7999999998137355,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 3.7999999998137355,
+            "clearMs": 0,
+            "groundMs": 0.09999999962747097,
+            "bakeMs": 0,
+            "gatherMs": 2.900000000372529,
+            "sortMs": 0.5,
+            "spritesMs": 0.2999999998137355,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "classroom-exit",
+          "ms": 3.1999999997206032,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 3.1999999997206032,
+            "clearMs": 0,
+            "groundMs": 0.09999999962747097,
+            "bakeMs": 0,
+            "gatherMs": 2.2000000001862645,
+            "sortMs": 0.5,
+            "spritesMs": 0.39999999990686774,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "classroom-exit",
+          "ms": 3,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 3,
+            "clearMs": 0.10000000009313226,
+            "groundMs": 0,
+            "bakeMs": 0,
+            "gatherMs": 2,
+            "sortMs": 0.5,
+            "spritesMs": 0.2999999998137355,
+            "waterMs": 0,
+            "markersMs": 0.10000000009313226,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "classroom-exit",
+          "ms": 2.8999999999068677,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 2.8999999999068677,
+            "clearMs": 0,
+            "groundMs": 0.20000000018626451,
+            "bakeMs": 0,
+            "gatherMs": 2,
+            "sortMs": 0.39999999990686774,
+            "spritesMs": 0.2999999998137355,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "classroom-exit",
+          "ms": 2.8999999999068677,
+          "actors": 11,
+          "areaId": "school-classroom-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 2.8999999999068677,
+            "clearMs": 0,
+            "groundMs": 0.10000000009313226,
+            "bakeMs": 0,
+            "gatherMs": 1.8999999999068677,
+            "sortMs": 0.5,
+            "spritesMs": 0.39999999990686774,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        }
+      ]
+    },
+    "corridor": {
+      "renderMs": {
+        "count": 712,
+        "mean": 1.0113764044892806,
+        "p50": 0.7999999998137355,
+        "p95": 1.7999999998137355,
+        "max": 81.89999999990687
+      },
+      "updateMs": {
+        "count": 1869,
+        "mean": 0.015569823435540104,
+        "p50": 0,
+        "p95": 0.10000000009313226,
+        "max": 3.3999999999068677
+      },
+      "timings": {
+        "gatherMs": {
+          "count": 712,
+          "mean": 0.4640449438200939,
+          "p50": 0.2999999998137355,
+          "p95": 1,
+          "max": 54.39999999990687
+        },
+        "bakeMs": {
+          "count": 712,
+          "mean": 0.018398876405279204,
+          "p50": 0,
+          "p95": 0,
+          "max": 7.2000000001862645
+        },
+        "sortMs": {
+          "count": 712,
+          "mean": 0.13778089887588127,
+          "p50": 0.10000000009313226,
+          "p95": 0.3000000002793968,
+          "max": 1.2999999998137355
+        }
+      },
+      "worst": [
+        {
+          "segment": "corridor",
+          "ms": 81.89999999990687,
+          "actors": 1,
+          "areaId": "school-corridor-1f",
+          "baked": 4,
+          "timings": {
+            "totalMs": 81.6999999997206,
+            "clearMs": 0.09999999962747097,
+            "groundMs": 0.6000000000931323,
+            "bakeMs": 7.2000000001862645,
+            "gatherMs": 54.39999999990687,
+            "sortMs": 0.10000000009313226,
+            "spritesMs": 19.100000000093132,
+            "waterMs": 0,
+            "markersMs": 0.19999999972060323,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "corridor",
+          "ms": 9.799999999813735,
+          "actors": 9,
+          "areaId": "school-corridor-1f",
+          "baked": 0,
+          "timings": {
+            "totalMs": 9.799999999813735,
+            "clearMs": 0,
+            "groundMs": 0.09999999962747097,
+            "bakeMs": 0,
+            "gatherMs": 9.100000000093132,
+            "sortMs": 0.20000000018626451,
+            "spritesMs": 0.2999999998137355,
+            "waterMs": 0,
+            "markersMs": 0.10000000009313226,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "corridor",
+          "ms": 8.299999999813735,
+          "actors": 11,
+          "areaId": "school-corridor-1f",
+          "baked": 0,
+          "timings": {
+            "totalMs": 8.199999999720603,
+            "clearMs": 0.09999999962747097,
+            "groundMs": 0,
+            "bakeMs": 0,
+            "gatherMs": 7.800000000279397,
+            "sortMs": 0.10000000009313226,
+            "spritesMs": 0.19999999972060323,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "corridor",
+          "ms": 4.7000000001862645,
+          "actors": 7,
+          "areaId": "school-corridor-1f",
+          "baked": 0,
+          "timings": {
+            "totalMs": 4.7000000001862645,
+            "clearMs": 0.10000000009313226,
+            "groundMs": 0,
+            "bakeMs": 0,
+            "gatherMs": 4.100000000093132,
+            "sortMs": 0.09999999962747097,
+            "spritesMs": 0.3000000002793968,
+            "waterMs": 0,
+            "markersMs": 0.10000000009313226,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "corridor",
+          "ms": 4.399999999906868,
+          "actors": 11,
+          "areaId": "school-corridor-1f",
+          "baked": 1,
+          "timings": {
+            "totalMs": 4.399999999906868,
+            "clearMs": 0,
+            "groundMs": 0.20000000018626451,
+            "bakeMs": 2.1000000000931323,
+            "gatherMs": 1.7999999998137355,
+            "sortMs": 0,
+            "spritesMs": 0.20000000018626451,
+            "waterMs": 0,
+            "markersMs": 0.09999999962747097,
+            "fadeMs": 0
+          }
+        }
+      ]
+    },
+    "gym": {
+      "renderMs": {
+        "count": 275,
+        "mean": 2.3112727272866125,
+        "p50": 1.6000000000931323,
+        "p95": 3,
+        "max": 126.39999999990687
+      },
+      "updateMs": {
+        "count": 758,
+        "mean": 0.015171503954711996,
+        "p50": 0,
+        "p95": 0.10000000009313226,
+        "max": 1.3999999999068677
+      },
+      "timings": {
+        "gatherMs": {
+          "count": 275,
+          "mean": 0.8999999999881468,
+          "p50": 0.39999999990686774,
+          "p95": 1.2000000001862645,
+          "max": 108.10000000009313
+        },
+        "bakeMs": {
+          "count": 275,
+          "mean": 0.04872727272524075,
+          "p50": 0,
+          "p95": 0,
+          "max": 10.699999999720603
+        },
+        "sortMs": {
+          "count": 275,
+          "mean": 0.7909090909158641,
+          "p50": 0.7000000001862645,
+          "p95": 1.2999999998137355,
+          "max": 2.7000000001862645
+        }
+      },
+      "worst": [
+        {
+          "segment": "gym",
+          "ms": 126.39999999990687,
+          "actors": 1,
+          "areaId": "school-gym-interior",
+          "baked": 4,
+          "timings": {
+            "totalMs": 126.39999999990687,
+            "clearMs": 0,
+            "groundMs": 0.20000000018626451,
+            "bakeMs": 10.699999999720603,
+            "gatherMs": 108.10000000009313,
+            "sortMs": 0.7999999998137355,
+            "spritesMs": 6.5,
+            "waterMs": 0,
+            "markersMs": 0.10000000009313226,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "gym",
+          "ms": 19.40000000037253,
+          "actors": 11,
+          "areaId": "school-gym-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 19.40000000037253,
+            "clearMs": 0,
+            "groundMs": 0,
+            "bakeMs": 0,
+            "gatherMs": 0.5,
+            "sortMs": 0.5,
+            "spritesMs": 18.200000000186265,
+            "waterMs": 0.10000000009313226,
+            "markersMs": 0,
+            "fadeMs": 0.10000000009313226
+          }
+        },
+        {
+          "segment": "gym",
+          "ms": 8.400000000372529,
+          "actors": 11,
+          "areaId": "school-gym-interior",
+          "baked": 2,
+          "timings": {
+            "totalMs": 8.300000000279397,
+            "clearMs": 0.20000000018626451,
+            "groundMs": 0.10000000009313226,
+            "bakeMs": 2.6999999997206032,
+            "gatherMs": 1.400000000372529,
+            "sortMs": 2.599999999627471,
+            "spritesMs": 1.2000000001862645,
+            "waterMs": 0,
+            "markersMs": 0.10000000009313226,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "gym",
+          "ms": 8.199999999720603,
+          "actors": 8,
+          "areaId": "school-gym-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 8.199999999720603,
+            "clearMs": 0.09999999962747097,
+            "groundMs": 0,
+            "bakeMs": 0,
+            "gatherMs": 7.2000000001862645,
+            "sortMs": 0.6000000000931323,
+            "spritesMs": 0.2999999998137355,
+            "waterMs": 0,
+            "markersMs": 0,
+            "fadeMs": 0
+          }
+        },
+        {
+          "segment": "gym",
+          "ms": 7.7000000001862645,
+          "actors": 4,
+          "areaId": "school-gym-interior",
+          "baked": 0,
+          "timings": {
+            "totalMs": 7.7000000001862645,
+            "clearMs": 0,
+            "groundMs": 0,
+            "bakeMs": 0,
+            "gatherMs": 6.899999999906868,
+            "sortMs": 0.5,
+            "spritesMs": 0.20000000018626451,
+            "waterMs": 0,
+            "markersMs": 0.10000000009313226,
+            "fadeMs": 0
+          }
+        }
+      ]
+    }
+  },
+  "intervalsMs": {
+    "count": 1267,
+    "mean": 24.00585635359126,
+    "p50": 16.699999999999818,
+    "p95": 16.80000000000291,
+    "max": 1750
+  },
+  "gameUpdateMs": {
+    "count": 1267,
+    "mean": 0.13362273086529833,
+    "p50": 0.10000000009313226,
+    "p95": 0.20000000018626451,
+    "max": 10.300000000279397
+  }
+}

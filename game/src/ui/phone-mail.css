@@ -15,23 +15,33 @@
 .phone-mail-row.is-unread .phone-mail-subject { font-weight: 700; }
 .phone-mail-preview { overflow: hidden; color: #75808b; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .phone-mail-count { position: sticky; bottom: 0; margin: 0; padding: 8px 12px; border-top: 1px solid #e4e8eb; background: #f4f6f8; color: #4b5661; font-size: 10px; text-align: center; }
-.phone-mail-detail { padding: 16px 18px 24px; }
+.phone-mail-detail { padding: 0 16px 24px; background: #fff; min-height: 100%; box-sizing: border-box; }
 .phone-mail-detail-header { padding-bottom: 12px; border-bottom: 1px solid #e4e8eb; }
-.phone-mail-detail-subject { margin: 0 0 12px; color: #18222c; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
-.phone-mail-sender { display: flex; align-items: flex-start; gap: 10px; }
-.phone-mail-avatar { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #dfe5ec; color: #4b5661; font-size: 14px; font-weight: 700; }
+.phone-mail-subject-row { display: flex; align-items: flex-start; gap: 4px; margin: 8px 0 12px; }
+.phone-mail-detail-subject { flex: 1; min-width: 0; margin: 5px 0 0; color: #18222c; font-size: 19px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
+.phone-mail-sender { display: flex; align-items: center; gap: 10px; }
+.phone-mail-avatar { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #dfe5ec; color: #4b5661; font-size: 14px; font-weight: 700; }
 .phone-mail-sender-info { flex: 1; min-width: 0; }
 .phone-mail-sender-info p { margin: 0; }
-.phone-mail-detail-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.phone-mail-detail-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 5px; }
+.phone-mail-detail-meta .phone-mail-time { margin-top: 8px; }
+.phone-mail-sender-identity { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .phone-mail-sender-toggle { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 8px 0 0; border: 0; border-radius: 6px; background: transparent; font: inherit; text-align: left; }
 .phone-mail-sender-toggle::after { content: ''; flex: none; width: 6px; height: 6px; border-right: 1.5px solid #4b5661; border-bottom: 1.5px solid #4b5661; transform: translateY(-2px) rotate(45deg); }
 .phone-mail-sender-toggle[aria-expanded='true']::after { transform: translateY(2px) rotate(225deg); }
-.phone-mail-sender-toggle:focus-visible, .phone-mail-sender-toggle.is-selected { outline: 2px solid #a8c7fa; outline-offset: 2px; }
+.phone-mail-sender-toggle:focus-visible { outline: 2px solid #a8c7fa; outline-offset: 2px; }
 .phone-mail-detail-from { min-width: 0; overflow: hidden; color: #202832; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.phone-mail-detail-address { margin-top: 2px !important; color: #4b5661; font-size: 10px; overflow-wrap: anywhere; }
-.phone-mail-detail-to { margin-top: 2px !important; color: #75808b; font-size: 10px; }
-.phone-mail-body { padding-top: 6px; color: #202832; font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
-.phone-mail-body p { min-height: 1em; margin: 8px 0 0; }
+.phone-mail-sender-panel { margin-top: 8px; padding: 10px 12px; border: 1px solid #dce2e8; border-radius: 10px; background: #f7f8fa; }
+.phone-mail-sender-panel[hidden] { display: none; }
+.phone-mail-sender-panel p { margin: 0; overflow-wrap: anywhere; }
+.phone-mail-sender-label { color: #68737e; font-size: 10px; }
+.phone-mail-detail-address, .phone-mail-recipient-address { color: #202832; font-size: 12px; margin-bottom: 8px !important; user-select: text; }
+.phone-mail-detail-to { color: #68737e; font-size: 11px; }
+.phone-mail-detail-auth { color: #39434d; font-size: 12px; }
+.phone-mail-auth-note { color: #68737e; font-size: 10px; line-height: 1.5; margin-top: 4px !important; }
+.phone-mail-body { padding-top: 12px; color: #202832; font-size: 13px; line-height: 1.75; overflow-wrap: anywhere; }
+.phone-mail-body p { margin: 0; }
+.phone-mail-body p:empty { height: .9em; }
 .phone-mail-link-item { margin-top: 10px; }
 .phone-mail-link { min-height: 32px; padding: 0; border: 0; background: none; color: #1f6fd1; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
 .phone-mail-link.is-selected, .phone-mail-link:focus-visible { outline: none; border-radius: 3px; background: #e6eef8; box-shadow: 0 0 0 3px #e6eef8; }
@@ -57,3 +67,29 @@
 
 .phone-mail-copy { margin: 6px 0 0; width: 100%; }
 .phone-mail-copy-status { color: #56616e; font-size: 11px; margin: 4px 0; }
+
+.phone-mail-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 16px 10px; }
+.phone-mail-input, .phone-mail-select { min-width: 0; min-height: 40px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #202832; padding: 8px; font: inherit; font-size: 12px; }
+.phone-mail-toolbar .phone-mail-input { flex-basis: 100%; }
+.phone-mail-toolbar .phone-mail-select { flex: 1; }
+.phone-mail-action { min-height: 40px; border: 1px solid #dce2e8; border-radius: 7px; padding: 7px 10px; background: #fff; color: #25466a; font: inherit; font-size: 12px; text-align: center; }
+.phone-mail-action:focus-visible, .phone-mail-star:focus-visible, .phone-mail-input:focus-visible, .phone-mail-select:focus-visible { outline: 2px solid #2f7de1; outline-offset: 1px; }
+.phone-mail-row-wrap { display: flex; align-items: stretch; border-bottom: 1px solid #e4e8eb; }
+.phone-mail-row-wrap .phone-mail-row { flex: 1; min-width: 0; width: auto; border: 0; padding-right: 3px; }
+.phone-mail-star { flex: none; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: #75808b; font-size: 23px; }
+.phone-mail-star[aria-pressed='true'] { color: #ac7207; }
+.phone-mail-filter-panel { margin: 0 16px 12px; padding: 10px; border: 1px solid #dce2e8; border-radius: 8px; color: #202832; font-size: 12px; }
+.phone-mail-filter-panel[hidden] { display: none; }
+.phone-mail-filter-panel h2 { margin: 0; font-size: 15px; }
+.phone-mail-filter-row { border-top: 1px solid #e4e8eb; margin: 8px 0; padding-top: 5px; overflow-wrap: anywhere; }
+.phone-mail-filter-form { display: grid; gap: 6px; margin-top: 8px; }
+.phone-mail-detail-actions { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 0; margin: 0 -16px; padding: 0 8px; background: #fff; border-bottom: 1px solid #eef0f2; }
+.phone-mail-action-spacer { flex: 1; }
+.phone-mail-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; padding: 0; background: transparent; color: #4b5661; }
+.phone-mail-icon svg { width: 21px; height: 21px; pointer-events: none; }
+.phone-mail-icon:focus-visible, .phone-mail-menu-item:focus-visible { outline: 2px solid #2f7de1; outline-offset: -2px; }
+.phone-mail-more-toggle svg { stroke-width: 3.5; }
+.phone-mail-more { position: absolute; top: 46px; right: 8px; z-index: 3; width: min(226px, calc(100% - 16px)); padding: 5px 0; border: 1px solid #dce2e8; border-radius: 10px; background: #fff; box-shadow: 0 4px 16px #0002; }
+.phone-mail-more[hidden] { display: none; }
+.phone-mail-menu-item { display: block; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; background: transparent; color: #202832; text-align: left; font: inherit; font-size: 13px; }
+.phone-mail-menu-item:hover, .phone-mail-icon:hover { background: #eef1f5; }

@@ -22,6 +22,7 @@ interface Track {
   visible: boolean;
   enterLater: boolean;
   seatedAtEnd?: boolean;
+  facingAtEnd?: Facing;
 }
 interface Pupil { id: string; sprite: string; from: Point; player: boolean }
 
@@ -35,7 +36,7 @@ const face = (from: Point, to: Point): Facing => Math.abs(to.x - from.x) > Math.
   ? to.x > from.x ? 'right' : 'left' : to.y > from.y ? 'down' : 'up';
 
 /** Routes stay in the aisles; only the actor's own starting/ending chair is traversable. */
-function route(area: AreaRuntime, from: Point, to: Point): Point[] | undefined {
+function route(area: AreaRuntime, from: Point, to: Point, allowed: (x: number, y: number) => boolean = () => true): Point[] | undefined {
   const start = from.y * area.width + from.x, goal = to.y * area.width + to.x;
   const previous = new Map<number, number>(), queue = [start];
   previous.set(start, start);
@@ -44,7 +45,7 @@ function route(area: AreaRuntime, from: Point, to: Point): Point[] | undefined {
     for (const [nx, ny] of [[x, y + 1], [x + 1, y], [x - 1, y], [x, y - 1]]) {
       if (nx < 0 || ny < 0 || nx >= area.width || ny >= area.height) continue;
       const next = ny * area.width + nx;
-      if (previous.has(next) || (next !== goal && (area.solid[next] || area.portalAt.has(next)))) continue;
+      if (previous.has(next) || !allowed(nx, ny) || (next !== goal && (area.solid[next] || area.portalAt.has(next)))) continue;
       previous.set(next, current); queue.push(next);
     }
   }
@@ -55,6 +56,24 @@ function route(area: AreaRuntime, from: Point, to: Point): Point[] | undefined {
     if (current === start) break;
   }
   return points.reverse();
+}
+
+/** Use the outside aisles; enter only the destination row. */
+function outsideGymSeats(x: number, y: number): boolean {
+  return y < SCHOOL_GYM.rows[0] || y > SCHOOL_GYM.rows[SCHOOL_GYM.rows.length - 1] ||
+    !SCHOOL_GYM.classColumns.some(columns => x >= columns[0] && x <= columns[columns.length - 1]);
+}
+
+function gymSeatRoute(area: AreaRuntime, from: Point, target: Point): Point[] | undefined {
+  const columns = SCHOOL_GYM.classColumns.find(block => block.some(x => x === target.x));
+  if (!columns) return;
+  const left = columns[0] - 1, right = columns[columns.length - 1] + 1;
+  const aisleX = target.x - left <= right - target.x ? left : right;
+  const approach = { x: aisleX, y: target.y - 1 };
+  const outer = route(area, from, approach, outsideGymSeats);
+  const row = route(area, approach, target, (x, y) => y === approach.y || (x === target.x && y === target.y));
+  if (!outer || !row) return;
+  return [...outer, ...row.slice(1)];
 }
 
 function routingArea(area: AreaRuntime, hidden: ReadonlySet<string>): AreaRuntime {
@@ -112,6 +131,7 @@ function advance(track: Track, time: number): void {
     break;
   }
   if (actor.seated) actor.facing = 'down';
+  if (time >= track.duration && track.facingAtEnd) actor.facing = track.facingAtEnd;
 }
 
 /** A short choreography on the real classroom, corridor and gym; no separate movie is opened. */
@@ -152,7 +172,7 @@ export class SchoolProcession {
     Object.assign(area, toRuntime({ ...area.def, objects: area.objects,
       interactions: area.interactions.filter(actor => actor.id !== teacher.id) }));
     this.pendingSource = area;
-    this.pendingArea = toRuntime({ ...area.def, objects: area.objects, interactions: area.interactions });
+    this.pendingArea = area;
   }
 
   private restorePendingTeacher(): void {
@@ -164,6 +184,18 @@ export class SchoolProcession {
   }
 
   setCeremonyView(active: boolean): void { this.ceremonyView = active; }
+
+  /** Return to the classroom before the completed ceremony checkpoint is saved. */
+  returnAfterCeremony(nextEventKey?: string): boolean {
+    if (!this.ceremonyView || this.running) return false;
+    const config = Object.values(SCHOOL_ENTRANCES).find(school =>
+      school.gym === this.game.player.areaId && school.classmate === nextEventKey);
+    if (!config || !this.game.seatAt(config.classroomSeat, config.classroom)) return false;
+    this.ceremonyView = false;
+    this.sourceArea = this.renderArea = undefined;
+    this.tracks = [];
+    return true;
+  }
 
   start(school: SchoolEntranceId, phase: SchoolProcessionPhase): boolean {
     if (this.running) return false;
@@ -221,7 +253,7 @@ export class SchoolProcession {
 
   private setArea(area: AreaRuntime, hidden: Set<string>): void {
     this.sourceArea = area; this.hidden = hidden;
-    this.renderArea = toRuntime({ ...area.def, interactions: area.interactions.filter(actor => !hidden.has(actor.id)), objects: area.objects });
+    this.renderArea = area;
   }
 
   update(dt: number): void {
@@ -285,12 +317,14 @@ export class SchoolProcession {
     const door = corridor.def.portals.find(portal => portal.to.areaId === config.gym)!;
     const gym = this.game.world.areas.get(config.gym)!;
     const seat = gym.interactions.find(actor => actor.eventKey === config.seat)!;
+    const principal = gym.interactions.find(actor => actor.id === `${gym.def.id}-principal`);
     const hidden = new Set([...this.gymTargets.map(actor => actor.id), `${gym.def.id}-teacher-14`]);
+    if (principal) hidden.add(principal.id);
     const routing = routingArea(gym, hidden);
     const plans: Track[] = [];
     const teacherTarget = gym.interactions.find(actor => actor.id === `${gym.def.id}-teacher-14`)
       ?? { x: SCHOOL_GYM.classColumns[0][0] - 2, y: SCHOOL_GYM.stage.y - 3 };
-    const teacherRoute = route(routing, door.to, teacherTarget);
+    const teacherRoute = route(routing, door.to, teacherTarget, outsideGymSeats);
     if (!teacherRoute) { this.running = false; return; }
     const teacherPlan = track(this.teacher!.id, this.teacher!.sprite ?? 'teacher', teacherRoute);
     teacherPlan.seatedAtEnd = gym.objects.some(object => object.kind === 'chair-wood' &&
@@ -299,10 +333,20 @@ export class SchoolProcession {
     let targetIndex = 0;
     for (const [index, pupil] of this.pupils.entries()) {
       const target = pupil.player ? seat : this.gymTargets[targetIndex++];
-      const points = route(routing, { x: door.to.x + index % 2, y: door.to.y }, target);
+      const points = gymSeatRoute(routing, { x: door.to.x + index % 2, y: door.to.y }, target);
       if (!points) { this.running = false; return; }
       const plan = track(pupil.id, pupil.sprite, points, 0.45 + Math.floor(index / 2) * ROW_DELAY, pupil.player, true);
       plan.seatedAtEnd = !pupil.player;
+      plans.push(plan);
+    }
+    if (principal) {
+      const entry = { x: SCHOOL_GYM.stage.x + 1, y: principal.y };
+      const points = route(routing, entry, principal, (x, y) =>
+        x > SCHOOL_GYM.stage.x && x < SCHOOL_GYM.stage.x + SCHOOL_GYM.stage.w - 1 && y === principal.y);
+      if (!points) { this.running = false; return; }
+      const plan = track(principal.id, principal.sprite ?? 'teacher', points,
+        Math.max(...plans.map(path => path.duration)) + 0.5, false, true);
+      plan.facingAtEnd = principal.facing ?? 'up';
       plans.push(plan);
     }
     if (!this.game.warp(door.to)) { this.running = false; return; }
@@ -326,12 +370,14 @@ export class SchoolProcession {
     if (!this.running && !actors && this.pendingTeacher && game.player.areaId === SCHOOL_ENTRANCES[this.pendingTeacher].classroom) {
       if (this.pendingSource !== area) {
         this.pendingSource = area;
-        this.pendingArea = toRuntime({ ...area.def, objects: area.objects,
-          interactions: area.interactions.filter(actor => actor.eventKey !== teacherKey(this.pendingTeacher!)) });
+        this.pendingArea = area;
       }
       area = this.pendingArea!;
     }
-    const ceremony = this.ceremonyView && (area.def.id === 'school-gym-interior' || area.def.id === 'high-school-gym-interior');
+    const principalEntering = this.running && this.stage === 'gym' &&
+      this.tracks.some(path => path.actor.id.endsWith('-principal') && path.visible);
+    const ceremony = (this.ceremonyView || principalEntering) &&
+      (area.def.id === 'school-gym-interior' || area.def.id === 'high-school-gym-interior');
     if (area === game.area && !actors && !ceremony) return game;
     const camera = !viewport ? undefined : ceremony ? this.assemblyCamera(area, viewport)
       : this.running && this.stage === 'teacher-entry' ? this.teacherEntryCamera(area, game.player, viewport) : undefined;
@@ -341,7 +387,8 @@ export class SchoolProcession {
       seated: game.seated, riding: game.riding, running: false,
       facingVector: this.running && playerTrack ? undefined : game.facingVector,
       visualFacingVector: this.running && playerTrack ? undefined : game.visualFacingVector,
-      scriptedActors: actors, hidePlayer: this.running && !!playerTrack && !playerTrack.visible, instant: true };
+      scriptedActors: actors, hiddenActorIds: actors ? this.hidden : undefined,
+      hidePlayer: this.running && !!playerTrack && !playerTrack.visible, instant: true };
   }
 
   private teacherEntryCamera(area: AreaRuntime, player: Point, viewport: { width: number; height: number }): RenderView['camera'] {

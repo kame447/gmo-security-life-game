@@ -7,6 +7,7 @@ import './phone-social-apps.css';
 import './memolink.css';
 import { memoCardArt, memoCardName } from './memolink-art';
 import { renderMemoLinkTutorial } from './memolink-tutorial';
+import { playerCallName } from '../core/player-name';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag); node.className = cls;
@@ -225,7 +226,7 @@ export class ClassPuzzleView {
   private round=new OpponentPuzzle();
   private opponent?:PuzzleOpponent;
   private mode:'random'|'friend'='random';
-  private lobby:'main'|'random'|'friends'='main';
+  private lobby:'main'|'random'|'friends'|'ranking'='main';
   private savedRound=false;
   private level:PuzzleLevel=RANDOM_PUZZLE_LEVELS[1];
   private timer?: number;
@@ -305,7 +306,36 @@ export class ClassPuzzleView {
           el('p','','リンクチャージは各自1回。自分の番の1枚目をめくる前に使うと、次のペア成功で自分に +3 pt、失敗で相手に +2 pt。最後に得点の高い方が勝ち。'));
         const tutorial=action('操作ガイドをもう一度見る',()=>{replayTutorial=true;draw();});tutorial.dataset.memoTutorialReplay='';rules.append(tutorial);
         root.append(rules);
-        if(this.lobby==='random'){
+        if(this.lobby==='ranking'){
+          root.append(action('‹ 戻る',()=>{this.lobby='main';draw();}),el('h2','','ランキング'),
+            el('p','social-muted','24枚対戦 / 最高得点'));
+          const own = stats.memoLinkPublic;
+          const privacy = model.memoLinkPrivacy;
+          const rows: {name:string;points:number;self?:boolean}[] = [
+            {name:'SORA',points:36},{name:'Riku',points:31},{name:'Mugi',points:27},{name:'Nagi',points:22},{name:'Koto',points:16},
+          ];
+          if(privacy.ranking&&own)rows.push({name:playerCallName(),points:own.bestPoints,self:true});
+          rows.sort((a,b)=>b.points-a.points);
+          const list=el('div','memo-ranking-list');list.dataset.memoRankingList='';
+          for(const [i,row] of rows.entries()){
+            const entry=el('div','memo-ranking-row');
+            if(row.self)entry.dataset.memoRankingSelf='';
+            entry.append(el('strong','memo-ranking-place',String(i+1)),el('span','memo-ranking-name',row.name+(row.self&&row.name!=='あなた'?'（あなた）':'')),
+              el('strong','memo-ranking-points',row.points+' pt'));
+            list.append(entry);
+          }
+          root.append(list);
+          if(privacy.ranking&&privacy.history&&own?.lastMatch){
+            const match=own.lastMatch;
+            const name=match.friendId==='haru'?'ハル':match.friendId==='aoi'?'アオイ':'ランダムマッチ';
+            const profile=el('section','memo-record');profile.dataset.memoPublicHistory='';
+            profile.append(el('h2','','公開プロフィール'),el('p','','直近の対戦：'+name+' / '+match.points+' pt'));
+            root.append(profile);
+          }
+          if(!privacy.ranking)root.append(el('p','social-muted','ランキングへの参加はオフです。自分の成績は公開されません。'));
+          else if(!own)root.append(el('p','social-muted','24枚対戦を終えるとランキングに成績が反映されます。'));
+          else root.append(el('p','social-muted','ランキングは全プレイヤーが閲覧できます。'));
+        }else if(this.lobby==='random'){
           root.append(action('‹ 戻る',()=>{this.lobby='main';draw();}),el('h2','','ランダムマッチ'));
           root.append(el('p','social-muted','難易度を選んで対戦開始'));
           const levels=el('div','memo-difficulty');levels.setAttribute('aria-label','難易度');
@@ -333,7 +363,9 @@ export class ClassPuzzleView {
           random.dataset.matchRandom='';random.prepend(el('span','memo-mode-icon','VS'));random.append(el('small','','初級〜達人・24〜48枚'));
           const friends=action('フレンドマッチ',()=>{this.lobby='friends';draw();},'match-mode friends');
           friends.dataset.matchFriends='';friends.prepend(el('span','memo-mode-icon','✦'));friends.append(el('small','','24枚・友達と対戦'));
-          root.append(random,friends);
+          const ranking=action('ランキング',()=>{this.lobby='ranking';draw();},'match-mode ranking');
+          ranking.dataset.matchRanking='';ranking.prepend(el('span','memo-mode-icon','♛'));ranking.append(el('small','','24枚・最高得点'));
+          root.append(random,friends,ranking);
         }
         root.append(memoRecord(stats,this.lobby==='friends'?FRIEND_PUZZLE_SIZE:undefined));
         schedule();return;
@@ -346,7 +378,8 @@ export class ClassPuzzleView {
       const reviewing = puzzle.hasMismatch;
       const visibleTurn = reviewing ? (puzzle.turn === 'player' ? 'npc' : 'player') : puzzle.turn;
       const activeName = visibleTurn === 'player' ? 'あなた' : opponent.name;
-      if(puzzle.completed&&!this.savedRound)this.savedRound=model.recordPuzzle(puzzle.moves,puzzle.outcome,{size:puzzle.size,points:puzzle.playerPoints});
+      if(puzzle.completed&&!this.savedRound)this.savedRound=model.recordPuzzle(puzzle.moves,puzzle.outcome,{size:puzzle.size,points:puzzle.playerPoints},
+        this.mode==='friend'&&(opponent.id==='haru'||opponent.id==='aoi')?opponent.id:undefined);
       const current=model.installedAppState;
       const hud=el('div','memo-hud');
       const meta=el('div','memo-match-meta');
