@@ -150,8 +150,33 @@ function hallAfter(actor: InteractionDef, high: boolean): readonly string[] {
     : '家に帰ったら、中学校の教室のことを話したいな。'];
 }
 
+function outdoorWelcomeDialogue(actor: InteractionDef, after: boolean): readonly string[] {
+  if (!after) return actor.lines;
+  if (actor.name === '保護者') return actor.id.endsWith('-5')
+    ? ['いい入学式だったね。子どもの新しい学校生活が楽しみだわ。',
+      '家に帰ったら、明日の持ち物を子どもと一緒に確認しようと思っているの。', '式の看板の前は人が集まるから、通る人のために場所を空けておこうね。']
+    : ['入学式、無事に終わったね。帰る前に、子どもと花のそばで記念写真を撮るつもりなんだ。',
+      'どんな教室だったか、帰り道で聞いてみようかな。', '配られた物は、家に帰ってから子どもと一緒に見てみるつもり。'];
+  if (isTeacher(actor)) return ['入学式、お疲れさまでした。帰りの案内は教室で確かめてください。',
+    '正門の前では立ち止まりすぎず、道路に出るときは周りを確認してくださいね。',
+    '忘れ物や分からないことがあれば、帰る前に声をかけてください。'];
+  const index = Number(actor.id.match(/-person-(\d+)$/)?.[1] ?? 0);
+  return [
+    ['式が終わって、少しほっとしたよ。明日は自分で教室まで行けそう。',
+      '帰ったら、家の人に校長先生の話やクラスのことを話してみようかな。', '今日は配られた物が多いから、忘れ物がないか確かめて帰ろう。'],
+    ['入学式の写真、花のそばで撮ってもらうつもりなんだ。',
+      '家に帰ったら、明日の持ち物をプリントで確認しておくよ。', '入学の日のこと、あとで思い出せるように覚えておきたいな。'],
+    ['校長先生の話、緊張しながら聞いてた。新しいことを一つずつ始めたいな。',
+      '教室から玄関までの道、行きより覚えられた気がする。', '帰り道で知っている人に会ったら、今日のクラスのことを話したいな。'],
+  ][index % 3];
+}
+
 export function schoolBackgroundDialogue(actor: InteractionDef, areaId: string, context: SchoolDialogueContext,
   visit: SchoolVisit): readonly string[] | undefined {
+  // Outdoor parents and guides have their own role; a school prefix does not make them classmates.
+  if (actor.kind === 'npc' && /^(school|high-school)-outdoor-welcome-person-\d+$/.test(actor.id)) {
+    return outdoorWelcomeDialogue(actor, context.schoolDay === 'after-ceremony');
+  }
   const high = isBackgroundHighSchool(actor), junior = isJuniorSchool(actor);
   if (!high && !junior) return;
   const teacher = isTeacher(actor), principal = actor.eventKey.endsWith('.principal');

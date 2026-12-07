@@ -44,3 +44,16 @@ npm run typecheck
 | ![森先生](mobile-teacher-academic.png) | ![佐伯先生](mobile-teacher-technical.png) | ![高瀬先生](mobile-teacher-applied.png) |
 
 PC側も同じ3進路を確認し、`pc-teacher-*.png` に記録した。これらは会話変更単独ブランチの画像で、高校内装と日本語看板の並行変更は含めていない。
+
+## 統合時の追補：屋外の保護者と案内教員
+
+PR #276 の正門・校舎前の歓迎NPCを組み合わせると、高校のIDを持つ保護者まで教室の生徒として扱われる経路を発見した。屋外の歓迎NPCは独立した役割として扱い、式前は配置側の台詞を維持する。式後は保護者が記念写真や翌日の準備、教員が帰りの案内、新入生が式の感想を話す。2人の保護者と3人の新入生の最初の発話も異なる。
+
+中高それぞれ6人の独立fixtureを使い、屋外機能をimportせずに式前・式後・会話コントローラー復元後を検査した。追補後の関連5ファイル・64テスト成功、型検査成功。
+
+```sh
+npx vitest run tests/school-dialogue.test.ts tests/school-teacher.test.ts tests/npc-dialogue.test.ts src/life/background-dialogue.test.ts src/life/npc-dialogue-repeat.test.ts
+npm run typecheck
+```
+
+この追補の実ブラウザ確認は、屋外・文字・行進・会話・内装を合わせた最終試遊版で行う。

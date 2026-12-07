@@ -3,6 +3,7 @@ import { LifeState } from '../src/events/life-state';
 import { NpcDialogue } from '../src/life/npc-dialogue';
 import { buildWorld } from '../src/world';
 import { createSchoolEntrance } from '../src/world/school-campus';
+import type { InteractionDef } from '../src/core/types';
 
 const world = buildWorld();
 const context = (high: boolean) => ({ stage: high ? 'high-school' : 'junior-high', stepsDone: [], life: LifeState.fresh() });
@@ -56,4 +57,44 @@ it.each([undefined, 'before-ceremony', 'after-ceremony'] as const)('preserves hi
     expect(lines.join()).toContain(keyword);
     expect(new Set(lines).size).toBe(3);
   }
+});
+
+describe.each([false, true])('outdoor welcome dialogue (high school %s)', high => {
+  // These fixtures deliberately do not import the parallel outdoor-welcome feature.
+  const prefix = high ? 'high-school' : 'school', areaId = high ? 'town-neighbor' : 'town-main';
+  const actors: InteractionDef[] = [
+    { index: 0, name: '新入生', sprite: 'school-student-short', lines: ['入学式の看板が出てる！ 新しい学校に来たんだって、実感がわいてきたよ。'] },
+    { index: 1, name: '保護者', sprite: 'father', lines: ['花の前で記念写真を撮ったら、校舎の玄関へ行こうか。通る人の邪魔にならないようにね。'] },
+    { index: 2, name: '新入生', sprite: 'school-student-bob', lines: ['式の前に、まず自分の教室へ行くんだって。玄関のクラス案内を見てこよう。'] },
+    { index: 3, name: '案内の先生', sprite: 'teacher', lines: ['入学おめでとうございます。校舎の正面が玄関です。', '上履きに替え、クラス案内を確認してください。体育館へは教室からみんなで向かいます。'] },
+    { index: 4, name: '新入生', sprite: 'school-student-tied', lines: ['上履きも、入学の案内も持ってきたよ。少し緊張するけど、楽しみだな。'] },
+    { index: 5, name: '保護者', sprite: 'mother', lines: ['校舎の前にもお花があるのね。今日はいい入学式になりそう。'] },
+  ].map(({ index, ...actor }) => ({ ...actor, id: `${prefix}-outdoor-welcome-person-${index}`,
+    eventKey: `${prefix}-outdoor-welcome-person-${index}`, kind: 'npc', x: index + 1, y: 1, solid: true }));
+
+  it('keeps each parent, guide and pupil on their authored morning conversation', () => {
+    const ctx = { ...context(high), stepId: high ? 'story.hs.arrival.academic.classroom' : 'story.jh.entrance',
+      schoolDay: 'before-ceremony' as const };
+    for (const actor of actors) {
+      const dialogue = new NpcDialogue();
+      expect(Array.from({ length: actor.lines.length }, () => dialogue.next(actor, areaId, ctx)![0]), actor.id).toEqual(actor.lines);
+    }
+  });
+
+  it('switches every outdoor role after the ceremony, including a restored controller', () => {
+    const ctx = { ...context(high), stepId: high ? 'story.hs.entrance' : 'story.jh.entrance' };
+    const after = { ...ctx, schoolDay: 'after-ceremony' as const }, firstLines: string[] = [];
+    for (const actor of actors) {
+      const dialogue = new NpcDialogue();
+      dialogue.next(actor, areaId, { ...ctx, schoolDay: 'before-ceremony' });
+      const lines = Array.from({ length: 3 }, () => dialogue.next(actor, areaId, after)![0]);
+      firstLines.push(lines[0]);
+      expect(new NpcDialogue().next(actor, areaId, after)).toEqual([lines[0]]);
+      expect(new Set(lines).size).toBe(3);
+      expect(lines.join()).not.toMatch(/式の前|体育館.*(向か|行こう)|自分の席|新入生は/);
+      if (actor.name === '保護者') expect(lines.join()).toMatch(/一緒に|帰り道|記念写真/);
+      if (actor.name === '案内の先生') expect(lines.join()).toContain('帰りの案内');
+    }
+    expect(new Set(firstLines).size).toBe(actors.length);
+  });
 });
