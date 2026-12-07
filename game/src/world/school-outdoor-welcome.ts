@@ -5,9 +5,9 @@ type School = 'school' | 'high-school';
 export type SchoolOutdoorWelcomeDays = Readonly<Record<School, boolean>>;
 
 /** The first commute starts before the classmate's meeting, including resumed saves. */
-export function schoolOutdoorWelcomeDays(position: { stageId: string; stepId?: string }): SchoolOutdoorWelcomeDays {
+export function schoolOutdoorWelcomeDays(position: { stageId: string; stepId?: string; awaitingClubDay?: boolean }): SchoolOutdoorWelcomeDays {
   return {
-    school: position.stageId === 'junior-high' && position.stepId === 'story.jh.entrance',
+    school: position.stageId === 'junior-high' && (position.stepId === 'story.jh.entrance' || position.awaitingClubDay === true),
     'high-school': position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
       /^story\.hs\.arrival\.[^.]+\.(meet|classroom)$/.test(position.stepId ?? '')),
   };

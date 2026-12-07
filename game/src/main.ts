@@ -405,7 +405,8 @@ function syncStoryExperiences(): void {
   const highCeremony = position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
     (!!position.stepId?.startsWith('story.hs.arrival.') && position.stepId.endsWith('.classroom')));
   const gymMode = `${juniorCeremony}:${highCeremony}`;
-  const outdoorDays = schoolOutdoorWelcomeDays(position), outdoorMode = `${outdoorDays.school}:${outdoorDays['high-school']}`;
+  const outdoorDays = schoolOutdoorWelcomeDays({ ...position, awaitingClubDay: story?.awaitingClubDay });
+  const outdoorMode = `${outdoorDays.school}:${outdoorDays['high-school']}`;
   if (gymMode !== currentGymMode || outdoorMode !== currentOutdoorWelcomeMode || placements.length !== currentPlacements.length || placements.some((item, index) => item !== currentPlacements[index])) {
     restorePlacements?.();
     if (outdoorMode !== currentOutdoorWelcomeMode) {

@@ -32,6 +32,12 @@ describe('outdoor school welcome day', () => {
     }
   });
 
+  it('keeps the decorations and parents on the way home, and removes them after the first night', () => {
+    const position = { stageId: 'junior-high', stepId: 'story.jh.club' };
+    expect(schoolOutdoorWelcomeDays({ ...position, awaitingClubDay: true })).toEqual({ ...off, school: true });
+    expect(schoolOutdoorWelcomeDays({ ...position, awaitingClubDay: false })).toEqual(off);
+  });
+
   it.each([
     { school: 'school', areaId: 'town-main', waypoints: [[101, 36], [101, 34], [96, 34], [96, 21], [103, 21], [103, 19]], gate: [[100, 35], [101, 35], [102, 35]] },
     { school: 'high-school', areaId: 'town-neighbor', waypoints: [[16, 29], [16, 26], [3, 26], [3, 13], [13, 13], [13, 11]], gate: [[15, 27], [16, 27], [17, 27], [18, 27]] },
