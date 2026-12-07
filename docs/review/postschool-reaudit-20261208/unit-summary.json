@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "82458a6d2588de853644dcc1355284e587444ba3",
+  "files": 18,
+  "passed": 316,
+  "failed": 0,
+  "success": true,
+  "renderRegression": {
+    "passed": 3,
+    "scope": "interviewer registration, distinct identities, all directions/actions/frames"
+  },
+  "build": "success"
+}
