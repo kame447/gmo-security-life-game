@@ -25,15 +25,21 @@ describe('portrait touch indoor camera', () => {
       const result = portraitIndoorLayout(width,height,true,true,bar,header,controls);
       expect(result).toEqual({width,top:header+8,height:controls-header-16,tilesAcross:tiles});
     });
-  it('preserves the existing desktop, landscape and outdoor cameras', () => {
-    expect(portraitIndoorLayout(390,844,false,true,781,169,610)).toEqual({width:390,height:844,top:0,tilesAcross:26});
+  it('preserves the existing desktop, landscape and mouse cameras', () => {
+    expect(portraitIndoorLayout(1280,800,false,true,781,169,610)).toEqual({width:1280,height:800,top:0,tilesAcross:26});
+    expect(portraitIndoorLayout(390,844,false,false,781,169,610)).toEqual({width:390,height:844,top:0,tilesAcross:26});
+    expect(portraitIndoorLayout(844,390,false,true,339,169,182)).toEqual({width:844,height:390,top:0,tilesAcross:26});
     expect(portraitIndoorLayout(390,844,true,false,781,169,610)).toEqual({width:390,height:773,top:0,tilesAcross:26});
     expect(portraitIndoorLayout(844,390,true,true,339,169,182)).toEqual({width:844,height:331,top:0,tilesAcross:26});
   });
   it('keeps the railway camera at the choreography width on portrait touch screens', () => {
     expect(portraitIndoorLayout(390,844,true,true,781,169,610,true)).toEqual({width:390,height:773,top:0,tilesAcross:26});
+    expect(portraitIndoorLayout(390,844,false,true,781,169,610,true)).toEqual({width:390,height:844,top:0,tilesAcross:26});
   });
   it('retains a usable camera when the available corridor is very short', () => {
     expect(portraitIndoorLayout(320,400,true,true,350,170,250)).toEqual({width:320,height:342,top:0,tilesAcross:16});
+  });
+  it.each([[320,568],[390,844],[430,932]])('shows readable outdoor signs on %i x %i without cropping the map canvas', (width,height) => {
+    expect(portraitIndoorLayout(width,height,false,true,height-63,169,height-234)).toEqual({width,height,top:0,tilesAcross:16});
   });
 });

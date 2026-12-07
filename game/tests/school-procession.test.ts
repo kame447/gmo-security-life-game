@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { SchoolProcession } from '../src/app/school-procession';
 import { feetAtTile } from '../src/core/coords';
 import { Game } from '../src/session/game';
+import { canStand } from '../src/map/explorer';
+import type { RenderView } from '../src/render/renderer';
 import { SCHOOL_ENTRANCES, type SchoolEntranceId } from '../src/story/experience/school-entrance';
 import { buildWorld } from '../src/world';
 import { toRuntime } from '../src/world/runtime';
-import { SCHOOL_CLASSROOM } from '../src/world/school-layout';
+import { SCHOOL_CLASSROOM, SCHOOL_GYM } from '../src/world/school-layout';
 
 function setup(id: SchoolEntranceId = 'story.jh.entrance') {
   const school = SCHOOL_ENTRANCES[id], world = buildWorld();
@@ -20,6 +22,11 @@ function finish(procession: SchoolProcession, inspect?: () => void) {
     inspect?.();
   }
   expect(procession.active).toBe(false);
+}
+
+function visibleAuthoredActors(view: RenderView) {
+  const hidden = 'hiddenActorIds' in view ? view.hiddenActorIds as ReadonlySet<string> | undefined : undefined;
+  return view.area.interactions.filter(actor => !hidden?.has(actor.id));
 }
 
 describe('the first school day on the ordinary map', () => {
@@ -57,6 +64,8 @@ describe('the first school day on the ordinary map', () => {
       const actor = procession.view(game).scriptedActors![0];
       positions.add(`${Math.round(actor.x)},${Math.round(actor.y)}`);
       expect(game.seated).toBe(true);
+      expect(procession.view(game).area.interactions.find(npc => npc.id === 'school-classmate'))
+        .toMatchObject({ x: 11, y: 6, sprite: 'school-student-bob-seated', facing: 'left' });
     });
     expect(positions.size).toBeGreaterThan(50);
     expect(procession.view(game).scriptedActors![0]).toMatchObject({ ...feetAtTile(SCHOOL_CLASSROOM.teacher.x, SCHOOL_CLASSROOM.teacher.y), moving: false, facing: 'right' });
@@ -68,23 +77,48 @@ describe('the first school day on the ordinary map', () => {
     expect(procession.start(id, 'to-gym')).toBe(true);
     const areas = new Set<string>(), segments = new Set<string>();
     let paired = false;
+    const previous = new Map<string, { x: number; y: number }>();
     finish(procession, () => {
       areas.add(game.player.areaId); segments.add(procession.segment!);
       const view = procession.view(game);
+      if (procession.segment === 'corridor') {
+        for (const actor of view.scriptedActors ?? []) {
+          const before = previous.get(actor.id);
+          if (before) {
+            expect(actor.x + 0.001, actor.id).toBeGreaterThanOrEqual(before.x);
+            expect(actor.y + 0.001, actor.id).toBeGreaterThanOrEqual(before.y);
+          }
+          expect(['down', 'right'], actor.id).toContain(actor.facing);
+          previous.set(actor.id, { x: actor.x, y: actor.y });
+        }
+      }
       if (procession.segment === 'corridor' && game.player.x > 20 * 16 && game.player.x < 50 * 16) {
         const partner = view.scriptedActors?.find(actor => actor.id !== 'school-teacher' && actor.id !== 'high-school-teacher'
-          && Math.abs(actor.x - game.player.x) < 0.1 && Math.abs(actor.y - game.player.y) === 32);
+          && Math.abs(actor.x - game.player.x) < 0.1 && Math.abs(Math.abs(actor.y - game.player.y) - 16) < 0.1);
         paired ||= !!partner;
+        for (const y of [4.5, 5.5]) {
+          const lane = [...(view.scriptedActors ?? []), game.player]
+            .filter(actor => Math.abs(actor.y - feetAtTile(0, y).y) < 0.01 && actor.x > 8 * 16)
+            .sort((a, b) => b.x - a.x);
+          for (let row = 1; row < lane.length; row++) expect(lane[row - 1].x - lane[row].x).toBeCloseTo(24, 5);
+        }
       }
     });
     expect([...areas]).toEqual([school.classroom, id === 'story.jh.entrance' ? 'school-corridor-1f' : 'high-school-corridor-1f', school.gym]);
     expect(segments).toEqual(new Set(['gather', 'classroom-exit', 'corridor', 'gym']));
     expect(paired).toBe(true);
     expect(game.seated).toBe(true);
-    expect(game.player).toMatchObject({ areaId: school.gym, ...feetAtTile(11, 10), facing: 'down' });
+    expect(game.player).toMatchObject({ areaId: school.gym, ...feetAtTile(21, 16), facing: 'down' });
     const view = procession.view(game);
-    expect(view.scriptedActors?.filter(actor => actor.seated)).toHaveLength(initialPupils);
+    expect(view.scriptedActors?.filter(actor => actor.seated && actor.id !== `${school.facilityId}-teacher`)).toHaveLength(initialPupils);
     expect(new Set(view.scriptedActors?.map(actor => `${actor.x}:${actor.y}`)).size).toBe(view.scriptedActors?.length);
+    expect(visibleAuthoredActors(view).some(actor => actor.id === `${school.gym}-teacher-14`)).toBe(false);
+    expect(view.scriptedActors?.filter(actor => actor.id === `${school.facilityId}-teacher`)).toHaveLength(1);
+    expect(view.scriptedActors?.find(actor => actor.id === `${school.facilityId}-teacher`))
+      .toMatchObject({ ...feetAtTile(14, 24), seated: true, facing: 'down' });
+    for (const actor of view.scriptedActors?.filter(actor => actor.seated && actor.id !== `${school.facilityId}-teacher`) ?? []) {
+      expect(SCHOOL_GYM.classColumns[0]).toContain(Math.floor(actor.x / 16));
+    }
   });
 
   it('rebuilds the procession after a save was made in the corridor, then releases its temporary actors on leaving', () => {
@@ -111,5 +145,21 @@ describe('the first school day on the ordinary map', () => {
     procession.update(Number.NaN); procession.update(-1);
     expect(procession.view(game).scriptedActors![0]).toEqual(before);
     finish(procession);
+  });
+
+  it.each(['story.jh.entrance', 'story.hs.entrance'] as const)('safely resumes %s from the former gym seat and its approach', id => {
+    const { school, game } = setup(id);
+    for (const oldY of [9, 10]) {
+      const save = { ...game.serialize(), areaId: school.gym, ...feetAtTile(11, oldY),
+        story: { phase: 'stage', entranceSequence: { school: id, phase: 'ceremony' } } };
+      const resumed = new Game(buildWorld(), { save });
+      expect(resumed.player.areaId).toBe(school.gym);
+      expect(canStand(resumed.area, resumed.player.x, resumed.player.y)).toBe(true);
+      expect(resumed.serialize().assets).toEqual(save.assets);
+      expect(resumed.seatAt(school.seat)).toBe(true);
+      expect(resumed.player).toMatchObject({ ...feetAtTile(21, 16), facing: 'down' });
+      const afterSeat = new Game(buildWorld(), { save: resumed.serialize() });
+      expect(canStand(afterSeat.area, afterSeat.player.x, afterSeat.player.y)).toBe(true);
+    }
   });
 });

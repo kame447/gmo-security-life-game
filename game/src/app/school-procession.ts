@@ -6,7 +6,7 @@ import { projectWorld, unprojectWorld } from '../core/projection';
 import type { Game } from '../session/game';
 import { SCHOOL_ENTRANCES, type SchoolEntranceId } from '../story/experience/school-entrance';
 import { toRuntime, type AreaRuntime } from '../world/runtime';
-import { SCHOOL_CLASSROOM, SCHOOL_HALL, schoolClassDoorX } from '../world/school-layout';
+import { SCHOOL_CLASSROOM, SCHOOL_GYM, schoolClassDoorX } from '../world/school-layout';
 
 export type SchoolProcessionPhase = 'teacher-entry' | 'to-gym';
 type Point = { x: number; y: number };
@@ -26,7 +26,8 @@ interface Track {
 interface Pupil { id: string; sprite: string; from: Point; player: boolean }
 
 const SPEED = 72;
-const ROW_DELAY = 0.46;
+const ROW_SPACING = 1.5;
+const ROW_DELAY = ROW_SPACING * TILE / SPEED;
 const teacherKey = (id: SchoolEntranceId) => id === 'story.jh.entrance' ? 'school.teacher' : 'school.high.teacher';
 const standingSprite = (sprite: string) => sprite.replace('-seated', '');
 const tileAt = (point: Point): Point => ({ x: Math.floor(point.x / TILE), y: Math.floor((point.y - 4) / TILE) });
@@ -61,11 +62,36 @@ function routingArea(area: AreaRuntime, hidden: ReadonlySet<string>): AreaRuntim
     objects: area.objects.map(object => object.kind === 'chair-wood' ? { ...object, solid: true } : object) });
 }
 
-function track(id: string, sprite: string, points: Point[], delay = 0, player = false, enterLater = false): Track {
-  const lengths = points.slice(1).map((point, index) => Math.hypot(point.x - points[index].x, point.y - points[index].y));
+function track(id: string, sprite: string, points: Point[], delay = 0, player = false, enterLater = false, timing = points): Track {
+  const lengths = timing.slice(1).map((point, index) => Math.hypot(point.x - timing[index].x, point.y - timing[index].y));
   const distance = lengths.reduce((sum, length) => sum + length, 0);
   return { actor: { id, sprite: standingSprite(sprite), ...points[0], facing: 'down', moving: false, walkTime: 0 },
     points, lengths, distance, delay, duration: delay + distance / SPEED, player, visible: !enterLater, enterLater };
+}
+
+/** Both sides follow the same centre line clock, so the inner pupil slows down at each corner. */
+function corridorPath(startX: number, endX: number, endY: number, offset = 0): { points: Point[]; timing: Point[] } {
+  const points: Point[] = [], timing: Point[] = [];
+  const add = (x: number, y: number, dx: number, dy: number) => {
+    timing.push(feetAtTile(x, y));
+    points.push(feetAtTile(x + dy * offset, y - dx * offset));
+  };
+  const radius = 1.5, steps = 8;
+  add(startX + 0.5, 1, 0, 1);
+  add(startX + 0.5, 3.5, 0, 1);
+  for (let step = 1; step <= steps; step++) {
+    const angle = Math.PI - step / steps * Math.PI / 2;
+    add(startX + 2 + Math.cos(angle) * radius, 3.5 + Math.sin(angle) * radius,
+      Math.sin(angle), -Math.cos(angle));
+  }
+  add(endX - 1, 5, 1, 0);
+  for (let step = 1; step <= steps; step++) {
+    const angle = -Math.PI / 2 + step / steps * Math.PI / 2;
+    add(endX - 1 + Math.cos(angle) * radius, 6.5 + Math.sin(angle) * radius,
+      -Math.sin(angle), Math.cos(angle));
+  }
+  add(endX + 0.5, endY, 0, 1);
+  return { points, timing };
 }
 
 function advance(track: Track, time: number): void {
@@ -171,7 +197,7 @@ export class SchoolProcession {
     ordered.splice(1, 0, { id: 'player', sprite: '', from: tileAt(this.game.player), player: true });
     this.pupils = ordered;
     this.gymTargets = gym.interactions.filter(actor => actor.kind === 'npc' &&
-      (actor.id.includes('-class-1-pupil-') || (actor.x < 12 && actor.y < 17 && actor.name.includes('生徒'))))
+      actor.id.includes('-class-1-pupil-'))
       .sort((a, b) => a.y - b.y || a.x - b.x).slice(0, classmates.length);
     if (this.gymTargets.length < classmates.length) return false;
     const hidden = new Set([teacher.id, ...classmates.map(actor => actor.id)]), routing = routingArea(classroom, hidden);
@@ -180,9 +206,11 @@ export class SchoolProcession {
     if (!teacherRoute) return false;
     gathered.push(track(teacher.id, teacher.sprite ?? 'teacher', teacherRoute));
     for (const [index, pupil] of this.pupils.entries()) {
-      const slot = { x: SCHOOL_CLASSROOM.frontDoor.x + index % 2, y: 15 - Math.floor(index / 2) * 2 };
-      const points = route(routing, pupil.from, slot);
+      const slot = { x: SCHOOL_CLASSROOM.frontDoor.x + index % 2, y: 15 - Math.floor(index / 2) * ROW_SPACING };
+      const points = route(routing, pupil.from, { ...slot,
+        y: pupil.from.y < slot.y ? Math.floor(slot.y) : Math.ceil(slot.y) });
       if (!points) return false;
+      if (slot.y % 1) points.push(feetAtTile(slot.x, slot.y));
       gathered.push(track(pupil.id, pupil.sprite, points, Math.floor(index / 2) * 0.12, pupil.player));
     }
     this.setArea(classroom, hidden);
@@ -241,15 +269,12 @@ export class SchoolProcession {
     if (!exit || !corridor || !gymDoor || !this.game.warp(exit.to)) { this.running = false; return; }
     this.setArea(corridor, new Set());
     const startX = schoolClassDoorX(1), endX = gymDoor.from.x;
-    this.tracks = [track(this.teacher!.id, this.teacher!.sprite ?? 'teacher',
-      [{ x: startX + 0.5, y: 1 }, { x: startX + 0.5, y: 5 }, { x: endX + 0.5, y: 5 }, { x: endX + 0.5, y: SCHOOL_HALL.hallBottom - 1 }].map(p => feetAtTile(p.x, p.y)))];
+    const lead = corridorPath(startX, endX, gymDoor.from.y);
+    this.tracks = [track(this.teacher!.id, this.teacher!.sprite ?? 'teacher', lead.points)];
     for (const [index, pupil] of this.pupils.entries()) {
-      const lane = index % 2, y = lane ? 6 : 4;
-      const points = [{ x: startX + lane, y: 1 }, { x: startX + lane, y },
-        { x: startX + 0.5, y }, { x: endX + 0.5, y },
-        { x: endX + lane, y }, { x: endX + lane, y: gymDoor.from.y }].map(p => feetAtTile(p.x, p.y));
-      const delay = 0.45 + Math.floor(index / 2) * ROW_DELAY + (lane ? 0 : 2 * TILE / SPEED);
-      this.tracks.push(track(pupil.id, pupil.sprite, points, delay, pupil.player, true));
+      const { points, timing } = corridorPath(startX, endX, gymDoor.from.y, index % 2 - 0.5);
+      const delay = ROW_DELAY + Math.floor(index / 2) * ROW_DELAY;
+      this.tracks.push(track(pupil.id, pupil.sprite, points, delay, pupil.player, true, timing));
     }
     this.stage = 'corridor'; this.elapsed = 0;
     this.update(0);
@@ -260,11 +285,17 @@ export class SchoolProcession {
     const door = corridor.def.portals.find(portal => portal.to.areaId === config.gym)!;
     const gym = this.game.world.areas.get(config.gym)!;
     const seat = gym.interactions.find(actor => actor.eventKey === config.seat)!;
-    const hidden = new Set(this.gymTargets.map(actor => actor.id)), routing = routingArea(gym, hidden);
+    const hidden = new Set([...this.gymTargets.map(actor => actor.id), `${gym.def.id}-teacher-14`]);
+    const routing = routingArea(gym, hidden);
     const plans: Track[] = [];
-    const teacherRoute = route(routing, door.to, { x: 3, y: Math.min(gym.height - 5, 24) });
+    const teacherTarget = gym.interactions.find(actor => actor.id === `${gym.def.id}-teacher-14`)
+      ?? { x: SCHOOL_GYM.classColumns[0][0] - 2, y: SCHOOL_GYM.stage.y - 3 };
+    const teacherRoute = route(routing, door.to, teacherTarget);
     if (!teacherRoute) { this.running = false; return; }
-    plans.push(track(this.teacher!.id, this.teacher!.sprite ?? 'teacher', teacherRoute));
+    const teacherPlan = track(this.teacher!.id, this.teacher!.sprite ?? 'teacher', teacherRoute);
+    teacherPlan.seatedAtEnd = gym.objects.some(object => object.kind === 'chair-wood' &&
+      object.x === teacherTarget.x && object.y === teacherTarget.y);
+    plans.push(teacherPlan);
     let targetIndex = 0;
     for (const [index, pupil] of this.pupils.entries()) {
       const target = pupil.player ? seat : this.gymTargets[targetIndex++];
@@ -334,7 +365,10 @@ export class SchoolProcession {
     const zoom = Math.max(1, Math.floor(Math.min(viewport.width / bounds.width, viewport.height / bounds.height)));
     const center = unprojectWorld(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
     // Narrow screens retain readable pixels and frame the protagonist's class together with the stage.
-    if (bounds.width * zoom > viewport.width) return { centerX: 16 * TILE, centerY: 19 * TILE, zoom };
+    if (bounds.width * zoom > viewport.width) {
+      const focus = feetAtTile(SCHOOL_GYM.ownSeat.x, (SCHOOL_GYM.ownSeat.y + SCHOOL_GYM.stage.y + 1) / 2);
+      return { centerX: focus.x, centerY: focus.y, zoom };
+    }
     return { centerX: center.x, centerY: center.y, zoom };
   }
 }

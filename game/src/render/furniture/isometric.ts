@@ -7,6 +7,7 @@ import { schoolFurniture } from './isometric-school';
 import { shopFurniture } from './isometric-shops';
 import { officeFurniture } from './isometric-office';
 import { campusFurniture } from './isometric-campus';
+import { highSchoolFurniture } from './isometric-high-school';
 
 const cache=new Map<string,readonly FurnitureArtPart[]>();
 
@@ -15,7 +16,7 @@ export function projectedInteriorFurniture(o:ObjectDef):readonly ProjectedItem[]
   const kind=o.catalogId??o.kind,key=JSON.stringify([kind,o.kind,o.w,o.h,o.facing??'down',o.style??'']);
   let parts=cache.get(key);
   if(!parts){
-    parts=campusFurniture(o)??officeFurniture(o)??schoolFurniture(o,kind)??shopFurniture(o,kind)??homeFurniture(o,kind);
+    parts=highSchoolFurniture(o)??campusFurniture(o)??officeFurniture(o)??schoolFurniture(o,kind)??shopFurniture(o,kind)??homeFurniture(o,kind);
     if(!parts)return undefined;
     cache.set(key,parts);
   }

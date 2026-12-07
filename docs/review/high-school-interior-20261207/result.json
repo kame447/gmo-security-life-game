@@ -1,0 +1,40 @@
+[
+  {
+    "label": "pc-high-school",
+    "pupils": 71,
+    "entrancePeople": 11,
+    "observedAreas": [
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-corridor-1f",
+      "high-school-gym-interior"
+    ],
+    "observedPhases": [
+      "teacher-entry",
+      "homeroom",
+      "to-gym",
+      "ceremony"
+    ],
+    "reloadPhase": "teacher-entry"
+  },
+  {
+    "label": "mobile-high-school",
+    "pupils": 71,
+    "entrancePeople": 11,
+    "observedAreas": [
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-corridor-1f",
+      "high-school-gym-interior"
+    ],
+    "observedPhases": [
+      "teacher-entry",
+      "homeroom",
+      "to-gym",
+      "ceremony"
+    ],
+    "reloadPhase": "to-gym"
+  }
+]

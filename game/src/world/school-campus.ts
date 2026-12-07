@@ -7,6 +7,7 @@ import { NEIGHBOR_PLACES } from './towns/neighbor-plan';
 import { SCHOOL_CLASSROOM as CLASS, SCHOOL_GYM as GYM, SCHOOL_HALL as HALL, schoolClassDoorX } from './school-layout';
 import { connectHighSchoolSpecialRooms, HIGH_SCHOOL_SPECIAL_AREA_FACTORIES } from './campus-high-school';
 import { addSchoolHallLife, decorateSchoolWelcome } from './school-welcome';
+import { furnishHighSchoolClassroom, furnishHighSchoolHall } from './high-school-details';
 
 const GRADES = [1, 2, 3] as const;
 type Grade = (typeof GRADES)[number];
@@ -245,8 +246,10 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
     const id = schoolRoomId(campus, service.id, grade);
     paintThreshold(a, from);
     fixture(a, 'school-door', from.x, from.y, 2, 1, false, 'up');
-    furnish(a, 'school-label', from.x + 2, from.y, 2, 1, false, service.label);
-    a.interactions.push({ id: `${id}-sign`, kind: 'sign', name: service.name, x: from.x + 2, y: from.y, w: 2,
+    const labelX = campus === HIGH_SCHOOL && grade === 1 && service.id === 'toilets' ? from.x - 3 : from.x + 2;
+    fixture(a, 'school-label', labelX, from.y, 3, 1, false, undefined, service.label,
+      `${a.id}-school-label-${from.x + 2}-${from.y}`);
+    a.interactions.push({ id: `${id}-sign`, kind: 'sign', name: service.name, x: labelX, y: from.y, w: 3,
       solid: false, eventKey: `${id}.sign`, lines: [`${grade}階の${service.name}。隣の扉から入れる。`] });
     a.portals.push({ id: `${id}-enter`, from,
       to: { areaId: id, x: service.entryX, y: 2, facing: 'down' } });
@@ -254,6 +257,7 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
   if (campus === HIGH_SCHOOL) connectHighSchoolSpecialRooms(a, grade);
   addSchoolHallLife(a, campus !== JUNIOR_HIGH, grade, welcome);
   if (welcome) decorateSchoolWelcome(a);
+  if (campus !== JUNIOR_HIGH) furnishHighSchoolHall(a, grade);
   return a;
 }
 
@@ -296,9 +300,10 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
       eventKey: legacy ? 'school.teacher' : 'school.high.teacher',
       lines: [legacy ? '時間割と今日のプリントを確認しておこう。分からないところは聞いてね。' : '分からないところがあれば、放課後に一緒に考えよう。'] });
     a.interactions.push({ id: legacy ? 'school-classmate' : 'high-school-classmate', kind: 'npc', name: legacy ? 'アオイ' : '高校のクラスメイト',
-      ...CLASS.classmate, sprite: legacy ? 'school-student-bob' : 'hs-student-girl', facing: 'right', solid: true,
+      ...CLASS.classmate, sprite: legacy ? 'school-student-bob-seated' : 'hs-student-girl-seated', facing: 'left', solid: true,
       eventKey: legacy ? 'school.classmate' : 'school.high.friend',
       lines: [legacy ? 'おはよう！ 今日はどの教室から見て回る？' : '次の授業まで少し時間があるね。昼休み、一緒に過ごさない？'] });
+    schoolChair(a, CLASS.classmate.x, CLASS.classmate.y, true, 'left');
     if (highLegacy) {
       const notice = a.interactions.find(item => item.kind === 'sign')!;
       notice.id = 'high-school-main-class-notice'; notice.eventKey = 'high-school.main.notice';
@@ -315,6 +320,7 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
   }
   seatSchoolPupils(a, campus === JUNIOR_HIGH ? 'junior-high' : 'high-school', roomIndex, highLegacy ? CLASS.examSeat : undefined);
   if (highLegacy) schoolChair(a, CLASS.examSeat.x, CLASS.examSeat.y, true, 'left');
+  if (campus !== JUNIOR_HIGH) furnishHighSchoolClassroom(a);
   return a;
 }
 
@@ -389,7 +395,7 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number], grad
         wall(11, 4); wall(12, 4);
       }
       bulletin(area, 6, 0, 3, service.name, ['個室と洗面台がある。使ったあとには、手を洗おう。']);
-      furnish(area, 'school-label', service.id === 'toilets' ? 10 : 2, 0, 2, 1, false, service.label);
+      furnish(area, 'school-label', service.id === 'toilets' ? 10 : 2, 0, 3, 1, false, service.label);
       break;
     }
     case 'gym':

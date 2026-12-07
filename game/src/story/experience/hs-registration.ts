@@ -61,7 +61,8 @@ function moveSchoolActor(id: string, destination: { areaId: string; x: number; y
   const at = { stageId: STAGE, stepIds };
   return [
     { at, areaId: source.id, removeInteractionIds: [id] },
-    { at, areaId: destination.areaId, interaction: { ...actor, x: destination.x, y: destination.y, facing: 'down' } },
+    { at, areaId: destination.areaId, interaction: { ...actor, sprite: actor.sprite?.replace('-seated', ''),
+      x: destination.x, y: destination.y, facing: 'down' } },
   ];
 }
 

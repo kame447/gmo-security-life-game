@@ -1,58 +1,25 @@
 import type { ObjectDef } from '../../core/types';
 import { TILE } from '../../core/coords';
 import { R } from '../draw';
-import { glyphDots } from '../sign-font';
+import { drawProjectedSignText } from '../projected-sign-text';
 import { INK, furniturePart, orientedFootprint, type FurnitureArtPart, type FurniturePainter } from './isometric-common';
 
 const mounted=new Set(['window','window-wall','blackboard','whiteboard','screen','noticeboard','school-bulletin','school-label']);
-const labelGlyphs:Record<string,readonly string[]>={
-  '1':['.#.','##.','.#.','.#.','###'],'2':['##.','..#','.#.','#..','###'],'3':['##.','..#','.#.','..#','##.'],
-  'F':['###','#..','##.','#..','#..'],'-':['...','...','###','...','...'],
-  '↑':['.#.','###','.#.','.#.','.#.'],'↓':['.#.','.#.','.#.','###','.#.'],
-  // Compact upright glyphs so 男/女トイレ fit a two-tile sign without the slant merging strokes.
-  'ト':['.#...','.#...','.###.','.#..#','.#...','.#...','.#...','.#...','.#...'],
-  'イ':['....#','...#.','..##.','.#.#.','#..#.','...#.','...#.','...#.','...#.'],
-  'レ':['#....','#....','#....','#....','#....','#...#','#..#.','#.#..','##...'],
-  'W':['#.#','#.#','#.#','###','.#.'],'C':['.##','#..','#..','#..','.##'],
-  '入':['..###...','....#...','....#...','...#.#..','...#.#..','..#...#.','..#...#.','.#.....#','#......#'],
-  '式':['.....#..','.....#.#','########','.....#..','.###.#..','..#..#..','..#...#.','.####.#.','##.....#'],
-  '職':['###..#..','#.#.####','###..#.#','#.#.###.','###.#.##','#.#.###.','###.#.##','..#.#..#','..#..##.'],
-  '員':['.######.','.#....#.','.######.','........','########','#......#','########','#......#','########','.#....#.'],
-  '室':['...##...','########','#......#','..####..','...#....','..#####.','...#..#.','.######.','...#....','########'],
-  '体':['..#.#...','..#.#...','.#..#...','##.#####','.#..#...','.#.###..','.#.#.#..','..#.#.#.','.#.###.#','.#..#...'],
-  '育':['...#....','########','..#..#..','.######.','.....#..','.######.','.#....#.','.######.','.#....#.','.#...##.'],
-  '館':['..#..#..','.#.#####','#.#.#..#','.##.####','#.#.#...','###.###.','#.#.#.#.','###.###.','#...#.#.','#######.'],
-  '男':['#######.','#..#..#.','#######.','#..#..#.','#######.','...#....','########','...#...#','..#....#','##...##.'],
-  '女':['...#....','...#....','..#.....','########','.#...#..','#...#...','.###....','...##...','..#..#..','##....#.'],
-};
-
 function schoolLabel(p:FurniturePainter,y:number,style?:string):void{
   const text=style?.startsWith('floor-')?`${style.slice(-1)}F`:style?.startsWith('class-')?style.slice(6):
     style?.startsWith('up-')?`↑${style.slice(-1)}F`:style?.startsWith('down-')?`↓${style.slice(-1)}F`:
     ({'staff-room':'職員室','toilet-boys':'男トイレ','toilet-girls':'女トイレ',gym:'体育館',entrance:'玄関'} as Record<string,string>)[style??'']??'';
   if(!text||!(p.facing==='down'||p.facing==='right'))return;
-  const chars=[...text].map(ch=>{
-    const rows=labelGlyphs[ch],body=rows?rows.flatMap((row,yy)=>[...row].flatMap((dot,xx)=>dot==='#'?[[xx,yy] as const]:[])):glyphDots(ch)?.body??[];
-    return{body,w:rows?rows[0].length:10,h:rows?rows.length:10};
-  });
-  const width=chars.reduce((n,ch)=>n+ch.w+1,0)-1,maxHeight=Math.max(1,...chars.map(ch=>ch.h));
-  const scale=Math.max(1,Math.min(2,Math.floor((p.w-4)/Math.max(1,width)),Math.floor(10/maxHeight)));
-  const color=style==='toilet-boys'?'#315c7a':style==='toilet-girls'?'#814852':'#344d47';
-  let x=(p.w-width*scale)/2;
-  for(const ch of chars){
-    // Follow the wall with each glyph's centre, but keep its actual dots upright.
-    // Centring vertically leaves room for the slope across both edges of the glyph.
-    const centerZ=style?.startsWith('class-')?23:18;
-    const at=p.raw.point(p.transform([x+ch.w*scale/2,y,centerZ]));
-    const left=Math.round(at.x-ch.w*scale/2),top=Math.round(at.y-ch.h*scale/2);
-    for(const [xx,yy]of ch.body)R(p.raw.c,color,left+xx*scale,top+yy*scale,scale,scale);
-    x+=(ch.w+1)*scale;
-  }
+  const compact=/^(class-|floor-|up-|down-)/.test(style??''),fontSize=compact?10:12;
+  const centerZ=style?.startsWith('class-')?23:19;
+  const color=style==='toilet-boys'?'#244b68':style==='toilet-girls'?'#733747':'#273f38';
+  drawProjectedSignText(p.raw.c,text,p.w/2,0,(x,yy)=>p.raw.point(p.transform([x,y,centerZ+fontSize/2-yy])),
+    {ink:color,fontSize,maxWidth:p.w-6});
 }
 
 function panel(p:FurniturePainter,kind:string,style?:string):void{
   const classSign=kind==='school-label'&&style?.startsWith('class-');
-  const wide=p.w,wallY=p.d+.25,top=classSign?31:27,bottom=8;
+  const wide=p.w,wallY=p.d+.25,top=classSign?31:kind==='school-label'?30:27,bottom=8;
   const frame=kind==='window'||kind==='window-wall'?'#d9d8bc':kind==='blackboard'?'#a48761':'#b99870';
   p.box(1,wallY-2,wide-2,2,bottom,top-bottom,frame);
   if(kind==='window'||kind==='window-wall'){
@@ -69,7 +36,7 @@ function panel(p:FurniturePainter,kind:string,style?:string):void{
     p.box(1,wallY-2,wide-2,4,7,1,'#b1a279');
     p.front(5,wallY+2,8,5,1,'#d3b97a');p.front(Math.max(11,wide-13),wallY+2,8,7,1,'#c89379');
   }else if(kind==='school-label'){
-    p.front(2,wallY,classSign?15:9,wide-4,classSign?16:18,'#eee5c4',INK);
+    p.front(2,wallY,classSign?15:9,wide-4,classSign?16:21,'#eee5c4',INK);
     schoolLabel(p,wallY,style);
   }else{
     p.front(3,wallY,10,wide-6,15,'#a89a75');
@@ -81,20 +48,9 @@ function panel(p:FurniturePainter,kind:string,style?:string):void{
   }
 }
 
-function ceremonyText(p:FurniturePainter,text:string,y:number,z:number):void{
-  const chars=[...text].map(ch=>{
-    const rows=labelGlyphs[ch],body=rows?rows.flatMap((row,yy)=>[...row].flatMap((dot,xx)=>dot==='#'?[[xx,yy] as const]:[])):glyphDots(ch)?.body??[];
-    return{body,w:rows?rows[0].length:10,h:rows?rows.length:10};
-  });
-  const width=chars.reduce((n,ch)=>n+ch.w+2,0)-2;
-  if(p.facing==='up'||p.facing==='left')chars.reverse();
-  const scale=Math.max(1,Math.min(2,Math.floor((p.w-8)/Math.max(1,width))));
-  let x=(p.w-width*scale)/2;
-  for(const ch of chars){
-    const at=p.raw.point(p.transform([x+ch.w*scale/2,y,z]));
-    for(const [xx,yy]of ch.body)R(p.raw.c,'#344d47',Math.round(at.x-ch.w*scale/2)+xx*scale,Math.round(at.y-ch.h*scale/2)+yy*scale,scale,scale);
-    x+=(ch.w+2)*scale;
-  }
+function ceremonyText(p:FurniturePainter,text:string,y:number,z:number,fontSize:number):void{
+  drawProjectedSignText(p.raw.c,text,p.w/2,0,(x,yy)=>p.raw.point(p.transform([x,y,z+fontSize/2-yy])),
+    {ink:'#273f38',fontSize,maxWidth:p.w-10,reverse:p.facing==='up'||p.facing==='left'});
 }
 
 function flowers(p:FurniturePainter):void{
@@ -139,16 +95,16 @@ export function schoolFurniture(o:ObjectDef,kind:string):FurnitureArtPart[]|unde
   },{height:30})];
   if(kind==='school-ceremony-sign')return[furniturePart(o,p=>{
     const classSign=o.style?.startsWith('class-'),stand=o.style==='entrance'||classSign;
-    const y=p.d/2,z=stand?12:5,h=stand?24:22;
+    const y=p.d/2,z=stand?12:5,h=classSign?24:stand?28:34;
     if(stand)for(const x of [3,p.w-5])p.box(x,y-3,2,6,0,z,'#8e7960');
     p.box(1,y-2,p.w-2,3,z,h,'#eadfc3');
     p.face([[3,y+1,z+2],[p.w-3,y+1,z+2],[p.w-3,y+1,z+h-2],[3,y+1,z+h-2]],'#f4ecd7','#b89670');
     const text=classSign?o.style!.slice(6):'入学式';
-    ceremonyText(p,text,y+2,z+h/2);
+    ceremonyText(p,text,y+2,z+h/2,classSign?10:stand?12:18);
     if(!classSign){
       for(const x of [5,p.w-7])p.dot([x,y+2,z+h-4],'#d891a2',3,3);
     }
-  },{height:42})];
+  },{height:46})];
   if(kind==='school-ceremony-flag')return[furniturePart(o,p=>{
     const y=p.d/2;
     p.box(1,y-2,p.w-2,2,5,24,'#ece9db');
