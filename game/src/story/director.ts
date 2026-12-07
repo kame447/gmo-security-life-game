@@ -537,6 +537,7 @@ export class StoryDirector implements MapEventSink {
         }
         const picDaysHint = this.picDaysTaskHint();
         if (picDaysHint) return { title: stageTitle, detail: picDaysHint };
+        if (step?.eventId === 'story.hs.trip') return { title: stageTitle, detail: '修学旅行：隣町の駅に集合しよう' };
         const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう`
           : step ? anywhereDetail(step, s.stepElapsed) : '自由に過ごそう';
         const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
@@ -1413,6 +1414,10 @@ function anywhereDetail(step: StoryStep, elapsed: number): string {
 }
 
 function experienceHint(id: string): string | undefined {
+  const firstDayCourse = id.startsWith('story.hs.arrival.') && JH_COURSES.find(course => id === `story.hs.arrival.${course.id}.meet`);
+  if (firstDayCourse) return `${firstDayCourse.firstDay.meeting.label}で登校中の生徒に話しかけよう`;
+  if (id.startsWith('story.hs.arrival.') && id.endsWith('.classroom')) return '高校の1年1組で担任の先生に話しかけよう';
+  if (id === 'story.hs.part-time') return 'アルバイト：隣町のコンビニで店員に話しかけよう';
   if (id === 'story.jh.first-account') return 'スマホのトークで、ハルからの誘いに返事をしよう。';
   if (id === JH_ADMISSIONS.schoolLife) return '学校で担任に話し、班の発表を準備しよう。';
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
