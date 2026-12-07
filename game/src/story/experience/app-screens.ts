@@ -5,6 +5,7 @@
  */
 import type { PendingLifeChoice } from '../../events/director';
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
+import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
 import './app-screens.css';
 
 type AppKind = 'sms' | 'settings' | 'sns' | 'pc' | 'mail' | 'bank' | 'call' | 'chat' | 'docs';
@@ -80,25 +81,25 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
     actions: { hide: '自分で経緯をまとめてから報告する', report: '分かっていることをすぐ上司に伝え、送金先を調べる' },
   },
   'story.later.child-game': {
-    app: 'bank', title: 'カードのご利用明細', body: ['ゲームストア：−3,000円 × 10件', '子どもが、知らないうちにゲームで課金していた。'],
-    actions: { scold: '課金はさせず、しばらくゲームを休ませる', rules: '一緒にルールを決め、購入前に保護者の承認が要る設定をオンにする', review: '購入履歴をもう一度確かめる' },
+    app: 'bank', title: 'カードのご利用明細', body: [...LATER_GAME_PURCHASE_LINES, '家のスマホで、子どもが追加購入していた。購入ごとの保護者の承認：オフ'],
+    actions: { scold: '購入の承認はオフのまま、端末を預かる', rules: '子ども用のアカウントを管理し、購入前の承認をオンにする', review: '購入履歴をもう一度確かめる' },
   },
   'story.later.nephew-game': {
-    app: 'bank', title: 'カードのご利用明細', body: ['ゲームストア：−6,000円 × 10件', '遊びに来た甥が、登録したままのカードで課金していた。'],
+    app: 'bank', title: 'カードのご利用明細', body: [...LATER_GAME_PURCHASE_LINES, '譲ったスマホで、甥が追加購入していた。自分のカード：登録あり／購入前の承認：オフ'],
     actions: { pay: 'カードは登録したまま、次から連絡してもらう', settings: 'カードの登録を外し、購入前の承認をオンにする', review: '購入履歴をもう一度確かめる' },
   },
   'story.later.refund-call': {
-    app: 'call', title: '非通知', body: ['「市役所の福祉課です。医療費の還付金がありますが、手続きの期限が今日までです。」', '「近くのATMに行って、携帯電話で操作を案内します。」'],
-    alert: '通話中 03:41',
-    actions: { atm: '言われたとおりATMへ向かう', family: '「いったん切ります」と伝え、家族と市の公式の窓口に確かめる', review: '家族に話すか、Webで窓口を調べてから考える' },
+    app: 'call', title: '市の担当者を名乗る相手からの電話', body: ['着信メモ：「医療費の還付金がありますが、手続きの期限が今日までです。」', '「近くのATMに行ってください。携帯電話で操作を案内します。」'],
+    actions: { atm: '電話の案内どおりATMの操作を進める', family: '電話を切り、自分で調べた市の公式窓口に確認する', review: '身近な人に話すか、市の公式案内を調べてから考える' },
   },
   'story.later.refund-aftermath': {
     app: 'bank', title: '入出金明細', body: ['ATMからの振込：−300,000円', '振込先：知らない個人名義の口座'],
-    actions: { silent: '誰にも言わず、記録だけ確かめる', police: '振込の記録を持って、銀行と警察にすぐ連絡する' },
+    actions: { silent: '窓口には連絡せず、手元の記録だけ確かめる', police: '振込の記録を手元に、銀行と警察へすぐ連絡する',
+      'report-now': '振込の記録を手元に、銀行と警察へすぐ連絡する' },
   },
   'story.later.training': {
-    app: 'docs', title: 'セキュリティ研修のご案内', body: ['以前の USB メモリの件をきっかけに、部署で再発防止の研修を行います。', '研修のあと、対策づくりの担当を募集します。'],
-    actions: { learn: '作業時間を調整して、再発防止案をまとめる', avoid: '研修は受けるが、対策づくりには参加しない' },
+    app: 'docs', title: 'セキュリティ研修のご案内', body: ['拾った USB メモリをつなぐ危険を題材に、部署で定期研修を行います。', '受講後は、自分の取扱い手順に直すべき点がないか確認します。'],
+    actions: { learn: '取扱い手順を見直し、対策案を共有する', avoid: '研修は受け、自分の取扱い手順の見直しは保留する' },
   },
 };
 

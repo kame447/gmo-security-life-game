@@ -1,12 +1,14 @@
 import { LATER_GAME_PAGES } from '../../data/later-game';
 import { LATER_REFUND_CALL_MAIL, LATER_REFUND_WEB_PAGES } from '../../data/later-refund-call';
 import type { StoryEventDef } from '../score';
+import type { LifeCondition } from '../../events/life-events';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
 import { LATER_CHILD_GAME, LATER_GAME_LOCATIONS, LATER_NEPHEW_GAME, laterGameActor } from './later-game';
 import { LATER_PARENTS, LATER_PARENTS_FATHER, LATER_PARENTS_GIFTS, LATER_PARENTS_GREETING } from './later-parents';
 import { LATER_REFUND_AFTERMATH, LATER_REFUND_CALL, LATER_REFUND_FAMILY, LATER_REFUND_FATHER } from './later-refund-call';
 import { LATER_REUNION, LATER_REUNION_CONFIRMATION, LATER_REUNION_MAP, LATER_REUNION_MESSAGE } from './later-reunion';
 import { WORK_INVOICE_ACTOR } from './work-invoice';
+import { LATER_PARTNER_KEY } from './life-changes';
 
 const office = { name: '隣町の会社', areaIds: ['office-interior'], facilityId: 'office' };
 const at = (stepId: string): ExperienceWindow => ({ stageId: 'later', stepIds: [stepId] });
@@ -19,7 +21,7 @@ const promotion = {
   id: 'story.later.promotion', title: '後輩と次の仕事を考える', category: 'daily', speaker: '職場の後輩',
   trigger: { eventKey: 'story.later.promotion' },
   intro: [
-    '始めのころ、締めの資料を一緒に見てもらいましたよね。今は私も、入ったばかりの人に仕事を教えています。',
+    'この職場で一緒に仕事を重ねるうちに、私も入ったばかりの人に仕事を教える立場になりました。',
     '上司が、来月の体制について相談したいそうです。課長を引き受ける道も、現場で専門を深める道もあります。',
     'いまのチームだとどちらの人がいても心強いです。あなたはどんな仕事を続けたいですか？',
   ],
@@ -37,13 +39,23 @@ const promotion = {
 } satisfies StoryEventDef;
 
 const refundAftermathMail = {
-  id: 'later-refund-followup', from: '母', fromAddress: 'family@home.example',
-  subject: 'この前の電話、大丈夫だった？',
-  body: 'ニュースで、払い戻しの話をきっかけにお金を振り込んでしまった人の話を見たの。この前の電話のこと、よかったら一緒に話そう。',
+  id: 'later-refund-followup', from: '取引メモ', fromAddress: 'memo@phone.example',
+  subject: '振込の記録を確認する',
+  body: '還付金を受け取るつもりだったのに、ATMの明細には30万円の振込が記録されている。着信の内容と明細を残し、銀行と警察への連絡を考えよう。',
   at: refundAftermath,
 };
 
 const games = [LATER_CHILD_GAME, LATER_NEPHEW_GAME] as const;
+const homeAreas = ['home-family-interior', 'neighbor-home-interior'];
+const homeConditions = (areaId: string): LifeCondition[][] => areaId === 'home-family-interior'
+  ? [[{ kind: 'chose', eventId: 'story.univ.living', choiceId: 'home' }],
+    [{ kind: 'experienced', eventId: 'story.univ.living', value: false }]]
+  : ['alone', 'move-for-school', 'move-for-work'].map(choiceId => [{ kind: 'chose', eventId: 'story.univ.living', choiceId }]);
+const conversation = (id: string, title: string, eventKey: string, areaIds: string[]) => ({
+  scene: { event: { id, title, category: 'daily' as const, trigger: { eventKey: id }, intro: [title] },
+    trigger: { type: 'interact' as const, eventKey, areaIds } },
+  mode: 'required' as const, at: at(id),
+});
 
 export const LATER_REGISTRATION = {
   events: [
@@ -61,6 +73,9 @@ export const LATER_REGISTRATION = {
   scenes: [
     { scene: { event: promotion, trigger: { type: 'interact', areaIds: [...office.areaIds, 'office-floor-3'], eventKey: WORK_INVOICE_ACTOR.eventKey } },
       mode: 'required', at: at(promotion.id) },
+    conversation('story.later.retire', '定年を前に、仕事を引き継ぐ', WORK_INVOICE_ACTOR.eventKey!, [...office.areaIds, 'office-floor-3']),
+    conversation('story.later.partner-time', 'アオイと過ごす時間', LATER_PARTNER_KEY, homeAreas),
+    conversation('story.later.grandchild', '孫とスマホ', 'later.grandchild', homeAreas),
     ...games.map(scene => ({ scene, mode: 'required' as const, at: at(scene.event.id) })),
     { scene: LATER_PARENTS_GREETING, mode: 'preparation', at: parents },
     { scene: LATER_PARENTS_FATHER, mode: 'preparation', at: parents },
@@ -77,14 +92,23 @@ export const LATER_REGISTRATION = {
   webPages: [...LATER_REFUND_WEB_PAGES, ...LATER_GAME_PAGES],
   mail: [{ ...LATER_REFUND_CALL_MAIL, at: refundCall }, refundAftermathMail],
   placements: [
-    { at: at(promotion.id), areaId: office.areaIds[0], interaction: WORK_INVOICE_ACTOR },
+    { at: at(promotion.id), areaId: office.areaIds[0], interaction: { ...WORK_INVOICE_ACTOR,
+      lines: ['これからのチームのことを、一緒に考えてもらえますか。'] } },
     { at: { ...at(promotion.id), when: [{ kind: 'chose', eventId: 'story.work.job-offer', choiceId: 'move' }] },
-      areaId: office.areaIds[0], removeInteractionIds: [WORK_INVOICE_ACTOR.id] },
+      areaId: office.areaIds[0], removeInteractionIds: [WORK_INVOICE_ACTOR.id], interaction: undefined },
     { at: { ...at(promotion.id), when: [{ kind: 'chose', eventId: 'story.work.job-offer', choiceId: 'move' }] },
-      areaId: 'office-floor-3', interaction: { ...WORK_INVOICE_ACTOR, x: 10, y: 9 } },
-    ...games.flatMap(scene => LATER_GAME_LOCATIONS.map(area => ({
-      at: at(scene.event.id), areaId: area.id, interaction: laterGameActor(area, scene === LATER_CHILD_GAME),
-    }))),
+      areaId: 'office-floor-3', interaction: { ...WORK_INVOICE_ACTOR, x: 10, y: 9,
+        lines: ['これからのチームのことを、一緒に考えてもらえますか。'] } },
+    { at: at('story.later.retire'), areaId: office.areaIds[0], interaction: { ...WORK_INVOICE_ACTOR,
+      lines: ['引き継ぎの資料、一緒に確認してもらえますか。これからの働き方も聞かせてください。'] } },
+    { at: { ...at('story.later.retire'), when: [{ kind: 'chose', eventId: 'story.work.job-offer', choiceId: 'move' }] },
+      areaId: office.areaIds[0], removeInteractionIds: [WORK_INVOICE_ACTOR.id], interaction: undefined },
+    { at: { ...at('story.later.retire'), when: [{ kind: 'chose', eventId: 'story.work.job-offer', choiceId: 'move' }] },
+      areaId: 'office-floor-3', interaction: { ...WORK_INVOICE_ACTOR, x: 10, y: 9,
+        lines: ['引き継ぎの資料、一緒に確認してもらえますか。これからの働き方も聞かせてください。'] } },
+    ...games.flatMap(scene => LATER_GAME_LOCATIONS.flatMap(area => homeConditions(area.id).map(when => ({
+      at: { ...at(scene.event.id), when }, areaId: area.id, interaction: laterGameActor(area, scene === LATER_CHILD_GAME),
+    })))),
     ...LATER_PARENTS_GIFTS.map(gift => ({ at: parents, areaId: gift.areaId, interaction: gift.interaction })),
   ],
 } satisfies ExperienceRegistration;
