@@ -7,6 +7,7 @@ import { NEIGHBOR_PLACES } from './towns/neighbor-plan';
 import { SCHOOL_CLASSROOM as CLASS, SCHOOL_GYM as GYM, SCHOOL_HALL as HALL, schoolClassDoorX } from './school-layout';
 import { connectHighSchoolSpecialRooms, HIGH_SCHOOL_SPECIAL_AREA_FACTORIES } from './campus-high-school';
 import { addSchoolHallLife, decorateSchoolWelcome } from './school-welcome';
+import { furnishHighSchoolClassroom, furnishHighSchoolHall } from './high-school-details';
 
 const GRADES = [1, 2, 3] as const;
 type Grade = (typeof GRADES)[number];
@@ -256,6 +257,7 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
   if (campus === HIGH_SCHOOL) connectHighSchoolSpecialRooms(a, grade);
   addSchoolHallLife(a, campus !== JUNIOR_HIGH, grade, welcome);
   if (welcome) decorateSchoolWelcome(a);
+  if (campus !== JUNIOR_HIGH) furnishHighSchoolHall(a, grade);
   return a;
 }
 
@@ -318,6 +320,7 @@ function classroom(campus: Campus, grade: Grade, section: Grade): AreaDef {
   }
   seatSchoolPupils(a, campus === JUNIOR_HIGH ? 'junior-high' : 'high-school', roomIndex, highLegacy ? CLASS.examSeat : undefined);
   if (highLegacy) schoolChair(a, CLASS.examSeat.x, CLASS.examSeat.y, true, 'left');
+  if (campus !== JUNIOR_HIGH) furnishHighSchoolClassroom(a);
   return a;
 }
 
