@@ -15,6 +15,16 @@ import { AREA_FACTORIES } from '../src/world';
 import { staleLayouts } from '../src/world/layouts';
 
 describe('childhood world', () => {
+  it('keeps the neighborhood grandma facing the visible front while preserving her conversation and collision', () => {
+    const area = buildWorld().areas.get('town-main')!;
+    const actor = area.interactions.find(i => i.id === 'neighbor-grandma');
+    expect(actor).toMatchObject({ x: 40, y: 33, facing: 'down', solid: true, eventKey: 'neighborhood.grandma' });
+    expect(isSolidTile(area, 40, 33)).toBe(true);
+    const game = new Game(buildWorld());
+    game.player = { areaId: 'town-main', x: 648, y: 526, facing: 'down' };
+    expect(game.facingInteraction()?.id).toBe('neighbor-grandma');
+  });
+
   it('matches indoor validation connectivity to 1px movement, stopping at portal triggers', () => {
     const world = buildWorld();
     for (const area of world.areas.values()) {
