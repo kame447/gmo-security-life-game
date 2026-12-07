@@ -19,7 +19,8 @@ const art = [];
 if (shots) await mkdir(shots, { recursive: true });
 try {
   for (const [width, height] of sizes) {
-    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+    const hasTouch = width <= 620 || height <= 500;
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', hasTouch });
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
     await page.route(fixture, route => route.fulfill({
@@ -40,6 +41,7 @@ try {
       const root = document.querySelector('#life-choice');
       const list = root.querySelector('[role=group]');
       const panel = new CutscenePanel(document.querySelector('#stage'), () => {});
+      window.clubCommits = [];
       window.startTestScene = (id, stage) => {
         root.hidden = true;
         if (id.startsWith('trip-')) {
@@ -51,7 +53,7 @@ try {
         }
         const scene = storyCutscene(id, DEFAULT_APPEARANCE, stage);
         if (['soccer', 'basketball', 'drawing', 'music'].includes(id)) {
-          renderClubChoiceContent(list, { event: JH_CLUB_VISIT }, () => {}, DEFAULT_APPEARANCE);
+          renderClubChoiceContent(list, { event: JH_CLUB_VISIT }, id => window.clubCommits.push(id), DEFAULT_APPEARANCE);
           root.hidden = false;
           list.querySelector('[data-club-trial="' + id + '"]').click();
         } else panel.open(id, scene);
@@ -99,10 +101,49 @@ try {
         }
       }
       if (width === 1280) art.push({ name, frames });
-      await page.evaluate(() => document.querySelector('[data-cutscene-skip]').click());
+      if (['soccer', 'basketball', 'drawing', 'music'].includes(id)) {
+        const skip = page.locator('[data-cutscene-skip]');
+        const rect = await skip.boundingBox();
+        assert.ok(rect, name + ' skip is visible');
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        const press = (x, y) => hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+        await press(x, y);
+        const overview = page.locator('.club-overview');
+        assert.ok(await overview.isVisible(), name + ' returned to club list');
+        // Check the entire previous skip hitbox, not just the centre or a timed debounce.
+        const hit = await page.evaluate(({ x, y, width, height }) => {
+          for (const dx of [2, width / 2, width - 2]) {
+            for (const dy of [2, height / 2, height - 2]) {
+              const target = document.elementFromPoint(x + dx, y + dy);
+              if (target?.closest('button')) return target.closest('button').textContent;
+              if (!target?.closest('.club-status')) return 'outside the neutral status strip';
+            }
+          }
+          return null;
+        }, rect);
+        assert.equal(hit, null, name + ' previous skip overlaps another control');
+        for (let i = 0; i < 6; i++) await press(x, y);
+        await page.clock.fastForward(1000);
+        await press(x, y);
+        assert.ok(await overview.isVisible(), name + ' repeated skip opened another screen');
+        assert.ok(!await page.locator('.club-confirmation').isVisible());
+        assert.deepEqual(await page.evaluate(() => window.clubCommits), []);
+        if (shots && id === 'soccer') {
+          await page.screenshot({ path: shots + '/club-return-' + width + 'x' + height + '.png' });
+        }
+        const none = overview.locator('[data-club-choice="none"]');
+        await none.click();
+        assert.ok(await page.locator('.club-confirmation').isVisible());
+        assert.deepEqual(await page.evaluate(() => window.clubCommits), []);
+        await page.locator('[data-club-cancel]').click();
+        assert.ok(await overview.isVisible());
+      } else {
+        await page.evaluate(() => document.querySelector('[data-cutscene-skip]').click());
+      }
     }
     assert.deepEqual(errors, []);
-    console.log('PASS ' + width + 'x' + height + ': ' + cases.length * 3 + ' frames; frame, panel, caption, skip button unchanged');
+    console.log('PASS ' + width + 'x' + height + ': ' + cases.length * 3 + ' frames; stable layout and repeated club skip input');
     await page.close();
   }
   if (shots) {

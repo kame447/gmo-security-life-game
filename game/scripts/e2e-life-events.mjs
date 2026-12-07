@@ -160,7 +160,19 @@ async function checkStoryCutscene(settings, scenario, storageState) {
         const clip = choice(page).locator('.pixel-cutscene');
         assert.ok(await clip.locator('canvas').isVisible());
         if (trial === (hasTouch ? 'music' : 'soccer')) await clip.waitFor({ state: 'hidden' });
-        else await skip(clip);
+        else if (trial === 'basketball') {
+          const box = await clip.locator('[data-cutscene-skip]').boundingBox();
+          assert.ok(box);
+          const x = box.x + box.width / 2, y = box.y + box.height / 2;
+          const press = () => hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+          await shot(page, `club-skip-before-${viewport.width}`);
+          await press();
+          for (let i = 0; i < 6; i++) await press();
+          assert.ok(await overview.isVisible());
+          assert.ok(!await choice(page).locator('.club-confirmation').isVisible());
+          assert.deepEqual(await storyState(), before);
+          await shot(page, `club-skip-after-${viewport.width}`);
+        } else await skip(clip);
         assert.match(await choice(page).getByRole('status').innerText(), new RegExp(result));
       }
       assert.deepEqual(await storyState(), before);
