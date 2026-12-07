@@ -4,6 +4,7 @@ import { WORK_INVOICE_DIRECTORY, WORK_INVOICE_MAIL_ID, WORK_INVOICE_MAILS, WORK_
 import { WORK_FOUND_USB } from '../src/data/work-usb';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
+import { lifeChangeText } from '../src/life/progress';
 import { WebModel } from '../src/phone/web/model';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_EVENTS } from '../src/story/events';
@@ -40,10 +41,13 @@ describe('the café promise', () => {
     expect(workPartnerGreeting(life, {})).toContain(name);
   });
 
-  it.each(['marry', 'career'])('keeps both paths open and records the same person and skill (%s)', choice => {
+  it.each([['marry', 0], ['marry', 2], ['career', 0], ['career', 2]] as const)(
+    'records the shared memory without announcing a new acquaintance (%s, %i prior points)', (choice, points) => {
     const areaId = 'neighbor-shop-cafe-interior';
     const stepId = WORK_PARTNER.event.id;
     const life = new LifeEventDirector(definitions);
+    if (points) life.state.apply([{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'medium',
+      reason: '以前からの交流' }]);
     expect(workInteraction(life, stepId, areaId, 'shopping.cafe.table-south-west')).toBeNull();
     expect(workInteraction(life, stepId, areaId, WORK_PARTNER_ACTOR.eventKey)?.id).toBe(WORK_PARTNER_GREETING.event.id);
     expect(life.pending).toBeNull();
@@ -55,6 +59,10 @@ describe('the café promise', () => {
     expect(life.state.relationship('school.junior-high.classmate').memories).toEqual([
       { id: 'work.cafe-promise', label: 'カフェでこれからのことを話した' },
     ]);
+    expect(life.state.relationship('school.junior-high.classmate').points).toBe(points);
+    const display = outcome!.changes!.map(lifeChangeText).join('\n');
+    expect(display).toContain('アオイとの思い出「カフェでこれからのことを話した」');
+    expect(display).not.toMatch(/関係が「|顔見知り|気軽に話せる/);
     expect(life.state.ability('communication')).toBeGreaterThan(0);
     expect(WORK_PARTNER.event.choices[0].effects).toEqual(WORK_PARTNER.event.choices[1].effects);
   });

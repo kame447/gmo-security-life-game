@@ -260,6 +260,9 @@ try {
           assert.equal(after.money, 0);
           assert.ok(!spoken.join('\n').includes('失った'), 'The agreed preparation budget is not described as a loss');
           assert.ok(spoken.join('\n').includes(before.money === 0 ? '今回は支出をせず' : '今回の支度に使うのは50,000円'));
+          assert.ok(spoken.some(line => line.includes('アオイとの思い出「カフェでこれからのことを話した」')));
+          assert.ok(!spoken.join('\n').match(/アオイとの関係が「(?:顔見知り|気軽に話せる)」/),
+            'A long-standing relationship is not announced as a new acquaintance');
         }
         await page.screenshot({ path: `${output}/${label}-after.png` });
         await page.keyboard.press('KeyO');

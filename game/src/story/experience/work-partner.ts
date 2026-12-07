@@ -63,7 +63,7 @@ export const WORK_PARTNER_PLANS = {
 
 const agreed: LifeEffect[] = [
   { kind: 'ability', ability: 'communication', gain: 'small', reason: 'アオイとお互いの予定や希望を伝え合った' },
-  { kind: 'relationship', personId: aoi, gain: 'medium', reason: 'アオイとこれからの暮らし方を相談した',
+  { kind: 'relationship', personId: aoi, reason: 'アオイとこれからの暮らし方を相談した',
     memory: { id: 'work.cafe-promise', label: 'カフェでこれからのことを話した' } },
 ];
 
