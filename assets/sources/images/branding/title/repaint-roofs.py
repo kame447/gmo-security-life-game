@@ -1,0 +1,65 @@
+"""opening-c-town.png の手前の家の瓦屋根を、平らなスレート葺きの屋根に塗り替える（2026-12-08）。
+
+瓦らしさ（丸瓦の縦じまと段の模様、つやの点）を消すため、屋根の範囲にある瓦の色を1色に平らにし、
+4px ごとに細い横線を入れる。輪郭の線・壁・窓・木は変えない。色は元の画像にある色だけを使い、色数を増やさない。
+使い方: python3 repaint-roofs.py <入力PNG> <出力PNG>
+"""
+import sys
+from PIL import Image
+
+TEAL = {(0x42, 0x5a, 0x5d), (0x73, 0x83, 0x8d), (0x86, 0x95, 0x90), (0x87, 0xa9, 0x9d)}
+TERRACOTTA = {(0x95, 0x67, 0x5b), (0xcb, 0x82, 0x68), (0xdc, 0x9c, 0x80)}
+# 瓦の継ぎ目の暗い色と、つやの明るい色。壁や輪郭にも使われているため、
+# 屋根の内側（上下か左右を同じ屋根に挟まれた点）だけを塗り替える。
+SPECK = {
+    (0x43, 0x43, 0x4a), (0x6a, 0x60, 0x64), (0xb2, 0x99, 0x8e), (0xcb, 0xab, 0x9f), (0xe4, 0xb8, 0x9b),
+    (0xfd, 0xe5, 0xbc), (0xf4, 0xcf, 0xb6), (0xb9, 0xae, 0xaf), (0xd2, 0xb4, 0xa2), (0xfb, 0xed, 0xdc),
+}
+# 屋根ごとの範囲 (左, 上, 右, 下)。手前の数軒だけを対象にする。
+ROOFS = [
+    (0, 203, 112, 240),    # 左下の家
+    (112, 193, 210, 224),  # 中央左の家
+    (124, 224, 176, 234),  # 中央左の家の下屋
+    (176, 177, 250, 200),  # 中央の家
+    (46, 172, 120, 194),   # 左奥の家
+    (426, 183, 480, 212),  # 右の家
+    (426, 228, 472, 250),  # 右の家の下屋
+]
+# 塗り替え後の色：(地の色, 横線)。青緑の瓦はスレート色、赤茶の瓦は茶色にする。
+SLATE = ((0x73, 0x83, 0x8d), (0x6a, 0x60, 0x64))
+BROWN = ((0x95, 0x67, 0x5b), (0x6a, 0x60, 0x64))
+
+
+def repaint(im: Image.Image) -> Image.Image:
+    src = im.load()
+    kind: dict[tuple[int, int], tuple] = {}
+    boxes = [(x, y) for left, top, right, bottom in ROOFS
+             for x in range(left, min(right, im.width)) for y in range(top, min(bottom, im.height))]
+    top_of = {}
+    for left, top, right, bottom in ROOFS:
+        for x in range(left, min(right, im.width)):
+            for y in range(top, min(bottom, im.height)):
+                top_of.setdefault((x, y), top)
+    for x, y in boxes:
+        rgb = src[x, y][:3]
+        if rgb in TEAL: kind[x, y] = SLATE
+        elif rgb in TERRACOTTA: kind[x, y] = BROWN
+    # 内側の点は、隣の屋根の点から広げて決める（2つ並んだ点も消えるよう数回くり返す）。
+    for _ in range(3):
+        added = {}
+        for x, y in boxes:
+            if (x, y) in kind or src[x, y][:3] not in SPECK: continue
+            for a, b in (((x - 1, y), (x + 1, y)), ((x, y - 1), (x, y + 1)), ((x - 1, y), (x + 2, y)), ((x, y - 1), (x, y + 2))):
+                if kind.get(a) and kind.get(a) == kind.get(b):
+                    added[x, y] = kind[a]; break
+        if not added: break
+        kind.update(added)
+    out = im.copy()
+    px = out.load()
+    for (x, y), (base, line) in kind.items():
+        px[x, y] = (line if (y - top_of[x, y]) % 4 == 3 else base) + tuple(src[x, y][3:])
+    return out
+
+
+if __name__ == '__main__':
+    repaint(Image.open(sys.argv[1])).save(sys.argv[2])
