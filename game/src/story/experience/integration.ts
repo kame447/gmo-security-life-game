@@ -80,7 +80,8 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     { stageId: HS_STAGE, beforeEventId: junior.firstCommute.legacyStepId, stepIds: junior.firstCommute.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: 'story.hs.photo', stepIds: ['story.hs.festival-materials'] },
     { stageId: JH_STAGE, beforeEventId: JH_ADMISSIONS.application, stepIds: [JH_ADMISSIONS.schoolLife], sinceRevision: 4 },
-    { stageId: JH_STAGE, beforeEventId: PUZZLE_PERMISSIONS_EVENT_ID, stepIds: [JH_MEMO_RANKING_ID], sinceRevision: 5 },
+    { stageId: JH_STAGE, beforeEventId: PUZZLE_PERMISSIONS_EVENT_ID, stepIds: [JH_MEMO_RANKING_ID], sinceRevision: 5,
+      featureId: 'jh-memolink-ranking-v1' },
     ...UNIV_LEGACY_STEP_INSERTIONS,
     ...LATER_FATHER_LEGACY_INSERTIONS.map(insertion => ({ ...insertion, sinceRevision: 3 })),
   ] };

@@ -14,6 +14,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const base = process.env.SLG_URL ?? 'http://127.0.0.1:4183';
 const out = resolve(process.env.SLG_SHOTS ?? '/tmp/gmo-postschool-career');
 const slot = 'postschool-career-reaudit';
+const requestedCases = process.env.SLG_CASES?.split(',').map(value => value.trim()).filter(Boolean);
 const results = [], actions = [], pictures = [], errors = [];
 let currentCase;
 await mkdir(out, { recursive: true });
@@ -183,6 +184,7 @@ try {
     const selected = touch ? scenarios.filter(spec => ['vocational-service', 'work-local', 'cafe-hiring'].includes(spec.id)) : scenarios;
     for (const spec of selected) {
       currentCase = `${touch ? 'mobile' : 'desktop'}-${spec.id}`;
+      if (requestedCases && !requestedCases.includes(currentCase)) continue;
       const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1280, height: 800 },
         isMobile: touch, hasTouch: touch, deviceScaleFactor: 1, reducedMotion: 'reduce', serviceWorkers: 'block' });
       const page = await context.newPage(); page.setDefaultTimeout(15000);
@@ -250,13 +252,15 @@ try {
       } finally { await context.close(); }
     }
   }
+  assert.ok(results.length > 0, 'At least one requested review case must run');
   assert.deepEqual(errors, []);
 } finally {
   const paths = ['game/src/story/experience/univ-career.ts', 'game/src/story/experience/univ-career-flow.ts',
     'game/src/story/experience/univ-registration.ts', 'game/src/story/experience/univ-daily.ts',
     'game/src/story/experience/univ-security.ts', 'game/src/story/experience/univ-employment.ts',
     'game/src/story/experience/work-career-history.ts', 'game/src/story/experience/integration.ts',
-    'game/src/story/events.ts', 'game/src/scenes/library.ts', 'game/src/world/office-tower.ts'];
+    'game/src/story/events.ts', 'game/src/story/state.ts', 'game/src/scenes/library.ts', 'game/src/world/office-tower.ts',
+    'game/src/render/people/campus-profiles.ts'];
   const hashes = Object.fromEntries(await Promise.all(paths.map(async path => [path,
     createHash('sha256').update(await readFile(resolve(root, path))).digest('hex')])));
   await writeFile(resolve(out, 'results.json'), JSON.stringify({ revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
