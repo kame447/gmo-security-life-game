@@ -1,0 +1,106 @@
+{
+  "revision": "82458a6d2588de853644dcc1355284e587444ba3",
+  "note": "Focused seeded review checkpoints; real UI after seed. Mobile uses touch choices and keyboard movement, not a physical phone or full-life run.",
+  "hashes": {
+    "game/src/story/experience/univ-career.ts": "e520fbe20d458193f527fc1f852fea619a3e9fa3e1bad8f739e5c1e591889649",
+    "game/src/story/experience/univ-career-flow.ts": "aff0f056f42cf345a32d3c3ad40533ad5798ece7a02350d7074e282bea422e02",
+    "game/src/story/experience/univ-registration.ts": "24226e600555c92a9c6e4e451fc3fe0f2b39b1d104917a15d9441c448084d0bd",
+    "game/src/story/experience/univ-daily.ts": "2d1e6682e6c8eea3e940d209fe706ff5af4d886c281a699c9880c25a165505c9",
+    "game/src/story/experience/univ-security.ts": "16cd5181cc5afa8bf1566de3d8611d123e0fac6dd452561be46b9990cbd8cf00",
+    "game/src/story/experience/univ-employment.ts": "9fef5e449f0cd373b720c89069ceca810ac697495855bb6af8dd9fff3c5a5c3f",
+    "game/src/story/experience/work-career-history.ts": "8fb8c4422e646efdd6dd1587d84d5d9b9c93731a2dede9adcf52b94ea8966b74",
+    "game/src/story/experience/integration.ts": "ed358dcd766cd753fafe56089294faba7e4e25694cd770de2038d88dd7a01ccd",
+    "game/src/story/events.ts": "c821fda54d5a961417912fdeee466927cc00dce328e72625a7145d5882076636",
+    "game/src/story/state.ts": "ff69b1ddd740abf4d79bb69e0abbc5ab41f99e19f5746aed8c0a43cb25bbbdc9",
+    "game/src/scenes/library.ts": "bd1447f6743024ca8d4fb1ba8965d57c8491c201d35a73b07fe93e4b0a2ae5d5",
+    "game/src/world/office-tower.ts": "3072e2fa5cb287481b0095c71a29622965c70bc23101614b4e06bd1e615b7f9c",
+    "game/src/render/people/campus-profiles.ts": "7cf036bf0db9a4873ff40b73733828baf76eed9b760232daf94c8c9675433605"
+  },
+  "results": [
+    {
+      "case": "desktop-university-it",
+      "checkpoint": {
+        "eventId": "story.univ.job-hunt",
+        "areaId": "university-career-interior",
+        "key": "univ.career.application",
+        "rollSeed": 2
+      },
+      "first": {
+        "id": "story.univ.job-hunt.selection.result.1.it.offer",
+        "subject": "選考結果のお知らせ"
+      },
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-it",
+          "story.univ.job-hunt.selection.interview.1": "experience"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 23,
+            "succeeded": true,
+            "routeId": "it",
+            "choiceId": "apply-it"
+          },
+          null
+        ],
+        "next": "story.univ.thesis"
+      }
+    },
+    {
+      "case": "mobile-vocational-service",
+      "checkpoint": {
+        "eventId": "story.univ.job-hunt",
+        "areaId": "university-career-interior",
+        "key": "univ.career.application",
+        "rollSeed": 2
+      },
+      "first": {
+        "id": "story.univ.job-hunt.selection.result.1.service.offer",
+        "subject": "選考結果のお知らせ"
+      },
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-service",
+          "story.univ.job-hunt.selection.interview.1": "experience"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 23,
+            "succeeded": true,
+            "routeId": "service",
+            "choiceId": "apply-service"
+          },
+          null
+        ],
+        "next": "story.univ.thesis"
+      }
+    }
+  ],
+  "pictures": [
+    {
+      "file": "desktop-university-it-interview-1.png",
+      "sha256": "4d14da2b221ab53268b1e3b91f93d791198aeab46c558e5af9240043fab662ab"
+    },
+    {
+      "file": "desktop-university-it-result-1.png",
+      "sha256": "c48440f4adc1dfcb1800eb716908e3ebc33457ac775c6d93e6558ede2871805a"
+    },
+    {
+      "file": "mobile-vocational-service-interview-1.png",
+      "sha256": "975e2faab540aa314fd90765001ab5d7a54ee97daccb5204247e513604aa959b"
+    },
+    {
+      "file": "mobile-vocational-service-result-1.png",
+      "sha256": "202aca56f3e09a1a934d5232a69ddd17f370a044bae2ad6b50b199004be1a663"
+    }
+  ],
+  "errors": []
+}

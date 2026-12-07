@@ -27,7 +27,7 @@ export function univCardRefundLine(refundedYen: number): string {
     : 'このケースでは返金はなかった。';
 }
 
-export const UNIV_CARD_OPENING = '明日使うカードについて、こもれびカードを名乗る連絡が来た。スマホの受信トレイに届いている。';
+export const UNIV_CARD_OPENING = '新生活で作ったこもれびカードを、明日の日用品の買い足しに使う予定だ。そのカード会社を名乗る連絡が、スマホの受信トレイに届いている。';
 
 export const UNIV_CARD_PHISHING: ExperienceScene = {
   trigger: { type: 'mail', target: UNIV_CARD_REVIEW_MAIL_ID },
@@ -191,7 +191,7 @@ export const UNIV_PC_INFECTED = event({
       id: 'ask', label: '情報窓口に相談し、昨日の資料を確認する',
       result: ['窓口に端末の状況を伝え、別の端末で昨日の資料を取り出せた。端末の初期化と、保存していたパスワードの変更を進めた。'],
       score: { response: true, growth: 1 },
-      memory: 'ウイルスに感染したパソコンは、大学の窓口に相談して立て直した。',
+      memory: 'ウイルスに感染したパソコンは、情報窓口に相談して立て直した。',
     },
   ],
 });

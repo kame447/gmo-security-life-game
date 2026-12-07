@@ -190,7 +190,8 @@ function eventRatioRows(route: string, eventsByEra: ReadonlyMap<string, Readonly
 
 describe('story flow', () => {
   it.each([false, true])('restores a parallel revision 5 save around the ranking checkpoint (passed: %s)', passed => {
-    const previous = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepRevision: 5, stageIndex: 0,
+    // A parallel build recorded its feature marks without the ranking mark. An untagged revision 5 save is a released main save and already has it.
+    const previous = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepRevision: 5, stepFeatures: [], stageIndex: 0,
       stepsDone: ['story.jh.entrance', 'story.jh.club', JH_ACCOUNT_ID, ...(passed ? [PUZZLE_PERMISSIONS_EVENT_ID] : [])],
       choices: { [JH_ACCOUNT_ID]: 'friend-play', ...(passed ? { [PUZZLE_PERMISSIONS_EVENT_ID]: 'deny' } : {}) } };
     const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;

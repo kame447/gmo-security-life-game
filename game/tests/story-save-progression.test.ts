@@ -51,7 +51,7 @@ describe('restoring story positions across step insertions', () => {
 
   it('retains the current position of a new save after application and ticket pickup', () => {
     const prior = legacyJH.steps.filter(step => step.eventId !== oldExam).map(step => step.eventId);
-    const saved = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepsDone: [...prior, courseNotice, ticket],
+    const saved = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, layout), phase: 'stage', stepsDone: [...prior, courseNotice, ticket],
       choices: { [courseNotice]: 'general' } };
     const result = parseStorySave(saved, layout)!;
     expect(result).toEqual(saved);

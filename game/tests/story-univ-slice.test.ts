@@ -12,6 +12,7 @@ import { meetsCondition } from '../src/story/director';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { beginExperienceScene, experienceEventDefinitions, findExperienceScene, type ExperiencePosition } from '../src/story/experience/registry';
 import { UNIV_CAREER, UNIV_COMPARISON_EFFECT, nextUnivCareerEvent } from '../src/story/experience/univ-career';
+import { UNIV_SELECTION, univInterviewId } from '../src/story/experience/univ-career-flow';
 import { UNIV_DAILY, UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY, UNIV_CAFE_COUNTER_KEY, univLivingUsesNeighborHome } from '../src/story/experience/univ-daily';
 import { activeUnivExperienceEvent, recordUnivWebVisit, UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, UNIV_RESPONSE_EPISODES, univStage } from '../src/story/experience/univ-registration';
 import { UNIV_SECURITY, UNIV_SHARED_PC_EXIT, univSharedPcExitChoice } from '../src/story/experience/univ-security';
@@ -28,6 +29,14 @@ function select(director: LifeEventDirector, id: string, choice: string) {
   const result = director.choose(choice);
   expect(result).toBeTruthy();
   return result!;
+}
+
+function completeSelection(director: LifeEventDirector, attempt: 1 | 2) {
+  select(director, univInterviewId(attempt), 'experience');
+  const result = UNIV_SELECTION.events.find(event => !event.choices?.length && director.state.meets(event.when) &&
+    !director.state.experienced(event.id));
+  expect(result).toBeDefined();
+  expect(director.begin(result!.id, { areaId })).toBeTruthy();
 }
 
 function runScene(director: LifeEventDirector, assets: PlayerAssets, stepId: string, eventKey: string) {
@@ -138,16 +147,20 @@ describe('post-school experience', () => {
     const before = life.toJSON();
     const first = select(director, UNIV_CAREER.apply, 'apply-it');
     expect(first.check).toMatchObject({ attempt: 1, succeeded: false, choiceId: 'apply-it' });
-    expect(nextUnivCareerEvent(life)).toBe(UNIV_CAREER.review);
+    expect(nextUnivCareerEvent(life)).toBeUndefined();
     expect(director.available(UNIV_CAREER.retry)).toBeUndefined();
     const restoredBefore = new LifeEventDirector(defs, LifeState.from(before));
     expect(select(restoredBefore, UNIV_CAREER.apply, 'apply-it').check).toEqual(first.check);
     const restored = new LifeEventDirector(defs, LifeState.from(life.toJSON()));
     expect(select(restored, UNIV_CAREER.apply, 'apply-local').check).toEqual(first.check);
+    completeSelection(director, 1);
+    expect(nextUnivCareerEvent(life)).toBe(UNIV_CAREER.review);
     select(director, UNIV_CAREER.review, 'retry');
     expect(nextUnivCareerEvent(life)).toBe(UNIV_CAREER.retry);
     const second = select(director, UNIV_CAREER.retry, 'apply-service');
     expect(second.check).toMatchObject({ attempt: 2, succeeded: false, choiceId: 'apply-service' });
+    expect(nextUnivCareerEvent(life)).toBeUndefined();
+    completeSelection(director, 2);
     expect(nextUnivCareerEvent(life)).toBe(UNIV_CAREER.alternative);
     expect(select(director, UNIV_CAREER.alternative, 'regional').check).toBeUndefined();
     expect(nextUnivCareerEvent(life)).toBeUndefined();
@@ -161,6 +174,7 @@ describe('post-school experience', () => {
     const director = new LifeEventDirector(storyExperienceEvents(life), life);
     const first = select(director, UNIV_CAREER.apply, 'apply-local').check;
     expect(first?.succeeded).toBe(false);
+    completeSelection(director, 1);
     select(director, UNIV_CAREER.review, 'retry');
     expect(nextUnivCareerEvent(life)).toBe(UNIV_CAREER.retry);
     const restoredLife = LifeState.from(life.toJSON());
@@ -181,6 +195,7 @@ describe('post-school experience', () => {
     life.record(UNIV_CAREER.briefing, null);
     const director = new LifeEventDirector(defs, life);
     select(director, UNIV_CAREER.apply, 'apply-local');
+    completeSelection(director, 1);
     select(director, UNIV_CAREER.review, 'regional');
     expect(nextUnivCareerEvent(life)).toBeUndefined();
     expect(life.checkResult(UNIV_CAREER.check, 2)).toBeUndefined();
@@ -234,7 +249,7 @@ describe('post-school experience', () => {
     expect(event.title).toBe('大学の新生活');
     expect(event.speaker).toBe('進路の先輩');
     life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: true }]);
-    expect(event.title).toBe('初めての担当仕事');
+    expect(event.title).toBe('店舗の仕事を覚える研修');
     expect(event.speaker).toBe('職場の先輩');
     expect(event.choices?.map(choice => choice.id)).toEqual(['read-together', 'checklist']);
     life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: false }, { kind: 'flag', flag: 'hs.route.vocational', value: true }]);
@@ -298,8 +313,8 @@ describe('post-school experience', () => {
   });
 
   it.each([
-    { name: 'safe', atRisk: false, scenes: [8, 3], episodes: [6, 3] },
-    { name: 'multiple incidents with three daily activities', atRisk: true, scenes: [11, 8], episodes: [9, 5] },
+    { name: 'safe', atRisk: false, scenes: [12, 3], episodes: [7, 3] },
+    { name: 'multiple incidents with three daily activities', atRisk: true, scenes: [15, 8], episodes: [10, 5] },
   ])('counts the played $name route and preserves each response in history', ({ atRisk, scenes, episodes }) => {
     const seed = Array.from({ length: 100 }, (_, i) => i).find(i => deterministicPercent(i, UNIV_CAREER.check) < 45)!;
     const life = new LifeState({ rollSeed: seed });
@@ -307,8 +322,9 @@ describe('post-school experience', () => {
     const selected: Record<string, string> = atRisk ?
       { 'story.hs.sns-profile': 'all', 'story.hs.trip-photo': 'leave' } : {};
     const action: Record<string, string> = {
-      [UNIV_DAILY.living]: 'home', [UNIV_DAILY.entrance]: 'circle', [UNIV_DAILY.cafeOrder]: 'tea',
+      [UNIV_DAILY.living]: 'home', [UNIV_DAILY.entrance]: 'circle', [UNIV_DAILY.cafeHiring]: 'schedule', [UNIV_DAILY.cafeOrder]: 'tea',
       [UNIV_DAILY.partTime]: 'few', [UNIV_DAILY.thesis]: 'deep',
+      [UNIV_DAILY.researchStart]: 'lecture', [univInterviewId(1)]: 'experience',
       [UNIV_SECURITY.sharedPc]: atRisk ? UNIV_SHARED_PC_EXIT.bothLeft : UNIV_SHARED_PC_EXIT.bothSignedOut,
       [UNIV_SECURITY.sharedPcAftermath]: 'fix',
       [UNIV_SECURITY.captcha]: atRisk ? 'follow' : 'close', [UNIV_SECURITY.pcInfected]: 'ask',
@@ -340,7 +356,8 @@ describe('post-school experience', () => {
     const security = played.filter(event => event.category === 'security').length;
     expect([daily, security]).toEqual(scenes);
     const relatedResponses = UNIV_RESPONSE_EPISODES.filter(([trigger, response]) => life.experienced(trigger) && life.experienced(response)).length;
-    expect([daily - 2, security - relatedResponses]).toEqual(episodes);
+    // Hiring/order/shift form one café episode; briefing/application/interview/result form one selection episode.
+    expect([daily - 5, security - relatedResponses]).toEqual(episodes);
   });
 
   it('re-evaluates every legacy choice with the original exact score and memories', () => {

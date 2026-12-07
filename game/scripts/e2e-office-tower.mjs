@@ -13,7 +13,7 @@ import { gameplayUrl } from './lib/gameplay-url.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const base = process.env.SLG_URL ?? 'http://127.0.0.1:5173';
 const out = resolve(process.env.SLG_SHOTS ?? '/tmp/gmo-office-tower');
-const floors = ['受付・ロビー','業務部（配属先）','営業部','経理・総務','人事・採用','情報システム室','研修室','会議・来客フロア','社員食堂','開発・企画室','役員室','展望ラウンジ'];
+const floors = ['受付・ロビー','業務部（配属先）','別会社・営業オフィス','経理・総務','人事・採用','情報システム室','研修室','会議・来客フロア','社員食堂','開発・企画室','役員室','展望ラウンジ'];
 const floorId = f => f === 1 ? 'office-lobby' : f === 2 ? 'office-interior' : `office-floor-${f}`;
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true,

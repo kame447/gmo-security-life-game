@@ -1,4 +1,4 @@
-import { systemLine } from '../../events/dialog';
+import { narrationLine, systemLine } from '../../events/dialog';
 import type { InteractionDef } from '../../core/types';
 import type { LifeEffect } from '../../events/life-events';
 import type { StoryEventDef } from '../score';
@@ -29,6 +29,7 @@ export const LATER_CHILD_GAME = {
     id: LATER_CHILD_GAME_ID, title: '子どものゲーム課金', category: 'security', speaker: '子ども',
     trigger: { eventKey: LATER_CHILD_GAME_ID },
     intro: [
+      narrationLine('アオイと家庭を築いてから年月が過ぎ、子どもも家のスマホでゲームをする年齢になった。ある日、覚えのない購入通知が届いた。'),
       '無料のゲームだったんだけど、新しいステージの購入ボタンを押しちゃった。お金がかかるなんて知らなかったよ。',
       systemLine('スマホのウェブで「購入履歴」を検索すると、購入内容を確認できます。端末の購入設定も確認しましょう。'),
     ],
@@ -52,6 +53,7 @@ export const LATER_NEPHEW_GAME = {
     id: LATER_NEPHEW_GAME_ID, title: '甥のゲーム課金', category: 'security', speaker: '姉',
     trigger: { eventKey: LATER_NEPHEW_GAME_ID },
     intro: [
+      narrationLine('姉の子どもも大きくなり、使わなくなったスマホを譲った。しばらくして、姉から購入通知について相談が来た。'),
       'うちの子が、前にもらった端末でゲームをしていたら、購入の通知が来たの。ちょっと一緒に見てくれる？',
       'あなたのカードが、あの端末に登録されたままみたい。',
       systemLine('スマホのウェブで「購入履歴」を検索すると、購入内容を確認できます。'),

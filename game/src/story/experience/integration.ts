@@ -8,12 +8,14 @@ import { HS_CAREER_RECOVERY, nextHighSchoolCareerEvent } from './hs-career';
 import { HS_FATHER_REGISTRATION } from './hs-father';
 import { HS_REGISTRATION, HS_STEP_INSERTIONS } from './hs-registration';
 import { UNIV_CAREER, nextUnivCareerEvent } from './univ-career';
+import { UNIV_SELECTION_STEP_IDS } from './univ-career-flow';
 import { UNIV_DAILY } from './univ-daily';
 import { UNIV_EMPLOYMENT } from './univ-employment';
 import { UNIV_EXPERIENCE, UNIV_LEGACY_STEP_INSERTIONS, univStage } from './univ-registration';
 import { UNIV_FATHER_EXPERIENCE } from './univ-father';
 import { WORK_REGISTRATION } from './work-registration';
 import { WORK_TIMELINE_REGISTRATION, WORK_TIMELINE_INSERTIONS, workStage, workStepApplies } from './work-timeline';
+import { workCareerMail } from './work-career-history';
 import { LATER_REGISTRATION } from './later-registration';
 import { LATER_FATHER_EXPERIENCE, LATER_FATHER_LEGACY_INSERTIONS } from './later-father';
 import { parkProjectRegistration } from './jh-park-project';
@@ -88,7 +90,8 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     { stageId: HS_STAGE, beforeEventId: junior.firstCommute.legacyStepId, stepIds: junior.firstCommute.steps.map(step => step.eventId) },
     { stageId: HS_STAGE, beforeEventId: 'story.hs.photo', stepIds: ['story.hs.festival-materials'] },
     { stageId: JH_STAGE, beforeEventId: JH_ADMISSIONS.application, stepIds: [JH_ADMISSIONS.schoolLife], sinceRevision: 4 },
-    { stageId: JH_STAGE, beforeEventId: PUZZLE_PERMISSIONS_EVENT_ID, stepIds: [JH_MEMO_RANKING_ID], sinceRevision: 6 },
+    { stageId: JH_STAGE, beforeEventId: PUZZLE_PERMISSIONS_EVENT_ID, stepIds: [JH_MEMO_RANKING_ID], sinceRevision: 5,
+      featureId: 'jh-memolink-ranking-v1' },
     ...UNIV_LEGACY_STEP_INSERTIONS,
     ...WORK_TIMELINE_INSERTIONS,
     ...LATER_FATHER_LEGACY_INSERTIONS.map(insertion => ({ ...insertion, sinceRevision: 3 })),
@@ -99,7 +102,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     firstCommute: junior.firstCommute,
     scenes: registrations.flatMap(item => item.scenes ?? []),
     placements: registrations.flatMap(item => item.placements ?? []),
-    mail: registrations.flatMap(item => item.mail ?? []),
+    mail: registrations.flatMap(item => item.mail ?? []).map(workCareerMail),
     webPages: registrations.flatMap(item => item.webPages ?? []),
   };
 }
@@ -119,6 +122,10 @@ export function experienceStepApplies(id: string, story: StorySave, life: LifeSt
   if (id.startsWith('story.hs.arrival.')) return meetsConditions(id);
   if (id === 'story.hs.entrance') return hasHighSchoolCeremony || !JH_COURSES.some(course => life.flag(jhEnrollmentFlag(course.id)));
   if (highSchoolRecovery.has(id)) return nextHighSchoolCareerEvent(life) === id;
+  if (id === UNIV_DAILY.cafeHiring) return ![UNIV_DAILY.cafeOrder, UNIV_DAILY.partTime]
+    .some(completed => story.stepsDone.includes(completed) || life.experienced(completed));
+  if (id === UNIV_DAILY.researchStart) return meetsConditions(id);
+  if (UNIV_SELECTION_STEP_IDS.has(id)) return meetsConditions(id);
   if (univRecovery.has(id)) return nextUnivCareerEvent(life) === id;
   // Existing employment saves may have completed the former café or job-search steps.
   // Keep those choices and rewards; do not replay their replacements.

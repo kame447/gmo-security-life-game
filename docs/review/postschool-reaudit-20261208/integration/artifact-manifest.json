@@ -1,0 +1,140 @@
+{
+  "sourceDirectory": "/workspace/scratch/bf7ac6d24f33/postschool-integrated-evidence-20261208",
+  "files": [
+    "artifact-manifest.json",
+    "README.md",
+    "result.json",
+    "targeted-tests-final.json",
+    "typecheck-final.log",
+    "verify-integrated.sh",
+    "collision-reproductions.json",
+    "collision-after-fix.json",
+    "reproduce-save-collisions.mjs",
+    "combined-runtime-and-tests.stat",
+    "scope-status.log",
+    "scope-check.log",
+    "patches.zip"
+  ],
+  "archivedFiles": [
+    {
+      "file": "actual-career-test.patch",
+      "sha256": "effa97a59ffc24650af774c2888eac855ed15a2066f8c73d7600eac47086fe1b",
+      "size": 6265
+    },
+    {
+      "file": "combined-runtime-and-tests.patch",
+      "sha256": "e631303f367df7b067a5e208c0fa3da9de4c2b85793c66b2c15d1fd2e5a28d2c",
+      "size": 881180
+    },
+    {
+      "file": "feature-marker-310.patch",
+      "sha256": "596a06f1616952a2f4584890d97563336dad4d59a1e1f70231e847aa308d70dc",
+      "size": 973
+    },
+    {
+      "file": "feature-marker-312.patch",
+      "sha256": "f7ac08bac3a6cc356831f8c99183fb1240b76b52284697c98cc724aa87512451",
+      "size": 609
+    },
+    {
+      "file": "feature-marker-314.patch",
+      "sha256": "fd6679cf0b65586cc6a9ac62bc0a1fa69cb11607379a9ffc39d591b64cc345be",
+      "size": 1374
+    },
+    {
+      "file": "feature-marker-ranking.patch",
+      "sha256": "52b325e2287ad73861b11765f15bb9bf9de3a037ec3ec57c2302eee8b56725f5",
+      "size": 975
+    },
+    {
+      "file": "generic-feature-empty-list.patch",
+      "sha256": "0fd9e88d603860fa1b273a972e9e50d1f25c48cea9ab4b0d341ef16a4d773a56",
+      "size": 3246
+    },
+    {
+      "file": "generic-feature-migration.patch",
+      "sha256": "93a7da2e664e1d20b28039695c1956a7aa5aa7f39bbbd658b6c82f839ef803cd",
+      "size": 13264
+    },
+    {
+      "file": "integrated-dialogue-fixture.patch",
+      "sha256": "9651ad090a6368a568ca5ef2e45bd8aed7bd368e2bad77744b509108ece48477",
+      "size": 996
+    },
+    {
+      "file": "integrated-fixture-adaptation.patch",
+      "sha256": "051d1a7b5f7891e1b46a9e11af38a1f838cf2905a2119fd19f3597712ca3d4b1",
+      "size": 2050
+    },
+    {
+      "file": "integrated-later-audit-fixtures.patch",
+      "sha256": "c59f4650813e77633ee85704b336043dfc2ea4d5975ea7bae8dc6b616b70ceb4",
+      "size": 7345
+    },
+    {
+      "file": "merge-310-conflicts.diff",
+      "sha256": "65ff1313a11d687c07a8704d5535a9b57503d40a51bfc60b467e323464717348",
+      "size": 2547
+    },
+    {
+      "file": "merge-310-resolution.patch",
+      "sha256": "a39d9505e280787cd4ec7c590e849d739de1cd08d9edddb9550cc30b24330ad4",
+      "size": 5642
+    },
+    {
+      "file": "merge-312-conflicts.diff",
+      "sha256": "3cdaac3d4837ceb0d70e4d14302eecd416f189352d2e79c76c2268eb802ad6e3",
+      "size": 14479
+    },
+    {
+      "file": "merge-312-resolution.patch",
+      "sha256": "497fc7b1ff8242f090a60cfc47fc4bc464b65000e250d1f68c41f1fdc3b1f4fb",
+      "size": 20445
+    },
+    {
+      "file": "merge-314-conflicts.diff",
+      "sha256": "c0e949cb13531872d5c8b26c78eddbd8238d6e1ff23d49c9ad49a8ad0e9a3718",
+      "size": 25404
+    },
+    {
+      "file": "merge-314-resolution.patch",
+      "sha256": "46696b590da80fef6282374166005ba7be931f28ad51fb40e8348a57d1aef9b0",
+      "size": 33897
+    },
+    {
+      "file": "merge-later-audit-conflicts.diff",
+      "sha256": "1792ac2b039ce0b022dfbbd8a8a5ca811697c350adaec6be931d724bbd283eb8",
+      "size": 17264
+    },
+    {
+      "file": "merge-later-audit-resolution.patch",
+      "sha256": "1e2c1cfb00dab4b6c3b8340f7fbad215f0eb1d2113e11967b20e51baf5bea989",
+      "size": 25298
+    },
+    {
+      "file": "merge-latest-312-conflicts.diff",
+      "sha256": "ee762389ad105b4605b9c43a56c32489123b114d7f6a5bb1e3781f1aaf6d4821",
+      "size": 3229
+    },
+    {
+      "file": "merge-latest-312-resolution.patch",
+      "sha256": "2dc27f68a2e5159dfc3dad07ab192b4d4c7ce4e1919915168f8c9f079a718c03",
+      "size": 2992
+    },
+    {
+      "file": "merge-latest-main-conflicts.diff",
+      "sha256": "9e2c6e8247bd5e503aef3fc1e52b6815f8ff0ad84a3b1e49d5780d4d9166ffa5",
+      "size": 7578
+    },
+    {
+      "file": "merge-latest-main-resolution.patch",
+      "sha256": "aeb2a7fca89d1e3b9fbc98efd55f038cf317ba1f50015db559fa55c60d8cbc83",
+      "size": 10169
+    },
+    {
+      "file": "merge-partner-memory-update.patch",
+      "sha256": "8f4abc28cb28b9ff3c6829218e44843f86f74aae0d61a9a1e073e3ee7f2da501",
+      "size": 4847
+    }
+  ]
+}
