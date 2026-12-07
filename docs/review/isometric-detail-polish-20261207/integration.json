@@ -1,0 +1,65 @@
+{
+  "testedCodeCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "implementationMergedCommit": "08fc53c008d1ed3d5839c7233ff7b0de183f5848",
+  "previewCodeCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "mergeContainsOtherWork": true,
+  "additionalFiles": [
+    {
+      "filename": "docs/review/pr-271/after.png",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "changes": 0,
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/review/pr-271/before.png",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "changes": 0,
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/review/pr-271/toilet-after.png",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "changes": 0,
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/review/pr-271/toilet-before.png",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0,
+      "changes": 0,
+      "previous_filename": null
+    },
+    {
+      "filename": "game/src/render/buildings/exteriors.ts",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 2,
+      "changes": 4,
+      "previous_filename": null
+    },
+    {
+      "filename": "game/src/render/furniture/isometric-school.ts",
+      "status": "modified",
+      "additions": 15,
+      "deletions": 2,
+      "changes": 17,
+      "previous_filename": null
+    },
+    {
+      "filename": "game/src/render/isometric-interior.ts",
+      "status": "modified",
+      "additions": 18,
+      "deletions": 9,
+      "changes": 27,
+      "previous_filename": null
+    }
+  ],
+  "note": "PR #271 entered main while PR #269 was being finalized. Its additional exterior/school/interior rendering changes are outside this completed acceptance run. The playable preview and its build remain pinned to the fully tested 2926097 source. Other contributors' main changes are retained."
+}

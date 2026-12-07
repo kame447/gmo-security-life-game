@@ -1,0 +1,296 @@
+{
+  "priorSource": "91e3573",
+  "integratedSource": "cde7963",
+  "sourceFileHashes": {
+    "game/src/scenes/library.ts": "6d2a3be2c50b526c2a596f36ac25534892c540d7d03a58a1537d74293f64a4f0",
+    "game/src/scenes/isometric-art.ts": "b8a55da766610786cae54a01577c631eafb6020c340b95630222c899bf50e86c",
+    "game/src/render/people/human.ts": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+    "game/src/render/people/profiles.ts": "f92528019662afd37feca3405375fb99ccdad4c4a7923cdfdb562a3555c11c22",
+    "game/src/render/furniture/isometric.ts": "0c97bb21579ab61653128a5223f15835b091dcfc145b60101a6594185b186fb9"
+  },
+  "unchangedSourceFiles": [
+    "game/src/scenes/library.ts",
+    "game/src/render/people/human.ts",
+    "game/src/render/people/profiles.ts",
+    "game/src/render/furniture/isometric.ts"
+  ],
+  "detailImagesByteIdentical": 16,
+  "detailImagesDifferent": 16,
+  "anchorsIdenticalStates": 32,
+  "sourceDiff": "source-diff.patch",
+  "diffReviewed": "isometric-art.ts adds scenery and extra NPC placement; write/shoot/paint/instrument anchors and their draw callbacks remain unchanged. Changed scenario decoration reviewed in production renders.",
+  "records": [
+    {
+      "key": "class-lesson-type-a-write-0",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "class-lesson-type-a-write-1",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "high-school-lesson-type-a-write-0",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "high-school-lesson-type-a-write-1",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "university-lecture-type-a-write-0",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "university-lecture-type-a-write-1",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "vocational-lesson-type-a-write-0",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "vocational-lesson-type-a-write-1",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "basketball-type-a-hold",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        528,
+        8,
+        712,
+        216
+      ]
+    },
+    {
+      "key": "basketball-type-a-release",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        528,
+        8,
+        712,
+        216
+      ]
+    },
+    {
+      "key": "basketball-type-a-arc",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        528,
+        8,
+        712,
+        216
+      ]
+    },
+    {
+      "key": "basketball-type-a-follow",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        528,
+        8,
+        712,
+        216
+      ]
+    },
+    {
+      "key": "drawing-type-a-stroke-0",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        640,
+        72,
+        1008,
+        432
+      ]
+    },
+    {
+      "key": "drawing-type-a-stroke-1",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        640,
+        72,
+        1008,
+        432
+      ]
+    },
+    {
+      "key": "music-type-a-raised",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        0,
+        0,
+        856,
+        824
+      ]
+    },
+    {
+      "key": "music-type-a-lowered",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        0,
+        0,
+        856,
+        824
+      ]
+    },
+    {
+      "key": "class-lesson-type-b-write-0",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "class-lesson-type-b-write-1",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "high-school-lesson-type-b-write-0",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "high-school-lesson-type-b-write-1",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "university-lecture-type-b-write-0",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "university-lecture-type-b-write-1",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "vocational-lesson-type-b-write-0",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "vocational-lesson-type-b-write-1",
+      "detailImageUnchanged": true,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": null
+    },
+    {
+      "key": "basketball-type-b-hold",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        528,
+        8,
+        712,
+        216
+      ]
+    },
+    {
+      "key": "basketball-type-b-release",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        528,
+        8,
+        712,
+        216
+      ]
+    },
+    {
+      "key": "basketball-type-b-arc",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        528,
+        8,
+        712,
+        216
+      ]
+    },
+    {
+      "key": "basketball-type-b-follow",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        528,
+        8,
+        712,
+        216
+      ]
+    },
+    {
+      "key": "drawing-type-b-stroke-0",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        640,
+        72,
+        1008,
+        432
+      ]
+    },
+    {
+      "key": "drawing-type-b-stroke-1",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        640,
+        72,
+        1008,
+        432
+      ]
+    },
+    {
+      "key": "music-type-b-raised",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        0,
+        0,
+        856,
+        824
+      ]
+    },
+    {
+      "key": "music-type-b-lowered",
+      "detailImageUnchanged": false,
+      "anchorsUnchanged": true,
+      "changedPixelBoundsIn8xDetail": [
+        0,
+        0,
+        856,
+        824
+      ]
+    }
+  ]
+}

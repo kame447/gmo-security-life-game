@@ -1,0 +1,990 @@
+{
+  "sourceBase": "24dbf1c19477511093eb36e3b3f891ce6ff7fdb9",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "method": "humanPixels() production pixel data rendered into integer rectangles at 4x native size. Semitransparent contact shadows omitted only from these detail sheets to expose foot contours. No generated artwork.",
+  "scope": "12 representative appearances, 1920 individual frames visually inspected. Not a claim that every placed NPC was visually inspected again in this pass.",
+  "fixes": [
+    "Sloped shoulders and rounded torso cross section instead of outlined box faces.",
+    "Single connected sleeve/leg contours with rounded ends and garment-colored outlines.",
+    "Preserved original head pixels, named character identities, colors and actual foot/seat/bicycle anchors.",
+    "Pleats kept inside rounded skirt hem; long skirts keep their length while seated and riding."
+  ],
+  "automated": {
+    "command": "npx vitest run tests/isometric-people.test.ts tests/isometric-completion.test.ts",
+    "passedTests": 13,
+    "durationSeconds": 14.43,
+    "perTestTimeoutUnchanged": true,
+    "coverage": [
+      "Every real fixed/preview/journey/ambient/conditional-story actor has an authored profile.",
+      "All distinct placed appearances at all configured life stages retain distinct identity art.",
+      "Every placed appearance at every heading/action/frame has valid native pixels and a fixed ground anchor.",
+      "Original player head pixels match the authored source at all hairstyles/stages.",
+      "Bicycle hands/feet and seated hips remain on actual hardware/seat anchors."
+    ]
+  },
+  "sheets": [
+    {
+      "profile": {
+        "identity": "player:type-a:short:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-a",
+            "hairStyle": "short",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "junior-high"
+        },
+        "label": "主人公",
+        "age": "child",
+        "hair": "part",
+        "part": 1,
+        "face": "round",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "uniform",
+        "bottom": "pants",
+        "accessories": [],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "c": "#5b6b91",
+          "C": "#3e4b6a",
+          "L": "#7684a8",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#dad8be",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#454b5a",
+          "P": "#303543",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#3b2a24",
+          "K": "#f2f2ee",
+          "n": "#3e4b6a",
+          "N": "#dad8be",
+          "z": "#6b6f7f",
+          "Z": "#4f5262"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "00-gait.png",
+          "sha256": "fa634cb6456fcbdef5288c91afb17930258223b22794f5fa37c19d11dc5f2221"
+        },
+        {
+          "file": "00-actions.png",
+          "sha256": "04b986bb209ebfd4e05201e2a5eb6df4f06896b7097301530b44b635c5f8b66c"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "identity": "player:type-b:bob:brown:jacket:blue",
+        "legacyAvatar": {
+          "appearance": {
+            "silhouette": "type-b",
+            "hairStyle": "bob",
+            "hairColor": "brown",
+            "outfit": "jacket",
+            "outfitColor": "blue"
+          },
+          "stage": "junior-high"
+        },
+        "label": "主人公",
+        "age": "child",
+        "hair": "bob",
+        "part": 1,
+        "face": "round",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "uniform",
+        "bottom": "skirt",
+        "accessories": [],
+        "detail": 0,
+        "colors": {
+          "o": "#3b2318",
+          "h": "#8a4f2c",
+          "H": "#ab8067",
+          "d": "#61371f",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "c": "#5b6b91",
+          "C": "#3e4b6a",
+          "L": "#7684a8",
+          "W": "#f1e3a6",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#dad8be",
+          "g": "#76a548",
+          "G": "#5a8a3a",
+          "p": "#454b5a",
+          "P": "#303543",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "x": "#2f3448",
+          "k": "#3b2a24",
+          "K": "#f2f2ee",
+          "n": "#3e4b6a",
+          "N": "#dad8be",
+          "z": "#6b6f7f",
+          "Z": "#4f5262"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "01-gait.png",
+          "sha256": "7008f2dc76353357c46188b66e8e5dd7c48960fd949ccd1e0d15e2c41a88ea47"
+        },
+        {
+          "file": "01-actions.png",
+          "sha256": "b07e2f43046fdbed3218641cebef856a1f361c5801d052c44fcabe72051cc4f5"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "child",
+        "hair": "tied",
+        "part": 1,
+        "face": "oval",
+        "eyes": "open",
+        "build": "petite",
+        "garment": "shirt",
+        "bottom": "shorts",
+        "accessories": [
+          "ribbon"
+        ],
+        "detail": 1,
+        "identity": "aoi",
+        "legacyNpcHead": {
+          "spriteId": "classmate",
+          "cap": false
+        },
+        "label": "aoi",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#fbe6ee",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#f2a93b",
+          "R": "#c9832a",
+          "h": "#2e2c3f",
+          "H": "#4b4862",
+          "d": "#1e1c2b",
+          "c": "#e889a6",
+          "C": "#c76b88",
+          "p": "#3d4f7a",
+          "P": "#2f3d60"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "02-gait.png",
+          "sha256": "1270e6d5c806e932708bb33dd8a38368bbaf8d57bd7302c390d67c2317c1347c"
+        },
+        {
+          "file": "02-actions.png",
+          "sha256": "0993a7f2551a54e596b96d5fde1645f7e1f6226f92a9cc8d47c36e70329a009b"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "child",
+        "hair": "spiky",
+        "part": 1,
+        "face": "square",
+        "eyes": "wide",
+        "build": "regular",
+        "garment": "jacket",
+        "bottom": "pants",
+        "accessories": [
+          "cap"
+        ],
+        "detail": 2,
+        "identity": "friend",
+        "label": "friend",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "h": "#4e3a2c",
+          "H": "#6f5646",
+          "d": "#33251c",
+          "c": "#e07b39",
+          "C": "#b85e25",
+          "L": "#eda06e",
+          "g": "#2f8f8a",
+          "G": "#23706c",
+          "u": "#2f8f8a",
+          "U": "#23706c",
+          "Y": "#f4f1e2",
+          "p": "#5b6f8a",
+          "P": "#46566d"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "03-gait.png",
+          "sha256": "fc920886bbde1abae62c3eb6ecddc2d394b1506d25e2165cf4011de5b86fcbba"
+        },
+        {
+          "file": "03-actions.png",
+          "sha256": "d9f2c8252220b621e689200f3c24383728de4e7893004b73eaec859d317cfe3d"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "adult",
+        "hair": "long",
+        "part": 1,
+        "face": "oval",
+        "eyes": "wide",
+        "build": "regular",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "necklace"
+        ],
+        "detail": 1,
+        "identity": "mother",
+        "legacyNpcHead": {
+          "spriteId": "mother",
+          "cap": false
+        },
+        "label": "mother",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "h": "#5d4438",
+          "H": "#86685a",
+          "d": "#3f2d25",
+          "c": "#e59a8c",
+          "C": "#c27466",
+          "z": "#6c7f91",
+          "Z": "#55667a",
+          "p": "#6c7f91",
+          "P": "#55667a"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "04-gait.png",
+          "sha256": "3ab0c64155b18cc8f06c10ba9adfeebfef00382c658939b218a447ef9b10178e"
+        },
+        {
+          "file": "04-actions.png",
+          "sha256": "2bbeefc06e74dbe8fd91de7948c791bfe528d993a0686ffb87fe8b402fe26554"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "adult",
+        "hair": "part",
+        "part": 1,
+        "face": "square",
+        "eyes": "calm",
+        "build": "broad",
+        "garment": "coat",
+        "bottom": "pants",
+        "accessories": [
+          "watch"
+        ],
+        "detail": 2,
+        "identity": "father",
+        "legacyNpcHead": {
+          "spriteId": "father",
+          "cap": false
+        },
+        "label": "father",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "h": "#333644",
+          "H": "#535568",
+          "d": "#242632",
+          "c": "#bd8051",
+          "C": "#925934",
+          "p": "#4f5c64",
+          "P": "#38454f"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "05-gait.png",
+          "sha256": "477b40ed856314a358e0c6d303844bc765606434d371551ecfc65d071ae4ade0"
+        },
+        {
+          "file": "05-actions.png",
+          "sha256": "5c0f85ffec61e9cf64115d320abfd19159349503f8d2893d6d3a02c0f78130df"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "adult",
+        "hair": "ponytail",
+        "part": 1,
+        "face": "round",
+        "eyes": "open",
+        "build": "regular",
+        "garment": "service",
+        "bottom": "pants",
+        "accessories": [
+          "badge"
+        ],
+        "detail": 1,
+        "identity": "konbini-clerk",
+        "label": "konbini-clerk",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#e9e6cd",
+          "R": "#b33a4c",
+          "h": "#615046",
+          "H": "#86736a",
+          "d": "#443730",
+          "c": "#70a28d",
+          "C": "#57836f",
+          "L": "#e9e6cd",
+          "n": "#f6f2e6",
+          "p": "#627580",
+          "P": "#4d5d66"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "06-gait.png",
+          "sha256": "00f8b0ed2f66e3b1f6c705e6ae52538348afff1c1f21a34d65e1dec6cc5310dd"
+        },
+        {
+          "file": "06-actions.png",
+          "sha256": "9d6eb8a31d3ea84cdb5b9c2acff8189ccf0d79daa2385335e0265e6b9e1e4264"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "adult",
+        "hair": "swept",
+        "part": 1,
+        "face": "oval",
+        "eyes": "wide",
+        "build": "slim",
+        "garment": "cardigan",
+        "bottom": "pants",
+        "accessories": [
+          "square-glasses"
+        ],
+        "detail": 2,
+        "identity": "teacher",
+        "label": "teacher",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "h": "#605044",
+          "H": "#857263",
+          "d": "#433730",
+          "c": "#b69e78",
+          "C": "#957f5c",
+          "p": "#687781",
+          "P": "#525f68"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "07-gait.png",
+          "sha256": "17173c0aae551f2d7854574e86a1c5ac715d44c2c719986d90ff1b5d6354d620"
+        },
+        {
+          "file": "07-actions.png",
+          "sha256": "e54c0e684cd82aab9c98a823481a7e9de0efa9068af82fef6bf281391c7fc564"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "senior",
+        "hair": "bun",
+        "part": 1,
+        "face": "round",
+        "eyes": "narrow",
+        "build": "stooped",
+        "garment": "cardigan",
+        "bottom": "long-skirt",
+        "accessories": [
+          "round-glasses"
+        ],
+        "detail": 3,
+        "identity": "grandma",
+        "label": "grandma",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "h": "#b9b7aa",
+          "H": "#dddbd0",
+          "d": "#8e8c80",
+          "c": "#9986a2",
+          "C": "#776683",
+          "z": "#6b697b",
+          "Z": "#55536a",
+          "q": "#8a7f78",
+          "p": "#6b697b",
+          "P": "#55536a"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "08-gait.png",
+          "sha256": "4bd8df07b209bdd73afcde2b469062c078db81553d9550c008b0e737b9bbe5ae"
+        },
+        {
+          "file": "08-actions.png",
+          "sha256": "f9998df390e578fcc7a9ae53aebda34dbbf7e0f383dc8da86f365baed0b7b166"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "adult",
+        "hair": "ponytail",
+        "part": 1,
+        "face": "angular",
+        "eyes": "calm",
+        "build": "tall",
+        "garment": "suit",
+        "bottom": "pants",
+        "accessories": [
+          "earrings",
+          "badge"
+        ],
+        "detail": 2,
+        "identity": "office-senior",
+        "label": "office-senior",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#e9e6dc",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#8c3d58",
+          "R": "#b33a4c",
+          "h": "#3b2d2b",
+          "H": "#5d4a47",
+          "d": "#28201e",
+          "c": "#30394a",
+          "C": "#242b39",
+          "p": "#30394a",
+          "P": "#242b39"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "09-gait.png",
+          "sha256": "23ebe5bd44ea5556cc114e346a4c34f702fdb53d892f56edaf0ea4a341de0348"
+        },
+        {
+          "file": "09-actions.png",
+          "sha256": "cd77aa42f28ae45e4cc7c07e82decfab2d3243dbfe752720ea9e2b526ace61a8"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "senior",
+        "hair": "swept",
+        "part": 1,
+        "face": "angular",
+        "eyes": "narrow",
+        "build": "tall",
+        "garment": "coat",
+        "bottom": "pants",
+        "accessories": [
+          "round-glasses",
+          "watch"
+        ],
+        "detail": 2,
+        "identity": "professor",
+        "label": "professor",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "h": "#aaa79d",
+          "H": "#cfccc3",
+          "d": "#7f7c73",
+          "c": "#7a5f49",
+          "C": "#5d4836",
+          "p": "#4d5157",
+          "P": "#3b3e43"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "10-gait.png",
+          "sha256": "67cb2a0c0f3066c5779039ed2f1b2eac833f12e603fc58ac3a6748a5ac133290"
+        },
+        {
+          "file": "10-actions.png",
+          "sha256": "5fadefa31ecf99829a5f5ff09b176f00c2aae8fddb011244644e4609ef357e04"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    },
+    {
+      "profile": {
+        "age": "child",
+        "hair": "spiky",
+        "part": 1,
+        "face": "square",
+        "eyes": "open",
+        "build": "petite",
+        "garment": "uniform",
+        "bottom": "pants",
+        "accessories": [
+          "badge"
+        ],
+        "detail": 0,
+        "identity": "junior-pupil-1-1-0",
+        "label": "school-classroom-interior-pupil-0",
+        "colors": {
+          "o": "#3b2318",
+          "s": "#f7c99e",
+          "S": "#dfa47a",
+          "b": "#ef9d88",
+          "e": "#2b1a14",
+          "w": "#fbf8f0",
+          "m": "#c0574d",
+          "t": "#f6f2e6",
+          "T": "#d9d3c2",
+          "y": "#f0b134",
+          "W": "#f1e3a6",
+          "x": "#f6f4ee",
+          "k": "#4a3a33",
+          "K": "#f2f2ee",
+          "r": "#e2566a",
+          "R": "#b33a4c",
+          "h": "#342823",
+          "H": "#574234",
+          "d": "#201a17",
+          "c": "#5b6b91",
+          "C": "#3e4b6a",
+          "L": "#dad8be",
+          "p": "#454b5a",
+          "P": "#303543",
+          "g": "#516285",
+          "G": "#3e4b6a",
+          "u": "#516285",
+          "U": "#3e4b6a",
+          "Y": "#f1e9dc"
+        }
+      },
+      "frames": 160,
+      "headings": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n",
+        "nw",
+        "w",
+        "sw"
+      ],
+      "actions": {
+        "idle": 1,
+        "walk": 4,
+        "run": 4,
+        "ride": 4,
+        "seated": 1,
+        "reading": 2,
+        "dog-walk": 4
+      },
+      "files": [
+        {
+          "file": "11-gait.png",
+          "sha256": "6863efb4ebaa9c92ca8b02c2a3edb9256fb3b82bffe3b0c45ab19f8502e2c252"
+        },
+        {
+          "file": "11-actions.png",
+          "sha256": "25b3cbac5f8913dba1a3c3d5e122c8f193b401a46d96552f04d1ad39b8d4c853"
+        }
+      ],
+      "visualReview": "reviewed",
+      "observations": "Continuous shoulder and limb contours, attached hands/feet, distinct gait phases; head identity preserved. Long skirts remain long when seated."
+    }
+  ]
+}

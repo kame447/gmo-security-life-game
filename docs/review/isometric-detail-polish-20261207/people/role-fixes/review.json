@@ -1,0 +1,69 @@
+{
+  "status": "completed",
+  "sourceCommit": "91e3573",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "profilesSourceSha256": "f92528019662afd37feca3405375fb99ccdad4c4a7923cdfdb562a3555c11c22",
+  "reviewer": "human_polish",
+  "reviewedProfiles": 5,
+  "reviewedFrames": 800,
+  "method": "Each new 160-frame sheet opened at native 2x and inspected across all eight headings and all twenty action/frame rows. Old 3732366 evidence retained separately; no old PNG or review replaced.",
+  "observations": [
+    "The new company colleague has an adult face and build, distinct wavy hair, square glasses and a muted green blazer. The original office-worker colleague remains unchanged. All new colleague movement and action frames retain connected shoulders, wrists, knees and feet.",
+    "The sister uses an adult face, regular build, swept hair, earrings, cardigan and long skirt; all four existing age-palette variants were inspected. Skirt hems remain continuous through walking, running, cycling, seated and reading poses, without detached pleat pixels.",
+    "The classmate child branch remains byte-for-byte the same profile. Conditional conversation and actor IDs remain unchanged; only the rendered identity separates the two roles."
+  ],
+  "profiles": [
+    {
+      "priorIndex": 272,
+      "identity": "later-game-sister",
+      "file": "profile-272.png",
+      "sha256": "f3d118e926337dd1aa52775ccf3279e9e016548999d7c18efb123756f95119a4",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "priorIndex": 273,
+      "identity": "later-game-sister",
+      "file": "profile-273.png",
+      "sha256": "c9cca4e1bfbedb1867603b9744fb3182aaf4fe5e8a9dbeb5446444d665810410",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "priorIndex": 274,
+      "identity": "later-game-sister",
+      "file": "profile-274.png",
+      "sha256": "bf4d998f7ea825851e4f107c0a4ac46aa71e71cc185fd0fc929e01ff3588f3b7",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "priorIndex": 275,
+      "identity": "later-game-sister",
+      "file": "profile-275.png",
+      "sha256": "caef816e7512eb20191226e8020b30b3cc472072c7929f9bec3b2d450d4d38d4",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    },
+    {
+      "priorIndex": 278,
+      "identity": "new-office-colleague",
+      "file": "profile-278.png",
+      "sha256": "8444f549cd1e6da8da5139671d31346bc10370eb775bb5d6abab888608815906",
+      "frames": 160,
+      "visualStatus": "reviewed",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "retainedPreviousReview": {
+    "compatibility": "compatibility.json",
+    "unchangedAppearances": 275,
+    "humanRendererUnchanged": true,
+    "oldSourceCommit": "3732366"
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "reviewedAt": "2026-12-07T04:25:20.406260+00:00",
+  "baselineCommit": "24dbf1c19477511093eb36e3b3f891ce6ff7fdb9",
+  "method": "実ブラウザー Chromium の production 家具描画 / Renderer。40方向は同じオブジェクトを4方向に配置し、5室は実ワールドの配置を変更せず描画。空席へ主人公を座らせるのは描画レビュー用 RenderView のみ。通常プレイや保存データを変更していない。",
+  "scope": "家具の形・材質・奥行き・着席時の前後関係。ゲーム進行の通しプレイはこの記録に含めない。",
+  "sourceChecksums": {
+    "game/src/render/furniture/isometric-school.ts": "aa5fa2ecdc79f47940caa015008e7563f9ddf93fa07bba8de255d7346a47265d",
+    "game/src/render/furniture/isometric.ts": "0c97bb21579ab61653128a5223f15835b091dcfc145b60101a6594185b186fb9",
+    "game/src/render/furniture/isometric-office.ts": "29c56f164379eb6056ce73b7382fd76e3310e7ca134191ed0ed964cfa7e7f34c",
+    "game/src/render/furniture/isometric-shops.ts": "ee7832e70c75ae60f36f038b5a05cbc6259a4762bda7030a1faec09293a71ca9",
+    "game/src/render/furniture/isometric-home.ts": "90478e0bb54b48c48045a59e6d944de0e32e8f3349a1cbf513a58fb74b349296",
+    "game/src/render/furniture/isometric-common.ts": "3de4b11d34e5b105d7b5732ac03f61981031518b1001438bb7606d27ceb29afc"
+  },
+  "directions": [
+    "down",
+    "right",
+    "up",
+    "left"
+  ],
+  "facings": [
+    {
+      "kind": "chair-wood",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "座面と背板の角が落ち、脚と座面がつながる。背面の板が座面を隠す順序を維持。"
+    },
+    {
+      "kind": "office-chair",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "中央支柱・キャスター脚・布張りの座面と背もたれ。4方向で接地を確認。"
+    },
+    {
+      "kind": "bench",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "木製の板と鉄脚へ分離。ソファの張り地・肘掛けを描画しない。"
+    },
+    {
+      "kind": "sofa-2seat",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "座面・背クッション・肘の明暗と角を調整。座面高さ8pxは維持。"
+    },
+    {
+      "kind": "bed-single",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "脚・床下の隙間・厚いマットレスと枕・掛布団の裾。頭板の前後順を方向で切り替える。"
+    },
+    {
+      "kind": "bookshelf-tall",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "棚の奥板と側板・棚板、本の厚みを描画。右向きの商品順を修正。"
+    },
+    {
+      "kind": "table-dining",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "天板の角と下の補強部、丸みのあるカップ。脚の接地が全方向で一致。"
+    },
+    {
+      "kind": "kitchen-sink",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "共有する小物の変更後も、流し・蛇口・扉の形と前後関係が維持。"
+    },
+    {
+      "kind": "cafe-cake-case",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "側面を透明なガラスと細い支柱へ変更。商品がガラスの奥に見える。"
+    },
+    {
+      "kind": "greengrocer-fruit-table",
+      "status": "reviewed",
+      "directions": 4,
+      "notes": "果物の角を落とし上面に丸みを追加。4方向で手前の箱/果物が後に描かれる。"
+    }
+  ],
+  "rooms": [
+    {
+      "areaId": "home-family-interior",
+      "status": "reviewed",
+      "before": "home-family-interior-before.png",
+      "after": "home-family-interior-after.png",
+      "geometryUnchanged": true,
+      "geometrySha256": "c1f679290da98ad82f0d93481c4f18b73ac799d4f473c2bf9133bed41ebd3e79",
+      "seatedNpcs": 0,
+      "reviewPlayerSeat": {
+        "objectId": "home-family-interior-sofa-3seat-3-4",
+        "kind": "sofa-3seat",
+        "facing": "down",
+        "feet": {
+          "x": 56,
+          "y": 78
+        },
+        "seat": {
+          "offsetX": 0,
+          "offsetY": -6,
+          "height": 8
+        }
+      },
+      "notes": "家族、主人公のソファ着席、食卓の四方向の椅子、キッチン・棚を目視確認。"
+    },
+    {
+      "areaId": "school-classroom-interior",
+      "status": "reviewed",
+      "before": "school-classroom-interior-before.png",
+      "after": "school-classroom-interior-after.png",
+      "geometryUnchanged": true,
+      "geometrySha256": "2d1f5b9a02cc5ba1781b52817caf8cc931c4aa8cc2f42580ffc6162c772a9897",
+      "seatedNpcs": 9,
+      "reviewPlayerSeat": {
+        "objectId": "school-classroom-interior-chair-wood-11-9",
+        "kind": "chair-wood",
+        "facing": "left",
+        "feet": {
+          "x": 184,
+          "y": 158
+        },
+        "seat": {
+          "offsetX": 0,
+          "offsetY": -6,
+          "height": 8
+        }
+      },
+      "notes": "着席NPC9人と主人公1人。机と椅子の間に腰/脚が収まり、背もたれが正しく手前に重なる。"
+    },
+    {
+      "areaId": "shop-cafe-interior",
+      "status": "reviewed",
+      "before": "shop-cafe-interior-before.png",
+      "after": "shop-cafe-interior-after.png",
+      "geometryUnchanged": true,
+      "geometrySha256": "bee70df476036b8ff463b2700702ff53ac169951e823d0605b01bb4a2bf45be6",
+      "seatedNpcs": 2,
+      "reviewPlayerSeat": {
+        "objectId": "shop-cafe-interior-chair-nw-l",
+        "kind": "cafe-chair",
+        "facing": "right",
+        "feet": {
+          "x": 40,
+          "y": 78
+        },
+        "seat": {
+          "offsetX": 0,
+          "offsetY": -6,
+          "height": 8
+        }
+      },
+      "notes": "着席NPC2人と主人公1人。椅子・机・ソファ・ガラスケースと店員の前後関係を確認。"
+    },
+    {
+      "areaId": "shop-bookstore-interior",
+      "status": "reviewed",
+      "before": "shop-bookstore-interior-before.png",
+      "after": "shop-bookstore-interior-after.png",
+      "geometryUnchanged": true,
+      "geometrySha256": "05199cb36bb8caa290da69efadcec3d6094c4ce1ccd345c9444b8eb2ec824b36",
+      "seatedNpcs": 0,
+      "reviewPlayerSeat": null,
+      "notes": "棚の側板・本の厚み、書店客と平台、カウンターと店員の重なりを確認。"
+    },
+    {
+      "areaId": "office-interior",
+      "status": "reviewed",
+      "before": "office-interior-before.png",
+      "after": "office-interior-after.png",
+      "geometryUnchanged": true,
+      "geometrySha256": "6cdc84d2f32cfffa88fff0f30050657db2ad1faadfd3426b81cf49d682c3d059",
+      "seatedNpcs": 0,
+      "reviewPlayerSeat": {
+        "objectId": "office-interior-sofa-15-10",
+        "kind": "sofa",
+        "feet": {
+          "x": 248,
+          "y": 174
+        },
+        "seat": {
+          "offsetX": 0,
+          "offsetY": -6,
+          "height": 8
+        }
+      },
+      "notes": "主人公のソファ着席、机とモニタ、同僚と前景家具の重なりを確認。"
+    }
+  ],
+  "validation": {
+    "typecheck": "passed",
+    "isometricInteriorTests": {
+      "passed": 8,
+      "failed": 0,
+      "scope": "全70室家具・保存可能方向の画素境界、着席前後、地面と出入口の不変など"
+    },
+    "browserErrorsBefore": [],
+    "browserErrorsAfter": []
+  },
+  "artifacts": [
+    {
+      "file": "facings-after.png",
+      "width": 1240,
+      "height": 1900,
+      "sha256": "edafe053eb21ea55e0f6ae1e1ae0ce250eaeb88405ad0ed97c77432bf6644325"
+    },
+    {
+      "file": "facings-before.png",
+      "width": 1240,
+      "height": 1900,
+      "sha256": "f6fbeb147af280ac5cd0647923aebb3c0918684b5ca127a5dbf7d3d05e7f4b0b"
+    },
+    {
+      "file": "home-family-interior-after.png",
+      "width": 1464,
+      "height": 924,
+      "sha256": "d432ba6e127be2a257cef7d43c5cb6b03d70965c7c515308bd4c120cc35cf76f"
+    },
+    {
+      "file": "home-family-interior-before.png",
+      "width": 1464,
+      "height": 924,
+      "sha256": "3797fc41f8a52b4aaa0cc8bfa9b1f374753526fc5cf82329737ea80b01f5d447"
+    },
+    {
+      "file": "office-interior-after.png",
+      "width": 1848,
+      "height": 1116,
+      "sha256": "5307b09fa305f82dd4496a4ad5d389105ae7779e9aed3f2a2e339a4bd4fa3a8b"
+    },
+    {
+      "file": "office-interior-before.png",
+      "width": 1848,
+      "height": 1116,
+      "sha256": "b940790ecd34d054bd8762da72a9e0a3dd5368981459f21e08f61fa41255d9d2"
+    },
+    {
+      "file": "school-classroom-interior-after.png",
+      "width": 2040,
+      "height": 1212,
+      "sha256": "e9c59ca11710f90edd4f4380e227cf8039da72327ed73c1ffa0110bc3ff1f473"
+    },
+    {
+      "file": "school-classroom-interior-before.png",
+      "width": 2040,
+      "height": 1212,
+      "sha256": "8f66e53f3cb1480ce0d7fc69a1c9b342f4596b757f6887f1ff4309bbae55c67e"
+    },
+    {
+      "file": "shop-bookstore-interior-after.png",
+      "width": 1560,
+      "height": 972,
+      "sha256": "607899fe87648c5ec6904882aa698d8f9e4768f2d3f2b57a85e5c9183625cc63"
+    },
+    {
+      "file": "shop-bookstore-interior-before.png",
+      "width": 1560,
+      "height": 972,
+      "sha256": "e4c0daf4cae9c489d7462c73eaa81a0174bbe10209e52e13f1871574fc94d6b9"
+    },
+    {
+      "file": "shop-cafe-interior-after.png",
+      "width": 1656,
+      "height": 1020,
+      "sha256": "24f7cd5a6e4d2d0ad9685e11043d1957072fca9dcd6252d11fb720516cf00740"
+    },
+    {
+      "file": "shop-cafe-interior-before.png",
+      "width": 1656,
+      "height": 1020,
+      "sha256": "f8fef13cbd042ae080f75e50c471813009a919e52b37b43f3d04571eadfe0745"
+    }
+  ]
+}

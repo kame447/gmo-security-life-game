@@ -1,0 +1,14 @@
+{
+  "previousSceneSourceSha256": "9f52318c4d73f7e54f4fe9300e3ba1551155492b05b3375b3331326115a7c0a3",
+  "finalSceneSourceSha256": "6bfd84644edc4e3800772b0e1e2f53dd5e4c90008cbe02735b56d6af3b22be99",
+  "finalSourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "proof": "Replacing the single new goal furniture call with the exact former goal block reconstructs the complete previous source with SHA-256 9f52318c. Thus the sole source difference is within pitch(), called by soccer only. No special-gesture, office, human or furniture code changed.",
+  "retainedEvidence": [
+    "../review-human-polish.json",
+    "../added-actors/review-human-polish.json"
+  ],
+  "retainedSpecialGestureStates": 32,
+  "retainedOfficeShots": 3,
+  "newSoccerShotsCapturedAndViewed": 3,
+  "patch": "goal-only.patch"
+}

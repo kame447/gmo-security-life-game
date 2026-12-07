@@ -1,0 +1,1239 @@
+{
+  "sourceCommit": "3732366",
+  "sourceHashes": {
+    "human.ts": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+    "animals.ts": "5e13e761c9ad7dd8947a98c85bde87591d16d538b7dc432ace9e1bcf174ae1f5",
+    "isometric-traffic.ts": "3445a36c99e418802aac1aa67449df77e114154f0787f3e866cadc0b276f2654"
+  },
+  "method": "Actual production projectedTraffic, including leashSprite and projectedDogSprite, rendered in Chromium. All eight headings x idle and four gait frames. Two representative town scenes use the actual Renderer and AmbientLife with controlled pose and camera.",
+  "scope": "Pose-controlled render inspection. This capture does not claim full route timing or collision play-through.",
+  "pageErrors": [],
+  "images": [
+    {
+      "file": "dog-all-frames.png",
+      "sha256": "f69fb4845aa0483621c8a7d324913d28f37c336d5ab97396a37028d74aba2993"
+    },
+    {
+      "file": "dog-scene-se.png",
+      "sha256": "bdd6262d86b6c429b50565e94217ef341c682c313c5e6e1d3a360d4c37f71fbe"
+    },
+    {
+      "file": "dog-scene-nw.png",
+      "sha256": "98066951d6df34418669a53fe354bde63c8fa34f3ced54ce877394dec84121b8"
+    }
+  ],
+  "records": [
+    {
+      "heading": "s",
+      "action": "idle",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -3,
+          "y": -9
+        },
+        {
+          "x": 4,
+          "y": -9
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -4
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -10,
+        "w": 15,
+        "h": 16
+      }
+    },
+    {
+      "heading": "se",
+      "action": "idle",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -2,
+          "y": -8
+        },
+        {
+          "x": 2,
+          "y": -10
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 1,
+        "y": -11,
+        "w": 20,
+        "h": 16
+      }
+    },
+    {
+      "heading": "e",
+      "action": "idle",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 0,
+          "y": -7
+        },
+        {
+          "x": 0,
+          "y": -11
+        }
+      ],
+      "collar": {
+        "x": 4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": -1,
+        "y": -8,
+        "w": 23,
+        "h": 12
+      }
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 2,
+          "y": -8
+        },
+        {
+          "x": -2,
+          "y": -10
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 1,
+        "y": -9,
+        "w": 20,
+        "h": 12
+      }
+    },
+    {
+      "heading": "n",
+      "action": "idle",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 4,
+          "y": -9
+        },
+        {
+          "x": -3,
+          "y": -9
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -8
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -10,
+        "w": 15,
+        "h": 12
+      }
+    },
+    {
+      "heading": "nw",
+      "action": "idle",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 2,
+          "y": -10
+        },
+        {
+          "x": -2,
+          "y": -8
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 1,
+        "y": -11,
+        "w": 14,
+        "h": 14
+      }
+    },
+    {
+      "heading": "w",
+      "action": "idle",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 0,
+          "y": -11
+        },
+        {
+          "x": 0,
+          "y": -7
+        }
+      ],
+      "collar": {
+        "x": -4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": -1,
+        "y": -8,
+        "w": 15,
+        "h": 12
+      }
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -2,
+          "y": -10
+        },
+        {
+          "x": 2,
+          "y": -8
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 1,
+        "y": -9,
+        "w": 14,
+        "h": 14
+      }
+    },
+    {
+      "heading": "s",
+      "action": "dog-walk",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -3,
+          "y": -8
+        },
+        {
+          "x": 4,
+          "y": -7
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -4
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -8,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "heading": "se",
+      "action": "dog-walk",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -1,
+          "y": -7
+        },
+        {
+          "x": 5,
+          "y": -9
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 4,
+        "y": -10,
+        "w": 17,
+        "h": 15
+      }
+    },
+    {
+      "heading": "e",
+      "action": "dog-walk",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 3,
+          "y": -7
+        },
+        {
+          "x": 4,
+          "y": -11
+        }
+      ],
+      "collar": {
+        "x": 4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 2,
+        "y": -8,
+        "w": 20,
+        "h": 12
+      }
+    },
+    {
+      "heading": "ne",
+      "action": "dog-walk",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 4,
+          "y": -9
+        },
+        {
+          "x": 0,
+          "y": -12
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -10,
+        "w": 18,
+        "h": 13
+      }
+    },
+    {
+      "heading": "n",
+      "action": "dog-walk",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 4,
+          "y": -10
+        },
+        {
+          "x": -3,
+          "y": -11
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -8
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -11,
+        "w": 15,
+        "h": 13
+      }
+    },
+    {
+      "heading": "nw",
+      "action": "dog-walk",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 1,
+          "y": -11
+        },
+        {
+          "x": -5,
+          "y": -9
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 0,
+        "y": -12,
+        "w": 15,
+        "h": 15
+      }
+    },
+    {
+      "heading": "w",
+      "action": "dog-walk",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -2,
+          "y": -11
+        },
+        {
+          "x": -4,
+          "y": -7
+        }
+      ],
+      "collar": {
+        "x": -4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": -5,
+        "y": -8,
+        "w": 19,
+        "h": 12
+      }
+    },
+    {
+      "heading": "sw",
+      "action": "dog-walk",
+      "frame": 0,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -4,
+          "y": -9
+        },
+        {
+          "x": 0,
+          "y": -6
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": -1,
+        "y": -7,
+        "w": 16,
+        "h": 12
+      }
+    },
+    {
+      "heading": "s",
+      "action": "dog-walk",
+      "frame": 1,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -3,
+          "y": -10
+        },
+        {
+          "x": 4,
+          "y": -8
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -4
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -9,
+        "w": 15,
+        "h": 15
+      }
+    },
+    {
+      "heading": "se",
+      "action": "dog-walk",
+      "frame": 1,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -2,
+          "y": -9
+        },
+        {
+          "x": 5,
+          "y": -10
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 4,
+        "y": -11,
+        "w": 17,
+        "h": 16
+      }
+    },
+    {
+      "heading": "e",
+      "action": "dog-walk",
+      "frame": 1,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 0,
+          "y": -8
+        },
+        {
+          "x": 4,
+          "y": -12
+        }
+      ],
+      "collar": {
+        "x": 4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -13,
+        "w": 19,
+        "h": 17
+      }
+    },
+    {
+      "heading": "ne",
+      "action": "dog-walk",
+      "frame": 1,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 2,
+          "y": -9
+        },
+        {
+          "x": 0,
+          "y": -13
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 1,
+        "y": -10,
+        "w": 20,
+        "h": 13
+      }
+    },
+    {
+      "heading": "n",
+      "action": "dog-walk",
+      "frame": 1,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 4,
+          "y": -10
+        },
+        {
+          "x": -3,
+          "y": -12
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -8
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -11,
+        "w": 15,
+        "h": 13
+      }
+    },
+    {
+      "heading": "nw",
+      "action": "dog-walk",
+      "frame": 1,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 2,
+          "y": -11
+        },
+        {
+          "x": -5,
+          "y": -10
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 1,
+        "y": -12,
+        "w": 14,
+        "h": 15
+      }
+    },
+    {
+      "heading": "w",
+      "action": "dog-walk",
+      "frame": 1,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 0,
+          "y": -12
+        },
+        {
+          "x": -4,
+          "y": -8
+        }
+      ],
+      "collar": {
+        "x": -4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": -1,
+        "y": -13,
+        "w": 15,
+        "h": 17
+      }
+    },
+    {
+      "heading": "sw",
+      "action": "dog-walk",
+      "frame": 1,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -2,
+          "y": -11
+        },
+        {
+          "x": 0,
+          "y": -7
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": -1,
+        "y": -8,
+        "w": 16,
+        "h": 13
+      }
+    },
+    {
+      "heading": "s",
+      "action": "dog-walk",
+      "frame": 2,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -3,
+          "y": -10
+        },
+        {
+          "x": 4,
+          "y": -7
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -4
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -8,
+        "w": 15,
+        "h": 14
+      }
+    },
+    {
+      "heading": "se",
+      "action": "dog-walk",
+      "frame": 2,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -4,
+          "y": -9
+        },
+        {
+          "x": 5,
+          "y": -9
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 4,
+        "y": -10,
+        "w": 17,
+        "h": 15
+      }
+    },
+    {
+      "heading": "e",
+      "action": "dog-walk",
+      "frame": 2,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -2,
+          "y": -7
+        },
+        {
+          "x": 4,
+          "y": -11
+        }
+      ],
+      "collar": {
+        "x": 4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -12,
+        "w": 19,
+        "h": 16
+      }
+    },
+    {
+      "heading": "ne",
+      "action": "dog-walk",
+      "frame": 2,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 1,
+          "y": -7
+        },
+        {
+          "x": 0,
+          "y": -12
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 0,
+        "y": -8,
+        "w": 21,
+        "h": 11
+      }
+    },
+    {
+      "heading": "n",
+      "action": "dog-walk",
+      "frame": 2,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 4,
+          "y": -8
+        },
+        {
+          "x": -3,
+          "y": -11
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -8
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -9,
+        "w": 15,
+        "h": 11
+      }
+    },
+    {
+      "heading": "nw",
+      "action": "dog-walk",
+      "frame": 2,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 4,
+          "y": -9
+        },
+        {
+          "x": -5,
+          "y": -9
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -10,
+        "w": 12,
+        "h": 13
+      }
+    },
+    {
+      "heading": "w",
+      "action": "dog-walk",
+      "frame": 2,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 3,
+          "y": -11
+        },
+        {
+          "x": -4,
+          "y": -7
+        }
+      ],
+      "collar": {
+        "x": -4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 2,
+        "y": -12,
+        "w": 12,
+        "h": 16
+      }
+    },
+    {
+      "heading": "sw",
+      "action": "dog-walk",
+      "frame": 2,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -1,
+          "y": -11
+        },
+        {
+          "x": 0,
+          "y": -6
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": -1,
+        "y": -7,
+        "w": 16,
+        "h": 12
+      }
+    },
+    {
+      "heading": "s",
+      "action": "dog-walk",
+      "frame": 3,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -3,
+          "y": -10
+        },
+        {
+          "x": 4,
+          "y": -8
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -4
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -9,
+        "w": 15,
+        "h": 15
+      }
+    },
+    {
+      "heading": "se",
+      "action": "dog-walk",
+      "frame": 3,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -2,
+          "y": -9
+        },
+        {
+          "x": 5,
+          "y": -10
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 4,
+        "y": -11,
+        "w": 17,
+        "h": 16
+      }
+    },
+    {
+      "heading": "e",
+      "action": "dog-walk",
+      "frame": 3,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 0,
+          "y": -8
+        },
+        {
+          "x": 4,
+          "y": -12
+        }
+      ],
+      "collar": {
+        "x": 4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -13,
+        "w": 19,
+        "h": 17
+      }
+    },
+    {
+      "heading": "ne",
+      "action": "dog-walk",
+      "frame": 3,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 2,
+          "y": -9
+        },
+        {
+          "x": 0,
+          "y": -13
+        }
+      ],
+      "collar": {
+        "x": 3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 1,
+        "y": -10,
+        "w": 20,
+        "h": 13
+      }
+    },
+    {
+      "heading": "n",
+      "action": "dog-walk",
+      "frame": 3,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 4,
+          "y": -10
+        },
+        {
+          "x": -3,
+          "y": -12
+        }
+      ],
+      "collar": {
+        "x": 0,
+        "y": -8
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 3,
+        "y": -11,
+        "w": 15,
+        "h": 13
+      }
+    },
+    {
+      "heading": "nw",
+      "action": "dog-walk",
+      "frame": 3,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 2,
+          "y": -11
+        },
+        {
+          "x": -5,
+          "y": -10
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -7
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": 1,
+        "y": -12,
+        "w": 14,
+        "h": 15
+      }
+    },
+    {
+      "heading": "w",
+      "action": "dog-walk",
+      "frame": 3,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": 0,
+          "y": -12
+        },
+        {
+          "x": -4,
+          "y": -8
+        }
+      ],
+      "collar": {
+        "x": -4,
+        "y": -6
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": -1,
+        "y": -13,
+        "w": 15,
+        "h": 17
+      }
+    },
+    {
+      "heading": "sw",
+      "action": "dog-walk",
+      "frame": 3,
+      "identity": "ambient-town-main-0",
+      "hands": [
+        {
+          "x": -2,
+          "y": -11
+        },
+        {
+          "x": 0,
+          "y": -7
+        }
+      ],
+      "collar": {
+        "x": -3,
+        "y": -5
+      },
+      "dogWorldOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "leashBounds": {
+        "x": -1,
+        "y": -8,
+        "w": 16,
+        "h": 13
+      }
+    }
+  ],
+  "visualReview": {
+    "status": "completed",
+    "reviewer": "human_polish",
+    "compositeFrames": 40,
+    "sceneScreenshots": 2,
+    "observations": [
+      "Opened and inspected every cell in dog-all-frames.png at native 4x: the actual lead connects a visible hand to the dog collar through idle and all four gait frames in all eight headings.",
+      "Actual Renderer scene screenshots facing se and nw were inspected at 5x: hand, lead, collar, paws and pavement contact remain visually connected after the human-body change.",
+      "The dog remains at the existing world x + DOG_LEAD offset. Route timing, stops and collisions were not changed or claimed tested by this pose-controlled capture."
+    ],
+    "findings": []
+  }
+}

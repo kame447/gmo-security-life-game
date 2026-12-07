@@ -1,0 +1,892 @@
+{
+  "sourceCommit": "3732366",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "assignedIndexRange": [
+    94,
+    186
+  ],
+  "reviewedProfiles": 93,
+  "framesPerProfile": 160,
+  "reviewedFrames": 14880,
+  "complete": true,
+  "method": "各PNGを1枚ずつ表示し、左右各10行×8方向の全160コマを目視。頭・首・胴・腕・脚・衣服の接続、髪と装飾、乗車・座位・読書の姿勢を確認。見ていない画像は記録しない。",
+  "scope": "humanPixels由来の人物と自転車の描画。シーン内の席・地面・犬やリード等との合成は別レビュー。",
+  "layout": {
+    "headings": [
+      "s",
+      "se",
+      "e",
+      "ne",
+      "n",
+      "nw",
+      "w",
+      "sw"
+    ],
+    "leftRows": [
+      "idle 0",
+      "walk 0",
+      "walk 1",
+      "walk 2",
+      "walk 3",
+      "run 0",
+      "run 1",
+      "run 2",
+      "run 3",
+      "ride 0"
+    ],
+    "rightRows": [
+      "ride 1",
+      "ride 2",
+      "ride 3",
+      "seated 0",
+      "reading 0",
+      "reading 1",
+      "dog-walk 0",
+      "dog-walk 1",
+      "dog-walk 2",
+      "dog-walk 3"
+    ]
+  },
+  "reviews": [
+    {
+      "index": 94,
+      "status": "pass",
+      "notes": "小柄な制服男子。歩行・走行の左右の足運び、読書時の手と本、乗車時の手足の接続を8方向・全20姿勢で確認。頭と首、制服の胴体に分離や欠けなし。",
+      "identity": "junior-pupil-2-3-5",
+      "file": "profile-094.png",
+      "sha256": "92df297f294c4f13e60150c23d640f96e3d1908f7c1b1fd5d7ea53adeef0a5f1",
+      "framesReviewed": 160
+    },
+    {
+      "index": 95,
+      "status": "pass",
+      "notes": "長めの茶髪と灰色の制服。髪の側面・後頭部が各方向で連続し、走行4コマでも頭・肩・胴が接続。座位と乗車の膝、読書の腕に浮きや急な欠けなし。",
+      "identity": "junior-pupil-2-3-7",
+      "file": "profile-095.png",
+      "sha256": "e0e74673d1083b0d1f05f543ade3987871c2f97ec38e08e3b455ede97b92d9fe",
+      "framesReviewed": 160
+    },
+    {
+      "index": 96,
+      "status": "pass",
+      "notes": "濃紺のお団子髪・制服スカート。全方向で結い髪と頭の接続を保持。歩行・走行でスカートの裾と両脚が一体に動き、座位・読書の膝と乗車の脚にも欠けなし。",
+      "identity": "junior-pupil-2-3-8",
+      "file": "profile-096.png",
+      "sha256": "788372c85759515abe73b1ac9b4d6311cccc1238153110d2a82f806c9e02756b",
+      "framesReviewed": 160
+    },
+    {
+      "index": 97,
+      "status": "pass",
+      "notes": "丸眼鏡・短い茶髪の制服生徒。眼鏡が前面・側面の顔に収まり、背面には出ない。歩行・走行・散歩の足運び、乗車・座位・読書の接続が全160コマで整合。",
+      "identity": "junior-pupil-2-3-9",
+      "file": "profile-097.png",
+      "sha256": "8f2d3d643c7b87c33ce7235ec6d69a93ec1e1eebf1565e07fdd172d1b7f74c2a",
+      "framesReviewed": 160
+    },
+    {
+      "index": 98,
+      "status": "pass",
+      "notes": "教室の大人、茶系コートと濃色ズボン。袖の動きと胴体の接続、前後の裾、走る際の開脚を全8方向で確認。乗車時の上体・手・サドル周辺に不自然な浮きなし。",
+      "identity": "school-classroom-3-1-speaker",
+      "file": "profile-098.png",
+      "sha256": "65569db52c7db527cdfab84422d802c81600940d4f5e2651c12f26a68bfd24ec",
+      "framesReviewed": 160
+    },
+    {
+      "index": 99,
+      "status": "pass",
+      "notes": "茶色い長髪と眼鏡の制服生徒。前髪・眼鏡・横顔の位置を全方向で保持し、各動作で髪と肩が分離しない。ズボンの脚、座る際の膝、乗車4コマを含め形の破綻なし。",
+      "identity": "junior-pupil-3-1-2",
+      "file": "profile-099.png",
+      "sha256": "b271d73fdc937e132a7b6ea996991f06b7c63652d59d25fed471fd7fff87726a",
+      "framesReviewed": 160
+    },
+    {
+      "index": 100,
+      "status": "pass",
+      "notes": "小柄で左右にまとめた濃紺髪、制服スカート。小さな体格でも首・肩・腕が連続し、全歩行・走行コマで裾と脚を保持。乗車の膝、読書時の両手も体から分離しない。",
+      "identity": "junior-pupil-3-1-3",
+      "file": "profile-100.png",
+      "sha256": "ba30ad9b35ab93b9f2af530fe965bc43526756215bbfeefa34885d6359b8d092",
+      "framesReviewed": 160
+    },
+    {
+      "index": 101,
+      "status": "pass",
+      "notes": "細身の制服生徒、茶髪の長い輪郭と細い顔。走る腕・脚の振りで胴体から切れず、髪が身体に追従。読書2コマ、乗車4コマと座位の8方向も整合。",
+      "identity": "junior-pupil-3-1-6",
+      "file": "profile-101.png",
+      "sha256": "7941928611e4836e518c7e76f8b9664de7eff4533ebff05b93f6b46a00205122",
+      "framesReviewed": 160
+    },
+    {
+      "index": 102,
+      "status": "pass",
+      "notes": "左右に長く結んだ紺髪と制服スカート。前後・斜めの髪留めと毛先が頭に接続し、腕の動作と干渉して断裂しない。全160コマで裾・膝・靴と乗車位置を確認。",
+      "identity": "junior-pupil-3-1-7",
+      "file": "profile-102.png",
+      "sha256": "c862a83e267d7cb74e9d41efb86ee72087f505e825f9ab6ed09aaab08881d23a",
+      "framesReviewed": 160
+    },
+    {
+      "index": 103,
+      "status": "pass",
+      "notes": "小柄な茶髪ボブの制服生徒。前髪と頬、後頭部の厚みが全方向で保たれ、各歩行・走行の腕脚が胴体に連続。座位と乗車・読書の全コマにも崩れなし。",
+      "identity": "junior-pupil-3-1-10",
+      "file": "profile-103.png",
+      "sha256": "4555550c886f178c8a1590995d03001ba61b9a082ace3cf9030d01ad2fdf32e1",
+      "framesReviewed": 160
+    },
+    {
+      "index": 104,
+      "status": "pass",
+      "notes": "丸くまとめた濃紺髪・制服スカート。各方向で顔・髪・首の輪郭がつながり、スカートの左右の縁と脚の接続を維持。全姿勢の手足、座位の膝、乗車のペダル位置に破綻なし。",
+      "identity": "junior-pupil-3-1-11",
+      "file": "profile-104.png",
+      "sha256": "dfe262d9dcd6a848e1988d4916e426cf515db989e79da71120cbfb7f2a1b5d29",
+      "framesReviewed": 160
+    },
+    {
+      "index": 105,
+      "status": "pass",
+      "notes": "幅のある体格、短い紺髪と制服スカート。肩・袖・胴の太さが各向きで維持され、走行の腕が分離しない。裾からの脚、座位・読書の膝、乗車4コマも連続。",
+      "identity": "junior-pupil-3-2-13",
+      "file": "profile-105.png",
+      "sha256": "daa47d403060d68dee5545ce8c322e443b4b517d3e169a500a3f5b80a930b076",
+      "framesReviewed": 160
+    },
+    {
+      "index": 106,
+      "status": "pass",
+      "notes": "茶髪・灰色制服の細身の生徒。横向きの顔と耳、首・肩の接続を維持。全歩行・走行・散歩コマの腕と靴、乗車・座位・読書時の姿勢を確認し、断裂や欠けなし。",
+      "identity": "junior-pupil-3-2-1",
+      "file": "profile-106.png",
+      "sha256": "6877fa513dc324e2cb47b848aea946ba43d03c7a97de04433c7f103d434a2db4",
+      "framesReviewed": 160
+    },
+    {
+      "index": 107,
+      "status": "pass",
+      "notes": "小柄で左右に結んだ濃紺髪の制服生徒。髪の根元・首・肩が8方向すべてで接続。走行の裾と脚、座位の膝、読書の手元、乗車時の足の各コマに欠けや飛びなし。",
+      "identity": "junior-pupil-3-2-2",
+      "file": "profile-107.png",
+      "sha256": "1fe22436a47fe7a44d56fcbc0243c4001f3fa999462b96bc3b841fdff3e91b9b",
+      "framesReviewed": 160
+    },
+    {
+      "index": 108,
+      "status": "pass",
+      "notes": "やや高い体格、短く立ち上がった茶髪と青系制服。頭と制服の肩線、腕・ズボンの脚が全方向で連続。全4段階の歩行・走行・乗車と他の姿勢にも浮いた部品なし。",
+      "identity": "junior-pupil-3-2-3",
+      "file": "profile-108.png",
+      "sha256": "9eca2e9b039544243fd0c0374efaf462f789d61bd3888c743a71b8ce92d364d0",
+      "framesReviewed": 160
+    },
+    {
+      "index": 109,
+      "status": "pass",
+      "notes": "小柄な生徒、前髪を分けた茶髪と灰色制服。長めの髪・耳・首と制服がつながり、全動作で体格が急変しない。8方向の足運び、座位・読書・乗車の関節も保持。",
+      "identity": "junior-pupil-3-2-5",
+      "file": "profile-109.png",
+      "sha256": "42c121014d02f607a6e40d2fa743f4b0515a3276a5bf2b21554844970c4d8c36",
+      "framesReviewed": 160
+    },
+    {
+      "index": 110,
+      "status": "pass",
+      "notes": "紺色の小さな結い髪と制服スカート。頭・首・襟の並びと裾・脚の接続を全8方向で確認。走る腕の振り、読書の手元、座位と自転車4コマも欠けなし。",
+      "identity": "junior-pupil-3-2-6",
+      "file": "profile-110.png",
+      "sha256": "3aa5f5c46adc03c1f10a44d2ad3e2cd92bc4d728c1f319d7bdcbf0f2d436b4fe",
+      "framesReviewed": 160
+    },
+    {
+      "index": 111,
+      "status": "pass",
+      "notes": "尖った茶髪・丸眼鏡・幅のある制服生徒。毛先と眼鏡の向きが顔に追従し、背面に目や眼鏡がはみ出さない。全160コマで肩・袖・脚の接続と乗車時の手足を維持。",
+      "identity": "junior-pupil-3-2-7",
+      "file": "profile-111.png",
+      "sha256": "ee474663f70ba407199b09876ba018b62cbc5d1e989fa21f6d37238ff382584e",
+      "framesReviewed": 160
+    },
+    {
+      "index": 112,
+      "status": "pass",
+      "notes": "横に分けた茶髪・青色制服の背の高い生徒。顔の向きと襟の前後が一致。各歩行・走行で腕と脚が連続し、読書の本と手、乗車のサドル・膝の関係も全コマで安定。",
+      "identity": "junior-pupil-3-3-13",
+      "file": "profile-112.png",
+      "sha256": "aec0bba6f1e05e051a93c4bc3d60ade2c0704d7d253516f2e19f7a677d64a842",
+      "framesReviewed": 160
+    },
+    {
+      "index": 113,
+      "status": "pass",
+      "notes": "丸い顔・短い茶髪・青系制服の生徒。8方向で頭部と首のつながり、制服の前面と背面を保持。歩行・走行・散歩の足運びと乗車・読書・座位を全160コマ確認し、欠けなし。",
+      "identity": "junior-pupil-3-3-1",
+      "file": "profile-113.png",
+      "sha256": "ee0c043fe6d70aa8756c0a14ef68b548ecfc489667d4304fe4b2ee934bbbe297",
+      "framesReviewed": 160
+    },
+    {
+      "index": 114,
+      "status": "pass",
+      "notes": "長い茶髪・灰色の制服。後頭部から肩の輪郭を保ち、前面と側面の顔の位置が整合。全160コマで歩行・走行の腕脚、読書の手、座位・乗車の膝に分離なし。",
+      "identity": "junior-pupil-3-3-2",
+      "file": "profile-114.png",
+      "sha256": "3c722425888e93f3fc611b3bbc7e42da1d861715cc767e0fe0c5d9702c39b2d2",
+      "framesReviewed": 160
+    },
+    {
+      "index": 115,
+      "status": "pass",
+      "notes": "細身の青色制服、横分けの短髪。薄い側面でも首・腕・足が身体に接続し、前後の制服表現が一致。8方向の全20姿勢で乗車の手足と読書の手元も破綻なし。",
+      "identity": "junior-pupil-3-3-5",
+      "file": "profile-115.png",
+      "sha256": "ac4a711f7d76a2c55da3202d6abd28594c9287da6f159502d68e82eed455f0ab",
+      "framesReviewed": 160
+    },
+    {
+      "index": 116,
+      "status": "pass",
+      "notes": "幅のある体格の灰色制服、長い茶髪。髪と肩の前後関係、胴と腕の接続を全方向で確認。歩行・走行の両脚、座位・読書・自転車の全コマで浮きや欠損なし。",
+      "identity": "junior-pupil-3-3-6",
+      "file": "profile-116.png",
+      "sha256": "261bec2c074cede3669a955597e46ea054dc2e3c11acd1f071118bfe37016c5a",
+      "framesReviewed": 160
+    },
+    {
+      "index": 117,
+      "status": "pass",
+      "notes": "短い茶髪と丸眼鏡、青色制服の背の高い生徒。眼鏡は前・斜め・横顔に収まり、後ろ姿と混ざらない。20姿勢×8方向すべてで首・腕・足の接続と乗車の座りを維持。",
+      "identity": "junior-pupil-3-3-9",
+      "file": "profile-117.png",
+      "sha256": "43d4ccd121710146b1584478cea2d40fe05efd64a323144e5de3e984ccbae806",
+      "framesReviewed": 160
+    },
+    {
+      "index": 118,
+      "status": "pass",
+      "notes": "コンビニ店員の緑色制服・茶色の結い髪。白い襟・前立てと背面の区別がつき、全方向の袖と手が接続。全160コマで髪と肩、歩行・走行の脚、乗車・座位・読書の関節に崩れなし。",
+      "identity": "konbini-clerk",
+      "file": "profile-118.png",
+      "sha256": "c5153431adad174f12d26976c99591284718d158e5a1762b4cdfc23869a9d8cd",
+      "framesReviewed": 160
+    },
+    {
+      "index": 119,
+      "status": "pass",
+      "notes": "ピンクの上着・短パン・茶色いかばんの放課後の子供。かばんと斜めのひもが胴に収まり、腕を振る4コマでも外れない。素足と靴、座位・乗車の膝、読書の手を全方向で確認。",
+      "identity": "konbini-customer-after-school",
+      "file": "profile-119.png",
+      "sha256": "eda41548d38c93f7408c9828fddf29abe06d0dee219aab7e8b6528fa865d29fd",
+      "framesReviewed": 160
+    },
+    {
+      "index": 120,
+      "status": "pass",
+      "notes": "八百屋店員の緑の帽子・エプロンと薄色シャツ。帽子のつばが各顔向きに沿い、エプロンと袖の輪郭が接続。全160コマで歩幅・腕振り、座位・読書・乗車時の関節を確認。",
+      "identity": "greengrocer-indoor-clerk",
+      "file": "profile-120.png",
+      "sha256": "56d8354ca98e100e098bd92228a3f3c1d186a5370b3a1caaa457e7bae2fd466f",
+      "framesReviewed": 160
+    },
+    {
+      "index": 121,
+      "status": "pass",
+      "notes": "買い物客の緑色シャツ、赤い髪留め、手提げ袋。全方向で袋が身体の脇に収まり、歩行・走行で持ち手側の腕がつながる。座位・乗車・読書も頭・胴・脚の接続を維持。",
+      "identity": "greengrocer-customer-dinner",
+      "file": "profile-121.png",
+      "sha256": "b5cd0abe3a1c41a3f715ace28ee7424de2f9159b2a1a87b09449a5f7b7b09269",
+      "framesReviewed": 160
+    },
+    {
+      "index": 122,
+      "status": "pass",
+      "notes": "灰色の髪・赤い髪留め・緑色シャツの買い物客。手提げ袋の位置、髪の根元、胴と腕を8方向で維持。全160コマで膝・靴と乗車位置が連続し、灰髪で輪郭が消える箇所なし。",
+      "identity": "greengrocer-customer-dinner",
+      "file": "profile-122.png",
+      "sha256": "d99c9b7f919ce20d4cf02f90822120a559f4220b13b84d4eff18c6949a8c29ec",
+      "framesReviewed": 160
+    },
+    {
+      "index": 123,
+      "status": "pass",
+      "notes": "明るい灰髪の買い物客、緑色シャツと袋。淡い髪色でも顔・耳・首の輪郭が判別でき、全方向の髪留めと肩が接続。歩行・走行・散歩、座位・読書・乗車の全コマに浮きなし。",
+      "identity": "greengrocer-customer-dinner",
+      "file": "profile-123.png",
+      "sha256": "4c4820b81161eb74b1aec1b5040aafffa976bde0a390ab9c264ce1505951377f",
+      "framesReviewed": 160
+    },
+    {
+      "index": 124,
+      "status": "pass",
+      "notes": "白髪に近い髪色の買い物客、緑の服と手提げ袋。明るい頭部でも髪留め・顔・首が連続して読める。全姿勢で肩・肘・脚・袋が離れず、乗車4コマと座位も安定。",
+      "identity": "greengrocer-customer-dinner",
+      "file": "profile-124.png",
+      "sha256": "14a18c51fa64dbc4aa0fdf4ead5153e5ddc4d28325a44451c1b266563ea13ac3",
+      "framesReviewed": 160
+    },
+    {
+      "index": 125,
+      "status": "pass",
+      "notes": "書店店員の眼鏡・長い茶髪・淡色エプロン。髪と眼鏡、首と襟が各方向で一体。細身でも走行・読書の腕が胴とつながり、座位・自転車の全コマで膝・靴が欠けない。",
+      "identity": "bookstore-indoor-clerk",
+      "file": "profile-125.png",
+      "sha256": "be246060b5672773df079caf898e49770864d311e8466013330e488d9f50a865",
+      "framesReviewed": 160
+    },
+    {
+      "index": 126,
+      "status": "pass",
+      "notes": "書店の小柄な子供、濃紺の長髪・眼鏡・ピンクのシャツと短パン。眼鏡と顔、首と髪の接続を各向きで保持。全動作の素足・靴、読書の本と手、乗車の膝にも分離なし。",
+      "identity": "bookstore-customer-reader",
+      "file": "profile-126.png",
+      "sha256": "db6adc1bd77c49695a39d01b25d0ee947d0d0cf04014a87ff5c5b4c0b2a5e17b",
+      "framesReviewed": 160
+    },
+    {
+      "index": 127,
+      "status": "pass",
+      "notes": "駄菓子店の小柄な子供、橙色の服・短パン・短い茶髪。胸の色分けと背面が方向に一致し、動く袖と腕が連続。全コマで素足・靴、座位の膝、乗車の手足に欠けなし。",
+      "identity": "candy-customer-snack",
+      "file": "profile-127.png",
+      "sha256": "841da0150259bc3438d9fd67bb12d5d03ea93c510fcfdce843a9df05d9e601dc",
+      "framesReviewed": 160
+    },
+    {
+      "index": 128,
+      "status": "pass",
+      "notes": "パン店の小柄な店員、明るい帽子と淡色エプロン・緑の袖。帽子のつばと頭が一体で、全方向に対応。各動作の腕と脚、乗車4コマ・座位・読書の関節に分離や欠けなし。",
+      "identity": "bakery-indoor-clerk",
+      "file": "profile-128.png",
+      "sha256": "e7bf69f17d4ad9376edc8c811c53225c5211fd616cd55f8207bd7c8d68a08331",
+      "framesReviewed": 160
+    },
+    {
+      "index": 129,
+      "status": "pass",
+      "notes": "パン店の小柄な客、茶系カーディガン・緑のスカート・手提げ袋。裾が腰と連続し、歩行・走行の脚と袋が胴から離れない。座位・読書の膝と乗車姿勢を全方向で確認。",
+      "identity": "bakery-customer-bread",
+      "file": "profile-129.png",
+      "sha256": "443650d2605a6b8863861a1b6e8c137e5b06a3f8592ae87936d82305c9ac0497",
+      "framesReviewed": 160
+    },
+    {
+      "index": 130,
+      "status": "pass",
+      "notes": "灰色になった長髪、茶色カーディガンと緑のスカート。全160コマで髪・首・胴が接続し、裾の変形と脚の開閉に穴なし。手提げ袋、読書の手元、座位・乗車の膝も安定。",
+      "identity": "bakery-customer-bread",
+      "file": "profile-130.png",
+      "sha256": "f609ed58bcb2b244db10890586cee5e57c1b0cd0e533c3c12a2e48a293c609e4",
+      "framesReviewed": 160
+    },
+    {
+      "index": 131,
+      "status": "pass",
+      "notes": "明るい灰髪のパン店客、茶系カーディガン・緑スカート・袋。横顔と後頭部の輪郭を維持し、髪と首が離れない。全歩行・走行・乗車コマ、座位と読書で裾・膝・手が連続。",
+      "identity": "bakery-customer-bread",
+      "file": "profile-131.png",
+      "sha256": "6835b22a939089f32f12808a9a62291497fd6629e89c99ed596c1f21a1364276",
+      "framesReviewed": 160
+    },
+    {
+      "index": 132,
+      "status": "pass",
+      "notes": "白髪のパン店客、茶系の上着と緑のスカート。淡い髪でも頭と耳・顔・首の境界が残る。全160コマで腕・脚・スカートの接続、袋の位置、座位と乗車の支点を保持。",
+      "identity": "bakery-customer-bread",
+      "file": "profile-132.png",
+      "sha256": "2268396b9a383173fd45516b46cdfff7db99d4b13982137e68c531c088b9fd0a",
+      "framesReviewed": 160
+    },
+    {
+      "index": 133,
+      "status": "pass",
+      "notes": "喫茶店員の短髪・薄色シャツ・緑のエプロン。前後のエプロンと袖が方向に一致し、走行で腕が離れない。全8方向・全20姿勢で首・腰・脚、読書の手と乗車の接点を確認。",
+      "identity": "cafe-indoor-clerk",
+      "file": "profile-133.png",
+      "sha256": "123ce597b3765bee7d7c9c0a7b30fb7693bb91abd43cc74c325b928931156a4e",
+      "framesReviewed": 160
+    },
+    {
+      "index": 134,
+      "status": "pass",
+      "notes": "喫茶店の高齢客、白いお団子髪・眼鏡・紫のカーディガンと長いスカート。前傾の首と背中が連続。全160コマで長い裾が脚の動きに追従し、読書・座位・乗車の膝にも破綻なし。",
+      "identity": "cafe-customer-reader",
+      "file": "profile-134.png",
+      "sha256": "ab44b09a60087d7aaacb7b3d2b331e696a8d19fe7ad9787e635337f70f0e680f",
+      "framesReviewed": 160
+    },
+    {
+      "index": 135,
+      "status": "pass",
+      "notes": "薬局店員の白衣・眼鏡・茶色の結い髪。淡い白衣でも袖・胴・裾が判別でき、各向きの髪と首に切れ目なし。全歩行・走行・乗車コマと座位・読書の手足も連続。",
+      "identity": "pharmacy-indoor-clerk",
+      "file": "profile-135.png",
+      "sha256": "90e7aa895f79048a8a8b6778cbb9777d986357a315945216879dc30298e67bc6",
+      "framesReviewed": 160
+    },
+    {
+      "index": 136,
+      "status": "pass",
+      "notes": "薬局の高齢客、灰髪・茶色コート・杖。前傾した上体と首がつながり、歩行・散歩時の杖が手元に付く。全160コマで脚と杖を区別でき、座位・読書・乗車の手足にも断裂なし。",
+      "identity": "pharmacy-customer-care",
+      "file": "profile-136.png",
+      "sha256": "73ca19b72a66006fb6dcc2b4481a45d476f74f2745991240500925b026a7ad74",
+      "framesReviewed": 160
+    },
+    {
+      "index": 137,
+      "status": "pass",
+      "notes": "駅員の紺色の制帽・制服・白い襟。つばと顔の方向が一致し、肩と袖の色面が連続。全動作で肘・膝・靴が欠けず、読書の手元と自転車のハンドル周辺も接続を維持。",
+      "identity": "station-staff",
+      "file": "profile-137.png",
+      "sha256": "6ac0381bb9a237386480f3714705554b8eb87a17373901604f72e9d454dac8c4",
+      "framesReviewed": 160
+    },
+    {
+      "index": 138,
+      "status": "pass",
+      "notes": "町の友人、橙色ジャケット・濃色ズボン・斜め掛けかばん。ひもと袋が各方向の胴に収まり、腕振りで身体が切れない。8方向・20姿勢で首・腰・脚、乗車・座位の支点を確認。",
+      "identity": "neighbor-town-friend",
+      "file": "profile-138.png",
+      "sha256": "1297fe84bc445eed670d5e1115c68341e218a6b3765231f2426d65c6a29b7ae2",
+      "framesReviewed": 160
+    },
+    {
+      "index": 139,
+      "status": "pass",
+      "notes": "町の住人、茶系カーディガン・結い髪・眼鏡・手提げ袋。髪留めと眼鏡が顔に沿い、袋と手が離れない。全160コマで腕・脚の接続、座位の膝、乗車姿勢を確認。",
+      "identity": "journey-town-neighbor-21",
+      "file": "profile-139.png",
+      "sha256": "ccca095f0831d93e27c0573a4056653fac61bcf5e8f245e0791a553fb28b147b",
+      "framesReviewed": 160
+    },
+    {
+      "index": 140,
+      "status": "pass",
+      "notes": "ピンクのシャツ・短パン・濃紺の結い髪の子供。小さな髪の束と首が各方向でつながる。全歩行・走行・散歩コマの素足と靴、座位・読書・自転車の関節も欠けなし。",
+      "identity": "journey-town-neighbor-22",
+      "file": "profile-140.png",
+      "sha256": "9ccf12a4b80bfda5b00cd15acbd3e51611be2f98d3ba8771330d85fbafb47f73",
+      "framesReviewed": 160
+    },
+    {
+      "index": 141,
+      "status": "pass",
+      "notes": "幅のある子供、橙色ジャケット・濃色ズボン・茶色いかばん。肩幅と服の厚みが全方向で一貫。全160コマの腕・膝・靴、かばんとひもの位置、乗車時の手足に分離なし。",
+      "identity": "journey-town-neighbor-23",
+      "file": "profile-141.png",
+      "sha256": "27178c9e7a9c91750ea957b8217c4b5b1fb66bbc4d38bbfed2f76366cba554a9",
+      "framesReviewed": 160
+    },
+    {
+      "index": 142,
+      "status": "pass",
+      "notes": "小柄な町の住人、茶色のボブ髪・緑色ジャケット。髪と首、襟と肩が各方向で連続。歩く・走る・散歩の全コマ、乗車・座位・読書の手足に不自然な浮きや切れ目なし。",
+      "identity": "journey-town-neighbor-24",
+      "file": "profile-142.png",
+      "sha256": "27f4d514bf4cea217ba967f86f3e5c68685fff328d80a267cbd2a149301680e5",
+      "framesReviewed": 160
+    },
+    {
+      "index": 143,
+      "status": "pass",
+      "notes": "高齢の町の住人、波のある白髪・眼鏡・紫の服と長いスカート・袋。前傾の肩と首が連続。全160コマで裾と脚の動き、袋の位置、座位・読書・乗車の手足に破綻なし。",
+      "identity": "journey-town-neighbor-25",
+      "file": "profile-143.png",
+      "sha256": "e65db843795ab74d58bffd4dfe554d49c231fd167b3280136f8e1fc1cc1ec01d",
+      "framesReviewed": 160
+    },
+    {
+      "index": 144,
+      "status": "pass",
+      "notes": "背の高い町の住人、薄いベージュのコートと濃色ズボン。コートの前立て・背面・裾が方向に一致。全20姿勢×8方向で首・肩・腕・脚が連続し、座位と乗車でも欠けなし。",
+      "identity": "journey-town-neighbor-26",
+      "file": "profile-144.png",
+      "sha256": "f0ced26c69966354f883f0fb4c2299c229362de0218ec8767c2192af4fd4ca97",
+      "framesReviewed": 160
+    },
+    {
+      "index": 145,
+      "status": "pass",
+      "notes": "幅のある駅員、紺の制帽と制服・白い襟。広い肩と袖が全方向でつながり、帽子が顔からずれない。全160コマの肘・膝・靴、読書の両手と乗車の姿勢を確認。",
+      "identity": "neighbor-station-staff",
+      "file": "profile-145.png",
+      "sha256": "3d991b7501b7f0879c4d5b3fb4321a42dbf2afa4e4b7670eccbdf4b944596b1b",
+      "framesReviewed": 160
+    },
+    {
+      "index": 146,
+      "status": "pass",
+      "notes": "高校の担任、眼鏡と灰茶色スーツ。襟・前立てと後ろ姿の向きが整合し、眼鏡が顔に収まる。全方向の歩行・走行・散歩、座位・読書・乗車で腕脚の切断なし。",
+      "identity": "high-form-teacher",
+      "file": "profile-146.png",
+      "sha256": "4bd90adc32803b7277f9aafccac71f467492bd53bac3afd27f7b31984e0eb6f9",
+      "framesReviewed": 160
+    },
+    {
+      "index": 147,
+      "status": "pass",
+      "notes": "高校の同級生、長い濃茶髪・紺ブレザー・灰色スカート。背中の髪と肩が接続し、袖や裾を覆っても手足が不自然に消えない。全160コマで膝・靴、読書と乗車の手元を確認。",
+      "identity": "high-school-classmate",
+      "file": "profile-147.png",
+      "sha256": "59949e3e11f08b882879f7afd084a1d6d6faa13a481c2a06039be7adac72b90f",
+      "framesReviewed": 160
+    },
+    {
+      "index": 148,
+      "status": "pass",
+      "notes": "高校の部活仲間、尖った短髪・紺ブレザー・茶色のかばん。毛先と頭、かばんのひもと肩が全方向で一体。歩行・走行の腕と脚、座位・読書・自転車の全コマに欠けなし。",
+      "identity": "high-school-clubmate",
+      "file": "profile-148.png",
+      "sha256": "0ebae80f965d0306080ae725999b8b72a1a6201472a8403b829ab0cf305dd5b1",
+      "framesReviewed": 160
+    },
+    {
+      "index": 149,
+      "status": "pass",
+      "notes": "小柄な高校生、尖った茶髪・紺ブレザー・スカート。髪と頭の輪郭、襟と首が各向きで接続。裾と素足は歩行・走行で一体に動き、読書・座位・乗車の膝も欠けなし。",
+      "identity": "high-pupil-1-1-0",
+      "file": "profile-149.png",
+      "sha256": "5451d97bd45d1e4ef7156e30a53ef323e160bcba4e509e803ca6ff80b239d255",
+      "framesReviewed": 160
+    },
+    {
+      "index": 150,
+      "status": "pass",
+      "notes": "濃紺のボブ髪、紺ブレザーとズボンの高校生。髪の側面・後頭部が顔と首に接続し、制服の前後が一致。全160コマの腕・足運び、読書の本と手、自転車の姿勢に切断なし。",
+      "identity": "high-pupil-1-1-1",
+      "file": "profile-150.png",
+      "sha256": "625072377d8209274c9cb62115d6c1ac27854c731b8ebfff2686057e3871ae25",
+      "framesReviewed": 160
+    },
+    {
+      "index": 151,
+      "status": "pass",
+      "notes": "幅のある高校生、短い茶髪・紺ブレザー・灰色スカート。肩・袖・胴の輪郭が連続し、走行で裾が脚に追従。8方向の全姿勢で座位の膝、読書の腕、乗車の手足に欠けなし。",
+      "identity": "high-pupil-1-1-4",
+      "file": "profile-151.png",
+      "sha256": "be5151f44a7d8409a1ab8b8edd0b139cac34df2829b0e7df1c5aebd6ec7e28a1",
+      "framesReviewed": 160
+    },
+    {
+      "index": 152,
+      "status": "pass",
+      "notes": "小柄で眼鏡・濃紺ボブ髪の高校生、ブレザーとズボン。眼鏡が前面と横顔に収まり、首・肩が髪からつながる。全160コマで膝・足先、座位・読書・乗車の手元に分離なし。",
+      "identity": "high-pupil-1-1-5",
+      "file": "profile-152.png",
+      "sha256": "29bed6c7ebc006344558129c22a7a30e77535403fc899191ea62f7108821b38c",
+      "framesReviewed": 160
+    },
+    {
+      "index": 153,
+      "status": "pass",
+      "notes": "赤い髪留めで茶髪を結んだ高校生、紺ブレザーとスカート。毛先と頭が各方向で連続し、腕振りで髪・肩が欠けない。全姿勢の裾・膝・足、読書と乗車の手を確認。",
+      "identity": "high-pupil-1-1-8",
+      "file": "profile-153.png",
+      "sha256": "da8e5abc5cba82c9cdbcdbcd3d3a00ab2a03abf3d4147f036d7c53ac9f834e9b",
+      "framesReviewed": 160
+    },
+    {
+      "index": 154,
+      "status": "pass",
+      "notes": "細身の高校生、短い濃紺髪・紺ブレザー・ズボン。横向きでも頭・首・襟が連続し、腕の振りと脚の開閉が体につながる。読書・座位・乗車を含む全160コマに欠けなし。",
+      "identity": "high-pupil-1-1-9",
+      "file": "profile-154.png",
+      "sha256": "51c339b30655995f55cc8cce045713c97b70d97d44a5987cfcf2ba11053e11ee",
+      "framesReviewed": 160
+    },
+    {
+      "index": 155,
+      "status": "pass",
+      "notes": "背の高い高校生、茶髪ボブ・紺ブレザー・スカート。後頭部と肩、スカートと腰の接続を各方向で保持。全歩行・走行コマの裾と脚、座位・読書・乗車時の膝や手に破綻なし。",
+      "identity": "high-pupil-1-1-10",
+      "file": "profile-155.png",
+      "sha256": "dc886d4955c0b046ea4acab46d34b123e37acfdce06d013525453e7b5681d839",
+      "framesReviewed": 160
+    },
+    {
+      "index": 156,
+      "status": "pass",
+      "notes": "小柄な高校生、赤い留め具の小さな結い髪・紺ブレザー・ズボン。毛束と頭が一体で、首・袖・腰が連続。8方向の全20姿勢で脚の交代、読書と乗車の手元に欠けなし。",
+      "identity": "high-pupil-1-1-12",
+      "file": "profile-156.png",
+      "sha256": "c6cf6cb713b81dfd47bf49db78c37601ecf725c6798d8edbc7b79b130ecdf0f5",
+      "framesReviewed": 160
+    },
+    {
+      "index": 157,
+      "status": "pass",
+      "notes": "細身の高校生、長い濃茶髪・紺ブレザー・灰色スカート。髪の下端と肩の前後関係が各向きで整合。全160コマで裾からの足、読書・座位の膝、乗車時の手足が連続。",
+      "identity": "high-pupil-1-1-13",
+      "file": "profile-157.png",
+      "sha256": "c38e68f3729a4315f0bbf643421fe32079dbb458ec7d528e9e473935f077b9b6",
+      "framesReviewed": 160
+    },
+    {
+      "index": 158,
+      "status": "pass",
+      "notes": "大学教授の灰髪・眼鏡・茶色コート。白髪の分け目と顔の向きが一致し、襟・袖・胴が一体。全方向の歩行・走行・乗車、座位・読書・散歩で関節と靴に欠けなし。",
+      "identity": "university-professor",
+      "file": "profile-158.png",
+      "sha256": "4538bd3b758732a0d21fe960d3137ddf2e5d556014f8839ede9aed95e57729a0",
+      "framesReviewed": 160
+    },
+    {
+      "index": 159,
+      "status": "pass",
+      "notes": "大学の同級生、茶色のお団子髪・黄土色カーディガン・緑系ズボン・手提げ袋。結い髪・首・襟が連続。全160コマで袋の位置と袖・脚、読書・座位・乗車の姿勢を保持。",
+      "identity": "university-classmate",
+      "file": "profile-159.png",
+      "sha256": "83196228c7c0e6abd4d4fddf277c718f60d99b559073289848aaa7d4a4013920",
+      "framesReviewed": 160
+    },
+    {
+      "index": 160,
+      "status": "pass",
+      "notes": "大学サークル仲間、短い茶髪・緑色シャツ・濃色ズボン・斜め掛けかばん。胸の線と袋のひもが向きに沿う。全160コマで肩・腕・脚が連続し、座位・乗車・読書の手元も安定。",
+      "identity": "university-circlemate",
+      "file": "profile-160.png",
+      "sha256": "7b08258df2066b5281d38dd7e347a296b71ec57011dac958ae216a26167dc6a1",
+      "framesReviewed": 160
+    },
+    {
+      "index": 161,
+      "status": "pass",
+      "notes": "会社の同僚、短い黒髪・灰色スーツ。白い襟とネクタイ、背面の向きが整合し、腕の振りでも袖がつながる。全20姿勢×8方向で脚・靴、座位・読書・乗車時の姿勢に欠けなし。",
+      "identity": "office-colleague",
+      "file": "profile-161.png",
+      "sha256": "a418909a2d5d761408298a3abd7d05700dca4ca41105b2ee8f0cd91297d8ffa9",
+      "framesReviewed": 160
+    },
+    {
+      "index": 162,
+      "status": "pass",
+      "notes": "会社の先輩、赤い髪留めの結い髪・濃紺スーツ。髪の根元と首、襟と肩が各方向で連続。歩行・走行・散歩の全コマ、読書・座位・自転車で腕脚と膝に破綻なし。",
+      "identity": "office-mentor",
+      "file": "profile-162.png",
+      "sha256": "a7d21e341a7f3df49a5fbcd6ed4d1c7ebd548d3be9e0f9da53d7810d357e68b1",
+      "framesReviewed": 160
+    },
+    {
+      "index": 163,
+      "status": "pass",
+      "notes": "細身の高校生、斜めの前髪・紺ブレザーとズボン。前髪・頬・首が各方向でつながり、袖と脚の動作も連続。全160コマで座位の膝、読書の腕、乗車の手足が欠けない。",
+      "identity": "high-pupil-1-2-13",
+      "file": "profile-163.png",
+      "sha256": "107f07aee986f8408fa35c9816ea9afbc04717bdf7f768b6a0cd56f833fdeb43",
+      "framesReviewed": 160
+    },
+    {
+      "index": 164,
+      "status": "pass",
+      "notes": "細身の高校生、長めの濃紺髪・紺ブレザー・ズボン。髪と首・肩の前後関係が全8方向で整合。歩行・走行・散歩の脚、乗車4コマ、読書2コマと座位の腕に分離なし。",
+      "identity": "high-pupil-1-2-0",
+      "file": "profile-164.png",
+      "sha256": "9d16ba8ea021994038f268a543855f24c99013a895402103c0e1cf4bda674fbb",
+      "framesReviewed": 160
+    },
+    {
+      "index": 165,
+      "status": "pass",
+      "notes": "小柄な高校生、赤い髪留めの茶色い結い髪・紺ブレザー・スカート。顔と髪の向きが一致し、裾と脚の接続を保持。全160コマで首・肩・手足、読書・座位・乗車の膝に破綻なし。",
+      "identity": "high-pupil-1-2-1",
+      "file": "profile-165.png",
+      "sha256": "def5797af08dc2de13686e06c9e2cdb0d8e167465e5398f898db67bf9d3196f4",
+      "framesReviewed": 160
+    },
+    {
+      "index": 166,
+      "status": "pass",
+      "notes": "短い濃紺髪・丸眼鏡・紺ブレザーの高校生。眼鏡と眉・顔が各方向に対応し、背面に顔の部品が出ない。全160コマで頭・胴・腕脚、座位・読書・乗車の関節に欠けなし。",
+      "identity": "high-pupil-1-2-3",
+      "file": "profile-166.png",
+      "sha256": "2bc6ca525a1f0efd61ea79c4c56d9e282453af9894d7287390e89f4652031222",
+      "framesReviewed": 160
+    },
+    {
+      "index": 167,
+      "status": "pass",
+      "notes": "幅のある高校生、茶髪ボブ・紺ブレザー・灰色スカート。髪・首・肩、胴と裾の境界が連続。全姿勢で歩く脚と靴、読書の手元、座位・乗車の膝に浮きや切れ目なし。",
+      "identity": "high-pupil-1-2-4",
+      "file": "profile-167.png",
+      "sha256": "f48227d3cabc59bbc499bc5c5551828348f0a4e3d0d86f092fc6d09151fd8185",
+      "framesReviewed": 160
+    },
+    {
+      "index": 168,
+      "status": "pass",
+      "notes": "細身の高校生、赤い留め具の小さな結い髪・紺ブレザー・ズボン。毛束と頬・首が各向きで連続。全160コマの腕振り・足運び、読書・座位・乗車の接続に欠けなし。",
+      "identity": "high-pupil-1-2-5",
+      "file": "profile-168.png",
+      "sha256": "09db6a2d08262f32a15be3ce8e6fdd24fe763a92b36dd3ce6b9c3471f07fc1ba",
+      "framesReviewed": 160
+    },
+    {
+      "index": 169,
+      "status": "pass",
+      "notes": "背の高い高校生、尖った茶髪・眼鏡・紺ブレザーとスカート。眼鏡と毛先が頭の方向に沿い、裾と脚の接続を維持。全160コマで腕・足先、読書・座位・乗車の関節を確認。",
+      "identity": "high-pupil-1-2-7",
+      "file": "profile-169.png",
+      "sha256": "34d5dcdce4c67dc85c241222e075c6773a543fb4d8a0ec6b4b1e4894785990ce",
+      "framesReviewed": 160
+    },
+    {
+      "index": 170,
+      "status": "pass",
+      "notes": "赤い髪留めの濃紺ボブ髪、ブレザーとズボンの高校生。髪留め・横顔・首が向きに沿って連続。全方向の各動作で袖・脚・靴、座位・読書・自転車の手元に切断なし。",
+      "identity": "high-pupil-1-2-8",
+      "file": "profile-170.png",
+      "sha256": "1bac4d33a50eaf9e6e2a341b781ac3043a56fba823b828aaaf8bd9e18080511f",
+      "framesReviewed": 160
+    },
+    {
+      "index": 171,
+      "status": "pass",
+      "notes": "細身の高校生、短い茶髪・眼鏡・紺ブレザー・スカート。眼鏡の前後と顔向きが整合し、肩・胴・腰が接続。全160コマの裾と脚、読書の手、座位・乗車の膝に崩れなし。",
+      "identity": "high-pupil-1-3-13",
+      "file": "profile-171.png",
+      "sha256": "c8b7dd09691446a204fbcdf55b89899ccf422596408bc47ea830efce9f45d23a",
+      "framesReviewed": 160
+    },
+    {
+      "index": 172,
+      "status": "pass",
+      "notes": "小柄な高校生、赤い髪留めで丸くまとめた茶髪・紺ブレザー・スカート。全方向で毛束と首、胴と裾がつながる。全160コマの膝・靴、読書の手、乗車の腕脚に欠けなし。",
+      "identity": "high-pupil-1-3-0",
+      "file": "profile-172.png",
+      "sha256": "80e906eb31f74326e35ec6cb8806772eb622be061f4fc7ee8ca7b5f2640fc71b",
+      "framesReviewed": 160
+    },
+    {
+      "index": 173,
+      "status": "pass",
+      "notes": "幅のある高校生、短い濃紺髪・眼鏡・ブレザーとズボン。眼鏡・顔・襟の方向が整合し、肩と袖が連続。全160コマで肘・膝・足先、読書・座位・乗車の接続を確認。",
+      "identity": "high-pupil-1-3-2",
+      "file": "profile-173.png",
+      "sha256": "5f2b7d9727e1eb7a4f9ec337a765a97a373159e4e224cb7bf0d0f2379d123f0f",
+      "framesReviewed": 160
+    },
+    {
+      "index": 174,
+      "status": "pass",
+      "notes": "背の高い高校生、茶色の長めの髪・紺ブレザー・灰色スカート。頭・首・肩の輪郭が各向きで連続。全160コマで裾と脚、読書の手元、座位と乗車の膝に浮きや欠けなし。",
+      "identity": "high-pupil-1-3-3",
+      "file": "profile-174.png",
+      "sha256": "7e0c94b391f347d0b7484479d9532ed621c79366bacce8c39fe075aa3cd2d09b",
+      "framesReviewed": 160
+    },
+    {
+      "index": 175,
+      "status": "pass",
+      "notes": "細身の高校生、赤い髪留めの紺色の結い髪・ブレザーとズボン。後ろの毛束と首・肩が接続。全160コマで袖・膝・足先、座位・読書・自転車の手足が身体から離れない。",
+      "identity": "high-pupil-1-3-4",
+      "file": "profile-175.png",
+      "sha256": "4c34b32c22587299946b48f54e5e4d7e3ccde2acdcbdfd44f47ca2d3e938f07f",
+      "framesReviewed": 160
+    },
+    {
+      "index": 176,
+      "status": "pass",
+      "notes": "尖った茶髪の高校生、紺ブレザーと灰色スカート。頭・首・襟が全方向で一体で、動く裾と脚に切れ目なし。全160コマで読書の手元、座位の膝、乗車の腕脚も整合。",
+      "identity": "high-pupil-1-3-6",
+      "file": "profile-176.png",
+      "sha256": "91994a80d6d274abf9633d0352ceedc43ae4e8ca0932eb7d481fbc2a73bb22b1",
+      "framesReviewed": 160
+    },
+    {
+      "index": 177,
+      "status": "pass",
+      "notes": "幅のある高校生、濃紺ボブ髪・眼鏡・紺ブレザーとズボン。髪・顔・首の輪郭と眼鏡の向きが整合。全姿勢で袖・脚・靴が接続し、座位・読書・乗車の手足にも欠けなし。",
+      "identity": "high-pupil-1-3-7",
+      "file": "profile-177.png",
+      "sha256": "5c15c7d97c3be9f5dd9f2b64d28fd3cb4aac2ffd94c96c29419c03285f663805",
+      "framesReviewed": 160
+    },
+    {
+      "index": 178,
+      "status": "pass",
+      "notes": "背の高い高校生、小さくまとめた茶髪と赤い髪留め・紺ブレザー・スカート。髪と頭、襟と肩が連続。全160コマで裾の変形と足運び、座位・読書・乗車の膝や手に欠けなし。",
+      "identity": "high-pupil-1-3-8",
+      "file": "profile-178.png",
+      "sha256": "c9ddaf6135f6ad0ecaac6ed88d768bed0873505582dc5404f9f15ed3d6138f7e",
+      "framesReviewed": 160
+    },
+    {
+      "index": 179,
+      "status": "pass",
+      "notes": "細身の高校生、横に分けた短い濃紺髪・ブレザーとズボン。顔・首・襟が方向に沿い、前後の制服表現も一致。全姿勢で肘・膝・足先、読書の手元と乗車の接点を保持。",
+      "identity": "high-pupil-1-3-10",
+      "file": "profile-179.png",
+      "sha256": "b6b2a6c336ce17a5768cfed5fd1c1755ffa2996e4720f0d70745582e94883aca",
+      "framesReviewed": 160
+    },
+    {
+      "index": 180,
+      "status": "pass",
+      "notes": "背の高い高校生、短い濃紺髪・紺ブレザーとズボン。頭・首・肩の接続と制服の襟の方向が整合。全160コマで足運び、読書の両手、座位・乗車の膝や足先に欠けなし。",
+      "identity": "high-pupil-3-1-0",
+      "file": "profile-180.png",
+      "sha256": "935a55c460b675b291e129cb388ba4384cff8ca73ceff057d4c2ef71745604b4",
+      "framesReviewed": 160
+    },
+    {
+      "index": 181,
+      "status": "pass",
+      "notes": "細身の高校生、長い濃紺髪・ブレザーとズボン。背中を覆う髪と肩が連続し、顔・首・手足の向きも一致。全160コマで脚の交代、読書と乗車の手元、座位の膝に破綻なし。",
+      "identity": "high-pupil-3-1-1",
+      "file": "profile-181.png",
+      "sha256": "62839f37f95e6acc0937fd24fcd71784fe9937e803bd7267e0505430339628ad",
+      "framesReviewed": 160
+    },
+    {
+      "index": 182,
+      "status": "pass",
+      "notes": "短い濃紺髪の高校生、紺ブレザーとズボン。前髪と顔、首と襟が全方向で連続。全歩行・走行・散歩コマの腕脚、読書2コマ・乗車4コマと座位の接続に欠けなし。",
+      "identity": "high-pupil-3-2-0",
+      "file": "profile-182.png",
+      "sha256": "226f6625c6e1877b931097f4dc52ba882eec2ab9309444138ac5d289b612a6fa",
+      "framesReviewed": 160
+    },
+    {
+      "index": 183,
+      "status": "pass",
+      "notes": "細身の高校生、茶色ボブ髪・紺ブレザー・灰色スカート。頭・首・肩の接続と制服の前後を全方向で保持。全160コマで裾と脚、読書の両手、座位・乗車の膝に破綻なし。",
+      "identity": "high-pupil-3-2-1",
+      "file": "profile-183.png",
+      "sha256": "b250de91e1c668c48a4032dc1d3db565f142ad97f23727142512f792adb14b3a",
+      "framesReviewed": 160
+    },
+    {
+      "index": 184,
+      "status": "pass",
+      "notes": "幅のある高校生、赤い留め具の茶色い結い髪・紺ブレザー・スカート。髪と首・肩がつながり、肩幅と袖を各方向で保持。全160コマで裾と脚、座位・読書・乗車の関節に欠けなし。",
+      "identity": "high-pupil-3-3-0",
+      "file": "profile-184.png",
+      "sha256": "4e0501608adc66bbc580bec49b75e596e6d4a25b4c49c2a762cae77c9e647af5",
+      "framesReviewed": 160
+    },
+    {
+      "index": 185,
+      "status": "pass",
+      "notes": "背の高い高校生、短い茶髪・紺ブレザー・灰色スカート。顔・首・襟が各向きで連続し、制服の前後が一致。全160コマで歩行・走行の裾と脚、読書・座位・乗車の手足に破綻なし。",
+      "identity": "high-pupil-3-3-1",
+      "file": "profile-185.png",
+      "sha256": "100363ca8db5c1ff7a9b4252bbe067dcb396cc58f06347ede745bc458a7644a5",
+      "framesReviewed": 160
+    },
+    {
+      "index": 186,
+      "status": "pass",
+      "notes": "幅のある高校生、短い濃紺髪・紺ブレザーとズボン。頭・首・肩と広い袖が各方向で接続。全160コマで足運び、読書の手、座位の膝、乗車時の手足に浮きや欠けなし。",
+      "identity": "high-pupil-3-1-4",
+      "file": "profile-186.png",
+      "sha256": "20f87ffd01f5d29d9fcdcde14f387c33aeb5edd7952eaa3861dbcf07e7f2f017",
+      "framesReviewed": 160
+    }
+  ],
+  "sourceCommitFull": "37323660618c1df9bb6eb7699c58522e0245f474",
+  "result": "担当93外見の全14,880コマを1枚ずつ目視した範囲で、頭・首・四肢の分離、衣服の欠損、乗車・座位・読書姿勢の新たな描画破綻は見つからなかった。",
+  "gameCodeChangedDuringReview": false
+}

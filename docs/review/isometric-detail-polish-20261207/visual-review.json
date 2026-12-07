@@ -1,0 +1,51 @@
+{
+  "sourceCommit": "2926097dbeb337fbde0a93088da21a1f664c3617",
+  "status": "completed-for-enumerated-standard-poses",
+  "humanSourceSha256": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+  "runtimeSourceEvidence": "source-provenance.json",
+  "method": "Combined completed individual visual reviews after checking each recorded image SHA-256, complete index coverage, and source/profile equivalence. This script does not itself inspect appearance.",
+  "npc": {
+    "appearances": 280,
+    "identities": 244,
+    "framesPerAppearance": 160,
+    "frames": 44800,
+    "retainedUnchangedAppearances": 275,
+    "correctedAndReReviewedAppearances": 5,
+    "compatibility": "people/role-fixes/compatibility.json",
+    "reviews": [
+      "people/all-frames/review-000-093.json",
+      "people/all-frames/review-094-186.json",
+      "people/all-frames/review-187-279.json"
+    ],
+    "correctionReviews": [
+      "people/role-fixes/review.json",
+      "people/role-fixes/review-prop-depth.json"
+    ]
+  },
+  "player": {
+    "variants": 2,
+    "stages": 8,
+    "appearances": 16,
+    "frames": 2560,
+    "review": "people/player-ages/review.json",
+    "scope": "Established A/B appearances across all eight stages, not every custom hair/color combination. The role correction changes only two conditional NPC branches; player profiles and human renderer are unchanged."
+  },
+  "dog": {
+    "compositePoses": 40,
+    "worldScenes": 2,
+    "review": "people/player-ages/dog-capture.json",
+    "scope": "Fixed-pose production rendering, not a path-timing or collision play-through."
+  },
+  "specialGestures": {
+    "states": 32,
+    "gallery": "people/special-gestures/index.html",
+    "compatibility": "people/special-gestures/final-source-compatibility.json",
+    "scope": "Writing, shooting, painting, trumpet and clarinet poses plus separately recorded scene-placement corrections. Not added to the standard-pose frame total."
+  },
+  "rooms": {
+    "count": 70,
+    "review": "rooms/review.json",
+    "scope": "All fixed-NPC room images at 3732366 remain applicable: final role correction affects only experience-spawned characters. Conditional scenes are separately reviewed."
+  },
+  "overlap": "Selected-pose catalog and 12 representative sheets are earlier overlapping inspections, not additional unique frames. Special gestures and continuous play are separate records."
+}

@@ -1,0 +1,392 @@
+{
+  "sourceCommit": "91e35736cd95a4299b4de2282db72a2ea7090a19",
+  "sourceHashes": {
+    "game/src/render/people/profiles.ts": "f92528019662afd37feca3405375fb99ccdad4c4a7923cdfdb562a3555c11c22",
+    "game/src/render/people/human.ts": "325a3e485ee3807ad2db2264cb30f555405161e795c76fffb141c9350e463e9b",
+    "game/src/story/experience/life-changes.ts": "ee77c782b91f3404917ca932a70fd408e162a19f3c1cc300c1b0c742ae5bfd0a",
+    "game/src/story/experience/later-game.ts": "99d35fd9ef926bb3ee8eebc03c0068758e6da9e894be46338cd29cc9cc7236ef"
+  },
+  "method": "Isolated review save selects authored branch conditions. Normal main.ts installs the conditional actor. Production Renderer draws the live room and normal keyboard Z starts the interaction. Detail capture changes only camera magnification.",
+  "scope": "Two branch scenes, not a new start-to-end play-through. Scene images require separate human visual review.",
+  "pageErrors": [],
+  "records": [
+    {
+      "case": "new-office-colleague",
+      "fixture": {
+        "slot": "role-fix-new-office-colleague",
+        "actor": {
+          "id": "office-colleague",
+          "kind": "npc",
+          "name": "新しい職場の同僚",
+          "x": 6,
+          "y": 5,
+          "solid": true,
+          "sprite": "friend",
+          "facing": "down",
+          "eventKey": "office.colleague",
+          "lines": [
+            "転職してきたんだよね。前の会社のやり方と違うところがあったら、遠慮なく聞いて。"
+          ]
+        },
+        "approach": {
+          "x": 6,
+          "y": 6,
+          "facing": "up"
+        },
+        "stageIndex": 3,
+        "phase": "milestone",
+        "stepsDone": [
+          "story.work.first-day",
+          "story.work.account-sale",
+          "story.work.account-frozen",
+          "story.work.welcome",
+          "story.work.account-takeover",
+          "story.work.bank-fraud",
+          "story.work.mistake",
+          "story.work.usb",
+          "story.work.partner",
+          "story.work.newlife",
+          "story.work.invoice",
+          "story.work.invoice-aftermath",
+          "story.work.job-offer"
+        ],
+        "choices": {
+          "story.univ.living": "home",
+          "story.work.job-offer": "move"
+        },
+        "matchingPlacementCount": 1
+      },
+      "state": {
+        "actor": {
+          "id": "office-colleague",
+          "kind": "npc",
+          "name": "新しい職場の同僚",
+          "x": 6,
+          "y": 5,
+          "solid": true,
+          "sprite": "friend",
+          "facing": "down",
+          "eventKey": "office.colleague",
+          "lines": [
+            "転職してきたんだよね。前の会社のやり方と違うところがあったら、遠慮なく聞いて。"
+          ]
+        },
+        "player": {
+          "areaId": "office-interior",
+          "x": 104,
+          "y": 110,
+          "facing": "up"
+        },
+        "phase": "milestone",
+        "stage": "work",
+        "lookStage": "work",
+        "profile": {
+          "age": "adult",
+          "hair": "wave",
+          "part": -1,
+          "face": "angular",
+          "eyes": "narrow",
+          "build": "slim",
+          "garment": "blazer",
+          "bottom": "pants",
+          "accessories": [
+            "square-glasses",
+            "lanyard"
+          ],
+          "detail": 1,
+          "colors": {
+            "o": "#3b2318",
+            "s": "#f7c99e",
+            "S": "#dfa47a",
+            "b": "#ef9d88",
+            "e": "#2b1a14",
+            "w": "#fbf8f0",
+            "m": "#c0574d",
+            "t": "#f6f2e6",
+            "T": "#d9d3c2",
+            "y": "#f0b134",
+            "W": "#f1e3a6",
+            "x": "#f6f4ee",
+            "k": "#4a3a33",
+            "K": "#f2f2ee",
+            "r": "#af7659",
+            "R": "#835742",
+            "h": "#40332b",
+            "H": "#695447",
+            "d": "#2b241f",
+            "c": "#657c77",
+            "C": "#485f5b",
+            "L": "#8da29a",
+            "g": "#2f8f8a",
+            "G": "#23706c",
+            "u": "#e3dbc5",
+            "U": "#b6b29c",
+            "Y": "#f4f1e2",
+            "p": "#454f60",
+            "P": "#333c4b"
+          },
+          "identity": "new-office-colleague",
+          "label": "office-colleague"
+        },
+        "facingTarget": {
+          "id": "office-colleague",
+          "kind": "npc",
+          "name": "新しい職場の同僚",
+          "x": 6,
+          "y": 5,
+          "solid": true,
+          "sprite": "friend",
+          "facing": "down",
+          "eventKey": "office.colleague",
+          "lines": [
+            "転職してきたんだよね。前の会社のやり方と違うところがあったら、遠慮なく聞いて。"
+          ]
+        },
+        "canStandAtApproach": true,
+        "furnitureFootprintAtActor": []
+      },
+      "initialDialogs": [],
+      "dialogue": {
+        "dialog": {
+          "speaker": "同僚",
+          "lines": [
+            "少し休憩しよう。最近、仕事で気になっていることはある？"
+          ],
+          "index": 0
+        },
+        "events": [
+          {
+            "type": "interact",
+            "areaId": "office-interior",
+            "interactionId": "office-colleague",
+            "eventKey": "office.colleague"
+          }
+        ]
+      },
+      "choicePanel": {
+        "text": "困っていることを相談する\n同僚の近況を聞く\n今回は見送る\n↑↓←→：えらぶ　Z / Space / Enter：けってい",
+        "dialog": {
+          "speaker": "同僚",
+          "lines": [
+            "何を話そう？"
+          ],
+          "index": 0,
+          "sources": [
+            {
+              "voice": "system",
+              "speaker": "選択"
+            }
+          ]
+        },
+        "eventId": "story.optional.work.break",
+        "title": "同僚との休憩",
+        "areaId": "office-interior",
+        "interactionId": "office-colleague"
+      },
+      "images": [
+        {
+          "file": "new-office-colleague-game.png",
+          "sha256": "06daf856cf8227c2d131e2b4462a8e735f344d49c696492b58f40156ab2e5e95"
+        },
+        {
+          "file": "new-office-colleague-detail.png",
+          "sha256": "92e02cb3aab9b20899098f619212829a24115bea9b67bad1ff229bd05fcd0d2d"
+        },
+        {
+          "file": "new-office-colleague-dialogue.png",
+          "sha256": "4d59556e7504c41340ed421fe1080868d23e53678930f47c05957786909fff08"
+        },
+        {
+          "file": "new-office-colleague-choices.png",
+          "sha256": "2e9ac7e7dd9f03bffda6157f2fdeea35dfd15e4042e3f3c401740d88398dc110"
+        }
+      ],
+      "normalSavePreserved": true,
+      "interactionInput": "Focused #view and pressed keyboard KeyZ."
+    },
+    {
+      "case": "later-game-sister",
+      "fixture": {
+        "slot": "role-fix-later-game-sister",
+        "actor": {
+          "id": "later-game-family",
+          "kind": "npc",
+          "name": "姉",
+          "sprite": "mother",
+          "eventKey": "story.later.game-family",
+          "x": 10,
+          "y": 6,
+          "facing": "down",
+          "solid": true,
+          "lines": [
+            "一緒に購入履歴を確かめよう。"
+          ]
+        },
+        "approach": {
+          "x": 9,
+          "y": 6,
+          "facing": "right"
+        },
+        "stageIndex": 4,
+        "phase": "stage",
+        "stepsDone": [
+          "story.later.promotion",
+          "story.later.training",
+          "story.later.child-game"
+        ],
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.confession": "date",
+          "story.work.partner": "career"
+        },
+        "matchingPlacementCount": 1
+      },
+      "state": {
+        "actor": {
+          "id": "later-game-family",
+          "kind": "npc",
+          "name": "姉",
+          "sprite": "mother",
+          "eventKey": "story.later.game-family",
+          "x": 10,
+          "y": 6,
+          "facing": "down",
+          "solid": true,
+          "lines": [
+            "一緒に購入履歴を確かめよう。"
+          ]
+        },
+        "player": {
+          "areaId": "home-family-interior",
+          "x": 152,
+          "y": 110,
+          "facing": "right"
+        },
+        "phase": "stage",
+        "stage": "later",
+        "stepId": "story.later.nephew-game",
+        "lookStage": "later-working",
+        "profile": {
+          "age": "adult",
+          "hair": "swept",
+          "part": -1,
+          "face": "oval",
+          "eyes": "calm",
+          "build": "regular",
+          "garment": "cardigan",
+          "bottom": "long-skirt",
+          "accessories": [
+            "earrings",
+            "necklace"
+          ],
+          "detail": 3,
+          "colors": {
+            "o": "#3b2318",
+            "s": "#f7c99e",
+            "S": "#dfa47a",
+            "b": "#ef9d88",
+            "e": "#2b1a14",
+            "w": "#fbf8f0",
+            "m": "#c0574d",
+            "t": "#f6f2e6",
+            "T": "#d9d3c2",
+            "y": "#f0b134",
+            "W": "#f1e3a6",
+            "x": "#f6f4ee",
+            "k": "#4a3a33",
+            "K": "#f2f2ee",
+            "r": "#bd9276",
+            "R": "#906d56",
+            "h": "#bfbbb2",
+            "H": "#ded9d0",
+            "d": "#928e84",
+            "c": "#78958a",
+            "C": "#56776d",
+            "z": "#79636d",
+            "Z": "#594751",
+            "p": "#79636d",
+            "P": "#594751",
+            "L": "#a2b6a8"
+          },
+          "identity": "later-game-sister",
+          "label": "later-game-family"
+        },
+        "facingTarget": {
+          "id": "later-game-family",
+          "kind": "npc",
+          "name": "姉",
+          "sprite": "mother",
+          "eventKey": "story.later.game-family",
+          "x": 10,
+          "y": 6,
+          "facing": "down",
+          "solid": true,
+          "lines": [
+            "一緒に購入履歴を確かめよう。"
+          ]
+        },
+        "canStandAtApproach": true,
+        "furnitureFootprintAtActor": []
+      },
+      "initialDialogs": [],
+      "dialogue": {
+        "dialog": {
+          "speaker": "姉",
+          "lines": [
+            "うちの子が、前にもらった端末でゲームをしていたら、購入の通知が来たの。ちょっと一緒に見てくれる？",
+            "Web で「購入履歴」を探せば、何を買ったか分かるよ。支払いに使うカードは、端末にまだ登録されているね。"
+          ],
+          "index": 0
+        },
+        "events": [
+          {
+            "type": "interact",
+            "areaId": "home-family-interior",
+            "interactionId": "later-game-family",
+            "eventKey": "story.later.game-family"
+          }
+        ]
+      },
+      "choicePanel": {
+        "text": "銀行アプリ\nカードのご利用明細\n\nゲームストア：−6,000円 × 10件\n\n遊びに来た甥が、登録したままのカードで課金していた。\n\nカードは登録したまま、次から連絡してもらう\nカードの登録を外し、購入前の承認をオンにする\n購入履歴をもう一度確かめる",
+        "dialog": {
+          "speaker": "姉",
+          "lines": [
+            "登録カードは「あり」。購入ごとの保護者の承認は「オフ」。どうする？"
+          ],
+          "index": 0,
+          "sources": [
+            {
+              "voice": "system",
+              "speaker": "選択"
+            }
+          ]
+        },
+        "eventId": "story.later.nephew-game",
+        "title": "甥のゲーム課金",
+        "areaId": "home-family-interior",
+        "interactionId": "later-game-family"
+      },
+      "images": [
+        {
+          "file": "later-game-sister-game.png",
+          "sha256": "25221764ed5445c086ce974119fa1e86333e0c8f83cf6ef6e9af1aa3aca84452"
+        },
+        {
+          "file": "later-game-sister-detail.png",
+          "sha256": "e332f2327377ca4759ac976acef3ee355c050821f23f95d16a5bff88b8bc0d3a"
+        },
+        {
+          "file": "later-game-sister-dialogue.png",
+          "sha256": "c07d9e0f589f47b8e48c147b0cf51976195b66d5a444b9b2cac012719cb5d298"
+        },
+        {
+          "file": "later-game-sister-choices.png",
+          "sha256": "4bc808152922b31dbdd5efcdd09e40d97e509d3686b96be51c673f4ca30f5bc4"
+        }
+      ],
+      "normalSavePreserved": true,
+      "interactionInput": "Focused #view and pressed keyboard KeyZ."
+    }
+  ]
+}
