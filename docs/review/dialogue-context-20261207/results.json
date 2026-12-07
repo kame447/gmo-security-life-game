@@ -1,0 +1,44 @@
+[
+  {
+    "name": "university-desktop",
+    "pass": true,
+    "speaker": "ゼミの先生",
+    "text": "講義で気になったことを、自分の問いにしてみよう。正解が一つとは限らないよ。",
+    "pending": "story.optional.univ.question"
+  },
+  {
+    "name": "university-mobile",
+    "pass": true,
+    "speaker": "ゼミの先生",
+    "text": "講義で気になったことを、自分の問いにしてみよう。正解が一つとは限らないよ。",
+    "pending": "story.optional.univ.question"
+  },
+  {
+    "name": "vocational-desktop",
+    "pass": true,
+    "speaker": "実習の先生",
+    "text": "実習で分からないことがあれば、遠慮せず質問してね。",
+    "pending": null
+  },
+  {
+    "name": "vocational-mobile",
+    "pass": true,
+    "speaker": "実習の先生",
+    "text": "実習で分からないことがあれば、遠慮せず質問してね。",
+    "pending": null
+  },
+  {
+    "name": "employment-desktop",
+    "pass": true,
+    "speaker": "ゼミの先生",
+    "text": "大学の見学でしたら、講義の案内が玄関にありますよ。",
+    "pending": null
+  },
+  {
+    "name": "employment-mobile",
+    "pass": true,
+    "speaker": "ゼミの先生",
+    "text": "大学の見学でしたら、講義の案内が玄関にありますよ。",
+    "pending": null
+  }
+]
