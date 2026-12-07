@@ -255,7 +255,11 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   if(profile.bottom==='skirt'||profile.bottom==='long-skirt'){
     const skirt=colors.z??colors.p??'#59677d', dark=colors.Z??tint(skirt,-.24);
     const longSkirt=profile.bottom==='long-skirt';
-    const hemZ=riding?hipZ-(longSkirt?5:3):seated?(longSkirt?3:hipZ-1):longSkirt?3:4;
+    // 中学・高校の制服のスカートは短め（膝上）にする（2026-12-08 のテストプレイの指示）。大人のスカートは変えない。
+    // 主人公は脚が短い（腰の高さ5〜6）ので、すそを腰の1ドット下にする。中学の主人公は従来の丈（すそ4）と同じになる。
+    const uniformSkirt=!longSkirt&&(profile.garment==='uniform'||profile.garment==='blazer')&&(young||teen);
+    const uniformHem=Math.max(4,hipZ-(originalLook?1:2));
+    const hemZ=riding?hipZ-(longSkirt?5:3):seated?(longSkirt?3:hipZ-1):longSkirt?3:uniformSkirt?uniformHem:4;
     const hemFore=(side:number)=>side===1&&riding?2:side===1&&seated?6:bodyFore+side*(depth+1);
     const skirtTop=(side:number,fore:number)=>p(side*waist,bodyFore+fore*depth,hipZ+1);
     const hemLift=(side:number)=>moving&&((frame===1&&side===-1)||(frame===3&&side===1))?1:0;
