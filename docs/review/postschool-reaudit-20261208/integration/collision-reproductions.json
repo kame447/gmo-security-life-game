@@ -1,0 +1,699 @@
+{
+  "verifiedAtUtc": "2026-12-07T21:30:08.741Z",
+  "integratedHead": "2bdac097ce7e2b080fdeb99db82e2536a248deb1",
+  "pinnedOriginals": {
+    "pr310": "5641535cb7df6c0bc061f3ca64cee1bea73c799a",
+    "pr314": "a0a981731a858ab77d9112d01093e959ff0fc7cb"
+  },
+  "method": "Vite SSR loads each original branch directly from immutable git show objects through a read-only plugin. The integrated runtime uses the actual working tree. Fixtures preserve each original stage order and completed conditional steps.",
+  "reproductions": [
+    {
+      "name": "PR314だけを先に適用した高校保存へ、PR310の高校フローを追加",
+      "originalCommit": "a0a981731a858ab77d9112d01093e959ff0fc7cb",
+      "saved": {
+        "v": 2,
+        "phase": "stage",
+        "stepLayout": "experiences-v1",
+        "stepRevision": 6,
+        "errandsDone": [],
+        "bikeChoice": null,
+        "stageIndex": 1,
+        "stepsDone": [
+          "story.hs.arrival.academic.meet",
+          "story.hs.arrival.academic.classroom",
+          "story.hs.arrival.technical.meet",
+          "story.hs.arrival.technical.classroom",
+          "story.hs.arrival.applied.meet",
+          "story.hs.arrival.applied.classroom",
+          "story.hs.entrance",
+          "story.hs.part-time",
+          "story.hs.sns-profile",
+          "story.hs.trip",
+          "story.hs.trip-photo"
+        ],
+        "stepElapsed": 0,
+        "choices": {
+          "story.jh.club": "none",
+          "story.hs.trip-photo": "leave"
+        }
+      },
+      "life": {
+        "v": 1,
+        "stats": {},
+        "flags": {},
+        "history": [
+          {
+            "eventId": "story.hs.arrival.academic.meet",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.arrival.academic.classroom",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.arrival.technical.meet",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.arrival.technical.classroom",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.arrival.applied.meet",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.arrival.applied.classroom",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.entrance",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.part-time",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.sns-profile",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.trip",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.hs.trip-photo",
+            "choiceId": "leave"
+          },
+          {
+            "eventId": "story.jh.club",
+            "choiceId": "none"
+          }
+        ]
+      },
+      "beforeIntegration": {
+        "restored": {
+          "v": 2,
+          "phase": "stage",
+          "stepLayout": "experiences-v1",
+          "stepRevision": 6,
+          "errandsDone": [],
+          "bikeChoice": null,
+          "stageIndex": 1,
+          "stepsDone": [
+            "story.hs.arrival.academic.meet",
+            "story.hs.arrival.academic.classroom",
+            "story.hs.arrival.technical.meet",
+            "story.hs.arrival.technical.classroom",
+            "story.hs.arrival.applied.meet",
+            "story.hs.arrival.applied.classroom",
+            "story.hs.entrance",
+            "story.hs.part-time",
+            "story.hs.sns-profile",
+            "story.hs.trip",
+            "story.hs.trip-photo"
+          ],
+          "stepElapsed": 0,
+          "choices": {
+            "story.jh.club": "none",
+            "story.hs.trip-photo": "leave"
+          }
+        },
+        "currentStep": "story.hs.festival",
+        "phase": "stage",
+        "life": {
+          "v": 1,
+          "stats": {},
+          "flags": {},
+          "history": [
+            {
+              "eventId": "story.hs.arrival.academic.meet",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.academic.classroom",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.technical.meet",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.technical.classroom",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.applied.meet",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.applied.classroom",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.entrance",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.part-time",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.sns-profile",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.trip",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.trip-photo",
+              "choiceId": "leave"
+            },
+            {
+              "eventId": "story.jh.club",
+              "choiceId": "none"
+            }
+          ]
+        }
+      },
+      "afterIntegration": {
+        "restored": {
+          "v": 2,
+          "phase": "stage",
+          "stepLayout": "experiences-v1",
+          "stepRevision": 6,
+          "errandsDone": [],
+          "bikeChoice": null,
+          "stageIndex": 1,
+          "stepsDone": [
+            "story.hs.arrival.academic.meet",
+            "story.hs.arrival.academic.classroom",
+            "story.hs.arrival.technical.meet",
+            "story.hs.arrival.technical.classroom",
+            "story.hs.arrival.applied.meet",
+            "story.hs.arrival.applied.classroom",
+            "story.hs.entrance",
+            "story.hs.part-time",
+            "story.hs.sns-profile",
+            "story.hs.trip",
+            "story.hs.trip-photo"
+          ],
+          "stepElapsed": 0,
+          "choices": {
+            "story.jh.club": "none",
+            "story.hs.trip-photo": "leave"
+          }
+        },
+        "currentStep": "story.hs.first-night",
+        "phase": "stage",
+        "life": {
+          "v": 1,
+          "stats": {},
+          "flags": {},
+          "history": [
+            {
+              "eventId": "story.hs.arrival.academic.meet",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.academic.classroom",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.technical.meet",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.technical.classroom",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.applied.meet",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.arrival.applied.classroom",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.entrance",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.part-time",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.sns-profile",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.trip",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.hs.trip-photo",
+              "choiceId": "leave"
+            },
+            {
+              "eventId": "story.jh.club",
+              "choiceId": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "PR310だけを先に適用した定年直後保存へ、PR314の一週間を追加",
+      "originalCommit": "5641535cb7df6c0bc061f3ca64cee1bea73c799a",
+      "saved": {
+        "v": 2,
+        "phase": "stage",
+        "stepLayout": "experiences-v1",
+        "stepRevision": 6,
+        "errandsDone": [],
+        "bikeChoice": null,
+        "stageIndex": 4,
+        "stepsDone": [
+          "story.later.promotion",
+          "story.later.nephew-game",
+          "story.later.home",
+          "story.later.father-tools",
+          "story.later.parents",
+          "story.later.retire"
+        ],
+        "stepElapsed": 0,
+        "choices": {
+          "story.work.usb": "report",
+          "story.work.account-sale": "check",
+          "story.univ.confession": "friends",
+          "story.univ.living": "home",
+          "story.later.parents": "service",
+          "story.later.retire": "retire"
+        }
+      },
+      "life": {
+        "v": 1,
+        "stats": {},
+        "flags": {},
+        "history": [
+          {
+            "eventId": "story.later.promotion",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.nephew-game",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.home",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.father-tools",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.parents",
+            "choiceId": "service"
+          },
+          {
+            "eventId": "story.later.retire",
+            "choiceId": "retire"
+          },
+          {
+            "eventId": "story.work.usb",
+            "choiceId": "report"
+          },
+          {
+            "eventId": "story.work.account-sale",
+            "choiceId": "check"
+          },
+          {
+            "eventId": "story.univ.confession",
+            "choiceId": "friends"
+          },
+          {
+            "eventId": "story.univ.living",
+            "choiceId": "home"
+          }
+        ]
+      },
+      "beforeIntegration": {
+        "restored": {
+          "v": 2,
+          "phase": "stage",
+          "stepLayout": "experiences-v1",
+          "stepRevision": 6,
+          "errandsDone": [],
+          "bikeChoice": null,
+          "stageIndex": 4,
+          "stepsDone": [
+            "story.later.promotion",
+            "story.later.nephew-game",
+            "story.later.home",
+            "story.later.father-tools",
+            "story.later.parents",
+            "story.later.retire"
+          ],
+          "stepElapsed": 0,
+          "choices": {
+            "story.work.usb": "report",
+            "story.work.account-sale": "check",
+            "story.univ.confession": "friends",
+            "story.univ.living": "home",
+            "story.later.parents": "service",
+            "story.later.retire": "retire"
+          }
+        },
+        "currentStep": "story.later.refund-call",
+        "phase": "stage",
+        "life": {
+          "v": 1,
+          "stats": {},
+          "flags": {},
+          "history": [
+            {
+              "eventId": "story.later.promotion",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.later.nephew-game",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.later.home",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.later.father-tools",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.later.parents",
+              "choiceId": "service"
+            },
+            {
+              "eventId": "story.later.retire",
+              "choiceId": "retire"
+            },
+            {
+              "eventId": "story.work.usb",
+              "choiceId": "report"
+            },
+            {
+              "eventId": "story.work.account-sale",
+              "choiceId": "check"
+            },
+            {
+              "eventId": "story.univ.confession",
+              "choiceId": "friends"
+            },
+            {
+              "eventId": "story.univ.living",
+              "choiceId": "home"
+            }
+          ]
+        }
+      },
+      "afterIntegration": {
+        "restored": {
+          "v": 2,
+          "phase": "stage",
+          "stepLayout": "experiences-v1",
+          "stepRevision": 6,
+          "errandsDone": [],
+          "bikeChoice": null,
+          "stageIndex": 4,
+          "stepsDone": [
+            "story.later.promotion",
+            "story.later.nephew-game",
+            "story.later.home",
+            "story.later.father-tools",
+            "story.later.parents",
+            "story.later.retire"
+          ],
+          "stepElapsed": 0,
+          "choices": {
+            "story.work.usb": "report",
+            "story.work.account-sale": "check",
+            "story.univ.confession": "friends",
+            "story.univ.living": "home",
+            "story.later.parents": "service",
+            "story.later.retire": "retire"
+          }
+        },
+        "currentStep": "story.later.week",
+        "phase": "stage",
+        "life": {
+          "v": 1,
+          "stats": {},
+          "flags": {},
+          "history": [
+            {
+              "eventId": "story.later.promotion",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.later.nephew-game",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.later.home",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.later.father-tools",
+              "choiceId": null
+            },
+            {
+              "eventId": "story.later.parents",
+              "choiceId": "service"
+            },
+            {
+              "eventId": "story.later.retire",
+              "choiceId": "retire"
+            },
+            {
+              "eventId": "story.work.usb",
+              "choiceId": "report"
+            },
+            {
+              "eventId": "story.work.account-sale",
+              "choiceId": "check"
+            },
+            {
+              "eventId": "story.univ.confession",
+              "choiceId": "friends"
+            },
+            {
+              "eventId": "story.univ.living",
+              "choiceId": "home"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "laterAmbiguity": {
+    "retirement": [
+      {
+        "ref": "5641535cb7df6c0bc061f3ca64cee1bea73c799a",
+        "effects": [],
+        "score": {
+          "growth": 1,
+          "moneyYen": 1000000
+        },
+        "life": {
+          "v": 1,
+          "stats": {},
+          "flags": {},
+          "history": [
+            {
+              "eventId": "story.later.retire",
+              "choiceId": "retire"
+            }
+          ]
+        }
+      },
+      {
+        "ref": "a0a981731a858ab77d9112d01093e959ff0fc7cb",
+        "effects": [],
+        "score": {
+          "growth": 1,
+          "moneyYen": 1000000
+        },
+        "life": {
+          "v": 1,
+          "stats": {},
+          "flags": {},
+          "history": [
+            {
+              "eventId": "story.later.retire",
+              "choiceId": "retire"
+            }
+          ]
+        }
+      }
+    ],
+    "persistedLifeEqual": true,
+    "retirementScoresEqual": true,
+    "sameSaveLoadedByOriginal310": {
+      "restored": {
+        "v": 2,
+        "phase": "stage",
+        "stepLayout": "experiences-v1",
+        "stepRevision": 6,
+        "errandsDone": [],
+        "bikeChoice": null,
+        "stageIndex": 4,
+        "stepsDone": [
+          "story.later.promotion",
+          "story.later.nephew-game",
+          "story.later.home",
+          "story.later.father-tools",
+          "story.later.parents",
+          "story.later.retire"
+        ],
+        "stepElapsed": 0,
+        "choices": {
+          "story.work.usb": "report",
+          "story.work.account-sale": "check",
+          "story.univ.confession": "friends",
+          "story.univ.living": "home",
+          "story.later.parents": "service",
+          "story.later.retire": "retire"
+        }
+      },
+      "currentStep": "story.later.refund-call",
+      "phase": "stage",
+      "life": {
+        "v": 1,
+        "stats": {},
+        "flags": {},
+        "history": [
+          {
+            "eventId": "story.later.promotion",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.nephew-game",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.home",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.father-tools",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.parents",
+            "choiceId": "service"
+          },
+          {
+            "eventId": "story.later.retire",
+            "choiceId": "retire"
+          },
+          {
+            "eventId": "story.work.usb",
+            "choiceId": "report"
+          },
+          {
+            "eventId": "story.work.account-sale",
+            "choiceId": "check"
+          },
+          {
+            "eventId": "story.univ.confession",
+            "choiceId": "friends"
+          },
+          {
+            "eventId": "story.univ.living",
+            "choiceId": "home"
+          }
+        ]
+      }
+    },
+    "sameSaveLoadedByOriginal314": {
+      "restored": {
+        "v": 2,
+        "phase": "stage",
+        "stepLayout": "experiences-v1",
+        "stepRevision": 6,
+        "errandsDone": [],
+        "bikeChoice": null,
+        "stageIndex": 4,
+        "stepsDone": [
+          "story.later.promotion",
+          "story.later.nephew-game",
+          "story.later.home",
+          "story.later.father-tools",
+          "story.later.parents",
+          "story.later.retire"
+        ],
+        "stepElapsed": 0,
+        "choices": {
+          "story.work.usb": "report",
+          "story.work.account-sale": "check",
+          "story.univ.confession": "friends",
+          "story.univ.living": "home",
+          "story.later.parents": "service",
+          "story.later.retire": "retire"
+        }
+      },
+      "currentStep": "story.later.week",
+      "phase": "stage",
+      "life": {
+        "v": 1,
+        "stats": {},
+        "flags": {},
+        "history": [
+          {
+            "eventId": "story.later.promotion",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.nephew-game",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.home",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.father-tools",
+            "choiceId": null
+          },
+          {
+            "eventId": "story.later.parents",
+            "choiceId": "service"
+          },
+          {
+            "eventId": "story.later.retire",
+            "choiceId": "retire"
+          },
+          {
+            "eventId": "story.work.usb",
+            "choiceId": "report"
+          },
+          {
+            "eventId": "story.work.account-sale",
+            "choiceId": "check"
+          },
+          {
+            "eventId": "story.univ.confession",
+            "choiceId": "friends"
+          },
+          {
+            "eventId": "story.univ.living",
+            "choiceId": "home"
+          }
+        ]
+      }
+    },
+    "limitation": "旧parents完了後に314へ更新してretireだけ新しく経験した保存は、310でretireを経験した保存と同一になり得る。stepRevisionは両方6で、既存StorySave/LifeStateに生成版を一意に示す情報がない。"
+  }
+}

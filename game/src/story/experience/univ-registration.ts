@@ -2,6 +2,7 @@ import { UNIVERSITY_LOCATIONS as U } from '../../world/university-campus';
 import { UNIV_CARD_MAIL, UNIV_CARD_WEB_PAGES } from '../../data/univ-card-mail';
 import { PICDAYS_ACTIVITY_NOTICE } from '../../data/picdays-shared-pc';
 import { UNIV_CAREER_WEB_PAGES } from '../../data/univ-career-web';
+import type { LifeCondition } from '../../events/life-events';
 import type { LifeState } from '../../events/life-state';
 import type { StoryPlace, StoryStage, StoryStep } from '../config';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
@@ -10,13 +11,14 @@ import type { ExperienceScene } from './scene';
 import {
   hasComparedEmployers, UNIV_APPLICATION_KEY, UNIV_CAREER, UNIV_CAREER_CONSULTATION, UNIV_CAREER_MAIL, UNIV_CAREER_NOTES,
   UNIV_CAREER_REHEARSAL, UNIV_CAREER_RETRY, UNIV_CAREER_VENUE, UNIV_CAREER_WEB_VISITS, UNIV_COMPARISON_EFFECT,
-  UNIV_JOB_NOTES_KEY, univCareerAlternative, univCareerBriefing, univCareerReview, univCareerRetry, univJobApplication, type PostSchoolRoute,
+  UNIV_JOB_NOTES_KEY, univCareerAlternative, univCareerBriefing, univCareerReview, univCareerRetry, univFootprint, univJobApplication, type PostSchoolRoute,
 } from './univ-career';
+import { UNIV_SELECTION, UNIV_SELECTION_HINTS, UNIV_SELECTION_STEP_IDS, univSelectionSteps } from './univ-career-flow';
 import { UNIV_CAFE_WEB_PAGES } from './univ-controls';
 import { UNIV_EMPLOYMENT, UNIV_EMPLOYMENT_EVENTS } from './univ-employment';
 import {
-  UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY, UNIV_CAFE_ORDER, UNIV_DAILY, UNIV_LIVING, univCafeShift, univEntrance,
-  univFinalProject, univLivingEvent,
+  UNIV_CAFE_AREA, UNIV_CAFE_CUSTOMER_KEY, UNIV_CAFE_HIRING, UNIV_CAFE_ORDER, UNIV_DAILY, UNIV_LIVING, UNIV_RESEARCH_START, univCafeShift, univEntrance,
+  univConfession, univFinalProject, univLivingEvent,
 } from './univ-daily';
 import {
   UNIV_CARD_FRAUD, UNIV_CARD_OFFICIAL_TRIGGER, UNIV_CARD_PHISHING, UNIV_LEGACY_SHARED_PC_CHOICES,
@@ -31,6 +33,17 @@ function required(scene: ExperienceScene): RegisteredExperienceScene {
 function preparation(scene: ExperienceScene, at: ExperienceWindow): RegisteredExperienceScene {
   return { mode: 'preparation', scene, at };
 }
+const routes: readonly PostSchoolRoute[] = ['university', 'vocational', 'employment'];
+/** Match highSchoolRoute's priority, including university for saves without a route flag. */
+function windowsForRoute(route: PostSchoolRoute, stepId: string): ExperienceWindow[] {
+  const earlier: LifeCondition[] = routes.slice(0, routes.indexOf(route)).map(other => ({ kind: 'flag', flag: `hs.route.${other}`, value: false }));
+  const windows: LifeCondition[][] = [[...earlier, { kind: 'flag', flag: `hs.route.${route}` }]];
+  if (route === 'university') windows.push(routes.map(other => ({ kind: 'flag', flag: `hs.route.${other}`, value: false })));
+  return windows.map(when => ({ ...at(stepId), when }));
+}
+function requiredForRoute(route: PostSchoolRoute, scene: ExperienceScene): RegisteredExperienceScene[] {
+  return windowsForRoute(route, scene.event.id).map(window => ({ ...required(scene), at: window }));
+}
 const campus: StoryPlace = { name: '大学1階 101講義室', facilityId: 'university', areaIds: ['university-interior'] };
 const pcRoom: StoryPlace = { name: '大学2階 202共用PC室', facilityId: 'university', areaIds: [U.sharedPc.areaId] };
 const careerRoom: StoryPlace = { name: '大学1階 103キャリア支援室', facilityId: 'university', areaIds: [U.career.areaId] };
@@ -38,8 +51,20 @@ const workshop: StoryPlace = { name: '大学2階 205実習室', facilityId: 'uni
 const office: StoryPlace = { name: '隣町の職場', facilityId: 'office', areaIds: ['office-interior'] };
 const cafe: StoryPlace = { name: '隣町のカフェ', facilityId: 'neighbor-shop-cafe', areaIds: [UNIV_CAFE_AREA] };
 const home: StoryPlace = { name: '実家', facilityId: 'home-family', areaIds: ['home-family-interior'] };
-const bookstore: StoryPlace = { name: '隣町の本屋', facilityId: 'neighbor-shop-bookstore', areaIds: ['neighbor-shop-bookstore-interior'] };
 const sharedComputerKey = 'univ.shared-pc.terminal';
+const finalProjectPlaces: Record<PostSchoolRoute, StoryPlace> = {
+  university: { ...campus, name: `${campus.name}の先生` },
+  vocational: { ...workshop, name: `${workshop.name}の実習担当` },
+  employment: { ...office, name: `${office.name}の先輩` },
+};
+const finalProjectKeys: Record<PostSchoolRoute, string> = {
+  university: 'school.university.teacher', vocational: 'university.workshop.tutor', employment: 'office.mentor',
+};
+const footprintNotice = (route: PostSchoolRoute) => route === 'employment'
+  ? { from: '職場の先輩', fromAddress: 'mentor@office.example', subject: '少し話せるかな',
+    body: '公開中のSNSで気になった写真があったので、休憩のときに一緒に確認しよう。職場で声をかけてね。' }
+  : { from: 'キャリア支援室', fromAddress: 'career@school.example', subject: '就職準備の相談のご案内',
+    body: '合同説明会に先立ち、就職に向けた相談を受け付けています。大学生も専門学校生も、大学1階103キャリア支援室の先輩に声をかけてください。' };
 
 const here = (eventId: string, place: StoryPlace): StoryStep => ({ eventId, trigger: { kind: 'place', place } });
 const next = (eventId: string, when?: StoryStep['when']): StoryStep =>
@@ -54,8 +79,10 @@ const univRequired = {
     ...next(UNIV_SECURITY.sharedPcAftermath, afterChoice(UNIV_SECURITY.sharedPc, ...UNIV_SHARED_PC_SNS_EXPOSURE_CHOICES)),
     notice: PICDAYS_ACTIVITY_NOTICE, noticeOnly: true as const,
   },
+  hiring: here(UNIV_DAILY.cafeHiring, cafe),
   order: here(UNIV_DAILY.cafeOrder, cafe),
   partTime: here(UNIV_DAILY.partTime, cafe),
+  research: here(UNIV_DAILY.researchStart, campus),
   phishing: next(UNIV_SECURITY.phishing),
   cardFraud: next(UNIV_SECURITY.cardFraud, afterChoice(UNIV_SECURITY.phishing, 'link')),
   briefing: here(UNIV_CAREER.briefing, careerRoom),
@@ -65,7 +92,7 @@ const univRequired = {
   alternative: here(UNIV_CAREER.alternative, careerRoom),
 };
 
-const campusCareer = at(UNIV_CAREER.briefing, UNIV_CAREER.apply, UNIV_CAREER.review, UNIV_CAREER.retry, UNIV_CAREER.alternative);
+const campusCareer = at(UNIV_CAREER.footprint, UNIV_CAREER.briefing, UNIV_CAREER.apply, UNIV_CAREER.review, UNIV_CAREER.retry, UNIV_CAREER.alternative);
 const wifiWindow: ExperienceWindow = {
   ...at(UNIV_SECURITY.captcha, UNIV_SECURITY.pcInfected, UNIV_SECURITY.phishing, UNIV_SECURITY.cardFraud,
     'story.univ.footprint', UNIV_CAREER.briefing, UNIV_CAREER.apply, UNIV_DAILY.thesis, UNIV_EMPLOYMENT.payday),
@@ -84,6 +111,8 @@ const routeEvents = (route: PostSchoolRoute): StoryEventDef[] => [
   UNIV_SHARED_PC,
   univCafeShift(route).event,
   univFinalProject(route),
+  univConfession(route),
+  univFootprint(route),
   univCareerBriefing(route).event,
   univJobApplication(route).event,
   univCareerReview(route).event,
@@ -129,7 +158,8 @@ export function activeUnivExperienceEvent(id: string, route: PostSchoolRoute): S
   return variants[route].get(id);
 }
 
-const insertedSteps = new Set<string>([UNIV_DAILY.cafeOrder, UNIV_CAREER.briefing, UNIV_CAREER.review, UNIV_CAREER.retry, UNIV_CAREER.alternative]);
+const insertedSteps = new Set<string>([UNIV_DAILY.cafeHiring, UNIV_DAILY.cafeOrder, UNIV_DAILY.researchStart,
+  UNIV_CAREER.briefing, UNIV_CAREER.review, UNIV_CAREER.retry, UNIV_CAREER.alternative, ...UNIV_SELECTION_STEP_IDS]);
 
 /** New prerequisites use the existing completion marker on resume. */
 export const UNIV_LEGACY_STEP_INSERTIONS = [
@@ -156,18 +186,22 @@ export function univStage(base: StoryStage, route: PostSchoolRoute): StoryStage 
             subject: '最初の実習のお知らせ', body: '最初の実習は、隣町大学2階205実習室を借りて行います。駅に置く「町の案内マップ」を作ります。' },
         }];
         return [{ ...step, trigger: univRequired.firstMeeting.trigger }];
-      case 'story.univ.footprint':
-        return [{ ...step, trigger: { kind: 'place', place: careerRoom } } satisfies StoryStep];
+      case UNIV_CAREER.footprint:
+        return [{ ...step, trigger: { kind: 'place', place: route === 'employment' ? office : careerRoom },
+          notice: footprintNotice(route),
+        } satisfies StoryStep];
       case UNIV_SECURITY.sharedPc:
         return [route === 'employment' ? here(step.eventId, office) : univRequired.sharedPc];
       // 就職した人は、カフェの手伝いの代わりに職場で先輩に教わり、就職活動の代わりに初めての給料を受け取る。
       case UNIV_DAILY.partTime:
-        return route === 'employment' ? [here(UNIV_EMPLOYMENT.mentor, office)] : [univRequired.order, univRequired.partTime];
+        return route === 'employment' ? [here(UNIV_EMPLOYMENT.mentor, office)]
+          : [univRequired.hiring, univRequired.order, univRequired.partTime, ...(route === 'university' ? [univRequired.research] : [])];
       case UNIV_CAREER.apply:
         return route === 'employment' ? [here(UNIV_EMPLOYMENT.payday, home)]
-          : [univRequired.briefing, univRequired.apply, univRequired.review, univRequired.retry, univRequired.alternative];
+          : [univRequired.briefing, univRequired.apply, ...univSelectionSteps(1), univRequired.review,
+            univRequired.retry, ...univSelectionSteps(2), univRequired.alternative];
       case UNIV_DAILY.thesis:
-        return [here(step.eventId, route === 'employment' ? office : bookstore)];
+        return [here(step.eventId, finalProjectPlaces[route])];
       case UNIV_SECURITY.pcInfected:
       case UNIV_SECURITY.captcha:
       case 'story.univ.secret-question':
@@ -202,13 +236,17 @@ export const UNIV_RESPONSE_EPISODES = [
 ] as const;
 
 export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
+  ...UNIV_SELECTION_HINTS,
   [UNIV_DAILY.living]: '実家で、母と住む場所や費用を相談しよう',
+  [UNIV_DAILY.cafeHiring]: '隣町のカフェで、マスターと働く条件を相談しよう',
   [UNIV_DAILY.cafeOrder]: '隣町のカフェで、アオイの注文を聞こう',
   [UNIV_DAILY.partTime]: 'カウンターの店員さんにアオイの注文を伝えよう',
+  [UNIV_DAILY.researchStart]: '大学1階101講義室の先生と、研究で調べたい問いを考えよう',
+  [UNIV_DAILY.confession]: '隣町のカフェで、待ち合わせたアオイに話しかけよう',
   [UNIV_SECURITY.sharedPc]: '共用のパソコンを操作して、次の人に席を譲ろう',
   [UNIV_SECURITY.phishing]: 'スマホでカード会社のメールを開こう',
   [UNIV_EMPLOYMENT.mentor]: '隣町の職場へ行って、先輩に仕事を教わろう',
-  [UNIV_EMPLOYMENT.payday]: '初めての給料日。実家へ帰ろう',
+  [UNIV_EMPLOYMENT.payday]: '実家で母と、初めての給料の使い道を相談しよう',
   [UNIV_CAREER.briefing]: '大学1階103キャリア支援室で、進路の先輩に声をかけよう',
   [UNIV_CAREER.apply]: 'スマホのウェブで「隣町 就職」を検索。準備ができたら1階103キャリア支援室の応募用PCへ',
   [UNIV_CAREER.review]: '進路の先輩に、次の募集のことを聞こう',
@@ -218,13 +256,25 @@ export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
 
 export const UNIV_EXPERIENCE: ExperienceRegistration = {
   events: [
-    ...registeredRouteEvents(), ...UNIV_EMPLOYMENT_EVENTS, UNIV_CAFE_ORDER.event,
+    ...registeredRouteEvents(), ...UNIV_EMPLOYMENT_EVENTS, UNIV_CAFE_HIRING.event, UNIV_CAFE_ORDER.event, UNIV_RESEARCH_START.event,
+    ...UNIV_SELECTION.events,
     UNIV_CAREER_NOTES.event, UNIV_CAREER_CONSULTATION.event, UNIV_CAREER_REHEARSAL.event,
     UNIV_CARD_PHISHING.event, UNIV_CARD_FRAUD, UNIV_SHARED_PC_AFTERMATH, UNIV_PC_INFECTED, UNIV_WIFI,
   ],
-  steps: Object.values(univRequired),
+  steps: [...Object.values(univRequired), ...UNIV_SELECTION.steps],
   scenes: [
-    required(UNIV_LIVING), required(pcScene), required(UNIV_CAFE_ORDER), required(univCafeShift('university')),
+    required(UNIV_LIVING), required(pcScene), required(UNIV_CAFE_HIRING), required(UNIV_CAFE_ORDER), required(univCafeShift('university')),
+    required(UNIV_RESEARCH_START), ...UNIV_SELECTION.scenes,
+    ...routes.flatMap(route => [
+      ...requiredForRoute(route, { event: univFinalProject(route), trigger: {
+        type: 'interact', areaIds: finalProjectPlaces[route].areaIds, eventKey: finalProjectKeys[route],
+      } }),
+      ...requiredForRoute(route, { event: univFootprint(route), trigger: {
+        type: 'interact', areaIds: (route === 'employment' ? office : careerRoom).areaIds,
+        eventKey: route === 'employment' ? 'office.mentor' : UNIV_CAREER_VENUE.eventKey,
+      } }),
+    ]),
+    required({ event: univConfession('university'), trigger: { type: 'interact', areaIds: cafe.areaIds, eventKey: 'univ.confession.aoi' } }),
     required(univCareerBriefing('university')), required(univJobApplication('university')),
     required(univCareerReview('university')), required(UNIV_CAREER_RETRY), required(univCareerAlternative('university')),
     required(UNIV_CARD_PHISHING), required({ ...UNIV_CARD_PHISHING, trigger: UNIV_CARD_OFFICIAL_TRIGGER }),
@@ -239,10 +289,15 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
   ],
   webPages: [...UNIV_CAREER_WEB_PAGES, ...UNIV_CARD_WEB_PAGES, ...UNIV_CAFE_WEB_PAGES],
   mail: [
+    ...UNIV_SELECTION.mail,
+    ...routes.flatMap(route => windowsForRoute(route, UNIV_CAREER.footprint).map(window => ({
+      ...footprintNotice(route), id: 'story.univ.footprint.invitation', at: window,
+    }))),
     { ...UNIV_CAREER_MAIL, at: at(UNIV_CAREER.briefing) },
     ...UNIV_CARD_MAIL.map(mail => ({ ...mail, at: at(UNIV_SECURITY.phishing) })),
   ],
   placements: [
+    ...UNIV_SELECTION.placements,
     {
       at: campusCareer, areaId: UNIV_CAREER_VENUE.areaId,
       interaction: {

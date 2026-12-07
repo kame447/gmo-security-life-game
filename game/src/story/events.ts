@@ -10,6 +10,7 @@
 import { STORY_ADVANCE_EVENT, STORY_ADVANCE_GO, STORY_BIKE, STORY_MOTHER_NAME, STORY_SELF_NAME } from './config';
 import type { ChoiceScore, StoryEventDef, StoryChoiceDef } from './score';
 import type { LifeState } from '../events/life-state';
+import { narrationLine } from '../events/dialog';
 import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
 import { SPECIFIC_CLUB_CHOICES } from './experience/jh-club';
@@ -22,6 +23,7 @@ import { activeUnivExperienceEvent } from './experience/univ-registration';
 import { UNIV_CARD_RESPONSE_MEMORY } from './experience/univ-security';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { bindLaterHistory, laterEvaluationEvents } from './experience/later-life';
+import { bindWorkCareerHistory, workCareerEvaluationEvents } from './experience/work-career-history';
 import { BICYCLE_WEB_OFFERS } from '../data/bicycle-web';
 import { OPTIONAL_STORY_EVENTS } from './optional';
 import { CONTACT_SPAM_EVENT_ID, CONTACT_SPAM_REVOKED, CONTACT_SPAM_UNANSWERED } from '../phone/puzzle-permissions';
@@ -356,7 +358,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     intro: ['新入生だよね？ うちのサークル、見学していかない？'],
     prompt: 'どうする？',
     choices: [
-      { id: 'circle', label: 'サークルに入る', result: ['一生付き合える友達ができた。'], score: { ties: 2 }, memory: '大学のサークルで、一生の友達ができた。' },
+      { id: 'circle', label: 'サークルに入る', result: ['サークルで、友達と過ごす時間を楽しんだ。'], score: { ties: 2 }, memory: '大学のサークルで、友達と過ごす時間を楽しんだ。' },
       { id: 'study', label: '勉強に集中する', result: ['授業の後は図書館にこもった。成績は上々だ。'], score: { growth: 2 } },
     ],
   }),
@@ -400,13 +402,13 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.shared-pc-aftermath', title: '勝手な投稿', category: 'security', speaker: 'サークルの友達',
-    intro: ['ねえ、SNSに変なこと書いてたけど大丈夫？ ゼミの先生の悪口になってたよ。', '（情報室のパソコンで、ログインしたままだった……。）'],
+    id: 'story.univ.shared-pc-aftermath', title: '勝手な投稿', category: 'security', speaker: 'ハル',
+    intro: ['ねえ、SNSに知り合いをからかう投稿が出ていたけど、心当たりはある？ いつもの書き方と違ったから。', '（共用のパソコンで、ログインしたままだった……。）'],
     prompt: 'どうする？',
     choices: [
-      { id: 'leave', label: '投稿は残し、知り合いへ自分の投稿ではないと説明する', result: ['周りの友達には事情を話したが、投稿自体は残したままだった。', '説明を聞いていない人や先生にも広がり、誤解を解くのに苦労した。'],
+      { id: 'leave', label: '投稿は残し、知り合いへ自分の投稿ではないと説明する', result: ['周りの友達には事情を話したが、投稿自体は残したままだった。', '説明を聞いていない人にも広がり、誤解を解くのに苦労した。'],
         score: { response: false, damage: true, ties: -1 }, memory: '共用パソコンでログインしたまま離れ、勝手に投稿された。放っておいて誤解された。' },
-      { id: 'fix', label: '公開中の投稿とログイン中の端末を確認する', result: ['投稿を消して、設定から全部の端末をログアウトさせた。', '先生にも事情を話して謝った。'],
+      { id: 'fix', label: '公開中の投稿とログイン中の端末を確認する', result: ['投稿を消して、設定から全部の端末をログアウトさせた。', '投稿を見た知り合いにも事情を伝えた。'],
         score: { response: true, damage: true }, memory: '共用パソコンから勝手に投稿されたが、すぐ消して全端末をログアウトさせた。' },
     ],
   }),
@@ -452,15 +454,15 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   event({
     id: 'story.univ.pc-infected', title: '開けなくなったファイル', category: 'security', speaker: STORY_SELF_NAME,
     intro: [
-      'パソコンのレポートが開けなくなった。「復元には5万円。支払い期限まで24時間」と表示されている。',
-      '提出期限は近い。大学の保存領域に昨日の原稿があり、情報窓口の相談受付もまだ開いている。',
+      'パソコンの作業資料が開けなくなった。「復元には5万円。支払い期限まで24時間」と表示されている。',
+      '資料が必要な日が近い。共有の保存先に昨日の資料があり、情報窓口にも相談できる。',
     ],
     prompt: 'どうする？',
     choices: [
       { id: 'pay', label: '今のファイルを戻すため、表示された支払いを進める', result: ['払ったが、ファイルは戻らなかった。'],
         score: { response: false, moneyYen: -50_000 }, memory: 'ウイルスに「払えば戻す」と言われて払ったが、何も戻らなかった。' },
-      { id: 'ask', label: '昨日の原稿の有無を確かめ、情報窓口へ相談する', result: ['窓口で初期化してもらい、大学の保存領域から卒論のデータを戻せた。', 'パソコンに保存していたパスワードは全部変えた。'],
-        score: { response: true, growth: 1 }, memory: 'ウイルスに感染したパソコンは、大学の窓口に相談して立て直した。' },
+      { id: 'ask', label: '昨日の資料の有無を確かめ、情報窓口へ相談する', result: ['窓口に端末の状況を伝え、別の端末で昨日の資料を取り出せた。', '端末を初期化し、保存していたパスワードを変更した。'],
+        score: { response: true, growth: 1 }, memory: 'ウイルスに感染したパソコンは、情報窓口に相談して立て直した。' },
     ],
   }),
   event({
@@ -495,18 +497,18 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.footprint', title: '学内面談で言われたこと', category: 'security', speaker: '企業の人事担当者', // SEC-003 の結果
+    id: 'story.univ.footprint', title: '公開された昔の写真', category: 'security', speaker: '進路の先輩', // SEC-003 の結果
     intro: [
-      '（大学の学内企業説明会。気になっていた会社の人事担当者と、面談室で個別に話すことになった。）',
-      '志望の理由、よく分かりました。ところで……SNSで、あなたの高校時代の写真を見かけましたよ。修学旅行ですか？ 寝顔まで載っていましたね。',
+      narrationLine('卒業後の仕事を考え始め、合同説明会に先立ってキャリア支援室で相談した。話題になったのは、公開中のSNSだった。'),
+      'あなたの高校時代の写真を見かけたよ。修学旅行かな。寝顔まで載っていたけど、公開したままで大丈夫？',
       '（あのとき、友達に消してもらわなかった写真だ。名前で検索すると、今でも出てくる……。）',
     ],
     prompt: 'どうする？',
     choices: [
-      { id: 'leave', label: '面接先には、自分が載せた写真ではないと説明する', result: ['自分が載せた写真ではないと面接先に説明したが、公開中の写真は残したままだった。', 'その会社の採用には至らなかった。写真はほかの人にも検索で見つかる状態が続いた。'],
-        score: { response: false, damage: true, growth: -1 }, memory: '無断で載せられた写真を放っておき、就職の面接で指摘された。' },
+      { id: 'leave', label: '自分が載せた写真ではないと説明する', result: ['自分が載せた写真ではないと先輩に説明したが、公開中の写真は残したままだった。', '写真は、自分と面識のない人にも検索で見つかる状態が続いた。'],
+        score: { response: false, damage: true, growth: -1 }, memory: '公開中の昔の写真を指摘されたが、そのまま残した。' },
       { id: 'delete', label: '掲載した友達と連絡を取り、公開中の写真を整理する', result: ['久しぶりに友達に連絡して消してもらった。検索結果の削除も申し込んだ。', '「あのときはごめん」と言われ、また仲良くなった。'],
-        score: { response: true, damage: true, ties: 1 }, memory: '面接で指摘された昔の写真を、友達に頼んで消してもらった。' },
+        score: { response: true, damage: true, ties: 1 }, memory: '指摘された昔の写真を、友達に頼んで消してもらった。' },
     ],
   }),
   event({
@@ -687,7 +689,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.later.training', title: 'セキュリティ研修', category: 'security', speaker: '情報システム部', // SEC-007 の結果
-    intro: ['USBメモリの件のあと、全社でセキュリティ研修をすることになった。', 'あなたには、二度と起きないための対策づくりにも加わってほしい。'],
+    intro: [narrationLine('職場の定期研修で、以前、拾ったUSBメモリをつないでしまった経験を振り返った。'), '同じ失敗を防ぐために、あなたの経験も対策づくりに生かしてもらえませんか。'],
     prompt: 'どうする？',
     choices: [
       { id: 'avoid', label: '研修は受講し、対策づくりへの参加は見送る', result: ['必要な研修は受講して、担当業務に戻った。', '具体的な再発防止案をまとめる役割は、参加した同期が担当することになった。'],
@@ -757,7 +759,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.later.retire', title: '定年', category: 'daily', speaker: '社長',
-    intro: ['長い間、本当にお疲れさまでした。よければ、もう少し若い人たちを助けてもらえませんか？'],
+    intro: [narrationLine('仕事と家の暮らしを重ね、定年を迎える時期になった。職場で、これからの働き方を相談する。'), '長い間、本当にお疲れさまでした。よければ、もう少し若い人たちを助けてもらえませんか？'],
     prompt: 'どうする？',
     choices: [
       { id: 'stay', label: '嘱託として残り、後輩を育てる', result: ['週3日だけ会社に通い、後輩の相談に乗ることにした（+500,000円）。'], score: { ties: 1, moneyYen: 500_000 }, memory: '定年のあとも、後輩を育てる仕事を続けた。' },
@@ -808,7 +810,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     prompt: 'どう答える？',
     choices: [
       { id: 'date', label: '「うん、付き合おう」', result: ['アオイがほっとしたように笑った。帰り道、次に会う日を二人で決めた。'],
-        score: { ties: 2 }, memory: '大学を卒業する前に、アオイと付き合い始めた。' },
+        score: { ties: 2 }, memory: 'アオイと、これからも会う約束をして付き合い始めた。' },
       { id: 'friends', label: '「今は、友達のままでいたい」', result: ['アオイは少し驚いて、それから「分かった。これからもよろしくね」と言った。'],
         score: { ties: 1 }, memory: 'アオイとは、これからも友達でいることにした。' },
     ],
@@ -826,7 +828,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.later.partner-time', title: '結婚記念日', category: 'daily', speaker: 'アオイ',
-    intro: ['今年で結婚して二十五年だね。最近、二人でゆっくり話す時間が少なかったね。', '今度の記念日、どう過ごそうか？'],
+    intro: ['今年も結婚記念日が近いね。仕事や家族のことで忙しかったけれど、これからは二人でゆっくり話す時間も作りたいね。', '今度の記念日、どう過ごそうか？'],
     prompt: '記念日をどう過ごす？',
     choices: [
       { payUpToBalance: true, id: 'travel', label: '二人で温泉に旅行する（50,000円）', result: ['温泉の町を歩き、結婚したころの話をたくさんした。', '帰りの電車で「また来ようね」と約束した。'],
@@ -837,7 +839,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
   }),
   event({
     id: 'story.later.grandchild', title: '孫とスマホ', category: 'daily', speaker: '孫',
-    intro: ['ねえ、スマホの使い方を教えて！ 初めて自分のスマホを買ってもらったんだ。'],
+    intro: [narrationLine('あれから子どもも親になり、孫が家に遊びに来るようになった。今日は、初めて持った自分のスマホを見せに来てくれた。'), 'ねえ、スマホの使い方を教えて！ 初めて自分のスマホを買ってもらったんだ。'],
     prompt: '何を伝える？',
     choices: [
       { id: 'safety', label: '怪しいメールやサイトの見分け方', result: ['これまでの経験を話した。孫は真剣な顔で聞いていた。', '「困ったら、すぐ大人に相談するんだよ」'], score: { ties: 1, growth: 1 }, memory: '孫に、自分の経験から怪しいメールやサイトの見分け方を教えた。' },
@@ -872,8 +874,8 @@ export const STORY_EVALUATION_EVENTS: readonly StoryEventDef[] = STORY_EVENTS.ma
   ] };
 });
 
-export const STORY_EXPERIENCE_EVALUATION = laterEvaluationEvents(juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
-  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS));
+export const STORY_EXPERIENCE_EVALUATION = laterEvaluationEvents(workCareerEvaluationEvents(juniorHighAccountEvaluationEvents(juniorHighGiftEvaluationEvents(highSchoolEvaluationEvents(
+  experienceEventDefinitions(STORY_EVALUATION_EVENTS, STORY_EXPERIENCES.registrations)), STORY_EVALUATION_EVENTS), STORY_EVALUATION_EVENTS)));
 assertSavedStoryChoices(STORY_EVALUATION_EVENTS, STORY_EXPERIENCE_EVALUATION);
 
 export function storyExperienceEvents(life: LifeState, bookQuantity: () => number = () => 0,
@@ -882,11 +884,12 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
     .map((definition): StoryEventDef => ({ ...definition, narrateResults: true }));
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
     activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
-  return bindLaterHistory(bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity), life, moneyYen).map(event => {
+  const resolved = bindLaterHistory(bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity), life, moneyYen).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get title() { return current().title; }, get speaker() { return current().speaker; },
       get intro() { return current().intro; }, get choices() { return current().choices; },
       get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
   });
+  return bindWorkCareerHistory(resolved, life);
 }

@@ -1,0 +1,1377 @@
+{
+  "sourceCommit": "8f8e9526f16b09aabbf4923acc31bb10bba49bb6",
+  "sourceHashes": {
+    "game/src/world/office-tower.ts": "3072e2fa5cb287481b0095c71a29622965c70bc23101614b4e06bd1e615b7f9c",
+    "game/src/world/office-lift-network.ts": "e8d5e6af477bb197b9b2831e18a77703c84dbb8428a0db68aea0361c4b0fd3a6",
+    "game/src/render/furniture/isometric-office.ts": "90977842d016e8df3a28ff7d8ca3be965558010ae0cb700e9dea4c89dfce5196",
+    "game/src/render/people/office-profiles.ts": "5fa3eceab54a48bb0c4c4caf8585b0a2090b29d3b399b9b6840cb6bc8802f113",
+    "game/src/render/people/profiles.ts": "aa19f3085eed8334edfeaf03d0cc40a4d3fc9ef6bc758fddf462d5168d09dbbd",
+    "game/src/ui/elevator-panel.ts": "8fd261be4addd7155048afc04d154b651bb09bb542cd243bc4f4c4854c308fc9",
+    "game/src/data/office-cafeteria.ts": "9445361c89a72e07b1546807350226bb26519e4655b19fea3cb4049272302bfe"
+  },
+  "fixture": "isolated work-stage milestone; all post-load changes use normal input/UI",
+  "completed": true,
+  "errors": [],
+  "inspected": [
+    {
+      "floor": 1,
+      "id": "office-receptionist",
+      "eventKey": "office.receptionist",
+      "sprite": "office-worker-2",
+      "name": "受付スタッフ",
+      "approach": {
+        "areaId": "office-lobby",
+        "x": 105.06666666666689,
+        "y": 172.6666666666668,
+        "facing": "up",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.receptionist"
+      }
+    },
+    {
+      "floor": 1,
+      "id": "office-security-guard",
+      "eventKey": "office.security.guard",
+      "sprite": "guard",
+      "name": "警備員",
+      "approach": {
+        "areaId": "office-lobby",
+        "x": 214.93333333333317,
+        "y": 175.66666666666677,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.security.guard"
+      }
+    },
+    {
+      "floor": 1,
+      "id": "office-lobby-visitor",
+      "eventKey": "office.lobby.visitor",
+      "sprite": "office-senior",
+      "name": "来訪者",
+      "approach": {
+        "areaId": "office-lobby",
+        "x": 136.0000000000001,
+        "y": 175.66666666666677,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.lobby.visitor"
+      }
+    },
+    {
+      "floor": 1,
+      "id": "office-lobby-waiting-visitor",
+      "eventKey": "office.lobby.waiting.visitor",
+      "sprite": "office-junior-seated",
+      "name": "来訪者",
+      "approach": {
+        "areaId": "office-lobby",
+        "x": 262.933333333333,
+        "y": 124.2000000000003,
+        "facing": "up",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.lobby.waiting.visitor"
+      }
+    },
+    {
+      "floor": 1,
+      "id": "office-lobby-employee",
+      "eventKey": "office.lobby.employee",
+      "sprite": "office-worker",
+      "name": "出社した社員",
+      "approach": {
+        "areaId": "office-lobby",
+        "x": 229.46666666666647,
+        "y": 95.4000000000004,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.lobby.employee"
+      }
+    },
+    {
+      "floor": 2,
+      "id": "office-colleague",
+      "eventKey": "office.colleague",
+      "sprite": "office-worker",
+      "name": "同僚",
+      "approach": {
+        "areaId": "office-interior",
+        "x": 118.66666666666691,
+        "y": 93.99999999999989,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.colleague"
+      }
+    },
+    {
+      "floor": 2,
+      "id": "office-mentor",
+      "eventKey": "office.mentor",
+      "sprite": "office-senior",
+      "name": "先輩",
+      "approach": {
+        "areaId": "office-interior",
+        "x": 262.6666666666664,
+        "y": 95.79999999999987,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.mentor"
+      }
+    },
+    {
+      "floor": 2,
+      "id": "office-interior-documents",
+      "eventKey": "office.interior.documents",
+      "sprite": "office-worker-seated",
+      "name": "事務担当",
+      "approach": {
+        "areaId": "office-interior",
+        "x": 71.00000000000043,
+        "y": 78.73333333333326,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.interior.documents"
+      }
+    },
+    {
+      "floor": 2,
+      "id": "office-interior-orders",
+      "eventKey": "office.interior.orders",
+      "sprite": "office-worker-2-seated",
+      "name": "受注担当",
+      "approach": {
+        "areaId": "office-interior",
+        "x": 137.40000000000018,
+        "y": 76.59999999999994,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.interior.orders"
+      }
+    },
+    {
+      "floor": 2,
+      "id": "office-interior-sales-report",
+      "eventKey": "office.interior.sales.report",
+      "sprite": "office-junior-seated",
+      "name": "業務担当",
+      "approach": {
+        "areaId": "office-interior",
+        "x": 57.40000000000041,
+        "y": 110.3999999999998,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.interior.sales.report"
+      }
+    },
+    {
+      "floor": 2,
+      "id": "office-interior-review",
+      "eventKey": "office.interior.review",
+      "sprite": "office-worker-2-seated",
+      "name": "業務担当",
+      "approach": {
+        "areaId": "office-interior",
+        "x": 103.26666666666696,
+        "y": 111.5999999999998,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.interior.review"
+      }
+    },
+    {
+      "floor": 2,
+      "id": "office-interior-support",
+      "eventKey": "office.interior.support",
+      "sprite": "office-worker-seated",
+      "name": "業務担当",
+      "approach": {
+        "areaId": "office-interior",
+        "x": 151.2666666666668,
+        "y": 111.5999999999998,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.interior.support"
+      }
+    },
+    {
+      "floor": 3,
+      "id": "office-floor-3-staff",
+      "eventKey": "office.floor.3.staff",
+      "sprite": "office-worker-2",
+      "name": "営業担当",
+      "approach": {
+        "areaId": "office-floor-3",
+        "x": 198.93333333333328,
+        "y": 95.79999999999987,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.3.staff"
+      }
+    },
+    {
+      "floor": 3,
+      "id": "office-floor-3-phone",
+      "eventKey": "office.floor.3.phone",
+      "sprite": "office-worker-seated",
+      "name": "営業社員",
+      "approach": {
+        "areaId": "office-floor-3",
+        "x": 86.20000000000036,
+        "y": 94.7333333333332,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.3.phone"
+      }
+    },
+    {
+      "floor": 3,
+      "id": "office-floor-3-proposal",
+      "eventKey": "office.floor.3.proposal",
+      "sprite": "office-worker-2-seated",
+      "name": "営業社員",
+      "approach": {
+        "areaId": "office-floor-3",
+        "x": 119.8666666666669,
+        "y": 94.7333333333332,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.3.proposal"
+      }
+    },
+    {
+      "floor": 3,
+      "id": "office-floor-3-quote",
+      "eventKey": "office.floor.3.quote",
+      "sprite": "office-junior-seated",
+      "name": "営業社員",
+      "approach": {
+        "areaId": "office-floor-3",
+        "x": 216.59999999999988,
+        "y": 94.7333333333332,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.3.quote"
+      }
+    },
+    {
+      "floor": 3,
+      "id": "office-floor-3-customer",
+      "eventKey": "office.floor.3.customer",
+      "sprite": "office-worker-2-seated",
+      "name": "営業社員",
+      "approach": {
+        "areaId": "office-floor-3",
+        "x": 281.9333333333331,
+        "y": 156.59999999999965,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.3.customer"
+      }
+    },
+    {
+      "floor": 3,
+      "id": "office-floor-3-visit",
+      "eventKey": "office.floor.3.visit",
+      "sprite": "office-senior",
+      "name": "外回りの社員",
+      "approach": {
+        "areaId": "office-floor-3",
+        "x": 264.8666666666665,
+        "y": 175.59999999999957,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.3.visit"
+      }
+    },
+    {
+      "floor": 4,
+      "id": "office-floor-4-staff",
+      "eventKey": "office.floor.4.staff",
+      "sprite": "office-worker-2",
+      "name": "経理担当",
+      "approach": {
+        "areaId": "office-floor-4",
+        "x": 150.80000000000013,
+        "y": 108.93333333333317,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.4.staff"
+      }
+    },
+    {
+      "floor": 4,
+      "id": "office-floor-4-accounting",
+      "eventKey": "office.floor.4.accounting",
+      "sprite": "office-worker-seated",
+      "name": "経理社員",
+      "approach": {
+        "areaId": "office-floor-4",
+        "x": 70.53333333333376,
+        "y": 92.93333333333322,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.4.accounting"
+      }
+    },
+    {
+      "floor": 4,
+      "id": "office-floor-4-expense",
+      "eventKey": "office.floor.4.expense",
+      "sprite": "office-worker-2-seated",
+      "name": "経理社員",
+      "approach": {
+        "areaId": "office-floor-4",
+        "x": 88.93333333333368,
+        "y": 92.93333333333322,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.4.expense"
+      }
+    },
+    {
+      "floor": 4,
+      "id": "office-floor-4-general",
+      "eventKey": "office.floor.4.general",
+      "sprite": "office-junior-seated",
+      "name": "総務社員",
+      "approach": {
+        "areaId": "office-floor-4",
+        "x": 217.19999999999987,
+        "y": 95.06666666666655,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.4.general"
+      }
+    },
+    {
+      "floor": 4,
+      "id": "office-floor-4-records",
+      "eventKey": "office.floor.4.records",
+      "sprite": "office-worker-2-seated",
+      "name": "総務社員",
+      "approach": {
+        "areaId": "office-floor-4",
+        "x": 266.8666666666664,
+        "y": 93.99999999999989,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.4.records"
+      }
+    },
+    {
+      "floor": 4,
+      "id": "office-floor-4-delivery",
+      "eventKey": "office.floor.4.delivery",
+      "sprite": "office-senior",
+      "name": "総務担当",
+      "approach": {
+        "areaId": "office-floor-4",
+        "x": 246.5999999999998,
+        "y": 159.79999999999964,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.4.delivery"
+      }
+    },
+    {
+      "floor": 5,
+      "id": "office-floor-5-staff",
+      "eventKey": "office.floor.5.staff",
+      "sprite": "office-worker-2",
+      "name": "採用担当",
+      "approach": {
+        "areaId": "office-floor-5",
+        "x": 136.00000000000017,
+        "y": 143.33333333333303,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.5.staff"
+      }
+    },
+    {
+      "floor": 5,
+      "id": "office-floor-5-candidate",
+      "eventKey": "office.floor.5.candidate",
+      "sprite": "office-junior-seated",
+      "name": "面接の応募者",
+      "approach": {
+        "areaId": "office-floor-5",
+        "x": 73.06666666666706,
+        "y": 141.53333333333305,
+        "facing": "up",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.5.candidate"
+      }
+    },
+    {
+      "floor": 5,
+      "id": "office-floor-5-hr",
+      "eventKey": "office.floor.5.hr",
+      "sprite": "office-worker-2-seated",
+      "name": "人事社員",
+      "approach": {
+        "areaId": "office-floor-5",
+        "x": 218.7333333333332,
+        "y": 78.59999999999994,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.5.hr"
+      }
+    },
+    {
+      "floor": 5,
+      "id": "office-floor-5-schedule",
+      "eventKey": "office.floor.5.schedule",
+      "sprite": "office-worker-seated",
+      "name": "採用社員",
+      "approach": {
+        "areaId": "office-floor-5",
+        "x": 281.9333333333331,
+        "y": 78.59999999999994,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.5.schedule"
+      }
+    },
+    {
+      "floor": 5,
+      "id": "office-floor-5-interview",
+      "eventKey": "office.floor.5.interview",
+      "sprite": "office-senior-seated",
+      "name": "面接担当",
+      "approach": {
+        "areaId": "office-floor-5",
+        "x": 233.13333333333327,
+        "y": 174.5999999999996,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.5.interview"
+      }
+    },
+    {
+      "floor": 6,
+      "id": "office-floor-6-staff",
+      "eventKey": "office.floor.6.staff",
+      "sprite": "office-worker",
+      "name": "情報システム担当",
+      "approach": {
+        "areaId": "office-floor-6",
+        "x": 278.933333333333,
+        "y": 111.33333333333314,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.6.staff"
+      }
+    },
+    {
+      "floor": 6,
+      "id": "office-floor-6-maintenance",
+      "eventKey": "office.floor.6.maintenance",
+      "sprite": "office-junior",
+      "name": "設備担当",
+      "approach": {
+        "areaId": "office-floor-6",
+        "x": 103.86666666666696,
+        "y": 95.3333333333332,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.6.maintenance"
+      }
+    },
+    {
+      "floor": 6,
+      "id": "office-floor-6-network",
+      "eventKey": "office.floor.6.network",
+      "sprite": "office-senior",
+      "name": "ネットワーク担当",
+      "approach": {
+        "areaId": "office-floor-6",
+        "x": 134.80000000000018,
+        "y": 158.99999999999963,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.6.network"
+      }
+    },
+    {
+      "floor": 6,
+      "id": "office-floor-6-helpdesk",
+      "eventKey": "office.floor.6.helpdesk",
+      "sprite": "office-worker-2-seated",
+      "name": "ヘルプデスク担当",
+      "approach": {
+        "areaId": "office-floor-6",
+        "x": 247.99999999999977,
+        "y": 77.93333333333325,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.6.helpdesk"
+      }
+    },
+    {
+      "floor": 6,
+      "id": "office-floor-6-monitor",
+      "eventKey": "office.floor.6.monitor",
+      "sprite": "office-worker-seated",
+      "name": "運用担当",
+      "approach": {
+        "areaId": "office-floor-6",
+        "x": 296.733333333333,
+        "y": 78.99999999999991,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.6.monitor"
+      }
+    },
+    {
+      "floor": 7,
+      "id": "office-floor-7-staff",
+      "eventKey": "office.floor.7.staff",
+      "sprite": "office-senior",
+      "name": "研修担当",
+      "approach": {
+        "areaId": "office-floor-7",
+        "x": 185.79999999999998,
+        "y": 62,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.7.staff"
+      }
+    },
+    {
+      "floor": 7,
+      "id": "office-floor-7-trainee-1",
+      "eventKey": "office.floor.7.trainee.1",
+      "sprite": "office-worker-seated",
+      "name": "研修中の社員",
+      "approach": {
+        "areaId": "office-floor-7",
+        "x": 86.33333333333368,
+        "y": 95.06666666666655,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.7.trainee.1"
+      }
+    },
+    {
+      "floor": 7,
+      "id": "office-floor-7-trainee-2",
+      "eventKey": "office.floor.7.trainee.2",
+      "sprite": "office-worker-2-seated",
+      "name": "研修中の社員",
+      "approach": {
+        "areaId": "office-floor-7",
+        "x": 154.86666666666676,
+        "y": 93.99999999999989,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.7.trainee.2"
+      }
+    },
+    {
+      "floor": 7,
+      "id": "office-floor-7-trainee-3",
+      "eventKey": "office.floor.7.trainee.3",
+      "sprite": "office-junior-seated",
+      "name": "研修中の社員",
+      "approach": {
+        "areaId": "office-floor-7",
+        "x": 248.99999999999974,
+        "y": 95.06666666666655,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.7.trainee.3"
+      }
+    },
+    {
+      "floor": 7,
+      "id": "office-floor-7-trainee-4",
+      "eventKey": "office.floor.7.trainee.4",
+      "sprite": "office-worker-seated",
+      "name": "研修中の社員",
+      "approach": {
+        "areaId": "office-floor-7",
+        "x": 118.13333333333355,
+        "y": 140.93333333333305,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.7.trainee.4"
+      }
+    },
+    {
+      "floor": 7,
+      "id": "office-floor-7-trainee-5",
+      "eventKey": "office.floor.7.trainee.5",
+      "sprite": "office-worker-2-seated",
+      "name": "研修中の社員",
+      "approach": {
+        "areaId": "office-floor-7",
+        "x": 186.06666666666663,
+        "y": 143.06666666666638,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.7.trainee.5"
+      }
+    },
+    {
+      "floor": 7,
+      "id": "office-floor-7-trainee-6",
+      "eventKey": "office.floor.7.trainee.6",
+      "sprite": "office-junior-seated",
+      "name": "研修中の社員",
+      "approach": {
+        "areaId": "office-floor-7",
+        "x": 281.2666666666664,
+        "y": 141.99999999999972,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.7.trainee.6"
+      }
+    },
+    {
+      "floor": 7,
+      "id": "office-floor-7-trainee-7",
+      "eventKey": "office.floor.7.trainee.7",
+      "sprite": "office-worker-seated",
+      "name": "研修中の社員",
+      "approach": {
+        "areaId": "office-floor-7",
+        "x": 85.80000000000047,
+        "y": 191.0666666666662,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.7.trainee.7"
+      }
+    },
+    {
+      "floor": 7,
+      "id": "office-floor-7-trainee-8",
+      "eventKey": "office.floor.7.trainee.8",
+      "sprite": "office-worker-2-seated",
+      "name": "研修中の社員",
+      "approach": {
+        "areaId": "office-floor-7",
+        "x": 249.7333333333332,
+        "y": 191.0666666666662,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.7.trainee.8"
+      }
+    },
+    {
+      "floor": 8,
+      "id": "office-floor-8-staff",
+      "eventKey": "office.floor.8.staff",
+      "sprite": "office-worker-2",
+      "name": "会議室管理担当",
+      "approach": {
+        "areaId": "office-floor-8",
+        "x": 169.06666666666672,
+        "y": 175.9333333333329,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.8.staff"
+      }
+    },
+    {
+      "floor": 8,
+      "id": "office-floor-8-meeting-a1",
+      "eventKey": "office.floor.8.meeting.a1",
+      "sprite": "office-senior-seated",
+      "name": "会議中の社員",
+      "approach": {
+        "areaId": "office-floor-8",
+        "x": 56.0000000000004,
+        "y": 63.599999999999966,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.8.meeting.a1"
+      }
+    },
+    {
+      "floor": 8,
+      "id": "office-floor-8-meeting-a2",
+      "eventKey": "office.floor.8.meeting.a2",
+      "sprite": "office-worker-2-seated",
+      "name": "会議中の社員",
+      "approach": {
+        "areaId": "office-floor-8",
+        "x": 74.40000000000038,
+        "y": 126.53333333333308,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.8.meeting.a2"
+      }
+    },
+    {
+      "floor": 8,
+      "id": "office-floor-8-meeting-b1",
+      "eventKey": "office.floor.8.meeting.b1",
+      "sprite": "office-junior-seated",
+      "name": "来訪者",
+      "approach": {
+        "areaId": "office-floor-8",
+        "x": 216.26666666666654,
+        "y": 63.73333333333329,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.8.meeting.b1"
+      }
+    },
+    {
+      "floor": 8,
+      "id": "office-floor-8-meeting-b2",
+      "eventKey": "office.floor.8.meeting.b2",
+      "sprite": "office-worker-seated",
+      "name": "打ち合わせ中の社員",
+      "approach": {
+        "areaId": "office-floor-8",
+        "x": 261.13333333333287,
+        "y": 125.59999999999974,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.8.meeting.b2"
+      }
+    },
+    {
+      "floor": 8,
+      "id": "office-floor-8-waiting",
+      "eventKey": "office.floor.8.waiting",
+      "sprite": "office-worker-2-seated",
+      "name": "来訪者",
+      "approach": {
+        "areaId": "office-floor-8",
+        "x": 265.3999999999995,
+        "y": 159.53333333333293,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.8.waiting"
+      }
+    },
+    {
+      "floor": 9,
+      "id": "office-floor-9-staff",
+      "eventKey": "shopping.office-cafeteria.clerk",
+      "sprite": "clerk",
+      "name": "食堂スタッフ",
+      "approach": {
+        "areaId": "office-floor-9",
+        "x": 101.26666666666696,
+        "y": 62,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "shopping.office-cafeteria.clerk"
+      }
+    },
+    {
+      "floor": 9,
+      "id": "office-floor-9-kitchen",
+      "eventKey": "office.floor.9.kitchen",
+      "sprite": "shopkeeper",
+      "name": "食堂スタッフ",
+      "approach": {
+        "areaId": "office-floor-9",
+        "x": 120.4666666666669,
+        "y": 94.7333333333332,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.9.kitchen"
+      }
+    },
+    {
+      "floor": 9,
+      "id": "office-floor-9-diner-a",
+      "eventKey": "office.floor.9.diner.a",
+      "sprite": "office-worker-2-seated",
+      "name": "昼休み中の社員",
+      "approach": {
+        "areaId": "office-floor-9",
+        "x": 186.86666666666665,
+        "y": 111.79999999999981,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.9.diner.a"
+      }
+    },
+    {
+      "floor": 9,
+      "id": "office-floor-9-diner-b",
+      "eventKey": "office.floor.9.diner.b",
+      "sprite": "office-worker-seated",
+      "name": "昼休み中の社員",
+      "approach": {
+        "areaId": "office-floor-9",
+        "x": 265.59999999999985,
+        "y": 110.73333333333315,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.9.diner.b"
+      }
+    },
+    {
+      "floor": 9,
+      "id": "office-floor-9-diner-c",
+      "eventKey": "office.floor.9.diner.c",
+      "sprite": "office-junior-seated",
+      "name": "昼休み中の社員",
+      "approach": {
+        "areaId": "office-floor-9",
+        "x": 214.13333333333338,
+        "y": 188.59999999999954,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.9.diner.c"
+      }
+    },
+    {
+      "floor": 9,
+      "id": "office-floor-9-diner-d",
+      "eventKey": "office.floor.9.diner.d",
+      "sprite": "office-senior-seated",
+      "name": "昼休み中の社員",
+      "approach": {
+        "areaId": "office-floor-9",
+        "x": 266.2,
+        "y": 188.59999999999954,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.9.diner.d"
+      }
+    },
+    {
+      "floor": 10,
+      "id": "office-floor-10-staff",
+      "eventKey": "office.floor.10.staff",
+      "sprite": "office-worker-2",
+      "name": "企画担当",
+      "approach": {
+        "areaId": "office-floor-10",
+        "x": 153.06666666666678,
+        "y": 143.7999999999997,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.10.staff"
+      }
+    },
+    {
+      "floor": 10,
+      "id": "office-floor-10-designer",
+      "eventKey": "office.floor.10.designer",
+      "sprite": "office-worker-2-seated",
+      "name": "設計担当",
+      "approach": {
+        "areaId": "office-floor-10",
+        "x": 218.39999999999986,
+        "y": 78.73333333333326,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.10.designer"
+      }
+    },
+    {
+      "floor": 10,
+      "id": "office-floor-10-developer",
+      "eventKey": "office.floor.10.developer",
+      "sprite": "office-junior-seated",
+      "name": "開発担当",
+      "approach": {
+        "areaId": "office-floor-10",
+        "x": 282.0666666666664,
+        "y": 78.73333333333326,
+        "facing": "right",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.10.developer"
+      }
+    },
+    {
+      "floor": 10,
+      "id": "office-floor-10-test",
+      "eventKey": "office.floor.10.test",
+      "sprite": "office-worker-seated",
+      "name": "検証担当",
+      "approach": {
+        "areaId": "office-floor-10",
+        "x": 232.9999999999999,
+        "y": 93.79999999999987,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.10.test"
+      }
+    },
+    {
+      "floor": 10,
+      "id": "office-floor-10-reviewer",
+      "eventKey": "office.floor.10.reviewer",
+      "sprite": "office-senior-seated",
+      "name": "開発担当",
+      "approach": {
+        "areaId": "office-floor-10",
+        "x": 294.86666666666633,
+        "y": 94.99999999999986,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.10.reviewer"
+      }
+    },
+    {
+      "floor": 10,
+      "id": "office-floor-10-planner",
+      "eventKey": "office.floor.10.planner",
+      "sprite": "office-worker-2-seated",
+      "name": "企画社員",
+      "approach": {
+        "areaId": "office-floor-10",
+        "x": 103.80000000000035,
+        "y": 140.86666666666636,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.10.planner"
+      }
+    },
+    {
+      "floor": 11,
+      "id": "office-floor-11-staff",
+      "eventKey": "office.floor.11.staff",
+      "sprite": "office-worker-2",
+      "name": "役員秘書",
+      "approach": {
+        "areaId": "office-floor-11",
+        "x": 218.1333333333332,
+        "y": 158.13333333333298,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.11.staff"
+      }
+    },
+    {
+      "floor": 11,
+      "id": "office-floor-11-executive",
+      "eventKey": "office.floor.11.executive",
+      "sprite": "office-senior-seated",
+      "name": "役員",
+      "approach": {
+        "areaId": "office-floor-11",
+        "x": 103.26666666666696,
+        "y": 63.19999999999998,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.11.executive"
+      }
+    },
+    {
+      "floor": 11,
+      "id": "office-floor-11-guest-a",
+      "eventKey": "office.floor.11.guest.a",
+      "sprite": "office-junior-seated",
+      "name": "来客",
+      "approach": {
+        "areaId": "office-floor-11",
+        "x": 263.26666666666637,
+        "y": 47.79999999999993,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.11.guest.a"
+      }
+    },
+    {
+      "floor": 11,
+      "id": "office-floor-11-guest-b",
+      "eventKey": "office.floor.11.guest.b",
+      "sprite": "office-worker-2-seated",
+      "name": "役員",
+      "approach": {
+        "areaId": "office-floor-11",
+        "x": 265.3999999999997,
+        "y": 110.86666666666648,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.11.guest.b"
+      }
+    },
+    {
+      "floor": 11,
+      "id": "office-floor-11-secretary",
+      "eventKey": "office.floor.11.secretary",
+      "sprite": "office-worker",
+      "name": "秘書室の社員",
+      "approach": {
+        "areaId": "office-floor-11",
+        "x": 136.33333333333348,
+        "y": 142.53333333333302,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.11.secretary"
+      }
+    },
+    {
+      "floor": 12,
+      "id": "office-floor-12-staff",
+      "eventKey": "office.floor.12.staff",
+      "sprite": "office-worker-2",
+      "name": "休憩中の社員",
+      "approach": {
+        "areaId": "office-floor-12",
+        "x": 169.06666666666672,
+        "y": 110.13333333333316,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.12.staff"
+      }
+    },
+    {
+      "floor": 12,
+      "id": "office-floor-12-lounge-a",
+      "eventKey": "office.floor.12.lounge.a",
+      "sprite": "office-worker-2-seated",
+      "name": "休憩中の社員",
+      "approach": {
+        "areaId": "office-floor-12",
+        "x": 73.06666666666706,
+        "y": 93.99999999999989,
+        "facing": "up",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.12.lounge.a"
+      }
+    },
+    {
+      "floor": 12,
+      "id": "office-floor-12-lounge-b",
+      "eventKey": "office.floor.12.lounge.b",
+      "sprite": "office-junior-seated",
+      "name": "休憩中の社員",
+      "approach": {
+        "areaId": "office-floor-12",
+        "x": 262.93333333333305,
+        "y": 92.7999999999999,
+        "facing": "up",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.12.lounge.b"
+      }
+    },
+    {
+      "floor": 12,
+      "id": "office-floor-12-coffee",
+      "eventKey": "office.floor.12.coffee",
+      "sprite": "office-worker-seated",
+      "name": "休憩中の社員",
+      "approach": {
+        "areaId": "office-floor-12",
+        "x": 201.0666666666666,
+        "y": 157.99999999999966,
+        "facing": "down",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.12.coffee"
+      }
+    },
+    {
+      "floor": 12,
+      "id": "office-floor-12-view",
+      "eventKey": "office.floor.12.view",
+      "sprite": "office-senior",
+      "name": "休憩中の社員",
+      "approach": {
+        "areaId": "office-floor-12",
+        "x": 150.6666666666668,
+        "y": 63.066666666666656,
+        "facing": "left",
+        "seated": false,
+        "riding": false,
+        "phase": "milestone",
+        "stage": "work",
+        "target": "office.floor.12.view"
+      }
+    }
+  ],
+  "pictures": [
+    {
+      "file": "exterior.png",
+      "sha256": "0a79b34c86a7110f3cc44984ad0d963576a224ade9477a9c8ca17d8d8c361e55"
+    },
+    {
+      "file": "floor-01.png",
+      "sha256": "384d1964fbe0c7850f50c1d997f95fcda4148c8c55352aaf066b9a58451882a5"
+    },
+    {
+      "file": "digital-directory.png",
+      "sha256": "1df522062d95505a01271cad5a23f6a924008e0e62b80c2a05fcae2ceaea7575"
+    },
+    {
+      "file": "floor-02.png",
+      "sha256": "b88688639129c9554b97664fa01627e9c108c43a640e211495a04366ad6f2240"
+    },
+    {
+      "file": "floor-03.png",
+      "sha256": "4933d2d7e94422b7ab61b596cee5148b6e531196d426c2970ab7d7a08d0b0cd3"
+    },
+    {
+      "file": "floor-04.png",
+      "sha256": "1429cbd8276daf60303c9b433cdc28de6a0c9059d5185f2e0f8de4c3770af526"
+    },
+    {
+      "file": "floor-05.png",
+      "sha256": "94ed7d1be6469aa592fc43d55779c780ce18e9d61799450ac22642b2007e310d"
+    },
+    {
+      "file": "floor-06.png",
+      "sha256": "a890080b68f3048e0a98ff05e6e03bf8450f66f4b253a38f4ef7ea6536356537"
+    },
+    {
+      "file": "floor-07.png",
+      "sha256": "aaf91f10f00b6fb5a08c8ab9dfe3cb434ec3e292239716ca14ffd03f5d46da1c"
+    },
+    {
+      "file": "floor-08.png",
+      "sha256": "f0f98c3629f037fa4e2cdb17d1852759a46badfa19f48bcbcdd8c5771efe41c4"
+    },
+    {
+      "file": "floor-09.png",
+      "sha256": "bf5d850f5f41c6d0319f442b938f956066a40ee4626f3a29a7187bcefcab2a16"
+    },
+    {
+      "file": "cafeteria-menu.png",
+      "sha256": "a844f5d43826a633d31db8909abda7bc4bae0b23e69fa83567fd3d3d894d61a7"
+    },
+    {
+      "file": "cafeteria-purchased.png",
+      "sha256": "61899ec60051add3ea232471d2eda4f01f7bc96f6d237202e8f934c51a876898"
+    },
+    {
+      "file": "cafeteria-eating.png",
+      "sha256": "e05ba732bcef52518a7c57cff7b921b79155c84c781e1319f4b35afaf1accd2b"
+    },
+    {
+      "file": "floor-10.png",
+      "sha256": "c5aa780475be39ed7f9db3158085d335f2de4d192baa1913e8d1ff96a2a7e49f"
+    },
+    {
+      "file": "floor-11.png",
+      "sha256": "cecc8067964d07e42781d55536da34d1c7eda40d66de842ed4dfc1343decac55"
+    },
+    {
+      "file": "floor-12.png",
+      "sha256": "0b03c759cbbd958c05250ca0a63e812c79c182ddbf78c2bcc745dfd1cbb28967"
+    },
+    {
+      "file": "elevator-controls.png",
+      "sha256": "f42f83e2cf559a13ebbbffa7b2f58bbb0a15bd781e750ff70b7bd69ec7672507"
+    },
+    {
+      "file": "elevator-reloaded.png",
+      "sha256": "d07848fd88b8d2f2684fb7fbc7d822df6d375f1d6c0a9a19ed1678a4b40dd1c5"
+    },
+    {
+      "file": "mobile-elevator-controls.png",
+      "sha256": "3b9f307bae7f55b77f068d78a2d9b33f5b1b49362a791f5d0e7ae435d9aad8bc"
+    }
+  ]
+}

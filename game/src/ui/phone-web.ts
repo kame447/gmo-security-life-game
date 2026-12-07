@@ -41,7 +41,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, 
 };
 
 const PICDAYS_ACTIVITY_ROWS = {
-  'remove-post': { heading: '公開中の投稿', detail: 'ゼミの先生についての投稿（昨日）', button: 'この投稿を削除する', done: '投稿を削除しました。' },
+  'remove-post': { heading: '公開中の投稿', detail: '知り合いをからかう、身に覚えのない投稿（昨日）', button: 'この投稿を削除する', done: '投稿を削除しました。' },
   'sign-out': { heading: 'ログイン中の端末', detail: '共用 PC（昨日ログイン）', button: 'この端末からログアウトする', done: '共用 PC からログアウトしました。' },
 } satisfies Record<PicDaysActivityAction, { heading: string; detail: string; button: string; done: string }>;
 

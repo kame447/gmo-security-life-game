@@ -1,0 +1,519 @@
+{
+  "revision": "a2a711510a95725238b81dad6d82b0ac98774565",
+  "note": "Focused seeded review checkpoints; real UI after seed. Mobile uses touch choices and keyboard movement, not a physical phone or full-life run.",
+  "hashes": {
+    "game/src/story/experience/univ-career.ts": "e520fbe20d458193f527fc1f852fea619a3e9fa3e1bad8f739e5c1e591889649",
+    "game/src/story/experience/univ-career-flow.ts": "aff0f056f42cf345a32d3c3ad40533ad5798ece7a02350d7074e282bea422e02",
+    "game/src/story/experience/univ-registration.ts": "24226e600555c92a9c6e4e451fc3fe0f2b39b1d104917a15d9441c448084d0bd",
+    "game/src/story/experience/univ-daily.ts": "2d1e6682e6c8eea3e940d209fe706ff5af4d886c281a699c9880c25a165505c9",
+    "game/src/story/experience/univ-security.ts": "16cd5181cc5afa8bf1566de3d8611d123e0fac6dd452561be46b9990cbd8cf00",
+    "game/src/story/experience/univ-employment.ts": "9fef5e449f0cd373b720c89069ceca810ac697495855bb6af8dd9fff3c5a5c3f",
+    "game/src/story/experience/work-career-history.ts": "8fb8c4422e646efdd6dd1587d84d5d9b9c93731a2dede9adcf52b94ea8966b74",
+    "game/src/story/experience/integration.ts": "d9e07780878cde2c75dff40ca012cb37fa84e4da1600260fbbd758f6d0083632",
+    "game/src/story/events.ts": "c821fda54d5a961417912fdeee466927cc00dce328e72625a7145d5882076636",
+    "game/src/scenes/library.ts": "bd1447f6743024ca8d4fb1ba8965d57c8491c201d35a73b07fe93e4b0a2ae5d5",
+    "game/src/world/office-tower.ts": "3072e2fa5cb287481b0095c71a29622965c70bc23101614b4e06bd1e615b7f9c"
+  },
+  "results": [
+    {
+      "case": "desktop-university-it",
+      "checkpoint": {
+        "eventId": "story.univ.job-hunt",
+        "areaId": "university-career-interior",
+        "key": "univ.career.application",
+        "rollSeed": 2
+      },
+      "first": {
+        "id": "story.univ.job-hunt.selection.result.1.it.offer",
+        "subject": "選考結果のお知らせ"
+      },
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-it",
+          "story.univ.job-hunt.selection.interview.1": "experience"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 23,
+            "succeeded": true,
+            "routeId": "it",
+            "choiceId": "apply-it"
+          },
+          null
+        ],
+        "next": "story.univ.thesis"
+      }
+    },
+    {
+      "case": "desktop-vocational-service",
+      "checkpoint": {
+        "eventId": "story.univ.job-hunt",
+        "areaId": "university-career-interior",
+        "key": "univ.career.application",
+        "rollSeed": 2
+      },
+      "first": {
+        "id": "story.univ.job-hunt.selection.result.1.service.offer",
+        "subject": "選考結果のお知らせ"
+      },
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-service",
+          "story.univ.job-hunt.selection.interview.1": "experience"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 23,
+            "succeeded": true,
+            "routeId": "service",
+            "choiceId": "apply-service"
+          },
+          null
+        ],
+        "next": "story.univ.thesis"
+      }
+    },
+    {
+      "case": "desktop-retry-local",
+      "checkpoint": {
+        "eventId": "story.univ.job-hunt",
+        "areaId": "university-career-interior",
+        "key": "univ.career.application",
+        "rollSeed": 3
+      },
+      "first": {
+        "id": "story.univ.job-hunt.selection.result.1.it.declined",
+        "subject": "選考結果のお知らせ"
+      },
+      "second": {
+        "id": "story.univ.job-hunt.selection.result.2.local.offer",
+        "subject": "次回募集 選考結果のお知らせ"
+      },
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-it",
+          "story.univ.job-hunt.selection.interview.1": "experience",
+          "story.univ.job-hunt.review": "retry",
+          "story.univ.job-hunt.retry": "apply-local",
+          "story.univ.job-hunt.selection.interview.2": "experience"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 74,
+            "succeeded": false,
+            "routeId": "unfilled",
+            "choiceId": "apply-it"
+          },
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 2,
+            "probability": 55,
+            "threshold": 17,
+            "succeeded": true,
+            "routeId": "local",
+            "choiceId": "apply-local"
+          }
+        ],
+        "next": "story.univ.thesis"
+      }
+    },
+    {
+      "case": "desktop-regional",
+      "checkpoint": {
+        "eventId": "story.univ.job-hunt",
+        "areaId": "university-career-interior",
+        "key": "univ.career.application",
+        "rollSeed": 1
+      },
+      "first": {
+        "id": "story.univ.job-hunt.selection.result.1.local.declined",
+        "subject": "選考結果のお知らせ"
+      },
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-local",
+          "story.univ.job-hunt.selection.interview.1": "experience",
+          "story.univ.job-hunt.review": "regional"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 60,
+            "succeeded": false,
+            "routeId": "unfilled",
+            "choiceId": "apply-local"
+          },
+          null
+        ],
+        "next": "story.univ.thesis"
+      }
+    },
+    {
+      "case": "desktop-work-it",
+      "checkpoint": {
+        "eventId": "story.work.first-day",
+        "areaId": "office-interior",
+        "key": "office.mentor",
+        "rollSeed": 2
+      },
+      "intro": "まちのシステム工房に入社し、担当の研修が始まった。2階の事務所で、これから一緒に働く先輩に挨拶した。\n施設の予約画面の改善を担当するよ。窓口の人から困り事を聞き、画面を直し、練習用の環境で確かめてから利用者に確認してもらうのが、私たちの仕事の流れなんだ。\n事務所は資料の準備や打ち合わせに使う。現場へ出る日も、分からないことは一緒に確かめていこう。",
+      "choiceId": "it-ask",
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-it",
+          "story.work.first-day": "it-ask"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 23,
+            "succeeded": true,
+            "routeId": "it",
+            "choiceId": "apply-it"
+          },
+          null
+        ],
+        "next": "story.work.account-sale"
+      }
+    },
+    {
+      "case": "desktop-work-local",
+      "checkpoint": {
+        "eventId": "story.work.first-day",
+        "areaId": "office-interior",
+        "key": "office.mentor",
+        "rollSeed": 2
+      },
+      "intro": "みどり設備に入社し、担当の研修が始まった。2階の事務所で、これから一緒に働く先輩に挨拶した。\n町の建物の設備点検を担当するよ。点検の台帳を確かめ、先輩と現場を回り、帰社後に記録を見直して次の作業を相談するのが、私たちの仕事の流れなんだ。\n事務所は資料の準備や打ち合わせに使う。現場へ出る日も、分からないことは一緒に確かめていこう。",
+      "choiceId": "local-ask",
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-local",
+          "story.work.first-day": "local-ask"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 23,
+            "succeeded": true,
+            "routeId": "local",
+            "choiceId": "apply-local"
+          },
+          null
+        ],
+        "next": "story.work.account-sale"
+      }
+    },
+    {
+      "case": "desktop-work-service",
+      "checkpoint": {
+        "eventId": "story.work.first-day",
+        "areaId": "office-interior",
+        "key": "office.mentor",
+        "rollSeed": 2
+      },
+      "intro": "まちのひろば運営に入社し、担当の研修が始まった。2階の事務所で、これから一緒に働く先輩に挨拶した。\n交流施設の受付と催しの運営を担当するよ。施設の予約と利用者の希望を聞き、会場や案内を準備し、当日の受付をチームで担当するのが、私たちの仕事の流れなんだ。\n事務所は資料の準備や打ち合わせに使う。現場へ出る日も、分からないことは一緒に確かめていこう。",
+      "choiceId": "service-ask",
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-service",
+          "story.work.first-day": "service-ask"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 23,
+            "succeeded": true,
+            "routeId": "service",
+            "choiceId": "apply-service"
+          },
+          null
+        ],
+        "next": "story.work.account-sale"
+      }
+    },
+    {
+      "case": "desktop-employment-assignment",
+      "checkpoint": {
+        "eventId": "story.work.first-day",
+        "areaId": "office-interior",
+        "key": "office.mentor",
+        "rollSeed": 1
+      },
+      "intro": "地域の店で接客や売り場の仕事を続け、数年が過ぎた。次は店の運営会社の本部で新しい担当に進むことになり、2階の事務所へ来た。\nこれまで売り場で見てきたことも役に立つよ。このチームでは、店舗からの注文を整理し、取引先への見積もりや納品の予定を確かめるんだ。\nまずは資料の場所と相談する相手を確認しよう。新しい担当の仕事は、私と一緒に進めていこうね。",
+      "choiceId": "ask",
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.work.first-day": "ask"
+        },
+        "checks": [
+          null,
+          null
+        ],
+        "next": "story.work.account-sale"
+      }
+    },
+    {
+      "case": "desktop-cafe-hiring",
+      "checkpoint": {
+        "eventId": "story.univ.part-time.hiring",
+        "areaId": "neighbor-shop-cafe-interior",
+        "key": "shopping.cafe.clerk",
+        "rollSeed": 1
+      },
+      "intro": "学校での生活にも慣れたころ。募集を見て、隣町のカフェへ相談に来た。授業の時間割をマスターと確かめる。\n授業のあとに、短い時間から働けそうだね。研修中も給料は出るよ。時給や勤務時間、休みの取り方を、この書面で一緒に確認しよう。\n条件が合えば、今日からお願いしたいな。最初は私がついて、注文を聞いて伝えるところから教えるよ。",
+      "choiceId": "schedule",
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.part-time.hiring": "schedule"
+        },
+        "checks": [
+          null,
+          null
+        ],
+        "next": "story.univ.part-time.order"
+      }
+    },
+    {
+      "case": "desktop-research-start",
+      "checkpoint": {
+        "eventId": "story.univ.research-start",
+        "areaId": "university-interior",
+        "key": "school.university.teacher",
+        "rollSeed": 1
+      },
+      "intro": "授業とアルバイトを続け、学年が進んだ。専門の学びを深めるゼミが始まり、先生に調べたいことを相談する。\n自分の専門の授業で気になったことから、長く調べてみたいテーマを一つ選ぼう。\n最初から答えを決めなくていいよ。資料の出どころと調べた条件を残して、あとから比べられるようにしよう。",
+      "choiceId": "lecture",
+      "next": "story.univ.captcha",
+      "save": "Covered by unit save/resume; the next required choice is already open in this UI checkpoint"
+    },
+    {
+      "case": "desktop-third-floor",
+      "checkpoint": {
+        "eventId": "story.work.first-day",
+        "areaId": "office-elevator-2",
+        "rollSeed": 1
+      },
+      "floorLabel": "3F\n別会社・営業オフィス"
+    },
+    {
+      "case": "mobile-vocational-service",
+      "checkpoint": {
+        "eventId": "story.univ.job-hunt",
+        "areaId": "university-career-interior",
+        "key": "univ.career.application",
+        "rollSeed": 2
+      },
+      "first": {
+        "id": "story.univ.job-hunt.selection.result.1.service.offer",
+        "subject": "選考結果のお知らせ"
+      },
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-service",
+          "story.univ.job-hunt.selection.interview.1": "experience"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 23,
+            "succeeded": true,
+            "routeId": "service",
+            "choiceId": "apply-service"
+          },
+          null
+        ],
+        "next": "story.univ.thesis"
+      }
+    },
+    {
+      "case": "mobile-work-local",
+      "checkpoint": {
+        "eventId": "story.work.first-day",
+        "areaId": "office-interior",
+        "key": "office.mentor",
+        "rollSeed": 2
+      },
+      "intro": "みどり設備に入社し、担当の研修が始まった。2階の事務所で、これから一緒に働く先輩に挨拶した。\n町の建物の設備点検を担当するよ。点検の台帳を確かめ、先輩と現場を回り、帰社後に記録を見直して次の作業を相談するのが、私たちの仕事の流れなんだ。\n事務所は資料の準備や打ち合わせに使う。現場へ出る日も、分からないことは一緒に確かめていこう。",
+      "choiceId": "local-ask",
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.job-hunt": "apply-local",
+          "story.work.first-day": "local-ask"
+        },
+        "checks": [
+          {
+            "id": "univ.job-hunt.offer",
+            "attempt": 1,
+            "probability": 45,
+            "threshold": 23,
+            "succeeded": true,
+            "routeId": "local",
+            "choiceId": "apply-local"
+          },
+          null
+        ],
+        "next": "story.work.account-sale"
+      }
+    },
+    {
+      "case": "mobile-cafe-hiring",
+      "checkpoint": {
+        "eventId": "story.univ.part-time.hiring",
+        "areaId": "neighbor-shop-cafe-interior",
+        "key": "shopping.cafe.clerk",
+        "rollSeed": 1
+      },
+      "intro": "学校での生活にも慣れたころ。募集を見て、隣町のカフェへ相談に来た。授業の時間割をマスターと確かめる。\n授業のあとに、短い時間から働けそうだね。研修中も給料は出るよ。時給や勤務時間、休みの取り方を、この書面で一緒に確認しよう。\n条件が合えば、今日からお願いしたいな。最初は私がついて、注文を聞いて伝えるところから教えるよ。",
+      "choiceId": "schedule",
+      "saved": {
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.part-time.hiring": "schedule"
+        },
+        "checks": [
+          null,
+          null
+        ],
+        "next": "story.univ.part-time.order"
+      }
+    }
+  ],
+  "pictures": [
+    {
+      "file": "desktop-university-it-interview-1.png",
+      "sha256": "66a0d427c59319c0ef0aaf2631e9f87abed2e136d92186b0204623ebd4f39a2e"
+    },
+    {
+      "file": "desktop-university-it-result-1.png",
+      "sha256": "156794ff320caa1d06c09406cabaf4869bf51132aeab1be7fd8ffcf3104ed4ea"
+    },
+    {
+      "file": "desktop-vocational-service-interview-1.png",
+      "sha256": "19dcc0b67f519d848020e6c47a7a3fd5ce9a197829e738671a73d41a3efcb5e4"
+    },
+    {
+      "file": "desktop-vocational-service-result-1.png",
+      "sha256": "968bd002e0f6e09157f09a0bc75d7edcd4e64ef2131ed586fbabfe3bf5f45ca6"
+    },
+    {
+      "file": "desktop-retry-local-interview-1.png",
+      "sha256": "ea7db3d99dd802fc577e7bc971ada11f88c763fd2f9ead637e7b59d1f5ced37c"
+    },
+    {
+      "file": "desktop-retry-local-result-1.png",
+      "sha256": "d020126226b3fdb15fcdb197af2d3fafc6c2186e58f9359def21a41932d9bd2d"
+    },
+    {
+      "file": "desktop-retry-local-interview-2.png",
+      "sha256": "ea7db3d99dd802fc577e7bc971ada11f88c763fd2f9ead637e7b59d1f5ced37c"
+    },
+    {
+      "file": "desktop-retry-local-result-2.png",
+      "sha256": "d99d09588bd811649ddfa87f948d645b4a9d7fb05dfc19ddb96c916e2babeb2b"
+    },
+    {
+      "file": "desktop-regional-interview-1.png",
+      "sha256": "d43783a9395afe03436e020de9f09a8397c58d3769ba8542fba34bebf69501d1"
+    },
+    {
+      "file": "desktop-regional-result-1.png",
+      "sha256": "5b2895495767f70c12c2b4b6406b9370367baf0122bf6b52879ade68fb4508ae"
+    },
+    {
+      "file": "desktop-work-it-assignment.png",
+      "sha256": "5527386803a0b9cc734bb29f3ba665d615327b553284db8c603834c462f05b0d"
+    },
+    {
+      "file": "desktop-work-it-choice.png",
+      "sha256": "92ba89b7cd32b0057b70afe230da45f982b7275e14e3cb26710a579a1d2d98cd"
+    },
+    {
+      "file": "desktop-work-local-assignment.png",
+      "sha256": "ad0bef03bcce86d32ea704731e2ce189608999fbadd6d5ee4fb0e74ba11849c0"
+    },
+    {
+      "file": "desktop-work-local-choice.png",
+      "sha256": "4ff58a52f69f9818b0f7b2ca6e25302a410b2e8ac0228cfc1e32d4b1f5c2edf4"
+    },
+    {
+      "file": "desktop-work-service-assignment.png",
+      "sha256": "e121ab1c6a80123c68b4cc64f8dee65aa732c80c4ab0a7d35b93b590d7ec3b8d"
+    },
+    {
+      "file": "desktop-work-service-choice.png",
+      "sha256": "3df8709e833d7f4320df5c73534b03908af401337122078b709c499a184404de"
+    },
+    {
+      "file": "desktop-employment-assignment-assignment.png",
+      "sha256": "d99d898eaa01e03aceb64a952e38f70fe6a730b4027ee6556c3d4ef53c672386"
+    },
+    {
+      "file": "desktop-employment-assignment-choice.png",
+      "sha256": "b1b94245333f4c8b0fdda5464f87273fe54d84c6c025c1b9c03396c0acb12d88"
+    },
+    {
+      "file": "desktop-cafe-hiring-choice.png",
+      "sha256": "656500c3d817c54b7c6c0e418f7f7dd558dfc875adc00baf78b748c792837bbb"
+    },
+    {
+      "file": "desktop-research-start-choice.png",
+      "sha256": "332eff2ce525b6cfc4b79936745b8cd652cf458d55161a97d6fb4a68c13e4341"
+    },
+    {
+      "file": "desktop-third-floor-elevator.png",
+      "sha256": "da9ad4d486e03544788e98c77f1d317592c86b986d6b3d068c3839480bbd837f"
+    },
+    {
+      "file": "mobile-vocational-service-interview-1.png",
+      "sha256": "81b0b750f4ca2132a2562c7711fa47e4c6662f7aa025f968550235d0ad65e080"
+    },
+    {
+      "file": "mobile-vocational-service-result-1.png",
+      "sha256": "34b2295fa97c28cac9f08a09a3c31dc7025447058c2dddb8313baac3f3e08207"
+    },
+    {
+      "file": "mobile-work-local-assignment.png",
+      "sha256": "c3d3e8a996907a83df83f45de449906d287cbdf62ba1e6b9a985b1d9a9eb1371"
+    },
+    {
+      "file": "mobile-work-local-choice.png",
+      "sha256": "2d68291a4246b6df799c4c1d228548b108249c531b865f66d9c93231e70b3619"
+    },
+    {
+      "file": "mobile-cafe-hiring-choice.png",
+      "sha256": "ee5e817c9222217beea2e08e237269a5879eccf5103cc6be94780bdaa17660ea"
+    }
+  ],
+  "errors": []
+}

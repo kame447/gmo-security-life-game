@@ -9,6 +9,7 @@ import type { ExperienceScene } from './scene';
 export type PostSchoolRoute = 'university' | 'vocational' | 'employment';
 
 export const UNIV_CAREER = {
+  footprint: 'story.univ.footprint',
   apply: 'story.univ.job-hunt',
   briefing: 'story.univ.job-hunt.briefing',
   notes: 'story.univ.job-hunt.notes',
@@ -23,6 +24,10 @@ export const UNIV_CAREER = {
   teacher: 'school.university.teacher',
   memory: 'post-school.career-notes',
 } as const;
+
+/** Only new applications enter the interview flow; completed applications in older saves stay completed. */
+export const univSelectionStartedFlag = (attempt: 1 | 2): string => `univ.career.selection.${attempt}.started`;
+export const univSelectionResultFlag = (attempt: 1 | 2): string => `univ.career.selection.${attempt}.result-seen`;
 
 function briefed(): LifeCondition {
   return { kind: 'experienced', eventId: UNIV_CAREER.briefing };
@@ -75,10 +80,35 @@ export const UNIV_CAREER_MAIL = {
 };
 
 const openingByRoute: Record<PostSchoolRoute, string> = {
-  university: '就職活動は進んでる？ 今日は会社の人に、普段どんな仕事をしているのか聞いてみようか。',
-  vocational: '実習の案内マップみたいに、「使う人のことを考える」のは仕事でも同じだよ。会社の人にも、そこを聞いてみるといい。',
+  university: '授業やゼミ、アルバイトを重ねて、卒業後の仕事を考える時期になったね。今日は会社の人に、普段どんな仕事をしているのか聞いてみよう。',
+  vocational: '実習を重ねて、卒業後の仕事を考える時期になったね。案内マップみたいに「使う人のことを考える」のは仕事でも同じだよ。会社の人にも、そこを聞いてみるといい。',
   employment: '働き始めて覚えたことを、次にどう使いたい？ 今の職場で続ける話も、ほかの職場の話も、ここで聞けるよ。',
 };
+
+export function univFootprint(route: PostSchoolRoute): StoryEventDef {
+  const employed = route === 'employment';
+  return {
+    id: UNIV_CAREER.footprint, title: '公開された昔の写真', category: 'security',
+    trigger: { eventKey: UNIV_CAREER.footprint }, speaker: employed ? '職場の先輩' : '進路の先輩',
+    intro: [
+      narrationLine(employed ? '職場での休憩中、先輩からSNSに残っている写真のことを聞かれた。'
+        : '卒業後の仕事を考え始め、合同説明会に先立ってキャリア支援室で相談した。話題になったのは、公開中のSNSだった。'),
+      'あなたの高校時代の写真を見かけたよ。修学旅行かな。寝顔まで載っていたけど、公開したままで大丈夫？',
+      narrationLine('あのとき、友達に消してもらわなかった写真だ。名前で検索すると、今でも出てくる。'),
+    ],
+    prompt: 'どうする？',
+    choices: [
+      { id: 'leave', label: '自分が載せた写真ではないと説明する',
+        result: ['自分が載せた写真ではないと先輩に説明したが、公開中の写真は残したままだった。',
+          '写真は、自分と面識のない人にも検索で見つかる状態が続いた。'],
+        score: { response: false, damage: true, growth: -1 }, memory: '公開中の昔の写真を指摘されたが、そのまま残した。' },
+      { id: 'delete', label: '掲載した友達と連絡を取り、公開中の写真を整理する',
+        result: ['久しぶりに友達に連絡して消してもらった。検索結果の削除も申し込んだ。',
+          '「あのときはごめん」と言われ、また仲良くなった。'],
+        score: { response: true, damage: true, ties: 1 }, memory: '指摘された昔の写真を、友達に頼んで消してもらった。' },
+    ],
+  };
+}
 
 export function univCareerBriefing(route: PostSchoolRoute): ExperienceScene {
   return {
@@ -175,10 +205,13 @@ function jobChoices(attempt: 1 | 2): StoryChoiceDef[] {
           attempt === 1 ? '進路の先輩に話せば、次の募集回と地域の合同募集を聞ける。' : '進路の先輩が、地域の合同募集で研修から始める道を案内してくれる。',
         ],
       },
+      reveal: 'later',
     };
     return {
       id: `apply-${job.id}`, label: `${job.employer}に応募する`,
-      result: [`${job.employer}に応募した。`], check,
+      result: [`${job.employer}に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。`,
+        '面接の日に、部屋の奥にいる採用担当者へ声をかけよう。'], check,
+      effects: [{ kind: 'flag', flag: univSelectionStartedFlag(attempt) }],
       memory: `${job.employer}の仕事を知り、応募した。`,
     };
   });
@@ -291,6 +324,10 @@ export function univCareerReview(route: PostSchoolRoute): ExperienceScene {
 
 /** Read already-committed records to decide the post-application scene. */
 export function nextUnivCareerEvent(life: { meets(when?: readonly LifeCondition[]): boolean; experienced(id: string): boolean }): string | undefined {
+  if (([1, 2] as const).some(attempt => life.meets([
+    { kind: 'flag', flag: univSelectionStartedFlag(attempt) },
+    { kind: 'flag', flag: univSelectionResultFlag(attempt), value: false },
+  ]))) return undefined;
   if (life.meets([failed(2)]) && !life.experienced(UNIV_CAREER.alternative)) return UNIV_CAREER.alternative;
   if (life.meets([failed(1)]) && !life.experienced(UNIV_CAREER.review)) return UNIV_CAREER.review;
   if (life.meets([failed(1), { kind: 'flag', flag: reviewed }]) && !life.experienced(UNIV_CAREER.retry)) {

@@ -33,7 +33,7 @@ export const WORK_PARTNER_GREETING = {
     id: greetingId, title: 'アオイと待ち合わせ', category: 'daily', speaker: 'アオイ',
     trigger: { eventKey: greetingId },
     intro: [
-      narrationLine('中学の同級生のアオイとは、社会人になってから二人で会うようになり、今では付き合っている。'),
+      narrationLine('アオイと付き合い始めてから、仕事や休みの予定を合わせて会う日々を重ねてきた。今日は、これからの暮らしについて話す約束をしている。'),
       'こっちの席が空いてたよ。仕事や休みの予定、一緒に見てみない？',
     ],
   },

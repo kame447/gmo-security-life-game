@@ -1,0 +1,4205 @@
+{
+  "numTotalTestSuites": 46,
+  "numPassedTestSuites": 46,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 316,
+  "numPassedTests": 316,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796679515287,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts hs-career in the real actor room with a clear route to the conversation",
+          "status": "passed",
+          "title": "starts hs-career in the real actor room with a clear route to the conversation",
+          "duration": 179.65892499999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts univ-career in the real actor room with a clear route to the conversation",
+          "status": "passed",
+          "title": "starts univ-career in the real actor room with a clear route to the conversation",
+          "duration": 128.71539699999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts university in the real actor room with a clear route to the conversation",
+          "status": "passed",
+          "title": "starts university in the real actor room with a clear route to the conversation",
+          "duration": 117.64849600000025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts later-reunion in the real actor room with a clear route to the conversation",
+          "status": "passed",
+          "title": "starts later-reunion in the real actor room with a clear route to the conversation",
+          "duration": 34.65163200000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event covers exactly the added optional events and gives every scene a distinct isolated save key",
+          "status": "passed",
+          "title": "covers exactly the added optional events and gives every scene a distinct isolated save key",
+          "duration": 4.8610719999996945,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 父と自転車の点検 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 父と自転車の点検 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 21.639228000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 放課後の質問 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 放課後の質問 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 23.641301000000112,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 友達との昼休み at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 友達との昼休み at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 17.792625999999927,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 試験前の学習計画 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 試験前の学習計画 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 15.06191600000011,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 高校の昼休み at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 高校の昼休み at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 11.881220000000212,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 放課後の活動 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 放課後の活動 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 45.32145900000023,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 講義のあとの疑問 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 講義のあとの疑問 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 16.23966799999971,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts ゼミの共同発表 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts ゼミの共同発表 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 14.581604999999854,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts サークルの空き時間 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts サークルの空き時間 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 37.21944100000019,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 本屋でおすすめ交換 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 本屋でおすすめ交換 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 17.88124800000014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 同僚との休憩 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 同僚との休憩 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 20.347056000000066,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 先輩と仕事を振り返る at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 先輩と仕事を振り返る at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 29.740686000000096,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts カフェで近況を話す at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts カフェで近況を話す at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 32.364378000000215,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 近所のおばあさんの荷物 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 近所のおばあさんの荷物 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 53.03796599999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 駄菓子屋の寄り道 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 駄菓子屋の寄り道 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 21.30322100000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 放課後の寄り道 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 放課後の寄り道 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 19.84869899999967,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 駄菓子屋の店番 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 駄菓子屋の店番 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 14.07954299999983,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 夏休みの短期アルバイト at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 夏休みの短期アルバイト at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 9.746420999999827,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 引っ越しの手伝い at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 引っ越しの手伝い at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 27.070784999999887,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 友達との旅行の計画 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 友達との旅行の計画 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 14.49425599999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 資格の勉強 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 資格の勉強 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 13.282834000000094,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 親への差し入れ at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 親への差し入れ at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 28.175308999999743,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts これからの健康 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts これからの健康 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 13.10392899999988,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 地域の見守り at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 地域の見守り at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 20.52457800000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 初めてのアカウント at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 初めてのアカウント at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 8.276586999999836,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts おかしくなったスマホ at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts おかしくなったスマホ at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 18.171587000000272,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts SNSのプロフィール at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts SNSのプロフィール at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 10.929932999999892,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 勝手に載せられた写真 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 勝手に載せられた写真 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 10.635567000000265,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts パスワード流出のお知らせ at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts パスワード流出のお知らせ at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 20.078178000000207,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 文化祭の写真 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 文化祭の写真 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 10.80506699999978,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 知らない人からのメッセージ at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 知らない人からのメッセージ at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 10.810066000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 情報室のパソコン at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 情報室のパソコン at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 10.371074000000135,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts カフェの無料Wi-Fi at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts カフェの無料Wi-Fi at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 9.663158000000294,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts チケットサイトの確認 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts チケットサイトの確認 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 9.254183000000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 開けなくなったファイル at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 開けなくなったファイル at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 9.890864999999849,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts カード会社からのメール at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts カード会社からのメール at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 23.469330000000355,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 身に覚えのない請求 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 身に覚えのない請求 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 12.144209000000046,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 公開された昔の写真 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 公開された昔の写真 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 11.260502000000088,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 給与口座の手続き at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 給与口座の手続き at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 8.996099999999842,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 口座の取引を確かめる at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 口座の取引を確かめる at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 6.543542000000343,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 会社のアカウントへの不正ログイン at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 会社のアカウントへの不正ログイン at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 8.889623000000029,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 口座からの不正送金 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 口座からの不正送金 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 9.367111000000023,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 拾ったUSBメモリ at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 拾ったUSBメモリ at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 15.818059000000176,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 振込先の変更 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 振込先の変更 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 6.211420000000089,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts だまし取られたお金 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts だまし取られたお金 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 6.094266999999945,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts セキュリティ研修 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts セキュリティ研修 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 5.222798000000239,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 子どものゲーム課金 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 子どものゲーム課金 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 6.0645330000002104,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 甥のゲーム課金 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 甥のゲーム課金 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 5.432859000000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 住まいの計画を見直す at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 住まいの計画を見直す at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 9.193724000000202,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 還付金の電話 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 還付金の電話 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 15.52118100000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event starts 振り込んでしまったお金 at its introduction and records the ordinary choice without walking or waiting",
+          "status": "passed",
+          "title": "starts 振り込んでしまったお金 at its introduction and records the ordinary choice without walking or waiting",
+          "duration": 5.679023000000143,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event only skips the choice for the explicitly supported notice reviews",
+          "status": "passed",
+          "title": "only skips the choice for the explicitly supported notice reviews",
+          "duration": 28.571670000000267,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event can replay a different choice from a new review fixture while preserving the first scene data",
+          "status": "passed",
+          "title": "can replay a different choice from a new review fixture while preserving the first scene data",
+          "duration": 9.110799999999927,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "direct review of one event"
+          ],
+          "fullName": "direct review of one event seeds all event slots without reading or writing the ordinary save and preserves reloads",
+          "status": "passed",
+          "title": "seeds all event slots without reading or writing the ordinary save and preserves reloads",
+          "duration": 28.16767800000025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679517244,
+      "endTime": 1796679518603.1677,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/local-event-review.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "MemoLink ranking privacy"
+          ],
+          "fullName": "MemoLink ranking privacy publishes a completed Haru match by default, even on a loss",
+          "status": "passed",
+          "title": "publishes a completed Haru match by default, even on a loss",
+          "duration": 4.39030600000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "MemoLink ranking privacy"
+          ],
+          "fullName": "MemoLink ranking privacy does not publish private rounds or retroactively add them when ranking is re-enabled",
+          "status": "passed",
+          "title": "does not publish private rounds or retroactively add them when ranking is re-enabled",
+          "duration": 1.3451610000000187,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "MemoLink ranking privacy"
+          ],
+          "fullName": "MemoLink ranking privacy does not count a tutorial, random match or invalid result as a Haru match",
+          "status": "passed",
+          "title": "does not count a tutorial, random match or invalid result as a Haru match",
+          "duration": 0.5436240000000225,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679518177,
+      "endTime": 1796679518183.5437,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/memo-link-ranking.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "twelve floor office tower"
+          ],
+          "fullName": "twelve floor office tower connects all floors, reception and lift exits without unreachable objects",
+          "status": "passed",
+          "title": "connects all floors, reception and lift exits without unreachable objects",
+          "duration": 141.34009200000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "twelve floor office tower"
+          ],
+          "fullName": "twelve floor office tower preserves the selected landing in a save and can return to the same floor",
+          "status": "passed",
+          "title": "preserves the selected landing in a save and can return to the same floor",
+          "duration": 112.20319400000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679516182,
+      "endTime": 1796679516436.2031,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/office-tower.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "delivers the career invitation before the optional father consultation and only once",
+          "status": "passed",
+          "title": "delivers the career invitation before the optional father consultation and only once",
+          "duration": 29.175568999999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "allows the career decision without requiring the invitation to be opened or the father to be consulted",
+          "status": "passed",
+          "title": "allows the career decision without requiring the invitation to be opened or the father to be consulted",
+          "duration": 3.212914000000069,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps the earlier date answer as the gate for the adult relationship conversation",
+          "status": "passed",
+          "title": "keeps the earlier date answer as the gate for the adult relationship conversation",
+          "duration": 2.1946570000000065,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps the earlier friends answer as the gate for the adult relationship conversation",
+          "status": "passed",
+          "title": "keeps the earlier friends answer as the gate for the adult relationship conversation",
+          "duration": 2.6137670000000526,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps the family continuation for date / marry",
+          "status": "passed",
+          "title": "keeps the family continuation for date / marry",
+          "duration": 5.406920000000014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps the family continuation for date / career",
+          "status": "passed",
+          "title": "keeps the family continuation for date / career",
+          "duration": 2.551906000000031,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps the family continuation for friends / undefined",
+          "status": "passed",
+          "title": "keeps the family continuation for friends / undefined",
+          "duration": 2.2733440000000655,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679517797,
+      "endTime": 1796679517844.2734,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/postschool-adult-connections.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life keeps the accepted it employer through the first job, mistake and save",
+          "status": "passed",
+          "title": "keeps the accepted it employer through the first job, mistake and save",
+          "duration": 17.67442200000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life keeps the accepted local employer through the first job, mistake and save",
+          "status": "passed",
+          "title": "keeps the accepted local employer through the first job, mistake and save",
+          "duration": 5.3810419999999795,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life keeps the accepted service employer through the first job, mistake and save",
+          "status": "passed",
+          "title": "keeps the accepted service employer through the first job, mistake and save",
+          "duration": 3.947701000000052,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life uses the accepted second application rather than the unsuccessful first application",
+          "status": "passed",
+          "title": "uses the accepted second application rather than the unsuccessful first application",
+          "duration": 0.4676719999999932,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life keeps the ordinary job for an application without a known successful offer: undefined",
+          "status": "passed",
+          "title": "keeps the ordinary job for an application without a known successful offer: undefined",
+          "duration": 0.4057199999999739,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life keeps the ordinary job for an application without a known successful offer: {\"id\":\"univ.job-hunt.offer\",\"attempt\":1,\"routeId\":\"unfilled\",\"succeeded\":false,\"probability\":45,\"threshold\":99,\"choiceId\":\"apply-it\"}",
+          "status": "passed",
+          "title": "keeps the ordinary job for an application without a known successful offer: {\"id\":\"univ.job-hunt.offer\",\"attempt\":1,\"routeId\":\"unfilled\",\"succeeded\":false,\"probability\":45,\"threshold\":99,\"choiceId\":\"apply-it\"}",
+          "duration": 0.29300400000010995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life keeps the ordinary job for an application without a known successful offer: {\"id\":\"univ.job-hunt.offer\",\"attempt\":1,\"routeId\":\"unfilled\",\"succeeded\":false,\"probability\":45,\"threshold\":99,\"choiceId\":\"apply-it\"}",
+          "status": "passed",
+          "title": "keeps the ordinary job for an application without a known successful offer: {\"id\":\"univ.job-hunt.offer\",\"attempt\":1,\"routeId\":\"unfilled\",\"succeeded\":false,\"probability\":45,\"threshold\":99,\"choiceId\":\"apply-it\"}",
+          "duration": 0.29960399999981746,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life keeps the ordinary job for an application without a known successful offer: {\"id\":\"univ.job-hunt.offer\",\"attempt\":1,\"routeId\":\"unknown-employer\",\"succeeded\":true,\"probability\":45,\"threshold\":0,\"choiceId\":\"apply-unknown-employer\"}",
+          "status": "passed",
+          "title": "keeps the ordinary job for an application without a known successful offer: {\"id\":\"univ.job-hunt.offer\",\"attempt\":1,\"routeId\":\"unknown-employer\",\"succeeded\":true,\"probability\":45,\"threshold\":0,\"choiceId\":\"apply-unknown-employer\"}",
+          "duration": 3.29042800000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life connects the regional training to the ordinary office job after story.univ.job-hunt.review / regional",
+          "status": "passed",
+          "title": "connects the regional training to the ordinary office job after story.univ.job-hunt.review / regional",
+          "duration": 0.6365719999998873,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life connects the regional training to the ordinary office job after story.univ.job-hunt.retry / regional",
+          "status": "passed",
+          "title": "connects the regional training to the ordinary office job after story.univ.job-hunt.retry / regional",
+          "duration": 0.39099800000008145,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life connects the regional training to the ordinary office job after story.univ.job-hunt.alternative / regional",
+          "status": "passed",
+          "title": "connects the regional training to the ordinary office job after story.univ.job-hunt.alternative / regional",
+          "duration": 1.3118809999998575,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life connects the regional training to the ordinary office job after story.univ.job-hunt.alternative / placement",
+          "status": "passed",
+          "title": "connects the regional training to the ordinary office job after story.univ.job-hunt.alternative / placement",
+          "duration": 0.23962500000016007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life reads an offer committed after the event catalog was constructed",
+          "status": "passed",
+          "title": "reads an offer committed after the event catalog was constructed",
+          "duration": 0.9935810000001766,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life retains every old choice and its evaluation instead of rewriting saved memories",
+          "status": "passed",
+          "title": "retains every old choice and its evaluation instead of rewriting saved memories",
+          "duration": 0.8371179999999185,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university job to working life"
+          ],
+          "fullName": "university job to working life connects direct employment from the shop to its head office without changing earlier choices",
+          "status": "passed",
+          "title": "connects direct employment from the shop to its head office without changing earlier choices",
+          "duration": 0.3725819999999658,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "adapts the full daily work timeline for まちのシステム工房 while keeping old saved outcomes",
+          "status": "passed",
+          "title": "adapts the full daily work timeline for まちのシステム工房 while keeping old saved outcomes",
+          "duration": 4.9432540000000245,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "adapts the full daily work timeline for みどり設備 while keeping old saved outcomes",
+          "status": "passed",
+          "title": "adapts the full daily work timeline for みどり設備 while keeping old saved outcomes",
+          "duration": 2.6360100000001694,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "adapts the full daily work timeline for まちのひろば運営 while keeping old saved outcomes",
+          "status": "passed",
+          "title": "adapts the full daily work timeline for まちのひろば運営 while keeping old saved outcomes",
+          "duration": 2.3986300000001393,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "shows the first attendance once and a new assignment at the later working stage",
+          "status": "passed",
+          "title": "shows the first attendance once and a new assignment at the later working stage",
+          "duration": 0.48833300000001145,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "identifies the separate third-floor company consistently at reception, on the directory and in the floor name",
+          "status": "passed",
+          "title": "identifies the separate third-floor company consistently at reception, on the directory and in the floor name",
+          "duration": 3.6884969999998702,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps job notifications suitable for every career without changing delivery or other mail",
+          "status": "passed",
+          "title": "keeps job notifications suitable for every career without changing delivery or other mail",
+          "duration": 0.8360270000000583,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679516836,
+      "endTime": 1796679516888.836,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/postschool-career-handoff.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity hires through the master before serving a customer and pays the existing shift amount only once (university)",
+          "status": "passed",
+          "title": "hires through the master before serving a customer and pays the existing shift amount only once (university)",
+          "duration": 29.347868999999946,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity hires through the master before serving a customer and pays the existing shift amount only once (vocational)",
+          "status": "passed",
+          "title": "hires through the master before serving a customer and pays the existing shift amount only once (vocational)",
+          "duration": 17.735462000000098,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity requires the university teacher for research and resumes after the conversation without charging or rewarding twice",
+          "status": "passed",
+          "title": "requires the university teacher for research and resumes after the conversation without charging or rewarding twice",
+          "duration": 8.704070000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity does not insert hiring or research before already completed old cafe work",
+          "status": "passed",
+          "title": "does not insert hiring or research before already completed old cafe work",
+          "duration": 1.7135260000000017,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity delivers the actual photo-consultation invitation and points to the correct person (university)",
+          "status": "passed",
+          "title": "delivers the actual photo-consultation invitation and points to the correct person (university)",
+          "duration": 58.04393300000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity delivers the actual photo-consultation invitation and points to the correct person (vocational)",
+          "status": "passed",
+          "title": "delivers the actual photo-consultation invitation and points to the correct person (vocational)",
+          "duration": 57.47071600000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity delivers the actual photo-consultation invitation and points to the correct person (employment)",
+          "status": "passed",
+          "title": "delivers the actual photo-consultation invitation and points to the correct person (employment)",
+          "duration": 33.241675000000214,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity delivers the actual photo-consultation invitation and points to the correct person (undefined)",
+          "status": "passed",
+          "title": "delivers the actual photo-consultation invitation and points to the correct person (undefined)",
+          "duration": 37.002631000000065,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity requires the route-specific final-project actor and preserves completion after reload (university)",
+          "status": "passed",
+          "title": "requires the route-specific final-project actor and preserves completion after reload (university)",
+          "duration": 37.058682999999974,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity requires the route-specific final-project actor and preserves completion after reload (vocational)",
+          "status": "passed",
+          "title": "requires the route-specific final-project actor and preserves completion after reload (vocational)",
+          "duration": 47.071178000000145,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity requires the route-specific final-project actor and preserves completion after reload (employment)",
+          "status": "passed",
+          "title": "requires the route-specific final-project actor and preserves completion after reload (employment)",
+          "duration": 45.67648499999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity requires the route-specific final-project actor and preserves completion after reload (undefined)",
+          "status": "passed",
+          "title": "requires the route-specific final-project actor and preserves completion after reload (undefined)",
+          "duration": 44.42028600000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity keeps both relationship branches after speaking to the waiting Aoi (university)",
+          "status": "passed",
+          "title": "keeps both relationship branches after speaking to the waiting Aoi (university)",
+          "duration": 19.088984999999866,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity keeps both relationship branches after speaking to the waiting Aoi (vocational)",
+          "status": "passed",
+          "title": "keeps both relationship branches after speaking to the waiting Aoi (vocational)",
+          "duration": 6.105513999999857,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity keeps both relationship branches after speaking to the waiting Aoi (employment)",
+          "status": "passed",
+          "title": "keeps both relationship branches after speaking to the waiting Aoi (employment)",
+          "duration": 6.474009000000024,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school destinations and continuity"
+          ],
+          "fullName": "post-school destinations and continuity keeps both relationship branches after speaking to the waiting Aoi (undefined)",
+          "status": "passed",
+          "title": "keeps both relationship branches after speaking to the waiting Aoi (undefined)",
+          "duration": 6.070812999999816,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679516983,
+      "endTime": 1796679517450.0708,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/postschool-university-connections.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes uses the same deterministic three-shot timeline for story scenes and club trials",
+          "status": "passed",
+          "title": "uses the same deterministic three-shot timeline for story scenes and club trials",
+          "duration": 8.743246,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes names Haru in sports scenes and Aoi in cultural scenes",
+          "status": "passed",
+          "title": "names Haru in sports scenes and Aoi in cultural scenes",
+          "duration": 0.6732559999999239,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes advances stage 0 on the university route with the correct graduation",
+          "status": "passed",
+          "title": "advances stage 0 on the university route with the correct graduation",
+          "duration": 11.569768999999951,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes advances stage 1 on the university route with the correct graduation",
+          "status": "passed",
+          "title": "advances stage 1 on the university route with the correct graduation",
+          "duration": 3.3726310000000694,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes advances stage 1 on the employment route with the correct graduation",
+          "status": "passed",
+          "title": "advances stage 1 on the employment route with the correct graduation",
+          "duration": 3.6644919999999956,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes advances stage 2 on the university route with the correct graduation",
+          "status": "passed",
+          "title": "advances stage 2 on the university route with the correct graduation",
+          "duration": 6.52942100000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes advances stage 2 on the vocational route with the correct graduation",
+          "status": "passed",
+          "title": "advances stage 2 on the vocational route with the correct graduation",
+          "duration": 2.748907000000031,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes advances stage 2 on the employment route with the correct graduation",
+          "status": "passed",
+          "title": "advances stage 2 on the employment route with the correct graduation",
+          "duration": 6.798249000000055,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes advances stage 3 on the employment route with the correct graduation",
+          "status": "passed",
+          "title": "advances stage 3 on the employment route with the correct graduation",
+          "duration": 3.251301000000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes opens the club event without an unrelated lesson movie, then resumes the unconfirmed choice",
+          "status": "passed",
+          "title": "opens the club event without an unrelated lesson movie, then resumes the unconfirmed choice",
+          "duration": 3.6045139999999947,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes preserves the first-day dialogue and outcome when its presentation is unavailable",
+          "status": "passed",
+          "title": "preserves the first-day dialogue and outcome when its presentation is unavailable",
+          "duration": 3.0868679999999813,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story cutscenes"
+          ],
+          "fullName": "story cutscenes plays the high-school lesson from the optional study interaction",
+          "status": "passed",
+          "title": "plays the high-school lesson from the optional study interaction",
+          "duration": 0.8510190000000648,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "applies sports club effects on submission and restores them once",
+          "status": "passed",
+          "title": "applies sports club effects on submission and restores them once",
+          "duration": 1.7529429999999593,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "applies culture club effects on submission and restores them once",
+          "status": "passed",
+          "title": "applies culture club effects on submission and restores them once",
+          "duration": 0.7277269999999589,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "applies soccer club effects on submission and restores them once",
+          "status": "passed",
+          "title": "applies soccer club effects on submission and restores them once",
+          "duration": 0.5674490000000105,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "applies basketball club effects on submission and restores them once",
+          "status": "passed",
+          "title": "applies basketball club effects on submission and restores them once",
+          "duration": 0.699034000000097,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "applies drawing club effects on submission and restores them once",
+          "status": "passed",
+          "title": "applies drawing club effects on submission and restores them once",
+          "duration": 0.9068919999999707,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "applies music club effects on submission and restores them once",
+          "status": "passed",
+          "title": "applies music club effects on submission and restores them once",
+          "duration": 0.9460399999999254,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "applies none club effects on submission and restores them once",
+          "status": "passed",
+          "title": "applies none club effects on submission and restores them once",
+          "duration": 0.597533999999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679518191,
+      "endTime": 1796679518252.5974,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-cutscenes.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "event speech and narrative remain separate"
+          ],
+          "fullName": "event speech and narrative remain separate shows the player’s banking thought as the player rather than the cafe owner",
+          "status": "passed",
+          "title": "shows the player’s banking thought as the player rather than the cafe owner",
+          "duration": 3.4637050000000045,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "event speech and narrative remain separate"
+          ],
+          "fullName": "event speech and narrative remain separate does not make the colleague narrate the welcome party transition",
+          "status": "passed",
+          "title": "does not make the colleague narrate the welcome party transition",
+          "duration": 0.5846950000000106,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "event speech and narrative remain separate"
+          ],
+          "fullName": "event speech and narrative remain separate shows the USB decision as the player’s thought",
+          "status": "passed",
+          "title": "shows the USB decision as the player’s thought",
+          "duration": 0.26388000000002876,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "event speech and narrative remain separate"
+          ],
+          "fullName": "event speech and narrative remain separate separates the partner backstory from Aoi’s spoken greeting",
+          "status": "passed",
+          "title": "separates the partner backstory from Aoi’s spoken greeting",
+          "duration": 0.692073999999991,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "event speech and narrative remain separate"
+          ],
+          "fullName": "event speech and narrative remain separate attributes dialogue in the work mistake result to the actual mentor",
+          "status": "passed",
+          "title": "attributes dialogue in the work mistake result to the actual mentor",
+          "duration": 0.34241700000001174,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "event speech and narrative remain separate"
+          ],
+          "fullName": "event speech and narrative remain separate keeps the career consultation action outside the teacher’s dialogue",
+          "status": "passed",
+          "title": "keeps the career consultation action outside the teacher’s dialogue",
+          "duration": 0.18942099999998163,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "event speech and narrative remain separate"
+          ],
+          "fullName": "event speech and narrative remain separate uses natural and situation-specific prompts rather than unsupported recollections",
+          "status": "passed",
+          "title": "uses natural and situation-specific prompts rather than unsupported recollections",
+          "duration": 0.5151119999999878,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "further dialogue checks on different life choices"
+          ],
+          "fullName": "further dialogue checks on different life choices separates system instructions from family members in story.later.child-game",
+          "status": "passed",
+          "title": "separates system instructions from family members in story.later.child-game",
+          "duration": 0.3412040000000047,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "further dialogue checks on different life choices"
+          ],
+          "fullName": "further dialogue checks on different life choices separates system instructions from family members in story.later.nephew-game",
+          "status": "passed",
+          "title": "separates system instructions from family members in story.later.nephew-game",
+          "duration": 0.30070499999999356,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "further dialogue checks on different life choices"
+          ],
+          "fullName": "further dialogue checks on different life choices attributes inspection to the player, not a speaking toolbox",
+          "status": "passed",
+          "title": "attributes inspection to the player, not a speaking toolbox",
+          "duration": 0.5528380000000084,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "further dialogue checks on different life choices"
+          ],
+          "fullName": "further dialogue checks on different life choices invites the player to prepare questions instead of asserting they have already been prepared",
+          "status": "passed",
+          "title": "invites the player to prepare questions instead of asserting they have already been prepared",
+          "duration": 0.18066699999997127,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "specific club routes"
+          ],
+          "fullName": "specific club routes recalls only the verified club decision (sports)",
+          "status": "passed",
+          "title": "recalls only the verified club decision (sports)",
+          "duration": 1.5357419999999706,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "specific club routes"
+          ],
+          "fullName": "specific club routes recalls only the verified club decision (soccer)",
+          "status": "passed",
+          "title": "recalls only the verified club decision (soccer)",
+          "duration": 0.16681699999998045,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "specific club routes"
+          ],
+          "fullName": "specific club routes recalls only the verified club decision (basketball)",
+          "status": "passed",
+          "title": "recalls only the verified club decision (basketball)",
+          "duration": 0.1924940000000106,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "specific club routes"
+          ],
+          "fullName": "specific club routes recalls only the verified club decision (culture)",
+          "status": "passed",
+          "title": "recalls only the verified club decision (culture)",
+          "duration": 0.4866400000000226,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "specific club routes"
+          ],
+          "fullName": "specific club routes recalls only the verified club decision (drawing)",
+          "status": "passed",
+          "title": "recalls only the verified club decision (drawing)",
+          "duration": 0.18394200000000183,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "specific club routes"
+          ],
+          "fullName": "specific club routes recalls only the verified club decision (music)",
+          "status": "passed",
+          "title": "recalls only the verified club decision (music)",
+          "duration": 0.09551100000004453,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "specific club routes"
+          ],
+          "fullName": "specific club routes recalls only the verified club decision (none)",
+          "status": "passed",
+          "title": "recalls only the verified club decision (none)",
+          "duration": 0.15826499999997168,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679515784,
+      "endTime": 1796679515795.1582,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-dialogue-voices.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "independent feature rollouts sharing a revision"
+          ],
+          "fullName": "independent feature rollouts sharing a revision preserves the next action in high-school when another stage already supplied revision 6",
+          "status": "passed",
+          "title": "preserves the next action in high-school when another stage already supplied revision 6",
+          "duration": 6.47913699999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "independent feature rollouts sharing a revision"
+          ],
+          "fullName": "independent feature rollouts sharing a revision preserves the next action in later when another stage already supplied revision 6",
+          "status": "passed",
+          "title": "preserves the next action in later when another stage already supplied revision 6",
+          "duration": 3.896304999999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "independent feature rollouts sharing a revision"
+          ],
+          "fullName": "independent feature rollouts sharing a revision does not skip a routine already installed in the saved flow even if its numeric revision is older",
+          "status": "passed",
+          "title": "does not skip a routine already installed in the saved flow even if its numeric revision is older",
+          "duration": 0.5594780000000128,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "independent feature rollouts sharing a revision"
+          ],
+          "fullName": "independent feature rollouts sharing a revision leaves a new high-school lesson available after its introduction",
+          "status": "passed",
+          "title": "leaves a new high-school lesson available after its introduction",
+          "duration": 0.4974060000000122,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "independent feature rollouts sharing a revision"
+          ],
+          "fullName": "independent feature rollouts sharing a revision adopts the current flow before its checkpoint without completing any unplayed step",
+          "status": "passed",
+          "title": "adopts the current flow before its checkpoint without completing any unplayed step",
+          "duration": 0.7274260000000368,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "independent feature rollouts sharing a revision"
+          ],
+          "fullName": "independent feature rollouts sharing a revision treats a recorded empty feature list as known absence, independently of the revision number",
+          "status": "passed",
+          "title": "treats a recorded empty feature list as known absence, independently of the revision number",
+          "duration": 0.3699680000000285,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "untagged saves made before independent rollout tracking"
+          ],
+          "fullName": "untagged saves made before independent rollout tracking recognizes an old high-school checkpoint without the mandatory introduction despite revision 6",
+          "status": "passed",
+          "title": "recognizes an old high-school checkpoint without the mandatory introduction despite revision 6",
+          "duration": 0.4783479999999827,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "untagged saves made before independent rollout tracking"
+          ],
+          "fullName": "untagged saves made before independent rollout tracking keeps an untagged high-school save that already completed the new introduction on its next lesson",
+          "status": "passed",
+          "title": "keeps an untagged high-school save that already completed the new introduction on its next lesson",
+          "duration": 0.2567399999999793,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "untagged saves made before independent rollout tracking"
+          ],
+          "fullName": "untagged saves made before independent rollout tracking does not identify an untagged revision 6 retirement save as an absent routine without evidence",
+          "status": "passed",
+          "title": "does not identify an untagged revision 6 retirement save as an absent routine without evidence",
+          "duration": 0.41271000000000413,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "untagged saves made before independent rollout tracking"
+          ],
+          "fullName": "untagged saves made before independent rollout tracking retains the numeric migration for untagged saves from before the routine rollout",
+          "status": "passed",
+          "title": "retains the numeric migration for untagged saves from before the routine rollout",
+          "duration": 0.3310999999999922,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "feature metadata round trips"
+          ],
+          "fullName": "feature metadata round trips records a known empty list when the supplied layout has not introduced any named flow yet",
+          "status": "passed",
+          "title": "records a known empty list when the supplied layout has not introduced any named flow yet",
+          "duration": 2.014070000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "feature metadata round trips"
+          ],
+          "fullName": "feature metadata round trips retains unknown feature IDs and removes duplicates without dropping saved progress",
+          "status": "passed",
+          "title": "retains unknown feature IDs and removes duplicates without dropping saved progress",
+          "duration": 1.605525,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "feature metadata round trips"
+          ],
+          "fullName": "feature metadata round trips does not turn malformed feature metadata into known absence: null",
+          "status": "passed",
+          "title": "does not turn malformed feature metadata into known absence: null",
+          "duration": 0.5758920000000103,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "feature metadata round trips"
+          ],
+          "fullName": "feature metadata round trips does not turn malformed feature metadata into known absence: \"later-week-v1\"",
+          "status": "passed",
+          "title": "does not turn malformed feature metadata into known absence: \"later-week-v1\"",
+          "duration": 0.266394000000048,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "feature metadata round trips"
+          ],
+          "fullName": "feature metadata round trips does not turn malformed feature metadata into known absence: {}",
+          "status": "passed",
+          "title": "does not turn malformed feature metadata into known absence: {}",
+          "duration": 0.1223810000000185,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "feature metadata round trips"
+          ],
+          "fullName": "feature metadata round trips does not turn malformed feature metadata into known absence: 7",
+          "status": "passed",
+          "title": "does not turn malformed feature metadata into known absence: 7",
+          "duration": 0.15166399999998248,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "feature metadata round trips"
+          ],
+          "fullName": "feature metadata round trips does not turn malformed feature metadata into known absence: \"\"",
+          "status": "passed",
+          "title": "does not turn malformed feature metadata into known absence: \"\"",
+          "duration": 0.7566600000000108,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "feature metadata round trips"
+          ],
+          "fullName": "feature metadata round trips keeps completed progress closed in phase milestone",
+          "status": "passed",
+          "title": "keeps completed progress closed in phase milestone",
+          "duration": 0.4926189999999906,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "feature metadata round trips"
+          ],
+          "fullName": "feature metadata round trips keeps completed progress closed in phase finished",
+          "status": "passed",
+          "title": "keeps completed progress closed in phase finished",
+          "duration": 0.2858529999999746,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679518071,
+      "endTime": 1796679518094.4927,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-feature-migration.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "passes one real shop item to the mother (apple)",
+          "status": "passed",
+          "title": "passes one real shop item to the mother (apple)",
+          "duration": 8.819749999999885,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "passes one real shop item to the mother (mask)",
+          "status": "passed",
+          "title": "passes one real shop item to the mother (mask)",
+          "duration": 0.9981660000000829,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps the conversation with the mother open without a gift",
+          "status": "passed",
+          "title": "keeps the conversation with the mother open without a gift",
+          "duration": 0.5512959999998657,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "recognizes all club choices and has a fallback for a save without one",
+          "status": "passed",
+          "title": "recognizes all club choices and has a fallback for a save without one",
+          "duration": 1.2100800000000618,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps separately saved results and counts the three two-stage incidents once",
+          "status": "passed",
+          "title": "keeps separately saved results and counts the three two-stage incidents once",
+          "duration": 4.344870000000128,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "updates purchase approval and card settings only for the selected actions",
+          "status": "passed",
+          "title": "updates purchase approval and card settings only for the selected actions",
+          "duration": 4.564943999999969,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses clear tiles for later actors and handoffs",
+          "status": "passed",
+          "title": "uses clear tiles for later actors and handoffs",
+          "duration": 33.29218100000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "guides an old save after retirement to the mail that starts the required refund-call step",
+          "status": "passed",
+          "title": "guides an old save after retirement to the mail that starts the required refund-call step",
+          "duration": 60.359410000000025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "locates the official city record independently of the call",
+          "status": "passed",
+          "title": "locates the official city record independently of the call",
+          "duration": 1.5225829999999405,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "counts both USB choices as eligible for daily mentoring and training only after connection",
+          "status": "passed",
+          "title": "counts both USB choices as eligible for daily mentoring and training only after connection",
+          "duration": 0.8079450000000179,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "counts the selected required events in a representative safe route",
+          "status": "passed",
+          "title": "counts the selected required events in a representative safe route",
+          "duration": 3.786072000000104,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "counts the selected required events in a representative damage route",
+          "status": "passed",
+          "title": "counts the selected required events in a representative damage route",
+          "duration": 5.234715000000051,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679516973,
+      "endTime": 1796679517098.2346,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-later-slice.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "required experience map goals"
+          ],
+          "fullName": "required experience map goals guides to the actual career senior without changing progress, including after save and resume",
+          "status": "passed",
+          "title": "guides to the actual career senior without changing progress, including after save and resume",
+          "duration": 88.35995100000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679517921,
+      "endTime": 1796679518009.3599,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-required-map-goals.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "dedicated life reflection flow"
+          ],
+          "fullName": "dedicated life reflection flow waits for the final milestone dialogue, then finishes before opening exactly once",
+          "status": "passed",
+          "title": "waits for the final milestone dialogue, then finishes before opening exactly once",
+          "duration": 10.021487999999977,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "dedicated life reflection flow"
+          ],
+          "fullName": "dedicated life reflection flow staying at the final milestone leaves exploration available without a result",
+          "status": "passed",
+          "title": "staying at the final milestone leaves exploration available without a result",
+          "duration": 1.6079290000000128,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "dedicated life reflection flow"
+          ],
+          "fullName": "dedicated life reflection flow an earlier milestone still advances to the next stage",
+          "status": "passed",
+          "title": "an earlier milestone still advances to the next stage",
+          "duration": 1.4996590000000651,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "dedicated life reflection flow"
+          ],
+          "fullName": "dedicated life reflection flow restores finished history without replaying the ending and recalculates from current money",
+          "status": "passed",
+          "title": "restores finished history without replaying the ending and recalculates from current money",
+          "duration": 2.5189870000000383,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "the last later-life step after reunion"
+          ],
+          "fullName": "the last later-life step after reunion reaches the final milestone with no grandchild entry after choosing separate lives",
+          "status": "passed",
+          "title": "reaches the final milestone with no grandchild entry after choosing separate lives",
+          "duration": 7.627976999999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "the last later-life step after reunion"
+          ],
+          "fullName": "the last later-life step after reunion keeps the old grandchild choice and evaluation without replaying the event",
+          "status": "passed",
+          "title": "keeps the old grandchild choice and evaluation without replaying the event",
+          "duration": 5.728186000000051,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "the last later-life step after reunion"
+          ],
+          "fullName": "the last later-life step after reunion keeps the anniversary and grandchild steps required after choosing marriage",
+          "status": "passed",
+          "title": "keeps the anniversary and grandchild steps required after choosing marriage",
+          "duration": 5.28407900000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679518172,
+      "endTime": 1796679518207.2842,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-result-flow.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions"
+          ],
+          "fullName": "restoring story positions across step insertions does not replay an entrance exam or its preparation in an old v2 save (skip)",
+          "status": "passed",
+          "title": "does not replay an entrance exam or its preparation in an old v2 save (skip)",
+          "duration": 4.404336999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions"
+          ],
+          "fullName": "restoring story positions across step insertions does not replay an entrance exam or its preparation in an old v2 save (stuck)",
+          "status": "passed",
+          "title": "does not replay an entrance exam or its preparation in an old v2 save (stuck)",
+          "duration": 0.7730830000000424,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions"
+          ],
+          "fullName": "restoring story positions across step insertions retains the current position of a new save after application and ticket pickup",
+          "status": "passed",
+          "title": "retains the current position of a new save after application and ticket pickup",
+          "duration": 0.5607599999999593,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions"
+          ],
+          "fullName": "restoring story positions across step insertions can keep an old career choice and resume at the legacy exam",
+          "status": "passed",
+          "title": "can keep an old career choice and resume at the legacy exam",
+          "duration": 0.43737700000002633,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions"
+          ],
+          "fullName": "restoring story positions across step insertions uses the last reached legacy checkpoint even when an earlier branch did not occur",
+          "status": "passed",
+          "title": "uses the last reached legacy checkpoint even when an earlier branch did not occur",
+          "duration": 1.1920329999999808,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions"
+          ],
+          "fullName": "restoring story positions across step insertions leaves added steps open before a legacy checkpoint and uses the same rule in other eras",
+          "status": "passed",
+          "title": "leaves added steps open before a legacy checkpoint and uses the same rule in other eras",
+          "duration": 0.37475400000005266,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions",
+            "after an experience layout is already in use"
+          ],
+          "fullName": "restoring story positions across step insertions after an experience layout is already in use continues after a completed birthday for layout undefined",
+          "status": "passed",
+          "title": "continues after a completed birthday for layout undefined",
+          "duration": 1.2864430000000198,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions",
+            "after an experience layout is already in use"
+          ],
+          "fullName": "restoring story positions across step insertions after an experience layout is already in use continues after a completed birthday for layout experiences-v1",
+          "status": "passed",
+          "title": "continues after a completed birthday for layout experiences-v1",
+          "duration": 0.39352300000001605,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions",
+            "after an experience layout is already in use"
+          ],
+          "fullName": "restoring story positions across step insertions after an experience layout is already in use keeps the current birthday step in a new save and leaves preparation open in an earlier save",
+          "status": "passed",
+          "title": "keeps the current birthday step in a new save and leaves preparation open in an earlier save",
+          "duration": 0.5064899999999852,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "restoring story positions across step insertions",
+            "after an experience layout is already in use"
+          ],
+          "fullName": "restoring story positions across step insertions after an experience layout is already in use can migrate a subsequent rollout without reapplying the rules for earlier revisions",
+          "status": "passed",
+          "title": "can migrate a subsequent rollout without reapplying the rules for earlier revisions",
+          "duration": 0.42169400000000223,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence preserves the teacher-entry checkpoint across JSON save/load",
+          "status": "passed",
+          "title": "preserves the teacher-entry checkpoint across JSON save/load",
+          "duration": 1.7495380000000296,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence preserves the homeroom checkpoint across JSON save/load",
+          "status": "passed",
+          "title": "preserves the homeroom checkpoint across JSON save/load",
+          "duration": 0.2964389999999639,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence preserves the to-gym checkpoint across JSON save/load",
+          "status": "passed",
+          "title": "preserves the to-gym checkpoint across JSON save/load",
+          "duration": 0.2555080000000203,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence preserves the ceremony checkpoint across JSON save/load",
+          "status": "passed",
+          "title": "preserves the ceremony checkpoint across JSON save/load",
+          "duration": 0.24326999999999543,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence ignores a damaged checkpoint without discarding the existing story: null",
+          "status": "passed",
+          "title": "ignores a damaged checkpoint without discarding the existing story: null",
+          "duration": 0.7824269999999842,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence ignores a damaged checkpoint without discarding the existing story: \"story.jh.entrance\"",
+          "status": "passed",
+          "title": "ignores a damaged checkpoint without discarding the existing story: \"story.jh.entrance\"",
+          "duration": 2.0162630000000377,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence ignores a damaged checkpoint without discarding the existing story: {\"school\":\"story.jh.club\",\"phase\":\"to-gym\"}",
+          "status": "passed",
+          "title": "ignores a damaged checkpoint without discarding the existing story: {\"school\":\"story.jh.club\",\"phase\":\"to-gym\"}",
+          "duration": 0.44046199999996816,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence ignores a damaged checkpoint without discarding the existing story: {\"school\":\"story.jh.entrance\",\"phase\":\"unknown\"}",
+          "status": "passed",
+          "title": "ignores a damaged checkpoint without discarding the existing story: {\"school\":\"story.jh.entrance\",\"phase\":\"unknown\"}",
+          "duration": 0.14756799999997838,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence ignores a damaged checkpoint without discarding the existing story: {\"school\":\"story.jh.entrance\"}",
+          "status": "passed",
+          "title": "ignores a damaged checkpoint without discarding the existing story: {\"school\":\"story.jh.entrance\"}",
+          "duration": 0.20521300000001474,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence ignores a damaged checkpoint without discarding the existing story: {\"phase\":\"teacher-entry\"}",
+          "status": "passed",
+          "title": "ignores a damaged checkpoint without discarding the existing story: {\"phase\":\"teacher-entry\"}",
+          "duration": 0.12154899999995905,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence keeps old homeroom and completed-ceremony saves readable without inventing a new sequence",
+          "status": "passed",
+          "title": "keeps old homeroom and completed-ceremony saves readable without inventing a new sequence",
+          "duration": 0.2015180000000214,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence does not replay a stale entrance checkpoint after its stage or ceremony: {\"phase\":\"milestone\"}",
+          "status": "passed",
+          "title": "does not replay a stale entrance checkpoint after its stage or ceremony: {\"phase\":\"milestone\"}",
+          "duration": 0.2880559999999832,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence does not replay a stale entrance checkpoint after its stage or ceremony: {\"stageIndex\":1}",
+          "status": "passed",
+          "title": "does not replay a stale entrance checkpoint after its stage or ceremony: {\"stageIndex\":1}",
+          "duration": 0.10274200000003475,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence does not replay a stale entrance checkpoint after its stage or ceremony: {\"stepsDone\":[\"story.jh.entrance\"]}",
+          "status": "passed",
+          "title": "does not replay a stale entrance checkpoint after its stage or ceremony: {\"stepsDone\":[\"story.jh.entrance\"]}",
+          "duration": 0.07472100000001092,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "saving an entrance-day world sequence"
+          ],
+          "fullName": "saving an entrance-day world sequence does not replay a stale entrance checkpoint after its stage or ceremony: {\"entranceCeremony\":\"story.jh.entrance\"}",
+          "status": "passed",
+          "title": "does not replay a stale entrance checkpoint after its stage or ceremony: {\"entranceCeremony\":\"story.jh.entrance\"}",
+          "duration": 0.7350580000000377,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679517962,
+      "endTime": 1796679517980.735,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-save-progression.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "replaces the café shift and job hunting with workplace scenes only for players who started work after high school",
+          "status": "passed",
+          "title": "replaces the café shift and job hunting with workplace scenes only for players who started work after high school",
+          "duration": 7.189166999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires the actual interaction and preserves the completed route step across reload: story.univ.employment.mentor",
+          "status": "passed",
+          "title": "requires the actual interaction and preserves the completed route step across reload: story.univ.employment.mentor",
+          "duration": 18.13669600000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires the actual interaction and preserves the completed route step across reload: story.univ.employment.payday",
+          "status": "passed",
+          "title": "requires the actual interaction and preserves the completed route step across reload: story.univ.employment.payday",
+          "duration": 9.362974000000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires the actual interaction and preserves the completed route step across reload: story.univ.employment.payday",
+          "status": "passed",
+          "title": "requires the actual interaction and preserves the completed route step across reload: story.univ.employment.payday",
+          "duration": 15.205509000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "preserves the legacy cafe choice and optional Wi-Fi without replaying the replacement",
+          "status": "passed",
+          "title": "preserves the legacy cafe choice and optional Wi-Fi without replaying the replacement",
+          "duration": 7.872388000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "opens the optional Wi-Fi scene after the new mentor step without making the cafe job mandatory",
+          "status": "passed",
+          "title": "opens the optional Wi-Fi scene after the new mentor step without making the cafe job mandatory",
+          "duration": 0.41379299999994146,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not grant another payday to an older employment save that already chose a job",
+          "status": "passed",
+          "title": "does not grant another payday to an older employment save that already chose a job",
+          "duration": 0.5002600000000257,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not create extra salary when budgeting and uses the existing bakery price for the optional gift",
+          "status": "passed",
+          "title": "does not create extra salary when budgeting and uses the existing bakery price for the optional gift",
+          "duration": 0.633057000000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679517636,
+      "endTime": 1796679517695.633,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-univ-employment.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience requires taking the order to the actual cafe clerk before agreeing to a shift",
+          "status": "passed",
+          "title": "requires taking the order to the actual cafe clerk before agreeing to a shift",
+          "duration": 2.2695580000001883,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience keeps the student schedules and the existing employment choices and rewards",
+          "status": "passed",
+          "title": "keeps the student schedules and the existing employment choices and rewards",
+          "duration": 1.4116290000001754,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience uses the existing Web search and gives each business its own work, schedule and orientation page",
+          "status": "passed",
+          "title": "uses the existing Web search and gives each business its own work, schedule and orientation page",
+          "duration": 21.510328000000072,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience gives comparison credit for two distinct pages, only in the preparation window",
+          "status": "passed",
+          "title": "gives comparison credit for two distinct pages, only in the preparation window",
+          "duration": 2.706004000000121,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience hands over the registered notebook once, then takes it to see the teacher",
+          "status": "passed",
+          "title": "hands over the registered notebook once, then takes it to see the teacher",
+          "duration": 7.2693349999999555,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience shows equal base rates and returns to preparation without completing an application",
+          "status": "passed",
+          "title": "shows equal base rates and returns to preparation without completing an application",
+          "duration": 5.689840000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience uses one stored draw per application and only permits the second opportunity after review",
+          "status": "passed",
+          "title": "uses one stored draw per application and only permits the second opportunity after review",
+          "duration": 11.259610000000066,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience lets employed players stay at their current job even after preparing a second application",
+          "status": "passed",
+          "title": "lets employed players stay at their current job even after preparing a second application",
+          "duration": 71.26061499999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience keeps an immediate regional route available without a second draw",
+          "status": "passed",
+          "title": "keeps an immediate regional route available without a second draw",
+          "duration": 1.4700450000000274,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience shows both ordinary and review mail and finds the independently searched official instructions",
+          "status": "passed",
+          "title": "shows both ordinary and review mail and finds the independently searched official instructions",
+          "duration": 4.983993999999939,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience keeps the stage ID, step order, separate employment income and old entry points",
+          "status": "passed",
+          "title": "keeps the stage ID, step order, separate employment income and old entry points",
+          "duration": 6.35670499999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience uses the active route title and speaker even when the route changes after initialization",
+          "status": "passed",
+          "title": "uses the active route title and speaker even when the route changes after initialization",
+          "duration": 3.5917649999998957,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience preserves response branches and makes café Wi-Fi an optional experience",
+          "status": "passed",
+          "title": "preserves response branches and makes café Wi-Fi an optional experience",
+          "duration": 0.7397839999998723,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience records leave-both and only opens the SNS aftermath while SNS is signed in",
+          "status": "passed",
+          "title": "records leave-both and only opens the SNS aftermath while SNS is signed in",
+          "duration": 1.1202080000000478,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience records leave-mail and only opens the SNS aftermath while SNS is signed in",
+          "status": "passed",
+          "title": "records leave-mail and only opens the SNS aftermath while SNS is signed in",
+          "duration": 0.38325700000018514,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience records leave-sns and only opens the SNS aftermath while SNS is signed in",
+          "status": "passed",
+          "title": "records leave-sns and only opens the SNS aftermath while SNS is signed in",
+          "duration": 0.3787800000000061,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience records sign-out-both and only opens the SNS aftermath while SNS is signed in",
+          "status": "passed",
+          "title": "records sign-out-both and only opens the SNS aftermath while SNS is signed in",
+          "duration": 0.3113610000000335,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience preserves the SNS aftermath when resuming a legacy leave choice",
+          "status": "passed",
+          "title": "preserves the SNS aftermath when resuming a legacy leave choice",
+          "duration": 7.431285000000116,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience records the university housing choice and keeps it eligible for the apartment",
+          "status": "passed",
+          "title": "records the university housing choice and keeps it eligible for the apartment",
+          "duration": 1.6873160000000098,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience records the vocational housing choice and keeps it eligible for the apartment",
+          "status": "passed",
+          "title": "records the vocational housing choice and keeps it eligible for the apartment",
+          "duration": 0.6082499999999982,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience records the employment housing choice and keeps it eligible for the apartment",
+          "status": "passed",
+          "title": "records the employment housing choice and keeps it eligible for the apartment",
+          "duration": 0.49268899999992755,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience counts the played safe route and preserves each response in history",
+          "status": "passed",
+          "title": "counts the played safe route and preserves each response in history",
+          "duration": 9.204719999999952,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience counts the played multiple incidents with three daily act… route and preserves each response in history",
+          "status": "passed",
+          "title": "counts the played multiple incidents with three daily act… route and preserves each response in history",
+          "duration": 12.213330999999926,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "post-school experience"
+          ],
+          "fullName": "post-school experience re-evaluates every legacy choice with the original exact score and memories",
+          "status": "passed",
+          "title": "re-evaluates every legacy choice with the original exact score and memories",
+          "duration": 36.307301999999936,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679516853,
+      "endTime": 1796679517072.3074,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-univ-slice.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "the café promise"
+          ],
+          "fullName": "the café promise recalls the gift in new and older saves (book)",
+          "status": "passed",
+          "title": "recalls the gift in new and older saves (book)",
+          "duration": 1.7404050000000097,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "the café promise"
+          ],
+          "fullName": "the café promise recalls the gift in new and older saves (card)",
+          "status": "passed",
+          "title": "recalls the gift in new and older saves (card)",
+          "duration": 0.2414170000000695,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "the café promise"
+          ],
+          "fullName": "the café promise recalls the gift in new and older saves (undefined)",
+          "status": "passed",
+          "title": "recalls the gift in new and older saves (undefined)",
+          "duration": 0.17818399999998746,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "the café promise"
+          ],
+          "fullName": "the café promise keeps both paths open and records the same person and skill (marry)",
+          "status": "passed",
+          "title": "keeps both paths open and records the same person and skill (marry)",
+          "duration": 3.737899999999968,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "the café promise"
+          ],
+          "fullName": "the café promise keeps both paths open and records the same person and skill (career)",
+          "status": "passed",
+          "title": "keeps both paths open and records the same person and skill (career)",
+          "duration": 0.9237869999999475,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "invoice review"
+          ],
+          "fullName": "invoice review requires opening the actual invoice and supplier record to complete the comparison",
+          "status": "passed",
+          "title": "requires opening the actual invoice and supplier record to complete the comparison",
+          "duration": 3.242277999999942,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "invoice review"
+          ],
+          "fullName": "invoice review lets a new colleague defer or use the independent confirmation path immediately",
+          "status": "passed",
+          "title": "lets a new colleague defer or use the independent confirmation path immediately",
+          "duration": 1.6187249999999267,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps pre-slice money deltas and re-evaluates existing choices without changing their memories",
+          "status": "passed",
+          "title": "keeps pre-slice money deltas and re-evaluates existing choices without changing their memories",
+          "duration": 3.4841650000000755,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses clear tiles in the existing café and office",
+          "status": "passed",
+          "title": "uses clear tiles in the existing café and office",
+          "duration": 36.40268200000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "picks up, preserves and uses the real USB once at story.work.usb-pc",
+          "status": "passed",
+          "title": "picks up, preserves and uses the real USB once at story.work.usb-pc",
+          "duration": 3.0611790000000383,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "picks up, preserves and uses the real USB once at story.work.usb-support",
+          "status": "passed",
+          "title": "picks up, preserves and uses the real USB once at story.work.usb-support",
+          "duration": 2.258681999999908,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "selects and re-evaluates both bank responses for university",
+          "status": "passed",
+          "title": "selects and re-evaluates both bank responses for university",
+          "duration": 1.2082080000000133,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "selects and re-evaluates both bank responses for vocational",
+          "status": "passed",
+          "title": "selects and re-evaluates both bank responses for vocational",
+          "duration": 0.42860399999995025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "selects and re-evaluates both bank responses for employment",
+          "status": "passed",
+          "title": "selects and re-evaluates both bank responses for employment",
+          "duration": 0.8945730000000367,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps the preceding required choices on old and in-progress saves",
+          "status": "passed",
+          "title": "keeps the preceding required choices on old and in-progress saves",
+          "duration": 1.3890649999999596,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "starts the new assignment only when approaching the office mentor, retaining the original choices and notice ID",
+          "status": "passed",
+          "title": "starts the new assignment only when approaching the office mentor, retaining the original choices and notice ID",
+          "duration": 0.5474199999999882,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "preserves payroll branch IDs, scores and memories when displaying the new comparison",
+          "status": "passed",
+          "title": "preserves payroll branch IDs, scores and memories when displaying the new comparison",
+          "duration": 0.6386949999999842,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "welcome party"
+          ],
+          "fullName": "welcome party requires talking to the colleague and preserves the old choice (speech)",
+          "status": "passed",
+          "title": "requires talking to the colleague and preserves the old choice (speech)",
+          "duration": 0.8468030000000226,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "welcome party"
+          ],
+          "fullName": "welcome party requires talking to the colleague and preserves the old choice (short)",
+          "status": "passed",
+          "title": "requires talking to the colleague and preserves the old choice (short)",
+          "duration": 0.3922700000000532,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679517122,
+      "endTime": 1796679517185.3923,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story-work-slice.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow resumes a revision 2 save after the parents scene without replaying the new repair-day activity",
+          "status": "passed",
+          "title": "resumes a revision 2 save after the parents scene without replaying the new repair-day activity",
+          "duration": 121.97111200000018,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow plays the registered safe route from the prologue to the ending",
+          "status": "passed",
+          "title": "plays the registered safe route from the prologue to the ending",
+          "duration": 779.0056480000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow plays the registered risky route from the prologue to the ending",
+          "status": "passed",
+          "title": "plays the registered risky route from the prologue to the ending",
+          "duration": 480.50988899999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow keeps the phone-only invitation active until a completed match with Haru",
+          "status": "passed",
+          "title": "keeps the phone-only invitation active until a completed match with Haru",
+          "duration": 53.258827999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow resumes story and possessions at an old stair landing without restarting progression",
+          "status": "passed",
+          "title": "resumes story and possessions at an old stair landing without restarting progression",
+          "duration": 132.77114800000027,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow defines valid story events",
+          "status": "passed",
+          "title": "defines valid story events",
+          "duration": 1.0730679999996937,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow wakes up upstairs without a phone, bicycle or way out before meeting the mother",
+          "status": "passed",
+          "title": "wakes up upstairs without a phone, bicycle or way out before meeting the mother",
+          "duration": 24.480271999999786,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow gives the phone, then requires every errand before the bicycle purchase",
+          "status": "passed",
+          "title": "gives the phone, then requires every errand before the bicycle purchase",
+          "duration": 150.2616280000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow requires a real purchase and restores a missing notebook budget via the mother",
+          "status": "passed",
+          "title": "requires a real purchase and restores a missing notebook budget via the mother",
+          "duration": 18.97173100000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow gives the errand money with the phone, and the notebook price is on the konbini shelf",
+          "status": "passed",
+          "title": "gives the errand money with the phone, and the notebook price is on the konbini shelf",
+          "duration": 18.812875000000076,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow marks the remaining errands and then the home on the minimap",
+          "status": "passed",
+          "title": "marks the remaining errands and then the home on the minimap",
+          "duration": 106.27578100000028,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow buys the bicycle at the fair site with the change left over",
+          "status": "passed",
+          "title": "buys the bicycle at the fair site with the change left over",
+          "duration": 93.62073599999985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow returns home after the delivery time skip for site-a, preserving the outcome",
+          "status": "passed",
+          "title": "returns home after the delivery time skip for site-a, preserving the outcome",
+          "duration": 15.5966370000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow returns home after the delivery time skip for site-j, preserving the outcome",
+          "status": "passed",
+          "title": "returns home after the delivery time skip for site-j, preserving the outcome",
+          "duration": 14.87339699999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow returns home after the delivery time skip for site-c, preserving the outcome",
+          "status": "passed",
+          "title": "returns home after the delivery time skip for site-c, preserving the outcome",
+          "duration": 20.70335299999988,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow returns home after the delivery time skip for site-i, preserving the outcome",
+          "status": "passed",
+          "title": "returns home after the delivery time skip for site-i, preserving the outcome",
+          "duration": 29.24559700000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow still gets the bicycle after the fake site, with the warning signs explained and no money left over",
+          "status": "passed",
+          "title": "still gets the bicycle after the fake site, with the warning signs explained and no money left over",
+          "duration": 346.1937740000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow plays every stage to the end without a timer, following earlier choices",
+          "status": "passed",
+          "title": "plays every stage to the end without a timer, following earlier choices",
+          "duration": 337.97144199999957,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow leaks company data only when the reused password was also left unchanged after the leak notice",
+          "status": "passed",
+          "title": "leaks company data only when the reused password was also left unchanged after the leak notice",
+          "duration": 0.3134540000000925,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow delivers the update without opening a choice and continues with the next school task",
+          "status": "passed",
+          "title": "delivers the update without opening a choice and continues with the next school task",
+          "duration": 25.26908800000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow makes the permissions notice optional and preserves the later SMS condition",
+          "status": "passed",
+          "title": "makes the permissions notice optional and preserves the later SMS condition",
+          "duration": 25.23714099999961,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow records the timed SMS incident separately from revoking the app permission",
+          "status": "passed",
+          "title": "records the timed SMS incident separately from revoking the app permission",
+          "duration": 32.508420000000115,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow keeps the old SMS outcome ignore in a saved game",
+          "status": "passed",
+          "title": "keeps the old SMS outcome ignore in a saved game",
+          "duration": 23.259063999999853,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow keeps the old SMS outcome fix in a saved game",
+          "status": "passed",
+          "title": "keeps the old SMS outcome fix in a saved game",
+          "duration": 13.68886399999974,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow requires an unpatched phone and the risky app permission (deny, installed=false)",
+          "status": "passed",
+          "title": "requires an unpatched phone and the risky app permission (deny, installed=false)",
+          "duration": 25.20304599999963,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow requires an unpatched phone and the risky app permission (allow, installed=false)",
+          "status": "passed",
+          "title": "requires an unpatched phone and the risky app permission (allow, installed=false)",
+          "duration": 18.91239200000018,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow requires an unpatched phone and the risky app permission (allow, installed=true)",
+          "status": "passed",
+          "title": "requires an unpatched phone and the risky app permission (allow, installed=true)",
+          "duration": 15.358623999999509,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow delivers the PicDays incident for all and continues before a recovery request",
+          "status": "passed",
+          "title": "delivers the PicDays incident for all and continues before a recovery request",
+          "duration": 30.585605000000214,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow delivers the PicDays incident for public-pet and continues before a recovery request",
+          "status": "passed",
+          "title": "delivers the PicDays incident for public-pet and continues before a recovery request",
+          "duration": 21.26046200000019,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow keeps the original PicDays choice abandon from a save",
+          "status": "passed",
+          "title": "keeps the original PicDays choice abandon from a save",
+          "duration": 15.561314999999922,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow keeps the original PicDays choice recover from a save",
+          "status": "passed",
+          "title": "keeps the original PicDays choice recover from a save",
+          "duration": 16.900085999999646,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow continues after the shared PC notice and records a fix only after both actions",
+          "status": "passed",
+          "title": "continues after the shared PC notice and records a fix only after both actions",
+          "duration": 17.421387000000323,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow preserves the old shared PC aftermath choice leave",
+          "status": "passed",
+          "title": "preserves the old shared PC aftermath choice leave",
+          "duration": 36.34965300000022,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow preserves the old shared PC aftermath choice fix",
+          "status": "passed",
+          "title": "preserves the old shared PC aftermath choice fix",
+          "duration": 28.73145100000056,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow waits at the milestone until the player chooses to move on at the bed",
+          "status": "passed",
+          "title": "waits at the milestone until the player chooses to move on at the bed",
+          "duration": 156.21562600000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow scores daily and security choices on two axes (Issue #62)",
+          "status": "passed",
+          "title": "scores daily and security choices on two axes (Issue #62)",
+          "duration": 0.7389329999996335,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "story flow"
+          ],
+          "fullName": "story flow resumes from a save, and an old timed save restarts its stage",
+          "status": "passed",
+          "title": "resumes from a save, and an old timed save restarts its stage",
+          "duration": 124.81340899999941,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university card fraud refund"
+          ],
+          "fullName": "university card fraud refund uses the saved debit from a 0-yen balance when refunding after a reload",
+          "status": "passed",
+          "title": "uses the saved debit from a 0-yen balance when refunding after a reload",
+          "duration": 44.83136300000024,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university card fraud refund"
+          ],
+          "fullName": "university card fraud refund uses the saved debit from a 29800-yen balance when refunding after a reload",
+          "status": "passed",
+          "title": "uses the saved debit from a 29800-yen balance when refunding after a reload",
+          "duration": 39.36099899999954,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university card fraud refund"
+          ],
+          "fullName": "university card fraud refund uses the saved debit from a 50000-yen balance when refunding after a reload",
+          "status": "passed",
+          "title": "uses the saved debit from a 50000-yen balance when refunding after a reload",
+          "duration": 49.721026999999594,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university card fraud refund"
+          ],
+          "fullName": "university card fraud refund uses the saved debit from a 80000-yen balance when refunding after a reload",
+          "status": "passed",
+          "title": "uses the saved debit from a 80000-yen balance when refunding after a reload",
+          "duration": 35.521788000000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university card fraud refund"
+          ],
+          "fullName": "university card fraud refund honors an old save without a recorded debit when the refund is still pending",
+          "status": "passed",
+          "title": "honors an old save without a recorded debit when the refund is still pending",
+          "duration": 16.247519999999895,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "reduced travel and independent living"
+          ],
+          "fullName": "reduced travel and independent living starts high school at the school after the exam without a round trip",
+          "status": "passed",
+          "title": "starts high school at the school after the exam without a round trip",
+          "duration": 21.580179999999928,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "reduced travel and independent living"
+          ],
+          "fullName": "reduced travel and independent living respects the university housing choice: alone",
+          "status": "passed",
+          "title": "respects the university housing choice: alone",
+          "duration": 32.24921499999982,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "reduced travel and independent living"
+          ],
+          "fullName": "reduced travel and independent living respects the university housing choice: home",
+          "status": "passed",
+          "title": "respects the university housing choice: home",
+          "duration": 30.950353999999606,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "prologue school route at the real gate"
+          ],
+          "fullName": "prologue school route at the real gate completes on arrival without entering or talking, and preserves completion on reload",
+          "status": "passed",
+          "title": "completes on arrival without entering or talking, and preserves completion on reload",
+          "duration": 38.903181000000586,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "school onboarding: voluntary end of the first school day"
+          ],
+          "fullName": "school onboarding: voluntary end of the first school day does not warp or advance on entering school, waiting, or resuming; rest unlocks club once",
+          "status": "passed",
+          "title": "does not warp or advance on entering school, waiting, or resuming; rest unlocks club once",
+          "duration": 45.316280000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679516975,
+      "endTime": 1796679520722.3162,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/story.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "university applications, interviews and result mail"
+          ],
+          "fullName": "university applications, interviews and result mail keeps each employer and waits for interview and opened result mail (university)",
+          "status": "passed",
+          "title": "keeps each employer and waits for interview and opened result mail (university)",
+          "duration": 107.21017200000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university applications, interviews and result mail"
+          ],
+          "fullName": "university applications, interviews and result mail keeps each employer and waits for interview and opened result mail (vocational)",
+          "status": "passed",
+          "title": "keeps each employer and waits for interview and opened result mail (vocational)",
+          "duration": 48.638586999999916,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university applications, interviews and result mail"
+          ],
+          "fullName": "university applications, interviews and result mail keeps both attempts fixed through reloads and offers recovery only after opening each result",
+          "status": "passed",
+          "title": "keeps both attempts fixed through reloads and offers recovery only after opening each result",
+          "duration": 43.328980999999885,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university applications, interviews and result mail"
+          ],
+          "fullName": "university applications, interviews and result mail shows the second successful employer and does not reroll after the interview answer",
+          "status": "passed",
+          "title": "shows the second successful employer and does not reroll after the interview answer",
+          "duration": 16.340387999999848,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university applications, interviews and result mail"
+          ],
+          "fullName": "university applications, interviews and result mail leaves preparation untouched and lets the regional route finish without a second interview",
+          "status": "passed",
+          "title": "leaves preparation untouched and lets the regional route finish without a second interview",
+          "duration": 14.408629000000019,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university applications, interviews and result mail"
+          ],
+          "fullName": "university applications, interviews and result mail does not insert an interview into a previously completed application (success=true)",
+          "status": "passed",
+          "title": "does not insert an interview into a previously completed application (success=true)",
+          "duration": 7.069430000000011,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university applications, interviews and result mail"
+          ],
+          "fullName": "university applications, interviews and result mail does not insert an interview into a previously completed application (success=false)",
+          "status": "passed",
+          "title": "does not insert an interview into a previously completed application (success=false)",
+          "duration": 7.506586999999854,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university applications, interviews and result mail"
+          ],
+          "fullName": "university applications, interviews and result mail keeps an old second result and old legacy job choices without new selection scenes",
+          "status": "passed",
+          "title": "keeps an old second result and old legacy job choices without new selection scenes",
+          "duration": 10.226591999999982,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "university applications, interviews and result mail"
+          ],
+          "fullName": "university applications, interviews and result mail places a reachable interview actor and excludes all selection steps from direct employment",
+          "status": "passed",
+          "title": "places a reachable interview actor and excludes all selection steps from direct employment",
+          "duration": 97.07594700000027,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796679517055,
+      "endTime": 1796679517408.076,
+      "status": "passed",
+      "message": "",
+      "name": "game/tests/univ-career-flow.test.ts"
+    }
+  ]
+}
