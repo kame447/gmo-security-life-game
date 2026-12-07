@@ -51,7 +51,8 @@ export class ShopPanel {
 
   constructor(private readonly assets: ShopAssetsPort, private readonly onClose: () => void,
     private readonly onPurchase: () => void, private readonly scene: () => ShopScene,
-    private readonly purchaseBlock?: (catalog: string, item: string, quantity: number, remaining: number) => string | undefined) {
+    private readonly purchaseBlock?: (catalog: string, item: string, quantity: number, remaining: number) => string | undefined,
+    private readonly onInsufficientFunds?: (price: number) => string | undefined) {
     this.root.id = 'shop-panel';
     this.root.className = 'shop-panel';
     this.root.hidden = true;
@@ -365,7 +366,10 @@ export class ShopPanel {
     const noRoom = !item || flow.quantity + flow.buyQuantity > item.maxQuantity;
     const restriction = flow.offer && this.purchaseBlock?.(flow.catalog.id, flow.offer.itemId, flow.buyQuantity, flow.balanceAfterYen);
     const notice = restriction || (noRoom ? 'これ以上 持てないよ。' : flow.balanceAfterYen < 0 ? `あと${yen(-flow.balanceAfterYen)}、たりないよ。` : '');
-    this.text('#shop-notice', notice); this.el('#shop-notice').hidden = !notice;
+    // Buying excessive quantities is not a reason to receive additional allowance.
+    const help = confirming && !restriction && !noRoom && flow.offer && flow.balanceYen < flow.offer.priceYen
+      ? this.onInsufficientFunds?.(flow.offer.priceYen) : undefined;
+    this.text('#shop-notice', [notice, help].filter(Boolean).join(' ')); this.el('#shop-notice').hidden = !notice;
     this.button('#shop-confirm').disabled = !!notice;
     this.button('#shop-less').disabled = flow.buyQuantity <= 1;
     this.button('#shop-more').disabled = !item || flow.buyQuantity >= Math.min(99, item.maxQuantity - flow.quantity);

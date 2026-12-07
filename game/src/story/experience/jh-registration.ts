@@ -47,7 +47,7 @@ function noticeAt(notice: MailTextInput & { id: string }, stepIds: readonly stri
 function firstCommute(highSchool: StoryPlace) {
   const start = NEIGHBOR_STATION_ACCESS.townFront;
   const courses = JH_COURSES.map(course => {
-    const { meeting, classmate, classmateSprite, classmateLine, teacher, teacherLine, clubLine } = course.firstDay;
+    const { meeting, classmate, classmateSprite, classmateLine, teacher, teacherLine } = course.firstDay;
     const meetId = `story.hs.arrival.${course.id}.meet`;
     const arriveId = `story.hs.arrival.${course.id}.classroom`;
     const condition = { kind: 'flag', flag: jhEnrollmentFlag(course.id) } as const;
@@ -58,7 +58,7 @@ function firstCommute(highSchool: StoryPlace) {
       },
       {
         id: arriveId, title: '高校の教室に着く', category: 'daily', trigger: { eventKey: arriveId },
-        when: [condition], speaker: teacher, intro: [teacherLine, clubLine],
+        when: [condition], speaker: teacher, intro: [teacherLine],
       },
     ];
     const [meet, arrive] = introductions;
@@ -157,7 +157,7 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
 
   const practice: InteractionDef = {
     id: 'jh-admissions-practice', eventKey: JH_TEACHER_PRACTICE_ACTOR, kind: 'object', solid: false,
-    ...SCHOOL_CLASSROOM.teacherDesk, name: '担任の対策プリント', lines: ['入試の対策プリントだ。先生に練習をお願いできる。'],
+    ...SCHOOL_CLASSROOM.teacherDesk, name: '高校入試対策プリント', lines: ['教卓に高校入試対策のプリントが置いてある。'],
   };
 
   return {

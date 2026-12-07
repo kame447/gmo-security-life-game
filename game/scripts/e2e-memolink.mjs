@@ -146,8 +146,30 @@ try{
    }
    await page.locator('.memo-result').waitFor();
    await shot('required-match-finished');
+   // A real completed match (not the tutorial or reply) adds the actual score to the default public ranking.
+   const points=await page.evaluate(()=>window.__slg.game.phone.installedAppState.memoLinkPublic?.bestPoints);
+   assert.equal(typeof points,'number');
+   await press('[data-match-lobby]');await press('[data-match-ranking]');
+   assert.equal(await page.locator('[data-memo-ranking-self]').count(),1);
+   assert.match(await page.locator('[data-memo-ranking-self]').innerText(),new RegExp(points+' pt'));
+   assert.match(await page.locator('[data-memo-public-history]').innerText(),/ハル/);
+   await shot('ranking-public');
+   await press('[data-app-preferences="class-puzzle"]');
+   assert.equal(await page.locator('[data-memo-ranking-setting]').getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('[data-memo-history-setting]').getAttribute('aria-pressed'),'true');
+   await shot('ranking-settings-default');
+   await press('[data-memo-ranking-setting]');
+   assert.equal(await page.locator('[data-memo-ranking-setting]').getAttribute('aria-pressed'),'false');
+   await press(page.getByRole('button',{name:'‹ 戻る',exact:true}));
+   if(await page.locator('[data-match-ranking]').count())await press('[data-match-ranking]');
+   await page.locator('[data-memo-ranking-list]').waitFor();
+   assert.equal(await page.locator('[data-memo-ranking-self]').count(),0);
+   assert.equal(await page.locator('[data-memo-public-history]').count(),0);
+   await shot('ranking-private');
    await press('#phone-close');
    await page.waitForFunction(()=>window.__slgStory.stepsDone.includes('story.jh.first-account'));
+   assert.equal(await page.evaluate(()=>window.__slgStory.currentStep.eventId),'story.jh.memo-link-ranking');
+   assert.equal(await page.evaluate(()=>window.__slg.game.phone.memoLinkProgress.haruExposure),'history');
    assert.deepEqual(errors,[]);
    console.log('PASS '+name+': tutorial, lobby, four random levels, 48-card scrolling, friend route, combo, victory, rematch, permission route');
   }finally{await context.close();}

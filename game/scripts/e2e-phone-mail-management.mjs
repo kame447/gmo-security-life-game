@@ -59,8 +59,11 @@ try {
     assert.equal(await page.locator('[data-mail="mail-ui-normal"]').count(), 1);
     await page.locator('[data-mail-folder]').selectOption('spam');
     await press('[data-mail="mail-ui-spam"]');
+    assert.equal(await page.getByText('送信元認証：失敗').isVisible(), false);
+    await press('.phone-mail-sender-toggle');
     await page.getByText('送信元認証：失敗').waitFor();
     await snap('spam');
+    await press(page.getByRole('button', { name: 'その他の操作', exact: true }));
     await press(page.getByRole('button', { name: '受信トレイに戻す', exact: true }));
     await page.locator('[data-mail-folder]').selectOption('inbox');
     await page.locator('[data-mail-search]').fill('配送の確認');

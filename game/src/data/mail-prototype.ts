@@ -3,7 +3,7 @@ import { AMBIENT_MAIL } from './mail-ambient';
 
 /** Review-only senders, addresses, text and arrival delays. No adopted NPC, event or security scenario. */
 export const MAIL_PROTOTYPE: MailContent = {
-  catalogVersion: 1,
+  catalogVersion: 2,
   initialMessages: [
     { id: 'welcome', from: 'スマホのおしらせ', fromAddress: 'info@phone-notice.example', subject: 'メールが使えるようになりました',
       body: 'このスマホでは、メールを受け取れます。\n届いたメールは、新しい順にここへ並びます。', atMs: 0, read: false },
