@@ -51,6 +51,8 @@ describe('the first school day on the ordinary map', () => {
     expect(procession.start('story.jh.entrance', 'teacher-entry')).toBe(true);
     expect(game.seated).toBe(true);
     const first = procession.view(game).scriptedActors![0];
+    expect(procession.view(game).area).toBe(game.area);
+    expect(procession.view(game).hiddenActorIds?.has(first.id)).toBe(true);
     expect(first.y).toBe(feetAtTile(4, 16).y);
     const positions = new Set<string>();
     finish(procession, () => {
@@ -71,6 +73,10 @@ describe('the first school day on the ordinary map', () => {
     finish(procession, () => {
       areas.add(game.player.areaId); segments.add(procession.segment!);
       const view = procession.view(game);
+      expect(view.area).toBe(game.area);
+      for (const actor of view.scriptedActors ?? []) {
+        if (game.area.interactions.some(npc => npc.id === actor.id)) expect(view.hiddenActorIds?.has(actor.id)).toBe(true);
+      }
       if (procession.segment === 'corridor' && game.player.x > 20 * 16 && game.player.x < 50 * 16) {
         const partner = view.scriptedActors?.find(actor => actor.id !== 'school-teacher' && actor.id !== 'high-school-teacher'
           && Math.abs(actor.x - game.player.x) < 0.1 && Math.abs(actor.y - game.player.y) === 32);

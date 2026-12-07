@@ -8,6 +8,7 @@ import { bagReviewOptions } from './app/bag-review';
 import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
+import { SchoolRenderPreparation } from './app/school-render-preparation';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
 import { feetAtTile } from './core/coords';
@@ -173,6 +174,7 @@ const ambientTraffic = new AmbientTraffic(canvas);
 const controls = new Controls();
 const frames = new FrameRecorder();
 const schoolProcession = new SchoolProcession(game);
+const schoolRenderPreparation = new SchoolRenderPreparation(game, renderer);
 
 let savingSuspended = false;
 let lastSaveFailure: SaveFailure | undefined;
@@ -504,6 +506,7 @@ const loop = startLoop({
     setPostSchoolRoute(story?.postSchoolRoute);
     renderer.draw(schoolProcession.view(game, { width: canvas.width, height: canvas.height }), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
+    if (!document.hidden) schoolRenderPreparation.tick(story?.schoolTeacherPending ?? story?.schoolSequence?.school);
   },
   measuring: () => frames.recording,
   afterFrame: (now, frame, input) => {
