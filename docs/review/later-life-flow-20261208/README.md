@@ -1,6 +1,6 @@
 # 中年・老後の生活とイベントの修正確認
 
-Issue #85 / PR #314。基準 main `0b587bd4`。2026-12-08 JST。
+Issue #85 / PR #314。作業開始時の main は `0b587bd4`。2026-12-08 JST。
 
 ## 対象
 
@@ -81,3 +81,13 @@ GitHub Actions上で代表10場面×2サイズの全20件が成功した。実�
 MacのChromiumでも同じ20件が全件成功し、269.53秒で終了した。[Macの実測](report-mac.json)。実行環境の `game/` 全体は `d9cd52e8`（スクリプトを含む）と差分0を確認した。上の画像はCIで撮影した原本を使用する。Mac実測内の画像名はMacで撮影したファイルの記録で、画像自体は重複保存していない。同じシナリオを2環境で確認した結果であり、異なる40経路という意味ではない。
 
 この20件は [Browser E2Eのshard 5](https://github.com/kame447/gmo-security-life-game/actions/runs/47910175639/job/146945600128) で完了し、`PASS scripts/e2e-later-life-flow.mjs` を確認した。その後の他シナリオ実行中に次のpushでジョブがキャンセルされているため、全体のBrowser E2Eが成功したという意味ではない。単体テスト全3分割・型検査・本番ビルド・文書検査は [d9cd52e8のCI](https://github.com/kame447/gmo-security-life-game/actions/runs/47911213334) で成功している。
+
+## 作業中に更新されたmainとの統合
+
+旧mainを基準にした `1743cec4` の全体検査では、自転車購入の完了表示を待つ既存の失敗が再現した。[今回のログ](https://github.com/kame447/gmo-security-life-game/actions/runs/47912866820/job/146955144781) と [変更前のmainのログ](https://github.com/kame447/gmo-security-life-game/actions/runs/47881360642/job/146847712039) は、スクリプト・267行目・`.phone-web-order-complete`・10秒待ちのすべてが一致する。
+
+その修正 [PR #304](https://github.com/kame447/gmo-security-life-game/pull/304) が作業中にmainへ統合されたため、main `ca40fac1` を競合なく取り込んだ。統合コードは `cb7f18273a2a1a14018b0bc4d94fa41d1f36e0c4`。今回変更した物語・イベントデータ・老後の検査スクリプトは `1743cec4` と差分0である。
+
+統合後に老後の進行・保存・セキュリティの整合性と購入処理の関連4ファイル62テスト、型検査が成功した。MacのChromiumで同じ20場面も全件成功し、176.11秒で終了した。各場面の保存を入口にした検査であり、全人生の通し検査ではない。
+
+同じ統合コードで自転車の比較・購入・結果表示の20チェックも成功し、102.42秒で終了した。PC 1280×800とスマホ幅390×844の両方で、4店舗の注文完了表示、別ページから戻った後の表示維持、取得カード、入学式への遷移を確認した。両スイートの終了コードは0で、実行後の `game/` の差分も0だった。[main取り込み後の実測](report-main-integrated.json)。前掲の60画像は、物語の実装が同一の最初のCI検査時の原本として保持する。
