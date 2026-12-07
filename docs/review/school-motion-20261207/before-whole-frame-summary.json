@@ -1,0 +1,104 @@
+{
+  "variant": "before",
+  "rooms": {
+    "school-classroom-interior": {
+      "firstRender": {
+        "segment": "initial",
+        "ms": 75.60000000009313,
+        "actors": 0,
+        "areaId": "school-classroom-interior",
+        "baked": 4,
+        "timings": {
+          "totalMs": 73.6999999997206,
+          "clearMs": 1,
+          "groundMs": 0.20000000018626451,
+          "bakeMs": 5.699999999720603,
+          "gatherMs": 60.200000000186265,
+          "sortMs": 1.8999999999068677,
+          "spritesMs": 4.399999999906868,
+          "waterMs": 0,
+          "markersMs": 0.2999999998137355,
+          "fadeMs": 0
+        }
+      },
+      "wholeDrawMs": {
+        "n": 280,
+        "p50": 1.2999999998137355,
+        "p95": 6.099999999627471,
+        "max": 76.20000000018626
+      },
+      "wholeFrameWorkMs": {
+        "n": 280,
+        "p50": 1.3999999999068677,
+        "p95": 6.399999999906868,
+        "max": 76.20000000018626
+      }
+    },
+    "school-corridor-1f": {
+      "firstRender": {
+        "segment": "corridor",
+        "ms": 81.89999999990687,
+        "actors": 1,
+        "areaId": "school-corridor-1f",
+        "baked": 4,
+        "timings": {
+          "totalMs": 81.6999999997206,
+          "clearMs": 0.09999999962747097,
+          "groundMs": 0.6000000000931323,
+          "bakeMs": 7.2000000001862645,
+          "gatherMs": 54.39999999990687,
+          "sortMs": 0.10000000009313226,
+          "spritesMs": 19.100000000093132,
+          "waterMs": 0,
+          "markersMs": 0.19999999972060323,
+          "fadeMs": 0
+        }
+      },
+      "wholeDrawMs": {
+        "n": 712,
+        "p50": 0.7999999998137355,
+        "p95": 1.7999999998137355,
+        "max": 81.89999999990687
+      },
+      "wholeFrameWorkMs": {
+        "n": 712,
+        "p50": 0.8999999999068677,
+        "p95": 1.900000000372529,
+        "max": 84.39999999990687
+      }
+    },
+    "school-gym-interior": {
+      "firstRender": {
+        "segment": "gym",
+        "ms": 126.39999999990687,
+        "actors": 1,
+        "areaId": "school-gym-interior",
+        "baked": 4,
+        "timings": {
+          "totalMs": 126.39999999990687,
+          "clearMs": 0,
+          "groundMs": 0.20000000018626451,
+          "bakeMs": 10.699999999720603,
+          "gatherMs": 108.10000000009313,
+          "sortMs": 0.7999999998137355,
+          "spritesMs": 6.5,
+          "waterMs": 0,
+          "markersMs": 0.10000000009313226,
+          "fadeMs": 0
+        }
+      },
+      "wholeDrawMs": {
+        "n": 275,
+        "p50": 1.6000000000931323,
+        "p95": 3,
+        "max": 126.39999999990687
+      },
+      "wholeFrameWorkMs": {
+        "n": 275,
+        "p50": 1.7000000001862645,
+        "p95": 3.5,
+        "max": 129.89999999990687
+      }
+    }
+  }
+}
