@@ -1,0 +1,16 @@
+PASS floor panel 12
+PASS floor panel 1
+PASS floor panel 2
+PASS floor panel 3
+PASS floor panel 4
+PASS floor panel 5
+PASS floor panel 6
+PASS floor panel 7
+PASS floor panel 8
+PASS floor panel 9
+PASS floor panel 10
+PASS floor panel 11
+PORTAL {"from":"office-elevator-3","to":"office-floor-3","target":{"x":2,"y":6,"w":3}}
+APPROACHES [{"x":7,"y":3,"edge":48,"cost":5},{"x":6,"y":3,"edge":48,"cost":6},{"x":5,"y":3,"edge":48,"cost":7},{"x":4,"y":3,"edge":48,"cost":8},{"x":3,"y":3,"edge":48,"cost":9}]
+WHITEBOARD {"before":{"areaId":"office-floor-3","x":121.0000000000006,"y":62,"facing":"left","seated":false,"riding":false,"phase":"milestone","stage":"work"},"after":{"areaId":"office-floor-3","x":121.0000000000006,"y":56.59999999999999,"facing":"up","seated":false,"riding":false,"phase":"milestone","stage":"work"},"edge":48}
+PASS full panel matrix and real whiteboard collision
