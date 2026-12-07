@@ -5,7 +5,6 @@ import { glyphDots } from '../sign-font';
 import { INK, furniturePart, orientedFootprint, type FurnitureArtPart, type FurniturePainter } from './isometric-common';
 
 const mounted=new Set(['window','window-wall','blackboard','whiteboard','screen','noticeboard','school-bulletin','school-label']);
-const upright=new Set(['男','女','ト','イ','レ']);
 const labelGlyphs:Record<string,readonly string[]>={
   '1':['.#.','##.','.#.','.#.','###'],'2':['##.','..#','.#.','#..','###'],'3':['##.','..#','.#.','..#','##.'],
   'F':['###','#..','##.','#..','#..'],'-':['...','...','###','...','...'],
@@ -29,6 +28,7 @@ function schoolLabel(p:FurniturePainter,y:number,style?:string):void{
   const text=style?.startsWith('floor-')?`${style.slice(-1)}F`:style?.startsWith('class-')?style.slice(6):
     style?.startsWith('up-')?`↑${style.slice(-1)}F`:style?.startsWith('down-')?`↓${style.slice(-1)}F`:
     ({'staff-room':'職員室','toilet-boys':'男トイレ','toilet-girls':'女トイレ',gym:'体育館',entrance:'玄関'} as Record<string,string>)[style??'']??'';
+  if(!text||!(p.facing==='down'||p.facing==='right'))return;
   const chars=[...text].map(ch=>{
     const rows=labelGlyphs[ch],body=rows?rows.flatMap((row,yy)=>[...row].flatMap((dot,xx)=>dot==='#'?[[xx,yy] as const]:[])):glyphDots(ch)?.body??[];
     return{body,w:rows?rows[0].length:10,h:rows?rows.length:10};
@@ -37,18 +37,20 @@ function schoolLabel(p:FurniturePainter,y:number,style?:string):void{
   const scale=Math.max(1,Math.min(2,Math.floor((p.w-4)/Math.max(1,width)),Math.floor(10/maxHeight)));
   const color=style==='toilet-boys'?'#315c7a':style==='toilet-girls'?'#814852':'#344d47';
   let x=(p.w-width*scale)/2;
-  for(const [i,ch]of chars.entries()){
-    if(upright.has([...text][i])){
-      // These glyphs stay upright on the slanted board; only their top-left corner follows the wall.
-      const at=p.raw.point(p.transform([x,y,23]));
-      for(const [xx,yy]of ch.body)R(p.raw.c,color,Math.round(at.x)+xx,Math.round(at.y)+yy,1,1);
-    }else for(const [xx,yy]of ch.body)p.front(x+xx*scale,y,24-(yy+1)*scale,scale,scale,color);
+  for(const ch of chars){
+    // Follow the wall with each glyph's centre, but keep its actual dots upright.
+    // Centring vertically leaves room for the slope across both edges of the glyph.
+    const centerZ=style?.startsWith('class-')?23:18;
+    const at=p.raw.point(p.transform([x+ch.w*scale/2,y,centerZ]));
+    const left=Math.round(at.x-ch.w*scale/2),top=Math.round(at.y-ch.h*scale/2);
+    for(const [xx,yy]of ch.body)R(p.raw.c,color,left+xx*scale,top+yy*scale,scale,scale);
     x+=(ch.w+1)*scale;
   }
 }
 
 function panel(p:FurniturePainter,kind:string,style?:string):void{
-  const wide=p.w,wallY=p.d+.25,top=27,bottom=8;
+  const classSign=kind==='school-label'&&style?.startsWith('class-');
+  const wide=p.w,wallY=p.d+.25,top=classSign?31:27,bottom=8;
   const frame=kind==='window'||kind==='window-wall'?'#d9d8bc':kind==='blackboard'?'#a48761':'#b99870';
   p.box(1,wallY-2,wide-2,2,bottom,top-bottom,frame);
   if(kind==='window'||kind==='window-wall'){
@@ -65,7 +67,7 @@ function panel(p:FurniturePainter,kind:string,style?:string):void{
     p.box(1,wallY-2,wide-2,4,7,1,'#b1a279');
     p.front(5,wallY+2,8,5,1,'#d3b97a');p.front(Math.max(11,wide-13),wallY+2,8,7,1,'#c89379');
   }else if(kind==='school-label'){
-    p.front(2,wallY,13,wide-4,11,'#eee5c4',INK);
+    p.front(2,wallY,classSign?15:9,wide-4,classSign?16:18,'#eee5c4',INK);
     schoolLabel(p,wallY,style);
   }else{
     p.front(3,wallY,10,wide-6,15,'#a89a75');
@@ -81,7 +83,7 @@ export function schoolFurniture(o:ObjectDef,kind:string):FurnitureArtPart[]|unde
   if(mounted.has(kind)){
     const side=o.facing==='left'||o.facing==='right',w=(side?o.h:o.w)*TILE,d=(side?o.w:o.h)*TILE;
     // A mounted plane sits just in front of its wall, not inside the wall's sorting volume.
-    return[furniturePart(o,p=>panel(p,kind,o.style),{height:30,footprint:orientedFootprint(o,{x:0,y:d,w,h:1})})];
+    return[furniturePart(o,p=>panel(p,kind,o.style),{height:kind==='school-label'?34:30,footprint:orientedFootprint(o,{x:0,y:d,w,h:1})})];
   }
   if(kind==='school-door')return[furniturePart(o,p=>{
     const cut=o.facing==='up'||o.facing==='left',height=cut?9:28;
