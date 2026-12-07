@@ -156,3 +156,62 @@
 .memo-tools:has(.memo-charge-help[open]) {flex-wrap:wrap;}
 .memo-charge-help[open] {position:static;flex-basis:100%;display:grid;justify-items:end;}
 .memo-charge-help p {margin:4px 0 0;background:#262448;border:1px solid #a393dc80;border-radius:8px;padding:7px;color:#f8f4ff;text-align:left;font-size:11px;}
+
+.match-mode.ranking {background:linear-gradient(135deg,#786039,#50436f);border-color:#e2c889;}
+.memo-ranking-list {display:grid;gap:5px;margin:9px 0;}
+.memo-ranking-row {display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;padding:9px 10px;border-radius:9px;background:#343064;border:1px solid #7668aa;}
+.memo-ranking-row[data-memo-ranking-self] {background:#554382;border-color:#e7cf97;}
+.memo-ranking-name {overflow-wrap:anywhere;}
+.memo-ranking-place,.memo-ranking-points {font-variant-numeric:tabular-nums;color:#ffe1a3;}
+/* Registration uses the same constellation brand as the game lobby. */
+.memo-registration {
+  box-sizing:border-box;min-height:100%;padding:12px;color:#f8f5ff;
+  background:radial-gradient(ellipse at 50% 0%,#7356be88,transparent 47%),linear-gradient(160deg,#2d2158,#191c42 65%,#11162d);
+}
+.memo-registration *, .memo-registration *::before, .memo-registration *::after {box-sizing:border-box;}
+.memo-registration-hero {
+  position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:4px 0 9px;
+}
+.memo-registration-hero::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 38%,#c6a1ff44,transparent 59%),
+    radial-gradient(circle at 12% 30%,#d9c5ff 0 1px,transparent 2px),
+    radial-gradient(circle at 86% 19%,#fff2bc 0 1px,transparent 2px),
+    radial-gradient(circle at 78% 68%,#d9c5ff 0 1px,transparent 2px),
+    radial-gradient(circle at 22% 72%,#fff2bc 0 1px,transparent 2px);
+}
+.memo-registration-cards {height:79px;}
+.memo-registration-cards .memo-hero-card {width:49px;height:64px;border-radius:9px;}
+.memo-registration-cards .memo-hero-card svg {width:32px;height:32px;}
+.memo-registration .memo-wordmark {font-size:29px;}
+.memo-registration .memo-registration-hero h1 {margin:4px 0 0;font-size:14px;letter-spacing:.14em;color:#f1e7ff;}
+.memo-registration .memo-registration-tagline {margin:3px 0 0;font-size:11px;color:#ded4fa;}
+.memo-registration-steps {display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;}
+.memo-registration-step {display:flex;align-items:center;gap:4px;min-width:0;color:#c5bce8;font-size:11px;}
+.memo-registration-step + .memo-registration-step::before {content:"";width:12px;height:1px;background:#9588bf;margin-right:3px;}
+.memo-registration-step-number {display:grid;place-items:center;width:21px;height:21px;flex:none;border:1px solid #998bc8;border-radius:50%;font-weight:700;}
+.memo-registration-step[aria-current="step"] {color:#fff0b8;font-weight:700;}
+.memo-registration-step[aria-current="step"] .memo-registration-step-number {background:#ffe1a3;border-color:#ffe1a3;color:#382550;}
+.memo-registration > h2 {font-size:16px;line-height:1.4;color:#fff;}
+.memo-registration .social-muted {color:#e0d7f5;font-size:11px;line-height:1.55;}
+.memo-registration .settings-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:11px;background:#171a3b99;border:1px solid #a393dc75;border-radius:13px;}
+.memo-registration .settings-form > :is(label,p,[type="submit"]) {grid-column:1/-1;}
+.memo-registration .settings-field {margin:0;gap:4px;color:#f2edff;font-size:12px;font-weight:650;}
+.memo-registration .settings-field input {background:#29264e;border:1px solid #a99cd0;color:#fff;min-height:40px;padding:8px 10px;font-size:16px;}
+.memo-registration .settings-field input:focus-visible,.memo-registration button:focus-visible {outline:2px solid #ffe1a3;outline-offset:2px;}
+.memo-registration .settings-form > p {margin:0;}
+.memo-registration .settings-form > [role="status"]:empty {display:none;}
+.memo-registration .settings-form > [role="status"]:not(:empty) {color:#ffd1c6;}
+.memo-registration .settings-form > button {margin:0;min-height:40px;min-width:0;overflow-wrap:anywhere;line-height:1.35;}
+.memo-registration .social-button {background:#383263;border-color:#9889c5;color:#f2edff;}
+.memo-registration .social-button:disabled {opacity:.55;}
+.memo-registration .social-primary {background:linear-gradient(#fff0b3,#eab96c);border-color:#fff2bf;color:#34264e;font-weight:850;box-shadow:0 3px 0 #936340;margin-bottom:3px;}
+.memo-registration [data-password-submit] + button {grid-column:1/-1;background:transparent;border-color:transparent;}
+.memo-registration[data-registration-code] .settings-form > button:nth-last-child(3) {grid-column:1/-1;}
+@media(max-height:600px){
+  .memo-registration {padding:8px;}
+  .memo-registration-hero {padding:0 0 6px;}
+  .memo-registration-cards {height:66px;}
+  .memo-registration-cards .memo-hero-card {width:42px;height:53px;}
+  .memo-registration .memo-wordmark {font-size:25px;}
+}
