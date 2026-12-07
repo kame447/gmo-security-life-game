@@ -10,6 +10,8 @@ const cases = [
   ['entrance-ceremony', 'junior-high'], ['entrance-ceremony', 'high-school'],
   ['class-lesson', 'junior-high'], ['high-school-lesson', 'high-school'],
   ['university-lecture', 'university'], ['vocational-lesson', 'vocational'],
+  ['junior-high-graduation', 'junior-high'], ['high-school-graduation', 'high-school'],
+  ['university-graduation', 'university'], ['vocational-graduation', 'vocational'],
   ['first-workday', 'work'], ['soccer', 'junior-high'], ['basketball', 'junior-high'],
   ['drawing', 'junior-high'], ['music', 'junior-high'], ['trip-plan'], ['trip-follow'],
 ];
@@ -60,7 +62,8 @@ try {
         return scene.shotMs;
       };
     });
-    await page.clock.install();
+    await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+    await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
     for (const [id, stage] of cases) {
       const ms = await page.evaluate(([id, stage]) => window.startTestScene(id, stage), [id, stage]);
       const frames = [];
@@ -95,6 +98,9 @@ try {
         if (shot === 0) initial = geometry;
         else assert.deepEqual(geometry, initial, name + ' changed layout');
         frames.push(measurement.image);
+        if (shots && id.endsWith('-graduation') && [1280, 390].includes(width)) {
+          await page.screenshot({ path: shots + '/' + name + '-' + width + 'x' + height + '-shot-' + shot + '.png', clip: { x: view[0], y: view[1], width: view[2], height: view[3] } });
+        }
         if (shots && ['drawing', 'music'].includes(id) && shot === 2 && width !== 320) {
           await mkdir(shots, { recursive: true });
           await page.screenshot({ path: shots + '/' + name + '-' + width + 'x' + height + '.png', clip: { x: view[0], y: view[1], width: view[2], height: view[3] } });
