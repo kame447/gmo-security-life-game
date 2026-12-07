@@ -240,6 +240,7 @@ const checkpoints = [
 
 export const WORK_TIMELINE_INSERTIONS: LegacyStepInsertion[] = checkpoints.map(checkpoint => ({
   stageId: 'work', beforeEventId: checkpoint.before, stepIds: checkpoint.ids, sinceRevision: 6,
+  featureId: 'work-timeline-v1',
 }));
 
 /** Also recognizes later checkpoints when saves were written by another experience revision. */
