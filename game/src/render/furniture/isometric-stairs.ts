@@ -9,6 +9,8 @@ const runLength = (o: ObjectDef) => (sideways(o) ? o.w : o.h) * TILE;
 const stepCount = (o: ObjectDef) => Math.max(3, Math.floor(runLength(o) / 6));
 const rise = (o: ObjectDef) => descending(o) ? 1.5 : 2;
 const stepZ = (o: ObjectDef, n: number) => (descending(o) ? -1 : 1) * (n + 1) * rise(o);
+/** 自宅の上り階段の奥に描く、2階へ続く開口部の上端の高さ（室内の壁の高さに近い）。 */
+const STAIRWELL_TOP = 32;
 
 /** The floor-transition tile stays at the far end; only the rendered feet follow the treads. */
 export function stairHeightAt(o: ObjectDef, x: number, y: number): number {
@@ -26,7 +28,8 @@ export function stairParts(o: ObjectDef): FurnitureArtPart[] {
   const tread = home ? '#c9a27a' : '#c6ceca';
   const riser = home ? '#ad8664' : '#a5b2af';
   const edge = home ? '#d4b38d' : '#d4dad5';
-  const rail = home ? '#80634c' : '#607775', headroom = count * rise(o) + 13;
+  const rail = home ? '#80634c' : '#607775';
+  const headroom = home && !down ? Math.max(count * rise(o) + 13, STAIRWELL_TOP + 2) : count * rise(o) + 13;
   const surface = furniturePart(o, p => {
     const indices = Array.from({ length: count }, (_, n) => n);
     // Draw in world-depth order, not in ascent order: southern stair flights face the opposite way.
@@ -71,6 +74,21 @@ export function stairParts(o: ObjectDef): FurnitureArtPart[] {
           [1, 0, stepZ(o, count - 1)]], shadeIso(riser, .91));
       }
       const rearView = p.facing === 'up' || p.facing === 'left';
+      if (home) {
+        // 自宅の上り階段は最上段（描画上の奥の端 y=0）で壁に突き当たる。最上段の先の壁に2階へ続く暗い開口部を描き、
+        // 段が壁の途中で途切れて見えないようにする（2026-12-08 のテストプレイの指摘）。
+        const top = stepZ(o, count - 1);
+        p.face([[1, 0, top], [w - 1, 0, top], [w - 1, 0, STAIRWELL_TOP], [1, 0, STAIRWELL_TOP]], '#3b2f27');
+        // 開口部の奥へ続く段を、上ほど暗く2段だけ見せる。
+        for (let k = 1; k <= 2; k++) {
+          const z = top + k * 6;
+          p.line([2, 0, z], [w - 2, 0, z], shadeIso(tread, .62 - k * .14));
+        }
+        // 開口部の枠。
+        p.line([1, 0, top], [1, 0, STAIRWELL_TOP], edge);
+        p.line([w - 1, 0, top], [w - 1, 0, STAIRWELL_TOP], edge);
+        p.line([1, 0, STAIRWELL_TOP], [w - 1, 0, STAIRWELL_TOP], edge);
+      }
       for (const n of indices) {
         const y = d - (n + 1) * pitch, z = stepZ(o, n), front = y + pitch;
         p.top(1, y, w - 2, pitch, z, shadeIso(tread, rearView && n % 2 === 1 ? .96 : 1));

@@ -71,7 +71,7 @@ async function readErrandIntroduction(page, touch, label) {
         hud.querySelectorAll('.story-tasks li').length === count &&
         JSON.stringify(points.map(point => point.id).sort()) === JSON.stringify([...expected].sort());
     }, { count, expected });
-    const speaker = current.line.startsWith('スマホを手に入れた！') || current.line.startsWith('お使いのお金を') ? 'お知らせ' : '母';
+    const speaker = current.line.startsWith('スマホを手に入れた！') || current.line.startsWith('おつかいのお金を') ? 'お知らせ' : '母';
     await page.waitForFunction(speaker => document.querySelector('#dialog .who')?.textContent === speaker, speaker);
     if (task === 0) await shot(page, label + '-first-errand-dialog');
     if (touch) await click(page, '#dialog', true);

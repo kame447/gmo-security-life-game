@@ -4,6 +4,22 @@ import { shadeIso } from '../isometric-props';
 import { stairParts } from './isometric-stairs';
 import { CREAM, GOODS, INK, WOOD, book, cup, furniturePart, monitor, orientedFootprint, plant, shelf, table, type FurnitureArtPart, type FurniturePainter } from './isometric-common';
 
+/**
+ * 居間のテレビ。パソコン用の monitor() は画面の高さが9ドットで、テレビの幅に伸ばすと横長の板のように
+ * つぶれて見えた（2026-12-08 のテストプレイの指摘）。テレビは画面を幅のおよそ7割の高さ（狭い台では従来どおり9ドット）にし、低い脚で台に置く。
+ */
+const TV_SPRITE_HEIGHT = 34;
+function television(p: FurniturePainter, x: number, y: number, z: number, w: number): void {
+  const h = Math.max(9, Math.round(w * 0.7));
+  p.box(x + Math.floor(w / 2) - 3, y + 1, 6, 3, z, 1, '#3f4d57');
+  p.box(x + Math.floor(w / 2) - 1, y + 1, 2, 2, z + 1, 2, '#3f4d57');
+  p.box(x, y, w, 2, z + 3, h, '#2f3b45');
+  p.front(x + 1, y + 2, z + 4, w - 2, h - 2, '#5f93a4');
+  p.front(x + 2, y + 2, z + h - 1, w - 4, 1, '#9cc9d0');
+  p.front(x + 2, y + 2, z + 6, Math.max(2, Math.floor((w - 4) * 0.45)), 1, '#bad7cb');
+  p.back(x + 2, y, z + 5, w - 4, h - 4, '#3f4d57');
+}
+
 /** The cushion, arms and backrest have separate ground edges around the seated hip. */
 export function seatParts(o: ObjectDef, upholstery?: string, sofa=false): FurnitureArtPart[] {
   const side=o.facing==='left'||o.facing==='right',w=(side?o.h:o.w)*TILE,d=(side?o.w:o.h)*TILE;
@@ -140,9 +156,9 @@ export function homeFurniture(o:ObjectDef,kind:string):FurnitureArtPart[]|undefi
   },{height:31})];
   if(['tv','tv-stand','tv-stand-wide','cabinet-low'].includes(kind))return[furniturePart(o,p=>{
     p.box(2,2,p.w-4,p.d-4,0,8,WOOD);for(let x=4;x<p.w-5;x+=12)p.front(x,p.d-2,2,Math.min(10,p.w-x-3),4,'#896d4d',INK);
-    if(kind!=='cabinet-low')monitor(p,Math.max(3,p.w/2-11),4,8,Math.min(22,p.w-6));
+    if(kind!=='cabinet-low')television(p,Math.max(3,p.w/2-11),4,8,Math.min(22,p.w-6));
     else {book(p,4,3,8);cup(p,p.w-8,4,8);}
-  },{height:27})];
+  },{height:TV_SPRITE_HEIGHT})];
   if(kind==='toybox')return[furniturePart(o,p=>{
     p.box(2,3,p.w-4,p.d-5,0,8,'#c38c5a');p.box(4,4,4,4,8,3,GOODS[2]);p.box(8,6,4,4,8,4,GOODS[0]);
     p.front(4,p.d-2,4,p.w-8,2,'#f0cf8a');
