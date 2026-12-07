@@ -1,0 +1,234 @@
+{
+  "url": "http://127.0.0.1:5478/?localReview=hs-start&skipOpening=1&trainInterval=30",
+  "scope": "Representative initial fixtures followed by real UI; not a walkthrough",
+  "results": [
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "lesson",
+      "mode": "actual-game-ui",
+      "ms": 20117,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.lesson",
+        "placementsApplied": 0,
+        "actor": {
+          "areaId": "high-school-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 3,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-interior",
+          "x": 56,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/lesson-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "activity",
+      "mode": "actual-game-ui",
+      "ms": 17032,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.activity",
+        "placementsApplied": 0,
+        "actor": {
+          "areaId": "high-school-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 3,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-interior",
+          "x": 56,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/activity-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "trip-plan-route",
+      "mode": "actual-game-ui",
+      "ms": 20077,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.trip",
+        "placementsApplied": 4,
+        "position": {
+          "areaId": "station-neighbor-interior",
+          "x": 40,
+          "y": 62,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/trip-plan-route-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "festival-play",
+      "mode": "actual-game-ui",
+      "ms": 20063,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.festival-day",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 14,
+          "y": 13,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 232,
+          "y": 222,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/festival-play-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "alternate",
+      "mode": "actual-game-ui",
+      "ms": 33524,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-alternate",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "employment"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 15,
+          "threshold": 99,
+          "succeeded": false,
+          "routeId": "pending",
+          "choiceId": "apply-info"
+        }
+      },
+      "screenshots": [
+        "mobile/alternate-confirmation.png",
+        "mobile/alternate-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "picdays-safety",
+      "mode": "actual-game-ui",
+      "ms": 30483,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.photo-followup",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 3,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 56,
+          "y": 78,
+          "facing": "down"
+        },
+        "account": "fictional signed-in PicDays account in review save"
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": [],
+        "safety": {
+          "completed": [
+            "save-message",
+            "consult",
+            "remove-photo",
+            "block",
+            "report"
+          ],
+          "savedPhoto": {
+            "audience": "public",
+            "covered": [
+              "name-tag"
+            ]
+          }
+        }
+      },
+      "screenshots": [
+        "mobile/picdays-safety-safety-midway.png",
+        "mobile/picdays-safety-safety-resumed.png",
+        "mobile/picdays-safety-safety-all-actions.png",
+        "mobile/picdays-safety-safety-completed.png"
+      ]
+    }
+  ],
+  "reviewPhase": "final visual and main integration review at 852f8192"
+}

@@ -1,0 +1,303 @@
+{
+  "url": "http://127.0.0.1:5478/?localReview=hs-start&skipOpening=1&trainInterval=30",
+  "scope": "Representative initial fixtures followed by real UI; not a walkthrough",
+  "results": [
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "club-badminton",
+      "mode": "actual-game-ui",
+      "ms": 13424,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-badminton",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-gym-interior",
+          "eventKey": "school.high.club",
+          "interactionId": "high-school-clubmate",
+          "x": 8,
+          "y": 2,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-gym-interior",
+          "x": 136,
+          "y": 46,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/club-badminton-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "club-photography",
+      "mode": "actual-game-ui",
+      "ms": 11812,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-photography",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-activities-interior",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 9,
+          "y": 7,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-activities-interior",
+          "x": 152,
+          "y": 126,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/club-photography-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "club-light-music",
+      "mode": "actual-game-ui",
+      "ms": 10238,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-light-music",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-music-interior",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 11,
+          "y": 5,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-music-interior",
+          "x": 184,
+          "y": 94,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/club-light-music-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "exam-university",
+      "mode": "actual-game-ui",
+      "ms": 16200,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-exam",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "university"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 45,
+          "threshold": 23,
+          "succeeded": true,
+          "routeId": "university",
+          "choiceId": "apply-info"
+        }
+      },
+      "screenshots": [
+        "desktop/exam-university-confirmation.png",
+        "desktop/exam-university-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "club-badminton",
+      "mode": "actual-game-ui",
+      "ms": 26717,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-badminton",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-gym-interior",
+          "eventKey": "school.high.club",
+          "interactionId": "high-school-clubmate",
+          "x": 8,
+          "y": 2,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-gym-interior",
+          "x": 136,
+          "y": 46,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/club-badminton-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "club-photography",
+      "mode": "actual-game-ui",
+      "ms": 21890,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-photography",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-activities-interior",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 9,
+          "y": 7,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-activities-interior",
+          "x": 152,
+          "y": 126,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/club-photography-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "club-light-music",
+      "mode": "actual-game-ui",
+      "ms": 24968,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-light-music",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-music-interior",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 11,
+          "y": 5,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-music-interior",
+          "x": 184,
+          "y": 94,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/club-light-music-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "exam-university",
+      "mode": "actual-game-ui",
+      "ms": 36802,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-exam",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "university"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 45,
+          "threshold": 23,
+          "succeeded": true,
+          "routeId": "university",
+          "choiceId": "apply-info"
+        }
+      },
+      "screenshots": [
+        "mobile/exam-university-confirmation.png",
+        "mobile/exam-university-later-result.png"
+      ]
+    }
+  ],
+  "reviewPhase": "final visual and main integration review at 852f8192"
+}

@@ -1,0 +1,1265 @@
+{
+  "url": "http://127.0.0.1:5478/?localReview=hs-start&skipOpening=1&trainInterval=30",
+  "scope": "Representative initial fixtures followed by real UI; not a walkthrough",
+  "results": [
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "lesson",
+      "mode": "actual-game-ui",
+      "ms": 9817,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.lesson",
+        "placementsApplied": 0,
+        "actor": {
+          "areaId": "high-school-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 3,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-interior",
+          "x": 56,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/lesson-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "activity",
+      "mode": "actual-game-ui",
+      "ms": 9063,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.activity",
+        "placementsApplied": 0,
+        "actor": {
+          "areaId": "high-school-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 3,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-interior",
+          "x": 56,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/activity-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "club-badminton",
+      "mode": "actual-game-ui",
+      "ms": 12390,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-badminton",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-gym-interior",
+          "eventKey": "school.high.club",
+          "interactionId": "high-school-clubmate",
+          "x": 8,
+          "y": 2,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-gym-interior",
+          "x": 136,
+          "y": 46,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/club-badminton-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "club-table-tennis",
+      "mode": "actual-game-ui",
+      "ms": 10346,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-table-tennis",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-gym-interior",
+          "eventKey": "school.high.club",
+          "interactionId": "high-school-clubmate",
+          "x": 8,
+          "y": 2,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-gym-interior",
+          "x": 136,
+          "y": 46,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/club-table-tennis-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "club-photography",
+      "mode": "actual-game-ui",
+      "ms": 9607,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-photography",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-activities-interior",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 9,
+          "y": 7,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-activities-interior",
+          "x": 152,
+          "y": 126,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/club-photography-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "club-light-music",
+      "mode": "actual-game-ui",
+      "ms": 11098,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-light-music",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-music-interior",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 11,
+          "y": 5,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-music-interior",
+          "x": 184,
+          "y": 94,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/club-light-music-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "part-time",
+      "mode": "actual-game-ui",
+      "ms": 9193,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.part-time",
+        "placementsApplied": 0,
+        "actor": {
+          "areaId": "neighbor-shop-konbini-interior",
+          "eventKey": "shopping.konbini.clerk",
+          "interactionId": "neighbor-konbini-clerk",
+          "x": 12,
+          "y": 4,
+          "facing": "right"
+        },
+        "position": {
+          "areaId": "neighbor-shop-konbini-interior",
+          "x": 200,
+          "y": 78,
+          "facing": "right"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 60000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/part-time-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "trip-plan",
+      "mode": "actual-game-ui",
+      "ms": 6284,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.trip-plan",
+        "placementsApplied": 6,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.club",
+          "interactionId": "high-school-clubmate",
+          "x": 18,
+          "y": 13,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 296,
+          "y": 222,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/trip-plan-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "trip-plan-route",
+      "mode": "actual-game-ui",
+      "ms": 12678,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.trip",
+        "placementsApplied": 4,
+        "position": {
+          "areaId": "station-neighbor-interior",
+          "x": 40,
+          "y": 62,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/trip-plan-route-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "trip-follow-route",
+      "mode": "actual-game-ui",
+      "ms": 17813,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.trip",
+        "placementsApplied": 4,
+        "position": {
+          "areaId": "station-neighbor-interior",
+          "x": 40,
+          "y": 62,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/trip-follow-route-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "festival-cafe",
+      "mode": "actual-game-ui",
+      "ms": 11192,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.festival-day",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 14,
+          "y": 13,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 232,
+          "y": 222,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/festival-cafe-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "festival-play",
+      "mode": "actual-game-ui",
+      "ms": 10047,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.festival-day",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 14,
+          "y": 13,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 232,
+          "y": 222,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "desktop/festival-play-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "exam-university",
+      "mode": "actual-game-ui",
+      "ms": 16935,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-exam",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "university"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 45,
+          "threshold": 23,
+          "succeeded": true,
+          "routeId": "university",
+          "choiceId": "apply-info"
+        }
+      },
+      "screenshots": [
+        "desktop/exam-university-confirmation.png",
+        "desktop/exam-university-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "exam-vocational",
+      "mode": "actual-game-ui",
+      "ms": 13920,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-exam",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "vocational"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 45,
+          "threshold": 23,
+          "succeeded": true,
+          "routeId": "vocational",
+          "choiceId": "vocational"
+        }
+      },
+      "screenshots": [
+        "desktop/exam-vocational-confirmation.png",
+        "desktop/exam-vocational-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "exam-employment",
+      "mode": "actual-game-ui",
+      "ms": 13598,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-exam",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "employment"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 45,
+          "threshold": 23,
+          "succeeded": true,
+          "routeId": "employment",
+          "choiceId": "employment"
+        }
+      },
+      "screenshots": [
+        "desktop/exam-employment-confirmation.png",
+        "desktop/exam-employment-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "alternate",
+      "mode": "actual-game-ui",
+      "ms": 15169,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-alternate",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "university"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 15,
+          "threshold": 99,
+          "succeeded": false,
+          "routeId": "pending",
+          "choiceId": "apply-info"
+        }
+      },
+      "screenshots": [
+        "desktop/alternate-confirmation.png",
+        "desktop/alternate-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "desktop",
+      "case": "picdays-safety",
+      "mode": "actual-game-ui",
+      "ms": 23016,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.photo-followup",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 3,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 56,
+          "y": 78,
+          "facing": "down"
+        },
+        "account": "fictional signed-in PicDays account in review save"
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": [],
+        "safety": {
+          "completed": [
+            "save-message",
+            "consult",
+            "remove-photo",
+            "block",
+            "report"
+          ],
+          "savedPhoto": {
+            "audience": "public",
+            "covered": [
+              "name-tag"
+            ]
+          }
+        }
+      },
+      "screenshots": [
+        "desktop/picdays-safety-safety-midway.png",
+        "desktop/picdays-safety-safety-resumed.png",
+        "desktop/picdays-safety-safety-all-actions.png",
+        "desktop/picdays-safety-safety-completed.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "lesson",
+      "mode": "actual-game-ui",
+      "ms": 18400,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.lesson",
+        "placementsApplied": 0,
+        "actor": {
+          "areaId": "high-school-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 3,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-interior",
+          "x": 56,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/lesson-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "activity",
+      "mode": "actual-game-ui",
+      "ms": 13098,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.activity",
+        "placementsApplied": 0,
+        "actor": {
+          "areaId": "high-school-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 3,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-interior",
+          "x": 56,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/activity-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "club-badminton",
+      "mode": "actual-game-ui",
+      "ms": 21898,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-badminton",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-gym-interior",
+          "eventKey": "school.high.club",
+          "interactionId": "high-school-clubmate",
+          "x": 8,
+          "y": 2,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-gym-interior",
+          "x": 136,
+          "y": 46,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/club-badminton-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "club-table-tennis",
+      "mode": "actual-game-ui",
+      "ms": 22609,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-table-tennis",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-gym-interior",
+          "eventKey": "school.high.club",
+          "interactionId": "high-school-clubmate",
+          "x": 8,
+          "y": 2,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-gym-interior",
+          "x": 136,
+          "y": 46,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/club-table-tennis-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "club-photography",
+      "mode": "actual-game-ui",
+      "ms": 25891,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-photography",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-activities-interior",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 9,
+          "y": 7,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-activities-interior",
+          "x": 152,
+          "y": 126,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/club-photography-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "club-light-music",
+      "mode": "actual-game-ui",
+      "ms": 20261,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.club-light-music",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-music-interior",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 11,
+          "y": 5,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-music-interior",
+          "x": 184,
+          "y": 94,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/club-light-music-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "part-time",
+      "mode": "actual-game-ui",
+      "ms": 21892,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.part-time",
+        "placementsApplied": 0,
+        "actor": {
+          "areaId": "neighbor-shop-konbini-interior",
+          "eventKey": "shopping.konbini.clerk",
+          "interactionId": "neighbor-konbini-clerk",
+          "x": 12,
+          "y": 4,
+          "facing": "right"
+        },
+        "position": {
+          "areaId": "neighbor-shop-konbini-interior",
+          "x": 200,
+          "y": 78,
+          "facing": "right"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 60000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/part-time-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "trip-plan",
+      "mode": "actual-game-ui",
+      "ms": 14269,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.trip-plan",
+        "placementsApplied": 6,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.club",
+          "interactionId": "high-school-clubmate",
+          "x": 18,
+          "y": 13,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 296,
+          "y": 222,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/trip-plan-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "trip-plan-route",
+      "mode": "actual-game-ui",
+      "ms": 20240,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.trip",
+        "placementsApplied": 4,
+        "position": {
+          "areaId": "station-neighbor-interior",
+          "x": 40,
+          "y": 62,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/trip-plan-route-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "trip-follow-route",
+      "mode": "actual-game-ui",
+      "ms": 24946,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.trip",
+        "placementsApplied": 4,
+        "position": {
+          "areaId": "station-neighbor-interior",
+          "x": 40,
+          "y": 62,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/trip-follow-route-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "festival-cafe",
+      "mode": "actual-game-ui",
+      "ms": 14127,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.festival-day",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 14,
+          "y": 13,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 232,
+          "y": 222,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/festival-cafe-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "festival-play",
+      "mode": "actual-game-ui",
+      "ms": 20030,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.festival-day",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.friend",
+          "interactionId": "high-school-classmate",
+          "x": 14,
+          "y": 13,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 232,
+          "y": 222,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": []
+      },
+      "screenshots": [
+        "mobile/festival-play-confirmation.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "exam-university",
+      "mode": "actual-game-ui",
+      "ms": 31432,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-exam",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "university"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 45,
+          "threshold": 23,
+          "succeeded": true,
+          "routeId": "university",
+          "choiceId": "apply-info"
+        }
+      },
+      "screenshots": [
+        "mobile/exam-university-confirmation.png",
+        "mobile/exam-university-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "exam-vocational",
+      "mode": "actual-game-ui",
+      "ms": 32504,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-exam",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "vocational"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 45,
+          "threshold": 23,
+          "succeeded": true,
+          "routeId": "vocational",
+          "choiceId": "vocational"
+        }
+      },
+      "screenshots": [
+        "mobile/exam-vocational-confirmation.png",
+        "mobile/exam-vocational-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "exam-employment",
+      "mode": "actual-game-ui",
+      "ms": 29936,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-exam",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "employment"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 45,
+          "threshold": 23,
+          "succeeded": true,
+          "routeId": "employment",
+          "choiceId": "employment"
+        }
+      },
+      "screenshots": [
+        "mobile/exam-employment-confirmation.png",
+        "mobile/exam-employment-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "alternate",
+      "mode": "actual-game-ui",
+      "ms": 31448,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.career-alternate",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-career-interior",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 11,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-career-interior",
+          "x": 184,
+          "y": 78,
+          "facing": "down"
+        }
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 0,
+        "routes": [
+          "employment"
+        ],
+        "examination": {
+          "id": "story.hs.career",
+          "attempt": 1,
+          "probability": 15,
+          "threshold": 99,
+          "succeeded": false,
+          "routeId": "pending",
+          "choiceId": "apply-info"
+        }
+      },
+      "screenshots": [
+        "mobile/alternate-confirmation.png",
+        "mobile/alternate-later-result.png"
+      ]
+    },
+    {
+      "status": "passed",
+      "device": "mobile",
+      "case": "picdays-safety",
+      "mode": "actual-game-ui",
+      "ms": 34469,
+      "fixture": {
+        "kind": "initial-fixture-only",
+        "currentStep": "story.hs.photo-followup",
+        "placementsApplied": 4,
+        "actor": {
+          "areaId": "high-school-classroom-2-1",
+          "eventKey": "school.high.teacher",
+          "interactionId": "high-school-teacher",
+          "x": 3,
+          "y": 4,
+          "facing": "down"
+        },
+        "position": {
+          "areaId": "high-school-classroom-2-1",
+          "x": 56,
+          "y": 78,
+          "facing": "down"
+        },
+        "account": "fictional signed-in PicDays account in review save"
+      },
+      "checks": {
+        "historyRows": 1,
+        "moneyYen": 30000,
+        "routes": [],
+        "safety": {
+          "completed": [
+            "save-message",
+            "consult",
+            "remove-photo",
+            "block",
+            "report"
+          ],
+          "savedPhoto": {
+            "audience": "public",
+            "covered": [
+              "name-tag"
+            ]
+          }
+        }
+      },
+      "screenshots": [
+        "mobile/picdays-safety-safety-midway.png",
+        "mobile/picdays-safety-safety-resumed.png",
+        "mobile/picdays-safety-safety-all-actions.png",
+        "mobile/picdays-safety-safety-completed.png"
+      ]
+    }
+  ],
+  "reviewPhase": "initial implementation before final visual/save review"
+}
