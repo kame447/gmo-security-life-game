@@ -83,7 +83,7 @@ export function stageOutfitColors(outfit: StageOutfit, colors: Palette): Palette
   if (outfit === 'blazer') {
     return {
       c: '#34477a', C: '#25335a', L: '#4d6299', n: '#b2393f', N: '#e8d8a8', y: '#e0b44a',
-      p: '#6f7482', P: '#565a66', k: '#3b2a24', x: '#2f3448',
+      p: '#6f7482', P: '#565a66', k: '#3b2a24', x: '#2f3448', z: '#767b8c', Z: '#585c6b',
     };
   }
   if (outfit === 'casual') {

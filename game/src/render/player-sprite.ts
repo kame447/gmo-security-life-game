@@ -368,11 +368,12 @@ export function bareLegs(a: PlayerAppearance, look: StageLook): boolean {
 }
 
 /**
- * 中学の制服は、女の子ならスカート（脚は素足）。体の形は 1 つだけで、保存の `silhouette` は
+ * 中学・高校の制服は、女の子ならスカート（脚は素足）。体の形は 1 つだけで、保存の `silhouette` は
  * 主人公作成の性別を表す印としてだけ残す（女の子は 'type-b'。main.ts で性別に合わせる）。
+ * 高校のブレザーも 2026-12-08 のテストプレイの指示でスカートにした。
  */
 export function wearsSkirt(a: PlayerAppearance, look: StageLook): boolean {
-  return look.outfit === 'jh-uniform' && a.silhouette === 'type-b';
+  return (look.outfit === 'jh-uniform' || look.outfit === 'blazer') && a.silhouette === 'type-b';
 }
 
 /** 胴の下 2 行（ズボン）をスカートにする。最後の行は 1 ドットずつ外へ広げ、3 ドットおきにひだを入れる。 */

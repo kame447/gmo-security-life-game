@@ -273,6 +273,12 @@ function canonicalActor(actorId: string): string {
   return ALIASES[id] ?? id;
 }
 
+/**
+ * 名簿の生徒には男女の情報がないため、長い髪・結んだ髪・ポニーテール・お団子の生徒を女子とみなし、
+ * 制服の下をスカートにする（2026-12-08 のテストプレイの指示。おかっぱ・ウェーブなどはズボン）。
+ */
+const SKIRT_HAIR: ReadonlySet<string> = new Set(['long', 'tied', 'ponytail', 'bun']);
+
 function studentDesign(id: string, base: Design): { identity: string; change: Change } | undefined {
   let school = id.startsWith('high-school-') ? 'high' : 'junior';
   let room = id.match(/classroom-(\d-\d)/)?.[1] ?? (id.includes('interior') ? '1-1' : undefined);
@@ -295,6 +301,7 @@ function studentDesign(id: string, base: Design): { identity: string; change: Ch
   const [hair, face, build, eyes, accessory, detail, part = 1] = REGISTERS[room][index];
   return { identity: `${school}-pupil-${room}-${index}`, change: { hair, face, build, eyes, detail, part,
     garment: school === 'high' ? 'blazer' : 'uniform', accessories: [accessory],
+    bottom: SKIRT_HAIR.has(hair) ? 'skirt' : 'pants',
     age: school === 'high' ? 'teen' : base.age } };
 }
 
