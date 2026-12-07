@@ -1,0 +1,140 @@
+{
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "results": [
+    {
+      "device": "pc",
+      "scene": "jh-before",
+      "area": "school-corridor-1f",
+      "speaker": "案内の先生",
+      "text": "入学おめでとうございます！ 靴を履き替えたら、真ん中のクラス案内を確認してください。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "pc",
+      "scene": "jh-after",
+      "area": "school-corridor-1f",
+      "speaker": "案内の先生",
+      "text": "式は無事に終わりました。教室で帰りの案内を確かめてくださいね。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "pc",
+      "scene": "hs-before",
+      "area": "high-school-corridor-1f",
+      "speaker": "案内の先生",
+      "text": "入学おめでとうございます！ 靴を履き替えたら、真ん中のクラス案内を確認してください。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "pc",
+      "scene": "hs-after",
+      "area": "high-school-corridor-1f",
+      "speaker": "案内の先生",
+      "text": "式は無事に終わりました。教室で帰りの案内を確かめてくださいね。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "pc",
+      "scene": "teacher-academic",
+      "area": "high-school-interior",
+      "speaker": "森先生",
+      "text": "入学式、お疲れさまでした。明日の持ち物をプリントで確認しておこう。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "pc",
+      "scene": "teacher-technical",
+      "area": "high-school-interior",
+      "speaker": "佐伯先生",
+      "text": "入学式、お疲れさまでした。明日の持ち物をプリントで確認しておこう。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "pc",
+      "scene": "teacher-applied",
+      "area": "high-school-interior",
+      "speaker": "高瀬先生",
+      "text": "入学式、お疲れさまでした。明日の持ち物をプリントで確認しておこう。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "mobile",
+      "scene": "jh-before",
+      "area": "school-corridor-1f",
+      "speaker": "案内の先生",
+      "text": "入学おめでとうございます！ 靴を履き替えたら、真ん中のクラス案内を確認してください。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "mobile",
+      "scene": "jh-after",
+      "area": "school-corridor-1f",
+      "speaker": "案内の先生",
+      "text": "式は無事に終わりました。教室で帰りの案内を確かめてくださいね。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "mobile",
+      "scene": "hs-before",
+      "area": "high-school-corridor-1f",
+      "speaker": "案内の先生",
+      "text": "入学おめでとうございます！ 靴を履き替えたら、真ん中のクラス案内を確認してください。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "mobile",
+      "scene": "hs-after",
+      "area": "high-school-corridor-1f",
+      "speaker": "案内の先生",
+      "text": "式は無事に終わりました。教室で帰りの案内を確かめてくださいね。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "mobile",
+      "scene": "teacher-academic",
+      "area": "high-school-interior",
+      "speaker": "森先生",
+      "text": "入学式、お疲れさまでした。明日の持ち物をプリントで確認しておこう。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "mobile",
+      "scene": "teacher-technical",
+      "area": "high-school-interior",
+      "speaker": "佐伯先生",
+      "text": "入学式、お疲れさまでした。明日の持ち物をプリントで確認しておこう。",
+      "normalSavePreserved": true,
+      "errors": []
+    },
+    {
+      "device": "mobile",
+      "scene": "teacher-applied",
+      "area": "high-school-interior",
+      "speaker": "高瀬先生",
+      "text": "入学式、お疲れさまでした。明日の持ち物をプリントで確認しておこう。",
+      "normalSavePreserved": true,
+      "errors": []
+    }
+  ]
+}
