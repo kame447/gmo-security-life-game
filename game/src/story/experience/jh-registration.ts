@@ -47,7 +47,7 @@ function noticeAt(notice: MailTextInput & { id: string }, stepIds: readonly stri
 function firstCommute(highSchool: StoryPlace) {
   const start = NEIGHBOR_STATION_ACCESS.townFront;
   const courses = JH_COURSES.map(course => {
-    const { meeting, classmate, classmateSprite, classmateLine, teacher, teacherLine, clubLine } = course.firstDay;
+    const { meeting, classmate, classmateSprite, classmateLine, teacher, teacherLine } = course.firstDay;
     const meetId = `story.hs.arrival.${course.id}.meet`;
     const arriveId = `story.hs.arrival.${course.id}.classroom`;
     const condition = { kind: 'flag', flag: jhEnrollmentFlag(course.id) } as const;
@@ -58,7 +58,7 @@ function firstCommute(highSchool: StoryPlace) {
       },
       {
         id: arriveId, title: '高校の教室に着く', category: 'daily', trigger: { eventKey: arriveId },
-        when: [condition], speaker: teacher, intro: [teacherLine, clubLine],
+        when: [condition], speaker: teacher, intro: [teacherLine],
       },
     ];
     const [meet, arrive] = introductions;

@@ -189,6 +189,21 @@ export function renderAppSettings(model:PhoneModel,id:StoreAppId):HTMLElement{
       privacy.append(el('p','social-muted',p.privateAccount?'非公開中は全員向けの投稿・ストーリーも友達に限られます。':'公開範囲の変更は次回の投稿から反映されます。'));
       root.append(privacy);
     }
+    if (id === 'class-puzzle' && model.appHasAccount(id)) {
+      const privacy = el('section','settings-group'), p = model.memoLinkPrivacy;
+      privacy.append(el('h2','','プライバシー'));
+      const ranking = button('ランキングに参加：'+(p.ranking?'オン':'オフ'),()=>{
+        if(model.setMemoLinkPrivacy({...p,ranking:!p.ranking}))draw();
+      },'settings-row');
+      ranking.dataset.memoRankingSetting='';ranking.setAttribute('aria-pressed',String(p.ranking));
+      const history = button('対戦履歴を公開：'+(p.history?'オン':'オフ'),()=>{
+        if(model.setMemoLinkPrivacy({...p,history:!p.history}))draw();
+      },'settings-row');
+      history.dataset.memoHistorySetting='';history.setAttribute('aria-pressed',String(p.history));history.disabled=!p.ranking;
+      privacy.append(ranking,el('p','social-muted','24枚対戦の表示名と最高得点を全員向けに掲載します。オフにすると一覧から外れます。'),
+        history,el('p','social-muted','ランキングのプロフィールに直近の対戦相手と得点を掲載します。'));
+      root.append(privacy);
+    }
     const account=el('section','settings-group');account.append(el('h2','','アカウント'));
     const exists=model.appHasAccount(id);
     const row=button(exists?'パスワードを変更':'アカウントを作成',()=>{
