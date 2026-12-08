@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { TILE } from '../src/core/coords';
+import type { AreaDef } from '../src/core/types';
+import { CompanionFollower, arrivalCompanion } from '../src/app/companion-follower';
+import { toRuntime } from '../src/world/runtime';
+import { T } from '../src/world/tiles';
+
+const area = (id: string) => toRuntime({ id, name: id, kind: 'outdoor', width: 20, height: 20,
+  ground: new Uint8Array(400).fill(T.SIDEWALK), objects: [], portals: [], interactions: [] } as AreaDef);
+const step = 'story.hs.arrival.technical.classroom';
+
+describe('arrival companion', () => {
+  it('follows only between the greeting and the classroom', () => {
+    expect(arrivalCompanion(step)?.name).toBe('ナギ');
+    expect(arrivalCompanion('story.hs.arrival.technical.meet')).toBeUndefined();
+    expect(arrivalCompanion(undefined)).toBeUndefined();
+  });
+
+  it('walks about one and a half tiles behind the player along the player’s own path', () => {
+    const town = area('town-neighbor'), follower = new CompanionFollower();
+    const view = () => follower.decorate({ area: town } as never).scriptedActors?.[0];
+    // 右へ 4 マス歩いてから下へ 2 マス曲がる。
+    let x = 2 * TILE, y = 2 * TILE;
+    follower.update(0.016, town, { x, y }, step);
+    for (let i = 0; i < 64; i++) { x += 1; follower.update(0.016, town, { x, y }, step); }
+    expect(view()).toMatchObject({ y, facing: 'right', moving: true, sprite: 'hs-student' });
+    expect(x - view()!.x).toBeCloseTo(TILE * 1.5, 0);
+    for (let i = 0; i < 32; i++) { y += 1; follower.update(0.016, town, { x, y }, step); }
+    // 曲がり角を回り込む（斜めに近道しない）：まだ角の手前の縦の線の上にいる。
+    const at = view()!;
+    expect(at.x).toBeCloseTo(x, 0);
+    expect(y - at.y).toBeCloseTo(TILE * 1.5, 0);
+    expect(at.facing).toBe('down');
+  });
+
+  it('starts again at the entrance of a new area, and disappears in the classroom and after arrival', () => {
+    const follower = new CompanionFollower(), town = area('town-neighbor'), hall = area('high-school-corridor-1f');
+    for (let i = 0; i < 40; i++) follower.update(0.016, town, { x: 32 + i, y: 32 }, step);
+    follower.update(0.016, hall, { x: 100, y: 200 }, step);
+    expect(follower.decorate({ area: hall } as never).scriptedActors?.[0]).toMatchObject({ x: 100, y: 200 });
+    expect(follower.decorate({ area: town } as never).scriptedActors).toBeUndefined();
+    const classroom = area('high-school-interior');
+    follower.update(0.016, classroom, { x: 50, y: 50 }, step);
+    expect(follower.decorate({ area: classroom } as never).scriptedActors).toBeUndefined();
+    follower.update(0.016, hall, { x: 100, y: 200 }, 'story.hs.lesson');
+    expect(follower.decorate({ area: hall } as never).scriptedActors).toBeUndefined();
+  });
+
+  it('keeps other scripted actors such as wandering pupils', () => {
+    const hall = area('high-school-corridor-1f'), follower = new CompanionFollower();
+    follower.update(0.016, hall, { x: 40, y: 40 }, step);
+    const other = { id: 'pupil', sprite: 'hs-student', facing: 'down' as const, x: 0, y: 0, moving: false, walkTime: 0 };
+    const view = follower.decorate({ area: hall, scriptedActors: [other], hiddenActorIds: new Set(['pupil']) } as never);
+    expect(view.scriptedActors?.map(actor => actor.id)).toEqual(['pupil', 'story.hs.arrival.technical.companion']);
+    expect(view.hiddenActorIds?.has('pupil')).toBe(true);
+  });
+});

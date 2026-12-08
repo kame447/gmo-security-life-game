@@ -28,7 +28,7 @@ const extraEvents: StoryEventDef[] = [
     speaker: '自分', intro: ['家に帰って、明日の時間割と持ち物を確かめた。', '新しい教室と担任の先生の顔を思い出しながら、今日はゆっくり休もう。'] },
   { id: HS_FLOW.snsInvite, title: 'アオイからSNSに誘われる', category: 'daily', trigger: { eventKey: HS_FLOW.snsInvite },
     speaker: 'アオイ', intro: ['高校生活、少し慣れてきたね。私はPicDaysに、写真や最近のことを載せてるんだ。',
-      'スマホのストアから入れられるよ。アカウントとプロフィールを作ったら、「友達」でアオイを探してフォローしてね。',
+      'スマホのストアから入れられるよ。アカウントとプロフィールを作ったら、「友達」で私を探してフォローしてね。',
       'もう使っているなら、今のアカウントでプロフィールを見直してつながろう。放課後の写真も見せ合いたいな。'] },
   { id: HS_FLOW.farewell, title: '卒業前、最後の教室', category: 'daily', trigger: { eventKey: HS_FLOW.farewell },
     speaker: 'アオイ', intro: ['もうすぐ卒業だね。部活や放課後、修学旅行に文化祭。いろいろあったなあ。',

@@ -24,11 +24,20 @@ const font: Record<string, string[]> = {
   '-':['...','...','###','...','...'], ' ':['...','...','...','...','...'],
 };
 
+const HIGH_SCHOOL_SIGN_LABELS: Readonly<Record<string, string>> = {
+  'hs-special-wing': '別棟',
+  'hs-career': '進路相談室', 'hs-health': '保健室', 'hs-library': '図書室',
+  'hs-science': '理科室', 'hs-computer': '情報教室', 'hs-art': '美術室',
+  'hs-music': '音楽室', 'hs-activities': '文化部室',
+};
+
 function lettering(p: FurniturePainter, value: string, y: number, z: number): void {
   if(p.facing!=='down'&&p.facing!=='right')return;
-  const text=value.toUpperCase(),fontSize=text.length<=4?10:8;
+  const japanese=HIGH_SCHOOL_SIGN_LABELS[value];
+  const text=japanese??value.toUpperCase(),fontSize=japanese?14:text.length<=4?10:8;
   drawProjectedSignText(p.raw.c,text,p.w/2,0,(x,yy)=>p.raw.point(p.transform([x,y,z-yy])),
-    {ink:'#294448',fontSize,maxWidth:p.w-8,glyphs:font});
+    {ink:japanese?'#20383b':'#294448',fontSize,maxWidth:p.w-(japanese?12:8),gap:japanese?3:undefined,
+      glyphs:font,bold:japanese!==undefined});
 }
 
 function papers(p: FurniturePainter, z: number, count = 2): void {
@@ -44,8 +53,11 @@ function paint(p: FurniturePainter, o: ObjectDef): void {
   const signText = o.style?.replace(/^campus-sign-/, '');
   if (kind === 'campus-room-sign') {
     const wallY = d + .25;
-    p.box(1, wallY - 2, w - 2, 2, 13, 19, '#a7b5a3'); p.front(3, wallY, 14, w - 6, 17, '#eef0da', INK);
-    lettering(p, signText ?? '', wallY, 27);
+    const japanese = signText !== undefined && HIGH_SCHOOL_SIGN_LABELS[signText] !== undefined;
+    const bottom = japanese ? 11 : 13, height = japanese ? 25 : 19;
+    p.box(1, wallY - 2, w - 2, 2, bottom, height, '#a7b5a3');
+    p.front(3, wallY, bottom + 1, w - 6, height - 2, japanese ? '#f5f2df' : '#eef0da', INK);
+    lettering(p, signText ?? '', wallY, japanese ? 31 : 27);
   } else if (kind === 'campus-directory' || kind === 'campus-pinboard') {
     for (const x of [3, w - 6]) p.box(x, d - 5, 3, 3, 0, 25, '#747d6d');
     p.box(1, d - 6, w - 2, 3, 10, 22, '#b2956b'); p.front(3, d - 3, 12, w - 6, 18, kind.endsWith('directory') ? '#e4e7d6' : '#bdac82');

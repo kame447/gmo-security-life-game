@@ -8,7 +8,7 @@ const actor = (id: string, eventKey: string, extra: Partial<InteractionDef> = {}
   ({ id, eventKey, kind: 'npc', name: id, x: 1, y: 1, solid: true, lines: ['いつもの台詞'], ...extra });
 const haru = actor('park-friend', 'park.friend');
 const aoi = actor('school-classmate', 'school.classmate');
-const context = () => ({ stage: 'junior-high', stepsDone: [], life: LifeState.fresh() });
+const context = () => ({ stage: 'junior-high', stepsDone: [] as string[], life: LifeState.fresh() });
 
 describe('repeat NPC dialogue', () => {
   it('interleaves three distinct reactions on the fourth, seventh and tenth ordinary conversations', () => {
@@ -75,5 +75,37 @@ describe('repeat NPC dialogue', () => {
       const lines = Array.from({ length: 4 }, () => dialogue.next(person, 'town', ctx)?.[0]);
       expect(lines[3]).toContain(expected);
     }
+  });
+});
+
+describe('ordinary dialogue matches the scene and the known relationship', () => {
+  const first = (person: InteractionDef, ctx: ReturnType<typeof context>) => new NpcDialogue().next(person, 'town', ctx)?.[0] ?? '';
+
+  it('does not ask about school before the first day, and does afterwards', () => {
+    const mother = actor('home-mother', 'home.mother');
+    expect(first(mother, context())).not.toContain('学校はどう');
+    expect(first(mother, { ...context(), stepsDone: ['story.jh.entrance'] })).toContain('学校はどう');
+  });
+
+  it('stops talking about a pending result once enrolment is done', () => {
+    const teacher = actor('high-teacher', 'school.high.teacher');
+    const ctx = { ...context(), stepsDone: [JH_ADMISSIONS.exam] };
+    expect(first(teacher, ctx)).toContain('結果は学校からの案内');
+    ctx.life.apply([{ kind: 'flag', flag: 'jh.admissions.enrolled.academic' }]);
+    expect(first(teacher, ctx)).not.toContain('結果');
+  });
+
+  it('keeps Aoi friendly in later stages only once she is known', () => {
+    const stranger = first(aoi, { ...context(), stage: 'high-school' });
+    expect(stranger).toContain('ご用');
+    const ctx = { ...context(), stage: 'high-school' };
+    ctx.life.apply([{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'large', reason: '交流' }]);
+    expect(first(aoi, ctx)).not.toContain('ご用');
+  });
+
+  it('does not treat office staff as known colleagues before the first day', () => {
+    const colleague = actor('office-colleague', 'office.colleague');
+    expect(first(colleague, { ...context(), stage: 'work' })).toContain('初めての出社');
+    expect(first(colleague, { ...context(), stage: 'work', stepsDone: ['story.work.first-day'] })).toContain('お疲れさま');
   });
 });

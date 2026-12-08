@@ -1,0 +1,16 @@
+.work-account { border: 1px solid #aeb6c2; border-radius: 6px; background: #f6f7f9; color: #1f2933; overflow: hidden; }
+.work-account-bar { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; background: #3b4a5c; color: #fff; }
+.work-account-app { font-size: 12px; opacity: .8; }
+.work-account-body { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.work-account-line, .work-account-note, .work-account-status { margin: 0; font-size: 13px; }
+.work-account-note { min-height: 1.3em; }
+.work-account-status { min-height: 2.6em; color: #8a1f12; }
+.work-account-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.work-account-option { min-height: 44px; padding: 6px 10px; border: 1px solid #8a8f98; border-radius: 6px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.work-account-option[aria-checked="true"] { background: #dfeaf5; border-color: #2f6f9e; }
+.work-account-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.work-account-label { font-size: 14px; }
+.work-account-switch, .work-account-save { min-height: 44px; padding: 6px 12px; border: 1px solid #8a8f98; border-radius: 6px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.work-account-switch { white-space: nowrap; min-width: 72px; }
+.work-account-switch[aria-checked="true"] { background: #dfeaf5; border-color: #2f6f9e; }
+.work-account-save { background: #2f6f9e; border-color: #2f6f9e; color: #fff; }

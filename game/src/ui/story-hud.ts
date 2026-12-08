@@ -51,7 +51,7 @@ export class StoryHud {
     this.tasks.setAttribute('aria-label', '今日の予定');
     this.tasks.hidden = true;
     this.preparationTitle.className = 'story-section-title';
-    this.preparationTitle.textContent = '受験準備（任意）';
+    this.preparationTitle.textContent = '受験準備（任意イベント）';
     this.preparationTitle.hidden = true;
     this.optional.className = 'story-optional';
     this.optional.hidden = true;
@@ -91,8 +91,8 @@ export class StoryHud {
       this.detail.textContent = personalize(status.detail);
       this.detail.hidden = tasks.length > 0 && !preparation.length;
       this.preparationTitle.hidden = preparation.length === 0;
-      if (preparation.length || optional.length) this.detail.textContent = '次の必須：' + personalize(status.detail);
-      this.tasks.setAttribute('aria-label', highSchoolPreparation.length ? '進路の準備（任意）' : preparation.length ? '入試の準備（任意）' : '今日の予定');
+      if (preparation.length || optional.length) this.detail.textContent = '次の必須イベント：' + personalize(status.detail);
+      this.tasks.setAttribute('aria-label', highSchoolPreparation.length ? '進路の準備（任意イベント）' : preparation.length ? '入試の準備（任意イベント）' : '今日の予定');
       this.tasks.hidden = tasks.length === 0;
       this.optional.hidden = optional.length === 0;
       if (!optional.length) this.optional.open = false;

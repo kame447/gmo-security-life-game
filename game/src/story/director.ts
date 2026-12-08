@@ -136,9 +136,6 @@ const DAY_CARDS: Readonly<Record<string, {
   [JH_ADMISSIONS.schoolLife]: {
     after: { title: '中学3年生の秋', detail: '授業や学校行事を重ね、進路について考える時期になった' },
   },
-  'story.hs.trip': {
-    before: { title: '修学旅行の朝', detail: '2泊3日の旅に出発する。隣町の駅に班のみんなが集まった' },
-  },
   'story.work.welcome': { after: { title: '歓迎会のあと', detail: '駅前でみんなと別れた' } },
   'story.hs.festival': { after: { title: '文化祭まであと2週間', detail: '放課後はクラスで準備をする日が続いた' } },
 };
@@ -148,6 +145,13 @@ const DAY_CARDS: Readonly<Record<string, {
  * 閉じたらここから始める（2026-12-08 のテストプレイの指摘：選んだあと、自分で隣町まで移動しないと始まらなかった）。
  */
 const PART_TIME_SHOP_DOOR = NEIGHBOR_LIVING_ENTRANCES.find(portal => portal.to.areaId === 'neighbor-shop-konbini-interior')?.to;
+
+const HS_TRIP_EVENT_ID = 'story.hs.trip';
+
+/** 修学旅行の日は、家から出発する朝として暗転する（2026-12-08 のテストプレイの指摘）。 */
+function highSchoolDayCard(id: string): { title: string; detail: string } | undefined {
+  if (id === HS_TRIP_EVENT_ID) return { title: '修学旅行の朝', detail: '2泊3日の旅に出発する日。家を出て、隣町の駅で班のみんなと集合しよう' };
+}
 
 const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', systemLine('階段は部屋の右上です。')];
 const INCIDENT_NOTICES = new Set<string>([CONTACT_SPAM_EVENT_ID, PICDAYS_RECOVERY_EVENT_ID, UNIV_SECURITY.sharedPcAftermath]);
@@ -693,7 +697,7 @@ export class StoryDirector implements MapEventSink {
           if (this.lifeEvents.state.experienced(FRIEND_INTRODUCTIONS.aoi.eventId) && !this.host?.hasFriendContact?.('aoi')) {
             if (this.host?.exchangeFriendContact?.('aoi')) this.host.saveProgress?.();
           }
-          return { speaker: 'アオイ', lines: ['PicDaysの「友達」からアオイを探せるよ。プロフィールができたら、アカウント名も教えてね。'] };
+          return { speaker: 'アオイ', lines: ['PicDaysの準備、進んでる？ アカウントとプロフィールができたら、「友達」から私を探してフォローしてね。アカウント名も教えてくれるとうれしいな。'] };
         }
         if (id === HS_FESTIVAL_PHOTO_ID) return { speaker: 'アオイ', lines: ['文化祭、楽しかったね！ 来られなかった子にもPicDaysで写真を見せたいな。'] };
         if (id === HS_PHOTO_FOLLOWUP_ID) return { speaker: this.teacherName(), lines: ['気になるメッセージがあったら、PicDaysで内容を確認してから相談してね。'] };
@@ -1428,9 +1432,11 @@ export class StoryDirector implements MapEventSink {
     }
     if (this.experiences) {
       if (this.stage.id === 'high-school') {
-        const card = highSchoolTimeCard(step.eventId, s);
+        const card = highSchoolTimeCard(step.eventId, s) ?? highSchoolDayCard(step.eventId);
         if (card && !s.highSchoolTimeCards?.includes(step.eventId)) {
           (s.highSchoolTimeCards ??= []).push(step.eventId);
+          // 修学旅行の日は家から出発する。学校の中から来たときだけ家へ移す（駅から始める確認では移さない）。
+          if (step.eventId === HS_TRIP_EVENT_ID && host.areaId().startsWith('high-school')) host.warp(this.homePoint);
           host.saveProgress?.();
           if (host.present?.({ kind: 'time', ...card })) {
             // 札を閉じて探索に戻ったら、アルバイト先のコンビニの入口から始める。
@@ -1528,7 +1534,7 @@ function experienceHint(id: string): string | undefined {
   const firstDayCourse = id.startsWith('story.hs.arrival.') && JH_COURSES.find(course => id === `story.hs.arrival.${course.id}.meet`);
   if (firstDayCourse) return `${firstDayCourse.firstDay.meeting.label}で登校中の生徒に話しかけよう`;
   if (id.startsWith('story.hs.arrival.') && id.endsWith('.classroom')) return '高校の1年1組で担任の先生に話しかけよう';
-  if (id === 'story.hs.part-time') return 'アルバイト：隣町のコンビニで店員に話しかけよう';
+  if (id === 'story.hs.part-time') return 'アルバイト：隣町のコンビニで店員に声をかけ、店長に会おう';
   if (id === 'story.jh.first-account') return 'スマホのトークで、ハルからの誘いに返事をしよう。';
   if (id === JH_MEMO_RANKING_ID) return '中学校の教室でアオイに話しかけよう。';
   if (id === JH_ADMISSIONS.schoolLife) return '学校で担任に話し、班の発表を準備しよう。';
