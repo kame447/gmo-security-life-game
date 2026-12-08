@@ -191,7 +191,8 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
       const from = { x: schoolClassDoorX(section, rear), y: NORTH_DOOR_Y, w: 2 };
       const door = rear ? CLASS.rearDoor : CLASS.frontDoor;
       paintThreshold(a, from);
-      furnish(a, 'school-label', from.x, 0, 2, 1, false, `class-${grade}-${section}`);
+      // クラスの札は前の扉だけに付ける。前後の両方に付けると、同じクラスが2つずつ並んで見えた（2026-12-08 のテストプレイの指摘）。
+      if (!rear) furnish(a, 'school-label', from.x, 0, 2, 1, false, `class-${grade}-${section}`);
       fixture(a, 'school-door', from.x, from.y, 2, 1, false, 'down');
       a.portals.push({ id: `${a.id}-class-${section}${rear ? '-rear' : ''}`, from,
         to: { areaId: classroomId(campus, grade, section), x: door.x, y: door.y - 2, facing: 'up' } });
