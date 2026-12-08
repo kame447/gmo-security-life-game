@@ -230,7 +230,7 @@ export function schoolBackgroundDialogue(actor: InteractionDef, areaId: string, 
   if (principal) return ['体育館を使うときは、用具を大切に扱ってくださいね。', 'みんなが気持ちよく使えるように、片付けにも協力してね。', 'けがをしないよう、周りを確認して活動しましょう。'];
   const special = SPECIAL_FOLLOWUPS[actor.eventKey];
   if (special) return distinct([...ownLines, ...special]);
-  if (/\.hall\./.test(actor.eventKey)) return ownLines;
+  if (/\.hall\./.test(actor.eventKey) && ownLines.length) return ownLines;
   if (actor.eventKey.includes('staff-room')) return distinct([...ownLines,
     '提出先が分からないプリントは、ここで一緒に確認できますよ。', '相談したい先生がいなければ、戻る時間を聞いておきますね。']);
   if (actor.eventKey === 'school.teacher') {
