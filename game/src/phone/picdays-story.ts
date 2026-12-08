@@ -29,7 +29,8 @@ export const PICDAYS_DEFAULT_NICKNAME = 'ひかり';
 export const PICDAYS_NICKNAME_MAX = 24;
 export function normalizePicDaysNickname(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return;
-  const name = raw.trim();
+  // 制御・書式文字（双方向の上書きなど）は取り除く。表示はすべて textContent で行う。
+  const name = raw.replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').trim();
   return name && [...name].length <= PICDAYS_NICKNAME_MAX ? name : undefined;
 }
 export function picDaysNickname(profile?: Readonly<{ nickname?: string }>): string {

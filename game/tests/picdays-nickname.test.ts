@@ -36,6 +36,7 @@ describe('PicDays のニックネーム（#437）', () => {
     expect(parsePicDaysProfile({ ...base, nickname: '   ' })?.nickname).toBeUndefined();
     expect(parsePicDaysProfile({ ...base, nickname: 'あ'.repeat(25) })?.nickname).toBeUndefined();
     expect(parsePicDaysProfile({ ...base, nickname: 'あ'.repeat(24) })?.nickname).toBe('あ'.repeat(24));
+    expect(parsePicDaysProfile({ ...base, nickname: 'そ\u202Eら\u200B' })?.nickname).toBe('そら');
     const a = createPhone(), b = createPhone(); signedIn(a); signedIn(b);
     a.savePicDaysProfile({ ...base, nickname: 'そら' }); b.savePicDaysProfile({ ...base, nickname: 'ひかり' });
     expect(a.picDaysProgress.profileChoice).toBe(b.picDaysProgress.profileChoice);
