@@ -1,5 +1,6 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { renderWeb } from '../../ui/phone-web';
+import { renderUnivCafeShift } from './univ-daily-controls';
 import { renderUnivInfectedPc } from './univ-pc-controls';
 import { UNIV_CAREER } from './univ-career';
 import { renderUnivFootprint } from './univ-footprint-controls';
@@ -296,6 +297,7 @@ export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pend
     case UNIV_SECURITY.captcha: renderTicketPurchase(container, choose); return true;
     case UNIV_SECURITY.cardFraud: renderCardStatement(container, choose); return true;
     case UNIV_SECURITY.wifi: renderWifi(container, choose); return true;
+    case UNIV_DAILY.partTime: return renderUnivCafeShift(container, pending, choose);
     case UNIV_SECURITY.pcInfected: renderUnivInfectedPc(container, choose); return true;
     case UNIV_CAREER.footprint: renderUnivFootprint(container, choose); return true;
     default: return false;
