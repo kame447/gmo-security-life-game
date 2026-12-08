@@ -198,7 +198,7 @@ export function deliverPicDaysInvite(position: ExperiencePosition,
   phone: Pick<PhoneModel, 'friendAccounts' | 'chatMessages' | 'deliverChatMessage'>, atMs: number): boolean {
   if (position.stageId !== STAGE || !phone.friendAccounts.some(friend => friend.id === 'aoi')) return false;
   const message = position.stepId === HS_SNS_PROFILE_ID
-    ? { id: 'hs-picdays-invite', text: 'さっき話したPicDaysの案内を送るね。「友達」からアオイを探してフォローできるよ。プロフィールができたら教えてね！' }
+    ? { id: 'hs-picdays-invite', text: 'さっき話したPicDaysの案内を送るね。「友達」から私を探してフォローできるよ。プロフィールができたら教えてね！' }
     : position.stepId === HS_FESTIVAL_PHOTO_ID
       ? { id: 'hs-picdays-festival', text: '文化祭楽しかったね！ 写真に写ってる子にも聞いてきたよ。PicDaysで来られなかった子にも見せようよ！' }
       : undefined;
