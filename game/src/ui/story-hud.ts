@@ -27,6 +27,11 @@ export function storyTasks(story: Pick<StoryDirector, 'phase' | 'errandsDone'> &
   }));
 }
 
+/** Keep the life-stage/errand heading, without exposing internal progress counts. */
+export function storyHudTitle(title: string): string {
+  return title.replace(/（\d+\/\d+）$/, '').replace(/^(今日の予定) \d+\/\d+$/, '$1');
+}
+
 export class StoryHud {
   private readonly root = document.createElement('div');
   private readonly title = document.createElement('div');
@@ -87,7 +92,7 @@ export class StoryHud {
       this.text = text;
       this.help.textContent = help ?? '';
       this.help.hidden = !help;
-      this.title.textContent = personalize(status.title);
+      this.title.textContent = personalize(storyHudTitle(status.title));
       this.detail.textContent = personalize(status.detail);
       this.detail.hidden = tasks.length > 0 && !preparation.length;
       this.preparationTitle.hidden = preparation.length === 0;
