@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { feetAtTile } from '../src/core/coords';
 import { ClassroomPupils } from '../src/app/classroom-pupils';
+import { installExperiencePlacements } from '../src/story/experience/registry';
 import { buildWorld } from '../src/world';
 
 describe('classroom pupils on re-entering', () => {
@@ -40,5 +41,16 @@ describe('classroom seat fillers', () => {
     new ClassroomPupils().update(0.1, area, feetAtTile(1, 1), false, 'lesson');
     expect(area.def.interactions.length).toBe(before);
     expect(area.interactions.length).toBeGreaterThan(before);
+  });
+
+  it('do not leak into a room rebuilt by a story placement (the exam seat stays free)', () => {
+    const world = buildWorld();
+    const area = world.areas.get('high-school-interior')!;
+    new ClassroomPupils().update(0.1, area, feetAtTile(1, 1), false, 'lesson');
+    const seat = { id: 'jh-admissions-seat', eventKey: 'school.high.exam-seat', kind: 'object' as const, solid: false, x: 6, y: 9, w: 2, h: 1, name: '席', lines: ['x'] };
+    installExperiencePlacements(world, [{ at: { stageId: 'junior-high', stepIds: [] }, areaId: 'high-school-interior', interaction: seat }]);
+    const rebuilt = world.areas.get('high-school-interior')!;
+    expect(rebuilt.solid[9 * rebuilt.width + 7]).toBe(0);
+    expect(rebuilt.interactions.some(item => item.eventKey.includes('.pupil.seat.'))).toBe(false);
   });
 });
