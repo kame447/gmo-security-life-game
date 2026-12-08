@@ -1,5 +1,5 @@
 import type { PhoneModel } from '../phone/model';
-import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, friendPuzzleTuning, type PuzzleLevel, type PuzzleSize, type Audience, type StoreAppId, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
+import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, friendPuzzleTuning, type PuzzleLevel, type PuzzleSize, type Audience, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
 import { renderAccountAvatar, renderPicdaysPhoto } from './picdays-art';
 import { publicAccount } from '../phone/picdays-catalog';
 import { renderFestivalPhoto, renderSavedFestivalPhoto } from './event-evidence-view';
@@ -26,28 +26,12 @@ const audienceDetails: Record<Audience, string> = {
   private: '閲覧できるのは自分だけです。',
 };
 const topic = (id: TopicId) => SOCIAL_TOPICS.find(item => item.id === id)!;
-const icon = (id: string) => el('span', 'store-art ' + id, id === 'picdays' ? '◎' : '▦');
 
 function photo(id:TopicId,seed=0,caption='',author='自分',authorId?:string):HTMLElement {
   return renderPicdaysPhoto(id,seed,caption,topic(id).title,author,authorId);
 }
 
-export function renderAppStore(model: PhoneModel): HTMLElement {
-  const view = el('section', 'social-app store-view'); view.dataset.storeView = '';
-  view.append(el('h1', '', 'アプリストア'), el('p', 'social-muted', 'おすすめのアプリ'));
-  const catalog = model.storeCatalog, installed = model.installedAppState.installed;
-  for (const app of catalog) {
-    const row = el('article', 'store-card');
-    const details = el('div', 'store-details');
-    details.append(el('h2', '', app.label), el('p', 'social-muted', app.id === 'picdays' ? '写真・日常の投稿を楽しむSNS' : '友達やほかのプレイヤーと対戦'));
-    const already = installed.includes(app.id as StoreAppId);
-    const button = action(already ? '開く' : '入手', () => {
-      if (already) model.launch(app.id); else model.installApp(app.id as StoreAppId);
-    }, 'store-get'); button.dataset.storeApp = app.id;
-    row.append(icon(app.id), details, button); view.append(row);
-  }
-  return view;
-}
+export { renderAppStore } from './phone-app-store';
 
 export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryScene | undefined = () => undefined): HTMLElement {
   const root=el('section','social-app picdays');root.dataset.socialApp='';
