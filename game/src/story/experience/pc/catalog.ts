@@ -5,6 +5,7 @@ import { renderUnivTicket } from './univ-ticket';
 import { renderUnivRansom } from './univ-ransom';
 import { renderUnivFootprint } from '../phone/univ-footprint';
 import { renderWorkTakeover, renderWorkUsb } from './work-office';
+import { renderWorkInvoice } from './work-invoice';
 import { renderWorkAccountFrozen, renderWorkAccountSale, renderWorkBankFraud } from '../phone/work-money';
 import { renderUnivPhishing } from '../phone/univ-phishing';
 import { renderUnivCardFraud } from '../phone/univ-card-fraud';
@@ -28,6 +29,7 @@ export const PC_SCENARIOS: readonly PcScenario[] = [
   { id: 'work-account-setup', title: '会社：貸与PCの初回サインイン', render: renderWorkAccountSetup },
   { id: 'work-usb', title: '会社：拾ったUSBメモリ（PC）', render: renderWorkUsb },
   { id: 'work-takeover', title: '会社：アカウントへの不正ログイン（PC）', render: renderWorkTakeover },
+  { id: 'work-invoice', title: '会社：振込先の変更（PC）', render: renderWorkInvoice },
   { id: 'work-account-sale', title: '会社：給与口座の手続き（スマホ）', render: renderWorkAccountSale },
   { id: 'work-account-frozen', title: '会社：口座の取引を確かめる（スマホ）', render: renderWorkAccountFrozen },
   { id: 'work-bank-fraud', title: '会社：口座からの不正送金（スマホ）', render: (c, choose) => renderWorkBankFraud(c, choose, ['delay-review', 'stop-report']) },

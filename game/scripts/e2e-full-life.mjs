@@ -187,6 +187,8 @@ const SCREEN_SCRIPTS = {
   'story.univ.captcha': ['[data-href="https://komorebi-band.example/live"]', '[data-href="https://komorebi-ticket.example/live"]',
     'select:[data-ticket-count]=>1', '[data-ticket-buy]'],
   'story.univ.pc-infected': ['[data-game-action=ask-helpdesk]'],
+  'story.univ.footprint': ['[data-search-more]', '[data-search-removal]', '[data-handset-home]', '[data-handset-app=chat]', '[data-row=haru]',
+    '[data-chat-reply=ask-delete]', '[data-game-action=footprint-done]'],
   'story.work.account-setup': ['type:[data-signin-password]=>Mn#4827-Tq', 'key:Enter', 'type:[data-new-password]=>Sora-2026#Desk',
     'type:[data-confirm-password]=>Sora-2026#Desk', '[data-change-password]', '[data-mfa-start]', '[data-auth-scan]', 'authcode', '[data-mfa-verify]',
     'wait:1300', '[data-game-action=finish-setup]'],
@@ -196,6 +198,7 @@ const SCREEN_SCRIPTS = {
   'story.work.bank-fraud': ['[data-handset-notice]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],
   'story.work.usb': ['[data-game-action=usb-leave]'],
   'story.work.account-takeover': ['[data-takeover-share]'],
+  'story.work.invoice': ['[data-mail-id="work-invoice-aoba"]', '[data-game-action=invoice-call]', '[data-vendor-confirmed]'],
 };
 
 async function runScreenScript(page, steps) {

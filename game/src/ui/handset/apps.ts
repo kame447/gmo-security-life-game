@@ -7,6 +7,11 @@ import { handsetGlyph, hsButton, hsList, hsText, type Handset, type HandsetApp, 
 
 /* ---------- ウェブ ---------- */
 
+/** アドレスバーには、日本語の検索語を読める形で出す。 */
+export function displayUrl(url: string): string {
+  try { return decodeURI(url); } catch { return url; }
+}
+
 export interface PhoneBrowserOptions {
   home: string;
   page(url: string): WebPageDef | undefined;
@@ -55,7 +60,7 @@ export class PhoneBrowser {
         const secure = url.startsWith('https://');
         const address = h('form', `hs-address${secure ? '' : ' is-insecure'}`);
         const input = h('input');
-        input.value = url;
+        input.value = displayUrl(url);
         input.setAttribute('aria-label', 'アドレス');
         input.dataset.phoneAddress = '';
         address.append(h('span', '', secure ? '🔒' : '⚠ 保護されていない通信'), input);

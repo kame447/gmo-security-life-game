@@ -187,7 +187,7 @@ export function browserApp(options: BrowserOptions, api = new BrowserApi(options
         security.classList.toggle('is-insecure', !secure);
         security.setAttribute('aria-label', security.title);
         if (!secure) security.append(h('span', '', '保護されていない通信'));
-        address.value = url;
+        address.value = (() => { try { return decodeURI(url); } catch { return url; } })();
         const tab = api.tabs[api.active];
         back.disabled = !tab || tab.index <= 0;
         forward.disabled = !tab || tab.index >= tab.history.length - 1;
