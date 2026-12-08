@@ -200,11 +200,18 @@ async function choose(info) {
     }
     await press('ブラウザを閉じて席を譲る'); await c.read(); return;
   }
-  if (id === 'story.jh.admissions.exam' && await panel.getByRole('button', { name: '問1を見る', exact: true }).count()) {
-    // 入試当日：問1に印をつけて問2・問3を解き、問1に戻って途中までの考えを書いてから提出する（mark）。
-    for (const label of ['問1を見る', '問1に印をつけて、次の問題へ', '27', '16cm', '問1を見る', '印をつけた問1に戻る', '途中までの考えを書く']) {
-      await press(label);
+  if ((id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') && await panel.locator('[data-jh-exam]').count()) {
+    // 入試当日：4問すべてに誤りの選択肢で答える。0問正解の合否は従来の出願時の判定と同じなので、この流れの結果も従来どおりになる。
+    // （正答の位置は JH_EXAM_QUESTIONS と対応：本番 [0,1,2,1]、二次募集 [1,0,2,2]）
+    const correct = id === 'story.jh.admissions.exam' ? [0, 1, 2, 1] : [1, 0, 2, 2];
+    for (const right of correct) {
+      await c.click(`#life-choice [data-exam-option="${(right + 1) % 3}"]`);
+      await c.click('#life-choice [data-exam-next]');
     }
+    await c.click('#life-choice [data-exam-next="confirm"]');
+    await c.click('#life-choice [data-exam-submit]');
+    record('choice', { event: id, source: 'exam-answers', answers: 'all wrong (0 correct)' });
+    await c.read(); return;
   }
   if (await panel.getByRole('button', { name: '店内の掲示を見る', exact: true }).isVisible()) {
     await press('店内の掲示を見る'); await press('マスターに接続名を聞く');

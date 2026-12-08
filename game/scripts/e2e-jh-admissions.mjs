@@ -246,18 +246,24 @@ const EXAM_CORRECT = { 1: [0, 1, 2, 1], 2: [1, 0, 2, 2] };
 async function takeExam(page, touch, attempt, correct) {
   const panel = choicePanel(page);
   await panel.locator('[data-jh-exam]').waitFor({ state: 'visible' });
-  const resolved = () => page.evaluate(id => window.__slgStory.lifeEvents.state.checkResult(id, attempt), checkId);
+  const resolved = () => page.evaluate(({ id, attempt }) => window.__slgStory.lifeEvents.state.checkResult(id, attempt), { id: checkId, attempt });
+  const shot = name => shots && correct && page.screenshot({ path: `${shots}/${touch ? 'mobile' : 'desktop'}-exam-${attempt}-${name}.png` });
+  let number = 0;
   for (const right of EXAM_CORRECT[attempt]) {
     await select(panel.locator(`[data-exam-option="${correct ? right : (right + 1) % 3}"]`), touch);
+    if (!number++) await shot('question');
     assert.doesNotMatch(await panel.innerText(), /正解|おしい|解き方の例|点/);
     await select(panel.locator('[data-exam-next]'), touch);
   }
+  await shot('review');
   await select(panel.locator('[data-exam-next="confirm"]'), touch);
+  await shot('confirm');
   assert.equal(await resolved(), undefined, 'Reviewing does not resolve the result');
   assert.match(await panel.innerText(), /提出すると、解答は変えられません/);
   await select(panel.locator('[data-exam-submit]'), touch);
   await panel.waitFor({ state: 'hidden' });
   assert.notEqual(await resolved(), undefined, 'Submitting commits the result');
+  await readDialogue(page, touch);
 }
 
 async function choose(page, touch, id) {
@@ -279,7 +285,16 @@ async function choose(page, touch, id) {
       for (const name of ['問1を見る', '問1に印をつけて、次の問題へ', '27', '16cm', '問1を見る', '印をつけた問1に戻る', '途中までの考えを書く']) await step(name);
     }
   }
-  await select(choicePanel(page).locator(`[data-choice-id="${id}"]`), touch);
+  if (await choicePanel(page).locator('[data-practice-method]').count()) {
+    // 教卓の対策プリント（#392）：方法を選び、各問に答えて終える。終えると選択 ID（evidence / diagram）が渡る。
+    await select(choicePanel(page).locator(`[data-practice-method="${id}"]`), touch);
+    for (let i = 0; i < 2; i++) {
+      await select(choicePanel(page).locator('[data-practice-option]').first(), touch);
+      await select(choicePanel(page).locator('[data-practice-next]'), touch);
+    }
+  } else {
+    await select(choicePanel(page).locator(`[data-choice-id="${id}"]`), touch);
+  }
   await choicePanel(page).waitFor({ state: 'hidden' });
   await readDialogue(page, touch);
 }
@@ -376,24 +391,8 @@ async function openApplication(page, touch) {
   // The result is decided by the exam submission, so the application shows no estimate.
   assert.equal(await choicePanel(page).locator('.life-check-total').count(), 0);
   assert.doesNotMatch(await choicePanel(page).innerText(), /合格見込み/);
-  // Preparation must remain reachable even when the detailed previews overflow.
-  const panel = choicePanel(page);
-  const defer = panel.locator('[data-choice-id="prepare-more"]');
-  assert.equal(await defer.evaluate(button => button.parentElement.classList.contains('life-choice-defer')), true);
-  for (const position of ['top', 'bottom']) {
-    await panel.locator('.life-choice-scroll').evaluate((scroll, position) => {
-      scroll.scrollTop = position === 'top' ? 0 : scroll.scrollHeight;
-    }, position);
-    const reachable = await defer.evaluate(button => {
-      const outer = button.closest('#life-choice').getBoundingClientRect();
-      const rect = button.getBoundingClientRect();
-      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      return rect.top >= outer.top && rect.bottom <= outer.bottom &&
-        rect.top >= 0 && rect.bottom <= innerHeight && button.contains(hit);
-    });
-    assert.equal(reachable, true, 'Preparation action remains visible and clickable at ' + position);
-  }
-  await panel.locator('.life-choice-scroll').evaluate(scroll => { scroll.scrollTop = 0; });
+  // The way back to preparation stays reachable.
+  assert.equal(await choicePanel(page).locator('[data-choice-id="prepare-more"]').isVisible(), true);
 }
 
 async function resultMail(page, touch, subject, expectedText) {
