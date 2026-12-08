@@ -32,7 +32,7 @@ import { availableOptionalEvent, isOptionalEvent } from './optional';
 import { juniorHighDailyTasks, type JuniorHighTask } from './jh-optional-tasks';
 import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START, NEIGHBOR_IZAKAYA_START, NEIGHBOR_LIVING_ENTRANCES } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
-import { JH_ADMISSIONS, JH_COURSES, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
+import { JH_ADMISSIONS, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
 import { highSchoolEventSpeaker, highSchoolTeacherName } from './experience/school-teacher';
 import { JH_EXAM_WAITING_LINES } from './experience/jh-admissions-scenes';
 import { availableJuniorHighBirthday, JH_GIFT_ID, juniorHighGiftKind } from './experience/jh-gift';
@@ -275,7 +275,7 @@ export class StoryDirector implements MapEventSink {
     const life = this.lifeEvents.state;
     if (this.careerOrientationSpeaking || !life.experienced(JH_ADMISSIONS.orientation)) return [];
     return [
-      { id: 'guide', label: 'Webで高校の授業・部活を比較', done: life.flag(JH_GUIDE_READ_FLAG) },
+      { id: 'guide', label: `スマホのウェブで「${JH_COURSE_SEARCH}」と検索し、授業・部活を比較`, done: life.flag(JH_GUIDE_READ_FLAG) },
       { id: 'teacher', label: '教卓の対策プリントを調べる', done: life.experienced('story.jh.admissions.ask-teacher') },
       { id: 'classmate', label: this.knowsFriend('aoi') ? '教室のアオイ：学力・会話' : '教室のクラスメイト：学力・会話',
         done: life.experienced('story.jh.admissions.study-together') },
@@ -283,6 +283,11 @@ export class StoryDirector implements MapEventSink {
         done: life.experienced('story.jh.admissions.ask-friend') },
       { id: 'mother', label: '自宅で母に受験当日の相談をする', done: life.experienced('story.jh.admissions.ask-mother') },
     ];
+  }
+
+  /** Offer a search example only while the school research task is available and unfinished. */
+  get webSearchExample(): string | undefined {
+    return this.admissionPreparationTasks.some(task => task.id === 'guide' && !task.done) ? JH_COURSE_SEARCH : undefined;
   }
 
   get highSchoolPreparationTasks(): readonly { id: string; label: string; done: boolean }[] {

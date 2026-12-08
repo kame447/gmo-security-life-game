@@ -67,6 +67,13 @@ describe('in-game web search', () => {
     expect(addresses('となりまちこうこう 出願')).toEqual([JH_COURSE_GUIDE_ADDRESS]);
   });
 
+  it.each(['高校', '高校進学', '高校情報', '高校の情報', '隣町高校', '隣町高校の情報', '隣町　高校', 'こうこう', '志望校', '高校受験'])('finds the official guide for a natural school query: %s', query => {
+    const web = new WebModel({ pages: [...WEB_PROTOTYPE.pages, ...JH_ADMISSIONS_WEB_PAGES] });
+    expect(web.search(query)).toBe(true);
+    const view = web.view;
+    expect(view.kind === 'results' && view.results.map(page => page.address)).toContain(JH_COURSE_GUIDE_ADDRESS);
+  });
+
   it('groups results before applying the limit and only within the same site', () => {
     const address = 'https://school.example/';
     const representative = page(address, '学校案内');
