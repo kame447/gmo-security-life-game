@@ -27,7 +27,7 @@ const notices = [
 const general: ScheduledMail[] = notices.map(([id, from, domain, subject, body], index) => ({
   id: 'ambient-' + id, from, fromAddress: 'news@' + domain + '.example', subject,
   body,
-  authentication: 'pass',
+  authentication: 'pass', newsletter: true,
   delayMs: (125 + index * 55 + [0, 8, 15, 3][index % 4]) * 1000,
 }));
 
@@ -36,15 +36,15 @@ const campaigns: ScheduledMail[] = [
   { id: 'ambient-points', from: 'えきまえ商店街', fromAddress: 'campaign@ekimae-street.example',
     subject: '週末限定｜お買い物キャンペーンのご案内',
     body: 'いつも駅前商店街をご利用いただきありがとうございます。\n\n週末は参加店舗でお買い物キャンペーンを開催いたします。対象商品や条件は店頭の案内をご確認ください。\n\n駅前商店街振興組合　販促事務局',
-    authentication: 'pass', delayMs: 1_240_000 },
+    authentication: 'pass', newsletter: true, delayMs: 1_240_000 },
   { id: 'ambient-delivery-guide', from: '本町配送サービス', fromAddress: 'info@honmachi-delivery.example',
     subject: 'お荷物のお受け取りについてのご案内',
     body: '本町配送サービスよりお知らせいたします。\n\n配達日時を変更される場合は、お手元の送り状をご確認のうえ、正式な受付窓口をご利用ください。\n\n本町配送サービス お客さま窓口',
-    authentication: 'pass', delayMs: 1_295_000 },
+    authentication: 'pass', newsletter: true, delayMs: 1_295_000 },
   { id: 'ambient-bank-guide', from: '本町みらい銀行', fromAddress: 'info@honmachi-bank.example',
     subject: '金融サービスのご利用に関するお知らせ',
     body: '本町みらい銀行より、一般のお客さま向けのご案内です。\n\n窓口の営業時間や手数料は店舗の掲示でご確認いただけます。口座をお持ちでない方もご覧いただけます。\n\n本町みらい銀行　広報部',
-    authentication: 'pass', delayMs: 1_355_000 },
+    authentication: 'pass', newsletter: true, delayMs: 1_355_000 },
   { id: 'ambient-spam-coupon', from: 'くらし特典センター', fromAddress: 'offer@life-prize.invalid',
     subject: '特典のお知らせ｜本日限定のキャンペーン',
     body: 'くらし特典センターからのお知らせです。\n\n本日のキャンペーンでご利用いただける特典をご案内します。\n特典内容や受け取り条件は、下記のキャンペーンページからご確認ください。\n\n受付は本日中です。\n\nくらし特典センター キャンペーン事務局',

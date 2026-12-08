@@ -17,6 +17,8 @@ export interface MailView {
   folder?: MailFolder;
   starred?: true;
   authentication?: 'pass' | 'fail';
+  /** Data-side mark for a legitimate notice. Only these offer "配信停止". */
+  newsletter?: true;
   dateTime?: string;
 }
 
@@ -51,6 +53,8 @@ function choices<T extends string>(label: string, values: readonly T[], names: R
   }
   select.value = selected; return select;
 }
+/** Short result of 配信停止, kept across the redraw the change triggers. */
+const unsubscribeNotices = new WeakMap<PhoneModel, { id: string; text: string }>();
 function starButton(mail: MailView, model: PhoneModel): HTMLButtonElement {
   const button = action(mail.starred ? '★' : '☆', () => model.toggleMailStar(mail.id), 'phone-mail-star');
   button.dataset.mailStar = mail.id; button.setAttribute('aria-pressed', String(!!mail.starred));
@@ -62,6 +66,17 @@ function renderFilters(model: PhoneModel): HTMLElement {
   section.append(make('h2', '', '受信設定'), make('p', '', '条件に一致する今後のメールを、指定したフォルダに移動します。上から順に適用します。'));
   const notice = action(model.mailNotifications ? '通知：オン' : '通知：オフ', () => model.setMailNotifications(!model.mailNotifications));
   notice.setAttribute('aria-pressed', String(model.mailNotifications)); section.append(notice);
+  if (model.mailUnsubscribed.length) {
+    const stopped = make('div', 'phone-mail-unsubscribed');
+    stopped.dataset.mailUnsubscribed = '';
+    stopped.append(make('h3', '', '配信を停止中の送信元'));
+    for (const address of model.mailUnsubscribed) {
+      const row = make('div', 'phone-mail-filter-row');
+      row.append(make('p', '', address), action('再開', () => model.resumeMail(address)));
+      stopped.append(row);
+    }
+    section.append(stopped);
+  }
   const form = make('form', 'phone-mail-filter-form');
   let editing: number | null = null;
   const field = choices('条件', ['sender','subject','domain','address'] as const, fieldNames, 'sender');
@@ -91,12 +106,14 @@ function renderFilters(model: PhoneModel): HTMLElement {
     const remove = action(filter.field === 'address' && filter.folder === 'spam' ? 'ブロック解除' : '削除', () => model.removeMailFilter(index));
     row.append(label, edit, remove); section.append(row);
   });
-  section.append(form); return section;
+  section.append(form);
+  return section;
 }
 
 /** Inbox in the order a mail app reads: sender and time, subject, then a one-line preview. */
 export function renderMailList(mails: readonly MailView[], open: (id: string) => void, model: PhoneModel): HTMLElement {
   const view = make('section', 'phone-mail-list');
+  unsubscribeNotices.delete(model);
   const state = states.get(model) ?? { tab: 'inbox' as MailTab, query: '', settings: false };
   states.set(model, state);
   const title = make('h1', 'phone-mail-title', tabNames[state.tab]); view.append(title);
@@ -234,6 +251,15 @@ function detailActions(mail: MailView, model: PhoneModel): HTMLElement {
       else if (model.setMailFilter(null, { field: 'address', value: mail.fromAddress, folder: 'spam' })) move('spam');
     }, 'phone-mail-menu-item'));
   }
+  if (mail.newsletter && mail.fromAddress && !model.mailUnsubscribed.includes(mail.fromAddress.toLowerCase())) {
+    const item = action('配信停止', () => {
+      // The change redraws the screen at once, so the notice has to be set first.
+      unsubscribeNotices.set(model, { id: mail.id, text: `${mail.from}からのお知らせを停止しました` });
+      if (!model.unsubscribeMail(mail.id)) unsubscribeNotices.delete(model);
+    }, 'phone-mail-menu-item');
+    item.dataset.mailUnsubscribe = '';
+    menu.append(item);
+  }
   controls.append(more, menu);
   controls.addEventListener('focusout', event => {
     if (event.relatedTarget instanceof Node && !controls.contains(event.relatedTarget)) {
@@ -281,6 +307,11 @@ export function renderMailDetail(mail: MailView, open?: (href: string) => void, 
   const body = make('div', 'phone-mail-body');
   for (const paragraph of mail.body.split('\n')) body.append(make('p', '', paragraph));
   for (const link of mail.links) body.append(renderLink(link, open));
-  view.append(header, body);
+  const notice = model && unsubscribeNotices.get(model);
+  if (notice?.id === mail.id) {
+    const status = make('p', 'phone-mail-copy-status', notice.text);
+    status.setAttribute('role', 'status'); status.dataset.mailUnsubscribeStatus = '';
+    view.append(header, status, body);
+  } else view.append(header, body);
   return view;
 }
