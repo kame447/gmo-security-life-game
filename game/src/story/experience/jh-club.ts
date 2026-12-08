@@ -1,3 +1,4 @@
+import type { LifeState } from '../../events/life-state';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { ExperienceRegistration } from './registry';
 
@@ -54,4 +55,21 @@ export const JH_CLUB_VISIT: StoryEventDef = {
     { id: 'none', label: '帰宅部', result: ['放課後は部活に入らず、自分の時間を過ごすことにした。'], score: { growth: 1 }, memory: '中学では放課後に町を歩き回った。' },
   ],
 };
+/** Same id as JH_AOI_MEET_ID (jh-gift.ts); not imported to avoid a config import cycle. */
+const AOI_MEET_ID = 'story.jh.aoi.meet';
+const AOI_CLUB_RESULTS: Readonly<Record<string, string>> = {
+  drawing: '美術部に入部届を出した。同じクラスのアオイも入るかもしれないと聞いて、次の作品制作で話してみることにした。',
+  music: '吹奏楽部に入部届を出した。同じクラスのアオイも入るかもしれないと聞いて、次の合奏で話してみることにした。',
+  culture: '文化部に入部届を出した。同じクラスのアオイと、次に話してみたいと思った。',
+};
+
+/** Before the player has spoken with Aoi, the result must not claim a promise made with her. */
+export function bindJuniorHighClubHistory(events: readonly StoryEventDef[], life: Pick<LifeState, 'experienced' | 'relationship'>): StoryEventDef[] {
+  return events.map(event => event.id !== JH_CLUB_ID ? event : { ...event, get choices() {
+    const met = life.experienced(AOI_MEET_ID) || life.relationship(AOI).points > 0;
+    return met ? event.choices : event.choices?.map(choice => AOI_CLUB_RESULTS[choice.id]
+      ? { ...choice, result: [AOI_CLUB_RESULTS[choice.id]] } : choice);
+  } });
+}
+
 export const JH_CLUB_REGISTRATION: ExperienceRegistration = { events: [JH_CLUB_VISIT] };

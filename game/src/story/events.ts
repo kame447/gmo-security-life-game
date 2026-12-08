@@ -13,7 +13,7 @@ import type { LifeState } from '../events/life-state';
 import { narrationLine } from '../events/dialog';
 import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
-import { SPECIFIC_CLUB_CHOICES } from './experience/jh-club';
+import { SPECIFIC_CLUB_CHOICES, bindJuniorHighClubHistory } from './experience/jh-club';
 import { juniorHighAccountEvaluationEvents } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
 import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
@@ -885,7 +885,7 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
     .map((definition): StoryEventDef => ({ ...definition, narrateResults: true }));
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
     activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
-  const resolved = bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity).map(event => {
+  const resolved = bindJuniorHighClubHistory(bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity), life).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get title() { return current().title; }, get speaker() { return current().speaker; },

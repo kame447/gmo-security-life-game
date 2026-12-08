@@ -12,7 +12,7 @@ const meetingTime = '来月最初の土曜の昼';
 
 export const LATER_REUNION_MESSAGE = {
   threadId: 'friend', id: 'later-reunion-invitation',
-  text: `${meetingTime}、公園で集まるんだけど、案内の地図を見てくれない？ 隣町のカフェで久しぶりに会おう。`,
+  text: `${meetingTime}に公園で集まりがあるんだ。その案内の地図を見てほしいから、先に隣町のカフェで久しぶりに会えない？`,
 } as const;
 
 export function laterHaruGreeting(life: Pick<LifeState, 'chose'>, choices: Readonly<Record<string, string>>): string {
