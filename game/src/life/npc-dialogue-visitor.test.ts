@@ -19,6 +19,6 @@ describe('university repeat reactions', () => {
     const guide: InteractionDef = { id: 'town-guide', eventKey: 'neighbor.friend', kind: 'npc', name: '町の人', x: 1, y: 1, solid: true, lines: ['案内'] };
     const dialogue = new NpcDialogue(), ctx = { stage: 'work', stepsDone: [] as string[], life: LifeState.fresh() };
     const lines = Array.from({ length: 4 }, () => dialogue.next(guide, 'town', ctx)?.[0] ?? '');
-    expect(lines[3]).toContain('道に迷って');
+    expect(lines[3]).toContain('また会ったね。迷ったら');
   });
 });

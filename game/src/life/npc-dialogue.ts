@@ -264,7 +264,7 @@ function repeatLines(actor: InteractionDef, context: DialogueContext): readonly 
   }
   // The town guide gives directions to a stranger; the repeat stays an offer of help, not a friend's remark.
   if (eventKey === 'neighbor.friend') {
-    return ['道に迷っていませんか？ 行きたい場所があれば教えてください。', '案内の掲示も、あちこちに出ていますよ。', 'ゆっくり歩いていってくださいね。'];
+    return ['また会ったね。迷ったら大通りの案内を目印にしてね。', '行きたい場所があったら教えて。道なら説明できるよ。', 'ゆっくり歩いていってね。'];
   }
   // A visitor to the university is not a regular: keep the repeat in the same guiding tone.
   if (eventKey.startsWith('school.university.') && context.stage !== 'university' && context.stage !== 'vocational') {
