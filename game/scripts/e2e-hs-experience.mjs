@@ -21,6 +21,7 @@ const cases = [
   { id: 'club-table-tennis', eventId: 'story.hs.club-table-tennis', activity: 'table-tennis', preparation: 'prepare-practice', performance: 'open' },
   { id: 'club-photography', eventId: 'story.hs.club-photography', activity: 'photography', preparation: 'prepare-select', performance: 'detail' },
   { id: 'club-light-music', eventId: 'story.hs.club-light-music', activity: 'light-music', preparation: 'prepare-ensemble', performance: 'lower' },
+  { id: 'part-time-manager', eventId: 'story.hs.part-time', activity: 'part-time', manager: true },
   { id: 'part-time', eventId: 'story.hs.part-time', activity: 'part-time' },
   { id: 'trip-plan', eventId: 'story.hs.trip-plan' },
   { id: 'trip-plan-route', eventId: 'story.hs.trip', trip: 'plan' },
@@ -121,7 +122,8 @@ async function seed(page, scenario) {
     const actualLife = LifeState.from(save.life);
     const placements = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, actualLife);
     installExperiencePlacements(world, placements);
-    const entry = STORY_EXPERIENCES.scenes.find(item => item.mode === 'required' && item.scene.event.id === fixture.eventId
+    const entry = STORY_EXPERIENCES.scenes.find(item => item.mode === (fixture.manager ? 'preparation' : 'required')
+      && item.scene.event.id === (fixture.manager ? 'story.hs.part-time.manager' : fixture.eventId)
       && item.scene.trigger.type === 'interact' && experienceWindowOpen(item.at, position, actualLife) && actualLife.meets(item.scene.event.when));
     let actor;
     if (entry) {
@@ -308,12 +310,35 @@ async function runCase(browser, scenario, mobile) {
       await page.evaluate(position => { window.__slg.game.player = { ...position }; }, teacherAt);
       await page.waitForFunction(() => !!window.__slg.game.facingInteraction());
     }
-    if (!scenario.phone && !await page.locator('#life-choice').isVisible()) {
+    const partTime = scenario.id.startsWith('part-time');
+    if (partTime) {
+      assert.equal(baseline.facing, fixture.actor?.interactionId, 'Fixture faces the shift NPC');
+      assert.equal(await page.locator('#life-choice').isVisible(), false);
+      if (mobile) await press('#touch [data-act]'); else await page.keyboard.press('KeyZ');
+      await page.locator('#dialog').waitFor({ state: 'visible' });
+      assert.match(await page.evaluate(() => { const d = window.__slg.game.dialog; return d.lines[d.index]; }),
+        scenario.manager ? /最初のシフト/ : /これをお願いします/);
+      await shot('conversation');
+      assert.equal(await settle(), 'exploring', 'Shift dialogue completes without a choice modal');
+      assert.equal(await page.locator('#life-choice').isVisible(), false);
+      const state = await inspect(page);
+      if (scenario.manager) {
+        assert.equal(state.step, scenario.eventId, 'Manager instructions do not finish the shift');
+        assert.deepEqual(rows(state), [], 'No completed shift before customer interaction');
+        assert.equal(state.moneyYen, baseline.moneyYen, 'No salary before customer interaction');
+      } else {
+        assert.notEqual(state.step, scenario.eventId, 'Customer interaction advances the story');
+        assert.deepEqual(rows(state), [{ eventId: scenario.eventId, choiceId: null }], 'Exactly one completed shift without a choice');
+        assert.equal(state.moneyYen, baseline.moneyYen + 30_000, 'One salary payment');
+      }
+      await shot('after');
+      await saveReload(scenario.manager ? 'Manager instructions' : 'Completed shift');
+    } else if (!scenario.phone && !await page.locator('#life-choice').isVisible()) {
       assert.equal(baseline.facing, fixture.actor?.interactionId, 'Fixture faces the currently placed story actor');
       if (mobile) await press('#touch [data-act]'); else await page.keyboard.press('KeyZ');
       await settle();
     }
-    if (!scenario.phone) {
+    if (!partTime && !scenario.phone) {
       await page.locator('#life-choice').waitFor({ state: 'visible' });
       assert.equal((await inspect(page)).pending, scenario.eventId, 'Actual map interaction opened the expected event');
       assert.equal(await page.locator('#dialog').isVisible(), false, 'The working screen replaces the duplicate generic choice prompt');
@@ -322,9 +347,11 @@ async function runCase(browser, scenario, mobile) {
       assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width + 1
         && bounds.y + bounds.height <= viewport.height + 1, 'The working screen fits the viewport');
     }
-    await provisional('Initial screen');
+    if (!partTime) await provisional('Initial screen');
 
-    if (scenario.id === 'lesson') {
+    if (partTime) {
+      // The dedicated map checks above exercise manager and customer in separate initial fixtures.
+    } else if (scenario.id === 'lesson') {
       const method = mobile ? 'diagram' : 'solve';
       await press(school('lesson-' + method));
       await press(school('lesson-answer-sales'));
@@ -348,15 +375,6 @@ async function runCase(browser, scenario, mobile) {
       await press(school('club-performance'));
       await press(school('club-perform-' + scenario.performance));
       await finish(scenario.preparation);
-    } else if (scenario.id === 'part-time') {
-      const choice = mobile ? 'record-check' : 'confirm-price';
-      assert.equal(await page.locator(school('work-approach-' + choice)).isEnabled(), false);
-      await press(school('work-inspect-shelf'));
-      assert.equal(await page.locator(school('work-approach-' + choice)).isEnabled(), false, 'Both prices are required');
-      await press(school('work-inspect-register')); await press(school('work-approach-' + choice));
-      await provisional('Price checked');
-      await press(school('work-change')); await press(school('work-payday'));
-      await finish(choice, 30_000);
     } else if (scenario.id === 'trip-plan') {
       assert.equal(await page.locator('[data-hs-experience="trip-plan"] [data-choice-id]').count(), 2);
       await finish(mobile ? 'follow' : 'plan');

@@ -1,5 +1,5 @@
 import type { LifeState } from '../../events/life-state';
-import { characterLine } from '../../events/dialog';
+import { characterLine, narrationLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
 import type { AbilityId, PersonId } from '../../life';
 import type { StoryEventDef } from '../score';
@@ -12,8 +12,12 @@ export const HS_TRIP_ID = 'story.hs.trip';
 export const HS_CLUB_SPORTS_ID = 'story.hs.club-sports';
 export const HS_CLUB_CULTURE_ID = 'story.hs.club-culture';
 export const HS_PART_TIME_ID = 'story.hs.part-time';
+export const HS_PART_TIME_MANAGER_ID = 'story.hs.part-time.manager';
+/** 店内に置くお客さん（初シフトの間だけ）。 */
+export const HS_PART_TIME_CUSTOMER_KEY = 'story.hs.part-time.customer';
+/** 初シフトの給与（円）。ひと月後の給料日にまとめて受け取る。 */
+export const HS_PART_TIME_WAGE_YEN = 30_000;
 export const HS_FESTIVAL_PLAN_CHOICES = ['cafe-plan', 'play-plan'] as const;
-export const HS_PART_TIME_CHOICES = ['confirm-price', 'record-check'] as const;
 
 const ability = (name: AbilityId, reason: string): LifeEffect => ({ kind: 'ability', ability: name, gain: 'small', reason });
 const together = (personId: PersonId, id: string, label: string): LifeEffect =>
@@ -114,28 +118,20 @@ export const HS_DAILY_EVENTS = [
           together('town.neighborhood.grandma', 'hs.club.town-album', '部の展示で町の古い写真を見せてもらった')], score: { ties: 1 } },
     ],
   }),
+  // 初シフトはマップで体験する：店長に声をかけ、レジに立ち、お客さんと話して終える。値札の照合や選択はしない。
+  daily(HS_PART_TIME_MANAGER_ID, {
+    title: '初めてのシフト（店長の説明）', speaker: '店長',
+    intro: ['今日が最初のシフトだね。よろしく。', 'お客さんが来たら、「いらっしゃいませ」と言って商品を受け取り、金額を伝えるだけで大丈夫。分からないことは、横にいる先輩に聞いてね。',
+      'ほら、さっそくお客さんがレジに来たよ。レジの前に立って、話しかけてみて。'],
+  }),
   daily(HS_PART_TIME_ID, {
-    title: '初めてのアルバイト', speaker: '店長',
-    intro: ['今日が最初のシフトだね。まずはレジの練習をしよう。値札と画面を見て、違う所があったら知らせてね。',
-      '袋詰めは先輩が担当するよ。今日は同じシフトにハルも入っているから、初日は二人で一緒に確かめながら進めよう。'],
-    prompt: '値札と画面の値段が違う。どうする？',
-    choices: [
-      { id: 'ask', label: 'ハルと品物を確かめて、店長に聞く', result: ['値札の差替えが終わっていなかった。店長と一緒に直してから会計した。', '最初のお給料で、家族にケーキを買った。'],
-        effects: [ability('communication', '店長とレジを確認した'), together(HS_HARU, 'hs.work.first-shift', '初めてのレジでハルと分担した')], score: { moneyYen: 30_000, ties: 1 },
-        memory: '初めてのアルバイト代で、家族にケーキを買った。' },
-      { id: 'alone', label: '品物を見直して、気づいたことを記録する', result: ['バーコードで品物を照合し、値札が古いと気づいた。店長にメモを渡してから会計した。', '最初のお給料を受け取った。'],
-        effects: [ability('living', 'レジの照合を覚えた')], score: { moneyYen: 30_000 } },
-      { id: 'confirm-price', label: '値札とレジを照合して、店長と確認する',
-        result: ['店長と商品番号・売場の値札・レジの登録を照合してから会計した。初日は先輩に教わりながら、仕事の流れを覚えた。',
-          'その後も学校に合わせてシフトを続けた。ひと月後の給料日に、明細を確かめて3万円を受け取った。'],
-        effects: [ability('communication', '店長に商品と金額の違いを伝えた')], score: { moneyYen: 30_000, ties: 1 },
-        memory: '高校のアルバイトで会計を確認する習慣をつけ、ひと月の給料を受け取った。' },
-      { id: 'record-check', label: '商品番号を調べ、確認メモを店長に渡す',
-        result: ['商品番号を調べて金額の違いをメモし、店長の確認を受けてから会計した。初日は先輩に教わりながら、仕事の流れを覚えた。',
-          'その後も学校に合わせてシフトを続けた。ひと月後の給料日に、明細を確かめて3万円を受け取った。'],
-        effects: [ability('living', '商品番号と金額を照合して確認を記録した')], score: { moneyYen: 30_000 },
-        memory: '高校のアルバイトで売場とレジを照合し、ひと月の給料を受け取った。' },
-    ],
+    title: '初めてのアルバイト', speaker: 'お客さん',
+    intro: [characterLine('すみません、これをお願いします。'),
+      narrationLine('菓子パンを受け取り、レジを打って金額を伝えた。お釣りを渡すと、お客さんはにっこり笑った。'),
+      characterLine('ありがとう。この店、学校の帰りに寄りやすくて助かります。'),
+      narrationLine('「ありがとうございました」と見送ると、店長がうなずいた。初日のシフトはここで終わり。'),
+      narrationLine('その後も学校に合わせてシフトを続けた。ひと月後の給料日、明細を確かめて30,000円を受け取った。')],
+    effects: [ability('communication', '店長に教わってレジに立った')],
   }),
   daily(HS_CHORES_ID, {
     title: '週末の家の手伝い', speaker: '母',

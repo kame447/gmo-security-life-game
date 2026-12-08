@@ -14,6 +14,7 @@ import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAI
 import { HS_CAREER_EXAM_ID, HS_CAREER_RESULT_IDS, HS_CAREER_RETRY_EXAM_ID } from '../src/story/experience/hs-career-flow';
 import { HS_STEP_INSERTIONS } from '../src/story/experience/hs-registration';
 import { HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
+import { JH_PIN_PEEK_ID } from '../src/story/experience/jh-pin-peek';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
 
@@ -99,7 +100,10 @@ describe('high-school flow and save compatibility', () => {
         phase: 'stage', stageIndex: 1, choices: { 'story.jh.club': 'none', 'story.hs.trip-photo': 'leave' },
         stepsDone: old.slice(0, old.indexOf(checkpoint) + 1) };
       const restored = parseStorySave(save, layout)!;
-      expect(restored.stepRevision).toBe(6);
+      expect(restored.stepRevision).toBe(7);
+      // 中学に後から足した pin-peek は、高校に入った旧セーブでは「未経験の今のステップ」として再生しない。
+      expect(layout.stages[restored.stageIndex].steps.map(step => step.eventId)).not.toContain(JH_PIN_PEEK_ID);
+      expect(restored.stepsDone).not.toContain(JH_PIN_PEEK_ID);
       expect(restored.stepsDone).toEqual(expect.arrayContaining(save.stepsDone));
       expect(restored.choices).toEqual(save.choices);
       expect(restored.stepsDone).toEqual(expect.arrayContaining([HS_FLOW.firstNight, HS_SCHOOL_LIFE.lesson, HS_SCHOOL_LIFE.activity, HS_FLOW.snsInvite]));

@@ -8,7 +8,7 @@ import '../../ui/event-evidence.css';
 type TripChoice = 'plan' | 'follow';
 const PLAN_EVENT = 'story.hs.trip-plan';
 const routes = {
-  plan: { title: '地図と時刻表から考える', detail: '帰りの集合から逆算して、資料館と公園を回る',
+  plan: { title: '地図と時刻表から考える', detail: '13時の集合から逆算して、資料館と展望公園を回る',
     stops: ['10:00 歴史資料館', '11:30 展望公園', '13:00 駅前集合'] },
   follow: { title: '班のみんなの希望をまとめる', detail: 'ハルは商店街、アオイは川沿いで写真を撮りたい',
     stops: ['10:00 商店街', '11:30 川沿いの散歩道', '13:00 駅前集合'] },
@@ -33,7 +33,7 @@ function routeCard(id: TripChoice, confirm: HTMLButtonElement): HTMLElement {
 export function renderHighSchoolTripPlan(pending: PendingLifeChoice, choose: (id: string) => void): HTMLElement {
   const view = make('section', '', 'evidence-composer evidence-trip-plan');
   view.dataset.hsExperience = 'trip-plan';
-  view.append(make('h2', '班のしおりを作る'), make('p', '修学旅行まで一週間。2日目の班行動を相談する。どちらも13時に駅前集合。'));
+  view.append(make('h2', '班のしおりを作る'), make('p', '修学旅行まで一週間。2日目の班行動の予定を相談する。どちらの案でも、13時に駅前に集合する。'));
   const list = make('div', '', 'evidence-trip-routes'); let committed = false;
   for (const id of ['plan', 'follow'] as const) {
     if (!pending.event.choices?.some(choice => choice.id === id)) continue;
@@ -77,7 +77,7 @@ export function renderHighSchoolTrip(pending: PendingLifeChoice, choose: (id: st
     view.append(action('写る人に確認して、記念写真を撮る', () => feedback(
       'みんなが了承して記念写真を撮った。写真をSNSに載せるかは、まだ話していない。そのあと消灯になり、それぞれ布団に入った。',
       () => { phase = 4; view.replaceChildren(make('h2', '旅行3日目 · 帰りの列車'),
-        make('p', 'ハルとアオイとしおりを見返し、家族へのお土産を確かめた。旅行の写真は帰宅後に見せ合うことにした。'),
+        make('p', 'ハルやアオイとしおりを見返し、家族へのお土産を確かめた。旅行の写真は帰宅後に見せ合うことにした。'),
         action('帰りの列車に乗る', () => finish(id), id)); view.dataset.tripStage = 'return'; }, 3)));
   };
   const returnRoute = (id: TripChoice) => {
@@ -116,7 +116,7 @@ export function renderHighSchoolTrip(pending: PendingLifeChoice, choose: (id: st
   };
   view.append(make('h2', '駅で班のしおりを確認'), make('p', planned
     ? '教室で決めた予定を持ってきた。今日はこの班で、2泊3日の旅行へ出発する。'
-    : '班で回る場所を確認しよう。2日目は13時に駅前集合する。'));
+    : '班で回る場所を確認しよう。2日目は13時に駅前に集合する。'));
   const list = make('div', '', 'evidence-trip-routes');
   for (const id of planned ? [planned] : ['plan', 'follow'] as const) {
     if (!pending.event.choices?.some(choice => choice.id === id)) continue;

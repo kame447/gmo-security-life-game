@@ -125,3 +125,9 @@
 .settings-password[data-brand="picdays"] .social-button { border: 0; background: transparent; color: #3677ac; font-weight: 700; }
 .settings-password[data-brand="picdays"] .social-button:disabled { color: #9aa0a8; }
 .settings-password[data-brand="picdays"] .social-app button:focus-visible, .settings-password[data-brand="picdays"] button:focus-visible { outline: 2px solid #ae627f; outline-offset: 2px; }
+
+
+/* 友達タブの検索欄（名前かIDで探す） */
+.picdays .friend-search { display: flex; gap: 6px; margin: 8px 0; }
+.picdays .friend-search input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #cfd6dd; border-radius: 10px; font: inherit; }
+.picdays .friend-search button { padding: 8px 12px; border-radius: 10px; }
