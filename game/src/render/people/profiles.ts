@@ -50,6 +50,8 @@ const ALIASES: Readonly<Record<string, string>> = {
   'school-classmate': 'aoi', 'park-friend': 'haru',
   'cafe-customer-friend': 'haru', 'neighbor-cafe-customer-friend': 'haru',
   'univ.cafe.aoi': 'aoi', 'later-partner': 'aoi', 'work-partner-aoi': 'aoi', 'univ-confession-aoi': 'aoi',
+  // 主人公が女性のときの結婚相手（story/partner.ts）。
+  'later-partner-haru': 'haru', 'work-partner-haru': 'haru', 'univ-confession-haru': 'haru',
   'home-mother': 'mother', 'home-father': 'father',
   'candy-shopkeeper': 'candy-owner', 'candy-indoor-clerk': 'candy-owner',
   'school-teacher': 'junior-form-teacher', 'school-staff-room-interior-teacher': 'junior-form-teacher',

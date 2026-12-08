@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { LifeState } from '../src/events/life-state';
+import { storyExperienceEvents } from '../src/story/events';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { partnerPlacements, PARTNER_EVENT_IDS } from '../src/story/partner';
+import { hasAuthoredCharacter } from '../src/render/people/profiles';
+
+const life = (gender: 'female' | 'male' | 'unspecified') => LifeState.create({ profile: { gender, personality: 'balanced' } });
+const text = (value: unknown) => JSON.stringify(value);
+
+describe('the partner follows the protagonist (#290)', () => {
+  it('keeps Aoi as the partner for a male or unspecified protagonist', () => {
+    for (const gender of ['male', 'unspecified'] as const) {
+      const events = new Map(storyExperienceEvents(life(gender)).map(event => [event.id, event]));
+      const confession = events.get('story.univ.confession')!;
+      expect(confession.speaker).toBe('アオイ');
+      expect(text(confession.intro)).toContain('アオイ');
+    }
+  });
+
+  it('makes Haru the partner for a female protagonist, in every partner event', () => {
+    const events = new Map(storyExperienceEvents(life('female')).map(event => [event.id, event]));
+    for (const id of PARTNER_EVENT_IDS) {
+      const event = events.get(id);
+      if (!event) continue;
+      const all = text([event.speaker, event.title, event.intro, event.prompt, event.choices]);
+      expect(all, id).not.toContain('アオイ');
+    }
+    const confession = events.get('story.univ.confession')!;
+    expect(confession.speaker).toBe('ハル');
+    expect(text(confession.choices)).toContain('ハルと、これからも会う約束をして付き合い始めた');
+    // Outside the partner events, Aoi stays Aoi.
+    expect(events.get('story.univ.part-time.order')!.speaker).toBe('アオイ');
+  });
+
+  it('places Haru, with Haru artwork, wherever the partner stands', () => {
+    const partners = STORY_EXPERIENCES.placements.filter(p => p.interaction && ['later-partner', 'work-partner-aoi', 'univ-confession-aoi'].includes(p.interaction.id));
+    expect(partners.length).toBeGreaterThan(0);
+    const swapped = partnerPlacements(partners, life('female'));
+    for (const placement of swapped) {
+      expect(placement.interaction!.name).toBe('ハル');
+      expect(placement.interaction!.sprite).toMatch(/^haru/);
+      expect(hasAuthoredCharacter(placement.interaction!.sprite!, placement.interaction!.id)).toBe(true);
+      expect(text(placement.interaction!.lines ?? [])).not.toContain('アオイ');
+    }
+    expect(partnerPlacements(partners, life('female'))).toEqual(swapped);
+    expect(partnerPlacements(partners, life('female'))[0]).toBe(swapped[0]);
+    expect(partnerPlacements(partners, life('male'))).toEqual(partners);
+    const cafeFriend = STORY_EXPERIENCES.placements.find(p => p.interaction?.id === 'univ.cafe.aoi')!;
+    expect(partnerPlacements([cafeFriend], life('female'))[0]).toBe(cafeFriend);
+  });
+});

@@ -1,4 +1,5 @@
 import { createSchoolEntrance, createSchoolGym } from './world/school-campus';
+import { partnerPlacements } from './story/partner';
 import { schoolOutdoorWelcomeDays, syncSchoolOutdoorWelcome } from './world/school-outdoor-welcome';
 import { toRuntime } from './world/runtime';
 import { selectAmbientSeed } from './world/ambient-variation';
@@ -451,7 +452,8 @@ function deliverStoryChat(chat: { threadId: string; id: string; text: string }):
 function syncStoryExperiences(): void {
   if (!story || !useExperiences) return;
   const position = story.experiencePosition;
-  const placements = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState);
+  // 主人公が女性なら、結婚相手として置く人をハルにする。
+  const placements = partnerPlacements(activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState), lifeState);
   const juniorCeremony = position.stageId === 'junior-high' && position.stepId === 'story.jh.entrance';
   const highCeremony = position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
     (!!position.stepId?.startsWith('story.hs.arrival.') && position.stepId.endsWith('.classroom')));

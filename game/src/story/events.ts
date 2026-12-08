@@ -20,6 +20,7 @@ import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
 import { activeUnivExperienceEvent } from './experience/univ-registration';
+import { bindPartnerEvents } from './partner';
 import { UNIV_CARD_RESPONSE_MEMORY } from './experience/univ-security';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { bindWorkHistory, workEvaluationEvents } from './experience/work-history';
@@ -892,5 +893,5 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
       get intro() { return current().intro; }, get choices() { return current().choices; },
       get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
   });
-  return bindLaterHistory(bindWorkHistory(bindWorkCareerHistory(resolved, life), life, moneyYen), life, moneyYen);
+  return bindPartnerEvents(bindLaterHistory(bindWorkHistory(bindWorkCareerHistory(resolved, life), life, moneyYen), life, moneyYen), life);
 }
