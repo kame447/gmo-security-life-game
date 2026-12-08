@@ -63,6 +63,10 @@
       }
       #toast { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); padding: 6px 14px; font-size: 14px;
                pointer-events: none; transition: opacity 0.25s; }
+      /* スマホ幅の top は、上部の案内・メニュー・ミニマップの下になるよう hud.ts が決める。 */
+      @media (max-width: 640px) {
+        #toast { max-width: calc(100% - 20px); box-sizing: border-box; text-align: center; font-size: 13px; }
+      }
       #dialog { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(640px, calc(100% - 28px));
                 box-sizing: border-box; padding: 10px 16px 14px; font-size: 17px; line-height: 1.6; cursor: pointer; }
       #dialog .who { font-size: 13px; color: #ffe08a; margin-bottom: 2px; }
