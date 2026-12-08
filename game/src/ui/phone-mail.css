@@ -93,3 +93,5 @@
 .phone-mail-more[hidden] { display: none; }
 .phone-mail-menu-item { display: block; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; background: transparent; color: #202832; text-align: left; font: inherit; font-size: 13px; }
 .phone-mail-menu-item:hover, .phone-mail-icon:hover { background: #eef1f5; }
+.phone-mail-unsubscribed { margin-top: 10px; border-top: 1px solid #e4e8eb; padding-top: 6px; }
+.phone-mail-unsubscribed h3 { margin: 0; font-size: 13px; }

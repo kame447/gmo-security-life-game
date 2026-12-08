@@ -68,7 +68,8 @@ export function cleanMailText(value: Record<string, unknown>): MailText | undefi
   if (!from || !body) return undefined;
   return { from, fromAddress: cleanMailAddress(value.fromAddress), to: cleanChatText(value.to, MAIL_LIMITS.toCodePoints).trim(),
     subject, body, links: cleanLinks(value.links),
-    ...(value.authentication === 'pass' || value.authentication === 'fail' ? { authentication: value.authentication } : {}) };
+    ...(value.authentication === 'pass' || value.authentication === 'fail' ? { authentication: value.authentication } : {}),
+    ...(value.newsletter === true && value.authentication === 'pass' ? { newsletter: true as const } : {}) };
 }
 
 export function cleanMailFilter(raw: unknown): MailFilter | undefined {
@@ -92,10 +93,14 @@ export function parseMailSave(raw: unknown, content: MailContent = MAIL_PROTOTYP
   const updates = content.catalogVersion === 2 && source.catalogVersion === 1
     ? new Map(content.scheduled.filter(mail => mail.id.startsWith('ambient-')).map(mail => [mail.id, mail]))
     : new Map<string, MailContent['scheduled'][number]>();
+  // Saves from before the newsletter mark: take it from the catalog entry with the same ID and sender.
+  const newsletters = new Map(content.scheduled.filter(mail => mail.newsletter).map(mail => [mail.id, mail.fromAddress]));
   const migrate = (value: Record<string, unknown> | undefined) => {
     const update = typeof value?.id === 'string' ? updates.get(value.id) : undefined;
-    return update && update.fromAddress === value?.fromAddress
+    const migrated = update && update.fromAddress === value?.fromAddress
       ? { ...value, subject: update.subject, body: update.body } : value;
+    return migrated && typeof migrated.id === 'string' && migrated.newsletter === undefined && newsletters.get(migrated.id) === migrated.fromAddress
+      ? { ...migrated, newsletter: true } : migrated;
   };
   const ids = new Set<string>();
   const messages: MailMessage[] = [];
@@ -125,8 +130,9 @@ export function parseMailSave(raw: unknown, content: MailContent = MAIL_PROTOTYP
   }
   // Pending mail is small and fixed in number; drop the oldest received mail first to fit the byte budget.
   const filters = list(source.filters).slice(0, 30).map(cleanMailFilter).filter((filter): filter is MailFilter => !!filter);
+  const unsubscribed = [...new Set(list(source.unsubscribed).slice(0, 30).map(address => cleanMailAddress(address).toLowerCase()).filter(Boolean))];
   const result: MailSave = { v: 1, messages, pending, ...(content.catalogVersion ? { catalogVersion: content.catalogVersion } : {}),
-    ...(filters.length ? { filters } : {}), ...(source.notifications === false ? { notifications: false } : {}) };
+    ...(filters.length ? { filters } : {}), ...(unsubscribed.length ? { unsubscribed } : {}), ...(source.notifications === false ? { notifications: false } : {}) };
   while (result.messages.length && (result.messages.length > MAIL_LIMITS.messages || mailSaveBytes(result) > MAIL_LIMITS.saveBytes)) {
     const ambient = result.messages.findIndex(mail => mail.id.startsWith('ambient-') && !mail.starred);
     result.messages.splice(ambient >= 0 ? ambient : 0, 1);

@@ -381,7 +381,7 @@ export class Smartphone {
   private renderMail(): void {
     const view = (mail: MailMessage): MailView =>
       ({ id: mail.id, from: mail.from, fromAddress: mail.fromAddress, to: mail.to, subject: mail.subject, body: mail.body,
-        links: mail.links, time: this.chatTime(mail.atMs), unread: !mail.read, folder: mail.folder, starred: mail.starred, authentication: mail.authentication,
+        links: mail.links, time: this.chatTime(mail.atMs), unread: !mail.read, folder: mail.folder, starred: mail.starred, authentication: mail.authentication, newsletter: mail.newsletter,
         dateTime: mail.atMs > 0 ? new Date(mail.atMs).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' }) : undefined });
     const current = this.model.currentMail;
     if (current) this.body.append(renderMailDetail(view(current), href => {

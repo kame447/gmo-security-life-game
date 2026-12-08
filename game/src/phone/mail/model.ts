@@ -22,6 +22,29 @@ export class MailModel {
   get unreadCount(): number { return this.state.messages.filter(mail => !mail.read && !mail.folder).length; }
   get filters(): MailFilter[] { return structuredClone(this.state.filters ?? []); }
   get notifications(): boolean { return this.state.notifications !== false; }
+  /** Sender addresses (lower-case) whose future newsletters are stopped. */
+  get unsubscribed(): string[] { return [...(this.state.unsubscribed ?? [])]; }
+  private stopped(mail: { newsletter?: true; fromAddress: string }): boolean {
+    return !!mail.newsletter && !!this.state.unsubscribed?.includes(mail.fromAddress.toLowerCase());
+  }
+  /** Only for mail marked as a legitimate newsletter. Received mail stays; pending mail from that sender is dropped. */
+  unsubscribe(id: string): boolean {
+    const mail = this.state.messages.find(item => item.id === id);
+    const address = mail?.fromAddress.toLowerCase();
+    const list = this.state.unsubscribed ?? [];
+    if (!mail?.newsletter || !address || list.includes(address) || list.length >= 30) return false;
+    this.state.unsubscribed = [...list, address];
+    this.state.pending = this.state.pending.filter(item => !(item.newsletter && item.fromAddress.toLowerCase() === address));
+    this.checkpoint = this.checkpoint.filter(item => !(item.newsletter && item.fromAddress.toLowerCase() === address));
+    this.changed(); return true;
+  }
+  resume(address: string): boolean {
+    const list = this.state.unsubscribed ?? [];
+    if (!list.includes(address)) return false;
+    const rest = list.filter(item => item !== address);
+    if (rest.length) this.state.unsubscribed = rest; else delete this.state.unsubscribed;
+    this.changed(); return true;
+  }
   private changed(): void { for (const listener of this.listeners) listener(); }
   setNotifications(enabled: boolean): void {
     if (enabled === this.notifications) return;
@@ -84,6 +107,7 @@ export class MailModel {
     if (this.state.messages.some(mail => mail.id === incoming.id) || this.state.pending.some(mail => mail.id === incoming.id)) {
       return { ok: false, reason: 'duplicate-id' };
     }
+    if (this.stopped(text)) return { ok: false, reason: 'unsubscribed' };
     const mail: MailMessage = { id: incoming.id, ...text, atMs: incoming.atMs, read: false };
     this.applyFilters(mail);
     this.state.messages.push(mail);
@@ -109,6 +133,7 @@ export class MailModel {
     for (const mail of pending) {
       if (mail.remainingMs > 0) { this.state.pending.push(mail); continue; }
       const { remainingMs: _, ...text } = mail;
+      if (this.stopped(text)) continue;
       const message: MailMessage = { ...text, atMs, read: false };
       this.applyFilters(message);
       this.state.messages.push(message);
