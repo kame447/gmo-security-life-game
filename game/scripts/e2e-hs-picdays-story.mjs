@@ -53,7 +53,7 @@ try {
       await page.locator('[data-app-password="create"]').waitFor();
       assert.equal(await page.locator('[data-feed-total]').count(),0);
       await shot('registration');
-      await registerGameFixture(page,press,'picdays','fictional-picdays-demo');
+      await registerGameFixture(page,press,'picdays','4827');
       await press(page.getByRole('button',{name:'プロフィールを編集',exact:true}));
       await page.locator('[data-picdays-profile-editor] input[name="pet"]').check();
       await page.locator('[data-picdays-profile-audience]').selectOption('public');

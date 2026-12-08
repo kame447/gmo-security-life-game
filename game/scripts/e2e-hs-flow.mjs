@@ -496,8 +496,8 @@ try {
       await press('[data-mail-address-copy]');
       await press('#phone-home'); await press('[data-app="picdays"]');
       await press('[data-mail-address-paste]');
-      await page.locator('[data-password-field="new"]').fill('fictional-hs-picdays-42');
-      await page.locator('[data-password-field="confirm"]').fill('fictional-hs-picdays-42');
+      await page.locator('[data-password-field="new"]').fill('4827');
+      await page.locator('[data-password-field="confirm"]').fill('4827');
       await press('[data-password-submit]');
       await page.locator('[data-registration-code]').waitFor();
       await press(page.getByRole('button', { name: 'メールを確認', exact: true }));

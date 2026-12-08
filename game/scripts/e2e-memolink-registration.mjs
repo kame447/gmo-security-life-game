@@ -40,7 +40,7 @@ try{
       await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');await press('[data-app="class-puzzle"]');
       await check('1\nアカウント登録');
       await shot('registration');
-      await registerGameFixture(page,press,'class-puzzle','fictional-memo-demo');
+      await registerGameFixture(page,press,'class-puzzle','4827');
       await page.locator('[data-memo-tutorial]').waitFor();
       assert.deepEqual(errors,[]);
       console.log('PASS '+name+': branded registration, mail copy/paste, invalid and valid verification, tutorial');

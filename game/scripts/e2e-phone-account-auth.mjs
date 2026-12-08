@@ -4,7 +4,7 @@ import { gameplayUrl } from './lib/gameplay-url.mjs';
 import { useGameRegistrationFixture, registerGameFixture, confirmGameFixture } from './lib/game-registration-fixture.mjs';
 
 const url = gameplayUrl(process.env.SLG_URL || 'http://127.0.0.1:5173/');
-const password = 'fictional-demo-704';
+const password = '4827';
 const email = 'player@life-mail.example';
 const browser = await chromium.launch();
 try {
@@ -64,7 +64,7 @@ try {
         assert.equal(await page.locator('[data-privacy-account]').count(), 0);
         await registerGameFixture(page, press, id, password);
       } else {
-        const setupWord = 'fictional-setup-704';
+        const setupWord = '5391';
         await registerGameFixture(page, press, id, setupWord);
         await press('[data-app-preferences="class-puzzle"]');
         await press('[data-setting-password="class-puzzle"]');

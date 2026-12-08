@@ -436,8 +436,8 @@ async function playMemoLinkWithHaru() {
     await c.click('#phone-home');
     await c.click('[data-app="class-puzzle"]');
     await c.click('[data-mail-address-paste]');
-    await page.locator('[data-password-field="new"]').fill('fictional-memo-life-42');
-    await page.locator('[data-password-field="confirm"]').fill('fictional-memo-life-42');
+    await page.locator('[data-password-field="new"]').fill('4827');
+    await page.locator('[data-password-field="confirm"]').fill('4827');
     await c.click('[data-password-submit]');
     await page.locator('[data-registration-code]').waitFor();
     await page.getByRole('button', { name: 'メールを確認', exact: true }).click();
@@ -492,8 +492,8 @@ async function openPicDays() {
       await c.click('[data-mail-account-open]'); await c.click('[data-mail-address-copy]');
       await c.click('#phone-home'); await c.click('[data-app="picdays"]');
       await c.click('[data-mail-address-paste]');
-      await page.locator('[data-password-field="new"]').fill('fictional-picdays-life-42');
-      if (creating) await page.locator('[data-password-field="confirm"]').fill('fictional-picdays-life-42');
+      await page.locator('[data-password-field="new"]').fill('5391');
+      if (creating) await page.locator('[data-password-field="confirm"]').fill('5391');
       await c.click('[data-password-submit]');
     }
     await page.waitForFunction(() => window.__slg.game.phone.picDaysProgress.signedIn || document.querySelector('[data-login-code]'));
