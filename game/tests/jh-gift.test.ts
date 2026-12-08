@@ -78,11 +78,16 @@ describe('junior high birthday', () => {
     expect(game.story.onMapEvent({ ...classmate, areaId: STORY_PLACES.bookstore.areaIds[0] })).toBeUndefined();
     game.talk();
     expect(game.director.pending?.event.id).toBe(JH_GIFT_PREPARE_ID);
+    expect(game.director.pending?.event.speaker).toBe('アオイ');
     const plan = game.choose('plan-gift');
     const dialogue = { speaker: 'アオイ', lines: plan.lines, sources: plan.sources, index: 0 };
     expect(dialogLineSource(dialogue)).toEqual({ voice: 'inner', speaker: '自分' });
-    expect(dialogLineSource(dialogue, 1)).toEqual({ voice: 'system', speaker: 'お知らせ' });
     expect(game.story.save().stepElapsed).toBe(7);
+    // 知った当日には誕生日にならない。ほかの出来事を挟んでから当日になる。
+    const sameDay = runningStory(LifeState.from(life.toJSON()), game.story.save());
+    expect(sameDay.talk()).toBeUndefined();
+    expect(sameDay.director.pending).toBeNull();
+    life.record('story.optional.jh.study', 'ask');
     const resumed = runningStory(LifeState.from(life.toJSON()), game.story.save());
     resumed.talk();
     expect(resumed.director.pending?.event.id).toBe(JH_GIFT_ID);
@@ -165,4 +170,38 @@ describe('junior high birthday', () => {
       expect(juniorHighGiftKind(oldId)).toBe(oldId);
       expect(juniorHighGiftKind(newId)).toBe(oldId);
     });
+
+  it('gives words alone the same relationship growth and score as a gift, with no purchase', () => {
+    const points = (id: string, items: { itemId: string; quantity: number }[]) => {
+      const assets = new PlayerAssets({ moneyYen: 0, items });
+      const { life, finish, open } = setup(assets);
+      open();
+      finish(id);
+      return { points: life.relationship('school.junior-high.classmate').points, money: assets.moneyYen };
+    };
+    const words = points('congratulate', []);
+    expect(words.points).toBeGreaterThan(0);
+    expect(words).toEqual(points('give-handmade-card', []));
+    expect(words).toEqual(points('give-paperback', [{ itemId: JH_GIFT_BOOK_ITEM, quantity: 1 }]));
+    const evaluation = juniorHighGiftEvaluationEvents(registration.events, STORY_EVENTS);
+    const scored = (id: string) => ({ ...evaluateLife({ [JH_GIFT_ID]: id }, 500, evaluation), dailyMemories: [] });
+    expect(scored('congratulate')).toEqual(scored('give-handmade-card'));
+  });
+
+  it('does not make Aoi announce her own birthday or ask for a gift', () => {
+    const lines = registration.events.flatMap(event => [...(event.intro ?? []), ...(event.choices ?? []).flatMap(c => c.result ?? [])])
+      .map(line => typeof line === 'string' ? line : line.text);
+    expect(lines.join('')).not.toMatch(/私の誕生日|誕生日なんだ。|何を渡/);
+    const prepare = registration.events.find(event => event.id === JH_GIFT_PREPARE_ID)!;
+    expect(prepare.intro?.join('')).not.toContain('誕生日なんだ');
+  });
+
+  it('lets an old save that already chose plan-gift in story choices reach the birthday', () => {
+    const life = LifeState.fresh();
+    life.apply([{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'large', reason: '一緒に過ごした' }]);
+    const old = runningStory(life, { choices: { [JH_GIFT_PREPARE_ID]: 'plan-gift', [lunch]: 'listen' } });
+    old.talk();
+    expect(old.director.pending?.event.id).toBe(JH_GIFT_ID);
+    expect(old.choose('congratulate').choice.id).toBe('congratulate');
+  });
 });
