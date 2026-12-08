@@ -28,7 +28,7 @@ export const renderWorkAccountChoiceContent: RenderLifeChoiceContent = (containe
   bar.append(el('span', 'work-account-app', '設定'), el('strong', '', '会社用アカウントの初期設定'));
   const body = el('div', 'work-account-body');
   body.append(el('p', 'work-account-line', '初期パスワードを変更し、この部署の業務システムを使う準備をします。'),
-    el('p', 'work-account-line', `メモ：私用の「ひよこSNS」では「${WORK_PRIVATE_PASSWORD}」を使っている。`));
+    el('p', 'work-account-line', `メモ：私用の「PicDays」では「${WORK_PRIVATE_PASSWORD}」を使っている。`));
 
   // 実際のパスワードを入力させないため、ゲーム内の架空の候補から選ぶ。入力欄は置かない。
   const candidates = [
@@ -76,7 +76,7 @@ export const renderWorkAccountChoiceContent: RenderLifeChoiceContent = (containe
     const shared = selected.shared;
     for (const option of options) option.setAttribute('aria-checked', String(option.dataset.password === selected.id));
     passwordNote.textContent = shared
-      ? 'このパスワードは、私用の「ひよこSNS」でも使われています。'
+      ? 'このパスワードは、私用の「PicDays」でも使われています。'
       : 'このパスワードは、ほかのサービスでは使われていません。';
     mfaToggle.setAttribute('aria-checked', String(mfa));
     mfaToggle.textContent = mfa ? 'オン' : 'オフ';

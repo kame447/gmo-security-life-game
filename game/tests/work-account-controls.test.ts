@@ -26,7 +26,7 @@ describe('work account setup screen', () => {
   it('has no free-text field and starts from the reused private password', () => {
     const view = open();
     expect(view.nodes.some(n => n.tagName?.toLowerCase() === 'input')).toBe(false);
-    expect(view.text()).toContain('私用の「ひよこSNS」でも使われています');
+    expect(view.text()).toContain('私用の「PicDays」でも使われています');
     view.click(save);
     expect(view.chosen).toEqual(['reuse']);
   });
