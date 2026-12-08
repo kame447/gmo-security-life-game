@@ -1,6 +1,8 @@
 /** 開発用の確認ページ（pc-preview.html）で開ける、パソコン画面の出来事の一覧。 */
 import { renderUnivSharedPc } from './univ-shared-pc';
 import { renderWorkAccountSetup } from './work-account-setup';
+import { renderUnivPhishing } from '../phone/univ-phishing';
+import { renderUnivCardFraud } from '../phone/univ-card-fraud';
 
 export interface PcScenario {
   id: string;
@@ -10,5 +12,7 @@ export interface PcScenario {
 
 export const PC_SCENARIOS: readonly PcScenario[] = [
   { id: 'univ-shared-pc', title: '大学：共用PC室のパソコン', render: renderUnivSharedPc },
+  { id: 'univ-phishing', title: '大学：カード会社からのメール（スマホ）', render: renderUnivPhishing },
+  { id: 'univ-card-fraud', title: '大学：身に覚えのない請求（スマホ）', render: renderUnivCardFraud },
   { id: 'work-account-setup', title: '会社：貸与PCの初回サインイン', render: renderWorkAccountSetup },
 ];

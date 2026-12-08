@@ -64,12 +64,6 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
     alert: 'お支払い：電子マネー 50,000円',
     actions: { pay: '表示に従って支払う', ask: '支払わずに、大学の情報窓口に相談する' },
   },
-  'story.univ.phishing': {
-    app: 'mail', title: 'カード会社 サポート <support@card-security-check.example>',
-    body: ['【重要】カードの利用を停止しました', '24時間以内に下のリンクから、カード番号と暗証番号を入力して本人確認をしてください。'],
-    alert: 'リンク先：https://card-security-check.example/login',
-    actions: { link: 'メールのリンクを開いて入力する', official: 'カードの裏面の番号や公式アプリで確かめる', ignore: '今は開かずに置いておく', inspect: 'もう少し確かめてから決める' },
-  },
   'story.work.payday': {
     app: 'docs', title: '給与明細と今月の予算',
     body: ['今月の給与から生活費を取り分け、残りの使い方を考えます。'],
