@@ -22,3 +22,23 @@ describe('classroom pupils on re-entering', () => {
     expect(present()).toBe(settled);
   });
 });
+
+describe('classroom seats', () => {
+  it.each(['school-classroom-interior', 'high-school-interior'])('leaves no empty chair except the protagonist\'s in %s', id => {
+    const area = buildWorld().areas.get(id)!;
+    new ClassroomPupils().update(0.1, area, feetAtTile(1, 1), false, 'lesson');
+    const chairs = area.objects.filter(o => o.kind === 'chair-wood' && o.w === 1 && o.h === 1);
+    const empty = chairs.filter(c => !area.interactionAt.has(c.y * area.width + c.x));
+    expect(empty).toEqual([]);
+  });
+});
+
+describe('classroom seat fillers', () => {
+  it('never change the shared room definition', () => {
+    const area = buildWorld().areas.get('high-school-interior')!;
+    const before = area.def.interactions.length;
+    new ClassroomPupils().update(0.1, area, feetAtTile(1, 1), false, 'lesson');
+    expect(area.def.interactions.length).toBe(before);
+    expect(area.interactions.length).toBeGreaterThan(before);
+  });
+});
