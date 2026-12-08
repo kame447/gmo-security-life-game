@@ -47,3 +47,18 @@ it('places the first-day classmate on a free classroom tile after the school lay
     expect(isSolidTile(area, x - 1, y)).toBe(false);
   }
 });
+
+// 2026-12-08 のテストプレイ：踏切で待つ同級生をすり抜けてしまい、話しかけられなかった（#290）。
+it('makes the waiting classmates solid without closing the walkway beside each meeting point', () => {
+  const world = buildWorld();
+  const area = world.areas.get('town-neighbor')!;
+  const waiting = registration.placements.filter(p => /^story\.hs\.arrival\.[a-z]+\.meet(\.waiting)?$/.test(p.interaction.id));
+  expect(waiting).toHaveLength(6);
+  for (const p of waiting) expect(p.interaction.solid, p.interaction.id).toBe(true);
+  for (const course of JH_COURSES) {
+    const { x, y } = course.firstDay.meeting;
+    // 左右か上下のどちらかに、歩ける隣のマスが残る。
+    const open = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([tx, ty]) => !isSolidTile(area, tx, ty));
+    expect(open.length, course.id).toBeGreaterThanOrEqual(2);
+  }
+});

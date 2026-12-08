@@ -66,7 +66,9 @@ function firstCommute(highSchool: StoryPlace) {
     const approach: StoryPlace = { name: `${meeting.label}（登校中の生徒）`, facilityId: NEIGHBOR_STATION_ACCESS.stationId, areaIds: [start.areaId] };
     const interaction: InteractionDef = {
       id: meetId, eventKey: meetId, kind: 'npc', name: classmate, sprite: classmateSprite, facing: 'down',
-      x: meeting.x, y: meeting.y, solid: false, lines: [classmateLine],
+      // ぶつかる設定にして、正面から話しかけられるようにする（すり抜けると話しかけにくい。2026-12-08 のテストプレイの指摘）。
+      // 待ち合わせの場所はどれも隣に歩道が残るので、踏切や歩道の通り道はふさがない。
+      x: meeting.x, y: meeting.y, solid: true, lines: [classmateLine],
     };
     // 話しかけたあとも、教室に着くまで同級生は待ち合わせの場所に残る（その場で消えない）。
     // 新しい校舎の南側通路で待つ。机・椅子・出入口に重ねない。
