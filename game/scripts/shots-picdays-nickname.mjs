@@ -35,8 +35,8 @@ try {
       await page.goto(url);
       await page.waitForFunction(() => window.__slgStory?.currentStep?.eventId === 'story.hs.sns-profile');
       await press('#btn-phone'); await press('[data-app="store"]'); await press('[data-store-app="picdays"]'); await press('[data-store-get="picdays"]');
-      await press('[data-app="picdays"]'); await press('[data-social-guest-create]');
-      await registerGameFixture(page, press, 'picdays', 'fictional-picdays-demo');
+      await press('[data-app="picdays"]'); await page.locator('[data-app-password="create"]').waitFor();
+      await registerGameFixture(page, press, 'picdays', '4829');
       await press(page.getByRole('button', { name: 'プロフィールを編集', exact: true }));
       await page.locator('#picdays-profile-nickname').waitFor();
       await shot('1-editor-default');
