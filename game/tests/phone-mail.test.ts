@@ -242,4 +242,23 @@ describe('mail management', () => {
     expect(mail.get('blocked')?.folder).toBe('spam');
     expect(mail.get('other')?.folder).toBeUndefined();
   });
+  it('moves mail to archive, trash and spam by hand without counting it unread, and restores it', () => {
+    const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true });
+    expect(phone.mailUnreadCount).toBe(1);
+    for (const folder of ['archive', 'trash', 'spam'] as const) {
+      expect(phone.setMailFolder('welcome', folder)).toBe(true);
+      expect(phone.setMailFolder('welcome', folder)).toBe(false);
+      expect(phone.mailUnreadCount).toBe(0);
+      expect(phone.setMailFolder('welcome', 'inbox')).toBe(true);
+      expect(phone.mailUnreadCount).toBe(1);
+    }
+    expect(phone.setMailFolder('missing', 'trash')).toBe(false);
+    phone.setMailFolder('welcome', 'trash');
+    expect(phone.toggleMailStar('welcome')).toBe(true);
+    const restored = new PhoneModel(PHONE_CONTENT, { initialOwned: true, saved: phone.save() });
+    expect(restored.mailUnreadCount).toBe(0);
+    expect(restored.setMailFolder('welcome', 'inbox')).toBe(true);
+    expect(restored.mailUnreadCount).toBe(1);
+    expect(restored.markMailUnread('welcome')).toBe(false);
+  });
 });
