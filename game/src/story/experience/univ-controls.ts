@@ -2,12 +2,12 @@ import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { renderWeb } from '../../ui/phone-web';
 import { renderUnivCafeShift } from './univ-daily-controls';
 import { UNIV_CAREER } from './univ-career';
-import { renderUnivFootprint } from './univ-footprint-controls';
 import { UNIV_DAILY } from './univ-daily';
 import { UNIV_SECURITY } from './univ-security';
 import { renderUnivSharedPc } from './pc/univ-shared-pc';
 import { renderUnivTicket } from './pc/univ-ticket';
 import { renderUnivRansom } from './pc/univ-ransom';
+import { renderUnivFootprint as renderUnivFootprintPhone } from './phone/univ-footprint';
 import { renderWorkTakeover, renderWorkUsb } from './pc/work-office';
 import { renderWorkAccountFrozen, renderWorkAccountSale, renderWorkBankFraud } from './phone/work-money';
 import { renderUnivPhishing } from './phone/univ-phishing';
@@ -158,7 +158,7 @@ export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pend
     case UNIV_SECURITY.wifi: renderWifi(container, choose); return true;
     case UNIV_DAILY.partTime: return renderUnivCafeShift(container, pending, choose);
     case UNIV_SECURITY.pcInfected: renderUnivRansom(container, choose); return true;
-    case UNIV_CAREER.footprint: renderUnivFootprint(container, choose); return true;
+    case UNIV_CAREER.footprint: renderUnivFootprintPhone(container, choose); return true;
     default: return false;
   }
 };

@@ -3,6 +3,7 @@ import { renderUnivSharedPc } from './univ-shared-pc';
 import { renderWorkAccountSetup } from './work-account-setup';
 import { renderUnivTicket } from './univ-ticket';
 import { renderUnivRansom } from './univ-ransom';
+import { renderUnivFootprint } from '../phone/univ-footprint';
 import { renderWorkTakeover, renderWorkUsb } from './work-office';
 import { renderWorkAccountFrozen, renderWorkAccountSale, renderWorkBankFraud } from '../phone/work-money';
 import { renderUnivPhishing } from '../phone/univ-phishing';
@@ -23,6 +24,7 @@ export const PC_SCENARIOS: readonly PcScenario[] = [
   { id: 'univ-shared-pc-aftermath', title: '大学：勝手な投稿（スマホ）', render: renderUnivSharedPcAftermath },
   { id: 'univ-ticket', title: '大学：チケットサイトの確認（PC）', render: renderUnivTicket },
   { id: 'univ-ransom', title: '大学：開けなくなったファイル（PC）', render: renderUnivRansom },
+  { id: 'univ-footprint', title: '大学：公開された昔の写真（スマホ）', render: renderUnivFootprint },
   { id: 'work-account-setup', title: '会社：貸与PCの初回サインイン', render: renderWorkAccountSetup },
   { id: 'work-usb', title: '会社：拾ったUSBメモリ（PC）', render: renderWorkUsb },
   { id: 'work-takeover', title: '会社：アカウントへの不正ログイン（PC）', render: renderWorkTakeover },

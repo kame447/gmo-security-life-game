@@ -174,7 +174,7 @@ export function phoneChatApp(options: { threads(): readonly ChatThread[]; name?:
       const log = h('div', 'hs-chat-log');
       for (const message of item.messages) {
         const bubble = h('div', `hs-bubble${message.from === 'me' ? ' is-me' : ''}`);
-        bubble.append(message.text);
+        bubble.append(h('span', '', message.text));
         if (message.time) bubble.append(h('small', '', message.time));
         log.append(bubble);
       }
