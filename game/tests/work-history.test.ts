@@ -78,7 +78,7 @@ describe('work history and incident responses', () => {
     expect(current.choices?.find(choice => choice.id === 'stop-report')?.result.join('')).toContain('銀行窓口から取引の停止と調査');
   });
 
-  it.each([['practice', 1], ['improve', 2]] as const)('treats the new training choice %s as safe without rewriting old responses', (choiceId, growth) => {
+  it.each([['practice', 1], ['improve', 2]] as const)('keeps recognizing the training choice %s as prevention without rewriting old responses', (choiceId, growth) => {
     const id = 'story.later.training';
     const previous = STORY_EVENTS.find(event => event.id === id)!;
     const catalog = STORY_EXPERIENCE_EVALUATION.find(event => event.id === id)!;
@@ -86,23 +86,31 @@ describe('work history and incident responses', () => {
     expect(catalog.choices?.find(choice => choice.id === 'avoid')?.score).toEqual({ response: false });
     expect(catalog.choices?.find(choice => choice.id === 'learn')?.score).toEqual({ response: true, growth: 2 });
 
-    const life = new LifeState();
-    life.record('story.work.usb', 'plug');
-    const director = new LifeEventDirector(storyExperienceEvents(life), life);
-    expect(director.begin(id, { areaId: 'office-interior' })).not.toBeNull();
-    expect(director.pending?.event.choices?.map(choice => choice.id)).toEqual(['practice', 'improve']);
-    expect(director.choose('avoid')).toBeNull();
-    const outcome = director.choose(choiceId)!;
-    const choice = outcome.choice as StoryChoiceDef;
+    const choice = catalog.choices!.find(item => item.id === choiceId)!;
     expect(choice.score).toEqual({ judgment: 'safe', growth });
-    expect(securityReport(outcome.event, choice)).toMatchObject({ verdict: 'safe', damage: false });
-    expect(life.chose(id, choiceId)).toBe(true);
+    expect(securityReport(catalog, choice)).toMatchObject({ verdict: 'safe', damage: false });
     expect(evaluateLife({ [id]: choiceId }, 0, STORY_EXPERIENCE_EVALUATION)).toMatchObject({
       growth, judgments: { safe: 1, normal: 0, risky: 0 }, securityMemories: [choice.memory],
     });
     expect(evaluateLife({ [id]: 'avoid' }, 0, STORY_EXPERIENCE_EVALUATION))
       .toEqual(evaluateLife({ [id]: 'avoid' }, 0, [previous]));
   });
+
+  it.each([['review-procedure', { judgment: 'safe', growth: 2 }], ['defer-review', { judgment: 'normal' }]] as const)(
+    'offers one current training pair and scores %s as prevention, not as the earlier incident response', (choiceId, score) => {
+      const id = 'story.later.training';
+      const life = new LifeState();
+      life.record('story.work.usb', 'plug');
+      const director = new LifeEventDirector(storyExperienceEvents(life), life);
+      expect(director.begin(id, { areaId: 'office-interior' })).not.toBeNull();
+      expect(director.pending?.event.choices?.map(choice => choice.id).sort()).toEqual(['defer-review', 'review-procedure']);
+      expect(director.choose('avoid')).toBeNull();
+      expect(director.choose('practice')).toBeNull();
+      const choice = director.choose(choiceId)!.choice as StoryChoiceDef;
+      expect(choice.score).toEqual(score);
+      expect(choice.score?.response).toBeUndefined();
+      expect(life.chose(id, choiceId)).toBe(true);
+    });
 
   it('uses an agreed payroll method instead of paying into the frozen account', () => {
     const life = new LifeState();
@@ -239,7 +247,7 @@ describe('the same relationship and home across stages', () => {
       expect(text(promotion)).toContain('3階のこの会社で一緒に仕事を重ねて、何年も');
       expect(text(promotion)).not.toMatch(/締めの資料|請求書/);
     } else expect(promotion.intro).toEqual(previousPromotion.intro);
-    expect(training.choices?.map(item => item.id)).toEqual(['practice', 'improve']);
+    expect(training.choices?.map(item => item.id).sort()).toEqual(['defer-review', 'review-procedure']);
     expect(promotion.choices).toEqual(previousPromotion.choices);
   });
 

@@ -184,14 +184,6 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
           ...choice.result,
         ] })),
       };
-    case trainingId:
-      return { intro: [
-        '今年の定期セキュリティ研修では、落とし物や外部の記憶媒体を扱う手順を見直します。',
-        ...(['plug', 'plug-report'].some(choice => life.chose(usbId, choice)) ? [innerLine(life.chose('story.work.job-offer', 'move')
-          ? '以前の職場でUSBメモリをつないだ経験を思い出した。当時の調査と対応は済んでいる。今の職場でも、同じことを防ぐ手順に生かせそうだ。'
-          : 'この職場で、若いころにUSBメモリをつないだ経験を思い出した。当時の調査と対応は済んでいる。仕事のやり方が変わった今も、手順を確かめ直したい。')] : []),
-        '研修のあと、現在の業務に合う対策をまとめる活動も予定しています。参加できる場合は、担当の仕事と時間を調整しましょう。',
-      ], prompt: '研修で確認したことを、これからどう生かす？', choices: [...currentChoices[trainingId]] };
     case 'story.later.promotion':
       if (!life.chose('story.work.job-offer', 'move')) return {};
       return { intro: [

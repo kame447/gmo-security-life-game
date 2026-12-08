@@ -102,9 +102,9 @@ describe('work incident responses and their final memories', () => {
     const introduction = life.begin(trainingId, { areaId: 'office-interior' });
     expect(introduction?.lines.join('')).toContain('当時の調査と対応は済んでいる');
     const before = evaluateLife({ [usbId]: choiceId }, 450_000, STORY_EXPERIENCE_EVALUATION);
-    const outcome = life.choose('practice')!;
+    const outcome = life.choose('review-procedure')!;
     expect((outcome.choice as StoryChoiceDef).score?.response).toBeUndefined();
-    const after = evaluateLife({ [usbId]: choiceId, [trainingId]: 'practice' }, 450_000, STORY_EXPERIENCE_EVALUATION);
+    const after = evaluateLife({ [usbId]: choiceId, [trainingId]: 'review-procedure' }, 450_000, STORY_EXPERIENCE_EVALUATION);
     expect(after.responses).toBe(before.responses);
     expect(after.security.response).toBe(before.security.response);
   });
