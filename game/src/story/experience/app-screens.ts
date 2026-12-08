@@ -8,6 +8,7 @@ import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { WORK_JOB_CONDITIONS } from './work-followups';
 import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
 import { LATER_REFUND_AFTERMATH_ID } from './later-refund-call';
+import { renderLaterGameChoiceContent } from './later-game-controls';
 import './app-screens.css';
 
 type AppKind = 'sms' | 'settings' | 'sns' | 'pc' | 'mail' | 'bank' | 'call' | 'chat' | 'docs';
@@ -244,6 +245,7 @@ export const renderAppChoiceContent: RenderLifeChoiceContent = (container, pendi
     renderPasswordChange(container, pending, choose);
     return true;
   }
+  if (renderLaterGameChoiceContent(container, pending, choose)) return true;
   const screen = APP_SCREENS[pending.event.id];
   const choices = pending.event.choices ?? [];
   if (!screen || !choices.length) return false;
