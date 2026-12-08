@@ -15,6 +15,8 @@ import { positionAt } from '../map/explorer';
 import { createSave, type SaveData } from '../state/save';
 import { STORY_BEDROOM, STORY_ERRANDS } from '../story/config';
 import { JH_ADMISSIONS, JH_GUIDE_READ_FLAG, jhEnrollmentFlag, type JhCourseId } from '../story/experience/jh-admissions';
+import { jhExamSubmitId } from '../story/experience/jh-admissions-scenes';
+import { JH_EXAM_QUESTIONS } from '../story/experience/jh-exam-questions';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../story/state';
 import { STORY_EXPERIENCES } from '../story/experience/integration';
 import type { World } from '../world';
@@ -73,10 +75,11 @@ function juniorHighHistory(course: JhCourseId): { life: LifeState; choices: Reco
     complete(JH_ADMISSIONS.schoolLife, 'research');
     complete(JH_ADMISSIONS.orientation);
     life.flags.set(JH_GUIDE_READ_FLAG, true);
-    if (!complete(JH_ADMISSIONS.application, course)) continue;
+    // 出願では判定せず、合否は試験の提出（正答数つき）で決まる。代表の経路は全問正解で提出する。
+    complete(JH_ADMISSIONS.application, course);
     complete(JH_ADMISSIONS.ticket);
     complete(JH_ADMISSIONS.reception);
-    complete(JH_ADMISSIONS.exam, 'mark');
+    if (!complete(JH_ADMISSIONS.exam, jhExamSubmitId(course, JH_EXAM_QUESTIONS[1].length))) continue;
     complete(JH_ADMISSIONS.schoolChoice + '.admitted.1.' + course);
     if (!life.flag(jhEnrollmentFlag(course))) throw new Error('Missing dev-start enrollment');
     return { life, choices };
