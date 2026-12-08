@@ -1398,20 +1398,23 @@ export class StoryDirector implements MapEventSink {
   /**
    * 毎フレーム呼ぶ。exploring は「探索中（会話・選択肢・画面がどれも開いていない）」。
    * 探索中だけ、お知らせ・必須イベント・節目の演出を一つずつ始める。
+   * queueOnly は単独試遊用：すでにキューにある結果会話・判定カードだけを消化し、後続の進行は始めない。
    */
-  tick(dt: number, exploring: boolean): void {
+  tick(dt: number, exploring: boolean, queueOnly = false): void {
     const host = this.host;
     if (!host || !exploring) return;
     this.careerOrientationSpeaking = false;
     // An event cancelled before choosing (e.g. "じたくへ") will start again.
     if (this.inProgress && !this.lifeEvents.pending) { this.inProgress = null; this.preparationInProgress = false; }
-    if (this.pendingAfter) { const after = this.pendingAfter; this.pendingAfter = undefined; after(); }
+    // 単独試遊（queueOnly）では、結果会話の後処理（次のステップの準備など）は実行せず捨てる。
+    if (this.pendingAfter) { const after = this.pendingAfter; this.pendingAfter = undefined; if (!queueOnly) after(); }
     if (this.inProgress) return;
-    if (this.state.entranceSequence && !this.schoolSequenceQueued) {
+    if (!queueOnly && this.state.entranceSequence && !this.schoolSequenceQueued) {
       this.queueSchoolSequence(this.state.entranceSequence.school, this.state.entranceSequence.phase);
     }
     const next = this.queue.shift();
     if (next) {
+      if (queueOnly) next.after = undefined;
       if (next.presentation) {
         if (next.lines.length) this.queue.unshift({ speaker: next.speaker, lines: next.lines, after: next.after });
         else if (next.after) this.pendingAfter = next.after;
@@ -1438,6 +1441,7 @@ export class StoryDirector implements MapEventSink {
       else next.after?.();
       return;
     }
+    if (queueOnly) return;
     // The gate is the gap in the perimeter fence, not the classroom portal.
     // Reaching it on foot fulfils the route check without entering the grounds.
     const position = host.playerPosition?.();
