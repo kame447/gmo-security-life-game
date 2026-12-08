@@ -15,6 +15,10 @@ describe('dialogue names the people a choice refers to', () => {
     expect(lines).toContain('ハル');
     expect(lines).toContain('アオイ');
   });
+  it('shows Aoi in the final project before the choice that asks her', () => {
+    const events = storyExperienceEvents(new LifeState());
+    expect(events.find(event => event.id === 'story.univ.thesis')!.intro.map(text).join('\n')).toContain('アオイ');
+  });
   it('keeps the reunion invitation to one gathering and one cafe visit', () => {
     expect(LATER_REUNION_MESSAGE.text).toContain('公園で集まりがある');
     expect(LATER_REUNION_MESSAGE.text).toContain('先に隣町のカフェ');
