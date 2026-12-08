@@ -1,6 +1,7 @@
 import type { PendingLifeChoice } from '../../events/director';
 import type { LifeState } from '../../events/life-state';
 import type { LifeChoiceDef } from '../../events/life-events';
+import { renderHighSchoolSports } from './hs-sports-controls';
 import { HS_FESTIVAL_MATERIALS_ID, HS_PART_TIME_ID, HS_PART_TIME_CHOICES, highSchoolFestivalPlan } from './hs-daily';
 import { HS_CURRENT_SCHOOL_CHOICES, HS_SCHOOL_LIFE, HS_SELECTABLE_ACTIVITY_IDS } from './hs-school-life';
 
@@ -333,6 +334,7 @@ function renderFestivalDay(view: HTMLElement, choices: readonly LifeChoiceDef[],
 export function renderHighSchoolSchoolChoice(container: HTMLElement, pending: PendingLifeChoice,
   choose: (id: string) => void, life: SchoolState): boolean {
   const { id, choices = [] } = pending.event;
+  if (renderHighSchoolSports(container, pending, choose)) return true;
   const club = Object.hasOwn(HS_CURRENT_SCHOOL_CHOICES, id);
   if (!club && id !== HS_SCHOOL_LIFE.lesson && id !== HS_SCHOOL_LIFE.activity && id !== HS_PART_TIME_ID
     && id !== HS_SCHOOL_LIFE.festivalDay && id !== HS_FESTIVAL_MATERIALS_ID) return false;
