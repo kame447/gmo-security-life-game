@@ -114,5 +114,8 @@
   .files-tree { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid #d8dce2; }
   .files-row { grid-template-columns: 1fr 90px; }
   .files-row > :nth-child(3), .files-row > :nth-child(4) { display: none; }
-  .desk-phone { right: 6px; bottom: 50px; width: 180px; }
+  .desk-phone { left: 6px; right: 6px; bottom: 50px; width: auto; padding: 6px; border-radius: 12px; gap: 4px; }
+  .desk-phone-title { display: none; }
+  .desk-phone-screen { min-height: 0; max-height: 120px; overflow: auto; padding: 6px 10px; gap: 4px; border-radius: 8px; }
+  .desk-phone-code { font-size: 22px; }
 }

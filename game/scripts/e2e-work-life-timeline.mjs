@@ -8,7 +8,7 @@ const origin = process.env.SLG_URL ?? 'http://127.0.0.1:5173';
 const output = browserOutputDirectory('e2e-work-life-timeline');
 const reviewId = 'work-life-timeline';
 const slot = `slg-map-save-v1.review.${reviewId}`;
-const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id], #life-choice .work-account-option, #life-choice .work-payday-step, #life-choice .work-project-option';
+const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id], #life-choice .work-payday-step, #life-choice .work-project-option';
 const selectedCases = process.env.SLG_WORK_CASES?.split(',').map(name => name.trim()).filter(Boolean);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true,
@@ -208,18 +208,37 @@ try {
             await tapOrClick(page.locator(`#life-choice [data-category="${category}"][data-step="${dir}"]`));
           }
         }
-        if (scenario.name === 'account-setup') {
-          // 会社用アカウントは、パスワードの候補を選び、追加の認証を設定して保存する。
-          await tapOrClick(page.locator('#life-choice [data-password="new-a"]'));
-          await tapOrClick(page.locator('#life-choice [data-setting="mfa"]'));
-        }
+        // パソコン・スマホの画面で進む出来事は、画面を操作して決める（選択肢のボタンは無い）。
+        const screenSteps = {
+          'account-setup': ['type:[data-signin-password]=>Mn#4827-Tq', 'key:Enter', 'type:[data-new-password]=>Sora-2026#Desk',
+            'type:[data-confirm-password]=>Sora-2026#Desk', '[data-change-password]', '[data-mfa-start]', '[data-auth-scan]', 'authcode',
+            '[data-mfa-verify]', 'wait:1300', '[data-game-action=finish-setup]'],
+          'account-setup-reuse': ['type:[data-signin-password]=>Mn#4827-Tq', 'key:Enter', 'type:[data-new-password]=>Hiyoko2020!',
+            'type:[data-confirm-password]=>Hiyoko2020!', '[data-change-password]', '[data-mfa-skip]', 'wait:1300', '[data-game-action=finish-setup]'],
+          usb: ['[data-game-action=usb-plug]', '[data-file="会議資料_2026.pdf"]', '[data-file="会議資料_2026.pdf"]', 'wait:1800', '[data-game-action=usb-stop]'],
+          'bank-fraud': ['[data-handset-notice]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],
+        }[scenario.name];
+        let available = [];
+        let choiceText = '';
+        if (screenSteps) {
+          assert.ok(await page.locator('#life-choice .desk-os, #life-choice .hs-shell').isVisible(), 'The event opens a real screen');
+          if (scenario.name === 'bank-fraud') assert.ok((await page.locator('#life-choice').innerText()).includes('200,000円'), 'The notice agrees with the 200,000 yen incident');
+          await page.screenshot({ path: `${output}/${label}-choice.png` });
+          const panel = page.locator('#life-choice');
+          for (const step of screenSteps) {
+            if (step.startsWith('wait:')) await page.waitForTimeout(Number(step.slice(5)));
+            else if (step.startsWith('key:')) await page.keyboard.press(step.slice(4));
+            else if (step.startsWith('type:')) { const [selector, text] = step.slice(5).split('=>'); await panel.locator(selector).fill(text); }
+            else if (step === 'authcode') await panel.locator('[data-mfa-code]').fill(await panel.locator('[data-auth-code]').getAttribute('data-auth-code'));
+            else await tapOrClick(panel.locator(step).first());
+          }
+        } else {
         const buttons = page.locator(choiceSelector);
         assert.ok(await buttons.count() >= 2, 'The activity presents a real choice');
-        const available = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.choiceId));
-        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"], #life-choice .work-account-save[data-choice-id="${scenario.choice}"], #life-choice .work-payday-save[data-choice-id="${scenario.choice}"], #life-choice .work-project-save[data-choice-id="${scenario.choice}"]`);
+        available = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.choiceId));
+        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"], #life-choice .work-payday-save[data-choice-id="${scenario.choice}"], #life-choice .work-project-save[data-choice-id="${scenario.choice}"]`);
         assert.equal(await selected.count(), 1, `Expected one actionable ${scenario.choice}`);
-        const choiceText = await page.locator('#life-choice').innerText();
-        if (scenario.name === 'bank-fraud') assert.ok(choiceText.includes('200,000円'), 'The statement agrees with the 200,000 yen incident');
+        choiceText = await page.locator('#life-choice').innerText();
         if (scenario.name === 'payday') {
           assert.ok(choiceText.includes('200,000円') && choiceText.includes('100,000円'));
           assert.equal(await page.locator('#life-choice table tbody tr').count(), 3);
@@ -239,6 +258,7 @@ try {
         assert.ok(panelWidth.content <= panelWidth.viewport + 1, 'The choice panel does not require horizontal scrolling');
         await page.screenshot({ path: `${output}/${label}-choice.png` });
         await tapOrClick(selected);
+        }
         await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), scenario.id);
         const after = await snapshot(page, scenario.id);
         assert.equal(after.choice, scenario.choice);
@@ -262,7 +282,7 @@ try {
           assert.equal(after.evaluation.responses - before.evaluation.responses, 1);
           assert.equal(after.evaluation.damages - before.evaluation.damages, 1);
           assert.ok(after.evaluation.securityMemories.at(-1).includes('原因の確定を待たず'));
-          assert.deepEqual(available, ['delay-review', 'stop-report']);
+          if (!screenSteps) assert.deepEqual(available, ['delay-review', 'stop-report']);
         }
         if (scenario.name === 'training') {
           assert.deepEqual([...available].sort(), ['defer-review', 'review-procedure'],
