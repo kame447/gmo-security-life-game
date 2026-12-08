@@ -4,7 +4,7 @@ export const LATER_CITY_CONTACT = 'https://minato-city.example/contact';
 export const LATER_REFUND_CALL_MAIL = {
   id: 'later-refund-voicemail', from: '着信メモ', fromAddress: 'memo@phone.example',
   subject: '市からの連絡という着信',
-  body: '医療費の払い戻しを受け付けているとの電話。相手は氏名と住所を確認したあと、今日中に手続きできると案内していた。',
+  body: '市の担当者を名乗る相手から、医療費の払い戻しについて電話があった。氏名と住所を知っており、「期限は今日」「ATMの操作を電話で案内する」と話していた。',
 } as const;
 
 export const LATER_REFUND_WEB_PAGES = [{
@@ -18,6 +18,7 @@ export const LATER_REFUND_WEB_PAGES = [{
     '代表番号　ゲーム内受付 101',
     '医療費の手続きは、代表窓口から保険年金課へおつなぎします。',
     '受付　月〜金曜 8:30〜17:15',
+    '還付金を受け取るために、電話でATMの操作をお願いすることはありません。電話の相手が指定した連絡先ではなく、この公式案内やお手元の通知書で窓口をご確認ください。',
   ],
   links: [],
 }] satisfies readonly WebPage[];

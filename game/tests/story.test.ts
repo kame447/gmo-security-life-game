@@ -20,6 +20,7 @@ import { JH_FATHER_BIKE, JH_FATHER_BIKE_ID } from '../src/story/experience/jh-fa
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements } from '../src/story/experience/registry';
 import { INCIDENT_PARENT } from '../src/story/experience/later-registration';
 import { LATER_FATHER_EXPERIENCE } from '../src/story/experience/later-father';
+import { LATER_REFUND_CONTACT_CHECK_ID } from '../src/story/experience/later-refund-call';
 import { UNIV_RESPONSE_EPISODES } from '../src/story/experience/univ-registration';
 import { UNIV_FATHER } from '../src/story/experience/univ-father';
 import { UNIV_SECURITY } from '../src/story/experience/univ-security';
@@ -196,7 +197,7 @@ describe('story flow', () => {
     const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;
     const t = setup(resumed, undefined, false, 6);
     expect(t.story.currentStep?.eventId).toBe('story.later.retire');
-    expect(resumed.stepRevision).toBe(5);
+    expect(resumed.stepRevision).toBe(newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout).stepRevision);
     expect(resumed.choices).toEqual(previous.choices);
     expect(t.life.state.experienced(LATER_FATHER_EXPERIENCE.steps[0].eventId)).toBe(false);
   });
@@ -267,7 +268,8 @@ describe('story flow', () => {
       const scenes = STORY_EXPERIENCES.scenes.filter(entry => experienceWindowOpen(entry.at, position, t.life.state) &&
         t.life.meetsConditions(entry.scene.event.id) && !t.life.state.experienced(entry.scene.event.id));
       // Sample the optional family activities and Wi-Fi as well as the required story.
-      const scene = scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
+      const contactCheck = route === 'safe' ? scenes.find(entry => entry.scene.event.id === LATER_REFUND_CONTACT_CHECK_ID) : undefined;
+      const scene = contactCheck ?? scenes.find(entry => sampledDailyExperiences.has(entry.scene.event.id)) ??
         scenes.find(entry => entry.scene.event.id === 'story.univ.free-wifi') ??
         scenes.find(entry => entry.mode === 'required') ?? scenes.find(entry => entry.mode === 'preparation');
       passed.add(step.eventId);
@@ -291,6 +293,7 @@ describe('story flow', () => {
     expect(seen.get('university')).toContain(UNIV_FATHER.firstDay);
     expect(seen.get('work')).toContain('story.work.usb');
     expect(seen.get('later')).toContain('story.later.reunion');
+    expect(t.story.choices['story.later.refund-call']).toBe(route === 'safe' ? 'verify-contact' : 'atm-transfer');
     expect(seen.get('later')).toContain(LATER_FATHER_EXPERIENCE.steps[0].eventId);
     expect(seen.get('work')?.has('story.work.invoice-aftermath')).toBe(route === 'risky');
     if (route === 'safe') {

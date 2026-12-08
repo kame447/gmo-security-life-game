@@ -11,7 +11,7 @@ import { meetsCondition, StoryDirector } from '../src/story/director';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { LATER_PARENTS, LATER_PARENTS_GIFTS, LATER_PARENTS_GREETING } from '../src/story/experience/later-parents';
-import { LATER_REFUND_CALL_ID } from '../src/story/experience/later-refund-call';
+import { LATER_REFUND_CALL_ID, LATER_REFUND_CONTACT_CHECK_ID, recordLaterRefundContactVisit } from '../src/story/experience/later-refund-call';
 import { INCIDENT_PARENT, LATER_REGISTRATION } from '../src/story/experience/later-registration';
 import { laterHaruGreeting, LATER_REUNION } from '../src/story/experience/later-reunion';
 import { WORK_REGISTRATION } from '../src/story/experience/work-registration';
@@ -117,7 +117,7 @@ it('guides an old save after retirement to the mail that starts the required ref
   const state = new LifeState();
   const life = new LifeEventDirector(storyExperienceEvents(state), state);
   const story = StoryDirector.resume(saved, life);
-  const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: false });
+  const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: false, webPages: LATER_REFUND_WEB_PAGES });
   story.attach({
     experienceAssets: new PlayerAssets(),
     say: () => true, warp: () => false, areaId: () => 'office-interior',
@@ -129,7 +129,10 @@ it('guides an old save after retirement to the mail that starts the required ref
   });
   phone.onChange(() => {
     const signal = experiencePhoneSignal(phone);
-    if (signal) story.observeExperiencePhone(signal);
+    if (signal) {
+      recordLaterRefundContactVisit(story.experiencePosition, state, signal);
+      story.observeExperiencePhone(signal);
+    }
   });
 
   story.tick(0, true);
@@ -144,11 +147,26 @@ it('guides an old save after retirement to the mail that starts the required ref
   phone.close();
   story.tick(0, true);
   expect(life.pending?.event.id).toBe(LATER_REFUND_CALL_ID);
-  const outcome = life.choose('family');
+  const lookup = life.choose('check-contact');
+  expect(lookup?.deferred).toBe(true);
+  story.onLifeOutcome(lookup!);
+  expect(story.currentStep?.eventId).toBe(LATER_REFUND_CALL_ID);
+
+  phone.open();
+  expect(phone.launch('web')).toBe(true);
+  expect(phone.webSearch('市役所 代表番号')).toBe(true);
+  expect(phone.webOpen(LATER_CITY_CONTACT)).toBe(true);
+  expect(state.experienced(LATER_REFUND_CONTACT_CHECK_ID)).toBe(true);
+  // Switching back to mail inside the phone must retain the evidence just read.
+  expect(phone.launch('mail')).toBe(true);
+  expect(phone.openMail(LATER_REFUND_CALL_MAIL.id)).toBe(true);
+  phone.close();
+  story.tick(0, true);
+  const outcome = life.choose('verify-contact');
   expect(outcome).not.toBeNull();
   story.onLifeOutcome(outcome!);
   expect(story.currentStep?.eventId).toBe(LATER_REUNION.id);
-  expect(story.save().choices[LATER_REFUND_CALL_ID]).toBe('family');
+  expect(story.save().choices[LATER_REFUND_CALL_ID]).toBe('verify-contact');
 });
 
 it('locates the official city record independently of the call', () => {

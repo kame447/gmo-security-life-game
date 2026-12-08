@@ -6,6 +6,8 @@ import { LIFE_TUNING } from '../src/life/tuning';
 import { STORY_STAGES } from '../src/story/config';
 import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
 import { JH_EXAM, JH_RECEPTION, JH_RETRY_EXAM } from '../src/story/experience/jh-admissions-scenes';
+import { LIFE_CHANGES_REGISTRATION } from '../src/story/experience/life-changes';
+import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { dialogReply } from '../src/events/dialog';
 import { parseStorySave } from '../src/story/state';
 import { buildWorld } from '../src/world';
@@ -211,13 +213,45 @@ describe('conversation after major life decisions', () => {
   const colleague = office.interactions.find(item => item.eventKey === 'office.colleague')!;
   const mentor = office.interactions.find(item => item.eventKey === 'office.mentor')!;
 
-  it.each(['history', 'save'])('mentions care services only after choosing them (%s)', source => {
+  it.each([
+    ['history', 'service'], ['save', 'service'],
+    ['history', 'community-support'], ['save', 'community-support'],
+  ])('mentions care services only after choosing them (%s / %s)', (source, choice) => {
     const state = life();
     const context = { stage: 'later', stepsDone: [], life: state, choices: {} as Record<string, string> };
     expect(new NpcDialogue().next(mother, home.def.id, context)?.join()).not.toContain('ヘルパー');
-    if (source === 'history') state.record('story.later.parents', 'service');
-    else context.choices['story.later.parents'] = 'service';
+    if (source === 'history') state.record('story.later.parents', choice);
+    else context.choices['story.later.parents'] = choice;
     expect(new NpcDialogue().next(mother, home.def.id, context)?.join()).toContain('ヘルパー');
+  });
+
+  it('keeps the chosen support arrangement in both parents’ ordinary replies', () => {
+    const state = life();
+    state.record('story.later.parents', 'share-support');
+    const father = home.interactions.find(item => item.eventKey === 'home.father')!;
+    const context = { stage: 'later', stepsDone: [], life: state };
+    expect(new NpcDialogue().next(mother, home.def.id, context)?.join()).toContain('手伝ってもらえる日');
+    expect(new NpcDialogue().next(father, home.def.id, context)?.join()).toContain('買い物の日を分けた');
+  });
+
+  it.each([undefined, 'stay', 'retire'] as const)('keeps later workplace dialogue after the runtime fallback (%s)', retirement => {
+    const current = buildWorld();
+    const state = life();
+    state.record('story.work.job-offer', 'move');
+    if (retirement) state.record('story.later.retire', retirement);
+    const stepId = retirement ? 'story.later.week' : 'story.later.parents';
+    installExperiencePlacements(current, activeExperiencePlacements(LIFE_CHANGES_REGISTRATION.placements,
+      { stageId: 'later', stepId }, state));
+    const context = { stage: 'later', stepId, stepsDone: [], life: state };
+    const office = current.areas.get('office-floor-3')!;
+    for (const id of ['office-transfer-supervisor', 'office-transfer-colleague']) {
+      const staff = office.interactions.find(item => item.id === id)!;
+      const dialogue = new NpcDialogue();
+      const replies = Array.from({ length: 3 }, () => dialogue.next(staff, office.def.id, context) ?? staff.lines).flat().join(' ');
+      expect(replies).not.toMatch(/転職してきたんだよね|まずは担当|入館証を間違え|前の会社での経験も、ここで役に立つといい/);
+      if (retirement === 'stay' && id === 'office-transfer-supervisor') expect(replies).toContain('週3日');
+      if (retirement === 'retire' && id === 'office-transfer-supervisor') expect(replies).toContain('仕事を離れてから');
+    }
   });
 
   it('keeps transfer and retirement in chronological order', () => {

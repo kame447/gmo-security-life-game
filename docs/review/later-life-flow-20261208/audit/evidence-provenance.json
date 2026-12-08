@@ -1,0 +1,641 @@
+{
+  "runtime": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.22.1",
+    "browser": "Google Chrome for Testing 155.0.8059.12",
+    "headless": true
+  },
+  "viewports": [
+    {
+      "name": "pc",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "isMobile": true,
+      "hasTouch": true
+    }
+  ],
+  "sourceDirectory": "/tmp/gmo-later-audit-20261208",
+  "sourceCodeCommit": "b63cbf2dbd37015e80c180447d385af506abf0d2",
+  "supplementalHarness": "17-line synchronization/capture diff in e2e-later-life-flow.mjs; see source-supplement.json",
+  "initial": {
+    "passed": 21,
+    "failed": 1,
+    "sourceGameSha256": "385a60b219d690d296cf8251dad0131f7c41753466c6c786a02705729dbd2d18",
+    "completedAt": "2026-12-07T21:46:43.874Z",
+    "originalReport": "/tmp/gmo-later-audit-20261208/docs/review/later-life-flow-20261208/audit/browser/report.json",
+    "originalLog": "/tmp/gmo-later-audit-20261208-browser.log"
+  },
+  "supplement": {
+    "passed": 6,
+    "failed": 0,
+    "sourceGameSha256": "e3ca9e5dc52a19bcda9a220e6d3b8db231208a959100a893a310b7821a040e4f",
+    "sourceFiles": 806,
+    "completedAt": "2026-12-07T21:55:31.370Z",
+    "originalReport": "/tmp/gmo-later-audit-20261208/docs/review/later-life-flow-20261208/audit/supplement/report.json",
+    "originalLog": "/tmp/gmo-later-audit-20261208-supplement.log"
+  },
+  "scope": "22 distinct PC/mobile scenario cases. The six follow-up cases repeat child billing, low-balance refund, and verified official contact in both viewports. This is a checkpoint-based UI test, not a full new-game playthrough or a physical-phone test.",
+  "originalImagesRemainOnMac": true,
+  "images": [
+    {
+      "path": "browser/mobile-child-billing-actor.png",
+      "bytes": 51128,
+      "sha256": "64db6d68ef1bc53b8db6d6a5a45cc17452295a04ce8b5bc6f999c70231d919e8",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-child-billing-after.png",
+      "bytes": 50893,
+      "sha256": "0a562ab5ef5479f1071917a93a1aa794546d8f7f6606830f18e7b2ee4cf50c1d",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-child-billing-initial-billing.png",
+      "bytes": 76455,
+      "sha256": "4839d2faecd1b6facfeb876d183635a0b98b86ab1abaf0e549f225f003b95e49",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-child-billing-purchase-history.png",
+      "bytes": 34620,
+      "sha256": "5c7dfc52feb9870c2f516a3dc2688acc9dadc3430a877c987399dc207e60eb94",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-grandchild-actor.png",
+      "bytes": 46375,
+      "sha256": "3946425fa2edeaa129d33286fef4135c8a99a0505406fd7c4416efc7062ce45b",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-grandchild-after.png",
+      "bytes": 54269,
+      "sha256": "281932321f4c1c5f488bb9e7878fdcd17f3d10e3f23042399e207718fa80f9a7",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-grandchild-choice.png",
+      "bytes": 55176,
+      "sha256": "8058da9089401bd9bbb907a7789b23541a1f20a81ac6953844fcf45a09038773",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-grandchild-photo-actor.png",
+      "bytes": 46375,
+      "sha256": "3946425fa2edeaa129d33286fef4135c8a99a0505406fd7c4416efc7062ce45b",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-grandchild-photo-after.png",
+      "bytes": 54269,
+      "sha256": "281932321f4c1c5f488bb9e7878fdcd17f3d10e3f23042399e207718fa80f9a7",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-grandchild-photo-choice.png",
+      "bytes": 55070,
+      "sha256": "56585902ae15b32408f9f53c05ebb67327da699b359b9545825f60db7d9360c0",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-nephew-billing-actor.png",
+      "bytes": 46154,
+      "sha256": "8d40524d6f700c1b4fd9cff08cb4a3597227e7e8c9a76bed763abd4913f1dc40",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-nephew-billing-after.png",
+      "bytes": 44997,
+      "sha256": "a4298043fa1117a6ec4142bc8a81371f740a715c6de47a4aea16f5c721254ab2",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-nephew-billing-initial-billing.png",
+      "bytes": 80213,
+      "sha256": "7939fad2edb55a1c1aee78bf36a822bf3678bd83a0e228d9b61da1ed26b1edce",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-nephew-billing-purchase-history.png",
+      "bytes": 33225,
+      "sha256": "f197cbf01fbe38b774a04cc4c22ea1d2b08b356e3552c2fbc53807af800a1bec",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-partner-actor.png",
+      "bytes": 50406,
+      "sha256": "c1ef57a3394e063b23dade30ce04edbc3cca5bace07ccfb809bb0a96c39cd185",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-partner-after.png",
+      "bytes": 51144,
+      "sha256": "7641382adb9573ae74336780e2bfcbd7a2e07f2e33721026ffa7ffefe2e990f7",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-partner-choice.png",
+      "bytes": 51101,
+      "sha256": "4d3810d0eba8aaff4670b7e88393b1c682866d58f17c506f9cb5973b975326cb",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-partner-exact-actor.png",
+      "bytes": 50406,
+      "sha256": "c1ef57a3394e063b23dade30ce04edbc3cca5bace07ccfb809bb0a96c39cd185",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-partner-exact-after.png",
+      "bytes": 51144,
+      "sha256": "7641382adb9573ae74336780e2bfcbd7a2e07f2e33721026ffa7ffefe2e990f7",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-partner-exact-choice.png",
+      "bytes": 51101,
+      "sha256": "4d3810d0eba8aaff4670b7e88393b1c682866d58f17c506f9cb5973b975326cb",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-partner-low-actor.png",
+      "bytes": 50406,
+      "sha256": "c1ef57a3394e063b23dade30ce04edbc3cca5bace07ccfb809bb0a96c39cd185",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-partner-low-after.png",
+      "bytes": 51144,
+      "sha256": "7641382adb9573ae74336780e2bfcbd7a2e07f2e33721026ffa7ffefe2e990f7",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-partner-low-choice.png",
+      "bytes": 54600,
+      "sha256": "3cae5ad0b42a880c600352f49bc8022ebd2c96503fd18ef3c27eb23ad1892c02",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-empty-after.png",
+      "bytes": 45249,
+      "sha256": "f63b18b631bcd3bf1ea7fc946e96cefe751ce06c6e393e4c4aa9a61c83ee5c3e",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-empty-choice.png",
+      "bytes": 74739,
+      "sha256": "e3a91aeec263c1f0df8e01eeaba86b97a037ecdbf2e150c5e279640d2fce608c",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-low-after.png",
+      "bytes": 45249,
+      "sha256": "f63b18b631bcd3bf1ea7fc946e96cefe751ce06c6e393e4c4aa9a61c83ee5c3e",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-low-choice.png",
+      "bytes": 74739,
+      "sha256": "e3a91aeec263c1f0df8e01eeaba86b97a037ecdbf2e150c5e279640d2fce608c",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-low-immediate-followup.png",
+      "bytes": 48947,
+      "sha256": "2132e9fc91d282acf499fdb34083e40629f154a5ee2afe1a847e8b0cbf48c812",
+      "copiedToRepository": true
+    },
+    {
+      "path": "browser/mobile-refund-risk-after.png",
+      "bytes": 45249,
+      "sha256": "f63b18b631bcd3bf1ea7fc946e96cefe751ce06c6e393e4c4aa9a61c83ee5c3e",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-risk-choice.png",
+      "bytes": 74739,
+      "sha256": "e3a91aeec263c1f0df8e01eeaba86b97a037ecdbf2e150c5e279640d2fce608c",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-risk-immediate-followup.png",
+      "bytes": 48947,
+      "sha256": "2132e9fc91d282acf499fdb34083e40629f154a5ee2afe1a847e8b0cbf48c812",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-safe-after.png",
+      "bytes": 43924,
+      "sha256": "df675b1175abac8bf0ceb5b683e22772c8817446465f9725c059f7fc83f07175",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-safe-choice.png",
+      "bytes": 73798,
+      "sha256": "433f1b8d7c17134ef09283cc7ceb9072454610707aed86bb3d5f3da55ffe7226",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-safe-failure.png",
+      "bytes": 43924,
+      "sha256": "df675b1175abac8bf0ceb5b683e22772c8817446465f9725c059f7fc83f07175",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/mobile-refund-safe-official-contact.png",
+      "bytes": 57967,
+      "sha256": "ddb0fd3d303b8a8bbb6d9be8c934745dd3c794034acc7b633b9e2758e1978bd1",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-child-billing-actor.png",
+      "bytes": 59414,
+      "sha256": "7e614bc826a82817c866ca8333bf8bfe5fa99132c5654e975c869464f5b4bc14",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-child-billing-after.png",
+      "bytes": 60462,
+      "sha256": "7810d900b96045ae0b8aaac64690c163f68cee5a2bed77ee9554f71221d91fb4",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-child-billing-initial-billing.png",
+      "bytes": 102729,
+      "sha256": "36ac78ba9805611f35cf53df0d7fe2c857c24ebea3ac57eb4e35f59a95bc7676",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-child-billing-purchase-history.png",
+      "bytes": 57182,
+      "sha256": "dd7970814081b71b3abfe1b23e08dfb01907e34379f8f433247d5f8980c6d0d6",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-grandchild-actor.png",
+      "bytes": 50577,
+      "sha256": "bbff76c349c3c5691aa4c85fefdfbd6bdb3d6f21fd4b8a24a0dc4d83c6e509c9",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-grandchild-after.png",
+      "bytes": 59633,
+      "sha256": "bea322cf7ac173985ff65eef57673560fcccf0c93ef23fcf8064eaa91ae7dcd6",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-grandchild-choice.png",
+      "bytes": 70156,
+      "sha256": "b0f6f210d51bc9cc09f90cf977095d5d4a24d665b36916400a51a59a3f89fb73",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-grandchild-photo-actor.png",
+      "bytes": 50577,
+      "sha256": "bbff76c349c3c5691aa4c85fefdfbd6bdb3d6f21fd4b8a24a0dc4d83c6e509c9",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-grandchild-photo-after.png",
+      "bytes": 59633,
+      "sha256": "bea322cf7ac173985ff65eef57673560fcccf0c93ef23fcf8064eaa91ae7dcd6",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-grandchild-photo-choice.png",
+      "bytes": 70156,
+      "sha256": "b0f6f210d51bc9cc09f90cf977095d5d4a24d665b36916400a51a59a3f89fb73",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-nephew-billing-actor.png",
+      "bytes": 49918,
+      "sha256": "07ef29877ff74f2edd88c553dd51b9f9636f4ac2cbfe780770247c58f233cada",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-nephew-billing-after.png",
+      "bytes": 50399,
+      "sha256": "9fe3ec84954c57aceb51599ede310ae1918afb6e14ee5d4477ce3c648a2c5f76",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-nephew-billing-initial-billing.png",
+      "bytes": 102480,
+      "sha256": "8d3fd35805ddcf0e022f31bf2c3ac68631df529632d7edbeca3dfef45575c839",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-nephew-billing-purchase-history.png",
+      "bytes": 50724,
+      "sha256": "9f77891dd5356a3ace270a94c164f7cef7b9a088dda4e3ad0cda178b6334919d",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-partner-actor.png",
+      "bytes": 58839,
+      "sha256": "16c5872ed6b92b1cee5c375d8e7cd4e8a64c34d8f2728ad833c87c896471db84",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-partner-after.png",
+      "bytes": 59825,
+      "sha256": "8022e200f4a78379ec813a6ee1be84861132aa48fd43313c6621364e86a04256",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-partner-choice.png",
+      "bytes": 69929,
+      "sha256": "eebb4196377fadc24e1a77087c77450b44dfe06457f1a75988910d249ccaf737",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-partner-exact-actor.png",
+      "bytes": 58839,
+      "sha256": "16c5872ed6b92b1cee5c375d8e7cd4e8a64c34d8f2728ad833c87c896471db84",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-partner-exact-after.png",
+      "bytes": 59825,
+      "sha256": "8022e200f4a78379ec813a6ee1be84861132aa48fd43313c6621364e86a04256",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-partner-exact-choice.png",
+      "bytes": 69929,
+      "sha256": "eebb4196377fadc24e1a77087c77450b44dfe06457f1a75988910d249ccaf737",
+      "copiedToRepository": true
+    },
+    {
+      "path": "browser/pc-partner-low-actor.png",
+      "bytes": 58839,
+      "sha256": "16c5872ed6b92b1cee5c375d8e7cd4e8a64c34d8f2728ad833c87c896471db84",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-partner-low-after.png",
+      "bytes": 59825,
+      "sha256": "8022e200f4a78379ec813a6ee1be84861132aa48fd43313c6621364e86a04256",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-partner-low-choice.png",
+      "bytes": 73807,
+      "sha256": "efb4e6f2025761ce78f5c8fa51c77214fbc17a53144a952304405df6398608c1",
+      "copiedToRepository": true
+    },
+    {
+      "path": "browser/pc-refund-empty-after.png",
+      "bytes": 50548,
+      "sha256": "bdb4ec866f9217a4cd5109c1a80d8697dd431fae19ba275af92b99b368d605fd",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-refund-empty-choice.png",
+      "bytes": 102282,
+      "sha256": "3dcab80c5aa453df6916081246d2ff5bb93e870cc18d234a047741fb26b6b65c",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-refund-low-after.png",
+      "bytes": 50548,
+      "sha256": "bdb4ec866f9217a4cd5109c1a80d8697dd431fae19ba275af92b99b368d605fd",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-refund-low-choice.png",
+      "bytes": 102282,
+      "sha256": "3dcab80c5aa453df6916081246d2ff5bb93e870cc18d234a047741fb26b6b65c",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-refund-low-immediate-followup.png",
+      "bytes": 67622,
+      "sha256": "649b89fd0d3dfcdcffd420459b5035c3a81dd63c75d5af945ebad655a5e6b55f",
+      "copiedToRepository": true
+    },
+    {
+      "path": "browser/pc-refund-risk-after.png",
+      "bytes": 50548,
+      "sha256": "bdb4ec866f9217a4cd5109c1a80d8697dd431fae19ba275af92b99b368d605fd",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-refund-risk-choice.png",
+      "bytes": 102282,
+      "sha256": "3dcab80c5aa453df6916081246d2ff5bb93e870cc18d234a047741fb26b6b65c",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-refund-risk-immediate-followup.png",
+      "bytes": 67622,
+      "sha256": "649b89fd0d3dfcdcffd420459b5035c3a81dd63c75d5af945ebad655a5e6b55f",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-refund-safe-after.png",
+      "bytes": 50548,
+      "sha256": "bdb4ec866f9217a4cd5109c1a80d8697dd431fae19ba275af92b99b368d605fd",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-refund-safe-choice.png",
+      "bytes": 98538,
+      "sha256": "06b4cd1e421a3c88c697e45cf78dc7ce6918a2b44163a399f0efd360771a7795",
+      "copiedToRepository": false
+    },
+    {
+      "path": "browser/pc-refund-safe-official-contact.png",
+      "bytes": 81528,
+      "sha256": "d50dc15aa9f536d92f4a3d68b39696f6936529ecfba54c6be0aa2af8bbe31a5e",
+      "copiedToRepository": true
+    },
+    {
+      "path": "supplement/mobile-child-billing-actor.png",
+      "bytes": 51128,
+      "sha256": "64db6d68ef1bc53b8db6d6a5a45cc17452295a04ce8b5bc6f999c70231d919e8",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-child-billing-after.png",
+      "bytes": 50893,
+      "sha256": "0a562ab5ef5479f1071917a93a1aa794546d8f7f6606830f18e7b2ee4cf50c1d",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-child-billing-initial-billing.png",
+      "bytes": 76400,
+      "sha256": "7ea81e662436761d31a742c8635e18c4943035a2a7e386233a5e1ef6b3de39c3",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-child-billing-judgment-child-game.png",
+      "bytes": 45004,
+      "sha256": "292d57c19cf393301fa561baada09eeb44f1b1f73f645440ad1c85ffaaeea0e9",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-child-billing-purchase-history.png",
+      "bytes": 34615,
+      "sha256": "399499e9a6a40edf75419245da9f6646df1484e316277514dab99ccb6673df8c",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-refund-low-after.png",
+      "bytes": 45249,
+      "sha256": "f63b18b631bcd3bf1ea7fc946e96cefe751ce06c6e393e4c4aa9a61c83ee5c3e",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-refund-low-choice.png",
+      "bytes": 74739,
+      "sha256": "e3a91aeec263c1f0df8e01eeaba86b97a037ecdbf2e150c5e279640d2fce608c",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-refund-low-immediate-followup.png",
+      "bytes": 49023,
+      "sha256": "1848e0d7b35e96b99f470ac206a194facad9e6758053a2d4c6c4eac9382cb71a",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-refund-low-judgment-refund-aftermath.png",
+      "bytes": 47900,
+      "sha256": "b368948fc8199140f68de21f518509b735d6e260dd81a06be830c7f9d19d648f",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-refund-low-judgment-refund-call.png",
+      "bytes": 45467,
+      "sha256": "e9a4b69c7e9277c5997f2b1b54507e79754705e6025677a37c75c368dbee2d71",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-refund-low-transfer-record.png",
+      "bytes": 65394,
+      "sha256": "88f80fda097ead4adeb0d9fbca8cebbe8f782c7945db3cef5db80897da8e15b9",
+      "copiedToRepository": true
+    },
+    {
+      "path": "supplement/mobile-refund-safe-after.png",
+      "bytes": 45249,
+      "sha256": "f63b18b631bcd3bf1ea7fc946e96cefe751ce06c6e393e4c4aa9a61c83ee5c3e",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-refund-safe-choice.png",
+      "bytes": 73798,
+      "sha256": "433f1b8d7c17134ef09283cc7ceb9072454610707aed86bb3d5f3da55ffe7226",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-refund-safe-judgment-refund-call.png",
+      "bytes": 43924,
+      "sha256": "df675b1175abac8bf0ceb5b683e22772c8817446465f9725c059f7fc83f07175",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/mobile-refund-safe-official-contact.png",
+      "bytes": 58007,
+      "sha256": "329dec4fd0d57dac8dfb4e166018175d9c7459a1ea9ef9eb58c48b8a9602344b",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-child-billing-actor.png",
+      "bytes": 59414,
+      "sha256": "7e614bc826a82817c866ca8333bf8bfe5fa99132c5654e975c869464f5b4bc14",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-child-billing-after.png",
+      "bytes": 60462,
+      "sha256": "7810d900b96045ae0b8aaac64690c163f68cee5a2bed77ee9554f71221d91fb4",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-child-billing-initial-billing.png",
+      "bytes": 102729,
+      "sha256": "36ac78ba9805611f35cf53df0d7fe2c857c24ebea3ac57eb4e35f59a95bc7676",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-child-billing-judgment-child-game.png",
+      "bytes": 65033,
+      "sha256": "f41989dc59d5756fa23428e5da1c5976bb0223747850aef620c64c0e2ba90722",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-child-billing-purchase-history.png",
+      "bytes": 57388,
+      "sha256": "7240ddc6342a6506e6595bac484cecfe9aaa962b51444ccc8456aeaec62d4822",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-low-after.png",
+      "bytes": 50548,
+      "sha256": "bdb4ec866f9217a4cd5109c1a80d8697dd431fae19ba275af92b99b368d605fd",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-low-choice.png",
+      "bytes": 98504,
+      "sha256": "5320fdd3960f62f6bd8ac3a28faaf9ada0d1cc680f1ae54afd57e2d1efd5bcc4",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-low-immediate-followup.png",
+      "bytes": 67893,
+      "sha256": "cc0208fdf9c44df0f71b13198e8287d87e342181dde1ff4178fadb3f0c691d4a",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-low-judgment-refund-aftermath.png",
+      "bytes": 66423,
+      "sha256": "5e683aef6cba0c06a3dc9f4d297180d7dd91e96aa53e4cf6433e499c7a0caf97",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-low-judgment-refund-call.png",
+      "bytes": 62288,
+      "sha256": "283e47f71b6e3fe8ccf0df926136c14706c3d5775adc15c16f12f81a170f13f8",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-low-transfer-record.png",
+      "bytes": 89324,
+      "sha256": "8145ab09708978aea0bb9f7c0db6de07553529c573f84a0f885579b6bd90ca87",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-safe-after.png",
+      "bytes": 50548,
+      "sha256": "bdb4ec866f9217a4cd5109c1a80d8697dd431fae19ba275af92b99b368d605fd",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-safe-choice.png",
+      "bytes": 98538,
+      "sha256": "06b4cd1e421a3c88c697e45cf78dc7ce6918a2b44163a399f0efd360771a7795",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-safe-judgment-refund-call.png",
+      "bytes": 60977,
+      "sha256": "d2b9270bb84ba3efc0a2d64d2870cb293380f469ee72c17c26b4585056f98809",
+      "copiedToRepository": false
+    },
+    {
+      "path": "supplement/pc-refund-safe-official-contact.png",
+      "bytes": 81618,
+      "sha256": "132bc5e3482ddbc2fad4bfc8d25c420803a90a1a43d37070ae47a8ed75d45531",
+      "copiedToRepository": false
+    }
+  ]
+}

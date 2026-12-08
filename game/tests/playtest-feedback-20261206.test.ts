@@ -129,13 +129,25 @@ describe('life changes in the town', () => {
     const office = world.areas.get('office-interior')!;
     expect(office.interactions.find(item => item.id === 'office-mentor')?.eventKey).toBe('office.former.mentor');
     const newOffice = world.areas.get('office-floor-3')!;
-    expect(newOffice.interactions.find(item => item.id === 'office-transfer-supervisor')?.name).toBe('新しい職場の上司');
+    expect(newOffice.interactions.find(item => item.id === 'office-transfer-supervisor')?.name).toBe('今の職場の上司');
     expect(newOffice.interactions.find(item => item.id === 'office-transfer-supervisor')?.eventKey).toBe('office.mentor');
     expect(office.interactions.filter(item => item.id === 'office-mentor')).toHaveLength(1);
     const home = world.areas.get('home-family-interior')!;
     expect(home.interactions.some(item => item.id === 'later-care-helper')).toBe(true);
     expect(home.interactions.find(item => item.id === 'home-mother')?.lines.join()).toMatch(/ヘルパー/);
+    expect(newOffice.interactions.find(item => item.id === 'office-transfer-colleague')?.lines.join()).not.toContain('転職してきたんだよね');
     restore();
     expect(world.areas.get('office-interior')!.interactions.find(item => item.id === 'office-mentor')?.name).toBe('先輩');
+  });
+
+  it('ends the visible care visit while keeping the agreed support in the mother’s dialogue', () => {
+    const world = buildWorld();
+    const placements = activeExperiencePlacements(LIFE_CHANGES_REGISTRATION.placements,
+      { stageId: 'later', stepId: 'story.later.reunion' }, meetsOnly(['story.later.parents', 'community-support']));
+    const restore = installExperiencePlacements(world, placements);
+    const home = world.areas.get('home-family-interior')!;
+    expect(home.interactions.some(item => item.id === 'later-care-helper')).toBe(false);
+    expect(home.interactions.find(item => item.id === 'home-mother')?.lines.join()).toContain('決めた日に');
+    restore();
   });
 });
