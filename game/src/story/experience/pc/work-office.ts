@@ -83,13 +83,17 @@ export function renderWorkUsb(container: HTMLElement, choose: (choiceId: string)
 
 /* ======================= 会社のアカウントへの不正ログイン ======================= */
 
+/** 情報システム部からの最初の連絡（社内チャット）。 */
+export const TAKEOVER_MESSAGES: readonly { from: string; text: string; time: string }[] = [
+  { from: '情報システム部 高橋', time: '10:02', text: 'お疲れさまです。情報システム部の高橋です。あなたの社内アカウントで、心当たりのない接続と顧客資料の持ち出しが確認されました。' },
+  { from: '情報システム部 高橋', time: '10:02', text: '該当する接続は止めています。「サインインの記録」も確認してください。原因は調査中です。覚えている操作や設定、同じパスワードを使った先を、分かる範囲で教えてください。' },
+];
+
+
 export function renderWorkTakeover(container: HTMLElement, choose: (choiceId: string) => void): void {
   let finished = false;
   const finish = (id: string) => { if (!finished) { finished = true; choose(id); } };
-  const messages: { from: string; text: string; time: string }[] = [
-    { from: '情報システム部 高橋', time: '10:02', text: 'お疲れさまです。情報システム部の高橋です。あなたの社内アカウントで、心当たりのない接続と顧客資料の持ち出しが確認されました。' },
-    { from: '情報システム部 高橋', time: '10:02', text: '該当する接続は止めています。「サインインの記録」も確認してください。原因は調査中です。覚えている操作や設定、同じパスワードを使った先を、分かる範囲で教えてください。' },
-  ];
+  const messages = TAKEOVER_MESSAGES.map(message => ({ ...message }));
 
   const chat: DesktopAppDef = {
     id: 'chat', name: '社内チャット', icon: 'chat', singleton: true, width: 600, height: 400,
