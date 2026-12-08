@@ -4,17 +4,29 @@ import { R } from '../draw';
 import { drawProjectedSignText } from '../projected-sign-text';
 import { INK, furniturePart, orientedFootprint, type FurnitureArtPart, type FurniturePainter } from './isometric-common';
 
+/**
+ * トイレの札のピクトグラム（文字の代わりに描く人型。2026-12-08 のテストプレイの指摘）。
+ * 男性は肩幅のある人型、女性はスカートの人型。どちらも 9×12 の点で、札の文字と同じ描き方で壁に投影する。
+ */
+const PICTOGRAMS:Readonly<Record<string,readonly string[]>>={
+  '♂':['...###...','...###...','...###...','.........','.#######.','#.#####.#','#.#####.#','#.#####.#','..#####..','..##.##..','..##.##..','..##.##..'],
+  '♀':['...###...','...###...','...###...','.........','..#####..','.#.###.#.','#..###..#','#.#####.#','.#######.','#########','...#.#...','...#.#...'],
+};
+const TOILET_STYLES=new Set(['toilet-boys','toilet-girls','toilet-all']);
+
 const mounted=new Set(['window','window-wall','blackboard','whiteboard','screen','noticeboard','school-bulletin','school-label']);
 function schoolLabel(p:FurniturePainter,y:number,style?:string):void{
   const text=style?.startsWith('floor-')?`${style.slice(-1)}F`:style?.startsWith('class-')?style.slice(6):
     style?.startsWith('up-')?`↑${style.slice(-1)}F`:style?.startsWith('down-')?`↓${style.slice(-1)}F`:
-    ({'staff-room':'職員室','toilet-boys':'男トイレ','toilet-girls':'女トイレ',gym:'体育館',entrance:'玄関'} as Record<string,string>)[style??'']??'';
+    ({'staff-room':'職員室','toilet-boys':'♂','toilet-girls':'♀','toilet-all':'♂♀',gym:'体育館',entrance:'玄関'} as Record<string,string>)[style??'']??'';
   if(!text||!(p.facing==='down'||p.facing==='right'))return;
-  const compact=/^(class-|floor-|up-|down-)/.test(style??''),fontSize=compact?10:12;
+  const pictogram=TOILET_STYLES.has(style??'');
+  const compact=/^(class-|floor-|up-|down-)/.test(style??''),fontSize=pictogram?16:compact?10:12;
   const centerZ=style?.startsWith('class-')?23:19;
   const color=style==='toilet-boys'?'#244b68':style==='toilet-girls'?'#733747':'#273f38';
+  // 職員室などの字は、建物の看板と同じく太字にする（ピクトグラムは形をそのまま使う）。
   drawProjectedSignText(p.raw.c,text,p.w/2,0,(x,yy)=>p.raw.point(p.transform([x,y,centerZ+fontSize/2-yy])),
-    {ink:color,fontSize,maxWidth:p.w-6});
+    {ink:color,fontSize,maxWidth:p.w-6,bold:!pictogram,glyphs:pictogram?PICTOGRAMS:undefined});
 }
 
 function panel(p:FurniturePainter,kind:string,style?:string):void{

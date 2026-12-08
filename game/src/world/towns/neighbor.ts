@@ -3,7 +3,7 @@ import { T } from '../tiles';
 import { applyRailSwitches, townRailLayout } from '../rail-layout';
 import { applyRailProtection } from '../rail-protection';
 import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, stationStaffDesk } from '../station-flow';
-import { stationFacilities } from '../station-facilities';
+import { stationFacilities, stationToiletInteractions } from '../station-facilities';
 import { plantStreetTrees } from './street-trees';
 import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
 import { NEIGHBOR_LIVING_BUILDINGS, NEIGHBOR_LIVING_ENTRANCES } from '../neighbor-living';
@@ -103,6 +103,10 @@ export function createNeighborTown(): AreaDef {
   const gym = NEIGHBOR_PLAN.schoolGym;
   object('high-school-gym-building', 'gym', gym.x, gym.y, gym.w, gym.h, true, 'high-school', 'high-school-gym');
   object('neighbor-school-bikes', 'bike-rack', 26, 14, 3, 1);
+  // 中学と同じく、正門の左右に門柱を立て、左の門柱の表札に「高校」と書く。
+  rect(13, 27, 2, 1, T.DIRT); rect(19, 27, 2, 1, T.DIRT);
+  object('neighbor-school-gatepost-west', 'school-gatepost', 13, 27, 2, 1, true, 'nameplate-high');
+  object('neighbor-school-gatepost-east', 'school-gatepost', 19, 27, 2, 1, true);
   object('neighbor-school-gate-west', 'planter', 12, 28, 2, 1);
   object('neighbor-school-gate-east', 'planter', 20, 28, 2, 1);
 
@@ -261,6 +265,7 @@ export function createNeighborStation(): AreaDef {
       staffDesk.staff,
       { id: gate.interactionId, kind: 'object', name: '改札', x: gate.tile.x, y: gate.tile.y, w: 2, solid: true, eventKey: gate.eventKey,
         lines: ['切符を通すところだ。'] },
+      ...stationToiletInteractions(f),
     ],
   };
 }

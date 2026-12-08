@@ -6,7 +6,7 @@ const GUIDE_LINK = { label: '3コースを比べる', href: JH_COURSE_GUIDE_ADDR
 export const JH_ADMISSIONS_GUIDE_ADDRESS = `${JH_APPLICATION_ADDRESS}/guide`;
 const ADMISSIONS_LINK = { label: '入試案内', href: JH_ADMISSIONS_GUIDE_ADDRESS };
 const SCHOOL_SEARCH_ALIASES = ['となりまち高校', 'となり町高校', 'となりまちこうこう', '隣町高等学校'];
-const VOICES_ADDRESS = 'https://school-voices.example/tonarimachi';
+export const VOICES_ADDRESS = 'https://school-voices.example/tonarimachi';
 const VOICES_LINK = { label: '在校生の声を読む', href: VOICES_ADDRESS };
 
 export const JH_SCHOOL_ACCESS = '隣町駅から徒歩約7分（踏切の待ち時間を除く）。駅前広場を西へ進み、西の踏切を渡って北へ。校舎前の歩道を西へ進むと正面入口です。';

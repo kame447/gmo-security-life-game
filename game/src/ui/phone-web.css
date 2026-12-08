@@ -416,6 +416,30 @@
 .school-course-admissions li { padding: 0 2px 8px; border-top: 1px solid var(--school-line); }
 
 /* School activity photos use the game's native pixel-art scale. */
+/* 在校生の声（まちの学校だより）。2026-12-08 のテストプレイの指摘で、3コースの比較と同じく見やすくした。 */
+.voices-site { --school-accent: #6b4a2e; --school-paper: #f8f2e6; --school-line: #e2d5bd; }
+.voices-kicker { color: #8a6a47; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.voices-hero .school-course-art, .voices-hero .school-campus-art { border-radius: 6px; }
+.voices-lead { margin: 0 0 10px !important; font-size: 13px; line-height: 1.6; }
+.voices-card { margin: 0 0 12px; padding: 10px; border: 1px solid var(--school-line); border-radius: 10px; background: #fffdf8; }
+.voices-card-head { display: grid; grid-template-columns: 34% 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+.voices-card-art { border-radius: 4px; }
+.voices-card h2 { margin: 0 !important; font-size: 16px !important; }
+.voices-course-academic h2 { color: #2f5f8a !important; }
+.voices-course-technical h2 { color: #2d6b5c !important; }
+.voices-course-applied h2 { color: #8a5a22 !important; }
+.voices-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.voices-item { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: start; }
+.voices-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 15px; background: #8f7a62; }
+.voices-course-academic .voices-icon { background: #4f7fa8; }
+.voices-course-technical .voices-icon { background: #4b8a78; }
+.voices-course-applied .voices-icon { background: #b07a3c; }
+.voices-bubble { position: relative; padding: 7px 9px; border-radius: 10px; background: var(--school-paper); }
+.voices-bubble::before { content: ""; position: absolute; left: -6px; top: 11px; border: 6px solid transparent; border-left: 0; border-right-color: var(--school-paper); }
+.voices-name { color: #6b4a2e; font-size: 11px; font-weight: 700; }
+.voices-comment { font-size: 13px; line-height: 1.6; }
+.voices-more { display: inline-flex; align-items: center; margin-top: 4px !important; font-size: 13px; }
+.voices-links { display: grid; gap: 2px; margin-top: 6px; }
 .school-course-art { display: block; width: 100%; height: auto; aspect-ratio: 12 / 7; image-rendering: pixelated; }
 .school-course-photo { margin: 12px 0 0; }
 .school-course-photo figcaption { margin-top: 5px; color: var(--school-ink); font-size: 11px; line-height: 1.4; }
