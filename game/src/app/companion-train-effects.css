@@ -9,6 +9,9 @@
 #companion-train-effect[hidden] { display: none; }
 #companion-train-effect[data-effect="shout"] {
   transform: translate(-50%, -100%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  white-space: normal;
   filter: drop-shadow(0 3px 0 #292223) drop-shadow(2px 0 0 #292223) drop-shadow(-2px 0 0 #292223);
 }
 #companion-train-effect[data-effect="shout"] .companion-train-label {
@@ -27,7 +30,7 @@
   to { transform: scale(1) rotate(-2deg); opacity: 1; }
 }
 #companion-train-effect[data-effect="shout"] .companion-warp-sparks { display: none; }
-#companion-train-effect[data-effect="warp"] { transform: translate(-50%, -50%); }
+#companion-train-effect[data-effect="warp"] { width: 2px; height: 2px; transform: translate(-50%, -50%); }
 #companion-train-effect[data-effect="warp"] .companion-train-label {
   position: absolute;
   left: 50%;

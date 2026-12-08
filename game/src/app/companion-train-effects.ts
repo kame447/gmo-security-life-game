@@ -58,9 +58,10 @@ export class CompanionTrainEffects {
     const canvas = this.canvas.getBoundingClientRect(), stage = this.stage.getBoundingClientRect();
     const x = canvas.left - stage.left + p.x, y = canvas.top - stage.top + p.y;
     // Keep the shout readable even if the train camera moves away from the companion.
-    const margin = Math.min(145, stage.width / 2);
-    this.root.style.left = Math.round(active.kind === 'shout' ? Math.max(margin, Math.min(stage.width - margin, x)) : x) + 'px';
-    this.root.style.top = Math.round(active.kind === 'shout' ? Math.max(92, Math.min(stage.height - 36, y)) : y) + 'px';
     this.root.hidden = false;
+    const margin = Math.min(this.root.offsetWidth / 2 + 12, stage.width / 2);
+    const top = Math.min(stage.height - 8, Math.max(92, this.root.offsetHeight + 8));
+    this.root.style.left = Math.round(active.kind === 'shout' ? Math.max(margin, Math.min(stage.width - margin, x)) : x) + 'px';
+    this.root.style.top = Math.round(active.kind === 'shout' ? Math.max(top, Math.min(stage.height - 36, y)) : y) + 'px';
   }
 }
