@@ -1,6 +1,6 @@
 import type { LifeState } from '../../events/life-state';
 import type { LifeEventOutcome } from '../../events/director';
-import { characterLine, innerLine, narrationLine, systemLine } from '../../events/dialog';
+import { characterLine, innerLine, narrationLine } from '../../events/dialog';
 import type { FriendshipLevel } from '../../life/types';
 import type { PhoneModel } from '../../phone/model';
 import type { PlayerAssets } from '../../state/assets';
@@ -27,23 +27,25 @@ const meet: StoryEventDef = {
   effects: [{ kind: 'relationship', personId: AOI.id, gain: 'small', reason: 'クラスでアオイと自己紹介した' }],
 };
 
+const CLASSMATES = 'クラスメイト';
+
+/** アオイ本人は誕生日を告げない。雑談に加わったクラスメイトの一言で、数日前に知る。 */
 const prepare: StoryEventDef = {
-  id: JH_GIFT_PREPARE_ID, title: 'クラスメイトとの放課後', category: 'daily', speaker: AOI.name,
+  id: JH_GIFT_PREPARE_ID, title: 'アオイとクラスメイトの雑談', category: 'daily', speaker: AOI.name,
   trigger: { eventKey: JH_GIFT_PREPARE_ID },
-  intro: ['この前は話せて楽しかった。最近は文庫本をよく読んでるんだ。', 'そういえば、今日、私の誕生日なんだ。'],
-  prompt: '放課後、どう過ごす？',
+  intro: ['この前の本、もうすぐ読み終わりそう。', characterLine('アオイ、もうすぐ誕生日だよね？', CLASSMATES), 'え、覚えてたの？'],
+  prompt: 'どうする？',
   choices: [
-    { id: 'plan-gift', label: '何かお祝いを考える', result: [innerLine('好きだと言っていた文庫本なら、本屋にあるかな。カードを作ったり、おめでとうと伝えたりするのもいいな。'),
-      systemLine('お祝いをするときは、教室でアオイに話しかけます。')] },
-    { id: 'skip', label: '今日は自分の予定を優先する', result: [innerLine('今日の予定を進めよう。また学校で会える。')] },
+    { id: 'plan-gift', label: '覚えておく', result: [innerLine('アオイは文庫本をよく読んでいる。何か考えてみようかな。')] },
+    { id: 'skip', label: '聞き流す', result: [innerLine('そのうち、また話す機会もあるだろう。')] },
   ],
 };
 
 const gift: StoryEventDef = {
-  id: JH_GIFT_ID, title: '友達の誕生日', category: 'daily', speaker: AOI.name,
+  id: JH_GIFT_ID, title: 'アオイの誕生日', category: 'daily', speaker: AOI.name,
   trigger: { eventKey: JH_GIFT_ID },
-  intro: ['また話せてうれしいな。どうしたの？'],
-  prompt: 'アオイに何を渡す？',
+  intro: [narrationLine('数日後。今日はアオイの誕生日だ。'), characterLine('今日は風が冷たいね。')],
+  prompt: 'アオイに声をかける',
   choices: [
     { id: BOOK, label: 'かばんの文庫本を渡す', result: [narrationLine('文庫本をアオイに手渡した。'), characterLine('あ、この本！ 帰ったらさっそく読もう。')],
       score: { ties: 1 }, memory: 'アオイの誕生日に、本屋で選んだ文庫本を手渡した。',
@@ -54,9 +56,12 @@ const gift: StoryEventDef = {
       score: { ties: 1 }, memory: 'アオイの誕生日に、手描きのカードを贈った。',
       effects: [{ kind: 'relationship', personId: AOI.id, gain: 'small', reason: 'アオイに手作りのカードを贈った',
         memory: { id: 'jh.gift.card', label: 'アオイに手描きのカードを渡した' } }] },
-    { id: 'congratulate', label: 'お祝いの言葉だけ伝える', result: [characterLine('誕生日おめでとう！', '自分'),
-      characterLine('覚えていてくれたんだね。ありがとう！')] },
-    { id: 'keep-looking', label: 'いったん贈り物を探しに戻る', result: [innerLine('用意ができたら、またアオイに声をかけよう。')], defer: true },
+    { id: 'congratulate', label: '「誕生日おめでとう」と伝える', result: [characterLine('誕生日おめでとう！', '自分'),
+      characterLine('覚えていてくれたんだね。ありがとう！')],
+      score: { ties: 1 }, memory: 'アオイの誕生日に、お祝いの言葉を伝えた。',
+      effects: [{ kind: 'relationship', personId: AOI.id, gain: 'small', reason: 'アオイにお祝いの言葉を伝えた',
+        memory: { id: 'jh.gift.words', label: 'アオイにおめでとうと伝えた' } }] },
+    { id: 'keep-looking', label: 'あとで声をかける', result: [innerLine('また話しかけよう。')], defer: true },
   ],
 };
 
@@ -66,15 +71,21 @@ export function juniorHighGiftRegistration() {
 
 /** After students have settled into school, with a completed conversation or shared activity. */
 export function availableJuniorHighBirthday(story: StorySave, stageId: string,
-  life: Pick<LifeState, 'meets' | 'experienced' | 'chose'>, areaId: string, eventKey: string): string | undefined {
+  life: Pick<LifeState, 'meets' | 'experienced' | 'chose' | 'history'>, areaId: string, eventKey: string): string | undefined {
   if (stageId !== 'junior-high' || (story.phase !== 'stage' && story.phase !== 'milestone') ||
       !story.stepsDone.includes('story.jh.club') || eventKey !== ACTOR || !STORY_PLACES.juniorHigh.areaIds.some(id => id === areaId) ||
       !life.meets([{ kind: 'relationship', personId: AOI.id, minLevel: JH_BIRTHDAY_MIN_RELATIONSHIP }])) return;
   if (Object.hasOwn(story.choices, JH_GIFT_ID) || story.stepsDone.includes(JH_GIFT_ID) || life.experienced(JH_GIFT_ID)) return;
   const plan = story.choices[JH_GIFT_PREPARE_ID];
-  if (plan === 'plan-gift' || life.chose(JH_GIFT_PREPARE_ID, 'plan-gift')) return JH_GIFT_ID;
+  if (plan === 'plan-gift' || life.chose(JH_GIFT_PREPARE_ID, 'plan-gift')) return daysPassedSince(life, JH_GIFT_PREPARE_ID) ? JH_GIFT_ID : undefined;
   if (plan === 'skip' || life.chose(JH_GIFT_PREPARE_ID, 'skip')) return;
   return JH_GIFT_PREPARE_ID;
+}
+
+/** 知った当日に誕生日は来ない。ほかの出来事（授業や放課後など）を挟んでから当日になる。履歴にない旧セーブは挟んだものとみなす。 */
+function daysPassedSince(life: Pick<LifeState, 'history'>, eventId: string): boolean {
+  const at = life.history.findIndex(entry => entry.eventId === eventId);
+  return at < 0 || at < life.history.length - 1;
 }
 
 /** Both the panel and the choice commit see live inventory. */

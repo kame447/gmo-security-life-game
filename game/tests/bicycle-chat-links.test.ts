@@ -10,7 +10,9 @@ import { PhoneModel } from '../src/phone/model';
 
 const phone = (saved?: unknown) => new PhoneModel(PHONE_CONTENT, { initialOwned: true, saved, clock: () => 0, epochClock: () => 1000 });
 
-const BIKE_ADDRESSES = BICYCLE_WEB_OFFERS.map(offer => offer.address);
+const ADDRESS_OF = Object.fromEntries(BICYCLE_WEB_OFFERS.map(offer => [offer.choiceId, offer.address]));
+// 検索結果の固定順：CYCLE SELECT → まちかどバイク → 同名の偽サイト → はやてサイクル（正規店）→ まいにちサイクル。
+const BIKE_ADDRESSES = ['site-c', 'site-b', 'site-i', 'site-a', 'site-j'].map(id => ADDRESS_OF[id]);
 const searchResults = (model: PhoneModel, query: string) => {
   model.open(); model.launch('web'); model.webSearch(query);
   const view = model.webView;
@@ -39,6 +41,26 @@ describe('searching without sending the mother a chat message', () => {
 describe('searching for bicycle shops in the in-game web', () => {
   it.each(BICYCLE_SEARCH_QUERIES)('finds exactly the five site product pages for 「%s」', query => {
     expect(searchResults(phone(), query)).toEqual(BIKE_ADDRESSES);
+  });
+
+  it('puts the genuine shop fourth, with each of the five shops exactly once', () => {
+    for (const query of [...BICYCLE_SEARCH_QUERIES, 'ジテンシャ', 'ｼﾞﾃﾝｼｬ', '  自転車   通販 ', '自転車　通販', 'じてんしゃ　通販']) {
+      const found = searchResults(phone(), query);
+      expect(found).toHaveLength(5);
+      expect(new Set(found).size).toBe(5);
+      expect(found.indexOf(ADDRESS_OF['site-a'])).toBe(3);
+    }
+  });
+
+  it('keeps the order after opening a shop, going back and searching again', () => {
+    const model = phone();
+    const first = searchResults(model, BICYCLE_SEARCH_HINT);
+    model.webOpen(first[3]);
+    model.back();
+    expect(model.webView).toMatchObject({ kind: 'results', query: BICYCLE_SEARCH_HINT });
+    expect(model.webView.kind === 'results' && model.webView.results.map(page => page.address)).toEqual(BIKE_ADDRESSES);
+    model.back();
+    expect(searchResults(model, '自転車 通販')).toEqual(BIKE_ADDRESSES);
   });
 
   it.each(['ジテンシャ', 'ｼﾞﾃﾝｼｬ', '  自転車   通販 ', '自転車　通販', 'じてんしゃ　通販'])(
