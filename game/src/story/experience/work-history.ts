@@ -24,10 +24,10 @@ function promotionLead(life: LifeState) {
     return narrationLine('口座の件は減給で済んだ。あのとき早く共有した経験を、今は後輩にも伝えている。');
   }
   if (choseEnding(life, 'story.work.mistake', 'hide')) {
-    return narrationLine('配属して間もないころの訂正を一人で抱えた反省から、間違いに気づいたらすぐ共有するようにしてきた。');
+    return narrationLine('配属して間もないころ、書類の数字の間違いを一人で直そうとした反省から、間違いに気づいたらすぐ共有するようにしてきた。');
   }
   if (choseEnding(life, 'story.work.mistake', 'report')) {
-    return narrationLine('配属して間もないころの訂正をすぐ共有できたことが、今も職場での信頼の土台になっている。');
+    return narrationLine('配属して間もないころ、書類の間違いをすぐ報告できたことが、今も職場での信頼の土台になっている。');
   }
 }
 
