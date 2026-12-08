@@ -69,12 +69,16 @@ export function cafePlan(shop: ShopInteriorDefinition, neighbor = false): ShopIn
     { id:'cake-case',kind:'cafe-cake-case',x:left,y:3,w:3,h:1,name:'今日のケーキ',line:'調理場側から補充できるケースに、ケーキとプリンが並んでいる。' },
     { id:'counter',kind:'cafe-counter',x:front,y:3,w:3,h:1 },
     { id:'counter-side',kind:'service-pass-counter',x:front+3,y:3,w:right-front-3,h:1 },
-    // Openings at both ends prevent a standing worker from sealing the preparation aisle.
-    floor('toilet-floor',1,toiletY,3,3),wall('toilet-back',1,toiletY-1,3),
-    wall('toilet-east-back',3,toiletY),wall('toilet-east-front',3,toiletY+2),
-    door('toilet-door',3,toiletY+1,'right','toilet'),
-    { id:'toilet',kind:'school-toilet',x:1,y:toiletY,w:1,h:1 },
-    { id:'toilet-basin',kind:'facility-washbasin',x:2,y:toiletY,w:1,h:1 },
+    // The neighbor cafe uses the former restroom corner for a book shelf.
+    ...(neighbor ? [
+      { id:'bookshelf-south-west',kind:'bookstore-tall-shelf',style:'a',x:1,y:toiletY,w:3,h:1,name:'本棚',line:'小説や雑誌が並ぶ本棚。' },
+    ] : [
+      floor('toilet-floor',1,toiletY,3,3),wall('toilet-back',1,toiletY-1,3),
+      wall('toilet-east-back',3,toiletY),wall('toilet-east-front',3,toiletY+2),
+      door('toilet-door',3,toiletY+1,'right','toilet'),
+      { id:'toilet',kind:'school-toilet',x:1,y:toiletY,w:1,h:1 },
+      { id:'toilet-basin',kind:'facility-washbasin',x:2,y:toiletY,w:1,h:1 },
+    ]),
   ] };
 }
 

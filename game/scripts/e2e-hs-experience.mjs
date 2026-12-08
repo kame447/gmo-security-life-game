@@ -180,7 +180,7 @@ async function inspect(page) {
 async function runCase(browser, scenario, mobile) {
   const device = mobile ? 'mobile' : 'desktop';
   const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 },
-    isMobile: mobile, hasTouch: mobile });
+    isMobile: mobile, hasTouch: mobile, });
   const directory = resolve(output, device);
   await mkdir(directory, { recursive: true });
   const page = await context.newPage(), errors = [], screenshots = [];
@@ -272,6 +272,42 @@ async function runCase(browser, scenario, mobile) {
     baseline = await inspect(page);
     assert.equal(baseline.step, scenario.eventId, 'Loaded the real current story step');
     assert.equal(rows(baseline).length, 0, 'Fixture did not complete the event under test');
+    if (scenario.id === 'lesson') {
+      // The lesson film starts only when the player sits at the own desk (a real key press / tap), then
+      // the homeroom teacher opens the work. Positioning is the only debug aid, as in e2e-life-events.
+      const teacherAt = baseline.position;
+      await page.evaluate(async seat => {
+        const { canStand } = await import('/src/map/explorer.ts');
+        const game = window.__slg.game, areaId = game.player.areaId, area = game.world.areas.get(areaId);
+        const item = area.interactions.find(i => i.eventKey === seat);
+        for (const [dx, dy, facing] of [[0, 1, 'up'], [0, -1, 'down'], [-1, 0, 'right'], [1, 0, 'left']]) {
+          const x = (item.x + dx) * 16 + 8, y = (item.y + dy) * 16 + 14;
+          if (canStand(area, x, y)) { game.player = { areaId, x, y, facing }; return; }
+        }
+        throw new Error('No free tile next to ' + seat);
+      }, 'school.high.classroom.seat');
+      await page.waitForFunction(() => window.__slg.game.facingInteraction()?.eventKey === 'school.high.classroom.seat');
+      if (mobile) await press('#touch [data-act]'); else await page.keyboard.press('KeyZ');
+      await page.locator('#dialog').waitFor({ state: 'visible' });
+      assert.match(await page.evaluate(() => { const d = window.__slg.game.dialog; return d.lines[d.index]; }), /自分の席に座った/);
+      const film = page.locator('#story-cutscene');
+      for (let i = 0; i < 8 && !await film.isVisible(); i++) {
+        // The dialog closes as the film opens, so a late tap may find no dialog; the loop re-checks the film.
+        if (mobile) await page.locator('#dialog').tap({ timeout: 2000 }).catch(() => {}); else await page.keyboard.press('KeyZ');
+        await page.waitForTimeout(250);
+      }
+      await film.waitFor({ state: 'visible' });
+      assert.equal(await film.getAttribute('data-scene'), 'high-school-lesson');
+      const skipButton = page.locator('#story-cutscene [data-cutscene-skip]');
+      await skipButton.waitFor({ state: 'visible' });
+      if (mobile) await skipButton.tap();
+      else { await skipButton.focus(); await page.keyboard.press('Escape'); }
+      await film.waitFor({ state: 'hidden' });
+      await settle();
+      assert.equal(await page.evaluate(() => window.__slgStory.save().highSchoolLessonSeated), true, 'Sitting played the lesson once');
+      await page.evaluate(position => { window.__slg.game.player = { ...position }; }, teacherAt);
+      await page.waitForFunction(() => !!window.__slg.game.facingInteraction());
+    }
     if (!scenario.phone && !await page.locator('#life-choice').isVisible()) {
       assert.equal(baseline.facing, fixture.actor?.interactionId, 'Fixture faces the currently placed story actor');
       if (mobile) await press('#touch [data-act]'); else await page.keyboard.press('KeyZ');
