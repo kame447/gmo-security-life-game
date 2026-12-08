@@ -45,7 +45,7 @@ async function fixtures() {
         { name: 'marriage-50000', id: 'story.work.partner', area: 'neighbor-shop-cafe-interior', choice: 'marry', money: 50_000, delta: -50_000 },
         { name: 'job-offer', id: 'story.work.job-offer', area: 'neighbor-shop-cafe-interior', choice: 'move', delta: 300_000 },
         { name: 'transfer', id: WORK_TIMELINE.nextTeam, area: 'office-floor-3', choice: 'people', delta: 0 },
-        { name: 'training', id: 'story.later.training', area: 'office-floor-3', choice: 'practice', delta: 0, stageId: 'later' },
+        { name: 'training', id: 'story.later.training', area: 'office-floor-3', choice: 'review-procedure', delta: 0, stageId: 'later' },
       ];
       return cases.map(spec => {
         const stageId = spec.stageId ?? 'work';
@@ -252,6 +252,8 @@ try {
           assert.deepEqual(available, ['delay-review', 'stop-report']);
         }
         if (scenario.name === 'training') {
+          assert.deepEqual([...available].sort(), ['defer-review', 'review-procedure'],
+            'Only the single integrated pair is offered; practice/improve/avoid/learn are not presented');
           assert.equal(after.evaluation.responses, before.evaluation.responses, 'Optional improvement is not another incident response');
           assert.equal(after.evaluation.judgments.safe - before.evaluation.judgments.safe, 1);
           assert.ok(cards.some(card => card.kind === 'security' && card.verdict === 'safe'));
