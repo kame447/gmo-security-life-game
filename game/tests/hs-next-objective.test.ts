@@ -49,7 +49,7 @@ describe('high school next objective', () => {
 
   it('identifies why the player is visiting the convenience store', () => {
     const story = atStep('story.hs.part-time', true, { 'story.jh.club': 'none' });
-    expect(story.status().detail).toBe('アルバイト：隣町のコンビニで店員に話しかけよう');
+    expect(story.status().detail).toBe('アルバイト：隣町のコンビニで店長に話しかけよう');
     expect(storyMapGoals(story, new LifeState())?.targets).toEqual([{ id: 'neighbor-shop-konbini', eventKey: 'shopping.konbini.clerk' }]);
   });
 
