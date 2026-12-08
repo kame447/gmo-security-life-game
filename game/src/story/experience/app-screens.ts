@@ -9,6 +9,7 @@ import { WORK_JOB_CONDITIONS } from './work-followups';
 import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
 import { LATER_REFUND_AFTERMATH_ID } from './later-refund-call';
 import { renderWorkAccountChoiceContent } from './work-account-controls';
+import { renderPhoneHijackScreen } from './phone-hijack-controls';
 import { renderLaterGameChoiceContent } from './later-game-controls';
 import './app-screens.css';
 
@@ -247,6 +248,7 @@ export const renderAppChoiceContent: RenderLifeChoiceContent = (container, pendi
     renderPasswordChange(container, pending, choose);
     return true;
   }
+  if (pending.event.id === 'story.hs.phone-hijack' && renderPhoneHijackScreen(container, pending, choose)) return true;
   if (renderLaterGameChoiceContent(container, pending, choose)) return true;
   const screen = APP_SCREENS[pending.event.id];
   const choices = pending.event.choices ?? [];
