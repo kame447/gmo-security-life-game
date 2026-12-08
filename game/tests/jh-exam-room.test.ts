@@ -71,6 +71,9 @@ it('keeps the receptionist at the entrance after the last enrollment step until 
     return w.areas.get(hall)!.interactions.some(item => item.id === 'jh-admissions-receptionist');
   };
   expect(has('junior-high', JH_ADMISSIONS.ticket, false)).toBe(false);
+  // 受験票の記録がなくても、受付の step の間は立つ（進行不能にしない）。
+  expect(has('junior-high', JH_ADMISSIONS.reception, false)).toBe(true);
+  expect(has('junior-high', JH_ADMISSIONS.exam, false)).toBe(true);
   expect(has('junior-high', JH_ADMISSIONS.reception, true)).toBe(true);
   // No required step is left once enrollment is finished (the graduation wait), yet the receptionist stays.
   expect(has('junior-high', undefined, true)).toBe(true);
@@ -101,7 +104,6 @@ it('puts the receptionist just inside the high school building entrance from the
     expect(Math.abs(receptionist!.x - arrival.x) + Math.abs(receptionist!.y - arrival.y), stepId).toBeLessThanOrEqual(3);
   }
   // 受験票の前と、高校のステージでは立たない。
-  expect(near(JH_ADMISSIONS.reception, false)?.id).not.toBe('jh-admissions-receptionist');
   expect(near('story.jh.club', false)?.id).not.toBe('jh-admissions-receptionist');
   expect(near(JH_ADMISSIONS.reception, true, 'high-school')?.id).not.toBe('jh-admissions-receptionist');
   // 受付の段階の行き先は入口。
