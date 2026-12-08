@@ -26,9 +26,17 @@ function button(label: string, cls: string, run: () => void): HTMLButtonElement 
 
 const icon = (id: string, large = false) => el('span', `store-art ${id}${large ? ' store-art-large' : ''}`, id === 'picdays' ? '◎' : '▦');
 
+/** 星の塗りの割合（%）。平均を四捨五入せず、3.5なら半分、3.6なら6割の塗りで見せる。 */
+export function starFillPercent(average: number): number {
+  return Math.round(Math.max(0, Math.min(5, average)) / 5 * 100);
+}
+
 function stars(average: number): HTMLElement {
-  const full = Math.round(average);
-  const node = el('span', 'store-stars', '★'.repeat(full) + '☆'.repeat(5 - full));
+  const node = el('span', 'store-stars');
+  node.dataset.starFill = String(starFillPercent(average));
+  const fill = el('span', 'store-stars-fill', '★★★★★');
+  fill.style.width = `${starFillPercent(average)}%`;
+  node.append(el('span', 'store-stars-base', '★★★★★'), fill);
   node.setAttribute('aria-hidden', 'true');
   return node;
 }
@@ -164,12 +172,12 @@ export function renderAppStore(model: PhoneModel): HTMLElement {
     status.setAttribute('role', 'status');
 
     const info = el('div', 'store-info');
-    const cell = (top: string, big: string, bottom: string) => {
+    const cell = (top: string, big: string, bottom: string | HTMLElement) => {
       const box = el('div', 'store-info-cell');
-      box.append(el('small', '', top), el('strong', '', big), el('small', '', bottom));
+      box.append(el('small', '', top), el('strong', '', big), typeof bottom === 'string' ? el('small', '', bottom) : bottom);
       return box;
     };
-    info.append(cell(`${count}件の評価`, average.toFixed(1), '★'.repeat(Math.round(average))), cell('年齢', listing.age, '才以上'), cell('カテゴリ', listing.category === 'ゲーム' ? '🎮' : '◎', listing.category));
+    info.append(cell(`${count}件の評価`, average.toFixed(1), stars(average)), cell('年齢', listing.age, '才以上'), cell('カテゴリ', listing.category === 'ゲーム' ? '🎮' : '◎', listing.category));
 
     const reviewsBox = el('div', 'store-reviews');
     reviewsBox.tabIndex = 0;

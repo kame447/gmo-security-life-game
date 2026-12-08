@@ -3,7 +3,9 @@
 .store-state { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: #0a62d0; padding: 6px 12px; border-radius: 22px; background: #e6eefb; }
 .store-art { border-radius: 22%; }
 .store-rating { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #5c6675; }
-.store-stars { color: #f0a30a; letter-spacing: 1px; }
+.store-stars { position: relative; display: inline-block; line-height: 1; letter-spacing: 1px; white-space: nowrap; }
+.store-stars-base { color: #cfd5de; }
+.store-stars-fill { position: absolute; left: 0; top: 0; overflow: hidden; color: #f0a30a; }
 .store-art-large { flex: 0 0 84px; width: 84px; height: 84px; font-size: 54px; }
 .store-back { align-self: flex-start; min-height: 36px; padding: 4px 2px; border: 0; background: none; color: #0a62d0; font-size: 15px; cursor: pointer; }
 .store-detail-head { display: flex; gap: 14px; align-items: center; margin: 6px 0 12px; }

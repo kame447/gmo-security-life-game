@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { APP_STORE_LISTINGS, ratingBreakdown, reviewStats } from '../src/data/app-store-listings';
-import { renderAppStore } from '../src/ui/phone-app-store';
+import { renderAppStore, starFillPercent } from '../src/ui/phone-app-store';
 import { STORE_APP_IDS } from '../src/phone/installed-apps';
 import { shopDom } from './fixtures/shop-review-dom';
 
@@ -95,6 +95,17 @@ describe('app store flow', () => {
     expect(textOf(view)).toContain('見るだけでも使える');
     expect(find('storeMore')).toBeNull();
     expect(calls.install).toEqual([]);
+  });
+
+  it('draws the average as a fill of the original value, not rounded to whole stars', () => {
+    expect(starFillPercent(3.5)).toBe(70);
+    expect(starFillPercent(3.6)).toBe(72);
+    const { find } = open();
+    find('storeApp', 'class-puzzle')!.click();
+    expect(find('starFill')!.dataset.starFill).toBe(String(starFillPercent(reviewStats(APP_STORE_LISTINGS['class-puzzle']).average)));
+    find('storeBack')!.click();
+    find('storeApp', 'picdays')!.click();
+    expect(find('starFill')!.dataset.starFill).toBe('72');
   });
 
   it('goes back from the detail to the list without installing', () => {
