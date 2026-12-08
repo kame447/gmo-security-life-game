@@ -14,4 +14,11 @@ describe('university repeat reactions', () => {
     expect(fourth('work')).toContain('見学の方');
     expect(fourth('university')).toContain('また来たの');
   });
+
+  it('keeps the town guide helpful instead of friendly when repeated', () => {
+    const guide: InteractionDef = { id: 'town-guide', eventKey: 'neighbor.friend', kind: 'npc', name: '町の人', x: 1, y: 1, solid: true, lines: ['案内'] };
+    const dialogue = new NpcDialogue(), ctx = { stage: 'work', stepsDone: [] as string[], life: LifeState.fresh() };
+    const lines = Array.from({ length: 4 }, () => dialogue.next(guide, 'town', ctx)?.[0] ?? '');
+    expect(lines[3]).toContain('道に迷って');
+  });
 });
