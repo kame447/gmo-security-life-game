@@ -1,0 +1,17 @@
+.work-payday { border: 1px solid #aeb6c2; border-radius: 6px; background: #f6f7f9; color: #1f2933; overflow: hidden; }
+.work-payday-bar { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; background: #3b4a5c; color: #fff; }
+.work-payday-app { font-size: 12px; opacity: .8; }
+.work-payday-body { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.work-payday-line, .work-payday-status { margin: 0; font-size: 13px; }
+.work-payday-status { min-height: 1.3em; }
+.work-payday-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.work-payday-cell { padding: 3px 6px; border-bottom: 1px solid #d3d8df; text-align: left; font-weight: normal; }
+.work-payday-table td.work-payday-cell { text-align: right; }
+.work-payday-list { display: flex; flex-direction: column; gap: 6px; }
+.work-payday-row { display: flex; align-items: center; gap: 8px; }
+.work-payday-label { flex: 1; font-size: 14px; }
+.work-payday-value { min-width: 5.5em; text-align: right; font-size: 14px; }
+.work-payday-step, .work-payday-save { min-height: 44px; min-width: 44px; padding: 6px 12px; border: 1px solid #8a8f98; border-radius: 6px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.work-payday-save { background: #2f6f9e; border-color: #2f6f9e; color: #fff; }
+.work-payday-save:disabled { opacity: .5; cursor: default; }
+.work-payday-outlook { margin: 0; padding-left: 1.2em; font-size: 13px; }
