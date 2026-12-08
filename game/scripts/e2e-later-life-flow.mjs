@@ -165,6 +165,13 @@ try {
         assert.equal(awaitedReports.length, 0, 'The security judgment must be read before continuing');
       };
       const choose = async id => {
+        if (['configure-approval', 'remove-card'].includes(id)) {
+          // 子ども・甥の課金は端末の設定画面で承認（と登録カード）を切り替えて保存する。
+          await press('#life-choice [data-setting="approval"]');
+          if (id === 'remove-card') await press('#life-choice [data-setting="card"]');
+          await press('#life-choice .later-device-save');
+          return;
+        }
         const button = page.locator(`#life-choice [data-choice-id="${id}"]`);
         await button.scrollIntoViewIfNeeded();
         const box = await button.boundingBox();
