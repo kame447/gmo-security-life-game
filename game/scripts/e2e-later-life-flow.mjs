@@ -48,8 +48,7 @@ async function fixtures() {
         { name: 'partner', id: 'story.later.partner-time', kind: 'family', choice: 'cook', living: 'home', married: true, retirement: 'stay' },
         { name: 'partner-low', id: 'story.later.partner-time', kind: 'family', choice: 'cook', living: 'home', married: true, money: 49_999 },
         { name: 'partner-exact', id: 'story.later.partner-time', kind: 'family', choice: 'travel', living: 'home', married: true, money: 50_000 },
-        { name: 'parents-share', id: 'story.later.parents', kind: 'family', choice: 'share-support', living: 'home' },
-        { name: 'parents-community', id: 'story.later.parents', kind: 'family', choice: 'community-support', living: 'home' },
+        { name: 'parents-visit', id: 'story.later.parents', kind: 'family', choice: 'share-support', living: 'home' },
         { name: 'grandchild', id: 'story.later.grandchild', kind: 'family', choice: 'safety', living: 'alone', married: true },
         { name: 'grandchild-photo', id: 'story.later.grandchild', kind: 'family', choice: 'photo-learning', living: 'alone', married: true },
       ];
@@ -85,6 +84,8 @@ async function fixtures() {
           life.record(id, choice ?? null);
           if (choice) choices[id] = choice;
         }
+        // 母との買い物（出発の挨拶と帰り道のひと休み）を済ませたあとの、家での会話から始める。
+        if (scenario.id === 'story.later.parents') for (const id of ['story.later.parents.greeting', 'story.later.parents.rest']) life.record(id, null);
         const state = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout),
           phase: 'stage', stageIndex: 4, stepsDone, choices };
         const areaId = scenario.kind === 'reunion' ? 'neighbor-shop-cafe-interior'
@@ -169,12 +170,6 @@ try {
         assert.equal(awaitedReports.length, 0, 'The security judgment must be read before continuing');
       };
       const choose = async id => {
-        if (['share-support', 'community-support'].includes(id)) {
-          // 母の暮らしの分担表：夜の連絡を地域の支援へ回すと community-support、そのままなら share-support。
-          if (id === 'community-support') await press('#life-choice [data-task="night"][data-owner="community"]');
-          await press('#life-choice .later-parents-save');
-          return;
-        }
         if (['configure-approval', 'remove-card'].includes(id)) {
           // 子ども・甥の課金は端末の設定画面で承認（と登録カード）を切り替えて保存する。
           await press('#life-choice [data-setting="approval"]');
@@ -239,8 +234,6 @@ try {
           assert.equal(await page.evaluate(() => window.__slg.game.dialog), null, 'The player must actually address the actor');
           assert.equal(await page.evaluate(() => window.__slg.game.facingInteraction()?.id), scenario.actorId);
           await shot('actor');
-          // 母は最初の挨拶のあと、もう一度話しかけると暮らし方の相談が始まる。
-          if (scenario.id === 'story.later.parents') { await act(); await read(); }
           await act(); await read(true);
         } else if (scenario.kind === 'refund') {
           await openMail('later-refund-voicemail');

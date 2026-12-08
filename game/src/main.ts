@@ -11,6 +11,7 @@ import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
 import { IndoorWanderers } from './app/indoor-wanderers';
 import { CompanionFollower } from './app/companion-follower';
+import { LATER_PARENTS_GREETING_ID } from './story/experience/later-parents';
 import { SchoolRenderPreparation } from './app/school-render-preparation';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
@@ -568,7 +569,7 @@ const loop = startLoop({
     if (!localEventReview?.freezeProgress) story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
-    companion.update(dt, game.area, game.player, story?.currentStep?.eventId);
+    companion.update(dt, game.area, game.player, story?.currentStep?.eventId, lifeEvents.state.experienced(LATER_PARENTS_GREETING_ID));
   },
   draw: now => {
     const seconds = now / 1000;

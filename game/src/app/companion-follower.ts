@@ -20,7 +20,9 @@ const TRAIL_LIMIT = 96;
 interface Point { x: number; y: number }
 
 /** 待ち合わせの後、教室に着くまでの段階なら、ついて歩く同級生。 */
-export function arrivalCompanion(stepId: string | undefined): { id: string; name: string; sprite: string } | undefined {
+export function arrivalCompanion(stepId: string | undefined, invited = false): { id: string; name: string; sprite: string } | undefined {
+  // 中年編の「実家へ帰る」で、母に誘われて買い物に出ている間は、母が主人公の後ろをゆっくりついて歩く。
+  if (stepId === 'story.later.parents') return invited ? { id: 'story.later.parents.companion', name: 'お母さん', sprite: 'mother' } : undefined;
   const course = JH_COURSES.find(item => stepId === `story.hs.arrival.${item.id}.classroom`);
   return course && { id: `story.hs.arrival.${course.id}.companion`, name: course.firstDay.classmate, sprite: course.firstDay.classmateSprite };
 }
@@ -34,9 +36,12 @@ export class CompanionFollower {
   private walkTime = 0;
   private companion?: ReturnType<typeof arrivalCompanion>;
 
-  update(dt: number, area: AreaRuntime, player: Point, stepId: string | undefined): void {
-    this.companion = arrivalCompanion(stepId);
-    const classroom = STORY_PLACES.highSchool.areaIds.some(id => id === area.def.id);
+  update(dt: number, area: AreaRuntime, player: Point, stepId: string | undefined, invited = false): void {
+    this.companion = arrivalCompanion(stepId, invited);
+    const indoors = stepId === 'story.later.parents'
+      ? area.def.id !== 'town-main'
+      : STORY_PLACES.highSchool.areaIds.some(id => id === area.def.id);
+    const classroom = indoors;
     if (!this.companion || classroom) { this.reset(); return; }
     if (area.def.id !== this.areaId) {
       // 部屋が変わったら、主人公が入ってきた場所から歩き直す。
