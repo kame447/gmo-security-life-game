@@ -164,8 +164,9 @@ export function jhEnrolledCourse(state: Pick<LifeState, 'experienced' | 'checkRe
   return JH_COURSES.find(course => course.id === (alternate ?? (result?.succeeded ? result.routeId : undefined)));
 }
 
-export function jhAdmissionResultNotice({ attempt, succeeded, choiceId }: Pick<LifeCheckResult, 'attempt' | 'succeeded' | 'choiceId'>) {
-  const course = succeeded ? JH_COURSES.find(candidate => candidate.id === choiceId) : undefined;
+export function jhAdmissionResultNotice({ attempt, succeeded, choiceId, routeId }: Pick<LifeCheckResult, 'attempt' | 'succeeded'> & Partial<Pick<LifeCheckResult, 'choiceId' | 'routeId'>>) {
+  // 試験の提出で確定した結果の choiceId は提出の選択 ID。合格したコースは進路 ID が持つ。
+  const course = succeeded ? JH_COURSES.find(candidate => candidate.id === (routeId ?? choiceId)) : undefined;
   const round = attempt === 1 ? '高校入試' : '二次募集';
   const body = course
     ? `${course.name}に合格しました。受付で入学の手続きを案内します。`

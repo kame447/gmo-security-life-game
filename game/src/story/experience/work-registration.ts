@@ -14,12 +14,15 @@ const partner = at(WORK_PARTNER.event.id);
 const invoice = at(WORK_INVOICE.event.id);
 const usb = at(WORK_USB.id);
 const job = at(WORK_JOB_OFFER.event.id);
+/** 会議室の落とし物。調べる操作は WORK_USB_OBJECT と同じマスで、見える小物だけをここで足す。 */
+const usbDrop = { id: 'work-meeting-usb-drop', kind: 'office-usb-drop', x: WORK_USB_OBJECT.x, y: WORK_USB_OBJECT.y, w: 1, h: 1, solid: false, layer: 'decal' } as const;
 
 const accountSale = {
   id: 'story.work.account-sale', title: '給与口座の手続き', category: 'security', speaker: '自分',
   trigger: { eventKey: 'story.work.account-sale' },
   intro: ['配属からまもなく1か月。給与日が近づいたころ、人事担当と同じ名前のアカウントから、口座を変更するというメッセージが届いた。',
-    '配属時に社内ポータルで確認した内容から、手続きが変わったのだろうか。会社の案内と見比べてみよう。'],
+    '配属時に社内ポータルで確認した内容から、手続きが変わったのだろうか。会社の案内と見比べてみよう。',
+    '届いた連絡は「SNSメッセージ」、集荷の申し込みは「宅配」で確認できる。会社の案内や人事への問い合わせは、スマホのホームから「ウェブ」や「メール」を開いて確認しよう。'],
   prompt: '給与口座の案内を確認する',
   choices: [
     { id: 'check', label: '社内の連絡先から問い合わせる', result: ['社内の連絡先から人事に回収手順を問い合わせると、変更も回収も案内していないと言われた。', '差出人の名前が一致していても、口座を使える物を相手に渡す理由にはならなかった。'],
@@ -80,7 +83,7 @@ const invoiceAftermathMail = {
   at: at(invoiceAftermath.id),
 };
 const jobInvitationMail = {
-  id: 'work-career-invitation', from: '進路の先輩', fromAddress: 'senior@townmail.example',
+  id: 'work-career-invitation', from: '先輩', fromAddress: 'senior@townmail.example',
   subject: 'これからの仕事について、募集のご案内',
   body: '同じビル3階の会社で、新しい取引先を担当する人を募集しています。仕事内容や勤務条件をまとめたので、今の職場で続けたい仕事や暮らしの予定と比べてみてください。応募する場合も、詳しい話は採用担当との面談で確かめられます。',
   at: at('story.work.career-review'),
@@ -144,6 +147,8 @@ export const WORK_REGISTRATION = {
     { at: job, areaId: cafe.areaIds[0], interaction: WORK_ENCOUNTER_SENIOR },
     { at: { ...usb, when: [{ kind: 'experienced', eventId: WORK_USB_PICKUP.event.id, value: false }] },
       areaId: office.areaIds[0], interaction: WORK_USB_OBJECT },
+    { at: { ...usb, when: [{ kind: 'experienced', eventId: WORK_USB_PICKUP.event.id, value: false }] },
+      areaId: office.areaIds[0], object: usbDrop },
     { at: { ...usb, when: [{ kind: 'experienced', eventId: WORK_USB_PICKUP.event.id }] },
       areaId: office.areaIds[0], interaction: WORK_USB_PC },
     { at: usb, areaId: office.areaIds[0], interaction: WORK_USB_SUPPORT },

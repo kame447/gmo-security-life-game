@@ -124,6 +124,7 @@ const facilityDesigns: Readonly<Record<string, BuildingDesign>> = {
   school: { id: 'main-school', name: '中学校', kind: 'school', roofColor: '#9baead' },
   'high-school': { id: 'neighbor-school', name: '隣町高校', kind: 'school', roofColor: '#819aa6' },
   university: { id: 'neighbor-university', name: '隣町大学', kind: 'university', roofColor: '#976b59' },
+  'vocational-school': { id: 'neighbor-vocational-school', name: '隣町専門学校', kind: 'school', roofColor: '#4e7776' },
   office: { id: 'neighbor-office', name: '会社', kind: 'office', roofColor: '#557e91' },
   station: { id: 'main-station', name: '町の駅', kind: 'station', roofColor: '#647c7b' },
   'station-neighbor': { id: 'neighbor-station', name: '隣町の駅', kind: 'station', roofColor: '#8cabb3' },

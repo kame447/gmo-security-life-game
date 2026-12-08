@@ -43,7 +43,7 @@ try {
       await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');
       await press('[data-app="class-puzzle"]');
       // #182 adds account registration to this application before app settings are available.
-      if (await page.locator('[data-puzzle-setup]').count()) await registerGameFixture(page, press, 'class-puzzle', 'fictional-permission-demo');
+      if (await page.locator('[data-puzzle-setup]').count()) await registerGameFixture(page, press, 'class-puzzle', '4827');
       await press('[data-app-preferences="class-puzzle"]');
       await press('[data-puzzle-permissions-open]');
       await press('[data-permission-mode="allow"]');
@@ -119,7 +119,7 @@ try {
           await press('[data-app="store"]');
           await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');
           await press('[data-app="class-puzzle"]');
-          if (await page.locator('[data-puzzle-setup]').count()) await registerGameFixture(page, press, 'class-puzzle', 'fictional-permission-demo');
+          if (await page.locator('[data-puzzle-setup]').count()) await registerGameFixture(page, press, 'class-puzzle', '4827');
           await press('[data-app-preferences="class-puzzle"]');
           assert.match(await page.locator('[data-app-settings="class-puzzle"]').innerText(), /権限を許可済み/);
           await press('[data-puzzle-permissions-open]');

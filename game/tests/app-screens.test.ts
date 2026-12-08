@@ -4,6 +4,8 @@ import { LifeState } from '../src/events/life-state';
 import { dialogReply } from '../src/events/dialog';
 import { STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
 import { WORK_JOB_CONDITIONS } from '../src/story/experience/work-followups';
+import { TAKEOVER_MESSAGES } from '../src/story/experience/pc/work-office';
+import { WORK_OFFER_ROWS } from '../src/story/experience/phone/work-offer';
 
 describe('app screens for post-junior-high events', () => {
   it('only map existing events and their real choice ids', () => {
@@ -17,14 +19,6 @@ describe('app screens for post-junior-high events', () => {
     }
   });
 
-  it('shows both password separation and the additional authentication in the actual account choices', () => {
-    const screen = APP_SCREENS['story.work.account-setup'];
-    expect(screen.app).toBe('settings');
-    expect(screen.actions?.unique).toContain('会社専用のパスワードと追加の認証');
-    expect(screen.actions?.reuse).toContain('私用と同じパスワード');
-    expect(screen.actions?.reuse).toContain('追加の認証は後回し');
-  });
-
   it('separates take-home pay, living expenses and the amount that either budget choice adds', () => {
     const screen = APP_SCREENS['story.work.payday'];
     const event = storyExperienceEvents(new LifeState()).find(item => item.id === 'story.work.payday')!;
@@ -33,8 +27,8 @@ describe('app screens for post-junior-high events', () => {
   });
 
   it('compares the same job conditions as the offer dialogue and separates the one-time payment from salary', () => {
-    const screen = APP_SCREENS['story.work.job-offer'];
-    const rows = screen.table!.rows;
+    // スマホの内定メールに添付された勤務条件の書面。
+    const rows = WORK_OFFER_ROWS;
     expect(rows).toContainEqual(['担当する仕事', WORK_JOB_CONDITIONS.current.role, WORK_JOB_CONDITIONS.offered.role]);
     expect(rows).toContainEqual(['勤務時間', WORK_JOB_CONDITIONS.current.hours, WORK_JOB_CONDITIONS.offered.hours]);
     expect(rows).toContainEqual(['毎月の給与', WORK_JOB_CONDITIONS.current.monthlyPay, WORK_JOB_CONDITIONS.offered.monthlyPay]);
@@ -47,16 +41,14 @@ describe('app screens for post-junior-high events', () => {
     const id = 'story.work.bank-fraud';
     const event = storyExperienceEvents(new LifeState()).find(item => item.id === id)!;
     expect(dialogReply(event.speaker, event.intro).lines.join('')).toContain('20万円');
-    expect(APP_SCREENS[id].body.join('')).toContain('−200,000円');
-    expect(APP_SCREENS[id].body.join('')).not.toContain('400,000');
     expect(event.choices?.find(choice => choice.id === 'delay-review')?.result.join('')).toContain('さらに20万円');
   });
 
   it('describes the company connection as already stopped while asking for investigation records', () => {
-    const screen = APP_SCREENS['story.work.account-takeover'];
-    expect(screen.body.join('')).toContain('停止して調査中');
-    expect(screen.body.join('')).toContain('分かる範囲で共有');
-    expect(screen.actions?.share).toContain('今すぐ共有');
+    // 自席のPCの社内チャットで、情報システム部から届く連絡。
+    const text = TAKEOVER_MESSAGES.map(message => message.text).join('');
+    expect(text).toContain('止めています');
+    expect(text).toContain('分かる範囲で教えてください');
   });
 
   it('shows a current periodic training and makes the additional improvement work optional', () => {

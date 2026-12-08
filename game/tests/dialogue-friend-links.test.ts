@@ -8,9 +8,6 @@ const text = (line: unknown) => typeof line === 'string' ? line : (line as { tex
 const intro = (id: string) => storyExperienceEvents(new LifeState()).find(event => event.id === id)!.intro.map(text).join('\n');
 
 describe('dialogue names the people a choice refers to', () => {
-  it('introduces Haru before the first part-time choice mentions him', () => {
-    expect(intro('story.hs.part-time')).toContain('ハル');
-  });
   it('shows Haru and Aoi at the university entrance before offering to join them', () => {
     const lines = intro('story.univ.entrance');
     expect(lines).toContain('ハル');

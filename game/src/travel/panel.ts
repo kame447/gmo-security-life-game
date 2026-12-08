@@ -14,6 +14,7 @@ export interface TrainTravelPanelHooks {
   canOpen(): boolean;
   onOpen(): void;
   onPurchase(): void;
+  onBoarded?(): void;
   canSpend?(amount: number): boolean;
   allowFareSupport?(originId: string, destinationId: string): boolean;
   onInsufficientFunds?(price: number): string | undefined;
@@ -163,7 +164,7 @@ export class TrainTravelPanel {
     const alight = alightPlan(ride.alightPlatform, ride.destinationGate, this.areaWidth(ride.destinationAreaId), TrainTravelPanel.viewWidth(),
       route(ride.destinationAreaId, ride.alightPlatform.doorFront, ride.destinationGate.inside));
     const script = new RideScript(board, alight, TrainTravelPanel.prefersReducedMotion());
-    let t = 0, last = performance.now(), committed = false, released = false;
+    let t = 0, last = performance.now(), boarded = false, committed = false, released = false;
     const area = { origin: ride.originAreaId, destination: ride.destinationAreaId };
     const abort = () => {
       stationScene.reset();
@@ -172,6 +173,11 @@ export class TrainTravelPanel {
     const tick = (now: number) => {
       t += Math.min(100, Math.max(0, now - last)); last = now;
       let frame = script.sample(t);
+      // The actor has stepped inside. Reduced-motion playback omits this origin frame.
+      if (!boarded && (frame.stage !== 'origin' || frame.actor?.visible === false)) {
+        boarded = true;
+        this.hooks.onBoarded?.();
+      }
       if (frame.stage !== 'origin' && !committed) {
         // 出発した列車が画面の外にいる瞬間に、位置を1回だけ確定する（黒いフェードは止めてある）。
         committed = true;

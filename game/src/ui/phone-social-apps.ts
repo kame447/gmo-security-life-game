@@ -43,6 +43,8 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
   let storyIndex=-1, ownStory=false, signup=false;
   let receipt = '';
   let editProfile = false, festivalComposer = false, inbox = false;
+  /** 友達タブの検索語。名前か ID（@は付けても付けなくてもよい）。 */
+  let friendQuery: string | undefined;
   const openRegistration=()=>{
     signup=false;
     root.replaceChildren(renderAppPassword(model,'picdays','create',()=>{selectedFriend=undefined;tab='feed';render();},render));
@@ -193,9 +195,21 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
     }
     if(tab==='friends'){
       const friends=el('section','sns-friends');friends.dataset.friendAccounts='';
-      friends.append(el('h2','','友達のアカウント'),el('p','social-muted','連絡先にいる友達'));
-      if(!model.friendAccounts.length)friends.append(el('p','social-empty','友達と連絡先を交換すると、ここからアカウントを見つけられます。'));
-      for(const friend of model.friendAccounts){
+      friends.append(el('h2','','友達のアカウント'));
+      // 名前か ID で検索して見つける。アオイとつながる手順の間は、一覧から選ぶだけにせず検索させる。
+      const search=el('form','friend-search');search.dataset.friendSearch='';
+      const input=el('input');input.type='search';input.placeholder='名前かIDで検索';input.value=friendQuery??'';input.dataset.friendSearchInput='';
+      input.setAttribute('aria-label','友達を名前かIDで検索');
+      const go=el('button','social-primary','検索');go.type='submit';
+      search.addEventListener('submit',event=>{event.preventDefault();friendQuery=input.value.trim();render();});
+      search.append(input,go);friends.append(search);
+      const guided=!!scene?.profile&&model.appHasAccount('picdays')&&!model.picDaysProgress.followedAoi;
+      const word=(friendQuery??'').replace(/^@/,'').toLowerCase();
+      const found=word?model.friendAccounts.filter(friend=>friend.name.toLowerCase().includes(word)||friend.handle.toLowerCase().includes(word)):guided?[]:model.friendAccounts;
+      if(guided&&!word)friends.append(el('p','social-muted','アオイから聞いた名前かIDを入れて、検索しよう。'));
+      else if(!model.friendAccounts.length)friends.append(el('p','social-empty','友達と連絡先を交換すると、ここからアカウントを見つけられます。'));
+      else if(!found.length)friends.append(el('p','social-empty','見つかりませんでした。名前かIDを確かめてね。'));
+      for(const friend of found){
         const row=action('',()=>{selectedFriend=friend;render();},'friend-profile-row');row.dataset.friendAccount=friend.id;
         const info=el('span','friend-info');info.append(el('strong','',friend.name),el('small','social-muted','@'+friend.handle));
         row.append(renderAccountAvatar(friend.name,friend.id),info,el('span','social-muted','プロフィール ›'));friends.append(row);
@@ -254,11 +268,13 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
     }
     const tabs=el('nav','sns-nav');
     for(const [id,label,symbol] of [['feed','ホーム','⌂'],['following','フォロー中','♡'],['friends','友達','♧'],['mine','プロフィール','●']] as const){
-      const b=action('',()=>{tab=id;selectedFriend=undefined;selectedAuthor=undefined;limit=12;receipt='';render();});b.dataset.socialTab=id;b.setAttribute('aria-pressed',String(tab===id));b.append(el('span','',symbol),el('small','',label));tabs.append(b);
+      const b=action('',()=>{tab=id;friendQuery=undefined;selectedFriend=undefined;selectedAuthor=undefined;limit=12;receipt='';render();});b.dataset.socialTab=id;b.setAttribute('aria-pressed',String(tab===id));b.append(el('span','',symbol),el('small','',label));tabs.append(b);
     }
     root.append(tabs);
   };
-  render();return root;
+  // アカウントがないうちの最初の起動は、フィードや友達一覧ではなくアカウント作成画面から始める。
+  if(!model.appHasAccount('picdays'))openRegistration();else render();
+  return root;
 }
 
 const memoRecord=(stats:PhoneModel['installedAppState'],size?:PuzzleSize):HTMLElement=>{
