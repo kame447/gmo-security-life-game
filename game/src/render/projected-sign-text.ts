@@ -80,5 +80,5 @@ export function drawProjectedSignText(c: C2D, text: string, center: number, top:
 export function registerProjectedSignText(face: C2D, canvas: C2D, project: SignTextProjection): void {
   // 建物の看板は、ほかの太い字に合わせて手描きの字も太字にする（2026-12-08 のテストプレイの指摘）。
   registerSignTextRenderer(face, (text, center, y, ink, style) =>
-    drawProjectedSignText(canvas, text, center, y, project, { ink, fontSize: style.fontSize ?? 12, bold: style.bold ?? true, maxWidth: style.maxWidth }));
+    drawProjectedSignText(canvas, text, center, y, project, { ink, fontSize: style.fontSize ?? 12, bold: style.bold ?? true }));
 }
