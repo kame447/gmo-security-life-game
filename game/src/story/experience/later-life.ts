@@ -117,6 +117,10 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
           ...(life.chose('story.work.account-frozen', 'explain') ? [
             narrationLine('以前の口座の件は、記録を提出して銀行と確認を進めてきた。現在の取引と必要な書類をそろえ、改めて住まいの予算を相談する。'),
           ] : [narrationLine('家計と住まいの情報を整理し、購入する場合の予算や手続きについて相談した。')]),
+          ...(life.chose('story.work.payday', 'save')
+            ? [narrationLine('働き始めのころに作った貯金の習慣を続けてきた。購入に回せる額も、毎月の記録から確かめられる。')]
+            : life.chose('story.work.payday', 'balance')
+              ? [narrationLine('働き始めのころから、楽しみに使う分と残す分を分けてきた。住まいの予算も、同じ考え方で決めたい。')] : []),
           innerLine('今の家での暮らしも大切にしながら、仕事や家族の予定に合う住まいを考えたい。'),
         ],
         prompt: 'これからの住まいを、どう考える？',
