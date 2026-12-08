@@ -37,6 +37,8 @@ async function fixtures() {
         { name: 'week-retire', id: 'story.later.week', kind: 'week', choice: 'walk', living: 'alone', retirement: 'retire' },
         { name: 'child-billing', id: 'story.later.child-game', kind: 'billing', choice: 'configure-approval', living: 'home', married: true },
         { name: 'nephew-billing', id: 'story.later.nephew-game', kind: 'billing', choice: 'remove-card', living: 'alone' },
+        { name: 'child-billing-kept', id: 'story.later.child-game', kind: 'billing', choice: 'pause-device', living: 'home', married: true },
+        { name: 'nephew-billing-kept', id: 'story.later.nephew-game', kind: 'billing', choice: 'leave-card', living: 'alone' },
         { name: 'refund-risk', id: 'story.later.refund-call', kind: 'refund', choice: 'atm-transfer', living: 'alone' },
         { name: 'refund-low', id: 'story.later.refund-call', kind: 'refund', choice: 'atm-transfer', living: 'alone', money: 150_000 },
         { name: 'refund-empty', id: 'story.later.refund-call', kind: 'refund', choice: 'atm-unfunded', living: 'alone', money: 0 },
@@ -173,6 +175,18 @@ try {
           await press('#life-choice .later-parents-save');
           return;
         }
+        if (['configure-approval', 'remove-card'].includes(id)) {
+          // 子ども・甥の課金は端末の設定画面で承認（と登録カード）を切り替えて保存する。
+          await press('#life-choice [data-setting="approval"]');
+          if (id === 'remove-card') await press('#life-choice [data-setting="card"]');
+          await press('#life-choice .later-device-save');
+          return;
+        }
+        if (['pause-device', 'leave-card'].includes(id)) {
+          // 設定を変えずに保存する経路。
+          await press('#life-choice .later-device-save');
+          return;
+        }
         const button = page.locator(`#life-choice [data-choice-id="${id}"]`);
         await button.scrollIntoViewIfNeeded();
         const box = await button.boundingBox();
@@ -247,7 +261,7 @@ try {
           assert.equal(await page.locator('#life-choice [data-choice-id="verify-contact"]').count(), 0);
           await choose('check-contact'); await read();
           assert.equal(await page.evaluate(id => window.__slgStory.choices[id], scenario.id), undefined);
-          await search('市役所 代表番号', 'https://minato-city.example/contact');
+          await search('役場 代表番号', 'https://honmachi-town.example/contact');
           const official = await page.locator('article.phone-web-page').innerText();
           assert.match(official, /ゲーム内受付 101/); assert.match(official, /ATMの操作をお願いすることはありません/);
           await shot('official-contact');
@@ -282,7 +296,7 @@ try {
         }
         if (scenario.kind === 'billing') {
           const flags = await page.evaluate(() => window.__slgStory.lifeEvents.state.toJSON().flags);
-          assert.equal(flags['later.device.approval-on'], true);
+          assert.equal(flags['later.device.approval-on'] === true, scenario.choice === 'configure-approval' || scenario.choice === 'remove-card');
           assert.equal(flags['later.device.card-removed'] === true, scenario.choice === 'remove-card');
           // This location also starts the following housing decision. Complete that real,
           // zero-cost choice before opening Save rather than modifying or cancelling progress.
@@ -323,13 +337,14 @@ try {
         }
 
         const walletAfter = await page.evaluate(() => window.__slg.game.assets.moneyYen);
-        const delta = scenario.kind === 'billing' ? scenario.choice === 'configure-approval' ? -15_000 : -30_000
+        const delta = scenario.kind === 'billing' ? scenario.choice === 'configure-approval' ? -15_000 : scenario.choice === 'leave-card' ? -60_000 : -30_000
           : scenario.choice === 'atm-transfer' ? -Math.min(walletBefore, 300_000) : scenario.choice === 'travel' ? -50_000 : 0;
         assert.equal(walletAfter - walletBefore, delta);
         const evaluationAfter = await page.evaluate(() => window.__slgStory.evaluate());
         if (scenario.kind === 'billing' || scenario.choice === 'atm-transfer') {
           assert.equal(evaluationAfter.damages - evaluationBefore.damages, 1);
-          assert.equal(evaluationAfter.responses - evaluationBefore.responses, 1);
+          const answered = scenario.kind !== 'billing' || ['configure-approval', 'remove-card'].includes(scenario.choice);
+          assert.equal(evaluationAfter.responses - evaluationBefore.responses, answered ? 1 : 0);
         }
         if (scenario.choice === 'atm-unfunded' || scenario.choice === 'verify-contact') {
           assert.equal(evaluationAfter.damages, evaluationBefore.damages);
@@ -344,7 +359,7 @@ try {
           phase: window.__slgStory.phase, flags: window.__slgStory.lifeEvents.state.toJSON().flags }), scenario.id);
         assert.equal(resumed.choice, choice); assert.equal(resumed.money, walletAfter);
         assert.notEqual(resumed.next, scenario.id);
-        if (scenario.kind === 'billing') assert.equal(resumed.flags['later.device.approval-on'], true);
+        if (scenario.kind === 'billing') assert.equal(resumed.flags['later.device.approval-on'] === true, ['configure-approval', 'remove-card'].includes(scenario.choice));
         if (scenario.name.startsWith('grandchild')) {
           assert.equal(resumed.phase, 'milestone');
           assert.equal(await page.evaluate(({ areaId, actorId }) => window.__slg.game.world.areas.get(areaId).interactions.some(actor => actor.id === actorId), scenario), true);

@@ -7,7 +7,7 @@ import { shopCustomers } from './shop-customers';
 import { MAIN_KONBINI_FURNISHINGS } from './shop-facilities';
 import { furnish, room } from './indoor-room';
 import { JUNIOR_HIGH_ENTRY } from './school-campus';
-import { stationFacilities, stationToiletInteractions } from './station-facilities';
+import { applyStationToilet, createStationToiletRoom, stationFacilities } from './station-facilities';
 
 export { createClassroom } from './school-campus';
 
@@ -131,13 +131,16 @@ export function createStation(): AreaDef {
   a.objects.push(...stationFacilities(f, machine.object, staffDesk.fixtures));
   a.portals = [{ id: STATION_ACCESS.exitPortalId, from: { x: 17, y: 17, w: 2 },
     to: toTown(LANDMARKS.stationFront), facilityId: STATION_ACCESS.stationId }];
+  applyStationToilet(a);
   a.interactions = [
     { ...machine.interaction },
     staffDesk.staff,
     // 改札（2タイル）。操作の対象が solid なので、行き先を決める操作を通らずにホームへは入れない。
     { id: 'station-ticket', kind: 'object', name: '改札', x: f.gateXs[0], y: f.gateY, w: 2, solid: true, eventKey: 'station.ticket',
       lines: ['切符を通すところだ。今日は町を探検しよう。'] },
-    ...stationToiletInteractions(f),
   ];
   return a;
 }
+
+/** 町の駅のトイレの部屋。 */
+export const createStationToilet = (): AreaDef => createStationToiletRoom('station-main-interior', '町の駅 トイレ');

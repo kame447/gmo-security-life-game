@@ -12,7 +12,7 @@ const week = {
   trigger: { eventKey: LATER_TIMELINE.week },
   intro: [
     narrationLine('定年を迎え、仕事中心だった一週間の過ごし方が変わった。'),
-    narrationLine('家で予定表と届いた書類を整理した。市から届いた医療費の通知は、問い合わせ先が分かるように取っておく。'),
+    narrationLine('家で予定表と届いた書類を整理した。役場から届いた医療費の通知は、問い合わせ先が分かるように取っておく。'),
     narrationLine('空いた時間に、前からやってみたかったことを少しずつ始めよう。'),
   ],
   prompt: '仕事や家の用事のない日、何から始める？',

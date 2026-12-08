@@ -9,6 +9,10 @@ import { WORK_JOB_CONDITIONS } from './work-followups';
 import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
 import { LATER_REFUND_AFTERMATH_ID } from './later-refund-call';
 import { renderLaterParentsChoiceContent } from './later-parents-controls';
+import { renderWorkPaydayChoiceContent } from './work-payday-controls';
+import { renderWorkAccountChoiceContent } from './work-account-controls';
+import { renderPhoneHijackScreen } from './phone-hijack-controls';
+import { renderLaterGameChoiceContent } from './later-game-controls';
 import './app-screens.css';
 
 type AppKind = 'sms' | 'settings' | 'sns' | 'pc' | 'mail' | 'bank' | 'call' | 'chat' | 'docs';
@@ -28,7 +32,7 @@ interface AppScreen {
 }
 
 const APP_LABELS: Readonly<Record<AppKind, string>> = {
-  sms: 'メッセージ', settings: '設定', sns: 'ひよこSNS', pc: 'パソコン', mail: 'メール', bank: '銀行アプリ', call: '着信', chat: 'トーク', docs: '書類',
+  sms: 'メッセージ', settings: '設定', sns: 'PicDays', pc: 'パソコン', mail: 'メール', bank: '銀行アプリ', call: '着信', chat: 'トーク', docs: '書類',
 };
 
 export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
@@ -129,11 +133,11 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
       review: '購入履歴をもう一度確かめる' },
   },
   'story.later.refund-call': {
-    app: 'call', title: '市の担当者を名乗る相手からの電話', body: ['着信メモ：「医療費の還付金がありますが、手続きの期限が今日までです。」', '「近くのATMに行ってください。携帯電話で操作を案内します。」'],
-    actions: { atm: '電話の案内どおりATMの操作を進める', family: '電話を切り、自分で調べた市の公式窓口に確認する',
+    app: 'call', title: '役場の担当者を名乗る相手からの電話', body: ['着信メモ：「医療費の還付金がありますが、手続きの期限が今日までです。」', '「近くのATMに行ってください。携帯電話で操作を案内します。」'],
+    actions: { atm: '電話の案内どおりATMの操作を進める', family: '電話を切り、自分で調べた役場の公式窓口に確認する',
       'atm-transfer': '電話の案内どおりATMの操作を進める', 'atm-unfunded': '電話の案内どおりATMの操作を進める',
-      'check-contact': '電話を切り、市の公式窓口を自分で調べる', 'verify-contact': '確認した市の代表窓口へかけ直す',
-      review: '身近な人に話すか、市の公式案内を調べてから考える' },
+      'check-contact': '電話を切り、役場の公式窓口を自分で調べる', 'verify-contact': '確認した役場の代表窓口へかけ直す',
+      review: '身近な人に話すか、役場の公式案内を調べてから考える' },
   },
   'story.later.refund-aftermath': {
     app: 'bank', title: '入出金明細', body: ['ATMの明細で、実際に送った金額と振込先を確認する。', '払い戻しを受けるはずが、知らない相手へ送金していた。'],
@@ -242,10 +246,14 @@ function renderPasswordChange(container: HTMLElement, pending: PendingLifeChoice
 /** アプリ画面がある出来事なら、選択欄をその画面に置き換える。 */
 export const renderAppChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   if (renderLaterParentsChoiceContent(container, pending, choose)) return true;
+  if (renderWorkPaydayChoiceContent(container, pending, choose)) return true;
+  if (renderWorkAccountChoiceContent(container, pending, choose)) return true;
   if (pending.event.id === 'story.hs.leak-notice' && pending.event.choices?.some(choice => choice.id === 'ignore')) {
     renderPasswordChange(container, pending, choose);
     return true;
   }
+  if (pending.event.id === 'story.hs.phone-hijack' && renderPhoneHijackScreen(container, pending, choose)) return true;
+  if (renderLaterGameChoiceContent(container, pending, choose)) return true;
   const screen = APP_SCREENS[pending.event.id];
   const choices = pending.event.choices ?? [];
   if (!screen || !choices.length) return false;

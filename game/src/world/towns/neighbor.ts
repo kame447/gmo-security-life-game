@@ -3,7 +3,7 @@ import { T } from '../tiles';
 import { applyRailSwitches, townRailLayout } from '../rail-layout';
 import { applyRailProtection } from '../rail-protection';
 import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, stationStaffDesk } from '../station-flow';
-import { stationFacilities, stationToiletInteractions } from '../station-facilities';
+import { applyStationToilet, createStationToiletRoom, stationFacilities } from '../station-facilities';
 import { plantStreetTrees } from './street-trees';
 import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
 import { NEIGHBOR_LIVING_BUILDINGS, NEIGHBOR_LIVING_ENTRANCES } from '../neighbor-living';
@@ -256,7 +256,7 @@ export function createNeighborStation(): AreaDef {
   ground[(height - 1) * width + f.gateXs[0]] = T.MAT;
   const { gate, machine } = getStationFlow('station-neighbor');
   const staffDesk = stationStaffDesk(f, 'neighbor-station-staff', 'neighbor.station.staff');
-  return {
+  const station: AreaDef = {
     id: f.areaId, name: '隣町の駅', kind: 'indoor', width, height, ground,
     objects: [{ id: 'neighbor-station-bench', kind: 'bench', x: 2, y: 5, w: 2, h: 1, solid: true }, { id: 'neighbor-station-bench-2', kind: 'bench', x: 24, y: 5, w: 2, h: 1, solid: true }, ...stationFacilities(f, machine.object, staffDesk.fixtures)],
     portals: [{ id: 'neighbor-station-exit', from: { x: f.gateXs[0], y: height - 1 }, to: { ...NEIGHBOR_STATION_ACCESS.townFront }, facilityId: NEIGHBOR_STATION_ACCESS.stationId }],
@@ -265,7 +265,11 @@ export function createNeighborStation(): AreaDef {
       staffDesk.staff,
       { id: gate.interactionId, kind: 'object', name: '改札', x: gate.tile.x, y: gate.tile.y, w: 2, solid: true, eventKey: gate.eventKey,
         lines: ['切符を通すところだ。'] },
-      ...stationToiletInteractions(f),
     ],
   };
+  applyStationToilet(station);
+  return station;
 }
+
+/** 隣町の駅のトイレの部屋。 */
+export const createNeighborStationToilet = (): AreaDef => createStationToiletRoom('station-neighbor-interior', '隣町の駅 トイレ');
