@@ -1,5 +1,5 @@
 import type { PhoneModel } from '../phone/model';
-import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, FRIEND_PUZZLE_TUNING, type PuzzleLevel, type PuzzleSize, type Audience, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
+import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, friendPuzzleTuning, type PuzzleLevel, type PuzzleSize, type Audience, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
 import { renderAccountAvatar, renderPicdaysPhoto } from './picdays-art';
 import { publicAccount } from '../phone/picdays-catalog';
 import { renderFestivalPhoto, renderSavedFestivalPhoto } from './event-evidence-view';
@@ -295,7 +295,7 @@ export class ClassPuzzleView {
     const start=(opponent:PuzzleOpponent,mode:'random'|'friend')=>{
       this.opponent=opponent;this.mode=mode;
       this.round=mode==='friend'
-        ? new OpponentPuzzle(Math.random,opponent.puzzleMemory,FRIEND_PUZZLE_SIZE,FRIEND_PUZZLE_TUNING)
+        ? new OpponentPuzzle(Math.random,opponent.puzzleMemory,FRIEND_PUZZLE_SIZE,friendPuzzleTuning(opponent))
         : new OpponentPuzzle(Math.random,this.level.memory+Math.sign(opponent.puzzleMemory-6),this.level.size,this.level);
       this.savedRound=false;
       root.closest('.smartphone-body')?.scrollTo({top:0});

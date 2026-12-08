@@ -61,7 +61,7 @@ export function juniorHighDailyTasks(story: StorySave, position: ExperiencePosit
   const classmate = 'school.classmate';
   const gift = hasActor(classroom, classmate) && !registered(classroom, classmate)
     ? birthday(classroom, classmate) : undefined;
-  add(JH_GIFT_PREPARE_ID, '教室：アオイの誕生日のお祝いを考える', gift === JH_GIFT_PREPARE_ID);
+  add(JH_GIFT_PREPARE_ID, '教室：アオイと話す', gift === JH_GIFT_PREPARE_ID);
   add(JH_GIFT_ID, '教室：アオイの誕生日を祝う', gift === JH_GIFT_ID);
   return tasks;
 }
