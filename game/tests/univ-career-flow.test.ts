@@ -39,6 +39,8 @@ function initial(route: Route, rollSeed: number) {
 
 function attach(save: StorySave, life: LifeState) {
   let areaId = careerArea;
+  // The career room follows the route: the vocational school has its own building.
+  const stepArea = () => story.currentStep?.trigger.kind === 'place' ? story.currentStep.trigger.place.areaIds[0] : careerArea;
   const assets = new PlayerAssets({ moneyYen: 100_000, items: [] });
   const mail = new MailModel({ initialMessages: [], scheduled: [] });
   const said: string[][] = [];
@@ -53,7 +55,7 @@ function attach(save: StorySave, life: LifeState) {
   story.attach(host);
   return {
     story, director, life, mail, said, assets,
-    talk(eventKey: string, targetArea = careerArea) { areaId = targetArea; return story.onMapEvent(signal(eventKey, targetArea)); },
+    talk(eventKey: string, targetArea = stepArea()) { areaId = targetArea; return story.onMapEvent(signal(eventKey, targetArea)); },
     choose(id: string) {
       const outcome = director.choose(id);
       expect(outcome).toBeTruthy();
