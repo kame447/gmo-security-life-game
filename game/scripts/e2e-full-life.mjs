@@ -187,6 +187,11 @@ async function choose(info) {
   if (id?.startsWith('story.hs.')) {
     await prepareHighSchoolControls(page, element => element.click(), preferred[id] ?? []);
   }
+  if (await panel.locator('[data-shift-day]').count()) {
+    // カフェのシフト：授業のある月〜金に入れる（週5日）。
+    for (const day of ['月', '火', '水', '木', '金']) await c.click(`#life-choice [data-shift-day="${day}"]`);
+    record('choice-control', { event: id, label: '週5日のシフトを選ぶ' });
+  }
   if (await panel.getByRole('button', { name: 'メールのメニュー', exact: true }).isVisible()) {
     for (const service of ['メール', 'SNS']) {
       await press(`${service}のメニュー`); await press(`${service}からログアウト`);
