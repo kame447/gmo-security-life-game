@@ -9,6 +9,7 @@ import { parseStorySave } from '../src/story/state';
 import { storyExperienceEvents } from '../src/story/events';
 import { highSchoolRoute } from '../src/story/experience/hs-career';
 import { buildWorld } from '../src/world';
+import { reviewSaveKey, seedLocalReview } from '../src/app/local-review-fixtures';
 
 describe('developer start at high school and university', () => {
   it('builds a valid save at the start of the high-school stage for each course', () => {
@@ -52,5 +53,19 @@ describe('developer start at high school and university', () => {
   it('uses its own save slot so the ordinary save is never touched', () => {
     expect(activeSaveKey('?localReview=hs-start')).toBe(`${SAVE_KEY}.review.hs-start`);
     expect(activeSaveKey('')).toBe(SAVE_KEY);
+  });
+
+  it('starts the slot over with fresh=1 instead of continuing an earlier playtest', () => {
+    const world = buildWorld();
+    const items = new Map<string, string>();
+    const storage = { getItem: (k: string) => items.get(k) ?? null, setItem: (k: string, v: string) => { items.set(k, v); }, removeItem: (k: string) => { items.delete(k); } };
+    const options = { hostname: '127.0.0.1', storage: () => storage };
+    expect(seedLocalReview(world, '?localReview=univ-start', options)).toBe('created');
+    const key = reviewSaveKey('univ-start');
+    items.set(key, items.get(key)!.replace('"stepsDone":[]', '"stepsDone":["story.univ.living"]'));
+    expect(seedLocalReview(world, '?localReview=univ-start', options)).toBe('existing');
+    expect(items.get(key)).toContain('story.univ.living');
+    expect(seedLocalReview(world, '?localReview=univ-start&fresh=1', options)).toBe('created');
+    expect(items.get(key)).toContain('"stepsDone":[]');
   });
 });
