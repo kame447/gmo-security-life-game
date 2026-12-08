@@ -189,7 +189,7 @@ export function finishWorkUsbHandoff(assets: Pick<PlayerAssets, 'removeItem'>,
 }
 
 export const WORK_ENCOUNTER_SENIOR = {
-  id: 'work-career-senior', kind: 'npc', name: '進路の先輩', sprite: 'office-worker-2',
+  id: 'work-career-senior', kind: 'npc', name: '先輩', sprite: 'office-worker-2',
   x: 11, y: 7, facing: 'left', solid: true, eventKey: 'story.work.career-senior',
   lines: ['来てくれてありがとう。仕事の条件について、気になっていることを話そう。'],
 } satisfies InteractionDef;
@@ -212,7 +212,7 @@ export const WORK_JOB_FATHER = {
 
 export const WORK_JOB_OFFER = {
   event: {
-    id: WORK_JOB_OFFER_ID, title: '配属5年・次の職場を選ぶ', category: 'daily', speaker: '進路の先輩',
+    id: WORK_JOB_OFFER_ID, title: '配属5年・次の職場を選ぶ', category: 'daily', speaker: '先輩',
     trigger: { eventKey: WORK_JOB_OFFER_ID },
     intro: [
       narrationLine('応募してから数週間。採用担当との面談を重ね、内定と勤務条件の書面が届いた。返答期限の前に先輩と会い、今の会社の予定と同じ項目で比べる。'),

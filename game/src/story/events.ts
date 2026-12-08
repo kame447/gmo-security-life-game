@@ -21,6 +21,7 @@ import { bindJuniorHighExam } from './experience/jh-exam';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
 import { activeUnivExperienceEvent } from './experience/univ-registration';
+import { bindPartnerEvents } from './partner';
 import { UNIV_CARD_RESPONSE_MEMORY } from './experience/univ-security';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { bindWorkHistory, workEvaluationEvents } from './experience/work-history';
@@ -499,7 +500,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.footprint', title: '公開された昔の写真', category: 'security', speaker: '進路の先輩', // SEC-003 の結果
+    id: 'story.univ.footprint', title: '公開された昔の写真', category: 'security', speaker: '先輩', // SEC-003 の結果
     intro: [
       narrationLine('卒業後の仕事を考え始め、合同説明会に先立ってキャリア支援室で相談した。話題になったのは、公開中のSNSだった。'),
       'あなたの高校時代の写真を見かけたよ。修学旅行かな。寝顔まで載っていたけど、公開したままで大丈夫？',
@@ -893,5 +894,5 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
       get intro() { return current().intro; }, get choices() { return current().choices; },
       get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
   });
-  return bindLaterHistory(bindWorkHistory(bindWorkCareerHistory(resolved, life), life, moneyYen), life, moneyYen);
+  return bindPartnerEvents(bindLaterHistory(bindWorkHistory(bindWorkCareerHistory(resolved, life), life, moneyYen), life, moneyYen), life);
 }

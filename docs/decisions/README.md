@@ -51,3 +51,5 @@
 [PicDays をストアに載せるのを高校の SNS 導入まで待つ](picdays-store-unlock-20261208.md)
 
 [main への push の CI は、待機中の古い run だけを取り消す](ci-main-push-concurrency-20261208.md)
+
+[日常はマップで体験させ、画面・書類・判断だけを専用UIにする](map-vs-modal-experience-20261208.md)

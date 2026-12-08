@@ -34,6 +34,7 @@ export const NEIGHBOR_PLAN = {
 export const NEIGHBOR_PLACES = {
   highSchool: { building: { x: 5, y: 4, w: 18, h: 8 }, door: { x: 13, y: 11, w: 2 }, front: { x: 13, y: 12 } },
   university: { building: { x: 43, y: 4, w: 24, h: 9 }, door: { x: 54, y: 12, w: 2 }, front: { x: 54, y: 13 } },
+  vocationalSchool: { building: { x: 42, y: 70, w: 10, h: 7 }, door: { x: 46, y: 76, w: 2 }, front: { x: 46, y: 77 } },
   office: { building: { x: 61, y: 51, w: 10, h: 10 }, door: { x: 66, y: 60, w: 2 }, front: { x: 66, y: 61 } },
   station: { building: { x: 44, y: 48, w: 16, h: 6 }, door: { x: 52, y: 53 }, front: { x: 52, y: 54 } },
   home: { building: { x: 19, y: 35, w: 10, h: 7 }, door: { x: 24, y: 41 }, front: { x: 24, y: 42 } },
@@ -60,6 +61,5 @@ export const NEIGHBOR_RESIDENTIAL_PLOTS = [
   { id: 'neighbor-glass-corner', kind: 'apartment', x: 79, y: 53, w: 6, h: 8, style: 'apartment-glass-corner', streetY: 62 },
   { id: 'neighbor-canal-gallery', kind: 'apartment', x: 96, y: 53, w: 7, h: 8, style: 'apartment-canal-gallery', streetY: 62 },
   { id: 'neighbor-urban-cube', kind: 'house', x: 96, y: 70, w: 7, h: 7, style: 'house-urban-cube', streetY: 78 },
-  { id: 'neighbor-south-court', kind: 'apartment', x: 42, y: 70, w: 10, h: 7, style: 'apartment-south-court', streetY: 78 },
   { id: 'neighbor-white-terrace', kind: 'apartment', x: 66, y: 70, w: 6, h: 7, style: 'apartment-white-terrace', streetY: 78 },
 ] as const;

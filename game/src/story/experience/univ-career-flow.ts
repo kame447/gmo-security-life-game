@@ -55,8 +55,8 @@ const results = attempts.flatMap(attempt => UNIV_JOBS.flatMap(job => [true, fals
   const id = univSelectionResultId(attempt, job.id, succeeded);
   const outcome = succeeded ? [...job.route.result] : [
     `${job.employer}から選考結果が届いた。今回は採用の連絡ではなかった。`,
-    attempt === 1 ? '進路の先輩に話せば、次の募集回と地域の合同募集を聞ける。'
-      : '進路の先輩が、地域の合同募集で研修から始める道を案内してくれる。',
+    attempt === 1 ? '先輩に話せば、次の募集回と地域の合同募集を聞ける。'
+      : '先輩が、地域の合同募集で研修から始める道を案内してくれる。',
   ];
   const when: LifeCondition[] = [
     started(attempt), { kind: 'experienced', eventId: univInterviewId(attempt) },

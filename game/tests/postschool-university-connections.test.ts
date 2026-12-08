@@ -21,7 +21,7 @@ const thesis = UNIV_DAILY.thesis;
 const confession = UNIV_DAILY.confession;
 const places = {
   university: { areaId: 'university-interior', eventKey: 'school.university.teacher', choice: 'deep' },
-  vocational: { areaId: 'university-workshop-interior', eventKey: 'university.workshop.tutor', choice: 'test-drawing' },
+  vocational: { areaId: 'vocational-workshop-interior', eventKey: 'vocational.workshop.tutor', choice: 'test-drawing' },
   employment: { areaId: 'office-interior', eventKey: 'office.mentor', choice: 'clarify-handoff' },
 };
 const signal = (areaId: string, eventKey: string) => ({ type: 'interact' as const, areaId, eventKey, interactionId: eventKey });
@@ -122,7 +122,8 @@ describe('post-school destinations and continuity', () => {
   it.each(routes)('delivers the actual photo-consultation invitation and points to the correct person (%s)', route => {
     const { life, save } = checkpoint(route, footprint);
     const employed = route === 'employment';
-    const areaId = employed ? 'office-interior' : 'university-career-interior';
+    const vocational = route === 'vocational';
+    const areaId = employed ? 'office-interior' : vocational ? 'vocational-career-interior' : 'university-career-interior';
     const eventKey = employed ? 'office.mentor' : 'univ.career.senior';
     const run = attach(save, life, areaId);
     run.story.tick(0, true);
@@ -132,7 +133,7 @@ describe('post-school destinations and continuity', () => {
     expect(invitations[0].message.from).toBe(employed ? '職場の先輩' : 'キャリア支援室');
     run.story.tick(0, true);
     expect(run.mail.filter(mail => mail.id === 'story.univ.footprint.invitation')).toHaveLength(1);
-    expect(storyMapGoals(run.story, life)?.targets).toEqual([{ id: employed ? 'office' : 'university', eventKey }]);
+    expect(storyMapGoals(run.story, life)?.targets).toEqual([{ id: employed ? 'office' : vocational ? 'vocational-school' : 'university', eventKey }]);
 
     const world = buildWorld();
     const restore = installExperiencePlacements(world, activeExperiencePlacements(STORY_EXPERIENCES.placements, run.story.experiencePosition, life));
@@ -158,7 +159,7 @@ describe('post-school destinations and continuity', () => {
       expect(findExperienceScene(STORY_EXPERIENCES.scenes, position, life, signal(other.areaId, other.eventKey))).toBeUndefined();
     }
     expect(run.story.currentStep?.trigger).toMatchObject({ kind: 'place', place: { areaIds: [target.areaId] } });
-    expect(storyMapGoals(run.story, life)?.targets).toEqual([{ id: route === 'employment' ? 'office' : 'university', eventKey: target.eventKey }]);
+    expect(storyMapGoals(run.story, life)?.targets).toEqual([{ id: route === 'employment' ? 'office' : route === 'vocational' ? 'vocational-school' : 'university', eventKey: target.eventKey }]);
 
     const area = buildWorld().areas.get(target.areaId)!;
     const actor = area.interactions.find(actor => actor.eventKey === target.eventKey)!;

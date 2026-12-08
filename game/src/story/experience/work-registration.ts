@@ -83,7 +83,7 @@ const invoiceAftermathMail = {
   at: at(invoiceAftermath.id),
 };
 const jobInvitationMail = {
-  id: 'work-career-invitation', from: '進路の先輩', fromAddress: 'senior@townmail.example',
+  id: 'work-career-invitation', from: '先輩', fromAddress: 'senior@townmail.example',
   subject: 'これからの仕事について、募集のご案内',
   body: '同じビル3階の会社で、新しい取引先を担当する人を募集しています。仕事内容や勤務条件をまとめたので、今の職場で続けたい仕事や暮らしの予定と比べてみてください。応募する場合も、詳しい話は採用担当との面談で確かめられます。',
   at: at('story.work.career-review'),
