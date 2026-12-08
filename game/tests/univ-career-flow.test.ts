@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { UNIV_JOBS } from '../src/data/univ-career-web';
 import { LifeEventDirector } from '../src/events/director';
 import { LifeState } from '../src/events/life-state';
@@ -39,6 +39,8 @@ function initial(route: Route, rollSeed: number) {
 
 function attach(save: StorySave, life: LifeState) {
   let areaId = careerArea;
+  // The career room follows the route: the vocational school has its own building.
+  const stepArea = () => story.currentStep?.trigger.kind === 'place' ? story.currentStep.trigger.place.areaIds[0] : careerArea;
   const assets = new PlayerAssets({ moneyYen: 100_000, items: [] });
   const mail = new MailModel({ initialMessages: [], scheduled: [] });
   const said: string[][] = [];
@@ -53,7 +55,7 @@ function attach(save: StorySave, life: LifeState) {
   story.attach(host);
   return {
     story, director, life, mail, said, assets,
-    talk(eventKey: string, targetArea = careerArea) { areaId = targetArea; return story.onMapEvent(signal(eventKey, targetArea)); },
+    talk(eventKey: string, targetArea = stepArea()) { areaId = targetArea; return story.onMapEvent(signal(eventKey, targetArea)); },
     choose(id: string) {
       const outcome = director.choose(id);
       expect(outcome).toBeTruthy();
@@ -90,6 +92,9 @@ function interview(run: Run, attempt: 1 | 2 = 1, choice = 'experience') {
 function readResult(run: Run, job: JobId, succeeded: boolean, attempt: 1 | 2 = 1) {
   const id = univSelectionResultId(attempt, job, succeeded);
   expect(run.story.currentStep?.eventId).toBe(id);
+  // 面接のあとは「数日後」の札で家へ帰ってから、結果のメールが届く。
+  for (let i = 0; i < 3 && run.story.save().pendingHomeReturn; i++) run.story.tick(0, true);
+  expect(run.story.save().pendingHomeReturn).toBeUndefined();
   run.story.tick(0, true);
   expect(run.mail.get(id)).toBeDefined();
   expect(run.mail.get(id)?.read).toBe(false);
@@ -103,6 +108,31 @@ function readResult(run: Run, job: JobId, succeeded: boolean, attempt: 1 | 2 = 1
   expect(run.life.experienced(id)).toBe(true);
   expect(run.story.currentStep?.eventId).not.toBe(id);
 }
+
+describe('the interview day (#290)', () => {
+  it('darkens into the interview day at home in a suit, and a few days later at home', () => {
+    const run = initial('university', seed(true));
+    apply(run, 'it');
+    const present = vi.fn((_: unknown) => true), warp = vi.fn(() => true);
+    run.story.attach({ experienceAssets: run.assets, areaId: () => careerArea, say: () => true, warp, present, setPhoneOwned: () => {}, changeMoney: () => true,
+      money: () => 0, addItem: () => true, itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+    run.story.tick(0, true);
+    expect(present).toHaveBeenCalledWith(expect.objectContaining({ kind: 'time', title: '面接の日' }));
+    expect(warp).toHaveBeenCalledWith(run.story.homePoint);
+    expect(run.story.lookStageId).toBe('work');
+    const reloaded = reload(run);
+    const again = vi.fn((_: unknown) => true);
+    reloaded.story.attach({ areaId: () => careerArea, say: () => true, warp: () => true, present: again, setPhoneOwned: () => {},
+      changeMoney: () => true, money: () => 0, addItem: () => true, itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+    reloaded.story.tick(0, true);
+    expect(again).not.toHaveBeenCalledWith(expect.objectContaining({ title: '面接の日' }));
+    run.story.tick(0, true); // 札を閉じて、面接の場所へ向かう
+    interview(run);
+    expect(run.story.lookStageId).toBe('university');
+    run.story.tick(0, true);
+    expect(present).toHaveBeenCalledWith(expect.objectContaining({ kind: 'time', title: '数日後' }));
+  });
+});
 
 describe('university applications, interviews and result mail', () => {
   it.each(['university', 'vocational'] as const)('keeps each employer and waits for interview and opened result mail (%s)', route => {

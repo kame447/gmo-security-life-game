@@ -19,10 +19,10 @@ const buildings = [...world.areas.values()].filter(area => area.def.kind === 'ou
     .map(entry => ({ id: entry.id, town, entry })));
 
 describe('building entrances in both towns', () => {
-  it('exercises all 19 enterable buildings', () => {
+  it('exercises all 20 enterable buildings', () => {
     expect(buildings.filter(row => row.town.def.id === 'town-main')).toHaveLength(10);
-    // Includes the izakaya south of the neighbor station (welcome party).
-    expect(buildings.filter(row => row.town.def.id === 'town-neighbor')).toHaveLength(9);
+    // Includes the izakaya south of the neighbor station (welcome party) and the vocational school.
+    expect(buildings.filter(row => row.town.def.id === 'town-neighbor')).toHaveLength(10);
   });
 
   it.each(buildings)('$id matches the façade door, entry tiles, interior frame and mat', ({ town, entry }) => {
