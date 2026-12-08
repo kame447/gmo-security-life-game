@@ -34,6 +34,8 @@ export interface LifeChoiceDef {
   result: DialogLine[];
   effects?: LifeEffect[];
   check?: LifeCheckDef;
+  /** 判定はせず、選択肢に「試験前の見込み」だけを表示する（合否は後の試験の提出で決まる）。 */
+  estimate?: LifeCheckDef;
   /** 同じイベントの判定がすでに確定していても、その結果を引き継がず通常の選択として記録する（判定済みの旧い選択肢用）。 */
   noReplay?: true;
   /** Close the choice and return to preparation without completing the event. */

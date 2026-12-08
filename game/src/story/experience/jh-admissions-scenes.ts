@@ -202,7 +202,7 @@ export function jhExamSubmitChoices(attempt: JhExamAttempt): StoryChoiceDef[] {
 
 function applicationChoices(attempt: 1 | 2): StoryChoiceDef[] {
   const courses = JH_COURSES.map((course): StoryChoiceDef => ({
-    id: course.id, label: `${course.name}に出願する`,
+    id: course.id, label: `${course.name}に出願する`, estimate: admissionCheck(course, attempt),
     result: attempt === 1
       ? [`${course.name}の出願を受け付けた。受験票を受け取ったら、試験の日は隣町高校の受付で見せよう。`]
       : [`${course.name}の二次募集への出願を受け付けた。受験票はそのまま使えます。`],

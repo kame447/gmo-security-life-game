@@ -232,6 +232,12 @@ describe('junior-high admissions scene definitions', () => {
     expect(JH_RETRY_APPLICATION.choices?.filter(choice => !choice.defer).map(choice => choice.id)).toEqual(courseIds);
     expect(JH_APPLICATION.choices?.some(choice => choice.check)).toBe(false);
     expect(JH_RETRY_APPLICATION.choices?.some(choice => choice.check)).toBe(false);
+    // 出願画面の合格見込みは試験前の見込みとして表示するだけで、判定は付けない（合否は試験の提出で確定する）。
+    for (const [entry, attempt] of [[JH_APPLICATION, 1], [JH_RETRY_APPLICATION, 2]] as const) {
+      const applied = entry.choices!.filter(choice => !choice.defer);
+      expect(applied.map(choice => choice.estimate?.attempt)).toEqual(applied.map(() => attempt));
+      expect(entry.choices!.find(choice => choice.defer)?.estimate).toBeUndefined();
+    }
     for (const course of JH_COURSES) {
       const alternatives = jhAlternativeEnrollment(course.id).choices;
       expect(alternatives?.map(choice => choice.id)).toEqual(courseIds.filter(id => id !== course.id));

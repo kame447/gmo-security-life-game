@@ -392,9 +392,11 @@ async function compareSchoolGuide(page, touch, capture) {
 async function openApplication(page, touch) {
   await talk(page, touch, 'school.teacher');
   await choicePanel(page).waitFor({ state: 'visible' });
-  // The result is decided by the exam submission, so the application shows no estimate.
-  assert.equal(await choicePanel(page).locator('.life-check-total').count(), 0);
-  assert.doesNotMatch(await choicePanel(page).innerText(), /合格見込み/);
+  // 合否は試験の提出で決まる。出願画面の合格見込みは「試験前の見込み」として3コース分だけ出る。
+  assert.equal(await choicePanel(page).locator('.life-check-total').count(), 3);
+  assert.match(await choicePanel(page).locator('[data-choice-id="academic"]').innerText(), /試験前の合格見込み.*%/s);
+  assert.match(await choicePanel(page).innerText(), /試験を受ける前の見込みです。合否は、試験の答案を提出したときに決まります/);
+  assert.doesNotMatch(await choicePanel(page).innerText(), /保存し直しても変わりません/);
   // The way back to preparation stays reachable.
   assert.equal(await choicePanel(page).locator('[data-choice-id="prepare-more"]').isVisible(), true);
 }
