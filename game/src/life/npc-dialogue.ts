@@ -294,6 +294,14 @@ function repeatLines(actor: InteractionDef, context: DialogueContext): readonly 
   if (eventKey === 'office.colleague') {
     return ['あれ、またどうしたの？', '今日はよく話すね。', 'また時間があるときに話そうか。'];
   }
+  // The town guide gives directions to a stranger; the repeat stays an offer of help, not a friend's remark.
+  if (eventKey === 'neighbor.friend') {
+    return ['また会ったね。迷ったら大通りの案内を目印にしてね。', '行きたい場所があったら教えて。道なら説明できるよ。', 'ゆっくり歩いていってね。'];
+  }
+  // A visitor to the university is not a regular: keep the repeat in the same guiding tone.
+  if (eventKey.startsWith('school.university.') && context.stage !== 'university' && context.stage !== 'vocational') {
+    return ['見学の方ですよね。分からないことがあれば、案内を見てみてください。', '入口の掲示にも、講義の案内が出ていますよ。', 'ゆっくり見ていってくださいね。'];
+  }
   if (eventKey.includes('friend') || eventKey.includes('classmate') || eventKey.includes('club') || eventKey.includes('circle') || eventKey.includes('.pupil.') || sprite.includes('student')) {
     return ['あれ、また来たの？', 'そんなに話したいことがあるの？', '今日はいっぱい話したね。またあとでね！'];
   }
