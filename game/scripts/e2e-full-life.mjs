@@ -226,6 +226,13 @@ async function choose(info) {
     record('choice', { event: id, source: 'photo-composer', audience: 'friends', covered: 'all offered regions' });
     await c.read(); return;
   }
+  if (await page.locator('#life-choice .later-device-save').isVisible()) {
+    await c.click('#life-choice [data-setting="approval"]');
+    if (await page.locator('#life-choice [data-setting="card"]').count()) await c.click('#life-choice [data-setting="card"]');
+    await c.click('#life-choice .later-device-save');
+    record('choice', { event: id, source: 'device-settings', approval: 'on' });
+    await c.read(); return;
+  }
   if (await page.locator('#life-choice [data-club-choice]').count()) {
     await c.click('#life-choice [data-club-choice="drawing"]');
     await c.click('#life-choice [data-club-confirm]');
