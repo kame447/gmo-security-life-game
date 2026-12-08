@@ -1,0 +1,35 @@
+/*
+ * Touch devices: keep the tap targets inside the smartphone at 44px or more (#404).
+ * Pointer-coarse only, so the desktop look is unchanged. The #phone-device prefix wins over each
+ * app's own stylesheet whatever the load order. The in-game puzzle board (memolink) is not touched.
+ */
+@media (pointer: coarse) {
+  /* Mail */
+  #phone-device .phone-mail-account-toggle, #phone-device .phone-mail-input, #phone-device .phone-mail-select,
+  #phone-device .phone-mail-action, #phone-device .phone-mail-link { min-height: 44px; }
+
+  /* Web */
+  #phone-device .phone-web-input { min-height: 44px; }
+  #phone-device .phone-web-clear, #phone-device .phone-web-header .phone-web-submit { width: 44px; height: 44px; }
+  #phone-device .phone-web-buttons button, #phone-device .phone-web-link, #phone-device .phone-web-related-search,
+  #phone-device .bicycle-store-gallery-button, #phone-device .bicycle-store-nav .phone-web-link,
+  #phone-device .bicycle-store-color, #phone-device .town-site-nav .phone-web-link,
+  #phone-device .town-site-content .phone-web-link, #phone-device .bike-reputation-chip,
+  #phone-device .bike-review-more, #phone-device .bike-comparison-actions .phone-web-link { min-height: 44px; }
+  #phone-device .bicycle-store-color { min-width: 44px; }
+
+  /* App store */
+  #phone-device .store-back, #phone-device .store-get-main, #phone-device .store-more { min-height: 44px; }
+
+  /* PicDays, settings and shared social buttons */
+  #phone-device .store-get, #phone-device .social-button, #phone-device .social-primary,
+  #phone-device .social-delete, #phone-device .social-author button, #phone-device .picdays .social-author button,
+  #phone-device .settings-audience button { min-height: 44px; }
+  #phone-device .sns-icon-button, #phone-device .sns-like, #phone-device .story-close { min-width: 44px; min-height: 44px; }
+
+  /* Screen lock PIN */
+  #phone-device .phone-pin-card button, #phone-device .phone-pin-options [data-pin-digit] { min-height: 44px; }
+
+  /* Chat */
+  #phone-device .phone-chat-input { min-height: 44px; }
+}
