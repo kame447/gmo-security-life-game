@@ -16,6 +16,85 @@ const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', 
   return node;
 };
 
+type Rect = (color: string, x: number, y: number, width: number, height: number) => void;
+
+/**
+ * 修学旅行の夜、旅館の部屋で眠っている自分をハルが撮った写真（2026-12-08 のテストプレイの指摘：布団の上に頭だけが
+ * 乗っているように見えた）。枕に横向きで頭を乗せ、肩と腕が掛け布団から出て、体のふくらみが布団の中に続くように描く。
+ * 壁の「旅館ひなた」の看板は、公開すると泊まっている場所が分かる手がかりなので残す。
+ */
+function drawInnRoom(rect: Rect, lettering: (value: string, x: number, y: number, size: number, color: string) => void): void {
+  /** 横長の楕円を1行ずつの四角で塗る。 */
+  const oval = (color: string, cx: number, cy: number, rx: number, ry: number) => {
+    for (let y = Math.ceil(cy - ry); y <= Math.floor(cy + ry); y++) {
+      const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - ((y - cy) / ry) ** 2)));
+      if (half > 0) rect(color, Math.round(cx - half), y, half * 2, 1);
+    }
+  };
+  // 壁と天井際の長押（なげし）。
+  rect('#d8c7a0', 0, 0, WIDTH, 52);
+  rect('#c4b089', 0, 44, WIDTH, 8);
+  rect('#7a5638', 0, 6, WIDTH, 3);
+  for (const x of [0, 52, 104, 156]) rect('#8a6544', x, 0, 4, 52);
+  // 床の間と掛け軸（左）。
+  rect('#b39d74', 4, 9, 48, 39);
+  rect('#efe6cc', 20, 12, 16, 28);
+  rect('#6b7f8c', 24, 18, 8, 1); rect('#6b7f8c', 23, 22, 10, 1); rect('#6b7f8c', 25, 26, 6, 1);
+  rect('#5a3b2e', 19, 11, 18, 2); rect('#5a3b2e', 19, 39, 18, 2);
+  rect('#7a5638', 4, 46, 48, 3);
+  // 障子（右）。月明かりで少し青い。
+  rect('#e9ecf0', 108, 10, 46, 36);
+  for (let x = 108; x <= 154; x += 11) rect('#9a8466', x, 10, 1, 36);
+  for (let y = 10; y <= 46; y += 9) rect('#9a8466', 108, y, 46, 1);
+  // 旅館の名前の看板（長押の上）。
+  rect('#5a3b2e', 56, 11, 46, 17);
+  rect('#f0e2bd', 58, 13, 42, 13);
+  lettering('旅館ひなた', 60, 20, 8, '#4a2a14');
+  // 畳。縁（へり）の線と目。
+  rect('#bcae72', 0, 52, WIDTH, 48);
+  for (let y = 55; y < HEIGHT; y += 3) rect('#b0a266', 0, y, WIDTH, 1);
+  rect('#4f5b34', 0, 52, WIDTH, 2);
+  rect('#4f5b34', 80, 52, 2, 48);
+  // 隣の布団（右端、友達が背中を向けて寝ている）。
+  rect('#f4f1e8', 134, 60, 26, 40);
+  rect('#c98778', 134, 72, 26, 28);
+  for (let y = 76; y < HEIGHT; y += 6) rect('#b77666', 134, y, 26, 1);
+  rect('#fbf8ef', 138, 62, 18, 7);
+  oval('#4a3428', 148, 66, 7, 5);
+  // 自分の布団：敷布団の影と白い敷布。
+  rect('#8f8152', 16, 64, 112, 36);
+  rect('#f4f1e8', 14, 60, 112, 40);
+  rect('#e3ddcd', 14, 96, 112, 4);
+  // 枕と枕の影。
+  rect('#d7d0be', 44, 66, 36, 4);
+  oval('#fbf8ef', 62, 63, 18, 6);
+  rect('#e8e1cf', 46, 66, 32, 2);
+  // 掛け布団。体のふくらみ（肩から足先へ）と、柄。
+  rect('#4d6d9e', 18, 70, 108, 30);
+  oval('#5f7fb0', 90, 78, 34, 8);
+  oval('#6c8cbd', 82, 75, 22, 5);
+  for (let x = 24; x < 114; x += 12) for (let y = 74; y < HEIGHT; y += 10) rect('#87a3cc', x + ((y / 10) % 2) * 6, y, 3, 3);
+  rect('#e9edf5', 18, 69, 108, 3);
+  rect('#c7d1e2', 18, 72, 108, 1);
+  // 浴衣の肩と腕（掛け布団の上に出ている）。
+  oval('#edf1f7', 70, 71, 12, 4);
+  rect('#9db3d4', 62, 70, 2, 3); rect('#9db3d4', 74, 72, 2, 2);
+  rect('#edf1f7', 76, 76, 22, 5);
+  rect('#9db3d4', 82, 78, 2, 2); rect('#9db3d4', 90, 77, 2, 2);
+  rect('#f2c9a0', 98, 76, 6, 5);
+  rect('#dba987', 98, 80, 6, 1);
+  // 頭：枕に横向きで乗せ、髪の下から顔の横顔と閉じた目が見える。
+  oval('#3a2a22', 60, 60, 11, 7);
+  oval('#f2c9a0', 64, 64, 7, 5);
+  rect('#3a2a22', 56, 57, 14, 4);
+  rect('#3a2a22', 69, 59, 3, 3);
+  rect('#5a3b2e', 63, 63, 4, 1);
+  rect('#e9a796', 66, 66, 3, 1);
+  rect('#c98f72', 61, 68, 6, 1);
+  // 夜の部屋らしく、全体を少し暗くする。
+  rect('rgba(20, 24, 48, 0.18)', 0, 0, WIDTH, HEIGHT);
+}
+
 /** Based on the in-game photo illustrations in #115 (a72d3c9). */
 function drawScene(ctx: CanvasRenderingContext2D, scene: EvidenceScene): void {
   const rect = (color: string, x: number, y: number, width: number, height: number) => {
@@ -29,20 +108,7 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: EvidenceScene): void {
     ctx.fillText(value, x, y);
   };
   if (scene === 'inn-room') {
-    rect('#463944', 0, 0, WIDTH, HEIGHT);
-    rect('#9b7750', 0, 69, WIDTH, 31);
-    for (const y of [74, 84, 94]) rect('#ad8e64', 0, y, WIDTH, 2);
-    rect('#f0e2bd', 8, 8, 64, 24);
-    rect('#895839', 8, 8, 64, 3);
-    rect('#895839', 8, 29, 64, 3);
-    lettering('旅館ひなた', 14, 20, 12, '#4a2a14');
-    rect('#e8e4f2', 27, 57, 103, 32);
-    rect('#c6bfdc', 28, 80, 102, 9);
-    rect('#f2c9a0', 62, 54, 26, 24);
-    rect('#3a2a22', 60, 50, 30, 10);
-    rect('#3a2a22', 69, 66, 5, 2);
-    rect('#3a2a22', 78, 66, 5, 2);
-    rect('#d98b84', 72, 72, 8, 2);
+    drawInnRoom(rect, lettering);
     return;
   }
   rect('#9fd3f0', 0, 0, WIDTH, 62);
