@@ -167,6 +167,10 @@ function bulletin(area: AreaDef, x: number, y: number, width: number, name: stri
     solid: false, eventKey: `${area.id}.notice`, lines });
 }
 
+function serviceSignStyle(campus: Campus, label: string): string {
+  return campus === HIGH_SCHOOL && label.startsWith('toilet-') ? `${label}-ja` : label;
+}
+
 function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
   const a = room(corridorId(campus, grade), `${campus.name} ${grade}階 廊下`, HALL.width,
     T.FLOOR_CLASS, grade === 1 ? HALL.height : HALL.upperHeight);
@@ -178,7 +182,8 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
     cells.fill(1, y * a.width + 1, (y + 1) * a.width - 1);
   }
   a.surfaces = { palette: ['floor-shop-white'], cells };
-  furnish(a, 'school-label', 1, 1, 3, 1, false, `floor-${grade}`);
+  const floorSuffix = campus === JUNIOR_HIGH ? '' : '-ja';
+  furnish(a, 'school-label', 1, 1, 3, 1, false, `floor-${grade}${floorSuffix}`);
   bulletin(a, 36, 1, 4, `${campus.name} 校舎案内`, [
     '1階は1年生、2階は2年生、3階は3年生の教室です。',
     `教室は左から1組、2組、3組。各教室には前と後ろの2つの扉があります。階段は${campus === HIGH_SCHOOL ? '廊下の両端' : '廊下の右端'}です。`,
@@ -208,7 +213,7 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
     const goingUp = floor > grade;
     const from = { x: goingUp ? STAIR_UP_X : STAIR_DOWN_X, y: NORTH_DOOR_Y, w: 2 };
     paintThreshold(a, from);
-    furnish(a, 'school-label', from.x, 0, 2, 1, false, `${goingUp ? 'up' : 'down'}-${floor}`);
+    furnish(a, 'school-label', from.x, 0, 2, 1, false, `${goingUp ? 'up' : 'down'}-${floor}${floorSuffix}`);
     fixture(a, 'stairs', from.x, from.y, 2, 3, false, 'down', goingUp ? 'stairs-up' : 'stairs-down');
     a.portals.push({ id: `${a.id}-stairs-${goingUp ? 'up' : 'down'}`, from,
       to: { areaId: corridorId(campus, floor), x: STAIR_LANDING_X, y: NORTH_DOOR_Y + 2, facing: 'down' } });
@@ -247,7 +252,7 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
     paintThreshold(a, from);
     fixture(a, 'school-door', from.x, from.y, 2, 1, false, 'up');
     const labelX = campus === HIGH_SCHOOL && grade === 1 && service.id === 'toilets' ? from.x - 3 : from.x + 2;
-    fixture(a, 'school-label', labelX, from.y, 3, 1, false, undefined, service.label,
+    fixture(a, 'school-label', labelX, from.y, 3, 1, false, undefined, serviceSignStyle(campus, service.label),
       `${a.id}-school-label-${from.x + 2}-${from.y}`);
     a.interactions.push({ id: `${id}-sign`, kind: 'sign', name: service.name, x: labelX, y: from.y, w: 3,
       solid: false, eventKey: `${id}.sign`, lines: [`${grade}階の${service.name}。隣の扉から入れる。`] });
@@ -395,7 +400,7 @@ function schoolRoom(campus: Campus, service: (typeof SCHOOL_ROOMS)[number], grad
         wall(11, 4); wall(12, 4);
       }
       bulletin(area, 6, 0, 3, service.name, ['個室と洗面台がある。使ったあとには、手を洗おう。']);
-      furnish(area, 'school-label', service.id === 'toilets' ? 10 : 2, 0, 3, 1, false, service.label);
+      furnish(area, 'school-label', service.id === 'toilets' ? 10 : 2, 0, 3, 1, false, serviceSignStyle(campus, service.label));
       break;
     }
     case 'gym':

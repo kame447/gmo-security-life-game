@@ -41,6 +41,10 @@ describe('school campus maps', () => {
     for (const spec of HIGH_SCHOOL_SPECIAL_ROOMS) {
       const hallId = `high-school-special-corridor-${spec.floor}f`, roomId = `high-school-${spec.key}-interior`;
       const hall = world.areas.get(hallId)!, entry = hall.def.portals.find(p => p.to.areaId === roomId)!;
+      const room = world.areas.get(roomId)!;
+      const signStyle = `campus-sign-hs-${spec.key}`;
+      expect(hall.objects).toContainEqual(expect.objectContaining({ kind: 'campus-room-sign', style: signStyle, x: entry.from.x + 2 }));
+      expect(room.objects).toContainEqual(expect.objectContaining({ kind: 'campus-room-sign', style: signStyle }));
       const game = new Game(world, { start: { areaId: hallId, x: 1, y: 2, facing: 'right' } });
       walkPortal(game, roomId);
       expect(game.area.def.name).toContain(spec.name);

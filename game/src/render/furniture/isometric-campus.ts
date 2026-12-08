@@ -24,9 +24,17 @@ const font: Record<string, string[]> = {
   '-':['...','...','###','...','...'], ' ':['...','...','...','...','...'],
 };
 
+const HIGH_SCHOOL_SIGN_LABELS: Readonly<Record<string, string>> = {
+  'hs-special-wing': '別棟', 'hs-main-wing': '普通棟',
+  'hs-career': '進路相談室', 'hs-health': '保健室', 'hs-library': '図書室',
+  'hs-science': '理科室', 'hs-computer': '情報教室', 'hs-art': '美術室',
+  'hs-music': '音楽室', 'hs-activities': '文化部室',
+};
+
 function lettering(p: FurniturePainter, value: string, y: number, z: number): void {
   if(p.facing!=='down'&&p.facing!=='right')return;
-  const text=value.toUpperCase(),fontSize=text.length<=4?10:8;
+  const japanese=HIGH_SCHOOL_SIGN_LABELS[value];
+  const text=japanese??value.toUpperCase(),fontSize=japanese?13:text.length<=4?10:8;
   drawProjectedSignText(p.raw.c,text,p.w/2,0,(x,yy)=>p.raw.point(p.transform([x,y,z-yy])),
     {ink:'#294448',fontSize,maxWidth:p.w-8,glyphs:font});
 }

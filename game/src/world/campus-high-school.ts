@@ -3,16 +3,16 @@ import { campusChair as chair, campusFixture as f, campusNotice as notice, campu
   campusPortal as door, campusRoom as room } from './campus-rooms';
 import { SCHOOL_HALL } from './school-layout';
 
-interface SpecialRoom { key: string; name: string; floor: 1 | 2 | 3; bayX: number; width: number; height: number; code: string; wood?: boolean }
+interface SpecialRoom { key: string; name: string; floor: 1 | 2 | 3; bayX: number; width: number; height: number; wood?: boolean }
 export const HIGH_SCHOOL_SPECIAL_ROOMS: readonly SpecialRoom[] = [
-  { key: 'career', name: '進路資料・面談室', floor: 1, bayX: 4, width: 18, height: 14, code: 'CAREER' },
-  { key: 'health', name: '保健室', floor: 1, bayX: 22, width: 16, height: 16, code: 'CARE' },
-  { key: 'library', name: '図書室・自習室', floor: 2, bayX: 4, width: 22, height: 16, code: 'LIB', wood: true },
-  { key: 'science', name: '理科実験室・準備区画', floor: 2, bayX: 26, width: 24, height: 18, code: 'SCI' },
-  { key: 'computer', name: '情報教室', floor: 2, bayX: 50, width: 20, height: 16, code: 'PC' },
-  { key: 'art', name: '美術室', floor: 3, bayX: 4, width: 22, height: 18, code: 'ART', wood: true },
-  { key: 'music', name: '音楽室・楽器庫', floor: 3, bayX: 26, width: 24, height: 18, code: 'MUSIC', wood: true },
-  { key: 'activities', name: '文化部・制作室', floor: 3, bayX: 50, width: 20, height: 16, code: 'CLUB', wood: true },
+  { key: 'career', name: '進路資料・面談室', floor: 1, bayX: 4, width: 18, height: 14 },
+  { key: 'health', name: '保健室', floor: 1, bayX: 22, width: 16, height: 16 },
+  { key: 'library', name: '図書室・自習室', floor: 2, bayX: 4, width: 22, height: 16, wood: true },
+  { key: 'science', name: '理科実験室・準備区画', floor: 2, bayX: 26, width: 24, height: 18 },
+  { key: 'computer', name: '情報教室', floor: 2, bayX: 50, width: 20, height: 16 },
+  { key: 'art', name: '美術室', floor: 3, bayX: 4, width: 22, height: 18, wood: true },
+  { key: 'music', name: '音楽室・楽器庫', floor: 3, bayX: 26, width: 24, height: 18, wood: true },
+  { key: 'activities', name: '文化部・制作室', floor: 3, bayX: 50, width: 20, height: 16, wood: true },
 ];
 const id = (r: SpecialRoom) => `high-school-${r.key}-interior`;
 const entryX = (r: SpecialRoom) => Math.floor(r.width / 2) - 1;
@@ -29,7 +29,7 @@ export function connectHighSchoolSpecialRooms(a: AreaDef, floor: 1 | 2 | 3): voi
   door(a, `${a.id}-special-wing`, { x, y: SCHOOL_HALL.hallBottom, w: 2 },
     { areaId: wingId(floor), x: 1, y: 2, facing: 'down' });
   notice(a, floor === 1 ? x - 2 : x + 2, SCHOOL_HALL.hallBottom, floor === 1 ? 2 : 3, '特別教室棟への連絡通路',
-    [`${floor}階の特別教室棟：${HIGH_SCHOOL_SPECIAL_ROOMS.filter(r => r.floor === floor).map(r => r.name).join('・')}。`], `S${floor}`);
+    [`${floor}階の特別教室棟：${HIGH_SCHOOL_SPECIAL_ROOMS.filter(r => r.floor === floor).map(r => r.name).join('・')}。`], 'hs-special-wing');
   // A second stair serves the teaching wing, without moving any existing class doors.
   for (const target of [1, 2, 3].filter(n => Math.abs(n - floor) === 1)) {
     const up = target > floor, x = up ? 1 : 4;
@@ -49,12 +49,12 @@ function specialCorridor(floor: 1 | 2 | 3): AreaDef {
   const a = room(wingId(floor), `隣町高校 ${floor}階 特別教室棟`, width, 9);
   door(a, `${a.id}-main-wing`, { x: 1, y: 0, w: 2 },
     { areaId: `high-school-corridor-${floor}f`, x: connectionX(floor), y: SCHOOL_HALL.hallBottom - 2, facing: 'up' });
-  notice(a, 4, 8, 3, '普通教室棟へ', ['左端の連絡口から普通教室棟の同じ階へ戻れます。'], `${floor}F`);
+  notice(a, 4, 8, 3, '普通教室棟へ', ['左端の連絡口から普通教室棟の同じ階へ戻れます。'], 'hs-main-wing');
   for (const spec of specs) {
     const x = spec.bayX + entryX(spec);
     door(a, `${id(spec)}-enter`, { x, y: 0, w: 2 },
       { areaId: id(spec), x: entryX(spec), y: spec.height - 3, facing: 'up' });
-    notice(a, x + 2, 0, 3, spec.name, [`${floor}階 ${spec.name}。隣の扉から入れます。`], spec.code);
+    notice(a, x + 2, 0, 3, spec.name, [`${floor}階 ${spec.name}。隣の扉から入れます。`], `hs-${spec.key}`);
     f(a, 'window', spec.bayX + 5, 8, 5, 1, 'up', false);
   }
   f(a, 'bench', Math.floor(width / 2), 7, 3, 1, 'up');
@@ -144,7 +144,7 @@ function specialRoom(spec: SpecialRoom): AreaDef {
   door(a, `${a.id}-exit`, { x: entryX(spec), y: spec.height - 1, w: 2 },
     { areaId: wingId(spec.floor), x: spec.bayX + entryX(spec), y: 3, facing: 'down' });
   const signX = ({ library: 8, science: 13, art: 10 } as Record<string, number>)[spec.key] ?? spec.width - 5;
-  notice(a, signX, 0, 3, spec.name, [`${spec.floor}階の${spec.name}。活動に合わせた設備と通路がある。`], spec.code);
+  notice(a, signX, 0, 3, spec.name, [`${spec.floor}階の${spec.name}。活動に合わせた設備と通路がある。`], `hs-${spec.key}`);
   ({ career, health, library, science, computer, art, music, activities } as Record<string, (a: AreaDef) => void>)[spec.key](a);
   return a;
 }
