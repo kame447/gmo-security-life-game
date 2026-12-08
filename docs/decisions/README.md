@@ -45,3 +45,5 @@
 [駅を中心とする両町の再配置と建物ごとの外観](0021-realistic-town-replanning.md)
 
 [校舎を側面入室と共通の配置契約で組み立てる](school-campus-side-entry.md)
+
+[PicDays をストアに載せるのを高校の SNS 導入まで待つ](picdays-store-unlock-20261208.md)
