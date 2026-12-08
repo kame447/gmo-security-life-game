@@ -396,8 +396,9 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
         }
         return;
       }
-      if (o.style === 'toilet-boys' || o.style === 'toilet-girls') {
-        const female = o.style === 'toilet-girls';
+      const style = o.style?.replace(/-ja$/, '');
+      if (style === 'toilet-boys' || style === 'toilet-girls') {
+        const female = style === 'toilet-girls';
         const color = female ? '#814852' : '#315c7a';
         box(c, 0, 1, w, h - 2, '#f0f1e6', color);
         R(c, color, 5, 3, 3, 3);
@@ -411,7 +412,7 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
         for (let y = 0; y < glyph.length; y++) for (let x = 0; x < glyph[y].length; x++) {
           if (glyph[y][x] === '#') R(c, color, 13 + x, 3 + y, 1, 1);
         }
-        if (w >= 32) {
+        if (w >= 32 && style === o.style) {
           const wc = ['#.#.###', '#.#.#..', '#.#.#..', '###.#..', '.#..###'];
           for (let y = 0; y < wc.length; y++) for (let x = 0; x < wc[y].length; x++) {
             if (wc[y][x] === '#') R(c, color, w - 9 + x, 6 + y, 1, 1);
