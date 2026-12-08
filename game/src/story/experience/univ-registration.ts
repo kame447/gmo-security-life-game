@@ -247,11 +247,11 @@ export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
   [UNIV_SECURITY.phishing]: 'スマホでカード会社のメールを開こう',
   [UNIV_EMPLOYMENT.mentor]: '隣町の職場へ行って、先輩に仕事を教わろう',
   [UNIV_EMPLOYMENT.payday]: '実家で母と、初めての給料の使い道を相談しよう',
-  [UNIV_CAREER.briefing]: '大学1階103キャリア支援室で、進路の先輩に声をかけよう',
+  [UNIV_CAREER.briefing]: '大学1階103キャリア支援室で、先輩に声をかけよう',
   [UNIV_CAREER.apply]: 'スマホのウェブで「隣町 就職」を検索。準備ができたら1階103キャリア支援室の応募用PCへ',
-  [UNIV_CAREER.review]: '進路の先輩に、次の募集のことを聞こう',
-  [UNIV_CAREER.retry]: '進路の先輩から次回の募集案内を受け取ろう',
-  [UNIV_CAREER.alternative]: '進路の先輩と次に働く場所を決めよう',
+  [UNIV_CAREER.review]: '先輩に、次の募集のことを聞こう',
+  [UNIV_CAREER.retry]: '先輩から次回の募集案内を受け取ろう',
+  [UNIV_CAREER.alternative]: '先輩と次に働く場所を決めよう',
 };
 
 export const UNIV_EXPERIENCE: ExperienceRegistration = {

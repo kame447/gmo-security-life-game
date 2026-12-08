@@ -19,7 +19,7 @@ export const WORK_TIMELINE = {
   nextTeam: 'story.work.next-team',
 } as const;
 
-const office = { name: '会社2階・配属先の先輩', areaIds: ['office-interior'], facilityId: 'office' };
+const office = { name: '会社2階・配属先部署の先輩', areaIds: ['office-interior'], facilityId: 'office' };
 const cafeteria = { name: '会社9階・食堂の同期', areaIds: ['office-floor-9'], facilityId: 'office' };
 const at = (id: string): ExperienceWindow => ({ stageId: 'work', stepIds: [id] });
 const event = (def: Omit<StoryEventDef, 'trigger'>): StoryEventDef => ({ ...def, trigger: { eventKey: def.id } });
