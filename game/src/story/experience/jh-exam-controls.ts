@@ -5,6 +5,10 @@
  */
 import type { PendingLifeChoice } from '../../events/director';
 import { JH_ADMISSIONS } from './jh-admissions';
+import { JH_EXAM_SUBMIT_PREFIX, jhExamSubmitId } from './jh-admissions-scenes';
+import type { JhExamEvent } from './jh-exam';
+import { JH_EXAM_QUESTIONS, jhExamCorrectCount, type JhExamAttempt } from './jh-exam-questions';
+import { button, node, row } from './jh-practice-controls';
 import './jh-account-controls.css';
 
 const GIVENS = [
@@ -16,31 +20,91 @@ const EASY = [
   { id: 'q3', text: '問3：正方形の1辺が4cmのとき、まわりの長さは？', options: ['8cm', '12cm', '16cm'] },
 ] as const;
 
-function node(tag: 'h3' | 'p', text: string): HTMLElement {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  return el;
-}
+/** 提出前の解答。パネルを閉じても、同じ人生の同じ試験を開き直すと続きから再開できる。 */
+const DRAFTS = new WeakMap<object, (number | undefined)[]>();
 
-function button(label: string, run: () => void): HTMLButtonElement {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.textContent = label;
-  el.addEventListener('click', run);
-  return el;
-}
+/**
+ * 本番・二次募集の試験。問題に答え、見直して、一度だけ提出する。試験中と提出直後は正誤も正答数も見せない
+ * （正答数は合否に加点され、結果は後日の発表で伝える）。提出の選択 ID は正答数に合わせて渡す。
+ */
+function renderExam(container: HTMLElement, pending: PendingLifeChoice, choose: (choiceId: string) => void, attempt: JhExamAttempt, courseId: string): void {
+  const questions = JH_EXAM_QUESTIONS[attempt];
+  const answers = DRAFTS.get(pending.event) ?? [];
+  DRAFTS.set(pending.event, answers);
+  let submitted = false;
+  const root = document.createElement('section');
+  root.className = 'jh-account-form';
+  root.dataset.jhExam = String(attempt);
 
-function row(buttons: HTMLElement[], basis = 45): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
-  for (const item of buttons) item.style.cssText = `flex:1 1 ${basis}%;min-height:38px;padding:4px 8px;width:auto;text-align:center`;
-  wrap.append(...buttons);
-  return wrap;
+  function show(...nodes: HTMLElement[]): void {
+    root.replaceChildren(node('h3', attempt === 1 ? '高校入試' : '二次募集の試験'), ...nodes);
+    root.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }
+  function question(index: number): void {
+    const q = questions[index];
+    const options = q.options.map((option, i) => {
+      const b = button(`${'ABC'[i] ?? i + 1}　${option}`, () => { answers[index] = i; question(index); });
+      b.dataset.examOption = String(i);
+      b.setAttribute('aria-pressed', String(answers[index] === i));
+      return b;
+    });
+    const last = index === questions.length - 1;
+    const prev = button('前の問題', () => question(index - 1));
+    prev.disabled = index === 0;
+    const next = button(last ? '見直しへ' : '次の問題', () => last ? review() : question(index + 1));
+    next.dataset.examNext = last ? 'review' : 'next';
+    show(node('p', `問${index + 1}／${questions.length}　${q.subject}`), node('p', q.text), row(options, 90), row([prev, next], 45));
+  }
+  function review(): void {
+    const items = questions.map((q, index) => {
+      const b = button(`問${index + 1}（${q.subject}）：${answers[index] === undefined ? '未解答' : '解答済み'}`, () => question(index));
+      b.dataset.examReview = String(index);
+      return b;
+    });
+    const go = button('提出に進む', confirm);
+    go.dataset.examNext = 'confirm';
+    show(node('p', '見直しの時間です。解答を変えたい問題や、未解答の問題があれば戻れます。'), row(items, 90), row([go], 90));
+  }
+  function confirm(): void {
+    const blank = questions.filter((_, index) => answers[index] === undefined).length;
+    const back = button('見直しに戻る', review);
+    const go = button('提出する', () => {
+      if (submitted) return;
+      submitted = true;
+      DRAFTS.delete(pending.event);
+      choose(jhExamSubmitId(courseId, jhExamCorrectCount(attempt, answers)));
+    });
+    go.dataset.examSubmit = 'true';
+    show(node('p', blank ? `未解答の問題が${blank}問あります。このまま提出しますか？` : 'すべての問題に答えました。提出しますか？'),
+      node('p', '提出すると、解答は変えられません。結果は後日の発表で分かります。'), row([back, go], 45));
+  }
+
+  container.replaceChildren(root);
+  question(0);
 }
 
 export function renderJuniorHighExam(container: HTMLElement, pending: PendingLifeChoice, choose: (choiceId: string) => void): boolean {
-  if (pending.event.id !== JH_ADMISSIONS.exam) return false;
-  const ids = new Set((pending.event.choices ?? []).map(choice => choice.id));
+  const attempt = pending.event.id === JH_ADMISSIONS.exam ? 1 : pending.event.id === JH_ADMISSIONS.retryExam ? 2 : undefined;
+  if (!attempt) return false;
+  const course = (pending.event as JhExamEvent).examCourse;
+  if (course) {
+    renderExam(container, pending, choose, attempt, course);
+    return true;
+  }
+  // 出願時に判定済みの旧セーブは、旧い試験の選択肢だけを出す。
+  const legacy = (pending.event.choices ?? []).filter(choice => !choice.id.startsWith(JH_EXAM_SUBMIT_PREFIX));
+  if (attempt === 2) {
+    const root = document.createElement('section');
+    root.className = 'jh-account-form';
+    root.append(node('h3', '二次募集の試験'), node('p', pending.event.prompt ?? ''), row(legacy.map(choice => {
+      const b = button(choice.label, () => choose(choice.id));
+      b.dataset.choiceId = choice.id;
+      return b;
+    }), 90));
+    container.replaceChildren(root);
+    return true;
+  }
+  const ids = new Set(legacy.map(choice => choice.id));
   if (!ids.has('mark') || !ids.has('draw')) return false;
 
   let marked = false;

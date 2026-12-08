@@ -77,6 +77,35 @@ try {
     await page.locator('[data-mail="mail-ui-normal"]').waitFor();
     assert.equal(await page.locator('[data-mail-star="mail-ui-normal"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('[data-mail="mail-ui-spam"]').count(),1);
+    // 配信停止: 対象のお知らせだけに出る。停止後は同じ送信元の新着が止まり、受信設定から再開できる。
+    const sender = 'campaign@unsub-test.example';
+    const deliverNews = id => page.evaluate(({ id, sender }) => window.__slg.game.phone.deliverMail({ id, from: '配信テスト商店', fromAddress: sender,
+      subject: 'お知らせ ' + id, body: '店頭のご案内です', atMs: Date.now(), authentication: 'pass', newsletter: true }), { id, sender });
+    await deliverNews('mail-ui-news-1');
+    await page.locator('[data-mail="mail-ui-news-1"]').waitFor();
+    await press('[data-mail="mail-ui-spam"]');
+    await press(page.getByRole('button', { name: 'その他の操作', exact: true }));
+    assert.equal(await page.locator('[data-mail-unsubscribe]').count(), 0, '不審メールには配信停止を出さない');
+    await press(page.getByRole('button', { name: '受信トレイへ戻る', exact: true }));
+    await press('[data-mail="mail-ui-news-1"]');
+    await press(page.getByRole('button', { name: 'その他の操作', exact: true }));
+    await page.locator('[data-mail-unsubscribe]').waitFor();
+    await snap('unsubscribe-menu');
+    await press('[data-mail-unsubscribe]');
+    await page.locator('[data-mail-unsubscribe-status]').filter({ hasText: '配信テスト商店からのお知らせを停止しました' }).waitFor();
+    await snap('unsubscribed');
+    await press(page.getByRole('button', { name: '受信トレイへ戻る', exact: true }));
+    await deliverNews('mail-ui-news-2');
+    assert.equal(await page.locator('[data-mail="mail-ui-news-2"]').count(), 0, '停止後の新着は届かない');
+    assert.equal(await page.locator('[data-mail="mail-ui-news-1"]').count(), 1, '届いたメールは残る');
+    await press('[data-mail-settings]');
+    await page.locator('[data-mail-unsubscribed]').getByText(sender).waitFor();
+    await snap('unsubscribed-list');
+    await press(page.locator('[data-mail-unsubscribed]').getByRole('button', { name: '再開', exact: true }));
+    assert.equal(await page.locator('[data-mail-unsubscribed]').count(), 0);
+    await deliverNews('mail-ui-news-3');
+    await press('[data-mail-settings]');
+    await page.locator('[data-mail="mail-ui-news-3"]').waitFor();
     assert.deepEqual(errors,[]);
     console.log('PASS ' + (mobile ? 'mobile' : 'desktop') + ' clipboard, fallback, filter, search, star, recovery and save');
     await context.close();

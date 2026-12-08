@@ -17,9 +17,11 @@ import { SPECIFIC_CLUB_CHOICES, bindJuniorHighClubHistory } from './experience/j
 import { juniorHighAccountEvaluationEvents } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
 import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
+import { bindJuniorHighExam } from './experience/jh-exam';
 import { bindHighSchoolHistory, highSchoolEvaluationEvents } from './experience/hs-registration';
 import { assertSavedStoryChoices, experienceEventDefinitions } from './experience/registry';
 import { activeUnivExperienceEvent } from './experience/univ-registration';
+import { bindPartnerEvents } from './partner';
 import { UNIV_CARD_RESPONSE_MEMORY } from './experience/univ-security';
 import { activeWorkExperienceEvent } from './experience/work-followups';
 import { bindWorkHistory, workEvaluationEvents } from './experience/work-history';
@@ -885,12 +887,12 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
     .map((definition): StoryEventDef => ({ ...definition, narrateResults: true }));
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
     activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
-  const resolved = bindJuniorHighClubHistory(bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity), life).map(event => {
+  const resolved = bindJuniorHighExam(bindJuniorHighClubHistory(bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity), life), life).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get title() { return current().title; }, get speaker() { return current().speaker; },
       get intro() { return current().intro; }, get choices() { return current().choices; },
       get when() { return current().when; }, get prompt() { return current().prompt; }, get showWallet() { return current().showWallet; } };
   });
-  return bindLaterHistory(bindWorkHistory(bindWorkCareerHistory(resolved, life), life, moneyYen), life, moneyYen);
+  return bindPartnerEvents(bindLaterHistory(bindWorkHistory(bindWorkCareerHistory(resolved, life), life, moneyYen), life, moneyYen), life);
 }
