@@ -149,6 +149,21 @@ const HS_CLUB_RECAPS: Readonly<Record<string, StoryCutsceneId>> = {
   [HS_SCHOOL_LIFE.photography]: 'high-school-photography', [HS_SCHOOL_LIFE.lightMusic]: 'high-school-light-music',
 };
 
+/**
+ * 年代が変わるときに出す時間の札。ほかの場面の札（「翌日／お母さんと駅前のお店へ」など）に合わせた仮の文。
+ * 高校の次は進路（大学・専門学校・就職）で、その次は就職したかどうかで文を変える。
+ */
+export function stageTimeSkip(from: string, route: ReturnType<typeof highSchoolRoute>): { title: string; detail: string } | undefined {
+  if (from === 'junior-high') return { title: '2ヶ月後', detail: '春休みを終え、隣町高校での高校生活が始まる' };
+  if (from === 'high-school') return { title: '1ヶ月後', detail: route === 'employment' ? '高校を卒業し、社会人としての毎日が始まる'
+    : route === 'vocational' ? '春休みを終え、専門学校での生活が始まる' : '春休みを終え、大学生活が始まる' };
+  if (from === 'university') return route === 'employment'
+    ? { title: '数年後', detail: '仕事にも慣れ、新しい担当の仕事が始まる' }
+    : { title: '1ヶ月後', detail: '卒業を終え、社会人としての生活が始まる' };
+  if (from === 'work') return { title: '十数年後', detail: '仕事でも家でも、任される役割が増えてきた' };
+  return undefined;
+}
+
 export class StoryDirector implements MapEventSink {
   private state: StorySave;
   private host?: StoryHost;
@@ -1035,7 +1050,11 @@ export class StoryDirector implements MapEventSink {
         this.queueHomeReturn(id);
       }
     }
-    if (id === 'story.univ.living' && this.livesInNeighbor) this.host?.warp(NEIGHBOR_HOME_START);
+    // 一人暮らしを選んだら、引っ越しの日の札で暗転してから隣町のアパートへ移る（いきなり移らない）。
+    if (id === 'story.univ.living' && this.livesInNeighbor) {
+      this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '引っ越しの日', detail: '荷物をまとめ、隣町のアパートでの一人暮らしが始まる' },
+        after: () => { this.host?.warp(NEIGHBOR_HOME_START); } });
+    }
   }
 
   /** 日付の演出を閉じてから玄関へ帰る。保存を挟んでも未完了の帰宅を再開する。 */
@@ -1152,9 +1171,8 @@ export class StoryDirector implements MapEventSink {
         : this.stage.id === 'high-school' ? 'high-school-graduation'
         : this.stage.id === 'university' && route !== 'employment'
           ? (route === 'vocational' ? 'vocational-graduation' : 'university-graduation') : undefined;
-      // 中学から高校へは、卒業のあと暗転して時間が進んだことを見せてから始める（2026-12-08 のテストプレイの指摘）。
-      const timeSkip = this.stage.id === 'junior-high'
-        ? { title: '2ヶ月後', detail: '春休みを終え、隣町高校での高校生活が始まる' } : undefined;
+      // 年代が変わるときは、卒業などのあと暗転して時間が進んだことを見せてから始める（2026-12-08 のテストプレイの指摘）。
+      const timeSkip = stageTimeSkip(this.stage.id, route);
       this.queue.push({ speaker: STORY_SELF_NAME, lines: this.stage.milestone,
         ...(scene ? { presentation: { kind: 'cutscene' as const, scene } } : {}),
         after: timeSkip ? undefined : () => this.startStage(next, keepLocation) });

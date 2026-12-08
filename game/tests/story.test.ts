@@ -942,6 +942,8 @@ describe('reduced travel and independent living', () => {
     t.tick(0);
     expect(t.life.pending?.event.id).toBe('story.univ.living');
     t.choose(choice);
+    // 一人暮らしは「引っ越しの日」の札で暗転してから隣町のアパートへ移る（#290）。
+    t.settle();
     expect(t.game.player.areaId).toBe(choice === 'alone' ? 'neighbor-home-interior' : 'home-family-interior');
     expect(t.story.canUsePortal(door)).toBe(choice === 'alone');
     expect(t.story.currentStep?.eventId).toBe('story.univ.entrance');
