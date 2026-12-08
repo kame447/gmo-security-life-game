@@ -281,7 +281,7 @@ export class StoryDirector implements MapEventSink {
         done: life.experienced('story.jh.admissions.study-together') },
       { id: 'friend', label: this.knowsFriend('haru') ? '公園のハル：体力・会話' : '公園の友達：体力・会話',
         done: life.experienced('story.jh.admissions.ask-friend') },
-      { id: 'mother', label: '自宅で母に受験当日の相談をする', done: life.experienced('story.jh.admissions.ask-mother') },
+      { id: 'mother', label: '自宅で母に志望コースを相談する', done: life.experienced('story.jh.admissions.ask-mother') },
     ];
   }
 
