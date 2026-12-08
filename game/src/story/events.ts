@@ -234,7 +234,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.hs.part-time', title: '初めてのアルバイト', category: 'daily', speaker: 'コンビニの店長',
+    id: 'story.hs.part-time', title: '初めてのアルバイト', category: 'daily', speaker: 'コンビニの店員',
     intro: ['放課後のアルバイト、よく来てくれたね。今日からよろしく。', 'さっそくだけど、レジが混んできた。'],
     prompt: 'どうする？',
     choices: [
@@ -533,7 +533,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
 
   // ── 社会人 ──
   event({
-    id: 'story.work.first-day', title: '入社式', category: 'daily', speaker: '上司',
+    id: 'story.work.first-day', title: '入社式', category: 'daily', speaker: '先輩',
     intro: ['入社おめでとう。最初の1か月は研修だよ。分からないことは何でも聞いてね。'],
     prompt: 'どう過ごす？',
     choices: [
