@@ -28,11 +28,12 @@ export const renderWorkAccountChoiceContent: RenderLifeChoiceContent = (containe
   bar.append(el('span', 'work-account-app', '設定'), el('strong', '', '会社用アカウントの初期設定'));
   const body = el('div', 'work-account-body');
   body.append(el('p', 'work-account-line', '初期パスワードを変更し、この部署の業務システムを使う準備をします。'),
-    el('p', 'work-account-line', `メモ：私用の「PicDays」では「${WORK_PRIVATE_PASSWORD}」を使っている。`));
+    el('p', 'work-account-line', `メモ：私用の「PicDays」では「${WORK_PRIVATE_PASSWORD}」を使っている。`),
+    el('p', 'work-account-line', '入力欄には、ブラウザが覚えていた私用と同じパスワードが、すでに自動で入っています。会社用に、そのまま使うか、新しく作るかを選びます。'));
 
   // 実際のパスワードを入力させないため、ゲーム内の架空の候補から選ぶ。入力欄は置かない。
   const candidates = [
-    { id: 'private', label: `私用と同じ「${WORK_PRIVATE_PASSWORD}」（前回の入力）`, shared: true },
+    { id: 'private', label: `私用と同じ「${WORK_PRIVATE_PASSWORD}」（自動入力・使い回し）`, shared: true },
     { id: 'new-a', label: '新しく作った「みかん-ちゃいろ-4821」', shared: false },
     { id: 'new-b', label: '新しく作った「かわせみ-7305-あさ」', shared: false },
   ] as const;
@@ -76,7 +77,7 @@ export const renderWorkAccountChoiceContent: RenderLifeChoiceContent = (containe
     const shared = selected.shared;
     for (const option of options) option.setAttribute('aria-checked', String(option.dataset.password === selected.id));
     passwordNote.textContent = shared
-      ? 'このパスワードは、私用の「PicDays」でも使われています。'
+      ? '注意：このパスワードは、私用の「PicDays」でも使われています。どちらかが漏れると、もう一方でも不正にログインされるおそれがあります。'
       : 'このパスワードは、ほかのサービスでは使われていません。';
     mfaToggle.setAttribute('aria-checked', String(mfa));
     mfaToggle.textContent = mfa ? 'オン' : 'オフ';
