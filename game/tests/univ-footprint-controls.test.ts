@@ -33,7 +33,7 @@ describe('univ footprint on the phone', () => {
     btn(view, '検索結果からの削除をリクエスト').click();
     btn(view, '確かめ終えた').click();
     expect(choose).not.toHaveBeenCalled();
-    expect(textOf(view)).toContain('ハルにも頼もう');
+    expect(textOf(view)).toContain('投稿そのものはハルのアカウントに残っていて');
     Array.from(view.querySelectorAll<HTMLButtonElement>('button')).find(b => b.dataset.handsetHome !== undefined)!.click();
     btn(view, 'トーク').click();
     btn(view, 'ハル').click();
