@@ -58,7 +58,7 @@ const homeGifts = gifts.map(gift => {
       }],
     },
     trigger: { type: 'interact', areaIds: [home], eventKey: interaction.eventKey },
-    handoff: { kind: 'give', itemId: gift.itemId, unavailable: ['急がなくていいよ。ここでこれからの話もしよう。'] },
+    handoff: { kind: 'give', itemId: gift.itemId, unavailable: ['まだ持っていないみたいね。一緒に八百屋か薬局へ行って、買ってきてくれる？'] },
   } satisfies ExperienceScene;
   return { areaId: home, interaction, scene };
 });
@@ -135,7 +135,7 @@ export const LATER_PARENTS = {
   event: {
     id: LATER_PARENTS_ID, title: '母と暮らし方を考える', category: 'daily', speaker: '母',
     trigger: { eventKey: LATER_PARENTS_ID },
-    when: [{ kind: 'experienced', eventId: greetingId }, { kind: 'experienced', eventId: restId }],
+    when: [{ kind: 'experienced', eventId: greetingId }, { kind: 'experienced', eventId: restId }, { kind: 'flag', flag: giftFlag, value: true }],
     intro: [
       narrationLine('買った物を持って実家に帰り、居間で母と父とお茶を飲んだ。'),
       characterLine('今日は付き合ってくれてありがとう。休み休みなら、まだ自分で行けると分かったよ。'),
