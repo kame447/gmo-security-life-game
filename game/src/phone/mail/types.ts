@@ -17,6 +17,8 @@ export interface MailText {
   body: string;
   links: MailLink[];
   authentication?: 'pass' | 'fail';
+  /** Data-side mark for a legitimate notice or campaign. Only mail marked here offers "配信停止"; never inferred from text. Kept only with authentication 'pass'. */
+  newsletter?: true;
 }
 export type MailFolder = 'inbox' | 'archive' | 'spam' | 'trash';
 export interface MailFilter { field: 'sender' | 'subject' | 'domain' | 'address'; value: string; folder: Exclude<MailFolder, 'inbox'> }
@@ -32,11 +34,13 @@ export interface PendingMail extends MailText {
   /** Remaining active play time. Never an epoch deadline or offline timer. */
   remainingMs: number;
 }
-export interface MailSave { v: 1; messages: MailMessage[]; pending: PendingMail[]; catalogVersion?: number; filters?: MailFilter[]; notifications?: false }
+export interface MailSave { v: 1; messages: MailMessage[]; pending: PendingMail[]; catalogVersion?: number; filters?: MailFilter[]; notifications?: false;
+  /** Lower-case sender addresses whose future newsletters are stopped. Absent in older saves (= none). */
+  unsubscribed?: string[] }
 /** Content and events may omit the address, recipient and links. */
-export type MailTextInput = Pick<MailText, 'from' | 'subject' | 'body'> & Partial<Pick<MailText, 'fromAddress' | 'to' | 'links' | 'authentication'>>;
+export type MailTextInput = Pick<MailText, 'from' | 'subject' | 'body'> & Partial<Pick<MailText, 'fromAddress' | 'to' | 'links' | 'authentication' | 'newsletter'>>;
 export type ScheduledMail = MailTextInput & { id: string; delayMs: number };
 export interface MailContent { catalogVersion?: number; initialMessages: (MailTextInput & { id: string; atMs: number; read: boolean })[]; scheduled: ScheduledMail[] }
 export type IncomingMail = MailTextInput & { id: string; atMs: number };
-export type MailFailure = 'invalid-mail' | 'empty-text' | 'duplicate-id';
+export type MailFailure = 'invalid-mail' | 'empty-text' | 'duplicate-id' | 'unsubscribed';
 export type MailResult = { ok: true; mail: MailMessage } | { ok: false; reason: MailFailure };
