@@ -585,7 +585,7 @@ export class StoryDirector implements MapEventSink {
         if (step && HS_CAREER_RESULT_IDS.includes(step.eventId)) return { title: stageTitle,
           detail: '結果のメールを開くか、自宅でお母さんに話して結果を確認しよう' };
         if (step?.eventId === 'story.hs.trip') return { title: stageTitle, detail: '修学旅行：隣町の駅に集合しよう' };
-        const detail = step?.trigger.kind === 'place' ? `次の出来事：${step.trigger.place.name}へ行こう`
+        const detail = step?.trigger.kind === 'place' ? step.trigger.place.goal ?? `次の出来事：${step.trigger.place.name}へ行こう`
           : step ? anywhereDetail(step, s.stepElapsed) : '自由に過ごそう';
         const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? WORK_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
         return { title: stageTitle, detail: hint || this.highSchoolInteractionTarget?.hint || detail };

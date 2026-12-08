@@ -83,6 +83,7 @@ export class Handset {
   /** アプリを切り替えても、それぞれのアプリで開いていた画面を覚えておく。 */
   private readonly saved = new Map<string, { app?: string; screen: HandsetScreen }[]>();
   private networkLabel: string;
+  private bannerTimer = 0;
 
   constructor(readonly options: HandsetOptions) {
     for (const app of options.apps) this.apps.set(app.id, app);
@@ -136,6 +137,7 @@ export class Handset {
   get currentTitle(): string | undefined { return this.stack.at(-1)?.screen.title; }
 
   home(): void {
+    this.hideNotice();
     const app = this.currentApp;
     if (app && this.stack.length) this.saved.set(app, this.stack);
     this.stack = [];
@@ -162,6 +164,7 @@ export class Handset {
   open(appId: string): void {
     const app = this.apps.get(appId);
     if (!app) return;
+    this.hideNotice();
     const current = this.currentApp;
     if (current && current !== appId && this.stack.length) this.saved.set(current, this.stack);
     this.closeSheet();
@@ -233,6 +236,9 @@ export class Handset {
     button.addEventListener('click', () => { this.banner.hidden = true; notice.onOpen?.(); });
     this.banner.replaceChildren(button);
     this.banner.hidden = false;
+    // 本物と同じく、しばらくすると引っ込む（アプリを開いたときも消える）。
+    window.clearTimeout(this.bannerTimer);
+    this.bannerTimer = window.setTimeout(() => { this.banner.hidden = true; }, 8000);
   }
 
   hideNotice(): void { this.banner.hidden = true; }

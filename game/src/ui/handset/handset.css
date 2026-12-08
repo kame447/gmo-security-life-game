@@ -10,6 +10,7 @@
 .hs-shell {
   --hs-font: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
   height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; overflow: hidden; font-family: var(--hs-font); text-align: left;
+  background: #0d1117;
 }
 .hs-shell [hidden] { display: none !important; }
 .hs-game-bar { width: 100%; box-sizing: border-box; }

@@ -178,8 +178,8 @@ async function prepareHighSchoolControls(page, click, preferences) {
 /** 本物のパソコン・スマホ画面で進む出来事の操作（安全な進め方）。 */
 const SCREEN_SCRIPTS = {
   'story.univ.phishing': ['[data-handset-home]', '[data-handset-app=card]', '[data-card-call]', 'wait:1700', '[data-call-end]'],
-  'story.univ.card-fraud': ['[data-handset-notice]', '[data-row=statement-2]', '[data-card-report]', '[data-card-call]', 'wait:1700', '[data-call-stop]'],
-  'story.univ.secret-question': ['[data-handset-notice]', '[data-chat-reply=warn]', '[data-handset-home]', '[data-handset-app=sns]', '[data-sns-recover]',
+  'story.univ.card-fraud': ['[data-handset-app=card]', '[data-row=statement-2]', '[data-card-report]', '[data-card-call]', 'wait:1700', '[data-call-stop]'],
+  'story.univ.secret-question': ['[data-handset-app=chat]', '[data-row=haru]', '[data-chat-reply=warn]', '[data-handset-home]', '[data-handset-app=sns]', '[data-sns-recover]',
     '[data-recover-fill]', '[data-recover-send]', '[data-handset-home]', '[data-handset-app=mail]', '[data-row=code]', 'mailcode', '[data-recover-verify]',
     'type:[data-sns-new-password]=>Mugi-2026#Back', '[data-sns-save-password]', '[data-sns-sign-out-others]', '[data-sns-recovered]'],
   'story.univ.shared-pc-aftermath': ['[data-handset-home]', '[data-handset-app=sns]', '[data-sns-post-menu]', '[data-sns-delete-post]',
@@ -195,7 +195,7 @@ const SCREEN_SCRIPTS = {
   'story.work.account-sale': ['[data-handset-home]', '[data-handset-app=web]', '[data-handset-home]', '[data-handset-app=mail]',
     '[data-header-action=mail-compose]', '[data-mail-send]', '[data-game-action=confirmed-hr]'],
   'story.work.account-frozen': ['[data-call-accept]', '[data-call-share]', '[data-game-action=share-record]'],
-  'story.work.bank-fraud': ['[data-handset-notice]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],
+  'story.work.bank-fraud': ['[data-handset-app=bank]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],
   'story.work.usb': ['[data-game-action=usb-leave]'],
   'story.work.account-takeover': ['[data-takeover-share]'],
   'story.work.invoice': ['[data-mail-id="work-invoice-aoba"]', '[data-game-action=invoice-call]', '[data-vendor-confirmed]'],

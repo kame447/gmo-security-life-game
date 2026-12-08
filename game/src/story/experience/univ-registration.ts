@@ -53,9 +53,9 @@ const cafe: StoryPlace = { name: '隣町のカフェ', facilityId: 'neighbor-sho
 const home: StoryPlace = { name: '実家', facilityId: 'home-family', areaIds: ['home-family-interior'] };
 const sharedComputerKey = 'univ.shared-pc.terminal';
 const finalProjectPlaces: Record<PostSchoolRoute, StoryPlace> = {
-  university: { ...campus, name: `${campus.name}の先生` },
-  vocational: { ...workshop, name: `${workshop.name}の実習担当` },
-  employment: { ...office, name: `${office.name}の先輩` },
+  university: { ...campus, goal: `${campus.name}へ行き、指導の先生に卒業論文の仕上げを相談しよう` },
+  vocational: { ...workshop, goal: `${workshop.name}へ行き、実習の先生と卒業制作の展示を確かめよう` },
+  employment: { ...office, goal: `${office.name}へ行き、先輩と次の担当への引継ぎを確かめよう` },
 };
 const finalProjectKeys: Record<PostSchoolRoute, string> = {
   university: 'school.university.teacher', vocational: 'university.workshop.tutor', employment: 'office.mentor',

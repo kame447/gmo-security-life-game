@@ -216,7 +216,7 @@ try {
           'account-setup-reuse': ['type:[data-signin-password]=>Mn#4827-Tq', 'key:Enter', 'type:[data-new-password]=>Hiyoko2020!',
             'type:[data-confirm-password]=>Hiyoko2020!', '[data-change-password]', '[data-mfa-skip]', 'wait:1300', '[data-game-action=finish-setup]'],
           usb: ['[data-game-action=usb-plug]', '[data-file="会議資料_2026.pdf"]', '[data-file="会議資料_2026.pdf"]', 'wait:1800', '[data-game-action=usb-stop]'],
-          'bank-fraud': ['[data-handset-notice]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],
+          'bank-fraud': ['[data-handset-app=bank]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],
         }[scenario.name];
         let available = [];
         let choiceText = '';
