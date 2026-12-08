@@ -32,7 +32,8 @@ function setup(exposure: Exposure, resumeFrom?: ReturnType<StoryDirector['save']
     memoLinkProgress: () => ({ installed: true, signedIn: true, playedWithHaru: true, haruExposure: exposure }),
     addItem: id => game.assets.addItem(id, 1).ok, money: () => game.assets.moneyYen,
     itemCount: id => game.assets.quantity(id), notice: () => {}, deliverMail: () => {},
-    present: presentation => { if (presentation.kind === 'security') cards.push(presentation); return false; },
+    // 会話のあと中学の流れが進み、休み時間の暗証番号の判定カードも出る。ここではランキングのカードだけを数える。
+    present: presentation => { if (presentation.kind === 'security' && presentation.report.title === 'メモリンクのランキング') cards.push(presentation); return false; },
   });
   const closeDialogs = () => { for (let i = 0; i < 50 && game.dialog; i++) game.action(); };
   const tick = (dt = 0) => story.tick(dt, !game.dialog && !life.pending);

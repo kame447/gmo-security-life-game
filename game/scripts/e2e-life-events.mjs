@@ -8,7 +8,9 @@ import { mkdir } from 'node:fs/promises';
 const url = process.env.SLG_URL || 'http://127.0.0.1:5173';
 const shots = process.env.SLG_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
-const browser = await chromium.launch({ headless: true, args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] });
+const browser = await chromium.launch({ headless: true,
+  ...(process.env.SLG_BROWSER_PATH ? { executablePath: process.env.SLG_BROWSER_PATH } : {}),
+  args: ['--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const errors = [];
 
 async function openPage(options) {
@@ -179,7 +181,15 @@ async function checkStoryCutscene(settings, scenario, storageState) {
         await select(choice(page).locator(`[data-club-trial="${trial}"]`));
         const clip = choice(page).locator('.pixel-cutscene');
         assert.ok(await clip.locator('canvas').isVisible());
-        if (trial === (hasTouch ? 'music' : 'soccer')) await clip.waitFor({ state: 'hidden' });
+        if (trial === (hasTouch ? 'music' : 'soccer')) {
+          for (let shot = 0; shot < 3; shot++) {
+            assert.equal(await clip.getAttribute('data-shot'), String(shot));
+            const next = clip.locator('[data-cutscene-next]');
+            assert.equal(await next.textContent(), shot === 2 ? 'とじる' : 'つぎへ ▶');
+            await select(next);
+          }
+          await clip.waitFor({ state: 'hidden' });
+        }
         else if (trial === 'basketball') {
           const box = await clip.locator('[data-cutscene-skip]').boundingBox();
           assert.ok(box);
