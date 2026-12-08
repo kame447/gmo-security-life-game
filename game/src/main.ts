@@ -1,4 +1,5 @@
 import { createSchoolEntrance, createSchoolGym } from './world/school-campus';
+import { storySeason } from './story/season';
 import { partnerChat, partnerPlacements } from './story/partner';
 import { schoolOutdoorWelcomeDays, syncSchoolOutdoorWelcome } from './world/school-outdoor-welcome';
 import { toRuntime } from './world/runtime';
@@ -619,6 +620,7 @@ const loop = startLoop({
     const seconds = now / 1000;
     // 制服は学校の建物の中だけ。序章と学校の外は私服。
     renderer.lifeStage = lookStageFor(story, game.area.def.id);
+    renderer.season = storySeason(story);
     setChatReplyStage(story?.stage.id);
     setPostSchoolRoute(story?.postSchoolRoute);
     const view = wanderers.decorate(classroomPupils.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height })));
