@@ -92,7 +92,8 @@ export class IsoPainter {
       set(target, key, value) { return Reflect.set(target, key, value, target); },
     });
     registerProjectedSignText(faceContext, c, (xx, yy) => painter.point([x + xx, y, z - yy]));
-    drawSignText(faceContext, text, w / 2, 0, color);
+    // 看板の幅に収まらない文字は小さくする（2026-12-08 のテストプレイの指摘：「しりょうかん」が看板からはみ出る）。
+    drawSignText(faceContext, text, w / 2, 0, color, { maxWidth: w });
   }
 }
 

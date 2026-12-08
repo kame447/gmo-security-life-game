@@ -630,7 +630,7 @@ function darken(hex: string, factor: number): string {
  * The colour is the sign's colour; the text is drawn darker than it.
  */
 /** ink は文字の色（省略時は看板の色を暗くした色）。bold を false にすると点を横に広げず、画数の多い漢字がつぶれにくい。 */
-export interface SignTextStyle { readonly ink?: string; readonly bold?: boolean; readonly fontSize?: number }
+export interface SignTextStyle { readonly ink?: string; readonly bold?: boolean; readonly fontSize?: number; readonly maxWidth?: number }
 
 type SignTextRenderer = (text: string, center: number, y: number, ink: string, style: SignTextStyle) => void;
 const projectedRenderers = new WeakMap<C2D, SignTextRenderer>();
