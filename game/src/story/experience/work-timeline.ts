@@ -218,6 +218,7 @@ export const WORK_TIMELINE_REGISTRATION = {
       : definition.id === accountSetup.id ? '業務システムの初期設定をお願いします。2階の自席のPCから始められます。'
       : definition.id === mentor.id ? '引き継ぎについて教えてください。2階でお待ちしています。'
       : definition.id === careerReview.id ? '配属から5年。今の会社で続けたい仕事と、紹介された募集の条件を並べてみましょう。2階でお待ちしています。'
+      : definition.id === project.id ? '案件の進み具合を、2階の同僚の席で聞いてきてください。聞いたあとで、先輩と進め方を話しましょう。'
       : definition.id === nextTeam.id ? '働き方を決めて3か月の面談です。今の職場の先輩へ声をかけてください。転職した方は3階、同じ会社の方は2階です。'
       : '担当の仕事について、2階で一緒に話しましょう。先輩へ声をかけてください。',
     at: at(definition.id),
