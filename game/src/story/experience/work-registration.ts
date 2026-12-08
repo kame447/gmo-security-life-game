@@ -14,6 +14,8 @@ const partner = at(WORK_PARTNER.event.id);
 const invoice = at(WORK_INVOICE.event.id);
 const usb = at(WORK_USB.id);
 const job = at(WORK_JOB_OFFER.event.id);
+/** 会議室の落とし物。調べる操作は WORK_USB_OBJECT と同じマスで、見える小物だけをここで足す。 */
+const usbDrop = { id: 'work-meeting-usb-drop', kind: 'office-usb-drop', x: WORK_USB_OBJECT.x, y: WORK_USB_OBJECT.y, w: 1, h: 1, solid: false, layer: 'decal' } as const;
 
 const accountSale = {
   id: 'story.work.account-sale', title: '給与口座の手続き', category: 'security', speaker: '自分',
@@ -145,6 +147,8 @@ export const WORK_REGISTRATION = {
     { at: job, areaId: cafe.areaIds[0], interaction: WORK_ENCOUNTER_SENIOR },
     { at: { ...usb, when: [{ kind: 'experienced', eventId: WORK_USB_PICKUP.event.id, value: false }] },
       areaId: office.areaIds[0], interaction: WORK_USB_OBJECT },
+    { at: { ...usb, when: [{ kind: 'experienced', eventId: WORK_USB_PICKUP.event.id, value: false }] },
+      areaId: office.areaIds[0], object: usbDrop },
     { at: { ...usb, when: [{ kind: 'experienced', eventId: WORK_USB_PICKUP.event.id }] },
       areaId: office.areaIds[0], interaction: WORK_USB_PC },
     { at: usb, areaId: office.areaIds[0], interaction: WORK_USB_SUPPORT },

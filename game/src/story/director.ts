@@ -42,6 +42,8 @@ import { JH_ACCOUNT_ID } from './experience/jh-account';
 import type { PicDaysProgress } from '../phone/picdays-story';
 import { HS_SNS_PROFILE_ID, HS_FESTIVAL_PHOTO_ID, HS_PHOTO_FOLLOWUP_ID } from './experience/hs-photo';
 import { JH_MEMO_RANKING_ID } from './experience/jh-memo-ranking';
+import { JH_PIN_PEEK_ID } from './experience/jh-pin-peek';
+import type { ScreenPinStrength } from '../phone/screen-pin';
 import type { MemoLinkHaruExposure } from '../phone/installed-apps';
 import { highSchoolRoute } from './experience/hs-career';
 import { HS_CAREER_EXAM_ID, HS_CAREER_RETRY_EXAM_ID, HS_CAREER_RESULT_IDS, restoreHighSchoolCareerSteps } from './experience/hs-career-flow';
@@ -91,6 +93,8 @@ export interface StoryHost {
   setPhoneOwned(owned: boolean): void;
   softwareUpdate?(): SoftwareUpdateSave | undefined;
   picDaysProgress?(): PicDaysProgress;
+  /** 今のスマホの暗証番号の強さだけ（値は渡さない）。 */
+  screenPinStrength?(): ScreenPinStrength;
   memoLinkProgress?(): { installed: boolean; signedIn: boolean; playedWithHaru: boolean; haruExposure?: MemoLinkHaruExposure };
   /** True only on a new, successful in-person exchange. */
   exchangeFriendContact?(id: StoryFriendId): boolean;
@@ -137,6 +141,8 @@ const DAY_CARDS: Readonly<Record<string, {
   [JH_ADMISSIONS.schoolLife]: {
     after: { title: '中学3年生の秋', detail: '授業や学校行事を重ね、進路について考える時期になった' },
   },
+  // 後日の休み時間。ランキングなど直前の出来事の続きで起きないよう、日付が進んだ場面を挟む（#388）。
+  [JH_PIN_PEEK_ID]: { before: { title: '数日後', detail: 'ある日の休み時間。教室で過ごしている' } },
   'story.work.welcome': { after: { title: '歓迎会のあと', detail: '駅前でみんなと別れた' } },
   'story.hs.festival': { after: { title: '文化祭まであと2週間', detail: '放課後はクラスで準備をする日が続いた' } },
 };
@@ -1317,6 +1323,7 @@ export class StoryDirector implements MapEventSink {
         after: () => { if (this.currentStep?.eventId === step.eventId && !this.inProgress) this.beginStep(step); } });
       return;
     }
+    if (step.eventId === JH_PIN_PEEK_ID && this.beginPinPeek()) return;
     const event = this.lifeEvents.available(step.eventId);
     const begun = this.lifeEvents.begin(step.eventId, { areaId: host.areaId(),
       speaker: event && highSchoolEventSpeaker(this.stage.id, event, this.lifeEvents.state) });
@@ -1419,6 +1426,23 @@ export class StoryDirector implements MapEventSink {
       this.inProgress = null;
     }
     return outcome;
+  }
+
+  /** 休み時間の暗証番号の出来事。選択肢は出さず、この時点のスマホの暗証番号の強さで結果を決める（値は記録しない）。 */
+  private beginPinPeek(): boolean {
+    const host = this.host;
+    if (!host || this.lifeEvents.pending) return false;
+    const strength = host.screenPinStrength?.() ?? 'none';
+    const begun = this.lifeEvents.begin(JH_PIN_PEEK_ID, { areaId: host.areaId(), choiceIds: [strength] });
+    if (!begun) return false;
+    this.inProgress = JH_PIN_PEEK_ID;
+    const outcome = this.lifeEvents.choose(strength);
+    if (!outcome) { this.lifeEvents.cancel(); this.inProgress = null; return false; }
+    this.onLifeOutcome(outcome);
+    host.saveProgress?.();
+    // 判定カード（onLifeOutcome が待ち行列の後ろに積んだ）より前に、会話を先に出す。日付の場面の直後でも順序が入れ替わらない。
+    this.queue.unshift({ speaker: begun.speaker ?? '', lines: [...begun.lines, ...outcome.lines] });
+    return true;
   }
 
   completeTripPhoto(choiceId: string): LifeEventOutcome | null {
