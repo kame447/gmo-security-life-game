@@ -1,4 +1,4 @@
-import { characterLine, narrationLine, systemLine } from '../../events/dialog';
+import { characterLine, innerLine, narrationLine, systemLine } from '../../events/dialog';
 import type { LifeCondition, LifeEffect } from '../../events/life-events';
 import type { AbilityId, GrowthAmount, LifeCheckDef } from '../../life';
 import { EXAM_TICKET_ITEM_ID } from '../../data/items';
@@ -37,7 +37,7 @@ export const JH_ORIENTATION = scene({
   intro: [
     '3年生になって半年ほど経ったね。そろそろ高校のことを考え始めようか。まだ志望先を決めていなくても大丈夫。',
     `隣町高校には3つのコースがあるよ。授業や部活の違いを、スマホで「${JH_COURSE_SEARCH}」と検索して調べてみよう。学校の公式サイトや在校生の話が参考になるよ。`,
-    '教卓に入試対策のプリントを用意したよ。やってみたい人は教卓を調べてね。友達と勉強するのもいいよ。練習は自由だけど、受験の準備にもなるからね。',
+    '教卓に入試対策のプリントを用意したよ。やってみたい人は、あとで教卓から取っていってね。友達と勉強するのもいいよ。練習は自由だけど、受験の準備にもなるからね。',
     '行きたいコースが決まったら、私に話しかけてね。そこで出願の手続きをしよう。',
   ],
 });
@@ -67,28 +67,27 @@ function preparation(eventKey: string, personId: string, memoryId: string,
 /** Each conversation gives a different piece of advice or a task to do together. */
 export const JH_PREPARATION: readonly PreparationScene[] = [
   preparation('school.teacher', 'school.junior-high.teacher', 'jh.exam.teacher', {
-    id: 'story.jh.admissions.ask-teacher', title: '担任と入試の対策', speaker: '担任の先生',
+    id: 'story.jh.admissions.ask-teacher', title: '教卓の入試対策プリント', speaker: '自分',
     intro: [
-      narrationLine('教卓に「高校入試対策」と書かれたプリントが置いてある。'),
+      narrationLine('教卓に「高校入試対策」と書かれたプリントが置いてある。一枚取って、席で開いてみる。'),
       narrationLine('問題：図書室の利用者は4月が80人、5月が100人でした。4月に比べて5月は何％増えましたか？'),
-      characterLine('プリントを見ているんだね。割合の問題だよ。計算でも図でも解けるから、やりやすい方法で考えてみよう。'),
     ],
-    prompt: '4月80人、5月100人。何％増えたか、どの方法で考える？',
+    prompt: '4月80人、5月100人。何％増えたか、どの方法で解く？',
     choices: [
       { id: 'evidence', label: '計算して増加率を求める（学力）', abilities: [['study', 'medium']],
         result: [
           narrationLine('100人から80人を引いて、増えた20人を求めた。次に20人を4月の80人で割った。'),
-          characterLine('20÷80×100＝25。正解、25％増えたね。割合を求めるときは、何を基準にしているか確認しよう。'),
+          innerLine('20÷80×100＝25。25％増えた。割合を求めるときは、何を基準にしているか確認しよう。'),
         ],
-        memory: '担任と、増えた人数から割合を求める練習をした。' },
+        memory: '教卓のプリントで、増えた人数から割合を求める練習をした。' },
       { id: 'diagram', label: '図を描いて増えた割合を考える（創造力）', abilities: [['creativity', 'medium']],
         result: [
           narrationLine('4月の80人を20人ずつ4つの区画で表し、5月の100人はそこに20人分の区画を足して描いた。'),
-          characterLine('もとの4区画に1区画増えたから、4分の1、つまり25％だね。図にすると割合が分かりやすくなるよ。'),
+          innerLine('もとの4区画に1区画増えたから、4分の1、つまり25％。図にすると割合が分かりやすい。'),
         ],
-        memory: '担任と、図を描いて割合を説明する練習をした。' },
+        memory: '教卓のプリントで、図を描いて割合を説明する練習をした。' },
       { id: 'leave', label: 'あとで取り組む', abilities: [], defer: true,
-        result: [characterLine('分かった。プリントはここに置いておくね。')] },
+        result: [narrationLine('プリントは教卓に戻しておいた。やりたくなったら、また取りに来よう。')] },
     ],
   }),
   preparation('school.classmate', 'school.junior-high.classmate', 'jh.exam.study-together', {
