@@ -8,7 +8,7 @@ const origin = process.env.SLG_URL ?? 'http://127.0.0.1:5173';
 const output = browserOutputDirectory('e2e-work-life-timeline');
 const reviewId = 'work-life-timeline';
 const slot = `slg-map-save-v1.review.${reviewId}`;
-const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id]';
+const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id], #life-choice .work-project-option';
 const selectedCases = process.env.SLG_WORK_CASES?.split(',').map(name => name.trim()).filter(Boolean);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true,
@@ -39,6 +39,8 @@ async function fixtures() {
         { name: 'onboarding', id: WORK_TIMELINE.onboarding, area: 'office-interior', choice: 'contacts', delta: 0 },
         { name: 'account-setup', id: WORK_TIMELINE.accountSetup, area: 'office-interior', choice: 'unique', delta: 0 },
         { name: 'payday', id: WORK_TIMELINE.payday, area: 'office-floor-9', choice: 'save', delta: 100_000 },
+        { name: 'project', id: WORK_TIMELINE.project, area: 'office-interior', choice: 'schedule', delta: 0 },
+        { name: 'project-records', id: WORK_TIMELINE.project, area: 'office-interior', choice: 'records', delta: 0 },
         { name: 'usb', id: 'story.work.usb', area: 'office-interior', choice: 'plug-report', delta: 0 },
         { name: 'bank-fraud', id: 'story.work.bank-fraud', area: 'office-interior', choice: 'stop-report', delta: -100_000 },
         { name: 'marriage-zero', id: 'story.work.partner', area: 'neighbor-shop-cafe-interior', choice: 'marry', money: 0, delta: 0 },
@@ -200,10 +202,15 @@ try {
           await page.waitForTimeout(60);
         }
         await page.locator('#life-choice').waitFor({ state: 'visible', timeout: 5000 });
+        if (scenario.name.startsWith('project')) {
+          // 今週の持ち時間で3件を選ぶ：調整を2件以上なら schedule、資料を2件以上なら records。
+          const tasks = scenario.choice === 'schedule' ? ['progress', 'deadline', 'sheets'] : ['sheets', 'changes', 'progress'];
+          for (const task of tasks) await tapOrClick(page.locator(`#life-choice [data-task="${task}"]`));
+        }
         const buttons = page.locator(choiceSelector);
         assert.ok(await buttons.count() >= 2, 'The activity presents a real choice');
         const available = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.choiceId));
-        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"]`);
+        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"], #life-choice .work-project-save[data-choice-id="${scenario.choice}"]`);
         assert.equal(await selected.count(), 1, `Expected one actionable ${scenario.choice}`);
         const choiceText = await page.locator('#life-choice').innerText();
         if (scenario.name === 'bank-fraud') assert.ok(choiceText.includes('200,000円'), 'The statement agrees with the 200,000 yen incident');

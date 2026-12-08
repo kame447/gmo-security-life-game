@@ -1,0 +1,14 @@
+.work-project { border: 1px solid #aeb6c2; border-radius: 6px; background: #f6f7f9; color: #1f2933; overflow: hidden; }
+.work-project-bar { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; background: #3b4a5c; color: #fff; }
+.work-project-app { font-size: 12px; opacity: .8; }
+.work-project-body { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.work-project-line, .work-project-status { margin: 0; font-size: 13px; }
+.work-project-heading { margin: 4px 0 0; font-size: 13px; }
+.work-project-list { display: flex; flex-direction: column; gap: 6px; }
+.work-project-option, .work-project-save { min-height: 44px; padding: 6px 10px; border: 1px solid #8a8f98; border-radius: 6px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.work-project-option { display: flex; flex-direction: column; gap: 2px; }
+.work-project-option[aria-checked="true"] { background: #dfeaf5; border-color: #2f6f9e; }
+.work-project-note { font-size: 12px; opacity: .85; }
+.work-project-save { background: #2f6f9e; border-color: #2f6f9e; color: #fff; text-align: center; }
+.work-project-save:disabled { opacity: .5; cursor: default; }
+.work-project-outlook { margin: 0; padding-left: 1.2em; font-size: 12px; min-height: 1.3em; }
