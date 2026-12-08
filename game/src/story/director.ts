@@ -1152,8 +1152,13 @@ export class StoryDirector implements MapEventSink {
         : this.stage.id === 'high-school' ? 'high-school-graduation'
         : this.stage.id === 'university' && route !== 'employment'
           ? (route === 'vocational' ? 'vocational-graduation' : 'university-graduation') : undefined;
+      // 中学から高校へは、卒業のあと暗転して時間が進んだことを見せてから始める（2026-12-08 のテストプレイの指摘）。
+      const timeSkip = this.stage.id === 'junior-high'
+        ? { title: '2ヶ月後', detail: '春休みを終え、隣町高校での高校生活が始まる' } : undefined;
       this.queue.push({ speaker: STORY_SELF_NAME, lines: this.stage.milestone,
         ...(scene ? { presentation: { kind: 'cutscene' as const, scene } } : {}),
+        after: timeSkip ? undefined : () => this.startStage(next, keepLocation) });
+      if (timeSkip) this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', ...timeSkip },
         after: () => this.startStage(next, keepLocation) });
       return;
     }
@@ -1425,6 +1430,13 @@ export class StoryDirector implements MapEventSink {
       if (step.eventId === JH_ADMISSIONS.schoolLife && !this.announced.has(step.eventId)) {
         this.announced.add(step.eventId);
         if (host.present?.({ kind: 'time', title: '中学2年生', detail: '学校にも慣れ、友達と授業や放課後を過ごす日々が続いた' })) return;
+      }
+      // 受験票を受け取ったあと、受験の日は家から始める（2026-12-08 のテストプレイの指摘）。
+      // 中学校の中にいるときだけ家へ移すので、読み込み直しても何度も家へ戻されない。
+      if (step.eventId === JH_ADMISSIONS.reception && !this.announced.has(step.eventId)) {
+        this.announced.add(step.eventId);
+        if (host.areaId().startsWith('school-') && host.warp(this.homePoint) &&
+          host.present?.({ kind: 'time', title: '数週間後', detail: '高校受験の日を迎えた。家から隣町高校へ向かおう' })) return;
       }
       for (const mail of STORY_EXPERIENCES.mail) {
         if (this.delivered.has(mail.id) || !experienceWindowOpen(mail.at, this.experiencePosition, this.lifeEvents.state)) continue;
