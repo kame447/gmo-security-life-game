@@ -142,6 +142,9 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
       if (stage === 'junior-high' || stage === 'high-school') {
         return ['学校はどう？ 何か面白いことあった？', 'お茶でもいれようか。少し休んでいったら？'];
       }
+      if (stage === 'university' || stage === 'vocational') {
+        return ['学校のほうは順調？ 帰りが遅くなる日は連絡してね。', 'お茶でもいれようか。少し休んでいったら？'];
+      }
       if (stage === 'work' || stage === 'later') {
         const moved = ['alone', 'move-for-school', 'move-for-work'].some(choice => chose('story.univ.living', choice));
         return [moved ? '顔を見せてくれてうれしいよ。お茶でもいれようか。' : '今日はどう？ 少しお茶でも飲もうか。', '昔の写真、今度一緒に見ようね。'];
@@ -151,6 +154,9 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
       if (actor.id !== 'home-father') return;
       if (stage === 'later' && chose('story.later.parents', 'share-support')) {
         return ['買い物の日を分けたから、私も修理会の予定を立てやすくなった。', '困ったことが増えたら、家族だけで抱えず窓口にも相談しよう。'];
+      }
+      if (stage === 'junior-high') {
+        return ['学校にはもう慣れたか？ 困ったことがあったら話してくれ。', '帰りが遅くなるときは、連絡を入れるんだぞ。'];
       }
       if (stage === 'high-school' || stage === 'university' || stage === 'vocational' || stage === 'employment') {
         return ['駅前は混むから気をつけてな。', '疲れてたら、家ではゆっくりしていいんだぞ。'];
