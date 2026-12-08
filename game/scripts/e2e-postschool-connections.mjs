@@ -209,17 +209,34 @@ try {
         }
         await shot(page, `${currentCase}-choices`);
         if (spec.id.endsWith('-photo')) {
-          // The search screen needs the friend request and the search removal before "delete".
-          const press = async name => {
-            const target = page.locator('#life-choice button', { hasText: name }).first();
+          const handset = page.locator('#life-choice .hs-shell');
+          const press = async target => {
             if (touch) await target.tap(); else await target.click();
           };
-          await press('修学旅行の夜'); await shot(page, `${currentCase}-post`);
-          await press('ハルに削除を頼む'); await press('検索結果からの削除を申請する');
+          const post = () => handset.getByRole('link', { name: '修学旅行の夜（PicDays・ハル）', exact: true });
+          await press(post());
+          assert.match(await handset.locator('.hs-browser-view').innerText(), /公開範囲：全体/);
+          await shot(page, `${currentCase}-post`);
+          await press(handset.locator('[data-handset-home]'));
+          await press(handset.locator('[data-handset-app="chat"]'));
+          await press(handset.locator('[data-row="haru"]'));
+          await press(handset.locator('[data-chat-reply="ask-delete"]'));
+          assert.match(await handset.locator('.hs-chat-log').innerText(), /今すぐ消すね/);
+          await press(handset.locator('[data-game-action="footprint-done"]'));
+          assert.equal(await handset.isVisible(), true, 'Deleting the post alone does not finish search cleanup');
+          await press(handset.locator('[data-handset-home]'));
+          await press(handset.locator('[data-handset-app="web"]'));
+          assert.match(await handset.locator('.hs-browser-view').innerText(), /この投稿は削除されました/);
+          await press(handset.locator('[data-header-action="web-back"]'));
+          assert.equal(await post().isVisible(), true, 'Search retains the old result until removal is requested');
+          await press(handset.locator('[data-search-more]'));
+          await press(handset.locator('[data-search-removal]'));
           await shot(page, `${currentCase}-requested`);
-          await press('検索結果へ戻る'); await shot(page, `${currentCase}-search-after`);
-        }
-        await choose(page, c, spec.choice, touch);
+          assert.equal(await post().count(), 0, 'The removed search result is no longer listed');
+          await shot(page, `${currentCase}-search-after`);
+          await press(handset.locator('[data-game-action="footprint-done"]'));
+          await c.read();
+        } else await choose(page, c, spec.choice, touch);
         await verifySavedChoice(page, c, spec.step, spec.choice);
         results.push({ case: currentCase, seeded, choice: spec.choice, outcome: 'chosen, saved and reloaded without replay' });
         console.log('PASS ' + currentCase);

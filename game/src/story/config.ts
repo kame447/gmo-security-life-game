@@ -81,6 +81,8 @@ export const STORY_BIKE = {
 export interface StoryPlace {
   /** 案内に出す名前。 */
   name: string;
+  /** 目標の文（省くと「次の出来事：〈name〉へ行こう」）。場所の名前に人を含めず、ここで誰に会うかを書く。 */
+  goal?: string;
   /** ここに入ると始まるエリア。 */
   areaIds: readonly string[];
   /** ミニマップに印を出す施設（町の施設 id）。 */
