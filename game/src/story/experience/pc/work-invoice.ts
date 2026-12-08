@@ -99,3 +99,46 @@ export function renderWorkInvoice(container: HTMLElement, choose: (choiceId: str
   desktop.mount(container);
   desktop.open('mail');
 }
+
+/**
+ * 「だまし取られたお金」（story.work.invoice-aftermath）を自席のPCで操作する。
+ * 青葉什器から「入金が確認できない。振込先の変更は頼んでいない」というメールが届き、社内チャットで先輩が分担を持ちかける。
+ * 分かっている記録をすぐ共有すると share（旧 report）、自分で記録をそろえてからにすると delay（旧 hide）。
+ */
+export function renderWorkInvoiceAftermath(container: HTMLElement, choose: (choiceId: string) => void, choiceIds: readonly string[]): void {
+  let finished = false;
+  const finish = (id: string) => { if (!finished) { finished = true; choose(id); } };
+  const share = choiceIds.find(id => id === 'share' || id === 'report') ?? 'share';
+  const delay = choiceIds.find(id => id === 'delay' || id === 'hide') ?? 'delay';
+  const mails: DeskMail[] = [
+    { id: 'aoba-unpaid', from: '青葉什器 経理', address: 'keiri@aoba-juki.example', subject: 'AO-042 ご入金の確認について', date: '12/2 10:15',
+      body: ['先日ご請求した AO-042（84,000円）ですが、当社の口座ではまだご入金を確認できておりません。',
+        '振込先の変更はお願いしておりません。登録のとおり、しおかぜ銀行 青葉支店（アオバジュウキ）です。'], read: false },
+    { id: 'fake-invoice', from: '青葉什器 田中', address: 'tanaka@torihlki.example', subject: 'AO-042 見本棚のご請求', date: '11/25 14:05',
+      body: ['今月から振込先が変わりました。', '振込先　しおかぜ銀行　港支店', '口座名義　アオバショウジ'], read: true },
+  ];
+  const chat: DesktopAppDef = {
+    id: 'chat', name: '社内チャット', icon: 'chat', singleton: true, width: 560, height: 360,
+    render: () => {
+      const root = h('div', 'doc-view');
+      root.append(h('strong', '', '職場の先輩　12/2 10:20'),
+        h('p', '', '青葉什器さんから入金が確認できないと連絡が来たよ。受信した請求書と、実際に送金した記録を確認しよう。'),
+        h('p', '', 'まだ原因は決めつけられない。経理から銀行へ相談してもらう準備と、取引の経緯の確認を手分けしよう。'));
+      const now = deskButton('返信：分かっている記録（請求メール・支払依頼）をすぐ共有し、経理の連絡と調査を分担する', () => finish(share), 'desk-btn is-primary');
+      now.dataset.aftermathShare = '';
+      const later = deskButton('返信：記録を自分でそろえてから、経理へ連絡します', () => finish(delay));
+      later.dataset.aftermathDelay = '';
+      root.append(now, later);
+      return root;
+    },
+  };
+  const desktop: Desktop = new Desktop({
+    label: '会社の自席のPC', userName: '自分', wallpaper: 'office',
+    apps: [mailApp({ account: 'me@minato-office.example', messages: () => mails, onLink: () => undefined }), chat],
+    pinned: ['mail', 'chat'], clock: { time: '10:22', date: '2026/12/02' }, powerActions: ['lock', 'sign-out'],
+    hint: '一週間後。取引先からメールが届き、先輩から社内チャットで連絡が来た。',
+  });
+  desktop.mount(container);
+  desktop.open('mail');
+  desktop.open('chat');
+}

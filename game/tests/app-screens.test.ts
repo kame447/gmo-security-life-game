@@ -5,6 +5,7 @@ import { dialogReply } from '../src/events/dialog';
 import { STORY_EXPERIENCE_EVALUATION, storyExperienceEvents } from '../src/story/events';
 import { WORK_JOB_CONDITIONS } from '../src/story/experience/work-followups';
 import { TAKEOVER_MESSAGES } from '../src/story/experience/pc/work-office';
+import { WORK_OFFER_ROWS } from '../src/story/experience/phone/work-offer';
 
 describe('app screens for post-junior-high events', () => {
   it('only map existing events and their real choice ids', () => {
@@ -26,8 +27,8 @@ describe('app screens for post-junior-high events', () => {
   });
 
   it('compares the same job conditions as the offer dialogue and separates the one-time payment from salary', () => {
-    const screen = APP_SCREENS['story.work.job-offer'];
-    const rows = screen.table!.rows;
+    // スマホの内定メールに添付された勤務条件の書面。
+    const rows = WORK_OFFER_ROWS;
     expect(rows).toContainEqual(['担当する仕事', WORK_JOB_CONDITIONS.current.role, WORK_JOB_CONDITIONS.offered.role]);
     expect(rows).toContainEqual(['勤務時間', WORK_JOB_CONDITIONS.current.hours, WORK_JOB_CONDITIONS.offered.hours]);
     expect(rows).toContainEqual(['毎月の給与', WORK_JOB_CONDITIONS.current.monthlyPay, WORK_JOB_CONDITIONS.offered.monthlyPay]);

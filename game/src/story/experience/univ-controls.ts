@@ -9,7 +9,8 @@ import { renderUnivTicket } from './pc/univ-ticket';
 import { renderUnivRansom } from './pc/univ-ransom';
 import { renderUnivFootprint as renderUnivFootprintPhone } from './phone/univ-footprint';
 import { renderWorkTakeover, renderWorkUsb } from './pc/work-office';
-import { renderWorkInvoice } from './pc/work-invoice';
+import { renderWorkInvoice, renderWorkInvoiceAftermath } from './pc/work-invoice';
+import { renderWorkOffer } from './phone/work-offer';
 import { renderWorkAccountFrozen, renderWorkAccountSale, renderWorkBankFraud } from './phone/work-money';
 import { renderUnivPhishing } from './phone/univ-phishing';
 import { renderUnivCardFraud } from './phone/univ-card-fraud';
@@ -148,6 +149,10 @@ export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pend
     case 'story.work.invoice':
       if (!pending.event.choices?.some(choice => choice.id === 'call')) return false;
       renderWorkInvoice(container, choose); return true;
+    case 'story.work.invoice-aftermath': renderWorkInvoiceAftermath(container, choose, (pending.event.choices ?? []).map(choice => choice.id)); return true;
+    case 'story.work.job-offer':
+      if (!pending.event.choices?.some(choice => choice.id === 'move')) return false;
+      renderWorkOffer(container, choose); return true;
     case 'story.work.account-frozen': renderWorkAccountFrozen(container, choose); return true;
     case 'story.work.bank-fraud': renderWorkBankFraud(container, choose, (pending.event.choices ?? []).map(choice => choice.id)); return true;
     case UNIV_DAILY.entrance:

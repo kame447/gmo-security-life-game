@@ -216,6 +216,7 @@ try {
           'account-setup-reuse': ['type:[data-signin-password]=>Mn#4827-Tq', 'key:Enter', 'type:[data-new-password]=>Hiyoko2020!',
             'type:[data-confirm-password]=>Hiyoko2020!', '[data-change-password]', '[data-mfa-skip]', 'wait:1300', '[data-game-action=finish-setup]'],
           usb: ['[data-game-action=usb-plug]', '[data-file="会議資料_2026.pdf"]', '[data-file="会議資料_2026.pdf"]', 'wait:1800', '[data-game-action=usb-stop]'],
+          'job-offer': ['[data-offer-conditions]', 'snap-comparison', '[data-handset-back]', '[data-header-action=offer-reply]', '[data-offer-accept]'],
           'bank-fraud': ['[data-handset-app=bank]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],
         }[scenario.name];
         let available = [];
@@ -229,6 +230,12 @@ try {
             if (step.startsWith('wait:')) await page.waitForTimeout(Number(step.slice(5)));
             else if (step.startsWith('key:')) await page.keyboard.press(step.slice(4));
             else if (step.startsWith('type:')) { const [selector, text] = step.slice(5).split('=>'); await panel.locator(selector).fill(text); }
+            else if (step === 'snap-comparison') {
+              assert.deepEqual(await page.locator('#life-choice table thead th').allTextContents(), ['項目', '現職', '内定先']);
+              assert.equal(await page.locator('#life-choice table tbody tr').count(), 6);
+              assert.ok((await page.locator('#life-choice').innerText()).includes('300,000円（一度のみ）'));
+              await page.screenshot({ path: `${output}/${label}-comparison.png` });
+            }
             else if (step === 'authcode') await panel.locator('[data-mfa-code]').fill(await panel.locator('[data-auth-code]').getAttribute('data-auth-code'));
             else await tapOrClick(panel.locator(step).first());
           }

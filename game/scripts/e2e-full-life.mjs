@@ -105,6 +105,8 @@ const preferred = {
   'story.work.account-sale': ['check'],
   'story.work.usb': ['report'],
   'story.work.partner': ['marry'],
+  'story.work.job-offer': ['[data-header-action=offer-reply]', '[data-offer-decline]'],
+  'story.work.invoice-aftermath': ['[data-aftermath-share]'],
   'story.work.invoice': ['call', 'check'],
   'story.later.retire': ['retire'],
   'story.later.refund-call': ['consult', 'check', 'hang-up'],
@@ -198,6 +200,8 @@ const SCREEN_SCRIPTS = {
   'story.work.bank-fraud': ['[data-handset-app=bank]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],
   'story.work.usb': ['[data-game-action=usb-leave]'],
   'story.work.account-takeover': ['[data-takeover-share]'],
+  'story.work.job-offer': ['[data-header-action=offer-reply]', '[data-offer-decline]'],
+  'story.work.invoice-aftermath': ['[data-aftermath-share]'],
   'story.work.invoice': ['[data-mail-id="work-invoice-aoba"]', '[data-game-action=invoice-call]', '[data-vendor-confirmed]'],
 };
 

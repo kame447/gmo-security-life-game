@@ -5,7 +5,6 @@
  */
 import type { PendingLifeChoice } from '../../events/director';
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
-import { WORK_JOB_CONDITIONS } from './work-followups';
 import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
 import { LATER_REFUND_AFTERMATH_ID } from './later-refund-call';
 import { renderWorkPaydayChoiceContent } from './work-payday-controls';
@@ -57,24 +56,6 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
       ['手取り給与', '200,000円'], ['住居・食費などの生活費', '−100,000円'], ['今回、所持金に加わる残り', '100,000円'],
     ] },
     actions: { save: 'いざというときの貯金を作る', balance: '楽しみに使う分と、残す分を決める' },
-  },
-  'story.work.job-offer': {
-    app: 'docs', title: '現職と内定先の条件を比べる',
-    body: ['面談を終えて、勤務条件の書面を受け取りました。返答する前に、今の仕事と同じ項目で確認します。'],
-    table: { columns: ['項目', '現職', '内定先'], rows: [
-      ['担当する仕事', WORK_JOB_CONDITIONS.current.role, WORK_JOB_CONDITIONS.offered.role],
-      ['勤務時間', WORK_JOB_CONDITIONS.current.hours, WORK_JOB_CONDITIONS.offered.hours],
-      ['忙しい時期', WORK_JOB_CONDITIONS.current.busyPeriod, WORK_JOB_CONDITIONS.offered.busyPeriod],
-      ['毎月の給与', WORK_JOB_CONDITIONS.current.monthlyPay, WORK_JOB_CONDITIONS.offered.monthlyPay],
-      ['入社時の支度金', 'なし', `${WORK_JOB_CONDITIONS.offered.startGrantYen.toLocaleString('ja-JP')}円（一度のみ）`],
-      ['職場と仕事の進め方', `同じビル${WORK_JOB_CONDITIONS.current.officeFloor}階。${WORK_JOB_CONDITIONS.current.onboarding}`,
-        `同じビル${WORK_JOB_CONDITIONS.offered.officeFloor}階。${WORK_JOB_CONDITIONS.offered.onboarding}`],
-    ] },
-    actions: { move: '条件を確認して内定を受け、新しい仕事へ進む', stay: '内定を辞退し、今の会社で仕事を続ける' },
-  },
-  'story.work.invoice-aftermath': {
-    app: 'mail', title: '取引先', body: ['先日の請求の件ですが、まだ入金が確認できていません。', '振込先の変更はお願いしていないのですが……？'],
-    actions: { hide: '自分で経緯をまとめてから報告する', report: '分かっていることをすぐ上司に伝え、送金先を調べる' },
   },
   'story.later.child-game': {
     app: 'bank', title: 'カードのご利用明細', body: [...LATER_GAME_PURCHASE_LINES, '家のスマホで、子どもが追加購入していた。購入ごとの保護者の承認：オフ'],
