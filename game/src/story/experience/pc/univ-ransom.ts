@@ -75,6 +75,7 @@ export function renderUnivRansom(container: HTMLElement, choose: (choiceId: stri
     powerActions: ['lock', 'shutdown'],
     hint: { goal: '翌朝、ノートPCの様子がおかしい。資料が開けない。どうするか決める', how: [
       '画面の「復元のご案内」を読む。支払うなら、案内の「支払いの方法を見る」から',
+      '開いたウィンドウは、右上の「×」で閉じられる（デスクトップの「復元方法を読んで.txt」で開き直せる）',
       'デスクトップや下のタスクバーの「エクスプローラー」で、ファイルの様子や「大学クラウド」を確かめられる',
       '情報窓口に相談するなら、上の「PCをネットから外して、情報窓口に相談する」',
     ] },

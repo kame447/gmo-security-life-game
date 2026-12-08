@@ -1,5 +1,5 @@
 /** 出来事のスマホで使う標準アプリ（メール・ウェブ・トーク・着信）。 */
-import { h } from '../desktop/desktop';
+import { h, type GameGuide } from '../desktop/desktop';
 import type { BrowserNav, WebPageDef } from '../desktop/browser';
 import { normalizeUrl } from '../desktop/browser';
 import '../desktop/apps.css';
@@ -17,6 +17,8 @@ export interface PhoneBrowserOptions {
   page(url: string): WebPageDef | undefined;
   searchUrl?(query: string): string;
   onNavigate?(url: string): void;
+  /** そのページを表示している間の「やること」（なければ全体の「やること」のまま）。 */
+  guide?(url: string): GameGuide | undefined;
 }
 
 /** 1つのタブだけのブラウザ。ページの定義はパソコンのブラウザと共通。 */
@@ -54,6 +56,7 @@ export class PhoneBrowser {
     };
     return {
       title: page.title,
+      guide: this.options.guide?.(url),
       action: this.index > 0 ? { label: '前のページ', id: 'web-back', run: () => { this.back(handset); } } : undefined,
       build: () => {
         const root = h('div', 'hs-browser');
@@ -169,11 +172,14 @@ export interface ChatThread {
   /** 送れる返事（押すと送信され、onSend が呼ばれる）。 */
   replies?(): readonly { id: string; label: string; text?: string }[];
   onSend?(replyId: string, handset: Handset): void;
+  /** この会話を開いている間の「やること」。 */
+  guide?(): GameGuide | undefined;
 }
 
 export function phoneChatApp(options: { threads(): readonly ChatThread[]; name?: string; color?: string }): HandsetApp {
   const thread = (handset: Handset, item: ChatThread): HandsetScreen => ({
     title: item.name,
+    get guide() { return item.guide?.(); },
     build: () => {
       const root = h('div', 'hs-chat');
       const log = h('div', 'hs-chat-log');
@@ -213,28 +219,36 @@ export function phoneChatApp(options: { threads(): readonly ChatThread[]; name?:
 
 /* ---------- 着信 ---------- */
 
+/** 受話器のボタンと、その下の文字（アイコンだけでは何のボタンか分かりにくいので、文字も添える）。 */
+function callButton(kind: 'is-accept' | 'is-decline', label: string, run: () => void): { root: HTMLElement; button: HTMLButtonElement } {
+  const root = h('div', 'hs-call-option');
+  const button = h('button', `hs-call-button ${kind}`);
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  button.append(handsetGlyph('phone', 28));
+  button.addEventListener('click', run);
+  const caption = h('span', 'hs-call-caption', label);
+  caption.setAttribute('aria-hidden', 'true');
+  caption.addEventListener('click', run);
+  root.append(button, caption);
+  return { root, button };
+}
+
 /** 着信画面。応答すると onAnswer（会話の画面を push する）。 */
 export function incomingCall(handset: Handset, caller: { name: string; number: string; note?: string }, onAnswer: () => void, onDecline?: () => void): void {
   handset.push({
     title: '着信',
+    guide: { goal: `${caller.name}から電話がかかってきた`, how: ['緑の「応答」で電話に出る。赤の「拒否」で切る'] },
     build: () => {
       const root = h('div', 'hs-call');
       const who = h('div');
       who.append(h('p', '', '着信中…'), h('h2', '', caller.name), h('p', '', caller.number));
       if (caller.note) who.append(h('p', '', caller.note));
       const actions = h('div', 'hs-call-actions');
-      const decline = h('button', 'hs-call-button is-decline');
-      decline.type = 'button';
-      decline.setAttribute('aria-label', '拒否');
-      decline.append(handsetGlyph('phone', 28));
-      decline.addEventListener('click', () => { handset.back(); onDecline?.(); });
-      const accept = h('button', 'hs-call-button is-accept');
-      accept.type = 'button';
-      accept.setAttribute('aria-label', '応答');
-      accept.dataset.callAccept = '';
-      accept.append(handsetGlyph('phone', 28));
-      accept.addEventListener('click', onAnswer);
-      actions.append(decline, accept);
+      const decline = callButton('is-decline', '拒否', () => { handset.back(); onDecline?.(); });
+      const accept = callButton('is-accept', '応答', onAnswer);
+      accept.button.dataset.callAccept = '';
+      actions.append(decline.root, accept.root);
       root.append(who, actions);
       return root;
     },
@@ -245,17 +259,14 @@ export function incomingCall(handset: Handset, caller: { name: string; number: s
 export function outgoingCall(handset: Handset, callee: { name: string; number: string }, connected: HandsetScreen, delayMs = 1400): void {
   handset.push({
     title: '発信中',
+    guide: { goal: `${callee.name}に電話をかけている`, how: ['相手が出るまで待つ。やめるなら赤の「発信をやめる」'] },
     build: () => {
       const root = h('div', 'hs-call');
       const who = h('div');
       who.append(h('p', '', '発信中…'), h('h2', '', callee.name), h('p', '', callee.number));
       const actions = h('div', 'hs-call-actions');
-      const end = h('button', 'hs-call-button is-decline');
-      end.type = 'button';
-      end.setAttribute('aria-label', '発信をやめる');
-      end.append(handsetGlyph('phone', 28));
-      end.addEventListener('click', () => { window.clearTimeout(timer); handset.back(); });
-      actions.append(end);
+      const end = callButton('is-decline', '発信をやめる', () => { window.clearTimeout(timer); handset.back(); });
+      actions.append(end.root);
       root.append(who, actions);
       const timer = window.setTimeout(() => { if (root.isConnected) handset.replace(connected); }, delayMs);
       return root;

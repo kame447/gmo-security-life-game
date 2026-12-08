@@ -27,12 +27,27 @@ export function renderUnivFootprint(container: HTMLElement, choose: (choiceId: s
       { id: 'ask-delete', label: '修学旅行の寝顔の写真、消してほしいと頼む',
         text: 'ねえ、修学旅行の夜の写真（寝てるやつ）、まだ全体公開になってて、名前で検索すると出てくるんだ。就活で見られるかもしれないから、消してもらえないかな？' },
     ],
+    guide: () => haru.messages.some(message => message.from === 'me') ? undefined
+      : { goal: 'ハルとのトークを開いている', how: ['写真を消してほしいと頼むなら、下の返事のボタン', '頼まないなら、スマホ下の「‹ 戻る」や「ホーム」でほかの画面へ'] },
     onSend: (_id, handset) => {
       haru.messages.push({ from: 'ハル', text: 'ごめん！ 全然気づいてなかった。今すぐ消すね。ほかにも気になる写真があったら言って。' });
       state.friendDeleted = true;
-      handset.setHint('ハルが写真を消してくれた。検索結果からも消えているか確かめよう。');
+      handset.setHint(progressHint());
     },
   };
+
+  /** した操作に合わせた「やること」。どちらを済ませたか・残っている操作の場所を示す。 */
+  const progressHint = () => ({
+    goal: state.friendDeleted && state.searchRemoved ? 'ハルの投稿の削除と、検索結果からの削除のリクエストが済んだ'
+      : state.friendDeleted ? 'ハルが投稿を消してくれた。検索結果には古い内容が残っているかもしれない'
+      : state.searchRemoved ? '検索結果からの削除をリクエストした。投稿そのものはハルのアカウントに残っている'
+      : `自分の名前「${name}」の検索結果に出る写真をどうするか決める`,
+    how: [
+      ...(state.searchRemoved ? [] : ['検索結果は「ウェブ」アプリ。結果の下の「︙ この結果について」から、検索結果からの削除をリクエストできる']),
+      ...(state.friendDeleted ? [] : ['投稿したハルには、スマホ下の「ホーム」→「トーク」→「ハル」で連絡できる']),
+      '終わったら上の「確かめ終えた」',
+    ],
+  });
 
   const browser = new PhoneBrowser({
     home: SEARCH(name),
@@ -56,7 +71,7 @@ export function renderUnivFootprint(container: HTMLElement, choose: (choiceId: s
                 state.searchRemoved = true;
                 close();
                 nav.reload();
-                handsetRef.setHint('検索結果からの削除をリクエストした。ただ、投稿そのものはハルのアカウントに残っている。');
+                handsetRef.setHint(progressHint());
               }, 'is-danger');
               request.dataset.searchRemoval = '';
               box.append(hsText('本人が写った写真を、検索結果から外すよう申請できます。投稿そのものは消えません。', 'is-muted'), request,
@@ -93,16 +108,12 @@ export function renderUnivFootprint(container: HTMLElement, choose: (choiceId: s
   const handset: Handset = new Handset({
     label: '自分のスマホ', time: '16:20',
     apps: [browser.app(), phoneChatApp({ name: 'トーク', threads: () => [haru] })],
-    hint: { goal: `自分の名前「${name}」の検索結果に出る写真をどうするか決める`, how: [
-      '検索結果の「︙ この結果について」から、検索結果からの削除をリクエストできる',
-      '投稿したハルには、「ホーム」から「トーク」で連絡できる',
-      '終わったら上の「確かめ終えた」',
-    ] },
+    hint: progressHint(),
     gameActions: [{ id: 'footprint-done', label: '確かめ終えた', run: () => {
       if (state.friendDeleted && state.searchRemoved) finish('delete');
       else if (!state.friendDeleted && !state.searchRemoved) finish('leave');
-      else handset.setHint(state.friendDeleted ? 'ハルは消してくれた。検索結果に古い写真の情報が残っていないか、削除のリクエストもしておこう。'
-        : '検索結果からは外れた。でも投稿そのものはハルのアカウントに残っていて、友達やリンクを知る人には見える。ハルにも頼もう。');
+      else handset.setHint({ goal: state.friendDeleted ? 'ハルは投稿を消してくれた。検索結果には古い写真の情報がまだ残っている'
+        : '検索結果からは外れた。でも投稿そのものはハルのアカウントに残っていて、友達やリンクを知る人には見える', how: progressHint().how });
     } }],
   });
   const handsetRef = handset;

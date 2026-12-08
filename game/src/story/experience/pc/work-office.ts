@@ -10,14 +10,14 @@
  *   社内チャットで情報システム部から連絡が来る。「サインインの記録」で深夜の海外からの接続を確かめられる。
  *   覚えていることと使い回した先をすぐ返信すると share、自分で調べてから伝えると返信すると delay。
  */
-import { Desktop, deskButton, h, type DesktopAppDef, type GameGuide } from '../../../ui/desktop/desktop';
+import { Desktop, deskButton, h, type DesktopAppDef, type DesktopShortcut, type GameGuide } from '../../../ui/desktop/desktop';
 import { filesApp } from '../../../ui/desktop/apps';
 
 function officeDesktop(options: { label: string; hint: GameGuide; clock: string; apps: DesktopAppDef[];
-  gameActions?: { id: string; label: string; run(desktop: Desktop): void }[]; pinned?: string[] }): Desktop {
+  gameActions?: { id: string; label: string; run(desktop: Desktop): void }[]; pinned?: string[]; shortcuts?: DesktopShortcut[] }): Desktop {
   return new Desktop({
     label: options.label, userName: '自分', wallpaper: 'office', apps: options.apps,
-    shortcuts: [{ id: 'files', label: 'エクスプローラー', icon: 'explorer', open: d => d.open('files') }],
+    shortcuts: [{ id: 'files', label: 'エクスプローラー', icon: 'explorer', open: d => d.open('files') }, ...(options.shortcuts ?? [])],
     pinned: options.pinned ?? ['files'], clock: { time: options.clock, date: '2026/11/18' },
     powerActions: ['lock', 'sign-out'], hint: options.hint, gameActions: options.gameActions,
   });
@@ -75,7 +75,10 @@ export function renderWorkUsb(container: HTMLElement, choose: (choiceId: string)
           onOpen: () => { files.show('usb'); d.open('files'); } });
         files.show('usb');
         d.open('files');
-        d.setHint({ goal: 'USBメモリをつないだ。中身が表示された', how: ['エクスプローラーのファイルを押して選び、もう一度押す（または「開く」）と開く'] });
+        d.setHint({ goal: 'USBメモリをつないだ。エクスプローラーに「USB ドライブ (E:)」の中身が表示された', how: [
+          'ファイルを押して選び、もう一度押す（または「開く」）と開く。ファイルの種類は一覧の「種類」の列に出る',
+          '開かずにそのまま様子を見ることもできる',
+        ] }, []);
         window.setTimeout(runaway, 7000);
       } },
       { id: 'usb-leave', label: '挿さずに席を離れる', run: () => { if (!plugged) finish('back'); } },
@@ -121,7 +124,7 @@ export function renderWorkTakeover(container: HTMLElement, choose: (choiceId: st
       const replies = h('div', 'desk-dialog-actions');
       replies.style.flexWrap = 'wrap';
       replies.style.justifyContent = 'flex-start';
-      const share = deskButton('返信：覚えている設定と、同じパスワードを使った先を今すぐ伝える', () => finish('share'), 'desk-btn is-primary');
+      const share = deskButton('返信：覚えている設定と、同じパスワードを使った先を今すぐ伝える', () => finish('share'));
       share.dataset.takeoverShare = '';
       const delay = deskButton('返信：自分で記録を調べ終えてから、詳しく連絡します', () => finish('delay'));
       delay.dataset.takeoverDelay = '';
@@ -157,9 +160,13 @@ export function renderWorkTakeover(container: HTMLElement, choose: (choiceId: st
 
   const desktop: Desktop = officeDesktop({
     label: '会社の自席のPC', clock: '10:05', apps: [chat, signins, filesApp({ folders: () => [] })], pinned: ['chat', 'signins'],
+    shortcuts: [
+      { id: 'chat', label: '社内チャット', icon: 'chat', open: d => d.open('chat') },
+      { id: 'signins', label: 'サインインの記録', icon: 'shield', open: d => d.open('signins') },
+    ],
     hint: { goal: '情報システム部からの連絡に返事をする', how: [
-      '「社内チャット」の連絡を読む。返事はチャットの下のボタンから',
-      '下のタスクバーの盾のアイコン「サインインの記録」で、接続の記録を確かめられる',
+      '「社内チャット」の連絡を読む。返事はチャットの下の2つのボタンから',
+      'デスクトップの「サインインの記録」（右下の通知、タスクバーの盾のアイコンからも開ける）で、接続の記録を確かめられる',
     ] },
   });
   desktop.mount(container);

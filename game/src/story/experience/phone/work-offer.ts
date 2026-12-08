@@ -24,6 +24,7 @@ export function renderWorkOffer(container: HTMLElement, choose: (choiceId: strin
 
   const conditions = (handset: Handset) => handset.push({
     title: '勤務条件のご案内.pdf',
+    guide: { goal: '勤務条件の書面を読んでいる', how: ['表は今の会社（現職）と内定先を同じ項目で並べている', 'スマホ下の「‹ 戻る」でメールに戻り、右上の「返信」で返事を書ける'] },
     build: () => {
       const table = h('table', 'web-table');
       table.innerHTML = '<thead><tr><th>項目</th><th>現職</th><th>内定先</th></tr></thead>';
@@ -45,6 +46,7 @@ export function renderWorkOffer(container: HTMLElement, choose: (choiceId: strin
 
   const reply = (handset: Handset) => handset.push({
     title: '返信',
+    guide: { goal: '内定の返事を送る', how: ['送る返事を、下の2つのボタンから選ぶ（押すと送信される）', 'まだ送らないなら、スマホ下の「‹ 戻る」でメールに戻れる'] },
     build: () => {
       const accept = hsButton('「内定を承諾します。入社日の手続きをお願いします」と送る', () => finish('move'));
       accept.dataset.offerAccept = '';

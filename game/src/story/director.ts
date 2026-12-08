@@ -51,7 +51,7 @@ import { HS_FLOW, highSchoolTimeCard, highSchoolYear } from './hs-flow';
 import { highSchoolPreparationTasks } from './hs-optional-tasks';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
 import { UNIV_STEP_HINTS } from './experience/univ-registration';
-import { WORK_STEP_HINTS } from './experience/work-timeline';
+import { WORK_FLOOR2, WORK_STEP_HINTS } from './experience/work-timeline';
 import { UNIV_CARD_REFUND_YEN, UNIV_SECURITY, univCardRefundLine } from './experience/univ-security';
 import { beginExperienceScene, experienceWindowOpen, findExperienceScene, type RegisteredExperienceScene } from './experience/registry';
 import type { ExperienceSignal } from './experience/scene';
@@ -587,11 +587,42 @@ export class StoryDirector implements MapEventSink {
         if (step?.eventId === 'story.hs.trip') return { title: stageTitle, detail: '修学旅行：隣町の駅に集合しよう' };
         const detail = step?.trigger.kind === 'place' ? step.trigger.place.goal ?? `次の出来事：${step.trigger.place.name}へ行こう`
           : step ? anywhereDetail(step, s.stepElapsed) : '自由に過ごそう';
-        const hint = this.experiences && step && (UNIV_STEP_HINTS[step.eventId] ?? WORK_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
+        const hint = this.experiences && step && (this.branchHint(step.eventId) ?? UNIV_STEP_HINTS[step.eventId] ??
+          WORK_STEP_HINTS[step.eventId] ?? experienceHint(step.eventId));
         return { title: stageTitle, detail: hint || this.highSchoolInteractionTarget?.hint || detail };
       }
       case 'milestone': return { title: stageTitle, detail: this.milestoneDetail };
       case 'finished': return { title: 'おしまい', detail: '町を自由に歩ける' };
+    }
+  }
+
+  /**
+   * これまでの選択で、行き先や相手が変わる出来事の目標文。
+   * 転職した人の職場は会社ビル3階、一人暮らしを選んだ人の家は隣町のアパート（life-changes.ts の配置）。
+   */
+  private branchHint(id: string): string | undefined {
+    const life = this.lifeEvents.state;
+    const chose = (eventId: string, choiceId: string) => this.state.choices[eventId] === choiceId || life.chose(eventId, choiceId);
+    const moved = chose('story.work.job-offer', 'move');
+    const home = ['alone', 'move-for-school', 'move-for-work'].some(choice => chose('story.univ.living', choice)) ? '隣町のアパート' : '実家';
+    switch (id) {
+      case 'story.work.usb':
+        return life.experienced('story.work.usb.pickup')
+          ? '拾ったUSBメモリをどうするか決めよう。会社ビル2階の、エレベーターを出て正面にある自分の席のPCか、右上の情報システムの担当者のところで決められる'
+          : undefined;
+      case 'story.work.next-team': return moved
+        ? '1階ロビー中央のエレベーターで会社ビル3階に上がり、エレベーターを出て正面にいる新しい職場の上司と、3か月の面談をしよう'
+        : `${WORK_FLOOR2.mentor}と、3か月の面談をしよう`;
+      case 'story.later.promotion': return moved
+        ? '会社ビル3階の今の職場で、中央にいる後輩に話しかけ、次の仕事を考えよう'
+        : `${WORK_FLOOR2.junior}に話しかけ、次の仕事を考えよう`;
+      case 'story.later.retire': return moved
+        ? '会社ビル3階の今の職場で、中央にいる後輩に話しかけ、仕事を引き継ごう'
+        : `${WORK_FLOOR2.junior}に話しかけ、仕事を引き継ごう`;
+      case 'story.later.child-game': return `${home}で、子どもに話しかけよう`;
+      case 'story.later.nephew-game': return `${home}で、遊びに来た姉に話しかけよう`;
+      case 'story.later.partner-time': return `${home}で、アオイに話しかけよう`;
+      case 'story.later.grandchild': return `${home}で、遊びに来た孫に話しかけよう`;
     }
   }
 
@@ -1527,12 +1558,29 @@ export class StoryDirector implements MapEventSink {
   }
 }
 
-/** その場で起きる出来事の案内。何を待っているか（スマホへの連絡）と、残りの秒数を出す。 */
+/**
+ * 時間がたつと起きる出来事で、何が届くか（どのアプリに、誰から）。
+ * 試遊の指摘：「スマホに連絡が来そう」では何を待てばよいか分からない。どれを選ぶべきかは書かない。
+ */
+const ANYWHERE_ARRIVALS: Readonly<Partial<Record<string, string>>> = {
+  'story.univ.captcha': '自分のノートPCで、ライブのチケットを探す場面になる',
+  'story.univ.pc-infected': '自分のノートPCで、作業資料を開く場面になる',
+  'story.univ.card-fraud': 'スマホに「こもれびカード」からご利用明細の通知が届く',
+  'story.work.account-sale': 'スマホの「SNSメッセージ」に、人事部 佐藤（社員サポート）から給与口座の連絡が届く',
+  'story.work.account-takeover': '会社の自席のPCに、セキュリティの通知が届く',
+  'story.work.bank-fraud': 'スマホに「みなと銀行」アプリから振込の通知が届く',
+};
+
+/** その場で起きる出来事の案内。何が届くか（どのアプリに、誰から）と、残りの秒数を出す。 */
 function anywhereDetail(step: StoryStep, elapsed: number): string {
   if (step.trigger.kind !== 'anywhere') return '';
   const left = Math.ceil(Math.max(0, step.trigger.afterSeconds - elapsed));
-  const what = step.notice && !step.noticeOnly ? '受信トレイにメールが届いた。読んで待とう' : 'スマホに連絡が来そう';
-  return left > 0 ? `次の出来事：${what}（あと${left}秒・歩いている間に進む）` : `次の出来事：${what}`;
+  const mail = step.notice && `スマホの「メール」に、${step.notice.from}から「${step.notice.subject}」`;
+  if (mail && !step.noticeOnly) {
+    return `次の出来事：${mail}が届いた。読みながら待とう${left > 0 ? `（あと${left}秒・町を歩いている間に進む）` : ''}`;
+  }
+  const what = mail ? `${mail}が届く` : ANYWHERE_ARRIVALS[step.eventId] ?? 'スマホに連絡が届く';
+  return left > 0 ? `次の出来事：このまま町を歩いていると、${what}（あと${left}秒）` : `次の出来事：${what}`;
 }
 
 function experienceHint(id: string): string | undefined {
@@ -1548,13 +1596,15 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '1階の1年1組で、黒板に近い列の窓側から3番目の席を調べよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
-  if (id === 'story.work.welcome') return '会社のオフィスで同期に話しかけ、駅前の居酒屋の歓迎会に向かおう。';
-  if (id === 'story.work.first-day') return '会社に出勤し、オフィスの奥にいる先輩に話しかけよう。';
-  if (id === 'story.work.usb') return '会社の会議室で見つけたものを調べよう。';
-  if (id === 'story.work.invoice') return '会社で後輩に話を聞き、スマホで請求書と台帳を確かめよう。';
-  if (id === LATER_REFUND_CALL_ID) return `スマホのメールで「${LATER_REFUND_CALL_MAIL.subject}」を開こう。`;
-  if (id === 'story.work.account-frozen' || id === 'story.work.invoice-aftermath' || id === 'story.later.refund-aftermath')
-    return '受信トレイに届いた連絡を開こう。';
+  // 社会人の目標文は work-timeline.ts の WORK_STEP_HINTS、選択で行き先が変わるものは branchHint にある。
+  if (id === 'story.later.training') return '1階ロビー中央のエレベーターで会社ビル2階（業務部）に上がろう。定期セキュリティ研修の案内がある';
+  if (id === 'story.later.home' || id === 'story.later.home-loan-denied') return '実家へ帰り、これからの住まいを考えよう';
+  if (id === 'story.later.father-tools') return '実家で、お父さんに話しかけよう';
+  if (id === 'story.later.parents') return '実家で、お母さんに話しかけよう';
+  if (id === 'story.later.week') return '実家へ帰り、定年後の一週間の過ごし方を考えよう';
+  if (id === LATER_REFUND_CALL_ID) return `スマホの「メール」で、${LATER_REFUND_CALL_MAIL.from}「${LATER_REFUND_CALL_MAIL.subject}」を開こう`;
+  if (id === 'story.later.refund-aftermath') return 'スマホの「メール」で、取引メモ「振込の記録を確認する」を開こう';
+  if (id === 'story.later.reunion') return '隣町のカフェで、ハルに話しかけよう';
 }
 
 /** 分岐の条件を、これまでの選択（イベント id → 選択肢 id）で判定する。 */

@@ -112,10 +112,12 @@
 .hs-chat-replies { display: grid; gap: 6px; padding: 8px; background: #f4f6f9; border-top: 1px solid #c9ced6; }
 
 /* 着信 */
-.hs-call { height: 100%; display: grid; align-content: space-between; justify-items: center; padding: 40px 16px 30px; background: linear-gradient(180deg, #304a63, #142231); color: #fff; text-align: center; }
+.hs-call { box-sizing: border-box; height: 100%; display: grid; align-content: space-between; justify-items: center; padding: 40px 16px 30px; background: linear-gradient(180deg, #304a63, #142231); color: #fff; text-align: center; }
 .hs-call h2 { margin: 6px 0; font-size: 22px; }
 .hs-call p { margin: 0; color: #cfe0ef; font-size: 13px; }
 .hs-call-actions { display: flex; gap: 40px; }
+.hs-call-option { display: grid; justify-items: center; gap: 6px; }
+.hs-call-caption { font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; }
 .hs-call-button { width: 62px; height: 62px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
 .hs-call-button.is-accept { background: #2e9e5b; }
 .hs-call-button.is-decline { background: #e5484d; transform: rotate(135deg); }

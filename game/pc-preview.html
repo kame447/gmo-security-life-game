@@ -4,10 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>パソコン画面の確認（開発用）</title>
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #1d2127; color: #eee; }
+    body { margin: 0; height: 100vh; display: flex; flex-direction: column; font-family: system-ui, sans-serif; background: #1d2127; color: #eee; }
     header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; }
     header a { color: #ffe08a; }
-    #stage { position: relative; height: calc(100vh - 92px); margin: 0 12px; background: #3a4a3a; }
+    #stage { position: relative; flex: 1; min-height: 0; margin: 0 12px; background: #3a4a3a; }
     #result { padding: 6px 12px; font-size: 13px; }
   </style>
 </head>

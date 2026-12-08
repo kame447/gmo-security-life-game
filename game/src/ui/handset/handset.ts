@@ -39,6 +39,8 @@ export interface HandsetScreen {
   build(handset: Handset): HTMLElement;
   /** 見出しの右側に置く操作。 */
   action?: { label: string; run(): void; id?: string };
+  /** この画面を表示している間だけ、上の帯に出す「やること」。戻る・ホームで元の「やること」に戻る。 */
+  guide?: GameGuide;
 }
 
 export interface HandsetApp {
@@ -119,12 +121,15 @@ export class Handset {
   }
 
   private guide: GameGuide = '';
+  /** 今の画面だけの「やること」（HandsetScreen.guide）。 */
+  private screenGuide: GameGuide | undefined;
   private guideActions: readonly { id: string; label: string; run(handset: Handset): void }[] = [];
   private notes: readonly GameNote[] = [];
 
   /** 上の帯の「やること」（目的と、そのための操作のしかた）を書き換える。 */
   setHint(guide: GameGuide, actions = this.options.gameActions ?? []): void {
     this.guide = guide;
+    this.screenGuide = undefined;
     this.guideActions = actions;
     this.drawBar();
   }
@@ -132,7 +137,13 @@ export class Handset {
   setNotes(notes: readonly GameNote[]): void { this.notes = notes; this.drawBar(); }
 
   private drawBar(): void {
-    renderGameBar(this.gameBar, this.guide, this.guideActions.map(action => ({ ...action, run: () => action.run(this) })), this.notes);
+    renderGameBar(this.gameBar, this.screenGuide ?? this.guide, this.guideActions.map(action => ({ ...action, run: () => action.run(this) })), this.notes);
+  }
+
+  private showScreenGuide(guide: GameGuide | undefined): void {
+    if (guide === this.screenGuide) return;
+    this.screenGuide = guide;
+    this.drawBar();
   }
 
   get currentApp(): string | undefined { return this.stack.at(-1)?.app; }
@@ -160,6 +171,7 @@ export class Handset {
     }
     this.screenEl.replaceChildren(grid);
     this.screenEl.dataset.screen = 'home';
+    this.showScreenGuide(undefined);
     grid.querySelector('button')?.focus({ preventScroll: true });
   }
 
@@ -220,6 +232,7 @@ export class Handset {
     body.append(top.screen.build(this));
     this.screenEl.replaceChildren(header, body);
     this.screenEl.dataset.screen = top.app ?? 'app';
+    this.showScreenGuide(top.screen.guide);
     body.scrollTop = 0;
     (body.querySelector<HTMLElement>('[data-autofocus]') ?? back).focus({ preventScroll: true });
   }

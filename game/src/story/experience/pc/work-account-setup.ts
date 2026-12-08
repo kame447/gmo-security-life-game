@@ -69,7 +69,7 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
   function signIn() {
     desktop.setNotes([shiori]);
     hint({ goal: '貸与されたPCに初めてサインインする', how: [
-      '右の「配属のしおり」に書かれた初期パスワードを、画面中央のパスワード欄に入力する',
+      `「配属のしおり」の初期パスワード「${WORK_INITIAL_PASSWORD}」を、画面中央のパスワード欄に入力する（大文字・小文字・記号もそのとおりに）`,
       '「サインイン」を押す（Enter キーでもよい）',
     ] });
     const box = h('div', 'desk-signin');

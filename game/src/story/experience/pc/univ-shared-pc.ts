@@ -108,7 +108,8 @@ export function renderUnivSharedPc(container: HTMLElement, choose: (choiceId: st
     const left = [session.mail ? 'Webメール' : '', session.sns ? 'PicDays' : ''].filter(Boolean);
     desktop.setHint({ goal: '印刷は終わった。次の人が待っている。このPCで使ったものを片付けて席を譲る', how: [
       `ブラウザーの上のタブで、開いているサイトを切り替えられる（ログイン中：${left.length ? left.join('・') : 'なし'}）`,
-      'サイトの右上の丸いアイコン（「自」）を押すと、アカウントのメニューが開く',
+      'サイトの右上の丸いアイコン（「自」）を押すと、アカウントのメニュー（ログアウトなど）が開く',
+      'ブラウザーを閉じても、デスクトップやタスクバーの「ブラウザー」で開き直せる',
       '片付けたら、上の「席を立つ（次の人に譲る）」',
     ] });
   }

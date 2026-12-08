@@ -61,6 +61,7 @@
 .mail-item { display: grid; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid #edf0f3; background: #fff; text-align: left; font-size: 12px; cursor: pointer; }
 .mail-item.is-unread strong { color: #1a5fb4; }
 .mail-item.is-unread { border-left: 3px solid var(--desk-accent); }
+.mail-item.is-unread strong::before { content: "● 未読　"; color: #1a5fb4; font-size: 11px; }
 .mail-item[aria-pressed="true"] { background: #e5eefa; }
 .mail-item span { color: #5b6673; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mail-read { overflow: auto; padding: 14px 18px; display: grid; align-content: start; gap: 10px; user-select: text; font-size: 13px; line-height: 1.6; }

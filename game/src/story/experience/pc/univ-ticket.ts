@@ -62,6 +62,13 @@ export function renderUnivTicket(container: HTMLElement, choose: (choiceId: stri
       }
       main.append(card, h('p', 'web-muted', '販売元：チケットストック（転売の取扱いを含みます）'));
       page.append(main);
+      desktop.setHint(checked ? { goal: '空席案内のページに、確認の手順が表示された', how: [
+        '手順どおりにするなら、キーボードか上の「Win＋R」「Ctrl＋V」「Enter」のボタンで押す',
+        'ほかのページを見るなら、アドレスバーの左の「←」で検索結果に戻れる',
+      ] } : { goal: '空席案内のページを開いた', how: [
+        '購入の前に「私はロボットではありません」のチェックを求められている',
+        'ほかのページを見るなら、アドレスバーの左の「←」で検索結果に戻れる',
+      ] });
       return page;
     },
   };
@@ -72,6 +79,7 @@ export function renderUnivTicket(container: HTMLElement, choose: (choiceId: stri
       const page = webPage();
       page.append(siteHeader('こもれびバンド OFFICIAL', '#2f8f83'));
       const main = h('main', 'web-main');
+      desktop.setHint({ goal: 'こもれびバンドの公式サイトを開いた', how: ['ページの青いリンクを押すと開く', '検索結果へは、アドレスバーの左の「←」で戻れる'] });
       main.append(h('h1', '', '春のライブ 2026'), h('p', '', '5月24日（土）　となり町ホール'),
         h('p', '', '先行受付は、こもれびチケットでのみ受け付けています。ほかのサイトでの販売は、公式のものではありません。'),
         nav.link('こもれびチケット（公式の販売窓口）', OFFICIAL));
@@ -97,19 +105,28 @@ export function renderUnivTicket(container: HTMLElement, choose: (choiceId: stri
       card.append(h('strong', '', 'こもれびバンド 春のライブ　先行受付'), h('p', '', 'S席 6,800円（税込）／お一人さま2枚まで'), count, buy);
       main.append(h('h1', '', '先行受付'), card, h('p', 'web-muted', '購入内容は次の画面で確認できます。'));
       page.append(main);
+      desktop.setHint({ goal: 'こもれびチケットの先行受付のページを開いた', how: [
+        '枚数を選ぶと「購入手続きへ進む」が押せる',
+        'ほかのページを見るなら、アドレスバーの左の「←」で戻れる',
+      ] });
       return page;
     },
   };
 
+  const startHint = { goal: 'ライブのチケットを買う方法を探す', how: [
+    `ブラウザーに「${QUERY}」の検索結果が出ている。青いリンクを押すとページが開く`,
+    'リンクにマウスを乗せると、左下に本当の行き先が出る。戻るときはアドレスバーの左の「←」',
+    'ページにキーボード操作が書かれていたら、上の「Win＋R」「Ctrl＋V」「Enter」のボタンでも押せる',
+  ] };
   const browser = browserApp({
     homeUrl: SEARCH(QUERY), tabs: [SEARCH(QUERY)], searchUrl: SEARCH,
     page: url => {
       if (url.startsWith('https://search.example/')) {
         const query = decodeURIComponent(url.split('q=')[1] ?? '');
-        return { title: `${query} - 検索`, render: (nav: BrowserNav) => searchResults(nav, query, /こもれび|ライブ|チケット/.test(query) ? [
+        return { title: `${query} - 検索`, render: (nav: BrowserNav) => (desktop.setHint(startHint), searchResults(nav, query, /こもれび|ライブ|チケット/.test(query) ? [
           { title: '【空席あり】こもれびバンド 春のライブ 先行受付中', url: STOCK, text: '今すぐ購入できます。残りわずか！', ad: true },
           { title: 'こもれびバンド 公式・ライブ情報', url: BAND, text: '春のライブ 2026 の日程と、チケットの販売窓口。' },
-        ] : []) };
+        ] : [])) };
       }
       if (url === STOCK) return stockPage;
       if (url === BAND) return bandPage;
@@ -139,11 +156,7 @@ export function renderUnivTicket(container: HTMLElement, choose: (choiceId: stri
     pinned: ['browser'],
     clock: { time: '22:31', date: '2026/04/26' },
     powerActions: ['lock', 'shutdown'],
-    hint: { goal: 'ライブのチケットを買う方法を探す', how: [
-      `ブラウザーに「${QUERY}」の検索結果が出ている。青いリンクを押すとページが開く`,
-      'リンクにマウスを乗せると、左下に本当の行き先が出る。戻るときはアドレスバーの左の「←」',
-      'ページにキーボード操作が書かれていたら、上の「Win＋R」「Ctrl＋V」「Enter」のボタンでも押せる',
-    ] },
+    hint: startHint,
     // タッチ操作でもキーボードの操作ができるように、キーを押す操作を帯に置く。
     gameActions: [
       { id: 'press-win-r', label: '⊞ Win ＋ R', run: () => run() },

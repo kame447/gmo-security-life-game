@@ -60,6 +60,10 @@ export function renderWorkInvoice(container: HTMLElement, choose: (choiceId: str
       const load = deskButton('メールの請求書から読み込む', () => {
         ['青葉什器', 'AO-042', '84,000円', 'しおかぜ銀行　港支店', 'アオバショウジ'].forEach((value, index) => { fields[index].value = value; });
         send.disabled = false;
+        desktop.setHint({ goal: '支払依頼に、メールの請求書の内容を読み込んだ', how: [
+          '送るなら「経理へ支払依頼を送る」。送らずに閉じるなら、ウィンドウ右上の「×」',
+          '取引先に確かめるなら上の「台帳の連絡先に確認する」。まだ決めないなら「席を立つ」',
+        ] });
       });
       load.dataset.paymentLoad = '';
       const send = deskButton('経理へ支払依頼を送る', () => finish('pay'), 'desk-btn is-primary');
@@ -91,7 +95,7 @@ export function renderWorkInvoice(container: HTMLElement, choose: (choiceId: str
     pinned: ['mail', 'browser', 'payment'],
     clock: { time: '15:30', date: '2026/11/25' }, powerActions: ['lock', 'sign-out'],
     hint: { goal: '月末の締め。青葉什器の請求書を確かめて、支払いをどう進めるか決める', how: [
-      'メールで請求書を読む（差出人の名前とアドレスの両方が見られる）',
+      'メールの受信トレイで「青葉什器 田中」の「AO-042 見本棚のご請求」（● 未読）を押すと、右に本文が出る（差出人の名前とアドレスの両方が見られる）',
       '下のタスクバーのブラウザーで、社内ポータルの「取引先台帳」と見比べられる',
       '支払うなら、デスクトップの「支払依頼」で請求書を読み込んで経理へ送る',
       '取引先に確かめるなら上の「台帳の連絡先に確認する」。まだ決めないなら「席を立つ」',
@@ -129,7 +133,7 @@ export function renderWorkInvoiceAftermath(container: HTMLElement, choose: (choi
       root.append(h('strong', '', '職場の先輩　12/2 10:20'),
         h('p', '', '青葉什器さんから入金が確認できないと連絡が来たよ。受信した請求書と、実際に送金した記録を確認しよう。'),
         h('p', '', 'まだ原因は決めつけられない。経理から銀行へ相談してもらう準備と、取引の経緯の確認を手分けしよう。'));
-      const now = deskButton('返信：分かっている記録（請求メール・支払依頼）をすぐ共有し、経理の連絡と調査を分担する', () => finish(share), 'desk-btn is-primary');
+      const now = deskButton('返信：分かっている記録（請求メール・支払依頼）をすぐ共有し、経理の連絡と調査を分担する', () => finish(share));
       now.dataset.aftermathShare = '';
       const later = deskButton('返信：記録を自分でそろえてから、経理へ連絡します', () => finish(delay));
       later.dataset.aftermathDelay = '';
@@ -142,8 +146,8 @@ export function renderWorkInvoiceAftermath(container: HTMLElement, choose: (choi
     apps: [mailApp({ account: 'me@minato-office.example', messages: () => mails, onLink: () => undefined }), chat],
     pinned: ['mail', 'chat'], clock: { time: '10:22', date: '2026/12/02' }, powerActions: ['lock', 'sign-out'],
     hint: { goal: '一週間後。取引先と先輩からの連絡を読んで、どう対応するか決める', how: [
-      '「メール」で取引先からの連絡を読む（ウィンドウは下のタスクバーで切り替えられる）',
-      '「社内チャット」の下のボタンで、先輩に返信する',
+      '「メール」の受信トレイで「青葉什器 経理」の「AO-042 ご入金の確認について」（● 未読）を押して読む。ウィンドウは下のタスクバーで切り替えられる',
+      '「社内チャット」の下の2つのボタンから、先輩への返信を選ぶ',
     ] },
   });
   desktop.mount(container);

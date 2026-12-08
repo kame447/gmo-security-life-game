@@ -210,25 +210,37 @@ export const WORK_TIMELINE_REGISTRATION = {
 } satisfies ExperienceRegistration;
 
 const LIFT = '1階ロビー中央のエレベーターで';
+/** 2階（業務部）の人と物の位置。office-tower.ts とこのファイル・work-invoice.ts・work-followups.ts の配置に合わせる。 */
+export const WORK_FLOOR2 = {
+  /** 先輩（16,6）：右側の打ち合わせ机の上手。 */
+  mentor: '会社ビル2階（業務部）の右側、打ち合わせ机のそばにいる先輩',
+  /** 後輩（13,5）：エレベーター（10〜12,2）を出てすぐ右。 */
+  junior: '会社ビル2階（業務部）の、エレベーターを出てすぐ右にいる後輩',
+} as const;
 /**
  * 社会人の各ステップの目標文。どの階の、誰に話しかけるかまで書く
  * （試遊の指摘：先輩や同期が何階にいるのか分からない。「配属先の先輩へ行こう」は意味が通らない）。
+ * メールで始まる出来事は、差出人と件名まで書く（試遊の指摘：「受信トレイに来た連絡」ではどのメールか分からない）。
+ * 時間がたつと起きる出来事（給与口座の連絡・不正ログイン・不正送金）は、残り秒数と一緒に director.ts の anywhereDetail が出す。
  */
 export const WORK_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
-  'story.work.first-day': `会社ビルへ出勤。${LIFT}2階（業務部）に上がり、奥の窓ぎわの先輩に話しかけよう`,
-  [WORK_TIMELINE.onboarding]: '会社ビル2階（業務部）の奥の窓ぎわにいる先輩と、給与の手続きを確かめよう',
-  [WORK_TIMELINE.accountSetup]: '会社ビル2階（業務部）の自分の席で、貸与されたPCを調べよう',
-  'story.work.welcome': '会社ビル2階（業務部）の中央にいる同期に話しかけて、駅前の居酒屋へ向かおう',
-  [WORK_TIMELINE.firstAssignment]: '会社ビル2階（業務部）の奥の窓ぎわにいる先輩に話しかけ、初めての見積書を作ろう',
-  'story.work.account-sale': 'スマホに届いたメッセージを確かめよう（歩いていると届く）',
+  'story.work.first-day': `会社ビルへ出勤。${LIFT}2階（業務部）に上がり、右側の打ち合わせ机のそばにいる先輩に話しかけよう`,
+  [WORK_TIMELINE.onboarding]: `${WORK_FLOOR2.mentor}と、給与の手続きを確かめよう`,
+  [WORK_TIMELINE.accountSetup]: '会社ビル2階（業務部）の、エレベーターを出て正面にある自分の席で、貸与されたPCを調べよう',
+  'story.work.welcome': '歓迎会。隣町の駅の南にある居酒屋へ行き、店内の同期に話しかけよう（会社ビル2階の中央にいる同期も道を教えてくれる）',
+  [WORK_TIMELINE.firstAssignment]: `${WORK_FLOOR2.mentor}に話しかけ、初めての見積書を作ろう`,
+  'story.work.account-frozen': 'スマホの「メール」で、銀行からのお知らせ「お取引に関するご連絡」を開こう',
   [WORK_TIMELINE.payday]: `昼休み。${LIFT}9階（社員食堂）に上がり、テーブルにいる同期に話しかけよう`,
-  'story.work.mistake': '会社ビル2階（業務部）の奥の窓ぎわにいる先輩に話しかけよう',
-  [WORK_TIMELINE.project]: '会社ビル2階（業務部）の奥の窓ぎわにいる先輩に話しかけ、チームの案件を分担しよう',
-  'story.work.usb': '会社ビル2階（業務部）の右奥の会議スペースで、落ちているものを調べよう',
-  [WORK_TIMELINE.mentor]: '会社ビル2階（業務部）にいる後輩に話しかけ、仕事を引き継ごう',
-  'story.work.invoice': '会社ビル2階（業務部）にいる後輩に話を聞き、請求書と台帳を確かめよう',
-  [WORK_TIMELINE.careerReview]: '会社ビル2階（業務部）の奥の窓ぎわにいる先輩と、これからの働き方を話そう',
-  'story.work.job-offer': '隣町のカフェで、別会社の先輩と内定の条件を比べよう',
+  'story.work.mistake': `${WORK_FLOOR2.mentor}に話しかけよう`,
+  [WORK_TIMELINE.project]: `${WORK_FLOOR2.mentor}に話しかけ、チームの案件を分担しよう`,
+  'story.work.usb': '会社ビル2階（業務部）の右側、打ち合わせ机の横に落ちているものを調べよう',
+  [WORK_TIMELINE.mentor]: `${WORK_FLOOR2.junior}に話しかけ、仕事を引き継ごう`,
+  'story.work.partner': '隣町のカフェで、席にいるアオイに話しかけよう',
+  'story.work.newlife': '実家へ帰ろう。アオイと二人の新しい暮らしの話をする',
+  'story.work.invoice': `${WORK_FLOOR2.junior}に話しかけ、スマホの「メール」の青葉什器 田中「AO-042 見本棚のご請求」と、「ウェブ」の取引先台帳を一緒に確かめよう`,
+  'story.work.invoice-aftermath': 'スマホの「メール」で、青葉什器 田中からの「AO-042 ご入金の確認」を開こう',
+  [WORK_TIMELINE.careerReview]: `${WORK_FLOOR2.mentor}と、これからの働き方を話そう`,
+  'story.work.job-offer': '隣町のカフェにいる進路の先輩に話しかけ、採用担当からのメール「面談後の内定と勤務条件のご案内」の条件を相談しよう',
 };
 
 /** One ordered timeline. Optional aftermath stays immediately after its cause. */

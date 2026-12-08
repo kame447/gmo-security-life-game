@@ -22,6 +22,10 @@ export function renderUnivCardFraud(container: HTMLElement, choose: (choiceId: s
 
   const detail = (handset: Handset, row: typeof rows[number]) => handset.push({
     title: 'ご利用の詳細',
+    guide: { goal: `${row.shop}の利用の詳細を見ている`, how: [
+      ...(row.mine ? [] : ['覚えがないと問い合わせるなら、下の「この利用に覚えがない」']),
+      'スマホ下の「‹ 戻る」で明細に戻れる。様子を見るなら上の「スマホを置く」',
+    ] },
     build: () => {
       const report = hsButton('この利用に覚えがない', () => contact(handset));
       report.dataset.cardReport = '';
@@ -33,6 +37,7 @@ export function renderUnivCardFraud(container: HTMLElement, choose: (choiceId: s
 
   const contact = (handset: Handset) => handset.push({
     title: 'お問い合わせ',
+    guide: { goal: 'カード会社への問い合わせ方を見ている', how: ['電話するなら「カード裏面の番号に電話する」', 'やめるなら「‹ 戻る」。様子を見るなら上の「スマホを置く」'] },
     build: () => {
       const call = hsButton('カード裏面の番号に電話する（0120-xx-2026）', () => callDesk(handset));
       call.dataset.cardCall = '';
@@ -45,6 +50,7 @@ export function renderUnivCardFraud(container: HTMLElement, choose: (choiceId: s
     { name: 'こもれびカード デスク', number: '0120-xx-2026' },
     {
       title: '通話中　こもれびカード デスク',
+      guide: { goal: 'カード会社の窓口と話している', how: ['窓口の話を読み、返事は画面の下のボタン'] },
       build: () => {
         const stop = hsButton('カードを止めて、調査をお願いします', () => finish('call'));
         stop.dataset.callStop = '';
@@ -60,6 +66,7 @@ export function renderUnivCardFraud(container: HTMLElement, choose: (choiceId: s
       id: 'card', name: 'こもれびカード', color: CARD_COLOR, glyph: 'card', badge: () => 1,
       screen: phone => ({
         title: 'ご利用明細（5月お支払い分）',
+        guide: { goal: 'カードの利用明細を見ている', how: ['行を押すと、その利用の詳細が見られる', '様子を見るなら上の「スマホを置く」'] },
         build: () => {
           const total = rows.reduce((sum, row) => sum + row.amount, 0);
           const list = hsList(rows.map((row, index) => ({

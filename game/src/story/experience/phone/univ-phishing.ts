@@ -88,6 +88,14 @@ export function renderUnivPhishing(container: HTMLElement, choose: (choiceId: st
   const browser = new PhoneBrowser({
     home: SEARCH(UNIV_CARD_SEARCH),
     searchUrl: SEARCH,
+    guide: url => {
+      const back = 'メールなどほかのアプリへは、スマホ下の「ホーム」から（右上に「前のページ」があれば、前のページに戻れる）';
+      if (url === FAKE_URL) return { goal: 'メールのリンク先（card-review.example）のページを開いている', how: [
+        '「ウォレットのカード情報を自動入力」で入力欄が埋まり、「確認する」で送信される', back] };
+      if (url.startsWith('https://search.example/')) return { goal: '検索結果を見ている', how: [
+        '青い見出しを押すとページが開く。上のアドレス欄に言葉を入れて検索し直せる', back] };
+      return { goal: 'こもれびカードのページを見ている', how: ['青いリンクを押すとほかのページが開く', back] };
+    },
     page: url => {
       if (url === FAKE_URL) return fakePage;
       if (url.startsWith('https://search.example/')) {
@@ -106,6 +114,11 @@ export function renderUnivPhishing(container: HTMLElement, choose: (choiceId: st
     id: 'card', name: 'こもれびカード', color: CARD_COLOR, glyph: 'card' as const,
     screen: (handset: Handset) => ({
       title: 'こもれびカード 会員画面',
+      guide: { goal: 'カード会社のアプリ（会員画面）を開いている', how: [
+        'カードの状態とお知らせが見られる',
+        '窓口に電話するなら「カード裏面の窓口に電話する」。ここで確かめ終えるなら「会員画面で確かめたので、メールは対応しない」',
+        'メールに戻るなら、スマホ下の「ホーム」→「メール」',
+      ] },
       build: () => {
         const call = hsButton('カード裏面の窓口に電話する（0120-xx-2026）', () => callDesk(handset));
         call.dataset.cardCall = '';
@@ -120,6 +133,7 @@ export function renderUnivPhishing(container: HTMLElement, choose: (choiceId: st
   function callDesk(handset: Handset) {
     outgoingCall(handset, { name: 'こもれびカード デスク', number: '0120-xx-2026' }, {
       title: '通話中　こもれびカード デスク',
+      guide: { goal: 'カード会社の窓口と話している', how: ['窓口の話を読み、終えるなら下の「お礼を言って電話を切る」'] },
       build: () => {
         const done = hsButton('お礼を言って電話を切る', () => finish('official'));
         done.dataset.callEnd = '';
@@ -138,6 +152,7 @@ export function renderUnivPhishing(container: HTMLElement, choose: (choiceId: st
       browser.app(), cardApp,
     ],
     hint: { goal: 'カード会社を名乗る確認のメールが届いた。どうするか決める', how: [
+      '今開いているのは「こもれびカード」からの「カードのご利用について」。左上の「‹」で受信トレイに戻れる',
       'メールの青いリンクを押すと、行き先のアドレスが出てから開ける',
       'ほかに「こもれびカード」アプリ（会員画面）や「ウェブ」の検索でも確かめられる',
       '今は何もしないなら、上の「スマホを置く」',
