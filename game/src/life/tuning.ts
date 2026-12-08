@@ -13,5 +13,6 @@ export const LIFE_TUNING = {
     helpMaximum: 15,
     preparation: { small: 5, large: 10 },
     preparationMaximum: 15,
+    answerBonus: 4,
   },
 } as const;

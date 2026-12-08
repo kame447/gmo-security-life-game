@@ -62,6 +62,8 @@ export interface LifeCheckDef {
   abilities?: readonly { ability: AbilityId; weight: 'main' | 'supporting' }[];
   help?: readonly { personId: PersonId; label: string; minLevel?: FriendshipLevel; memoryId?: string }[];
   preparation?: readonly { flag: string; label: string; bonus: 'small' | 'large' }[];
+  /** 実際に答えた問題の正答数。加点のみで、0問正解のときは加点なし。 */
+  answers?: { label: string; correct: number; total: number };
   success: LifeCheckRoute;
   failure: LifeCheckRoute;
   reveal?: 'now' | 'later';

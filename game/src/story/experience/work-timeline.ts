@@ -19,8 +19,8 @@ export const WORK_TIMELINE = {
   nextTeam: 'story.work.next-team',
 } as const;
 
-const office = { name: '会社2階・配属先の先輩', areaIds: ['office-interior'], facilityId: 'office' };
-const cafeteria = { name: '会社9階・食堂の同期', areaIds: ['office-floor-9'], facilityId: 'office' };
+const office = { name: '会社ビル2階の業務部', areaIds: ['office-interior'], facilityId: 'office' };
+const cafeteria = { name: '会社ビル9階の社員食堂', areaIds: ['office-floor-9'], facilityId: 'office' };
 const at = (id: string): ExperienceWindow => ({ stageId: 'work', stepIds: [id] });
 const event = (def: Omit<StoryEventDef, 'trigger'>): StoryEventDef => ({ ...def, trigger: { eventKey: def.id } });
 const ability = (reason: string) => ({ kind: 'ability' as const, ability: 'communication' as const, gain: 'small' as const, reason });
@@ -55,6 +55,13 @@ const accountSetup = event({
     { id: 'reuse', label: '覚えている私用パスワードを使い、追加設定を後回しにする',
       result: ['私用サービスと同じパスワードを設定し、追加の認証は後で設定しようと画面を閉じた。'],
       score: { judgment: 'risky' }, memory: '会社用アカウントにも私用のパスワードを使い、追加の認証を後回しにした。' },
+    // パソコン画面で、パスワードと追加の認証を別々に決めたときの組み合わせ（2026-12-08 の試遊の指摘で追加）。
+    { id: 'unique-later', label: '会社専用のパスワードにし、追加の認証は後回しにする',
+      result: ['会社専用のパスワードに変更した。追加の認証は、期限までに設定することにして画面を閉じた。'],
+      score: { judgment: 'normal' }, memory: '会社用アカウントを私用と分けたが、追加の認証は後回しにした。' },
+    { id: 'reuse-mfa', label: '私用と同じパスワードにし、追加の認証を設定する',
+      result: ['私用サービスと同じパスワードにしたが、追加の認証は設定した。確認コードがなければサインインできない状態になった。'],
+      score: { judgment: 'normal' }, memory: '会社用アカウントに私用と同じパスワードを使ったが、追加の認証は設定した。' },
   ],
 });
 
@@ -233,6 +240,40 @@ export const WORK_TIMELINE_REGISTRATION = {
     at: at(definition.id),
   })),
 } satisfies ExperienceRegistration;
+
+const LIFT = '1階ロビー中央のエレベーターで';
+/** 2階（業務部）の人と物の位置。office-tower.ts とこのファイル・work-invoice.ts・work-followups.ts の配置に合わせる。 */
+export const WORK_FLOOR2 = {
+  /** 先輩（16,6）：右側の打ち合わせ机の上手。 */
+  mentor: '会社ビル2階（業務部）の右側、打ち合わせ机のそばにいる先輩',
+  /** 後輩（13,5）：エレベーター（10〜12,2）を出てすぐ右。 */
+  junior: '会社ビル2階（業務部）の、エレベーターを出てすぐ右にいる後輩',
+} as const;
+/**
+ * 社会人の各ステップの目標文。どの階の、誰に話しかけるかまで書く
+ * （試遊の指摘：先輩や同期が何階にいるのか分からない。「配属先の先輩へ行こう」は意味が通らない）。
+ * メールで始まる出来事は、差出人と件名まで書く（試遊の指摘：「受信トレイに来た連絡」ではどのメールか分からない）。
+ * 時間がたつと起きる出来事（給与口座の連絡・不正ログイン・不正送金）は、残り秒数と一緒に director.ts の anywhereDetail が出す。
+ */
+export const WORK_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
+  'story.work.first-day': `会社ビルへ出勤。${LIFT}2階（業務部）に上がり、右側の打ち合わせ机のそばにいる先輩に話しかけよう`,
+  [WORK_TIMELINE.onboarding]: `${WORK_FLOOR2.mentor}と、給与の手続きを確かめよう`,
+  [WORK_TIMELINE.accountSetup]: '会社ビル2階（業務部）の、エレベーターを出て正面にある自分の席で、貸与されたPCを調べよう',
+  'story.work.welcome': '歓迎会。隣町の駅の南にある居酒屋へ行き、店内の同期に話しかけよう（会社ビル2階の中央にいる同期も道を教えてくれる）',
+  [WORK_TIMELINE.firstAssignment]: `${WORK_FLOOR2.mentor}に話しかけ、初めての見積書を作ろう`,
+  'story.work.account-frozen': 'スマホの「メール」で、銀行からのお知らせ「お取引に関するご連絡」を開こう',
+  [WORK_TIMELINE.payday]: `昼休み。${LIFT}9階（社員食堂）に上がり、テーブルにいる同期に話しかけよう`,
+  'story.work.mistake': `${WORK_FLOOR2.mentor}に話しかけよう`,
+  [WORK_TIMELINE.project]: `${WORK_FLOOR2.mentor}に話しかけ、チームの案件を分担しよう`,
+  'story.work.usb': '会社ビル2階（業務部）の右側、打ち合わせ机の横に落ちているものを調べよう',
+  [WORK_TIMELINE.mentor]: `${WORK_FLOOR2.junior}に話しかけ、仕事を引き継ごう`,
+  'story.work.partner': '隣町のカフェで、席にいるアオイに話しかけよう',
+  'story.work.newlife': '実家へ帰ろう。アオイと二人の新しい暮らしの話をする',
+  'story.work.invoice': `${WORK_FLOOR2.junior}に話しかけ、スマホの「メール」の青葉什器 田中「AO-042 見本棚のご請求」と、「ウェブ」の取引先台帳を一緒に確かめよう`,
+  'story.work.invoice-aftermath': 'スマホの「メール」で、青葉什器 田中からの「AO-042 ご入金の確認」を開こう',
+  [WORK_TIMELINE.careerReview]: `${WORK_FLOOR2.mentor}と、これからの働き方を話そう`,
+  'story.work.job-offer': '隣町のカフェにいる先輩に話しかけ、採用担当からのメール「面談後の内定と勤務条件のご案内」の条件を相談しよう',
+};
 
 /** One ordered timeline. Optional aftermath stays immediately after its cause. */
 export const WORK_TIMELINE_ORDER = [

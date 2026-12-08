@@ -66,7 +66,9 @@ function profitChart(): HTMLElement {
 
 function renderLesson(view: HTMLElement, choices: readonly LifeChoiceDef[], finish: Finish): void {
   const modes = choices.filter(choice => ['solve', 'discuss', 'diagram'].includes(choice.id));
-  show(view, 'lesson-method', '模擬販売の案を比べる', '同じ商品を売る二つの案。売れる数は予想で、確定した注文ではない。材料費を引いて比べよう。', lessonTable());
+  const board = make('ul'); board.setAttribute('aria-label', '黒板のまとめ');
+  for (const text of ['売上＝1個の売値×売れた個数', '手元に残る金額＝売上−材料費', '売れる個数は予想（「予想どおりなら」と条件をつける）']) board.append(make('li', text));
+  show(view, 'lesson-method', '練習問題：模擬店の二つの案', 'プリントの問題「同じ商品を売る二つの案がある。予想どおり売れたとき、手元に多く残るのはどちらで、いくら多い？」 黒板のまとめを使って解いてみよう。', board, lessonTable());
   for (const choice of modes) view.append(action(`lesson-${choice.id}`, choice.label, () => {
     const status = make('p'); status.setAttribute('role', 'status');
     const options = choice.id === 'solve'
@@ -85,7 +87,9 @@ function renderLesson(view: HTMLElement, choices: readonly LifeChoiceDef[], fini
         : 'A案は3,000−1,800＝1,200円、B案は3,600−1,440＝2,160円。売上の差600円とは違う。'; return; }
       const chart = choice.id === 'diagram' ? profitChart()
         : table(['材料費を引いた金額', '予想どおり売れた場合'], [['A案', '1,200円'], ['B案', '2,160円'], ['差', 'B案が960円多い']]);
-      show(view, 'lesson-result', '数字と前提を確かめた', 'この予想どおりならB案の方が960円多く残る。ただし売れる数は未確定で、材料以外の費用もこの表にはない。実際に計画するときは、売れ残りや必要な費用も調べよう。', chart, finish(choice.id, '理由と条件をまとめて授業を終える'));
+      show(view, 'lesson-result', '答え合わせと授業のまとめ', '先生「この予想どおりなら、B案の方が960円多く残ります。ただし売れる個数は予想で、材料以外の費用もこの表にはありません。実際に計画するときは、売れ残りや必要な費用も調べましょう」', chart,
+        make('p', 'チャイムが鳴った。先生「次の時間は、予想した個数をどうやって確かめるかを考えます」'),
+        finish(choice.id, '理由と条件をノートにまとめ、授業を終える'));
     }));
   }));
 }

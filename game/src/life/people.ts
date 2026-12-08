@@ -8,7 +8,7 @@ export const LIFE_PEOPLE: readonly LifePerson[] = [
   { id: 'school.junior-high.classmate', name: 'アオイ' },
   { id: 'town.park.friend', name: 'ハル' },
   { id: 'school.high-school.teacher', name: '高校の担任' },
-  { id: 'school.university.senior', name: '進路の先輩' },
+  { id: 'school.university.senior', name: '先輩' },
   { id: 'school.university.teacher', name: '指導の先生' },
   { id: 'town.neighbor.cafe-master', name: 'カフェのマスター' },
   { id: 'work.office.mentor', name: '職場の先輩' },

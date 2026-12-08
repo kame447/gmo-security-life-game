@@ -10,7 +10,7 @@ import { voluntaryCostYen } from '../story/score';
 import type { InteractionDef } from '../core/types';
 import type { Game } from '../session/game';
 import { $ } from './dom';
-import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, lifeCheckDetails, lifeCheckProbabilityLabel, lifeCheckSharedNotice } from './life-check-preview';
+import { JH_ESTIMATE_LABEL, LIFE_CHECK_NOTICE, LIFE_ESTIMATE_NOTICE, LIFE_CHECK_RETRY_NOTICE, lifeCheckDetails, lifeCheckProbabilityLabel, lifeCheckSharedNotice } from './life-check-preview';
 import './life-event.css';
 import './life-check-preview.css';
 
@@ -118,10 +118,12 @@ export class LifeEventPanel {
 
     const choices = event.choices ?? [];
     const checks = choices.flatMap(choice => choice.check ?? []);
-    this.root.classList.toggle('has-check', Boolean(checks.length));
-    if (checks.length) {
+    const estimates = choices.flatMap(choice => choice.estimate ?? []);
+    const hasPreview = checks.length > 0 || estimates.length > 0;
+    this.root.classList.toggle('has-check', hasPreview);
+    if (hasPreview) {
       this.notes.hidden = false;
-      const notices = [LIFE_CHECK_NOTICE];
+      const notices = [checks.length ? LIFE_CHECK_NOTICE : LIFE_ESTIMATE_NOTICE];
       const shared = checks.find((check, i) => checks.slice(0, i).some(other => other.id === check.id && (other.attempt ?? 1) === (check.attempt ?? 1)));
       if (shared) {
         notices.push(lifeCheckSharedNotice(shared.id));
@@ -135,7 +137,7 @@ export class LifeEventPanel {
       }
     }
     // Keep the way back visible while comparing long check previews.
-    const hasDefer = checks.length > 0 && choices.some(choice => choice.defer);
+    const hasDefer = hasPreview && choices.some(choice => choice.defer);
     this.root.classList.toggle('has-defer', hasDefer);
     this.deferFooter.hidden = !hasDefer;
     const money = this.game.assets.moneyYen;
@@ -158,6 +160,7 @@ export class LifeEventPanel {
         button.append(note);
       }
       if (choice.check) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.check), lifeCheckProbabilityLabel(choice.check.id)));
+      else if (choice.estimate) button.append(lifeCheckDetails(this.director.state.previewCheck(choice.estimate), JH_ESTIMATE_LABEL));
       button.dataset.choiceId = choice.id;
       button.addEventListener('click', () => this.choose(choice.id));
       // Do not move the selected row when closing an overlay reveals a button

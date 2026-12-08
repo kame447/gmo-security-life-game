@@ -457,6 +457,19 @@ function izakaya(c: C2D, w: number, h: number, center: number, doorWidth: number
 }
 
 function campus(c: C2D, id: string, w: number, h: number, center: number, doorWidth: number, helpers: DesignedFacadeHelpers): void {
+  if (id === 'neighbor-vocational-school') {
+    box(c, 4, 18, w - 8, h - 18, '#e1ddca');
+    material(c, 5, 20, w - 10, h - 22, 'tile');
+    roof(c, 2, 5, w - 4, 15, 'flat', helpers.topColor);
+    for (const x of [14, w - 42]) {
+      helpers.glass(c, x, 27, 28, 16);
+      if (h > 67) helpers.glass(c, x, h - 31, 28, 16);
+    }
+    box(c, center - 37, 26, 74, 18, '#294c4d', '#223e3f');
+    helpers.label(c, '専門学校', center, 27, '#fff3d6');
+    helpers.door(c, center, h, doorWidth);
+    return;
+  }
   const university = id === 'neighbor-university', high = id === 'neighbor-school';
   const wall = university ? '#b77960' : high ? '#d9ddd0' : '#e6dbc0';
   const towerW = university ? 64 : high ? 42 : 38;
@@ -581,7 +594,8 @@ export function buildingElevationProfile(design: BuildingDesign, o: ObjectDef, w
   } else if (design.kind === 'school' || design.kind === 'university') {
     const high = design.id === 'neighbor-school', university = design.kind === 'university';
     form = university ? 'hip' : 'flat'; top = high ? 6 : 4; roofH = university ? 25 : 24;
-    wall = university ? '#b77960' : high ? '#d9ddd0' : '#e6dbc0'; material = university ? 'brick' : 'tile'; floors = 3;
+    wall = university ? '#b77960' : high ? '#d9ddd0' : '#e6dbc0'; material = university ? 'brick' : 'tile';
+    floors = design.id === 'neighbor-vocational-school' ? 1 : 3;
   } else if (design.kind === 'station') {
     const urban = design.id === 'neighbor-station';
     form = urban ? 'stepped' : 'hip'; top = urban ? 2 : 1; roofH = urban ? 24 : 33;

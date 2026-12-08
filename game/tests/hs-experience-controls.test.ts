@@ -136,6 +136,8 @@ describe('high-school everyday tasks', () => {
   it('lets a lesson answer be corrected before recording its selected learning method', () => {
     const container = dom(), choose = vi.fn(), life = new LifeState();
     expect(renderHighSchoolSchoolChoice(container, pending(HS_SCHOOL_LIFE.lesson), choose, life)).toBe(true);
+    // The exercise follows the teacher's explanation: the board summary stays visible with the practice problem.
+    expect(textOf(container)).toContain('手元に残る金額＝売上−材料費');
     schoolAction(container, 'lesson-solve').click();
     schoolAction(container, 'lesson-answer-sales').click();
     expect(textOf(container)).toContain('3,000−1,800＝1,200円');
@@ -143,6 +145,7 @@ describe('high-school everyday tasks', () => {
     expect(Array.from(container.querySelectorAll<HTMLButtonElement>('button')).some(item => item.dataset.schoolAction === 'finish')).toBe(false);
     schoolAction(container, 'lesson-answer-profit').click();
     expect(choose).not.toHaveBeenCalled();
+    expect(textOf(container)).toContain('チャイムが鳴った');
     const finish = schoolAction(container, 'finish');
     finish.click(); finish.click();
     expect(choose.mock.calls).toEqual([['solve']]);
