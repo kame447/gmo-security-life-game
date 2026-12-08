@@ -93,7 +93,9 @@ try {
     await page.waitForFunction(() => window.__slg.game.phone.isOwned);
     await shot(page, '04-phone');
     await readAll(page);
-    assert.match((await state(page)).hud, /今日の予定 0\/4/);
+    const { hud } = await state(page);
+    assert.match(hud, /今日の予定/);
+    assert.doesNotMatch(hud, /\d+\/\d+/, 'progress counts are hidden from the HUD');
     assert.equal(await page.locator('#menu button', { hasText: 'スマホ' }).isDisabled().catch(() => false), false);
   });
 
@@ -163,7 +165,8 @@ try {
     await page.waitForFunction(() => window.__slgStory.phase === 'stage', null, { timeout: 5000 });
     await readAll(page);
     const s = await state(page);
-    assert.match(s.hud, /中学生（1\/\d）\s*学校の玄関でクラス案内を確認しよう/);
+    assert.doesNotMatch(s.hud, /（\d+\/\d+）/);
+    assert.match(s.hud, /中学生\s*学校の玄関でクラス案内を確認しよう/);
     assert.equal(await page.locator('#touch [data-bike]').evaluate(b => b.hidden), false);
     assert.match(await page.locator('#hint').textContent(), /B：じてんしゃ|しらべる/);
     await shot(page, '07-stage');
