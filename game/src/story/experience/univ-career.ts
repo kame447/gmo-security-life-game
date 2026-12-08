@@ -184,7 +184,8 @@ export const UNIV_CAREER_REHEARSAL: ExperienceScene = {
   }),
 };
 
-function jobChoices(attempt: 1 | 2): StoryChoiceDef[] {
+function jobChoices(attempt: 1 | 2, route: PostSchoolRoute = 'university'): StoryChoiceDef[] {
+  const interviewRoom = route === 'vocational' ? '隣町専門学校のキャリア支援室' : '大学1階103キャリア支援室';
   return UNIV_JOBS.map(job => {
     const check: LifeCheckDef = {
       id: UNIV_CAREER.check, attempt,
@@ -209,7 +210,7 @@ function jobChoices(attempt: 1 | 2): StoryChoiceDef[] {
     };
     return {
       id: `apply-${job.id}`, label: `${job.employer}に応募する`,
-      result: [`${job.employer}に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。`,
+      result: [`${job.employer}に応募した。後日の面接は、${interviewRoom}の面談席で行うことになった。`,
         '面接の日に、部屋の奥にいる採用担当者へ声をかけよう。'], check,
       effects: [{ kind: 'flag', flag: univSelectionStartedFlag(attempt) }],
       memory: `${job.employer}の仕事を知り、応募した。`,
@@ -238,7 +239,7 @@ export function univJobApplication(route: PostSchoolRoute): ExperienceScene {
       title: employed ? 'これからの働き方' : '就職活動',
       intro: ['気になる求人は見つかった？ 仕事内容や研修の内容を比べて、どこに応募するか考えてみよう。'],
       prompt: employed ? '次はどこで働く？' : 'どの募集に応募する？',
-      choices: [...jobChoices(1), ...(employed ? [stay] : []), goPrepare],
+      choices: [...jobChoices(1, route), ...(employed ? [stay] : []), goPrepare],
     }),
   };
 }
@@ -281,8 +282,12 @@ export const UNIV_CAREER_RETRY: ExperienceScene = {
 };
 
 export function univCareerRetry(route: PostSchoolRoute): ExperienceScene {
-  if (route !== 'employment') return UNIV_CAREER_RETRY;
+  if (route === 'university') return UNIV_CAREER_RETRY;
   const { event: base } = UNIV_CAREER_RETRY;
+  if (route === 'vocational') return {
+    ...UNIV_CAREER_RETRY,
+    event: { ...base, choices: [...jobChoices(2, route), ...(base.choices ?? []).filter(choice => choice.id === 'regional')] },
+  };
   return {
     ...UNIV_CAREER_RETRY,
     event: {

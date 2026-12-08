@@ -163,7 +163,7 @@ try {
       try {
         const seeded = await fixture(page, spec);
         if (spec.id.endsWith('-photo')) {
-          assert.equal(seeded.areaId, spec.route === 'employment' ? 'office-interior' : 'university-career-interior');
+          assert.equal(seeded.areaId, { employment: 'office-interior', vocational: 'vocational-career-interior' }[spec.route] ?? 'university-career-interior');
           const invitation = await page.evaluate(() => window.__slg.game.phone.mails.find(mail => mail.id === 'story.univ.footprint.invitation'));
           assert.ok(invitation, 'The photo conversation has an invitation');
           if (spec.route === 'employment') assert.doesNotMatch(invitation.body, /大学|採用面接/);
@@ -175,7 +175,7 @@ try {
         if (spec.id.endsWith('-final-project')) {
           assert.notEqual(seeded.areaId, 'neighbor-shop-bookstore-interior');
           if (spec.route === 'employment') assert.equal(seeded.areaId, 'office-interior');
-          if (spec.route === 'vocational') assert.equal(seeded.areaId, 'university-workshop-interior');
+          if (spec.route === 'vocational') assert.equal(seeded.areaId, 'vocational-workshop-interior');
         }
         let mode = await dialogToChoice(page, c, `${currentCase}-intro`);
         if (spec.special === 'partner') {

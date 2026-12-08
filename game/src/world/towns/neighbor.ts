@@ -83,6 +83,8 @@ export function createNeighborTown(): AreaDef {
   rect(40, 43, 45, 1, T.SIDEWALK);
   rect(40, 78, 45, 2, T.SIDEWALK);
   rect(52, 67, 2, 13, T.SIDEWALK); rect(64, 67, 2, 13, T.SIDEWALK);
+  const vocational = NEIGHBOR_PLACES.vocationalSchool;
+  rect(vocational.building.x, vocational.front.y, vocational.building.w, 1, T.SIDEWALK);
   rect(79, 12, 6, 1, T.SIDEWALK); rect(79, 26, 7, 1, T.SIDEWALK);
   rect(79, 62, 7, 1, T.SIDEWALK);
   for (const y of [10, 26, 43, 62, 78]) rect(94, y, 10, y === 78 ? 2 : 1, T.SIDEWALK);
