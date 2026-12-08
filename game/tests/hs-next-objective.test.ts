@@ -83,6 +83,19 @@ describe('high school next objective', () => {
     expect(title).toMatch(/^高校[23]年生・春$/);
   });
 
+  it('rescues an older save that was stored in the previous classroom after the promotion card, once', () => {
+    const story = atStep('story.hs.club-sports', true, { 'story.jh.club': 'sports' }, new LifeState(),
+      { highSchoolTimeCards: ['story.hs.club-sports'] });
+    const warp = vi.fn(() => true), present = vi.fn(() => true);
+    story.attach({ present, say: () => true, warp, areaId: () => 'high-school-interior',
+      setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+      itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+    story.tick(0, true); story.tick(0, true);
+    expect(present).not.toHaveBeenCalled(); // 札は再表示しない
+    expect(warp).toHaveBeenCalledTimes(1);
+    expect(warp).toHaveBeenCalledWith(expect.objectContaining({ areaId: 'high-school-classroom-2-1' }));
+  });
+
   it('does not move a player who is already in the new classroom or elsewhere', () => {
     for (const area of ['high-school-classroom-2-1', 'high-school-gym-interior', 'home-family-2f']) {
       const story = atStep('story.hs.club-sports', true, { 'story.jh.club': 'sports' });

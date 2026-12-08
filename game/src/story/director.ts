@@ -177,6 +177,7 @@ export class StoryDirector implements MapEventSink {
   private host?: StoryHost;
   private readonly queue: Narration[] = [];
   private pendingAfter?: () => void;
+  private classroomChecked = false;
   private phoneGuideShown = false;
   private careerOrientationSpeaking = false;
   private errandIntroduction?: { lines: readonly string[]; firstTaskLine: number; shown: number };
@@ -1503,6 +1504,15 @@ export class StoryDirector implements MapEventSink {
     }
     if (this.experiences) {
       if (this.stage.id === 'high-school') {
+        // 進級の札を見たあと前学年の教室で保存した旧セーブは、読み込んだ最初に新学年の教室へ移す（一度だけ）。
+        if (!this.classroomChecked) {
+          this.classroomChecked = true;
+          const grade = Number(/高校(\d)年生/.exec(highSchoolYear(step.eventId, s))?.[1]);
+          if ((grade === 2 || grade === 3) && s.highSchoolTimeCards?.includes(step.eventId) && previousGradeClassroom(host.areaId(), grade)) {
+            host.warp({ areaId: highSchoolClassroom(grade).areaIds[0], x: SCHOOL_CLASSROOM.frontDoor.x,
+              y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up' });
+          }
+        }
         const card = highSchoolTimeCard(step.eventId, s) ?? highSchoolDayCard(step.eventId);
         if (card && !s.highSchoolTimeCards?.includes(step.eventId)) {
           (s.highSchoolTimeCards ??= []).push(step.eventId);
