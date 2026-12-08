@@ -28,7 +28,7 @@ const parents = { stageId: 'later', stepId: LATER_PARENTS.event.id };
 it.each([['apple'], ['mask']])('passes one real shop item to the mother (%s)', itemId => {
   const life = new LifeEventDirector(definitions);
   const assets = new PlayerAssets();
-  const gift = LATER_PARENTS_GIFTS.find(item => item.scene.handoff.itemId === itemId)!;
+  const gift = LATER_PARENTS_GIFTS.find(item => 'handoff' in item.scene && item.scene.handoff.itemId === itemId)!;
   const signal = { type: 'interact', areaId, interactionId: gift.interaction.id, eventKey: gift.interaction.eventKey } as const;
   expect(findExperienceScene(LATER_REGISTRATION.scenes, parents, life.state, signal)).toBeUndefined();
   life.begin(LATER_PARENTS_GREETING.event.id, { areaId });
@@ -41,9 +41,10 @@ it.each([['apple'], ['mask']])('passes one real shop item to the mother (%s)', i
   expect(assets.quantity(itemId)).toBe(1);
 });
 
-it('keeps the conversation with the mother open without a gift', () => {
+it('keeps the conversation with the mother open after the walk home, without a gift', () => {
   const life = new LifeEventDirector(definitions);
   life.begin(LATER_PARENTS_GREETING.event.id, { areaId });
+  life.begin(LATER_PARENTS_GIFTS.at(-1)!.scene.event.id, { areaId: 'town-main' });
   const signal = { type: 'interact', areaId, interactionId: 'home-mother', eventKey: 'home.mother' } as const;
   expect(findExperienceScene(LATER_REGISTRATION.scenes, parents, life.state, signal)?.mode).toBe('required');
 });
