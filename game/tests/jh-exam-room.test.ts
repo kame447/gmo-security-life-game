@@ -77,14 +77,17 @@ it('keeps the receptionist at the entrance after the last enrollment step until 
   expect(has('high-school', undefined, true)).toBe(false);
 });
 
-it('puts the receptionist just inside the high school building entrance during the admissions steps only', () => {
+it('puts the receptionist just inside the high school building entrance from the admission ticket until the stage ends', () => {
   const hall = 'high-school-corridor-1f';
   const world = buildWorld();
   const arrival = [...world.areas.values()].flatMap(area => area.def.portals).find(portal => portal.id === 'high-school-enter')!.to;
   expect(arrival.areaId).toBe(hall);
-  const near = (stepId: string) => {
+  const near = (stepId: string, ticket = true, stageId = 'junior-high') => {
     const w = buildWorld();
-    installExperiencePlacements(w, activeExperiencePlacements(module.placements!, { stageId: 'junior-high', stepId }, new LifeState()));
+    // 受付係は受験票を受け取ったあとに立つ。
+    const state = new LifeState();
+    if (ticket) state.record(JH_ADMISSIONS.ticket, null);
+    installExperiencePlacements(w, activeExperiencePlacements(module.placements!, { stageId, stepId }, state));
     const game = new Game(w);
     const { x, y } = SCHOOL_HALL.reception;
     expect(findPath(w.areas.get(hall)!, arrival, { x: x - 1, y }), stepId).not.toBeNull();
@@ -97,7 +100,10 @@ it('puts the receptionist just inside the high school building entrance during t
     expect(receptionist?.eventKey).toBe('school.high.teacher');
     expect(Math.abs(receptionist!.x - arrival.x) + Math.abs(receptionist!.y - arrival.y), stepId).toBeLessThanOrEqual(3);
   }
-  expect(near('story.jh.club')?.id).not.toBe('jh-admissions-receptionist');
+  // 受験票の前と、高校のステージでは立たない。
+  expect(near(JH_ADMISSIONS.reception, false)?.id).not.toBe('jh-admissions-receptionist');
+  expect(near('story.jh.club', false)?.id).not.toBe('jh-admissions-receptionist');
+  expect(near(JH_ADMISSIONS.reception, true, 'high-school')?.id).not.toBe('jh-admissions-receptionist');
   // 受付の段階の行き先は入口。
   expect(module.steps.find(step => step.eventId === JH_ADMISSIONS.reception)?.trigger).toMatchObject({ kind: 'place', place: { areaIds: [hall] } });
 });
