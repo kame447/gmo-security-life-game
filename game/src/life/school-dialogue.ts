@@ -143,6 +143,9 @@ const SPECIAL_FOLLOWUPS: Readonly<Record<string, readonly string[]>> = {
 /** 朝や昼休みの話は、放課後の場面では合わない。 */
 const AFTER_SCHOOL_MISFIT = /今朝|朝の|お昼|昼休み|次の授業/;
 
+/** 入学して最初の週の話は、部活を決めたあとの中学生活には合わない。 */
+const FIRST_WEEK_MISFIT = /どの教室から見て回る|最初は何をするんだろう|どの階段が近い|新しい上履き|体育館まで行ってみた/;
+
 function distinct(lines: readonly string[]): string[] { return [...new Set(lines)]; }
 
 function hallAfter(actor: InteractionDef, high: boolean): readonly string[] {
@@ -226,7 +229,10 @@ export function schoolBackgroundDialogue(actor: InteractionDef, areaId: string, 
       : topic;
   }
   // After school, a remark about this morning or lunch break no longer fits the scene.
-  const ownLines = visit === 'after-school' ? actor.lines.filter(line => !AFTER_SCHOOL_MISFIT.test(line)) : actor.lines;
+  // Once the club step is behind the player, the first-week remarks no longer fit either.
+  const lateJunior = junior && context.stage === 'junior-high' && !!context.stepsDone?.includes('story.jh.club');
+  const misfit = visit === 'after-school' ? AFTER_SCHOOL_MISFIT : lateJunior ? FIRST_WEEK_MISFIT : undefined;
+  const ownLines = misfit ? actor.lines.filter(line => !misfit.test(line)) : actor.lines;
   if (principal) return ['体育館を使うときは、用具を大切に扱ってくださいね。', 'みんなが気持ちよく使えるように、片付けにも協力してね。', 'けがをしないよう、周りを確認して活動しましょう。'];
   const special = SPECIAL_FOLLOWUPS[actor.eventKey];
   if (special) return distinct([...ownLines, ...special]);
