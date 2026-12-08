@@ -1258,6 +1258,9 @@ export class StoryDirector implements MapEventSink {
       const outcome = this.lifeEvents.choose(exposure);
       if (!outcome) { this.lifeEvents.cancel(); return; }
       this.state.choices[JH_MEMO_RANKING_ID] = outcome.choice.id;
+      // 会話が終わったあと、次の出来事より前に、ほかのセキュリティの出来事と同じ判定カードを一度だけ出す。
+      const report = outcome.replayed ? undefined : securityReport(outcome.event, outcome.choice as StoryChoiceDef);
+      if (report) this.queue.push({ speaker: '', lines: [], presentation: { kind: 'security', report } });
       this.finishStep(JH_MEMO_RANKING_ID);
       this.host?.saveProgress?.();
       return { speaker: begun.speaker, lines: [...begun.lines, ...outcome.lines],
