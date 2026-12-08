@@ -21,7 +21,7 @@ export const JH_ADMISSIONS = {
 
 export const JH_COURSE_GUIDE_ADDRESS = 'https://tonarimachi-hs.example/courses';
 export const JH_APPLICATION_ADDRESS = 'https://tonarimachi-hs.example/admissions';
-export const JH_COURSE_SEARCH = '隣町 高校';
+export const JH_COURSE_SEARCH = 'みなと高校';
 export const JH_CHECK_ID = 'story.jh.admissions.check';
 export const JH_GUIDE_READ_FLAG = 'jh.admissions.guide-read';
 export const JH_RETRY_PRACTICE_FLAG = 'jh.admissions.retry-practice';
@@ -30,9 +30,9 @@ export const JH_HIGH_SCHOOL_TEACHER_ID = 'school.high-school.teacher';
 
 export const JH_ADMISSIONS_NOTICE = {
   from: '中学校 進路指導室', fromAddress: 'career@school.example',
-  subject: '進路のお知らせ　隣町高校のコース案内',
-  body: '隣町高校には3つのコースがあります。授業や放課後の過ごし方を比べてから、志望先を決めましょう。出願前に相談したいことがあれば、教室で声をかけてください。',
-  links: [{ label: '隣町高校のコース案内', href: JH_COURSE_GUIDE_ADDRESS }],
+  subject: '進路のお知らせ　みなと高校のコース案内',
+  body: 'みなと高校には3つのコースがあります。授業や放課後の過ごし方を比べてから、志望先を決めましょう。出願前に相談したいことがあれば、教室で声をかけてください。',
+  links: [{ label: 'みなと高校のコース案内', href: JH_COURSE_GUIDE_ADDRESS }],
 } as const;
 
 export type JhCourseId = 'academic' | 'technical' | 'applied';
@@ -182,7 +182,7 @@ export function jhAdmissionResultNotice({ attempt, succeeded, choiceId, routeId 
       : '今回の出願は不合格でした。受付で、入学を受け付けている別のコースを選べます。';
   return {
     id: `${JH_CHECK_ID}.result.${attempt}.${course?.id ?? 'second-round'}`,
-    from: '隣町高校 入試係', fromAddress: 'admissions@tonarimachi-hs.example',
+    from: 'みなと高校 入試係', fromAddress: 'admissions@tonarimachi-hs.example',
     subject: `${round}の結果`, body,
   };
 }

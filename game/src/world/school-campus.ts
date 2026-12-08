@@ -126,7 +126,7 @@ const JUNIOR_HIGH: Campus = {
 
 // The review prefix is reserved for #100. #86 can choose the permanent identifiers and outside connection.
 const HIGH_SCHOOL: Campus = {
-  prefix: 'high-school', name: '隣町高校', profiles: HIGH_SCHOOL_PROFILES,
+  prefix: 'high-school', name: 'みなと高校', profiles: HIGH_SCHOOL_PROFILES,
   exterior: { portalId: 'high-school-exit', facilityId: 'high-school', to: { areaId: 'town-neighbor', ...NEIGHBOR_PLACES.highSchool.front, facing: 'down' } },
 };
 

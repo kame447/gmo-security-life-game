@@ -11,7 +11,7 @@ export { createUniversity } from './university-campus';
  * 部屋の構造は各施設のモジュールで管理し、入口は必ず玄関・受付へ接続する。
  */
 export const CAMPUS_PLACES = [
-  { id: 'high-school', name: '隣町高校', areaId: 'high-school-interior', kind: 'school', style: 'high-school',
+  { id: 'high-school', name: 'みなと高校', areaId: 'high-school-interior', kind: 'school', style: 'high-school',
     building: NEIGHBOR_PLACES.highSchool.building, door: NEIGHBOR_PLACES.highSchool.door, entry: { x: 9, y: 12 }, width: 20, height: 14 },
   { id: 'university', name: '隣町大学', areaId: 'university-interior', kind: 'university', white: true,
     building: NEIGHBOR_PLACES.university.building, door: NEIGHBOR_PLACES.university.door, entry: { x: 11, y: 14 }, width: 24, height: 16 },

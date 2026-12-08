@@ -107,7 +107,7 @@ try {
       await tap(page.locator('#minimap-button'), touch);
       const map = page.locator('#full-map-canvas');
       const accessibility = await map.getAttribute('aria-label');
-      for (const label of ['隣町高校', '隣町大学', '会社']) assert.ok(accessibility.includes(label), label);
+      for (const label of ['みなと高校', '隣町大学', '会社']) assert.ok(accessibility.includes(label), label);
       await shot('map');
       await tap(page.locator('#full-map-close'), touch);
       const routes = baseline ? {

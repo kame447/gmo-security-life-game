@@ -1,7 +1,7 @@
 import type { WebPage } from '../phone/web/types';
 import { JH_APPLICATION_ADDRESS, JH_COURSES, JH_COURSE_GUIDE_ADDRESS, jhCourseAddress, type JhCourse } from '../story/experience/jh-admissions';
 
-const SCHOOL = '隣町高校';
+const SCHOOL = 'みなと高校';
 const GUIDE_LINK = { label: '3コースを比べる', href: JH_COURSE_GUIDE_ADDRESS };
 export const JH_ADMISSIONS_GUIDE_ADDRESS = `${JH_APPLICATION_ADDRESS}/guide`;
 const ADMISSIONS_LINK = { label: '入試案内', href: JH_ADMISSIONS_GUIDE_ADDRESS };
@@ -57,7 +57,7 @@ const admissionsGuide: WebPage = {
   paragraphs: [
     'このページから出願はできません。中学校で担任の先生に相談し、志望先を決めて出願します。',
     '出願後は、中学校の担任の先生から受験票を受け取ります。',
-    '試験当日は、隣町高校の受付で受験票を提示してください。',
+    '試験当日は、みなと高校の受付で受験票を提示してください。',
   ],
   links: [GUIDE_LINK, ...JH_COURSES.map(course => ({ label: course.name, href: jhCourseAddress(course.id) }))],
 };

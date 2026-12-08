@@ -45,7 +45,7 @@ function campusArt(): HTMLCanvasElement {
 
 function schoolNav(address: string, open: (href: string) => void): HTMLElement {
   const nav = el('nav', 'school-nav');
-  nav.setAttribute('aria-label', '隣町高校のサイト内ナビゲーション');
+  nav.setAttribute('aria-label', 'みなと高校のサイト内ナビゲーション');
   for (const [label, href] of [['コース一覧', JH_COURSE_GUIDE_ADDRESS], ['入試案内', JH_ADMISSIONS_GUIDE_ADDRESS]]) {
     if (address === href) {
       const current = el('span', 'school-nav-current', label);
@@ -199,7 +199,7 @@ function renderSchoolVoices(page: WebPage, open: (href: string) => void): HTMLEl
   header.append(el('p', 'school-name', page.site), nav);
   const hero = el('div', 'school-hero school-hero-guide voices-hero');
   const intro = el('div', '');
-  intro.append(el('p', 'voices-kicker', '隣町高校'), el('h1', 'phone-web-title', course ? `${course.name}の在校生に聞きました` : '在校生の声'),
+  intro.append(el('p', 'voices-kicker', 'みなと高校'), el('h1', 'phone-web-title', course ? `${course.name}の在校生に聞きました` : '在校生の声'),
     el('p', '', course ? page.summary : page.paragraphs[0]));
   hero.append(intro, course ? schoolCourseArt(course.id) : campusArt());
   const body = el('div', 'school-site-body');
@@ -212,7 +212,7 @@ function renderSchoolVoices(page: WebPage, open: (href: string) => void): HTMLEl
   } else {
     body.append(el('p', 'voices-lead', page.summary), ...JH_COURSES.map(item => voicesCard(item, open, false)));
     const more = el('div', 'voices-links');
-    more.append(link('3コースを比べる（隣町高校のサイト）', JH_COURSE_GUIDE_ADDRESS, open));
+    more.append(link('3コースを比べる（みなと高校のサイト）', JH_COURSE_GUIDE_ADDRESS, open));
     body.append(more);
   }
   root.append(header, hero, body);

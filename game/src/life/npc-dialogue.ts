@@ -77,7 +77,7 @@ function schoolLines(actor: InteractionDef, context: DialogueContext): readonly 
     // Keep the map's outdoor entrance guidance alongside the visit-specific notice.
     const guidance = (line: string): string[] => [
       actor.eventKey === 'campus.high-school.sign'
-        ? `${actor.lines[0] ?? '隣町高校。正面の入口から入れる。'} ${line}`
+        ? `${actor.lines[0] ?? 'みなと高校。正面の入口から入れる。'} ${line}`
         : line,
     ];
     if (visit === 'exam' || visit === 'reception') return guidance('受験で来た方は、玄関の案内を見て受付へ。試験室では自分の受験番号の席に座ってください。');
