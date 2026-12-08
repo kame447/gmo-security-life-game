@@ -6,9 +6,9 @@
 type Viewer = 'stranger' | 'friend';
 type Post = { id: string; title: string; owner: string; scope: 'public' | 'friends'; note: string };
 
-const POSTS: readonly Post[] = [
+const BASE_POSTS: readonly Post[] = [
   { id: 'trip', title: '修学旅行の夜', owner: 'ハル', scope: 'public', note: '寝ているところが写っている。あなたの名前で見つかる。' },
-  { id: 'club', title: '部活の集合写真', owner: '自分', scope: 'friends', note: '友達だけに公開している。' },
+  { id: 'club', title: '部活の集合写真', owner: '自分', scope: 'friends', note: '部活の仲間と撮った写真。' },
 ];
 
 function node(tag: 'p' | 'strong', text: string): HTMLElement {
@@ -27,6 +27,7 @@ function action(label: string, run: () => void): HTMLButtonElement {
 }
 
 export function renderUnivFootprint(container: HTMLElement, choose: (choiceId: string) => void): void {
+  const POSTS = BASE_POSTS.map(post => ({ ...post }));
   let viewer: Viewer = 'stranger';
   let friendAsked = false;
   let searchRemoval = false;
@@ -70,9 +71,13 @@ export function renderUnivFootprint(container: HTMLElement, choose: (choiceId: s
         action(friendAsked ? 'ハルに削除を頼んだ' : 'ハルに削除を頼む', () => { friendAsked = true; detail(); }),
         action(searchRemoval ? '検索結果の削除を申請した' : '検索結果からの削除を申請する', () => { searchRemoval = true; detail(); }));
       if (friendAsked) parts.push(node('p', 'ハル「ごめん、すぐ下げるね」'));
-      if (searchRemoval) parts.push(node('p', '申請を受け付けました。反映まで、検索結果に残ることがあります。'));
+      if (searchRemoval) parts.push(node('p', '申請が通り、知らない人の検索結果には出なくなった。友達の画面には残っている。'));
     } else {
-      parts.push(node('p', 'この投稿は自分のもの。設定は今のままでよさそうだ。'));
+      const toggle = action(post.scope === 'friends' ? '公開範囲を全体にする' : '公開範囲を友達だけにする', () => {
+        post.scope = post.scope === 'friends' ? 'public' : 'friends';
+        detail();
+      });
+      parts.push(toggle, node('p', post.scope === 'public' ? '知らない人の検索結果にも、この投稿が出る。' : '知らない人の検索結果には出ない。'));
     }
     parts.push(action('検索結果へ戻る', search));
     show(...parts, ...closers());
