@@ -43,3 +43,7 @@
   #dialog-log .dialog-log-list { font-size: 13px; }
   #dialog-log .dialog-log-footer span { display: none; }
 }
+/* Touch devices: keep the close button at the 44px tap-target minimum. */
+@media (pointer: coarse) {
+  #dialog-log .dialog-log-footer button { min-height: 44px; }
+}

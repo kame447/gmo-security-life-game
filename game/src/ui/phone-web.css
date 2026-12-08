@@ -472,3 +472,9 @@
 .jobs-voice-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--school-accent); color: #fff; font-weight: 700; }
 .jobs-voice-bubble { flex: 1; padding: 8px 10px; background: var(--school-paper); border-radius: 10px; }
 .jobs-voice-name { color: var(--school-accent); font-weight: 700; font-size: 12px; }
+
+/* Touch devices: keep the in-phone web controls at the 44px tap-target minimum. */
+@media (pointer: coarse) {
+  .phone-web-tab { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
+  .phone-web .phone-web-address-copy, .phone-web-buttons button { min-height: 44px; }
+}
