@@ -445,3 +445,8 @@
 .school-course-photo figcaption { margin-top: 5px; color: var(--school-ink); font-size: 11px; line-height: 1.4; }
 .school-course-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
 .school-course-highlights .school-course-highlight { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; padding: 0 0 5px; margin: 0; text-align: center; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; background: var(--school-paper); }
+/* Touch devices: keep the in-phone web controls at the 44px tap-target minimum. */
+@media (pointer: coarse) {
+  .phone-web-tab { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
+  .phone-web .phone-web-address-copy, .phone-web-buttons button { min-height: 44px; }
+}

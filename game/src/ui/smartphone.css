@@ -53,3 +53,7 @@
   .smartphone-nav { padding-bottom: 3px; }.smartphone-nav-button, .smartphone-home-button { min-height: 32px; }
   .smartphone-view { padding-top: 5px; }.smartphone-view-title { margin-bottom: 8px; font-size: 19px; }
 }
+/* Touch devices: keep the phone navigation at the 44px tap-target minimum. */
+@media (pointer: coarse) {
+  .smartphone-nav-button, .smartphone-home-button { min-height: 44px; }
+}
