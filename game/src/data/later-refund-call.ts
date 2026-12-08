@@ -1,6 +1,6 @@
 import type { WebPage } from '../phone/web/types';
 
-export const LATER_CITY_CONTACT = 'https://minato-city.example/contact';
+export const LATER_CITY_CONTACT = 'https://honmachi-town.example/contact';
 export const LATER_REFUND_CALL_MAIL = {
   id: 'later-refund-voicemail', from: '着信メモ', fromAddress: 'memo@phone.example',
   subject: '役場からの連絡という着信',
