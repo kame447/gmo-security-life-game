@@ -48,6 +48,7 @@ async function fixtures() {
         { name: 'partner', id: 'story.later.partner-time', kind: 'family', choice: 'cook', living: 'home', married: true, retirement: 'stay' },
         { name: 'partner-low', id: 'story.later.partner-time', kind: 'family', choice: 'cook', living: 'home', married: true, money: 49_999 },
         { name: 'partner-exact', id: 'story.later.partner-time', kind: 'family', choice: 'travel', living: 'home', married: true, money: 50_000 },
+        { name: 'parents-visit', id: 'story.later.parents', kind: 'family', choice: 'share-support', living: 'home' },
         { name: 'grandchild', id: 'story.later.grandchild', kind: 'family', choice: 'safety', living: 'alone', married: true },
         { name: 'grandchild-photo', id: 'story.later.grandchild', kind: 'family', choice: 'photo-learning', living: 'alone', married: true },
       ];
@@ -83,6 +84,9 @@ async function fixtures() {
           life.record(id, choice ?? null);
           if (choice) choices[id] = choice;
         }
+        // 母との買い物（挨拶・帰り道のひと休み・品物を渡す）を済ませたあとの、家での会話から始める。
+        if (scenario.id === 'story.later.parents') for (const id of ['story.later.parents.greeting', 'story.later.parents.rest']) life.record(id, null);
+        if (scenario.id === 'story.later.parents') life.apply([{ kind: 'flag', flag: 'later.parents.gift' }]);
         const state = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout),
           phase: 'stage', stageIndex: 4, stepsDone, choices };
         const areaId = scenario.kind === 'reunion' ? 'neighbor-shop-cafe-interior'
@@ -230,7 +234,8 @@ try {
           assert.equal(await page.locator('#life-choice').isVisible(), false, 'Entering a room does not start a conversation');
           assert.equal(await page.evaluate(() => window.__slg.game.dialog), null, 'The player must actually address the actor');
           assert.equal(await page.evaluate(() => window.__slg.game.facingInteraction()?.id), scenario.actorId);
-          await shot('actor'); await act(); await read(true);
+          await shot('actor');
+          await act(); await read(true);
         } else if (scenario.kind === 'refund') {
           await openMail('later-refund-voicemail');
         } else await read(true);

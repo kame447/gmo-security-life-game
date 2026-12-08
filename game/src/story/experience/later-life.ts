@@ -2,7 +2,7 @@ import { characterLine, innerLine, narrationLine } from '../../events/dialog';
 import type { LifeState } from '../../events/life-state';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { LATER_CHILD_GAME_LIVE_CHOICES, LATER_NEPHEW_GAME_LIVE_CHOICES } from './later-game';
-import { LATER_PARENT_LIVE_CHOICES } from './later-parents';
+import { LATER_PARENT_LIVE_CHOICES, LATER_PARENT_VISIT_CHOICE, LATER_PARENT_STAY_CHOICE } from './later-parents';
 import { LATER_REFUND_LIVE_CHOICES, LATER_REFUND_REPORT_CHOICE, laterRefundAftermathIntro, laterRefundLiveChoices } from './later-refund-call';
 
 const homeId = 'story.later.home';
@@ -84,7 +84,7 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
 
   switch (event.id) {
     case 'story.later.parents':
-      return { choices: LATER_PARENT_LIVE_CHOICES };
+      return { choices: [LATER_PARENT_VISIT_CHOICE, LATER_PARENT_STAY_CHOICE] };
     case 'story.later.child-game':
       return { choices: LATER_CHILD_GAME_LIVE_CHOICES };
     case 'story.later.nephew-game':

@@ -1,4 +1,5 @@
 import type { InteractionDef } from '../../core/types';
+import { characterLine, innerLine, narrationLine } from '../../events/dialog';
 import type { LifeEffect } from '../../events/life-events';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
@@ -7,14 +8,18 @@ const mother = 'family.mother';
 const home = 'home-family-interior';
 export const LATER_PARENTS_ID = 'story.later.parents';
 const greetingId = LATER_PARENTS_ID + '.greeting';
+export const LATER_PARENTS_GREETING_ID = greetingId;
+const restId = LATER_PARENTS_ID + '.rest';
+const town = 'town-main';
 const motherTrigger = { type: 'interact', eventKey: 'home.mother', areaIds: [home] } as const;
 
 export const LATER_PARENTS_GREETING = {
   event: {
     id: greetingId, title: '母のところへ', category: 'daily', speaker: '母', trigger: { eventKey: greetingId },
     intro: [
+      narrationLine('久しぶりに実家へ帰ってきた。居間で、母が出迎えてくれた。'),
       '来てくれたのね。足が弱ってきて、八百屋で買い物するのが少し大変になったの。',
-      'りんごか、薬局のマスクがあれば助かるわ。今はゆっくり、これからの暮らしについても話したいな。',
+      'りんごか、薬局のマスクがあれば助かるわ。よかったら、一緒に買い物に行ってくれない？ゆっくり歩くから、ついてきてね。',
     ],
   },
   trigger: motherTrigger,
@@ -37,7 +42,7 @@ const gifts: readonly Gift[] = [
 ];
 const giftFlag = 'later.parents.gift';
 
-export const LATER_PARENTS_GIFTS = gifts.map(gift => {
+const homeGifts = gifts.map(gift => {
   const id = LATER_PARENTS_ID + '.give-' + gift.itemId;
   const interaction: InteractionDef = {
     id, name: gift.label, kind: 'object', eventKey: id + '.interaction',
@@ -53,10 +58,34 @@ export const LATER_PARENTS_GIFTS = gifts.map(gift => {
       }],
     },
     trigger: { type: 'interact', areaIds: [home], eventKey: interaction.eventKey },
-    handoff: { kind: 'give', itemId: gift.itemId, unavailable: ['急がなくていいよ。ここでこれからの話もしよう。'] },
+    handoff: { kind: 'give', itemId: gift.itemId, unavailable: ['まだ持っていないみたいね。一緒に八百屋か薬局へ行って、買ってきてくれる？'] },
   } satisfies ExperienceScene;
   return { areaId: home, interaction, scene };
 });
+
+const restKey = LATER_PARENTS_ID + '.rest.interaction';
+const restBench: InteractionDef = {
+  id: LATER_PARENTS_ID + '.rest-bench', name: 'ベンチ', kind: 'object', eventKey: restKey,
+  x: 51, y: 50, w: 2, h: 1, solid: false, lines: ['広場のベンチだ。'],
+};
+const restScene = {
+  event: {
+    id: restId, title: '帰り道のひと休み', category: 'daily', speaker: '母', trigger: { eventKey: restId },
+    when: [{ kind: 'experienced', eventId: greetingId }, { kind: 'experienced', eventId: restId, value: false }],
+    intro: [
+      narrationLine('母の歩く速さに合わせて町を歩くうちに、母が何度か足を止めていることに気づいた。'),
+      characterLine('少し休ませてね。昔はこの道も、もっと早く歩けたのにね。階段や荷物が、近ごろは堪えるの。'),
+      characterLine('でも、自分の目で選んで買い物に出るのは、続けたいな。ゆっくりなら、まだ大丈夫よ。'),
+      innerLine('母の歩く速さと、荷物を持つ手を見ていると、足腰が弱ってきたことが分かる。母は、自分で買い物に出ることを大事にしている。'),
+    ],
+  },
+  trigger: { type: 'interact', areaIds: [town], eventKey: restKey },
+} satisfies ExperienceScene;
+
+export const LATER_PARENTS_GIFTS = [
+  ...homeGifts,
+  { areaId: town, interaction: restBench, scene: restScene },
+];
 
 const care: LifeEffect[] = [
   { kind: 'ability', ability: 'living', gain: 'small', reason: '母ができることと、手伝いがいることを一緒に整理した' },
@@ -81,17 +110,41 @@ export const LATER_PARENT_COMMUNITY_CHOICE = {
   ], effects: care, score: { ties: 1, growth: 1 }, memory: '母の希望を地域の相談窓口に伝え、家族と地域の支援を組み合わせた。',
 } satisfies StoryChoiceDef;
 
+/**
+ * 新しい流れの結末。買い物の帰りに母本人の希望を聞いたあとの、家族のこれからを受け止める一場面。
+ * 選択問題ではなく、会話の続きとして1つだけ示す。評価・保存には既存の share-support と同じ ID・得点・効果を使う。
+ */
+export const LATER_PARENT_VISIT_CHOICE = {
+  ...LATER_PARENT_SUPPORT_CHOICE,
+  label: '母と父の話を聞いて、お茶を飲み終える',
+  result: [
+    '母が続けたいことを、父と一緒に最後まで聞いた。重い物の日は家族が手を貸し、必要になったら窓口にも相談することを、母のペースで話し合った。',
+    '帰る前に、次に来る日を母と決めた。',
+  ],
+} satisfies StoryChoiceDef;
+
+/** 話の途中でいったん席に残る。結果は記録せず、もう一度話しかければ続きから会話に戻る。 */
+export const LATER_PARENT_STAY_CHOICE = {
+  id: 'stay-talking', label: 'もう少し、お茶を飲みながら話す', defer: true,
+  result: ['母のいれたお茶を飲みながら、もう少し話を続けることにした。'],
+} satisfies StoryChoiceDef;
+
 export const LATER_PARENT_LIVE_CHOICES = [LATER_PARENT_SUPPORT_CHOICE, LATER_PARENT_COMMUNITY_CHOICE];
 
 export const LATER_PARENTS = {
   event: {
     id: LATER_PARENTS_ID, title: '母と暮らし方を考える', category: 'daily', speaker: '母',
-    trigger: { eventKey: LATER_PARENTS_ID }, when: [{ kind: 'experienced', eventId: greetingId }],
+    trigger: { eventKey: LATER_PARENTS_ID },
+    when: [{ kind: 'experienced', eventId: greetingId }, { kind: 'experienced', eventId: restId }, { kind: 'flag', flag: giftFlag, value: true }],
     intro: [
-      '今の家にも思い出があるし、できることは自分で続けたいよ。',
-      '買い物に行けない日や、夜に困ったときだけ手を借りられると心強いね。',
+      narrationLine('買った物を持って実家に帰り、居間で母と父とお茶を飲んだ。'),
+      characterLine('今日は付き合ってくれてありがとう。休み休みなら、まだ自分で行けると分かったよ。'),
+      characterLine('今の家にも思い出があるし、できることは自分で続けたいの。難しい日だけ、手を借りられると心強いね。'),
+      characterLine('平日の昼は私が動けるから、重い物の日は声をかけてくれ。', '父'),
+      characterLine('地域の窓口の人に頼む日が来たら、そのときは母さんと一緒に決めよう。', '父'),
     ],
-    prompt: '母と、これからどう暮らす？',
+    prompt: '母の話を聞いて、どうする？',
+    // together / service は旧セーブの評価のために残す。画面に出す選択は later-life.ts の liveFields が LATER_PARENT_VISIT_CHOICE に置き換える。
     choices: [
       { id: 'together', label: '一緒に暮らして、家のことを分担する', result: [
         '母と家の使い方を相談した。買い物は自分、得意な料理は母ができる日に引き受けることにした。',
