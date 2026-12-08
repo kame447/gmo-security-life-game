@@ -562,6 +562,15 @@ async function runCase(scenario) {
     await talk(page, touch, teacher);
     await choose(page, touch, 'go');
     const schoolStep = `story.hs.arrival.${enrolled}`;
+    // 卒業のあと「2ヶ月後」の時間の札を閉じてから高校が始まる（#290）。
+    const timeCard = page.locator('#story-guide[data-kind="time"]');
+    await page.waitForFunction(id => window.__slgStory?.currentStep?.eventId === id ||
+      !!document.querySelector('#story-guide[data-kind="time"]:not([hidden])'), schoolStep + '.meet');
+    if (await timeCard.isVisible()) {
+      assert.match(await timeCard.innerText(), /2ヶ月後/);
+      await select(timeCard.locator('.story-guide-primary'), touch);
+      await timeCard.waitFor({ state: 'hidden' });
+    }
     await waitStep(page, schoolStep + '.meet');
     assert.equal(await page.evaluate(() => window.__slg.game.player.areaId), 'town-neighbor');
     await talk(page, touch, schoolStep + '.meet', true);
