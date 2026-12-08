@@ -138,12 +138,15 @@ describe('high-school flow and save compatibility', () => {
     const t = attached(saveAt('story.hs.study'));
     expect(t.story.status().detail).toContain('図書室');
     expect(t.story.highSchoolPreparationTasks).toHaveLength(4);
-    expect(t.story.highSchoolPreparationTasks.every(task => task.label.startsWith('任意：'))).toBe(true);
+    expect(t.story.highSchoolPreparationTasks.every(task => task.label.startsWith('任意イベント：'))).toBe(true);
     const dialogue = t.story.onMapEvent({ type: 'interact', eventKey: 'school.high.friend', interactionId: 'high-school-classmate', areaId: H.study.areaId });
     expect(dialogue).toBeTruthy();
     expect(t.events.pending?.event.choices?.some(choice => choice.id === 'ready')).toBe(true);
     t.story.onLifeOutcome(t.events.choose('ready')!);
     expect(t.story.currentStep?.eventId).toBe('story.hs.career');
+    expect(t.story.highSchoolPreparationTasks).toContainEqual(expect.objectContaining({
+      id: 'hs-practice', label: '任意イベント：図書室でアオイと勉強',
+    }));
   });
 });
 
