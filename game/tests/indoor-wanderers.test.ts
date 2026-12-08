@@ -48,11 +48,20 @@ describe('indoor wanderers', () => {
     const wanderers = new IndoorWanderers(() => 0);
     for (let i = 0; i < 100; i++) wanderers.update(0.1, area, feetAtTile(0, 0), true);
     expect([actor.x, actor.y]).toEqual([4, 4]);
-    const player = feetAtTile(6, 4);
+    const player = feetAtTile(7, 4);
     for (let i = 0; i < 300; i++) {
       wanderers.update(0.1, area, player, false);
-      expect(Math.max(Math.abs(actor.x - 6), Math.abs(actor.y - 4))).toBeGreaterThan(1);
+      expect(Math.max(Math.abs(actor.x - 7), Math.abs(actor.y - 4))).toBeGreaterThan(2);
     }
+  });
+
+  it('never starts a step while the player is walking, so it cannot cut into the path', () => {
+    const area = room([customer()]), actor = area.interactions[0];
+    const wanderers = new IndoorWanderers(() => 0);
+    for (let i = 0; i < 200; i++) wanderers.update(0.1, area, feetAtTile(0, 8), false, true);
+    expect([actor.x, actor.y]).toEqual([4, 4]);
+    for (let i = 0; i < 100; i++) wanderers.update(0.1, area, feetAtTile(0, 8), false, false);
+    expect([actor.x, actor.y]).not.toEqual([4, 4]);
   });
 
   it('draws walkers as scripted actors and hides their still pictures', () => {
