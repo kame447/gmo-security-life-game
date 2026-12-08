@@ -46,7 +46,7 @@ function memoRegistrationHeader(root:HTMLElement,verifying:boolean):void{
   root.append(hero,steps);
 }
 function renderLoginCode(model:PhoneModel,id:StoreAppId,onDone:()=>void,onCancel:()=>void,registering=false):HTMLElement{
-  const root=el('section','social-app settings-password'); root.dataset.appPassword='code';
+  const root=el('section','social-app settings-password'); root.dataset.appPassword='code'; root.dataset.brand=id;
   if(registering)root.dataset.registrationCode='';
   if(id==='class-puzzle'&&registering)memoRegistrationHeader(root,true);
   else root.append(el('h1','',names[id]));
@@ -76,7 +76,7 @@ function renderLoginCode(model:PhoneModel,id:StoreAppId,onDone:()=>void,onCancel
 export function renderAppPassword(model:PhoneModel,id:StoreAppId,mode:'create'|'change'|'login',onDone:()=>void,onCancel:()=>void):HTMLElement{
   if(mode==='login'&&model.appLoginCodePending(id))return renderLoginCode(model,id,onDone,onCancel);
   if(mode==='create'&&model.appRegistrationCodePending(id))return renderLoginCode(model,id,onDone,onCancel,true);
-  const root=el('section','social-app settings-password'); root.dataset.appPassword=mode;
+  const root=el('section','social-app settings-password'); root.dataset.appPassword=mode; root.dataset.brand=id;
   if(id==='class-puzzle'&&mode==='create')root.dataset.puzzleSetup='';
   const title=mode==='login'?'ログイン':mode==='change'?'パスワードを変更':'アカウントを作成';
   if(id==='class-puzzle'&&mode==='create')memoRegistrationHeader(root,false);

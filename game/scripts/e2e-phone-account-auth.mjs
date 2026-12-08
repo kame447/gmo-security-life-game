@@ -41,6 +41,9 @@ try {
       if (await page.locator('#phone-home').isEnabled()) await press('#phone-home');
       await press('[data-app="' + id + '"]');
       if (id === 'picdays') {
+        await page.locator('[data-app-password="create"]').waitFor();
+        assert.equal(await page.locator('[data-social-guest]').count(), 0);
+        await press(page.locator('[data-app-password="create"]').getByRole('button', { name: '戻る', exact: true }));
         assert.equal(await page.locator('[data-social-guest]').count(), 1);
         await press('[data-social-guest-create]');
         assert.equal(await page.locator('[data-privacy-account]').count(), 0);

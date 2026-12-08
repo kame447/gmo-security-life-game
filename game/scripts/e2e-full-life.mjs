@@ -107,6 +107,8 @@ const preferred = {
   'story.work.account-sale': ['check'],
   'story.work.usb': ['report'],
   'story.work.partner': ['marry'],
+  'story.work.job-offer': ['[data-header-action=offer-reply]', '[data-offer-decline]'],
+  'story.work.invoice-aftermath': ['[data-aftermath-share]'],
   'story.work.invoice': ['call', 'check'],
   'story.later.retire': ['retire'],
   'story.later.refund-call': ['consult', 'check', 'hang-up'],
@@ -176,6 +178,51 @@ async function prepareHighSchoolControls(page, click, preferences) {
   throw new Error('High-school interaction did not reach its final action');
 }
 
+
+/** 本物のパソコン・スマホ画面で進む出来事の操作（安全な進め方）。 */
+const SCREEN_SCRIPTS = {
+  'story.univ.phishing': ['[data-handset-home]', '[data-handset-app=card]', '[data-card-call]', 'wait:1700', '[data-call-end]'],
+  'story.univ.card-fraud': ['[data-handset-app=card]', '[data-row=statement-2]', '[data-card-report]', '[data-card-call]', 'wait:1700', '[data-call-stop]'],
+  'story.univ.secret-question': ['[data-handset-app=chat]', '[data-row=haru]', '[data-chat-reply=warn]', '[data-handset-home]', '[data-handset-app=sns]', '[data-sns-recover]',
+    '[data-recover-fill]', '[data-recover-send]', '[data-handset-home]', '[data-handset-app=mail]', '[data-row=code]', 'mailcode', '[data-recover-verify]',
+    'type:[data-sns-new-password]=>Mugi-2026#Back', '[data-sns-save-password]', '[data-sns-sign-out-others]', '[data-sns-recovered]'],
+  'story.univ.shared-pc-aftermath': ['[data-handset-home]', '[data-handset-app=sns]', '[data-sns-post-menu]', '[data-sns-delete-post]',
+    '[data-header-action=sns-settings]', '[data-sns-sign-out-pc]', '[data-game-action=sns-done]'],
+  'story.univ.captcha': ['[data-href="https://komorebi-band.example/live"]', '[data-href="https://komorebi-ticket.example/live"]',
+    'select:[data-ticket-count]=>1', '[data-ticket-buy]'],
+  'story.univ.pc-infected': ['[data-game-action=ask-helpdesk]'],
+  'story.univ.footprint': ['[data-search-more]', '[data-search-removal]', '[data-handset-home]', '[data-handset-app=chat]', '[data-row=haru]',
+    '[data-chat-reply=ask-delete]', '[data-game-action=footprint-done]'],
+  'story.work.account-setup': ['type:[data-signin-password]=>Mn#4827-Tq', 'key:Enter', 'type:[data-new-password]=>Sora-2026#Desk',
+    'type:[data-confirm-password]=>Sora-2026#Desk', '[data-change-password]', '[data-mfa-start]', '[data-auth-scan]', 'authcode', '[data-mfa-verify]',
+    'wait:1300', '[data-game-action=finish-setup]'],
+  'story.work.account-sale': ['[data-handset-home]', '[data-handset-app=web]', '[data-handset-home]', '[data-handset-app=mail]',
+    '[data-header-action=mail-compose]', '[data-mail-send]', '[data-game-action=confirmed-hr]'],
+  'story.work.account-frozen': ['[data-call-accept]', '[data-call-share]', '[data-game-action=share-record]'],
+  'story.work.bank-fraud': ['[data-handset-app=bank]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],
+  'story.work.usb': ['[data-game-action=usb-leave]'],
+  'story.work.account-takeover': ['[data-takeover-share]'],
+  'story.work.job-offer': ['[data-header-action=offer-reply]', '[data-offer-decline]'],
+  'story.work.invoice-aftermath': ['[data-aftermath-share]'],
+  'story.work.invoice': ['[data-mail-id="work-invoice-aoba"]', '[data-game-action=invoice-call]', '[data-vendor-confirmed]'],
+};
+
+async function runScreenScript(page, steps) {
+  const panel = page.locator('#life-choice');
+  for (const step of steps) {
+    if (step.startsWith('wait:')) await page.waitForTimeout(Number(step.slice(5)));
+    else if (step.startsWith('key:')) await page.keyboard.press(step.slice(4));
+    else if (step.startsWith('type:')) { const [selector, text] = step.slice(5).split('=>'); await panel.locator(selector).fill(text); }
+    else if (step.startsWith('select:')) { const [selector, index] = step.slice(7).split('=>'); await panel.locator(selector).selectOption({ index: Number(index) }); }
+    else if (step === 'authcode') await panel.locator('[data-mfa-code]').fill(await panel.locator('[data-auth-code]').getAttribute('data-auth-code'));
+    else if (step === 'mailcode') {
+      const code = /(\d{6})/.exec(await panel.locator('.hs-mail-body').innerText())[1];
+      await panel.locator('[data-handset-home]').click(); await panel.locator('[data-handset-app=sns]').click();
+      await panel.locator('[data-recover-code]').fill(code);
+    } else await panel.locator(step).first().click();
+  }
+}
+
 async function choose(info) {
   const id = info.pending?.id ?? info.step;
   if (await page.locator('#life-choice [data-cutscene-skip]').isVisible()) {
@@ -194,17 +241,34 @@ async function choose(info) {
     for (const day of ['月', '火', '水', '木', '金']) await c.click(`#life-choice [data-shift-day="${day}"]`);
     record('choice-control', { event: id, label: '週5日のシフトを選ぶ' });
   }
-  if (await panel.getByRole('button', { name: 'メールのメニュー', exact: true }).isVisible()) {
-    for (const service of ['メール', 'SNS']) {
-      await press(`${service}のメニュー`); await press(`${service}からログアウト`);
-    }
-    await press('ブラウザを閉じて席を譲る'); await c.read(); return;
+  if (SCREEN_SCRIPTS[id] && await panel.locator('.desk-os, .hs-shell').isVisible()) {
+    await runScreenScript(page, SCREEN_SCRIPTS[id]);
+    record('choice-control', { event: id, label: 'パソコン・スマホの画面で操作' });
+    await c.read(); return;
   }
-  if (id === 'story.jh.admissions.exam' && await panel.getByRole('button', { name: '問1を見る', exact: true }).count()) {
-    // 入試当日：問1に印をつけて問2・問3を解き、問1に戻って途中までの考えを書いてから提出する（mark）。
-    for (const label of ['問1を見る', '問1に印をつけて、次の問題へ', '27', '16cm', '問1を見る', '印をつけた問1に戻る', '途中までの考えを書く']) {
-      await press(label);
+  if (id === 'story.univ.shared-pc' && await panel.locator('.desk-os').isVisible()) {
+    // 共用PC：ブラウザーの各タブで右上のアカウントメニューからログアウトしてから席を立つ。
+    for (const [tab, service, item] of [['https://mail.minato-univ.example/inbox', 'みなと大学 Webメール', 'mail-sign-out'],
+      ['https://picdays.example/home', 'PicDays', 'sns-sign-out']]) {
+      await c.click(`#life-choice [data-web-tab="${tab}"]`);
+      await c.click(`#life-choice [data-account-menu="${service}"]`);
+      await c.click(`#life-choice [data-menu-item="${item}"]`);
     }
+    record('choice-control', { event: id, label: 'WebメールとPicDaysからログアウトして席を立つ' });
+    await c.click('#life-choice [data-game-action="leave-seat"]'); await c.read(); return;
+  }
+  if ((id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') && await panel.locator('[data-jh-exam]').count()) {
+    // 入試当日：4問すべてに誤りの選択肢で答える。0問正解の合否は従来の出願時の判定と同じなので、この流れの結果も従来どおりになる。
+    // （正答の位置は JH_EXAM_QUESTIONS と対応：本番 [0,1,2,1]、二次募集 [1,0,2,2]）
+    const correct = id === 'story.jh.admissions.exam' ? [0, 1, 2, 1] : [1, 0, 2, 2];
+    for (const right of correct) {
+      await c.click(`#life-choice [data-exam-option="${(right + 1) % 3}"]`);
+      await c.click('#life-choice [data-exam-next]');
+    }
+    await c.click('#life-choice [data-exam-next="confirm"]');
+    await c.click('#life-choice [data-exam-submit]');
+    record('choice', { event: id, source: 'exam-answers', answers: 'all wrong (0 correct)' });
+    await c.read(); return;
   }
   if (await panel.getByRole('button', { name: '店内の掲示を見る', exact: true }).isVisible()) {
     await press('店内の掲示を見る'); await press('マスターに接続名を聞く');
@@ -212,18 +276,6 @@ async function choose(info) {
   }
   if (await panel.getByRole('button', { name: '受け取り日から並べる', exact: true }).isVisible()) {
     await press('受け取り日から並べる'); await press('このメモを先輩に渡す'); await c.read(); return;
-  }
-  if (await panel.getByRole('button', { name: '販売元を確かめる', exact: true }).isVisible()) {
-    await press('販売元を確かめる'); await press('公式の販売窓口を開く');
-    await press('この窓口で購入へ進む'); await c.read(); return;
-  }
-  if (await panel.getByRole('button', { name: '利用明細の詳細を開く', exact: true }).isVisible()) {
-    await press('利用明細の詳細を開く'); await press('カード裏面の窓口を確認する');
-    await press('利用停止と調査を依頼する'); await c.read(); return;
-  }
-  if (await panel.getByRole('button', { name: '社内ポータルを開く', exact: true }).isVisible()) {
-    await press('届いたメッセージを開く'); await press('社内ポータルを開く');
-    await press('登録済みの人事窓口に問い合わせる'); await c.read(); return;
   }
   if (await page.locator('#evidence-nickname').isVisible()) {
     await page.locator('#evidence-nickname').fill('アキ');
@@ -432,7 +484,7 @@ async function openPicDays() {
   }
   await c.openPhone('picdays');
   if (!progress.signedIn) {
-    if (await page.locator('[data-social-guest-create]').isVisible()) await c.click('[data-social-guest-create]');
+    await page.locator('[data-app-password]').waitFor();
     if (await page.locator('[data-password-submit]').isVisible()) {
       const creating = await page.locator('[data-app-password="create"]').isVisible();
       if (creating) await page.getByRole('button', { name: 'メールアプリで確認', exact: true }).click();
@@ -474,7 +526,12 @@ async function playPicDays(info) {
       if (!before.followedAoi) assert.equal((await inspect()).step, info.step, 'A profile alone does not complete the friend connection');
     }
     if (!before.followedAoi) {
-      await c.click('[data-social-tab="friends"]'); await c.click('[data-friend-account="aoi"]');
+      await c.click('[data-social-tab="friends"]');
+      assert.equal(await page.locator('[data-friend-account="aoi"]').count(), 0, 'The guided connection starts with search');
+      await page.locator('[data-friend-search-input]').fill('aoi_notes');
+      await c.click('[data-friend-search] button[type="submit"]');
+      await c.click('[data-friend-account="aoi"]');
+      assert.equal(await page.evaluate(() => window.__slg.game.phone.picDaysProgress.followedAoi), false);
       await c.click('[data-friend-follow="aoi"]');
     }
   } else if (info.step === 'story.hs.trip-photo') {

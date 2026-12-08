@@ -127,7 +127,9 @@ export async function assertFits(page) {
   if (visibleHeight >= minimumHeight) assert.ok(Math.abs(stage.y - visibleRoom.y) <= 1,
     `The layout frame follows the visible room vertically: ${JSON.stringify({ visibleRoom, stage })}`);
   if (room.width >= 392 && room.height >= 320) {
-    assert.ok(Math.abs(result.fontPx - Math.max(13, result.unit * 7)) < .01, `Type follows the game pixel scale: ${JSON.stringify({ font: result.fontPx, unit: result.unit })}`);
+    // 文字はゲームの 1 ドットの 7 倍以上。PC の広い画面では読みやすさのため、さらに 21px（3 倍 × 7）まで大きくする。
+    assert.ok(result.fontPx >= Math.max(13, result.unit * 7) - .01 && result.fontPx <= Math.max(21, result.unit * 7) + .01,
+      `Type follows the game pixel scale: ${JSON.stringify({ font: result.fontPx, unit: result.unit })}`);
   }
   for (const item of [...result.regions, ...result.items]) {
     assert.ok(item.x >= 0 && item.y >= 0 && item.right <= result.width + 1 && item.bottom <= result.height + 1,

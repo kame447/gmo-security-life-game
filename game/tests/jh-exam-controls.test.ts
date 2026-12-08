@@ -44,7 +44,11 @@ describe('junior high entrance exam screen', () => {
     btn(view, '図に描いたところで提出する').click();
     expect(choose).toHaveBeenCalledWith('draw');
   });
-  it('leaves the second-round exam to its original screen', () => {
-    expect(setup(JH_RETRY_EXAM).handled).toBe(false);
+  it('shows only the old choices of the second-round exam for a save decided at the application', () => {
+    const { view, choose, handled } = setup(JH_RETRY_EXAM);
+    expect(handled).toBe(true);
+    expect(Array.from(view.querySelectorAll('button')).map(b => (b as HTMLElement).dataset.choiceId)).toEqual(['outline', 'example']);
+    btn(view, '気づいた違いを並べ、最初に話すことを決める').click();
+    expect(choose).toHaveBeenCalledWith('outline');
   });
 });
