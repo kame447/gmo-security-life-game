@@ -242,13 +242,13 @@ export class IsometricRenderer {
     const headroom=40,[canvas,c]=makeCanvas(CHUNK_PX*2,CHUNK_PX+headroom);
     c.setTransform(1,0.5,-1,0.5,CHUNK_PX,headroom);c.drawImage(flat,0,0);
     c.setTransform(1,0,0,1,0,0);
-    const tree=objectSprite({kind:'tree',x:0,y:0,w:1,h:1,solid:false}),cherry=objectSprite({kind:'tree',x:0,y:0,w:1,h:1,solid:false,style:'cherry'});
+    const treeSprite=(style?:string)=>objectSprite({kind:'tree',x:0,y:0,w:1,h:1,solid:false,...(style?{style}:{})});
     for(let diagonal=0;diagonal<CHUNK_TILES*2;diagonal++)for(let lx=2;lx<CHUNK_TILES;lx+=4){
       const ly=diagonal-lx;if(ly<2||ly>=CHUNK_TILES||ly%4!==2)continue;
       const tx=cx*CHUNK_TILES+lx,ty=cy*CHUNK_TILES+ly;
       if(!outside(tx,ty)||get(tx,ty)!==T.GRASS||hash2(tx,ty,913)<0.56)continue;
       const p=projectWorld(lx*TILE+8,ly*TILE+12);
-      c.drawImage((seasonalBackgroundTreeStyle(tx,ty,this.season)==='cherry'?cherry:tree).canvas,Math.round(p.x)+CHUNK_PX-17,Math.round(p.y)+headroom-38);
+      c.drawImage(treeSprite(seasonalBackgroundTreeStyle(tx,ty,this.season)).canvas,Math.round(p.x)+CHUNK_PX-17,Math.round(p.y)+headroom-38);
     }
     const p=projectWorld(cx*CHUNK_PX,cy*CHUNK_PX),chunk={canvas,x:p.x-CHUNK_PX,y:p.y-headroom,water:[]};
     this.fringeChunks.set(key,chunk);return chunk;

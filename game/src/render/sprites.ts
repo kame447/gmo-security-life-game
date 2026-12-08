@@ -448,8 +448,12 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
       return;
     case 'tree': {
       const cherry = o.style === 'cherry', dark = o.style === 'dark';
+      // 秋の紅葉（render/season.ts）。赤い木と黄色い木を、場所で決めて混ぜる。
+      const autumnRed = o.style === 'autumn-red', autumnYellow = o.style === 'autumn-yellow';
       R(c, '#344b3e55', 8, 34, 20, 5); R(c, '#5b4937', 15, 17, 5, 21); R(c, '#a18150', 16, 19, 2, 17);
-      const colors = cherry ? ['#a76883', '#d88fa8', '#efb4c5', '#ffe0d9'] : dark ? ['#294c42', '#36654d', '#47795a', '#679466'] : ['#355f43', '#55854b', '#7d9d52', '#a5b869'];
+      const colors = autumnRed ? ['#8e3b2a', '#c4552f', '#e0803c', '#f2b35a']
+        : autumnYellow ? ['#9a6a1f', '#c9922b', '#e3b844', '#f6dc7a']
+        : cherry ? ['#a76883', '#d88fa8', '#efb4c5', '#ffe0d9'] : dark ? ['#294c42', '#36654d', '#47795a', '#679466'] : ['#355f43', '#55854b', '#7d9d52', '#a5b869'];
       const leaf = (cx: number, cy: number, rx: number, ry: number, color: string) => {
         for (let dy = -ry; dy <= ry; dy++) {
           const dx = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2)));
