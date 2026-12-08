@@ -201,7 +201,7 @@ describe('high school photo and history compatibility', () => {
     const life = new LifeState();
     const director = start(life);
     const initial = director.begin('story.hs.sns-profile', SCHOOL);
-    expect(initial?.lines.join('')).toContain('アカウント名を直接教えてね');
+    expect(initial?.lines.join('')).toContain('aoi_notes');
     const outcome = director.choose('minimal');
     expect(outcome?.lines.join('')).toContain('アカウント名を伝えられる');
     expect(life.chose('story.hs.sns-profile', 'minimal')).toBe(true);
