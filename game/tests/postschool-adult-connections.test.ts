@@ -88,6 +88,6 @@ it.each([
   const dialogue = life.begin(expected, { areaId: 'home-family-interior' });
   expect(dialogue?.sources?.[0]?.voice).toBe('narration');
   expect(life.pending?.event.choices?.map(choice => choice.id)).toEqual(
-    partner === 'marry' ? ['scold', 'rules', 'review'] : ['pay', 'settings', 'review'],
+    partner === 'marry' ? ['pause-device', 'configure-approval', 'review'] : ['leave-card', 'remove-card', 'review'],
   );
 });

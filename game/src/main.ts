@@ -78,6 +78,7 @@ import { renderClubChoiceContent } from './story/experience/jh-club-controls';
 import { CutscenePanel } from './scenes/cutscene';
 import { storyCutscene } from './scenes/library';
 import { recordUnivWebVisit } from './story/experience/univ-registration';
+import { recordLaterRefundContactVisit } from './story/experience/later-refund-call';
 import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/work-invoice';
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
 import { LATER_REUNION_CHAT, LATER_REUNION_CONFIRMATION } from './story/experience/later-registration';
@@ -127,8 +128,9 @@ const lifeState = character ? LifeState.create({ profile: character.profile })
   : saved && (storySaved || !startNewStory) ? LifeState.from(saved.life) : LifeState.fresh();
 const useExperiences = !bicycleReview && !legacyEventReview && (storySaved !== null || startNewStory);
 let giftBookQuantity = () => 0;
+let storyWalletYen = () => 0;
 const lifeEvents = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS,
-  ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity()) : STORY_EVENTS)], lifeState);
+  ...(useExperiences ? storyExperienceEvents(lifeState, () => giftBookQuantity(), () => storyWalletYen()) : STORY_EVENTS)], lifeState);
 const story = storySaved ? StoryDirector.resume(storySaved, lifeEvents)
   : startNewStory ? StoryDirector.newGame(lifeEvents, useExperiences, true, character?.name) : undefined;
 const npcDialogue = new NpcDialogue();
@@ -163,6 +165,7 @@ const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !sto
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
 giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
+storyWalletYen = () => game.assets.moneyYen;
 game.phone.restoreLegacySoftwareUpdate(story?.choices[SOFTWARE_UPDATE_EVENT_ID]);
 game.phone.restoreLegacyPuzzlePermissions(story?.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
 if (character) game.setAppearance(character.appearance);
@@ -230,6 +233,7 @@ game.phone.onChange(() => {
   if (signal && story) {
     if (signal.type === 'web') recordUnivWebVisit(signal.target, story.experiencePosition, lifeState);
     if (story.currentStep?.eventId === WORK_INVOICE_ID) markWorkInvoiceEvidence(lifeState, signal);
+    recordLaterRefundContactVisit(story.experiencePosition, lifeState, signal);
     story.observeExperiencePhone(signal);
   }
   save(); ui.update();

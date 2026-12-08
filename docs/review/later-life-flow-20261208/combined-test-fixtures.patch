@@ -1,0 +1,19 @@
+diff --git a/game/tests/postschool-adult-connections.test.ts b/game/tests/postschool-adult-connections.test.ts
+index 8e2e0c94..ba22bc68 100644
+--- a/game/tests/postschool-adult-connections.test.ts
++++ b/game/tests/postschool-adult-connections.test.ts
+@@ -10,0 +11 @@ import { WORK_PARTNER_ID } from '../src/story/experience/work-partner';
++import { WORK_TIMELINE } from '../src/story/experience/work-timeline';
+@@ -51,0 +53,5 @@ it('delivers the career invitation before the optional father consultation and o
++  expect(story.currentStep?.eventId).toBe(WORK_TIMELINE.careerReview);
++  expect(mails).not.toContain('work-career-invitation');
++  talk('office-interior', 'office.mentor');
++  expect(life.pending?.event.id).toBe(WORK_TIMELINE.careerReview);
++  story.onLifeOutcome(life.choose('role')!);
+diff --git a/game/tests/story-dialogue-voices.test.ts b/game/tests/story-dialogue-voices.test.ts
+index 9ca9bd85..5c5083b7 100644
+--- a/game/tests/story-dialogue-voices.test.ts
++++ b/game/tests/story-dialogue-voices.test.ts
+@@ -42 +42 @@ describe('event speech and narrative remain separate', () => {
+-    expect(lines[0]).toMatchObject({ voice: 'narration', text: expect.stringContaining('付き合い始めてから') });
++    expect(lines[0]).toMatchObject({ voice: 'narration', text: expect.stringContaining('以前から付き合っている') });

@@ -1,6 +1,6 @@
 import type { InteractionDef } from '../../core/types';
 import type { LifeEffect } from '../../events/life-events';
-import type { StoryEventDef } from '../score';
+import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { ExperienceScene } from './scene';
 
 const mother = 'family.mother';
@@ -63,6 +63,25 @@ const care: LifeEffect[] = [
   { kind: 'relationship', personId: mother, gain: 'medium', reason: '母の希望を聞き、暮らし方を一緒に決めた',
     memory: { id: 'later.care-plan', label: '母とこれからの暮らし方を話した' } },
 ];
+
+/** Planning support does not silently move anyone or charge a fixed care-service fee. */
+export const LATER_PARENT_SUPPORT_CHOICE = {
+  id: 'share-support', label: '父と家事や買い物を分担し、手伝う日を決める',
+  result: [
+    '母が自分で続けたいことを聞き、父と買い物や重い荷物の運搬を分担した。仕事の予定と合わせ、無理なく手伝える日を決めた。',
+    '困ったときの連絡先を見える場所に置いた。暮らしてみて負担が増えたら、地域の窓口にも相談することにした。',
+  ], effects: care, score: { ties: 1, growth: 1 }, memory: '父と手伝う日や家事を分担し、母の暮らしを支えた。',
+} satisfies StoryChoiceDef;
+
+export const LATER_PARENT_COMMUNITY_CHOICE = {
+  id: 'community-support', label: '母と地域の相談窓口へ行き、家族と支援を組み合わせる',
+  result: [
+    '母と地域の相談窓口へ行き、買い物や家事で困っていること、本人が続けたいことを伝えた。利用できる支援と費用を一緒に確認した。',
+    '相談と必要な手続きを経て、買い物などを手伝ってもらう日を決めた。家族でできることも分担し、定期的に暮らし方を見直すことにした。',
+  ], effects: care, score: { ties: 1, growth: 1 }, memory: '母の希望を地域の相談窓口に伝え、家族と地域の支援を組み合わせた。',
+} satisfies StoryChoiceDef;
+
+export const LATER_PARENT_LIVE_CHOICES = [LATER_PARENT_SUPPORT_CHOICE, LATER_PARENT_COMMUNITY_CHOICE];
 
 export const LATER_PARENTS = {
   event: {

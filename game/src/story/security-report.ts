@@ -48,7 +48,7 @@ const LESSONS: Readonly<Record<string, string>> = {
   'story.work.invoice': '「振込先が変わった」というメールは、メールの返信ではなく、以前から知っている電話番号で相手に確かめる。',
   'story.work.invoice-aftermath': 'だまし取られたら、すぐ上司・銀行・警察に報告する。口座を止められる時間は短い。',
   'story.later.training': 'セキュリティ研修は、自分と会社を守る近道。手口は年々変わるので学び続けよう。',
-  'story.later.child-game': '子どもの課金は、叱るより一緒にルールを決め、端末の設定で上限をかけるほうが続く。',
+  'story.later.child-game': '購入履歴を一緒に確認し、保護者の購入承認や端末に残したアカウント・カードを見直そう。',
   'story.later.nephew-game': 'カードを登録したままにしない。課金には保護者の承認が要る設定にしよう。',
   'story.later.refund-call': '「お金が戻る」と言ってATMへ行かせる電話は詐欺。ATMでお金が戻ることはない。家族や警察に相談を。',
   'story.later.refund-aftermath': '振り込んでしまったら、恥ずかしがらずにすぐ警察と銀行へ。口座を止めれば取り戻せることがある。',

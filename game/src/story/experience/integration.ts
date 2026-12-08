@@ -18,6 +18,7 @@ import { WORK_REGISTRATION } from './work-registration';
 import { workCareerMail } from './work-career-history';
 import { LATER_REGISTRATION } from './later-registration';
 import { LATER_FATHER_EXPERIENCE, LATER_FATHER_LEGACY_INSERTIONS } from './later-father';
+import { LATER_TIMELINE_REGISTRATION, LATER_TIMELINE_INSERTIONS, laterStage, laterStepApplies } from './later-timeline';
 import { parkProjectRegistration } from './jh-park-project';
 import type { ExperienceRegistration } from './registry';
 import { JH_ACCOUNT_ID, JH_ACCOUNT_REGISTRATION } from './jh-account';
@@ -54,14 +55,14 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
         return highSchoolFlowStage(stage, junior.firstCommute.steps);
       case 'university': return univStage(stage, 'university');
       case 'work': return { ...stage, steps: replaceSteps(stage.steps, WORK_REGISTRATION) };
-      case 'later': return { ...stage, steps: replaceSteps(stage.steps, LATER_REGISTRATION).flatMap(step =>
-        step.eventId === 'story.later.parents' ? [...LATER_FATHER_EXPERIENCE.steps, step] : [step]) };
+      case 'later': return laterStage({ ...stage, steps: replaceSteps(stage.steps, LATER_REGISTRATION).flatMap(step =>
+        step.eventId === 'story.later.parents' ? [...LATER_FATHER_EXPERIENCE.steps, step] : [step]) });
       default: return stage;
     }
   });
   const registrations: readonly ExperienceRegistration[] = [
     junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, JH_MEMO_RANKING_REGISTRATION, HS_FLOW_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION,
-    LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, parkProjectRegistration(stages), LIFE_CHANGES_REGISTRATION,
+    LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, LATER_TIMELINE_REGISTRATION, parkProjectRegistration(stages), LIFE_CHANGES_REGISTRATION,
   ];
   const postSchool = legacyStages.find(stage => stage.id === 'university')!;
   const postSchoolRoutes = { university: univStage(postSchool, 'university'), vocational: univStage(postSchool, 'vocational'), employment: univStage(postSchool, 'employment') };
@@ -76,6 +77,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
       featureId: 'jh-memolink-ranking-v1' },
     ...HS_FLOW_SAVE_INSERTIONS,
     ...UNIV_LEGACY_STEP_INSERTIONS,
+    ...LATER_TIMELINE_INSERTIONS,
     ...LATER_FATHER_LEGACY_INSERTIONS.map(insertion => ({ ...insertion, sinceRevision: 3 })),
   ] };
   return {
@@ -94,6 +96,8 @@ const univRecovery = new Set<string>([UNIV_CAREER.review, UNIV_CAREER.retry, UNI
 /** Branch conditions decide which required step exists. Scene conditions can still require preparation. */
 export function experienceStepApplies(id: string, story: StorySave, life: LifeState,
   meetsConditions: (eventId: string) => boolean, hasHighSchoolCeremony = false): boolean {
+  const laterApplies = laterStepApplies(id, story, life);
+  if (laterApplies !== undefined) return laterApplies;
   const legacyAdmissions = story.stepsDone.includes(OLD_CAREER) || story.stepsDone.includes(OLD_EXAM) || OLD_CAREER in story.choices;
   if (id === OLD_EXAM) return legacyAdmissions;
   if (id === JH_ADMISSIONS.schoolLife && life.experienced(JH_ADMISSIONS.orientation)) return false;

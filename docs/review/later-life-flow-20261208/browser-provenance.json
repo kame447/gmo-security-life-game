@@ -1,0 +1,320 @@
+{
+  "sourceCommit": "4bcfd1d8eb83c5608b3e72d6e1d365d2e38d8094",
+  "gameEquivalentCommit": "d9cd52e85b4ac53a846a25e80face2c4ba96701f",
+  "workflowRun": 47910175639,
+  "workflowJob": 146945600128,
+  "artifactId": 16100713277,
+  "artifactSHA256": "e9e5a830173000a0ee7f84c34d542e68a89f4d9b769f2e0ec7d89f1f6a08ac76",
+  "caseResult": {
+    "passed": 20,
+    "failed": 0
+  },
+  "note": "All cases and script passed before the workflow was cancelled by a subsequent push. Original screenshot/report bytes are preserved. Not a full new-game playthrough.",
+  "files": [
+    {
+      "path": "browser/mobile-child-billing-actor.png",
+      "bytes": 54013,
+      "sha256": "993e698f9e564d46762f92a9b2f5b41e441ca18aedd9965b002101e5fcbd4349"
+    },
+    {
+      "path": "browser/mobile-child-billing-after.png",
+      "bytes": 53850,
+      "sha256": "8a600c7402867cfcfd3d94f3a8bce0e297f452bf98fa1bf8a6247da324ec1de7"
+    },
+    {
+      "path": "browser/mobile-child-billing-initial-billing.png",
+      "bytes": 72391,
+      "sha256": "2aeebafb31fc86f036a3c1cce6df3ab64b05c474c0e8b706331b0eb864a676e4"
+    },
+    {
+      "path": "browser/mobile-child-billing-purchase-history.png",
+      "bytes": 34696,
+      "sha256": "b8aa9d7bfda1c78e2fbbf70900183351351b3eba66ebd5b1e4f0182b31311b7b"
+    },
+    {
+      "path": "browser/mobile-grandchild-actor.png",
+      "bytes": 48980,
+      "sha256": "9a18c0ddef7c49a417f8f2326c3600dfe4186d6d8cc7d706e1a57a575bdebd68"
+    },
+    {
+      "path": "browser/mobile-grandchild-after.png",
+      "bytes": 58332,
+      "sha256": "ee17f2a24179765b2aa4063166980aae58a75e7577ad0f99d06582f546ffb6fc"
+    },
+    {
+      "path": "browser/mobile-grandchild-choice.png",
+      "bytes": 50555,
+      "sha256": "7387a83a8be4020584d96bb1db19fb4a440f043c29c2f4d9aa3aaef3f2162ea6"
+    },
+    {
+      "path": "browser/mobile-nephew-billing-actor.png",
+      "bytes": 48700,
+      "sha256": "f022276c33dc569562d482a9823f89d14d76ffdf8bb0a3182c6d5f97c2480a8b"
+    },
+    {
+      "path": "browser/mobile-nephew-billing-after.png",
+      "bytes": 47625,
+      "sha256": "ac06002c7c89edcd22f22ab7b00882b950d64aa46097a2558257ef0c73fee721"
+    },
+    {
+      "path": "browser/mobile-nephew-billing-initial-billing.png",
+      "bytes": 75201,
+      "sha256": "21111faf56aae7de27684d3fe2eb0cff38be2fbafda50c6e9375a0086518e866"
+    },
+    {
+      "path": "browser/mobile-nephew-billing-purchase-history.png",
+      "bytes": 33206,
+      "sha256": "5c3b33be146245bd51a65276528ceed9e70a08bed5464909bb7cd13f7f9c5cbb"
+    },
+    {
+      "path": "browser/mobile-partner-actor.png",
+      "bytes": 53753,
+      "sha256": "fff991f43fee38a30b52fdffd69be57ec1598cdc0874450b779a1240a4c8e9eb"
+    },
+    {
+      "path": "browser/mobile-partner-after.png",
+      "bytes": 54496,
+      "sha256": "c6124d70595077121894d67f68a7e9297b0d4fd91b586a45e61a82dfeb281a5e"
+    },
+    {
+      "path": "browser/mobile-partner-choice.png",
+      "bytes": 50355,
+      "sha256": "cba1fe3659752dde83b27945a527bdb925ba7bc99f3d3fe2caaf4e022300aa0e"
+    },
+    {
+      "path": "browser/mobile-refund-risk-after.png",
+      "bytes": 51637,
+      "sha256": "69e7a8c34096dc9bacc90e0f4e72424a9c7312bfaaa7bf3c236ba197529b8d0d"
+    },
+    {
+      "path": "browser/mobile-refund-risk-choice.png",
+      "bytes": 74518,
+      "sha256": "789a997013980f40fa623dfab09c762cafd6f6ebb84563f1e5797f79cacdb2fa"
+    },
+    {
+      "path": "browser/mobile-refund-risk-immediate-followup.png",
+      "bytes": 55429,
+      "sha256": "985f27e5ebb9cb6f976352747cd25a75bf6fee44e6d7e952a2de573f39e43f78"
+    },
+    {
+      "path": "browser/mobile-refund-safe-after.png",
+      "bytes": 47909,
+      "sha256": "fb0e9bb71dee60765475a5c7a6d885da89bb36de36c98b2b8430a7771586e60e"
+    },
+    {
+      "path": "browser/mobile-refund-safe-choice.png",
+      "bytes": 74518,
+      "sha256": "789a997013980f40fa623dfab09c762cafd6f6ebb84563f1e5797f79cacdb2fa"
+    },
+    {
+      "path": "browser/mobile-refund-safe-official-contact.png",
+      "bytes": 59391,
+      "sha256": "cd84f97ddbcf74ada8e6032c0de84226593eb90c390f2ddc3dbb952e8d327a9c"
+    },
+    {
+      "path": "browser/mobile-reunion-photo-actor.png",
+      "bytes": 59233,
+      "sha256": "4fc375ebf0077895acd7140d8457176554182b6d7370c97e35bf7bd97b4636e8"
+    },
+    {
+      "path": "browser/mobile-reunion-photo-after.png",
+      "bytes": 68598,
+      "sha256": "55d42a2c02effde5adb2e13aabe3e36e1f60c58fef4e3b571db4971246688162"
+    },
+    {
+      "path": "browser/mobile-reunion-photo-choice.png",
+      "bytes": 58521,
+      "sha256": "8b0cd75d66afa3cd9cfdadd2bdfae86cfc56bf4edd6843a65a4d5130d46f5284"
+    },
+    {
+      "path": "browser/mobile-reunion-walk-actor.png",
+      "bytes": 59233,
+      "sha256": "4fc375ebf0077895acd7140d8457176554182b6d7370c97e35bf7bd97b4636e8"
+    },
+    {
+      "path": "browser/mobile-reunion-walk-after.png",
+      "bytes": 68598,
+      "sha256": "55d42a2c02effde5adb2e13aabe3e36e1f60c58fef4e3b571db4971246688162"
+    },
+    {
+      "path": "browser/mobile-reunion-walk-choice.png",
+      "bytes": 58034,
+      "sha256": "e60462396f7c8ef8ee6610bbfa37daf03ffd0aff41c5460f2c097b8c1aefa613"
+    },
+    {
+      "path": "browser/mobile-week-retire-after.png",
+      "bytes": 52528,
+      "sha256": "2780d23b6382ad9262515b23c2872d0f58c9e031fdfb53cf52975506953dbab4"
+    },
+    {
+      "path": "browser/mobile-week-retire-choice.png",
+      "bytes": 48717,
+      "sha256": "903a41abfa8b544646b7acb8dc6473e6535ef30ae74bdbb3f6474c620a5d5d23"
+    },
+    {
+      "path": "browser/mobile-week-stay-after.png",
+      "bytes": 58258,
+      "sha256": "f9728680e7dd65767cf7ce4dfa580a2b94b77ec5d3b80a64cf95121973cb7b70"
+    },
+    {
+      "path": "browser/mobile-week-stay-choice.png",
+      "bytes": 53876,
+      "sha256": "fd3e0c8d551afa0e7dce24b9c7958850f9f01d9911db9926b0f60a27f561d1e3"
+    },
+    {
+      "path": "browser/pc-child-billing-actor.png",
+      "bytes": 57696,
+      "sha256": "93f613d68d761d314632736da188246ea5a2febb2632a5b65fd0efdbc91c2354"
+    },
+    {
+      "path": "browser/pc-child-billing-after.png",
+      "bytes": 58981,
+      "sha256": "5fd6067faa5bffdac7193d483ceaf71365df3bda8b42e83cdc1102d75a72bbb7"
+    },
+    {
+      "path": "browser/pc-child-billing-initial-billing.png",
+      "bytes": 95730,
+      "sha256": "66d6a2f0d889f7abff07e4f2903bcf4f43537b16e917c72d97fcef24e341e77f"
+    },
+    {
+      "path": "browser/pc-child-billing-purchase-history.png",
+      "bytes": 56422,
+      "sha256": "a7cd5753ebc5db282b7ce2b9cfb80fd48c7d74de2d9bd3580702752fe6c978a5"
+    },
+    {
+      "path": "browser/pc-grandchild-actor.png",
+      "bytes": 48463,
+      "sha256": "1da5f54bb411b8f837ab646721975eb852689a89e28001a78761d2d5be7d5234"
+    },
+    {
+      "path": "browser/pc-grandchild-after.png",
+      "bytes": 56890,
+      "sha256": "21a4627c18272906608bc1df6fe1503701158f9abaf39169abc3282fd0cf0b54"
+    },
+    {
+      "path": "browser/pc-grandchild-choice.png",
+      "bytes": 62050,
+      "sha256": "229c3d25d1e6c06153c61fae1f5ee16d64131f977da99e450bc948ccac48515e"
+    },
+    {
+      "path": "browser/pc-nephew-billing-actor.png",
+      "bytes": 47881,
+      "sha256": "50d42df8943b990ea3e1e1f887adad04497c0443e2f26247d0bf7d91ee5229cd"
+    },
+    {
+      "path": "browser/pc-nephew-billing-after.png",
+      "bytes": 48461,
+      "sha256": "b25c15d3f073be72d95258f1c5c8fb48de586eee8d4b3d6ca9bdcde46c018692"
+    },
+    {
+      "path": "browser/pc-nephew-billing-initial-billing.png",
+      "bytes": 94571,
+      "sha256": "90d858a4cdcf7a688e3cd77fb7b170fc5e8e788c6c9f44197a5c25a4eaec24df"
+    },
+    {
+      "path": "browser/pc-nephew-billing-purchase-history.png",
+      "bytes": 49625,
+      "sha256": "047de689a76106283888187ccdf1a46370d74a274df65c1b09a8ce4d2085f7ca"
+    },
+    {
+      "path": "browser/pc-partner-actor.png",
+      "bytes": 57618,
+      "sha256": "11dd90937249b84c70d1684a5da70b8959cabd157a9ef4ccc84b9c4dee852343"
+    },
+    {
+      "path": "browser/pc-partner-after.png",
+      "bytes": 58699,
+      "sha256": "61ca4269cc2b596f32b482c33a884586b5258dce405e9cedeb8b5533afda128e"
+    },
+    {
+      "path": "browser/pc-partner-choice.png",
+      "bytes": 66318,
+      "sha256": "be04699a68f094984fce70dad66d12d9a5c053b3c94cbe1fbc65fd83a6e680ef"
+    },
+    {
+      "path": "browser/pc-refund-risk-after.png",
+      "bytes": 52076,
+      "sha256": "6123c45e865b1da437410754c3bebff75d33f3fcbc3c45515b0a1af7e2fc71b0"
+    },
+    {
+      "path": "browser/pc-refund-risk-choice.png",
+      "bytes": 96286,
+      "sha256": "b0ae7f0d1d3254aa77057e9d19c718e09e59e5562c6375d2fe75c0343a981513"
+    },
+    {
+      "path": "browser/pc-refund-risk-immediate-followup.png",
+      "bytes": 70133,
+      "sha256": "2ad29965d9a3469e050ad981766460b8e734e296bdeca5e54ad6110d120e985c"
+    },
+    {
+      "path": "browser/pc-refund-safe-after.png",
+      "bytes": 52076,
+      "sha256": "6123c45e865b1da437410754c3bebff75d33f3fcbc3c45515b0a1af7e2fc71b0"
+    },
+    {
+      "path": "browser/pc-refund-safe-choice.png",
+      "bytes": 96286,
+      "sha256": "b0ae7f0d1d3254aa77057e9d19c718e09e59e5562c6375d2fe75c0343a981513"
+    },
+    {
+      "path": "browser/pc-refund-safe-official-contact.png",
+      "bytes": 77034,
+      "sha256": "55a0bfbec376826543d2a80ec64fc080552c1383e087004b6cd56fd1f1f09d7a"
+    },
+    {
+      "path": "browser/pc-reunion-photo-actor.png",
+      "bytes": 71765,
+      "sha256": "46a3092925548717c46f0a9d50bf0c9ff6c499d4f9f933a3ed1f0b5098cb3140"
+    },
+    {
+      "path": "browser/pc-reunion-photo-after.png",
+      "bytes": 81077,
+      "sha256": "4b49de6b316cb0d9f7e90b7d559ce48f7dfa33285e3c59904bf6a36f39c70503"
+    },
+    {
+      "path": "browser/pc-reunion-photo-choice.png",
+      "bytes": 83549,
+      "sha256": "e69c38869cda419571e125e3e9b94fd3f40d92bb2a187dc05afa33d2ec5448ee"
+    },
+    {
+      "path": "browser/pc-reunion-walk-actor.png",
+      "bytes": 71765,
+      "sha256": "46a3092925548717c46f0a9d50bf0c9ff6c499d4f9f933a3ed1f0b5098cb3140"
+    },
+    {
+      "path": "browser/pc-reunion-walk-after.png",
+      "bytes": 81077,
+      "sha256": "4b49de6b316cb0d9f7e90b7d559ce48f7dfa33285e3c59904bf6a36f39c70503"
+    },
+    {
+      "path": "browser/pc-reunion-walk-choice.png",
+      "bytes": 83549,
+      "sha256": "e69c38869cda419571e125e3e9b94fd3f40d92bb2a187dc05afa33d2ec5448ee"
+    },
+    {
+      "path": "browser/pc-week-retire-after.png",
+      "bytes": 53053,
+      "sha256": "28e598ac36f9d0b44c6722111977e4f720e2cb1180fa5f144389a5eef17cee89"
+    },
+    {
+      "path": "browser/pc-week-retire-choice.png",
+      "bytes": 59799,
+      "sha256": "31ba77af82a97145434f4a8c5ca85d79336822bd9888cf7ee8b1b638645bff13"
+    },
+    {
+      "path": "browser/pc-week-stay-after.png",
+      "bytes": 63164,
+      "sha256": "65a8695a25201f3585ca11ea97c42941059f2f09fdd5f6394d606fbb5c3954a0"
+    },
+    {
+      "path": "browser/pc-week-stay-choice.png",
+      "bytes": 69431,
+      "sha256": "a51069fac8acabaf2ced3155bffb4cfc3bd7843ce3457029d300fdc2229fc8a9"
+    },
+    {
+      "path": "browser/report.json",
+      "bytes": 35125,
+      "sha256": "4c02449390331a17c1c495ef44a42d999446721893089e6305dfdb0f5ef2de33"
+    }
+  ]
+}
