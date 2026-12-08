@@ -84,8 +84,9 @@ async function fixtures() {
           life.record(id, choice ?? null);
           if (choice) choices[id] = choice;
         }
-        // 母との買い物（出発の挨拶と帰り道のひと休み）を済ませたあとの、家での会話から始める。
+        // 母との買い物（挨拶・帰り道のひと休み・品物を渡す）を済ませたあとの、家での会話から始める。
         if (scenario.id === 'story.later.parents') for (const id of ['story.later.parents.greeting', 'story.later.parents.rest']) life.record(id, null);
+        if (scenario.id === 'story.later.parents') life.apply([{ kind: 'flag', flag: 'later.parents.gift' }]);
         const state = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout),
           phase: 'stage', stageIndex: 4, stepsDone, choices };
         const areaId = scenario.kind === 'reunion' ? 'neighbor-shop-cafe-interior'

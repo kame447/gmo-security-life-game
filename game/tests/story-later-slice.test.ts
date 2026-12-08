@@ -41,11 +41,13 @@ it.each([['apple'], ['mask']])('passes one real shop item to the mother (%s)', i
   expect(assets.quantity(itemId)).toBe(1);
 });
 
-it('keeps the conversation with the mother open after the walk home, without a gift', () => {
+it('opens the final conversation only after the mother has been given something', () => {
   const life = new LifeEventDirector(definitions);
   life.begin(LATER_PARENTS_GREETING.event.id, { areaId });
   life.begin(LATER_PARENTS_GIFTS.at(-1)!.scene.event.id, { areaId: 'town-main' });
   const signal = { type: 'interact', areaId, interactionId: 'home-mother', eventKey: 'home.mother' } as const;
+  expect(findExperienceScene(LATER_REGISTRATION.scenes, parents, life.state, signal)).toBeUndefined();
+  life.begin(LATER_PARENTS_GIFTS[0].scene.event.id, { areaId });
   expect(findExperienceScene(LATER_REGISTRATION.scenes, parents, life.state, signal)?.mode).toBe('required');
 });
 
