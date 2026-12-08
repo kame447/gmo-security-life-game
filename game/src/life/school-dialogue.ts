@@ -140,11 +140,6 @@ const SPECIAL_FOLLOWUPS: Readonly<Record<string, readonly string[]>> = {
   'high-school.activities.student': ['冊子のページ順を、机に広げて確かめているんだ。', '原稿を読んでもらうと、自分では気づかなかった直し方が見つかるね。'],
 };
 
-/** 体育館の生徒と学年の先生の標準の台詞は入学式の最中の内容。式でない日は、この台詞を使わない。 */
-function isCeremonyGymActor(actor: InteractionDef, areaId: string): boolean {
-  return areaId.includes('gym') && /-(class-\d+-pupil|teacher)-\d+$/.test(actor.id);
-}
-
 function distinct(lines: readonly string[]): string[] { return [...new Set(lines)]; }
 
 function hallAfter(actor: InteractionDef, high: boolean): readonly string[] {
@@ -231,7 +226,6 @@ export function schoolBackgroundDialogue(actor: InteractionDef, areaId: string, 
   const special = SPECIAL_FOLLOWUPS[actor.eventKey];
   if (special) return distinct([...actor.lines, ...special]);
   if (/\.hall\./.test(actor.eventKey)) return actor.lines;
-  const ownLines = isCeremonyGymActor(actor, areaId) ? [] : actor.lines;
   if (actor.eventKey.includes('staff-room')) return distinct([...actor.lines,
     '提出先が分からないプリントは、ここで一緒に確認できますよ。', '相談したい先生がいなければ、戻る時間を聞いておきますね。']);
   if (actor.eventKey === 'school.teacher') {
@@ -240,12 +234,12 @@ export function schoolBackgroundDialogue(actor: InteractionDef, areaId: string, 
     if (context.stepId?.startsWith('story.jh.admissions.') || context.stepId === 'story.jh.career') return [
       '進路のことで迷っていたら相談してね。', '受験の準備で分からないところは、一緒に確認しよう。', '気になる学校の案内を調べてみよう。'];
   }
-  if (teacher) return distinct([...ownLines,
+  if (teacher) return distinct([...actor.lines,
     areaId.includes('gym') ? '動く前に、周りの人との間隔を確認しましょう。' : '分からなかったところを一つ持ってきてくれれば、一緒に考えられるよ。',
     areaId.includes('gym') ? '使った用具は、決まった場所へ片付けてください。' : '提出する前には、名前と書き忘れがないか確かめてね。']);
   const index = pupilIndex(actor) % PUPIL_TOPICS.length;
   const topics = high && index < HIGH_PUPIL_TOPICS.length ? HIGH_PUPIL_TOPICS[index] : PUPIL_TOPICS[index];
   // Authored classroom/role remarks survive; seated classmates each keep a whole topic of their own.
-  return actor.eventKey.includes('.pupil.') ? distinct([...topics, ...ownLines])
-    : distinct([...ownLines, ...(ownLines.length ? topics.slice(1) : topics)]);
+  return actor.eventKey.includes('.pupil.') ? distinct([...topics, ...actor.lines])
+    : distinct([...actor.lines, topics[1], topics[2]]);
 }
