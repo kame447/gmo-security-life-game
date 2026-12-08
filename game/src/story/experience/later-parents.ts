@@ -140,8 +140,8 @@ export const LATER_PARENTS = {
       narrationLine('買った物を持って実家に帰り、居間で母と父とお茶を飲んだ。'),
       characterLine('今日は付き合ってくれてありがとう。休み休みなら、まだ自分で行けると分かったよ。'),
       characterLine('今の家にも思い出があるし、できることは自分で続けたいの。難しい日だけ、手を借りられると心強いね。'),
-      characterLine('平日の昼は私が動けるから、重い物の日は声をかけてくれ。'),
-      characterLine('地域の窓口の人に頼む日が来たら、そのときは母さんと一緒に決めよう。'),
+      characterLine('平日の昼は私が動けるから、重い物の日は声をかけてくれ。', '父'),
+      characterLine('地域の窓口の人に頼む日が来たら、そのときは母さんと一緒に決めよう。', '父'),
     ],
     prompt: '母の話を聞いて、どうする？',
     // together / service は旧セーブの評価のために残す。画面に出す選択は later-life.ts の liveFields が LATER_PARENT_VISIT_CHOICE に置き換える。
