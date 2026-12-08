@@ -61,6 +61,22 @@ it('starts the real exam while seated sideways on its chair and saves a safe sta
   expect(resumed.player).toEqual({ areaId: room, ...feetAtTile(start.x, start.y), facing: start.facing });
 });
 
+it('keeps the receptionist at the entrance after the last enrollment step until the stage ends', () => {
+  const hall = 'high-school-corridor-1f';
+  const has = (stage: string, stepId: string | undefined, ticket: boolean) => {
+    const state = new LifeState();
+    if (ticket) state.record(JH_ADMISSIONS.ticket, null);
+    const w = buildWorld();
+    installExperiencePlacements(w, activeExperiencePlacements(module.placements!, { stageId: stage, stepId }, state));
+    return w.areas.get(hall)!.interactions.some(item => item.id === 'jh-admissions-receptionist');
+  };
+  expect(has('junior-high', JH_ADMISSIONS.ticket, false)).toBe(false);
+  expect(has('junior-high', JH_ADMISSIONS.reception, true)).toBe(true);
+  // No required step is left once enrollment is finished (the graduation wait), yet the receptionist stays.
+  expect(has('junior-high', undefined, true)).toBe(true);
+  expect(has('high-school', undefined, true)).toBe(false);
+});
+
 it('puts the receptionist just inside the high school building entrance during the admissions steps only', () => {
   const hall = 'high-school-corridor-1f';
   const world = buildWorld();
