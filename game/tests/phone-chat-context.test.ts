@@ -49,4 +49,13 @@ describe('chat replies respect the context of the message', () => {
       }
     }
   });
+
+  it('keeps family replies consistent with where the family lives at each stage', () => {
+    setChatReplyStage('work');
+    expect(reply('father', 'ごはん食べた')).not.toContain('待ってる');
+    expect(reply('family', '帰るよ', 0) + reply('family', '帰るよ', 1)).toContain('顔を見せて');
+    setChatReplyStage('junior-high');
+    expect(reply('father', 'ごはん食べた')).toContain('お母さんが晩ごはん');
+    for (const cursor of [0, 1]) expect(reply('family', '帰るよ', cursor)).not.toContain('顔を見せて');
+  });
 });

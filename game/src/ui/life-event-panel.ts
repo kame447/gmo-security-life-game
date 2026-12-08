@@ -7,6 +7,7 @@
 import type { LifeEventDirector, LifeEventOutcome, PendingLifeChoice } from '../events/director';
 import { lifeChangeText } from '../life/progress';
 import { voluntaryCostYen } from '../story/score';
+import type { InteractionDef } from '../core/types';
 import type { Game } from '../session/game';
 import { $ } from './dom';
 import { LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE, lifeCheckDetails, lifeCheckProbabilityLabel, lifeCheckSharedNotice } from './life-check-preview';
@@ -25,6 +26,16 @@ const ALLOWED_OUTSIDE = '#btn-reset, #btn-touch, #btn-log';
 /** Wrap-around cursor movement over a list of the given length. */
 export function stepSelection(index: number, delta: number, length: number): number {
   return length ? (((index + delta) % length) + length) % length : 0;
+}
+
+/** 導入と同じ呼び名で話すため、相手の名前は actorName（名前を知った後はハルなど）で解決する。 */
+export function lifeEventSpeaker(
+  pending: Pick<PendingLifeChoice, 'event' | 'speaker' | 'interactionId'>,
+  interactions: readonly InteractionDef[] | undefined,
+  actorName: (actor: InteractionDef) => string,
+): string {
+  const actor = interactions?.find(i => i.id === pending.interactionId);
+  return pending.speaker ?? pending.event.speaker ?? (actor ? actorName(actor) : '');
 }
 
 export class LifeEventPanel {
@@ -85,8 +96,7 @@ export class LifeEventPanel {
   private open(pending: PendingLifeChoice): void {
     const { event } = pending;
     this.active = pending;
-    this.speaker = pending.speaker ?? event.speaker ?? this.game.world.areas.get(pending.areaId)?.interactions
-      .find(i => i.id === pending.interactionId)?.name ?? '';
+    this.speaker = lifeEventSpeaker(pending, this.game.world.areas.get(pending.areaId)?.interactions, actor => this.game.actorName(actor));
     // Reuse the existing dialog box for the question; this also keeps the player still.
     this.game.dialog = { speaker: this.speaker, lines: [event.prompt ?? ''], index: 0,
       sources: [{ voice: 'system', speaker: '選択' }] };

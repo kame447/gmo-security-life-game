@@ -418,7 +418,7 @@ export function tripPicture(c:C2D,shot:number,choice:'plan'|'follow',progress:nu
       p.box(8,10,64,4,40,2,'#3e484f');
     });
     s.furniture('tree',0,6,20,20);s.furniture('tree',106,10,20,20);s.furniture('tree',104,70,20,20);
-    standSign(s,'museum',0,34,'しりょうかん',70);s.furniture('flowerbed',4,40,24,10);s.furniture('bench',90,48,24,10);tripLamp(s,80,34);
+    s.furniture('flowerbed',4,40,24,10);s.furniture('bench',90,48,24,10);tripLamp(s,80,34);
     const y=82-progress*30;
     s.npc('aoi','aoi',46,y+6,'up','walk');s.player(58,y,'up','walk');s.npc('haru','haru',70,y+6,'up','walk');
     s.finish();

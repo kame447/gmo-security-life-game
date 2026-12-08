@@ -133,6 +133,8 @@ describe('home return after multi-day events', () => {
       run.presentations.length = 0;
       run.mailAreas.length = 0;
       run.mailIds.length = 0;
+      // 修学旅行は、始まるときの札（修学旅行の朝）でも進み具合を保存する。ここでは家へ帰る分だけを数える。
+      run.saveProgress.mockClear();
       run.story.tick(0, true);
       expect(run.presentations).toEqual([expect.objectContaining({kind:'time', title})]);
       expect(run.game.player.areaId).toBe(areaId);

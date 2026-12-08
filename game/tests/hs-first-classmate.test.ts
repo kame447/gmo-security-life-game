@@ -4,6 +4,7 @@ import { jhAdmissionsRegistration } from '../src/story/experience/jh-registratio
 import { STORY_PLACES } from '../src/story/config';
 import { buildWorld } from '../src/world';
 import { isSolidTile } from '../src/world/runtime';
+import { arrivalCompanion } from '../src/app/companion-follower';
 
 const registration = jhAdmissionsRegistration(STORY_PLACES);
 
@@ -18,18 +19,19 @@ it('names the first-day classmates in katakana and dresses them in the high scho
   for (const p of meets) expect(p.interaction.sprite).toMatch(/^hs-student/);
 });
 
-it('keeps the classmate in view after the greeting until the classroom', () => {
+it('lets the classmate walk with the player after the greeting until the classroom, instead of staying at the meeting point', () => {
   for (const course of JH_COURSES) {
     const meetId = `story.hs.arrival.${course.id}.meet`, arriveId = `story.hs.arrival.${course.id}.classroom`;
     const at = (stepId: string) => registration.placements
       .filter(p => p.at.stepIds?.includes(stepId) && p.interaction.name === course.firstDay.classmate);
     expect(at(meetId).map(p => p.interaction.id)).toEqual([meetId]);
+    // 話しかけた後は待ち合わせの場所に残さず、教室にだけ置く（教室までは app/companion-follower.ts がついて歩かせる）。
     const after = at(arriveId);
-    // 待ち合わせの場所（話しかけた場所と同じマス）と、高校の教室の両方にいる。
-    const plaza = after.find(p => p.areaId === at(meetId)[0].areaId)!;
-    expect(plaza.interaction).toMatchObject({ x: course.firstDay.meeting.x, y: course.firstDay.meeting.y, sprite: course.firstDay.classmateSprite });
-    expect(plaza.interaction.eventKey).not.toBe(meetId);
-    expect(after.find(p => p.areaId === STORY_PLACES.highSchool.areaIds[0])?.interaction.sprite).toBe(course.firstDay.classmateSprite);
+    expect(after.map(p => p.areaId)).toEqual([STORY_PLACES.highSchool.areaIds[0]]);
+    expect(after[0].interaction.sprite).toBe(course.firstDay.classmateSprite);
+    expect(arrivalCompanion(arriveId)).toEqual({ id: `story.hs.arrival.${course.id}.companion`,
+      name: course.firstDay.classmate, sprite: course.firstDay.classmateSprite });
+    expect(arrivalCompanion(meetId)).toBeUndefined();
   }
 });
 
@@ -52,8 +54,8 @@ it('places the first-day classmate on a free classroom tile after the school lay
 it('makes the waiting classmates solid without closing the walkway beside each meeting point', () => {
   const world = buildWorld();
   const area = world.areas.get('town-neighbor')!;
-  const waiting = registration.placements.filter(p => /^story\.hs\.arrival\.[a-z]+\.meet(\.waiting)?$/.test(p.interaction.id));
-  expect(waiting).toHaveLength(6);
+  const waiting = registration.placements.filter(p => /^story\.hs\.arrival\.[a-z]+\.meet$/.test(p.interaction.id));
+  expect(waiting).toHaveLength(3);
   for (const p of waiting) expect(p.interaction.solid, p.interaction.id).toBe(true);
   for (const course of JH_COURSES) {
     const { x, y } = course.firstDay.meeting;
