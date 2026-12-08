@@ -86,4 +86,15 @@ describe('classroom seats', () => {
     pupils.update(5, other, far, false, 'dismissal');
     expect(other.interactions.map(a => `${a.x},${a.y},${a.sprite}`)).toEqual(before);
   });
+
+  it('keeps the pupils quiet during an exam', () => {
+    const area = buildWorld().areas.get('school-classroom-interior')!;
+    const pupils = new ClassroomPupils();
+    const actors = area.interactions.filter(a => a.eventKey.includes('.pupil.'));
+    const original = actors.map(a => a.lines);
+    pupils.update(0.1, area, far, false, 'exam');
+    expect(actors.every(a => a.lines.length === 1 && a.lines[0].includes('試験中'))).toBe(true);
+    pupils.update(0.1, area, far, false, 'lesson');
+    expect(actors.map(a => a.lines)).toEqual(original);
+  });
 });

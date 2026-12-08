@@ -14,6 +14,8 @@ import type { AreaRuntime } from '../world';
 import { findPath } from '../world/path';
 import { CLASS_SEAT_ROOMS, pupilPlace, type ClassroomScene, type PupilPlace } from '../world/school-class-seating';
 
+/** 試験中は私語をしない。 */
+const EXAM_LINES = ['……（試験中だ。今は声をかけないでおこう）'];
 const STEP_SECONDS = 0.5;
 const SWITCH_INTERVAL = 0.45;
 const DOOR_CLEARANCE = 2;
@@ -25,6 +27,7 @@ interface Pupil {
   seat: Point;
   seatFacing: Facing;
   seatedSprite: string;
+  lines: string[];
   spot?: Point;
   place: PupilPlace;
   route: Point[];
@@ -61,7 +64,7 @@ export class ClassroomPupils {
       const seat = { x: actor.x, y: actor.y };
       const spot = DIRS.map(([dx, dy]) => ({ x: seat.x + dx, y: seat.y + dy })).find(p => this.spotOk(area, p, ownSeats, taken));
       if (spot) taken.add(this.tileOf(spot.x, spot.y, area));
-      return { actor, seat, seatFacing: actor.facing ?? 'left', seatedSprite: actor.sprite ?? '', spot, place: 'seat' as PupilPlace,
+      return { actor, seat, seatFacing: actor.facing ?? 'left', seatedSprite: actor.sprite ?? '', lines: actor.lines, spot, place: 'seat' as PupilPlace,
         route: [], goal: 'seat' as PupilPlace, from: seat, moving: false, progress: 0, walkTime: 0 };
     });
     this.rooms.set(area, this.pupils);
@@ -83,6 +86,7 @@ export class ClassroomPupils {
     if (!this.pupils.length) return;
     const playerTile = { x: Math.floor(player.x / TILE), y: Math.floor(player.y / TILE) };
     const near = (p: Point) => Math.abs(p.x - playerTile.x) <= 1 && Math.abs(p.y - playerTile.y) <= 1;
+    for (const pupil of this.pupils) pupil.actor.lines = scene === 'exam' ? EXAM_LINES : pupil.lines;
     if (this.scene === undefined) {
       this.scene = scene;
       this.pupils.forEach((pupil, rank) => this.snap(area, pupil, pupilPlace(scene, rank), near));
