@@ -7,6 +7,7 @@ describe('Haru at the trip planning', () => {
     const intro = storyExperienceEvents(new LifeState()).find(event => event.id === 'story.hs.trip-plan')!.intro
       .map(line => typeof line === 'string' ? line : line.text).join('\n');
     expect(intro).not.toContain('今回は');
+    expect(intro).not.toContain('高校でも一緒');
     expect(intro).toContain('アオイと僕も同じ班');
   });
 });
