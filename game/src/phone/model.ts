@@ -63,6 +63,7 @@ export class PhoneModel {
   private readonly clock: () => number;
   private readonly epochClock: () => number;
   private environment: PhoneEnvironment;
+  private storeListing?: (id: StoreAppId) => boolean;
 
   constructor(content: PhoneContent, opts: { initialOwned: boolean; saved?: unknown; environment?: PhoneEnvironment;
     clock?: () => number; epochClock?: () => number; budgetConfig?: Readonly<PhoneBudgetConfig>; webPages?: readonly WebPage[] }) {
@@ -95,8 +96,13 @@ export class PhoneModel {
   get content(): PhoneContent {
     return structuredClone({ ...this.data, apps: this.data.apps.filter(app => this.appAvailable(app)) });
   }
+  /** ストーリー進行で掲載を絞る判定。未設定（自由プレイ等）はすべて掲載。入手済みのアプリは常に掲載を保つ。 */
+  setStoreListing(listed: ((id: StoreAppId) => boolean) | undefined): void { this.storeListing = listed; }
+  private storeListed(app: PhoneApp): boolean {
+    return app.downloadable === true && isStoreApp(app.id) && (!this.storeListing || this.downloaded.has(app.id) || this.storeListing(app.id));
+  }
   get storeCatalog(): readonly PhoneApp[] {
-    return structuredClone(this.data.apps.filter(app => app.downloadable && isStoreApp(app.id)));
+    return structuredClone(this.data.apps.filter(app => this.storeListed(app)));
   }
   get installedAppState(): InstalledAppsSave { return this.downloaded.snapshot(); }
   installApp(id: StoreAppId): boolean {
