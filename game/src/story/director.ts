@@ -238,7 +238,7 @@ export class StoryDirector implements MapEventSink {
     if (!progress.signedIn) return 'PicDaysでアカウントを登録・ログインしよう';
     if (id === HS_SNS_PROFILE_ID) {
       if (!progress.profileChoice) return 'PicDaysのプロフィールを設定しよう';
-      if (!progress.followedAoi) return 'PicDaysの友達からアオイをフォローしよう';
+      if (!progress.followedAoi) return 'PicDaysの友達タブでアオイを検索し、フォローしよう';
       return 'アオイとPicDaysでつながった。スマホを閉じよう';
     }
     if (id === HS_FESTIVAL_PHOTO_ID) return progress.festivalChoice
