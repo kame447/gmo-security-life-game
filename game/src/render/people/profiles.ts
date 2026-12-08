@@ -64,7 +64,7 @@ const ALIASES: Readonly<Record<string, string>> = {
   'high-school-gym-interior-teacher-38': 'high-school-classroom-3-1-speaker',
   'office-mentor': 'office-mentor', 'work-welcome-mentor': 'office-mentor',
   'univ.career.senior': 'career-adviser', 'work-career-senior': 'career-adviser',
-  'work-welcome-guide': 'work-peer', 'work-welcome-colleague': 'work-peer',
+  'work-welcome-guide': 'work-peer', 'work-welcome-colleague': 'work-peer', 'work-project-colleague': 'work-peer',
 };
 
 /** Store and story roles are designed individually, including differently dressed clerks. */
