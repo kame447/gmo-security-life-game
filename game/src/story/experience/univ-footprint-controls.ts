@@ -7,7 +7,7 @@ type Viewer = 'stranger' | 'friend';
 type Post = { id: string; title: string; owner: string; scope: 'public' | 'friends'; note: string };
 
 const BASE_POSTS: readonly Post[] = [
-  { id: 'trip', title: '修学旅行の夜', owner: 'ハル', scope: 'public', note: '寝ているところが写っている。あなたの名前で見つかる。' },
+  { id: 'trip', title: '修学旅行の夜', owner: 'ハル', scope: 'public', note: '寝ているところが写っている。自分の名前で検索すると見つかる。' },
   { id: 'club', title: '部活の集合写真', owner: '自分', scope: 'friends', note: '部活の仲間と撮った写真。' },
 ];
 
@@ -48,7 +48,7 @@ export function renderUnivFootprint(container: HTMLElement, choose: (choiceId: s
   }
 
   function search(): void {
-    const status = node('p', `${viewer === 'stranger' ? '知らない人' : '友達'}として「自分の名前」を検索した結果`);
+    const status = node('p', `${viewer === 'stranger' ? '知らない人' : '友達'}の画面で「自分の名前」を検索した結果`);
     status.setAttribute('role', 'status');
     const rows = POSTS.filter(visible).map(post =>
       action(`${post.title}（投稿：${post.owner}）`, () => { openId = post.id; detail(); }));
