@@ -8,6 +8,7 @@ import { UNIV_SECURITY } from './univ-security';
 import { renderUnivSharedPc } from './pc/univ-shared-pc';
 import { renderUnivTicket } from './pc/univ-ticket';
 import { renderUnivRansom } from './pc/univ-ransom';
+import { renderWorkTakeover, renderWorkUsb } from './pc/work-office';
 import { renderWorkAccountFrozen, renderWorkAccountSale, renderWorkBankFraud } from './phone/work-money';
 import { renderUnivPhishing } from './phone/univ-phishing';
 import { renderUnivCardFraud } from './phone/univ-card-fraud';
@@ -135,6 +136,14 @@ function renderFirstWork(container: HTMLElement, choose: (choiceId: string) => v
 export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   switch (pending.event.id) {
     case 'story.work.account-sale': renderWorkAccountSale(container, choose); return true;
+    case 'story.work.usb': {
+      const ids = new Set((pending.event.choices ?? []).map(choice => choice.id));
+      if (!ids.has('plug-report') || ids.has('report')) return false;
+      renderWorkUsb(container, choose); return true;
+    }
+    case 'story.work.account-takeover':
+      if (!pending.event.choices?.some(choice => choice.id === 'share')) return false;
+      renderWorkTakeover(container, choose); return true;
     case 'story.work.account-frozen': renderWorkAccountFrozen(container, choose); return true;
     case 'story.work.bank-fraud': renderWorkBankFraud(container, choose, (pending.event.choices ?? []).map(choice => choice.id)); return true;
     case UNIV_DAILY.entrance:
