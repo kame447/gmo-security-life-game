@@ -35,6 +35,20 @@ describe('the partner follows the protagonist (#290)', () => {
     expect(events.get('story.univ.part-time.order')!.speaker).toBe('アオイ');
   });
 
+  it('recalls the same partner later at work (career review and mentoring)', () => {
+    for (const [gender, partner, other] of [['female', 'ハル', 'アオイ'], ['male', 'アオイ', 'ハル']] as const) {
+      const state = life(gender);
+      state.record('story.univ.thesis', 'team');
+      state.record('story.work.partner', 'marry');
+      const events = new Map(storyExperienceEvents(state).map(event => [event.id, event]));
+      for (const id of ['story.work.career-review', 'story.work.mentor']) {
+        const intro = text(events.get(id)!.intro);
+        expect(intro, `${gender} ${id}`).toContain(partner);
+        expect(intro, `${gender} ${id}`).not.toContain(other);
+      }
+    }
+  });
+
   it('places Haru, with Haru artwork, wherever the partner stands', () => {
     const partners = STORY_EXPERIENCES.placements.filter(p => p.interaction && ['later-partner', 'work-partner-aoi', 'univ-confession-aoi'].includes(p.interaction.id));
     expect(partners.length).toBeGreaterThan(0);

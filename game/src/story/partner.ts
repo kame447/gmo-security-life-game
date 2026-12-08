@@ -15,6 +15,8 @@ export const PARTNER_EVENT_IDS: ReadonlySet<string> = new Set([
   'story.univ.thesis', 'story.univ.confession',
   'story.work.partner', 'story.work.partner.greeting', 'story.work.partner.plans', 'story.work.newlife',
   'story.later.partner-time', 'story.later.child-game',
+  // 社会人の面談・後輩指導で、相手との相談や卒論・卒制の思い出を振り返る文（work-history.ts）も同じ相手にそろえる。
+  'story.work.career-review', 'story.work.mentor',
   // 中年・老後の再会と一週間の出来事は、相手がハルならアオイとの再会にする（配偶者と「久しぶり」に会わない）。
   'story.later.reunion', 'story.later.reunion.map', 'story.later.week',
 ]);
