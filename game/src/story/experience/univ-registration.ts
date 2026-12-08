@@ -1,4 +1,5 @@
 import { UNIVERSITY_LOCATIONS as U } from '../../world/university-campus';
+import { VOCATIONAL_LOCATIONS as V, VOCATIONAL_TUTOR_KEY } from '../../world/vocational-campus';
 import { UNIV_CARD_MAIL, UNIV_CARD_WEB_PAGES } from '../../data/univ-card-mail';
 import { PICDAYS_ACTIVITY_NOTICE } from '../../data/picdays-shared-pc';
 import { UNIV_CAREER_WEB_PAGES } from '../../data/univ-career-web';
@@ -6,7 +7,7 @@ import type { LifeCondition } from '../../events/life-events';
 import type { LifeState } from '../../events/life-state';
 import type { StoryPlace, StoryStage, StoryStep } from '../config';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
-import type { ExperiencePosition, ExperienceRegistration, ExperienceWindow, RegisteredExperienceScene } from './registry';
+import type { ExperiencePlacement, ExperiencePosition, ExperienceRegistration, ExperienceWindow, RegisteredExperienceScene } from './registry';
 import type { ExperienceScene } from './scene';
 import {
   hasComparedEmployers, UNIV_APPLICATION_KEY, UNIV_CAREER, UNIV_CAREER_CONSULTATION, UNIV_CAREER_MAIL, UNIV_CAREER_NOTES,
@@ -35,11 +36,11 @@ function preparation(scene: ExperienceScene, at: ExperienceWindow): RegisteredEx
 }
 const routes: readonly PostSchoolRoute[] = ['university', 'vocational', 'employment'];
 /** Match highSchoolRoute's priority, including university for saves without a route flag. */
-function windowsForRoute(route: PostSchoolRoute, stepId: string): ExperienceWindow[] {
+function windowsForRoute(route: PostSchoolRoute, ...stepIds: string[]): ExperienceWindow[] {
   const earlier: LifeCondition[] = routes.slice(0, routes.indexOf(route)).map(other => ({ kind: 'flag', flag: `hs.route.${other}`, value: false }));
   const windows: LifeCondition[][] = [[...earlier, { kind: 'flag', flag: `hs.route.${route}` }]];
   if (route === 'university') windows.push(routes.map(other => ({ kind: 'flag', flag: `hs.route.${other}`, value: false })));
-  return windows.map(when => ({ ...at(stepId), when }));
+  return windows.map(when => ({ ...at(...stepIds), when }));
 }
 function requiredForRoute(route: PostSchoolRoute, scene: ExperienceScene): RegisteredExperienceScene[] {
   return windowsForRoute(route, scene.event.id).map(window => ({ ...required(scene), at: window }));
@@ -47,7 +48,9 @@ function requiredForRoute(route: PostSchoolRoute, scene: ExperienceScene): Regis
 const campus: StoryPlace = { name: '大学1階 101講義室', facilityId: 'university', areaIds: ['university-interior'] };
 const pcRoom: StoryPlace = { name: '大学2階 202共用PC室', facilityId: 'university', areaIds: [U.sharedPc.areaId] };
 const careerRoom: StoryPlace = { name: '大学1階 103キャリア支援室', facilityId: 'university', areaIds: [U.career.areaId] };
-const workshop: StoryPlace = { name: '大学2階 205実習室', facilityId: 'university', areaIds: ['university-workshop-interior'] };
+const workshop: StoryPlace = { name: '隣町専門学校の制作実習室', facilityId: 'vocational-school', areaIds: [V.workshop.areaId] };
+const vocationalPc: StoryPlace = { name: '隣町専門学校の共用PC室', facilityId: 'vocational-school', areaIds: [V.sharedPc.areaId] };
+const vocationalCareer: StoryPlace = { name: '隣町専門学校のキャリア支援室', facilityId: 'vocational-school', areaIds: [V.career.areaId] };
 const office: StoryPlace = { name: '隣町の職場', facilityId: 'office', areaIds: ['office-interior'] };
 const cafe: StoryPlace = { name: '隣町のカフェ', facilityId: 'neighbor-shop-cafe', areaIds: [UNIV_CAFE_AREA] };
 const home: StoryPlace = { name: '実家', facilityId: 'home-family', areaIds: ['home-family-interior'] };
@@ -58,13 +61,14 @@ const finalProjectPlaces: Record<PostSchoolRoute, StoryPlace> = {
   employment: { ...office, name: `${office.name}の先輩` },
 };
 const finalProjectKeys: Record<PostSchoolRoute, string> = {
-  university: 'school.university.teacher', vocational: 'university.workshop.tutor', employment: 'office.mentor',
+  university: 'school.university.teacher', vocational: VOCATIONAL_TUTOR_KEY, employment: 'office.mentor',
 };
+const careerPlace = (route: PostSchoolRoute): StoryPlace => route === 'vocational' ? vocationalCareer : careerRoom;
 const footprintNotice = (route: PostSchoolRoute) => route === 'employment'
   ? { from: '職場の先輩', fromAddress: 'mentor@office.example', subject: '少し話せるかな',
     body: '公開中のSNSで気になった写真があったので、休憩のときに一緒に確認しよう。職場で声をかけてね。' }
   : { from: 'キャリア支援室', fromAddress: 'career@school.example', subject: '就職準備の相談のご案内',
-    body: '合同説明会に先立ち、就職に向けた相談を受け付けています。大学生も専門学校生も、大学1階103キャリア支援室の先輩に声をかけてください。' };
+    body: `合同説明会に先立ち、就職に向けた相談を受け付けています。${careerPlace(route).name}の先輩に声をかけてください。` };
 
 const here = (eventId: string, place: StoryPlace): StoryStep => ({ eventId, trigger: { kind: 'place', place } });
 const next = (eventId: string, when?: StoryStep['when']): StoryStep =>
@@ -101,9 +105,43 @@ const wifiWindow: ExperienceWindow = {
 const wifiScene: ExperienceScene = {
   event: UNIV_WIFI, trigger: { type: 'interact', areaIds: [UNIV_CAFE_AREA], eventKey: 'shopping.cafe.menu-board' },
 };
-const pcScene: ExperienceScene = {
-  event: UNIV_SHARED_PC, trigger: { type: 'interact', areaIds: [...pcRoom.areaIds, ...office.areaIds], eventKey: sharedComputerKey },
-};
+const pcPlaces: Record<PostSchoolRoute, StoryPlace> = { university: pcRoom, vocational: vocationalPc, employment: office };
+const pcScenes = routes.flatMap(route => requiredForRoute(route, {
+  event: UNIV_SHARED_PC, trigger: { type: 'interact', areaIds: pcPlaces[route].areaIds, eventKey: sharedComputerKey },
+}));
+
+function campusWindows(window: ExperienceWindow, route: 'university' | 'vocational'): ExperienceWindow[] {
+  return windowsForRoute(route, ...window.stepIds).map(({ when }) => ({ ...window, when: [...(window.when ?? []), ...(when ?? [])] }));
+}
+
+function schoolCareerScene(registration: RegisteredExperienceScene): RegisteredExperienceScene[] {
+  const { trigger } = registration.scene;
+  if (trigger.type !== 'interact') return [registration];
+  const consultation = registration.scene.event.id === UNIV_CAREER.consult;
+  if (!consultation && !trigger.areaIds?.includes(U.career.areaId)) return [registration];
+  const vocationalTrigger = consultation
+    ? { ...trigger, eventKey: VOCATIONAL_TUTOR_KEY, areaIds: workshop.areaIds }
+    : { ...trigger, areaIds: vocationalCareer.areaIds };
+  return [
+    ...campusWindows(registration.at, 'university').map(window => ({ ...registration, at: window })),
+    ...campusWindows(registration.at, 'vocational').map(window => ({
+      ...registration, at: window, scene: { ...registration.scene, trigger: vocationalTrigger },
+    })),
+  ];
+}
+
+function schoolCareerPlacement(placement: ExperiencePlacement): ExperiencePlacement[] {
+  if (placement.areaId !== U.career.areaId) return [placement];
+  const key = placement.interaction?.eventKey;
+  const point = key === UNIV_APPLICATION_KEY ? V.application : key === UNIV_JOB_NOTES_KEY ? V.notes : V.career;
+  return [
+    ...campusWindows(placement.at, 'university').map(window => ({ ...placement, at: window })),
+    ...campusWindows(placement.at, 'vocational').map(window => ({
+      ...placement, at: window, areaId: point.areaId,
+      ...(placement.interaction ? { interaction: { ...placement.interaction, x: point.x, y: point.y } } : {}),
+    })),
+  ];
+}
 
 const routeEvents = (route: PostSchoolRoute): StoryEventDef[] => [
   univLivingEvent(route),
@@ -183,15 +221,15 @@ export function univStage(base: StoryStage, route: PostSchoolRoute): StoryStage 
         if (route === 'vocational') return [{
           ...here(step.eventId, workshop),
           notice: { from: '実習の先生', fromAddress: 'class@tonarimachi-practice.example',
-            subject: '最初の実習のお知らせ', body: '最初の実習は、隣町大学2階205実習室を借りて行います。駅に置く「町の案内マップ」を作ります。' },
+            subject: '最初の実習のお知らせ', body: '隣町駅の南にある隣町専門学校の制作実習室に来てください。駅に置く「町の案内マップ」を作ります。' },
         }];
         return [{ ...step, trigger: univRequired.firstMeeting.trigger }];
       case UNIV_CAREER.footprint:
-        return [{ ...step, trigger: { kind: 'place', place: route === 'employment' ? office : careerRoom },
+        return [{ ...step, trigger: { kind: 'place', place: route === 'employment' ? office : careerPlace(route) },
           notice: footprintNotice(route),
         } satisfies StoryStep];
       case UNIV_SECURITY.sharedPc:
-        return [route === 'employment' ? here(step.eventId, office) : univRequired.sharedPc];
+        return [here(step.eventId, pcPlaces[route])];
       // 就職した人は、カフェの手伝いの代わりに職場で先輩に教わり、就職活動の代わりに初めての給料を受け取る。
       case UNIV_DAILY.partTime:
         return route === 'employment' ? [here(UNIV_EMPLOYMENT.mentor, office)]
@@ -209,7 +247,9 @@ export function univStage(base: StoryStage, route: PostSchoolRoute): StoryStage 
       default:
         return [replacement.get(step.eventId) ?? step];
     }
-  });
+  }).map(step => route === 'vocational' && step.trigger.kind === 'place' && step.trigger.place.areaIds.includes(U.career.areaId)
+    ? { ...step, trigger: { kind: 'place', place: vocationalCareer } } satisfies StoryStep
+    : step);
   return {
     ...base, name: descriptions.name, intro: [descriptions.intro], steps,
     unlocked: ['この時期の用事を終えた。自宅のベッドで次に進める。'],
@@ -254,6 +294,17 @@ export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
   [UNIV_CAREER.alternative]: '進路の先輩と次に働く場所を決めよう',
 };
 
+export function univStepHint(step: StoryStep): string | undefined {
+  if (step.trigger.kind !== 'place' || step.trigger.place.facilityId !== 'vocational-school') {
+    return UNIV_STEP_HINTS[step.eventId];
+  }
+  const place = step.trigger.place.name;
+  if (step.eventId === UNIV_CAREER.apply) return `スマホのウェブで「隣町 就職」を検索。準備ができたら${place}の応募用PCへ`;
+  if (step.eventId === UNIV_SECURITY.sharedPc) return `${place}で共用のパソコンを操作しよう`;
+  if (step.eventId.startsWith('story.univ.job-hunt.selection.interview.')) return `${place}で採用担当者に話しかけよう`;
+  return undefined;
+}
+
 export const UNIV_EXPERIENCE: ExperienceRegistration = {
   events: [
     ...registeredRouteEvents(), ...UNIV_EMPLOYMENT_EVENTS, UNIV_CAFE_HIRING.event, UNIV_CAFE_ORDER.event, UNIV_RESEARCH_START.event,
@@ -262,15 +313,15 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
     UNIV_CARD_PHISHING.event, UNIV_CARD_FRAUD, UNIV_SHARED_PC_AFTERMATH, UNIV_PC_INFECTED, UNIV_WIFI,
   ],
   steps: [...Object.values(univRequired), ...UNIV_SELECTION.steps],
-  scenes: [
-    required(UNIV_LIVING), required(pcScene), required(UNIV_CAFE_HIRING), required(UNIV_CAFE_ORDER), required(univCafeShift('university')),
+  scenes: ([
+    required(UNIV_LIVING), ...pcScenes, required(UNIV_CAFE_HIRING), required(UNIV_CAFE_ORDER), required(univCafeShift('university')),
     required(UNIV_RESEARCH_START), ...UNIV_SELECTION.scenes,
     ...routes.flatMap(route => [
       ...requiredForRoute(route, { event: univFinalProject(route), trigger: {
         type: 'interact', areaIds: finalProjectPlaces[route].areaIds, eventKey: finalProjectKeys[route],
       } }),
       ...requiredForRoute(route, { event: univFootprint(route), trigger: {
-        type: 'interact', areaIds: (route === 'employment' ? office : careerRoom).areaIds,
+        type: 'interact', areaIds: (route === 'employment' ? office : careerPlace(route)).areaIds,
         eventKey: route === 'employment' ? 'office.mentor' : UNIV_CAREER_VENUE.eventKey,
       } }),
     ]),
@@ -286,17 +337,23 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
       : { type: 'interact', areaIds: home.areaIds, eventKey: 'home.mother' } })),
     preparation(wifiScene, wifiWindow),
     preparation(wifiScene, { ...wifiWindow, when: [{ kind: 'experienced', eventId: UNIV_EMPLOYMENT.mentor }] }),
-  ],
+  ] satisfies RegisteredExperienceScene[]).flatMap(registration => registration.scene.event.id === UNIV_CAREER.footprint
+    ? [registration] : schoolCareerScene(registration)),
   webPages: [...UNIV_CAREER_WEB_PAGES, ...UNIV_CARD_WEB_PAGES, ...UNIV_CAFE_WEB_PAGES],
   mail: [
     ...UNIV_SELECTION.mail,
     ...routes.flatMap(route => windowsForRoute(route, UNIV_CAREER.footprint).map(window => ({
       ...footprintNotice(route), id: 'story.univ.footprint.invitation', at: window,
     }))),
-    { ...UNIV_CAREER_MAIL, at: at(UNIV_CAREER.briefing) },
+    ...(['university', 'vocational'] as const).flatMap(route => windowsForRoute(route, UNIV_CAREER.briefing).map(window => ({
+      ...UNIV_CAREER_MAIL, at: window,
+      body: route === 'vocational'
+        ? '隣町専門学校のキャリア支援室で合同説明会を開きます。求人票をご覧のうえ、進路の先輩へ声をかけてください。'
+        : UNIV_CAREER_MAIL.body,
+    }))),
     ...UNIV_CARD_MAIL.map(mail => ({ ...mail, at: at(UNIV_SECURITY.phishing) })),
   ],
-  placements: [
+  placements: ([
     ...UNIV_SELECTION.placements,
     {
       at: campusCareer, areaId: UNIV_CAREER_VENUE.areaId,
@@ -329,13 +386,15 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
         solid: true, eventKey: UNIV_CAFE_CUSTOMER_KEY, lines: ['注文票をカウンターのマスターに渡してね。'],
       },
     },
-    ...[U.sharedPc, { areaId: office.areaIds[0], x: 8, y: 12 }].map(point => ({
-      at: at(UNIV_SECURITY.sharedPc), areaId: point.areaId,
+    ...([[U.sharedPc, 'university'], [V.sharedPc, 'vocational'],
+      [{ areaId: office.areaIds[0], x: 8, y: 12 }, 'employment']] as const).flatMap(([point, route]) =>
+      windowsForRoute(route, UNIV_SECURITY.sharedPc).map(window => ({
+      at: window, areaId: point.areaId,
       interaction: {
         id: point.areaId === office.areaIds[0] ? `${sharedComputerKey}.office` : sharedComputerKey, kind: 'object' as const, name: '共用のパソコン', x: point.x, y: point.y, solid: true,
         eventKey: sharedComputerKey, lines: ['共用のパソコン。'],
       },
       ...(point.areaId === office.areaIds[0] ? { object: { id: `${sharedComputerKey}.office-fixture`, kind: 'office-workstation', x: point.x, y: point.y, w: 1, h: 1, solid: true } } : {}),
-    })),
-  ],
+    }))),
+  ] satisfies ExperiencePlacement[]).flatMap(schoolCareerPlacement),
 };
