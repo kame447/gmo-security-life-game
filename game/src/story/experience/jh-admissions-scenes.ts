@@ -7,6 +7,7 @@ import {
   JH_ADMISSIONS, JH_CHECK_ID, JH_COURSES, JH_COURSE_SEARCH, JH_GUIDE_READ_FLAG,
   JH_HIGH_SCHOOL_TEACHER_ID, JH_RETRY_PRACTICE_FLAG, jhAlternativeEnrollmentId, jhEnrollmentFlag, type JhCourse, type JhCourseId,
 } from './jh-admissions';
+import { JH_EXAM_QUESTIONS, type JhExamAttempt } from './jh-exam-questions';
 import type { ExperienceScene } from './scene';
 
 function scene(event: Omit<StoryEventDef, 'category' | 'trigger'>): StoryEventDef {
@@ -165,7 +166,8 @@ const FIRST_ADMISSION_FAILED = {
   kind: 'check-route', checkId: JH_CHECK_ID, attempt: 1, routeId: SECOND_ROUND_ROUTE, succeeded: false,
 } satisfies LifeCondition;
 
-function admissionCheck(course: JhCourse, attempt: 1 | 2): LifeCheckDef {
+/** The check is committed at the exam submission; `answers` adds the score of the questions the player answered. */
+export function admissionCheck(course: JhCourse, attempt: 1 | 2, answers?: LifeCheckDef['answers']): LifeCheckDef {
   return {
     id: JH_CHECK_ID, attempt, base: 'standard', abilities: course.abilities,
     help: JH_PREPARATION.map(({ personId, memoryId, event }) => ({ personId, memoryId, label: event.title })),
@@ -173,15 +175,34 @@ function admissionCheck(course: JhCourse, attempt: 1 | 2): LifeCheckDef {
       { flag: JH_GUIDE_READ_FLAG, label: '学校案内を確認', bonus: 'small' },
       ...(attempt === 2 ? [{ flag: JH_RETRY_PRACTICE_FLAG, label: '二次募集のために見直した', bonus: 'small' as const }] : []),
     ],
+    ...(answers ? { answers } : {}),
     success: { id: course.id, label: course.name, result: [`${course.name}に合格した。`] },
     failure: { id: SECOND_ROUND_ROUTE, label: '別コースの入学案内', result: ['入学を受け付けている別のコースを確認しよう。'] },
     reveal: 'later',
   };
 }
 
+export const JH_EXAM_SUBMIT_PREFIX = 'submit-';
+export const jhExamSubmitId = (courseId: string, correct: number) => `${JH_EXAM_SUBMIT_PREFIX}${courseId}-${correct}`;
+export const jhExamSubmittedCorrect = (choiceId: string | undefined): number | undefined => {
+  const match = choiceId && /^submit-[a-z]+-(\d+)$/.exec(choiceId);
+  return match ? Number(match[1]) : undefined;
+};
+
+/** One submit choice per course and number of correct answers; the bound exam offers only the applied course's. */
+export function jhExamSubmitChoices(attempt: JhExamAttempt): StoryChoiceDef[] {
+  const total = JH_EXAM_QUESTIONS[attempt].length;
+  return JH_COURSES.flatMap(course => Array.from({ length: total + 1 }, (_, correct): StoryChoiceDef => ({
+    id: jhExamSubmitId(course.id, correct), label: '解答を提出する',
+    check: admissionCheck(course, attempt, { label: '入試の解答', correct, total }),
+    result: ['解答を提出した。', '試験監督の「そこまでです」を聞いて鉛筆を置いた。合格発表は数日後だ。'],
+    memory: attempt === 1 ? '高校入試で、国語・数学・英語の問題に答えた。' : '二次募集の試験で、国語・数学・英語の問題に答えた。',
+  })));
+}
+
 function applicationChoices(attempt: 1 | 2): StoryChoiceDef[] {
   const courses = JH_COURSES.map((course): StoryChoiceDef => ({
-    id: course.id, label: `${course.name}に出願する`, check: admissionCheck(course, attempt),
+    id: course.id, label: `${course.name}に出願する`, estimate: admissionCheck(course, attempt),
     result: attempt === 1
       ? [`${course.name}の出願を受け付けた。受験票を受け取ったら、試験の日は隣町高校の受付で見せよう。`]
       : [`${course.name}の二次募集への出願を受け付けた。受験票はそのまま使えます。`],
@@ -221,12 +242,13 @@ export const JH_EXAM = scene({
   intro: [narrationLine('（受験票と同じ番号の席に座り、筆記用具を机に並べた。）'), '始めてください。', narrationLine('最初のページに、解き方がすぐに思いつかない問題があった。')],
   prompt: '何から手をつける？',
   choices: [
-    { id: 'mark', label: '印をつけて、次の問題を先に読む',
+    { id: 'mark', label: '印をつけて、次の問題を先に読む', noReplay: true,
       result: ['解ける問題から進め、最後に印のところへ戻った。途中までの考えを書いて提出した。', '試験監督の「そこまでです」を聞いて鉛筆を置いた。合格発表は数日後だ。'],
       memory: '高校入試では解ける問題を進め、最後に難しい問題へ戻った。' },
-    { id: 'draw', label: '分かっていることを図に描き出す',
+    { id: 'draw', label: '分かっていることを図に描き出す', noReplay: true,
       result: ['図を描いてみると、どこまで考えられたか整理できた。次のページも見直して提出した。', '試験監督の「そこまでです」を聞いて鉛筆を置いた。合格発表は数日後だ。'],
       memory: '高校入試では難しい問題を図にして、考えを整理した。' },
+    ...jhExamSubmitChoices(1),
   ],
 });
 
@@ -295,12 +317,13 @@ export const JH_RETRY_APPLICATION = scene({
 
 export const JH_RETRY_EXAM = scene({
   id: JH_ADMISSIONS.retryExam, title: '二次募集の試験', speaker: '試験監督',
-  when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.retryApplication }],
+  when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.retryApplication }, FIRST_ADMISSION_FAILED],
   intro: [narrationLine('二次募集の受験番号の席に座った。'), 'では問題を配ります。三つの場面から、説明しやすいものを一つ選んでください。'],
   prompt: '最初の一行に何を書く？',
   choices: [
-    { id: 'outline', label: '気づいた違いを並べ、最初に話すことを決める', result: ['一つずつ比べて書き、最後に自分の結論をまとめて提出した。'] },
-    { id: 'example', label: '自分が経験した似た場面を思い出す', result: ['同じところと違うところを文章にして、読み直してから提出した。'] },
+    { id: 'outline', label: '気づいた違いを並べ、最初に話すことを決める', noReplay: true, result: ['一つずつ比べて書き、最後に自分の結論をまとめて提出した。'] },
+    { id: 'example', label: '自分が経験した似た場面を思い出す', noReplay: true, result: ['同じところと違うところを文章にして、読み直してから提出した。'] },
+    ...jhExamSubmitChoices(2),
   ],
 });
 
