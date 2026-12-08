@@ -67,6 +67,34 @@ describe('high school next objective', () => {
     expect(replay).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['story.hs.club-sports', '高校2年生・春', 'high-school-interior', 'high-school-classroom-2-1'],
+    ['story.hs.career-survey', '高校3年生・春', 'high-school-classroom-2-1', 'high-school-classroom-3-1'],
+  ])('does not leave the player in the previous classroom after the promotion card (%s)', (stepId, title, from, to) => {
+    const story = atStep(stepId, true, { 'story.jh.club': 'sports' });
+    const warp = vi.fn(() => true);
+    story.attach({ present: () => true, say: () => true, warp, areaId: () => from,
+      setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+      itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+    story.tick(0, true);
+    expect(warp).not.toHaveBeenCalled(); // 札を見せている間は動かさない
+    story.tick(0, true);
+    expect(warp).toHaveBeenCalledWith(expect.objectContaining({ areaId: to }));
+    expect(title).toMatch(/^高校[23]年生・春$/);
+  });
+
+  it('does not move a player who is already in the new classroom or elsewhere', () => {
+    for (const area of ['high-school-classroom-2-1', 'high-school-gym-interior', 'home-family-2f']) {
+      const story = atStep('story.hs.club-sports', true, { 'story.jh.club': 'sports' });
+      const warp = vi.fn(() => true);
+      story.attach({ present: () => true, say: () => true, warp, areaId: () => area,
+        setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+        itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+      story.tick(0, true); story.tick(0, true);
+      expect(warp).not.toHaveBeenCalled();
+    }
+  });
+
   it('starts the first shift at the neighbor convenience store after the calendar card (#290)', () => {
     const story = atStep('story.hs.part-time', true, { [HS_SCHOOL_LIFE.activity]: 'part-time' });
     const present = vi.fn(() => true), warp = vi.fn(() => true), say = vi.fn(() => true);

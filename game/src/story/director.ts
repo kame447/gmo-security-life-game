@@ -66,6 +66,7 @@ import { PICDAYS_ACTIVITY_ACTIONS, PICDAYS_ACTIVITY_FLAGS, type PicDaysActivityA
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId, type SchoolEntrancePhase } from './experience/school-entrance';
 import type { StoryCutsceneId } from '../scenes/library';
 import { SCHOOL_CLASSROOM } from '../world/school-layout';
+import { highSchoolClassroom } from './hs-classrooms';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
 import { securityReport, type SecurityReport } from './security-report';
 
@@ -149,6 +150,17 @@ const PART_TIME_SHOP_DOOR = NEIGHBOR_LIVING_ENTRANCES.find(portal => portal.to.a
 const HS_TRIP_EVENT_ID = 'story.hs.trip';
 
 /** 修学旅行の日は、家から出発する朝として暗転する（2026-12-08 のテストプレイの指摘）。 */
+/** 進級の札（「高校2年生・春」「高校3年生・春」）の学年。 */
+function promotionGrade(title: string): 2 | 3 | undefined {
+  return title.startsWith('高校2年生・春') ? 2 : title.startsWith('高校3年生・春') ? 3 : undefined;
+}
+
+/** 今いる場所が、進級先より前の学年の教室か。 */
+function previousGradeClassroom(areaId: string, grade: 2 | 3): boolean {
+  const current = areaId === 'high-school-interior' ? 1 : /^high-school-classroom-(\d)-\d$/.exec(areaId)?.[1];
+  return current !== undefined && Number(current) < grade;
+}
+
 function highSchoolDayCard(id: string): { title: string; detail: string } | undefined {
   if (id === HS_TRIP_EVENT_ID) return { title: '修学旅行の朝', detail: '2泊3日の旅に出発する日。家を出て、隣町の駅で班のみんなと集合しよう' };
 }
@@ -1503,6 +1515,12 @@ export class StoryDirector implements MapEventSink {
             if (step.eventId === HS_PART_TIME_ID && PART_TIME_SHOP_DOOR && host.areaId() !== PART_TIME_SHOP_DOOR.areaId) this.pendingAfter = () => {
               if (this.host?.warp(PART_TIME_SHOP_DOOR)) this.queue.push({ speaker: STORY_SELF_NAME,
                 lines: ['今日ははじめてのアルバイトの日だ。まずはレジの店長さんにあいさつしよう。'] });
+            };
+            // 進級の札のあと、前の学年の教室に取り残さない。新学年の教室の入口から始める。
+            const grade = promotionGrade(card.title);
+            if (grade && !this.pendingAfter && previousGradeClassroom(host.areaId(), grade)) this.pendingAfter = () => {
+              this.host?.warp({ areaId: highSchoolClassroom(grade).areaIds[0], x: SCHOOL_CLASSROOM.frontDoor.x,
+                y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up' });
             };
             return;
           }
