@@ -121,3 +121,5 @@
 
 @media (max-height: 560px) { .hs-device { height: calc(100% - 8px); } }
 @media (prefers-reduced-motion: reduce) { .hs-banner { animation: none; } }
+
+.hs-body:has(> .hs-chat, > .hs-browser, > .hs-call) { display: block; }

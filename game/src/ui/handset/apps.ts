@@ -26,7 +26,8 @@ export class PhoneBrowser {
     this.history.push(url);
     this.index = this.history.length - 1;
     this.options.onNavigate?.(url);
-    if (handset.currentApp === 'web') handset.replace(this.screen(handset)); else handset.open('web');
+    if (handset.currentApp !== 'web') handset.open('web');
+    handset.replace(this.screen(handset));
   }
 
   back(handset: Handset): boolean {

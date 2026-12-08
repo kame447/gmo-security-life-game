@@ -80,6 +80,8 @@ export class Handset {
   private readonly gameBar = h('div', 'desk-game-bar hs-game-bar');
   private readonly apps = new Map<string, HandsetApp>();
   private stack: { app?: string; screen: HandsetScreen }[] = [];
+  /** アプリを切り替えても、それぞれのアプリで開いていた画面を覚えておく。 */
+  private readonly saved = new Map<string, { app?: string; screen: HandsetScreen }[]>();
   private networkLabel: string;
 
   constructor(readonly options: HandsetOptions) {
@@ -134,6 +136,8 @@ export class Handset {
   get currentTitle(): string | undefined { return this.stack.at(-1)?.screen.title; }
 
   home(): void {
+    const app = this.currentApp;
+    if (app && this.stack.length) this.saved.set(app, this.stack);
     this.stack = [];
     this.closeSheet();
     const grid = h('div', 'hs-home');
@@ -158,6 +162,11 @@ export class Handset {
   open(appId: string): void {
     const app = this.apps.get(appId);
     if (!app) return;
+    const current = this.currentApp;
+    if (current && current !== appId && this.stack.length) this.saved.set(current, this.stack);
+    this.closeSheet();
+    const saved = this.saved.get(appId);
+    if (saved?.length && current !== appId) { this.stack = saved; this.saved.delete(appId); this.draw(); return; }
     this.stack = [];
     this.push(app.screen(this), appId);
   }

@@ -50,15 +50,6 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
     app: 'sns', title: '知らないアカウント', body: ['文化祭の写真を見たよ。名札と校門で学校が分かった。', '今度の土曜、駅前で会えない？'],
     actions: { ignore: '返信せず、様子を見る', consult: 'メッセージを保存して、担任と家族に見せる' },
   },
-  'story.univ.secret-question': {
-    app: 'sns', title: 'ログイン', body: ['パスワードが変更されています。', 'プロフィールには知らない人の投稿が並んでいる。'],
-    alert: 'このアカウントは別の端末でログイン中です',
-    actions: { abandon: '前のアカウントは放置して、新しく作り直す', recover: '「アカウントを取り戻す」から復旧を申し込み、友達には別の方法で知らせる' },
-  },
-  'story.univ.shared-pc-aftermath': {
-    app: 'sns', title: '自分のアカウント', body: ['身に覚えのない投稿：「今日の講義つまらなすぎ（笑）」', 'いいね 23 件・コメント 5 件'],
-    actions: { leave: '投稿は残して、知り合いにだけ事情を話す', fix: '投稿を消し、ログイン中の端末を確認してすべてログアウトする' },
-  },
   'story.univ.pc-infected': {
     app: 'pc', title: 'あなたのファイルは暗号化されました', body: ['レポートや写真が開けない。', '「48時間以内に支払えば元に戻します」と表示されている。'],
     alert: 'お支払い：電子マネー 50,000円',

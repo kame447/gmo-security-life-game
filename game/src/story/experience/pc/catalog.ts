@@ -3,6 +3,7 @@ import { renderUnivSharedPc } from './univ-shared-pc';
 import { renderWorkAccountSetup } from './work-account-setup';
 import { renderUnivPhishing } from '../phone/univ-phishing';
 import { renderUnivCardFraud } from '../phone/univ-card-fraud';
+import { renderUnivSecretQuestion, renderUnivSharedPcAftermath } from '../phone/univ-sns-takeover';
 
 export interface PcScenario {
   id: string;
@@ -14,5 +15,7 @@ export const PC_SCENARIOS: readonly PcScenario[] = [
   { id: 'univ-shared-pc', title: '大学：共用PC室のパソコン', render: renderUnivSharedPc },
   { id: 'univ-phishing', title: '大学：カード会社からのメール（スマホ）', render: renderUnivPhishing },
   { id: 'univ-card-fraud', title: '大学：身に覚えのない請求（スマホ）', render: renderUnivCardFraud },
+  { id: 'univ-secret-question', title: '大学：奪われたSNS（スマホ）', render: renderUnivSecretQuestion },
+  { id: 'univ-shared-pc-aftermath', title: '大学：勝手な投稿（スマホ）', render: renderUnivSharedPcAftermath },
   { id: 'work-account-setup', title: '会社：貸与PCの初回サインイン', render: renderWorkAccountSetup },
 ];

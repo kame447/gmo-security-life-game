@@ -9,6 +9,7 @@ import { UNIV_SECURITY } from './univ-security';
 import { renderUnivSharedPc } from './pc/univ-shared-pc';
 import { renderUnivPhishing } from './phone/univ-phishing';
 import { renderUnivCardFraud } from './phone/univ-card-fraud';
+import { renderUnivSecretQuestion, renderUnivSharedPcAftermath } from './phone/univ-sns-takeover';
 
 const createText = (tag: 'p' | 'strong', text: string): HTMLElement => {
   const node = document.createElement(tag);
@@ -218,6 +219,8 @@ export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pend
       renderFirstWork(container, choose); return true;
     case UNIV_SECURITY.sharedPc: renderUnivSharedPc(container, choose); return true;
     case UNIV_SECURITY.phishing: renderUnivPhishing(container, choose); return true;
+    case 'story.univ.secret-question': renderUnivSecretQuestion(container, choose); return true;
+    case UNIV_SECURITY.sharedPcAftermath: renderUnivSharedPcAftermath(container, choose); return true;
     case UNIV_SECURITY.captcha: renderTicketPurchase(container, choose); return true;
     case UNIV_SECURITY.cardFraud: renderUnivCardFraud(container, choose); return true;
     case UNIV_SECURITY.wifi: renderWifi(container, choose); return true;
