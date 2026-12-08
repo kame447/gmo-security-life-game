@@ -20,7 +20,8 @@ type Rect = (color: string, x: number, y: number, width: number, height: number)
 
 /**
  * 修学旅行の夜、旅館の部屋で眠っている自分をハルが撮った写真（2026-12-08 のテストプレイの指摘：布団の上に頭だけが
- * 乗っているように見えた）。枕に横向きで頭を乗せ、肩と腕が掛け布団から出て、体のふくらみが布団の中に続くように描く。
+ * 乗っているように見えた。1人分の布団が大きすぎた）。人の幅に合う布団を縦向きに3組並べ、真ん中で自分が仰向けに眠る。
+ * 肩と片腕が掛け布団から出て、体のふくらみが布団の中に続くように描く。
  * 壁の「旅館ひなた」の看板は、公開すると泊まっている場所が分かる手がかりなので残す。
  */
 function drawInnRoom(rect: Rect, lettering: (value: string, x: number, y: number, size: number, color: string) => void): void {
@@ -55,42 +56,39 @@ function drawInnRoom(rect: Rect, lettering: (value: string, x: number, y: number
   for (let y = 55; y < HEIGHT; y += 3) rect('#b0a266', 0, y, WIDTH, 1);
   rect('#4f5b34', 0, 52, WIDTH, 2);
   rect('#4f5b34', 80, 52, 2, 48);
-  // 隣の布団（右端、友達が背中を向けて寝ている）。
-  rect('#f4f1e8', 134, 60, 26, 40);
-  rect('#c98778', 134, 72, 26, 28);
-  for (let y = 76; y < HEIGHT; y += 6) rect('#b77666', 134, y, 26, 1);
-  rect('#fbf8ef', 138, 62, 18, 7);
-  oval('#4a3428', 148, 66, 7, 5);
-  // 自分の布団：敷布団の影と白い敷布。
-  rect('#8f8152', 16, 64, 112, 36);
-  rect('#f4f1e8', 14, 60, 112, 40);
-  rect('#e3ddcd', 14, 96, 112, 4);
-  // 枕と枕の影。
-  rect('#d7d0be', 44, 66, 36, 4);
-  oval('#fbf8ef', 62, 63, 18, 6);
-  rect('#e8e1cf', 46, 66, 32, 2);
-  // 掛け布団。体のふくらみ（肩から足先へ）と、柄。
-  rect('#4d6d9e', 18, 70, 108, 30);
-  oval('#5f7fb0', 90, 78, 34, 8);
-  oval('#6c8cbd', 82, 75, 22, 5);
-  for (let x = 24; x < 114; x += 12) for (let y = 74; y < HEIGHT; y += 10) rect('#87a3cc', x + ((y / 10) % 2) * 6, y, 3, 3);
-  rect('#e9edf5', 18, 69, 108, 3);
-  rect('#c7d1e2', 18, 72, 108, 1);
-  // 浴衣の肩と腕（掛け布団の上に出ている）。
-  oval('#edf1f7', 70, 71, 12, 4);
-  rect('#9db3d4', 62, 70, 2, 3); rect('#9db3d4', 74, 72, 2, 2);
-  rect('#edf1f7', 76, 76, 22, 5);
-  rect('#9db3d4', 82, 78, 2, 2); rect('#9db3d4', 90, 77, 2, 2);
-  rect('#f2c9a0', 98, 76, 6, 5);
-  rect('#dba987', 98, 80, 6, 1);
-  // 頭：枕に横向きで乗せ、髪の下から顔の横顔と閉じた目が見える。
-  oval('#3a2a22', 60, 60, 11, 7);
-  oval('#f2c9a0', 64, 64, 7, 5);
-  rect('#3a2a22', 56, 57, 14, 4);
-  rect('#3a2a22', 69, 59, 3, 3);
-  rect('#5a3b2e', 63, 63, 4, 1);
-  rect('#e9a796', 66, 66, 3, 1);
-  rect('#c98f72', 61, 68, 6, 1);
+  // 布団は縦向きに3組並ぶ（頭が奥、足が手前）。1人分は人の幅に合う細さにする。
+  const futon = (x: number, cover: string, pattern: string) => {
+    rect('#8f8152', x + 2, 60, 30, 40);
+    rect('#f4f1e8', x, 57, 30, 43);
+    rect('#fbf8ef', x + 6, 58, 18, 7);
+    rect('#ddd6c4', x + 6, 64, 18, 1);
+    rect(cover, x + 1, 70, 28, 30);
+    for (let y = 75; y < HEIGHT; y += 7) for (let xx = x + 4; xx < x + 27; xx += 8) rect(pattern, xx + ((y - 75) / 7 % 2) * 4, y, 2, 2);
+    rect('#e9edf5', x + 1, 69, 28, 2);
+  };
+  const sleeper = (x: number, hair: string, back: boolean) => {
+    const cx = x + 15;
+    if (back) { oval(hair, cx, 64, 6, 5); oval('#dfe4ee', cx, 71, 9, 3); return; }
+    // 仰向けで眠る顔（髪・閉じた目・口）と、掛け布団から出た浴衣の肩。
+    oval('#edf1f7', cx, 71, 10, 3);
+    rect('#9db3d4', cx - 1, 69, 2, 4);
+    oval('#f2c9a0', cx, 64, 6, 6);
+    oval(hair, cx, 60, 7, 4);
+    rect(hair, cx - 7, 60, 2, 5); rect(hair, cx + 5, 60, 2, 5);
+    rect('#5a3b2e', cx - 4, 64, 3, 1); rect('#5a3b2e', cx + 1, 64, 3, 1);
+    rect('#e9a796', cx - 5, 66, 2, 1); rect('#e9a796', cx + 3, 66, 2, 1);
+    rect('#c98f72', cx - 1, 67, 2, 1);
+    // 体のふくらみ（掛け布団の中）と、布団の上に出した片腕。
+    oval('rgba(255, 255, 255, 0.08)', cx, 84, 9, 12);
+    rect('#edf1f7', cx + 6, 73, 4, 10);
+    rect('#f2c9a0', cx + 6, 83, 4, 3);
+  };
+  futon(16, '#7aa37a', '#93b993'); sleeper(16, '#2f2420', true);
+  futon(65, '#4d6d9e', '#87a3cc'); sleeper(65, '#3a2a22', false);
+  futon(114, '#c98778', '#dba091'); sleeper(114, '#4a3428', true);
+  // 枕元の荷物。
+  rect('#4f7fb5', 2, 84, 11, 9); rect('#3c6290', 2, 84, 11, 2);
+  rect('#d26a4e', 147, 86, 11, 8); rect('#a9523b', 147, 86, 11, 2);
   // 夜の部屋らしく、全体を少し暗くする。
   rect('rgba(20, 24, 48, 0.18)', 0, 0, WIDTH, HEIGHT);
 }
