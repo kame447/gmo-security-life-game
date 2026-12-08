@@ -243,6 +243,7 @@ game.phone.onChange(() => {
   }
   save(); ui.update();
 });
+if (story && useExperiences) phone.setWebSearchExample(() => story.webSearchExample);
 if (story && useExperiences) phone.setPicDaysStory(() => {
   const current = story.experiencePosition;
   const inHighSchool = current.stageId === 'high-school';

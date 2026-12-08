@@ -5,7 +5,9 @@ const SCHOOL = '隣町高校';
 const GUIDE_LINK = { label: '3コースを比べる', href: JH_COURSE_GUIDE_ADDRESS };
 export const JH_ADMISSIONS_GUIDE_ADDRESS = `${JH_APPLICATION_ADDRESS}/guide`;
 const ADMISSIONS_LINK = { label: '入試案内', href: JH_ADMISSIONS_GUIDE_ADDRESS };
-const SCHOOL_SEARCH_ALIASES = ['となりまち高校', 'となり町高校', 'となりまちこうこう', '隣町高等学校'];
+const SCHOOL_SEARCH_ALIASES = ['となりまち高校', 'となり町高校', 'となりまちこうこう', '隣町高等学校',
+  'こうこう', '高校進学', '高校情報', '高校の情報', '高校受験', '高校入試', '高校案内', '高校選び', '志望校', '高校のコース',
+  '隣町高校の情報', '隣町高校情報'];
 export const VOICES_ADDRESS = 'https://school-voices.example/tonarimachi';
 const VOICES_LINK = { label: '在校生の声を読む', href: VOICES_ADDRESS };
 
@@ -75,7 +77,7 @@ export const JH_ADMISSIONS_WEB_PAGES: WebPage[] = [
   {
     address: VOICES_ADDRESS, title: `${SCHOOL} 在校生の声`, site: 'まちの学校だより',
     summary: '3つのコースの在校生に、授業、部活と帰り道のことを聞きました。',
-    keywords: ['隣町', '高校', '在校生', '放課後', '感想'],
+    keywords: [...SCHOOL_SEARCH_ALIASES, '隣町', '高校', '在校生', '放課後', '感想'],
     paragraphs: ['地域の図書館が発行する学校だよりです。在校生に、自分のコースで覚えている一日について教えてもらいました。'],
     links: [...JH_COURSES.map(course => ({ label: `${course.name}の在校生の声`, href: `${VOICES_ADDRESS}/${course.id}` })), GUIDE_LINK],
   },
