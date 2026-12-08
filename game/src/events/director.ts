@@ -99,9 +99,9 @@ export class LifeEventDirector implements MapEventSink {
     if (!event || !choice) return null;
     this.current = null;
     if (choice.defer) return { event, choice, ...resultDialogue(event, choice.result), deferred: true };
-    // 判定のない選択肢（判定済みの旧い試験など）は、確定済みの結果を引き継がず、通常どおり記録する。
-    const previous = choice.check ? event.choices?.flatMap(item => item.check ? [this.state.checkResult(item.check.id, item.check.attempt)] : [])
-      .find(result => result !== undefined) : undefined;
+    // noReplay の選択肢（判定済みの旧い試験など）は、確定済みの結果を引き継がず、通常どおり記録する。
+    const previous = choice.noReplay ? undefined : event.choices?.flatMap(item => item.check ? [this.state.checkResult(item.check.id, item.check.attempt)] : [])
+      .find(result => result !== undefined);
     if (previous?.choiceId) choice = event.choices?.find(item => item.id === previous.choiceId) ?? choice;
     const def = choice.check;
     const check = def && (previous ?? this.state.resolveCheck(def, choice.id));

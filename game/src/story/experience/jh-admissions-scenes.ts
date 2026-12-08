@@ -223,10 +223,10 @@ export const JH_EXAM = scene({
   intro: [narrationLine('（受験票と同じ番号の席に座り、筆記用具を机に並べた。）'), '始めてください。', narrationLine('最初のページに、解き方がすぐに思いつかない問題があった。')],
   prompt: '何から手をつける？',
   choices: [
-    { id: 'mark', label: '印をつけて、次の問題を先に読む',
+    { id: 'mark', label: '印をつけて、次の問題を先に読む', noReplay: true,
       result: ['解ける問題から進め、最後に印のところへ戻った。途中までの考えを書いて提出した。', '試験監督の「そこまでです」を聞いて鉛筆を置いた。合格発表は数日後だ。'],
       memory: '高校入試では解ける問題を進め、最後に難しい問題へ戻った。' },
-    { id: 'draw', label: '分かっていることを図に描き出す',
+    { id: 'draw', label: '分かっていることを図に描き出す', noReplay: true,
       result: ['図を描いてみると、どこまで考えられたか整理できた。次のページも見直して提出した。', '試験監督の「そこまでです」を聞いて鉛筆を置いた。合格発表は数日後だ。'],
       memory: '高校入試では難しい問題を図にして、考えを整理した。' },
     ...jhExamSubmitChoices(1),
@@ -302,8 +302,8 @@ export const JH_RETRY_EXAM = scene({
   intro: [narrationLine('二次募集の受験番号の席に座った。'), 'では問題を配ります。三つの場面から、説明しやすいものを一つ選んでください。'],
   prompt: '最初の一行に何を書く？',
   choices: [
-    { id: 'outline', label: '気づいた違いを並べ、最初に話すことを決める', result: ['一つずつ比べて書き、最後に自分の結論をまとめて提出した。'] },
-    { id: 'example', label: '自分が経験した似た場面を思い出す', result: ['同じところと違うところを文章にして、読み直してから提出した。'] },
+    { id: 'outline', label: '気づいた違いを並べ、最初に話すことを決める', noReplay: true, result: ['一つずつ比べて書き、最後に自分の結論をまとめて提出した。'] },
+    { id: 'example', label: '自分が経験した似た場面を思い出す', noReplay: true, result: ['同じところと違うところを文章にして、読み直してから提出した。'] },
     ...jhExamSubmitChoices(2),
   ],
 });
