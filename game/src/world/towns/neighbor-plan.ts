@@ -10,11 +10,8 @@ export const NEIGHBOR_PLAN = {
   schoolGym: { x: 25, y: 5, w: 7, h: 8 },
   universityCourt: { x: 43, y: 13, w: 24, h: 14 },
   stationSquare: { x: 40, y: 54, w: 32, h: 10 },
-  commuteMeetings: {
-    academic: { x: 34, y: 42 },
-    technical: { x: 73, y: 42 },
-    applied: { x: 42, y: 56 },
-  },
+  /** 高校初日の待ち合わせ（改札を出た先の駅前広場。どのコースも同じ場所）。 */
+  commuteMeeting: { x: 55, y: 56 },
   river: [
     { x: 86, y: 0, w: 4, h: 26 },
     { x: 88, y: 26, w: 4, h: 25 },

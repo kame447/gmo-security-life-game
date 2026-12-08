@@ -62,6 +62,13 @@ export interface JhCourse {
 }
 
 /** Course names, walking times and classmates are provisional playtest content. */
+/** 高校初日は、コースによらず中学からの友達アオイと隣町の駅前で待ち合わせて、一緒に登校する。 */
+const COMMUTE_MEETING = { ...NEIGHBOR_PLAN.commuteMeeting, label: '隣町の駅前' } as const;
+const FIRST_DAY_FRIEND = {
+  name: 'アオイ', sprite: 'hs-student-girl',
+  line: '今日から高校だね。教室までは同じ道だから、歩きながら話そう。',
+} as const;
+
 export const JH_COURSES: readonly JhCourse[] = [
   {
     id: 'academic', name: '普通科',
@@ -78,9 +85,9 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '奏・2年', comment: '部活が終わる時間はパートで違うので、帰りは駅で待ち合わせています。' },
     ],
     firstDay: {
-      meeting: { ...NEIGHBOR_PLAN.commuteMeetings.academic, label: '西の踏切' },
+      meeting: COMMUTE_MEETING,
       teacher: '森先生', teacherLine: 'おはようございます。普通科の森です。',
-      classmate: 'シオリ', classmateSprite: 'hs-student-girl', classmateLine: '昼休みに図書室を見に行かない？ おすすめの棚があるんだ。',
+      classmate: FIRST_DAY_FRIEND.name, classmateSprite: FIRST_DAY_FRIEND.sprite, classmateLine: FIRST_DAY_FRIEND.line,
     },
   },
   {
@@ -98,9 +105,9 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '郁・2年', comment: '公開日の前は試作品の修正で少し残ることも。部活の日とは分けて予定を立てています。' },
     ],
     firstDay: {
-      meeting: { ...NEIGHBOR_PLAN.commuteMeetings.technical, label: '東の踏切' },
+      meeting: COMMUTE_MEETING,
       teacher: '佐伯先生', teacherLine: 'おはようございます。情報技術科の佐伯です。',
-      classmate: 'ナギ', classmateSprite: 'hs-student', classmateLine: '明日もこの踏切で待ち合わせて、一緒に学校へ行かない？ 同じ班になったらよろしく。',
+      classmate: FIRST_DAY_FRIEND.name, classmateSprite: FIRST_DAY_FRIEND.sprite, classmateLine: FIRST_DAY_FRIEND.line,
     },
   },
   {
@@ -118,9 +125,9 @@ export const JH_COURSES: readonly JhCourse[] = [
       { name: '陸・2年', comment: '催しのある日は早めの電車です。朝が苦手なので、駅前広場で班の人と待ち合わせています。' },
     ],
     firstDay: {
-      meeting: { ...NEIGHBOR_PLAN.commuteMeetings.applied, label: '駅前広場' },
+      meeting: COMMUTE_MEETING,
       teacher: '高瀬先生', teacherLine: 'おはようございます。総合実務科の高瀬です。',
-      classmate: 'ミオ', classmateSprite: 'hs-student-girl', classmateLine: '駅前の交流会では、受付や道案内をするんだって。どんな係がいいかな。',
+      classmate: FIRST_DAY_FRIEND.name, classmateSprite: FIRST_DAY_FRIEND.sprite, classmateLine: FIRST_DAY_FRIEND.line,
     },
   },
 ];

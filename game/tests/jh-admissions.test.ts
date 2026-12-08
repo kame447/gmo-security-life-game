@@ -426,7 +426,8 @@ describe('junior-high admissions scene definitions', () => {
         expect(game.facingInteraction()?.id).toBe(interaction.id);
       } finally { restore(); }
     }
-    expect(names.size).toBe(3);
+    // どのコースも、中学からの友達アオイが同じ駅前で待つ。
+    expect([...names]).toEqual(['アオイ']);
   });
 });
 
