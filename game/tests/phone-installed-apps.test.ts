@@ -5,7 +5,7 @@ import { PhoneModel } from '../src/phone/model';
 import { GAME_MAIL_ADDRESS } from '../src/phone/account-auth';
 import { deliverJuniorHighAccountInvite,JH_ACCOUNT_ID } from '../src/story/experience/jh-account';
 import { HS_AOI_CONTACT, HS_AOI_THREAD } from '../src/data/hs-phone';
-import { InstalledApps, PairPuzzle, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, FRIEND_PUZZLE_TUNING, FRIEND_ACCOUNTS, FEED, STORY_FEED, RANDOM_OPPONENTS, parseInstalledApps } from '../src/phone/installed-apps';
+import { InstalledApps, PairPuzzle, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, FRIEND_PUZZLE_TUNING, friendPuzzleTuning, FRIEND_ACCOUNTS, FEED, STORY_FEED, RANDOM_OPPONENTS, parseInstalledApps } from '../src/phone/installed-apps';
 
 /** いいね・フォロー・投稿は PicDays のアカウントを作ってから。設定で作成して投稿一覧へ戻る。 */
 const ACCOUNT = 'c'.repeat(64);
@@ -329,10 +329,68 @@ describe('NPC memory duel', () => {
     expect(RANDOM_PUZZLE_LEVELS.slice(0,-1).every(level=>level.recall<1)).toBe(true);
     expect(FRIEND_PUZZLE_SIZE).toBe(24);
     expect(FRIEND_PUZZLE_TUNING.recall).toBeLessThan(RANDOM_PUZZLE_LEVELS[0].recall);
-    expect(FRIEND_ACCOUNTS.every(friend=>friend.puzzleMemory<=4)).toBe(true);
+    const aoi=FRIEND_ACCOUNTS.find(friend=>friend.id==='aoi')!,haru=FRIEND_ACCOUNTS.find(friend=>friend.id==='haru')!;
+    // アオイは従来どおり、共通の友達設定のまま。
+    expect(aoi.puzzleMemory).toBe(3);
+    expect(friendPuzzleTuning(aoi)).toEqual({recall:0.36,charge:0.12});
+    // ハルは従来の友達より強く、初級より上で、中級には届かない。
+    const tuning=friendPuzzleTuning(haru),easy=RANDOM_PUZZLE_LEVELS[0],normal=RANDOM_PUZZLE_LEVELS[1];
+    expect(haru.puzzleMemory).toBeGreaterThan(4);
+    expect(haru.puzzleMemory).toBeLessThan(normal.memory);
+    expect(tuning.recall).toBeGreaterThan(easy.recall);
+    expect(tuning.recall).toBeLessThan(normal.recall);
+    expect(tuning.charge).toBeGreaterThan(easy.charge);
+    expect(tuning.charge).toBeLessThan(normal.charge);
+    expect(tuning).toBe(haru.puzzleTuning);
+  });
+  it('makes Haru somewhat tougher than before and still weaker than the normal random level', () => {
+    // 固定 seed の多数対局。相手役は、直近6枚を覚え、6割で覚えているペアを取る基準の人（チャージは使わない）。
+    const rate=(memory:number,tuning:{recall:number;charge:number})=>{
+      const games=1500;let npcWins=0;
+      for(let seed=1;seed<=games;seed++){
+        let state=seed;const rng=()=>((state=(state*1664525+1013904223)>>>0)/2**32);
+        const match=new OpponentPuzzle(rng,memory,FRIEND_PUZZLE_SIZE,tuning);
+        const seen=new Map<number,number>();
+        const pick=(cards:number[])=>cards[Math.floor(rng()*cards.length)];
+        let flips=0;
+        while(!match.completed&&flips++<5000){
+          if(match.hasMismatch)match.hideMismatch();
+          if(match.turn==='npc'){
+            if(match.shouldNpcCharge())match.charge('npc');
+            match.flip(match.chooseNpcCard()!,'npc');
+            continue;
+          }
+          const available=match.tiles.map((_,i)=>i).filter(i=>!match.owner(i)&&match.firstCard!==i);
+          const fresh=available.filter(i=>!seen.has(i)),guess=fresh.length?fresh:available;
+          let card=pick(available);
+          if(rng()<0.6){
+            if(match.firstCard!==undefined){
+              const hit=available.filter(i=>seen.get(i)===match.tiles[match.firstCard!]);
+              card=hit.length?pick(hit):pick(guess);
+            }else{
+              const known=available.filter(i=>seen.has(i)&&available.some(j=>j!==i&&seen.get(j)===seen.get(i)));
+              card=known.length?pick(known):pick(guess);
+            }
+          }
+          seen.delete(card);seen.set(card,match.tiles[card]);
+          if(seen.size>6)seen.delete(seen.keys().next().value!);
+          match.flip(card,'player');
+          for(const key of [...seen.keys()])if(match.owner(key))seen.delete(key);
+        }
+        if(match.outcome==='lose')npcWins++;
+      }
+      return npcWins/games;
+    };
+    const haru=FRIEND_ACCOUNTS.find(friend=>friend.id==='haru')!;
+    const before=rate(4,FRIEND_PUZZLE_TUNING),now=rate(haru.puzzleMemory,friendPuzzleTuning(haru));
+    const easy=rate(RANDOM_PUZZLE_LEVELS[0].memory,RANDOM_PUZZLE_LEVELS[0]);
+    const normal=rate(RANDOM_PUZZLE_LEVELS[1].memory,{...RANDOM_PUZZLE_LEVELS[1]});
+    expect(now).toBeGreaterThan(before+0.15);
+    expect(now).toBeGreaterThan(easy);
+    expect(now).toBeLessThan(normal-0.15);
   });
   it('all four random levels and both friend profiles finish seeded matches without invalid moves', () => {
-    const profiles=[...RANDOM_PUZZLE_LEVELS,...FRIEND_ACCOUNTS.map(friend=>({size:FRIEND_PUZZLE_SIZE,memory:friend.puzzleMemory,...FRIEND_PUZZLE_TUNING}))];
+    const profiles=[...RANDOM_PUZZLE_LEVELS,...FRIEND_ACCOUNTS.map(friend=>({size:FRIEND_PUZZLE_SIZE,memory:friend.puzzleMemory,...friendPuzzleTuning(friend)}))];
     for(const profile of profiles)for(let seed=1;seed<=10;seed++){
       let state=seed;const rng=()=>((state=(state*1664525+1013904223)>>>0)/2**32);
       const match=new OpponentPuzzle(rng,profile.memory,profile.size,profile);
