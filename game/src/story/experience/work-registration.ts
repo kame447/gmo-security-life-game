@@ -2,7 +2,7 @@ import { WORK_INVOICE_MAILS, WORK_INVOICE_WEB_PAGES } from '../../data/work-invo
 import { WORK_PARTNER_INVITATION } from '../../data/work-partner';
 import type { StoryEventDef } from '../score';
 import type { ExperienceRegistration, ExperienceWindow } from './registry';
-import { WORK_BANK_FRAUD, WORK_ENCOUNTER_SENIOR, WORK_FIRST_DAY, WORK_JOB_FATHER, WORK_JOB_OFFER, WORK_MISTAKE, WORK_USB,
+import { WORK_BANK_FRAUD, WORK_ENCOUNTER_SENIOR, WORK_FIRST_DAY, WORK_JOB_CONDITIONS, WORK_JOB_FATHER, WORK_JOB_OFFER, WORK_MISTAKE, WORK_USB,
   WORK_USB_OBJECT, WORK_USB_PC, WORK_USB_PICKUP, WORK_USB_SUPPORT, WORK_WELCOME, WORK_WELCOME_ACTOR, WORK_WELCOME_GUESTS, WORK_WELCOME_GUIDE } from './work-followups';
 import { WORK_INVOICE, WORK_INVOICE_ACTOR, WORK_INVOICE_BRIEFING } from './work-invoice';
 import { WORK_PARTNER, WORK_PARTNER_ACTOR, WORK_PARTNER_GREETING, WORK_PARTNER_PLANS } from './work-partner';
@@ -18,7 +18,8 @@ const job = at(WORK_JOB_OFFER.event.id);
 const accountSale = {
   id: 'story.work.account-sale', title: '給与口座の手続き', category: 'security', speaker: '自分',
   trigger: { eventKey: 'story.work.account-sale' },
-  intro: ['人事担当と同じ名前のアカウントから、給与口座についてのメッセージが届いた。', '次の給与日が近い。会社の案内と見比べて、必要な手続きを考えよう。'],
+  intro: ['配属からまもなく1か月。給与日が近づいたころ、人事担当と同じ名前のアカウントから、口座を変更するというメッセージが届いた。',
+    '配属時に社内ポータルで確認した内容から、手続きが変わったのだろうか。会社の案内と見比べてみよう。'],
   prompt: '給与口座の案内を確認する',
   choices: [
     { id: 'check', label: '社内の連絡先から問い合わせる', result: ['社内の連絡先から人事に回収手順を問い合わせると、変更も回収も案内していないと言われた。', '差出人の名前が一致していても、口座を使える物を相手に渡す理由にはならなかった。'],
@@ -78,10 +79,16 @@ const invoiceAftermathMail = {
   body: '先週お支払い予定の見本棚の件で、入金を確認できていないためご連絡しました。行き違いでしたら、経理のご担当からご連絡をお願いします。',
   at: at(invoiceAftermath.id),
 };
+const jobInvitationMail = {
+  id: 'work-career-invitation', from: '進路の先輩', fromAddress: 'senior@townmail.example',
+  subject: 'これからの仕事について、募集のご案内',
+  body: '同じビル3階の会社で、新しい取引先を担当する人を募集しています。仕事内容や勤務条件をまとめたので、今の職場で続けたい仕事や暮らしの予定と比べてみてください。応募する場合も、詳しい話は採用担当との面談で確かめられます。',
+  at: at('story.work.career-review'),
+};
 const jobOfferMail = {
-  id: 'work-career-invitation', from: '進路の先輩', fromAddress: 'senior@jobs.tonarimachi.example',
-  subject: 'これからの仕事について、相談しませんか',
-  body: '今、私の勤め先で一緒に働く人を探しています。仕事内容や働き方をお話ししたいので、隣町のカフェで会いませんか。\n今の職場を続けることも含め、ゆっくり考えてもらえればと思います。通勤や暮らしで大事にしたい条件を、先にご家族と話しておいてもいいですね。',
+  id: 'work-career-written-offer', from: '採用担当', fromAddress: 'recruit@company-third.example',
+  subject: '面談後の内定と勤務条件のご案内',
+  body: `面談で確認した勤務条件をお送りします。担当は${WORK_JOB_CONDITIONS.offered.role}、勤務は${WORK_JOB_CONDITIONS.offered.hours}、${WORK_JOB_CONDITIONS.offered.onboarding}を予定しています。月給は書面の額、入社時の支度金${WORK_JOB_CONDITIONS.offered.startGrantYen / 10_000}万円は一度だけの支給です。返答期限までに、確認したい点を採用窓口へご連絡ください。先輩にも相談してからお返事いただけます。`,
   at: job,
 };
 
@@ -106,7 +113,7 @@ export const WORK_REGISTRATION = {
     { scene: WORK_WELCOME, mode: 'required', at: at(WORK_WELCOME.event.id) },
     { scene: WORK_MISTAKE, mode: 'required', at: at(WORK_MISTAKE.event.id) },
     { scene: WORK_USB_PICKUP, mode: 'preparation', at: usb },
-    ...([[WORK_USB_SUPPORT, ['report', 'back']], [WORK_USB_PC, ['plug', 'back']]] as const).map(([actor, choiceIds]) => ({
+    ...([[WORK_USB_SUPPORT, ['report', 'back']], [WORK_USB_PC, ['plug-report', 'back']]] as const).map(([actor, choiceIds]) => ({
       scene: { event: WORK_USB, choiceIds, trigger: { type: 'interact' as const, areaIds: office.areaIds, eventKey: actor.eventKey } },
       mode: 'required' as const, at: usb,
     })),
@@ -125,9 +132,9 @@ export const WORK_REGISTRATION = {
     subject: '配属初日のご案内', body: '配属初日は隣町のオフィスへお越しください。入ったら奥の先輩に声をかけてください。',
     at: at(WORK_FIRST_DAY.id) }, {
       id: 'work-welcome-invitation', from: '同期', fromAddress: 'colleague@company.example',
-      subject: '歓迎会のお知らせ', body: '今日は新人の歓迎会です。仕事が終わったらオフィスで声をかけてね。みんなで隣町の駅の南にある居酒屋に行こう。',
+      subject: '歓迎会のお知らせ', body: '同じ時期にこの部署へ配属されたみんなの歓迎会です。仕事が終わったら2階で声をかけてね。隣町の駅の南にある居酒屋に行こう。',
       at: at(WORK_WELCOME.event.id),
-    }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail, jobOfferMail],
+    }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail, jobInvitationMail, jobOfferMail],
   placements: [
     { at: at(WORK_WELCOME.event.id), areaId: office.areaIds[0], interaction: WORK_WELCOME_GUIDE },
     { at: at(WORK_WELCOME.event.id), areaId: 'neighbor-izakaya-interior', interaction: WORK_WELCOME_ACTOR },

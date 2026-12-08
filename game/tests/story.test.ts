@@ -198,6 +198,27 @@ function eventRatioRows(route: string, eventsByEra: ReadonlyMap<string, Readonly
 }
 
 describe('story flow', () => {
+  it.each([false, true])('restores a parallel revision 5 save around the ranking checkpoint (passed: %s)', passed => {
+    // A parallel build recorded its feature marks without the ranking mark. An untagged revision 5 save is a released main save and already has it.
+    const previous = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepRevision: 5, stepFeatures: [], stageIndex: 0,
+      stepsDone: ['story.jh.entrance', 'story.jh.club', JH_ACCOUNT_ID, ...(passed ? [PUZZLE_PERMISSIONS_EVENT_ID] : [])],
+      choices: { [JH_ACCOUNT_ID]: 'friend-play', ...(passed ? { [PUZZLE_PERMISSIONS_EVENT_ID]: 'deny' } : {}) } };
+    const resumed = parseStorySave(previous, STORY_EXPERIENCES.layout)!;
+    const t = setup(resumed, undefined, false, 6);
+    const phone = t.game.phone;
+    phone.exchangeFriendContact('haru');
+    phone.open(); phone.launch('store'); phone.installApp('class-puzzle'); phone.launch('class-puzzle');
+    expect(registerGameAccount(phone, 'class-puzzle', 'a'.repeat(64))).toBe(true);
+    expect(phone.recordPuzzle(12, 'win', { size: 24, points: 24 }, 'haru')).toBe(true);
+    phone.close();
+    expect(resumed.stepRevision).toBeGreaterThan(5);
+    expect(resumed.stepsDone.includes(JH_MEMO_RANKING_ID)).toBe(passed);
+    expect(t.story.currentStep?.eventId).toBe(passed ? SOFTWARE_UPDATE_EVENT_ID : JH_MEMO_RANKING_ID);
+    expect(resumed.choices).toEqual(previous.choices);
+    expect(t.life.state.experienced(JH_MEMO_RANKING_ID)).toBe(false);
+    expect(parseStorySave(resumed, STORY_EXPERIENCES.layout)).toEqual(resumed);
+  });
+
   it('resumes a revision 2 save after the parents scene without replaying the new repair-day activity', () => {
     const previous = { ...newStoryState(EXPERIENCE_STEP_LAYOUT), phase: 'stage', stepRevision: 2, stageIndex: 4,
       stepsDone: ['story.later.promotion', 'story.later.child-game', 'story.later.home', 'story.later.parents'],

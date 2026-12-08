@@ -1,0 +1,115 @@
+{
+  "description": "Representative saved-state UI checks; not a new-game playthrough. Fixture setup chooses the starting state and position. Actions and choices after loading use keyboard/touch UI.",
+  "results": [
+    {
+      "case": "pc-onboarding",
+      "step": "story.work.onboarding",
+      "actorArea": "office-interior",
+      "spoken": [
+        "配属初日の午前。社員証で入館し、2階のチームで担当の説明を聞いた。",
+        "私たちの担当は、取引先の注文を受け、見積書と納期を確認する仕事だよ。支払いの処理は経理が担当する。",
+        "給与の登録先は社内ポータル。本人名義の口座情報を登録するか、登録済みの内容を確認してね。通帳やカードの現物は会社へ渡さないよ。"
+      ],
+      "choice": "contacts",
+      "walletBefore": 700000,
+      "walletAfter": 700000,
+      "resumed": {
+        "choice": "contacts",
+        "money": 700000,
+        "next": "story.work.account-setup",
+        "phase": "stage"
+      }
+    },
+    {
+      "case": "pc-payday",
+      "step": "story.work.payday",
+      "actorArea": "office-floor-9",
+      "spoken": [
+        "配属から1か月。最初の締め日を終え、給与明細を確認して9階の食堂へ来た。",
+        "ひと月お疲れさま。ここで昼休みに会えると、普段と少し違う話もできるね。",
+        "今月は手取り20万円から、住居・食費などの生活費10万円を取り分けた。残り10万円を、これからの暮らしに使える。"
+      ],
+      "choice": "save",
+      "walletBefore": 700000,
+      "walletAfter": 800000,
+      "resumed": {
+        "choice": "save",
+        "money": 800000,
+        "next": "story.work.mistake",
+        "phase": "stage"
+      }
+    },
+    {
+      "case": "pc-transfer",
+      "step": "story.work.next-team",
+      "actorArea": "office-floor-3",
+      "spoken": [
+        "転職を決めてから3か月。前の職場での引き継ぎを終え、同じビル3階の新しい会社で仕事を重ねてきた。",
+        "こちらの仕事にも慣れてきましたね。これまでの経験をどう生かせたか、今後どんな仕事を続けたいか、一緒に振り返りましょう。"
+      ],
+      "choice": "people",
+      "walletBefore": 700000,
+      "walletAfter": 700000,
+      "resumed": {
+        "choice": "people",
+        "money": 700000,
+        "phase": "milestone"
+      }
+    },
+    {
+      "case": "mobile-onboarding",
+      "step": "story.work.onboarding",
+      "actorArea": "office-interior",
+      "spoken": [
+        "配属初日の午前。社員証で入館し、2階のチームで担当の説明を聞いた。",
+        "私たちの担当は、取引先の注文を受け、見積書と納期を確認する仕事だよ。支払いの処理は経理が担当する。",
+        "給与の登録先は社内ポータル。本人名義の口座情報を登録するか、登録済みの内容を確認してね。通帳やカードの現物は会社へ渡さないよ。"
+      ],
+      "choice": "contacts",
+      "walletBefore": 700000,
+      "walletAfter": 700000,
+      "resumed": {
+        "choice": "contacts",
+        "money": 700000,
+        "next": "story.work.account-setup",
+        "phase": "stage"
+      }
+    },
+    {
+      "case": "mobile-payday",
+      "step": "story.work.payday",
+      "actorArea": "office-floor-9",
+      "spoken": [
+        "配属から1か月。最初の締め日を終え、給与明細を確認して9階の食堂へ来た。",
+        "ひと月お疲れさま。ここで昼休みに会えると、普段と少し違う話もできるね。",
+        "今月は手取り20万円から、住居・食費などの生活費10万円を取り分けた。残り10万円を、これからの暮らしに使える。"
+      ],
+      "choice": "save",
+      "walletBefore": 700000,
+      "walletAfter": 800000,
+      "resumed": {
+        "choice": "save",
+        "money": 800000,
+        "next": "story.work.mistake",
+        "phase": "stage"
+      }
+    },
+    {
+      "case": "mobile-transfer",
+      "step": "story.work.next-team",
+      "actorArea": "office-floor-3",
+      "spoken": [
+        "転職を決めてから3か月。前の職場での引き継ぎを終え、同じビル3階の新しい会社で仕事を重ねてきた。",
+        "こちらの仕事にも慣れてきましたね。これまでの経験をどう生かせたか、今後どんな仕事を続けたいか、一緒に振り返りましょう。"
+      ],
+      "choice": "people",
+      "walletBefore": 700000,
+      "walletAfter": 700000,
+      "resumed": {
+        "choice": "people",
+        "money": 700000,
+        "phase": "milestone"
+      }
+    }
+  ]
+}

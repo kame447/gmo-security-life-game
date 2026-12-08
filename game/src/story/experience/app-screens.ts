@@ -1,10 +1,11 @@
 /**
- * 高校以降のセキュリティの出来事を、スマホやパソコンのアプリ画面の中で操作して選ぶ（試遊の指摘：
+ * 高校以降の出来事を、スマホやパソコンのアプリ・書類画面の中で操作して選ぶ（試遊の指摘：
  * 高校以降は選択肢を選ぶだけでつまらない。中学のように画面の操作で選びたい）。
  * イベントが提示する選択肢に沿って表示し、保存・採点は各イベントの定義へ任せる。
  */
 import type { PendingLifeChoice } from '../../events/director';
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
+import { WORK_JOB_CONDITIONS } from './work-followups';
 import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
 import { LATER_REFUND_AFTERMATH_ID } from './later-refund-call';
 import './app-screens.css';
@@ -17,6 +18,8 @@ interface AppScreen {
   title: string;
   /** 画面に表示される内容。 */
   body: readonly string[];
+  /** 同じ項目を並べて確認する明細・比較表。 */
+  table?: { columns: readonly string[]; rows: readonly (readonly string[])[] };
   /** 選択肢 id → 画面上のボタンの文言。省略した選択肢は元の文言を使う。 */
   actions?: Readonly<Record<string, string>>;
   /** 警告など、目立たせる行。 */
@@ -62,20 +65,51 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
     alert: 'リンク先：https://card-security-check.example/login',
     actions: { link: 'メールのリンクを開いて入力する', official: 'カードの裏面の番号や公式アプリで確かめる', ignore: '今は開かずに置いておく', inspect: 'もう少し確かめてから決める' },
   },
+  'story.work.account-setup': {
+    app: 'settings', title: '会社用アカウントの初期設定',
+    body: ['初期パスワードを変更し、この部署の業務システムを使う準備をします。',
+      '追加の認証は未設定です。パスワードに加えて本人を確認する、会社指定の方法を設定できます。'],
+    actions: { unique: '会社専用のパスワードと追加の認証を設定して保存する',
+      reuse: '私用と同じパスワードで保存し、追加の認証は後回しにする' },
+  },
+  'story.work.payday': {
+    app: 'docs', title: '給与明細と今月の予算',
+    body: ['今月の給与から生活費を取り分け、残りの使い方を考えます。'],
+    table: { columns: ['項目', '金額'], rows: [
+      ['手取り給与', '200,000円'], ['住居・食費などの生活費', '−100,000円'], ['今回、所持金に加わる残り', '100,000円'],
+    ] },
+    actions: { save: 'いざというときの貯金を作る', balance: '楽しみに使う分と、残す分を決める' },
+  },
+  'story.work.job-offer': {
+    app: 'docs', title: '現職と内定先の条件を比べる',
+    body: ['面談を終えて、勤務条件の書面を受け取りました。返答する前に、今の仕事と同じ項目で確認します。'],
+    table: { columns: ['項目', '現職', '内定先'], rows: [
+      ['担当する仕事', WORK_JOB_CONDITIONS.current.role, WORK_JOB_CONDITIONS.offered.role],
+      ['勤務時間', WORK_JOB_CONDITIONS.current.hours, WORK_JOB_CONDITIONS.offered.hours],
+      ['忙しい時期', WORK_JOB_CONDITIONS.current.busyPeriod, WORK_JOB_CONDITIONS.offered.busyPeriod],
+      ['毎月の給与', WORK_JOB_CONDITIONS.current.monthlyPay, WORK_JOB_CONDITIONS.offered.monthlyPay],
+      ['入社時の支度金', 'なし', `${WORK_JOB_CONDITIONS.offered.startGrantYen.toLocaleString('ja-JP')}円（一度のみ）`],
+      ['職場と仕事の進め方', `同じビル${WORK_JOB_CONDITIONS.current.officeFloor}階。${WORK_JOB_CONDITIONS.current.onboarding}`,
+        `同じビル${WORK_JOB_CONDITIONS.offered.officeFloor}階。${WORK_JOB_CONDITIONS.offered.onboarding}`],
+    ] },
+    actions: { move: '条件を確認して内定を受け、新しい仕事へ進む', stay: '内定を辞退し、今の会社で仕事を続ける' },
+  },
   'story.work.account-frozen': {
     app: 'bank', title: '取引の確認のお願い', body: ['お客様の口座が、詐欺に使われた疑いで一時停止されています。', '取引の経緯について確認させてください。'],
     actions: { deny: '「取引はしていません」とだけ答える', explain: '口座を送ったときのやり取りをまとめて、担当窓口に渡す' },
   },
   'story.work.account-takeover': {
-    app: 'mail', title: '情報システム部', body: ['あなたのアカウントに、深夜に海外からのログインがありました。', '心当たりがなければ、すぐに対応してください。'],
+    app: 'mail', title: '情報システム部', body: ['あなたのアカウントに、心当たりのない接続と顧客資料の持ち出しが確認されました。', '該当する接続は停止して調査中です。覚えている操作や設定、使い回した先を、分かる範囲で共有してください。'],
     alert: 'ログイン元：不明な国・午前 3:12',
-    actions: { report: '情報システム部に連絡し、状況を伝えながらパスワードを変える', hide: '自分で調べてから報告することにし、先にパスワードだけ変える' },
+    actions: { report: '情報システム部に連絡し、状況を伝えながらパスワードを変える', hide: '自分で調べてから報告することにし、先にパスワードだけ変える',
+      share: '分かっている操作や使い回した先を、今すぐ共有する', delay: '自分で記録をそろえてから、詳しい事情を伝える' },
   },
   'story.work.bank-fraud': {
-    app: 'bank', title: '入出金明細', body: ['身に覚えのない振込：−400,000円', '振込先：知らない名義の口座'],
+    app: 'bank', title: '入出金明細', body: ['身に覚えのない振込：−200,000円', '振込先：知らない名義の口座'],
     alert: '不正な取引の可能性があります',
     actions: { leave: '先に家計の記録と照らし合わせる', report: 'すぐに銀行に取引の停止を頼み、記録も確かめる',
-      'leave-post-school': '先に家計の記録と照らし合わせる', 'report-post-school': 'すぐに銀行に取引の停止を頼み、記録も確かめる' },
+      'leave-post-school': '先に家計の記録と照らし合わせる', 'report-post-school': 'すぐに銀行に取引の停止を頼み、記録も確かめる',
+      'delay-review': '先に家計の記録と照らし合わせる', 'stop-report': 'すぐに銀行に取引の停止を頼み、記録も確かめる' },
   },
   'story.work.invoice-aftermath': {
     app: 'mail', title: '取引先', body: ['先日の請求の件ですが、まだ入金が確認できていません。', '振込先の変更はお願いしていないのですが……？'],
@@ -106,8 +140,9 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
       'report-now': '振込の記録を手元に、銀行と警察へすぐ連絡する' },
   },
   'story.later.training': {
-    app: 'docs', title: 'セキュリティ研修のご案内', body: ['拾った USB メモリをつなぐ危険を題材に、部署で定期研修を行います。', '受講後は、自分の取扱い手順に直すべき点がないか確認します。'],
-    actions: { learn: '取扱い手順を見直し、対策案を共有する', avoid: '研修は受け、自分の取扱い手順の見直しは保留する',
+    app: 'docs', title: '定期セキュリティ研修のご案内', body: ['今年の定期研修では、落とし物や外部の記憶媒体を扱う手順と相談先を確認します。', '研修後の改善活動への参加は任意です。参加する場合は、担当業務と時間を調整してください。'],
+    actions: { learn: '作業時間を調整して、再発防止案をまとめる', avoid: '研修は受けるが、対策づくりには参加しない',
+      practice: '確認した手順を、普段の仕事で実践する', improve: '担当業務と時間を調整して、改善活動にも参加する',
       'review-procedure': '取扱い手順を見直し、対策案を共有する', 'defer-review': '研修は受け、自分の取扱い手順の見直しは保留する' },
   },
 };
@@ -142,6 +177,32 @@ function frame(screen: Pick<AppScreen, 'app' | 'title'>): { root: HTMLElement; c
   const content = element('div', 'app-screen-content');
   root.append(bar, content);
   return { root, content };
+}
+
+function comparisonTable(data: NonNullable<AppScreen['table']>): HTMLTableElement {
+  const table = element('table', 'app-screen-table');
+  const head = element('thead', '');
+  const headings = element('tr', '');
+  for (const column of data.columns) {
+    const cell = element('th', 'app-screen-line', column);
+    cell.scope = 'col';
+    headings.append(cell);
+  }
+  head.append(headings);
+  const body = element('tbody', '');
+  for (const values of data.rows) {
+    const row = element('tr', '');
+    values.forEach((value, index) => {
+      if (index === 0) {
+        const label = element('th', 'app-screen-line', value);
+        label.scope = 'row';
+        row.append(label);
+      } else row.append(element('td', 'app-screen-line', value));
+    });
+    body.append(row);
+  }
+  table.append(head, body);
+  return table;
 }
 
 /** 流出のお知らせ：新しいパスワードを実際に入力し、ほかのサービスも変えるかを選ぶ。 */
@@ -187,7 +248,9 @@ export const renderAppChoiceContent: RenderLifeChoiceContent = (container, pendi
   const choices = pending.event.choices ?? [];
   if (!screen || !choices.length) return false;
   const { root, content } = frame(screen);
+  if (screen.table && screen.table.columns.length > 2) root.classList.add('app-screen--comparison');
   for (const line of appScreenBody(pending.event)) content.append(element('p', 'app-screen-line', line));
+  if (screen.table) content.append(comparisonTable(screen.table));
   if (screen.alert) content.append(element('p', 'app-screen-alert', screen.alert));
   const actions = element('div', 'app-screen-actions');
   for (const choice of choices) {

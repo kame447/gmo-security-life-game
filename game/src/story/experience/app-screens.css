@@ -25,3 +25,12 @@
 .app-screen-input { font: inherit; padding: 8px 10px; border-radius: 8px; border: 2px solid #8a8f98; }
 .app-screen-check { display: flex; align-items: center; gap: 6px; }
 .app-screen-status { margin: 0; min-height: 1em; color: #8a1f12; font-size: 13px; }
+
+/* Keep both employers visible together; narrow screens retain vertical scrolling. */
+#life-choice.has-custom-choice:has(.app-screen--comparison) {
+  width: min(640px, calc(100% - 28px)); max-width: none;
+}
+.app-screen--comparison { width: 100%; }
+.app-screen--comparison .app-screen-table { width: 100%; table-layout: fixed; font-size: 14px; }
+.app-screen--comparison .app-screen-table .app-screen-line { padding: 6px; vertical-align: top; overflow-wrap: anywhere; }
+.app-screen--comparison .app-screen-table th:first-child { width: 24%; }
