@@ -1351,13 +1351,15 @@ export class StoryDirector implements MapEventSink {
     this.careerOrientationSpeaking = false;
     // An event cancelled before choosing (e.g. "じたくへ") will start again.
     if (this.inProgress && !this.lifeEvents.pending) { this.inProgress = null; this.preparationInProgress = false; }
-    if (this.pendingAfter) { const after = this.pendingAfter; this.pendingAfter = undefined; after(); }
+    // 単独試遊（queueOnly）では、結果会話の後処理（次のステップの準備など）は実行せず捨てる。
+    if (this.pendingAfter) { const after = this.pendingAfter; this.pendingAfter = undefined; if (!queueOnly) after(); }
     if (this.inProgress) return;
     if (!queueOnly && this.state.entranceSequence && !this.schoolSequenceQueued) {
       this.queueSchoolSequence(this.state.entranceSequence.school, this.state.entranceSequence.phase);
     }
     const next = this.queue.shift();
     if (next) {
+      if (queueOnly) next.after = undefined;
       if (next.presentation) {
         if (next.lines.length) this.queue.unshift({ speaker: next.speaker, lines: next.lines, after: next.after });
         else if (next.after) this.pendingAfter = next.after;

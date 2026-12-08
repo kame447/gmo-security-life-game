@@ -7,6 +7,8 @@ import { STORY_STAGES } from '../src/story/config';
 import { StoryDirector, type StoryPresentation } from '../src/story/director';
 import { STORY_EVENTS } from '../src/story/events';
 import { buildWorld } from '../src/world';
+import { activeSaveKey } from '../src/app/save-slot';
+import { SAVE_KEY } from '../src/app/local-save';
 
 const HIJACK = 'story.hs.phone-hijack';
 
@@ -60,5 +62,20 @@ describe('単独試遊の判定カード', () => {
     life.cancel();
     drain();
     expect(cards).toHaveLength(0);
+  });
+
+  it('結果会話の後処理（after）は実行せず捨てる', () => {
+    const { story, game, drain } = setup();
+    let ran = 0;
+    (story as unknown as { queue: { speaker: string; lines: string[]; after?: () => void }[] }).queue.push(
+      { speaker: '自分', lines: ['結果'], after: () => { ran++; } });
+    drain();
+    expect(game.dialog).toBeFalsy();
+    expect(ran).toBe(0);
+  });
+
+  it('単独試遊は本人のセーブとは別のスロットに保存する', () => {
+    expect(activeSaveKey('?localReview=event-hs-phone-hijack')).not.toBe(SAVE_KEY);
+    expect(activeSaveKey('')).toBe(SAVE_KEY);
   });
 });
