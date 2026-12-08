@@ -4,6 +4,7 @@ import { applyRailSwitches, townRailLayout } from '../rail-layout';
 import { applyRailProtection } from '../rail-protection';
 import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, stationStaffDesk } from '../station-flow';
 import { stationFacilities } from '../station-facilities';
+import { plantStreetTrees } from './street-trees';
 import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
 import { NEIGHBOR_LIVING_BUILDINGS, NEIGHBOR_LIVING_ENTRANCES } from '../neighbor-living';
 import { NEIGHBOR_PLAN, NEIGHBOR_PLACES, NEIGHBOR_RESIDENTIAL_PLOTS } from './neighbor-plan';
@@ -208,7 +209,7 @@ export function createNeighborTown(): AreaDef {
   }
   applyRailSwitches(ground, width, townRailLayout(NEIGHBOR_STATION_LAYOUT));
   applyRailProtection(ground, width, height, townRailLayout(NEIGHBOR_STATION_LAYOUT));
-  return {
+  const town: AreaDef = {
     id: 'town-neighbor', name: '隣町', kind: 'outdoor', width, height, ground, objects,
     districts: [
       { id: 'neighbor-school-district', name: '高校と校庭', x: 0, y: 0, w: 33, h: 28 },
@@ -231,6 +232,9 @@ export function createNeighborTown(): AreaDef {
         eventKey: 'neighbor.busstop', lines: ['駅前から大学通り、川辺の住宅地を巡るバスの停留所。ベンチのある広場で待てる。'] },
     ],
   };
+  // いつもの町と同じく、通り沿いに街路樹を等間隔に植える（2026-12-08 のテストプレイの指摘）。
+  town.objects.push(...plantStreetTrees(town));
+  return town;
 }
 
 /** 単式ホーム1面・線路1本。乗降と改札の座標は station-flow.ts の共通契約を使う。 */

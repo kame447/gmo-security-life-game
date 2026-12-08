@@ -5,7 +5,7 @@ import { isRoad, T } from '../tiles';
  * 通り沿いの街路樹。一般的な町並みのように、車道に面した歩道の外側の芝生へ等間隔に木を植える
  * （2026-12-08 のテストプレイの指摘：木の生え方がばらばら）。
  *
- * - 歩道のすぐ外側の芝生だけに植え、歩道・小道・庭・出入口はふさがない。
+ * - 歩道（幅 1〜3 マス）のすぐ外側の芝生だけに植え、歩道・小道・庭・出入口はふさがない。
  * - 横の通りは x、縦の通りは y が `spacing` の倍数（+offset）のマスに植え、並びをそろえる。
  * - 建物・既存の木・ベンチなどの周り 1 マス、出入口の周り 2 マス、話しかける相手の周り 1 マスは空ける。
  */
@@ -25,12 +25,15 @@ export function plantStreetTrees(area: AreaDef, spacing = 6, offset = 3): Object
   const trees: ObjectDef[] = [];
   const plant = (x: number, y: number) => {
     if (at(x, y) !== T.GRASS || blocked.has(y * width + x) || !quiet(x, y)) return;
-    trees.push({ id: `town-street-tree-${x}-${y}`, kind: 'tree', x, y, w: 1, h: 1, solid: true, layer: 'sorted', style: 'green' });
+    trees.push({ id: `${area.id}-street-tree-${x}-${y}`, kind: 'tree', x, y, w: 1, h: 1, solid: true, layer: 'sorted', style: 'green' });
     reserve(x, y);
   };
-  // 歩道の外側の芝生か（歩道の向こうが車道）。
-  const verge = (x: number, y: number, dx: number, dy: number) =>
-    at(x + dx, y + dy) === T.SIDEWALK && isRoad(at(x + 2 * dx, y + 2 * dy));
+  // 歩道の外側の芝生か（幅 1〜3 マスの歩道の向こうが車道）。
+  const verge = (x: number, y: number, dx: number, dy: number) => {
+    let k = 1;
+    while (k <= 3 && at(x + k * dx, y + k * dy) === T.SIDEWALK) k++;
+    return k > 1 && isRoad(at(x + k * dx, y + k * dy));
+  };
   for (let y = 0; y < height; y++) for (let x = offset; x < width; x += spacing) {
     if (verge(x, y, 0, 1) || verge(x, y, 0, -1)) plant(x, y);
   }
