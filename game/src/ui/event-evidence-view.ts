@@ -4,6 +4,7 @@ import { HS_TRIP_ID } from '../story/experience/hs-daily';
 import { renderHighSchoolTrip } from '../story/experience/hs-trip-controls';
 import { HS_FESTIVAL_PHOTO_ID, HS_SNS_PROFILE_ID, HS_TRIP_PHOTO_ID } from '../story/experience/hs-photo';
 import { FESTIVAL_PHOTO_REGIONS, festivalPhotoChoice, profileChoice, type EvidenceScene, type FestivalPhotoRegion } from './event-evidence';
+import type { PicDaysFestivalPhoto, FestivalPhotoVisibility } from '../phone/picdays-story';
 import './event-evidence.css';
 
 const WIDTH = 160;
@@ -80,14 +81,15 @@ function photoCanvas(scene: EvidenceScene, alt: string): HTMLCanvasElement {
 export function renderTripPhoto(): HTMLElement {
   const post = element('figure', 'evidence-trip-post');
   post.append(photoCanvas('inn-room', '旅館の部屋で自分が眠っている。壁の看板には旅館ひなたと書いてある。'),
-    element('figcaption', '', 'ハルがひよこSNSのアルバムに投稿した写真（公開範囲：全体＝誰でも見られる）'));
+    element('figcaption', '', 'ハルがPicDaysのアルバムに投稿した写真（公開範囲：全体＝誰でも見られる）'));
   return post;
 }
 
-export function renderFestivalPhoto(choose: (choiceId: string) => void): HTMLElement {
-  const form = element('form', 'evidence-composer');
+export function renderFestivalPhoto(choose: (choiceId: string, photo: PicDaysFestivalPhoto) => void,
+  options?: { audience: FestivalPhotoVisibility; privateAccount: boolean }): HTMLElement {
+  const form = element('form', options ? 'social-compose' : 'evidence-composer');
   form.setAttribute('aria-label', '文化祭の写真を投稿');
-  const title = element('h2', '', 'ひよこSNS');
+  const title = element('h2', '', options ? '文化祭の写真' : 'PicDays');
   const instruction = element('p', '', '隠したいところがあれば写真を押してください。もう一度押すと元に戻ります。');
   const frame = element('div', 'evidence-photo');
   const canvas = photoCanvas('school-gate', '文化祭の日、校門の前で撮った制服姿の写真。');
@@ -133,17 +135,36 @@ export function renderFestivalPhoto(choose: (choiceId: string) => void): HTMLEle
   label.append(audience);
   const post = element('button', 'evidence-submit', '投稿する');
   post.type = 'submit';
-  post.disabled = true;
+  if (options) {
+    audience.value = options.privateAccount ? 'friends' : options.audience;
+    const publicOption = [...audience.options].find(option => option.value === 'public');
+    if (publicOption) publicOption.disabled = options.privateAccount;
+  }
+  post.disabled = !audience.value;
   audience.addEventListener('change', () => { post.disabled = !audience.value; });
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (audience.value !== 'public' && audience.value !== 'friends') return;
-    choose(festivalPhotoChoice(audience.value, covered));
+    choose(festivalPhotoChoice(audience.value, covered), { audience: audience.value, covered: [...covered] });
   });
   const controls = element('div', 'evidence-controls');
   controls.append(label, post);
   form.append(title, frame, instruction, status, controls);
   return form;
+}
+
+export function renderSavedFestivalPhoto(photo: PicDaysFestivalPhoto): HTMLElement {
+  const view = element('figure', 'evidence-trip-post');
+  const canvas = photoCanvas('school-gate', '文化祭の写真');
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#334557';
+    for (const region of FESTIVAL_PHOTO_REGIONS) {
+      if (photo.covered.includes(region.id)) ctx.fillRect(region.x, region.y, region.width, region.height);
+    }
+  }
+  view.append(canvas, element('figcaption', '', '文化祭の思い出 · ' + (photo.audience === 'friends' ? '友達だけ' : '全員')));
+  return view;
 }
 
 function renderProfile(choose: (choiceId: string) => void): HTMLElement {
@@ -202,7 +223,7 @@ function renderProfile(choose: (choiceId: string) => void): HTMLElement {
   const controls = element('div', 'evidence-controls');
   controls.append(label, save);
   const account = element('p', '', '友達にアカウント名を直接教えることもできます。');
-  form.append(element('h2', '', 'ひよこSNS'), nickLabel, options, settings, details, account, controls);
+  form.append(element('h2', '', 'PicDays'), nickLabel, options, settings, details, account, controls);
   return form;
 }
 

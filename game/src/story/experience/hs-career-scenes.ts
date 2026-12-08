@@ -27,7 +27,7 @@ export const HS_STUDY: ExperienceScene = {
   event: {
     id: HS_STUDY_ID, title: '放課後の進路準備', category: 'daily',
     trigger: { eventKey: HS_STUDY_ID }, speaker: 'アオイ',
-    intro: ['そろそろ進路を決める時期だね。私は面接がちょっと不安なんだ。一緒に準備しない？'],
+    intro: ['希望調査、書けた？ 私は面接がちょっと不安なんだ。気になる道に合わせて、一緒に準備しない？ まだ決まっていなくても、今日は相談だけで大丈夫。'],
     prompt: '今日はどう準備する？', showWallet: true,
     choices: [
       { id: 'use-book', label: '参考書を開いて練習問題を解く', result: ['苦手だった問題にしるしを付けて解き直した。アオイが別の解き方を見せてくれた。'],
@@ -44,7 +44,7 @@ export const HS_STUDY: ExperienceScene = {
         memory: '受験勉強は友達と教え合って乗り切った。' },
       { id: 'prepare-book', label: '本屋で参考書を探してから戻る', defer: true,
         result: [characterLine('隣町の本屋にあるよ。無理に買わなくても、進路相談はできるからね。')] },
-      { id: 'ready', label: '今できているところから進路を考える', result: ['まだ空欄もある。今の考えを持って、担任と次の春の話をすることにした。'] },
+      { id: 'ready', label: '今日は相談だけにして、担任と候補を比べる', result: ['まだ空欄もある。今の考えを持って、担任と次の春の話をすることにした。'] },
     ],
   },
 };
@@ -57,7 +57,7 @@ export const HS_PRACTICE: ExperienceScene = {
   trigger: HS_STUDY.trigger,
   event: {
     ...HS_STUDY.event, id: HS_PRACTICE_ID, trigger: { eventKey: HS_PRACTICE_ID },
-    title: '出願前にもう一度準備する',
+    title: '応募前にもう一度準備する',
     intro: [characterLine('面談の前に、まだ不安なところがあったら一緒に確認しようか。', 'アオイ')],
     choices: [...HS_STUDY.event.choices!.filter(choice => choice.id !== 'ready'),
       { id: 'defer', label: '今日は見送る', defer: true, result: [characterLine('わかった。また話したくなったら来てね。', 'アオイ')] }],

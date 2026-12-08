@@ -1,6 +1,7 @@
 import type { PlayerAppearance } from '../core/appearance';
 import type { C2D } from '../render/draw';
 import { basketball, ceremony, drawing, graduation, ISO_SCENE_SIZE, lesson, music, office, soccer, type SceneFrame } from './isometric-art';
+import { badminton, tableTennis, photography, lightMusic } from './high-school-club-art';
 import type { Cutscene } from './cutscene';
 
 // Playback timing is a playtest proposal. Each new scene has three shots.
@@ -13,6 +14,26 @@ type SceneDefinition = {
 };
 
 const SCENES = {
+  'high-school-badminton': { title: 'バドミントン部の振り返り', draw: badminton, captions: [
+    '体育館で部の仲間とダブルスの練習。ハルは見学に来た。',
+    'ペアと声をかけ、シャトルの落ちる位置を確かめた。',
+    '本番で試した動きを振り返り、次に練習することを話した。',
+  ] },
+  'high-school-table-tennis': { title: '卓球部の振り返り', draw: tableTennis, captions: [
+    '部員と卓球台を挟み、サーブと返球を練習した。',
+    '台で弾んだ球を見て、返すコースを確かめた。',
+    '応援に来たハルと、大会で試したことを話した。',
+  ] },
+  'high-school-photography': { title: '写真部の振り返り', draw: photography, captions: [
+    '町で撮った写真を並べ、アオイに見てもらった。',
+    '光や構図を見比べ、展示する一枚を選んだ。',
+    '作品を見に来てくれた人の反応を、次の制作につなげた。',
+  ] },
+  'high-school-light-music': { title: '軽音楽部の振り返り', draw: lightMusic, captions: [
+    '部の仲間と楽器を準備し、アオイには客席で聴いてもらった。',
+    'ドラムの合図に合わせ、ギターとベースを重ねた。',
+    'ライブの音量や合図を振り返り、次に練習することを話した。',
+  ] },
   'entrance-ceremony': { title: '入学式', draw: ceremony, captions: [
     '新入生が着席し、校長先生が登壇した。',
     '「新入生のみなさん、入学おめでとうございます。」',
@@ -24,9 +45,29 @@ const SCENES = {
     '隣の席の子と、解き方を見せ合った。',
   ] },
   'high-school-lesson': { title: '高校の授業', draw: lesson, captions: [
-    '授業で、先生が試験に向けた練習問題を書いた。',
-    'まず自分で解き、途中の考え方もノートに残す。',
-    '隣の席と答えを比べて、自分が見落とした箇所に印をつけた。',
+    '模擬販売の売上と材料費を比べる課題が配られた。',
+    '表の数字や単位を確かめ、気づいたことを書き留める。',
+    '計算、話し合い、図の工夫。どこから取り組もう。',
+  ] },
+  'high-school-soccer': { title: '高校サッカー部の練習', draw: soccer, captions: [
+    '大会を前に、ハルとグラウンドで練習を始めた。',
+    '味方の動きを見てパスを出す。',
+    '次の練習までに、何を意識するか考えよう。',
+  ] },
+  'high-school-basketball': { title: '高校バスケ部の練習', draw: basketball, captions: [
+    '大会を前に、ハルと体育館で練習を始めた。',
+    '合図を確かめ、リングへ向かってシュートを打つ。',
+    '次の練習までに、何を意識するか考えよう。',
+  ] },
+  'high-school-art': { title: '美術部の作品づくり', draw: drawing, captions: [
+    '作品展に向けて、アオイと絵を並べた。',
+    '少し離れて、色や構図を見比べる。',
+    '仕上げと展示を、どう工夫しよう。',
+  ] },
+  'high-school-music': { title: '吹奏楽部の合奏', draw: music, captions: [
+    '演奏会に向けて、アオイと楽譜を開いた。',
+    '互いの音を聞き、入りのタイミングを合わせる。',
+    '本番までに、どこを練習しよう。',
   ] },
   'university-lecture': { title: '最初の講義', draw: lesson, captions: [
     '初めての講義。前のスクリーンに資料が映る。',
@@ -97,7 +138,7 @@ export function storyCutscene(id: StoryCutsceneId, appearance: PlayerAppearance,
   const scene = id === 'first-workday' && stage === 'work' ? NEW_ASSIGNMENT : SCENES[id];
   return {
     title: scene.title,
-    shotMs: STORY_SHOT_MS,
+    shotMs: id === 'entrance-ceremony' && stage === 'high-school' ? 2000 : STORY_SHOT_MS,
     size: ISO_SCENE_SIZE,
     shots: scene.captions.map((caption, shot) => ({ caption, draw: (c, progress) => scene.draw(c, { shot, progress, appearance, stage }) })),
   };

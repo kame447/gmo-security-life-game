@@ -15,10 +15,14 @@ import { SPORTS_CLUB_CHOICES, CULTURE_CLUB_CHOICES } from './jh-club';
 import { JH_ACCOUNT_ID, LEGACY_GAME_ACCOUNT_CHOICES } from './jh-account';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { HS_CAREER, HS_CAREER_CHECK, HS_CAREER_RECOVERY, HS_CAREER_RETRY, HS_PREPARATION } from './hs-career';
+import { bindHighSchoolCareerFlow, highSchoolApplicationCheck } from './hs-career-flow';
+import { renderHighSchoolCareerChoice } from './hs-career-controls';
+import { renderHighSchoolSchoolChoice } from './hs-school-controls';
+import { renderHighSchoolTrip, renderHighSchoolTripPlan } from './hs-trip-controls';
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER, HS_SCHOOL_AREA,
   HS_STUDY, HS_STUDY_ID } from './hs-career-scenes';
 import { HS_CHORES_ID, HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_DAILY_EVENTS, HS_FESTIVAL_ID, HS_FESTIVAL_MATERIALS_ID,
-  HS_PART_TIME_ID, HS_TRIP_ID, festivalBoardPlan } from './hs-daily';
+  HS_PART_TIME_ID, HS_TRIP_ID, HS_FESTIVAL_PLAN_CHOICES, HS_PART_TIME_CHOICES, festivalBoardPlan } from './hs-daily';
 import { deliverHighSchoolTripPhoto, highSchoolLeakNoticeFor, highSchoolTripChoice, HS_FESTIVAL_PHOTO, HS_FESTIVAL_PHOTO_ID,
   HS_LEAK_CHANGE_SHARED, HS_LEAK_NOTICE, HS_LEAK_NOTICE_ID, HS_PHOTO_FOLLOWUP, HS_PHOTO_FOLLOWUP_ID, HS_SNS_PROFILE,
   HS_SNS_PROFILE_ID, HS_TRIP_PHOTO, HS_TRIP_PHOTO_ID } from './hs-photo';
@@ -84,12 +88,14 @@ export const HS_REGISTRATION = {
   scenes: [
     required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club', SPORTS)),
     required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.friend', CULTURE)),
-    required(dailyEvent(HS_PART_TIME_ID), map('shopping.konbini.clerk', KONBINI)),
+    { ...required(dailyEvent(HS_PART_TIME_ID), map('shopping.konbini.clerk', KONBINI)),
+      scene: { event: dailyEvent(HS_PART_TIME_ID), trigger: map('shopping.konbini.clerk', KONBINI), choiceIds: HS_PART_TIME_CHOICES } },
     required(HS_SNS_PROFILE, map('school.high.friend')),
     required(HS_TRIP_PHOTO, map('school.high.club')),
     required(HS_LEAK_NOTICE, { type: 'web', target: HS_LEAK_WEB_PAGE.address }),
     required(HS_LEAK_NOTICE, map('school.high.teacher')),
-    required(dailyEvent(HS_FESTIVAL_ID), map('school.high.friend')),
+    { ...required(dailyEvent(HS_FESTIVAL_ID), map('school.high.friend')),
+      scene: { event: dailyEvent(HS_FESTIVAL_ID), trigger: map('school.high.friend'), choiceIds: HS_FESTIVAL_PLAN_CHOICES } },
     required(dailyEvent(HS_FESTIVAL_MATERIALS_ID), map('school.high.friend')),
     required(HS_FESTIVAL_PHOTO, map('school.high.friend')),
     required(HS_PHOTO_FOLLOWUP, map('school.high.teacher')),
@@ -110,9 +116,9 @@ export const HS_REGISTRATION = {
     ...moveSchoolActor('high-school-clubmate', { areaId: HS_SCHOOL_AREA, x: 18, y: 14 }, [HS_TRIP_PHOTO_ID], true),
   ],
   mail: [
-    { id: 'story.hs.photo-followup.notice', from: 'ひよこSNS', fromAddress: 'notice@hiyoko.example',
+    { id: 'story.hs.photo-followup.notice', from: 'PicDays', fromAddress: 'notice@picdays.example',
       subject: '新しいメッセージが届きました',
-      body: '知らないアカウントからのメッセージ：文化祭の写真を見たよ。写り込んでいたものを手がかりに、このアカウントを見つけたよ。今度会えない？\n\n心当たりのない連絡は、返信せずに周りの人に相談することもできます。',
+      body: 'PicDaysに新しいメッセージが届きました。内容はPicDaysのアプリから確認できます。',
       at: { stageId: STAGE, stepIds: [HS_PHOTO_FOLLOWUP_ID] } },
     { ...HS_CAREER_MAIL, body: `${HS_CAREER_MAIL.body}\n準備は2階特別教室棟の図書室、担任との面談は1階特別教室棟の進路相談室です。`, id: 'story.story.hs.career', at: { stageId: STAGE, stepIds: [HS_STUDY_ID, HS_CAREER_CHECK] } },
     { ...HS_LEAK_MAIL, id: 'story.story.hs.leak-notice', at: { stageId: STAGE, stepIds: [HS_LEAK_NOTICE_ID] } },
@@ -124,7 +130,7 @@ export const HS_REGISTRATION = {
 
 /** Apply to the definitions passed to LifeEventDirector after the run's LifeState is available. */
 export function bindHighSchoolHistory(events: readonly StoryEventDef[], life: Pick<LifeState, 'chose'>): StoryEventDef[] {
-  return events.map(event => event.id === HS_LEAK_NOTICE_ID ? highSchoolLeakNoticeFor(life) : event);
+  return bindHighSchoolCareerFlow(events.map(event => event.id === HS_LEAK_NOTICE_ID ? highSchoolLeakNoticeFor(life) : event), life);
 }
 
 /** Use beside the precedent for retired bicycle offers in STORY_EVALUATION_EVENTS. */
@@ -164,6 +170,20 @@ export function deliverHighSchoolChat(position: ExperiencePosition, phone: Pick<
       atMs,
     });
   }
+}
+
+/** Existing contact only: no implicit exchange or duplicate messages after reopening. */
+export function deliverPicDaysInvite(position: ExperiencePosition,
+  phone: Pick<PhoneModel, 'friendAccounts' | 'chatMessages' | 'deliverChatMessage'>, atMs: number): boolean {
+  if (position.stageId !== STAGE || !phone.friendAccounts.some(friend => friend.id === 'aoi')) return false;
+  const message = position.stepId === HS_SNS_PROFILE_ID
+    ? { id: 'hs-picdays-invite', text: 'さっき話したPicDaysの案内を送るね。「友達」からアオイを探してフォローできるよ。プロフィールができたら教えてね！' }
+    : position.stepId === HS_FESTIVAL_PHOTO_ID
+      ? { id: 'hs-picdays-festival', text: '文化祭楽しかったね！ 写真に写ってる子にも聞いてきたよ。PicDaysで来られなかった子にも見せようよ！' }
+      : undefined;
+  if (!message) return false;
+  if (phone.chatMessages(HS_AOI_THREAD).some(item => item.id === message.id)) return true;
+  return phone.deliverChatMessage(HS_AOI_THREAD, { ...message, from: HS_AOI_CONTACT.id, atMs }).ok;
 }
 
 /** Set on Smartphone; commitTrip must recheck the required step before choosing and saving. */
@@ -209,10 +229,19 @@ export function highSchoolBookFundingHint(assets: Pick<PlayerAssets, 'quantity' 
 export function renderHighSchoolChoice(container: HTMLElement, pending: PendingLifeChoice, choose: (id: string) => void,
   assets: Pick<PlayerAssets, 'quantity' | 'moneyYen'>, life: Pick<LifeState, 'flag' | 'previewCheck' | 'ability' | 'chose' | 'experienced'>,
   appearance: PlayerAppearance = DEFAULT_APPEARANCE): boolean {
+  const career = renderHighSchoolCareerChoice(pending, choose, life, appearance);
+  if (career) { container.replaceChildren(career); return true; }
+  if (renderHighSchoolSchoolChoice(container, pending, choose, life)) return true;
+  if (pending.event.id === 'story.hs.trip-plan') {
+    container.replaceChildren(renderHighSchoolTripPlan(pending, choose)); return true;
+  }
+  if (pending.event.id === HS_TRIP_ID) {
+    container.replaceChildren(renderHighSchoolTrip(pending, choose, appearance, life)); return true;
+  }
   if (renderEventEvidenceChoice(container, pending, choose, appearance)) return true;
   const { id, choices } = pending.event;
   if (id === HS_CAREER_CHECK || id === HS_CAREER_RETRY) {
-    renderHighSchoolCareerOptions(container, choices as readonly StoryChoiceDef[], choose, life);
+    renderHighSchoolCareerOptions(container, choices as readonly StoryChoiceDef[], choose, life, id === HS_CAREER_RETRY ? 2 : 1);
     return true;
   }
   if (id !== HS_STUDY_ID && id !== HS_PRACTICE_ID && id !== HS_FESTIVAL_MATERIALS_ID) return false;
@@ -297,7 +326,7 @@ function renderFestivalBoard(life: Pick<LifeState, 'ability' | 'chose'>): HTMLEl
 }
 
 function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly StoryChoiceDef[], choose: (id: string) => void,
-  life: Pick<LifeState, 'previewCheck'>): void {
+  life: Pick<LifeState, 'previewCheck'>, attempt: 1 | 2): void {
   const view = document.createElement('div');
   view.className = 'evidence-career';
   const groups = document.createElement('div');
@@ -321,7 +350,8 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
       for (const other of groupButtons) other.setAttribute('aria-pressed', String(other === button));
       details.replaceChildren();
       for (const choice of choices) {
-        if (choice.check?.success.id !== route) continue;
+        const check = choice.check ?? highSchoolApplicationCheck(choice.id, attempt);
+        if (!check || check.success.id !== route) continue;
         const option = document.createElement('button');
         option.type = 'button';
         option.className = 'life-choice-option';
@@ -335,9 +365,9 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           description.textContent = experience;
           option.append(description);
         }
-        option.append(lifeCheckDetails(life.previewCheck(choice.check), probabilityLabel));
+        option.append(lifeCheckDetails(life.previewCheck(check), probabilityLabel));
         option.addEventListener('click', () => {
-          // Selecting a candidate is only a preview. A distinct confirmation commits the draw.
+          // Choosing a candidate only previews it. Submission and examination are separate events.
           const summary = document.createElement('section');
           summary.className = 'evidence-career-confirmation';
           const heading = document.createElement('h3');
@@ -345,7 +375,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           const selected = document.createElement('p');
           selected.textContent = name;
           const warning = document.createElement('p');
-          warning.textContent = 'まだ応募していません。確定すると今回の応募結果が決まります。';
+          warning.textContent = 'まだ応募していません。確定すると書類を提出し、後日の試験・面接へ進みます。結果は受験後に届きます。';
           const back = document.createElement('button');
           back.type = 'button';
           back.className = 'life-choice-option';
@@ -361,7 +391,7 @@ function renderHighSchoolCareerOptions(container: HTMLElement, choices: readonly
           confirm.dataset.careerConfirm = choice.id;
           confirm.textContent = 'この進路に応募する';
           confirm.addEventListener('click', () => { confirm.disabled = true; choose(choice.id); });
-          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(choice.check!), probabilityLabel), warning, back, confirm);
+          summary.append(heading, selected, lifeCheckDetails(life.previewCheck(check), probabilityLabel), warning, back, confirm);
           details.replaceChildren(summary);
           back.focus({ preventScroll: true });
         });

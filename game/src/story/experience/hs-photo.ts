@@ -32,14 +32,15 @@ export const HS_FESTIVAL_PHOTO: StoryEventDef = {
 export const HS_TRIP_PHOTO: StoryEventDef = {
   id: HS_TRIP_PHOTO_ID, title: '修学旅行のアルバム', category: 'security',
   trigger: { eventKey: HS_TRIP_PHOTO_ID }, speaker: 'ハル',
-  intro: ['修学旅行の写真、ひよこSNSのアルバムに載せたよ！ 誰でも見られる設定にしてある。', '夜に旅館で寝てるところも撮れたから入れといたよ（笑）'],
+  intro: ['修学旅行の写真、PicDaysのアルバムに載せたよ！ 誰でも見られる設定にしてある。',
+    'みんなで撮った記念写真とは別に、消灯後に寝ているところも撮って、入れちゃった。'],
   prompt: 'ハルにどう伝える？',
   choices: [
     { id: 'leave', label: HS_TRIP_ANSWERS.leave.outgoing,
-      result: ['旅行の話は続いた。撮っていいかは聞かれたけれど、載せることは話し合わないまま、写真は誰でも見られる状態で残った。'],
+      result: ['旅行の話は続いた。寝る前の記念写真には撮影の確認があったが、寝顔の撮影やSNSへの投稿は聞かれていない。写真は誰でも見られる状態で残った。'],
       score: { judgment: 'risky' }, memory: '友達に無断で載せられた写真を、そのままにした。' },
     { id: 'ask', label: HS_TRIP_ANSWERS.ask.outgoing,
-      result: ['ハルが写真を下げた。撮るときと載せるときは、それぞれ相手に聞くと約束した。'],
+      result: ['ハルが寝顔の写真を下げた。記念写真を撮ることへの了承と、別の写真の撮影・投稿への了承は同じではないと話し合った。次からはそれぞれ相手に聞くと約束した。'],
       score: { judgment: 'safe', ties: 1 }, memory: '無断で載せられた写真は、友達に頼んで消してもらった。' },
   ],
 };
@@ -62,7 +63,7 @@ export const HS_PHOTO_FOLLOWUP: StoryEventDef = {
 export const HS_SNS_PROFILE: StoryEventDef = {
   id: HS_SNS_PROFILE_ID, title: 'SNSのプロフィール', category: 'security',
   trigger: { eventKey: HS_SNS_PROFILE_ID }, speaker: 'アオイ',
-  intro: ['SNSで写真や近況を共有するときは、どんなプロフィールにするか考えよう。私にはアカウント名を直接教えてね。'],
+  intro: ['PicDaysのプロフィールを作れたら、アカウント名を直接教えてね。「友達」からアオイを探せるよ。公開する項目も自分で選べるから、使いやすい形にしよう。'],
   prompt: 'プロフィールを作ろう',
   choices: [
     { id: 'all', label: '誕生日とペットの名前を全体に公開', result: ['入力欄の内容を全体に公開した。再設定の質問の答えも、誰でも読める状態になった。'],

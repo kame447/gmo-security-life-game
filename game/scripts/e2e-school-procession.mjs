@@ -90,7 +90,7 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
           cutscene: !!document.querySelector('#story-cutscene:not([hidden])'),
         };
       });
-      assert.equal(state.cutscene, false, 'The entrance day never opens the old film');
+      if (school.facilityId === 'school') assert.equal(state.cutscene, false, 'Junior high uses the walkable ceremony');
       if (state.formation) {
         corridorFrames++;
         for (const actor of state.formation) {
@@ -213,10 +213,44 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
     try {
       const now = new Date('2026-12-07T12:00:00Z');
       await page.clock.install({ time: now });
+      // The high-school film starts as soon as the saved entrance hall loads.
+      // Freeze before navigation so fast-forwarding cannot skip the film.
+      if (school.facilityId === 'high-school') await page.clock.pauseAt(new Date(+now + 60_000));
       await page.goto(url, { waitUntil: 'networkidle' });
       await page.waitForFunction(() => !!window.__slgStory);
-      await page.clock.pauseAt(new Date(+now + 60_000));
+      if (school.facilityId === 'school') await page.clock.pauseAt(new Date(+now + 60_000));
       if (touch && !await page.locator('#touch').evaluate(node => node.classList.contains('on'))) await page.locator('#btn-touch').tap();
+      if (school.facilityId === 'high-school') {
+        await advanceUntil(state => state.cutscene, 'high-school entrance movie', 15_000);
+        await shot('01-short-entrance-movie');
+        await advanceUntil(state => state.player.areaId === school.classroom && state.dialog?.speaker === '森先生', 'classroom homeroom after the movie');
+        await shot('02-homeroom');
+        await advanceUntil(state => state.ceremony === id && !state.dialog && !state.cutscene, 'high-school homeroom completed');
+        assert.equal((await snapshot()).player.areaId, school.classroom);
+        assert.ok(!observedAreas.includes(school.gym), 'High school does not repeat the gym route');
+        assert.ok(!observedPhases.includes('to-gym'), 'No second procession');
+        assert.ok(!spoken.some(text => /二列|体育館へ/.test(text)), 'No old ceremony instructions');
+        assert.equal((await snapshot()).completed.includes(id), false, 'Classmate conversation remains available');
+        await shot('03-classroom');
+        // Resume an older mid-ceremony save; it must also switch to the movie.
+        await page.evaluate(({ key, id, gym }) => {
+          const saved = window.__slg.game.serialize();
+          saved.story = window.__slgStory.save();
+          delete saved.story.entranceCeremony;
+          saved.story.entranceSequence = { school: id, phase: 'ceremony' };
+          saved.areaId = gym; saved.x = 21 * 16 + 8; saved.y = 16 * 16 + 14;
+          localStorage.setItem(key, JSON.stringify(saved));
+        }, { key: slot, id, gym: school.gym });
+        await page.reload({ waitUntil: 'networkidle' });
+        await page.waitForFunction(() => !!window.__slgStory);
+        await advanceUntil(state => state.cutscene, 'movie from old gym save', 15_000);
+        await advanceUntil(state => state.ceremony === id && !state.dialog && !state.cutscene, 'resumed high-school homeroom');
+        assert.equal((await snapshot()).player.areaId, school.classroom);
+        assert.deepEqual(errors, []);
+        results.push({ label, observedAreas, observedPhases, shortMovie: true, oldSaveResumed: true });
+        console.log(`PASS ${label}: short movie, automatic classroom, no procession, old save resumes`);
+        continue;
+      }
       await advanceUntil(state => !state.dialog && !state.active, 'initial exploration');
       const entrancePeople = await page.evaluate(() => window.__slg.game.area.interactions.filter(item => item.kind === 'npc').length);
       assert.ok(entrancePeople >= 3, 'The entrance hall has students and staff');

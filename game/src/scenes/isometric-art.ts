@@ -21,7 +21,7 @@ type Paint = (p: IsoPainter) => void;
 type ShotItem = IsometricItem & { draw(c: C2D): void };
 
 /** A small real ground plane: furniture stays upright and uses the gameplay seat/depth contract. */
-class Scene {
+export class Scene {
   readonly items: ShotItem[] = [];
   readonly plane: IsoPainter;
   constructor(readonly c: C2D, readonly f: SceneFrame, floor: 'wood' | 'class' | 'grass' | 'tatami', wall?: string, backdrop?: (c: C2D) => void) {

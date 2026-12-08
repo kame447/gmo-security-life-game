@@ -119,6 +119,14 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown, us
   return { life, story, game, notices, mails, goTo, tick, settle, closeDialogs, choose, talk, errand };
 }
 
+function installAvailableUpdate(t: ReturnType<typeof setup>): void {
+  const phone = t.game.phone;
+  if (phone.softwareUpdate?.status !== 'available') return;
+  phone.open(); phone.launch('settings'); phone.navigate(SOFTWARE_UPDATE_SCREEN);
+  expect(phone.installSoftwareUpdate()).toBe(true);
+  phone.close();
+}
+
 const notebookPrice = errandPrice(STORY_ERRANDS.find(e => e.buy)!)!;
 
 /** Walk the prologue until the first stage starts (choosing the given bicycle site). */
@@ -251,6 +259,10 @@ describe('story flow', () => {
         continue;
       }
       if (t.game.dialog) { t.closeDialogs(); continue; }
+      // Run the idle frame before the next interaction, so time cards and pending home returns can finish.
+      t.tick(0);
+      if (t.life.pending || t.game.dialog || t.story.save().pendingHomeReturn) continue;
+      if (route === 'safe') installAvailableUpdate(t);
       if (t.story.phase === 'milestone') {
         t.tick(0);
         if (!t.game.dialog && t.story.phase === 'milestone') t.talk('home.bed');
@@ -305,6 +317,7 @@ describe('story flow', () => {
     }
     uninstall?.();
     expect(t.story.phase, `${t.story.currentStep?.eventId ?? t.story.stage.id}: ${[...passed].join(', ')}`).toBe('finished');
+    if (route === 'safe') expect(t.game.phone.softwareUpdate?.status).toBe('installed');
     expect(seen.get('junior-high')).toContain('story.jh.admissions.ticket');
     expect(seen.get('junior-high')?.has(JH_GIFT_PREPARE_ID)).toBe(route === 'safe');
     expect(seen.get('junior-high')).toContain(JH_FATHER_BIKE_ID);
@@ -567,6 +580,7 @@ describe('story flow', () => {
           continue;
         }
         if (t.game.dialog) { said.push(...t.game.dialog.lines); t.closeDialogs(); continue; }
+        if (route === 'safe') installAvailableUpdate(t);
         const step = t.story.currentStep;
         if (route === 'risky' && step?.eventId === PUZZLE_PERMISSIONS_EVENT_ID) {
           t.game.phone.open(); t.game.phone.launch('store'); t.game.phone.installApp('class-puzzle');
@@ -589,6 +603,7 @@ describe('story flow', () => {
       collectHistory(t.story.stage.id);
       expect(t.story.phase).toBe('finished');
       expect(t.story.stage.id).toBe(STORY_STAGES.at(-1)!.id);
+      if (route === 'safe') expect(t.game.phone.softwareUpdate?.status).toBe('installed');
       expect(seenByEra.get('junior-high')).toContain('story.jh.entrance');
       expect(said.join()).toMatch(/【日常】幸福度 \d+点/);
       expect(said.join()).toMatch(/【セキュリティ】\d+点/);
@@ -713,10 +728,11 @@ describe('story flow', () => {
   });
 
   it.each([
-    ['deny', false, 'story.hs.sns-profile'],
+    ['deny', false, 'story.hs.phone-hijack'],
     ['allow', false, 'story.hs.phone-hijack'],
+    ['deny', true, 'story.hs.sns-profile'],
     ['allow', true, 'story.hs.sns-profile'],
-  ] as const)('requires an unpatched phone and the risky app permission (%s, installed=%s)', (permission, installed, next) => {
+  ] as const)('requires an unpatched phone regardless of app permission (%s, installed=%s)', (permission, installed, next) => {
     const saved = { ...newStoryState(), phase: 'stage' as const, stageIndex: 1,
       stepsDone: ['story.hs.entrance', 'story.hs.contact-spam'],
       choices: { 'story.jh.app-permission': permission } };

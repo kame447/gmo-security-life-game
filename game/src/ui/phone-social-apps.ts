@@ -2,6 +2,8 @@ import type { PhoneModel } from '../phone/model';
 import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, FRIEND_PUZZLE_TUNING, type PuzzleLevel, type PuzzleSize, type Audience, type StoreAppId, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
 import { renderAccountAvatar, renderPicdaysPhoto } from './picdays-art';
 import { publicAccount } from '../phone/picdays-catalog';
+import { renderFestivalPhoto, renderSavedFestivalPhoto } from './event-evidence-view';
+import { renderPicDaysProfileSummary, renderPicDaysProfileEditor, renderPicDaysTrip, renderPicDaysInbox, type PicDaysStoryScene } from './phone-picdays-story';
 import { renderAppPassword } from './phone-settings';
 import './phone-social-apps.css';
 import './memolink.css';
@@ -47,12 +49,13 @@ export function renderAppStore(model: PhoneModel): HTMLElement {
   return view;
 }
 
-export function renderPicDays(model: PhoneModel): HTMLElement {
+export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryScene | undefined = () => undefined): HTMLElement {
   const root=el('section','social-app picdays');root.dataset.socialApp='';
   let selectedFriend:FriendAccount|undefined;
   let tab:'feed'|'mine'|'following'|'friends'='feed', composer:'post'|'story'|null=null, limit=12;
   let storyIndex=-1, ownStory=false, signup=false;
   let receipt = '';
+  let editProfile = false, festivalComposer = false, inbox = false;
   const openRegistration=()=>{
     signup=false;
     root.replaceChildren(renderAppPassword(model,'picdays','create',()=>{selectedFriend=undefined;tab='feed';render();},render));
@@ -63,6 +66,7 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
     model.socialStoryFeed.map(story=>({...story,audience:'public' as Audience}));
   const render=()=>{
     root.replaceChildren(); const state=model.installedAppState;
+    const scene = storyScene();
     if(storyIndex>=0){
       const rows=storyRows(); const story=rows[storyIndex];
       if(!story){storyIndex=-1;render();return;}
@@ -79,7 +83,23 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
     const top=el('header','social-heading');
     const post=action('＋',member(()=>{receipt='';composer='post';render();}),'sns-icon-button');post.setAttribute('aria-label','新しい投稿');
     const settings=action('⚙',()=>model.navigate('preferences'),'sns-icon-button');settings.setAttribute('aria-label','PicDaysの設定');settings.dataset.appPreferences='picdays';
-    top.append(el('h1','picdays-logo','PicDays'),post,settings);root.append(top);
+    const messages = action(scene?.dm === 'pending' ? '✉ 1' : '✉', member(() => { inbox=true; render(); }), 'sns-icon-button');
+    messages.dataset.picdaysMessages = ''; messages.setAttribute('aria-label', 'PicDaysのメッセージ');
+    top.append(el('h1','picdays-logo','PicDays'),post,messages,settings);root.append(top);
+    if (inbox) {
+      root.append(renderPicDaysInbox(scene ?? {}, () => { inbox=false; render(); }, render)); return;
+    }
+    if (editProfile) {
+      root.append(renderPicDaysProfileEditor(model, () => { editProfile=false; tab='mine'; receipt='プロフィールを保存しました。'; render(); },
+        () => { editProfile=false; render(); })); return;
+    }
+    if (festivalComposer) {
+      const options = { audience: model.socialPrivacy.posts === 'public' ? 'public' as const : 'friends' as const, privateAccount: model.socialPrivacy.privateAccount };
+      root.append(renderFestivalPhoto((_choice, photo) => {
+        if (!scene?.festival || !model.publishPicDaysFestivalPhoto(photo)) return;
+        festivalComposer=false; composer=null; tab='mine'; receipt='文化祭の写真を投稿しました。'; render();
+      }, options), action('キャンセル', () => { festivalComposer=false; render(); })); return;
+    }
     if(signup){
       const card=el('section','social-compose sns-signup');card.dataset.socialSignup='';
       const create=action('アカウントを作成',openRegistration,'social-primary');create.dataset.socialSignupCreate='';
@@ -91,6 +111,10 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       const audience = model.socialAudience(model.socialPrivacy[kind === 'story' ? 'stories' : 'posts']);
       const visibility = '公開範囲：' + audienceLabels[audience] + '。' + audienceDetails[audience];
       const form=el('section','social-compose');form.dataset.socialComposer=kind;
+      if (kind === 'post' && scene?.festival && !state.picDaysFestivalPhoto) {
+        const festival=action('文化祭の写真',()=>{festivalComposer=true;render();},'social-primary');
+        festival.dataset.picdaysFestivalCompose=''; form.append(festival);
+      }
       form.append(el('h2','',kind==='story'?'ストーリーを作成':'新しい投稿'));
       let selected:TopicId='park';
       const preview=el('div','social-preview'), choose=el('div','photo-options');
@@ -134,6 +158,22 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       guest.append(el('p','','今は見るだけ。アカウントを作ると、いいね・フォロー・投稿ができるよ。'),create);root.append(guest);
     }
     if(tab==='feed'){
+      if (scene?.profile && model.appHasAccount('picdays')) {
+        const progress=model.picDaysProgress;
+        const guide=el('section','social-compose');
+        if (!progress.profileChoice) guide.append(el('p','','プロフィールを設定すると、友達があなたを見つけやすくなります。'),
+          action('プロフィールを編集',()=>{editProfile=true;render();},'social-primary'));
+        else if (!progress.followedAoi) guide.append(el('p','','アオイとつながろう。'),
+          action('友達を探す',()=>{tab='friends';render();},'social-primary'));
+        if (guide.childElementCount) root.append(guide);
+      }
+      if (scene?.festival && !state.picDaysFestivalPhoto) {
+        const festival=el('section','social-compose');
+        festival.append(el('p','','アオイ：文化祭の写真、PicDaysで共有しよう！'),
+          action('文化祭の写真を投稿する',member(()=>{festivalComposer=true;render();}),'social-primary'));
+        root.append(festival);
+      }
+      if (scene?.trip) root.append(renderPicDaysTrip(model,scene));
       const stories=el('div','sns-stories');stories.dataset.storyStrip='';
       const add=action('＋',member(()=>{receipt='';composer='story';render();}),'story-add');add.dataset.storyAdd='';
       const own=el('div','story-item');own.append(add,el('span','','ストーリー'));stories.append(own);
@@ -159,13 +199,20 @@ export function renderPicDays(model: PhoneModel): HTMLElement {
       }
       root.append(friends);
     }else if(tab==='mine'){
-      const profile=el('section','sns-profile');profile.append(renderAccountAvatar('自分','self','profile-avatar'),el('h2','','自分'),el('p','',state.posts.length+' 投稿　'+state.following.length+' フォロー中'));
+      const profile=el('section','sns-profile');
+      const festivalPhoto = scene?.dm === 'consult' ? undefined : state.picDaysFestivalPhoto;
+      profile.append(renderAccountAvatar('自分','self','profile-avatar'),el('h2','','自分'),el('p','',(state.posts.length+Number(!!festivalPhoto))+' 投稿　'+state.following.length+' フォロー中'));
+      if (model.appHasAccount('picdays')) {
+        const edit = action('プロフィールを編集',()=>{editProfile=true;render();});edit.dataset.picdaysProfileEdit='';
+        profile.append(renderPicDaysProfileSummary(model),edit);
+      }
       if(!model.appHasAccount('picdays')){
         const create=action('アカウントを作成',openRegistration,'social-primary');
         create.dataset.socialRegister='';profile.append(create);
       }
       root.append(profile);
-      if(!state.posts.length)root.append(el('p','social-empty','まだ投稿がありません。'));
+      if (festivalPhoto) root.append(renderSavedFestivalPhoto({ ...festivalPhoto, audience: model.socialPrivacy.privateAccount ? 'friends' : festivalPhoto.audience }));
+      if(!state.posts.length&&!festivalPhoto)root.append(el('p','social-empty','まだ投稿がありません。'));
       for(const post of state.posts){
         const item=el('article','social-post');item.dataset.postId=String(post.id);item.dataset.effectiveAudience=model.socialAudience(post.audience);
         const author=el('div','social-author');author.append(renderAccountAvatar('自分','self'),el('span','','自分 · '+audienceLabels[model.socialAudience(post.audience)]));

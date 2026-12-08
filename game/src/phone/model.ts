@@ -1,3 +1,5 @@
+import { profileChoice, festivalPhotoChoice, type PicDaysProfile, type PicDaysFestivalPhoto, type PicDaysProgress,
+  type PicDaysSafetyAction } from './picdays-story';
 import { mixFriendPosts } from './picdays-catalog';
 import type { PhoneApp, PhoneContent, PhoneNotification, PhoneScreen } from './content';
 import { PHONE_BUDGET_PROTOTYPE, type PhoneBudgetConfig } from './budget-config';
@@ -109,6 +111,33 @@ export class PhoneModel {
   }
   /** いいね・フォロー・投稿は PicDays のアカウントを作ってから。見るだけならアカウントは要らない。 */
   private socialAction(action: () => boolean): boolean { return this.appHasAccount('picdays') && this.appAction('picdays', action); }
+  get picDaysProgress(): PicDaysProgress {
+    const profile = this.downloaded.picDaysProfile;
+    const photo = this.downloaded.picDaysFestivalPhoto;
+    const installed = this.downloaded.has('picdays');
+    const signedIn = installed && this.appHasAccount('picdays') && !this.appNeedsLogin('picdays');
+    return {
+      installed, signedIn,
+      profileChoice: profile && profileChoice(this.socialPrivacy.privateAccount ? 'friends' : profile.audience, profile),
+      followedAoi: this.friendAccounts.some(friend => friend.id === 'aoi') &&
+        FRIEND_POSTS.some(post => post.authorId === 'aoi' && this.downloaded.isFollowing(post.id)),
+      // Record the audience at publication, not the privacy setting of a later day.
+      festivalChoice: photo && festivalPhotoChoice(photo.audience, new Set(photo.covered)),
+    };
+  }
+  savePicDaysProfile(profile: PicDaysProfile): boolean {
+    return this.socialAction(() => this.downloaded.setPicDaysProfile(profile));
+  }
+  publishPicDaysFestivalPhoto(photo: PicDaysFestivalPhoto): boolean {
+    return this.socialAction(() => this.downloaded.publishPicDaysFestivalPhoto(photo));
+  }
+  removePicDaysFestivalPhoto(): boolean {
+    return this.socialAction(() => this.downloaded.removePicDaysFestivalPhoto());
+  }
+  get picDaysSafety() { return this.downloaded.picDaysSafety; }
+  takePicDaysSafetyAction(action: PicDaysSafetyAction): boolean {
+    return this.socialAction(() => this.downloaded.takePicDaysSafetyAction(action));
+  }
   likeSocialPost(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.socialAction(() => this.downloaded.toggleLike(id)); }
   followSocialAuthor(id: string): boolean { if (!this.socialFeed.some(post=>post.id===id)) return false; return this.socialAction(() => this.downloaded.toggleFollow(id)); }
   publishSocialPost(topic: string, audience: string): boolean { return this.socialAction(() => this.downloaded.publish(topic, audience)); }

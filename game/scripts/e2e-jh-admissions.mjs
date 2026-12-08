@@ -68,7 +68,7 @@ async function continueGame(page, touch) {
   await ready(page, touch);
 }
 
-async function readDialogue(page, touch) {
+async function readDialogue(page, touch, options = {}) {
   for (let n = 0; n < 20; n++) {
     if (await choicePanel(page).isVisible()) return;
     const previous = await page.evaluate(async () => {
@@ -79,8 +79,15 @@ async function readDialogue(page, touch) {
     // A queued clip can open on either of those frames without opening a dialog.
     const cutscene = page.locator('#story-cutscene');
     if (await cutscene.isVisible()) {
+      options.cutscenes?.push(await page.evaluate(() => window.__slgStory.schoolSequence?.phase));
       await select(cutscene.locator('[data-cutscene-skip]'), touch);
       await cutscene.waitFor({ state: 'hidden' });
+      continue;
+    }
+    const time = page.locator('#story-guide[data-kind="time"]');
+    if (options.timeCards && await time.isVisible()) {
+      await select(time.locator('.story-guide-primary'), touch);
+      await time.waitFor({ state: 'hidden' });
       continue;
     }
     if (!previous || await choicePanel(page).isVisible()) return;
@@ -95,7 +102,7 @@ async function readDialogue(page, touch) {
 }
 
 /** Position near the actor only. The interaction itself goes through the game controls. */
-async function talk(page, touch, eventKey, insideCurrentArea = false, afterAction) {
+async function talk(page, touch, eventKey, insideCurrentArea = false, afterAction, readingOptions) {
   const faced = await page.evaluate(async ({ eventKey, insideCurrentArea }) => {
     const { positionAt } = await import('/src/map/explorer.ts');
     const { crossingContains, getCrossings } = await import('/src/town-train/crossings.ts');
@@ -121,11 +128,11 @@ async function talk(page, touch, eventKey, insideCurrentArea = false, afterActio
   }, { eventKey, insideCurrentArea });
   assert.ok(faced, `Could not face ${eventKey}`);
   await page.waitForFunction(() => !window.__slg.renderer.stats.fading);
-  await readDialogue(page, touch);
+  await readDialogue(page, touch, readingOptions);
   if (touch) await page.locator('#touch [data-act]').tap();
   else { await page.locator('#view').focus(); await page.keyboard.press('KeyZ'); }
   await afterAction?.();
-  await readDialogue(page, touch);
+  await readDialogue(page, touch, readingOptions);
 }
 
 async function checkSeatedPlayer(page, eventKey, captureName) {
@@ -146,25 +153,24 @@ async function checkSeatedPlayer(page, eventKey, captureName) {
   if (shots && captureName) await page.screenshot({ path: `${shots}/${captureName}.png` });
 }
 
-async function finishEntranceCeremony(page, touch, captureName) {
-  let checkedGymSeat = false;
+async function finishEntranceCeremony(page, touch, captureName, cutscenes) {
   for (let n = 0; n < 20; n++) {
     const next = await page.waitForFunction(() => {
-      if (window.__slgStory.schoolEntranceTarget?.eventKey === 'school.high.friend') return 'done';
+      if (window.__slgStory.save().entranceCeremony === 'story.hs.entrance') return 'done';
       const cutscene = document.querySelector('#story-cutscene');
       return window.__slg.game.dialog || (cutscene && !cutscene.hidden) ? 'read' : false;
     }, undefined, { timeout: 60_000 });
     const state = await next.jsonValue();
     await next.dispose();
-    if (state === 'done') { assert.ok(checkedGymSeat, 'the procession automatically seats the protagonist in the gym'); return; }
-    if (!checkedGymSeat && await page.evaluate(() => window.__slgStory.schoolSequence?.phase === 'ceremony')) {
-      await checkSeatedPlayer(page, 'school.high.gym.seat', captureName);
-      checkedGymSeat = true;
+    if (state === 'done') {
+      assert.ok(cutscenes.includes('high-school-movie'), 'High school plays its short entrance movie');
+      await checkSeatedPlayer(page, 'school.high.classroom.seat', captureName);
+      assert.equal(await page.evaluate(() => window.__slgStory.save().entranceHomeroom), 'story.hs.entrance');
+      return;
     }
-    assert.equal(await page.locator('#story-cutscene').isVisible(), false, 'entrance day remains on the ordinary map');
-    await readDialogue(page, touch);
+    await readDialogue(page, touch, { cutscenes });
   }
-  assert.fail('Entrance ceremony did not reach the return-to-classroom step');
+  assert.fail('The short entrance movie did not reach the first homeroom');
 }
 
 /** From reception to the exam seat: movement and action must be real input.
@@ -235,6 +241,14 @@ async function walkToExamSeat(page, touch) {
 
 async function choose(page, touch, id) {
   await choicePanel(page).waitFor({ state: 'visible' });
+  const arrival = choicePanel(page).locator('[data-career-stage="arrival"]');
+  if (await arrival.isVisible()) {
+    await select(arrival.getByRole('button', { name: '会場に入る', exact: true }), touch);
+    await select(choicePanel(page).locator('[data-answer-id]').first(), touch);
+    await select(choicePanel(page).getByRole('button', { name: '回答を見直す', exact: true }), touch);
+    assert.equal(await page.evaluate(() => window.__slgStory.lifeEvents.state.checkResult('story.hs.career')), undefined,
+      'Reading the task and reviewing an answer do not resolve the examination');
+  }
   await select(choicePanel(page).locator(`[data-choice-id="${id}"]`), touch);
   await choicePanel(page).waitFor({ state: 'hidden' });
   await readDialogue(page, touch);
@@ -249,7 +263,29 @@ const webLink = (page, address) => page.locator(`[data-web-link="${address}"]`);
 
 async function closePhone(page, touch) {
   await select(page.locator('#phone-close'), touch);
-  await readDialogue(page, touch);
+  await page.locator('#phone-close').waitFor({ state: 'hidden' });
+  await readDialogue(page, touch, { timeCards: true });
+}
+
+/** A completed mail event can queue the next time card before saving becomes available. */
+async function readyToSave(page, touch) {
+  await choicePanel(page).waitFor({ state: 'hidden' });
+  for (let n = 0; n < 20; n++) {
+    await readDialogue(page, touch, { timeCards: true });
+    const next = await page.waitForFunction(() => {
+      const visible = selector => {
+        const element = document.querySelector(selector);
+        return element && !element.hidden && element.getClientRects().length > 0;
+      };
+      if (window.__slg.game.dialog || visible('#story-guide[data-kind="time"]') || visible('#story-cutscene')) return 'read';
+      const save = document.querySelector('#btn-save');
+      return save && !save.disabled && !window.__slg.renderer.stats.fading ? 'save' : false;
+    });
+    const action = await next.jsonValue();
+    await next.dispose();
+    if (action === 'save') return;
+  }
+  assert.fail('Story presentations did not settle before saving');
 }
 
 async function searchGuide(page, touch) {
@@ -258,7 +294,10 @@ async function searchGuide(page, touch) {
   if (touch) await page.locator('.phone-web-submit').tap();
   else await page.locator('.phone-web-input').press('Enter');
   await page.locator('[data-web-view="results"]').waitFor();
-  assert.deepEqual(await page.locator('[data-web-result]').evaluateAll(rows => rows.map(row => row.dataset.webResult)), [guide, voices]);
+  const results = await page.locator('[data-web-result]').evaluateAll(rows => rows.map(row => row.dataset.webResult));
+  for (const address of [guide, voices]) {
+    assert.equal(results.filter(result => result === address).length, 1, 'The school search includes ' + address);
+  }
   await select(page.locator(`[data-web-result="${guide}"]`), touch);
 }
 
@@ -391,17 +430,40 @@ async function verifyCareerLabels({ width, height }) {
     await select(page.locator('[data-career-route="university"]'), touch);
     await select(page.locator('[data-choice-id="apply-info"]'), touch);
     await select(page.locator('[data-career-confirm="apply-info"]'), touch);
-    await readDialogue(page, touch);
+    await choicePanel(page).waitFor({ state: 'hidden' });
+    await readDialogue(page, touch, { timeCards: true });
+    await waitStep(page, 'story.hs.career-exam');
+    assert.equal(await savedCheck(), undefined, 'Submitting an application does not resolve the examination');
+    await readyToSave(page, touch);
     await select(page.locator('#btn-save'), touch);
     await select(page.locator('[data-save-action="save"]'), touch);
     await page.locator('.save-status', { hasText: '保存しました' }).waitFor();
+    assert.equal((await checkpoint(page, slot)).story.choices[career], 'apply-info');
+    await page.reload();
+    await ready(page, touch);
+    await waitStep(page, 'story.hs.career-exam');
+    assert.equal(await savedCheck(), undefined, 'Reloading the submitted application preserves the pending examination');
+    await readDialogue(page, touch, { timeCards: true });
+    await talk(page, touch, teacher, true);
+    await choose(page, touch, 'apply-info');
     const committed = await savedCheck();
+    assert.ok(committed, 'Taking the examination records its result');
     assert.equal(committed.choiceId, 'apply-info');
     assert.equal(`合格見込み ${committed.probability}%`, applicationEstimate);
+    await resultMail(page, touch, /選考結果が届きました/, /先日受けた試験・面接の結果/);
+    const resultId = `story.hs.career-result.1.${committed.routeId}`;
+    await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), resultId);
+    await readyToSave(page, touch);
+    await select(page.locator('#btn-save'), touch);
+    await select(page.locator('[data-save-action="save"]'), touch);
+    await page.locator('.save-status', { hasText: '保存しました' }).waitFor();
     await page.reload();
     await ready(page, touch);
     assert.deepEqual(await savedCheck(), committed);
-    console.log(`PASS ${width}×${height}: career labels, confirmation and saved result`);
+    const saved = await checkpoint(page, slot);
+    assert.equal(saved.life.history.filter(entry => entry.eventId === 'story.hs.career-exam').length, 1);
+    assert.ok(saved.story.stepsDone.includes(resultId));
+    console.log(`PASS ${width}×${height}: career previews, submitted application reload, examination, result mail and stable saved result`);
   } finally { await context.close(); }
 }
 
@@ -504,20 +566,20 @@ async function runCase(scenario) {
     assert.equal(await page.evaluate(() => window.__slg.game.player.areaId), 'town-neighbor');
     await talk(page, touch, schoolStep + '.meet', true);
     await waitStep(page, schoolStep + '.classroom');
-    await talk(page, touch, 'high-school.class-list');
-    const captureSeat = place => ['normal-pass', 'review-pass'].includes(scenario.name)
-      ? `${touch ? 'mobile' : 'desktop'}-${place}-seated` : undefined;
-    await talk(page, touch, 'school.high.classroom.seat', false,
-      () => checkSeatedPlayer(page, 'school.high.classroom.seat', captureSeat('classroom')));
-    await finishEntranceCeremony(page, touch, captureSeat('gym'));
+    const cutscenes = [];
+    await talk(page, touch, 'high-school.class-list', false, undefined, { cutscenes });
+    const captureSeat = ['normal-pass', 'review-pass'].includes(scenario.name)
+      ? `${touch ? 'mobile' : 'desktop'}-classroom-seated` : undefined;
+    await finishEntranceCeremony(page, touch, captureSeat, cutscenes);
     await page.waitForFunction(id => window.__slgStory.stepsDone.includes(id), schoolStep + '.classroom');
     await waitStep(page, 'story.hs.entrance');
     await talk(page, touch, 'school.high.friend');
     await page.waitForFunction(() => window.__slgStory.stepsDone.includes('story.hs.entrance'));
+    await waitStep(page, 'story.hs.first-night');
     if (scenario.review) assert.equal(await checkpoint(page, saveKey), null);
     assert.deepEqual(errors, []);
     assert.deepEqual(outgoing, []);
-    console.log(`PASS ${scenario.name} ${scenario.width}×${scenario.height}: ${(performance.now() - start).toFixed(0)} ms through seated homeroom, ceremony and classmate (position assistance)`);
+    console.log(`PASS ${scenario.name} ${scenario.width}×${scenario.height}: ${(performance.now() - start).toFixed(0)} ms through the short entrance movie, seated homeroom, classmate and dismissal (position assistance)`);
   } finally { await context.close(); }
 }
 

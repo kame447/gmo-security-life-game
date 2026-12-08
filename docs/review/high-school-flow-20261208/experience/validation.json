@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-08",
+  "productCommit": "852f81927523c390415eb1f0c58dd4f3b095e295",
+  "mainIntegrated": "126a860a",
+  "scope": "high-school experience audit fixes; representative UI fixtures, not a full walkthrough",
+  "local": {
+    "highSchoolRegression": {
+      "files": 11,
+      "tests": 222,
+      "result": "passed after correcting the legacy fixture"
+    },
+    "saveAndPlacementIntegration": {
+      "files": 3,
+      "tests": 54,
+      "result": "passed"
+    },
+    "fullUnitFirstRun": {
+      "files": 220,
+      "tests": 3185,
+      "passed": 3180,
+      "failed": 5,
+      "failures": [
+        "trip photo location assertion still used first-year classroom",
+        "ambient-life seed test timeout",
+        "legacy-rotation school gym test timeout",
+        "store-rotation-food legacy facing test timeout",
+        "train-offset town-neighbor test timeout"
+      ]
+    },
+    "failureResolution": {
+      "placement": "updated to second-year classroom; all 10 facility cases passed",
+      "timing": "4 timeout cases passed with maxWorkers=1; the selected patterns ran 10 passing cases",
+      "testTimeoutOrProductRelaxed": false
+    },
+    "build": "passed (editor data validation, tsc --noEmit, vite build)",
+    "editorCli": "skipped by existing repository configuration"
+  },
+  "github": {
+    "ci": {
+      "result": "success",
+      "run": "https://github.com/kame447/gmo-security-life-game/actions/runs/47932828401",
+      "coverage": [
+        "all three unit shards",
+        "type checking and production build",
+        "Markdown links"
+      ]
+    },
+    "scopeGuard": {
+      "result": "success",
+      "run": "https://github.com/kame447/gmo-security-life-game/actions/runs/47932828641"
+    },
+    "browserE2E": "still running when evidence was recorded; check current PR status"
+  },
+  "ui": {
+    "initial": {
+      "cases": 34,
+      "result": "passed",
+      "results": "results.json"
+    },
+    "finalClubsAndExam": {
+      "cases": 8,
+      "result": "passed",
+      "results": "final-clubs-career/results.json"
+    },
+    "finalMobileFlow": {
+      "cases": 6,
+      "result": "passed",
+      "results": "final-flow-mobile/results.json"
+    },
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 800
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "interaction": "initial review save only, then real map interaction, clicks/taps, save UI and reload",
+    "pageErrors": 0,
+    "ordinarySaveChanged": false
+  },
+  "limits": [
+    "high-school entrance-to-graduation walking walkthrough not completed",
+    "mobile viewport and touch emulation; not a physical device",
+    "travel and selection venues are dedicated interaction screens",
+    "uncommitted school/trip/exam actions restart the event on reload; PicDays actions persist individually"
+  ]
+}
