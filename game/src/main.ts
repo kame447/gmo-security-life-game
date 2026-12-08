@@ -10,6 +10,8 @@ import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
 import { IndoorWanderers } from './app/indoor-wanderers';
+import { ClassroomPupils } from './app/classroom-pupils';
+import { CLASS_SEAT_ROOMS, classroomScene } from './world/school-class-seating';
 import { CompanionFollower } from './app/companion-follower';
 import { LATER_PARENTS_GREETING_ID } from './story/experience/later-parents';
 import { SchoolRenderPreparation } from './app/school-render-preparation';
@@ -550,6 +552,8 @@ updatePlayfield();
 
 // 店のお客さん・廊下の生徒の一部を歩き回らせる（2026-12-08 のテストプレイの指摘）。
 const wanderers = new IndoorWanderers();
+// 教室の生徒は、場面（登校・授業・休み時間・放課後）に合わせて席に座る・立つ・帰る（#394 §1）。
+const classroomPupils = new ClassroomPupils();
 // 高校の入学日の朝、待ち合わせた同級生が教室まで主人公の後ろをついて歩く（2026-12-08 の利用者の指示）。
 const companion = new CompanionFollower();
 
@@ -569,6 +573,7 @@ const loop = startLoop({
     if (!localEventReview?.freezeProgress) story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
+    if (CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, classroomScene(story?.currentStep?.eventId, game.seated));
     companion.update(dt, game.area, game.player, story?.currentStep?.eventId, lifeEvents.state.experienced(LATER_PARENTS_GREETING_ID));
   },
   draw: now => {
@@ -577,7 +582,7 @@ const loop = startLoop({
     renderer.lifeStage = lookStageFor(story, game.area.def.id);
     setChatReplyStage(story?.stage.id);
     setPostSchoolRoute(story?.postSchoolRoute);
-    renderer.draw(companion.decorate(wanderers.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height }))), seconds);
+    renderer.draw(companion.decorate(wanderers.decorate(classroomPupils.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height })))), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
     if (!document.hidden) schoolRenderPreparation.tick(story?.schoolTeacherPending ?? story?.schoolSequence?.school);
   },
