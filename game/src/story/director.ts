@@ -140,6 +140,8 @@ const DAY_CARDS: Readonly<Record<string, {
   [JH_ADMISSIONS.schoolLife]: {
     after: { title: '中学3年生の秋', detail: '授業や学校行事を重ね、進路について考える時期になった' },
   },
+  // 後日の休み時間。ランキングなど直前の出来事の続きで起きないよう、日付が進んだ場面を挟む（#388）。
+  [JH_PIN_PEEK_ID]: { before: { title: '数日後', detail: 'ある日の休み時間。教室で過ごしている' } },
   'story.work.welcome': { after: { title: '歓迎会のあと', detail: '駅前でみんなと別れた' } },
   'story.hs.festival': { after: { title: '文化祭まであと2週間', detail: '放課後はクラスで準備をする日が続いた' } },
 };
@@ -1277,7 +1279,6 @@ export class StoryDirector implements MapEventSink {
   private beginStep(step: StoryStep): void {
     const host = this.host!;
     if (this.experiences && !this.lifeEvents.meetsConditions(step.eventId)) return;
-    if (step.eventId === JH_PIN_PEEK_ID && this.beginPinPeek()) return;
     const before = DAY_CARDS[step.eventId]?.before;
     if (before && !this.announced.has(step.eventId)) {
       // 当日の朝の場面を見せてから始める。閉じた後、まだ同じ出来事が次なら始める。
@@ -1286,6 +1287,7 @@ export class StoryDirector implements MapEventSink {
         after: () => { if (this.currentStep?.eventId === step.eventId && !this.inProgress) this.beginStep(step); } });
       return;
     }
+    if (step.eventId === JH_PIN_PEEK_ID && this.beginPinPeek()) return;
     const event = this.lifeEvents.available(step.eventId);
     const begun = this.lifeEvents.begin(step.eventId, { areaId: host.areaId(),
       speaker: event && highSchoolEventSpeaker(this.stage.id, event, this.lifeEvents.state) });

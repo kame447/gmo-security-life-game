@@ -141,6 +141,22 @@ describe('break-time phone peek', () => {
     expect(reverse.story.choices[JH_PIN_PEEK_ID]).toBe('weak');
   });
 
+  it('starts only after a "days later" scene, not in the same sitting as the step before it', () => {
+    const t = atBreakTime();
+    t.goToSchool();
+    let doneWhenTimeShown: boolean | undefined;
+    for (let i = 0; i < 20; i++) {
+      t.tick(0.1);
+      if (doneWhenTimeShown === undefined && t.presented.length) doneWhenTimeShown = t.story.stepsDone.includes(JH_PIN_PEEK_ID);
+      t.closeDialogs();
+    }
+    // 直前の出来事の続きでは始まらず、まず日付が進んだ場面が出る。その時点では、まだ起きていない。
+    expect(doneWhenTimeShown).toBe(false);
+    expect(t.presented[0].kind).toBe('time');
+    expect(t.story.stepsDone).toContain(JH_PIN_PEEK_ID);
+    expect(t.presented.slice(0, 2).map(p => p.kind)).toEqual(['time', 'security']);
+  });
+
   it('happens once, including after a reload', () => {
     const t = atBreakTime();
     t.setPin('0000');
