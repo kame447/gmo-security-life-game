@@ -40,7 +40,7 @@ try {
 
       await press('#phone-home');
       await press('[data-app="store"]');
-      await press('[data-store-app="class-puzzle"]');
+      await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');
       await press('[data-app="class-puzzle"]');
       // #182 adds account registration to this application before app settings are available.
       if (await page.locator('[data-puzzle-setup]').count()) await registerGameFixture(page, press, 'class-puzzle', 'fictional-permission-demo');
@@ -117,7 +117,7 @@ try {
           assert.deepEqual(await outcome(), unanswered, 'unanswered damage survives reload');
           await press('#btn-phone');
           await press('[data-app="store"]');
-          await press('[data-store-app="class-puzzle"]');
+          await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');
           await press('[data-app="class-puzzle"]');
           if (await page.locator('[data-puzzle-setup]').count()) await registerGameFixture(page, press, 'class-puzzle', 'fictional-permission-demo');
           await press('[data-app-preferences="class-puzzle"]');

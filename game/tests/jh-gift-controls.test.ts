@@ -21,17 +21,15 @@ function setup(books: number) {
 }
 
 describe('junior high gift screen', () => {
-  it('offers the paperback only when the player has one, and says so when comparing', () => {
+  it('offers the paperback only when the player has one', () => {
     const withBook = setup(1);
     expect(has(withBook.view, 'かばんの文庫本を渡す')).toBe(true);
-    btn(withBook.view, 'かばんの中を見る').click();
-    expect(textOf(withBook.view)).toContain('文庫本：ある');
     btn(withBook.view, 'かばんの文庫本を渡す').click();
     expect(withBook.choose).toHaveBeenCalledWith('give-paperback');
     const without = setup(0);
     expect(has(without.view, 'かばんの文庫本を渡す')).toBe(false);
-    btn(without.view, '贈り方を見比べる').click();
-    expect(textOf(without.view)).toContain('今日は渡せない');
+    expect(has(without.view, '作ったカードを渡す')).toBe(true);
+    expect(has(without.view, 'お祝いの言葉を伝える')).toBe(true);
   });
   it('hands over the card only after a picture and a message are chosen', () => {
     const { view, choose } = setup(0);
@@ -44,10 +42,10 @@ describe('junior high gift screen', () => {
     btn(view, '作ったカードを渡す').click();
     expect(choose).toHaveBeenCalledWith('give-handmade-card');
   });
-  it('lets the player only congratulate or go back to look for a gift', () => {
-    const a = setup(0); btn(a.view, 'お祝いの言葉だけ伝える').click();
+  it('lets the player congratulate with words alone or come back later', () => {
+    const a = setup(0); btn(a.view, 'お祝いの言葉を伝える').click();
     expect(a.choose).toHaveBeenCalledWith('congratulate');
-    const b = setup(0); btn(b.view, 'いったん贈り物を探しに戻る').click();
+    const b = setup(0); btn(b.view, 'あとにする').click();
     expect(b.choose).toHaveBeenCalledWith('keep-looking');
   });
 });

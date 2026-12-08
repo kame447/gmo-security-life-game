@@ -60,6 +60,22 @@ export class FullLifeControls {
   }
 
   async walk(target, { run = true } = {}) {
+    // A frame stall lets a held key carry the player a few pixels past the
+    // target tile. Re-walk from where the player really is, like a person
+    // stepping back; the arrival assertions below stay unchanged.
+    for (let correction = 0; ; correction++) {
+      const start = await this.state();
+      if (await this.walkRoute(target, { run }) !== 'completed') return;
+      const arrived = await this.state();
+      if (arrived.areaId !== start.areaId || correction >= 3 ||
+          (Math.floor(arrived.x / 16) === target.x && Math.floor((arrived.y - 4) / 16) === target.y)) break;
+    }
+    const arrived = await this.state();
+    assert.equal(Math.floor(arrived.x / 16), target.x, 'Reached target column');
+    assert.equal(Math.floor((arrived.y - 4) / 16), target.y, 'Reached target row');
+  }
+
+  async walkRoute(target, { run = true } = {}) {
     const page = this.page;
     await this.read();
     await this.unseat();
@@ -147,6 +163,8 @@ export class FullLifeControls {
                 const life = game.ambientLife, nearby = actor => Math.abs(actor.x - p.x) < 48 && Math.abs(actor.y - p.y) < 48;
                 throw new Error('Walking stalled: ' + JSON.stringify({ player: p, axis: step.axis, value: step.value,
                   dynamicBlocked: life.blocksPlayer(p, { ...p, [step.axis]: p[step.axis] + step.sign * 2 }),
+                    // Indoor wanderers move their static solid cell after the route was planned.
+                    solidAhead: (() => { const a = game.area, x = Math.floor((p.x + (step.axis === 'x' ? step.sign * 8 : 0)) / 16), y = Math.floor((p.y - 4 + (step.axis === 'y' ? step.sign * 8 : 0)) / 16); return !!a.solid[y * a.width + x]; })(),
                   pedestrians: life.journeys.walkers.filter(actor => actor.visible && nearby(actor)),
                   walkers: life.walkers.filter(nearby),
                   cars: life.cars.filter(car => Math.abs(car.x - p.x) < 64 && Math.abs(car.lane.row * 16 - p.y) < 48) }));
@@ -170,7 +188,7 @@ export class FullLifeControls {
           }
           if (failure) {
             const across = axis === 'x' ? 'y' : 'x', center = tile[across] * 16 + (across === 'x' ? 8 : 14);
-            const actorBlocked = /"dynamicBlocked":true/.test(String(failure));
+            const actorBlocked = /"(dynamicBlocked|solidAhead)":true/.test(String(failure));
             if (/Walking stalled/.test(String(failure)) && (actorBlocked || Math.abs(after[across] - center) >= 2.5) && replans < 4) {
               ({ route, firstAxis } = await plan(across)); assert.ok(route);
               this.record('route-replan', { target, tile, axis, before, after, via: route.slice(0, 3) });
@@ -183,9 +201,8 @@ export class FullLifeControls {
         if (!replan) index++;
       }
       const arrived = await this.state();
-      assert.equal(Math.floor(arrived.x / 16), target.x, 'Reached target column');
-      assert.equal(Math.floor((arrived.y - 4) / 16), target.y, 'Reached target row');
       this.record('walk', { from: start, target, arrived });
+      return 'completed';
     } finally { await page.keyboard.up('Shift'); await rules.dispose(); }
   }
 

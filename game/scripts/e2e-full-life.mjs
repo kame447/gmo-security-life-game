@@ -374,7 +374,7 @@ async function playMemoLinkWithHaru() {
   const progress = await page.evaluate(() => window.__slg.game.phone.memoLinkProgress);
   if (!progress.installed) {
     await c.openPhone('store');
-    await c.click('[data-store-app="class-puzzle"]');
+    await c.click('[data-store-app="class-puzzle"]'); await c.click('[data-store-get="class-puzzle"]');
   }
   await c.openPhone('class-puzzle');
   if (await page.locator('[data-puzzle-setup]').count()) {
@@ -428,7 +428,7 @@ async function playMemoLinkWithHaru() {
 async function openPicDays() {
   const progress = await page.evaluate(() => window.__slg.game.phone.picDaysProgress);
   if (!progress.installed) {
-    await c.openPhone('store'); await c.click('[data-store-app="picdays"]');
+    await c.openPhone('store'); await c.click('[data-store-app="picdays"]'); await c.click('[data-store-get="picdays"]');
   }
   await c.openPhone('picdays');
   if (!progress.signedIn) {

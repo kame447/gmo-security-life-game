@@ -21,7 +21,7 @@ try{
    await page.waitForFunction(()=>window.__slgStory?.stepsDone.includes('story.jh.app-permission'));
    await press('#btn-phone');
    await press('[data-app="store"]');
-   await press('[data-store-app="class-puzzle"]');
+   await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');
    await press('[data-app="class-puzzle"]');
    if(await page.locator('[data-puzzle-setup]').count())await registerGameFixture(page,press,'class-puzzle','fictional-memo-demo');
    await page.locator('[data-puzzle-app] h1').waitFor();
@@ -100,7 +100,7 @@ try{
    assert.equal(await page.evaluate(()=>window.__slgStory.currentStep.eventId),'story.jh.first-account');
    await press('#btn-phone');
    await press('[data-app="store"]');
-   await press('[data-store-app="class-puzzle"]');
+   await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');
    await press('[data-app="class-puzzle"]');
    if(await page.locator('[data-puzzle-setup]').count())await registerGameFixture(page,press,'class-puzzle','fictional-memo-demo');
    if(await page.locator('[data-memo-tutorial]').count())await press('[data-memo-tutorial-skip]');
