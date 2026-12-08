@@ -46,4 +46,6 @@
 
 [校舎を側面入室と共通の配置契約で組み立てる](school-campus-side-entry.md)
 
+[PicDays をストアに載せるのを高校の SNS 導入まで待つ](picdays-store-unlock-20261208.md)
+
 [main への push の CI は、待機中の古い run だけを取り消す](ci-main-push-concurrency-20261208.md)

@@ -61,14 +61,36 @@ it('starts the real exam while seated sideways on its chair and saves a safe sta
   expect(resumed.player).toEqual({ areaId: room, ...feetAtTile(start.x, start.y), facing: start.facing });
 });
 
-it('puts the receptionist just inside the high school building entrance during the admissions steps only', () => {
+it('keeps the receptionist at the entrance after the last enrollment step until the stage ends', () => {
+  const hall = 'high-school-corridor-1f';
+  const has = (stage: string, stepId: string | undefined, ticket: boolean) => {
+    const state = new LifeState();
+    if (ticket) state.record(JH_ADMISSIONS.ticket, null);
+    const w = buildWorld();
+    installExperiencePlacements(w, activeExperiencePlacements(module.placements!, { stageId: stage, stepId }, state));
+    return w.areas.get(hall)!.interactions.some(item => item.id.startsWith('jh-admissions-receptionist'));
+  };
+  expect(has('junior-high', JH_ADMISSIONS.ticket, false)).toBe(false);
+  // 受験票の記録がなくても、受付の step の間は立つ（進行不能にしない）。
+  expect(has('junior-high', JH_ADMISSIONS.reception, false)).toBe(true);
+  expect(has('junior-high', JH_ADMISSIONS.exam, false)).toBe(true);
+  expect(has('junior-high', JH_ADMISSIONS.reception, true)).toBe(true);
+  // No required step is left once enrollment is finished (the graduation wait), yet the receptionist stays.
+  expect(has('junior-high', undefined, true)).toBe(true);
+  expect(has('high-school', undefined, true)).toBe(false);
+});
+
+it('puts the receptionist just inside the high school building entrance from the admission ticket until the stage ends', () => {
   const hall = 'high-school-corridor-1f';
   const world = buildWorld();
   const arrival = [...world.areas.values()].flatMap(area => area.def.portals).find(portal => portal.id === 'high-school-enter')!.to;
   expect(arrival.areaId).toBe(hall);
-  const near = (stepId: string) => {
+  const near = (stepId: string, ticket = true, stageId = 'junior-high') => {
     const w = buildWorld();
-    installExperiencePlacements(w, activeExperiencePlacements(module.placements!, { stageId: 'junior-high', stepId }, new LifeState()));
+    // 受付係は受験票を受け取ったあとに立つ。
+    const state = new LifeState();
+    if (ticket) state.record(JH_ADMISSIONS.ticket, null);
+    installExperiencePlacements(w, activeExperiencePlacements(module.placements!, { stageId, stepId }, state));
     const game = new Game(w);
     const { x, y } = SCHOOL_HALL.reception;
     expect(findPath(w.areas.get(hall)!, arrival, { x: x - 1, y }), stepId).not.toBeNull();
@@ -81,7 +103,9 @@ it('puts the receptionist just inside the high school building entrance during t
     expect(receptionist?.eventKey).toBe('school.high.teacher');
     expect(Math.abs(receptionist!.x - arrival.x) + Math.abs(receptionist!.y - arrival.y), stepId).toBeLessThanOrEqual(3);
   }
-  expect(near('story.jh.club')?.id).not.toBe('jh-admissions-receptionist');
+  // 受験票の前と、高校のステージでは立たない。
+  expect(near('story.jh.club', false)?.id ?? '').not.toContain('jh-admissions-receptionist');
+  expect(near(JH_ADMISSIONS.reception, true, 'high-school')?.id ?? '').not.toContain('jh-admissions-receptionist');
   // 受付の段階の行き先は入口。
   expect(module.steps.find(step => step.eventId === JH_ADMISSIONS.reception)?.trigger).toMatchObject({ kind: 'place', place: { areaIds: [hall] } });
 });

@@ -123,6 +123,16 @@ export const HS_FLOW_SAVE_INSERTIONS: readonly LegacyStepInsertion[] = [
 ].map(insertion => ({ ...insertion, stageId: 'high-school', sinceRevision: 6,
   featureId: 'high-school-flow-v1', introductionStepId: HS_FLOW.firstNight }));
 
+/**
+ * ストアに PicDays を載せるか。中学までは載せず、高校でアオイが入手を案内する（snsInvite）時点から載せ、
+ * 以後は卒業後も載せ続ける。高校の途中から再開しても、案内を過ぎていれば stepsDone から同じ結論になる。
+ */
+export function picDaysStoreListed(story: { stage: { id: string }; stepsDone: readonly string[]; currentStep?: { eventId: string } }): boolean {
+  if (story.stage.id === 'junior-high') return false;
+  if (story.stage.id !== 'high-school') return true;
+  return story.stepsDone.includes(HS_FLOW.snsInvite) || story.currentStep?.eventId === HS_FLOW.snsInvite;
+}
+
 export interface HighSchoolTimeCard { title: string; detail: string }
 interface HighSchoolProgress {
   stepsDone: readonly string[];

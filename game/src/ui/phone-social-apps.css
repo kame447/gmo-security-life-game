@@ -108,3 +108,6 @@
 .sns-guest p { flex: 1; margin: 0; line-height: 1.5; }
 .sns-guest .social-primary { flex: none; }
 .sns-signup p { line-height: 1.6; }
+
+/* 投稿のアイコンを押してプロフィールへ行けるボタン。見た目はアイコンのまま。 */
+.sns-avatar-link { border: 0; background: transparent; padding: 0; border-radius: 50%; min-height: 0; cursor: pointer; }
