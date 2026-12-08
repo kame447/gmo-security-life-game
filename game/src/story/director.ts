@@ -443,6 +443,12 @@ export class StoryDirector implements MapEventSink {
 
   get schoolSequence() { return this.state.entranceSequence; }
 
+  /** 中学の学年。教室は1つだが、2年・3年になったら場所の表示を合わせる。 */
+  get juniorHighGrade(): 1 | 2 | 3 {
+    if (!this.experiences || this.stage.id !== 'junior-high') return 1;
+    return this.state.stepsDone.includes(JH_ADMISSIONS.schoolLife) ? 3 : this.currentStep?.eventId === JH_ADMISSIONS.schoolLife ? 2 : 1;
+  }
+
   get schoolDay(): 'before-ceremony' | 'after-ceremony' | undefined {
     const id = this.schoolEntranceId;
     if (id) return this.state.entranceCeremony === id ? 'after-ceremony' : 'before-ceremony';

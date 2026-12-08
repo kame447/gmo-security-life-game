@@ -20,7 +20,9 @@ export class Hud {
   private readonly line = $<HTMLElement>('.text', this.dialog);
   private toastUntil = 0;
 
-  constructor(private readonly game: Game, onDialogClick: () => void) {
+  constructor(private readonly game: Game, onDialogClick: () => void,
+    /** 場所名を場面に合わせて言い換える（中学の教室の学年など）。 */
+    private readonly areaName: (areaId: string, name: string) => string = (_id, name) => name) {
     this.dialog.setAttribute('role', 'button');
     this.dialog.setAttribute('aria-label', 'はなしをすすめる');
     $<HTMLElement>('.next', this.dialog).innerHTML =
@@ -60,7 +62,7 @@ export class Hud {
   update(now: number): void {
     const game = this.game;
     const district = districtAt(game.area, pxToTile(game.player.x), pxToTile(game.player.y - 4));
-    this.location.textContent = [game.area.def.name, district?.name].filter(Boolean).join(' / ');
+    this.location.textContent = [this.areaName(game.area.def.id, game.area.def.name), district?.name].filter(Boolean).join(' / ');
     this.dialog.hidden = !game.dialog;
     if (game.dialog) {
       const source = dialogLineSource(game.dialog);

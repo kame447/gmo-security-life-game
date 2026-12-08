@@ -325,7 +325,8 @@ shopEvents = clerkEvents(game, ui, context => {
     shop.open({ ...context, catalog }, clerkFeet);
   } else shop.open(context, clerkFeet);
 });
-const hud = new Hud(game, () => ui.primaryAction());
+const hud = new Hud(game, () => ui.primaryAction(),
+  (areaId, name) => areaId === 'school-classroom-interior' && story ? name.replace('1年1組', `${story.juniorHighGrade}年1組`) : name);
 const bgm = installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
 const dialogLog = new DialogLog();
 const dialogLogPanel = new DialogLogPanel(dialogLog, $<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
