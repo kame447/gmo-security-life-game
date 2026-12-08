@@ -37,6 +37,7 @@ export function storyMapGoals(story: StoryDirector | undefined, life?: Pick<Life
   }
   if (story.phase === 'milestone') return { ...goals, targets: [story.milestoneTarget] };
   if (story.awaitingClubDay) return { ...goals, targets: [{ id: STORY_HOME_FACILITY, eventKey: STORY_BED_KEY }] };
+  if (story.awaitingHighSchoolLesson) return { ...goals, targets: [{ id: 'high-school', eventKey: 'school.high.classroom.seat' }] };
   if (story.awaitingClubLesson) return { ...goals, targets: [{ id: 'school', eventKey: 'school.classroom.seat' }] };
   const classList = story.schoolClassListTarget;
   if (classList) return { ...goals, targets: [classList] };

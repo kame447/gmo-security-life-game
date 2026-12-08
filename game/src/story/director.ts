@@ -318,6 +318,11 @@ export class StoryDirector implements MapEventSink {
     return this.state.schoolOnboarding === true && this.state.clubDayReady === true && !this.state.clubLessonDone &&
       this.currentStep?.eventId === 'story.jh.club';
   }
+  /** 高校1年の最初の授業。教室の自席に着いて授業が始まるまで、映像も担任の課題も始めない。 */
+  get awaitingHighSchoolLesson(): boolean {
+    return this.experiences && this.state.phase === 'stage' && !this.state.highSchoolLessonSeated &&
+      this.currentStep?.eventId === HS_SCHOOL_LIFE.lesson && this.hasClassroomSeat('story.hs.entrance');
+  }
   get errandsDone(): readonly string[] { return this.state.errandsDone; }
   /** 最初の説明中だけ、すでに台詞に出た用事を返す。通常の再開時は全件を案内する。 */
   get errandsRevealed(): readonly string[] | undefined {
@@ -575,6 +580,7 @@ export class StoryDirector implements MapEventSink {
         if (step?.eventId === 'story.jh.entrance') return { title: stageTitle, detail: '1年1組の教室へ行こう' };
         if (this.awaitingClubDay) return { title: stageTitle, detail: '入学式が終わった。自分で帰宅し、自室のベッドで休もう' };
         if (this.awaitingClubLesson) return { title: stageTitle, detail: '登校して、1年1組の自分の席に座ろう' };
+        if (this.awaitingHighSchoolLesson) return { title: stageTitle, detail: '高校の1年1組へ行き、自分の席に座って授業を待とう' };
         if (step?.eventId === 'story.jh.club' && s.schoolOnboarding) return { title: stageTitle, detail: '放課後。1年1組の教室で、担任の先生の話を聞こう' };
         if (step?.eventId === JH_ADMISSIONS.application) return { title: stageTitle, detail: this.admissionPreparationTasks.length
           ? '志望先が決まったら担任に相談しよう' : '放課後、教室で担任の先生に話しかけよう' };
@@ -701,6 +707,19 @@ export class StoryDirector implements MapEventSink {
       }
       if (e.eventKey === 'school.teacher') {
         return { speaker: this.teacherName('story.jh.entrance'), lines: ['これから授業を始めるよ。自分の席に座って待っていてね。'] };
+      }
+    }
+    if (this.awaitingHighSchoolLesson && !this.lifeEvents.pending) {
+      const school = SCHOOL_ENTRANCES['story.hs.entrance'];
+      if (e.areaId === school.classroom && e.eventKey === school.classroomSeat) {
+        // 保存を先にするので、映像の途中で読み込み直しても繰り返さず、担任の課題も止まらない。
+        s.highSchoolLessonSeated = true;
+        this.host?.saveProgress?.();
+        this.queue.push({ speaker: '', lines: [], presentation: { kind: 'cutscene', scene: 'high-school-lesson' } });
+        return { speaker: STORY_SELF_NAME, lines: ['1年1組の自分の席に座った。まもなく授業が始まる。'], seat: true };
+      }
+      if (e.eventKey === 'school.high.teacher') {
+        return { speaker: this.teacherName(), lines: ['授業を始めるよ。自分の席に座って待っていてね。'] };
       }
     }
     if (this.currentStep?.eventId === HS_FLOW.firstNight && e.areaId.startsWith('high-school')) {
@@ -1224,8 +1243,9 @@ export class StoryDirector implements MapEventSink {
 
   private presentEventCutscene(eventId: string): void {
     let scene: StoryCutsceneId;
-    if (eventId === JH_ADMISSIONS.schoolLife) scene = 'class-lesson';
-    else if (eventId === HS_SCHOOL_LIFE.lesson) scene = 'high-school-lesson';
+    // 授業の映像は、教室で自席に着く操作から流す（着席の前や発表の直後には自動再生しない）。
+    // 中2の発表準備は授業ではなく中1と同じ映像の繰り返しになるため流さない。
+    if (eventId === JH_ADMISSIONS.schoolLife || eventId === HS_SCHOOL_LIFE.lesson) return;
     else if (HS_CLUB_RECAPS[eventId]) return;
     else if (eventId === 'story.hs.club-sports') scene =
       (this.choices[HS_SCHOOL_LIFE.activity] ?? this.choices['story.jh.club']) === 'basketball' ? 'high-school-basketball' : 'high-school-soccer';
@@ -1234,7 +1254,9 @@ export class StoryDirector implements MapEventSink {
     else if (eventId === WORK_FIRST_DAY_ID) scene = 'first-workday';
     else if (eventId === UNIV_DAILY.entrance) {
       const route = this.experiences ? highSchoolRoute(this.lifeEvents.state) : 'university';
-      scene = route === 'employment' ? 'first-workday' : route === 'vocational' ? 'vocational-lesson' : 'university-lecture';
+      // 講義室・実習室には自席が無いので、入室の直後に授業映像を流さない。初出勤の映像だけ残す。
+      if (route !== 'employment') return;
+      scene = 'first-workday';
     } else return;
     this.host?.present?.({ kind: 'cutscene', scene });
   }
