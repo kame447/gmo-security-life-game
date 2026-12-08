@@ -35,6 +35,7 @@ npm run dev
 | ゲーム | <http://127.0.0.1:5173/> |
 | サンプルエディタ | <http://127.0.0.1:5173/editor.html> |
 | 適用済みサンプルでのゲーム | <http://127.0.0.1:5173/editor-preview.html> |
+| 出来事のパソコン・スマホ画面の確認 | <http://127.0.0.1:5173/pc-preview.html> |
 
 ファイルを保存すると画面に自動で反映されます。主な操作は矢印キー／WASD で移動、Shift で走る、Z／Space／Enter で調べる・話すです。操作の一覧は [game/README.md の操作](../game/README.md#操作) にあります。
 

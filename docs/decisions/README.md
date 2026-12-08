@@ -45,3 +45,5 @@
 [駅を中心とする両町の再配置と建物ごとの外観](0021-realistic-town-replanning.md)
 
 [校舎を側面入室と共通の配置契約で組み立てる](school-campus-side-entry.md)
+
+[大学・社会人の出来事を、本物に近いパソコン・スマホ画面で操作する（2026-12-08）](postschool-real-screens-20261208.md)
