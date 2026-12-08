@@ -104,9 +104,17 @@ describe('story cutscenes', () => {
       blocked = false;
       story.tick(0, true);
     }
+    // 中学から高校へは、卒業のあと「2ヶ月後」の札を出してから高校を始める（#290）。
+    const timeSkip = stageIndex === 0;
+    if (timeSkip) {
+      expect(presentations.at(-1)).toMatchObject({ kind: 'time', title: '2ヶ月後' });
+      expect(story.save().stageIndex).toBe(stageIndex);
+      blocked = false;
+      story.tick(0, true);
+    }
     expect(story.save().stageIndex).toBe(stageIndex + 1);
     expect(story.phase).toBe('stage');
-    expect(presentations).toHaveLength(scene ? 1 : 0);
+    expect(presentations).toHaveLength((scene ? 1 : 0) + (timeSkip ? 1 : 0));
   });
 
   it('opens the club event without an unrelated lesson movie, then resumes the unconfirmed choice', () => {

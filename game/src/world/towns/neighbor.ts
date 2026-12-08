@@ -3,7 +3,8 @@ import { T } from '../tiles';
 import { applyRailSwitches, townRailLayout } from '../rail-layout';
 import { applyRailProtection } from '../rail-protection';
 import { getStationFlow, NEIGHBOR_FLOW_LAYOUT, stationStaffDesk } from '../station-flow';
-import { stationFacilities } from '../station-facilities';
+import { applyStationToilet, createStationToiletRoom, stationFacilities } from '../station-facilities';
+import { plantStreetTrees } from './street-trees';
 import { CAMPUS_BUILDINGS, CAMPUS_ENTRANCES, CAMPUS_SIGNS } from '../campus';
 import { NEIGHBOR_LIVING_BUILDINGS, NEIGHBOR_LIVING_ENTRANCES } from '../neighbor-living';
 import { NEIGHBOR_PLAN, NEIGHBOR_PLACES, NEIGHBOR_RESIDENTIAL_PLOTS } from './neighbor-plan';
@@ -102,6 +103,10 @@ export function createNeighborTown(): AreaDef {
   const gym = NEIGHBOR_PLAN.schoolGym;
   object('high-school-gym-building', 'gym', gym.x, gym.y, gym.w, gym.h, true, 'high-school', 'high-school-gym');
   object('neighbor-school-bikes', 'bike-rack', 26, 14, 3, 1);
+  // 中学と同じく、正門の左右に門柱を立て、左の門柱の表札に「高校」と書く。
+  rect(13, 27, 2, 1, T.DIRT); rect(19, 27, 2, 1, T.DIRT);
+  object('neighbor-school-gatepost-west', 'school-gatepost', 13, 27, 2, 1, true, 'nameplate-high');
+  object('neighbor-school-gatepost-east', 'school-gatepost', 19, 27, 2, 1, true);
   object('neighbor-school-gate-west', 'planter', 12, 28, 2, 1);
   object('neighbor-school-gate-east', 'planter', 20, 28, 2, 1);
 
@@ -208,7 +213,7 @@ export function createNeighborTown(): AreaDef {
   }
   applyRailSwitches(ground, width, townRailLayout(NEIGHBOR_STATION_LAYOUT));
   applyRailProtection(ground, width, height, townRailLayout(NEIGHBOR_STATION_LAYOUT));
-  return {
+  const town: AreaDef = {
     id: 'town-neighbor', name: '隣町', kind: 'outdoor', width, height, ground, objects,
     districts: [
       { id: 'neighbor-school-district', name: '高校と校庭', x: 0, y: 0, w: 33, h: 28 },
@@ -231,6 +236,9 @@ export function createNeighborTown(): AreaDef {
         eventKey: 'neighbor.busstop', lines: ['駅前から大学通り、川辺の住宅地を巡るバスの停留所。ベンチのある広場で待てる。'] },
     ],
   };
+  // いつもの町と同じく、通り沿いに街路樹を等間隔に植える（2026-12-08 のテストプレイの指摘）。
+  town.objects.push(...plantStreetTrees(town));
+  return town;
 }
 
 /** 単式ホーム1面・線路1本。乗降と改札の座標は station-flow.ts の共通契約を使う。 */
@@ -248,7 +256,7 @@ export function createNeighborStation(): AreaDef {
   ground[(height - 1) * width + f.gateXs[0]] = T.MAT;
   const { gate, machine } = getStationFlow('station-neighbor');
   const staffDesk = stationStaffDesk(f, 'neighbor-station-staff', 'neighbor.station.staff');
-  return {
+  const station: AreaDef = {
     id: f.areaId, name: '隣町の駅', kind: 'indoor', width, height, ground,
     objects: [{ id: 'neighbor-station-bench', kind: 'bench', x: 2, y: 5, w: 2, h: 1, solid: true }, { id: 'neighbor-station-bench-2', kind: 'bench', x: 24, y: 5, w: 2, h: 1, solid: true }, ...stationFacilities(f, machine.object, staffDesk.fixtures)],
     portals: [{ id: 'neighbor-station-exit', from: { x: f.gateXs[0], y: height - 1 }, to: { ...NEIGHBOR_STATION_ACCESS.townFront }, facilityId: NEIGHBOR_STATION_ACCESS.stationId }],
@@ -259,4 +267,9 @@ export function createNeighborStation(): AreaDef {
         lines: ['切符を通すところだ。'] },
     ],
   };
+  applyStationToilet(station);
+  return station;
 }
+
+/** 隣町の駅のトイレの部屋。 */
+export const createNeighborStationToilet = (): AreaDef => createStationToiletRoom('station-neighbor-interior', '隣町の駅 トイレ');

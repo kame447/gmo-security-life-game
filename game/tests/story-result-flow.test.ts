@@ -79,6 +79,8 @@ describe('dedicated life reflection flow', () => {
     t.chooseAtBed(STORY_ADVANCE_GO);
     t.tick();
     t.closeDialog();
+    // 中学から高校へは「2ヶ月後」の札を挟む（#290）。
+    for (let i = 0; i < 3 && t.story.phase !== 'stage'; i++) { t.tick(); t.closeDialog(); }
     t.tick();
     expect(t.story.phase).toBe('stage');
     expect(t.story.stage.id).toBe(STORY_STAGES[1].id);

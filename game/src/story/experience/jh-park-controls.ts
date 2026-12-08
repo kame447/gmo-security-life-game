@@ -1,4 +1,5 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
+import { renderJuniorHighExam } from './jh-exam-controls';
 import { HS_PARK_GUIDE_ID, HS_PARK_MAP_ID, JH_PARK_PROJECT_ID } from './jh-park-project';
 import './jh-park-controls.css';
 
@@ -21,6 +22,7 @@ function button(label: string, action: () => void): HTMLButtonElement {
 
 /** A reversible plan before the existing, single choice is committed. */
 export const renderParkChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
+  if (renderJuniorHighExam(container, pending, choose)) return true;
   if (pending.event.id === HS_PARK_MAP_ID || pending.event.id === HS_PARK_GUIDE_ID) {
     return renderHighSchoolPlan(container, pending, choose);
   }

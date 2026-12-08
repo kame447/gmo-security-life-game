@@ -475,7 +475,11 @@ export class IsometricRenderer {
       if(item===playerItem){playerDrawn=true;if(view.hidePlayer)continue;}
       const obscures=playerDrawn&&item.highRise&&playerItem&&this.coversPlayer(item,playerItem);
       c.globalAlpha=(item.opacity??1)*(obscures?.3:1);
-      c.drawImage(spriteCanvas(item.sprite,time),Math.round(item.x),Math.round(item.y));stats.spritesDrawn++;
+      // 人物は細かいドットの絵があれば、同じ大きさに縮めて描く（拡大表示なので細かい点が見える）。
+      const fine=(item.sprite as {fine?:HTMLCanvasElement}).fine,canvas=spriteCanvas(item.sprite,time);
+      if(fine&&canvas===item.sprite.canvas)c.drawImage(fine,Math.round(item.x),Math.round(item.y),canvas.width,canvas.height);
+      else c.drawImage(canvas,Math.round(item.x),Math.round(item.y));
+      stats.spritesDrawn++;
     }c.globalAlpha=1;
     if(timing){const now=performance.now();timing.spritesMs=now-mark;mark=now;}
     for(const portal of area.def.portals){

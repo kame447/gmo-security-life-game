@@ -169,7 +169,7 @@ describe('native isometric interiors',()=>{
       const canvas=new Canvas(),renderer=new Renderer(canvas as unknown as HTMLCanvasElement);
       renderer.draw({...view(area,feet.x,feet.y),player:{...feet,facing},seated:true},0);
       const images=canvas.context.images.map(p=>p.canvas as unknown as HTMLCanvasElement),parts=projectedInteriorFurniture(chair)!;
-      const body=images.indexOf(parts[0].sprite.canvas),back=images.indexOf(parts[1].sprite.canvas),person=images.indexOf(player.canvas);
+      const body=images.indexOf(parts[0].sprite.canvas),back=images.indexOf(parts[1].sprite.canvas),person=images.indexOf(player.fine??player.canvas);
       expect(body).toBeGreaterThan(-1);expect(person).toBeGreaterThan(body);
       if(facing==='up'||facing==='left')expect(back).toBeGreaterThan(person);
       else expect(back).toBeLessThan(person);

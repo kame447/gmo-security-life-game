@@ -7,7 +7,7 @@ import { shopCustomers } from './shop-customers';
 import { MAIN_KONBINI_FURNISHINGS } from './shop-facilities';
 import { furnish, room } from './indoor-room';
 import { JUNIOR_HIGH_ENTRY } from './school-campus';
-import { stationFacilities } from './station-facilities';
+import { applyStationToilet, createStationToiletRoom, stationFacilities } from './station-facilities';
 
 export { createClassroom } from './school-campus';
 
@@ -131,6 +131,7 @@ export function createStation(): AreaDef {
   a.objects.push(...stationFacilities(f, machine.object, staffDesk.fixtures));
   a.portals = [{ id: STATION_ACCESS.exitPortalId, from: { x: 17, y: 17, w: 2 },
     to: toTown(LANDMARKS.stationFront), facilityId: STATION_ACCESS.stationId }];
+  applyStationToilet(a);
   a.interactions = [
     { ...machine.interaction },
     staffDesk.staff,
@@ -140,3 +141,6 @@ export function createStation(): AreaDef {
   ];
   return a;
 }
+
+/** 町の駅のトイレの部屋。 */
+export const createStationToilet = (): AreaDef => createStationToiletRoom('station-main-interior', '町の駅 トイレ');

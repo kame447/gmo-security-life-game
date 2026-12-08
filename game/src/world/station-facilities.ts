@@ -1,4 +1,6 @@
-import type { ObjectDef } from '../core/types';
+import type { AreaDef, ObjectDef } from '../core/types';
+import { furnish, room } from './indoor-room';
+import { T } from './tiles';
 import type { InteriorStationLayout } from './station-flow';
 
 /** Fixtures occupy only the unpaid hall; train, gate and platform geometry stay authoritative. */
@@ -13,6 +15,14 @@ export function stationFacilities(layout: InteriorStationLayout, machine: Object
   const door=(id:string,x:number,y:number,facing:'down'|'right'|'left',style='staff') =>
     put(id,'facility-door',x,y,1,1,{facing,style,solid:false,layer:'decal'});
   const main=layout.areaId==='station-main-interior';
+  // トイレは中の見えない壁のかたまりにし、扉から入るとトイレの部屋に切り替わる（stationToiletRoom）。
+  const toiletDoor=()=>{
+    const {block,door:d}=stationToilet(layout);
+    put('toilet-room','facility-partition',block.x+1,block.y,block.w-1,block.h,{style:'toilet-room'});
+    wall('toilet-west-back',block.x,block.y,1,d.y-block.y);
+    wall('toilet-west-front',block.x,d.y+1,1,block.y+block.h-d.y-1);
+    door('toilet-door',d.x,d.y,'left','toilet');
+  };
   // The clerk can leave through the side aisle, rather than being sealed between three counters.
   objects.push({...machine},...staff.filter(o=>o.x!==layout.gateXs[0]-3 || o.y!==layout.gateY+1));
   if(main) {
@@ -29,13 +39,7 @@ export function stationFacilities(layout: InteriorStationLayout, machine: Object
     put('hall-information','station-notice',24,11,4);
     put('hall-bench','bench',24,13,4);
     put('recycling','facility-service-bin',25,15,2);
-    floor('toilet-floor',30,12,5,5);
-    wall('toilet-north',30,11,5);wall('toilet-west-back',29,11,1,3);
-    wall('toilet-west-front',29,15,1,2);door('toilet-door',29,14,'left','toilet');
-    put('toilet-west','school-toilet',31,12);put('toilet-east','school-toilet',33,12);
-    wall('toilet-privacy',32,12,1,2,'low');
-    put('washbasin-west','facility-washbasin',31,16,1,1,{facing:'up'});
-    put('washbasin-east','facility-washbasin',33,16,1,1,{facing:'up'});
+    toiletDoor();
   } else {
     floor('office-floor',1,9,5,3);
     put('office-records','facility-stock-rack',1,9);
@@ -47,13 +51,53 @@ export function stationFacilities(layout: InteriorStationLayout, machine: Object
     put('waiting-bench-west','bench',14,10,3);put('waiting-bench-east','bench',19,10,3);
     put('waiting-bench-south','bench',16,13,4,1,{facing:'up'});
     put('waiting-bin','facility-service-bin',22,13,1);
-    floor('toilet-floor',26,10,5,5);
-    wall('toilet-north',26,9,5);wall('toilet-west-back',25,9,1,3);
-    wall('toilet-west-front',25,13,1,2);door('toilet-door',25,12,'left','toilet');
-    put('toilet-west','school-toilet',27,10);put('toilet-east','school-toilet',29,10);
-    wall('toilet-privacy',28,10,1,2,'low');
-    put('washbasin-west','facility-washbasin',27,14,1,1,{facing:'up'});
-    put('washbasin-east','facility-washbasin',29,14,1,1,{facing:'up'});
+    toiletDoor();
   }
   return objects;
+}
+
+/**
+ * 駅のトイレ（2026-12-08 のテストプレイの指摘）。駅の中では中の見えない小部屋の箱にし、西の扉から入ると
+ * 別の部屋「駅のトイレ」に切り替わる（上から中が丸見えにならないように）。block は壁にするマス、door は扉のマス、
+ * outside は部屋から出たときに立つマス。
+ */
+export function stationToilet(layout: Pick<InteriorStationLayout, 'areaId'>) {
+  const main = layout.areaId === 'station-main-interior';
+  // 隣町の駅は、一番下の行を通路として残し、右下の角まで歩けるようにする。
+  const block = main ? { x: 30, y: 11, w: 5, h: 6 } : { x: 26, y: 9, w: 5, h: 5 };
+  const door = { x: block.x, y: block.y + 3 };
+  return { areaId: `${layout.areaId}-toilet`, block, door, outside: { x: door.x - 1, y: door.y } };
+}
+
+/** 駅の中のトイレの扉に出入口を足す（壁と小部屋の箱は stationFacilities が置く）。 */
+export function applyStationToilet(area: AreaDef): void {
+  const t = stationToilet({ areaId: area.id });
+  area.portals.push({ id: `${area.id}-toilet-enter`, from: { ...t.door },
+    to: { areaId: t.areaId, x: 3, y: STATION_TOILET_ROOM.height - 2, facing: 'up' } });
+}
+
+const STATION_TOILET_ROOM = { width: 8, height: 7 } as const;
+
+/** 駅のトイレの部屋。洗面台と、扉の付いた個室を2つ置く。出口から駅の中のトイレの扉の前へ戻る。 */
+export function createStationToiletRoom(stationAreaId: string, name: string): AreaDef {
+  const t = stationToilet({ areaId: stationAreaId });
+  const a = room(t.areaId, name, STATION_TOILET_ROOM.width, T.FLOOR_CLASS, STATION_TOILET_ROOM.height);
+  const cells = a.ground.map(tile => tile === T.FLOOR_CLASS ? 1 : 0);
+  a.surfaces = { palette: ['floor-shop-white'], cells };
+  const wall = (x: number, y: number) => { a.ground[y * a.width + x] = T.WALL_TOP; cells[y * a.width + x] = 0; };
+  // 奥に個室を2つ（仕切りと扉）。手前の左に洗面台。
+  // 個室は2列目と5列目だけ。ほかの奥の列は壁にして、行き止まりの床を残さない。
+  for (let x = 1; x < a.width - 1; x++) if (x !== 2 && x !== 5) { wall(x, 2); wall(x, 1); }
+  furnish(a, 'school-door', 2, 2, 1, 1, false, 'down');
+  furnish(a, 'school-door', 5, 2, 1, 1, false, 'down');
+  furnish(a, 'school-toilet', 2, 1, 1, 1, true, 'down');
+  furnish(a, 'school-toilet', 5, 1, 1, 1, true, 'down');
+  furnish(a, 'facility-washbasin', 1, 4, 1, 1, true, 'right');
+  furnish(a, 'facility-washbasin', 6, 4, 1, 1, true, 'left');
+  furnish(a, 'school-label', 3, 0, 2, 1, false, 'toilet-all');
+  a.portals = [{ id: `${a.id}-exit`, from: { x: 3, y: a.height - 1, w: 2 },
+    to: { areaId: stationAreaId, ...t.outside, facing: 'left' } }];
+  a.interactions = [{ id: `${a.id}-sink`, kind: 'object', name: '洗面台', x: 1, y: 4, solid: true,
+    eventKey: `${stationAreaId}.toilet.sink`, lines: ['駅のトイレだ。使ったあとは手を洗っておこう。'] }];
+  return a;
 }
