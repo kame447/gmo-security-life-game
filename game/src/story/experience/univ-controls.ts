@@ -264,6 +264,7 @@ function renderPayrollNotice(container: HTMLElement, choose: (choiceId: string) 
   function message(): void {
     show(createText('strong', 'SNSメッセージ'), createText('p', '差出人：人事担当'),
       createText('p', '給与の振込口座をA銀行からB銀行へ変更します。今日中に通帳とキャッシュカードを回収窓口へ発送してください。'),
+      createText('p', '案内どおりにするなら「発送内容を確認する」で送るものと宛先を見られる。迷うなら「社内ポータルを開く」で、会社の案内と見比べよう。'),
       action('発送内容を確認する', review), action('社内ポータルを開く', portal), action('一覧へ戻る', home));
   }
   function review(): void {
