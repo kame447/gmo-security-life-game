@@ -29,7 +29,7 @@ interface AppScreen {
 }
 
 const APP_LABELS: Readonly<Record<AppKind, string>> = {
-  sms: 'メッセージ', settings: '設定', sns: 'ひよこSNS', pc: 'パソコン', mail: 'メール', bank: '銀行アプリ', call: '着信', chat: 'トーク', docs: '書類',
+  sms: 'メッセージ', settings: '設定', sns: 'PicDays', pc: 'パソコン', mail: 'メール', bank: '銀行アプリ', call: '着信', chat: 'トーク', docs: '書類',
 };
 
 export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
