@@ -33,6 +33,10 @@ export class StoryHud {
   private readonly detail = document.createElement('div');
   private readonly help = document.createElement('div');
   private readonly tasks = document.createElement('ul');
+  private readonly preparationTitle = document.createElement('div');
+  private readonly optional = document.createElement('details');
+  private readonly optionalSummary = document.createElement('summary');
+  private readonly optionalTasks = document.createElement('ul');
   private readonly bikeButton = document.querySelector<HTMLButtonElement>('#touch [data-bike]');
   private text = '';
 
@@ -46,9 +50,20 @@ export class StoryHud {
     this.tasks.className = 'story-tasks';
     this.tasks.setAttribute('aria-label', '今日の予定');
     this.tasks.hidden = true;
+    this.preparationTitle.className = 'story-section-title';
+    this.preparationTitle.textContent = '受験準備（任意）';
+    this.preparationTitle.hidden = true;
+    this.optional.className = 'story-optional';
+    this.optional.hidden = true;
+    this.optionalTasks.className = 'story-tasks';
+    this.optionalTasks.setAttribute('aria-label', '日常の任意イベント');
+    this.optional.append(this.optionalSummary, this.optionalTasks);
+    // Keyboard interaction with the disclosure must not also trigger an in-world action.
+    this.optional.addEventListener('keydown', event => event.stopPropagation());
+    this.optional.addEventListener('keyup', event => event.stopPropagation());
     this.help.className = 'story-detail';
     this.help.hidden = true;
-    this.root.append(this.title, this.detail, this.tasks, this.help);
+    this.root.append(this.title, this.detail, this.preparationTitle, this.tasks, this.optional, this.help);
     $<HTMLElement>('#hud').after(this.root);
     if (wake) {
       const fade = document.createElement('div');
@@ -65,8 +80,9 @@ export class StoryHud {
     const highSchoolPreparation = this.story.highSchoolPreparationTasks;
     const preparation = highSchoolPreparation.length ? highSchoolPreparation : this.story.admissionPreparationTasks;
     const tasks = preparation.length ? preparation : storyTasks(this.story);
+    const optional = this.story.juniorHighOptionalTasks;
     const help = this.helpText();
-    const text = JSON.stringify([status, tasks, Boolean(preparation.length), help]);
+    const text = JSON.stringify([status, tasks, Boolean(preparation.length), optional, help]);
     if (text !== this.text) {
       this.text = text;
       this.help.textContent = help ?? '';
@@ -74,10 +90,14 @@ export class StoryHud {
       this.title.textContent = personalize(status.title);
       this.detail.textContent = personalize(status.detail);
       this.detail.hidden = tasks.length > 0 && !preparation.length;
-      if (preparation.length && !highSchoolPreparation.length) this.detail.textContent = '準備（任意）・志望先が決まったら担任へ';
-      this.tasks.setAttribute('aria-label', preparation.length ? '進路の準備（任意）' : '今日の予定');
+      this.preparationTitle.hidden = preparation.length === 0;
+      if (preparation.length || optional.length) this.detail.textContent = '次の必須：' + personalize(status.detail);
+      this.tasks.setAttribute('aria-label', highSchoolPreparation.length ? '進路の準備（任意）' : preparation.length ? '入試の準備（任意）' : '今日の予定');
       this.tasks.hidden = tasks.length === 0;
-      this.tasks.replaceChildren(...tasks.map(task => {
+      this.optional.hidden = optional.length === 0;
+      if (!optional.length) this.optional.open = false;
+      this.optionalSummary.textContent = `日常の任意イベント（残り ${optional.filter(task => !task.done).length} 件）`;
+      const taskRow = (task: { id: string; label: string; done: boolean }) => {
         const row = document.createElement('li');
         row.dataset.errand = task.id;
         row.classList.toggle('is-done', task.done);
@@ -91,7 +111,9 @@ export class StoryHud {
         label.textContent = task.label;
         row.append(mark, label);
         return row;
-      }));
+      };
+      this.tasks.replaceChildren(...tasks.map(taskRow));
+      this.optionalTasks.replaceChildren(...optional.map(taskRow));
     }
     if (this.bikeButton) this.bikeButton.hidden = !this.story.canRide;
   }

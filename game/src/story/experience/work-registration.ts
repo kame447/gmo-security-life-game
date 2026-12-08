@@ -78,6 +78,12 @@ const invoiceAftermathMail = {
   body: '先週お支払い予定の見本棚の件で、入金を確認できていないためご連絡しました。行き違いでしたら、経理のご担当からご連絡をお願いします。',
   at: at(invoiceAftermath.id),
 };
+const jobOfferMail = {
+  id: 'work-career-invitation', from: '進路の先輩', fromAddress: 'senior@jobs.tonarimachi.example',
+  subject: 'これからの仕事について、相談しませんか',
+  body: '今、私の勤め先で一緒に働く人を探しています。仕事内容や働き方をお話ししたいので、隣町のカフェで会いませんか。\n今の職場を続けることも含め、ゆっくり考えてもらえればと思います。通勤や暮らしで大事にしたい条件を、先にご家族と話しておいてもいいですね。',
+  at: job,
+};
 
 export const WORK_REGISTRATION = {
   events: [
@@ -121,7 +127,7 @@ export const WORK_REGISTRATION = {
       id: 'work-welcome-invitation', from: '同期', fromAddress: 'colleague@company.example',
       subject: '歓迎会のお知らせ', body: '今日は新人の歓迎会です。仕事が終わったらオフィスで声をかけてね。みんなで隣町の駅の南にある居酒屋に行こう。',
       at: at(WORK_WELCOME.event.id),
-    }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail],
+    }, ...WORK_INVOICE_MAILS.map(mail => ({ ...mail, at: invoice })), bankMail, invoiceAftermathMail, jobOfferMail],
   placements: [
     { at: at(WORK_WELCOME.event.id), areaId: office.areaIds[0], interaction: WORK_WELCOME_GUIDE },
     { at: at(WORK_WELCOME.event.id), areaId: 'neighbor-izakaya-interior', interaction: WORK_WELCOME_ACTOR },

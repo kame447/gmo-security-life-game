@@ -4,6 +4,12 @@
 #story-hud .story-title { color: #ffe08a; font-variant-numeric: tabular-nums; }
 #story-hud .story-tasks { display: grid; gap: 3px; padding: 0; margin: 4px 0 0; list-style: none; }
 #story-hud .story-tasks li { display: grid; grid-template-columns: 1em minmax(0, 1fr); gap: 5px; align-items: start; }
+#story-hud [hidden] { display: none !important; }
+#story-hud .story-section-title { margin-top: 4px; color: #d7d9df; font-size: .92em; }
+#story-hud .story-optional { margin-top: 5px; border-top: 1px solid #ffffff38; padding-top: 3px; }
+#story-hud .story-optional summary { pointer-events: auto; cursor: pointer; color: #ffe08a; padding: 4px 0; }
+#story-hud .story-optional summary:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+#story-hud .story-optional .story-tasks { pointer-events: auto; max-height: min(25vh, 180px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 #story-hud .story-task-mark { color: #ffe08a; }
 #story-hud .is-done { color: #b7c3b7; }
 #story-hud .is-done .story-task-mark { color: #b7c3b7; }

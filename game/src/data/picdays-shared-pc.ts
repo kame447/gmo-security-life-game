@@ -5,7 +5,7 @@ export const PICDAYS_ACTIVITY_NOTICE = {
   from: 'ハル',
   fromAddress: 'haru@friends.example',
   subject: 'PicDays の投稿を見たよ',
-  body: 'きのう、PicDays にゼミの先生についての投稿が出ていたよ。いつもの書き方と違ったけど、心当たりある？\nWeb で「PicDays アカウントの利用状況」と検索すると、公式サポートで投稿とログイン中の端末を確認できるよ。',
+  body: 'きのう、あなたの PicDays に知り合いをからかう投稿が出ていたよ。いつもの書き方と違ったけど、心当たりある？\nWeb で「PicDays アカウントの利用状況」と検索すると、公式サポートで投稿とログイン中の端末を確認できるよ。',
 } satisfies MailTextInput;
 
 export const PICDAYS_ACTIVITY_PAGE: WebPage = {

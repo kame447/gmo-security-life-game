@@ -128,8 +128,14 @@ const SCENES = {
 
 export type StoryCutsceneId = keyof typeof SCENES;
 
+const NEW_ASSIGNMENT: SceneDefinition = { title: '新しい担当へ', draw: office, captions: [
+  'これから担当する仕事のため、オフィスで先輩に挨拶した。',
+  '担当の資料を受け取り、相談する相手を教わる。',
+  'これまでの経験も振り返りながら、新しい仕事の進め方を確かめた。',
+] };
+
 export function storyCutscene(id: StoryCutsceneId, appearance: PlayerAppearance, stage?: string): Cutscene {
-  const scene = SCENES[id];
+  const scene = id === 'first-workday' && stage === 'work' ? NEW_ASSIGNMENT : SCENES[id];
   return {
     title: scene.title,
     shotMs: id === 'entrance-ceremony' && stage === 'high-school' ? 2000 : STORY_SHOT_MS,

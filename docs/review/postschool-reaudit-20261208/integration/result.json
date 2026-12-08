@@ -1,0 +1,346 @@
+{
+  "verifiedAtUtc": "2026-12-07T21:59:09.094Z",
+  "integratedHead": "ccc27df8fb31ea62d48a0befa1632b7d191de65e",
+  "worktree": "/workspace/scratch/bf7ac6d24f33/gmo-postschool-integrated-check",
+  "clean": true,
+  "initialBase": "239311e9c8de8f90e6a7b96492e2e7a7ab6fd37e",
+  "mergedRootBase": "9998b112a51355b629d9142f1870817b908e5cb5",
+  "pins": {
+    "pr310": "5641535cb7df6c0bc061f3ca64cee1bea73c799a",
+    "pr312Initial": "9348d1ca85b977e5ac2d996eb3a50e2f6b025a99",
+    "pr312Final": "d545f348f915d36376023b3a117cbfd5352e839d",
+    "pr312Intermediate": "f17dcd99fa124ffb8be11c74ea174100ef00ddc6",
+    "pr314Initial": "a0a981731a858ab77d9112d01093e959ff0fc7cb",
+    "pr314Final": "b63cbf2dbd37015e80c180447d385af506abf0d2",
+    "pr312IntermediateTestOnly": "e6659af9bd12cd9b03255a31ad96c02bd2751e3d"
+  },
+  "localCommits": [
+    "ccc27df8fb31ea62d48a0befa1632b7d191de65e test(integration): preserve old outcomes alongside audited live choices",
+    "c10ea495f42e2544aee2002360e8d395c7b9ecfa test(integration): retain audited later outcomes and cross-stage history",
+    "6d0fc65601592a27cf050991d9abf9b3fdaa7298 test(integration): retain shared partner memories without acquaintance labels",
+    "ff2f628e9946471facf421561ebd94e7fac43eea test(integration): preserve relationship history and work timeline assertions",
+    "aaa391aba3ba13749667dfc097e2716ac5a2eef1 test(integration): identify work and ranking flow rollouts",
+    "c7783798b7d57ddc3e1d609a4b7cb58a424595a9 fix(story): retain known empty feature metadata across saves",
+    "eb159ebfbd3eab99bae40922f4aaf31163e5248c test(integration): retain latest working-life save guards and main",
+    "f8a4aa89ecc23c86c492aeb936071fe71e889d54 test(integration): identify independent high school and later flow rollouts",
+    "16134ce2c6ee0ff17a66a202f1f059804c202cb0 fix(story): track independent flow migrations across shared revisions",
+    "2bdac097ce7e2b080fdeb99db82e2536a248deb1 test(integration): verify real career definitions and staged invitations",
+    "58d819b08650c8bb222151ac2564e6138b2c4d01 test(integration): retain current main and college fixes",
+    "f380b4458422ebaa5ac977fd9a0a10062505fdb7 test(integration): combine later life timeline and history",
+    "d9e81fa1a71596229097dcbccbfb724fb1a702bd test(integration): combine working timeline and career history",
+    "ee815e058385640592534ea99598c098b0e0e54a test(integration): combine college fixes with high school flow"
+  ],
+  "tests": {
+    "success": true,
+    "files": 30,
+    "total": 530,
+    "passed": 530,
+    "failed": 0,
+    "pending": 0,
+    "report": "targeted-tests-final.json",
+    "perFile": [
+      {
+        "file": "game/tests/hs-career-flow.test.ts",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/hs-flow-save.test.ts",
+        "passed": 18,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/integrated-postschool-career.test.ts",
+        "passed": 11,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/later-life-audit.test.ts",
+        "passed": 13,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/later-life-flow.test.ts",
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/later-life-save.test.ts",
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/later-security-consistency.test.ts",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/npc-dialogue.test.ts",
+        "passed": 44,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/playtest-feedback-20261206.test.ts",
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/postschool-adult-connections.test.ts",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/postschool-career-handoff.test.ts",
+        "passed": 21,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/postschool-university-connections.test.ts",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-dialogue-voices.test.ts",
+        "passed": 18,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-feature-migration.test.ts",
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-hs-slice.test.ts",
+        "passed": 37,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-later-father.test.ts",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-later-slice.test.ts",
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-result-flow.test.ts",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-save-progression.test.ts",
+        "passed": 25,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-univ-employment.test.ts",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-univ-father.test.ts",
+        "passed": 5,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-univ-slice.test.ts",
+        "passed": 24,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story-work-slice.test.ts",
+        "passed": 21,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/story.test.ts",
+        "passed": 50,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/univ-career-flow.test.ts",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/work-career-continuity.test.ts",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/work-history.test.ts",
+        "passed": 28,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/work-household-continuity.test.ts",
+        "passed": 15,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/work-life-timeline.test.ts",
+        "passed": 31,
+        "failed": 0
+      },
+      {
+        "file": "game/tests/work-security-response.test.ts",
+        "passed": 8,
+        "failed": 0
+      }
+    ]
+  },
+  "typecheck": {
+    "command": "npm run typecheck",
+    "exitCode": 0,
+    "log": "typecheck-final.log",
+    "checkedFinalHead": "ccc27df8fb31ea62d48a0befa1632b7d191de65e"
+  },
+  "whitespaceCheck": {
+    "command": "git diff --check 239311e9 HEAD",
+    "exitCode": 0
+  },
+  "actualCareerChecks": {
+    "employers": [
+      "まちのシステム工房",
+      "みどり設備",
+      "まちのひろば運営"
+    ],
+    "eventIds": [
+      "story.work.first-day",
+      "story.work.onboarding",
+      "story.work.first-assignment",
+      "story.work.mistake",
+      "story.work.project",
+      "story.work.mentor"
+    ],
+    "usesActualRegistrations": true,
+    "preservesLegacyChoiceScoresAndMemories": true,
+    "retainedAcrossSave": true,
+    "notificationSubjectsContainOldEstimateDocument": false,
+    "test": "game/tests/integrated-postschool-career.test.ts"
+  },
+  "migration": {
+    "metadata": "stepFeatures",
+    "featureIds": [
+      "high-school-flow-v1",
+      "later-week-v1",
+      "work-timeline-v1",
+      "jh-memolink-ranking-v1"
+    ],
+    "genericCommits": [
+      "16134ce2c6ee0ff17a66a202f1f059804c202cb0",
+      "c7783798b7d57ddc3e1d609a4b7cb58a424595a9"
+    ],
+    "reproductions": [
+      {
+        "name": "PR314だけを先に適用した高校保存へ、PR310の高校フローを追加",
+        "sourceCommit": "a0a981731a858ab77d9112d01093e959ff0fc7cb",
+        "sourceNext": "story.hs.festival",
+        "beforeFix": "story.hs.first-night",
+        "afterFix": "story.hs.festival",
+        "choicesPreserved": true,
+        "lifePreserved": true
+      },
+      {
+        "name": "PR310だけを先に適用した定年直後保存へ、PR314の一週間を追加",
+        "sourceCommit": "5641535cb7df6c0bc061f3ca64cee1bea73c799a",
+        "sourceNext": "story.later.refund-call",
+        "beforeFix": "story.later.week",
+        "afterFix": "story.later.week",
+        "choicesPreserved": true,
+        "lifePreserved": true
+      }
+    ],
+    "ambiguousLegacyLaterPreserved": true,
+    "ambiguity": "旧parents完了後に314へ更新してretireだけ新しく経験した保存は、310でretireを経験した保存と同一になり得る。stepRevisionは両方6で、既存StorySave/LifeStateに生成版を一意に示す情報がない。",
+    "baselineEvidence": "collision-reproductions.json",
+    "fixedEvidence": "collision-after-fix.json",
+    "fixedEvidenceHead": "ccc27df8fb31ea62d48a0befa1632b7d191de65e",
+    "fixedEvidenceProductCodeIdenticalToFinal": true
+  },
+  "limitations": [
+    "Untagged revision-6 later saves immediately after retirement can be byte-identical between PR310 and PR314; preserve the existing week step for this ambiguous group.",
+    "This independent worktree did not run browser UI checks; the parent performs the Mac browser checks separately.",
+    "Scope-guard could not query GitHub because this CLI session has no gh authentication. Existing hooks continued under the documented unavailable-service rule; no bypass was used."
+  ],
+  "artifacts": {
+    "generic": "generic-feature-migration.patch",
+    "genericEmptyList": "generic-feature-empty-list.patch",
+    "markers": [
+      "feature-marker-310.patch",
+      "feature-marker-312.patch",
+      "feature-marker-314.patch",
+      "feature-marker-ranking.patch"
+    ],
+    "combined": "combined-runtime-and-tests.patch",
+    "combinedStat": "combined-runtime-and-tests.stat",
+    "fixtures": [
+      "integrated-fixture-adaptation.patch",
+      "integrated-dialogue-fixture.patch",
+      "integrated-later-audit-fixtures.patch"
+    ],
+    "actualCareerTest": "actual-career-test.patch",
+    "mergeResolutionPatches": [
+      "merge-310-resolution.patch",
+      "merge-312-resolution.patch",
+      "merge-314-resolution.patch",
+      "merge-latest-main-resolution.patch",
+      "merge-latest-312-resolution.patch",
+      "merge-later-audit-resolution.patch"
+    ],
+    "latestRuntimeMergePatch": "merge-partner-memory-update.patch",
+    "patchArchive": "patches.zip"
+  },
+  "publishedFeatureFollowupsReportedByParent": {
+    "pr310": "ad60cf3c",
+    "pr312": "8d3fe162",
+    "pr314": "0469e7bf"
+  },
+  "publishedHeadsReportedByParent": {
+    "pr310": "ad60cf3c",
+    "pr312": "8d3fe162",
+    "pr312ParentDocsOnly": "9fbb63a9",
+    "pr314": "b63cbf2dbd37015e80c180447d385af506abf0d2"
+  },
+  "latestProductUpdates": {
+    "partner": {
+      "sourceCommit": "d545f348f915d36376023b3a117cbfd5352e839d",
+      "changes": "Shared partner memory is retained without increasing relationship points or announcing an existing partner as a new acquaintance.",
+      "testedPriorPoints": [
+        0,
+        2
+      ],
+      "testedChoices": [
+        "marry",
+        "career"
+      ]
+    },
+    "later": {
+      "sourceCommit": "b63cbf2dbd37015e80c180447d385af506abf0d2",
+      "actualTransferAmountPersisted": true,
+      "officialContactVisitRequired": true,
+      "oldOutcomeScoresPreserved": true,
+      "workAndCareerBindingsRetained": true
+    },
+    "trainingResolution": {
+      "liveChoices": [
+        "defer-review",
+        "review-procedure"
+      ],
+      "preservedSavedChoices": [
+        "avoid",
+        "learn",
+        "practice",
+        "improve"
+      ],
+      "currentE2EChoice": "review-procedure"
+    },
+    "e2eSyntaxCheck": {
+      "command": "node --check game/scripts/e2e-work-life-timeline.mjs",
+      "exitCode": 0,
+      "executedBrowserHere": false
+    }
+  }
+}
