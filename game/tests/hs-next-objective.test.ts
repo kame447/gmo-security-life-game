@@ -82,6 +82,19 @@ describe('high school next objective', () => {
     expect(say).toHaveBeenCalledWith('自分', expect.arrayContaining([expect.stringContaining('はじめてのアルバイトの日')]), undefined);
   });
 
+  it('starts the school trip at home from the classroom, and keeps players already at the station (#290)', () => {
+    for (const [areaId, warped] of [['high-school-classroom-2-1', true], ['station-neighbor-interior', false]] as const) {
+      const story = atStep('story.hs.trip', true, {}, new LifeState(), { highSchoolTimeCards: [HS_SCHOOL_LIFE.tripPlan] });
+      const present = vi.fn(() => true), warp = vi.fn(() => true);
+      story.attach({ present, say: () => true, warp, areaId: () => areaId,
+        setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+        itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+      story.tick(0, true);
+      expect(present).toHaveBeenCalledWith(expect.objectContaining({ kind: 'time', title: '修学旅行の朝' }));
+      if (warped) expect(warp).toHaveBeenCalledWith(story.homePoint); else expect(warp).not.toHaveBeenCalled();
+    }
+  });
+
   it.each([
     { evidence: 'completed SNS', progress: { stepsDone: ['story.hs.sns-invite', 'story.hs.sns-profile'] } },
     { evidence: 'a previous second-year card', progress: { highSchoolTimeCards: ['story.hs.club-sports'] } },
