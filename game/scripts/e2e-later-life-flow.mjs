@@ -46,6 +46,8 @@ async function fixtures() {
         { name: 'partner', id: 'story.later.partner-time', kind: 'family', choice: 'cook', living: 'home', married: true, retirement: 'stay' },
         { name: 'partner-low', id: 'story.later.partner-time', kind: 'family', choice: 'cook', living: 'home', married: true, money: 49_999 },
         { name: 'partner-exact', id: 'story.later.partner-time', kind: 'family', choice: 'travel', living: 'home', married: true, money: 50_000 },
+        { name: 'parents-share', id: 'story.later.parents', kind: 'family', choice: 'share-support', living: 'home' },
+        { name: 'parents-community', id: 'story.later.parents', kind: 'family', choice: 'community-support', living: 'home' },
         { name: 'grandchild', id: 'story.later.grandchild', kind: 'family', choice: 'safety', living: 'alone', married: true },
         { name: 'grandchild-photo', id: 'story.later.grandchild', kind: 'family', choice: 'photo-learning', living: 'alone', married: true },
       ];
@@ -165,6 +167,12 @@ try {
         assert.equal(awaitedReports.length, 0, 'The security judgment must be read before continuing');
       };
       const choose = async id => {
+        if (['share-support', 'community-support'].includes(id)) {
+          // 母の暮らしの分担表：夜の連絡を地域の支援へ回すと community-support、そのままなら share-support。
+          if (id === 'community-support') await press('#life-choice [data-task="night"][data-owner="community"]');
+          await press('#life-choice .later-parents-save');
+          return;
+        }
         const button = page.locator(`#life-choice [data-choice-id="${id}"]`);
         await button.scrollIntoViewIfNeeded();
         const box = await button.boundingBox();
@@ -216,7 +224,10 @@ try {
           assert.equal(await page.locator('#life-choice').isVisible(), false, 'Entering a room does not start a conversation');
           assert.equal(await page.evaluate(() => window.__slg.game.dialog), null, 'The player must actually address the actor');
           assert.equal(await page.evaluate(() => window.__slg.game.facingInteraction()?.id), scenario.actorId);
-          await shot('actor'); await act(); await read(true);
+          await shot('actor');
+          // 母は最初の挨拶のあと、もう一度話しかけると暮らし方の相談が始まる。
+          if (scenario.id === 'story.later.parents') { await act(); await read(); }
+          await act(); await read(true);
         } else if (scenario.kind === 'refund') {
           await openMail('later-refund-voicemail');
         } else await read(true);
