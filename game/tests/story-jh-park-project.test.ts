@@ -6,7 +6,7 @@ import { describePersonality, PERSONALITY_IDS } from '../src/life/personality';
 import { ABILITY_LABELS, type AbilityId } from '../src/life/types';
 import { PlayerAssets } from '../src/state/assets';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
-import { HS_PARK_GUIDE_ID, HS_PARK_MAP_ID, JH_PARK_NOTEBOOK_ID, JH_PARK_PROJECT_ID, parkProjectRegistration } from '../src/story/experience/jh-park-project';
+import { HS_PARK_GUIDE_CATCH_ID, HS_PARK_GUIDE_ID, HS_PARK_MAP_ID, JH_PARK_NOTEBOOK_ID, JH_PARK_PROJECT_ID, parkProjectRegistration } from '../src/story/experience/jh-park-project';
 import { beginExperienceScene, findExperienceScene } from '../src/story/experience/registry';
 import { evaluateLife } from '../src/story/score';
 import { buildWorld } from '../src/world';
@@ -70,8 +70,35 @@ describe('park experience carried into high school', () => {
     const resumed = LifeState.from(life.toJSON());
     expect(findExperienceScene(scenes, junior, resumed, park)).toBeUndefined();
     expect(findExperienceScene(scenes, senior, resumed, book)).toBeUndefined();
-    expect(findExperienceScene(scenes, senior, resumed, club)).toBeUndefined();
     expect(resumed.history).toEqual([{ eventId: JH_PARK_PROJECT_ID, choiceId: 'catch' }]);
+  });
+
+  it.each(['pair', 'setup'] as const)('offers the catch-ball variant of the new-student preparation in high school (%s), without the notebook', followup => {
+    const life = new LifeState();
+    const director = new LifeEventDirector(registration.events, life);
+    const bag = assets();
+    expect(beginExperienceScene(findExperienceScene(scenes, junior, life, park)!, junior, director, bag, park).kind).toBe('started');
+    director.choose('catch');
+    const resumed = LifeState.from(life.toJSON());
+    expect(findExperienceScene(scenes, senior, resumed, book)).toBeUndefined();
+    const next = findExperienceScene(scenes, senior, resumed, club)!;
+    expect(next.scene.event.id).toBe(HS_PARK_GUIDE_CATCH_ID);
+    expect(next.scene.event.intro.join('')).not.toMatch(/ノート|地図/);
+    expect(next.scene.event.intro.join('')).toContain('キャッチボール');
+    const later = new LifeEventDirector(registration.events, resumed);
+    expect(beginExperienceScene(next, senior, later, bag, club).kind).toBe('started');
+    expect(later.choose(followup)?.choice.id).toBe(followup);
+    const reloaded = LifeState.from(resumed.toJSON());
+    expect(findExperienceScene(scenes, senior, reloaded, club)).toBeUndefined();
+    expect(reloaded.history.map(entry => entry.eventId)).toEqual([JH_PARK_PROJECT_ID, HS_PARK_GUIDE_CATCH_ID]);
+  });
+
+  it('keeps the old notebook wording only for the old organize route', () => {
+    const life = new LifeState();
+    life.record(JH_PARK_PROJECT_ID, 'organize');
+    const entry = findExperienceScene(scenes, senior, life, club)!;
+    expect(entry.scene.event.id).toBe(HS_PARK_GUIDE_ID);
+    expect(entry.scene.event.intro.join('')).toContain('あのノート');
   });
 
   it('lets a save that already showed the notebook (old flow) continue to the catch-ball scene', () => {

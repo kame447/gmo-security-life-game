@@ -9,6 +9,8 @@ export const JH_PARK_PROJECT_ID = 'story.optional.jh.park-project';
 export const JH_PARK_CATCH_ID = 'catch';
 export const HS_PARK_MAP_ID = 'story.optional.hs.park-map';
 export const HS_PARK_GUIDE_ID = 'story.optional.hs.park-guide';
+/** キャッチボールを選んだ人向けの同じ準備。選択肢 ID と効果は HS_PARK_GUIDE_ID と同じ。 */
+export const HS_PARK_GUIDE_CATCH_ID = 'story.optional.hs.park-guide-catch';
 
 const memory = (id: string, label: string): LifeEffect => ({
   kind: 'relationship', personId: 'town.park.friend', gain: 'small',
@@ -102,14 +104,8 @@ const map: StoryEventDef = {
   ],
 };
 
-const guide: StoryEventDef = {
-  id: HS_PARK_GUIDE_ID, title: 'ハルと新入生を迎える準備', category: 'daily',
-  trigger: { eventKey: HS_PARK_GUIDE_ID }, speaker: 'ハル',
-  when: [{ kind: 'chose', eventId: JH_PARK_PROJECT_ID, choiceId: 'organize' }],
-  intro: [
-    '中学の公園で、みんなが参加できる遊びを考えたよね。今度は新入生が来るんだ。',
-    'あのノートを見ながら、はじめて来る人が安心して活動できるように準備しよう。',
-  ],
+const guideBase: Pick<StoryEventDef, 'category' | 'speaker' | 'prompt' | 'choices'> = {
+  category: 'daily', speaker: 'ハル',
   prompt: 'どうやって新入生を迎える？',
   choices: [
     {
@@ -128,6 +124,27 @@ const guide: StoryEventDef = {
   ],
 };
 
+const guide: StoryEventDef = {
+  ...guideBase, id: HS_PARK_GUIDE_ID, title: 'ハルと新入生を迎える準備',
+  trigger: { eventKey: HS_PARK_GUIDE_ID },
+  when: [{ kind: 'chose', eventId: JH_PARK_PROJECT_ID, choiceId: 'organize' }],
+  intro: [
+    '中学の公園で、みんなが参加できる遊びを考えたよね。今度は新入生が来るんだ。',
+    'あのノートを見ながら、はじめて来る人が安心して活動できるように準備しよう。',
+  ],
+};
+
+/** キャッチボールを選んだ人向け。ノートには触れない。 */
+const guideCatch: StoryEventDef = {
+  ...guideBase, id: HS_PARK_GUIDE_CATCH_ID, title: 'ハルと新入生を迎える準備',
+  trigger: { eventKey: HS_PARK_GUIDE_CATCH_ID },
+  when: [{ kind: 'chose', eventId: JH_PARK_PROJECT_ID, choiceId: JH_PARK_CATCH_ID }],
+  intro: [
+    '中学のころ、公園でよくキャッチボールしたよね。今度は新入生が来るんだ。',
+    'はじめて来る人が安心して活動できるように、一緒に準備しよう。',
+  ],
+};
+
 export function parkProjectRegistration(stages: readonly StoryStage[]): ExperienceRegistration {
   const at = (stageId: string) => ({
     stageId,
@@ -139,11 +156,12 @@ export function parkProjectRegistration(stages: readonly StoryStage[]): Experien
     scene: { event, trigger: { type: 'interact', eventKey, areaIds } },
   });
   return {
-    events: [notebook, park, map, guide],
+    events: [notebook, park, map, guide, guideCatch],
     scenes: [
       scene(park, 'junior-high', 'park.friend', ['town-main']),
       scene(map, 'high-school', 'optional.bookstore.friend', ['shop-bookstore-interior', 'neighbor-shop-bookstore-interior']),
       scene(guide, 'high-school', 'school.high.club', ['high-school-gym-interior']),
+      scene(guideCatch, 'high-school', 'school.high.club', ['high-school-gym-interior']),
     ],
   };
 }

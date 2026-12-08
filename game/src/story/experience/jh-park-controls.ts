@@ -1,7 +1,7 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { renderJuniorHighExam } from './jh-exam-controls';
 import { renderCatchball } from './jh-park-catch-controls';
-import { HS_PARK_GUIDE_ID, HS_PARK_MAP_ID, JH_PARK_PROJECT_ID } from './jh-park-project';
+import { HS_PARK_GUIDE_CATCH_ID, HS_PARK_GUIDE_ID, HS_PARK_MAP_ID, JH_PARK_PROJECT_ID } from './jh-park-project';
 import './jh-park-controls.css';
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string): HTMLElementTagNameMap[K] {
@@ -20,7 +20,8 @@ function button(label: string, action: () => void): HTMLButtonElement {
 /** 中学の公園はキャッチボール、高校の続きは二つの計画を比べる画面を出す。 */
 export const renderParkChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   if (renderJuniorHighExam(container, pending, choose)) return true;
-  if (pending.event.id === HS_PARK_MAP_ID || pending.event.id === HS_PARK_GUIDE_ID) {
+  if (pending.event.id === HS_PARK_MAP_ID || pending.event.id === HS_PARK_GUIDE_ID ||
+      pending.event.id === HS_PARK_GUIDE_CATCH_ID) {
     return renderHighSchoolPlan(container, pending, choose);
   }
   if (pending.event.id !== JH_PARK_PROJECT_ID) return false;
