@@ -16,22 +16,9 @@ function motion(pose: PersonPose): number {
   return ((Math.floor(pose.frame) % count) + count) % count;
 }
 
-const softBrushes = new Map<number, readonly (readonly [number, number])[]>();
-
 /** Rounded ends share one outline across a joint, instead of boxing each bone. */
 function softStroke(art: PixelArt, points: readonly PixelPoint[], color: string, width: number): void {
-  const offset = Math.floor(width / 2), radius = width / 2;
-  const brush = softBrushes.get(width) ?? Array.from({ length: width * width }, (_, i) =>
-    [i % width, Math.floor(i / width)] as const).filter(([x, y]) =>
-    Math.hypot(x - (width - 1) / 2, y - (width - 1) / 2) <= radius);
-  softBrushes.set(width,brush);
-  for (let i = 0; i + 1 < points.length; i++) {
-    const a = points[i], b = points[i + 1], length = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
-    for (let n = 0; n <= length; n++) {
-      const t = length ? n / length : 0, x = Math.round(a.x + (b.x - a.x) * t), y = Math.round(a.y + (b.y - a.y) * t);
-      for (const [xx, yy] of brush) art.dot(x + xx - offset, y + yy - offset, color);
-    }
-  }
+  art.stroke(points, color, width);
 }
 
 function silhouette(points: readonly PixelPoint[]): PixelPoint[] {
@@ -49,8 +36,13 @@ function silhouette(points: readonly PixelPoint[]): PixelPoint[] {
 }
 
 /** A small articulated body, rotated in ground space before its height is projected. */
-export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPixels {
-  const art = new PixelArt(), colors = profile.colors, edge = colors.o ?? '#3b302a';
+/**
+ * `scale` は細かさ。2 にすると、町の 1 ドットを 2×2 の細かい点で描き、体の輪郭や服を半ドット単位でなめらかにする
+ * （返す点の座標も 2 倍の細かさ）。1 のときは従来どおり。
+ */
+export function humanPixels(profile: PersonProfile, pose: PersonPose, scale = 1): PersonPixels {
+  const art = new PixelArt(scale), colors = profile.colors, edge = colors.o ?? '#3b302a';
+  const snap = (v: number) => Math.round(v * scale) / scale;
   const f = FORWARD[pose.heading], right: readonly [number, number] = [f[1], -f[0]], frame = motion(pose);
   const seated = pose.action === 'seated' || pose.action === 'reading', riding = pose.action === 'ride';
   const moving = ['walk', 'run', 'dog-walk'].includes(pose.action), running = pose.action === 'run';
@@ -68,8 +60,8 @@ export function humanPixels(profile: PersonProfile, pose: PersonPose): PersonPix
   const shoulderFore = bodyFore + (profile.build === 'stooped' || running ? 1 : 0);
   const shoulderZ = hipZ + bodyHeight - (profile.build === 'stooped' ? 1 : 0);
   const p = (across: number, forward: number, height: number): PixelPoint => ({
-    x: Math.round(offset.x + right[0] * across + f[0] * forward),
-    y: Math.round(offset.y + (right[1] * across + f[1] * forward) / 2 - height),
+    x: snap(offset.x + right[0] * across + f[0] * forward),
+    y: snap(offset.y + (right[1] * across + f[1] * forward) / 2 - height),
   });
   const front = f[1] >= 0, phase = [1, 0, -1, 0][frame];
   const hip = p(0, bodyFore, hipZ), head = p(0, shoulderFore, shoulderZ + 1);
