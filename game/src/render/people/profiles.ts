@@ -50,6 +50,8 @@ const ALIASES: Readonly<Record<string, string>> = {
   'school-classmate': 'aoi', 'park-friend': 'haru',
   'cafe-customer-friend': 'haru', 'neighbor-cafe-customer-friend': 'haru',
   'univ.cafe.aoi': 'aoi', 'later-partner': 'aoi', 'work-partner-aoi': 'aoi', 'univ-confession-aoi': 'aoi',
+  // 主人公が女性のときの結婚相手（story/partner.ts）。
+  'later-partner-haru': 'haru', 'work-partner-haru': 'haru', 'univ-confession-haru': 'haru', 'neighbor-cafe-aoi': 'aoi',
   'home-mother': 'mother', 'home-father': 'father',
   'candy-shopkeeper': 'candy-owner', 'candy-indoor-clerk': 'candy-owner',
   'school-teacher': 'junior-form-teacher', 'school-staff-room-interior-teacher': 'junior-form-teacher',
@@ -82,6 +84,7 @@ const ACTOR_DESIGNS: Readonly<Record<string, Change>> = {
   'school-gym-interior-principal': { age: 'senior', hair: 'part', face: 'square', eyes: 'narrow', build: 'stooped', garment: 'suit', accessories: ['round-glasses', 'badge'], detail: 3, colors: { c: '#4d5a66', C: '#36434f', r: '#ad7149' } },
   'school-classroom-2-1-speaker': { hair: 'bob', face: 'round', eyes: 'open', build: 'petite', garment: 'cardigan', accessories: ['necklace'], detail: 1 },
   'school-classroom-3-1-speaker': { hair: 'crop', face: 'angular', eyes: 'calm', build: 'tall', garment: 'coat', accessories: ['watch'], detail: 0 },
+  'story-hs-part-time-customer': { age: 'adult', hair: 'bob', face: 'oval', eyes: 'calm', build: 'regular', garment: 'cardigan', accessories: ['satchel'], detail: 1 },
   'konbini-customer-after-school': { hair: 'tied', face: 'square', eyes: 'wide', build: 'regular', garment: 'uniform', accessories: ['ribbon', 'satchel'], detail: 2 },
   'bookstore-customer-reader': { hair: 'bob', face: 'round', eyes: 'calm', build: 'petite', accessories: ['round-glasses', 'hairpin'], detail: 3 },
   'neighbor-bookstore-customer-reader': { hair: 'long', face: 'angular', eyes: 'narrow', build: 'tall', accessories: ['square-glasses', 'satchel'], detail: 0 },
@@ -216,6 +219,7 @@ const REGISTERS: Readonly<Record<string, readonly Student[]>> = {
     ['swept','square','broad','narrow','round-glasses',1,-1], ['spiky','oval','slim','open','badge',0],
     ['long','round','tall','wide','hairpin',2], ['bun','square','regular','calm','ribbon',3],
     ['part','round','slim','wide','watch',3,-1], ['tied','angular','petite','narrow','badge',1],
+    ['bob','oval','broad','open','square-glasses',2,-1],
   ],
   '2-2': [
     ['bob','round','tall','open','hairpin',0], ['tied','square','slim','wide','ribbon',1],
@@ -225,6 +229,7 @@ const REGISTERS: Readonly<Record<string, readonly Student[]>> = {
     ['bob','square','broad','open','hairpin',3], ['tied','oval','regular','calm','ribbon',0,-1],
     ['crop','angular','tall','wide','square-glasses',1], ['bun','round','slim','open','badge',2],
     ['bob','angular','broad','wide','hairpin',1,-1], ['spiky','round','regular','narrow','watch',3],
+    ['long','square','slim','calm','ribbon',1],
   ],
   '2-3': [
     ['ponytail','round','slim','calm','ribbon',2], ['spiky','square','tall','wide','badge',3,-1],
@@ -234,6 +239,7 @@ const REGISTERS: Readonly<Record<string, readonly Student[]>> = {
     ['bun','angular','regular','wide','ribbon',1], ['swept','square','slim','calm','square-glasses',2],
     ['wave','round','broad','open','badge',3], ['long','square','petite','narrow','hairpin',0,-1],
     ['tied','oval','tall','open','ribbon',3], ['part','angular','regular','wide','watch',1],
+    ['crop','round','tall','narrow','hairpin',0,-1],
   ],
   '3-1': [
     ['swept','angular','tall','calm','badge',3], ['long','round','slim','wide','hairpin',0],

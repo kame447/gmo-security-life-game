@@ -79,7 +79,7 @@ describe('full-life ground audit', () => {
   it('still rejects another chair, a wall and an out-of-bounds footprint during automatic movement', () => {
     const { game, sequence } = setup();
     const gathering: Procession = { active: true, segment: 'gather' };
-    const anotherChair = game.area.objects.find(object => object.kind === 'chair-wood' && object.solid && object.x !== 11)!;
+    const anotherChair = game.area.objects.find(object => object.kind === 'chair-wood' && object.x !== 11)!; // every other chair now has a pupil on it, which blocks the tile
     for (const point of [feetAtTile(anotherChair.x, anotherChair.y), feetAtTile(0, 5), { x: -1, y: 80 }]) {
       game.player = { areaId: game.area.def.id, ...point, facing: 'down' };
       expect(canStand(game.area, point.x, point.y)).toBe(false);

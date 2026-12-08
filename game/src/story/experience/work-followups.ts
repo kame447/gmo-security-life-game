@@ -74,11 +74,20 @@ export const WORK_WELCOME = {
     id: 'story.work.welcome', title: '部署の歓迎会', category: 'daily', speaker: '同期',
     trigger: { eventKey: 'story.work.welcome' },
     intro: [narrationLine('配属初日の仕事を終え、同じ時期にこの部署へ配属された同期と、駅前の居酒屋に集まった。昼間に教わった先輩も、部署の仲間もいる。'),
-      '改めて、これからよろしくね。よかったら、好きなことを一つ教えて！'],
-    prompt: '仲間にどんな挨拶をする？',
+      characterLine('みなさん、今日もお疲れさまでした。今日は、この部署に新しく来てくれた二人の歓迎会です。', '部長'),
+      characterLine('仕事では、分からないことを「分からない」と言えるのがいちばん大事です。困ったら一人で抱えず、いつでも周りに声をかけてください。', '部長'),
+      characterLine('それでは、新しい仲間を歓迎して……かんぱい！', '部長'),
+      narrationLine('「かんぱい！」グラスの音が座敷に響いた。料理が次々に運ばれてくる。'),
+      characterLine('じゃあ、新人さんから一言ずつお願いしようかな。肩の力を抜いて大丈夫だよ。', '職場の先輩'),
+      '（小声で）緊張するね。好きなことを一つ言えばいいんだって。先にどうぞ！'],
+    prompt: '自己紹介で、何を話す？',
     choices: [
-      { id: 'speech', label: '趣味の話で場を盛り上げる', result: ['意外な趣味が受けて、先輩と話が弾んだ。'], score: { ties: 2 }, memory: '歓迎会で、職場の人たちと打ち解けた。' },
-      { id: 'short', label: '短く挨拶し、隣の人と話す', result: ['挨拶を終えると、隣の同僚が通勤の話を振ってくれた。自分のペースで少しずつ話せた。'], score: { ties: 1 } },
+      { id: 'speech', label: '趣味の話で場を盛り上げる', result: ['意外な趣味が受けて、先輩と話が弾んだ。',
+        narrationLine('会がお開きに近づくと、先輩の音頭で中締めの一本締め。「よーおっ」の声に合わせて、みんなで手を打った。')],
+        score: { ties: 2 }, memory: '歓迎会で、職場の人たちと打ち解けた。' },
+      { id: 'short', label: '短く挨拶し、隣の人と話す', result: ['挨拶を終えると、隣の同僚が通勤の話を振ってくれた。自分のペースで少しずつ話せた。',
+        narrationLine('会がお開きに近づくと、先輩の音頭で中締めの一本締め。「よーおっ」の声に合わせて、みんなで手を打った。')],
+        score: { ties: 1 } },
     ],
   },
   trigger: { type: 'interact', eventKey: WORK_WELCOME_ACTOR.eventKey, areaIds: ['neighbor-izakaya-interior'] },
@@ -180,7 +189,7 @@ export function finishWorkUsbHandoff(assets: Pick<PlayerAssets, 'removeItem'>,
 }
 
 export const WORK_ENCOUNTER_SENIOR = {
-  id: 'work-career-senior', kind: 'npc', name: '進路の先輩', sprite: 'office-worker-2',
+  id: 'work-career-senior', kind: 'npc', name: '先輩', sprite: 'office-worker-2',
   x: 11, y: 7, facing: 'left', solid: true, eventKey: 'story.work.career-senior',
   lines: ['来てくれてありがとう。仕事の条件について、気になっていることを話そう。'],
 } satisfies InteractionDef;
@@ -203,7 +212,7 @@ export const WORK_JOB_FATHER = {
 
 export const WORK_JOB_OFFER = {
   event: {
-    id: WORK_JOB_OFFER_ID, title: '配属5年・次の職場を選ぶ', category: 'daily', speaker: '進路の先輩',
+    id: WORK_JOB_OFFER_ID, title: '配属5年・次の職場を選ぶ', category: 'daily', speaker: '先輩',
     trigger: { eventKey: WORK_JOB_OFFER_ID },
     intro: [
       narrationLine('応募してから数週間。採用担当との面談を重ね、内定と勤務条件の書面が届いた。返答期限の前に先輩と会い、今の会社の予定と同じ項目で比べる。'),

@@ -26,8 +26,12 @@ const PHASES: readonly StoryPhase[] = ['meet-mother', 'errands', 'return-home', 
 export const EXPERIENCE_STEP_LAYOUT = 'experiences-v1';
 
 const HOME_RETURN_EVENTS = ['story.jh.exam', 'story.jh.admissions.exam', 'story.jh.admissions.retry-exam', 'story.hs.trip',
-  'story.hs.career-exam', 'story.hs.career-retry-exam', 'story.hs.career-alternate'] as const;
+  'story.hs.career-exam', 'story.hs.career-retry-exam', 'story.hs.career-alternate',
+  // 大学の就職活動の面接（2026-12-08 のテストプレイの指摘：面接のあとも暗転して家から始める）。
+  'story.univ.job-hunt.selection.interview.1', 'story.univ.job-hunt.selection.interview.2'] as const;
 export type HomeReturnEvent = typeof HOME_RETURN_EVENTS[number];
+/** 「面接の日」の札を出した記録として残す、大学の就職活動の面接。 */
+const UNIV_INTERVIEW_CARD_IDS = ['story.univ.job-hunt.selection.interview.1', 'story.univ.job-hunt.selection.interview.2'];
 export function isHomeReturnEvent(id: unknown): id is HomeReturnEvent {
   return HOME_RETURN_EVENTS.some(event => event === id);
 }
@@ -216,7 +220,7 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     stageIndex,
     stepsDone,
     ...(Array.isArray(s.highSchoolTimeCards) ? { highSchoolTimeCards: strings(s.highSchoolTimeCards,
-      stages.find(item => item.id === 'high-school')?.steps.map(step => step.eventId) ?? []) } : {}),
+      [...stages.find(item => item.id === 'high-school')?.steps.map(step => step.eventId) ?? [], ...UNIV_INTERVIEW_CARD_IDS]) } : {}),
     ...(phase === 'stage' && isHomeReturnEvent(s.pendingHomeReturn) && stepsDone.includes(s.pendingHomeReturn)
       ? { pendingHomeReturn: s.pendingHomeReturn } : {}),
     stepElapsed: s.v === 1 ? 0 : stepElapsed,

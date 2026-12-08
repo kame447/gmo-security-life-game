@@ -1,4 +1,6 @@
 import { createSchoolEntrance, createSchoolGym } from './world/school-campus';
+import { storySeason } from './story/season';
+import { partnerChat, partnerPlacements } from './story/partner';
 import { schoolOutdoorWelcomeDays, syncSchoolOutdoorWelcome } from './world/school-outdoor-welcome';
 import { toRuntime } from './world/runtime';
 import { selectAmbientSeed } from './world/ambient-variation';
@@ -10,7 +12,10 @@ import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
 import { IndoorWanderers } from './app/indoor-wanderers';
-import { CompanionFollower } from './app/companion-follower';
+import { ClassroomPupils } from './app/classroom-pupils';
+import { CLASS_SEAT_ROOMS, classroomScene } from './world/school-class-seating';
+import { CompanionFollower, CompanionTrainAside, companionHomeWarpAside } from './app/companion-follower';
+import { CompanionTrainEffects } from './app/companion-train-effects';
 import { LATER_PARENTS_GREETING_ID } from './story/experience/later-parents';
 import { SchoolRenderPreparation } from './app/school-render-preparation';
 import { prepareShopReview } from './app/shop-review';
@@ -93,7 +98,8 @@ import { highSchoolRoute } from './story/experience/hs-career';
 import { buildWorld } from './world';
 import { interactionDisplayName, namedFriendName } from './world/named-friends';
 import { setChatReplyStage } from './phone/chat/model';
-import { setPostSchoolRoute } from './core/player-name';
+import { playerCallName, setPostSchoolRoute } from './core/player-name';
+import { setPcContext } from './story/experience/pc/context';
 import { renderAppChoiceContent } from './story/experience/app-screens';
 
 const review = bagReviewOptions(window.location.search);
@@ -169,6 +175,7 @@ const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !sto
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
 giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
+setPcContext({ passwordTokens: () => game.phone.savedPasswordTokens, playerName: playerCallName });
 storyWalletYen = () => game.assets.moneyYen;
 game.phone.restoreLegacySoftwareUpdate(story?.choices[SOFTWARE_UPDATE_EVENT_ID]);
 game.phone.restoreLegacyPuzzlePermissions(story?.choices[PUZZLE_PERMISSIONS_EVENT_ID]);
@@ -294,16 +301,33 @@ if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene
 }));
 allowance = new EarlyAllowance(lifeState, game.assets,
   () => !!story && earlyAllowanceEligible(story.phase, story.stage.id), save);
+const companionTrainAside = new CompanionTrainAside();
+const companion = new CompanionFollower();
+const companionTrainEffects = new CompanionTrainEffects($<HTMLElement>('#stage'), canvas);
+function showCompanionWarp(aside: { speaker: string; lines: string[] }): void {
+  companion.warpBeside(game.area, game.player, story?.currentStep?.eventId);
+  companionTrainEffects.warp(companion.location ?? game.player);
+  if (!game.say(aside.speaker, aside.lines)) hud.showToast(aside.speaker + '「' + aside.lines[0] + '」');
+}
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
   onOpen: () => { controls.clear(); save(); ui.update(); },
   onPurchase: save,
+  onBoarded: () => {
+    const line = companionTrainAside.boarded(story?.currentStep?.eventId);
+    if (line) companionTrainEffects.shout(line, companion.location ?? game.player);
+  },
   canSpend: amount => story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0 || game.assets.moneyYen - amount >= 160,
   // Preserve free return travel if the player is already stranded in the neighboring town.
   allowFareSupport: origin => allowance?.eligible() ? origin === 'station-neighbor'
     : story?.phase === 'stage' || story?.phase === 'milestone',
   onInsufficientFunds: price => allowance?.request(price),
-  onClose: () => { controls.clear(); save(); ui.update(); ui.focusMap(); },
+  onClose: result => {
+    const aside = companionTrainAside.finish(result);
+    companionTrainEffects.clear();
+    if (aside) showCompanionWarp(aside);
+    controls.clear(); save(); ui.update(); ui.focusMap();
+  },
   arrive: destination => game.arriveByTrain(destination),
 });
 const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap(); }, save,
@@ -407,6 +431,7 @@ story?.attach({
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   softwareUpdate: () => game.phone.softwareUpdate,
   picDaysProgress: () => game.phone.picDaysProgress,
+  screenPinStrength: () => game.phone.screenPinStrength,
   memoLinkProgress: () => game.phone.memoLinkProgress,
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   hasFriendContact: id => game.phone.friendAccounts.some(friend => friend.id === id),
@@ -442,7 +467,9 @@ let currentOutdoorWelcomeMode: string | undefined;
 let restorePlacements: (() => void) | undefined;
 let chatStep: string | undefined;
 let picDaysInviteStep: string | undefined;
-function deliverStoryChat(chat: { threadId: string; id: string; text: string }): void {
+function deliverStoryChat(source: { threadId: string; id: string; text: string }): void {
+  // 主人公が女性なら、結婚の約束はハルから、再会の誘いはアオイから届く。
+  const chat = partnerChat(source, lifeState, WORK_PARTNER_CHAT.threadId, LATER_REUNION_CONFIRMATION.threadId);
   const contact = chat.threadId === WORK_PARTNER_CHAT.threadId ? HS_AOI_CONTACT : HS_TRIP_CONTACT;
   if (game.phone.ensureChatThread(chat.threadId, contact)) {
     game.phone.deliverChatMessage(chat.threadId, { id: chat.id, from: contact.id, text: chat.text, atMs: Date.now() });
@@ -451,7 +478,8 @@ function deliverStoryChat(chat: { threadId: string; id: string; text: string }):
 function syncStoryExperiences(): void {
   if (!story || !useExperiences) return;
   const position = story.experiencePosition;
-  const placements = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState);
+  // 主人公が女性なら、結婚相手として置く人をハルにする。
+  const placements = partnerPlacements(activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState), lifeState, position.stageId);
   const juniorCeremony = position.stageId === 'junior-high' && position.stepId === 'story.jh.entrance';
   const highCeremony = position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
     (!!position.stepId?.startsWith('story.hs.arrival.') && position.stepId.endsWith('.classroom')));
@@ -516,7 +544,19 @@ if (storyResult) {
 }
 // 「じたくへ」：ストーリー中は今の住まい（一人暮らしなら隣町のアパート）へ戻る。
 // reset で会話・選択を閉じてから、必要なら今の住まいへ移す。
-ui.bind({ onReset: () => { if (game.inputLocked) return; game.reset(); if (story) game.warp(story.homePoint); save(); } });
+ui.bind({ onReset: () => {
+  if (game.inputLocked) return;
+  const before = { ...game.player };
+  const stepId = story?.currentStep?.eventId;
+  companionTrainEffects.clear();
+  game.reset();
+  const arrived = story && game.warp(story.homePoint);
+  if (arrived && stepId === story?.currentStep?.eventId) {
+    const aside = companionHomeWarpAside(stepId, before, game.player);
+    if (aside) showCompanionWarp(aside);
+  }
+  save();
+} });
 window.addEventListener('keydown', event => bag.handleHudKey(event, ui.mode === 'explore' && !game.inputLocked));
 exposeDebug(game, renderer, frames);
 // Verification hook for scripts/e2e-story.mjs (read-only use; does not change the game).
@@ -554,8 +594,8 @@ updatePlayfield();
 
 // 店のお客さん・廊下の生徒の一部を歩き回らせる（2026-12-08 のテストプレイの指摘）。
 const wanderers = new IndoorWanderers();
-// 高校の入学日の朝、待ち合わせた同級生が教室まで主人公の後ろをついて歩く（2026-12-08 の利用者の指示）。
-const companion = new CompanionFollower();
+// 教室の生徒は、場面（登校・授業・休み時間・放課後）に合わせて席に座る・立つ・帰る（#394 §1）。
+const classroomPupils = new ClassroomPupils();
 
 const loop = startLoop({
   beforeFrame: updatePlayfield,
@@ -573,16 +613,21 @@ const loop = startLoop({
     story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden, !!localEventReview?.freezeProgress);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
+    if (CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, classroomScene(story?.currentStep?.eventId, game.seated, story?.awaitingClubLesson));
     companion.update(dt, game.area, game.player, story?.currentStep?.eventId, lifeEvents.state.experienced(LATER_PARENTS_GREETING_ID));
   },
   draw: now => {
     const seconds = now / 1000;
     // 制服は学校の建物の中だけ。序章と学校の外は私服。
     renderer.lifeStage = lookStageFor(story, game.area.def.id);
+    renderer.season = storySeason(story);
     setChatReplyStage(story?.stage.id);
     setPostSchoolRoute(story?.postSchoolRoute);
-    renderer.draw(companion.decorate(wanderers.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height }))), seconds);
+    const view = wanderers.decorate(classroomPupils.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height })));
+    // The classmate stays behind until the destination choreography releases control.
+    renderer.draw(companionTrainAside.pending && train?.isOpen && !train.isDeparting ? view : companion.decorate(view), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
+    companionTrainEffects.update(now, game.area.def.id, renderer);
     if (!document.hidden) schoolRenderPreparation.tick(story?.schoolTeacherPending ?? story?.schoolSequence?.school);
   },
   measuring: () => frames.recording,

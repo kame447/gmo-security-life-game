@@ -24,6 +24,7 @@ import { parkProjectRegistration } from './jh-park-project';
 import type { ExperienceRegistration } from './registry';
 import { JH_ACCOUNT_ID, JH_ACCOUNT_REGISTRATION } from './jh-account';
 import { JH_MEMO_RANKING_ID, JH_MEMO_RANKING_REGISTRATION } from './jh-memo-ranking';
+import { JH_PIN_PEEK_ID, JH_PIN_PEEK_REGISTRATION } from './jh-pin-peek';
 import { PUZZLE_PERMISSIONS_EVENT_ID } from '../../phone/puzzle-permissions';
 import { JH_CLUB_REGISTRATION } from './jh-club';
 import { LIFE_CHANGES_REGISTRATION } from './life-changes';
@@ -45,7 +46,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     switch (stage.id) {
       case JH_STAGE:
         return { ...stage, steps: stage.steps.flatMap(step => {
-          if (step.eventId === OLD_CAREER) return junior.steps;
+          if (step.eventId === OLD_CAREER) return [{ eventId: JH_PIN_PEEK_ID, trigger: { kind: 'place' as const, place: places.juniorHigh } }, ...junior.steps];
           if (step.eventId === JH_GIFT_ID) return [];
           if (step.eventId === JH_ACCOUNT_ID) return [step, {
             eventId: JH_MEMO_RANKING_ID, trigger: { kind: 'place' as const, place: places.juniorHigh },
@@ -67,7 +68,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     }
   });
   const registrations: readonly ExperienceRegistration[] = [
-    junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, JH_MEMO_RANKING_REGISTRATION, HS_FLOW_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION, WORK_TIMELINE_REGISTRATION,
+    junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, JH_MEMO_RANKING_REGISTRATION, JH_PIN_PEEK_REGISTRATION, HS_FLOW_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION, WORK_TIMELINE_REGISTRATION,
     LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, LATER_TIMELINE_REGISTRATION, parkProjectRegistration(stages), LIFE_CHANGES_REGISTRATION,
   ];
   const postSchool = legacyStages.find(stage => stage.id === 'university')!;
@@ -81,6 +82,8 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
     { stageId: JH_STAGE, beforeEventId: JH_ADMISSIONS.application, stepIds: [JH_ADMISSIONS.schoolLife], sinceRevision: 4 },
     { stageId: JH_STAGE, beforeEventId: PUZZLE_PERMISSIONS_EVENT_ID, stepIds: [JH_MEMO_RANKING_ID], sinceRevision: 5,
       featureId: 'jh-memolink-ranking-v1' },
+    // 旧セーブで、すでにこの時期（進学の手順）に入った人には起こさない。
+    { stageId: JH_STAGE, beforeEventId: junior.steps[0].eventId, stepIds: [JH_PIN_PEEK_ID], sinceRevision: 7, featureId: 'jh-pin-peek-v1' },
     ...HS_FLOW_SAVE_INSERTIONS,
     ...UNIV_LEGACY_STEP_INSERTIONS,
     ...WORK_TIMELINE_INSERTIONS,

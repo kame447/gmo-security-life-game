@@ -35,6 +35,8 @@ type State = {
   retry: number;
   // Seconds spent beside the player on the porch of the door it came out of.
   doorWait?: number;
+  /** 今よけている向き（横へ 1 / -1）。ふさがれている間は変えない。 */
+  side?: 1 | -1;
   detour?: CrowdDetour;
 };
 
@@ -546,7 +548,10 @@ export class PedestrianJourneys {
       // Repeated sidesteps can keep a walker animating without clearing a narrow approach.
       if (state.blocked > YIELD_RETREAT_SECONDS && blockedByPlayer(candidate) && retreat()) continue;
       w.frame = 0;
-      for (const sign of [side, -side]) {
+      // ふさがれ始めにだけ、よける向きを決める。その後は同じ向きへよけ続け、動けなければその場で待つ。
+      // 毎回選び直すと、歩道の端で「逆側へ 1 歩・元へ 1 歩」を繰り返し、小刻みに震えて見える（2026-12-08 の指摘）。
+      if (state.blocked <= STEP + 1e-9) state.side = undefined;
+      for (const sign of state.side ? [state.side] : [side, -side] as const) {
         // Try one adjoining clear tile when the current path is too narrow
         // for two bodies. Safe footprints still exclude roads and crossings.
         const row = Math.floor((w.y - 4) / TILE), col = Math.floor(w.x / TILE);
@@ -559,7 +564,7 @@ export class PedestrianJourneys {
         if (!horizontal && Math.abs(x - target.x) > TILE) continue;
         if (same(w, p)) continue;
         if (this.network.safeFootprint(p) && !blocked(p)) {
-          Object.assign(w, p); w.frame = 1; break;
+          Object.assign(w, p); w.frame = 1; state.side = sign as 1 | -1; break;
         }
         w.frame = 0;
       }
