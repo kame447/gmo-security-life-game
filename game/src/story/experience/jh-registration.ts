@@ -184,8 +184,9 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
       ...(examRoom ? [{ at: windowAt([JH_ADMISSIONS.exam, JH_ADMISSIONS.retryExam]), areaId: examRoom, interaction: examSeat }] : []),
       // 受付係は、受験票を受け取ってから中学のステージが終わるまで玄関に残る。最後の入学手続きを終えた直後に消えない。
       // 受験票の記録がなくても、受付〜手続きの step の間は従来どおり立つ（進行不能を避ける。上と排他なので二重にならない）。
+      // 全配置を一度に入れる検査と衝突しないよう、id は別にする（見た目は profiles.ts で同じ）。
       { at: windowAt(receptionWindow, [{ kind: 'experienced', eventId: JH_ADMISSIONS.ticket, value: false }]),
-        areaId: HS_ENTRANCE_AREA, interaction: receptionist },
+        areaId: HS_ENTRANCE_AREA, interaction: { ...receptionist, id: `${receptionist.id}-no-ticket` } },
       { at: { stageId: STAGE_ID, stepIds: receptionWindow, anyStep: true, when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.ticket } as LifeCondition] },
         areaId: HS_ENTRANCE_AREA, interaction: receptionist },
       ...commute.placements,
