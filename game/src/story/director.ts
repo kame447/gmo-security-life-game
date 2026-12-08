@@ -923,7 +923,7 @@ export class StoryDirector implements MapEventSink {
         ...STORY_ERRANDS.map(e => e.id === 'school' ? '入学前に通学路を確認するのもいいね。学校の正門まで歩いてみよう。' : e.id === 'park' ? `${e.place}のも楽しそうね。近所の子が遊びに来てるかもしれないよ。` : e.id === 'station' ? `これから電車で出かけることも増えるし、${e.place}のもいいね。` : `${e.place}、お願いできる？`),
         '買い物のお金も渡しておくね。',
         '気をつけていってらっしゃい。終わったら帰ってきてね。',
-        systemLine(`お使いのお金を${STORY_ERRAND_ALLOWANCE_YEN}円受け取りました。`),
+        systemLine(`おつかいのお金を${STORY_ERRAND_ALLOWANCE_YEN}円受け取りました。`),
       ];
       const dialogue = dialogReply(STORY_MOTHER_NAME, lines);
       this.errandIntroduction = { lines: dialogue.lines, firstTaskLine: greeting.length, shown: 0 };
