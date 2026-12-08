@@ -5,6 +5,8 @@ import { renderHighSchoolTrip } from '../story/experience/hs-trip-controls';
 import { HS_FESTIVAL_PHOTO_ID, HS_SNS_PROFILE_ID, HS_TRIP_PHOTO_ID } from '../story/experience/hs-photo';
 import { FESTIVAL_PHOTO_REGIONS, festivalPhotoChoice, profileChoice, type EvidenceScene, type FestivalPhotoRegion } from './event-evidence';
 import type { PicDaysFestivalPhoto, FestivalPhotoVisibility } from '../phone/picdays-story';
+import type { TopicId } from '../phone/installed-apps';
+import { renderPicdaysPhoto } from './picdays-art';
 import './event-evidence.css';
 
 const WIDTH = 160;
@@ -199,6 +201,45 @@ export function renderTripPhoto(): HTMLElement {
   return post;
 }
 
+/** ハルの修学旅行アルバムの公開状態。削除を頼むと寝顔の1枚が消え、友達限定を頼むと公開範囲が変わる。 */
+export type TripAlbumState = 'public' | 'friends' | 'removed';
+/** 寝顔の1枚だけを目立たせず、ほかの旅行の写真と同じ大きさ・同じ並びで出す。 */
+const TRIP_ALBUM: readonly ({ topic: TopicId; caption: string; seed: number } | 'inn')[] = [
+  { topic: 'town', caption: '商店街でお菓子を食べ歩き！', seed: 811 },
+  { topic: 'food', caption: '旅館の夕ごはん。あたたかい鍋がおいしかった', seed: 812 },
+  { topic: 'park', caption: '展望公園で、班の友達と記念に一枚', seed: 813 },
+  { topic: 'sky', caption: '展望公園から見た空', seed: 814 },
+  'inn',
+  { topic: 'train', caption: '帰りの電車。みんな眠そう', seed: 816 },
+];
+
+/** PicDays・トーク・教室で同じアルバムを出す。ヘッダの公開範囲は、ほかの投稿と同じ書き方にする。 */
+export function renderTripAlbum(state: TripAlbumState = 'public'): HTMLElement {
+  const album = element('section', 'evidence-trip-album');
+  album.dataset.picdaysTripAlbum = state;
+  const shown = TRIP_ALBUM.filter(item => !(item === 'inn' && state === 'removed'));
+  album.append(element('p', 'social-author', `ハル · 修学旅行のアルバム（${shown.length}枚） · ${state === 'friends' ? '友達だけ' : '全員'}`));
+  const grid = element('div', 'evidence-trip-album-grid');
+  grid.style.display = 'grid'; grid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))'; grid.style.gap = '6px';
+  for (const item of shown) {
+    const figure = element('figure', 'evidence-trip-album-photo');
+    figure.style.margin = '0';
+    if (item === 'inn') {
+      const canvas = photoCanvas('inn-room', '旅館の部屋で自分が眠っている。壁の看板には旅館ひなたと書いてある。');
+      canvas.style.width = '100%'; canvas.style.height = 'auto';
+      figure.dataset.tripPhoto = 'inn';
+      figure.append(canvas, element('figcaption', 'social-muted', '夜の旅館ひなた。みんなぐっすり'));
+    } else {
+      figure.dataset.tripPhoto = item.topic;
+      figure.append(renderPicdaysPhoto(item.topic, item.seed, item.caption, item.caption, 'ハル', 'haru'),
+        element('figcaption', 'social-muted', item.caption));
+    }
+    grid.append(figure);
+  }
+  album.append(grid);
+  return album;
+}
+
 export function renderFestivalPhoto(choose: (choiceId: string, photo: PicDaysFestivalPhoto) => void,
   options?: { audience: FestivalPhotoVisibility; privateAccount: boolean }): HTMLElement {
   const form = element('form', options ? 'social-compose' : 'evidence-composer');
@@ -343,8 +384,8 @@ function renderProfile(choose: (choiceId: string) => void): HTMLElement {
 
 function renderTripInPerson(pending: PendingLifeChoice, choose: (choiceId: string) => void): HTMLElement {
   const view = element('section', 'evidence-composer');
-  // 写真はすぐに見える形で出す（開くボタンを挟まない）。
-  view.append(renderTripPhoto());
+  // ハルが自分のスマホでアルバムを見せる。寝顔の1枚もほかの写真と同じ並びで出す。
+  view.append(renderTripAlbum());
   for (const choice of pending.event.choices ?? []) {
     const reply = element('button', 'evidence-settings', choice.label);
     reply.type = 'button';

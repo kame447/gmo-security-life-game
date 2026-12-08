@@ -1605,7 +1605,7 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
   if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';
   if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '1階の1年1組で、黒板に近い列の窓側から3番目の席を調べよう。';
-  if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
+  if (id === 'story.hs.trip-photo') return 'ハルのトークで写真の話に返信しよう。高校で直接話すこともできる。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
   if (id === 'story.work.welcome') return '会社のオフィスで同期に話しかけ、駅前の居酒屋の歓迎会に向かおう。';
   if (id === 'story.work.first-day') return '会社に出勤し、オフィスの奥にいる先輩に話しかけよう。';

@@ -89,7 +89,7 @@ import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/wor
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
 import { LATER_REUNION_CHAT, LATER_REUNION_CONFIRMATION } from './story/experience/later-registration';
 import { LATER_REUNION } from './story/experience/later-reunion';
-import { HS_AOI_CONTACT, HS_TRIP_CONTACT } from './data/hs-phone';
+import { HS_AOI_CONTACT, HS_TRIP_ALBUM_SEEN_FLAG, HS_TRIP_CONTACT } from './data/hs-phone';
 import { parseStorySave } from './story/state';
 import { highSchoolRoute } from './story/experience/hs-career';
 import { buildWorld } from './world';
@@ -252,7 +252,13 @@ if (story && useExperiences) phone.setPicDaysStory(() => {
     profile: inHighSchool && current.stepId === HS_SNS_PROFILE_ID,
     festival: inHighSchool && current.stepId === HS_FESTIVAL_PHOTO_ID,
     trip: inHighSchool && current.stepId === HS_TRIP_PHOTO_ID ? 'current'
-      : lifeState.chose(HS_TRIP_PHOTO_ID, 'leave') ? 'visible' : undefined,
+      : lifeState.experienced(HS_TRIP_PHOTO_ID) ? 'visible' : undefined,
+    tripAlbum: lifeState.chose(HS_TRIP_PHOTO_ID, 'ask') ? 'removed' : lifeState.chose(HS_TRIP_PHOTO_ID, 'limit') ? 'friends' : 'public',
+    seeTrip: () => {
+      if (lifeState.flag(HS_TRIP_ALBUM_SEEN_FLAG)) return;
+      lifeState.apply([{ kind: 'flag', flag: HS_TRIP_ALBUM_SEEN_FLAG, value: true }]);
+      save();
+    },
     dm: inHighSchool && current.stepId === HS_PHOTO_FOLLOWUP_ID ? 'pending'
       : lifeState.chose(HS_PHOTO_FOLLOWUP_ID, 'consult') ? 'consult'
       : lifeState.chose(HS_PHOTO_FOLLOWUP_ID, 'ignore') ? 'ignore' : undefined,
