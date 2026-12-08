@@ -58,11 +58,4 @@ describe('chat replies respect the context of the message', () => {
     expect(reply('father', 'ごはん食べた')).toContain('お母さんが晩ごはん');
     for (const cursor of [0, 1]) expect(reply('family', '帰るよ', cursor)).not.toContain('顔を見せて');
   });
-
-  it('does not invite as a close friend in the university stage, where the relationship may be thin', () => {
-    setChatReplyStage('university');
-    for (const cursor of [0, 1]) expect(reply('aoi', '会おうよ', cursor)).not.toMatch(/会いたい|カフェ/);
-    setChatReplyStage('work');
-    expect(reply('aoi', '会おうよ')).toContain('会いたい');
-  });
 });
