@@ -34,20 +34,23 @@ export function renderWorkAccountSale(container: HTMLElement, choose: (choiceId:
   let finished = false;
   const finish = (id: string) => { if (!finished) { finished = true; choose(id); } };
   const dm = fakeHrThread();
-  dm.replies = () => dm.messages.some(message => message.from === 'me') ? [] : [
-    { id: 'ok', label: '「わかりました。今日発送します」と返す', text: 'わかりました。今日中に発送します。' },
-  ];
-  dm.guide = () => dm.messages.some(message => message.from === 'me') ? undefined : { goal: '人事部 佐藤を名乗るメッセージを読んでいる', how: [
+  const deliveryGuide = { goal: '佐藤から「宅配アプリで集荷を申し込んで」と返事が来た', how: [
+    '発送するなら、下の「宅配アプリで、集荷の申し込みを見てみよう」（上に出た「宅配」の通知や、「ホーム」→「宅配」からも開ける）',
+    '申し込む前に確かめるなら、「ホーム」→「ウェブ」で社内ポータル、「ホーム」→「メール」の右上「新規」で人事部に問い合わせ',
+  ] };
+  const replied = () => dm.messages.some(message => message.from === 'me');
+  // 返事をした後も、下の吹き出しで次の行き先（宅配アプリ）を示し、どこへ進めばよいか迷わせない。
+  dm.replies = () => replied()
+    ? [{ id: 'open-delivery', label: '宅配アプリで、集荷の申し込みを見てみよう', openApp: 'delivery' }]
+    : [{ id: 'ok', label: '「わかりました。今日発送します」と返す', text: 'わかりました。今日中に発送します。' }];
+  dm.guide = () => replied() ? deliveryGuide : { goal: '人事部 佐藤を名乗るメッセージを読んでいる', how: [
     'このまま返事をするなら、下の「わかりました。今日発送します」のボタン',
     '返事をせずにほかを確かめるなら、スマホ下の「ホーム」へ。「ウェブ」で社内ポータル、「メール」で人事部への問い合わせができる',
   ] };
   dm.onSend = (_id, handset) => {
     dm.messages.push({ from: '人事部 佐藤', text: 'ありがとうございます。宅配アプリで集荷を申し込めば、すぐ取りに伺います。' });
     handset.notify({ app: '宅配', glyph: 'store', color: '#c97a2b', title: '集荷の申し込み', body: '宛先：社員サポート係（入力済み）', onOpen: () => handset.open('delivery') });
-    handset.setHint({ goal: '佐藤から「宅配アプリで集荷を申し込んで」と返事が来た', how: [
-      '発送するなら、上に出た「宅配」の通知か、スマホ下の「ホーム」→「宅配」で「集荷を申し込む」',
-      '申し込む前に確かめるなら、「ホーム」→「ウェブ」で社内ポータル、「ホーム」→「メール」の右上「新規」で人事部に問い合わせ',
-    ] });
+    handset.setHint(deliveryGuide);
   };
 
   const mails: PhoneMail[] = [{ id: 'hr-guide', from: '人事部', address: 'jinji@company.example', subject: '【配属のご案内】給与口座の登録について',

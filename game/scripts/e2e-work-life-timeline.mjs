@@ -214,7 +214,7 @@ try {
             'type:[data-confirm-password]=>Sora-2026#Desk', '[data-change-password]', '[data-mfa-start]', '[data-auth-scan]', 'authcode',
             '[data-mfa-verify]', 'wait:1300', '[data-game-action=finish-setup]'],
           'account-setup-reuse': ['type:[data-signin-password]=>Mn#4827-Tq', 'key:Enter', 'type:[data-new-password]=>Hiyoko2020!',
-            'type:[data-confirm-password]=>Hiyoko2020!', '[data-change-password]', '[data-mfa-skip]', 'wait:1300', '[data-game-action=finish-setup]'],
+            'type:[data-confirm-password]=>Hiyoko2020!', '[data-change-password]', '[data-reuse-continue]', '[data-mfa-skip]', 'wait:1300', '[data-game-action=finish-setup]'],
           usb: ['[data-game-action=usb-plug]', '[data-file="会議資料_2026.pdf"]', '[data-file="会議資料_2026.pdf"]', 'wait:1800', '[data-game-action=usb-stop]'],
           'job-offer': ['[data-offer-conditions]', 'snap-comparison', '[data-handset-back]', '[data-header-action=offer-reply]', '[data-offer-accept]'],
           'bank-fraud': ['[data-handset-app=bank]', '[data-row=bank-2]', '[data-bank-report]', '[data-bank-stop]'],

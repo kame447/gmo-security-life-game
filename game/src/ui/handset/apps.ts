@@ -170,7 +170,7 @@ export interface ChatThread {
   name: string;
   messages: ChatMessage[];
   /** 送れる返事（押すと送信され、onSend が呼ばれる）。 */
-  replies?(): readonly { id: string; label: string; text?: string }[];
+  replies?(): readonly { id: string; label: string; text?: string; /** 送信せずに、このアプリを開く（次の行き先への誘導）。 */ openApp?: string }[];
   onSend?(replyId: string, handset: Handset): void;
   /** この会話を開いている間の「やること」。 */
   guide?(): GameGuide | undefined;
@@ -192,6 +192,7 @@ export function phoneChatApp(options: { threads(): readonly ChatThread[]; name?:
       const replies = h('div', 'hs-chat-replies');
       for (const reply of item.replies?.() ?? []) {
         const button = hsButton(reply.label, () => {
+          if (reply.openApp) { handset.open(reply.openApp); return; }
           item.messages.push({ from: 'me', text: reply.text ?? reply.label });
           item.onSend?.(reply.id, handset);
           handset.refresh();

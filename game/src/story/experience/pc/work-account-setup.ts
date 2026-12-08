@@ -63,7 +63,7 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
     desktop.setHint(text, actions);
   }
   const shiori: GameNote = { id: 'shiori', title: '配属のしおり（情報システム部）', lines: [`アカウント：${WORK_ACCOUNT_ID}`, `初期パスワード：${WORK_INITIAL_PASSWORD}`, '※初回サインインで変更が必要'] };
-  const techo: GameNote = { id: 'techo', title: '自分の手帳のメモ', lines: [`私用（PicDays・メモリンク）のパスワード：${WORK_PRIVATE_PASSWORD}`] };
+  const techo: GameNote = { id: 'techo', title: '自分の手帳のメモ（いつものパスワード）', lines: [`私用（PicDays・メモリンク）でいつも使っている：${WORK_PRIVATE_PASSWORD}`] };
 
   /* ---- 1. 初期パスワードでサインイン ---- */
   function signIn() {
@@ -109,6 +109,7 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
     hint({ goal: '会社用アカウントの新しいパスワードを決める', how: [
       '「新しいパスワード」に入力すると、下の条件が満たされたものから ✔ になる',
       '「パスワードの確認入力」にもう一度同じものを入れて「変更する」',
+      `覚えやすさを優先するなら、手帳にメモした「いつものパスワード」（${WORK_PRIVATE_PASSWORD}）にすることもできる`,
       'ゲーム内の架空の値を使い、実際に使っているパスワードは入力しない',
     ] });
     const box = h('div', 'desk-signin');
@@ -131,7 +132,32 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
     meter.style.fontSize = '12px';
     const status = h('p', 'desk-status');
     status.setAttribute('role', 'status');
+    // 「いつものパスワード」を入れた瞬間に、それが私用と同じだと画面の中で分かるようにする。
+    const reuseNotice = h('div');
+    reuseNotice.dataset.reuseNotice = '';
+    reuseNotice.setAttribute('role', 'status');
+    Object.assign(reuseNotice.style, { display: 'none', gap: '4px', padding: '10px 12px', borderRadius: '8px', textAlign: 'left',
+      background: '#fff4cc', color: '#4a3500', border: '2px solid #f0b429', fontSize: '13px', lineHeight: '1.5' });
+    const reuseDetail = h('span');
+    reuseNotice.append(h('strong', '', '🔁 これは「いつものパスワード」です'), reuseDetail);
+    let checkSeq = 0;
+    const showReuse = (on: boolean, fromMemo = true) => {
+      reuseDetail.textContent = fromMemo
+        ? '手帳にメモしている、私用の PicDays・メモリンクと同じパスワードを、会社のアカウントにも使おうとしています。'
+        : 'スマホのアプリに設定したのと同じパスワードを、会社のアカウントにも使おうとしています。';
+      reuseNotice.style.display = on ? 'grid' : 'none';
+      next.input.style.outline = on ? '3px solid #f0b429' : '';
+    };
+    const checkReuse = async () => {
+      const value = next.input.value;
+      const seq = ++checkSeq;
+      if (!value) { showReuse(false); return; }
+      if (value === WORK_PRIVATE_PASSWORD) { showReuse(true); return; }
+      const token = await fictionalAccountToken(value).catch(() => '');
+      if (seq === checkSeq) showReuse(!!token && pcContext().passwordTokens().includes(token), false);
+    };
     const update = () => {
+      void checkReuse();
       const rules = workPasswordRules(next.input.value);
       list.replaceChildren(...rules.map(rule => {
         const item = h('li', '', `${rule.ok ? '✔' : '・'} ${rule.label}`);
@@ -151,7 +177,7 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
     const submit = h('button', 'desk-btn is-primary', '変更する');
     submit.type = 'submit';
     submit.dataset.changePassword = '';
-    form.append(next.field, list, meter, confirm.field, submit, status);
+    form.append(next.field, reuseNotice, list, meter, confirm.field, submit, status);
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const value = next.input.value;
@@ -163,12 +189,35 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
       reused = value === WORK_PRIVATE_PASSWORD || (!!token && pcContext().passwordTokens().includes(token));
       next.input.value = '';
       confirm.input.value = '';
-      offerMfa();
+      if (reused) reusedPasswordSet(value === WORK_PRIVATE_PASSWORD); else offerMfa();
     });
     box.append(h('h2', '', 'パスワードを変更する必要があります'),
       h('p', '', '初回のサインインです。業務システムを使う前に、自分だけのパスワードに変更してください。'), form);
     desktop.cover(box, 'is-signin');
     update();
+  }
+
+  /** いつものパスワードにしたことを、自分の言葉で確かめる一場面。結果の評価はここではしない。 */
+  function reusedPasswordSet(fromMemo: boolean) {
+    desktop.setNotes([techo]);
+    hint({ goal: '会社用アカウントを「いつものパスワード」にした', how: ['画面の内容を読んだら「次へ」'] });
+    const box = h('div', 'desk-signin');
+    box.style.width = 'min(440px, calc(100% - 32px))';
+    const go = deskButton('次へ', () => offerMfa(), 'desk-btn is-primary');
+    go.dataset.reuseContinue = '';
+    go.dataset.autofocus = '';
+    const callout = h('div');
+    Object.assign(callout.style, { padding: '12px 14px', borderRadius: '8px', textAlign: 'left', background: '#fff4cc', color: '#4a3500',
+      border: '2px solid #f0b429', fontSize: '14px', lineHeight: '1.6' });
+    const equation = h('p', '', fromMemo ? `会社のパスワード ＝ PicDays ＝ メモリンク（${WORK_PRIVATE_PASSWORD}）` : '会社のパスワード ＝ スマホのアプリのパスワード');
+    equation.style.margin = '0';
+    equation.style.fontWeight = '700';
+    callout.append(equation);
+    box.append(desktopIcon('user', 90), h('h2', '', 'パスワードを変更しました'),
+      h('p', '', '覚えやすいように、私用のSNSやアプリでいつも使っているパスワードと同じにした。'),
+      callout,
+      h('p', '', '会社のアカウントも、私用のサービスと同じパスワードで開くようになった。'), go);
+    desktop.cover(box, 'is-signin');
   }
 
   /* ---- 3. 追加の認証 ---- */
