@@ -87,8 +87,8 @@ const footprintGoal = (route: PostSchoolRoute, where: string) => {
   return `スマホの「メール」に${from}から「${subject}」が届いた。${where}に話しかけよう`;
 };
 const footprintPlaces = {
-  school: { ...careerRoom, goal: footprintGoal('university', `${careerRoom.name}の進路の先輩`) },
-  vocational: { ...vocationalCareer, goal: footprintGoal('vocational', `${vocationalCareer.name}の進路の先輩`) },
+  school: { ...careerRoom, goal: footprintGoal('university', `${careerRoom.name}の先輩`) },
+  vocational: { ...vocationalCareer, goal: footprintGoal('vocational', `${vocationalCareer.name}の先輩`) },
   employment: { ...office, goal: footprintGoal('employment', officeMentor) },
 } satisfies Record<string, StoryPlace>;
 
@@ -309,11 +309,11 @@ export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
   [UNIV_SECURITY.phishing]: `スマホの「メール」で、${cardUseMail.from}からの「${cardUseMail.subject}」を開こう`,
   [UNIV_EMPLOYMENT.mentor]: `${officeMentor}に話しかけ、仕事を教わろう（1階ロビー中央のエレベーターで2階へ）`,
   [UNIV_EMPLOYMENT.payday]: '実家で、お母さんに話しかけ、初めての給料の使い道を相談しよう',
-  [UNIV_CAREER.briefing]: `${UNIV_CAREER_MAIL.from}から「${UNIV_CAREER_MAIL.subject}」が届いた。大学1階 103キャリア支援室の進路の先輩に話しかけよう`,
+  [UNIV_CAREER.briefing]: `${UNIV_CAREER_MAIL.from}から「${UNIV_CAREER_MAIL.subject}」が届いた。大学1階 103キャリア支援室の先輩に話しかけよう`,
   [UNIV_CAREER.apply]: 'スマホの「ウェブ」で「隣町 就職」を検索して求人を比べ、準備ができたら大学1階 103キャリア支援室の応募用PCで応募しよう',
-  [UNIV_CAREER.review]: '大学1階 103キャリア支援室で、進路の先輩に次の募集のことを聞こう',
-  [UNIV_CAREER.retry]: '大学1階 103キャリア支援室で、進路の先輩から次回の募集案内を受け取ろう',
-  [UNIV_CAREER.alternative]: '大学1階 103キャリア支援室で、進路の先輩と次に働く場所を決めよう',
+  [UNIV_CAREER.review]: '大学1階 103キャリア支援室で、先輩に次の募集のことを聞こう',
+  [UNIV_CAREER.retry]: '大学1階 103キャリア支援室で、先輩から次回の募集案内を受け取ろう',
+  [UNIV_CAREER.alternative]: '大学1階 103キャリア支援室で、先輩と次に働く場所を決めよう',
 };
 
 export function univStepHint(step: StoryStep): string | undefined {
@@ -370,7 +370,7 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
     ...(['university', 'vocational'] as const).flatMap(route => windowsForRoute(route, UNIV_CAREER.briefing).map(window => ({
       ...UNIV_CAREER_MAIL, at: window,
       body: route === 'vocational'
-        ? '隣町専門学校のキャリア支援室で合同説明会を開きます。求人票をご覧のうえ、進路の先輩へ声をかけてください。'
+        ? '隣町専門学校のキャリア支援室で合同説明会を開きます。求人票をご覧のうえ、先輩へ声をかけてください。'
         : UNIV_CAREER_MAIL.body,
     }))),
     ...UNIV_CARD_MAIL.map(mail => ({ ...mail, at: at(UNIV_SECURITY.phishing) })),

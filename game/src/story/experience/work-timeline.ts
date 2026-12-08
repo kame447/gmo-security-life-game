@@ -272,7 +272,7 @@ export const WORK_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
   'story.work.invoice': `${WORK_FLOOR2.junior}に話しかけ、スマホの「メール」の青葉什器 田中「AO-042 見本棚のご請求」と、「ウェブ」の取引先台帳を一緒に確かめよう`,
   'story.work.invoice-aftermath': 'スマホの「メール」で、青葉什器 田中からの「AO-042 ご入金の確認」を開こう',
   [WORK_TIMELINE.careerReview]: `${WORK_FLOOR2.mentor}と、これからの働き方を話そう`,
-  'story.work.job-offer': '隣町のカフェにいる進路の先輩に話しかけ、採用担当からのメール「面談後の内定と勤務条件のご案内」の条件を相談しよう',
+  'story.work.job-offer': '隣町のカフェにいる先輩に話しかけ、採用担当からのメール「面談後の内定と勤務条件のご案内」の条件を相談しよう',
 };
 
 /** One ordered timeline. Optional aftermath stays immediately after its cause. */

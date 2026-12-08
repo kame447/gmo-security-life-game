@@ -500,7 +500,7 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.univ.footprint', title: '公開された昔の写真', category: 'security', speaker: '進路の先輩', // SEC-003 の結果
+    id: 'story.univ.footprint', title: '公開された昔の写真', category: 'security', speaker: '先輩', // SEC-003 の結果
     intro: [
       narrationLine('卒業後の仕事を考え始め、合同説明会に先立ってキャリア支援室で相談した。話題になったのは、公開中のSNSだった。'),
       'あなたの高校時代の写真を見かけたよ。修学旅行かな。寝顔まで載っていたけど、公開したままで大丈夫？',

@@ -29,7 +29,7 @@ export const REVIEW_SCENES = {
 const EXPERIENCE_REVIEW_SCENES = {
   'jh-invite': { title: 'ハルからメモリンクの誘い', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0, stepId: 'story.jh.first-account' },
   'hs-career': { title: '高校卒業後の進路', ...HIGH_SCHOOL_LOCATIONS.career, x: HIGH_SCHOOL_LOCATIONS.career.x + 1, stageIndex: 1, stepId: 'story.hs.career' },
-  'univ-career': { title: '進路の先輩と企業を比べる', ...UNIVERSITY_LOCATIONS.career, x: UNIVERSITY_LOCATIONS.career.x + 1, stageIndex: 2, stepId: 'story.univ.job-hunt.briefing' },
+  'univ-career': { title: '先輩と企業を比べる', ...UNIVERSITY_LOCATIONS.career, x: UNIVERSITY_LOCATIONS.career.x + 1, stageIndex: 2, stepId: 'story.univ.job-hunt.briefing' },
   'work-invoice': { title: '後輩と請求書を確かめる', areaId: 'office-interior', x: 10, y: 12, stageIndex: 3, stepId: 'story.work.invoice' },
   'later-reunion': { title: 'ハルとの再会', areaId: 'neighbor-shop-cafe-interior', x: 8, y: 12, stageIndex: 4, stepId: 'story.later.reunion' },
 } as const;
