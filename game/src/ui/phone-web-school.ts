@@ -101,7 +101,7 @@ function renderCareerGuide(page: WebPage): HTMLElement {
   const highlights = el('div', 'school-course-highlights');
   for (const route of HS_CAREER_COLUMNS) {
     const card = el('div', 'school-course-highlight');
-    card.append(schoolCourseArt(route.id, true), el('strong', '', route.name));
+    card.append(schoolCourseArt(route.id, true, 'university'), el('strong', '', route.name));
     highlights.append(card);
   }
   body.append(
