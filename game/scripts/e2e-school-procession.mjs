@@ -128,6 +128,10 @@ for (const [device, viewport] of [['pc', { width: 1280, height: 800 }], ['mobile
           if (touch) await button.tap(); else await button.click();
         } else if (state.dialog) {
           if (touch) await page.locator('#dialog').tap(); else await page.keyboard.press('KeyZ');
+        } else if (state.cutscene) {
+          // 映像は「つぎへ」でコマを進める（自動では先へ進まない）。
+          const next = page.locator('[data-cutscene-next]').first();
+          if (await next.isVisible()) { if (touch) await next.tap(); else await next.click(); }
         }
         await page.clock.runFor(100);
       }

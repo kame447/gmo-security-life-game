@@ -110,3 +110,9 @@
 .pixel-cutscene-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .pixel-cutscene .pixel-cutscene-next { background: #8a6a1f; border-color: #ffe08a; font-weight: bold; min-width: 120px; }
 .pixel-cutscene .pixel-cutscene-skip { background: transparent; }
+/* 「1 / 5」とボタンの行が増えたぶん、背の低い横向きの画面では絵を小さくしてボタンを画面内に収める。 */
+@media (max-height: 480px) {
+  #story-cutscene .pixel-cutscene canvas { --cutscene-limit: 44dvh; }
+  #life-choice .pixel-cutscene canvas { --cutscene-limit: 20dvh; }
+  .pixel-cutscene-counter { line-height: 1.2; }
+}

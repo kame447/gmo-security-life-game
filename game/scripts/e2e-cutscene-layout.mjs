@@ -76,6 +76,8 @@ try {
       let initial;
       const name = id + (id === 'entrance-ceremony' ? '-' + stage : '');
       for (let shot = 0; shot < shotCount; shot++) {
+        // 各コマは最後の絵で止まり、「つぎへ」で次のコマへ進む。
+        if (shot > 0) await page.evaluate(() => document.querySelector('.pixel-cutscene [data-cutscene-next]').click());
         await page.clock.fastForward(shot === 0 ? Math.floor(ms / 2) : ms);
         const measurement = await page.evaluate(() => {
           const view = document.querySelector('.pixel-cutscene');

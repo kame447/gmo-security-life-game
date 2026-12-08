@@ -179,7 +179,10 @@ async function checkStoryCutscene(settings, scenario, storageState) {
         await select(choice(page).locator(`[data-club-trial="${trial}"]`));
         const clip = choice(page).locator('.pixel-cutscene');
         assert.ok(await clip.locator('canvas').isVisible());
-        if (trial === (hasTouch ? 'music' : 'soccer')) await clip.waitFor({ state: 'hidden' });
+        if (trial === (hasTouch ? 'music' : 'soccer')) {
+          // 映像は「つぎへ」でコマを進め、最後のコマの「とじる」で閉じる。
+          while (await clip.isVisible()) await select(clip.locator('[data-cutscene-next]'));
+        }
         else if (trial === 'basketball') {
           const box = await clip.locator('[data-cutscene-skip]').boundingBox();
           assert.ok(box);
