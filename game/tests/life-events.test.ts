@@ -8,6 +8,11 @@ import { Game } from '../src/session/game';
 import type { AreaRuntime, World } from '../src/world';
 import { buildWorld } from '../src/world';
 
+// 公園の遊びの年代の条件が参照するストーリーの出来事。本番では main.ts がストーリーの出来事と一緒に読み込む。
+const STAGE_MARKERS: LifeEventDef[] = ['story.jh.entrance', 'story.work.job-offer']
+  .map(id => ({ id, title: id, category: 'daily', trigger: { eventKey: id }, intro: ['（年代の目印）'] }));
+const SAMPLES = [...CHILDHOOD_SAMPLE_EVENTS, ...STAGE_MARKERS];
+
 const talk = (eventKey: string, interactionId = 'npc'): MapEvent =>
   ({ type: 'interact', areaId: 'test', interactionId, eventKey });
 
@@ -26,7 +31,7 @@ const FOLLOW_UP: LifeEventDef = {
 
 describe('life event definitions', () => {
   it('accepts the childhood samples', () => {
-    expect(validateLifeEvents(CHILDHOOD_SAMPLE_EVENTS)).toEqual([]);
+    expect(validateLifeEvents(SAMPLES)).toEqual([]);
   });
 
   it('samples are triggered by interactions that exist in the childhood world', () => {
@@ -137,7 +142,7 @@ describe('LifeEventDirector', () => {
 describe('childhood samples', () => {
   it('tablet ad: what you chose changes what your mother says later', () => {
     for (const [choice, expected] of [['tap', /入れる前に教えてね/], ['ask-parent', /聞いてくれて助かった/]] as const) {
-      const director = new LifeEventDirector(CHILDHOOD_SAMPLE_EVENTS);
+      const director = new LifeEventDirector(SAMPLES);
       expect(director.onMapEvent(talk('home.mother'))).toBeUndefined();
       director.onMapEvent(talk('home.tablet'));
       director.choose(choice);
@@ -146,7 +151,7 @@ describe('childhood samples', () => {
   });
 
   it('tablet ad: closing it leaves your mother on her default lines', () => {
-    const director = new LifeEventDirector(CHILDHOOD_SAMPLE_EVENTS);
+    const director = new LifeEventDirector(SAMPLES);
     director.onMapEvent(talk('home.tablet'));
     director.choose('close');
     expect(director.onMapEvent(talk('home.mother'))).toBeUndefined();
@@ -155,8 +160,9 @@ describe('childhood samples', () => {
   it('no choice is a dead end: every choice gives a result and the story goes on', () => {
     for (const def of CHILDHOOD_SAMPLE_EVENTS) {
       for (const choice of def.choices ?? []) {
-        const director = new LifeEventDirector(CHILDHOOD_SAMPLE_EVENTS);
-        director.onMapEvent(talk(def.trigger.eventKey));
+        const director = new LifeEventDirector(SAMPLES);
+        // 年代の条件は別の検査で確かめるので、ここでは条件を問わずに始める。
+        director.begin(def.id, { areaId: 'test', interactionId: 'npc' });
         expect(director.choose(choice.id)?.lines.length, `${def.id}/${choice.id}`).toBeGreaterThan(0);
         expect(director.pending).toBeNull();
       }
