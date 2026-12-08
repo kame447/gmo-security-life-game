@@ -1343,8 +1343,9 @@ export class StoryDirector implements MapEventSink {
   /**
    * 毎フレーム呼ぶ。exploring は「探索中（会話・選択肢・画面がどれも開いていない）」。
    * 探索中だけ、お知らせ・必須イベント・節目の演出を一つずつ始める。
+   * queueOnly は単独試遊用：すでにキューにある結果会話・判定カードだけを消化し、後続の進行は始めない。
    */
-  tick(dt: number, exploring: boolean): void {
+  tick(dt: number, exploring: boolean, queueOnly = false): void {
     const host = this.host;
     if (!host || !exploring) return;
     this.careerOrientationSpeaking = false;
@@ -1352,7 +1353,7 @@ export class StoryDirector implements MapEventSink {
     if (this.inProgress && !this.lifeEvents.pending) { this.inProgress = null; this.preparationInProgress = false; }
     if (this.pendingAfter) { const after = this.pendingAfter; this.pendingAfter = undefined; after(); }
     if (this.inProgress) return;
-    if (this.state.entranceSequence && !this.schoolSequenceQueued) {
+    if (!queueOnly && this.state.entranceSequence && !this.schoolSequenceQueued) {
       this.queueSchoolSequence(this.state.entranceSequence.school, this.state.entranceSequence.phase);
     }
     const next = this.queue.shift();

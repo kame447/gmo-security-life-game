@@ -566,7 +566,7 @@ const loop = startLoop({
     if (schoolProcession.active) {
       if (ui.mode === 'explore' && !document.hidden) schoolProcession.update(dt);
     } else if (!minimap.isOpen) game.update(dt, input);
-    if (!localEventReview?.freezeProgress) story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
+    story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden, !!localEventReview?.freezeProgress);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
     companion.update(dt, game.area, game.player, story?.currentStep?.eventId, lifeEvents.state.experienced(LATER_PARENTS_GREETING_ID));
