@@ -28,7 +28,7 @@ const parents = { stageId: 'later', stepId: LATER_PARENTS.event.id };
 it.each([['apple'], ['mask']])('passes one real shop item to the mother (%s)', itemId => {
   const life = new LifeEventDirector(definitions);
   const assets = new PlayerAssets();
-  const gift = LATER_PARENTS_GIFTS.find(item => item.scene.handoff.itemId === itemId)!;
+  const gift = LATER_PARENTS_GIFTS.find(item => 'handoff' in item.scene && item.scene.handoff.itemId === itemId)!;
   const signal = { type: 'interact', areaId, interactionId: gift.interaction.id, eventKey: gift.interaction.eventKey } as const;
   expect(findExperienceScene(LATER_REGISTRATION.scenes, parents, life.state, signal)).toBeUndefined();
   life.begin(LATER_PARENTS_GREETING.event.id, { areaId });
@@ -41,10 +41,13 @@ it.each([['apple'], ['mask']])('passes one real shop item to the mother (%s)', i
   expect(assets.quantity(itemId)).toBe(1);
 });
 
-it('keeps the conversation with the mother open without a gift', () => {
+it('opens the final conversation only after the mother has been given something', () => {
   const life = new LifeEventDirector(definitions);
   life.begin(LATER_PARENTS_GREETING.event.id, { areaId });
+  life.begin(LATER_PARENTS_GIFTS.at(-1)!.scene.event.id, { areaId: 'town-main' });
   const signal = { type: 'interact', areaId, interactionId: 'home-mother', eventKey: 'home.mother' } as const;
+  expect(findExperienceScene(LATER_REGISTRATION.scenes, parents, life.state, signal)).toBeUndefined();
+  life.begin(LATER_PARENTS_GIFTS[0].scene.event.id, { areaId });
   expect(findExperienceScene(LATER_REGISTRATION.scenes, parents, life.state, signal)?.mode).toBe('required');
 });
 
@@ -57,6 +60,11 @@ it('recognizes all club choices and has a fallback for a save without one', () =
   expect(lines[2]).toContain('帰宅部だった');
   expect(lines.join(' ')).not.toMatch(/公園で待っていた|発表のとき|よくこの辺を歩いた|前に待ち合わせた/);
   expect(lines.every(line => line.length > 20)).toBe(true);
+  for (const shift of ['many', 'few', 'help-often', 'help-sometimes']) {
+    expect(laterHaruGreeting(life, { 'story.jh.club': 'sports', 'story.univ.part-time': shift })).toContain('マスターを手伝っていた');
+  }
+  expect(laterHaruGreeting(life, { 'story.later.week': 'photo', 'story.univ.part-time': 'many' })).toContain('町の写真');
+  expect(laterHaruGreeting(life, { 'story.univ.part-time': 'decline' })).toContain('久しぶり');
   expect(LATER_REUNION.choices.map(choice => choice.id)).toEqual(['talk', 'phone']);
 });
 
@@ -154,7 +162,7 @@ it('guides an old save after retirement to the mail that starts the required ref
 
   phone.open();
   expect(phone.launch('web')).toBe(true);
-  expect(phone.webSearch('市役所 代表番号')).toBe(true);
+  expect(phone.webSearch('役場 代表番号')).toBe(true);
   expect(phone.webOpen(LATER_CITY_CONTACT)).toBe(true);
   expect(state.experienced(LATER_REFUND_CONTACT_CHECK_ID)).toBe(true);
   // Switching back to mail inside the phone must retain the evidence just read.
@@ -171,7 +179,7 @@ it('guides an old save after retirement to the mail that starts the required ref
 
 it('locates the official city record independently of the call', () => {
   const web = new WebModel({ pages: LATER_REFUND_WEB_PAGES });
-  expect(web.search('市役所 代表番号')).toBe(true);
+  expect(web.search('役場 代表番号')).toBe(true);
   expect(web.view).toMatchObject({ kind: 'results', results: [{ address: LATER_CITY_CONTACT }] });
   expect(web.open(LATER_CITY_CONTACT)).toBe(true);
   expect(web.view).toMatchObject({ kind: 'page', page: { paragraphs: expect.arrayContaining(['代表番号　ゲーム内受付 101']) } });

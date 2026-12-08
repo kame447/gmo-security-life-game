@@ -6,7 +6,9 @@ import type { AbilityId, PersonId } from '../../life';
 import { HIGH_SCHOOL_LOCATIONS as H } from '../../world/school-layout';
 import { createHighSchoolClassroom, createSchoolGym } from '../../world/school-campus';
 import { HS_AOI, HS_HARU } from './hs-career';
-import { HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_PART_TIME_ID } from './hs-daily';
+import { HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_FESTIVAL_ID, HS_PART_TIME_ID } from './hs-daily';
+import type { InteractionDef, ObjectDef } from '../../core/types';
+import type { Facing } from '../../core/coords';
 import { CULTURE_CLUB_CHOICES, SPORTS_CLUB_CHOICES } from './jh-club';
 import type { ExperiencePlacement, ExperienceRegistration, RegisteredExperienceScene } from './registry';
 
@@ -264,7 +266,7 @@ export const HS_CURRENT_SCHOOL_CHOICES: Readonly<Record<string, readonly string[
 
 export const HS_TRIP_PLAN = daily(HS_SCHOOL_LIFE.tripPlan, {
   title: '修学旅行のしおり', speaker: 'ハル',
-  intro: ['来週はいよいよ修学旅行だね。今回はアオイと僕も同じ班になったよ。',
+  intro: ['来週はいよいよ修学旅行だね。班分けを見たら、アオイと僕も同じ班だったよ。',
     '自由時間の候補と、駅に戻る時刻をしおりに書いておこう。歩く順番も、みんなの希望も見ながら考えよう。',
     '出発は来週の朝、隣町の駅に集合だよ。集合場所を確かめたら、今日は準備して帰ろう。'],
   prompt: '来週の自由行動はどう計画する？',
@@ -328,6 +330,9 @@ const SPORTS_ROOM = { name: '高校の体育館', areaIds: [H.sports.areaId], fa
 const CLUB_ROOM = { name: '高校の部活動室', areaIds: [H.culture.areaId], facilityId: 'high-school' } satisfies StoryPlace;
 const ART_ROOM = { name: '高校3階 美術室', areaIds: [H.art.areaId], facilityId: 'high-school' } satisfies StoryPlace;
 const MUSIC_ROOM = { name: '高校3階 音楽室', areaIds: [H.music.areaId], facilityId: 'high-school' } satisfies StoryPlace;
+/** 文化祭の当日の会場。2年1組の出し物を、隣の2年2組の教室を飾って開く（2026-12-08 のテストプレイの指摘）。 */
+const FESTIVAL_AREA = 'high-school-classroom-2-2';
+const FESTIVAL_ROOM = { name: '高校2階 2年2組（文化祭の会場）', areaIds: [FESTIVAL_AREA], facilityId: 'high-school' } satisfies StoryPlace;
 const EVENTS = [HS_LESSON, HS_AFTER_SCHOOL, HS_FREE_TIME, HS_ART, HS_MUSIC,
   HS_BADMINTON, HS_TABLE_TENNIS, HS_PHOTOGRAPHY, HS_LIGHT_MUSIC, HS_TRIP_PLAN, HS_FESTIVAL_DAY];
 
@@ -339,12 +344,14 @@ function eventPlace(id: string): StoryPlace {
     case HS_SCHOOL_LIFE.art: return ART_ROOM;
     case HS_SCHOOL_LIFE.music:
     case HS_SCHOOL_LIFE.lightMusic: return MUSIC_ROOM;
+    case HS_SCHOOL_LIFE.festivalDay: return FESTIVAL_ROOM;
     default: return CLASSROOM;
   }
 }
 
 function eventKey(id: string): string {
   if (id === HS_SCHOOL_LIFE.lesson || id === HS_SCHOOL_LIFE.activity) return 'school.high.teacher';
+  if (id === HS_SCHOOL_LIFE.festivalDay) return FESTIVAL_KEY;
   return [HS_SCHOOL_LIFE.badminton, HS_SCHOOL_LIFE.tableTennis, HS_SCHOOL_LIFE.tripPlan].some(step => step === id)
     ? 'school.high.club' : 'school.high.friend';
 }
@@ -360,6 +367,55 @@ function movedActor(id: string, fromGym: boolean, stepIds: readonly string[],
     { at, areaId: target.areaId,
       interaction: { ...actor, ...target, sprite: actor.sprite?.replace('-seated', ''), facing: 'down' } },
   ];
+}
+
+const FESTIVAL_KEY = 'school.high.festival';
+
+/**
+ * 文化祭の当日だけ、会場の机・椅子と座っている生徒を片付け、旗やリボンで飾る。喫茶店か劇かで中を変える。
+ * 入口でアオイが迎え、話しかけると当日の出来事が始まる。
+ */
+function festivalRoom(): ExperiencePlacement[] {
+  const at = (choiceIds: readonly string[]) => choiceIds.map(choiceId => ({ stageId: 'high-school', stepIds: [HS_SCHOOL_LIFE.festivalDay],
+    when: [{ kind: 'chose' as const, eventId: HS_FESTIVAL_ID, choiceId }] }));
+  const always = { stageId: 'high-school', stepIds: [HS_SCHOOL_LIFE.festivalDay] };
+  const pupils = Array.from({ length: 16 }, (_, i) => `${FESTIVAL_AREA}-pupil-${i}`);
+  const obj = (id: string, kind: string, x: number, y: number, w: number, h: number, solid = true, extra: Partial<ObjectDef> = {}): ObjectDef =>
+    ({ id: `festival-${id}`, kind, x, y, w, h, solid, layer: solid ? 'sorted' : 'decal', ...extra });
+  // 見た目は教室の生徒と同じ決まり（id の -pupil-N）で作る。当日は会場の席の生徒を片付けるので、同じ番号の見た目を使う。
+  const npc = (index: number, name: string, sprite: string, x: number, y: number, facing: Facing, line: string): InteractionDef =>
+    ({ id: `${FESTIVAL_AREA}-festival-pupil-${index}`, kind: 'npc', name, sprite, x, y, facing, solid: true,
+      eventKey: `festival.pupil.${index}`, lines: [line] });
+  const common: ExperiencePlacement[] = [
+    { at: always, areaId: FESTIVAL_AREA, removeInteractionIds: [...pupils, `${FESTIVAL_AREA}-speaker`], removeObjectKinds: ['sdesk', 'chair-wood'] },
+    ...[[2, 0], [8, 0], [14, 0]].map(([x, y], i) => ({ at: always, areaId: FESTIVAL_AREA,
+      object: obj(`ribbon-${i}`, 'school-celebration-ribbon', x, y + 1, 4, 1, false) })),
+    { at: always, areaId: FESTIVAL_AREA, object: obj('flowers-door', 'school-flowers', 7, 15, 1, 1, true, { style: 'welcome' }) },
+    { at: always, areaId: FESTIVAL_AREA, object: obj('flowers-rear', 'school-flowers', 16, 15, 1, 1, true, { style: 'welcome' }) },
+    { at: always, areaId: FESTIVAL_AREA, interaction: { id: 'aoi', kind: 'npc', name: 'アオイ', sprite: 'aoi', x: 2, y: 12,
+      facing: 'right', solid: true, eventKey: FESTIVAL_KEY, lines: ['いらっしゃいませ！ 文化祭、始まってるよ。'] } },
+  ];
+  const cafe = at(['cafe', 'cafe-plan']).flatMap(window => [
+    { at: window, areaId: FESTIVAL_AREA, object: obj('cafe-counter', 'campus-refreshment-counter', 14, 3, 5, 1) },
+    ...[[7, 6], [12, 6], [7, 10], [12, 10]].flatMap(([x, y], i) => [
+      { at: window, areaId: FESTIVAL_AREA, object: obj(`cafe-table-${i}`, 'office-cafeteria-table', x, y, 2, 2) },
+      { at: window, areaId: FESTIVAL_AREA, object: obj(`cafe-chair-${i}-w`, 'chair-wood', x - 1, y, 1, 1, true, { facing: 'right' }) },
+      { at: window, areaId: FESTIVAL_AREA, object: obj(`cafe-chair-${i}-e`, 'chair-wood', x + 2, y, 1, 1, true, { facing: 'left' }) },
+    ]),
+    { at: window, areaId: FESTIVAL_AREA, interaction: npc(0, 'ほかのクラスの生徒', 'hs-student-girl', 10, 8, 'left', 'メニューがかわいいね。紅茶をお願いしようかな。') },
+    { at: window, areaId: FESTIVAL_AREA, interaction: npc(1, 'ほかのクラスの生徒', 'hs-student', 10, 12, 'right', 'ここのクッキー、手作りなんだって！') },
+    { at: window, areaId: FESTIVAL_AREA, interaction: npc(2, '同じクラスの生徒', 'hs-student-girl', 16, 4, 'down', 'ご注文はお決まりですか？ 番号札をどうぞ。') },
+  ]);
+  const play = at(['play', 'play-plan']).flatMap(window => [
+    { at: window, areaId: FESTIVAL_AREA, object: obj('stage', 'school-stage', 4, 2, 14, 3, false, { facing: 'down' }) },
+    { at: window, areaId: FESTIVAL_AREA, object: obj('curtain', 'school-stage-curtain', 4, 1, 14, 1, false, { facing: 'down' }) },
+    ...[7, 9, 11].flatMap(y => [5, 8, 11, 14].map(x =>
+      ({ at: window, areaId: FESTIVAL_AREA, object: obj(`seat-${x}-${y}`, 'chair-wood', x, y, 1, 1, true, { facing: 'up' }) }))),
+    { at: window, areaId: FESTIVAL_AREA, interaction: npc(3, '同じクラスの生徒', 'hs-student', 10, 3, 'down', 'もうすぐ開演です！ 前の席からどうぞ。') },
+    { at: window, areaId: FESTIVAL_AREA, interaction: npc(4, 'ほかのクラスの生徒', 'hs-student-girl', 16, 9, 'up', '劇、楽しみにしてきたんだ。') },
+    { at: window, areaId: FESTIVAL_AREA, interaction: npc(5, 'ほかのクラスの生徒', 'hs-student', 16, 11, 'up', '小道具も手作りなんだって。すごいね。') },
+  ]);
+  return [...common, ...cafe, ...play];
 }
 
 export const HS_SCHOOL_LIFE_REGISTRATION = {
@@ -378,5 +434,6 @@ export const HS_SCHOOL_LIFE_REGISTRATION = {
     ...movedActor('high-school-classmate', false, [HS_SCHOOL_LIFE.art], H.art),
     ...movedActor('high-school-classmate', false, [HS_SCHOOL_LIFE.music, HS_SCHOOL_LIFE.lightMusic], H.music),
     ...movedActor('high-school-classmate', false, [HS_SCHOOL_LIFE.photography], H.culture),
+    ...festivalRoom(),
   ],
 } satisfies ExperienceRegistration;

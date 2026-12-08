@@ -39,6 +39,8 @@ export interface ExperiencePlacement {
   object?: ObjectDef;
   /** Interactions taken out of the area while the window is open (someone who moved away, an old company's staff). */
   removeInteractionIds?: readonly string[];
+  /** Furniture kinds cleared from the area while the window is open (desks moved out for a festival room). */
+  removeObjectKinds?: readonly string[];
 }
 
 export interface ExperienceRegistration {
@@ -144,21 +146,23 @@ export function installExperiencePlacements(world: Pick<World, 'areas'>,
   const originals = new Map<string, AreaRuntime>();
   const replacements = new Map<string, AreaRuntime>();
   for (const placement of placements) {
-    const { areaId, interaction, object, removeInteractionIds } = placement;
+    const { areaId, interaction, object, removeInteractionIds, removeObjectKinds } = placement;
     const area = replacements.get(areaId) ?? world.areas.get(areaId);
     if (!area) throw new Error(`Unknown experience area: ${areaId}`);
     if (!originals.has(areaId)) originals.set(areaId, area);
     // Removal happens first, so a placement can replace someone with a new version of the same id.
     const kept = removeInteractionIds?.length
       ? area.interactions.filter(item => !removeInteractionIds.includes(item.id)) : area.interactions;
+    const keptObjects = removeObjectKinds?.length
+      ? area.objects.filter(item => !removeObjectKinds.includes(item.kind)) : area.objects;
     if ((interaction && kept.some(item => item.id === interaction.id)) ||
-        (object && area.objects.some(item => item.id === object.id))) {
+        (object && keptObjects.some(item => item.id === object.id))) {
       throw new Error(`Duplicate experience placement in ${areaId}: ${interaction?.id ?? object?.id}`);
     }
     replacements.set(areaId, toRuntime({
       ...area.def,
       interactions: interaction ? [...kept, interaction] : kept,
-      objects: object ? [...area.objects, object] : area.objects,
+      objects: object ? [...keptObjects, object] : keptObjects,
     }));
   }
   for (const [areaId, area] of replacements) world.areas.set(areaId, area);

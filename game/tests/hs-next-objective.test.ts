@@ -49,7 +49,7 @@ describe('high school next objective', () => {
 
   it('identifies why the player is visiting the convenience store', () => {
     const story = atStep('story.hs.part-time', true, { 'story.jh.club': 'none' });
-    expect(story.status().detail).toBe('アルバイト：隣町のコンビニで店員に話しかけよう');
+    expect(story.status().detail).toBe('アルバイト：隣町のコンビニで店員に声をかけ、店長に会おう');
     expect(storyMapGoals(story, new LifeState())?.targets).toEqual([{ id: 'neighbor-shop-konbini', eventKey: 'shopping.konbini.clerk' }]);
   });
 
@@ -65,6 +65,34 @@ describe('high school next objective', () => {
     resumed.tick(0, true);
     expect(resumed.status().title).toMatch(/^高校1年生/);
     expect(replay).not.toHaveBeenCalled();
+  });
+
+  it('starts the first shift at the neighbor convenience store after the calendar card (#290)', () => {
+    const story = atStep('story.hs.part-time', true, { [HS_SCHOOL_LIFE.activity]: 'part-time' });
+    const present = vi.fn(() => true), warp = vi.fn(() => true), say = vi.fn(() => true);
+    story.attach({ present, say, warp, areaId: () => 'high-school-interior',
+      setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+      itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+    story.tick(0, true);
+    expect(present).toHaveBeenCalledWith(expect.objectContaining({ kind: 'time', title: '高校1年生・初めてのシフト' }));
+    expect(warp).not.toHaveBeenCalled();
+    story.observeDialog(null);
+    story.tick(0, true);
+    expect(warp).toHaveBeenCalledWith(expect.objectContaining({ areaId: 'neighbor-shop-konbini-interior' }));
+    expect(say).toHaveBeenCalledWith('自分', expect.arrayContaining([expect.stringContaining('はじめてのアルバイトの日')]), undefined);
+  });
+
+  it('starts the school trip at home from the classroom, and keeps players already at the station (#290)', () => {
+    for (const [areaId, warped] of [['high-school-classroom-2-1', true], ['station-neighbor-interior', false]] as const) {
+      const story = atStep('story.hs.trip', true, {}, new LifeState(), { highSchoolTimeCards: [HS_SCHOOL_LIFE.tripPlan] });
+      const present = vi.fn(() => true), warp = vi.fn(() => true);
+      story.attach({ present, say: () => true, warp, areaId: () => areaId,
+        setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+        itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+      story.tick(0, true);
+      expect(present).toHaveBeenCalledWith(expect.objectContaining({ kind: 'time', title: '修学旅行の朝' }));
+      if (warped) expect(warp).toHaveBeenCalledWith(story.homePoint); else expect(warp).not.toHaveBeenCalled();
+    }
   });
 
   it.each([

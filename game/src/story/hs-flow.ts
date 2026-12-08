@@ -28,7 +28,7 @@ const extraEvents: StoryEventDef[] = [
     speaker: '自分', intro: ['家に帰って、明日の時間割と持ち物を確かめた。', '新しい教室と担任の先生の顔を思い出しながら、今日はゆっくり休もう。'] },
   { id: HS_FLOW.snsInvite, title: 'アオイからSNSに誘われる', category: 'daily', trigger: { eventKey: HS_FLOW.snsInvite },
     speaker: 'アオイ', intro: ['高校生活、少し慣れてきたね。私はPicDaysに、写真や最近のことを載せてるんだ。',
-      'スマホのストアから入れられるよ。アカウントとプロフィールを作ったら、「友達」でアオイを探してフォローしてね。',
+      'スマホのストアから入れられるよ。アカウントとプロフィールを作ったら、「友達」で私を探してフォローしてね。',
       'もう使っているなら、今のアカウントでプロフィールを見直してつながろう。放課後の写真も見せ合いたいな。'] },
   { id: HS_FLOW.farewell, title: '卒業前、最後の教室', category: 'daily', trigger: { eventKey: HS_FLOW.farewell },
     speaker: 'アオイ', intro: ['もうすぐ卒業だね。部活や放課後、修学旅行に文化祭。いろいろあったなあ。',
@@ -122,6 +122,16 @@ export const HS_FLOW_SAVE_INSERTIONS: readonly LegacyStepInsertion[] = [
   { beforeEventId: HS_STUDY_ID, stepIds: [HS_SCHOOL_LIFE.festivalDay, HS_FESTIVAL_PHOTO_ID, HS_CAREER_SURVEY_ID] },
 ].map(insertion => ({ ...insertion, stageId: 'high-school', sinceRevision: 6,
   featureId: 'high-school-flow-v1', introductionStepId: HS_FLOW.firstNight }));
+
+/**
+ * ストアに PicDays を載せるか。中学までは載せず、高校でアオイが入手を案内する（snsInvite）時点から載せ、
+ * 以後は卒業後も載せ続ける。高校の途中から再開しても、案内を過ぎていれば stepsDone から同じ結論になる。
+ */
+export function picDaysStoreListed(story: { stage: { id: string }; stepsDone: readonly string[]; currentStep?: { eventId: string } }): boolean {
+  if (story.stage.id === 'junior-high') return false;
+  if (story.stage.id !== 'high-school') return true;
+  return story.stepsDone.includes(HS_FLOW.snsInvite) || story.currentStep?.eventId === HS_FLOW.snsInvite;
+}
 
 export interface HighSchoolTimeCard { title: string; detail: string }
 interface HighSchoolProgress {

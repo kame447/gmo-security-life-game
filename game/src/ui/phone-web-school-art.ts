@@ -13,13 +13,15 @@ export const SCHOOL_COURSE_ART_LABELS: Record<JhCourseId, string> = {
   applied: '地域交流会で受付と案内を担当する総合実務科の活動',
 };
 
-function student(c: C2D, x: number, y: number, i: number, facing: Facing = 'down') {
+type StudentStage = 'high-school' | 'university';
+
+function student(c: C2D, stage: StudentStage, x: number, y: number, i: number, facing: Facing = 'down') {
   const sprite = playerSprite({ ...DEFAULT_APPEARANCE,
     silhouette: i % 2 ? 'type-b' : 'type-a',
     hairStyle: ['short', 'bob', 'tied'][i % 3],
     hairColor: ['dark-brown', 'black', 'brown'][i % 3],
     outfitColor: ['blue', 'green', 'red'][i % 3],
-  }, facing, 0, false, 'high-school');
+  }, facing, 0, false, stage);
   c.drawImage(sprite.canvas, x + sprite.ox, y + sprite.oy);
 }
 
@@ -53,7 +55,7 @@ function paper(c: C2D, x: number, y: number) {
   R(c, '#8a9eaa', x + 2, y + 3, 4, 1);
 }
 
-function academic(c: C2D) {
+function academic(c: C2D, stage: StudentStage) {
   room(c);
   R(c, '#927c61', 55, 4, 82, 29);
   R(c, '#4c7770', 57, 6, 78, 25);
@@ -63,14 +65,14 @@ function academic(c: C2D) {
   const teacher = characterSprite('teacher', 'down', 0);
   c.drawImage(teacher.canvas, 96 + teacher.ox, 48 + teacher.oy);
   for (const [x, y, i] of [[20, 67, 0], [104, 67, 2], [20, 99, 1], [104, 99, 3]]) {
-    student(c, x + 15, y - 3, i, 'down');
-    student(c, x + 43, y - 3, i + 1, 'down');
+    student(c, stage, x + 15, y - 3, i);
+    student(c, stage, x + 43, y - 3, i + 1);
     table(c, x, y, 65);
     paper(c, x + 12, y + 2); paper(c, x + 42, y + 2);
   }
 }
 
-function technical(c: C2D) {
+function technical(c: C2D, stage: StudentStage) {
   room(c);
   R(c, '#a1a5a0', 55, 5, 82, 27);
   R(c, '#f4f1e4', 57, 7, 78, 23);
@@ -88,12 +90,12 @@ function technical(c: C2D) {
       R(c, ink, x + dx + 7, y + 3, 5, 2);
       R(c, '#777e7e', x + dx + 1, y + 6, 17, 2);
     }
-    student(c, x + 17, y + 24, i, 'up');
-    student(c, x + 53, y + 24, i + 1, 'up');
+    student(c, stage, x + 17, y + 24, i, 'up');
+    student(c, stage, x + 53, y + 24, i + 1, 'up');
   }
 }
 
-function applied(c: C2D) {
+function applied(c: C2D, stage: StudentStage) {
   R(c, '#c7e1ea', 0, 0, W, 34);
   R(c, '#eaf2ec', 15, 8, 30, 4);
   R(c, '#eaf2ec', 22, 5, 15, 7);
@@ -110,19 +112,19 @@ function applied(c: C2D) {
     R(c, '#9b846a', x + 55, 36, 3, 31);
     R(c, accent, x, 26, 60, 13);
     for (let dx = 0; dx < 60; dx += 12) R(c, '#f7ecd2', x + dx, 26, 6, 13);
-    student(c, x + 19, 62, x === 24 ? 0 : 1);
-    student(c, x + 40, 62, x === 24 ? 2 : 3);
+    student(c, stage, x + 19, 62, x === 24 ? 0 : 1);
+    student(c, stage, x + 40, 62, x === 24 ? 2 : 3);
     table(c, x + 3, 62, 54);
     paper(c, x + 10, 64); paper(c, x + 36, 64);
   }
-  student(c, 49, 99, 2, 'up');
-  student(c, 131, 99, 4, 'up');
-  student(c, 92, 107, 5, 'left');
+  student(c, stage, 49, 99, 2, 'up');
+  student(c, stage, 131, 99, 4, 'up');
+  student(c, stage, 92, 107, 5, 'left');
 }
 
-const painters: Record<JhCourseId, (c: C2D) => void> = { academic, technical, applied };
+const painters: Record<JhCourseId, (c: C2D, stage: StudentStage) => void> = { academic, technical, applied };
 
-export function schoolCourseArt(id: JhCourseId, decorative = false): HTMLCanvasElement {
+export function schoolCourseArt(id: JhCourseId, decorative = false, stage: StudentStage = 'high-school'): HTMLCanvasElement {
   const canvas = el('canvas', 'school-course-art');
   canvas.width = W; canvas.height = H;
   if (decorative) canvas.setAttribute('aria-hidden', 'true');
@@ -130,7 +132,7 @@ export function schoolCourseArt(id: JhCourseId, decorative = false): HTMLCanvasE
   const context = canvas.getContext('2d');
   if (context) {
     context.imageSmoothingEnabled = false;
-    painters[id](context);
+    painters[id](context, stage);
   }
   return canvas;
 }

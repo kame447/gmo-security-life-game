@@ -1,5 +1,6 @@
 import { JH_ADMISSIONS_GUIDE_ADDRESS, JH_COURSE_COMPARISON, JH_SCHOOL_ACCESS, VOICES_ADDRESS } from '../data/jh-admissions-web';
 import type { WebPage } from '../phone/web/types';
+import { HS_CAREER_GUIDE_ADDRESS } from '../story/experience/hs-career-flow';
 import {
   JH_APPLICATION_ADDRESS, JH_COURSE_GUIDE_ADDRESS, JH_COURSES, jhCourseAddress, type JhCourse,
 } from '../story/experience/jh-admissions';
@@ -57,25 +58,64 @@ function schoolNav(address: string, open: (href: string) => void): HTMLElement {
   return nav;
 }
 
-function comparison(): HTMLTableElement {
+function comparison(caption: string, columns: readonly { name: string; id: string }[],
+  rows: readonly (readonly string[])[]): HTMLTableElement {
   const table = el('table', 'school-comparison');
-  table.createCaption().textContent = 'コース比較表';
+  table.createCaption().textContent = caption;
   const headings = table.createTHead().insertRow();
   headings.append(el('td', '', '比較項目'));
-  for (const course of JH_COURSES) {
+  for (const course of columns) {
     const cell = el('th', `school-course-${course.id}`);
     cell.scope = 'col';
     cell.textContent = course.name;
     headings.append(cell);
   }
   const body = table.createTBody();
-  for (const [label, ...values] of JH_COURSE_COMPARISON) {
+  for (const [label, ...values] of rows) {
     const row = body.insertRow();
     const heading = el('th', '', label);
     heading.scope = 'row';
     row.append(heading, ...values.map(value => el('td', '', value)));
   }
   return table;
+}
+
+const HS_CAREER_COLUMNS = [
+  { id: 'academic', name: '大学' },
+  { id: 'technical', name: '専門学校' },
+  { id: 'applied', name: '就職' },
+] as const;
+
+function renderCareerGuide(page: WebPage): HTMLElement {
+  const root = el('article', 'phone-web-page school-site');
+  const header = el('header', 'school-site-header');
+  header.append(el('p', 'school-name', page.site));
+
+  const hero = el('div', 'school-hero school-hero-guide');
+  const intro = el('div', '');
+  intro.append(el('h1', 'phone-web-title', '卒業後の進路案内'),
+    el('p', '', page.summary));
+  hero.append(intro, campusArt());
+
+  const body = el('div', 'school-site-body');
+  const highlights = el('div', 'school-course-highlights');
+  for (const route of HS_CAREER_COLUMNS) {
+    const card = el('div', 'school-course-highlight');
+    card.append(schoolCourseArt(route.id, true, 'university'), el('strong', '', route.name));
+    highlights.append(card);
+  }
+  body.append(
+    highlights,
+    comparison('進路比較表', HS_CAREER_COLUMNS, [
+      ['一日の例', '講義を受け、資料を読んで課題を進める', '実習で作品を作り、工夫を説明する', '先輩と接客や売り場づくりを練習する'],
+      ['候補の例', '情報・経済・教育', '制作を学ぶコース', '地域の店の新人研修'],
+      ['確認すること', '学費・通学時間', '学費・材料費・通学時間', '勤務時間・休日・通勤時間'],
+    ]),
+    schoolSection('希望調査と面談', '希望調査の回答は応募ではありません。未定のまま相談でき、面談で別の候補を選べます。'),
+    schoolSection('高校でできる準備', '2階特別教室棟の図書室でアオイと無料で練習できます。参考書は隣町の本屋で購入できます。担任に相談するなら、1階特別教室棟の進路相談室へ。'),
+  );
+  root.append(header, hero, body);
+  return root;
 }
 
 function courseHighlights(open: (href: string) => void): HTMLElement {
@@ -180,6 +220,7 @@ function renderSchoolVoices(page: WebPage, open: (href: string) => void): HTMLEl
 }
 
 export function renderSchoolWebsite(page: WebPage, open: (href: string) => void): HTMLElement | null {
+  if (page.address === HS_CAREER_GUIDE_ADDRESS) return renderCareerGuide(page);
   const voices = renderSchoolVoices(page, open);
   if (voices) return voices;
   const isGuide = page.address === JH_COURSE_GUIDE_ADDRESS;
@@ -205,7 +246,7 @@ export function renderSchoolWebsite(page: WebPage, open: (href: string) => void)
 
   const body = el('div', 'school-site-body');
   if (course) body.append(...courseSections(course));
-  else if (isGuide) body.append(courseHighlights(open), comparison());
+  else if (isGuide) body.append(courseHighlights(open), comparison('コース比較表', JH_COURSES, JH_COURSE_COMPARISON));
   else body.append(...admissions(page, open));
   body.append(schoolSection('通学・アクセス', JH_SCHOOL_ACCESS));
 

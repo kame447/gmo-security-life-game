@@ -11,6 +11,41 @@ const usbId = 'story.work.usb';
 const bankFraudId = 'story.work.bank-fraud';
 const livingAway = ['alone', 'move-for-school', 'move-for-work'];
 
+const thesisRecalls: Readonly<Record<string, string>> = {
+  deep: '卒業論文で資料の出典や条件を確かめ直した経験を思い出した。後輩にも、確認する順を省かないよう伝えたい。',
+  team: '卒業論文でアオイと原稿を読み合った経験を思い出した。後輩にも、周りに見てもらいながら進めてよいと伝えたい。',
+  'test-drawing': '卒業制作で案内マップを自分で歩いて直した経験を思い出した。後輩にも、実際に試して確かめるよう伝えたい。',
+  'show-drawing': '卒業制作でアオイにマップを歩いてもらった経験を思い出した。後輩にも、周りに見てもらいながら進めてよいと伝えたい。',
+  'clarify-handoff': '異動前の引継ぎで、手順を読み直して図にした経験を思い出した。後輩にも、確認する順を省かないよう伝えたい。',
+  'share-handoff': '異動前の引継ぎで、同僚とメモを見ながら直した経験を思い出した。後輩にも、周りに見てもらいながら進めてよいと伝えたい。',
+};
+
+/** One line that links the first mentoring talk to how the final project of the earlier stage was done. */
+function thesisRecall(life: LifeState) {
+  const entry = life.history.find(item => item.eventId === 'story.univ.thesis' && item.choiceId && item.choiceId in thesisRecalls);
+  return entry?.choiceId ? thesisRecalls[entry.choiceId] : undefined;
+}
+
+/** Choice ids may carry an employer prefix (for example `it-hide`). */
+const choseEnding = (life: LifeState, eventId: string, ending: string) =>
+  life.history.some(entry => entry.eventId === eventId && (entry.choiceId === ending || entry.choiceId?.endsWith('-' + ending)));
+
+/** One line that links the promotion talk to how an earlier mistake or payment incident was handled. */
+function promotionLead(life: LifeState) {
+  if (choseEnding(life, aftermathId, 'hide')) {
+    return narrationLine('取引先の口座の件で降格になったあとも、確認と報告を重ねて信頼を積み直し、少しずつ任される仕事が戻ってきた。');
+  }
+  if (choseEnding(life, aftermathId, 'report')) {
+    return narrationLine('口座の件は減給で済んだ。あのとき早く共有した経験を、今は後輩にも伝えている。');
+  }
+  if (choseEnding(life, 'story.work.mistake', 'hide')) {
+    return narrationLine('配属して間もないころ、書類の数字の間違いを一人で直そうとした反省から、間違いに気づいたらすぐ共有するようにしてきた。');
+  }
+  if (choseEnding(life, 'story.work.mistake', 'report')) {
+    return narrationLine('配属して間もないころ、書類の間違いをすぐ報告できたことが、今も職場での信頼の土台になっている。');
+  }
+}
+
 const currentChoices: Readonly<Record<string, readonly StoryChoiceDef[]>> = {
   [usbId]: [
     { id: 'plug-report', label: '自席のPCにつなぎ、持ち主の情報を探す', result: [
@@ -36,7 +71,7 @@ const currentChoices: Readonly<Record<string, readonly StoryChoiceDef[]>> = {
     { id: 'share', label: '覚えていることと使い回した先を、今すぐ担当者に伝える',
       result: [
         '分かっていることを情報システムの担当者に渡し、不審な接続が止まったことを確認した。',
-        '担当者と利用履歴を調べながら、同じパスワードを使っていた先も確認して変更した。二段階認証も設定し直した。',
+        '担当者と利用履歴を調べながら、同じパスワードを使っていた先も確認して変更した。二段階認証も新しく設定した。',
         '持ち出された情報の確認と連絡は会社が進めた。自分も事実を記録し、再発防止の見直しに協力した。',
       ], score: { response: true, damage: true, ties: 1 },
       memory: '会社の不正ログインでは、分かっていることをすぐ共有して接続の停止と調査に協力した。' },
@@ -167,6 +202,10 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
         narrationLine('配属先の仕事にも少し慣れたころ。終業後、部署のみんなで駅前の居酒屋へ集まった。'),
         '改めて、このチームへようこそ！ 今日はみんなでゆっくり話そう。まずは一言あいさつをお願いします。',
       ] };
+    case 'story.work.mentor': {
+      const recall = thesisRecall(life);
+      return recall ? { intro: [...event.intro, narrationLine(recall)] } : {};
+    }
     case 'story.work.next-team':
       return { intro: life.chose('story.work.job-offer', 'move') ? [
         narrationLine('転職を決めてから3か月。前の職場での引き継ぎを終え、同じビル3階の新しい会社で仕事を重ねてきた。'),
@@ -184,14 +223,17 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
           ...choice.result,
         ] })),
       };
-    case 'story.later.promotion':
-      if (!life.chose('story.work.job-offer', 'move')) return {};
+    case 'story.later.promotion': {
+      const lead = promotionLead(life);
+      if (!life.chose('story.work.job-offer', 'move')) return lead ? { intro: [lead, ...event.intro] } : {};
       return { intro: [
+        ...(lead ? [lead] : []),
         narrationLine('前の職場で一緒に働いていた後輩も、自分が転職してから数年後にこの会社へ移ってきた。'),
         '3階のこの会社で一緒に仕事を重ねて、何年もたちましたね。今は私も、入ったばかりの人に仕事を教えています。',
         '上司が、来月の体制について相談したいそうです。課長を引き受ける道も、現場で専門を深める道もあります。',
         'いまのチームだとどちらの人がいても心強いです。あなたはどんな仕事を続けたいですか？',
       ] };
+    }
     case 'story.later.home':
       if (!life.chose('story.work.account-frozen', 'explain')) return {};
       return { intro: [
@@ -220,7 +262,7 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
 const connectedEvents = new Set([
   usbId, bankFraudId,
   takeoverId, aftermathId, 'story.work.account-frozen', 'story.work.partner', 'story.work.newlife', 'story.work.job-offer', 'story.work.welcome',
-  'story.work.next-team', 'story.work.payday', 'story.work.career-review',
+  'story.work.next-team', 'story.work.payday', 'story.work.mentor', 'story.work.career-review',
   trainingId, 'story.later.promotion', 'story.later.home', 'story.later.home-loan-denied',
 ]);
 

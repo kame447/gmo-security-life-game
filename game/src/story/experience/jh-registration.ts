@@ -66,12 +66,12 @@ function firstCommute(highSchool: StoryPlace) {
     const approach: StoryPlace = { name: `${meeting.label}（登校中の生徒）`, facilityId: NEIGHBOR_STATION_ACCESS.stationId, areaIds: [start.areaId] };
     const interaction: InteractionDef = {
       id: meetId, eventKey: meetId, kind: 'npc', name: classmate, sprite: classmateSprite, facing: 'down',
-      x: meeting.x, y: meeting.y, solid: false, lines: [classmateLine],
+      // ぶつかる設定にして、正面から話しかけられるようにする（すり抜けると話しかけにくい。2026-12-08 のテストプレイの指摘）。
+      // 待ち合わせの場所はどれも隣に歩道が残るので、踏切や歩道の通り道はふさがない。
+      x: meeting.x, y: meeting.y, solid: true, lines: [classmateLine],
     };
-    // 話しかけたあとも、教室に着くまで同級生は待ち合わせの場所に残る（その場で消えない）。
-    // 新しい校舎の南側通路で待つ。机・椅子・出入口に重ねない。
-    const waiting: InteractionDef = { ...interaction, id: `${meetId}.waiting`, eventKey: `${meetId}.waiting`,
-      lines: ['うん、学校まで一緒に行こう。'] };
+    // 話しかけたあとは、教室に着くまで同級生が主人公の後ろをついて歩く（app/companion-follower.ts）。
+    // 待ち合わせの場所には残さない。教室では、机・椅子・出入口に重ならない席の近くで待つ。
     const inClassroom: InteractionDef = { ...interaction, id: `${arriveId}.classmate`, eventKey: `${arriveId}.classmate`,
       x: 7, y: 14, facing: 'left', solid: true, lines: ['同じクラスだね。これからもよろしくね。'] };
     return {
@@ -85,7 +85,6 @@ function firstCommute(highSchool: StoryPlace) {
       ],
       placements: [
         { at, areaId: start.areaId, interaction },
-        { at: { ...at, stepIds: [arriveId] }, areaId: start.areaId, interaction: waiting },
         ...(highSchool.areaIds[0] ? [{ at: { ...at, stepIds: [arriveId] }, areaId: highSchool.areaIds[0], interaction: inClassroom }] : []),
       ],
     };
@@ -149,7 +148,7 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
   // 受験の間は昇降口のすぐ右に受付係が立つ。マップと共通の位置を使う。
   const receptionist: InteractionDef = {
     id: 'jh-admissions-receptionist', eventKey: JH_RECEPTION_ACTOR, kind: 'npc', name: '受付係',
-    ...SCHOOL_HALL.reception, sprite: 'hs-teacher', solid: true, lines: ['受験の方は、こちらで受験票を見せてください。'],
+    ...SCHOOL_HALL.reception, sprite: 'hs-teacher', solid: true, lines: ['受験や入学の手続きは、こちらで受け付けています。'],
   };
   const receptionWindow = [JH_ADMISSIONS.reception, JH_ADMISSIONS.exam, JH_ADMISSIONS.nextOpportunity, JH_ADMISSIONS.retryPractice,
     JH_ADMISSIONS.retryApplication, JH_ADMISSIONS.retryExam, ...firstRoundEnrollments.map(({ event }) => event.id),
@@ -183,7 +182,13 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
     placements: [
       ...(juniorHigh.areaIds[0] ? [{ at: windowAt(FIRST_APPLICATION, [{ kind: 'experienced', eventId: orientation.event.id }]), areaId: juniorHigh.areaIds[0], interaction: practice }] : []),
       ...(examRoom ? [{ at: windowAt([JH_ADMISSIONS.exam, JH_ADMISSIONS.retryExam]), areaId: examRoom, interaction: examSeat }] : []),
-      { at: windowAt(receptionWindow), areaId: HS_ENTRANCE_AREA, interaction: receptionist },
+      // 受付係は、受験票を受け取ってから中学のステージが終わるまで玄関に残る。最後の入学手続きを終えた直後に消えない。
+      // 受験票の記録がなくても、受付〜手続きの step の間は従来どおり立つ（進行不能を避ける。上と排他なので二重にならない）。
+      // 全配置を一度に入れる検査と衝突しないよう、id は別にする（見た目は profiles.ts で同じ）。
+      { at: windowAt(receptionWindow, [{ kind: 'experienced', eventId: JH_ADMISSIONS.ticket, value: false }]),
+        areaId: HS_ENTRANCE_AREA, interaction: { ...receptionist, id: `${receptionist.id}-no-ticket` } },
+      { at: { stageId: STAGE_ID, stepIds: receptionWindow, anyStep: true, when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.ticket } as LifeCondition] },
+        areaId: HS_ENTRANCE_AREA, interaction: receptionist },
       ...commute.placements,
     ],
     firstCommute: { start: commute.start, steps: commute.steps, legacyStepId: commute.legacyStepId, legacyWhen: commute.legacyWhen },

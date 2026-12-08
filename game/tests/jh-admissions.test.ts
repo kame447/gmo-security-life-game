@@ -299,7 +299,7 @@ describe('junior-high admissions scene definitions', () => {
     const entry = findExperienceScene(registration.scenes, position, life.state, signal)!;
     expect(entry.mode).toBe('preparation');
     expect(beginExperienceScene(entry, position, life, assets, signal).kind).toBe('started');
-    expect(life.pending?.event.choices?.map(choice => choice.id)).toEqual(['travel-help', 'question', 'leave']);
+    expect(life.pending?.event.choices?.map(choice => choice.id)).toEqual(['course-fit', 'after-graduation', 'school-life', 'leave']);
     expect(life.choose('leave')?.deferred).toBe(true);
     expect(life.state.toJSON()).toEqual(before);
     expect(findExperienceScene(registration.scenes, position, life.state, signal)).toBe(entry);
@@ -319,10 +319,47 @@ describe('junior-high admissions scene definitions', () => {
     expect(restored.chose(eventId, 'route')).toBe(true);
     expect(findExperienceScene(registration.scenes, position, restored, signal)).toBeUndefined();
     const preview = restored.previewCheck(JH_APPLICATION.choices![0].check!);
-    const help = preview.contributions.find(row => row.kind === 'help' && row.label === '受験前に母へ相談');
+    const help = preview.contributions.find(row => row.kind === 'help' && row.label === '母と志望コースの相談');
     expect(help?.points).toBeGreaterThan(0);
     expect(evaluateLife({ [eventId]: 'route' }, 0, STORY_EXPERIENCE_EVALUATION).dailyMemories)
       .toContain('母と、駅から受験会場までの道を地図で確かめた。');
+  });
+
+  it.each(['course-fit', 'after-graduation', 'school-life'] as const)(
+    'asks the mother about the course before applying and counts %s as exam help',
+    choiceId => {
+      const eventId = 'story.jh.admissions.ask-mother';
+      const event = JH_PREPARATION.find(entry => entry.event.id === eventId)!.event;
+      expect(event.intro?.join('')).toContain('気になっているところはある');
+      expect(event.intro?.join('')).not.toMatch(/当日|受験の日/);
+      const director = new LifeEventDirector(JH_ADMISSIONS_EVENTS);
+      director.begin(eventId, { areaId: 'review', choiceIds: ['course-fit', 'after-graduation', 'school-life', 'leave'] });
+      const outcome = director.choose(choiceId)!;
+      expect(outcome.lines.join('')).not.toMatch(/受験当日|電車が止まっ|受付係/);
+      expect(director.state.chose(eventId, choiceId)).toBe(true);
+      expect(director.state.relationship('family.mother').memories).toContainEqual({ id: 'jh.exam.family', label: event.title });
+      const help = director.state.previewCheck(JH_APPLICATION.choices![0].check!)
+        .contributions.find(row => row.kind === 'help' && row.label === event.title);
+      expect(help?.points).toBeGreaterThan(0);
+      expect(evaluateLife({ [eventId]: choiceId }, 0, STORY_EXPERIENCE_EVALUATION).dailyMemories)
+        .toContain(event.choices.find(choice => choice.id === choiceId)!.memory);
+    },
+  );
+
+  it.each([
+    ['travel-help', '受験の日に電車が止まったらどうするか、母に相談した。'],
+    ['question', '母と、受付で名前を伝えたり質問したりする練習をした。'],
+  ])('keeps the earlier exam-day consultation %s readable for existing saves', (oldId, memory) => {
+    const eventId = 'story.jh.admissions.ask-mother';
+    const saved = new LifeState();
+    saved.record(eventId, oldId);
+    saved.apply([{ kind: 'relationship', personId: 'family.mother', gain: 'small',
+      memory: { id: 'jh.exam.family', label: '母と受験の日を確認' }, reason: '母と受験の日を確認' }]);
+    const restored = LifeState.from(saved.toJSON());
+    expect(restored.chose(eventId, oldId)).toBe(true);
+    expect(restored.previewCheck(JH_APPLICATION.choices![0].check!).contributions
+      .find(row => row.kind === 'help' && row.label === '母と志望コースの相談')?.points).toBeGreaterThan(0);
+    expect(evaluateLife({ [eventId]: oldId }, 0, STORY_EXPERIENCE_EVALUATION).dailyMemories).toContain(memory);
   });
 
   it('receives the registered ticket, restores it from saved assets, and shows it without consuming it', () => {
@@ -369,10 +406,11 @@ describe('junior-high admissions scene definitions', () => {
         const schoolPortal = town.def.portals.find(portal => portal.facilityId === STORY_PLACES.highSchool.facilityId)!;
         const entry = { x: schoolPortal.from.x, y: schoolPortal.from.y + 1 };
         const game = new Game(world);
-        expect(findPath(town, start, interaction)).not.toBeNull();
-        expect(findPath(town, interaction, entry)).not.toBeNull();
+        // 同級生はぶつかる設定なので（#290）、話しかける位置（真下のマス）を通って駅から高校へ行けることを確かめる。
+        expect(interaction.solid).toBe(true);
         const approach = { x: interaction.x, y: interaction.y + 1 };
         expect(findPath(town, start, approach)).not.toBeNull();
+        expect(findPath(town, approach, entry)).not.toBeNull();
         game.player = positionAt({ areaId: start.areaId, ...approach, facing: 'up' });
         expect(game.facingInteraction()?.id).toBe(interaction.id);
       } finally { restore(); }

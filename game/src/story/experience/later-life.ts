@@ -2,7 +2,7 @@ import { characterLine, innerLine, narrationLine } from '../../events/dialog';
 import type { LifeState } from '../../events/life-state';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import { LATER_CHILD_GAME_LIVE_CHOICES, LATER_NEPHEW_GAME_LIVE_CHOICES } from './later-game';
-import { LATER_PARENT_LIVE_CHOICES } from './later-parents';
+import { LATER_PARENT_LIVE_CHOICES, LATER_PARENT_VISIT_CHOICE, LATER_PARENT_STAY_CHOICE } from './later-parents';
 import { LATER_REFUND_LIVE_CHOICES, LATER_REFUND_REPORT_CHOICE, laterRefundAftermathIntro, laterRefundLiveChoices } from './later-refund-call';
 
 const homeId = 'story.later.home';
@@ -84,7 +84,7 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
 
   switch (event.id) {
     case 'story.later.parents':
-      return { choices: LATER_PARENT_LIVE_CHOICES };
+      return { choices: [LATER_PARENT_VISIT_CHOICE, LATER_PARENT_STAY_CHOICE] };
     case 'story.later.child-game':
       return { choices: LATER_CHILD_GAME_LIVE_CHOICES };
     case 'story.later.nephew-game':
@@ -117,6 +117,10 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
           ...(life.chose('story.work.account-frozen', 'explain') ? [
             narrationLine('以前の口座の件は、記録を提出して銀行と確認を進めてきた。現在の取引と必要な書類をそろえ、改めて住まいの予算を相談する。'),
           ] : [narrationLine('家計と住まいの情報を整理し、購入する場合の予算や手続きについて相談した。')]),
+          ...(life.chose('story.work.payday', 'save')
+            ? [narrationLine('働き始めのころに作った貯金の習慣を続けてきた。購入に回せる額も、毎月の記録から確かめられる。')]
+            : life.chose('story.work.payday', 'balance')
+              ? [narrationLine('働き始めのころから、楽しみに使う分と残す分を分けてきた。住まいの予算も、同じ考え方で決めたい。')] : []),
           innerLine('今の家での暮らしも大切にしながら、仕事や家族の予定に合う住まいを考えたい。'),
         ],
         prompt: 'これからの住まいを、どう考える？',
@@ -181,7 +185,7 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
             : retired
               ? '最後の出勤日を終え、家で過ごす平日が増えた。'
               : 'これからの暮らしに合わせ、一週間の予定を見直すことにした。'),
-          narrationLine('家で予定と書類を整理した。定期的に届く市の医療費通知は、窓口の連絡先が分かるよう封筒ごと棚に置いた。'),
+          narrationLine('家で予定と書類を整理した。定期的に届く役場の医療費通知は、窓口の連絡先が分かるよう封筒ごと棚に置いた。'),
           innerLine('家のことを済ませたら、空いている時間に何をしてみよう。小さな楽しみから始めたい。'),
         ],
       };

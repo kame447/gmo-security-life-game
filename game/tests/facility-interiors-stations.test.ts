@@ -27,7 +27,13 @@ describe('single-platform stations with distinct public and service rooms',()=>{
     expect(game.facingInteraction()?.id).toBe(staff.id);
     game.action();expect(game.dialog?.speaker).toBe('駅員さん');
     expect(area.objects.some(o=>o.id?.includes('waiting-bench'))).toBe(true);
-    expect(area.objects.filter(o=>o.kind==='school-toilet')).toHaveLength(2);
+    // トイレは中の見えない小部屋にし、扉から入るとトイレの部屋に切り替わる（#290）。便器は駅の中ではなく部屋の中にある。
+    expect(area.objects.filter(o=>o.kind==='school-toilet')).toHaveLength(0);
+    const toiletDoor=area.def.portals.find(p=>p.id===`${area.def.id}-toilet-enter`)!;
+    expect(findPath(area,entry,toiletDoor.from)).not.toBeNull();
+    const toilet=world.areas.get(toiletDoor.to.areaId)!;
+    expect(toilet.objects.filter(o=>o.kind==='school-toilet')).toHaveLength(2);
+    expect(toilet.def.portals[0].to.areaId).toBe(area.def.id);
     // Neither the public-room partitions nor fixtures enter the boarding/arrival corridor.
     expect(findPath(area,flow.platform.doorFront,flow.gate.inside)).not.toBeNull();
   });

@@ -114,6 +114,7 @@ export const HS_REGISTRATION = {
     ...moveSchoolActor('high-school-classmate', H.study, [HS_STUDY_ID, HS_CAREER_CHECK, HS_CAREER_RETRY]),
     ...moveSchoolActor('high-school-teacher', H.career, [HS_FESTIVAL_MATERIALS_ID, HS_FESTIVAL_PHOTO_ID, HS_STUDY_ID, HS_CAREER_CHECK, ...HS_CAREER_RECOVERY.map(event => event.id)]),
     ...moveSchoolActor('high-school-clubmate', { areaId: HS_SCHOOL_AREA, x: 18, y: 14 }, [HS_TRIP_PHOTO_ID], true),
+    ...tripGathering(),
   ],
   mail: [
     { id: 'story.hs.photo-followup.notice', from: 'PicDays', fromAddress: 'notice@picdays.example',
@@ -127,6 +128,26 @@ export const HS_REGISTRATION = {
       id: 'story.story.hs.trip', at: { stageId: STAGE, stepIds: [HS_TRIP_ID] } },
   ],
 } satisfies ExperienceRegistration;
+
+/**
+ * 修学旅行の朝、隣町の駅に集まっている2年1組の同級生（見た目は教室の同級生と同じ決まりで作る）（2026-12-08 のテストプレイの指摘：集合なのに駅にだれもいない）。
+ * 改札と出口を結ぶ通り道（6〜8列目）は空け、その両側の待合と通路に立たせる。
+ */
+function tripGathering(): ExperiencePlacement[] {
+  const areaId = NEIGHBOR_STATION.areaIds[0];
+  const lines = [
+    ['おはよう！ 班のみんな、そろった？', '集合時間まで、もう少しだね。'],
+    ['新幹線の席、窓側だといいな。'],
+    ['しおり、ちゃんと持ってきた？ 忘れ物はないかな。'],
+    ['先生が点呼を始めるみたい。改札の前に集まろう。'],
+  ];
+  const spots = [{ x: 9, y: 11, facing: 'left' }, { x: 10, y: 12, facing: 'left' }, { x: 3, y: 12, facing: 'right' }, { x: 14, y: 12, facing: 'left' }] as const;
+  return spots.map(({ x, y, facing }, index) => ({
+    at: { stageId: STAGE, stepIds: [HS_TRIP_ID] }, areaId,
+    interaction: { id: `high-school-classroom-2-1-trip-pupil-${index}`, kind: 'npc', name: '2年1組の生徒', x, y, facing, solid: true,
+      sprite: index % 2 ? 'hs-student-girl' : 'hs-student', eventKey: `story.hs.trip.gathering.${index}`, lines: lines[index] },
+  }));
+}
 
 /** Apply to the definitions passed to LifeEventDirector after the run's LifeState is available. */
 export function bindHighSchoolHistory(events: readonly StoryEventDef[], life: Pick<LifeState, 'chose'>): StoryEventDef[] {
@@ -177,7 +198,7 @@ export function deliverPicDaysInvite(position: ExperiencePosition,
   phone: Pick<PhoneModel, 'friendAccounts' | 'chatMessages' | 'deliverChatMessage'>, atMs: number): boolean {
   if (position.stageId !== STAGE || !phone.friendAccounts.some(friend => friend.id === 'aoi')) return false;
   const message = position.stepId === HS_SNS_PROFILE_ID
-    ? { id: 'hs-picdays-invite', text: 'さっき話したPicDaysの案内を送るね。「友達」からアオイを探してフォローできるよ。プロフィールができたら教えてね！' }
+    ? { id: 'hs-picdays-invite', text: 'さっき話したPicDaysの案内を送るね。「友達」から私を探してフォローできるよ。プロフィールができたら教えてね！' }
     : position.stepId === HS_FESTIVAL_PHOTO_ID
       ? { id: 'hs-picdays-festival', text: '文化祭楽しかったね！ 写真に写ってる子にも聞いてきたよ。PicDaysで来られなかった子にも見せようよ！' }
       : undefined;
@@ -257,7 +278,7 @@ export function renderHighSchoolChoice(container: HTMLElement, pending: PendingL
   for (const choice of choices ?? []) {
     let note = '';
     if (id === HS_FESTIVAL_MATERIALS_ID && choice.id === 'notebook' && assets.quantity('notebook') < 1) note = 'ノートが必要';
-    if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && !canChooseHighSchoolStudy(assets, choice.id)) note = `隣町の本屋で購入・${HS_REFERENCE_OFFER.priceYen.toLocaleString('ja-JP')}円`;
+    if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && !canChooseHighSchoolStudy(assets, choice.id)) note = '隣町の本屋で購入したら選べるよ';
     if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && choice.id === 'prepare-book') {
       if (life.flag(HS_PREPARATION.book)) note = '準備済み';
       else if (assets.quantity(HS_REFERENCE_BOOK.id) > 0) note = '参考書を持っている';

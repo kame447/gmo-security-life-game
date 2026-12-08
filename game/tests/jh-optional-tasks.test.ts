@@ -25,11 +25,13 @@ it('announces available daily events in actor order without changing progress', 
   expect(pending()).toEqual(['story.optional.jh.father-bike', 'story.optional.bookshare', 'story.optional.jh.grandma', 'story.optional.jh.snack']);
   expect(JSON.stringify([life.toJSON(), save])).toBe(before);
   life.record('story.jh.admissions.ask-friend', 'walk');
+  // ノートの有無に関係なく、公園のキャッチボールだけを案内する。ノートの旧タスクは出さない。
+  expect(pending()).toContain(JH_PARK_PROJECT_ID);
+  expect(tasks().find(t => t.id === JH_PARK_PROJECT_ID)?.label).toBe('公園：ハルとキャッチボールをする');
   expect(pending()).not.toContain(JH_PARK_NOTEBOOK_ID);
   notebooks = 1;
-  expect(pending()).toContain(JH_PARK_NOTEBOOK_ID);
+  expect(pending()).not.toContain(JH_PARK_NOTEBOOK_ID);
   life.record(JH_PARK_NOTEBOOK_ID, null);
-  expect(tasks().find(t => t.id === JH_PARK_NOTEBOOK_ID)?.done).toBe(true);
   expect(pending()).toContain(JH_PARK_PROJECT_ID);
   life.record('story.jh.admissions.study-together', 'divide');
   life.apply([{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'large', reason: 'テスト' }]);

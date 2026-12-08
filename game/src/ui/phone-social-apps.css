@@ -33,7 +33,8 @@
 .social-delete { color: #943d3d; }
 @media (max-height: 600px) { .social-app { padding-top: 6px; } .social-app h1 { font-size: 19px; margin-bottom: 6px; } }
 /* Photo-first SNS with horizontally scrollable stories and persistent bottom navigation. */
-.picdays { padding: 0 0 5px; background: #fff; min-height: 100%; box-sizing: border-box; }
+.picdays { padding: 0; background: #fff; min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+.picdays > * { flex-shrink: 0; }
 .picdays .social-heading { position: sticky; top: 0; z-index: 2; background: #fff; padding: 10px 12px; border-bottom: 1px solid #e7e7e7; }
 .picdays-logo { font: italic 700 27px Georgia,serif !important; color: #25252a; margin-right: auto !important; }
 .sns-icon-button { border: 0; background: transparent; color: #25252a; font-size: 24px; min-width: 39px; min-height: 39px; }
@@ -52,7 +53,8 @@
 .sns-like[aria-pressed=true] { color: #d14d64; }
 .picdays .sns-caption,.picdays .social-post > small,.picdays .social-post > p { display: block; padding: 0 12px; margin: 4px 0; }
 .sns-more { width: calc(100% - 24px); margin: 12px; }
-.sns-nav { position: sticky; bottom: 0; z-index: 2; display: flex; background: white; border-top: 1px solid #e1e4e8; }
+/* 中身が短い画面でも、下の帯はいつも画面の一番下に置く（2026-12-08 のテストプレイの指摘：タブを押すと帯の位置が変わった）。 */
+.sns-nav { margin-top: auto; position: sticky; bottom: 0; z-index: 2; display: flex; background: white; border-top: 1px solid #e1e4e8; }
 .sns-nav button { flex: 1; border: 0; background: transparent; border-radius: 0; display: grid; gap: 0; place-items: center; padding: 2px 4px; min-height: 48px; }
 .sns-nav button span { font-size: 24px; line-height: 1; }
 .sns-nav button small { font-size: 10px; }
@@ -106,3 +108,6 @@
 .sns-guest p { flex: 1; margin: 0; line-height: 1.5; }
 .sns-guest .social-primary { flex: none; }
 .sns-signup p { line-height: 1.6; }
+
+/* 投稿のアイコンを押してプロフィールへ行けるボタン。見た目はアイコンのまま。 */
+.sns-avatar-link { border: 0; background: transparent; padding: 0; border-radius: 50%; min-height: 0; cursor: pointer; }

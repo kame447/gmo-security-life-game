@@ -84,7 +84,8 @@ type EventCopy = Pick<StoryEventDef, 'title' | 'speaker' | 'intro' | 'prompt' | 
 const universityEntrance: EventCopy = {
   title: '大学の新生活', speaker: '進路の先輩',
   intro: ['初めての講義はどうだった？ これからは授業のほかにも、サークルや友達との勉強会があるよ。気になることから始めてみたら？',
-    '講義で気になったことを調べるときは、図書室や共用PC室も使えるよ。まずは今日の資料を整理してみよう。'],
+    '講義で気になったことを調べるときは、図書室や共用PC室も使えるよ。まずは今日の資料を整理してみよう。',
+    narrationLine('同じ大学に進んだハルとアオイが、講義の終わった教室の近くで待っていた。')],
   prompt: '授業のあと、何をしてみる？',
   choices: [
     {
@@ -172,17 +173,17 @@ export const UNIV_CAFE_HIRING: ExperienceScene = {
   trigger: { type: 'interact', eventKey: UNIV_CAFE_COUNTER_KEY, areaIds: [UNIV_CAFE_AREA] },
   event: event({
     id: UNIV_DAILY.cafeHiring, title: 'カフェのアルバイトに応募する', speaker: 'カフェのマスター',
-    intro: [narrationLine('学校での生活にも慣れたころ。募集を見て、隣町のカフェへ相談に来た。授業の時間割をマスターと確かめる。'),
+    intro: ['学校での生活にも慣れたころだね。募集を見て相談に来てくれてありがとう。まずは授業の時間割を一緒に確認しよう。',
       '授業のあとに、短い時間から働けそうだね。研修中も給料は出るよ。時給や勤務時間、休みの取り方を、この書面で一緒に確認しよう。',
       '条件が合えば、今日からお願いしたいな。最初は私がついて、注文を聞いて伝えるところから教えるよ。'],
     prompt: '始める前に、何を確かめる？',
     choices: [
       { id: 'schedule', label: '授業や試験の日のシフト変更を相談する',
         result: [characterLine('試験の日程は早めに教えてね。学業の予定を先に決めて、無理のないシフトを組もう。'),
-          narrationLine('勤務条件を確認して採用が決まり、有給の研修を始めた。注文の書き方を教わり、アオイの席へ向かう。')] },
+          characterLine('勤務条件を確認できたね。採用でお願いするよ。有給の研修を始めて、注文の書き方を教えるね。アオイの席へ行こう。')] },
       { id: 'training', label: '最初に教わる仕事と、困ったときの相談先を聞く',
         result: [characterLine('注文を聞く、私に伝える、片付ける、の順に覚えよう。分からないときはその場で私を呼んでね。'),
-          narrationLine('勤務条件を確認して採用が決まり、有給の研修を始めた。注文の書き方を教わり、アオイの席へ向かう。')] },
+          characterLine('勤務条件を確認できたね。採用でお願いするよ。有給の研修を始めて、注文の書き方を教えるね。アオイの席へ行こう。')] },
     ],
   }),
 };
@@ -191,7 +192,7 @@ export const UNIV_CAFE_ORDER: ExperienceScene = {
   trigger: { type: 'interact', eventKey: UNIV_CAFE_CUSTOMER_KEY, areaIds: [UNIV_CAFE_AREA] },
   event: event({
     id: UNIV_DAILY.cafeOrder, title: 'カフェで注文を聞く', speaker: 'アオイ',
-    intro: [narrationLine('マスターと勤務条件を確認し、研修で注文の聞き方を教わった。教えてもらった注文票を持って、アオイの席に来た。'),
+    intro: ['マスターに教わったとおり、注文を聞いてくれるんだね。さっそくお願い。',
       '今日からここで働くんだね。じゃあ、私の注文をお願い。温かい紅茶を一つください。'],
     prompt: '注文票に何を書く？',
     choices: [
@@ -275,13 +276,13 @@ export const UNIV_RESEARCH_START: ExperienceScene = {
 
 const finalProjects: Record<PostSchoolRoute, { title: string; lead: string; intro: string; deep: string; team: string; speaker: string; completed: string }> = {
   university: {
-    title: '卒業論文', lead: 'ゼミで選んだ問いについて、資料を集め、先生と相談しながら調べてきた。卒業後の進路を決め、いよいよ論文の提出時期。集めた資料と原稿を持って先生に相談する。',
+    title: '卒業論文', lead: 'ゼミで選んだ問いについて、資料を集め、先生と相談しながら調べてきた。卒業後の進路を決め、いよいよ論文の提出時期。集めた資料と原稿を持って先生に相談する。ゼミ室には、同じ時期に論文を仕上げているアオイもいる。',
     intro: '最初に残した出典や調べた条件のメモが役に立つね。資料どうしの違いと、そこから何が言えるのかを、読み手に伝わるようにまとめよう。',
     deep: '資料の出典や条件を確かめ、結論を裏付ける根拠を見直す', team: 'アオイとお互いの原稿を読み、分かりにくい箇所を伝え合う', speaker: '指導の先生',
     completed: '先生に最終稿を確認してもらい、卒業論文を提出した。区切りがついたのでアオイに連絡し、カフェで会う約束をした。',
   },
   vocational: {
-    title: '卒業制作の展示', lead: '最初の実習から改良を重ねた町の案内マップが、卒業制作になった。卒業後の進路も決まり、実習室で展示前の確認をする。',
+    title: '卒業制作の展示', lead: '最初の実習から改良を重ねた町の案内マップが、卒業制作になった。卒業後の進路も決まり、実習室で展示前の確認をする。見に来てくれたアオイも、案内マップの前にいる。',
     intro: '卒業制作の案内マップを展示しよう。その前に、初めて見る人でも迷わず使えるか確かめておきたいね。',
     deep: '自分でマップのとおりに歩いて、分かりにくい所を直す', team: 'アオイにマップで歩いてもらい、迷った所を聞く', speaker: '実習の先生',
     completed: '先生に確認してもらい、完成したマップを展示した。区切りがついたのでアオイに連絡し、カフェで会う約束をした。',

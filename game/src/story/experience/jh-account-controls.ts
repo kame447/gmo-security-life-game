@@ -1,9 +1,11 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import type { PuzzlePermissionChoice } from '../../phone/puzzle-permissions';
+import { renderJuniorHighBikeCheck } from './jh-father-controls';
 import './jh-account-controls.css';
 
 export const renderAccountChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   if (pending.event.id === 'story.jh.app-permission') return renderPermissionSettings(container, choose);
+  if (renderJuniorHighBikeCheck(container, pending, choose)) return true;
   return false;
 };
 

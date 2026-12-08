@@ -5,9 +5,11 @@ on:
     branches: [main]
   pull_request:
 
-# Avoid spending runner time on superseded commits of the same PR.
+# Avoid spending runner time on superseded commits of the same PR. For main
+# pushes the group is the branch: a running run finishes, and only the newest
+# queued run waits behind it (older queued runs are cancelled).
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

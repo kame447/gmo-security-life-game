@@ -1,3 +1,4 @@
+import type { LifeState } from '../../events/life-state';
 import type { StoryChoiceDef, StoryEventDef } from '../score';
 import type { ExperienceRegistration } from './registry';
 
@@ -36,8 +37,8 @@ export const SPECIFIC_CLUB_CHOICES: StoryChoiceDef[] = CLUB_GROUPS.flatMap((grou
 export const JH_CLUB_VISIT: StoryEventDef = {
   id: JH_CLUB_ID, title: '部活を決める', category: 'daily', speaker: '担任の先生',
   trigger: { eventKey: JH_CLUB_ID },
-  intro: ['今日の授業はここまで。これから部活動の体験が始まるよ。運動部と文化部では、少しずつ活動を体験できるよ。',
-    '気になった活動を試してから決めても、部活に入らず自分の時間を過ごしてもいいんだ。'],
+  intro: ['みなさん、今日から部活動の体験が始まります。興味のある活動を体験してから、入りたい部活を決めましょう。',
+    '運動部と文化部では、少しずつ活動を体験できます。部活に入らず、自分の時間を過ごすのも一つの選び方です。'],
   prompt: 'どの部活に入る？',
   choices: [
     ...SPECIFIC_CLUB_CHOICES,
@@ -54,4 +55,21 @@ export const JH_CLUB_VISIT: StoryEventDef = {
     { id: 'none', label: '帰宅部', result: ['放課後は部活に入らず、自分の時間を過ごすことにした。'], score: { growth: 1 }, memory: '中学では放課後に町を歩き回った。' },
   ],
 };
+/** Same id as JH_AOI_MEET_ID (jh-gift.ts); not imported to avoid a config import cycle. */
+const AOI_MEET_ID = 'story.jh.aoi.meet';
+const AOI_CLUB_RESULTS: Readonly<Record<string, string>> = {
+  drawing: '美術部に入部届を出した。同じクラスのアオイも入るかもしれないと聞いて、次の作品制作で話してみることにした。',
+  music: '吹奏楽部に入部届を出した。同じクラスのアオイも入るかもしれないと聞いて、次の合奏で話してみることにした。',
+  culture: '文化部に入部届を出した。同じクラスのアオイと、次に話してみたいと思った。',
+};
+
+/** Before the player has spoken with Aoi, the result must not claim a promise made with her. */
+export function bindJuniorHighClubHistory(events: readonly StoryEventDef[], life: Pick<LifeState, 'experienced' | 'relationship'>): StoryEventDef[] {
+  return events.map(event => event.id !== JH_CLUB_ID ? event : { ...event, get choices() {
+    const met = life.experienced(AOI_MEET_ID) || life.relationship(AOI).points > 0;
+    return met ? event.choices : event.choices?.map(choice => AOI_CLUB_RESULTS[choice.id]
+      ? { ...choice, result: [AOI_CLUB_RESULTS[choice.id]] } : choice);
+  } });
+}
+
 export const JH_CLUB_REGISTRATION: ExperienceRegistration = { events: [JH_CLUB_VISIT] };

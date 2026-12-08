@@ -37,7 +37,7 @@ try{
       await page.goto(url);
       await page.waitForFunction(()=>window.__slgStory?.stepsDone.includes('story.jh.app-permission'));
       await press('#btn-phone');await press('[data-app="store"]');
-      await press('[data-store-app="class-puzzle"]');await press('[data-app="class-puzzle"]');
+      await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');await press('[data-app="class-puzzle"]');
       await check('1\nアカウント登録');
       await shot('registration');
       await registerGameFixture(page,press,'class-puzzle','fictional-memo-demo');
