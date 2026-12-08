@@ -215,6 +215,7 @@ const REGISTERS: Readonly<Record<string, readonly Student[]>> = {
     ['swept','square','broad','narrow','round-glasses',1,-1], ['spiky','oval','slim','open','badge',0],
     ['long','round','tall','wide','hairpin',2], ['bun','square','regular','calm','ribbon',3],
     ['part','round','slim','wide','watch',3,-1], ['tied','angular','petite','narrow','badge',1],
+    ['bob','oval','broad','open','square-glasses',2,-1],
   ],
   '2-2': [
     ['bob','round','tall','open','hairpin',0], ['tied','square','slim','wide','ribbon',1],
@@ -224,6 +225,7 @@ const REGISTERS: Readonly<Record<string, readonly Student[]>> = {
     ['bob','square','broad','open','hairpin',3], ['tied','oval','regular','calm','ribbon',0,-1],
     ['crop','angular','tall','wide','square-glasses',1], ['bun','round','slim','open','badge',2],
     ['bob','angular','broad','wide','hairpin',1,-1], ['spiky','round','regular','narrow','watch',3],
+    ['long','square','slim','calm','ribbon',1],
   ],
   '2-3': [
     ['ponytail','round','slim','calm','ribbon',2], ['spiky','square','tall','wide','badge',3,-1],
@@ -233,6 +235,7 @@ const REGISTERS: Readonly<Record<string, readonly Student[]>> = {
     ['bun','angular','regular','wide','ribbon',1], ['swept','square','slim','calm','square-glasses',2],
     ['wave','round','broad','open','badge',3], ['long','square','petite','narrow','hairpin',0,-1],
     ['tied','oval','tall','open','ribbon',3], ['part','angular','regular','wide','watch',1],
+    ['crop','round','tall','narrow','hairpin',0,-1],
   ],
   '3-1': [
     ['swept','angular','tall','calm','badge',3], ['long','round','slim','wide','hairpin',0],
