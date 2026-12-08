@@ -12,6 +12,7 @@ import type { RenderView, ScriptedMapActor } from '../render/renderer';
 import { STORY_PLACES } from '../story/config';
 import { JH_COURSES } from '../story/experience/jh-admissions';
 import type { AreaRuntime } from '../world';
+import type { TravelResult } from '../travel/session';
 
 /** 主人公からどれだけ後ろを歩くか（ピクセル）。 */
 const FOLLOW_DISTANCE = TILE * 1.5;
@@ -25,6 +26,27 @@ export function arrivalCompanion(stepId: string | undefined, invited = false): {
   if (stepId === 'story.later.parents') return invited ? { id: 'story.later.parents.companion', name: 'お母さん', sprite: 'mother' } : undefined;
   const course = JH_COURSES.find(item => stepId === `story.hs.arrival.${item.id}.classroom`);
   return course && { id: `story.hs.arrival.${course.id}.companion`, name: course.firstDay.classmate, sprite: course.firstDay.classmateSprite };
+}
+
+/** The first-day follower intentionally misses the train and catches up at the destination. */
+export class CompanionTrainAside {
+  private name?: string;
+
+  get pending(): boolean { return this.name !== undefined; }
+
+  boarded(stepId: string | undefined): string | undefined {
+    // Do not include other followers, such as the mother on a later-life outing.
+    this.name = arrivalCompanion(stepId)?.name;
+    return this.name && this.name + '「待ってー！」';
+  }
+
+  finish(result?: TravelResult): { speaker: string; lines: string[] } | undefined {
+    const speaker = this.name;
+    this.name = undefined;
+    return speaker && result?.ok
+      ? { speaker, lines: ['電車に乗れなかったから、ワープしてきたよ！'] }
+      : undefined;
+  }
 }
 
 export class CompanionFollower {

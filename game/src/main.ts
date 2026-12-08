@@ -10,7 +10,7 @@ import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
 import { IndoorWanderers } from './app/indoor-wanderers';
-import { CompanionFollower } from './app/companion-follower';
+import { CompanionFollower, CompanionTrainAside } from './app/companion-follower';
 import { LATER_PARENTS_GREETING_ID } from './story/experience/later-parents';
 import { SchoolRenderPreparation } from './app/school-render-preparation';
 import { prepareShopReview } from './app/shop-review';
@@ -294,16 +294,25 @@ if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene
 }));
 allowance = new EarlyAllowance(lifeState, game.assets,
   () => !!story && earlyAllowanceEligible(story.phase, story.stage.id), save);
+const companionTrainAside = new CompanionTrainAside();
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
   onOpen: () => { controls.clear(); save(); ui.update(); },
   onPurchase: save,
+  onBoarded: () => {
+    const line = companionTrainAside.boarded(story?.currentStep?.eventId);
+    if (line) hud.showToast(line);
+  },
   canSpend: amount => story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0 || game.assets.moneyYen - amount >= 160,
   // Preserve free return travel if the player is already stranded in the neighboring town.
   allowFareSupport: origin => allowance?.eligible() ? origin === 'station-neighbor'
     : story?.phase === 'stage' || story?.phase === 'milestone',
   onInsufficientFunds: price => allowance?.request(price),
-  onClose: () => { controls.clear(); save(); ui.update(); ui.focusMap(); },
+  onClose: result => {
+    const aside = companionTrainAside.finish(result);
+    if (aside && !game.say(aside.speaker, aside.lines)) hud.showToast(aside.speaker + '「' + aside.lines[0] + '」');
+    controls.clear(); save(); ui.update(); ui.focusMap();
+  },
   arrive: destination => game.arriveByTrain(destination),
 });
 const shop = new ShopPanel(game.assets, () => { controls.clear(); ui.focusMap(); }, save,
@@ -581,7 +590,9 @@ const loop = startLoop({
     renderer.lifeStage = lookStageFor(story, game.area.def.id);
     setChatReplyStage(story?.stage.id);
     setPostSchoolRoute(story?.postSchoolRoute);
-    renderer.draw(companion.decorate(wanderers.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height }))), seconds);
+    const view = wanderers.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height }));
+    // The classmate stays behind until the destination choreography releases control.
+    renderer.draw(companionTrainAside.pending && train?.isOpen && !train.isDeparting ? view : companion.decorate(view), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
     if (!document.hidden) schoolRenderPreparation.tick(story?.schoolTeacherPending ?? story?.schoolSequence?.school);
   },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TILE } from '../src/core/coords';
 import type { AreaDef } from '../src/core/types';
-import { CompanionFollower, arrivalCompanion } from '../src/app/companion-follower';
+import { CompanionFollower, CompanionTrainAside, arrivalCompanion } from '../src/app/companion-follower';
 import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
 
@@ -53,5 +53,34 @@ describe('arrival companion', () => {
     const view = follower.decorate({ area: hall, scriptedActors: [other], hiddenActorIds: new Set(['pupil']) } as never);
     expect(view.scriptedActors?.map(actor => actor.id)).toEqual(['pupil', 'story.hs.arrival.technical.companion']);
     expect(view.hiddenActorIds?.has('pupil')).toBe(true);
+  });
+});
+
+describe('the intentionally missed first-day train', () => {
+  const arrival = { ok: true, originId: 'station-neighbor', destinationId: 'station' } as const;
+
+  it.each([['academic', 'シオリ'], ['technical', 'ナギ'], ['applied', 'ミオ']])(
+    '%s: shouts while the player boards, then catches up once', (course, name) => {
+      const aside = new CompanionTrainAside();
+      expect(aside.boarded('story.hs.arrival.' + course + '.classroom')).toBe(name + '「待ってー！」');
+      expect(aside.pending).toBe(true);
+      expect(aside.finish(arrival)).toEqual({ speaker: name, lines: ['電車に乗れなかったから、ワープしてきたよ！'] });
+      expect(aside.pending).toBe(false);
+      expect(aside.finish(arrival)).toBeUndefined();
+    },
+  );
+
+  it('does not affect other rides, the later-life companion, or cancelled and failed arrivals', () => {
+    const aside = new CompanionTrainAside();
+    for (const stepId of [undefined, 'story.hs.arrival.academic.meet', 'story.hs.lesson', 'story.later.parents']) {
+      expect(aside.boarded(stepId)).toBeUndefined();
+      expect(aside.finish(arrival)).toBeUndefined();
+    }
+    aside.boarded('story.hs.arrival.academic.classroom');
+    expect(aside.finish({ ok: false, reason: 'destination-unavailable' })).toBeUndefined();
+    expect(aside.finish(arrival)).toBeUndefined();
+    aside.boarded('story.hs.arrival.academic.classroom');
+    expect(aside.finish()).toBeUndefined();
+    expect(aside.pending).toBe(false);
   });
 });
