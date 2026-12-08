@@ -1,4 +1,5 @@
 import type { AreaDef, FacilityDef, ObjectDef } from '../core/types';
+import { plantStreetTrees } from './towns/street-trees';
 import { INTERIOR_ENTRIES } from './interiors';
 import { MAIN_STATION_LAYOUT } from './landmarks';
 import { SHOP_ENTRANCES } from './shops';
@@ -241,7 +242,7 @@ export function createTown(): AreaDef {
     }
   }
   applyRailProtection(ground, width, height, townRailLayout(MAIN_STATION_LAYOUT));
-  return {
+  const town: AreaDef = {
     id: 'town-main', name: 'いつもの町', kind: 'outdoor', width, height, ground, objects,
     districts: [
       { id: 'town-residential-west', name: '住宅街', x: 0, y: 0, w: 84, h: 41 },
@@ -271,4 +272,7 @@ export function createTown(): AreaDef {
       { id: 'station-busstop', kind: 'sign', name: 'バス停', x: 76, y: 69, solid: true, eventKey: 'station.busstop', lines: ['次のバスは、駅から図書館まで行くんだって。'] },
     ],
   };
+  // 通り沿いに街路樹を等間隔に植える（建物・出入口・話しかける相手を避ける）。
+  town.objects.push(...plantStreetTrees(town));
+  return town;
 }
