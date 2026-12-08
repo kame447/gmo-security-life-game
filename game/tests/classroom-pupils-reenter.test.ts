@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { feetAtTile } from '../src/core/coords';
+import { ClassroomPupils } from '../src/app/classroom-pupils';
+import { buildWorld } from '../src/world';
+
+describe('classroom pupils on re-entering', () => {
+  it('match the scene at once when the player comes back after it changed', () => {
+    const area = buildWorld().areas.get('school-classroom-interior')!;
+    const far = feetAtTile(1, 1);
+    const pupils = new ClassroomPupils();
+    const actors = area.interactions.filter(a => a.eventKey.includes('.pupil.'));
+    const present = () => actors.filter(a => area.interactionAt.get(a.y * area.width + a.x) === a).length;
+    pupils.update(0.1, area, far, false, 'exam');
+    expect(present()).toBe(actors.length);
+    // The player leaves, the scene becomes after-school, and the player returns.
+    pupils.leave();
+    pupils.update(0.1, area, far, false, 'dismissal');
+    expect(present()).toBeLessThan(actors.length);
+    // Nobody keeps walking out afterwards: the state was settled on entering.
+    const settled = present();
+    pupils.update(5, area, far, false, 'dismissal');
+    expect(present()).toBe(settled);
+  });
+});

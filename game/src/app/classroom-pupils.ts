@@ -80,6 +80,9 @@ export class ClassroomPupils {
     return !ownSeats.some(s => Math.abs(s.x - p.x) + Math.abs(s.y - p.y) <= 1);
   }
 
+  /** 教室の外へ出た。次に教室へ入ったとき、その時点の場面へ歩かずに合わせ直す。 */
+  leave(): void { this.area = undefined; }
+
   /** 教室の外では何もしない。scene は呼び出し側で classroomScene から求める。 */
   update(dt: number, area: AreaRuntime, player: Point, paused: boolean, scene: ClassroomScene): void {
     if (area !== this.area) this.enter(area);
