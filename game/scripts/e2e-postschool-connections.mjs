@@ -208,6 +208,17 @@ try {
           assert.doesNotMatch(JSON.stringify(intro), /卒業/);
         }
         await shot(page, `${currentCase}-choices`);
+        if (spec.id.endsWith('-photo')) {
+          // The search screen needs the friend request and the search removal before "delete".
+          const press = async name => {
+            const target = page.locator('#life-choice button', { hasText: name }).first();
+            if (touch) await target.tap(); else await target.click();
+          };
+          await press('修学旅行の夜'); await shot(page, `${currentCase}-post`);
+          await press('ハルに削除を頼む'); await press('検索結果からの削除を申請する');
+          await shot(page, `${currentCase}-requested`);
+          await press('検索結果へ戻る'); await shot(page, `${currentCase}-search-after`);
+        }
         await choose(page, c, spec.choice, touch);
         await verifySavedChoice(page, c, spec.step, spec.choice);
         results.push({ case: currentCase, seeded, choice: spec.choice, outcome: 'chosen, saved and reloaded without replay' });

@@ -185,3 +185,35 @@ describe('high school interaction guidance', () => {
     expect(storyMapGoals(resumed)).toEqual(goals);
   });
 });
+
+// 2026-12-08 のテストプレイ：受験の日は家から始め、時間が進んだことを見せる（#290）。
+describe('examination day', () => {
+  const host = (areaId: string) => {
+    const warps: { areaId: string }[] = [], presentations: unknown[] = [];
+    const port = {
+      present: (clip: unknown) => { presentations.push(clip); return true; },
+      say: () => true, warp: (to: { areaId: string }) => { warps.push(to); return true; }, areaId: () => areaId,
+      setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0, itemCount: () => 0,
+      notice: () => {}, deliverMail: () => {},
+    };
+    return { port, warps, presentations };
+  };
+
+  it('starts the examination day at home with a time card after the ticket is handed over at school', () => {
+    const story = atStep(JH_ADMISSIONS.reception), h = host('school-classroom-3-1');
+    story.attach(h.port as never);
+    story.tick(0, true);
+    expect(h.warps.map(to => to.areaId)).toEqual([story.homePoint.areaId]);
+    expect(h.presentations).toEqual([{ kind: 'time', title: '数週間後', detail: '高校受験の日を迎えた。家から隣町高校へ向かおう' }]);
+    story.tick(0, true);
+    expect(h.warps).toHaveLength(1);
+  });
+
+  it('does not send the player home again when the save is resumed outside the junior high school', () => {
+    const story = atStep(JH_ADMISSIONS.reception), h = host('town-neighbor');
+    story.attach(h.port as never);
+    story.tick(0, true);
+    expect(h.warps).toEqual([]);
+    expect(h.presentations).toEqual([]);
+  });
+});

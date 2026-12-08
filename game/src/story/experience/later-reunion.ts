@@ -8,17 +8,20 @@ const haru = 'town.park.friend';
 const cafe = 'neighbor-shop-cafe-interior';
 const reunionId = 'story.later.reunion';
 const mapId = reunionId + '.map';
+/** Cafe shift answers (student shifts and the employed route's helping days). */
+const CAFE_SHIFT_CHOICES = ['many', 'few', 'help-often', 'help-sometimes'];
 const meetingTime = '来月最初の土曜の昼';
 
 export const LATER_REUNION_MESSAGE = {
   threadId: 'friend', id: 'later-reunion-invitation',
-  text: `${meetingTime}、公園で集まるんだけど、案内の地図を見てくれない？ 隣町のカフェで久しぶりに会おう。`,
+  text: `${meetingTime}に公園で集まりがあるんだ。その案内の地図を見てほしいから、先に隣町のカフェで久しぶりに会えない？`,
 } as const;
 
 export function laterHaruGreeting(life: Pick<LifeState, 'chose'>, choices: Readonly<Record<string, string>>): string {
   const chose = (id: string, choice: string) => life.chose(id, choice) || choices[id] === choice;
   if (chose('story.later.week', 'photo')) return '送ってくれた町の写真、よかったよ。公園への案内にも、あんな目印があると初めての人に伝わりそう。';
   if (chose('story.later.week', 'walk')) return 'この前誘ってくれた散歩、一緒に行こう。公園の集まりに来る人にも、歩きやすい道を案内したいんだ。';
+  if (CAFE_SHIFT_CHOICES.some(id => chose('story.univ.part-time', id))) return 'このカフェ、昔マスターを手伝っていたところだよね。久しぶりに来ると、少し懐かしくならない？';
   if (SPORTS_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '中学の頃は運動部だったよね。今でも体を動かすことはある？';
   if (CULTURE_CLUB_CHOICES.some(id => chose(JH_CLUB_ID, id))) return '中学の頃は文化部だったよね。今でも何か作ったりしてる？';
   if (chose('story.jh.club', 'none')) return '中学の頃は帰宅部だったよね。今はどんなふうに時間を過ごしてる？';

@@ -22,10 +22,10 @@ export function recordLaterRefundContactVisit(position: ExperiencePosition, life
 
 export const LATER_REFUND_CONTACT_CHECK = {
   event: {
-    id: LATER_REFUND_CONTACT_CHECK_ID, title: '市の公式窓口を確かめる', category: 'security', speaker: '自分',
+    id: LATER_REFUND_CONTACT_CHECK_ID, title: '役場の公式窓口を確かめる', category: 'security', speaker: '自分',
     trigger: { eventKey: LATER_REFUND_CONTACT_CHECK_ID },
     intro: [
-      '市の公式案内を開いて、代表窓口を確かめた。医療費の手続きは、この窓口から担当課につないでもらえる。',
+      '役場の公式案内を開いて、代表窓口を確かめた。医療費の手続きは、この窓口から担当課につないでもらえる。',
       '還付金のためにATMを操作するよう案内することはない、と書かれている。着信の話と違う。',
       systemLine('メールの着信メモをもう一度開くと、確認した窓口へ連絡するか選べます。'),
     ],
@@ -39,7 +39,7 @@ export const LATER_REFUND_FAMILY = {
     trigger: { eventKey: familyAdviceId },
     intro: [
       '電話を切って、確かめてからにしよう。前に届いた通知書にも正式な窓口が載っているよ。',
-      'ウェブなら「市役所」や「代表番号」で探せるね。相手が教えた番号ではなく、市の公式案内を自分で確かめよう。',
+      'ウェブなら「役場」や「代表番号」で探せるね。相手が教えた番号ではなく、役場の公式案内を自分で確かめよう。',
     ],
   },
   trigger: { type: 'interact', eventKey: 'home.mother', areaIds: ['home-family-interior'] },
@@ -49,7 +49,7 @@ export const LATER_REFUND_FATHER = {
   event: {
     id: LATER_REFUND_CALL_ID + '.father', title: '父と着信を確かめる', category: 'security', speaker: '父',
     trigger: { eventKey: LATER_REFUND_CALL_ID + '.father' },
-    intro: ['前にも市から封筒が届いたな。棚に取ってある。私は通知書を出すから、市役所の代表を探してくれるか。'],
+    intro: ['前にも役場から封筒が届いたな。棚に取ってある。私は通知書を出すから、役場の代表を探してくれるか。'],
   },
   trigger: { type: 'interact', eventKey: 'home.father', areaIds: ['home-family-interior'] },
 } satisfies ExperienceScene;
@@ -58,7 +58,7 @@ export const LATER_REFUND_CALL = {
   event: {
     id: LATER_REFUND_CALL_ID, title: '還付金の電話', category: 'security', speaker: '着信メモ',
     trigger: { eventKey: LATER_REFUND_CALL_ID },
-    intro: ['市の担当者を名乗る人から、医療費の払い戻しについて着信があった。',
+    intro: ['役場の担当者を名乗る人から、医療費の払い戻しについて着信があった。',
       '「申請期限は今日です。ATMでお手続きできます」と伝えられた。'],
     prompt: '着信を受けてどうする？',
     choices: [
@@ -67,11 +67,11 @@ export const LATER_REFUND_CALL = {
         '電話はつながらなくなった。振込先と金額を手元に残し、次の対応を考える。',
       ], score: { judgment: 'risky', damage: true, moneyYen: -300_000 },
       memory: '「お金が戻る」という電話を信じて、ATMで30万円を振り込んでしまった。' },
-      { id: 'family', label: '電話を切り、自分で調べた市の公式窓口に確認する', result: [
-        '電話を切って身近な人にも話し、自分で確かめた市の公式案内から代表窓口へかけ直した。',
-        '市は、還付金を受け取るためにATMを操作するよう案内することはないという。相手が氏名と住所を知っていても、信用できる証拠にはならなかった。',
+      { id: 'family', label: '電話を切り、自分で調べた役場の公式窓口に確認する', result: [
+        '電話を切って身近な人にも話し、自分で確かめた役場の公式案内から代表窓口へかけ直した。',
+        '役場は、還付金を受け取るためにATMを操作するよう案内することはないという。相手が氏名と住所を知っていても、信用できる証拠にはならなかった。',
       ], score: { judgment: 'safe', ties: 1 }, memory: '「お金が戻る」という電話は、いったん切って確かめ、詐欺だと分かった。' },
-      { id: 'review', label: '身近な人に話すか、市の公式案内を調べてから考える', defer: true,
+      { id: 'review', label: '身近な人に話すか、役場の公式案内を調べてから考える', defer: true,
         result: ['電話をいったん切った。着信メモはメールでいつでも見返せる。'] },
     ],
   },
@@ -94,16 +94,16 @@ export const LATER_REFUND_LIVE_CHOICES: StoryChoiceDef[] = [
     memory: '「お金が戻る」という電話に従ったが、残高がなく送金は成立しなかった。',
   },
   {
-    id: 'verify-contact', label: '確認した市の代表窓口へかけ直す', result: [
-      '電話を切り、自分で開いた市の公式案内に載る代表窓口へかけ直した。',
-      '市は、還付金を受け取るためにATMを操作するよう案内することはないという。相手が氏名と住所を知っていても、信用できる証拠にはならなかった。',
+    id: 'verify-contact', label: '確認した役場の代表窓口へかけ直す', result: [
+      '電話を切り、自分で開いた役場の公式案内に載る代表窓口へかけ直した。',
+      '役場は、還付金を受け取るためにATMを操作するよう案内することはないという。相手が氏名と住所を知っていても、信用できる証拠にはならなかった。',
     ], score: { judgment: 'safe', ties: 1 },
-    memory: '還付を名乗る着信を止め、自分で開いた市の公式案内の窓口へ確認して、送金を防いだ。',
+    memory: '還付を名乗る着信を止め、自分で開いた役場の公式案内の窓口へ確認して、送金を防いだ。',
   },
   {
-    id: 'check-contact', label: '電話を切り、市の公式窓口を自分で調べる', defer: true,
+    id: 'check-contact', label: '電話を切り、役場の公式窓口を自分で調べる', defer: true,
     result: [
-      '電話を切った。スマホのウェブで「市役所 代表番号」と検索し、「みなと市役所の総合案内」を開いて窓口を確かめよう。',
+      '電話を切った。スマホのウェブで「役場 代表番号」と検索し、「本町役場の総合案内」を開いて窓口を確かめよう。',
       '確認したら、メールの着信メモをもう一度開いて考えよう。',
     ],
   },
@@ -128,7 +128,7 @@ export function laterRefundLiveChoices(life: Pick<LifeState, 'experienced' | 'st
     : LATER_REFUND_LIVE_CHOICES.find(choice => choice.id === 'check-contact')!;
   return [action, lookup, {
     id: 'review', label: 'いったん保留し、身近な人や公式案内を確かめる', defer: true,
-    result: ['電話をいったん切った。身近な人にも相談できる。市の窓口は、スマホのウェブで「市役所 代表番号」と検索して確かめよう。',
+    result: ['電話をいったん切った。身近な人にも相談できる。役場の窓口は、スマホのウェブで「役場 代表番号」と検索して確かめよう。',
       '着信メモはメールでいつでも見返せる。'],
   }];
 }

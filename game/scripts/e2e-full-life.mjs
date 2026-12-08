@@ -193,6 +193,12 @@ async function choose(info) {
     }
     await press('ブラウザを閉じて席を譲る'); await c.read(); return;
   }
+  if (id === 'story.jh.admissions.exam' && await panel.getByRole('button', { name: '問1を見る', exact: true }).count()) {
+    // 入試当日：問1に印をつけて問2・問3を解き、問1に戻って途中までの考えを書いてから提出する（mark）。
+    for (const label of ['問1を見る', '問1に印をつけて、次の問題へ', '27', '16cm', '問1を見る', '印をつけた問1に戻る', '途中までの考えを書く']) {
+      await press(label);
+    }
+  }
   if (await panel.getByRole('button', { name: '店内の掲示を見る', exact: true }).isVisible()) {
     await press('店内の掲示を見る'); await press('マスターに接続名を聞く');
     await press('Wi-Fiを切り、いつもの銀行アプリを開く'); await c.read(); return;
@@ -224,6 +230,13 @@ async function choose(info) {
     await page.locator('#evidence-audience').selectOption('friends');
     await c.click('#life-choice .evidence-submit');
     record('choice', { event: id, source: 'photo-composer', audience: 'friends', covered: 'all offered regions' });
+    await c.read(); return;
+  }
+  if (await page.locator('#life-choice .later-device-save').isVisible()) {
+    await c.click('#life-choice [data-setting="approval"]');
+    if (await page.locator('#life-choice [data-setting="card"]').count()) await c.click('#life-choice [data-setting="card"]');
+    await c.click('#life-choice .later-device-save');
+    record('choice', { event: id, source: 'device-settings', approval: 'on' });
     await c.read(); return;
   }
   if (await page.locator('#life-choice [data-club-choice]').count()) {

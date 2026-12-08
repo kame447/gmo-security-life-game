@@ -369,10 +369,11 @@ describe('junior-high admissions scene definitions', () => {
         const schoolPortal = town.def.portals.find(portal => portal.facilityId === STORY_PLACES.highSchool.facilityId)!;
         const entry = { x: schoolPortal.from.x, y: schoolPortal.from.y + 1 };
         const game = new Game(world);
-        expect(findPath(town, start, interaction)).not.toBeNull();
-        expect(findPath(town, interaction, entry)).not.toBeNull();
+        // 同級生はぶつかる設定なので（#290）、話しかける位置（真下のマス）を通って駅から高校へ行けることを確かめる。
+        expect(interaction.solid).toBe(true);
         const approach = { x: interaction.x, y: interaction.y + 1 };
         expect(findPath(town, start, approach)).not.toBeNull();
+        expect(findPath(town, approach, entry)).not.toBeNull();
         game.player = positionAt({ areaId: start.areaId, ...approach, facing: 'up' });
         expect(game.facingInteraction()?.id).toBe(interaction.id);
       } finally { restore(); }

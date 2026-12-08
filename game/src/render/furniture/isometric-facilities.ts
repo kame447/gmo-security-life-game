@@ -2,6 +2,12 @@ import type { ObjectDef } from '../../core/types';
 import { drawProjectedSignText } from '../projected-sign-text';
 import { CREAM, GOODS, INK, cup, furniturePart, table, type FurnitureArtPart, type FurniturePainter } from './isometric-common';
 
+/** 駅のトイレの札のピクトグラム（校内の札と同じ形）。 */
+const TOILET_PICTOGRAMS: Readonly<Record<string, readonly string[]>> = {
+  '♂': ['...###...', '...###...', '...###...', '.........', '.#######.', '#.#####.#', '#.#####.#', '#.#####.#', '..#####..', '..##.##..', '..##.##..', '..##.##..'],
+  '♀': ['...###...', '...###...', '...###...', '.........', '..#####..', '.#.###.#.', '#..###..#', '#.#####.#', '.#######.', '#########', '...#.#...', '...#.#...'],
+};
+
 const letters: Record<string, readonly string[]> = {
   S:['###','#..','###','..#','###'],T:['###','.#.','.#.','.#.','.#.'],A:['.#.','#.#','###','#.#','#.#'],
   F:['###','#..','##.','#..','#..'],W:['#.#','#.#','#.#','###','.#.'],C:['.##','#..','#..','#..','.##'],
@@ -18,6 +24,19 @@ export function facilityFurniture(o: ObjectDef, kind: string): FurnitureArtPart[
   const part = (paint: (p: FurniturePainter) => void, height = 34, decal = false) =>
     [furniturePart(o, paint, { height, decal })];
   if (kind === 'facility-partition') return part(p => {
+    // 中の見えない小部屋（駅のトイレなど）。区画全体を壁の高さの箱でふさぎ、上から中が見えないようにする。
+    if (o.style === 'room' || o.style === 'toilet-room') {
+      p.box(0, 0, p.w, p.d, 0, 25, '#d6d3bb');
+      p.box(0, 0, p.w, p.d, 25, 2, '#e6dfc6');
+      p.front(0, p.d, 1, p.w, 2, '#8e8b76');
+      if (o.style === 'toilet-room') {
+        // 見えている手前の面に、男女のピクトグラムの札を掲げる（扉は奥の面にある）。
+        p.front(3, p.d, 8, 26, 15, '#f0f1e6', INK);
+        drawProjectedSignText(p.raw.c, '♂♀', 16, 0, (x, yy) => p.raw.point(p.transform([x, p.d + .1, 21 - yy])),
+          { ink: '#2f4a55', fontSize: 12, glyphs: TOILET_PICTOGRAMS });
+      }
+      return;
+    }
     const y = Math.floor(p.d / 2) - 2, wood = o.style === 'lattice', glass = o.style === 'glass';
     const height = o.style === 'low' ? 10 : glass || wood ? 22 : 25;
     p.box(0, y, p.w, 4, 0, glass ? 8 : wood ? 3 : height, wood ? '#9c7550' : '#d6d3bb');

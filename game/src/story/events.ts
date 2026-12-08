@@ -13,7 +13,7 @@ import type { LifeState } from '../events/life-state';
 import { narrationLine } from '../events/dialog';
 import { STORY_EXPERIENCES } from './experience/integration';
 import { bindJuniorHighGiftInventory, juniorHighGiftEvaluationEvents } from './experience/jh-gift';
-import { SPECIFIC_CLUB_CHOICES } from './experience/jh-club';
+import { SPECIFIC_CLUB_CHOICES, bindJuniorHighClubHistory } from './experience/jh-club';
 import { juniorHighAccountEvaluationEvents } from './experience/jh-account';
 import { highSchoolRoute } from './experience/hs-career';
 import { HS_PROFILE_PET_NAME } from './experience/hs-photo';
@@ -768,11 +768,11 @@ export const STORY_EVENTS: readonly StoryEventDef[] = [
     ],
   }),
   event({
-    id: 'story.later.refund-call', title: '還付金の電話', category: 'security', speaker: '市役所を名乗る人',
+    id: 'story.later.refund-call', title: '還付金の電話', category: 'security', speaker: '役場を名乗る人',
     intro: [
-      '市の担当者と名乗る人から、医療費の払い戻しについて電話があった。氏名と住所は合っている。',
+      '役場の担当者と名乗る人から、医療費の払い戻しについて電話があった。氏名と住所は合っている。',
       '「申請期限は今日です。ATMの振込画面から手続きできます。電話を切らずに向かってください」と案内される。',
-      '家には以前届いた市の医療費通知もある。その紙には窓口の電話番号が記載されている。',
+      '家には以前届いた役場の医療費通知もある。その紙には窓口の電話番号が記載されている。',
     ],
     prompt: 'どうする？',
     choices: [
@@ -885,7 +885,7 @@ export function storyExperienceEvents(life: LifeState, bookQuantity: () => numbe
     .map((definition): StoryEventDef => ({ ...definition, narrateResults: true }));
   const routeEvent = (id: string, route: ReturnType<typeof highSchoolRoute>) =>
     activeUnivExperienceEvent(id, route) ?? activeWorkExperienceEvent(id, route);
-  const resolved = bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity).map(event => {
+  const resolved = bindJuniorHighClubHistory(bindJuniorHighGiftInventory(bindHighSchoolHistory(definitions, life), bookQuantity), life).map(event => {
     const current = () => routeEvent(event.id, highSchoolRoute(life)) ?? event;
     if (!routeEvent(event.id, 'university')) return event;
     return { ...event, get title() { return current().title; }, get speaker() { return current().speaker; },

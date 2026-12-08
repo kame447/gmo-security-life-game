@@ -249,6 +249,15 @@ async function choose(page, touch, id) {
     assert.equal(await page.evaluate(() => window.__slgStory.lifeEvents.state.checkResult('story.hs.career')), undefined,
       'Reading the task and reviewing an answer do not resolve the examination');
   }
+  if (await choicePanel(page).getByRole('button', { name: '問1を見る', exact: true }).count()) {
+    // 入試の問題用紙：提出ボタンは操作を終えるまで押せない。選ぶ手のつけ方に合わせて操作する。
+    const step = name => select(choicePanel(page).getByRole('button', { name, exact: true }), touch);
+    if (id === 'draw') {
+      for (const name of ['問1の図を描く', 'えんぴつ3本とノート2冊で480円', 'えんぴつ1本とノート2冊で320円']) await step(name);
+    } else {
+      for (const name of ['問1を見る', '問1に印をつけて、次の問題へ', '27', '16cm', '問1を見る', '印をつけた問1に戻る', '途中までの考えを書く']) await step(name);
+    }
+  }
   await select(choicePanel(page).locator(`[data-choice-id="${id}"]`), touch);
   await choicePanel(page).waitFor({ state: 'hidden' });
   await readDialogue(page, touch);
@@ -562,6 +571,15 @@ async function runCase(scenario) {
     await talk(page, touch, teacher);
     await choose(page, touch, 'go');
     const schoolStep = `story.hs.arrival.${enrolled}`;
+    // 卒業のあと「2ヶ月後」の時間の札を閉じてから高校が始まる（#290）。
+    const timeCard = page.locator('#story-guide[data-kind="time"]');
+    await page.waitForFunction(id => window.__slgStory?.currentStep?.eventId === id ||
+      !!document.querySelector('#story-guide[data-kind="time"]:not([hidden])'), schoolStep + '.meet');
+    if (await timeCard.isVisible()) {
+      assert.match(await timeCard.innerText(), /2ヶ月後/);
+      await select(timeCard.locator('.story-guide-primary'), touch);
+      await timeCard.waitFor({ state: 'hidden' });
+    }
     await waitStep(page, schoolStep + '.meet');
     assert.equal(await page.evaluate(() => window.__slg.game.player.areaId), 'town-neighbor');
     await talk(page, touch, schoolStep + '.meet', true);
