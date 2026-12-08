@@ -32,7 +32,7 @@ function setup(id: typeof LOCAL_EVENT_REVIEW_SCENES[number]['id'], savedState?: 
   const life = new LifeEventDirector(STORY_EVENTS);
   const story = StoryDirector.resume(parseStorySave(saved.story)!, life);
   story.attach({
-    say: (speaker, lines) => game.say(speaker, lines), warp: spawn => game.warp(spawn),
+    say: (speaker, lines, sources) => game.say(speaker, lines, sources), warp: spawn => game.warp(spawn),
     areaId: () => game.player.areaId, setPhoneOwned: owned => game.phone.setOwned(owned),
     changeMoney: amount => game.assets.changeMoney(amount).ok, addItem: () => true,
     money: () => game.assets.moneyYen, itemCount: () => 0, notice: () => {},
@@ -82,7 +82,11 @@ describe('direct review of one event', () => {
     expect(game.player.areaId).toBe(scene.areaId);
     expect(beginLocalEventReview(game, story, scene)).toBe(true);
     expect(game.dialog?.index).toBe(0);
-    expect(game.dialog?.lines).toEqual(STORY_EVENTS.find(event => event.id === scene.eventId)!.intro);
+    const intro = STORY_EVENTS.find(event => event.id === scene.eventId)!.intro;
+    expect(game.dialog?.lines).toEqual(intro.map(line => typeof line === 'string' ? line : line.text));
+    intro.forEach((line, index) => {
+      if (typeof line !== 'string') expect(game.dialog?.sources?.[index]).toEqual({ voice: line.voice, speaker: line.speaker });
+    });
     expect(life.pending?.event.id).toBe(scene.eventId);
     expect(game.player).toEqual(position);
     expect(story.save().stepElapsed).toBe(elapsed);

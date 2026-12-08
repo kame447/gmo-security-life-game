@@ -1,4 +1,5 @@
 import type { StoryEventDef } from '../score';
+import { narrationLine } from '../../events/dialog';
 import { shopCatalog } from '../../data/shop-catalogs';
 
 // Four ordinary breads for the family, at the existing bakery price.
@@ -16,7 +17,9 @@ export const UNIV_EMPLOYMENT = {
 export const UNIV_EMPLOYMENT_EVENTS: readonly StoryEventDef[] = [
   {
     id: UNIV_EMPLOYMENT.mentor, title: '先輩に仕事を教わる', category: 'daily', speaker: '職場の先輩', trigger: { eventKey: UNIV_EMPLOYMENT.mentor },
-    intro: ['おはよう。今日から、届いた荷物を確かめて棚に分ける仕事を一緒に覚えよう。', '最初は分からなくて当たり前だよ。どう覚えていく？'],
+    intro: [narrationLine('店舗で働き始めてからしばらくして、本部での研修に来た。店でも使う荷物の受け取り方を、先輩と練習する。'),
+      '接客や売り場の仕事にも慣れてきたね。最初に覚えた備品の手配に続いて、届いた荷物を確かめて棚に分けるところも、一緒に覚えよう。',
+      '新しい作業で分からないことがあるのは当たり前だよ。どう覚えていく？'],
     prompt: '仕事をどう覚える？',
     choices: [
       {
@@ -33,7 +36,7 @@ export const UNIV_EMPLOYMENT_EVENTS: readonly StoryEventDef[] = [
   },
   {
     id: UNIV_EMPLOYMENT.payday, title: '初めての給料の使い道', category: 'daily', speaker: 'お母さん', trigger: { eventKey: UNIV_EMPLOYMENT.payday },
-    intro: ['おかえり。仕事を始めて、初めてのお給料も受け取ったね。', '自分で働いて受け取ったお金だね。これからどう使うか考えてみようか。'],
+    intro: ['おかえり。この前受け取った初めてのお給料、使い道は考えた？', '自分で働いて受け取ったお金だね。これからの生活にどう使うか、一緒に考えてみようか。'],
     prompt: '初めての給料をどう使う？',
     choices: [
       {

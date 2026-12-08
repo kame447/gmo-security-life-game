@@ -1,0 +1,480 @@
+{
+  "baseCommitAtRun": "69d38842184b016ccf4d59fd8b8c51ea709232be",
+  "sourceHasUncommittedChanges": true,
+  "sourceHashes": {
+    "game/src/story/experience/univ-daily.ts": "3d067e4cabd361e6e547754c9cdd084140f64c5825d545674343f45b3e835287",
+    "game/src/story/experience/univ-registration.ts": "5c128db65dc582492ad5108ff4c11f0dcccc8977e4926515ee29ad8dbf8960a2",
+    "game/src/story/experience/work-partner.ts": "2d7253499b4659e14637f15ab5b3c5f56b44722862e383561916c249c688783d",
+    "game/src/story/experience/work-registration.ts": "b46859e4a230c1691c94680f20e6e479acc65496e305f6f520227a60f0f21598",
+    "game/src/story/experience/later-registration.ts": "bec19fe6c5b3ac37c04cc5a1a172bb4f1d7a5e750aeeca24d35ef13ad42c86d8",
+    "game/src/story/events.ts": "79d0f9741bf40f5468536ba3010cce8c03f69d58d1f615929701e152be52e3d9"
+  },
+  "fixture": "Each case starts from a fabricated checkpoint in a disposable review save; subsequent actions use ordinary UI input.",
+  "coverage": "Representative post-school branches and save/reload. Not a complete life playthrough or physical-phone test.",
+  "completed": true,
+  "results": [
+    {
+      "case": "desktop-university-photo",
+      "seeded": {
+        "areaId": "university-career-interior",
+        "key": "univ.career.senior",
+        "stageIndex": 2,
+        "stepsDone": [
+          "story.univ.living",
+          "story.univ.entrance",
+          "story.univ.secret-question",
+          "story.univ.shared-pc",
+          "story.univ.shared-pc-aftermath",
+          "story.univ.part-time.order",
+          "story.univ.part-time",
+          "story.univ.captcha",
+          "story.univ.pc-infected",
+          "story.univ.phishing",
+          "story.univ.card-fraud"
+        ],
+        "choices": {
+          "story.univ.living": "home",
+          "story.hs.trip-photo": "leave"
+        }
+      },
+      "choice": "delete",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "desktop-vocational-photo",
+      "seeded": {
+        "areaId": "university-career-interior",
+        "key": "univ.career.senior",
+        "stageIndex": 2,
+        "stepsDone": [
+          "story.univ.living",
+          "story.univ.entrance",
+          "story.univ.secret-question",
+          "story.univ.shared-pc",
+          "story.univ.shared-pc-aftermath",
+          "story.univ.part-time.order",
+          "story.univ.part-time",
+          "story.univ.captcha",
+          "story.univ.pc-infected",
+          "story.univ.phishing",
+          "story.univ.card-fraud"
+        ],
+        "choices": {
+          "story.univ.living": "home",
+          "story.hs.trip-photo": "leave"
+        }
+      },
+      "choice": "delete",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "desktop-employment-photo",
+      "seeded": {
+        "areaId": "office-interior",
+        "key": "office.mentor",
+        "stageIndex": 2,
+        "stepsDone": [
+          "story.univ.living",
+          "story.univ.entrance",
+          "story.univ.secret-question",
+          "story.univ.shared-pc",
+          "story.univ.shared-pc-aftermath",
+          "story.univ.employment.mentor",
+          "story.univ.captcha",
+          "story.univ.pc-infected",
+          "story.univ.phishing",
+          "story.univ.card-fraud"
+        ],
+        "choices": {
+          "story.univ.living": "home",
+          "story.hs.trip-photo": "leave"
+        }
+      },
+      "choice": "delete",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "desktop-university-final-project",
+      "seeded": {
+        "areaId": "university-interior",
+        "key": "school.university.teacher",
+        "stageIndex": 2,
+        "stepsDone": [
+          "story.univ.living",
+          "story.univ.entrance",
+          "story.univ.secret-question",
+          "story.univ.shared-pc",
+          "story.univ.shared-pc-aftermath",
+          "story.univ.part-time.order",
+          "story.univ.part-time",
+          "story.univ.captcha",
+          "story.univ.pc-infected",
+          "story.univ.phishing",
+          "story.univ.card-fraud",
+          "story.univ.footprint",
+          "story.univ.job-hunt.briefing",
+          "story.univ.job-hunt",
+          "story.univ.job-hunt.review",
+          "story.univ.job-hunt.retry",
+          "story.univ.job-hunt.alternative"
+        ],
+        "choices": {
+          "story.univ.living": "home"
+        }
+      },
+      "choice": "deep",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "desktop-vocational-final-project",
+      "seeded": {
+        "areaId": "university-workshop-interior",
+        "key": "university.workshop.tutor",
+        "stageIndex": 2,
+        "stepsDone": [
+          "story.univ.living",
+          "story.univ.entrance",
+          "story.univ.secret-question",
+          "story.univ.shared-pc",
+          "story.univ.shared-pc-aftermath",
+          "story.univ.part-time.order",
+          "story.univ.part-time",
+          "story.univ.captcha",
+          "story.univ.pc-infected",
+          "story.univ.phishing",
+          "story.univ.card-fraud",
+          "story.univ.footprint",
+          "story.univ.job-hunt.briefing",
+          "story.univ.job-hunt",
+          "story.univ.job-hunt.review",
+          "story.univ.job-hunt.retry",
+          "story.univ.job-hunt.alternative"
+        ],
+        "choices": {
+          "story.univ.living": "home"
+        }
+      },
+      "choice": "test-drawing",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "desktop-employment-final-project",
+      "seeded": {
+        "areaId": "office-interior",
+        "key": "office.mentor",
+        "stageIndex": 2,
+        "stepsDone": [
+          "story.univ.living",
+          "story.univ.entrance",
+          "story.univ.secret-question",
+          "story.univ.shared-pc",
+          "story.univ.shared-pc-aftermath",
+          "story.univ.employment.mentor",
+          "story.univ.captcha",
+          "story.univ.pc-infected",
+          "story.univ.phishing",
+          "story.univ.card-fraud",
+          "story.univ.footprint",
+          "story.univ.employment.payday"
+        ],
+        "choices": {
+          "story.univ.living": "home"
+        }
+      },
+      "choice": "clarify-handoff",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "desktop-employment-promise",
+      "seeded": {
+        "areaId": "neighbor-shop-cafe-interior",
+        "key": "univ.confession.aoi",
+        "stageIndex": 2,
+        "stepsDone": [
+          "story.univ.living",
+          "story.univ.entrance",
+          "story.univ.secret-question",
+          "story.univ.shared-pc",
+          "story.univ.shared-pc-aftermath",
+          "story.univ.employment.mentor",
+          "story.univ.captcha",
+          "story.univ.pc-infected",
+          "story.univ.phishing",
+          "story.univ.card-fraud",
+          "story.univ.footprint",
+          "story.univ.employment.payday",
+          "story.univ.thesis"
+        ],
+        "choices": {
+          "story.univ.living": "home"
+        }
+      },
+      "choice": "friends",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "desktop-partner",
+      "seeded": {
+        "areaId": "neighbor-shop-cafe-interior",
+        "key": "story.work.aoi",
+        "stageIndex": 3,
+        "stepsDone": [
+          "story.work.first-day",
+          "story.work.account-sale",
+          "story.work.account-frozen",
+          "story.work.welcome",
+          "story.work.account-takeover",
+          "story.work.bank-fraud",
+          "story.work.mistake",
+          "story.work.usb"
+        ],
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.confession": "date"
+        }
+      },
+      "choice": "marry",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "desktop-job-invitation",
+      "seeded": {
+        "areaId": "home-family-interior",
+        "key": "home.father",
+        "stageIndex": 3,
+        "stepsDone": [
+          "story.work.first-day",
+          "story.work.account-sale",
+          "story.work.account-frozen",
+          "story.work.welcome",
+          "story.work.account-takeover",
+          "story.work.bank-fraud",
+          "story.work.mistake",
+          "story.work.usb",
+          "story.work.partner",
+          "story.work.newlife",
+          "story.work.invoice",
+          "story.work.invoice-aftermath"
+        ],
+        "choices": {
+          "story.univ.living": "home"
+        }
+      },
+      "mail": {
+        "id": "work-career-invitation",
+        "subject": "これからの仕事について、相談しませんか"
+      },
+      "outcome": "invitation then father consultation"
+    },
+    {
+      "case": "desktop-transferred-promotion",
+      "seeded": {
+        "areaId": "office-floor-3",
+        "key": "story.work.junior",
+        "stageIndex": 4,
+        "stepsDone": [],
+        "choices": {
+          "story.univ.living": "home",
+          "story.work.job-offer": "move",
+          "story.work.usb": "report",
+          "story.univ.confession": "friends"
+        }
+      },
+      "choice": "expert",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "mobile-employment-photo",
+      "seeded": {
+        "areaId": "office-interior",
+        "key": "office.mentor",
+        "stageIndex": 2,
+        "stepsDone": [
+          "story.univ.living",
+          "story.univ.entrance",
+          "story.univ.secret-question",
+          "story.univ.shared-pc",
+          "story.univ.shared-pc-aftermath",
+          "story.univ.employment.mentor",
+          "story.univ.captcha",
+          "story.univ.pc-infected",
+          "story.univ.phishing",
+          "story.univ.card-fraud"
+        ],
+        "choices": {
+          "story.univ.living": "home",
+          "story.hs.trip-photo": "leave"
+        }
+      },
+      "choice": "delete",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "mobile-university-final-project",
+      "seeded": {
+        "areaId": "university-interior",
+        "key": "school.university.teacher",
+        "stageIndex": 2,
+        "stepsDone": [
+          "story.univ.living",
+          "story.univ.entrance",
+          "story.univ.secret-question",
+          "story.univ.shared-pc",
+          "story.univ.shared-pc-aftermath",
+          "story.univ.part-time.order",
+          "story.univ.part-time",
+          "story.univ.captcha",
+          "story.univ.pc-infected",
+          "story.univ.phishing",
+          "story.univ.card-fraud",
+          "story.univ.footprint",
+          "story.univ.job-hunt.briefing",
+          "story.univ.job-hunt",
+          "story.univ.job-hunt.review",
+          "story.univ.job-hunt.retry",
+          "story.univ.job-hunt.alternative"
+        ],
+        "choices": {
+          "story.univ.living": "home"
+        }
+      },
+      "choice": "deep",
+      "outcome": "chosen, saved and reloaded without replay"
+    },
+    {
+      "case": "mobile-partner",
+      "seeded": {
+        "areaId": "neighbor-shop-cafe-interior",
+        "key": "story.work.aoi",
+        "stageIndex": 3,
+        "stepsDone": [
+          "story.work.first-day",
+          "story.work.account-sale",
+          "story.work.account-frozen",
+          "story.work.welcome",
+          "story.work.account-takeover",
+          "story.work.bank-fraud",
+          "story.work.mistake",
+          "story.work.usb"
+        ],
+        "choices": {
+          "story.univ.living": "home",
+          "story.univ.confession": "date"
+        }
+      },
+      "choice": "marry",
+      "outcome": "chosen, saved and reloaded without replay"
+    }
+  ],
+  "errors": [],
+  "pictures": [
+    {
+      "file": "desktop-university-photo-intro.png",
+      "sha256": "31a8832b0b1a5a683ac82fb1f5aeccdc9c79be15ce12996ac4b7a55d3f4b1fe4"
+    },
+    {
+      "file": "desktop-university-photo-choices.png",
+      "sha256": "45c30d7b0263d36794b64575cd9d41777a199712d31c838cb502e560c4f1aa4e"
+    },
+    {
+      "file": "desktop-vocational-photo-intro.png",
+      "sha256": "6c986f216105ac0a3dc58d66ee85dbefae0ca7fa02d81451cc8d6669c618ba51"
+    },
+    {
+      "file": "desktop-vocational-photo-choices.png",
+      "sha256": "fe75fa50452367efddbc865355b4b878c4ecc418af0f259bfb5668eadcc37240"
+    },
+    {
+      "file": "desktop-employment-photo-mail.png",
+      "sha256": "67cc69ab1eeb64ebe3aad8783522465da7556a86f6d6a0afc86d584c50740a10"
+    },
+    {
+      "file": "desktop-employment-photo-intro.png",
+      "sha256": "4d0db2070aea110722a956cd61b796cda2dde9e7b4966c28e269f5cab8218d3f"
+    },
+    {
+      "file": "desktop-employment-photo-choices.png",
+      "sha256": "d2d20d56be2cb99a0e76bc279d05b2d420f49499887fdf410392190c309c0c8c"
+    },
+    {
+      "file": "desktop-university-final-project-intro.png",
+      "sha256": "5f6ee6b47241c9c12dcbe19383e12cd69c804ebedf05647184f332f43c305d13"
+    },
+    {
+      "file": "desktop-university-final-project-choices.png",
+      "sha256": "b60e99de8637733c8de12240eefea1061a3f55191be792adb66d4bbbf2f33393"
+    },
+    {
+      "file": "desktop-vocational-final-project-intro.png",
+      "sha256": "eefe3c06ef786e6aa20554111909d4766dd3f230f142ada6f92fe3bd935ef839"
+    },
+    {
+      "file": "desktop-vocational-final-project-choices.png",
+      "sha256": "8457e1664061f6255b38c8897e6e96a30117deebdbef823423775c1cf69a2b22"
+    },
+    {
+      "file": "desktop-employment-final-project-intro.png",
+      "sha256": "3ae014f7a55e289ba4ccf980cbec47b46d4156c2b12977f6834abb4634c8c4a3"
+    },
+    {
+      "file": "desktop-employment-final-project-choices.png",
+      "sha256": "521dabe801e4f00e36ebe0ab74c548fd26b796353ab14dc36e8973e4065e1ad6"
+    },
+    {
+      "file": "desktop-employment-promise-intro.png",
+      "sha256": "6cae1ff65e5f841b20af45d50dcc3e9cf9d2038e12f45ee41eddbeecad09cb1d"
+    },
+    {
+      "file": "desktop-employment-promise-choices.png",
+      "sha256": "3249a3ff861ae289d4df8191067bc615c72b8b44d74176c7dacfe0c425e55685"
+    },
+    {
+      "file": "desktop-partner-greeting.png",
+      "sha256": "dc3e983e5bec7b723c01e74e803559cef5ceb774afdb37cae94fff0abb3f4bc9"
+    },
+    {
+      "file": "desktop-partner-choices.png",
+      "sha256": "9fce05c43f0e6e22d92e505a1091be45af30ca02c6d4927fe94459f131871096"
+    },
+    {
+      "file": "desktop-job-invitation-mail.png",
+      "sha256": "94def5ae2e14035ed497be0b2f0693994d3dacf83b9d3f105a3f721bc5a6a0f2"
+    },
+    {
+      "file": "desktop-transferred-promotion-intro.png",
+      "sha256": "d670eedb76a5b976ba7580a2660a1bedae1884d6a59cbe91fede738008e44694"
+    },
+    {
+      "file": "desktop-transferred-promotion-choices.png",
+      "sha256": "95c5b6baba66404755a07a613244ee39b936f7731520b2d73bea2f7eaf4635dc"
+    },
+    {
+      "file": "mobile-employment-photo-mail.png",
+      "sha256": "c6dce9e26a22ac80a1328b5cc633809f257e4c5683b01a2d1b40837c49b0a9f3"
+    },
+    {
+      "file": "mobile-employment-photo-intro.png",
+      "sha256": "e46d76082289c636fd1cf6e0cb9a82a957799f6063370138a5c254836af4712d"
+    },
+    {
+      "file": "mobile-employment-photo-choices.png",
+      "sha256": "a5b8c57744d5f7bfac060d957073d9feb8ac47747dafb93bc887885c1066a482"
+    },
+    {
+      "file": "mobile-university-final-project-intro.png",
+      "sha256": "b21d37b3b8a57b88e138232ef189f128f18f2473b31d93af296f5fe09a6af78c"
+    },
+    {
+      "file": "mobile-university-final-project-choices.png",
+      "sha256": "d03a99319147a2fa2496945e9630bc1e47b32367bd56cdeb0a6391f7eff30c1a"
+    },
+    {
+      "file": "mobile-partner-greeting.png",
+      "sha256": "63c9b2e90dfed6baf930c895606c2aa5eb1c6c531f830160d6ff33511fd5f0bd"
+    },
+    {
+      "file": "mobile-partner-choices.png",
+      "sha256": "78e94ef3af0a7e7108355c3ffc8642fcdee1bf6182b01d60aa561e87e3a5c2a4"
+    }
+  ]
+}
