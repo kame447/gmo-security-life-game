@@ -110,6 +110,7 @@ const ACTOR_DESIGNS: Readonly<Record<string, Change>> = {
   'high-school-classroom-2-1-speaker': { hair: 'ponytail', face: 'oval', eyes: 'wide', build: 'slim', accessories: ['earrings', 'watch'], detail: 1 },
   'high-school-classroom-3-1-speaker': { hair: 'crop', face: 'round', eyes: 'open', build: 'regular', garment: 'cardigan', accessories: ['square-glasses'], detail: 2 },
   'jh-admissions-receptionist': { hair: 'bob', face: 'square', eyes: 'calm', build: 'petite', garment: 'suit', accessories: ['badge', 'necklace'], detail: 1 },
+  'jh-admissions-receptionist-no-ticket': { hair: 'bob', face: 'round', eyes: 'calm', build: 'petite', garment: 'suit', accessories: ['badge', 'necklace'], detail: 1 },
   'high-school-classmate': { hair: 'long', face: 'oval', eyes: 'wide', build: 'slim', accessories: ['hairpin'], detail: 2 },
   'high-school-clubmate': { hair: 'spiky', face: 'square', eyes: 'open', build: 'broad', accessories: ['satchel'], detail: 3 },
   shiori: { hair: 'long', face: 'angular', eyes: 'calm', build: 'slim', accessories: ['square-glasses', 'hairpin'], detail: 1 },

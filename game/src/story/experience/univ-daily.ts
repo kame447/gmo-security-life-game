@@ -173,17 +173,17 @@ export const UNIV_CAFE_HIRING: ExperienceScene = {
   trigger: { type: 'interact', eventKey: UNIV_CAFE_COUNTER_KEY, areaIds: [UNIV_CAFE_AREA] },
   event: event({
     id: UNIV_DAILY.cafeHiring, title: 'カフェのアルバイトに応募する', speaker: 'カフェのマスター',
-    intro: [narrationLine('学校での生活にも慣れたころ。募集を見て、隣町のカフェへ相談に来た。授業の時間割をマスターと確かめる。'),
+    intro: ['学校での生活にも慣れたころだね。募集を見て相談に来てくれてありがとう。まずは授業の時間割を一緒に確認しよう。',
       '授業のあとに、短い時間から働けそうだね。研修中も給料は出るよ。時給や勤務時間、休みの取り方を、この書面で一緒に確認しよう。',
       '条件が合えば、今日からお願いしたいな。最初は私がついて、注文を聞いて伝えるところから教えるよ。'],
     prompt: '始める前に、何を確かめる？',
     choices: [
       { id: 'schedule', label: '授業や試験の日のシフト変更を相談する',
         result: [characterLine('試験の日程は早めに教えてね。学業の予定を先に決めて、無理のないシフトを組もう。'),
-          narrationLine('勤務条件を確認して採用が決まり、有給の研修を始めた。注文の書き方を教わり、アオイの席へ向かう。')] },
+          characterLine('勤務条件を確認できたね。採用でお願いするよ。有給の研修を始めて、注文の書き方を教えるね。アオイの席へ行こう。')] },
       { id: 'training', label: '最初に教わる仕事と、困ったときの相談先を聞く',
         result: [characterLine('注文を聞く、私に伝える、片付ける、の順に覚えよう。分からないときはその場で私を呼んでね。'),
-          narrationLine('勤務条件を確認して採用が決まり、有給の研修を始めた。注文の書き方を教わり、アオイの席へ向かう。')] },
+          characterLine('勤務条件を確認できたね。採用でお願いするよ。有給の研修を始めて、注文の書き方を教えるね。アオイの席へ行こう。')] },
     ],
   }),
 };
@@ -192,7 +192,7 @@ export const UNIV_CAFE_ORDER: ExperienceScene = {
   trigger: { type: 'interact', eventKey: UNIV_CAFE_CUSTOMER_KEY, areaIds: [UNIV_CAFE_AREA] },
   event: event({
     id: UNIV_DAILY.cafeOrder, title: 'カフェで注文を聞く', speaker: 'アオイ',
-    intro: [narrationLine('マスターと勤務条件を確認し、研修で注文の聞き方を教わった。教えてもらった注文票を持って、アオイの席に来た。'),
+    intro: ['マスターに教わったとおり、注文を聞いてくれるんだね。さっそくお願い。',
       '今日からここで働くんだね。じゃあ、私の注文をお願い。温かい紅茶を一つください。'],
     prompt: '注文票に何を書く？',
     choices: [

@@ -62,6 +62,7 @@ import { SavePanel } from './ui/save-panel';
 import { LocalCloudReviewPanel } from './ui/local-cloud-review-panel';
 import { DialogLog } from './events/dialog-log';
 import { StoryDirector } from './story/director';
+import { picDaysStoreListed } from './story/hs-flow';
 import { friendAtInteraction, type StoryInteraction } from './story/friend-introductions';
 import { storyMapGoals } from './story/map-goals';
 import { STORY_EVENTS, storyExperienceEvents } from './story/events';
@@ -384,6 +385,8 @@ const helpButton = document.createElement('button');
 helpButton.type = 'button'; helpButton.className = 'panel story-guide-help'; helpButton.textContent = '操作方法'; helpButton.setAttribute('aria-label', '操作方法をもう一度見る');
 helpButton.addEventListener('click', () => ui.openPanel('story-guide'));
 $<HTMLElement>('#stage').append(helpButton);
+// ストーリーの間は、PicDays を高校の SNS 導入からストアに載せる。自由プレイ・レビュー環境は従来どおり全件載せる。
+if (story && useExperiences) game.phone.setStoreListing(id => id !== 'picdays' || picDaysStoreListed(story));
 story?.attach({
   present: presentation => {
     if (presentation.kind === 'school') {
@@ -571,7 +574,7 @@ const loop = startLoop({
     if (schoolProcession.active) {
       if (ui.mode === 'explore' && !document.hidden) schoolProcession.update(dt);
     } else if (!minimap.isOpen) game.update(dt, input);
-    if (!localEventReview?.freezeProgress) story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
+    story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden, !!localEventReview?.freezeProgress);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
     if (CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, classroomScene(story?.currentStep?.eventId, game.seated, story?.awaitingClubLesson));
