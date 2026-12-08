@@ -91,18 +91,31 @@ const payday = event({
   ],
 });
 
+/** 案件の担当の席を回って、進み具合を聞く。記録だけで、選択はない。 */
+export const WORK_PROJECT_PROGRESS_ID = 'story.work.project.progress';
+const projectProgress = event({
+  id: WORK_PROJECT_PROGRESS_ID, title: '案件の進み具合を聞く', category: 'daily', speaker: '同僚',
+  when: [{ kind: 'experienced', eventId: WORK_PROJECT_PROGRESS_ID, value: false }],
+  intro: [narrationLine('案件の担当の席を回り、進み具合を聞いた。'),
+    '一つ目と三つ目の担当は、予定どおり進んでいます。',
+    '二つ目の担当の分は、先方の確認待ちで、納品が数日遅れそうです。',
+    '先方に日程を相談するには、決まるまで少し時間がかかります。変更を資料に残すなら、今ある変更を全部拾う手間がありますね。'],
+});
+
 const project = event({
   id: WORK_TIMELINE.project, title: '配属1年目の終わり・チームの案件', category: 'daily', speaker: '職場の先輩',
-  intro: [narrationLine('その後も注文と納品の仕事を重ね、配属1年目の終わりが近づいた。今度はチームで大きな案件を担当する。'),
-    '今回は複数の店舗へ同じ日に届ける案件だよ。これまでの確認手順を使いながら、チームで分担しよう。'],
-  prompt: 'どの役割を引き受ける？',
+  when: [{ kind: 'experienced', eventId: WORK_PROJECT_PROGRESS_ID }],
+  intro: [narrationLine('その後も注文と納品の仕事を重ね、配属1年目の終わりが近づいた。今度はチームで大きな案件を担当する。席を回って、各担当の進み具合も聞いた。'),
+    '複数の店舗へ同じ日に届ける案件だよ。二つ目の担当の分が、遅れそうだと聞いたね。',
+    '先方への相談も、資料を整えることも、どちらも手間はかかるよ。自分の考えを聞かせてくれる？'],
+  prompt: '二つ目の担当の遅れを聞いて、どう進める？',
   choices: [
-    { id: 'schedule', label: '担当者と納期を調整する',
-      result: ['各担当の進み具合を聞き、遅れそうな分を早めに相談した。数週間後、納品を終え、2階の打ち合わせ席で報告会を開いた。'],
+    { id: 'schedule', label: '二つ目の担当の遅れた分を、先方に納期から相談します',
+      result: ['遅れそうな分を早めに先方へ伝え、納品の日程を相談した。数週間後、納品を終え、2階の打ち合わせ席で報告会を開いた。'],
       score: { ties: 1, growth: 1 }, effects: [ability('複数の担当者と予定を調整した')],
       memory: '1年目の案件で、チームの予定を調整して納品を終えた。' },
-    { id: 'records', label: '注文と納品の資料を整える',
-      result: ['店舗ごとに資料をまとめ、変更した箇所を皆が確かめられるようにした。数週間後、納品を終え、2階の打ち合わせ席で報告会を開いた。'],
+    { id: 'records', label: '二つ目の担当の遅れも含めて、変更を資料にまとめます',
+      result: ['遅れの分も含め、店舗ごとに資料をまとめ、変更した箇所を皆が確かめられるようにした。数週間後、納品を終え、2階の打ち合わせ席で報告会を開いた。'],
       score: { growth: 2 }, effects: [{ kind: 'ability', ability: 'study', gain: 'small', reason: '案件の資料を整理して引き継げる形にした' }],
       memory: '1年目の案件で、確認と引き継ぎに使える資料を作った。' },
   ],
@@ -169,27 +182,36 @@ const lunchColleague: InteractionDef = {
   id: 'work-welcome-colleague', kind: 'npc', name: '同期', sprite: 'office-worker-2', x: 10, y: 9,
   facing: 'right', solid: true, eventKey: 'story.work.payday-colleague', lines: ['お疲れさま。ひと月たったね。'],
 };
+const projectColleague: InteractionDef = {
+  id: 'work-project-colleague', kind: 'npc', name: '同僚', sprite: 'office-worker-2', x: 12, y: 9,
+  facing: 'left', solid: true, eventKey: 'story.work.project.colleague', lines: ['案件の進み具合、気になりますよね。'],
+};
 const required = (definition: StoryEventDef, areaIds = office.areaIds, eventKey = 'office.mentor') => ({
   scene: { event: definition, trigger: { type: 'interact' as const, areaIds, eventKey } },
   mode: 'required' as const, at: at(definition.id),
 });
-const addedEvents = [onboarding, accountSetup, firstAssignment, payday, project, mentor, careerReview, nextTeam];
-const addedSteps: StoryStep[] = addedEvents.map(definition => ({ eventId: definition.id,
+const addedEvents = [onboarding, accountSetup, firstAssignment, payday, projectProgress, project, mentor, careerReview, nextTeam];
+const stepEvents = addedEvents.filter(definition => definition !== projectProgress);
+const addedSteps: StoryStep[] = stepEvents.map(definition => ({ eventId: definition.id,
   trigger: { kind: 'place', place: definition.id === payday.id ? cafeteria : office } }));
 
 export const WORK_TIMELINE_REGISTRATION = {
   events: addedEvents,
   steps: addedSteps,
   scenes: [required(onboarding), required(accountSetup, office.areaIds, accountPc.eventKey!), required(firstAssignment),
-    required(payday, cafeteria.areaIds, lunchColleague.eventKey!), required(project),
+    required(payday, cafeteria.areaIds, lunchColleague.eventKey!),
+    { scene: { event: projectProgress, trigger: { type: 'interact' as const, areaIds: office.areaIds, eventKey: projectColleague.eventKey! } },
+      mode: 'preparation' as const, at: at(project.id) },
+    required(project),
     required(mentor, office.areaIds, WORK_INVOICE_ACTOR.eventKey), required(careerReview),
     required(nextTeam, ['office-interior', 'office-floor-3'])],
   placements: [
     { at: at(accountSetup.id), areaId: 'office-interior', interaction: accountPc },
     { at: at(payday.id), areaId: 'office-floor-9', interaction: lunchColleague },
+    { at: at(project.id), areaId: 'office-interior', interaction: projectColleague },
     { at: at(mentor.id), areaId: 'office-interior', interaction: WORK_INVOICE_ACTOR },
   ],
-  mail: addedEvents.map(definition => ({
+  mail: stepEvents.map(definition => ({
     id: `${definition.id}.notice`, from: definition.id === mentor.id ? '職場の後輩' : '職場の先輩',
     fromAddress: 'team@company.example', subject: definition.title,
     body: definition.id === payday.id ? '今月の給与明細を確認したら、昼休みに9階の食堂で会いましょう。中央のエレベーターから上がれます。'

@@ -8,7 +8,7 @@ const origin = process.env.SLG_URL ?? 'http://127.0.0.1:5173';
 const output = browserOutputDirectory('e2e-work-life-timeline');
 const reviewId = 'work-life-timeline';
 const slot = `slg-map-save-v1.review.${reviewId}`;
-const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id], #life-choice .work-account-option, #life-choice .work-payday-step, #life-choice .work-project-option';
+const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id], #life-choice .work-account-option, #life-choice .work-payday-step';
 const selectedCases = process.env.SLG_WORK_CASES?.split(',').map(name => name.trim()).filter(Boolean);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true,
@@ -70,6 +70,10 @@ async function fixtures() {
           if (eventId === 'story.work.usb') {
             record('story.work.usb.pickup');
             preparations.push('USB pickup already completed in the starting save');
+          }
+          if (eventId === WORK_TIMELINE.project) {
+            record('story.work.project.progress');
+            preparations.push('Colleague progress check already completed in the starting save');
           }
           if (eventId === 'story.work.partner') {
             record('story.work.partner.greeting');
@@ -204,11 +208,6 @@ try {
           await page.waitForTimeout(60);
         }
         await page.locator('#life-choice').waitFor({ state: 'visible', timeout: 5000 });
-        if (scenario.name.startsWith('project')) {
-          // 今週の持ち時間で3件を選ぶ：調整を2件以上なら schedule、資料を2件以上なら records。
-          const tasks = scenario.choice === 'schedule' ? ['progress', 'deadline', 'sheets'] : ['sheets', 'changes', 'progress'];
-          for (const task of tasks) await tapOrClick(page.locator(`#life-choice [data-task="${task}"]`));
-        }
         if (scenario.name === 'payday-balance') {
           // 貯金を減らし、趣味と人と会う予算へ1万円ずつ回して配り直す。
           for (const [category, dir] of [['saving', 'less'], ['saving', 'less'], ['hobby', 'more'], ['people', 'more']]) {
@@ -223,7 +222,7 @@ try {
         const buttons = page.locator(choiceSelector);
         assert.ok(await buttons.count() >= 2, 'The activity presents a real choice');
         const available = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.choiceId));
-        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"], #life-choice .work-account-save[data-choice-id="${scenario.choice}"], #life-choice .work-payday-save[data-choice-id="${scenario.choice}"], #life-choice .work-project-save[data-choice-id="${scenario.choice}"]`);
+        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"], #life-choice .work-account-save[data-choice-id="${scenario.choice}"], #life-choice .work-payday-save[data-choice-id="${scenario.choice}"]`);
         assert.equal(await selected.count(), 1, `Expected one actionable ${scenario.choice}`);
         const choiceText = await page.locator('#life-choice').innerText();
         if (scenario.name === 'bank-fraud') assert.ok(choiceText.includes('200,000円'), 'The statement agrees with the 200,000 yen incident');
