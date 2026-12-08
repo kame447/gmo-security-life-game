@@ -439,7 +439,9 @@ export class StoryDirector implements MapEventSink {
     if (!id || this.needsClassCheck) return;
     const { classroom, gym, seat, facilityId, classroomSeat, classmate } = SCHOOL_ENTRANCES[id];
     if (this.state.entranceCeremony === id) {
-      return { id: facilityId, eventKey: classmate, hint: '教室に戻って、クラスメイトと話そう' };
+      // The high-school ceremony is a short movie that continues in the classroom: only ask to go back when away from it.
+      return { id: facilityId, eventKey: classmate,
+        hint: this.host?.areaId() === classroom ? 'アオイに話しかけよう' : '教室に戻って、アオイと話そう' };
     }
     const sequence = this.state.entranceSequence;
     if (id === 'story.hs.entrance') {
