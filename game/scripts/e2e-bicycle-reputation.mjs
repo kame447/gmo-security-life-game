@@ -54,6 +54,10 @@ try {
     await beginBicycleReview(page,advice?()=>shot('mother-advice'):undefined);
     await search('自転車');
     assert.equal(await page.locator('[data-web-result]').count(),5);
+    // 検索結果の固定順：CYCLE SELECT → まちかどバイク → 同名の偽サイト → はやてサイクル（正規店）→ まいにちサイクル。
+    assert.deepEqual(await page.locator('[data-web-result]').evaluateAll(nodes=>nodes.map(node=>node.dataset.webResult)),
+      ['super-cycle-sale','machikado-bike','hayate-outlet','hayate-cycle','mainichi-cycle'].map(host=>'https://'+host+'.example/bicycle'));
+    await shot('search-order');
   };
   const backToSearch=async()=>{
     for(let i=0;i<12&&!(await page.locator('.phone-web-input').isVisible());i++)await click('#phone-back');

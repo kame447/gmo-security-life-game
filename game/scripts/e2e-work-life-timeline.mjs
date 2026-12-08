@@ -8,7 +8,7 @@ const origin = process.env.SLG_URL ?? 'http://127.0.0.1:5173';
 const output = browserOutputDirectory('e2e-work-life-timeline');
 const reviewId = 'work-life-timeline';
 const slot = `slg-map-save-v1.review.${reviewId}`;
-const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id], #life-choice .work-payday-step, #life-choice .work-project-option';
+const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id], #life-choice .work-payday-step';
 const selectedCases = process.env.SLG_WORK_CASES?.split(',').map(name => name.trim()).filter(Boolean);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true,
@@ -40,6 +40,8 @@ async function fixtures() {
         { name: 'account-setup', id: WORK_TIMELINE.accountSetup, area: 'office-interior', choice: 'unique', delta: 0 },
         { name: 'account-setup-reuse', id: WORK_TIMELINE.accountSetup, area: 'office-interior', choice: 'reuse', delta: 0 },
         { name: 'payday', id: WORK_TIMELINE.payday, area: 'office-floor-9', choice: 'save', delta: 100_000 },
+        { name: 'project', id: WORK_TIMELINE.project, area: 'office-interior', choice: 'schedule', delta: 0 },
+        { name: 'project-records', id: WORK_TIMELINE.project, area: 'office-interior', choice: 'records', delta: 0 },
         { name: 'payday-balance', id: WORK_TIMELINE.payday, area: 'office-floor-9', choice: 'balance', delta: 100_000 },
         { name: 'usb', id: 'story.work.usb', area: 'office-interior', choice: 'plug-report', delta: 0 },
         { name: 'bank-fraud', id: 'story.work.bank-fraud', area: 'office-interior', choice: 'stop-report', delta: -100_000 },
@@ -68,6 +70,10 @@ async function fixtures() {
           if (eventId === 'story.work.usb') {
             record('story.work.usb.pickup');
             preparations.push('USB pickup already completed in the starting save');
+          }
+          if (eventId === WORK_TIMELINE.project) {
+            record('story.work.project.progress');
+            preparations.push('Colleague progress check already completed in the starting save');
           }
           if (eventId === 'story.work.partner') {
             record('story.work.partner.greeting');
@@ -243,7 +249,7 @@ try {
         const buttons = page.locator(choiceSelector);
         assert.ok(await buttons.count() >= 2, 'The activity presents a real choice');
         available = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.choiceId));
-        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"], #life-choice .work-payday-save[data-choice-id="${scenario.choice}"], #life-choice .work-project-save[data-choice-id="${scenario.choice}"]`);
+        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"], #life-choice .work-payday-save[data-choice-id="${scenario.choice}"]`);
         assert.equal(await selected.count(), 1, `Expected one actionable ${scenario.choice}`);
         choiceText = await page.locator('#life-choice').innerText();
         if (scenario.name === 'payday') {

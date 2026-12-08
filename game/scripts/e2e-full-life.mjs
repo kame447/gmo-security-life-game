@@ -66,8 +66,10 @@ async function inspect() {
     return { phase: story.phase, stage: story.stage.id, stageName: story.stage.name, step: current?.eventId,
       trigger: current?.trigger, scenes: scenes.map(entry => ({ trigger: entry.scene.trigger, handoff: entry.scene.handoff })),
       classList: story.schoolClassListTarget, entrance: story.schoolEntranceTarget,
-      awaitingClubDay: story.awaitingClubDay, livesInNeighbor: story.livesInNeighbor,
+      awaitingClubDay: story.awaitingClubDay, awaitingClubLesson: story.awaitingClubLesson, awaitingHighSchoolLesson: story.awaitingHighSchoolLesson, livesInNeighbor: story.livesInNeighbor,
       admissionsOrientationDone: life.experienced('story.jh.admissions.orientation'),
+      parentsShopping: life.experienced('story.later.parents.greeting') && life.experienced('story.later.parents.rest') && !life.flag('later.parents.gift'),
+      apples: game.assets.quantity('apple'),
       errands: story.errandsDone, choices: story.choices, canOrderBicycle: story.canOrderBicycle,
       pending: story.lifeEvents.pending && { id: story.lifeEvents.pending.event.id,
         title: story.lifeEvents.pending.event.title, choices: story.lifeEvents.pending.event.choices?.map(choice => ({ id: choice.id, defer: choice.defer })) },
@@ -417,7 +419,7 @@ async function playMemoLinkWithHaru() {
   const progress = await page.evaluate(() => window.__slg.game.phone.memoLinkProgress);
   if (!progress.installed) {
     await c.openPhone('store');
-    await c.click('[data-store-app="class-puzzle"]');
+    await c.click('[data-store-app="class-puzzle"]'); await c.click('[data-store-get="class-puzzle"]');
   }
   await c.openPhone('class-puzzle');
   if (await page.locator('[data-puzzle-setup]').count()) {
@@ -471,7 +473,7 @@ async function playMemoLinkWithHaru() {
 async function openPicDays() {
   const progress = await page.evaluate(() => window.__slg.game.phone.picDaysProgress);
   if (!progress.installed) {
-    await c.openPhone('store'); await c.click('[data-store-app="picdays"]');
+    await c.openPhone('store'); await c.click('[data-store-app="picdays"]'); await c.click('[data-store-get="picdays"]');
   }
   await c.openPhone('picdays');
   if (!progress.signedIn) {
@@ -564,6 +566,8 @@ async function playStep(info) {
     return;
   }
   if (info.awaitingClubDay) { await c.talk('home.bed', 'home-family-2f'); return; }
+  if (info.awaitingClubLesson) { await c.talk('school.classroom.seat', 'school-classroom-interior'); return; }
+  if (info.awaitingHighSchoolLesson) { await c.talk('school.high.classroom.seat', 'high-school-interior'); return; }
   if (info.step === 'story.jh.club') { await c.talk('school.teacher', 'school-classroom-interior'); return; }
   if (info.step === 'story.jh.first-account') {
     if (!info.choices['story.jh.first-account']) {
@@ -579,6 +583,29 @@ async function playStep(info) {
   }
   if (['story.hs.sns-profile', 'story.hs.trip-photo', 'story.hs.photo', 'story.hs.photo-followup'].includes(info.step)) {
     await playPicDays(info); return;
+  }
+  // 母との買い物：八百屋でりんごを買い、家で母に渡すまで、最後の会話は始まらない。
+  if (info.step === 'story.later.parents' && info.parentsShopping) {
+    if (!info.apples) {
+      const clerk = await page.evaluate(() => {
+        for (const area of window.__slg.game.world.areas.values()) {
+          const actor = area.def.id.includes('greengrocer') && area.interactions.find(item => /clerk/.test(item.eventKey ?? ''));
+          if (actor) return { areaId: area.def.id, eventKey: actor.eventKey };
+        }
+      });
+      assert.ok(clerk, 'The greengrocer clerk exists');
+      await c.talk(clerk.eventKey, clerk.areaId);
+      const apple = page.locator('.shop-product', { hasText: 'りんご' });
+      await apple.click();
+      if (!await page.locator('#shop-confirm').isVisible()) await page.keyboard.press('Enter');
+      await page.locator('#shop-confirm').waitFor({ state: 'visible' });
+      await c.click('#shop-confirm');
+      await page.keyboard.press('Escape');
+      if (await page.locator('#shop-panel').isVisible()) await page.keyboard.press('Escape');
+      await c.read();
+      return;
+    }
+    await c.talk('story.later.parents.give-apple.interaction', 'home-family-interior'); return;
   }
   // The first teacher conversation unlocks the preparation period and application.
   if (info.step === 'story.jh.admissions.application' && !info.admissionsOrientationDone) {

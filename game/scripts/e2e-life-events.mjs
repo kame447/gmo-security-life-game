@@ -61,7 +61,7 @@ async function check(name, fn) {
 }
 
 const cutsceneCases = [
-  { scene: null, eventId: 'story.jh.club', stageIndex: 0, areaId: 'school-classroom-interior', actor: 'school-teacher' },
+  { scene: null, eventId: 'story.jh.club', stageIndex: 0, areaId: 'school-classroom-interior', actor: 'school-teacher', seat: 'school-classroom-interior-own-seat' },
   { scene: 'first-workday', eventId: 'story.work.first-day', stageIndex: 3, areaId: 'office-interior', actor: 'office-mentor' },
 ];
 
@@ -124,7 +124,8 @@ async function checkStoryCutscene(settings, scenario, storageState) {
     await button.waitFor({ state: 'hidden' });
   }
   async function startCutscene() {
-    await act();
+    // The club announcement starts by itself in the classroom after the lesson; no teacher interaction is needed.
+    if (scene) await act();
     if (!scene) {
       await page.locator('#dialog').waitFor({ state: 'visible' });
       assert.equal(await cutscene.isVisible(), false, 'club orientation must not play a lesson movie');
@@ -136,14 +137,28 @@ async function checkStoryCutscene(settings, scenario, storageState) {
   }
   try {
     await enableTouch();
-    await standNextTo(page, areaId, actor);
-    await startCutscene();
     if (club) {
+      // The morning lesson comes first: sit at the own desk with a real key press / tap, then the film plays.
+      await standNextTo(page, areaId, scenario.seat);
+      await act();
+      await page.locator('#dialog').waitFor({ state: 'visible' });
+      assert.match(await dialogText(page), /自分の席に座った/);
+      for (let i = 0; i < 6 && !await cutscene.isVisible(); i++) {
+        if (hasTouch) await select(page.locator('#dialog')); else await act();
+        await page.waitForTimeout(200);
+      }
+      await cutscene.waitFor();
+      assert.equal(await cutscene.getAttribute('data-scene'), 'class-lesson');
+      assert.ok(await cutscene.locator('canvas').isVisible());
+      await skip(cutscene);
       await page.reload();
       await page.waitForFunction(() => !!window.__slgStory);
       await enableTouch();
       assert.equal((await storyState()).choice, undefined);
+      assert.equal(await cutscene.isVisible(), false, 'the lesson film must not replay after a reload');
       await page.locator('#view').focus();
+    } else {
+      await standNextTo(page, areaId, actor);
       await startCutscene();
     }
     if (scene) await skip(cutscene);

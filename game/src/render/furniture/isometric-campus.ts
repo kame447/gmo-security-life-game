@@ -11,6 +11,8 @@ const kinds = new Set(['campus-room-sign', 'campus-directory', 'campus-lectern',
   'campus-science-bench', 'campus-art-table', 'campus-easel', 'campus-piano', 'campus-instrument-rack',
   'campus-medical-bed', 'campus-privacy-screen', 'campus-ball-cart', 'campus-mat-stack', 'campus-music-stand']);
 const font: Record<string, string[]> = {
+  '↑':['.#.','###','.#.','.#.','.#.'],
+  '↓':['.#.','.#.','.#.','###','.#.'],
   '0':['###','#.#','#.#','#.#','###'], '1':['.#.','##.','.#.','.#.','###'], '2':['###','..#','###','#..','###'],
   '3':['###','..#','###','..#','###'], '4':['#.#','#.#','###','..#','..#'], '5':['###','#..','###','..#','###'],
   '6':['###','#..','###','#.#','###'], '7':['###','..#','..#','..#','..#'], '8':['###','#.#','###','#.#','###'],
@@ -50,7 +52,7 @@ function papers(p: FurniturePainter, z: number, count = 2): void {
 
 function paint(p: FurniturePainter, o: ObjectDef): void {
   const { w, d } = p, kind = o.kind;
-  const signText = o.style?.replace(/^campus-sign-/, '');
+  const signText = o.style?.replace(/^campus-sign-/, '').replace(/^stair-up-/, '↑').replace(/^stair-down-/, '↓');
   if (kind === 'campus-room-sign') {
     const wallY = d + .25;
     const japanese = signText !== undefined && HIGH_SCHOOL_SIGN_LABELS[signText] !== undefined;
