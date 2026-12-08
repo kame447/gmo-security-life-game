@@ -1,6 +1,8 @@
 /** 開発用の確認ページ（pc-preview.html）で開ける、パソコン画面の出来事の一覧。 */
 import { renderUnivSharedPc } from './univ-shared-pc';
 import { renderWorkAccountSetup } from './work-account-setup';
+import { renderUnivTicket } from './univ-ticket';
+import { renderUnivRansom } from './univ-ransom';
 import { renderUnivPhishing } from '../phone/univ-phishing';
 import { renderUnivCardFraud } from '../phone/univ-card-fraud';
 import { renderUnivSecretQuestion, renderUnivSharedPcAftermath } from '../phone/univ-sns-takeover';
@@ -17,5 +19,7 @@ export const PC_SCENARIOS: readonly PcScenario[] = [
   { id: 'univ-card-fraud', title: '大学：身に覚えのない請求（スマホ）', render: renderUnivCardFraud },
   { id: 'univ-secret-question', title: '大学：奪われたSNS（スマホ）', render: renderUnivSecretQuestion },
   { id: 'univ-shared-pc-aftermath', title: '大学：勝手な投稿（スマホ）', render: renderUnivSharedPcAftermath },
+  { id: 'univ-ticket', title: '大学：チケットサイトの確認（PC）', render: renderUnivTicket },
+  { id: 'univ-ransom', title: '大学：開けなくなったファイル（PC）', render: renderUnivRansom },
   { id: 'work-account-setup', title: '会社：貸与PCの初回サインイン', render: renderWorkAccountSetup },
 ];

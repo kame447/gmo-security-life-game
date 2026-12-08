@@ -50,11 +50,6 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
     app: 'sns', title: '知らないアカウント', body: ['文化祭の写真を見たよ。名札と校門で学校が分かった。', '今度の土曜、駅前で会えない？'],
     actions: { ignore: '返信せず、様子を見る', consult: 'メッセージを保存して、担任と家族に見せる' },
   },
-  'story.univ.pc-infected': {
-    app: 'pc', title: 'あなたのファイルは暗号化されました', body: ['レポートや写真が開けない。', '「48時間以内に支払えば元に戻します」と表示されている。'],
-    alert: 'お支払い：電子マネー 50,000円',
-    actions: { pay: '表示に従って支払う', ask: '支払わずに、大学の情報窓口に相談する' },
-  },
   'story.work.payday': {
     app: 'docs', title: '給与明細と今月の予算',
     body: ['今月の給与から生活費を取り分け、残りの使い方を考えます。'],

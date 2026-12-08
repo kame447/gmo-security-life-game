@@ -1,12 +1,13 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { renderWeb } from '../../ui/phone-web';
 import { renderUnivCafeShift } from './univ-daily-controls';
-import { renderUnivInfectedPc } from './univ-pc-controls';
 import { UNIV_CAREER } from './univ-career';
 import { renderUnivFootprint } from './univ-footprint-controls';
 import { UNIV_DAILY } from './univ-daily';
 import { UNIV_SECURITY } from './univ-security';
 import { renderUnivSharedPc } from './pc/univ-shared-pc';
+import { renderUnivTicket } from './pc/univ-ticket';
+import { renderUnivRansom } from './pc/univ-ransom';
 import { renderUnivPhishing } from './phone/univ-phishing';
 import { renderUnivCardFraud } from './phone/univ-card-fraud';
 import { renderUnivSecretQuestion, renderUnivSharedPcAftermath } from './phone/univ-sns-takeover';
@@ -130,52 +131,6 @@ function renderFirstWork(container: HTMLElement, choose: (choiceId: string) => v
   container.replaceChildren(createText('p', 'カフェからの依頼：金曜日までに紙コップ40個、ナプキン2袋。'), note, dateFirst, itemFirst, send);
 }
 
-/** Local fictional ticket pages. No external browsing, clipboard or OS actions. */
-function renderTicketPurchase(container: HTMLElement, choose: (choiceId: string) => void): void {
-  const listing = {
-    address: 'https://ticket-stock.example/live', title: 'ライブの空席案内',
-    summary: '先行受付の空席を案内します。', keywords: [], paragraphs: ['先行受付中。購入前に確認が必要です。'], links: [],
-  };
-  const source = {
-    address: 'https://komorebi-band.example/live', title: 'バンド公式・ライブ情報',
-    summary: '公演と販売窓口の案内。', keywords: [], paragraphs: ['先行受付は、こもれびチケットの販売窓口で受け付けます。'], links: [],
-  };
-  const official = {
-    address: 'https://komorebi-ticket.example/live', title: 'こもれびチケット',
-    summary: '公演の先行受付。', keywords: [], paragraphs: ['先行受付：1枚から申し込めます。購入内容は次の画面で確認できます。'], links: [],
-  };
-  const preview = (page: typeof listing) => renderWeb({ kind: 'page', address: page.address, page }, {
-    search() {}, lucky() {}, open() {},
-  });
-  function show(...nodes: HTMLElement[]): void {
-    container.replaceChildren(...nodes);
-    container.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
-  }
-  const results = () => show(createText('strong', 'ライブのチケットを探す'),
-    action('空席案内を開く', showListing), action('販売元を確かめる', showSource));
-  function showListing(): void {
-    show(preview(listing), action('購入前の確認に進む', showCheck),
-      action('販売元を確かめる', showSource), action('検索結果へ戻る', results));
-  }
-  function showSource(): void {
-    show(preview(source), action('公式の販売窓口を開く', showOfficial),
-      action('空席案内へ戻る', showListing), action('検索結果へ戻る', results));
-  }
-  function showOfficial(): void {
-    const proceed = action('この窓口で購入へ進む', () => choose('close'));
-    proceed.dataset.choiceId = 'close';
-    show(preview(official), proceed, action('販売元を確かめる', showSource));
-  }
-  function showCheck(): void {
-    const proceed = action('ゲーム内で確認手順を進める', () => choose('follow'));
-    proceed.dataset.choiceId = 'follow';
-    show(createText('strong', '購入前の確認'), createText('p', '確認のため、ブラウザの外で操作するよう案内された。'),
-      createText('p', 'この操作はゲーム内の再現です。実際の端末は操作しません。'),
-      proceed, action('販売元を確かめる', showSource), action('空席案内へ戻る', showListing));
-  }
-  results();
-}
-
 /** Compare the message and independently opened company portal; only a final action records a choice. */
 function renderPayrollNotice(container: HTMLElement, choose: (choiceId: string) => void): void {
   function show(...nodes: HTMLElement[]): void {
@@ -221,11 +176,11 @@ export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pend
     case UNIV_SECURITY.phishing: renderUnivPhishing(container, choose); return true;
     case 'story.univ.secret-question': renderUnivSecretQuestion(container, choose); return true;
     case UNIV_SECURITY.sharedPcAftermath: renderUnivSharedPcAftermath(container, choose); return true;
-    case UNIV_SECURITY.captcha: renderTicketPurchase(container, choose); return true;
+    case UNIV_SECURITY.captcha: renderUnivTicket(container, choose); return true;
     case UNIV_SECURITY.cardFraud: renderUnivCardFraud(container, choose); return true;
     case UNIV_SECURITY.wifi: renderWifi(container, choose); return true;
     case UNIV_DAILY.partTime: return renderUnivCafeShift(container, pending, choose);
-    case UNIV_SECURITY.pcInfected: renderUnivInfectedPc(container, choose); return true;
+    case UNIV_SECURITY.pcInfected: renderUnivRansom(container, choose); return true;
     case UNIV_CAREER.footprint: renderUnivFootprint(container, choose); return true;
     default: return false;
   }
