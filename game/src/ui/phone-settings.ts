@@ -17,6 +17,9 @@ const button=(label:string, fn:()=>void, cls='social-button')=>{
   const b=el('button',cls,label); b.type='button'; b.addEventListener('click',fn); return b;
 };
 const gameToken = fictionalAccountToken;
+/** メモリンクと PicDays の新規登録・変更で使う、ゲーム内専用の半角数字4桁。ログインの入力には当てない（旧セーブの既存パスワードを受け付けるため）。 */
+const APP_PIN4=/^[0-9]{4}$/;
+export const APP_PIN4_HINT='4桁の数字を入力してください';
 function passwordField(label:string, key:string){
   const wrapper=el('label','settings-field',label), input=el('input','game-password');
   input.type='password'; input.autocomplete='off'; input.spellcheck=false; input.maxLength=64; input.dataset.passwordField=key;
@@ -78,7 +81,7 @@ export function renderAppPassword(model:PhoneModel,id:StoreAppId,mode:'create'|'
   const title=mode==='login'?'ログイン':mode==='change'?'パスワードを変更':'アカウントを作成';
   if(id==='class-puzzle'&&mode==='create')memoRegistrationHeader(root,false);
   else root.append(el('h1','',names[id]));
-  root.append(el('h2','',title),el('p','social-muted',mode==='login'?'ゲーム内のメールアドレスとパスワードを入力してください。':'このゲームの中だけで使うパスワードを決めてください。実際に使っているものは入力しないでください。'));
+  root.append(el('h2','',title),el('p','social-muted',mode==='login'?'ゲーム内のメールアドレスとパスワードを入力してください。':'このゲームの中だけで使う、4桁の数字を決めてください。実際に使っているパスワードは入力しないでください。'));
   const form=el('form','settings-form'); form.autocomplete='off';
   const email=el('input','game-password');email.type='email';email.autocomplete='off';email.spellcheck=false;email.maxLength=80;email.dataset.accountEmail='';
   email.setAttribute('autocapitalize','none');
@@ -99,11 +102,24 @@ export function renderAppPassword(model:PhoneModel,id:StoreAppId,mode:'create'|'
   const confirm=mode==='login'?undefined:passwordField('確認のためもう一度入力','confirm');
   if(old)form.append(old.wrapper);form.append(pw.wrapper);if(confirm)form.append(confirm.wrapper);
   const status=el('p','social-muted');status.setAttribute('role','status');
+  // 新規登録と変更だけ4桁の数字にする。入力の途中では何も出さず、入力欄を離れたときと送信のときだけ、控えめに知らせる。
+  const pinCheck=mode!=='login';
+  const pinHint=el('p','social-muted app-pin4-hint');pinHint.setAttribute('role','status');pinHint.hidden=true;pinHint.dataset.pinHint='';
+  const showPinHint=(on:boolean)=>{pinHint.hidden=!on;pinHint.textContent=on?APP_PIN4_HINT:'';};
+  if(pinCheck){
+    for(const field of [pw,confirm])if(field){
+      field.input.inputMode='numeric';field.input.maxLength=4;field.input.pattern='[0-9]{4}';
+      field.input.addEventListener('input',()=>{if(!pinHint.hidden&&APP_PIN4.test(pw.input.value))showPinHint(false);});
+    }
+    pw.input.addEventListener('blur',()=>{if(pw.input.value.length&&!APP_PIN4.test(pw.input.value))showPinHint(true);});
+    pw.wrapper.append(pinHint);
+  }
   const submit=el('button','social-primary',mode==='login'?'ログイン':mode==='create'?'認証コードを送信':'保存する');submit.type='submit';submit.dataset.passwordSubmit='';
   form.append(status,submit,button('戻る',()=>{if(mode==='create')model.cancelAppRegistration(id);onCancel();}));
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(submit.disabled)return;
     const value=pw.input.value;
+    if(pinCheck&&!APP_PIN4.test(value)){showPinHint(true);pw.input.focus();return;}
     if(!value.length){status.textContent='パスワードを入力してください。';return;}
     if(confirm&&value!==confirm.input.value){status.textContent='確認の入力が一致しません。';return;}
     submit.disabled=true;

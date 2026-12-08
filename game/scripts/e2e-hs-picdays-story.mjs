@@ -44,7 +44,7 @@ try {
       await page.getByText(/さっき話したPicDaysの案内/).waitFor();
       await press('#phone-home'); await press('[data-app="store"]'); await press('[data-store-app="picdays"]'); await press('[data-store-get="picdays"]');
       await press('[data-app="picdays"]'); await press('[data-social-guest-create]');
-      await registerGameFixture(page,press,'picdays','fictional-picdays-demo');
+      await registerGameFixture(page,press,'picdays','4827');
       await press(page.getByRole('button',{name:'プロフィールを編集',exact:true}));
       await page.locator('[data-picdays-profile-editor] input[name="pet"]').check();
       await page.locator('[data-picdays-profile-audience]').selectOption('public');
