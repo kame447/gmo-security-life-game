@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LifeState } from '../src/events/life-state';
+import type { LifeCheckResult } from '../src/life/types';
+import { UNIV_CAREER } from '../src/story/experience/univ-career';
 import { storyExperienceEvents } from '../src/story/events';
 import { bindWorkHistory } from '../src/story/experience/work-history';
 
@@ -25,4 +27,22 @@ describe('first mentoring talk recalls the final project', () => {
   it('adds nothing without a recorded final project choice', () => {
     expect(mentorIntro()).not.toContain('思い出した');
   });
+});
+
+describe('together with the employer-specific mentoring intro', () => {
+  const offer = (routeId: string): LifeCheckResult => ({
+    id: UNIV_CAREER.check, attempt: 1, routeId, succeeded: true, probability: 45, threshold: 0, choiceId: `apply-${routeId}`,
+  });
+  it.each([['it', 'まちのシステム工房'], ['local', 'みどり設備'], ['service', 'まちのひろば運営']])(
+    'keeps the %s intro and appends the recall (runtime catalogue)', (routeId, _employer) => {
+      const life = new LifeState({ rollSeed: 1, checks: [offer(routeId)] });
+      life.record('story.univ.thesis', 'deep');
+      const mentor = storyExperienceEvents(life).find(event => event.id === 'story.work.mentor')!;
+      const intro = text(mentor.intro);
+      const generic = text(storyExperienceEvents(new LifeState()).find(event => event.id === 'story.work.mentor')!.intro);
+      expect(intro).not.toBe(generic);
+      expect(intro).toContain('配属から3年');
+      expect(intro.trimEnd().endsWith('省かないよう伝えたい。')).toBe(true);
+      expect(intro.indexOf('配属から3年')).toBeLessThan(intro.indexOf('資料の出典'));
+    });
 });
