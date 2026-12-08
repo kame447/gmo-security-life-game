@@ -65,6 +65,7 @@ export class Smartphone {
   private picDaysStory?: () => PicDaysStoryScene | undefined;
   private picDaysRecovery?: () => PicDaysRecovery | undefined;
   private picDaysActivity?: () => PicDaysActivity | undefined;
+  private webSearchExample?: () => string | undefined;
   private chatSceneView?: ReturnType<typeof renderChatConversation>;
   private scrollChatToEnd = false;
   private visible = false;
@@ -131,6 +132,10 @@ export class Smartphone {
 
   setPicDaysActivity(provider: () => PicDaysActivity | undefined): void {
     this.picDaysActivity = provider;
+  }
+
+  setWebSearchExample(provider: () => string | undefined): void {
+    this.webSearchExample = provider;
   }
 
   /** Refresh just the changing numbers so focus and navigation are not rebuilt every frame. */
@@ -389,6 +394,7 @@ export class Smartphone {
     const recovery = this.picDaysRecovery?.();
     const activity = this.picDaysActivity?.();
     const view = renderWeb(this.model.webView, {
+      searchExample: this.webSearchExample?.(),
       search: query => { if (!this.model.webSearch(query)) this.showNetworkError(view); },
       lucky: query => {
         if (!this.model.webSearch(query)) { this.showNetworkError(view); return; }

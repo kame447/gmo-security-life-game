@@ -53,7 +53,7 @@ for (let round = 0; round < 30; round++) for (let index = 0; index < SOCIAL_TOPI
     likes: 2 + (seed * 37 % 147), seed, time: round < 4 ? (index + 1) + '時間前' : (round + 1) + '日前'});
 }
 export const FRIEND_ACCOUNTS = [
-  { id:'haru', contactId:'review-friend', name:'ハル', handle:'haru_days', bio:'公園とゲームが好き。気軽に遊ぼう！', avatar:'ハ', puzzleMemory:4 },
+  { id:'haru', contactId:'review-friend', name:'ハル', handle:'haru_days', bio:'公園とゲームが好き。気軽に遊ぼう！', avatar:'ハ', puzzleMemory:5, puzzleTuning:{recall:0.52,charge:0.25} },
   { id:'aoi', contactId:'school.junior-high.classmate', name:'アオイ', handle:'aoi_notes', bio:'本と写真が好き。日々の記録。', avatar:'ア', puzzleMemory:3 },
 ] as const;
 export type FriendAccount = typeof FRIEND_ACCOUNTS[number];
@@ -100,6 +100,10 @@ export const RANDOM_PUZZLE_LEVELS = [
 ] as const satisfies readonly PuzzleLevel[];
 export const FRIEND_PUZZLE_SIZE: PuzzleSize = 24;
 export const FRIEND_PUZZLE_TUNING: NpcPuzzleTuning = {recall:0.36,charge:0.12};
+/** 友達戦の強さ。友達が自分の puzzleTuning を持てばそれを、持たなければ共通の FRIEND_PUZZLE_TUNING を使う。 */
+export function friendPuzzleTuning(opponent: PuzzleOpponent): NpcPuzzleTuning {
+  return 'puzzleTuning' in opponent ? opponent.puzzleTuning : FRIEND_PUZZLE_TUNING;
+}
 
 export interface MemoLinkPrivacy { ranking: boolean; history: boolean }
 export type MemoLinkHaruExposure = 'private' | 'rank' | 'history';

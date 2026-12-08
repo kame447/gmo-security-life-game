@@ -142,6 +142,9 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
       if (stage === 'later' && ['service', 'community-support'].some(choice => chose('story.later.parents', choice))) {
         return ['決めた日にヘルパーさんが買い物や掃除を手伝ってくれるの。家で過ごせて助かってるよ。', '手伝いに来てもらえる日が決まっていると安心ね。'];
       }
+      if (stage === 'later' && chose('story.later.parents', 'together')) {
+        return ['一緒に暮らせて心強いよ。家のことを分けてもらえて助かってるわ。', '夕飯は何にしようか。できるときは私も台所に立つよ。'];
+      }
       if (stage === 'later' && chose('story.later.parents', 'share-support')) {
         return ['手伝ってもらえる日が分かると、買い物の予定も立てやすいね。', 'できることは自分で続けたいし、難しい日は遠慮せず頼むよ。'];
       }

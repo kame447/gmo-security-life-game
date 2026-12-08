@@ -86,6 +86,23 @@ describe('university teaching and student-service buildings', () => {
     }
   });
 
+  it('labels both stairways on each floor with the direction of their destination', () => {
+    const world = buildWorld();
+    for (const [areaId, signStyle, destination] of [
+      [UNIVERSITY_ENTRY.areaId, 'campus-sign-stair-up-2f', 'university-corridor-2f'],
+      ['university-corridor-2f', 'campus-sign-stair-down-1f', UNIVERSITY_ENTRY.areaId],
+    ]) {
+      const hall = world.areas.get(areaId)!;
+      for (const side of ['west', 'east']) {
+        const portal = hall.def.portals.find(p => p.id === `${areaId}-stairs-${side}`)!;
+        expect(portal.to.areaId).toBe(destination);
+        expect(hall.objects).toContainEqual(expect.objectContaining({
+          kind: 'campus-room-sign', style: signStyle, x: portal.from.x + (side === 'west' ? 3 : -3), y: portal.from.y,
+        }));
+      }
+    }
+  });
+
   it('walks from the town entrance to every room and back using normal movement and both stair cores', () => {
     const world = buildWorld(), town = world.areas.get('town-neighbor')!;
     const entrance = town.def.portals.find(p => p.id === 'university-enter')!;

@@ -108,11 +108,12 @@ export const JH_PREPARATION: readonly PreparationScene[] = [
     ],
   }),
   preparation('home.mother', 'family.mother', 'jh.exam.family', {
-    id: 'story.jh.admissions.ask-mother', title: '受験前に母へ相談', speaker: '母',
-    intro: ['隣町の高校を受けるんだね。当日のことで心配なことがあったら聞いてね。'],
-    prompt: '相談したいことはある？',
+    id: 'story.jh.admissions.ask-mother', title: '母と志望コースの相談', speaker: '母',
+    intro: ['そろそろ高校を決める時期だよね。コースが3つあるそうだけど、気になっているところはある？ 高校でどんなことをしたいか、一緒に考えてみようか。'],
+    prompt: '何を相談する？',
     choices: [
-      // Preserve this choice for reflections on existing saves.
+      // route / travel-help / question were the earlier exam-day consultation. They stay defined so existing
+      // saves keep their memories and exam help; the course consultation below uses new ids.
       { id: 'route', label: '駅から会場まで、地図を見ながら決める', abilities: [['living', 'medium']],
         result: ['駅の出口から歩く道を指でたどった。母は「迷ったら駅の人に高校の方向を聞けばいいよ」と地図の端に書いてくれた。'],
         memory: '母と、駅から受験会場までの道を地図で確かめた。' },
@@ -122,10 +123,28 @@ export const JH_PREPARATION: readonly PreparationScene[] = [
       { id: 'question', label: '受付で困ったときの聞き方を練習する', abilities: [['communication', 'medium']],
         result: ['母が受付係になって「どちらのコースを受けますか？」と聞いた。コース名を言ってから聞きたいことを伝えると、話が早かった。'],
         memory: '母と、受付で名前を伝えたり質問したりする練習をした。' },
+      { id: 'course-fit', label: '普通科・情報技術科・総合実務科のうち、自分に合うコースを相談する', abilities: [['communication', 'medium']],
+        result: [
+          '好きな授業や、時間を忘れてやっていることを母に話した。調べて発表する、作って直す、町の人と動く。どれが近いか、コース案内を見ながら考えた。',
+          '母は「どの授業なら続けられそう？ 好きな順に並べてみたら、見えてくるかもしれないよ」と聞いてくれた。「決めるのはあなた。選んだ理由が言えれば、それでいいと思う」。',
+        ],
+        memory: '母と、自分に合う高校のコースを、好きなことから考えた。' },
+      { id: 'after-graduation', label: '高校を卒業したあとの進路を、コースごとに相談する', abilities: [['study', 'medium']],
+        result: [
+          'コース案内の「卒業後の進路」に書かれた、大学や専門学校、仕事を母と見比べた。まだ一つに決めなくても、近づきたい方向なら話せそうだと思った。',
+          '母は「今すぐ将来を決めなくていいよ。やってみたいことに近いのはどのコースか、そこから選んでもいいんじゃない？」と言った。',
+        ],
+        memory: '母と、卒業後の進路を見据えて高校のコースを考えた。' },
+      { id: 'school-life', label: '電車での通学や、部活のある日の帰りを相談する', abilities: [['living', 'medium']],
+        result: [
+          '本町駅から隣町駅まで電車で通い、駅から学校までは歩いて7〜9分かかる。コースによって違う道と時間を、母と確かめた。',
+          '母は「朝は何時に家を出ればいい？ 部活がある日は帰りが遅くなるから、そのときの連絡も決めておこうか」と、一緒に生活の見通しを立ててくれた。',
+        ],
+        memory: '母と、高校への通学と放課後の過ごし方を考えた。' },
       { id: 'leave', label: '今は相談しない', abilities: [], defer: true,
-        result: ['そう。心配なことがあれば、また聞いてね。'] },
+        result: ['そう。決める前に話したくなったら、いつでも聞くよ。'] },
     ],
-  }, ['travel-help', 'question', 'leave']),
+  }, ['course-fit', 'after-graduation', 'school-life', 'leave']),
   preparation('park.friend', 'town.park.friend', 'jh.exam.friend', {
     id: 'story.jh.admissions.ask-friend', title: 'ハルと放課後の話', speaker: 'ハル',
     intro: ['高校のことばっかり考えてたら肩がこってきた。少し歩かない？ 入学したら放課後に何してみたいか、聞きたいな。'],
