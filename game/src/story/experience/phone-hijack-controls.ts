@@ -81,7 +81,7 @@ export const renderPhoneHijackScreen: RenderLifeChoiceContent = (container, pend
     show('ソフトウェア更新', ['この端末の更新：未適用', '古いバージョンのままでは、勝手に動くアプリの問題が残ることがある。']);
   }
   function family(): void {
-    show('家族への連絡', [toldFamily ? '母に連絡手段を送った：「しばらく電話が使えないから、家の電話か、お母さんのスマホで連絡して」' : '初期化している間は、スマホで連絡を受けられない。'],
+    show('家族への連絡', [toldFamily ? '母に連絡手段を送った：「しばらくスマホが使えないから、連絡は家の電話にお願い」' : '初期化している間は、スマホで連絡を受けられない。'],
       ...(toldFamily ? [] : [button('家族に連絡手段を伝える', () => { toldFamily = true; family(); })]));
   }
 
