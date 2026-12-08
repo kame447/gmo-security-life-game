@@ -485,7 +485,7 @@ function campus(c: C2D, id: string, w: number, h: number, center: number, doorWi
     clock(c, center, high ? 31 : 24, high ? 10 : 8);
     for (let y = high ? 49 : 43; y < h - 30; y += 22) helpers.glass(c, center - 10, y, 20, 13);
     R(c, high ? '#7f9297' : '#8c9a86', center - 27, h - 30, 54, 6);
-    helpers.label(c, high ? '高校' : '中学校', Math.min(w - 25, center + 43), h - 23, '#6f6550');
+    // 学校名は校舎に書かず、門の表札に書く（2026-12-08 のテストプレイの指摘）。
   }
   helpers.door(c, center, h, doorWidth);
   if (!university) {

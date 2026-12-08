@@ -7,7 +7,7 @@ import { shopCustomers } from './shop-customers';
 import { MAIN_KONBINI_FURNISHINGS } from './shop-facilities';
 import { furnish, room } from './indoor-room';
 import { JUNIOR_HIGH_ENTRY } from './school-campus';
-import { stationFacilities } from './station-facilities';
+import { stationFacilities, stationToiletInteractions } from './station-facilities';
 
 export { createClassroom } from './school-campus';
 
@@ -137,6 +137,7 @@ export function createStation(): AreaDef {
     // 改札（2タイル）。操作の対象が solid なので、行き先を決める操作を通らずにホームへは入れない。
     { id: 'station-ticket', kind: 'object', name: '改札', x: f.gateXs[0], y: f.gateY, w: 2, solid: true, eventKey: 'station.ticket',
       lines: ['切符を通すところだ。今日は町を探検しよう。'] },
+    ...stationToiletInteractions(f),
   ];
   return a;
 }

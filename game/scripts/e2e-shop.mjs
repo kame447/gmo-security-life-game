@@ -229,8 +229,11 @@ try {
       assert.ok(now.line && now.speaker.endsWith('：') && !now.cursor && !now.description && !now.result && !now.icon && !now.checkout, `${label}: the greeting stands alone ${JSON.stringify(now)}`); };
     const onlyDescription = async (label, name) => { const now = await bar();
       assert.ok(now.cursor === name && now.description && now.icon && !now.line && !now.speaker && !now.result && !now.checkout, `${label}: only the description of ${name} ${JSON.stringify(now)}`); };
+    // 商品が未選択のときは「何を買いますか？」と案内し、「やめておく」にカーソルがあるときは帯を空にする（#290）。
     const empty = async (label, cursor) => { const now = await bar();
-      assert.ok(now.phase === 'catalog' && now.cursor === cursor && !now.line && !now.speaker && !now.description && !now.result && !now.icon && !now.checkout, `${label}: the bar is empty ${JSON.stringify(now)}`); };
+      const prompt = cursor === undefined;
+      assert.ok(now.phase === 'catalog' && now.cursor === cursor && (prompt ? now.line === '何を買いますか？ 商品を選んでね。' && now.speaker.endsWith('：') : !now.line && !now.speaker)
+        && !now.description && !now.result && !now.icon && !now.checkout, `${label}: the bar ${prompt ? 'shows the prompt' : 'is empty'} ${JSON.stringify(now)}`); };
 
     await openClerk(page); await onlyGreeting('right after the talk');
     await page.clock.fastForward(1500); await onlyGreeting('before the greeting time');

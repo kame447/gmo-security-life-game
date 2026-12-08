@@ -386,6 +386,16 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
       R(c, '#548784', w / 2 - 5, 12, 6, 1);
       return;
     case 'school-label': {
+      if (o.style === 'toilet-all') {
+        // 駅のトイレ：男女の人型を並べた札（2026-12-08 のテストプレイの指摘）。
+        box(c, 0, 1, w, h - 2, '#f0f1e6', '#4c5a5a');
+        for (const [x, color, female] of [[w / 2 - 9, '#315c7a', false], [w / 2 + 2, '#814852', true]] as const) {
+          R(c, color, x + 2, 3, 3, 3); R(c, color, x, 7, 7, 2);
+          if (female) { R(c, color, x + 1, 9, 5, 2); R(c, color, x, 11, 7, 1); } else R(c, color, x + 2, 8, 3, 4);
+          R(c, color, x + 1, 12, 2, 1); R(c, color, x + 4, 12, 2, 1);
+        }
+        return;
+      }
       if (o.style === 'toilet-boys' || o.style === 'toilet-girls') {
         const female = o.style === 'toilet-girls';
         const color = female ? '#814852' : '#315c7a';
@@ -476,9 +486,9 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
     case 'school-gatepost':
       box(c, 1, 2, w - 2, h - 2, '#aeb6b2', '#5b6969');
       R(c, '#cbd1c8', 0, 0, w, 3); R(c, '#858e8b', 2, h - 3, w - 4, 2);
-      if (o.style === 'nameplate') {
+      if (o.style === 'nameplate' || o.style === 'nameplate-high') {
         box(c, 3, 4, w - 6, 14, '#ded1ac');
-        drawSignText(c, '中学', w / 2, 6, '#75613a');
+        drawSignText(c, o.style === 'nameplate-high' ? '高校' : '中学', w / 2, 6, '#75613a');
       }
       return;
     case 'sign':
