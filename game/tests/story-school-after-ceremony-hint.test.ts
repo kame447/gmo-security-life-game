@@ -32,20 +32,22 @@ function afterCeremony(id: SchoolEntranceId, areaId: string) {
 describe('hint after the entrance ceremony', () => {
   it.each(['story.jh.entrance', 'story.hs.entrance'] as const)('%s: stays in the classroom without asking to return', id => {
     const school = SCHOOL_ENTRANCES[id];
+    const who = id === 'story.hs.entrance' ? 'アオイ' : 'クラスメイト';
     const t = afterCeremony(id, school.classroom);
-    expect(t.story.schoolEntranceTarget).toMatchObject({ eventKey: school.classmate, hint: 'アオイに話しかけよう' });
-    expect(t.story.status().detail).toBe('アオイに話しかけよう');
+    expect(t.story.schoolEntranceTarget).toMatchObject({ eventKey: school.classmate, hint: `${who}に話しかけよう` });
+    expect(t.story.status().detail).toBe(`${who}に話しかけよう`);
     expect(t.story.status().detail).not.toContain('戻って');
   });
 
   it.each(['story.jh.entrance', 'story.hs.entrance'] as const)('%s: still asks to return from another place', id => {
     const school = SCHOOL_ENTRANCES[id];
+    const who = id === 'story.hs.entrance' ? 'アオイ' : 'クラスメイト';
     const t = afterCeremony(id, school.gym);
-    expect(t.story.schoolEntranceTarget).toMatchObject({ eventKey: school.classmate, hint: '教室に戻って、アオイと話そう' });
+    expect(t.story.schoolEntranceTarget).toMatchObject({ eventKey: school.classmate, hint: `教室に戻って、${who}と話そう` });
     t.move(id === 'story.hs.entrance' ? 'high-school-corridor-1f' : 'school-corridor-1f');
-    expect(t.story.status().detail).toBe('教室に戻って、アオイと話そう');
+    expect(t.story.status().detail).toBe(`教室に戻って、${who}と話そう`);
     t.move(school.classroom);
-    expect(t.story.status().detail).toBe('アオイに話しかけよう');
+    expect(t.story.status().detail).toBe(`${who}に話しかけよう`);
   });
 
   it('story.hs.entrance: talking to Aoi in the classroom is a reunion and completes the task', () => {
