@@ -18,6 +18,7 @@ import { PLAYER_H, RUN_CYCLE } from './player-sprite';
 import { IndoorOcclusion } from './indoor-occlusion';
 import { drawSurfaceTile, SURFACES } from './surfaces';
 import { IsometricRenderer } from './isometric';
+import type { Season } from './season';
 
 const CACHE_LIMIT = 24;
 interface Chunk { canvas: HTMLCanvasElement; water: { x: number; y: number; phase: number }[] }
@@ -88,6 +89,8 @@ export class Renderer {
     this.stageId = value;
     this.indices = new WeakMap<AreaRuntime, AreaIndex>();
   }
+  /** 物語の季節。木の色を変える（render/season.ts）。 */
+  set season(value: Season | undefined) { this.isometric.setSeason(value); }
   private tick = 0;
   private zoom = 1;
   private viewW = 1;

@@ -1,4 +1,5 @@
 import { CHUNK_PX, CHUNK_TILES, TILE, feetAtTile, hash2 } from '../core/coords';
+import { seasonalBackgroundTreeStyle, seasonalObject, type Season } from './season';
 import { isExteriorBuilding, objectGroundFootprint } from '../core/object-geometry';
 import { facingToHeading, projectWorld, unprojectWorld, worldVectorToHeading } from '../core/projection';
 import type { AreaRuntime } from '../world';
@@ -116,6 +117,16 @@ export class IsometricRenderer {
   constructor(private readonly canvas: HTMLCanvasElement, private readonly c: C2D) {}
   leave():void { this.inactive = true; }
 
+  private season?: Season;
+  /** 季節が変わったら、木の色を変えるため、置き物と背景の区画を描き直す。 */
+  setSeason(season?: Season): void {
+    if (season === this.season) return;
+    this.season = season;
+    this.indices = new WeakMap();
+    this.indexWork = new WeakMap();
+    this.chunks.clear(); this.areaChunks.clear(); this.fringeChunks.clear();
+  }
+
   private setStage(stageId?: string): void {
     if (stageId === this.stageId) return;
     this.stageId = stageId;
@@ -231,13 +242,13 @@ export class IsometricRenderer {
     const headroom=40,[canvas,c]=makeCanvas(CHUNK_PX*2,CHUNK_PX+headroom);
     c.setTransform(1,0.5,-1,0.5,CHUNK_PX,headroom);c.drawImage(flat,0,0);
     c.setTransform(1,0,0,1,0,0);
-    const tree=objectSprite({kind:'tree',x:0,y:0,w:1,h:1,solid:false});
+    const tree=objectSprite({kind:'tree',x:0,y:0,w:1,h:1,solid:false}),cherry=objectSprite({kind:'tree',x:0,y:0,w:1,h:1,solid:false,style:'cherry'});
     for(let diagonal=0;diagonal<CHUNK_TILES*2;diagonal++)for(let lx=2;lx<CHUNK_TILES;lx+=4){
       const ly=diagonal-lx;if(ly<2||ly>=CHUNK_TILES||ly%4!==2)continue;
       const tx=cx*CHUNK_TILES+lx,ty=cy*CHUNK_TILES+ly;
       if(!outside(tx,ty)||get(tx,ty)!==T.GRASS||hash2(tx,ty,913)<0.56)continue;
       const p=projectWorld(lx*TILE+8,ly*TILE+12);
-      c.drawImage(tree.canvas,Math.round(p.x)+CHUNK_PX-17,Math.round(p.y)+headroom-38);
+      c.drawImage((seasonalBackgroundTreeStyle(tx,ty,this.season)==='cherry'?cherry:tree).canvas,Math.round(p.x)+CHUNK_PX-17,Math.round(p.y)+headroom-38);
     }
     const p=projectWorld(cx*CHUNK_PX,cy*CHUNK_PX),chunk={canvas,x:p.x-CHUNK_PX,y:p.y-headroom,water:[]};
     this.fringeChunks.set(key,chunk);return chunk;
@@ -298,7 +309,8 @@ export class IsometricRenderer {
     yield;
     if(area.def.kind==='indoor')items.push(...projectedInteriorTerrain(area).map(placedPart));
     yield;
-    for(const o of area.objects){
+    for(const source of area.objects){
+      const o=seasonalObject(source,this.season);
       if(area.def.kind==='outdoor'){
         const decoration=projectedSchoolOutdoorDecor(o);
         if(decoration){items.push(placedPart(decoration));continue;}
