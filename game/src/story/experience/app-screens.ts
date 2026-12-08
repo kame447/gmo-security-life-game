@@ -5,11 +5,11 @@
  */
 import type { PendingLifeChoice } from '../../events/director';
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
-import { WORK_JOB_CONDITIONS } from './work-followups';
 import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
 import { LATER_REFUND_AFTERMATH_ID } from './later-refund-call';
 import { renderWorkPaydayChoiceContent } from './work-payday-controls';
-import { renderWorkAccountChoiceContent } from './work-account-controls';
+import { renderWorkAccountSetup } from './pc/work-account-setup';
+import { WORK_TIMELINE } from './work-timeline';
 import { renderPhoneHijackScreen } from './phone-hijack-controls';
 import { renderLaterGameChoiceContent } from './later-game-controls';
 import './app-screens.css';
@@ -49,33 +49,6 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
     app: 'sns', title: '知らないアカウント', body: ['文化祭の写真を見たよ。名札と校門で学校が分かった。', '今度の土曜、駅前で会えない？'],
     actions: { ignore: '返信せず、様子を見る', consult: 'メッセージを保存して、担任と家族に見せる' },
   },
-  'story.univ.secret-question': {
-    app: 'sns', title: 'ログイン', body: ['パスワードが変更されています。', 'プロフィールには知らない人の投稿が並んでいる。'],
-    alert: 'このアカウントは別の端末でログイン中です',
-    actions: { abandon: '前のアカウントは放置して、新しく作り直す', recover: '「アカウントを取り戻す」から復旧を申し込み、友達には別の方法で知らせる' },
-  },
-  'story.univ.shared-pc-aftermath': {
-    app: 'sns', title: '自分のアカウント', body: ['身に覚えのない投稿：「今日の講義つまらなすぎ（笑）」', 'いいね 23 件・コメント 5 件'],
-    actions: { leave: '投稿は残して、知り合いにだけ事情を話す', fix: '投稿を消し、ログイン中の端末を確認してすべてログアウトする' },
-  },
-  'story.univ.pc-infected': {
-    app: 'pc', title: 'あなたのファイルは暗号化されました', body: ['レポートや写真が開けない。', '「48時間以内に支払えば元に戻します」と表示されている。'],
-    alert: 'お支払い：電子マネー 50,000円',
-    actions: { pay: '表示に従って支払う', ask: '支払わずに、大学の情報窓口に相談する' },
-  },
-  'story.univ.phishing': {
-    app: 'mail', title: 'カード会社 サポート <support@card-security-check.example>',
-    body: ['【重要】カードの利用を停止しました', '24時間以内に下のリンクから、カード番号と暗証番号を入力して本人確認をしてください。'],
-    alert: 'リンク先：https://card-security-check.example/login',
-    actions: { link: 'メールのリンクを開いて入力する', official: 'カードの裏面の番号や公式アプリで確かめる', ignore: '今は開かずに置いておく', inspect: 'もう少し確かめてから決める' },
-  },
-  'story.work.account-setup': {
-    app: 'settings', title: '会社用アカウントの初期設定',
-    body: ['初期パスワードを変更し、この部署の業務システムを使う準備をします。',
-      '追加の認証は未設定です。パスワードに加えて本人を確認する、会社指定の方法を設定できます。'],
-    actions: { unique: '会社専用のパスワードと追加の認証を設定して保存する',
-      reuse: '私用と同じパスワードで保存し、追加の認証は後回しにする' },
-  },
   'story.work.payday': {
     app: 'docs', title: '給与明細と今月の予算',
     body: ['今月の給与から生活費を取り分け、残りの使い方を考えます。'],
@@ -83,41 +56,6 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
       ['手取り給与', '200,000円'], ['住居・食費などの生活費', '−100,000円'], ['今回、所持金に加わる残り', '100,000円'],
     ] },
     actions: { save: 'いざというときの貯金を作る', balance: '楽しみに使う分と、残す分を決める' },
-  },
-  'story.work.job-offer': {
-    app: 'docs', title: '現職と内定先の条件を比べる',
-    body: ['面談を終えて、勤務条件の書面を受け取りました。返答する前に、今の仕事と同じ項目で確認します。'],
-    table: { columns: ['項目', '現職', '内定先'], rows: [
-      ['担当する仕事', WORK_JOB_CONDITIONS.current.role, WORK_JOB_CONDITIONS.offered.role],
-      ['勤務時間', WORK_JOB_CONDITIONS.current.hours, WORK_JOB_CONDITIONS.offered.hours],
-      ['忙しい時期', WORK_JOB_CONDITIONS.current.busyPeriod, WORK_JOB_CONDITIONS.offered.busyPeriod],
-      ['毎月の給与', WORK_JOB_CONDITIONS.current.monthlyPay, WORK_JOB_CONDITIONS.offered.monthlyPay],
-      ['入社時の支度金', 'なし', `${WORK_JOB_CONDITIONS.offered.startGrantYen.toLocaleString('ja-JP')}円（一度のみ）`],
-      ['職場と仕事の進め方', `同じビル${WORK_JOB_CONDITIONS.current.officeFloor}階。${WORK_JOB_CONDITIONS.current.onboarding}`,
-        `同じビル${WORK_JOB_CONDITIONS.offered.officeFloor}階。${WORK_JOB_CONDITIONS.offered.onboarding}`],
-    ] },
-    actions: { move: '条件を確認して内定を受け、新しい仕事へ進む', stay: '内定を辞退し、今の会社で仕事を続ける' },
-  },
-  'story.work.account-frozen': {
-    app: 'bank', title: '取引の確認のお願い', body: ['お客様の口座が、詐欺に使われた疑いで一時停止されています。', '取引の経緯について確認させてください。'],
-    actions: { deny: '「取引はしていません」とだけ答える', explain: '口座を送ったときのやり取りをまとめて、担当窓口に渡す' },
-  },
-  'story.work.account-takeover': {
-    app: 'mail', title: '情報システム部', body: ['あなたのアカウントに、心当たりのない接続と顧客資料の持ち出しが確認されました。', '該当する接続は停止して調査中です。覚えている操作や設定、使い回した先を、分かる範囲で共有してください。'],
-    alert: 'ログイン元：不明な国・午前 3:12',
-    actions: { report: '情報システム部に連絡し、状況を伝えながらパスワードを変える', hide: '自分で調べてから報告することにし、先にパスワードだけ変える',
-      share: '分かっている操作や使い回した先を、今すぐ共有する', delay: '自分で記録をそろえてから、詳しい事情を伝える' },
-  },
-  'story.work.bank-fraud': {
-    app: 'bank', title: '入出金明細', body: ['身に覚えのない振込：−200,000円', '振込先：知らない名義の口座'],
-    alert: '不正な取引の可能性があります',
-    actions: { leave: '先に家計の記録と照らし合わせる', report: 'すぐに銀行に取引の停止を頼み、記録も確かめる',
-      'leave-post-school': '先に家計の記録と照らし合わせる', 'report-post-school': 'すぐに銀行に取引の停止を頼み、記録も確かめる',
-      'delay-review': '先に家計の記録と照らし合わせる', 'stop-report': 'すぐに銀行に取引の停止を頼み、記録も確かめる' },
-  },
-  'story.work.invoice-aftermath': {
-    app: 'mail', title: '取引先', body: ['先日の請求の件ですが、まだ入金が確認できていません。', '振込先の変更はお願いしていないのですが……？'],
-    actions: { hide: '自分で経緯をまとめてから報告する', report: '分かっていることをすぐ上司に伝え、送金先を調べる' },
   },
   'story.later.child-game': {
     app: 'bank', title: 'カードのご利用明細', body: [...LATER_GAME_PURCHASE_LINES, '家のスマホで、子どもが追加購入していた。購入ごとの保護者の承認：オフ'],
@@ -245,7 +183,10 @@ function renderPasswordChange(container: HTMLElement, pending: PendingLifeChoice
 /** アプリ画面がある出来事なら、選択欄をその画面に置き換える。 */
 export const renderAppChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   if (renderWorkPaydayChoiceContent(container, pending, choose)) return true;
-  if (renderWorkAccountChoiceContent(container, pending, choose)) return true;
+  if (pending.event.id === WORK_TIMELINE.accountSetup && pending.event.choices?.some(choice => choice.id === 'unique-later')) {
+    renderWorkAccountSetup(container, choose);
+    return true;
+  }
   if (pending.event.id === 'story.hs.leak-notice' && pending.event.choices?.some(choice => choice.id === 'ignore')) {
     renderPasswordChange(container, pending, choose);
     return true;

@@ -39,7 +39,7 @@ const reviewed = 'univ.career.reviewed';
 const notesReceived: LifeGrowthEffect = {
   kind: 'relationship', personId: UNIV_CAREER.senior, gain: 'small',
   memory: { id: UNIV_CAREER.memory, label: '進路を考えたときのメモ' },
-  reason: '進路の先輩と、日々の働き方を話した',
+  reason: '先輩と、日々の働き方を話した',
 };
 const practiceMemory = 'post-school.rehearsal';
 const failed = (attempt: number): LifeCondition =>
@@ -59,7 +59,7 @@ export const UNIV_COMPARISON_EFFECT = { kind: 'flag', flag: compared } as const;
 export const UNIV_CAREER_VENUE = {
   areaId: UNIVERSITY_LOCATIONS.career.areaId,
   eventKey: 'univ.career.senior',
-  name: '進路の先輩',
+  name: '先輩',
 } as const;
 export const UNIV_APPLICATION_KEY = 'univ.career.application';
 export const UNIV_JOB_NOTES_KEY = 'univ.career.notes';
@@ -89,7 +89,7 @@ export function univFootprint(route: PostSchoolRoute): StoryEventDef {
   const employed = route === 'employment';
   return {
     id: UNIV_CAREER.footprint, title: '公開された昔の写真', category: 'security',
-    trigger: { eventKey: UNIV_CAREER.footprint }, speaker: employed ? '職場の先輩' : '進路の先輩',
+    trigger: { eventKey: UNIV_CAREER.footprint }, speaker: employed ? '職場の先輩' : '先輩',
     intro: [
       narrationLine(employed ? '職場での休憩中、先輩からSNSに残っている写真のことを聞かれた。'
         : '卒業後の仕事を考え始め、合同説明会に先立ってキャリア支援室で相談した。話題になったのは、公開中のSNSだった。'),
@@ -114,7 +114,7 @@ export function univCareerBriefing(route: PostSchoolRoute): ExperienceScene {
   return {
     trigger: senior,
     event: event({
-      id: UNIV_CAREER.briefing, title: '隣町の合同説明会', speaker: '進路の先輩',
+      id: UNIV_CAREER.briefing, title: '隣町の合同説明会', speaker: '先輩',
       intro: [
         openingByRoute[route],
         `会場の求人は、スマホのウェブで「${UNIV_RECRUITMENT_QUERY}」と検索できる。研修の内容と、働く時間を比べてみよう。`,
@@ -129,7 +129,7 @@ export const UNIV_CAREER_NOTES: ExperienceScene = {
   trigger: { ...senior, eventKey: UNIV_JOB_NOTES_KEY },
   handoff: { kind: 'receive', itemId: 'notebook', unavailable: ['バッグがいっぱいみたいだね。求人票はスマホからも読めるよ。'] },
   event: event({
-    id: UNIV_CAREER.notes, title: '比較メモを受け取る', speaker: '進路の先輩', when: [briefed()],
+    id: UNIV_CAREER.notes, title: '比較メモを受け取る', speaker: '先輩', when: [briefed()],
     intro: ['はい、説明会用のノート。募集ごとに「一日の仕事」と「最初に教わること」を一行ずつ書けるよ。'],
   }),
 };
@@ -154,7 +154,7 @@ export const UNIV_CAREER_CONSULTATION: ExperienceScene = {
 export const UNIV_CAREER_REHEARSAL: ExperienceScene = {
   trigger: senior,
   event: event({
-    id: UNIV_CAREER.rehearsal, title: '先輩と短い模擬面接', speaker: '進路の先輩', when: [briefed()],
+    id: UNIV_CAREER.rehearsal, title: '先輩と短い模擬面接', speaker: '先輩', when: [briefed()],
     intro: ['「人と何かを進めるとき、どんな工夫をしましたか」。最初のひと言を一緒に考えてみよう。'],
     prompt: '何から話す？',
     choices: [
@@ -184,7 +184,8 @@ export const UNIV_CAREER_REHEARSAL: ExperienceScene = {
   }),
 };
 
-function jobChoices(attempt: 1 | 2): StoryChoiceDef[] {
+function jobChoices(attempt: 1 | 2, route: PostSchoolRoute = 'university'): StoryChoiceDef[] {
+  const interviewRoom = route === 'vocational' ? '隣町専門学校のキャリア支援室' : '大学1階103キャリア支援室';
   return UNIV_JOBS.map(job => {
     const check: LifeCheckDef = {
       id: UNIV_CAREER.check, attempt,
@@ -202,14 +203,14 @@ function jobChoices(attempt: 1 | 2): StoryChoiceDef[] {
         id: UNIV_CAREER.unsuccessful, label: '次の進路を考える',
         result: [
           `${job.employer}から選考結果が届いた。今回は採用の連絡ではなかった。`,
-          attempt === 1 ? '進路の先輩に話せば、次の募集回と地域の合同募集を聞ける。' : '進路の先輩が、地域の合同募集で研修から始める道を案内してくれる。',
+          attempt === 1 ? '先輩に話せば、次の募集回と地域の合同募集を聞ける。' : '先輩が、地域の合同募集で研修から始める道を案内してくれる。',
         ],
       },
       reveal: 'later',
     };
     return {
       id: `apply-${job.id}`, label: `${job.employer}に応募する`,
-      result: [`${job.employer}に応募した。後日の面接は、大学1階103キャリア支援室の面談席で行うことになった。`,
+      result: [`${job.employer}に応募した。後日の面接は、${interviewRoom}の面談席で行うことになった。`,
         '面接の日に、部屋の奥にいる採用担当者へ声をかけよう。'], check,
       effects: [{ kind: 'flag', flag: univSelectionStartedFlag(attempt) }],
       memory: `${job.employer}の仕事を知り、応募した。`,
@@ -234,11 +235,11 @@ export function univJobApplication(route: PostSchoolRoute): ExperienceScene {
   return {
     trigger: application,
     event: event({
-      id: UNIV_CAREER.apply, speaker: '進路の先輩', when: [briefed()],
+      id: UNIV_CAREER.apply, speaker: '先輩', when: [briefed()],
       title: employed ? 'これからの働き方' : '就職活動',
       intro: ['気になる求人は見つかった？ 仕事内容や研修の内容を比べて、どこに応募するか考えてみよう。'],
       prompt: employed ? '次はどこで働く？' : 'どの募集に応募する？',
-      choices: [...jobChoices(1), ...(employed ? [stay] : []), goPrepare],
+      choices: [...jobChoices(1, route), ...(employed ? [stay] : []), goPrepare],
     }),
   };
 }
@@ -246,7 +247,7 @@ export function univJobApplication(route: PostSchoolRoute): ExperienceScene {
 export const UNIV_CAREER_REVIEW: ExperienceScene = {
   trigger: senior,
   event: event({
-    id: UNIV_CAREER.review, title: '次の募集の相談', speaker: '進路の先輩', when: [failed(1)],
+    id: UNIV_CAREER.review, title: '次の募集の相談', speaker: '先輩', when: [failed(1)],
     intro: ['合同募集なら研修から始められるよ。次の募集回で応募するなら、求人票を見直して、面接で伝える話を一つまとめよう。'],
     prompt: 'どちらに進む？',
     choices: [
@@ -268,7 +269,7 @@ export const UNIV_CAREER_REVIEW: ExperienceScene = {
 export const UNIV_CAREER_RETRY: ExperienceScene = {
   trigger: senior,
   event: event({
-    id: UNIV_CAREER.retry, title: '次回の募集に応募する', speaker: '進路の先輩',
+    id: UNIV_CAREER.retry, title: '次回の募集に応募する', speaker: '先輩',
     when: [failed(1), { kind: 'flag', flag: reviewed }],
     intro: ['次の募集回が始まったよ。前にまとめ直した話で申し込める。合同募集を選ぶこともできるよ。'],
     prompt: 'どの道に進む？',
@@ -281,8 +282,12 @@ export const UNIV_CAREER_RETRY: ExperienceScene = {
 };
 
 export function univCareerRetry(route: PostSchoolRoute): ExperienceScene {
-  if (route !== 'employment') return UNIV_CAREER_RETRY;
+  if (route === 'university') return UNIV_CAREER_RETRY;
   const { event: base } = UNIV_CAREER_RETRY;
+  if (route === 'vocational') return {
+    ...UNIV_CAREER_RETRY,
+    event: { ...base, choices: [...jobChoices(2, route), ...(base.choices ?? []).filter(choice => choice.id === 'regional')] },
+  };
   return {
     ...UNIV_CAREER_RETRY,
     event: {
@@ -297,7 +302,7 @@ export function univCareerAlternative(route: PostSchoolRoute): ExperienceScene {
   return {
     trigger: senior,
     event: event({
-      id: UNIV_CAREER.alternative, title: '次に働く場所を決める', speaker: '進路の先輩', when: [failed(2)],
+      id: UNIV_CAREER.alternative, title: '次に働く場所を決める', speaker: '先輩', when: [failed(2)],
       intro: ['今回の募集はここまで。合同募集では、働き始める前に現場を見て、研修の内容を聞けるよ。'],
       prompt: 'どう進む？',
       choices: [
