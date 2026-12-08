@@ -145,7 +145,7 @@ describe('high-school flow and save compatibility', () => {
     t.story.onLifeOutcome(t.events.choose('ready')!);
     expect(t.story.currentStep?.eventId).toBe('story.hs.career');
     expect(t.story.highSchoolPreparationTasks).toContainEqual(expect.objectContaining({
-      id: 'hs-practice', label: '任意イベント：図書室でアオイと勉強',
+      id: 'hs-practice', label: '任意イベント：2階の図書室でアオイと勉強',
     }));
   });
 });
