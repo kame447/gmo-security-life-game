@@ -62,7 +62,7 @@ export const renderJuniorHighBikeCheck: RenderLifeChoiceContent = (container, pe
   }
 
   function light(): void {
-    const where = beam === 0 ? '真ん中' : beam < 0 ? `左に ${-beam} 寄っている` : `右に ${beam} 寄っている`;
+    const where = beam === 0 ? '真ん中' : beam < 0 ? `左に ${-beam} 目盛り寄っている` : `右に ${beam} 目盛り寄っている`;
     const done = button('ライトの向きが合ったので、点検を終える', () => choose('check-light'));
     done.dataset.choiceId = 'check-light';
     done.disabled = !lightOn || beam !== 0;

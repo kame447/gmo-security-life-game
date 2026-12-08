@@ -41,7 +41,7 @@ describe('junior high bike check', () => {
     const { view, choose } = setup();
     btn(view, 'ライト').click();
     btn(view, 'ライトを点ける').click();
-    expect(textOf(view)).toContain('左に 2 寄っている');
+    expect(textOf(view)).toContain('左に 2 目盛り寄っている');
     btn(view, '父に「もう少し右」と伝える').click();
     expect(btn(view, 'ライトの向きが合ったので、点検を終える').disabled).toBe(true);
     btn(view, '父に「もう少し右」と伝える').click();
