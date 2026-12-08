@@ -240,7 +240,7 @@ export function schoolBackgroundDialogue(actor: InteractionDef, areaId: string, 
     if (context.stepId?.startsWith('story.jh.admissions.') || context.stepId === 'story.jh.career') return [
       '進路のことで迷っていたら相談してね。', '受験の準備で分からないところは、一緒に確認しよう。', '気になる学校の案内を調べてみよう。'];
   }
-  if (teacher) return distinct([...(ownLines.length ? ownLines : ['体育館では、けがをしないように準備運動をしてから動いてくださいね。']),
+  if (teacher) return distinct([...ownLines,
     areaId.includes('gym') ? '動く前に、周りの人との間隔を確認しましょう。' : '分からなかったところを一つ持ってきてくれれば、一緒に考えられるよ。',
     areaId.includes('gym') ? '使った用具は、決まった場所へ片付けてください。' : '提出する前には、名前と書き忘れがないか確かめてね。']);
   const index = pupilIndex(actor) % PUPIL_TOPICS.length;
