@@ -288,7 +288,12 @@ describe('school campus maps', () => {
     const desks = rooms.map(room => room.def.objects.filter(item => item.kind === 'sdesk').map(({ x, y }) => [x, y]));
     const pupils = rooms.map(room => room.interactions.filter(actor => actor.eventKey.includes('.pupil.')));
     expect(new Set(desks.map(layout => JSON.stringify(layout))).size).toBe(3);
-    expect(new Set(pupils.map(group => group.length)).size).toBeGreaterThan(1);
+    // Every desk chair has its own pupil, so the head count follows the desk layout.
+    for (const [index, room] of rooms.entries()) {
+      const seats = room.def.objects.filter(item => item.kind === 'sdesk').length;
+      expect(pupils[index].length).toBe(seats);
+      expect(new Set(pupils[index].map(actor => `${actor.x},${actor.y}`)).size).toBe(seats);
+    }
     for (const room of rooms) expect(room.def.objects.some(item => item.kind === 'chair-wood')).toBe(true);
     for (const group of pupils) {
       expect(new Set(group.map(actor => actor.sprite)).size).toBe(3);

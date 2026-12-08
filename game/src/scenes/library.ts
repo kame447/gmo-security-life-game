@@ -3,6 +3,7 @@ import type { C2D } from '../render/draw';
 import { basketball, ceremony, drawing, graduation, ISO_SCENE_SIZE, lesson, music, office, soccer, type SceneFrame } from './isometric-art';
 import { badminton, tableTennis, photography, lightMusic } from './high-school-club-art';
 import type { Cutscene } from './cutscene';
+import { welcomeParty } from './work-party-art';
 
 // Playback timing is a playtest proposal. Each new scene has three shots.
 export const STORY_SHOT_MS = 1200;
@@ -103,6 +104,11 @@ const SCENES = {
     'オフィスに着き、待っていた先輩に挨拶した。',
     '先輩から書類を受け取る。',
     '引き継ぐ内容が分かるよう、書類を一緒に確かめた。',
+  ] },
+  'welcome-party': { title: '部署の歓迎会', draw: welcomeParty, captions: [
+    '座敷に部署のみんながそろった。部長がジョッキを手に立ち上がる。',
+    '「新しい仲間に、かんぱい！」グラスの音が座敷に響いた。',
+    '料理が並び、新人の自己紹介の番が回ってきた。',
   ] },
   soccer: { title: 'サッカー体験', draw: soccer, captions: [
     'グラウンドで、ハルがゴール前へ走り込む。',

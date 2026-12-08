@@ -167,7 +167,7 @@ const OFFICE_FIXED_KINDS = new Set([
   'office-lift-door', 'office-lift-exit', 'office-lift-panel', 'office-lift-mirror', 'office-lift-rail',
   'office-digital-directory', 'office-reception-counter', 'office-dining-counter', 'office-workstation',
   'office-chair', 'office-sofa', 'office-meeting-table', 'office-training-table', 'office-executive-desk',
-  'office-cafeteria-table', 'office-partition', 'office-server', 'office-menu-screen',
+  'office-cafeteria-table', 'office-partition', 'office-server', 'office-menu-screen', 'office-usb-drop',
 ]);
 type RotationObject = Pick<ObjectDef, 'catalogId' | 'kind' | 'facing'>;
 

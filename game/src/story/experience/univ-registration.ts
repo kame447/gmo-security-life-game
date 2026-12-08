@@ -52,11 +52,23 @@ const office: StoryPlace = { name: '隣町の職場', facilityId: 'office', area
 const cafe: StoryPlace = { name: '隣町のカフェ', facilityId: 'neighbor-shop-cafe', areaIds: [UNIV_CAFE_AREA] };
 const home: StoryPlace = { name: '実家', facilityId: 'home-family', areaIds: ['home-family-interior'] };
 const sharedComputerKey = 'univ.shared-pc.terminal';
+/** 就職した人の職場（会社ビル2階）。先輩は右側の打ち合わせ机のそば（office-tower.ts の office-mentor）。 */
+const officeMentor = '会社ビル2階の職場で、右側の打ち合わせ机のそばにいる先輩';
 const finalProjectPlaces: Record<PostSchoolRoute, StoryPlace> = {
-  university: { ...campus, name: `${campus.name}の先生` },
-  vocational: { ...workshop, name: `${workshop.name}の実習担当` },
-  employment: { ...office, name: `${office.name}の先輩` },
+  university: { ...campus, goal: `${campus.name}へ行き、指導の先生に卒業論文の仕上げを相談しよう` },
+  vocational: { ...workshop, goal: `${workshop.name}へ行き、実習の先生と卒業制作の展示を確かめよう` },
+  employment: { ...office, goal: `${officeMentor}と、次の担当への引継ぎを確かめよう` },
 };
+/** 進路ごとに場所の違う出来事の目標文（UNIV_STEP_HINTS は進路を区別しないため、場所に持たせる）。 */
+const entrancePlaces: Record<PostSchoolRoute, StoryPlace> = {
+  university: { ...campus, goal: '隣町の大学に入り、1階の101講義室へ行こう（入学ガイダンス）' },
+  vocational: { ...workshop, goal: '隣町の大学に入り、2階の205実習室へ行こう（専門学校の最初の実習）' },
+  employment: { ...office, goal: '隣町の会社ビルに入り、1階ロビー中央のエレベーターで2階の職場へ上がろう（働き始める初日）' },
+};
+const sharedPcPlaces = {
+  school: { ...pcRoom, goal: `${pcRoom.name}で共用のパソコンを使おう。使い終わったら次の人に席を譲る` },
+  employment: { ...office, goal: '会社ビル2階の職場の下側、本棚の右にある共用のパソコンを使おう。使い終わったら次の人に席を譲る' },
+} satisfies Record<string, StoryPlace>;
 const finalProjectKeys: Record<PostSchoolRoute, string> = {
   university: 'school.university.teacher', vocational: 'university.workshop.tutor', employment: 'office.mentor',
 };
@@ -65,6 +77,14 @@ const footprintNotice = (route: PostSchoolRoute) => route === 'employment'
     body: '公開中のSNSで気になった写真があったので、休憩のときに一緒に確認しよう。職場で声をかけてね。' }
   : { from: 'キャリア支援室', fromAddress: 'career@school.example', subject: '就職準備の相談のご案内',
     body: '合同説明会に先立ち、就職に向けた相談を受け付けています。大学生も専門学校生も、大学1階103キャリア支援室の先輩に声をかけてください。' };
+const footprintGoal = (route: PostSchoolRoute, where: string) => {
+  const { from, subject } = footprintNotice(route);
+  return `スマホの「メール」に${from}から「${subject}」が届いた。${where}に話しかけよう`;
+};
+const footprintPlaces = {
+  school: { ...careerRoom, goal: footprintGoal('university', `${careerRoom.name}の先輩`) },
+  employment: { ...office, goal: footprintGoal('employment', officeMentor) },
+} satisfies Record<string, StoryPlace>;
 
 const here = (eventId: string, place: StoryPlace): StoryStep => ({ eventId, trigger: { kind: 'place', place } });
 const next = (eventId: string, when?: StoryStep['when']): StoryStep =>
@@ -179,19 +199,19 @@ export function univStage(base: StoryStage, route: PostSchoolRoute): StoryStage 
   const steps = base.steps.filter(step => step.eventId !== UNIV_SECURITY.wifi && !insertedSteps.has(step.eventId)).flatMap(step => {
     switch (step.eventId) {
       case UNIV_DAILY.entrance:
-        if (route === 'employment') return [here(step.eventId, office)];
+        if (route === 'employment') return [here(step.eventId, entrancePlaces.employment)];
         if (route === 'vocational') return [{
-          ...here(step.eventId, workshop),
+          ...here(step.eventId, entrancePlaces.vocational),
           notice: { from: '実習の先生', fromAddress: 'class@tonarimachi-practice.example',
             subject: '最初の実習のお知らせ', body: '最初の実習は、隣町大学2階205実習室を借りて行います。駅に置く「町の案内マップ」を作ります。' },
         }];
-        return [{ ...step, trigger: univRequired.firstMeeting.trigger }];
+        return [{ ...step, trigger: { kind: 'place', place: entrancePlaces.university } } satisfies StoryStep];
       case UNIV_CAREER.footprint:
-        return [{ ...step, trigger: { kind: 'place', place: route === 'employment' ? office : careerRoom },
+        return [{ ...step, trigger: { kind: 'place', place: route === 'employment' ? footprintPlaces.employment : footprintPlaces.school },
           notice: footprintNotice(route),
         } satisfies StoryStep];
       case UNIV_SECURITY.sharedPc:
-        return [route === 'employment' ? here(step.eventId, office) : univRequired.sharedPc];
+        return [here(step.eventId, route === 'employment' ? sharedPcPlaces.employment : sharedPcPlaces.school)];
       // 就職した人は、カフェの手伝いの代わりに職場で先輩に教わり、就職活動の代わりに初めての給料を受け取る。
       case UNIV_DAILY.partTime:
         return route === 'employment' ? [here(UNIV_EMPLOYMENT.mentor, office)]
@@ -235,23 +255,23 @@ export const UNIV_RESPONSE_EPISODES = [
   [UNIV_SECURITY.phishing, UNIV_SECURITY.cardFraud],
 ] as const;
 
+const cardUseMail = UNIV_CARD_MAIL.find(mail => mail.id === 'story.univ.card-use-notice')!;
 export const UNIV_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
   ...UNIV_SELECTION_HINTS,
-  [UNIV_DAILY.living]: '実家で、母と住む場所や費用を相談しよう',
-  [UNIV_DAILY.cafeHiring]: '隣町のカフェで、マスターと働く条件を相談しよう',
-  [UNIV_DAILY.cafeOrder]: '隣町のカフェで、アオイの注文を聞こう',
-  [UNIV_DAILY.partTime]: 'カウンターの店員さんにアオイの注文を伝えよう',
-  [UNIV_DAILY.researchStart]: '大学1階101講義室の先生と、研究で調べたい問いを考えよう',
-  [UNIV_DAILY.confession]: '隣町のカフェで、待ち合わせたアオイに話しかけよう',
-  [UNIV_SECURITY.sharedPc]: '共用のパソコンを操作して、次の人に席を譲ろう',
-  [UNIV_SECURITY.phishing]: 'スマホでカード会社のメールを開こう',
-  [UNIV_EMPLOYMENT.mentor]: '隣町の職場へ行って、先輩に仕事を教わろう',
-  [UNIV_EMPLOYMENT.payday]: '実家で母と、初めての給料の使い道を相談しよう',
-  [UNIV_CAREER.briefing]: '大学1階103キャリア支援室で、先輩に声をかけよう',
-  [UNIV_CAREER.apply]: 'スマホのウェブで「隣町 就職」を検索。準備ができたら1階103キャリア支援室の応募用PCへ',
-  [UNIV_CAREER.review]: '先輩に、次の募集のことを聞こう',
-  [UNIV_CAREER.retry]: '先輩から次回の募集案内を受け取ろう',
-  [UNIV_CAREER.alternative]: '先輩と次に働く場所を決めよう',
+  [UNIV_DAILY.living]: '実家で、お母さんに話しかけ、住む場所や費用を相談しよう',
+  [UNIV_DAILY.cafeHiring]: '隣町のカフェで、カウンターのマスターに話しかけ、働く条件を相談しよう',
+  [UNIV_DAILY.cafeOrder]: '隣町のカフェで、席にいるアオイに話しかけて注文を聞こう',
+  [UNIV_DAILY.partTime]: '隣町のカフェのカウンターにいるマスターに、アオイの注文を伝えよう',
+  [UNIV_DAILY.researchStart]: '大学1階 101講義室の先生に話しかけ、研究で調べたい問いを考えよう',
+  [UNIV_DAILY.confession]: '隣町のカフェで、席で待っているアオイに話しかけよう',
+  [UNIV_SECURITY.phishing]: `スマホの「メール」で、${cardUseMail.from}からの「${cardUseMail.subject}」を開こう`,
+  [UNIV_EMPLOYMENT.mentor]: `${officeMentor}に話しかけ、仕事を教わろう（1階ロビー中央のエレベーターで2階へ）`,
+  [UNIV_EMPLOYMENT.payday]: '実家で、お母さんに話しかけ、初めての給料の使い道を相談しよう',
+  [UNIV_CAREER.briefing]: `${UNIV_CAREER_MAIL.from}から「${UNIV_CAREER_MAIL.subject}」が届いた。大学1階 103キャリア支援室の先輩に話しかけよう`,
+  [UNIV_CAREER.apply]: 'スマホの「ウェブ」で「隣町 就職」を検索して求人を比べ、準備ができたら大学1階 103キャリア支援室の応募用PCで応募しよう',
+  [UNIV_CAREER.review]: '大学1階 103キャリア支援室で、先輩に次の募集のことを聞こう',
+  [UNIV_CAREER.retry]: '大学1階 103キャリア支援室で、先輩から次回の募集案内を受け取ろう',
+  [UNIV_CAREER.alternative]: '大学1階 103キャリア支援室で、先輩と次に働く場所を決めよう',
 };
 
 export const UNIV_EXPERIENCE: ExperienceRegistration = {
@@ -325,7 +345,7 @@ export const UNIV_EXPERIENCE: ExperienceRegistration = {
     {
       at: at(UNIV_DAILY.cafeOrder, UNIV_DAILY.partTime), areaId: UNIV_CAFE_AREA,
       interaction: {
-        id: UNIV_CAFE_CUSTOMER_KEY, kind: 'npc', sprite: 'aoi', name: 'アオイ', x: 6, y: 7, facing: 'down',
+        id: UNIV_CAFE_CUSTOMER_KEY, kind: 'npc', sprite: 'aoi-seated', name: 'アオイ', x: 5, y: 8, facing: 'left',
         solid: true, eventKey: UNIV_CAFE_CUSTOMER_KEY, lines: ['注文票をカウンターのマスターに渡してね。'],
       },
     },
