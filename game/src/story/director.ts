@@ -42,6 +42,8 @@ import { JH_ACCOUNT_ID } from './experience/jh-account';
 import type { PicDaysProgress } from '../phone/picdays-story';
 import { HS_SNS_PROFILE_ID, HS_FESTIVAL_PHOTO_ID, HS_PHOTO_FOLLOWUP_ID } from './experience/hs-photo';
 import { JH_MEMO_RANKING_ID } from './experience/jh-memo-ranking';
+import { JH_PIN_PEEK_ID } from './experience/jh-pin-peek';
+import type { ScreenPinStrength } from '../phone/screen-pin';
 import type { MemoLinkHaruExposure } from '../phone/installed-apps';
 import { highSchoolRoute } from './experience/hs-career';
 import { HS_CAREER_EXAM_ID, HS_CAREER_RETRY_EXAM_ID, HS_CAREER_RESULT_IDS, restoreHighSchoolCareerSteps } from './experience/hs-career-flow';
@@ -90,6 +92,8 @@ export interface StoryHost {
   setPhoneOwned(owned: boolean): void;
   softwareUpdate?(): SoftwareUpdateSave | undefined;
   picDaysProgress?(): PicDaysProgress;
+  /** 今のスマホの暗証番号の強さだけ（値は渡さない）。 */
+  screenPinStrength?(): ScreenPinStrength;
   memoLinkProgress?(): { installed: boolean; signedIn: boolean; playedWithHaru: boolean; haruExposure?: MemoLinkHaruExposure };
   /** True only on a new, successful in-person exchange. */
   exchangeFriendContact?(id: StoryFriendId): boolean;
@@ -1221,6 +1225,7 @@ export class StoryDirector implements MapEventSink {
   private beginStep(step: StoryStep): void {
     const host = this.host!;
     if (this.experiences && !this.lifeEvents.meetsConditions(step.eventId)) return;
+    if (step.eventId === JH_PIN_PEEK_ID && this.beginPinPeek()) return;
     const before = DAY_CARDS[step.eventId]?.before;
     if (before && !this.announced.has(step.eventId)) {
       // 当日の朝の場面を見せてから始める。閉じた後、まだ同じ出来事が次なら始める。
@@ -1328,6 +1333,23 @@ export class StoryDirector implements MapEventSink {
       this.inProgress = null;
     }
     return outcome;
+  }
+
+  /** 休み時間の暗証番号の出来事。選択肢は出さず、この時点のスマホの暗証番号の強さで結果を決める（値は記録しない）。 */
+  private beginPinPeek(): boolean {
+    const host = this.host;
+    if (!host || this.lifeEvents.pending) return false;
+    const strength = host.screenPinStrength?.() ?? 'none';
+    const begun = this.lifeEvents.begin(JH_PIN_PEEK_ID, { areaId: host.areaId(), choiceIds: [strength] });
+    if (!begun) return false;
+    this.inProgress = JH_PIN_PEEK_ID;
+    const outcome = this.lifeEvents.choose(strength);
+    if (!outcome) { this.lifeEvents.cancel(); this.inProgress = null; return false; }
+    this.onLifeOutcome(outcome);
+    host.saveProgress?.();
+    host.say(begun.speaker ?? '', [...begun.lines, ...outcome.lines],
+      [...(begun.sources ?? begun.lines.map(() => undefined)), ...(outcome.sources ?? outcome.lines.map(() => undefined))]);
+    return true;
   }
 
   completeTripPhoto(choiceId: string): LifeEventOutcome | null {

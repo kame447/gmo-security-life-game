@@ -7,7 +7,7 @@ import { PhoneDataBudget, type PhoneUsageContext } from './budget';
 import { parsePhoneSave, type PhoneSave } from './save';
 import { InstalledApps, isStoreApp, type StoreAppId, type InstalledAppsSave, type SocialPrivacy, type PuzzleOutcome, type MemoLinkResult, type MemoLinkPrivacy, type Audience, isAccountToken, FRIEND_ACCOUNTS, FRIEND_POSTS, FEED, STORY_FEED, type FriendAccount } from './installed-apps';
 import { EmailLoginCodes, GAME_MAIL_ADDRESS, reusedPasswordServices, type AppLoginResult, type CodeResult } from './account-auth';
-import { isScreenPinId, pinDisplay, SCREEN_LOCK_IDLE_MS, type ScreenPinSave } from './screen-pin';
+import { isScreenPinId, pinDisplay, screenPinStrength, SCREEN_LOCK_IDLE_MS, type ScreenPinSave, type ScreenPinStrength } from './screen-pin';
 import { legacySoftwareUpdate, SOFTWARE_UPDATE_MAIL_ID, SOFTWARE_UPDATE_SCREEN, type SoftwareUpdateSave } from './software-update';
 import { isPuzzlePermissionChoice, type PuzzlePermissionChoice } from './puzzle-permissions';
 import { CHAT_LIFE_CONTENT, migrateLifeChat } from '../data/chat-prototype';
@@ -303,6 +303,8 @@ export class PhoneModel {
     if (this.screenPin === 'setup' || this.screenPin === 'deferred') return this.screenPin;
     return this.locked ? 'locked' : 'configured';
   }
+  /** 今の暗証番号の強さだけ（値は返さない）。出来事の時点の最新の番号で判定するために使う。 */
+  get screenPinStrength(): ScreenPinStrength { return screenPinStrength(this.screenPin); }
   configureScreenPin(id: unknown): boolean {
     if (!this.owned || !this.opened || this.locked || (this.app && this.app.id !== 'settings') || !isScreenPinId(id)) return false;
     this.screenPin = id; this.changed(); return true;
