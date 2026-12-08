@@ -129,11 +129,11 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
       review: '購入履歴をもう一度確かめる' },
   },
   'story.later.refund-call': {
-    app: 'call', title: '市の担当者を名乗る相手からの電話', body: ['着信メモ：「医療費の還付金がありますが、手続きの期限が今日までです。」', '「近くのATMに行ってください。携帯電話で操作を案内します。」'],
-    actions: { atm: '電話の案内どおりATMの操作を進める', family: '電話を切り、自分で調べた市の公式窓口に確認する',
+    app: 'call', title: '役場の担当者を名乗る相手からの電話', body: ['着信メモ：「医療費の還付金がありますが、手続きの期限が今日までです。」', '「近くのATMに行ってください。携帯電話で操作を案内します。」'],
+    actions: { atm: '電話の案内どおりATMの操作を進める', family: '電話を切り、自分で調べた役場の公式窓口に確認する',
       'atm-transfer': '電話の案内どおりATMの操作を進める', 'atm-unfunded': '電話の案内どおりATMの操作を進める',
-      'check-contact': '電話を切り、市の公式窓口を自分で調べる', 'verify-contact': '確認した市の代表窓口へかけ直す',
-      review: '身近な人に話すか、市の公式案内を調べてから考える' },
+      'check-contact': '電話を切り、役場の公式窓口を自分で調べる', 'verify-contact': '確認した役場の代表窓口へかけ直す',
+      review: '身近な人に話すか、役場の公式案内を調べてから考える' },
   },
   'story.later.refund-aftermath': {
     app: 'bank', title: '入出金明細', body: ['ATMの明細で、実際に送った金額と振込先を確認する。', '払い戻しを受けるはずが、知らない相手へ送金していた。'],

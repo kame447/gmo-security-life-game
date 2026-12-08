@@ -159,7 +159,7 @@ it('guides an old save after retirement to the mail that starts the required ref
 
   phone.open();
   expect(phone.launch('web')).toBe(true);
-  expect(phone.webSearch('市役所 代表番号')).toBe(true);
+  expect(phone.webSearch('役場 代表番号')).toBe(true);
   expect(phone.webOpen(LATER_CITY_CONTACT)).toBe(true);
   expect(state.experienced(LATER_REFUND_CONTACT_CHECK_ID)).toBe(true);
   // Switching back to mail inside the phone must retain the evidence just read.
@@ -176,7 +176,7 @@ it('guides an old save after retirement to the mail that starts the required ref
 
 it('locates the official city record independently of the call', () => {
   const web = new WebModel({ pages: LATER_REFUND_WEB_PAGES });
-  expect(web.search('市役所 代表番号')).toBe(true);
+  expect(web.search('役場 代表番号')).toBe(true);
   expect(web.view).toMatchObject({ kind: 'results', results: [{ address: LATER_CITY_CONTACT }] });
   expect(web.open(LATER_CITY_CONTACT)).toBe(true);
   expect(web.view).toMatchObject({ kind: 'page', page: { paragraphs: expect.arrayContaining(['代表番号　ゲーム内受付 101']) } });
