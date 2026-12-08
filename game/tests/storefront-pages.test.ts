@@ -59,7 +59,10 @@ describe('local storefront navigation and purchase information', () => {
   });
 
   it('keeps search focused on the five candidate products and every internal link reachable', () => {
-    expect(searchPages(WEB_PROTOTYPE.pages, '自転車').map(page => page.address)).toEqual(BICYCLE_WEB_OFFERS.map(offer => offer.address));
+    // 固定順：CYCLE SELECT → まちかどバイク → 同名の偽サイト → はやてサイクル（正規店）→ まいにちサイクル。
+    const address = (choiceId: string) => BICYCLE_WEB_OFFERS.find(offer => offer.choiceId === choiceId)!.address;
+    expect(searchPages(WEB_PROTOTYPE.pages, '自転車').map(page => page.address))
+      .toEqual(['site-c', 'site-b', 'site-i', 'site-a', 'site-j'].map(address));
     const pages = new Set(WEB_PROTOTYPE.pages.map(page => page.address));
     for (const page of WEB_PROTOTYPE.pages) for (const item of page.links) {
       expect(pages.has(item.href), `${page.address} -> ${item.href}`).toBe(true);

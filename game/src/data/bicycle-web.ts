@@ -163,11 +163,15 @@ export function bicycleStorefront(address: string): { offer: typeof BICYCLE_WEB_
     section: new URL(address).pathname === '/company' ? 'company' : new URL(address).pathname === '/delivery' ? 'delivery' : 'product' };
 }
 
+/** 「自転車」などの検索結果の並び。正規店は5件中4番目で、先頭を適当に選んでも突破できない。 */
+const SEARCH_ORDER: Record<BicycleOffer['choiceId'], number> = { [STORY_BIKE.fakeChoiceId]: 1, 'site-b': 2, 'site-i': 3, 'site-a': 4, 'site-j': 5 };
+
 export const BICYCLE_WEB_PAGES: WebPage[] = BICYCLE_WEB_OFFERS.flatMap((offer, index) => {
   const profile = BICYCLE_STOREFRONTS[index], companyAddress = new URL('/company', offer.address).href, deliveryAddress = new URL('/delivery', offer.address).href;
   return [
     { address: offer.address, title: `通学用自転車 ${offer.priceYen.toLocaleString('ja-JP')}円｜${offer.seller}`, site: offer.seller,
       summary: `${profile.productName}。${profile.deliverySummary}`, keywords: [], exactQueries: [...BICYCLE_SEARCH_QUERIES, ...bicycleSellerNames(offer)],
+      exactRank: { queries: BICYCLE_SEARCH_QUERIES, rank: SEARCH_ORDER[offer.choiceId] },
       paragraphs: [profile.catchline, profile.description],
       links: [{ label: '会社案内・特定商取引法に基づく表記', href: companyAddress }, { label: 'お届け・お支払い・返品', href: deliveryAddress }] },
     { address: companyAddress, title: `会社案内｜${offer.seller}`, site: offer.seller, summary: `${offer.seller}の販売者情報と連絡窓口。`,
