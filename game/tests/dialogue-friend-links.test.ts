@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LifeState } from '../src/events/life-state';
 import { storyExperienceEvents } from '../src/story/events';
+import { LifeEventDirector } from '../src/events/director';
 import { LATER_REUNION_MESSAGE } from '../src/story/experience/later-reunion';
 
 const text = (line: unknown) => typeof line === 'string' ? line : (line as { text: string }).text;
@@ -22,5 +23,17 @@ describe('dialogue names the people a choice refers to', () => {
   it('keeps the reunion invitation to one gathering and one cafe visit', () => {
     expect(LATER_REUNION_MESSAGE.text).toContain('公園で集まりがある');
     expect(LATER_REUNION_MESSAGE.text).toContain('先に隣町のカフェ');
+  });
+  it('does not promise a meeting with Aoi in the club result before they have spoken', () => {
+    const run = (met: boolean) => {
+      const life = new LifeState();
+      if (met) life.record('story.jh.aoi.meet', null);
+      const events = new LifeEventDirector(storyExperienceEvents(life), life);
+      events.begin('story.jh.club', { areaId: 'school-classroom-interior' });
+      const outcome = events.choose('drawing')!;
+      return outcome.lines.join("");
+    };
+    expect(run(false)).not.toContain('会う約束');
+    expect(run(true)).toContain('アオイと次の作品制作で会う約束をした');
   });
 });
