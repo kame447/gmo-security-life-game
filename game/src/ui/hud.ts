@@ -53,13 +53,16 @@ export class Hud {
     });
     // 吹き出しの外（マップ）のタップでも会話を進める。ボタン・操作パッド・パネルは別要素なので影響しない。
     const stage = $<HTMLElement>('#stage'), view = $<HTMLElement>('#view');
+    // マップ（canvas）か、その周りの余白（#stage 自体）だけを対象にする。ボタン・パネル・操作パッドは別要素なので含まれない。
+    const onBackdrop = (event: Event) => event.target === view || event.target === stage;
     // Aボタンで会話が始まった直後のクリックを拾わないよう、会話が出ている間に始まったタップだけを数える。
     const mapPointers = new Set<number>();
-    view.addEventListener('pointerdown', event => {
-      if (advancesDialogOnMapTap(event.pointerType, this.dialog.hidden, stage.classList)) mapPointers.add(event.pointerId);
+    stage.addEventListener('pointerdown', event => {
+      if (onBackdrop(event) && advancesDialogOnMapTap(event.pointerType, this.dialog.hidden, stage.classList)) mapPointers.add(event.pointerId);
     });
-    view.addEventListener('pointercancel', event => mapPointers.delete(event.pointerId));
-    view.addEventListener('click', event => {
+    stage.addEventListener('pointercancel', event => mapPointers.delete(event.pointerId));
+    stage.addEventListener('click', event => {
+      if (!onBackdrop(event)) return;
       const pointer = event instanceof PointerEvent ? event : undefined;
       const startedHere = !!pointer && mapPointers.delete(pointer.pointerId);
       mapPointers.clear();
