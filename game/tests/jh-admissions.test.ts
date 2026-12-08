@@ -266,8 +266,8 @@ describe('junior-high admissions scene definitions', () => {
       expect(entry.scene.event.intro).toMatchObject([
         { voice: 'narration', text: expect.stringContaining('プリント') },
         { voice: 'narration', text: expect.stringContaining('4月が80人、5月が100人') },
-        { voice: 'character', text: expect.stringContaining('割合の問題') },
       ]);
+      expect(JSON.stringify(entry.scene.event)).not.toContain('"voice":"character"');
       expect(entry.scene.event.prompt).toContain('4月80人、5月100人');
       expect(beginExperienceScene(entry, position, life, assets, signal).kind).toBe('started');
       expect(life.choose('leave')?.deferred).toBe(true);
@@ -276,13 +276,13 @@ describe('junior-high admissions scene definitions', () => {
       expect(beginExperienceScene(entry, position, life, assets, signal).kind).toBe('started');
       const outcome = life.choose(choiceId)!;
       expect(outcome.lines.join('')).toContain('25％');
-      expect(outcome.sources?.map(source => source?.voice)).toEqual(['narration', 'character']);
+      expect(outcome.sources?.map(source => source?.voice)).toEqual(['narration', 'inner']);
       expect(life.state.ability(ability)).toBeGreaterThan(initialAbility);
       expect(life.state.ability(otherAbility)).toBe(initialOtherAbility);
       expect(life.state.experienced(entry.scene.event.id)).toBe(true);
       expect(findExperienceScene(registration.scenes, position, life.state, signal)).toBeUndefined();
       expect(life.state.previewCheck(JH_APPLICATION.choices![0].check!).contributions
-        .find(row => row.kind === 'help' && row.label === '担任と入試の対策')?.points).toBeGreaterThan(0);
+        .find(row => row.kind === 'help' && row.label === '教卓の入試対策プリント')?.points).toBeGreaterThan(0);
       const teacher = { ...signal, eventKey: 'school.teacher', interactionId: 'teacher' };
       expect(findExperienceScene(registration.scenes, position, life.state, teacher)?.scene.event.id).toBe(JH_ADMISSIONS.application);
     },
