@@ -32,4 +32,8 @@
 
   /* Chat */
   #phone-device .phone-chat-input { min-height: 44px; }
+
+  /* PicDays feed links and password fields */
+  #phone-device .sns-avatar-link, #phone-device .sns-author-link { min-width: 44px; min-height: 44px; }
+  #phone-device .sns-more, #phone-device .game-password { min-height: 44px; }
 }
