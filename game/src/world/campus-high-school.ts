@@ -16,8 +16,8 @@ export const HIGH_SCHOOL_SPECIAL_ROOMS: readonly SpecialRoom[] = [
 ];
 const id = (r: SpecialRoom) => `high-school-${r.key}-interior`;
 const entryX = (r: SpecialRoom) => Math.floor(r.width / 2) - 1;
-const signWidths: Readonly<Record<string, number>> = { career: 5, computer: 4, activities: 4 };
-const signWidth = (r: SpecialRoom) => signWidths[r.key] ?? 3;
+const signWidths: Readonly<Record<string, number>> = { career: 6, computer: 5, activities: 5 };
+const signWidth = (r: SpecialRoom) => signWidths[r.key] ?? 4;
 
 const wingId = (floor: number) => `high-school-special-corridor-${floor}f`;
 const connectionX = (floor: number) => floor === 1 ? 26 : 31;
@@ -30,7 +30,7 @@ export function connectHighSchoolSpecialRooms(a: AreaDef, floor: 1 | 2 | 3): voi
     && o.x < x + 5 && o.x + o.w > x));
   door(a, `${a.id}-special-wing`, { x, y: SCHOOL_HALL.hallBottom, w: 2 },
     { areaId: wingId(floor), x: 1, y: 2, facing: 'down' });
-  notice(a, floor === 1 ? x - 2 : x + 2, SCHOOL_HALL.hallBottom, floor === 1 ? 2 : 3, '特別教室棟への連絡通路',
+  notice(a, floor === 1 ? x - 3 : x + 2, SCHOOL_HALL.hallBottom, 3, '特別教室棟への連絡通路',
     [`${floor}階の特別教室棟：${HIGH_SCHOOL_SPECIAL_ROOMS.filter(r => r.floor === floor).map(r => r.name).join('・')}。`], 'hs-special-wing');
   // A second stair serves the teaching wing, without moving any existing class doors.
   for (const target of [1, 2, 3].filter(n => Math.abs(n - floor) === 1)) {
@@ -145,7 +145,7 @@ function specialRoom(spec: SpecialRoom): AreaDef {
   const a = room(id(spec), `隣町高校 ${spec.floor}階 ${spec.name}`, spec.width, spec.height, spec.wood);
   door(a, `${a.id}-exit`, { x: entryX(spec), y: spec.height - 1, w: 2 },
     { areaId: wingId(spec.floor), x: spec.bayX + entryX(spec), y: 3, facing: 'down' });
-  const signX = ({ library: 8, science: 13, art: 10 } as Record<string, number>)[spec.key] ?? spec.width - 5;
+  const signX = ({ library: 8, science: 13, art: 10 } as Record<string, number>)[spec.key] ?? spec.width - signWidth(spec) - 1;
   notice(a, signX, 0, signWidth(spec), spec.name, [`${spec.floor}階の${spec.name}。活動に合わせた設備と通路がある。`], `hs-${spec.key}`);
   ({ career, health, library, science, computer, art, music, activities } as Record<string, (a: AreaDef) => void>)[spec.key](a);
   return a;
