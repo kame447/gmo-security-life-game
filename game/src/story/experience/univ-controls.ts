@@ -8,6 +8,7 @@ import { UNIV_SECURITY } from './univ-security';
 import { renderUnivSharedPc } from './pc/univ-shared-pc';
 import { renderUnivTicket } from './pc/univ-ticket';
 import { renderUnivRansom } from './pc/univ-ransom';
+import { renderWorkAccountFrozen, renderWorkAccountSale, renderWorkBankFraud } from './phone/work-money';
 import { renderUnivPhishing } from './phone/univ-phishing';
 import { renderUnivCardFraud } from './phone/univ-card-fraud';
 import { renderUnivSecretQuestion, renderUnivSharedPcAftermath } from './phone/univ-sns-takeover';
@@ -131,44 +132,11 @@ function renderFirstWork(container: HTMLElement, choose: (choiceId: string) => v
   container.replaceChildren(createText('p', 'カフェからの依頼：金曜日までに紙コップ40個、ナプキン2袋。'), note, dateFirst, itemFirst, send);
 }
 
-/** Compare the message and independently opened company portal; only a final action records a choice. */
-function renderPayrollNotice(container: HTMLElement, choose: (choiceId: string) => void): void {
-  function show(...nodes: HTMLElement[]): void {
-    container.replaceChildren(...nodes);
-    container.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
-  }
-  function home(): void {
-    show(createText('strong', '給与口座の手続き'), action('届いたメッセージを開く', message), action('社内ポータルを開く', portal));
-  }
-  function message(): void {
-    show(createText('strong', 'SNSメッセージ'), createText('p', '差出人：人事担当'),
-      createText('p', '給与の振込口座をA銀行からB銀行へ変更します。今日中に通帳とキャッシュカードを回収窓口へ発送してください。'),
-      action('発送内容を確認する', review), action('社内ポータルを開く', portal), action('一覧へ戻る', home));
-  }
-  function review(): void {
-    const send = action('通帳とカードを発送する', () => choose('send'));
-    send.dataset.choiceId = 'send';
-    show(createText('strong', '発送内容の確認'), createText('p', '送付物：A銀行の通帳とキャッシュカード'),
-      createText('p', '宛先：メッセージに記載された回収窓口'), send,
-      action('メッセージへ戻る', message), action('社内ポータルを開く', portal));
-  }
-  function portal(): void {
-    const page = { address: 'https://minato-office.example/payroll', title: '社内ポータル・給与手続き',
-      summary: '社員向けの給与手続き案内', keywords: [], links: [], paragraphs: [
-        '今月の給与振込日：通常どおり。銀行変更のお知らせはありません。',
-        '給与口座の手続きに関するお問い合わせ：総務経由で人事部へ。',
-      ] };
-    const check = action('登録済みの人事窓口に問い合わせる', () => choose('check'));
-    check.dataset.choiceId = 'check';
-    show(renderWeb({ kind: 'page', address: page.address, page }, { search() {}, lucky() {}, open() {} }),
-      check, action('届いたメッセージを開く', message), action('一覧へ戻る', home));
-  }
-  home();
-}
-
 export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   switch (pending.event.id) {
-    case 'story.work.account-sale': renderPayrollNotice(container, choose); return true;
+    case 'story.work.account-sale': renderWorkAccountSale(container, choose); return true;
+    case 'story.work.account-frozen': renderWorkAccountFrozen(container, choose); return true;
+    case 'story.work.bank-fraud': renderWorkBankFraud(container, choose, (pending.event.choices ?? []).map(choice => choice.id)); return true;
     case UNIV_DAILY.entrance:
       if (!pending.event.choices?.some(choice => choice.id === 'read-together') || !pending.event.choices.some(choice => choice.id === 'checklist')) return false;
       renderFirstWork(container, choose); return true;

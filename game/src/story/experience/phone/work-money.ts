@@ -1,0 +1,190 @@
+/**
+ * 社会人のお金にまつわる出来事をスマホで操作する。
+ *
+ * 給与口座の手続き（story.work.account-sale）：
+ *   人事を名乗るDMが、通帳とキャッシュカードの発送を求める。社内ポータルを開くと変更の案内はない。
+ *   会社のメールで人事に問い合わせると check。DMの案内どおり宅配の集荷を申し込むと send。
+ * 口座の取引を確かめる（story.work.account-frozen）：
+ *   銀行から電話。DMの記録を窓口に共有すると explain、「取引はしていない」とだけ答えると deny。
+ * 口座からの不正送金（story.work.bank-fraud）：
+ *   銀行アプリの通知から明細を開き、覚えのない振込を報告して口座を止めると報告側の ID、
+ *   スマホを置いて家計簿と照らし合わせるのを先にすると保留側の ID（ルートで ID が違う）。
+ */
+import { h } from '../../../ui/desktop/desktop';
+import { siteHeader, webPage } from '../../../ui/desktop/web-kit';
+import { Handset, hsButton, hsList, hsSection, hsText } from '../../../ui/handset/handset';
+import { incomingCall, PhoneBrowser, phoneChatApp, phoneMailApp, type ChatThread, type PhoneMail } from '../../../ui/handset/apps';
+
+const PORTAL = 'https://minato-office.example/payroll';
+const yen = (value: number) => `${value.toLocaleString('ja-JP')}円`;
+
+function fakeHrThread(): ChatThread {
+  return {
+    id: 'fake-hr', name: '人事部 佐藤（社員サポート）',
+    messages: [
+      { from: '人事部 佐藤', text: 'お疲れさまです。人事部の佐藤です。給与の振込口座を、今月からA銀行からB銀行へ変更します。', time: '9:12' },
+      { from: '人事部 佐藤', text: '切り替えのため、今日中にA銀行の通帳とキャッシュカードを下記の回収窓口へ発送してください。暗証番号はカードの裏にメモで貼ってください。\n回収窓口：東京都〇〇区 △△ビル 社員サポート係', time: '9:13' },
+    ],
+  };
+}
+
+/* ======================= 給与口座の手続き ======================= */
+
+export function renderWorkAccountSale(container: HTMLElement, choose: (choiceId: string) => void): void {
+  let finished = false;
+  const finish = (id: string) => { if (!finished) { finished = true; choose(id); } };
+  const dm = fakeHrThread();
+  dm.replies = () => dm.messages.some(message => message.from === 'me') ? [] : [
+    { id: 'ok', label: '「わかりました。今日発送します」と返す', text: 'わかりました。今日中に発送します。' },
+  ];
+  dm.onSend = (_id, handset) => {
+    dm.messages.push({ from: '人事部 佐藤', text: 'ありがとうございます。宅配アプリで集荷を申し込めば、すぐ取りに伺います。' });
+    handset.notify({ app: '宅配', glyph: 'store', color: '#c97a2b', title: '集荷の申し込み', body: '宛先：社員サポート係（入力済み）', onOpen: () => handset.open('delivery') });
+  };
+
+  const mails: PhoneMail[] = [{ id: 'hr-guide', from: '人事部', address: 'jinji@company.example', subject: '【配属のご案内】給与口座の登録について',
+    date: '4/1', read: true, body: ['給与口座は社内ポータルで本人名義の口座を登録してください。', '通帳やカードの現物を会社に送っていただくことはありません。', 'お問い合わせ：人事部 jinji@company.example（内線 5100）'] }];
+
+  const browser = new PhoneBrowser({ home: PORTAL, page: url => url !== PORTAL ? undefined : {
+    title: '社内ポータル・給与手続き', color: '#2d4f6c',
+    render: () => {
+      const page = webPage();
+      page.append(siteHeader('社内ポータル', '#2d4f6c'));
+      const main = h('main', 'web-main');
+      main.append(h('h1', '', '給与の手続き'), h('p', '', '今月の給与振込日：通常どおり（25日）'),
+        h('p', '', '給与口座の変更：本人がこのポータルで登録します。通帳・カードの回収は行っていません。'),
+        h('p', '', 'お知らせ：最近、人事を名乗るSNSのメッセージが確認されています。不審な連絡は人事部へ。'),
+        h('p', 'web-muted', '問い合わせ：人事部 jinji@company.example（内線 5100）'));
+      page.append(main);
+      return page;
+    },
+  } });
+
+  const compose = (handset: Handset) => handset.push({
+    title: '新規メッセージ',
+    build: () => {
+      const to = h('label', 'hs-field', '宛先');
+      const toInput = h('input', 'hs-input');
+      toInput.value = 'jinji@company.example（人事部）';
+      toInput.readOnly = true;
+      to.append(toInput);
+      const body = hsText('件名：給与口座の変更について\n佐藤さんを名乗るSNSのメッセージで、通帳とカードの発送を求められました。人事部からの案内でしょうか。', '');
+      body.style.whiteSpace = 'pre-wrap';
+      const send = hsButton('送信', () => {
+        mails.unshift({ id: 'hr-reply', from: '人事部', address: 'jinji@company.example', subject: 'Re: 給与口座の変更について', date: '今',
+          body: ['ご連絡ありがとうございます。人事部からそのような案内はしていません。', '通帳やカードは絶対に送らないでください。メッセージの送り主はブロックし、記録を残してください。'] });
+        handset.back();
+        handset.notify({ app: 'メール', glyph: 'mail', color: '#e06b5c', title: '人事部', body: 'Re: 給与口座の変更について', onOpen: () => { handset.open('mail'); container.querySelector<HTMLButtonElement>('[data-row="hr-reply"]')?.click(); } });
+        handset.setHint('人事部から返事が来た。', [{ id: 'confirmed-hr', label: '人事の返事を確かめた', run: () => finish('check') }]);
+      });
+      send.dataset.mailSend = '';
+      return hsSection('', to, body, send);
+    },
+  });
+
+  const deliveryApp = {
+    id: 'delivery', name: '宅配', color: '#c97a2b', glyph: 'store' as const,
+    screen: () => ({
+      title: '集荷の申し込み',
+      build: () => {
+        const ship = hsButton('集荷を申し込む', () => finish('send'), 'is-danger');
+        ship.dataset.shipItems = '';
+        return hsSection('お届け先（メッセージから入力済み）', hsText('東京都〇〇区 △△ビル 社員サポート係'),
+          hsText('品名：A銀行の通帳・キャッシュカード', 'is-muted'), hsText('集荷：今日 14:00〜16:00', 'is-muted'), ship);
+      },
+    }),
+  };
+
+  const handset = new Handset({
+    label: '自分のスマホ', time: '9:20',
+    apps: [
+      phoneChatApp({ name: 'SNSメッセージ', color: '#5b5fc7', threads: () => [dm] }),
+      { ...phoneMailApp({ messages: () => mails, onLink: () => undefined }), screen: phone => ({
+        title: '受信トレイ（会社）', action: { label: '新規', id: 'mail-compose', run: () => compose(phone) },
+        build: () => hsList(mails.map(mail => ({ id: mail.id, title: mail.from, detail: mail.subject, meta: mail.date, unread: !mail.read,
+          run: () => { mail.read = true; phone.push({ title: mail.subject, build: () => hsSection(`${mail.from} <${mail.address}>`, ...mail.body.map(line => hsText(line))) }); } }))),
+      }) },
+      browser.app('#2d4f6c'), deliveryApp,
+    ],
+    hint: '配属からまもなく1か月。給与日が近づいたころ、人事担当と同じ名前のアカウントからメッセージが届いた。',
+  });
+  handset.mount(container);
+  handset.notify({ app: 'SNSメッセージ', glyph: 'chat', color: '#5b5fc7', title: '人事部 佐藤（社員サポート）', body: '給与の振込口座を変更します。',
+    onOpen: () => { handset.open('chat'); container.querySelector<HTMLButtonElement>('[data-row="fake-hr"]')?.click(); } });
+}
+
+/* ======================= 口座の取引を確かめる ======================= */
+
+export function renderWorkAccountFrozen(container: HTMLElement, choose: (choiceId: string) => void): void {
+  let finished = false;
+  const finish = (id: string) => { if (!finished) { finished = true; choose(id); } };
+  const dm = fakeHrThread();
+  dm.messages.push({ from: 'me', text: 'わかりました。今日中に発送します。' }, { from: '人事部 佐藤', text: '受け取りました。手続きが終わるまでお待ちください。' });
+
+  const call = (handset: Handset) => incomingCall(handset, { name: 'A銀行 お客さま相談窓口', number: '03-xxxx-1100' }, () => handset.replace({
+    title: '通話中　A銀行',
+    build: () => {
+      const deny = hsButton('「取引はしていません」とだけ答える', () => finish('deny'), 'is-secondary');
+      deny.dataset.callDeny = '';
+      const share = hsButton('メッセージの記録を見ながら説明する', () => { handset.open('chat'); container.querySelector<HTMLButtonElement>('[data-row="fake-hr"]')?.click();
+        handset.setHint('窓口に経緯を伝えるため、メッセージの記録を共有しよう。', [{ id: 'share-record', label: 'この会話の記録を窓口に共有する', run: () => finish('explain') }]); });
+      share.dataset.callShare = '';
+      return hsSection('', hsText('「A銀行です。お客さまの口座が、覚えのない多数の送金に使われたため、一時的に取引を止めています。」'),
+        hsText('「警察とも連携して確認しています。いつ、誰に、何を渡したか、分かる範囲で教えてください。」'), share, deny);
+    },
+  }));
+
+  const handset = new Handset({
+    label: '自分のスマホ', time: '18:40',
+    apps: [phoneChatApp({ name: 'SNSメッセージ', color: '#5b5fc7', threads: () => [dm] })],
+    hint: 'あれから数日。銀行から電話がかかってきた。',
+  });
+  handset.mount(container);
+  call(handset);
+}
+
+/* ======================= 口座からの不正送金 ======================= */
+
+export function renderWorkBankFraud(container: HTMLElement, choose: (choiceId: string) => void, choiceIds: readonly string[]): void {
+  let finished = false;
+  const finish = (id: string) => { if (!finished) { finished = true; choose(id); } };
+  const report = choiceIds.find(id => ['stop-report', 'report-post-school', 'report'].includes(id)) ?? choiceIds[1];
+  const hold = choiceIds.find(id => ['delay-review', 'leave-post-school', 'leave'].includes(id)) ?? choiceIds[0];
+  const rows = [
+    { date: '5/24', what: '給与　ミナトショウジ', amount: 200_000, mine: true },
+    { date: '5/26', what: 'カード引落し', amount: -48_200, mine: true },
+    { date: '5/27', what: 'ネット振込　ヤマダ タロウ（他行）', amount: -200_000, mine: false },
+  ];
+  const confirmStop = (handset: Handset) => handset.push({
+    title: '不正な取引の報告',
+    build: () => {
+      const stop = hsButton('口座を一時停止して、調査を依頼する', () => finish(report), 'is-danger');
+      stop.dataset.bankStop = '';
+      return hsSection('', hsText('この取引を報告すると、口座のネットバンキングとカードを一時停止し、担当者が調査します。'),
+        hsText('パスワードの変更と、警察への相談も案内されます。', 'is-muted'), stop);
+    },
+  });
+  const handset = new Handset({
+    label: '自分のスマホ', time: '12:05',
+    apps: [{
+      id: 'bank', name: 'みなと銀行', color: '#23834f', glyph: 'bank', badge: () => 1,
+      screen: phone => ({
+        title: '入出金明細',
+        build: () => hsSection('普通預金　残高 148,600円', hsList(rows.map((row, index) => ({
+          id: `bank-${index}`, title: row.what, detail: row.date, meta: `${row.amount > 0 ? '+' : ''}${yen(row.amount)}`,
+          run: () => phone.push({ title: '取引の詳細', build: () => {
+            const flag = hsButton('この取引に覚えがない', () => confirmStop(phone), 'is-danger');
+            flag.dataset.bankReport = '';
+            return hsSection('', hsText(`${row.date}　${row.what}`), hsText(yen(row.amount)),
+              ...(row.mine ? [] : [hsText('自分は振り込んでいない。', 'is-alert'), flag]));
+          } }),
+        })))),
+      }),
+    }],
+    hint: '昼休み、銀行アプリから通知が届いた。',
+    gameActions: [{ id: 'later-household', label: 'スマホを置く（夜に家計簿と照らし合わせる）', run: () => finish(hold) }],
+  });
+  handset.mount(container);
+  handset.notify({ app: 'みなと銀行', glyph: 'bank', color: '#23834f', title: '振込が完了しました', body: 'ネット振込 200,000円（ヤマダ タロウ様）',
+    onOpen: () => handset.open('bank') });
+}
