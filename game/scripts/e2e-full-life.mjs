@@ -193,6 +193,12 @@ async function choose(info) {
     }
     await press('ブラウザを閉じて席を譲る'); await c.read(); return;
   }
+  if (id === 'story.jh.admissions.exam' && await panel.getByRole('button', { name: '問1を見る', exact: true }).count()) {
+    // 入試当日：問1に印をつけて問2・問3を解き、問1に戻って途中までの考えを書いてから提出する（mark）。
+    for (const label of ['問1を見る', '問1に印をつけて、次の問題へ', '27', '16cm', '問1を見る', '印をつけた問1に戻る', '途中までの考えを書く']) {
+      await press(label);
+    }
+  }
   if (await panel.getByRole('button', { name: '店内の掲示を見る', exact: true }).isVisible()) {
     await press('店内の掲示を見る'); await press('マスターに接続名を聞く');
     await press('Wi-Fiを切り、いつもの銀行アプリを開く'); await c.read(); return;
