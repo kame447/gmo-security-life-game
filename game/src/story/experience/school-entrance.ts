@@ -42,11 +42,12 @@ export const SCHOOL_ENTRANCES = {
 } as const;
 
 export type SchoolEntranceId = keyof typeof SCHOOL_ENTRANCES;
-export type SchoolEntrancePhase = 'teacher-entry' | 'homeroom' | 'to-gym' | 'ceremony';
+export type SchoolEntrancePhase = 'teacher-entry' | 'homeroom' | 'to-gym' | 'ceremony' | 'high-school-movie' | 'high-school-welcome';
 export interface SchoolEntranceSequence { school: SchoolEntranceId; phase: SchoolEntrancePhase }
 
 export function isSchoolEntrancePhase(value: unknown): value is SchoolEntrancePhase {
-  return value === 'teacher-entry' || value === 'homeroom' || value === 'to-gym' || value === 'ceremony';
+  return value === 'teacher-entry' || value === 'homeroom' || value === 'to-gym' || value === 'ceremony' ||
+    value === 'high-school-movie' || value === 'high-school-welcome';
 }
 
 export function isSchoolEntrance(id: unknown): id is SchoolEntranceId {

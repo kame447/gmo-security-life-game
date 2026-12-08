@@ -1,0 +1,38 @@
+[
+  {
+    "label": "pc-high-school",
+    "observedAreas": [
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-gym-interior",
+      "high-school-interior"
+    ],
+    "observedPhases": [
+      "high-school-movie",
+      "high-school-welcome",
+      "ceremony",
+      "high-school-movie",
+      "high-school-welcome"
+    ],
+    "shortMovie": true,
+    "oldSaveResumed": true
+  },
+  {
+    "label": "mobile-high-school",
+    "observedAreas": [
+      "high-school-corridor-1f",
+      "high-school-interior",
+      "high-school-gym-interior",
+      "high-school-interior"
+    ],
+    "observedPhases": [
+      "high-school-movie",
+      "high-school-welcome",
+      "ceremony",
+      "high-school-movie",
+      "high-school-welcome"
+    ],
+    "shortMovie": true,
+    "oldSaveResumed": true
+  }
+]

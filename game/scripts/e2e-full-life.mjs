@@ -81,12 +81,22 @@ const preferred = {
   'story.jh.admissions.application': ['technical'],
   'story.jh.admissions.exam': ['mark'],
   'story.jh.admissions.next-opportunity': ['alternate'],
-  'story.hs.sns-profile': ['limited', 'private', 'nickname'],
+  'story.hs.lesson': ['solve'],
+  'story.hs.activity': ['light-music'],
+  'story.hs.club-light-music': ['prepare-ensemble'],
+  'story.hs.trip-plan': ['plan'],
+  'story.hs.festival': ['cafe-plan'],
+  'story.hs.sns-profile': ['minimal'],
   'story.hs.trip-photo': ['ask'],
-  'story.hs.photo': ['private', 'limited', 'cover'],
+  'story.hs.photo': ['friends'],
+  'story.hs.photo-followup': ['consult'],
+  'story.hs.career-survey': ['university'],
   'story.hs.study': ['group', 'library'],
   'story.hs.career': ['apply-info'],
+  'story.hs.career-exam': ['apply-info'],
   'story.hs.career-retry': ['apply-info'],
+  'story.hs.career-retry-exam': ['apply-info'],
+  'story.hs.career-alternate': ['apply-university'],
   'story.univ.living': ['home'],
   'story.univ.shared-pc': ['logout'],
   'story.univ.captcha': ['close'],
@@ -100,6 +110,70 @@ const preferred = {
   'story.later.refund-call': ['consult', 'check', 'hang-up'],
 };
 
+/** Finish the visible intermediate steps before the event's final saved choice. */
+async function prepareHighSchoolControls(page, click, preferences) {
+  const panel = page.locator('#life-choice');
+  const press = async selector => click(panel.locator(selector).first());
+  for (let step = 0; step < 24; step++) {
+    const career = panel.locator('[data-career-stage]');
+    if (await career.count()) {
+      const phase = await career.getAttribute('data-career-stage');
+      if (phase === 'arrival') await click(panel.getByRole('button', { name: '会場に入る', exact: true }));
+      else if (phase === 'task') {
+        await press('[data-answer-id]');
+        await click(panel.getByRole('button', { name: '回答を見直す', exact: true }));
+      } else if (phase === 'compare') {
+        const requested = preferences.find(id => id.startsWith('apply-')) ?? 'apply-university';
+        const candidate = panel.locator('[data-career-candidate="' + requested + '"]');
+        await click(await candidate.count() ? candidate : panel.locator('[data-career-candidate]').first());
+      } else return;
+      continue;
+    }
+    const school = panel.locator('[data-hs-school-step]');
+    if (await school.count()) {
+      if (await panel.locator('[data-school-action="finish"]').count()) return;
+      const phase = await school.getAttribute('data-hs-school-step');
+      const selectors = {
+        'lesson-method': '[data-school-action="lesson-' + (preferences[0] ?? 'solve') + '"]',
+        'lesson-work': '[data-school-action="lesson-answer-profit"], [data-school-action="lesson-answer-condition"]',
+        'activity-list': '[data-school-action="activity-preview-' + (preferences[0] ?? 'light-music') + '"]',
+        'activity-trial': '[data-school-action^="activity-try-"]',
+        'club-preparation': '[data-school-action^="club-prepare-"]',
+        'club-practice': '[data-school-action^="club-practice-"]',
+        'club-practice-result': '[data-school-action="club-performance"]',
+        'club-performance': '[data-school-action^="club-perform-"]',
+        'work-confirmed': '[data-school-action="work-change"]',
+        'work-first-shift': '[data-school-action="work-payday"]',
+        'festival-role': '[data-school-action="festival-role-' + (preferences[0] ?? 'role') + '"]',
+        'festival-work': '[data-school-action="festival-work-correct"]',
+      };
+      if (phase === 'work-check') {
+        await press('[data-school-action="work-inspect-shelf"]');
+        await press('[data-school-action="work-inspect-register"]');
+        await press('[data-school-action^="work-approach-"]:enabled');
+      } else {
+        assert.ok(selectors[phase], 'Unrecognised school interaction: ' + phase);
+        await press(selectors[phase]);
+      }
+      continue;
+    }
+    const trip = panel.locator('[data-hs-experience="trip"]');
+    if (await trip.count()) {
+      const phase = await trip.getAttribute('data-trip-stage');
+      if (phase === 'return') return;
+      if (!phase) {
+        await press('[data-choice-id]');
+        const skip = panel.locator('[data-cutscene-skip]');
+        if (await skip.isVisible()) await click(skip);
+        await panel.locator('[data-trip-stage="1"]').waitFor();
+      } else await press('[data-hs-experience="trip"] button:enabled');
+      continue;
+    }
+    return;
+  }
+  throw new Error('High-school interaction did not reach its final action');
+}
+
 async function choose(info) {
   const id = info.pending?.id ?? info.step;
   if (await page.locator('#life-choice [data-cutscene-skip]').isVisible()) {
@@ -110,6 +184,9 @@ async function choose(info) {
     await panel.getByRole('button', { name: label, exact: true }).click();
     record('choice-control', { event: id, label });
   };
+  if (id?.startsWith('story.hs.')) {
+    await prepareHighSchoolControls(page, element => element.click(), preferred[id] ?? []);
+  }
   if (await panel.getByRole('button', { name: 'メールのメニュー', exact: true }).isVisible()) {
     for (const service of ['メール', 'SNS']) {
       await press(`${service}のメニュー`); await press(`${service}からログアウト`);
@@ -328,9 +405,101 @@ async function playMemoLinkWithHaru() {
   await c.closePhone();
 }
 
+async function openPicDays() {
+  const progress = await page.evaluate(() => window.__slg.game.phone.picDaysProgress);
+  if (!progress.installed) {
+    await c.openPhone('store'); await c.click('[data-store-app="picdays"]');
+  }
+  await c.openPhone('picdays');
+  if (!progress.signedIn) {
+    if (await page.locator('[data-social-guest-create]').isVisible()) await c.click('[data-social-guest-create]');
+    if (await page.locator('[data-password-submit]').isVisible()) {
+      const creating = await page.locator('[data-app-password="create"]').isVisible();
+      if (creating) await page.getByRole('button', { name: 'メールアプリで確認', exact: true }).click();
+      else await c.openPhone('mail');
+      await c.click('[data-mail-account-open]'); await c.click('[data-mail-address-copy]');
+      await c.click('#phone-home'); await c.click('[data-app="picdays"]');
+      await c.click('[data-mail-address-paste]');
+      await page.locator('[data-password-field="new"]').fill('fictional-picdays-life-42');
+      if (creating) await page.locator('[data-password-field="confirm"]').fill('fictional-picdays-life-42');
+      await c.click('[data-password-submit]');
+    }
+    await page.waitForFunction(() => window.__slg.game.phone.picDaysProgress.signedIn || document.querySelector('[data-login-code]'));
+    if (await page.locator('[data-login-code]').isVisible()) {
+      await page.getByRole('button', { name: 'メールを確認', exact: true }).click();
+      await page.locator('[data-mail^="login-code-picdays-"]').filter({ hasText: '認証コード' }).first().click();
+      const code = (await page.locator('[data-mail-detail]').innerText()).match(/認証コード：([0-9]{6})/)?.[1];
+      assert.ok(code, 'Read the PicDays verification code from the in-game mailbox');
+      await c.click('#phone-home'); await c.click('[data-app="picdays"]');
+      await page.locator('[data-login-code]').fill(code); await c.click('[data-code-submit]');
+    }
+  }
+  await page.locator('[data-social-app]').waitFor();
+  assert.equal(await page.evaluate(() => window.__slg.game.phone.picDaysProgress.signedIn), true);
+}
+
+async function playPicDays(info) {
+  if (info.step === 'story.hs.sns-profile') {
+    const contact = await page.evaluate(() => window.__slg.game.phone.friendAccounts.some(friend => friend.id === 'aoi'));
+    if (!contact) await c.talk('school.high.friend', 'high-school-interior');
+  }
+  await openPicDays();
+  if (info.step === 'story.hs.sns-profile') {
+    const before = await page.evaluate(() => window.__slg.game.phone.picDaysProgress);
+    if (!before.profileChoice) {
+      await page.getByRole('button', { name: 'プロフィールを編集', exact: true }).click();
+      for (const input of await page.locator('[data-picdays-profile-editor] input[type="checkbox"]').all()) await input.uncheck();
+      await page.locator('[data-picdays-profile-audience]').selectOption('friends');
+      await c.click('[data-picdays-profile-save]');
+      if (!before.followedAoi) assert.equal((await inspect()).step, info.step, 'A profile alone does not complete the friend connection');
+    }
+    if (!before.followedAoi) {
+      await c.click('[data-social-tab="friends"]'); await c.click('[data-friend-account="aoi"]');
+      await c.click('[data-friend-follow="aoi"]');
+    }
+  } else if (info.step === 'story.hs.trip-photo') {
+    await page.locator('[data-picdays-trip-post]').waitFor();
+    await page.getByRole('button', { name: 'ハルにトークで連絡する', exact: true }).click();
+    await page.getByRole('button', { name: '写真の削除を頼む', exact: true }).click();
+    await c.click('.phone-chat-send');
+  } else if (info.step === 'story.hs.photo') {
+    const progress = await page.evaluate(() => window.__slg.game.phone.picDaysProgress);
+    if (!progress.festivalChoice) {
+      await page.getByRole('button', { name: '文化祭の写真を投稿する', exact: true }).click();
+      for (const region of await page.locator('[data-region]').all()) await region.click();
+      await page.locator('#evidence-audience').selectOption('friends');
+      await page.getByRole('button', { name: '投稿する', exact: true }).click();
+      await page.getByText('文化祭の写真を投稿しました。', { exact: true }).waitFor();
+    }
+  } else {
+    await c.click('[data-picdays-messages]');
+    await page.locator('[data-picdays-inbox]').waitFor();
+    const consult = page.getByRole('button', { name: 'メッセージを残し、担任と家族に相談する', exact: true });
+    if (await consult.isVisible()) await consult.click();
+    for (let action = 0; action < 5 && await page.locator('[data-picdays-safety-action]').count(); action++) {
+      await c.click('[data-picdays-safety-action]');
+    }
+    await page.getByRole('button', { name: '対応の記録を確認して閉じる', exact: true }).click();
+  }
+  await c.closePhone();
+  await page.waitForFunction(id => !!window.__slgStory.choices[id] && window.__slgStory.currentStep?.eventId !== id, info.step);
+  record('choice', { event: info.step, source: 'PicDays app', id: (await inspect()).choices[info.step] });
+}
+
 async function playStep(info) {
   if (info.classList) { await c.talk(info.classList.eventKey); return; }
-  if (info.entrance) { await c.talk(info.entrance.eventKey); return; }
+  if (info.entrance) {
+    if (info.entrance.eventKey) await c.talk(info.entrance.eventKey);
+    else {
+      const areaId = await page.evaluate(ids => {
+        const game = window.__slg.game;
+        return ids?.includes(game.player.areaId) ? game.player.areaId : ids?.findLast(id => game.world.areas.has(id));
+      }, info.entrance.areaIds);
+      assert.ok(areaId, 'The school entrance has a real destination: ' + JSON.stringify(info.entrance));
+      await c.goTo(areaId); await c.read();
+    }
+    return;
+  }
   if (info.awaitingClubDay) { await c.talk('home.bed', 'home-family-2f'); return; }
   if (info.step === 'story.jh.club') { await c.talk('school.teacher', 'school-classroom-interior'); return; }
   if (info.step === 'story.jh.first-account') {
@@ -345,6 +514,9 @@ async function playStep(info) {
     if (!await page.evaluate(() => window.__slg.game.phone.memoLinkProgress.playedWithHaru)) await playMemoLinkWithHaru();
     return;
   }
+  if (['story.hs.sns-profile', 'story.hs.trip-photo', 'story.hs.photo', 'story.hs.photo-followup'].includes(info.step)) {
+    await playPicDays(info); return;
+  }
   // The first teacher conversation unlocks the preparation period and application.
   if (info.step === 'story.jh.admissions.application' && !info.admissionsOrientationDone) {
     await c.talk('school.teacher', 'school-classroom-interior'); return;
@@ -353,7 +525,9 @@ async function playStep(info) {
   if (info.step === 'story.jh.admissions.application' && !log.some(row => row.kind === 'web' && row.address?.endsWith('/courses'))) {
     await c.web('https://tonarimachi-hs.example/courses'); return;
   }
-  const scene = info.scenes.find(scene => scene.trigger.type === 'interact') ?? info.scenes[0];
+  const scene = info.step?.startsWith('story.hs.career-result.') || info.step?.startsWith('story.hs.career-alternate-result.')
+    ? info.scenes.find(scene => scene.trigger.type === 'mail') ?? info.scenes[0]
+    : info.scenes.find(scene => scene.trigger.type === 'interact') ?? info.scenes[0];
   if (scene) {
     const trigger = scene.trigger;
     if (trigger.type === 'interact') {

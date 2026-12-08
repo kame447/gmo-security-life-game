@@ -1,3 +1,5 @@
+import { parsePicDaysProfile, parsePicDaysFestivalPhoto, parsePicDaysSafety, PICDAYS_SAFETY_ACTIONS,
+  type PicDaysProfile, type PicDaysFestivalPhoto, type PicDaysSafety, type PicDaysSafetyAction } from './picdays-story';
 import { FEATURED_POSTS, insertFeaturedPosts } from './picdays-catalog';
 import { GAME_MAIL_ADDRESS } from './account-auth';
 import { isPuzzlePermissionChoice, type PuzzlePermissionChoice } from './puzzle-permissions';
@@ -120,6 +122,9 @@ export interface InstalledAppsSave {
   posts: SocialPost[];
   puzzle: { completed: number; bestMoves: number | null };
   privacy?: SocialPrivacy;
+  picDaysProfile?: PicDaysProfile;
+  picDaysFestivalPhoto?: PicDaysFestivalPhoto;
+  picDaysSafety?: PicDaysSafety;
   stories?: SocialStory[];
   accounts?: Partial<Record<StoreAppId, AppAccount>>;
   puzzlePermissions?: PuzzlePermissionChoice;
@@ -155,6 +160,12 @@ export function parseInstalledApps(raw: unknown): InstalledAppsSave | undefined 
     }
   }
   if (state.installed.includes('picdays')) {
+    const profile = parsePicDaysProfile(value.picDaysProfile);
+    if (profile) state.picDaysProfile = profile;
+    const festival = parsePicDaysFestivalPhoto(value.picDaysFestivalPhoto);
+    if (festival) state.picDaysFestivalPhoto = festival;
+    const safety = parsePicDaysSafety(value.picDaysSafety);
+    if (safety) state.picDaysSafety = safety;
     const privacy = record(value.privacy);
     if (typeof privacy.privateAccount === 'boolean' && isAudience(privacy.posts) && isAudience(privacy.stories))
       state.privacy = {privateAccount:privacy.privateAccount,posts:privacy.posts,stories:privacy.stories};
@@ -253,6 +264,40 @@ export class InstalledApps {
   deletePost(id: number): boolean {
     if (!this.has('picdays') || !this.state.posts.some(p => p.id === id)) return false;
     this.state.posts = this.state.posts.filter(p => p.id !== id); return true;
+  }
+  get picDaysProfile(): Readonly<PicDaysProfile> | undefined { return this.state.picDaysProfile; }
+  get picDaysFestivalPhoto(): Readonly<PicDaysFestivalPhoto> | undefined { return this.state.picDaysFestivalPhoto; }
+  isFollowing(id: string): boolean { return this.state.following.includes(id); }
+  setPicDaysProfile(raw: PicDaysProfile): boolean {
+    const profile = parsePicDaysProfile(raw);
+    if (!this.has('picdays') || !profile) return false;
+    this.state.picDaysProfile = { ...profile, audience: this.privacy.privateAccount ? 'friends' : profile.audience };
+    return true;
+  }
+  publishPicDaysFestivalPhoto(raw: PicDaysFestivalPhoto): boolean {
+    const photo = parsePicDaysFestivalPhoto(raw);
+    if (!this.has('picdays') || !photo || this.state.picDaysFestivalPhoto) return false;
+    this.state.picDaysFestivalPhoto = { ...photo, audience: this.privacy.privateAccount ? 'friends' : photo.audience };
+    return true;
+  }
+  removePicDaysFestivalPhoto(): boolean {
+    if (!this.state.picDaysFestivalPhoto) return false;
+    delete this.state.picDaysFestivalPhoto;
+    return true;
+  }
+  get picDaysSafety(): Readonly<PicDaysSafety> | undefined {
+    return this.state.picDaysSafety && structuredClone(this.state.picDaysSafety);
+  }
+  takePicDaysSafetyAction(action: PicDaysSafetyAction): boolean {
+    if (!this.has('picdays')) return false;
+    const current = this.state.picDaysSafety ?? { completed: [] };
+    if (PICDAYS_SAFETY_ACTIONS[current.completed.length] !== action) return false;
+    const next: PicDaysSafety = { ...current, completed: [...current.completed, action] };
+    if (action === 'save-message' && this.state.picDaysFestivalPhoto)
+      next.savedPhoto = structuredClone(this.state.picDaysFestivalPhoto);
+    if (action === 'remove-photo') delete this.state.picDaysFestivalPhoto;
+    this.state.picDaysSafety = next;
+    return true;
   }
   get privacy(): SocialPrivacy { return {...DEFAULT_PRIVACY, ...this.state.privacy}; }
   setPrivacy(privacy: SocialPrivacy): boolean {

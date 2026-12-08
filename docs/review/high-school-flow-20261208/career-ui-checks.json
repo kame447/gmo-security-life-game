@@ -1,0 +1,462 @@
+[
+  {
+    "device": "pc",
+    "route": "university",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "choices": [
+      {
+        "id": "apply-info",
+        "text": "大学・情報授業の課題で、データを集めて身近なサービスの仕組みを考える。合格見込み 45%基本45%学力0 pt創造力0 pt担任と準備した内容0 pt参考書で復習0 ptアオイとの勉強会0 pt"
+      },
+      {
+        "id": "apply-econ",
+        "text": "大学・経済地域のお店を調べ、お金や仕事の動きを読み解く。合格見込み 45%基本45%学力0 pt生活力0 pt担任と準備した内容0 pt参考書で復習0 ptアオイとの勉強会0 pt"
+      },
+      {
+        "id": "apply-edu",
+        "text": "大学・教育地域の学習会に参加し、人に伝わる授業を考える。合格見込み 45%基本45%学力0 ptコミュニケーション0 pt担任と準備した内容0 pt参考書で復習0 ptアオイとの勉強会0 pt"
+      }
+    ],
+    "preview": {
+      "step": "story.hs.career",
+      "submitted": false,
+      "check": null,
+      "routes": [],
+      "applicationHistory": []
+    },
+    "submitted": {
+      "step": "story.hs.career-exam",
+      "application": "apply-info",
+      "submitted": true,
+      "check": null,
+      "routes": [],
+      "applicationHistory": [
+        {
+          "eventId": "story.hs.career",
+          "choiceId": "apply-info"
+        }
+      ]
+    },
+    "hud": {
+      "text": "高校3年生（2/5）\n高校1階 特別教室棟・進路相談室で担任の先生に話そう（面談で応募先を決める）\n□\n任意：Webで「みなと高校 進路案内」を読む\n□\n任意：図書室でアオイと練習（無料）\n□\n任意：自宅で父と卒業後を相談\n□\n任意：隣町の本屋で参考書（2,000円）",
+      "x": 10,
+      "y": 46,
+      "width": 420,
+      "height": 165.5,
+      "bottom": 211.5,
+      "clientWidth": 416,
+      "scrollWidth": 416,
+      "viewportWidth": 1280,
+      "viewportHeight": 800,
+      "tasks": [
+        {
+          "text": "任意：Webで「みなと高校 進路案内」を読む",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        },
+        {
+          "text": "任意：図書室でアオイと練習（無料）",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        },
+        {
+          "text": "任意：自宅で父と卒業後を相談",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        },
+        {
+          "text": "任意：隣町の本屋で参考書（2,000円）",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        }
+      ]
+    },
+    "pageWidth": {
+      "scroll": 1280,
+      "width": 1280
+    },
+    "errors": [],
+    "input": "keyboard and clicks"
+  },
+  {
+    "device": "pc",
+    "route": "vocational",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "choices": [
+      {
+        "id": "vocational",
+        "text": "専門学校・制作実習で依頼を聞き、仲間と制作物を仕上げる。合格見込み 45%基本45%創造力0 ptコミュニケーション0 pt担任と準備した内容0 ptアオイと話し方を練習0 pt"
+      }
+    ],
+    "preview": {
+      "step": "story.hs.career",
+      "submitted": false,
+      "check": null,
+      "routes": [],
+      "applicationHistory": []
+    },
+    "submitted": {
+      "step": "story.hs.career-exam",
+      "application": "vocational",
+      "submitted": true,
+      "check": null,
+      "routes": [],
+      "applicationHistory": [
+        {
+          "eventId": "story.hs.career",
+          "choiceId": "vocational"
+        }
+      ]
+    },
+    "hud": {
+      "text": "高校3年生（2/5）\n高校1階 特別教室棟・進路相談室で担任の先生に話そう（面談で応募先を決める）\n□\n任意：Webで「みなと高校 進路案内」を読む\n□\n任意：図書室でアオイと練習（無料）\n□\n任意：自宅で父と卒業後を相談\n□\n任意：隣町の本屋で参考書（2,000円）",
+      "x": 10,
+      "y": 46,
+      "width": 420,
+      "height": 165.5,
+      "bottom": 211.5,
+      "clientWidth": 416,
+      "scrollWidth": 416,
+      "viewportWidth": 1280,
+      "viewportHeight": 800,
+      "tasks": [
+        {
+          "text": "任意：Webで「みなと高校 進路案内」を読む",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        },
+        {
+          "text": "任意：図書室でアオイと練習（無料）",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        },
+        {
+          "text": "任意：自宅で父と卒業後を相談",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        },
+        {
+          "text": "任意：隣町の本屋で参考書（2,000円）",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        }
+      ]
+    },
+    "pageWidth": {
+      "scroll": 1280,
+      "width": 1280
+    },
+    "errors": [],
+    "input": "keyboard and clicks"
+  },
+  {
+    "device": "pc",
+    "route": "employment",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "choices": [
+      {
+        "id": "employment",
+        "text": "就職・地域の店で働く先輩と接客や売り場の段取りを覚え、仕事として続ける。成功率 45%基本45%コミュニケーション0 pt生活力0 pt担任と準備した内容0 ptアオイと話し方を練習0 pt"
+      }
+    ],
+    "preview": {
+      "step": "story.hs.career",
+      "submitted": false,
+      "check": null,
+      "routes": [],
+      "applicationHistory": []
+    },
+    "submitted": {
+      "step": "story.hs.career-exam",
+      "application": "employment",
+      "submitted": true,
+      "check": null,
+      "routes": [],
+      "applicationHistory": [
+        {
+          "eventId": "story.hs.career",
+          "choiceId": "employment"
+        }
+      ]
+    },
+    "hud": {
+      "text": "高校3年生（2/5）\n高校1階 特別教室棟・進路相談室で担任の先生に話そう（面談で応募先を決める）\n□\n任意：Webで「みなと高校 進路案内」を読む\n□\n任意：図書室でアオイと練習（無料）\n□\n任意：自宅で父と卒業後を相談\n□\n任意：隣町の本屋で参考書（2,000円）",
+      "x": 10,
+      "y": 46,
+      "width": 420,
+      "height": 165.5,
+      "bottom": 211.5,
+      "clientWidth": 416,
+      "scrollWidth": 416,
+      "viewportWidth": 1280,
+      "viewportHeight": 800,
+      "tasks": [
+        {
+          "text": "任意：Webで「みなと高校 進路案内」を読む",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        },
+        {
+          "text": "任意：図書室でアオイと練習（無料）",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        },
+        {
+          "text": "任意：自宅で父と卒業後を相談",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        },
+        {
+          "text": "任意：隣町の本屋で参考書（2,000円）",
+          "clientWidth": 378,
+          "scrollWidth": 378
+        }
+      ]
+    },
+    "pageWidth": {
+      "scroll": 1280,
+      "width": 1280
+    },
+    "errors": [],
+    "input": "keyboard and clicks"
+  },
+  {
+    "device": "mobile",
+    "route": "university",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "choices": [
+      {
+        "id": "apply-info",
+        "text": "大学・情報授業の課題で、データを集めて身近なサービスの仕組みを考える。合格見込み 45%基本45%学力0 pt創造力0 pt担任と準備した内容0 pt参考書で復習0 ptアオイとの勉強会0 pt"
+      },
+      {
+        "id": "apply-econ",
+        "text": "大学・経済地域のお店を調べ、お金や仕事の動きを読み解く。合格見込み 45%基本45%学力0 pt生活力0 pt担任と準備した内容0 pt参考書で復習0 ptアオイとの勉強会0 pt"
+      },
+      {
+        "id": "apply-edu",
+        "text": "大学・教育地域の学習会に参加し、人に伝わる授業を考える。合格見込み 45%基本45%学力0 ptコミュニケーション0 pt担任と準備した内容0 pt参考書で復習0 ptアオイとの勉強会0 pt"
+      }
+    ],
+    "preview": {
+      "step": "story.hs.career",
+      "submitted": false,
+      "check": null,
+      "routes": [],
+      "applicationHistory": []
+    },
+    "submitted": {
+      "step": "story.hs.career-exam",
+      "application": "apply-info",
+      "submitted": true,
+      "check": null,
+      "routes": [],
+      "applicationHistory": [
+        {
+          "eventId": "story.hs.career",
+          "choiceId": "apply-info"
+        }
+      ]
+    },
+    "hud": {
+      "text": "高校3年生（2/5）\n高校1階 特別教室棟・進路相談室で担任の先生に話そう（面談で応募先を決める）\n□\n任意：Webで「みなと高校 進路案内」を読む\n□\n任意：図書室でアオイと練習（無料）\n□\n任意：自宅で父と卒業後を相談\n□\n任意：隣町の本屋で参考書（2,000円）",
+      "x": 10,
+      "y": 80,
+      "width": 232,
+      "height": 159,
+      "bottom": 239,
+      "clientWidth": 228,
+      "scrollWidth": 228,
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "tasks": [
+        {
+          "text": "任意：Webで「みなと高校 進路案内」を読む",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：図書室でアオイと練習（無料）",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：自宅で父と卒業後を相談",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：隣町の本屋で参考書（2,000円）",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        }
+      ]
+    },
+    "pageWidth": {
+      "scroll": 390,
+      "width": 390
+    },
+    "errors": [],
+    "input": "taps"
+  },
+  {
+    "device": "mobile",
+    "route": "vocational",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "choices": [
+      {
+        "id": "vocational",
+        "text": "専門学校・制作実習で依頼を聞き、仲間と制作物を仕上げる。合格見込み 45%基本45%創造力0 ptコミュニケーション0 pt担任と準備した内容0 ptアオイと話し方を練習0 pt"
+      }
+    ],
+    "preview": {
+      "step": "story.hs.career",
+      "submitted": false,
+      "check": null,
+      "routes": [],
+      "applicationHistory": []
+    },
+    "submitted": {
+      "step": "story.hs.career-exam",
+      "application": "vocational",
+      "submitted": true,
+      "check": null,
+      "routes": [],
+      "applicationHistory": [
+        {
+          "eventId": "story.hs.career",
+          "choiceId": "vocational"
+        }
+      ]
+    },
+    "hud": {
+      "text": "高校3年生（2/5）\n高校1階 特別教室棟・進路相談室で担任の先生に話そう（面談で応募先を決める）\n□\n任意：Webで「みなと高校 進路案内」を読む\n□\n任意：図書室でアオイと練習（無料）\n□\n任意：自宅で父と卒業後を相談\n□\n任意：隣町の本屋で参考書（2,000円）",
+      "x": 10,
+      "y": 80,
+      "width": 232,
+      "height": 159,
+      "bottom": 239,
+      "clientWidth": 228,
+      "scrollWidth": 228,
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "tasks": [
+        {
+          "text": "任意：Webで「みなと高校 進路案内」を読む",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：図書室でアオイと練習（無料）",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：自宅で父と卒業後を相談",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：隣町の本屋で参考書（2,000円）",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        }
+      ]
+    },
+    "pageWidth": {
+      "scroll": 390,
+      "width": 390
+    },
+    "errors": [],
+    "input": "taps"
+  },
+  {
+    "device": "mobile",
+    "route": "employment",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "choices": [
+      {
+        "id": "employment",
+        "text": "就職・地域の店で働く先輩と接客や売り場の段取りを覚え、仕事として続ける。成功率 45%基本45%コミュニケーション0 pt生活力0 pt担任と準備した内容0 ptアオイと話し方を練習0 pt"
+      }
+    ],
+    "preview": {
+      "step": "story.hs.career",
+      "submitted": false,
+      "check": null,
+      "routes": [],
+      "applicationHistory": []
+    },
+    "submitted": {
+      "step": "story.hs.career-exam",
+      "application": "employment",
+      "submitted": true,
+      "check": null,
+      "routes": [],
+      "applicationHistory": [
+        {
+          "eventId": "story.hs.career",
+          "choiceId": "employment"
+        }
+      ]
+    },
+    "hud": {
+      "text": "高校3年生（2/5）\n高校1階 特別教室棟・進路相談室で担任の先生に話そう（面談で応募先を決める）\n□\n任意：Webで「みなと高校 進路案内」を読む\n□\n任意：図書室でアオイと練習（無料）\n□\n任意：自宅で父と卒業後を相談\n□\n任意：隣町の本屋で参考書（2,000円）",
+      "x": 10,
+      "y": 80,
+      "width": 232,
+      "height": 159,
+      "bottom": 239,
+      "clientWidth": 228,
+      "scrollWidth": 228,
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "tasks": [
+        {
+          "text": "任意：Webで「みなと高校 進路案内」を読む",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：図書室でアオイと練習（無料）",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：自宅で父と卒業後を相談",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：隣町の本屋で参考書（2,000円）",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        }
+      ]
+    },
+    "pageWidth": {
+      "scroll": 390,
+      "width": 390
+    },
+    "errors": [],
+    "input": "taps"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "hudVisibility": "hidden",
+  "hudDisplay": "block",
+  "hudHidden": false,
+  "stageClasses": "indoor-playfield life-choosing dialog-open",
+  "hud": {
+    "x": 10,
+    "y": 80,
+    "width": 232,
+    "height": 159
+  },
+  "panel": {
+    "x": 14,
+    "y": 119.828125,
+    "width": 362,
+    "height": 608.171875
+  },
+  "intersects": true
+}

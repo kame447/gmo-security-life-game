@@ -77,7 +77,8 @@ export class StoryHud {
   update(): void {
     this.root.hidden = this.story.phase === 'errands' && this.story.errandsRevealed?.length === 0;
     const status = this.story.status();
-    const preparation = this.story.admissionPreparationTasks;
+    const highSchoolPreparation = this.story.highSchoolPreparationTasks;
+    const preparation = highSchoolPreparation.length ? highSchoolPreparation : this.story.admissionPreparationTasks;
     const tasks = preparation.length ? preparation : storyTasks(this.story);
     const optional = this.story.juniorHighOptionalTasks;
     const help = this.helpText();
@@ -91,7 +92,7 @@ export class StoryHud {
       this.detail.hidden = tasks.length > 0 && !preparation.length;
       this.preparationTitle.hidden = preparation.length === 0;
       if (preparation.length || optional.length) this.detail.textContent = '次の必須：' + personalize(status.detail);
-      this.tasks.setAttribute('aria-label', preparation.length ? '入試の準備（任意）' : '今日の予定');
+      this.tasks.setAttribute('aria-label', highSchoolPreparation.length ? '進路の準備（任意）' : preparation.length ? '入試の準備（任意）' : '今日の予定');
       this.tasks.hidden = tasks.length === 0;
       this.optional.hidden = optional.length === 0;
       if (!optional.length) this.optional.open = false;

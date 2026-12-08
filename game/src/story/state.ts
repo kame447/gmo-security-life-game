@@ -25,7 +25,8 @@ const PHASES: readonly StoryPhase[] = ['meet-mother', 'errands', 'return-home', 
 
 export const EXPERIENCE_STEP_LAYOUT = 'experiences-v1';
 
-const HOME_RETURN_EVENTS = ['story.jh.exam', 'story.jh.admissions.exam', 'story.jh.admissions.retry-exam', 'story.hs.trip'] as const;
+const HOME_RETURN_EVENTS = ['story.jh.exam', 'story.jh.admissions.exam', 'story.jh.admissions.retry-exam', 'story.hs.trip',
+  'story.hs.career-exam', 'story.hs.career-retry-exam', 'story.hs.career-alternate'] as const;
 export type HomeReturnEvent = typeof HOME_RETURN_EVENTS[number];
 export function isHomeReturnEvent(id: unknown): id is HomeReturnEvent {
   return HOME_RETURN_EVENTS.some(event => event === id);
@@ -80,6 +81,8 @@ export interface StorySave {
   clubDayReady?: true;
   /** A completed event whose time transition has not yet returned the player home. */
   pendingHomeReturn?: HomeReturnEvent;
+  /** High-school calendar cards already shown; resuming never repeats a school-year jump. */
+  highSchoolTimeCards?: string[];
   stageIndex: number;
   /** 現在のステージで経験した必須イベントの id。 */
   stepsDone: string[];
@@ -206,6 +209,8 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     ...(s.clubDayReady === true ? { clubDayReady: true as const } : {}),
     stageIndex,
     stepsDone,
+    ...(Array.isArray(s.highSchoolTimeCards) ? { highSchoolTimeCards: strings(s.highSchoolTimeCards,
+      stages.find(item => item.id === 'high-school')?.steps.map(step => step.eventId) ?? []) } : {}),
     ...(phase === 'stage' && isHomeReturnEvent(s.pendingHomeReturn) && stepsDone.includes(s.pendingHomeReturn)
       ? { pendingHomeReturn: s.pendingHomeReturn } : {}),
     stepElapsed: s.v === 1 ? 0 : stepElapsed,

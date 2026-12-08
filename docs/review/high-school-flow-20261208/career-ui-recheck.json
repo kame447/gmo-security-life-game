@@ -1,0 +1,84 @@
+[
+  {
+    "device": "mobile",
+    "route": "university",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "choices": [
+      {
+        "id": "apply-info",
+        "text": "大学・情報授業の課題で、データを集めて身近なサービスの仕組みを考える。合格見込み 45%基本45%学力0 pt創造力0 pt担任と準備した内容0 pt参考書で復習0 ptアオイとの勉強会0 pt"
+      },
+      {
+        "id": "apply-econ",
+        "text": "大学・経済地域のお店を調べ、お金や仕事の動きを読み解く。合格見込み 45%基本45%学力0 pt生活力0 pt担任と準備した内容0 pt参考書で復習0 ptアオイとの勉強会0 pt"
+      },
+      {
+        "id": "apply-edu",
+        "text": "大学・教育地域の学習会に参加し、人に伝わる授業を考える。合格見込み 45%基本45%学力0 ptコミュニケーション0 pt担任と準備した内容0 pt参考書で復習0 ptアオイとの勉強会0 pt"
+      }
+    ],
+    "preview": {
+      "step": "story.hs.career",
+      "submitted": false,
+      "check": null,
+      "routes": [],
+      "applicationHistory": []
+    },
+    "submitted": {
+      "step": "story.hs.career-exam",
+      "application": "apply-info",
+      "submitted": true,
+      "check": null,
+      "routes": [],
+      "applicationHistory": [
+        {
+          "eventId": "story.hs.career",
+          "choiceId": "apply-info"
+        }
+      ]
+    },
+    "hud": {
+      "text": "高校3年生（2/5）\n高校1階 特別教室棟・進路相談室で担任の先生に話そう（面談で応募先を決める）\n□\n任意：Webで「みなと高校 進路案内」を読む\n□\n任意：図書室でアオイと練習（無料）\n□\n任意：自宅で父と卒業後を相談\n□\n任意：隣町の本屋で参考書（2,000円）",
+      "x": 10,
+      "y": 80,
+      "width": 232,
+      "height": 159,
+      "bottom": 239,
+      "clientWidth": 228,
+      "scrollWidth": 228,
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "tasks": [
+        {
+          "text": "任意：Webで「みなと高校 進路案内」を読む",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：図書室でアオイと練習（無料）",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：自宅で父と卒業後を相談",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        },
+        {
+          "text": "任意：隣町の本屋で参考書（2,000円）",
+          "clientWidth": 198,
+          "scrollWidth": 198
+        }
+      ]
+    },
+    "pageWidth": {
+      "scroll": 390,
+      "width": 390
+    },
+    "errors": [],
+    "input": "taps"
+  }
+]

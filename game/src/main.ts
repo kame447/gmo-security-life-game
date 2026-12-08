@@ -65,9 +65,9 @@ import { JH_GIFT_BOOK_ITEM, deliverJuniorHighGiftThanks, finishJuniorHighGift } 
 import { localEventReviewScene } from './app/local-event-review-catalog';
 import { experiencePhoneSignal } from './story/experience/scene';
 import { activeExperiencePlacements, experienceWindowOpen, installExperiencePlacements, type ExperiencePlacement } from './story/experience/registry';
-import { deliverHighSchoolChat, highSchoolChatScene, renderHighSchoolChoice } from './story/experience/hs-registration';
+import { deliverPicDaysInvite, deliverHighSchoolChat, highSchoolChatScene, renderHighSchoolChoice } from './story/experience/hs-registration';
 import { HS_REFERENCE_OFFER } from './story/experience/hs-career-scenes';
-import { deliverHighSchoolTripReply } from './story/experience/hs-photo';
+import { deliverHighSchoolTripReply, HS_SNS_PROFILE_ID, HS_FESTIVAL_PHOTO_ID, HS_TRIP_PHOTO_ID, HS_PHOTO_FOLLOWUP_ID } from './story/experience/hs-photo';
 import { SOFTWARE_UPDATE_EVENT_ID } from './phone/software-update';
 import { PUZZLE_PERMISSIONS_EVENT_ID } from './phone/puzzle-permissions';
 import { renderUnivChoiceContent } from './story/experience/univ-controls';
@@ -238,6 +238,29 @@ game.phone.onChange(() => {
   }
   save(); ui.update();
 });
+if (story && useExperiences) phone.setPicDaysStory(() => {
+  const current = story.experiencePosition;
+  const inHighSchool = current.stageId === 'high-school';
+  return {
+    profile: inHighSchool && current.stepId === HS_SNS_PROFILE_ID,
+    festival: inHighSchool && current.stepId === HS_FESTIVAL_PHOTO_ID,
+    trip: inHighSchool && current.stepId === HS_TRIP_PHOTO_ID ? 'current'
+      : lifeState.chose(HS_TRIP_PHOTO_ID, 'leave') ? 'visible' : undefined,
+    dm: inHighSchool && current.stepId === HS_PHOTO_FOLLOWUP_ID ? 'pending'
+      : lifeState.chose(HS_PHOTO_FOLLOWUP_ID, 'consult') ? 'consult'
+      : lifeState.chose(HS_PHOTO_FOLLOWUP_ID, 'ignore') ? 'ignore' : undefined,
+    safety: game.phone.picDaysSafety,
+    takeSafetyAction: action => {
+      if (!inHighSchool || current.stepId !== HS_PHOTO_FOLLOWUP_ID || !game.phone.takePicDaysSafetyAction(action)) return false;
+      save(); return true;
+    },
+    respond: choice => {
+      if (choice === 'consult' && !game.phone.picDaysSafety?.completed.includes('report')) return false;
+      if (!story.completePicDaysMessage(choice)) return false;
+      save(); return true;
+    },
+  };
+});
 if (story) phone.setPicDaysRecovery(() => {
   const status = story.picDaysRecoveryStatus;
   return status && { status, submit: () => {
@@ -376,6 +399,7 @@ story?.attach({
   playerPosition: () => game.player,
   setPhoneOwned: owned => game.phone.setOwned(owned, useExperiences && story?.phase === 'errands' && owned),
   softwareUpdate: () => game.phone.softwareUpdate,
+  picDaysProgress: () => game.phone.picDaysProgress,
   memoLinkProgress: () => game.phone.memoLinkProgress,
   exchangeFriendContact: id => game.phone.exchangeFriendContact(id),
   hasFriendContact: id => game.phone.friendAccounts.some(friend => friend.id === id),
@@ -410,6 +434,7 @@ let currentGymMode: string | undefined;
 let currentOutdoorWelcomeMode: string | undefined;
 let restorePlacements: (() => void) | undefined;
 let chatStep: string | undefined;
+let picDaysInviteStep: string | undefined;
 function deliverStoryChat(chat: { threadId: string; id: string; text: string }): void {
   const contact = chat.threadId === WORK_PARTNER_CHAT.threadId ? HS_AOI_CONTACT : HS_TRIP_CONTACT;
   if (game.phone.ensureChatThread(chat.threadId, contact)) {
@@ -446,6 +471,10 @@ function syncStoryExperiences(): void {
     currentPlacements = placements;
     const recovered = !schoolProcession.active && recoverInteriorPosition(game.area, game.player, game.seated);
     if (recovered) game.player = recovered;
+  }
+  if ((position.stepId === HS_SNS_PROFILE_ID || position.stepId === HS_FESTIVAL_PHOTO_ID) &&
+      picDaysInviteStep !== position.stepId && deliverPicDaysInvite(position, game.phone, Date.now())) {
+    picDaysInviteStep = position.stepId;
   }
   if (chatStep !== position.stepId) {
     chatStep = position.stepId;

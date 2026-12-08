@@ -18,7 +18,8 @@ export type UiMode = PanelUiMode | 'map' | 'travel';
 
 const TOUCH_LABELS: Record<Facing, string> = { up: 'うえ', down: 'した', left: 'ひだり', right: 'みぎ' };
 const NO_INPUT: InputState = { dir: null, run: false };
-const DURING_SCHOOL_SEQUENCE = new Set<ModalPanelId>(['log', 'save', 'story-guide']);
+// The high-school ceremony opens its own modal while world input is locked.
+const DURING_SCHOOL_SEQUENCE = new Set<ModalPanelId>(['log', 'save', 'story-guide', 'story-cutscene']);
 
 export class UiController implements ModalPanelHost {
   private readonly touch = $<HTMLElement>('#touch');
