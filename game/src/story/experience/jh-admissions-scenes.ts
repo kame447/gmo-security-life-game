@@ -147,7 +147,8 @@ const FIRST_ADMISSION_FAILED = {
   kind: 'check-route', checkId: JH_CHECK_ID, attempt: 1, routeId: SECOND_ROUND_ROUTE, succeeded: false,
 } satisfies LifeCondition;
 
-function admissionCheck(course: JhCourse, attempt: 1 | 2): LifeCheckDef {
+/** The check is committed at the exam submission; `answers` adds the score of the questions the player answered. */
+export function admissionCheck(course: JhCourse, attempt: 1 | 2, answers?: LifeCheckDef['answers']): LifeCheckDef {
   return {
     id: JH_CHECK_ID, attempt, base: 'standard', abilities: course.abilities,
     help: JH_PREPARATION.map(({ personId, memoryId, event }) => ({ personId, memoryId, label: event.title })),
@@ -155,6 +156,7 @@ function admissionCheck(course: JhCourse, attempt: 1 | 2): LifeCheckDef {
       { flag: JH_GUIDE_READ_FLAG, label: '学校案内を確認', bonus: 'small' },
       ...(attempt === 2 ? [{ flag: JH_RETRY_PRACTICE_FLAG, label: '二次募集のために見直した', bonus: 'small' as const }] : []),
     ],
+    ...(answers ? { answers } : {}),
     success: { id: course.id, label: course.name, result: [`${course.name}に合格した。`] },
     failure: { id: SECOND_ROUND_ROUTE, label: '別コースの入学案内', result: ['入学を受け付けている別のコースを確認しよう。'] },
     reveal: 'later',
@@ -163,7 +165,7 @@ function admissionCheck(course: JhCourse, attempt: 1 | 2): LifeCheckDef {
 
 function applicationChoices(attempt: 1 | 2): StoryChoiceDef[] {
   const courses = JH_COURSES.map((course): StoryChoiceDef => ({
-    id: course.id, label: `${course.name}に出願する`, check: admissionCheck(course, attempt),
+    id: course.id, label: `${course.name}に出願する`,
     result: attempt === 1
       ? [`${course.name}の出願を受け付けた。受験票を受け取ったら、試験の日は隣町高校の受付で見せよう。`]
       : [`${course.name}の二次募集への出願を受け付けた。受験票はそのまま使えます。`],
