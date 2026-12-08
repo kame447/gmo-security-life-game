@@ -51,14 +51,14 @@ describe('admissions guidance', () => {
     expect(story.admissionPreparationTasks).toEqual([]);
     expect(story.status().detail).not.toContain('Web');
     life.record(JH_ADMISSIONS.orientation, null);
-    expect(story.admissionPreparationTasks.map(t => t.id)).toEqual(['guide', 'teacher', 'classmate', 'friend']);
+    expect(story.admissionPreparationTasks.map(t => t.id)).toEqual(['guide', 'teacher', 'classmate', 'friend', 'mother']);
     expect(story.admissionPreparationTasks.find(t => t.id === 'teacher')?.label).toBe('教卓の対策プリントを調べる');
     expect(story.admissionPreparationTasks.every(t => !t.done)).toBe(true);
     life.apply([{kind:'flag', flag:JH_GUIDE_READ_FLAG}]);
     life.record('story.jh.admissions.ask-teacher','evidence');
     life.record('story.jh.admissions.ask-mother', 'route');
     const before = life.toJSON();
-    expect(story.admissionPreparationTasks.filter(t => t.done).map(t => t.id)).toEqual(['guide','teacher']);
+    expect(story.admissionPreparationTasks.filter(t => t.done).map(t => t.id)).toEqual(['guide','teacher','mother']);
     expect(life.toJSON()).toEqual(before);
     const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), LifeState.from(before)));
     expect(resumed.admissionPreparationTasks).toEqual(story.admissionPreparationTasks);
