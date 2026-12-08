@@ -1,5 +1,6 @@
 import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { renderWeb } from '../../ui/phone-web';
+import { renderUnivInfectedPc } from './univ-pc-controls';
 import { UNIV_DAILY } from './univ-daily';
 import { UNIV_SECURITY, univSharedPcExitChoice } from './univ-security';
 
@@ -293,6 +294,7 @@ export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pend
     case UNIV_SECURITY.captcha: renderTicketPurchase(container, choose); return true;
     case UNIV_SECURITY.cardFraud: renderCardStatement(container, choose); return true;
     case UNIV_SECURITY.wifi: renderWifi(container, choose); return true;
+    case UNIV_SECURITY.pcInfected: renderUnivInfectedPc(container, choose); return true;
     default: return false;
   }
 };
