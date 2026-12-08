@@ -484,7 +484,7 @@ async function openPicDays() {
   }
   await c.openPhone('picdays');
   if (!progress.signedIn) {
-    if (await page.locator('[data-social-guest-create]').isVisible()) await c.click('[data-social-guest-create]');
+    await page.locator('[data-app-password]').waitFor();
     if (await page.locator('[data-password-submit]').isVisible()) {
       const creating = await page.locator('[data-app-password="create"]').isVisible();
       if (creating) await page.getByRole('button', { name: 'メールアプリで確認', exact: true }).click();
@@ -526,7 +526,12 @@ async function playPicDays(info) {
       if (!before.followedAoi) assert.equal((await inspect()).step, info.step, 'A profile alone does not complete the friend connection');
     }
     if (!before.followedAoi) {
-      await c.click('[data-social-tab="friends"]'); await c.click('[data-friend-account="aoi"]');
+      await c.click('[data-social-tab="friends"]');
+      assert.equal(await page.locator('[data-friend-account="aoi"]').count(), 0, 'The guided connection starts with search');
+      await page.locator('[data-friend-search-input]').fill('aoi_notes');
+      await c.click('[data-friend-search] button[type="submit"]');
+      await c.click('[data-friend-account="aoi"]');
+      assert.equal(await page.evaluate(() => window.__slg.game.phone.picDaysProgress.followedAoi), false);
       await c.click('[data-friend-follow="aoi"]');
     }
   } else if (info.step === 'story.hs.trip-photo') {

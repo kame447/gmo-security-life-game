@@ -205,6 +205,8 @@ describe('high school photo and history compatibility', () => {
     const invitation = initial?.lines.join('');
     expect(invitation).toContain('アカウントができたら');
     expect(invitation).toContain('「友達」');
+    expect(invitation).toContain('アオイ');
+    expect(invitation).toContain('aoi_notes');
     expect(invitation).toContain('私を探してね');
     expect(life.history).toHaveLength(0);
     const outcome = director.choose('minimal');

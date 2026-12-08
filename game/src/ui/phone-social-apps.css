@@ -111,3 +111,8 @@
 
 /* 投稿のアイコンを押してプロフィールへ行けるボタン。見た目はアイコンのまま。 */
 .sns-avatar-link { border: 0; background: transparent; padding: 0; border-radius: 50%; min-height: 0; cursor: pointer; }
+
+/* 友達タブの検索欄（名前かIDで探す） */
+.picdays .friend-search { display: flex; gap: 6px; margin: 8px 0; }
+.picdays .friend-search input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #cfd6dd; border-radius: 10px; font: inherit; }
+.picdays .friend-search button { padding: 8px 12px; border-radius: 10px; }
