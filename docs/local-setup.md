@@ -48,6 +48,7 @@ npm run dev
 | `http://127.0.0.1:5173/?localReview=hs-start-technical` | 情報技術科 |
 | `http://127.0.0.1:5173/?localReview=hs-start-applied` | 総合実務科 |
 | `http://127.0.0.1:5173/?localReview=univ-start` | 大学の始め（普通科から大学・情報へ進んだ例） |
+| `http://127.0.0.1:5173/?localReview=work-start` | 社会人の始め（大学から地域の合同募集で就職した例） |
 
 - 専用の保存枠を使うので、普段の保存は読みも書きもしません。遊んだ進み具合は同じ URL で続きから再開できます。
 - 初めからやり直すときは、ブラウザの開発者ツールで localStorage の `….review.hs-start` を消してから開き直します。

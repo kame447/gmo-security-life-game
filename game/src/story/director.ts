@@ -744,7 +744,10 @@ export class StoryDirector implements MapEventSink {
     // 歓迎会：会社で同期に声をかけると、終業後の場面を挟んで駅前の居酒屋へ移る。
     if (e.eventKey === 'story.work.welcome-guide' && this.currentStep?.eventId === 'story.work.welcome') {
       this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '終業後', detail: '部署のみんなで駅前の居酒屋へ' },
-        after: () => { this.host?.warp(NEIGHBOR_IZAKAYA_START); } });
+        after: () => { this.host?.warp(NEIGHBOR_IZAKAYA_START); } },
+      // 入学式と同じように、店に着いてから座敷へ案内されるまでを順に見せる。
+      { speaker: '店員さん', lines: ['いらっしゃいませ！ 歓迎会でご予約の皆さまですね。', 'お連れさまは、もう奥の座敷におそろいです。靴を脱いでお上がりください！'] },
+      { speaker: '同期', lines: ['みんなもう座ってるみたい。奥の座敷に行こう！'] });
       return { speaker: '同期', lines: ['お疲れさま！ 今日は新人の歓迎会だよ。', 'みんな先に行ってるから、一緒に駅前の居酒屋に行こう。'] };
     }
     // Ordinary park conversation is selected by NpcDialogue, including repeated interactions.
@@ -1212,6 +1215,7 @@ export class StoryDirector implements MapEventSink {
     else if (eventId === HS_SCHOOL_LIFE.art) scene = 'high-school-art';
     else if (eventId === HS_SCHOOL_LIFE.music) scene = 'high-school-music';
     else if (eventId === WORK_FIRST_DAY_ID) scene = 'first-workday';
+    else if (eventId === 'story.work.welcome') scene = 'welcome-party';
     else if (eventId === UNIV_DAILY.entrance) {
       const route = this.experiences ? highSchoolRoute(this.lifeEvents.state) : 'university';
       scene = route === 'employment' ? 'first-workday' : route === 'vocational' ? 'vocational-lesson' : 'university-lecture';

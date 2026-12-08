@@ -38,6 +38,17 @@ describe('developer start at high school and university', () => {
     }
   });
 
+  it('starts the work stage after university with valid university choices', () => {
+    const data = createDevStartSave(buildWorld(), 'work-start');
+    const life = LifeState.from(data.life);
+    const story = parseStorySave(data.story, STORY_EXPERIENCES.layout)!;
+    expect(STORY_EXPERIENCES.layout.stages[story.stageIndex].id).toBe('work');
+    const events = storyExperienceEvents(life);
+    for (const [eventId, choiceId] of Object.entries(story.choices).filter(([id]) => id.startsWith('story.univ.'))) {
+      expect(events.find(event => event.id === eventId)?.choices?.some(choice => choice.id === choiceId), eventId).toBe(true);
+    }
+  });
+
   it('uses its own save slot so the ordinary save is never touched', () => {
     expect(activeSaveKey('?localReview=hs-start')).toBe(`${SAVE_KEY}.review.hs-start`);
     expect(activeSaveKey('')).toBe(SAVE_KEY);

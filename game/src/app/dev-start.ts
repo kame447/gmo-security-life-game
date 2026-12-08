@@ -1,6 +1,6 @@
 /**
  * 開発者向け：年代の始めから試遊するための保存データ（ローカルのレビュー用の保存枠にだけ作る）。
- * 使い方：開発サーバで `/?localReview=hs-start`（大学は `univ-start`）を開き、タイトルで「つづきから」を選ぶ。
+ * 使い方：開発サーバで `/?localReview=hs-start`（大学は `univ-start`、社会人は `work-start`）を開き、タイトルで「つづきから」を選ぶ。
  * 通常の保存は読みも書きもしない（save-slot.ts の別枠）。それまでの選択は代表的な例で、実際に遊んだ記録ではない。
  */
 import { DEFAULT_APPEARANCE } from '../core/appearance';
@@ -20,7 +20,8 @@ export const DEV_START_SCENES = {
   'hs-start-technical': { course: 'technical', stage: 'high-school' },
   'hs-start-applied': { course: 'applied', stage: 'high-school' },
   'univ-start': { course: 'academic', stage: 'university' },
-} as const satisfies Record<string, { course: JhCourseId; stage: 'high-school' | 'university' }>;
+  'work-start': { course: 'academic', stage: 'work' },
+} as const satisfies Record<string, { course: JhCourseId; stage: 'high-school' | 'university' | 'work' }>;
 export type DevStartId = keyof typeof DEV_START_SCENES;
 
 export const isDevStart = (id: string): id is DevStartId => Object.hasOwn(DEV_START_SCENES, id);
@@ -53,11 +54,25 @@ const HIGH_SCHOOL_CHOICES: Readonly<Record<string, string>> = {
   'story.hs.career': 'apply-info',
 };
 
+/** 大学で選んだことにする代表的な選択（社会人の分岐の条件に使われる）。就職は地域の合同募集から。 */
+const UNIVERSITY_CHOICES: Readonly<Record<string, string>> = {
+  'story.univ.living': 'home',
+  'story.univ.entrance': 'study',
+  'story.univ.shared-pc': 'sign-out-both',
+  'story.univ.free-wifi': 'mobile',
+  'story.univ.phishing': 'official',
+  'story.univ.captcha': 'close',
+  'story.univ.thesis': 'deep',
+  'story.univ.confession': 'date',
+  'story.univ.job-hunt.review': 'regional',
+};
+
 export function createDevStartSave(world: World, id: DevStartId): SaveData {
   const { course, stage: stageId } = DEV_START_SCENES[id];
   const stageIndex = STORY_EXPERIENCES.layout.stages.findIndex(stage => stage.id === stageId);
   if (stageIndex < 0) throw new Error(`Stage unavailable: ${stageId}`);
-  const choices = { ...JUNIOR_HIGH_CHOICES, ...(stageId === 'university' ? HIGH_SCHOOL_CHOICES : {}) };
+  const choices = { ...JUNIOR_HIGH_CHOICES, ...(stageId !== 'high-school' ? HIGH_SCHOOL_CHOICES : {}),
+    ...(stageId === 'work' ? UNIVERSITY_CHOICES : {}) };
   const data = createSave(world, positionAt(STORY_BEDROOM), DEFAULT_APPEARANCE, {
     moneyYen: 30_000, items: [{ itemId: TRANSIT_IC_CARD_ID, quantity: 1 }], icBalanceYen: 2_000,
   });
@@ -72,7 +87,7 @@ export function createDevStartSave(world: World, id: DevStartId): SaveData {
   const life = new LifeState();
   for (const [eventId, choiceId] of Object.entries(choices)) life.record(eventId, choiceId);
   life.flags.set(jhEnrollmentFlag(course), true);
-  if (stageId === 'university') life.flags.set('hs.route.university', true);
+  if (stageId !== 'high-school') life.flags.set('hs.route.university', true);
   data.life = life.toJSON();
   return data;
 }
