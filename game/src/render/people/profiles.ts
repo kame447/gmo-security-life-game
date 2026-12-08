@@ -82,6 +82,7 @@ const ACTOR_DESIGNS: Readonly<Record<string, Change>> = {
   'school-gym-interior-principal': { age: 'senior', hair: 'part', face: 'square', eyes: 'narrow', build: 'stooped', garment: 'suit', accessories: ['round-glasses', 'badge'], detail: 3, colors: { c: '#4d5a66', C: '#36434f', r: '#ad7149' } },
   'school-classroom-2-1-speaker': { hair: 'bob', face: 'round', eyes: 'open', build: 'petite', garment: 'cardigan', accessories: ['necklace'], detail: 1 },
   'school-classroom-3-1-speaker': { hair: 'crop', face: 'angular', eyes: 'calm', build: 'tall', garment: 'coat', accessories: ['watch'], detail: 0 },
+  'story-hs-part-time-customer': { age: 'adult', hair: 'bob', face: 'oval', eyes: 'calm', build: 'regular', garment: 'cardigan', accessories: ['satchel'], detail: 1 },
   'konbini-customer-after-school': { hair: 'tied', face: 'square', eyes: 'wide', build: 'regular', garment: 'uniform', accessories: ['ribbon', 'satchel'], detail: 2 },
   'bookstore-customer-reader': { hair: 'bob', face: 'round', eyes: 'calm', build: 'petite', accessories: ['round-glasses', 'hairpin'], detail: 3 },
   'neighbor-bookstore-customer-reader': { hair: 'long', face: 'angular', eyes: 'narrow', build: 'tall', accessories: ['square-glasses', 'satchel'], detail: 0 },
