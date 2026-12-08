@@ -120,7 +120,7 @@ function schoolLines(actor: InteractionDef, context: DialogueContext): readonly 
       : ['放課後に時間があったら、図書室に寄ってみない？', '部活の案内は昇降口にあるよ。興味があったら一緒に見よう。'];
     case 'visit': return ['授業の時間じゃないと、廊下も静かになるよ。', '学校の案内は玄関の掲示で見られるよ。'];
     default:
-      if (context.stepsDone.includes('story.hs.festival-materials')) {
+      if (context.stepsDone.includes('story.hs.festival-day')) {
         return ['文化祭の掲示、外すのがちょっと惜しいね。写真で残しておこうかな。', '文化祭が終わって静かになったね。図書室に寄って帰るんだ。'];
       }
       return actor.eventKey === 'school.high.club'
@@ -141,6 +141,9 @@ function linesFor(actor: InteractionDef, areaId: string, context: DialogueContex
       if (actor.id !== 'home-mother') return;
       if (stage === 'later' && ['service', 'community-support'].some(choice => chose('story.later.parents', choice))) {
         return ['決めた日にヘルパーさんが買い物や掃除を手伝ってくれるの。家で過ごせて助かってるよ。', '手伝いに来てもらえる日が決まっていると安心ね。'];
+      }
+      if (stage === 'later' && chose('story.later.parents', 'together')) {
+        return ['一緒に暮らせて心強いよ。家のことを分けてもらえて助かってるわ。', '夕飯は何にしようか。できるときは私も台所に立つよ。'];
       }
       if (stage === 'later' && chose('story.later.parents', 'share-support')) {
         return ['手伝ってもらえる日が分かると、買い物の予定も立てやすいね。', 'できることは自分で続けたいし、難しい日は遠慮せず頼むよ。'];

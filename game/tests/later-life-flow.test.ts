@@ -10,7 +10,7 @@ import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { WORK_INVOICE_ACTOR } from '../src/story/experience/work-invoice';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../src/story/state';
-import { buildWorld, isSolidTile } from '../src/world';
+import { buildWorld } from '../src/world';
 
 const prefix = 'story.later.';
 const stageIndex = STORY_EXPERIENCES.layout.stages.findIndex(stage => stage.id === 'later');
@@ -134,39 +134,41 @@ describe('housing choices fit the life already being lived', () => {
 });
 
 describe('parent support changes daily life without moving the household', () => {
-  it.each([
-    ['home', 'share-support'], ['alone', 'share-support'],
-    ['home', 'community-support'], ['alone', 'community-support'],
-  ])('completes %s / %s through the mother and keeps the current home', (living, choice) => {
+  it.each([['home'], ['alone']])('completes %s through shopping with the mother and keeps the current home', living => {
     const t = setup('parents', {}, living);
     const originalHome = t.story.homePoint;
-    const originalMoney = t.game.assets.moneyYen;
     const beforeAbility = t.state.ability('living');
     t.talk('home-family-interior', 'home.mother');
     t.close();
     expect(t.state.experienced('story.later.parents.greeting')).toBe(true);
     expect(t.life.pending).toBeNull();
+    // 買い物へ行く前は、母に話しかけても最後の会話は始まらない。
     t.talk('home-family-interior', 'home.mother');
-    expect(t.life.pending?.event.choices?.map(item => item.id)).toEqual(['share-support', 'community-support']);
-    t.choose(choice);
+    t.close();
+    expect(t.life.pending).toBeNull();
+    t.talk('town-main', 'story.later.parents.rest.interaction');
+    t.close();
+    expect(t.state.experienced('story.later.parents.rest')).toBe(true);
+    // 品物を渡すまでは、会話に進めない。
+    t.talk('home-family-interior', 'home.mother');
+    t.close();
+    expect(t.life.pending).toBeNull();
+    expect(t.game.assets.addItem('apple', 1).ok).toBe(true);
+    t.talk('home-family-interior', 'story.later.parents.give-apple.interaction');
+    t.close();
+    expect(t.state.flag('later.parents.gift')).toBe(true);
+    t.talk('home-family-interior', 'home.mother');
+    expect(t.life.pending?.event.choices?.map(item => item.id)).toEqual(['share-support', 'stay-talking']);
+    t.choose('share-support');
     expect(t.story.stepsDone).toContain('story.later.parents');
     expect(t.state.ability('living')).toBeGreaterThan(beforeAbility);
     expect(t.state.relationship('family.mother').memories.map(memory => memory.id)).toContain('later.care-plan');
     expect(t.story.homePoint).toEqual(originalHome);
-    expect(t.game.assets.moneyYen).toBe(originalMoney);
     const room = t.world.areas.get('home-family-interior')!;
     expect(room.interactions.filter(actor => actor.id === 'home-mother')).toHaveLength(1);
-    const helper = room.interactions.find(actor => actor.id === 'later-care-helper');
-    expect(Boolean(helper)).toBe(choice === 'community-support');
-    if (helper) {
-      expect(isSolidTile(buildWorld().areas.get('home-family-interior')!, helper.x, helper.y)).toBe(false);
-      t.talk('home-family-interior', helper.eventKey!);
-      expect(t.game.dialog?.lines.length).toBeGreaterThan(0);
-      expect(t.life.pending).toBeNull();
-    } else {
-      t.talk('home-family-interior', 'home.father');
-      expect(t.game.dialog?.lines.join(' ')).toContain('買い物の日');
-    }
+    expect(room.interactions.some(actor => actor.id === 'later-care-helper')).toBe(false);
+    t.talk('home-family-interior', 'home.father');
+    expect(t.game.dialog?.lines.join(' ')).toContain('買い物の日');
   });
 });
 

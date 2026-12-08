@@ -272,6 +272,9 @@ describe('story flow', () => {
       if (!step) { t.tick(0); continue; }
       if (route === 'safe' && t.story.stage.id === 'junior-high' && step.eventId === 'story.jh.first-account' &&
           !t.life.state.experienced(JH_GIFT_ID)) {
+        // 誕生日を知った当日には当日にならない。授業などの出来事を一つ挟んでから、アオイに話しかける。
+        const history = t.life.state.history;
+        if (history.at(-1)?.eventId === JH_GIFT_PREPARE_ID) t.life.state.record('story.optional.jh.study', 'ask');
         t.talk('school.classmate');
         continue;
       }
@@ -308,6 +311,9 @@ describe('story flow', () => {
       passed.add(step.eventId);
       if (scene) {
         const trigger = scene.scene.trigger;
+        // 母に品物を渡す場面は、買って持っている状態にしてから話しかける（買い物そのものは別のテストで確かめる）。
+        const handoff = (scene.scene as { handoff?: { kind: string; itemId: string } }).handoff;
+        if (handoff?.kind === 'give') t.game.assets.addItem(handoff.itemId, 1);
         if (trigger.type === 'interact') t.talk(trigger.eventKey, trigger.areaIds);
         else { t.story.observeExperiencePhone(trigger); t.tick(0); }
       } else {

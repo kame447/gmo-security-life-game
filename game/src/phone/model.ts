@@ -28,6 +28,9 @@ export type { PhoneSave } from './save';
 
 type PhoneEnvironment = Omit<PhoneUsageContext, 'owned' | 'open'>;
 export type PhoneChatResult = ChatResult | { ok: false; reason: 'network-unavailable' | 'not-open' };
+/** 固定の ID。同じお知らせは、保存・復元をしても一度しか届かない。 */
+export const MEMO_LINK_RANKING_NOTICE_ID = 'memolink-ranking-notice';
+
 export class PhoneModel {
   private owned: boolean;
   private readonly downloaded: InstalledApps;
@@ -60,6 +63,7 @@ export class PhoneModel {
   private readonly clock: () => number;
   private readonly epochClock: () => number;
   private environment: PhoneEnvironment;
+  private storeListing?: (id: StoreAppId) => boolean;
 
   constructor(content: PhoneContent, opts: { initialOwned: boolean; saved?: unknown; environment?: PhoneEnvironment;
     clock?: () => number; epochClock?: () => number; budgetConfig?: Readonly<PhoneBudgetConfig>; webPages?: readonly WebPage[] }) {
@@ -92,8 +96,13 @@ export class PhoneModel {
   get content(): PhoneContent {
     return structuredClone({ ...this.data, apps: this.data.apps.filter(app => this.appAvailable(app)) });
   }
+  /** ストーリー進行で掲載を絞る判定。未設定（自由プレイ等）はすべて掲載。入手済みのアプリは常に掲載を保つ。 */
+  setStoreListing(listed: ((id: StoreAppId) => boolean) | undefined): void { this.storeListing = listed; }
+  private storeListed(app: PhoneApp): boolean {
+    return app.downloadable === true && isStoreApp(app.id) && (!this.storeListing || this.downloaded.has(app.id) || this.storeListing(app.id));
+  }
   get storeCatalog(): readonly PhoneApp[] {
-    return structuredClone(this.data.apps.filter(app => app.downloadable && isStoreApp(app.id)));
+    return structuredClone(this.data.apps.filter(app => this.storeListed(app)));
   }
   get installedAppState(): InstalledAppsSave { return this.downloaded.snapshot(); }
   installApp(id: StoreAppId): boolean {
@@ -153,8 +162,20 @@ export class PhoneModel {
   }
   recordPuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult, friendId?: FriendAccount['id']): boolean {
     if (friendId && !this.friendAccounts.some(friend => friend.id === friendId)) return false;
-    return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
+    const recorded = this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
       this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome, result, friendId));
+    if (recorded && friendId === 'haru') this.deliverMemoLinkRankingNotice();
+    return recorded;
+  }
+  /** ハルとの対戦を終えて、名前と得点（rank）や対戦の履歴まで（history）が公開されたときだけ、掲載のお知らせを一度だけ届ける。 */
+  private deliverMemoLinkRankingNotice(): void {
+    const exposure = this.downloaded.memoLinkHaruExposure;
+    if (exposure !== 'rank' && exposure !== 'history') return;
+    const published = exposure === 'history' ? '名前、得点、対戦相手、対戦の履歴' : '名前、得点';
+    this.mailModel.deliver({ id: MEMO_LINK_RANKING_NOTICE_ID, atMs: this.epochClock(), from: 'メモリンク運営', fromAddress: 'notice@class-puzzle.example',
+      to: GAME_MAIL_ADDRESS, authentication: 'pass', subject: 'ランキング掲載のお知らせ',
+      body: 'フレンドマッチの結果が、メモリンクのランキングに掲載されました。\n掲載された内容：' + published +
+        '\n公開する範囲は、メモリンクのアプリ内の設定から確認できます。' });
   }
   get memoLinkPrivacy(): MemoLinkPrivacy { return this.downloaded.memoLinkPrivacy; }
   setMemoLinkPrivacy(privacy: MemoLinkPrivacy): boolean {

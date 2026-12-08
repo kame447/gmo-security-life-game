@@ -185,14 +185,15 @@ function careerFields(event: StoryEventDef, career: (typeof UNIV_JOBS)[number]):
       };
     case 'story.work.project':
       return {
-        intro: [narrationLine(`${work.work}を重ね、配属1年目の終わりが近づいた。今度はチームで大きな案件を担当する。`),
-          `今回は${work.project}だよ。これまでの確認手順を使いながら、チームで分担しよう。`],
+        intro: [narrationLine(`${work.work}を重ね、配属1年目の終わりが近づいた。今度はチームで大きな案件を担当する。席を回って、各担当の進み具合も聞いた。`),
+          `今回は${work.project}だよ。二つ目の担当の分が、遅れそうだと聞いたね。`,
+          '先方への相談も、資料を整えることも、どちらも手間はかかるよ。自分の考えを聞かせてくれる？'],
         choices: choices({
-          schedule: { label: work.schedule,
-            result: [`各担当の進み具合を聞き、遅れそうな分を早めに相談した。数週間後、${work.finished}。2階の打ち合わせ席で報告会を開いた。`],
+          schedule: { label: `二つ目の担当の遅れを受け、${work.schedule}`,
+            result: [`遅れそうな分を早めに相談し、予定を調整した。数週間後、${work.finished}。2階の打ち合わせ席で報告会を開いた。`],
             memory: `${career.employer}の1年目の案件で、担当者の予定を調整して仕事を仕上げた。` },
-          records: { label: work.records,
-            result: [`担当ごとに資料をまとめ、変更した箇所を皆が確かめられるようにした。数週間後、${work.finished}。2階の打ち合わせ席で報告会を開いた。`],
+          records: { label: `二つ目の担当の遅れも含め、${work.records}`,
+            result: [`遅れの分も含め、担当ごとに資料をまとめ、変更した箇所を皆が確かめられるようにした。数週間後、${work.finished}。2階の打ち合わせ席で報告会を開いた。`],
             memory: `${career.employer}の1年目の案件で、確認と引き継ぎに使える資料を作った。` },
         }),
       };

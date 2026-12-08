@@ -5,7 +5,7 @@ import { resolveGoalLocations } from '../src/minimap/targets';
 import { PlayerAssets } from '../src/state/assets';
 import { StoryDirector } from '../src/story/director';
 import { storyExperienceEvents } from '../src/story/events';
-import { JH_ADMISSIONS, JH_GUIDE_READ_FLAG, JH_COURSES, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
+import { JH_ADMISSIONS, JH_GUIDE_READ_FLAG, JH_COURSES, JH_COURSE_SEARCH, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { FRIEND_INTRODUCTIONS } from '../src/story/friend-introductions';
@@ -50,8 +50,11 @@ describe('admissions guidance', () => {
     const story = atStep(JH_ADMISSIONS.application, life);
     expect(story.admissionPreparationTasks).toEqual([]);
     expect(story.status().detail).not.toContain('Web');
+    expect(story.webSearchExample).toBeUndefined();
     life.record(JH_ADMISSIONS.orientation, null);
     expect(story.admissionPreparationTasks.map(t => t.id)).toEqual(['guide', 'teacher', 'classmate', 'friend', 'mother']);
+    expect(story.admissionPreparationTasks.find(t => t.id === 'guide')?.label).toContain(JH_COURSE_SEARCH);
+    expect(story.webSearchExample).toBe(JH_COURSE_SEARCH);
     expect(story.admissionPreparationTasks.find(t => t.id === 'teacher')?.label).toBe('教卓の対策プリントを調べる');
     expect(story.admissionPreparationTasks.every(t => !t.done)).toBe(true);
     life.apply([{kind:'flag', flag:JH_GUIDE_READ_FLAG}]);
@@ -59,10 +62,12 @@ describe('admissions guidance', () => {
     life.record('story.jh.admissions.ask-mother', 'route');
     const before = life.toJSON();
     expect(story.admissionPreparationTasks.filter(t => t.done).map(t => t.id)).toEqual(['guide','teacher','mother']);
+    expect(story.webSearchExample).toBeUndefined();
     expect(life.toJSON()).toEqual(before);
     const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), LifeState.from(before)));
     expect(resumed.admissionPreparationTasks).toEqual(story.admissionPreparationTasks);
     expect(atStep(JH_ADMISSIONS.ticket, life).admissionPreparationTasks).toEqual([]);
+    expect(atStep(JH_ADMISSIONS.ticket, life).webSearchExample).toBeUndefined();
   });
 
   it('resumes an older save with the family route choice and lets the student apply', () => {

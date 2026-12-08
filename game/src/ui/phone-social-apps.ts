@@ -1,5 +1,5 @@
 import type { PhoneModel } from '../phone/model';
-import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, FRIEND_PUZZLE_TUNING, type PuzzleLevel, type PuzzleSize, type Audience, type StoreAppId, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
+import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, FRIEND_PUZZLE_SIZE, friendPuzzleTuning, type PuzzleLevel, type PuzzleSize, type Audience, type TopicId, type PuzzleOpponent, type FriendAccount } from '../phone/installed-apps';
 import { renderAccountAvatar, renderPicdaysPhoto } from './picdays-art';
 import { publicAccount } from '../phone/picdays-catalog';
 import { renderFestivalPhoto, renderSavedFestivalPhoto } from './event-evidence-view';
@@ -26,32 +26,18 @@ const audienceDetails: Record<Audience, string> = {
   private: '閲覧できるのは自分だけです。',
 };
 const topic = (id: TopicId) => SOCIAL_TOPICS.find(item => item.id === id)!;
-const icon = (id: string) => el('span', 'store-art ' + id, id === 'picdays' ? '◎' : '▦');
 
 function photo(id:TopicId,seed=0,caption='',author='自分',authorId?:string):HTMLElement {
   return renderPicdaysPhoto(id,seed,caption,topic(id).title,author,authorId);
 }
 
-export function renderAppStore(model: PhoneModel): HTMLElement {
-  const view = el('section', 'social-app store-view'); view.dataset.storeView = '';
-  view.append(el('h1', '', 'アプリストア'), el('p', 'social-muted', 'おすすめのアプリ'));
-  const catalog = model.storeCatalog, installed = model.installedAppState.installed;
-  for (const app of catalog) {
-    const row = el('article', 'store-card');
-    const details = el('div', 'store-details');
-    details.append(el('h2', '', app.label), el('p', 'social-muted', app.id === 'picdays' ? '写真・日常の投稿を楽しむSNS' : '友達やほかのプレイヤーと対戦'));
-    const already = installed.includes(app.id as StoreAppId);
-    const button = action(already ? '開く' : '入手', () => {
-      if (already) model.launch(app.id); else model.installApp(app.id as StoreAppId);
-    }, 'store-get'); button.dataset.storeApp = app.id;
-    row.append(icon(app.id), details, button); view.append(row);
-  }
-  return view;
-}
+export { renderAppStore } from './phone-app-store';
 
 export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryScene | undefined = () => undefined): HTMLElement {
   const root=el('section','social-app picdays');root.dataset.socialApp='';
   let selectedFriend:FriendAccount|undefined;
+  /** お友達以外の投稿者（公式アカウントなど）のプロフィールを開いているとき、その表示名。 */
+  let selectedAuthor:string|undefined;
   let tab:'feed'|'mine'|'following'|'friends'='feed', composer:'post'|'story'|null=null, limit=12;
   let storyIndex=-1, ownStory=false, signup=false;
   let receipt = '';
@@ -140,6 +126,19 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
       status.dataset.socialPublication = '';
       status.setAttribute('role', 'status');
       root.append(status);
+    }
+    if(selectedAuthor){
+      // アイコンや名前を押した投稿者のプロフィール（2026-12-08 のテストプレイの指摘）。投稿を一覧し、ここからフォローできる。
+      const name=selectedAuthor,posts=model.socialFeed.filter(post=>post.author===name),known=publicAccount(name);
+      const profile=el('section','sns-profile');profile.dataset.authorProfile=name;
+      profile.append(action('‹ 戻る',()=>{selectedAuthor=undefined;render();}),renderAccountAvatar(name,posts[0]?.authorId,'profile-avatar'),el('h2','',name),
+        ...(known?[el('p','social-muted',known.kind)]:[]),el('p','',posts.length+' 投稿'));
+      const saved=posts.find(post=>state.following.includes(post.id));
+      if(posts.length){const follow=action(saved?'フォロー中':'フォロー',member(()=>{model.followSocialAuthor(saved?.id??posts[0].id);render();}),'social-primary');
+        follow.dataset.authorFollow=name;follow.setAttribute('aria-pressed',String(!!saved));profile.append(follow);}
+      root.append(profile);
+      for(const post of posts){const item=el('article','social-post');item.append(photo(post.topic,post.seed,post.caption,post.author,post.authorId),el('p','',post.caption));root.append(item);}
+      return;
     }
     if(selectedFriend){
       const friend=selectedFriend;
@@ -231,11 +230,15 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
         const isFollowing=followed.has(post.author), saved=all.find(p=>p.author===post.author&&state.following.includes(p.id));
         const follow=action(isFollowing?'フォロー中':'フォロー',member(()=>{model.followSocialAuthor(saved?.id??post.id);render();}));
         follow.dataset.socialFollow=post.id;follow.setAttribute('aria-pressed',String(isFollowing));const friend=model.friendAccounts.find(person=>person.id===post.authorId);
-        const author=friend?action(post.author,()=>{selectedFriend=friend;render();},'sns-author-link'):el('span','',post.author);
-        if(friend)author.dataset.friendAccount=friend.id;
+        // アイコンと名前のどちらを押しても、その人のプロフィールへ行ける。
+        const openProfile=()=>{if(friend)selectedFriend=friend;else selectedAuthor=post.author;render();};
+        const author=action(post.author,openProfile,'sns-author-link');
+        if(friend)author.dataset.friendAccount=friend.id;else author.dataset.authorLink=post.author;
+        const avatarButton=action('',openProfile,'sns-avatar-link');avatarButton.append(avatar);
+        avatarButton.setAttribute('aria-label',post.author+'のプロフィール');avatarButton.dataset.authorAvatar=post.authorId??post.author;
         const identity=el('div','picdays-author-identity');identity.append(author);
         if(known)identity.append(el('small','social-muted',known.kind));
-        head.append(avatar,identity,follow);
+        head.append(avatarButton,identity,follow);
         item.append(head,photo(post.topic,post.seed,post.caption,post.author,post.authorId));
         const liked=state.likes.includes(post.id),like=action(liked?'♥':'♡',member(()=>{model.likeSocialPost(post.id);render();}),'sns-like');
         like.dataset.socialLike=post.id;like.setAttribute('aria-label','いいね');like.setAttribute('aria-pressed',String(liked));
@@ -247,7 +250,7 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
     }
     const tabs=el('nav','sns-nav');
     for(const [id,label,symbol] of [['feed','ホーム','⌂'],['following','フォロー中','♡'],['friends','友達','♧'],['mine','プロフィール','●']] as const){
-      const b=action('',()=>{tab=id;selectedFriend=undefined;limit=12;receipt='';render();});b.dataset.socialTab=id;b.setAttribute('aria-pressed',String(tab===id));b.append(el('span','',symbol),el('small','',label));tabs.append(b);
+      const b=action('',()=>{tab=id;selectedFriend=undefined;selectedAuthor=undefined;limit=12;receipt='';render();});b.dataset.socialTab=id;b.setAttribute('aria-pressed',String(tab===id));b.append(el('span','',symbol),el('small','',label));tabs.append(b);
     }
     root.append(tabs);
   };
@@ -311,7 +314,7 @@ export class ClassPuzzleView {
     const start=(opponent:PuzzleOpponent,mode:'random'|'friend')=>{
       this.opponent=opponent;this.mode=mode;
       this.round=mode==='friend'
-        ? new OpponentPuzzle(Math.random,opponent.puzzleMemory,FRIEND_PUZZLE_SIZE,FRIEND_PUZZLE_TUNING)
+        ? new OpponentPuzzle(Math.random,opponent.puzzleMemory,FRIEND_PUZZLE_SIZE,friendPuzzleTuning(opponent))
         : new OpponentPuzzle(Math.random,this.level.memory+Math.sign(opponent.puzzleMemory-6),this.level.size,this.level);
       this.savedRound=false;
       root.closest('.smartphone-body')?.scrollTo({top:0});
