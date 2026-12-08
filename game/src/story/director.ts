@@ -1404,8 +1404,8 @@ export class StoryDirector implements MapEventSink {
     if (!outcome) { this.lifeEvents.cancel(); this.inProgress = null; return false; }
     this.onLifeOutcome(outcome);
     host.saveProgress?.();
-    host.say(begun.speaker ?? '', [...begun.lines, ...outcome.lines],
-      [...(begun.sources ?? begun.lines.map(() => undefined)), ...(outcome.sources ?? outcome.lines.map(() => undefined))]);
+    // 判定カード（onLifeOutcome が待ち行列の後ろに積んだ）より前に、会話を先に出す。日付の場面の直後でも順序が入れ替わらない。
+    this.queue.unshift({ speaker: begun.speaker ?? '', lines: [...begun.lines, ...outcome.lines] });
     return true;
   }
 

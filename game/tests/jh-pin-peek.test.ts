@@ -25,7 +25,7 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown) {
   const progress = new LifeState({ rollSeed: 123 });
   const life = new LifeEventDirector([...CHILDHOOD_SAMPLE_EVENTS, ...storyExperienceEvents(progress)], progress);
   const story = saved ? StoryDirector.resume(saved, life) : StoryDirector.newGame(life, true);
-  const presented: { kind: string; report?: { verdict: string; damage: boolean } }[] = [];
+  const presented: { kind: string; spoken: number; report?: { verdict: string; damage: boolean } }[] = [];
   const mails: string[] = [];
   const game = new Game(buildWorld(), { save: gameSave, initialPhoneOwned: true, start: story.startPoint,
     portalGuard: p => story.canUsePortal(p), canRide: () => story.canRide,
@@ -38,7 +38,7 @@ function setup(saved?: ReturnType<StoryDirector['save']>, gameSave?: unknown) {
     softwareUpdate: () => game.phone.softwareUpdate, memoLinkProgress: () => game.phone.memoLinkProgress,
     addItem: id => game.assets.addItem(id, 1).ok, money: () => game.assets.moneyYen,
     itemCount: id => game.assets.quantity(id), notice: () => undefined,
-    present: p => { presented.push(p as never); return true; },
+    present: p => { presented.push({ ...(p as object), spoken: dialogLines.length } as never); return true; },
     deliverMail: (id, mail) => { mails.push(id); game.phone.deliverMail({ ...mail, links: mail.links?.map(link => ({ ...link })), id, atMs: 1_000 }); },
   };
   story.attach(host);
@@ -155,6 +155,8 @@ describe('break-time phone peek', () => {
     expect(t.presented[0].kind).toBe('time');
     expect(t.story.stepsDone).toContain(JH_PIN_PEEK_ID);
     expect(t.presented.slice(0, 2).map(p => p.kind)).toEqual(['time', 'security']);
+    // 判定カードは、休み時間の会話を読んだあとに出る（日付の場面の直後でも順序は変わらない）。
+    expect(t.presented[1].spoken).toBeGreaterThan(0);
   });
 
   it('happens once, including after a reload', () => {
