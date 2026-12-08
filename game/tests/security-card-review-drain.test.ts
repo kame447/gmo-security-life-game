@@ -35,7 +35,7 @@ function setup() {
 
 describe('単独試遊の判定カード', () => {
   it('結果会話の後に一度だけ出て、後続のステップは始まらない', () => {
-    const { life, story, cards, drain } = setup();
+    const { life, story, game, cards, drain } = setup();
     story.tick(20, true);
     expect(life.pending?.event.id).toBe(HIJACK);
     const outcome = life.choose('keep')!;
@@ -46,6 +46,12 @@ describe('単独試遊の判定カード', () => {
     drain();
     expect(cards).toHaveLength(1);
     expect(life.pending).toBeNull();
+    // 時間がたっても、キューが空になった後の後続ステップは始まらない。
+    const done = [...story.stepsDone];
+    for (let i = 0; i < 20; i++) story.tick(100, !game.dialog && !life.pending, true);
+    expect(life.pending).toBeNull();
+    expect(game.dialog).toBeFalsy();
+    expect(story.stepsDone).toEqual(done);
   });
 
   it('延期（deferred）ではカードを出さない', () => {

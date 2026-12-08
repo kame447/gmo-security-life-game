@@ -1384,6 +1384,7 @@ export class StoryDirector implements MapEventSink {
       else next.after?.();
       return;
     }
+    if (queueOnly) return;
     // The gate is the gap in the perimeter fence, not the classroom portal.
     // Reaching it on foot fulfils the route check without entering the grounds.
     const position = host.playerPosition?.();
