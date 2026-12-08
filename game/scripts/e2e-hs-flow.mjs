@@ -497,7 +497,7 @@ try {
       await page.locator('.phone-chat-bubble').filter({ hasText: 'PicDays' }).first().waitFor();
       await shot('sns-invitation');
       await c.openPhone('store');
-      await press('[data-store-app="picdays"]');
+      await press('[data-store-app="picdays"]'); await press('[data-store-get="picdays"]');
       await c.openPhone('picdays');
       if (await page.locator('[data-social-guest-create]').isVisible()) await registerPicDays();
       await press(page.getByRole('button', { name: 'プロフィールを編集', exact: true }));

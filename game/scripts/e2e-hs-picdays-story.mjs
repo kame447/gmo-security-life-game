@@ -42,7 +42,7 @@ try {
       await press('#btn-phone'); await press('[data-app="messages"]');
       await press(page.getByText('アオイ',{exact:true}).first());
       await page.getByText(/さっき話したPicDaysの案内/).waitFor();
-      await press('#phone-home'); await press('[data-app="store"]'); await press('[data-store-app="picdays"]');
+      await press('#phone-home'); await press('[data-app="store"]'); await press('[data-store-app="picdays"]'); await press('[data-store-get="picdays"]');
       await press('[data-app="picdays"]'); await press('[data-social-guest-create]');
       await registerGameFixture(page,press,'picdays','fictional-picdays-demo');
       await press(page.getByRole('button',{name:'プロフィールを編集',exact:true}));
