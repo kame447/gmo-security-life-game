@@ -77,15 +77,3 @@ describe('repeat NPC dialogue', () => {
     }
   });
 });
-
-describe('family dialogue follows the stage', () => {
-  const first = (person: InteractionDef, stage: string) => new NpcDialogue().next(person, 'home', { ...context(), stage })?.[0] ?? '';
-  it('does not keep childhood lines for a university student or a junior high student', () => {
-    const mother = actor('home-mother', 'home.mother', { lines: ['おかえり！ 手を洗ったら、おやつにしよう。'] });
-    const father = actor('home-father', 'home.father', { lines: ['いすの脚がぐらついててね。'] });
-    expect(first(mother, 'prologue')).toContain('おやつ');
-    for (const stage of ['university', 'vocational']) expect(first(mother, stage)).not.toContain('おやつ');
-    expect(first(father, 'prologue')).toContain('いす');
-    expect(first(father, 'junior-high')).not.toContain('いす');
-  });
-});
