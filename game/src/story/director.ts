@@ -48,7 +48,7 @@ import type { MemoLinkHaruExposure } from '../phone/installed-apps';
 import { highSchoolRoute } from './experience/hs-career';
 import { HS_CAREER_EXAM_ID, HS_CAREER_RETRY_EXAM_ID, HS_CAREER_RESULT_IDS, restoreHighSchoolCareerSteps } from './experience/hs-career-flow';
 import { HS_SCHOOL_LIFE } from './experience/hs-school-life';
-import { HS_PART_TIME_ID } from './experience/hs-daily';
+import { HS_PART_TIME_ID, HS_PART_TIME_WAGE_YEN } from './experience/hs-daily';
 import { HS_FLOW, highSchoolTimeCard, highSchoolYear } from './hs-flow';
 import { highSchoolPreparationTasks } from './hs-optional-tasks';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
@@ -1380,7 +1380,11 @@ export class StoryDirector implements MapEventSink {
       if (result.awaitsChoice) {
         this.inProgress = entry.scene.event.id;
         this.preparationInProgress = entry.mode === 'preparation';
-      } else if (entry.mode === 'required') this.finishStep(entry.scene.event.id);
+      } else if (entry.mode === 'required') {
+        // 選択肢のない初シフトの給与（ひと月後の給料日の語りと同じ30,000円）。
+        if (entry.scene.event.id === HS_PART_TIME_ID) this.addMoney(HS_PART_TIME_WAGE_YEN);
+        this.finishStep(entry.scene.event.id);
+      }
       const life = this.lifeEvents.state;
       const id = entry.scene.event.id;
       if (id === JH_ADMISSIONS.exam || id === JH_ADMISSIONS.retryExam) result.dialogue.seat = true;
@@ -1691,7 +1695,7 @@ function experienceHint(id: string): string | undefined {
   const firstDayCourse = id.startsWith('story.hs.arrival.') && JH_COURSES.find(course => id === `story.hs.arrival.${course.id}.meet`);
   if (firstDayCourse) return `${firstDayCourse.firstDay.meeting.label}で${firstDayCourse.firstDay.classmate}に話しかけよう`;
   if (id.startsWith('story.hs.arrival.') && id.endsWith('.classroom')) return '高校の1年1組で担任の先生に話しかけよう';
-  if (id === 'story.hs.part-time') return 'アルバイト：隣町のコンビニで店員に声をかけ、店長に会おう';
+  if (id === 'story.hs.part-time') return 'アルバイト：隣町のコンビニで店長に声をかけ、レジのお客さんに応対しよう';
   if (id === 'story.jh.first-account') return 'スマホのトークで、ハルからの誘いに返事をしよう。';
   if (id === JH_MEMO_RANKING_ID) return '中学校の教室でアオイに話しかけよう。';
   if (id === JH_ADMISSIONS.schoolLife) return '学校で担任に話し、班の発表を準備しよう。';
