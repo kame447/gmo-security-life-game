@@ -74,7 +74,7 @@ export const renderLaterGameChoiceContent: RenderLifeChoiceContent = (container,
   };
   update();
   save.addEventListener('click', () => {
-    if (!complete()) { status.textContent = '承認とカード登録の片方だけが変わっています。もう片方も確かめてください。'; return; }
+    if (!complete()) { status.textContent = '承認だけ、またはカードだけでは、甥のスマホからまだ購入できます。両方そろえるか、今回は変えずに甥と話しましょう。'; return; }
     choose(dirty() ? changed : kept);
   });
 

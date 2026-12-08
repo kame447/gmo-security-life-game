@@ -48,7 +48,7 @@ describe('later device settings screen', () => {
     view.click(view.setting('approval'));
     view.click(n => n.className === 'later-device-save');
     expect(view.chosen).toEqual([]);
-    expect(view.text()).toContain('もう片方も確かめてください');
+    expect(view.text()).toContain('両方そろえるか、今回は変えずに甥と話しましょう');
     view.click(view.setting('card'));
     view.click(n => n.className === 'later-device-save');
     expect(view.chosen).toEqual(['remove-card']);
