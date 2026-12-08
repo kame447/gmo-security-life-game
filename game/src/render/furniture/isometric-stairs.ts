@@ -7,7 +7,13 @@ const descending = (o: ObjectDef) => o.style?.startsWith('stairs-down') === true
 const sideways = (o: ObjectDef) => o.facing === 'left' || o.facing === 'right';
 const runLength = (o: ObjectDef) => (sideways(o) ? o.w : o.h) * TILE;
 const stepCount = (o: ObjectDef) => Math.max(3, Math.floor(runLength(o) / 6));
-const rise = (o: ObjectDef) => descending(o) ? 1.5 : 2;
+/**
+ * 学校の廊下の上り階段（2026-12-08 のテストプレイの指摘）。下り階段と同じく壁のくぼみの中の暗い開口部として描き、
+ * その中に奥ほど明るい段を見せる。段が床から壁の上までせり上がるブロックにはしない。
+ */
+const schoolAscending = (o: ObjectDef) => !descending(o) && !sideways(o) &&
+  !(o.style?.endsWith('-home') || (o.w === 1 && o.h === 2)) && o.style?.startsWith('stairs-up') === true;
+const rise = (o: ObjectDef) => descending(o) || schoolAscending(o) ? 1.5 : 2;
 const stepZ = (o: ObjectDef, n: number) => (descending(o) ? -1 : 1) * (n + 1) * rise(o);
 /** 自宅の上り階段の奥に描く、2階へ続く開口部の上端の高さ（室内の壁の高さに近い）。 */
 const STAIRWELL_TOP = 32;
@@ -34,7 +40,19 @@ export function stairParts(o: ObjectDef): FurnitureArtPart[] {
     const indices = Array.from({ length: count }, (_, n) => n);
     // Draw in world-depth order, not in ascent order: southern stair flights face the opposite way.
     if (p.facing === 'down' || p.facing === 'right') indices.reverse();
-    if (down) {
+    if (schoolAscending(o)) {
+      p.top(0, 0, w, d, 0, '#899794');
+      p.top(2, 1, w - 4, d - 2, .1, '#4e6062');
+      // 段は手前（低い）から奥（高い）へ。奥ほど明るくし、上の階へ続いて見えるようにする。
+      for (const n of indices) {
+        const z = stepZ(o, n), y = d - (n + 1) * pitch;
+        const top = Math.max(1, y), bottom = Math.min(d - 1, y + pitch);
+        const light = .58 + .30 * n / count;
+        p.top(2, top, w - 4, bottom - top, z, shadeIso(tread, light));
+        p.line([2, bottom, z], [w - 2, bottom, z], shadeIso(riser, light));
+      }
+      p.line([1, d - 1, 1], [w - 1, d - 1, 1], edge);
+    } else if (down) {
       p.top(0, 0, w, d, 0, home ? '#8e755d' : '#899794');
       p.top(2, 1, w - 4, d - 2, .1, home ? '#604c3d' : '#4e6062');
       // A lowered plane projects toward the foreground. Clip it to the opening's

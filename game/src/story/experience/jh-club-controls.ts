@@ -2,6 +2,7 @@ import type { PlayerAppearance } from '../../core/appearance';
 import type { PendingLifeChoice } from '../../events/director';
 import { playCutscene } from '../../scenes/cutscene';
 import { storyCutscene } from '../../scenes/library';
+import { renderJuniorHighGift } from './jh-gift-controls';
 import { CLUB_GROUPS, JH_CLUB_ID, SELECTABLE_CLUB_IDS } from './jh-club';
 import './jh-club-controls.css';
 
@@ -25,6 +26,7 @@ export function renderClubChoiceContent(
   choose: (choiceId: string) => void,
   appearance: PlayerAppearance,
 ): boolean {
+  if (renderJuniorHighGift(container, pending, choose)) return true;
   if (pending.event.id !== JH_CLUB_ID) return false;
   const root = el('section');
   root.className = 'club-visit';
