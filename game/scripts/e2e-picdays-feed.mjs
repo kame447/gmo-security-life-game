@@ -17,7 +17,7 @@ try {
     const shot=async name=>{if(shots)await page.screenshot({path:shots+'/'+prefix+'-'+name+'.png'});};
     await page.goto(gameplayUrl(base));await page.waitForFunction(()=>!!window.__slg?.game);
     await press(page.locator('#btn-phone'));await page.locator('#phone-device').waitFor();
-    await press(page.locator('[data-app="store"]'));await press(page.locator('[data-store-app="picdays"]'));
+    await press(page.locator('[data-app="store"]'));await press(page.locator('[data-store-app="picdays"]')); await press(page.locator('[data-store-get="picdays"]'));
     await page.locator('[data-app="picdays"][data-just-installed]').waitFor();
     await press(page.locator('[data-app="picdays"]'));
     const feed=page.locator('[data-feed-total]');await feed.waitFor();
