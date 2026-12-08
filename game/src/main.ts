@@ -10,6 +10,8 @@ import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
 import { IndoorWanderers } from './app/indoor-wanderers';
+import { ClassroomPupils } from './app/classroom-pupils';
+import { CLASS_SEAT_ROOMS, classroomScene } from './world/school-class-seating';
 import { CompanionFollower, CompanionTrainAside, companionHomeWarpAside } from './app/companion-follower';
 import { CompanionTrainEffects } from './app/companion-train-effects';
 import { LATER_PARENTS_GREETING_ID } from './story/experience/later-parents';
@@ -584,6 +586,8 @@ updatePlayfield();
 
 // 店のお客さん・廊下の生徒の一部を歩き回らせる（2026-12-08 のテストプレイの指摘）。
 const wanderers = new IndoorWanderers();
+// 教室の生徒は、場面（登校・授業・休み時間・放課後）に合わせて席に座る・立つ・帰る（#394 §1）。
+const classroomPupils = new ClassroomPupils();
 
 const loop = startLoop({
   beforeFrame: updatePlayfield,
@@ -601,6 +605,7 @@ const loop = startLoop({
     story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden, !!localEventReview?.freezeProgress);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
+    if (CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, classroomScene(story?.currentStep?.eventId, game.seated, story?.awaitingClubLesson));
     companion.update(dt, game.area, game.player, story?.currentStep?.eventId, lifeEvents.state.experienced(LATER_PARENTS_GREETING_ID));
   },
   draw: now => {
@@ -609,7 +614,7 @@ const loop = startLoop({
     renderer.lifeStage = lookStageFor(story, game.area.def.id);
     setChatReplyStage(story?.stage.id);
     setPostSchoolRoute(story?.postSchoolRoute);
-    const view = wanderers.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height }));
+    const view = wanderers.decorate(classroomPupils.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height })));
     // The classmate stays behind until the destination choreography releases control.
     renderer.draw(companionTrainAside.pending && train?.isOpen && !train.isDeparting ? view : companion.decorate(view), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
