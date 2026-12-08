@@ -1,5 +1,5 @@
 import { createSchoolEntrance, createSchoolGym } from './world/school-campus';
-import { partnerPlacements } from './story/partner';
+import { partnerChat, partnerPlacements } from './story/partner';
 import { schoolOutdoorWelcomeDays, syncSchoolOutdoorWelcome } from './world/school-outdoor-welcome';
 import { toRuntime } from './world/runtime';
 import { selectAmbientSeed } from './world/ambient-variation';
@@ -443,7 +443,9 @@ let currentOutdoorWelcomeMode: string | undefined;
 let restorePlacements: (() => void) | undefined;
 let chatStep: string | undefined;
 let picDaysInviteStep: string | undefined;
-function deliverStoryChat(chat: { threadId: string; id: string; text: string }): void {
+function deliverStoryChat(source: { threadId: string; id: string; text: string }): void {
+  // 主人公が女性なら、結婚の約束はハルから、再会の誘いはアオイから届く。
+  const chat = partnerChat(source, lifeState, WORK_PARTNER_CHAT.threadId, LATER_REUNION_CONFIRMATION.threadId);
   const contact = chat.threadId === WORK_PARTNER_CHAT.threadId ? HS_AOI_CONTACT : HS_TRIP_CONTACT;
   if (game.phone.ensureChatThread(chat.threadId, contact)) {
     game.phone.deliverChatMessage(chat.threadId, { id: chat.id, from: contact.id, text: chat.text, atMs: Date.now() });
@@ -453,7 +455,7 @@ function syncStoryExperiences(): void {
   if (!story || !useExperiences) return;
   const position = story.experiencePosition;
   // 主人公が女性なら、結婚相手として置く人をハルにする。
-  const placements = partnerPlacements(activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState), lifeState);
+  const placements = partnerPlacements(activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState), lifeState, position.stageId);
   const juniorCeremony = position.stageId === 'junior-high' && position.stepId === 'story.jh.entrance';
   const highCeremony = position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
     (!!position.stepId?.startsWith('story.hs.arrival.') && position.stepId.endsWith('.classroom')));

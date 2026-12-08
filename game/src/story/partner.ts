@@ -15,7 +15,18 @@ export const PARTNER_EVENT_IDS: ReadonlySet<string> = new Set([
   'story.univ.thesis', 'story.univ.confession',
   'story.work.partner', 'story.work.partner.greeting', 'story.work.partner.plans', 'story.work.newlife',
   'story.later.partner-time', 'story.later.child-game',
+  // 中年・老後の再会と一週間の出来事は、相手がハルならアオイとの再会にする（配偶者と「久しぶり」に会わない）。
+  'story.later.reunion', 'story.later.reunion.map', 'story.later.week',
 ]);
+
+/** 中年・老後、カフェにいつもいる友達（ハル）。主人公が女性ならアオイに置き換える。 */
+const CAFE_FRIEND_ID = 'neighbor-cafe-customer-friend';
+const CAFE_AREA = 'neighbor-shop-cafe-interior';
+const CAFE_AOI: ExperiencePlacement = {
+  at: { stageId: 'later', stepIds: [], anyStep: true }, areaId: CAFE_AREA, removeInteractionIds: [CAFE_FRIEND_ID],
+  interaction: { id: 'neighbor-cafe-aoi', kind: 'npc', name: 'アオイ', x: 16, y: 9, facing: 'left', solid: true,
+    sprite: 'aoi-seated', eventKey: 'optional.cafe.friend', lines: ['ここ、落ち着くね。席に座って、ひと息ついていたんだ。よかったら近況を聞かせて。'] },
+};
 
 /** 相手として置く人の id。見た目は id から決まるので、ハルの見た目になる id に変える。 */
 const PARTNER_ACTOR_IDS: Readonly<Record<string, string>> = {
@@ -53,9 +64,10 @@ export function bindPartnerEvents(events: readonly StoryEventDef[], life: Pick<L
 const placementCache = new WeakMap<ExperiencePlacement, ExperiencePlacement>();
 
 /** 結婚相手として置く人を、主人公が女性ならハルにする。同じ置き方には同じ写しを返す（置き直しを繰り返さない）。 */
-export function partnerPlacements(placements: readonly ExperiencePlacement[], life: Pick<LifeState, 'profile'>): ExperiencePlacement[] {
+export function partnerPlacements(placements: readonly ExperiencePlacement[], life: Pick<LifeState, 'profile'>,
+  stageId?: string): ExperiencePlacement[] {
   if (!partnerIsHaru(life)) return [...placements];
-  return placements.map(placement => {
+  const swappedAll = placements.map(placement => {
     const actor = placement.interaction;
     const id = actor && PARTNER_ACTOR_IDS[actor.id];
     if (!actor || !id) return placement;
@@ -69,4 +81,13 @@ export function partnerPlacements(placements: readonly ExperiencePlacement[], li
     }
     return swapped;
   });
+  return stageId === 'later' ? [...swappedAll, CAFE_AOI] : swappedAll;
+}
+
+/** スマホの連絡：結婚の約束（アオイのトーク）と再会（ハルのトーク）を、主人公が女性なら送り主ごと入れ替える。 */
+export function partnerChat<T extends { threadId: string; text: string }>(chat: T, life: Pick<LifeState, 'profile'>,
+  aoiThread: string, haruThread: string): T {
+  if (!partnerIsHaru(life)) return chat;
+  const threadId = chat.threadId === aoiThread ? haruThread : chat.threadId === haruThread ? aoiThread : chat.threadId;
+  return { ...chat, threadId, text: swapText(chat.text) };
 }

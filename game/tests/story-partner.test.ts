@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LifeState } from '../src/events/life-state';
 import { storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
-import { partnerPlacements, PARTNER_EVENT_IDS } from '../src/story/partner';
+import { partnerChat, partnerPlacements, PARTNER_EVENT_IDS } from '../src/story/partner';
+import { buildWorld } from '../src/world';
 import { hasAuthoredCharacter } from '../src/render/people/profiles';
 
 const life = (gender: 'female' | 'male' | 'unspecified') => LifeState.create({ profile: { gender, personality: 'balanced' } });
@@ -21,6 +22,7 @@ describe('the partner follows the protagonist (#290)', () => {
   it('makes Haru the partner for a female protagonist, in every partner event', () => {
     const events = new Map(storyExperienceEvents(life('female')).map(event => [event.id, event]));
     for (const id of PARTNER_EVENT_IDS) {
+      if (id.startsWith('story.later.reunion') || id === 'story.later.week') continue; // 再会はアオイになる（下のテスト）
       const event = events.get(id);
       if (!event) continue;
       const all = text([event.speaker, event.title, event.intro, event.prompt, event.choices]);
@@ -48,5 +50,26 @@ describe('the partner follows the protagonist (#290)', () => {
     expect(partnerPlacements(partners, life('male'))).toEqual(partners);
     const cafeFriend = STORY_EXPERIENCES.placements.find(p => p.interaction?.id === 'univ.cafe.aoi')!;
     expect(partnerPlacements([cafeFriend], life('female'))[0]).toBe(cafeFriend);
+  });
+
+  it('turns the later reunion into a reunion with Aoi, at the cafe and on the phone', () => {
+    const events = new Map(storyExperienceEvents(life('female')).map(event => [event.id, event]));
+    const reunion = events.get('story.later.reunion')!;
+    expect(reunion.title).toBe('アオイとの再会');
+    expect(reunion.speaker).toBe('アオイ');
+    expect(JSON.stringify(reunion.choices)).toContain('school.junior-high.classmate');
+    const world = buildWorld(), cafe = world.areas.get('neighbor-shop-cafe-interior')!;
+    const friend = cafe.interactions.find(person => person.eventKey === 'optional.cafe.friend')!;
+    const extra = partnerPlacements([], life('female'), 'later');
+    expect(extra).toHaveLength(1);
+    expect(extra[0].removeInteractionIds).toEqual([friend.id]);
+    expect(extra[0].interaction).toMatchObject({ name: 'アオイ', x: friend.x, y: friend.y, eventKey: friend.eventKey });
+    expect(hasAuthoredCharacter(extra[0].interaction!.sprite!, extra[0].interaction!.id)).toBe(true);
+    expect(partnerPlacements([], life('female'), 'work')).toHaveLength(0);
+    expect(partnerPlacements([], life('male'), 'later')).toHaveLength(0);
+    const invite = { threadId: 'friend', id: 'x', text: 'ハルより' };
+    expect(partnerChat(invite, life('female'), 'aoi', 'friend')).toMatchObject({ threadId: 'aoi', text: 'アオイより' });
+    expect(partnerChat({ ...invite, threadId: 'aoi' }, life('female'), 'aoi', 'friend').threadId).toBe('friend');
+    expect(partnerChat(invite, life('male'), 'aoi', 'friend')).toBe(invite);
   });
 });
