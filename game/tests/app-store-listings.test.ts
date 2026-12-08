@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { APP_STORE_LISTINGS, reviewStats } from '../src/data/app-store-listings';
+import { APP_STORE_LISTINGS, ratingBreakdown, reviewStats } from '../src/data/app-store-listings';
 import { renderAppStore } from '../src/ui/phone-app-store';
 import { STORE_APP_IDS } from '../src/phone/installed-apps';
 import { shopDom } from './fixtures/shop-review-dom';
@@ -78,10 +78,23 @@ describe('app store flow', () => {
     expect(find('storeGet')).toBeNull();
     find('storeApp', 'class-puzzle')!.click();
     expect(calls.install).toEqual([]);
-    expect(textOf(view)).toContain('口コミ');
+    expect(textOf(view)).toContain('評価とレビュー');
     expect(textOf(view)).toContain('3.5');
+    expect(textOf(view)).toContain('メモリンク製作所');
+    expect(textOf(view)).toContain('カードをめくって友達と対戦');
     find('storeGet', 'class-puzzle')!.click();
     expect(calls.install).toEqual(['class-puzzle']);
+  });
+
+  it('shows the first reviews and the rest only after 「すべて見る」, without installing', () => {
+    const { view, calls, find } = open();
+    find('storeApp', 'picdays')!.click();
+    expect(textOf(view)).toContain('友達の写真を見るのが楽しい');
+    expect(textOf(view)).not.toContain('見るだけでも使える');
+    find('storeMore')!.click();
+    expect(textOf(view)).toContain('見るだけでも使える');
+    expect(find('storeMore')).toBeNull();
+    expect(calls.install).toEqual([]);
   });
 
   it('goes back from the detail to the list without installing', () => {
@@ -110,5 +123,16 @@ describe('app store flow', () => {
     expect(calls.install).toEqual(['picdays']);
     expect(find('storeGet', 'picdays')).not.toBeNull();
     expect(textOf(view)).toContain('いまは入手できません');
+  });
+});
+
+describe('store listing data', () => {
+  it('has subtitle, category, age and a star breakdown that adds up to the review count', () => {
+    for (const listing of Object.values(APP_STORE_LISTINGS)) {
+      expect(listing.subtitle.length).toBeGreaterThan(0);
+      expect(listing.category.length).toBeGreaterThan(0);
+      expect(listing.age).toMatch(/^\d+\+$/);
+      expect(ratingBreakdown(listing).reduce((sum, row) => sum + row.count, 0)).toBe(listing.reviews.length);
+    }
   });
 });

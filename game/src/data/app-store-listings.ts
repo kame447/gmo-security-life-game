@@ -16,6 +16,11 @@ export interface AppReview {
 
 export interface AppListing {
   readonly provider: string;
+  /** App Store の商品ページのサブタイトル（名前の下の一行）。 */
+  readonly subtitle: string;
+  readonly category: string;
+  /** 対象年齢（ゲーム内の架空の表記）。 */
+  readonly age: string;
   readonly summary: string;
   readonly description: string;
   readonly reviews: readonly AppReview[];
@@ -24,6 +29,9 @@ export interface AppListing {
 export const APP_STORE_LISTINGS: Readonly<Record<StoreAppId, AppListing>> = {
   picdays: {
     provider: 'ピクデイズ・スタジオ',
+    subtitle: '写真で日常を共有しよう',
+    category: 'ソーシャル',
+    age: '12+',
     summary: '写真・日常の投稿を楽しむSNS',
     description: '友達の写真を見たり、自分の一枚を載せたりできる写真のSNS。投稿のたびに、見られる人を「全員」「友達だけ」「自分だけ」から選べます。',
     reviews: [
@@ -35,10 +43,10 @@ export const APP_STORE_LISTINGS: Readonly<Record<StoreAppId, AppListing>> = {
         body: '友達に見せるつもりで載せた写真に、知らない人から「いいね」がついてびっくり。設定をちゃんと見ていなかったのが悪いけど…。', when: '1週間前' },
       { id: 'pd-4', author: 'りんご堂', stars: 5, title: 'ペットの写真がきれいに残せる',
         body: '加工しなくても雰囲気のある写真になる。うちの猫の写真ばかり載せている。', when: '1週間前' },
-      { id: 'pd-5', author: 'あおぞら', stars: 3, title: '通知が多め',
-        body: 'フォローが増えると通知が止まらない。設定で減らせるらしいけれど、探すのに少し時間がかかった。', when: '2週間前' },
-      { id: 'pd-6', author: 'とまと', stars: 4, title: 'ストーリーが気軽でいい',
-        body: '1日で見えなくなるので、気軽に載せられる。見えなくなっても、誰かが保存していたら残るのかな、とは思う。', when: '2週間前' },
+      { id: 'pd-5', author: 'あおぞら', stars: 3, title: '最初は流れてくる写真が少ない',
+        body: 'フォローしている人が少ないうちは、写真があまり流れてこなくて少し寂しい。友達を探すところから始めた。', when: '2週間前' },
+      { id: 'pd-6', author: 'とまと', stars: 4, title: 'ストーリーも友達だけにできる',
+        body: 'ストーリーも、見られる人を選べる。「全員」だと保存や共有もできると知って、友達だけにした。', when: '2週間前' },
       { id: 'pd-7', author: 'みなみ', stars: 1, title: 'ログインできなくなった',
         body: '久しぶりに開いたら入れなかった。パスワードを思い出せず、復旧に時間がかかった。', when: '3週間前' },
       { id: 'pd-8', author: 'かなた', stars: 5, title: 'クラスの人とつながれた',
@@ -51,6 +59,9 @@ export const APP_STORE_LISTINGS: Readonly<Record<StoreAppId, AppListing>> = {
   },
   'class-puzzle': {
     provider: 'メモリンク製作所',
+    subtitle: 'カードをめくって友達と対戦',
+    category: 'ゲーム',
+    age: '4+',
     summary: '友達やほかのプレイヤーと対戦',
     description: '同じ絵柄のカードを見つけて点を競う、2人用のカードゲーム。友達と対戦したり、ランダムな相手と対戦したりできます。結果はランキングや対戦履歴に残ります。',
     reviews: [
@@ -65,7 +76,7 @@ export const APP_STORE_LISTINGS: Readonly<Record<StoreAppId, AppListing>> = {
       { id: 'ml-5', author: 'こうき', stars: 3, title: 'ランダム対戦は手強い日がある',
         body: '初級でも相手が強い日があって、負けが続くと少し疲れる。友達との対戦のほうが気楽。', when: '2週間前' },
       { id: 'ml-6', author: 'なぎさ', stars: 4, title: '対戦履歴が残るのが便利',
-        body: '過去の対戦が残るので、上達したのが分かる。履歴を友達に見せる設定もあるので、使う前に確認しておきたい。', when: '2週間前' },
+        body: '過去の対戦が残るので、上達したのが分かる。ランキングに載せると、直近の対戦相手と得点まで見えるらしい。公開する前に設定を確認したい。', when: '2週間前' },
       { id: 'ml-7', author: 'ゆり', stars: 1, title: '遊び始めるまでが長い',
         body: '最初にアカウントを作って、メールの確認コードも入れる必要があった。すぐ遊びたい人には向かないかも。', when: '3週間前' },
       { id: 'ml-8', author: 'はなび', stars: 5, title: 'カードの絵がかわいい',
@@ -79,6 +90,11 @@ export const APP_STORE_LISTINGS: Readonly<Record<StoreAppId, AppListing>> = {
 };
 
 /** 口コミの件数と星の平均（小数1桁）。表示はこの値だけを使う。 */
+/** 星ごとの件数（5〜1）。星の内訳の表示は、この値だけを使う。 */
+export function ratingBreakdown(listing: AppListing): readonly { stars: 5 | 4 | 3 | 2 | 1; count: number }[] {
+  return ([5, 4, 3, 2, 1] as const).map(stars => ({ stars, count: listing.reviews.filter(review => review.stars === stars).length }));
+}
+
 export function reviewStats(listing: AppListing): { count: number; average: number } {
   const count = listing.reviews.length;
   const sum = listing.reviews.reduce((total, review) => total + review.stars, 0);
