@@ -58,7 +58,9 @@ export function addSchoolHallLife(area: AreaDef, high: boolean, grade: number, w
   positions.forEach(([x, y], index) => pupil(area, high, index, x, y, welcome, index % 2 ? 'left' : 'right'));
   if (grade !== 1) return;
   pupil(area, high, 8, 33, 14, welcome, 'right');
-  pupil(area, high, 9, 43, 15, welcome, 'left');
+  // 受験の日は昇降口のすぐ右（40, 15）に受付係が立つので、隣に生徒を並べず、入口から見て左奥へ置く
+  // （2026-12-08 のテストプレイの指摘：受験の日に高校へ入ると右に2人いて見にくい）。
+  pupil(area, high, 9, 32, 9, welcome, 'right');
   if (welcome) {
     const guide: InteractionDef = {
       id: `${area.id}-welcome-guide`, kind: 'npc', name: '案内の先生', x: 41, y: 10,
