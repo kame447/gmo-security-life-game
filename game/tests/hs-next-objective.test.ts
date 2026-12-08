@@ -67,6 +67,21 @@ describe('high school next objective', () => {
     expect(replay).not.toHaveBeenCalled();
   });
 
+  it('starts the first shift at the neighbor convenience store after the calendar card (#290)', () => {
+    const story = atStep('story.hs.part-time', true, { [HS_SCHOOL_LIFE.activity]: 'part-time' });
+    const present = vi.fn(() => true), warp = vi.fn(() => true), say = vi.fn(() => true);
+    story.attach({ present, say, warp, areaId: () => 'high-school-interior',
+      setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+      itemCount: () => 0, notice: () => {}, deliverMail: () => {} });
+    story.tick(0, true);
+    expect(present).toHaveBeenCalledWith(expect.objectContaining({ kind: 'time', title: '高校1年生・初めてのシフト' }));
+    expect(warp).not.toHaveBeenCalled();
+    story.observeDialog(null);
+    story.tick(0, true);
+    expect(warp).toHaveBeenCalledWith(expect.objectContaining({ areaId: 'neighbor-shop-konbini-interior' }));
+    expect(say).toHaveBeenCalledWith('自分', expect.arrayContaining([expect.stringContaining('はじめてのアルバイトの日')]), undefined);
+  });
+
   it.each([
     { evidence: 'completed SNS', progress: { stepsDone: ['story.hs.sns-invite', 'story.hs.sns-profile'] } },
     { evidence: 'a previous second-year card', progress: { highSchoolTimeCards: ['story.hs.club-sports'] } },
