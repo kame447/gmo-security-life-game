@@ -26,6 +26,8 @@ try {
       toast.removeAttribute('hidden');
     });
     await page.locator('#toast').waitFor({ state: 'visible' });
+    // 位置は毎フレームの hud.update() が決めるので、遅い環境でも 1 回反映されるまで待つ。
+    if (mobile) await page.waitForFunction(() => document.querySelector('#toast').style.top !== '', null, { timeout: 15000 });
     const rects = await page.evaluate(() => {
       const r = id => { const e = document.querySelector(id); if (!e || e.hidden || getComputedStyle(e).visibility === 'hidden') return null; const b = e.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; };
       return { toast: r('#toast'), menu: r('#menu'), hud: r('#hud'), story: r('#story-hud'), minimap: r('#minimap-button'), hint: r('#hint'), dialog: r('#dialog'), touch: [...document.querySelectorAll('#touch button')].map(b => { const x = b.getBoundingClientRect(); return { left: x.left, top: x.top, right: x.right, bottom: x.bottom }; }) };
