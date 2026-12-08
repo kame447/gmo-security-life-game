@@ -257,6 +257,7 @@ describe('mail management', () => {
     expect(phone.toggleMailStar('welcome')).toBe(true);
     const restored = new PhoneModel(PHONE_CONTENT, { initialOwned: true, saved: phone.save() });
     expect(restored.mailUnreadCount).toBe(0);
+    expect(restored.mails.find(mail => mail.id === 'welcome')).toMatchObject({ folder: 'trash', starred: true });
     expect(restored.setMailFolder('welcome', 'inbox')).toBe(true);
     expect(restored.mailUnreadCount).toBe(1);
     expect(restored.markMailUnread('welcome')).toBe(false);
