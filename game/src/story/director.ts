@@ -686,7 +686,7 @@ export class StoryDirector implements MapEventSink {
           if (this.lifeEvents.state.experienced(FRIEND_INTRODUCTIONS.aoi.eventId) && !this.host?.hasFriendContact?.('aoi')) {
             if (this.host?.exchangeFriendContact?.('aoi')) this.host.saveProgress?.();
           }
-          return { speaker: 'アオイ', lines: ['PicDaysの「友達」からアオイを探せるよ。プロフィールができたら、アカウント名も教えてね。'] };
+          return { speaker: 'アオイ', lines: ['PicDaysの準備、進んでる？ アカウントとプロフィールができたら、また声をかけてね。'] };
         }
         if (id === HS_FESTIVAL_PHOTO_ID) return { speaker: 'アオイ', lines: ['文化祭、楽しかったね！ 来られなかった子にもPicDaysで写真を見せたいな。'] };
         if (id === HS_PHOTO_FOLLOWUP_ID) return { speaker: this.teacherName(), lines: ['気になるメッセージがあったら、PicDaysで内容を確認してから相談してね。'] };
