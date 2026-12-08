@@ -74,7 +74,8 @@ export const HS_CONSULTATION: ExperienceScene = {
   event: {
     id: HS_CONSULTATION_ID, title: '放課後の進路相談', category: 'daily',
     trigger: { eventKey: HS_CONSULTATION_ID }, speaker: '高校の担任',
-    intro: ['気になっている分野があったら話してごらん。まだ一つに決めていなくてもいいよ。'],
+    intro: ['気になっている分野があったら話してごらん。まだ一つに決めていなくてもいいよ。',
+      '図書室では、アオイも進路の資料を広げて、先生に聞く質問を考えているみたいだよ。'],
     prompt: '何から相談する？',
     choices: [
       { id: 'compare-routines', label: 'それぞれの進路の一日を聞く', result: ['授業、実習、働き始める日の時間割を並べた。来年の暮らしを考えやすくなった。'],
