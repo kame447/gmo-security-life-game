@@ -183,24 +183,10 @@ describe('high-school everyday tasks', () => {
     expect(choose.mock.calls).toEqual([['prepare-practice']]);
   });
 
-  it('waits for both price checks and the later payslip before paying the first wage', () => {
-    const container = dom(), choose = vi.fn(), life = new LifeState();
-    renderHighSchoolSchoolChoice(container, pending(HS_PART_TIME_ID), choose, life);
-    const approach = schoolAction(container, 'work-approach-confirm-price');
-    expect(approach.disabled).toBe(true);
-    schoolAction(container, 'work-inspect-shelf').click();
-    expect(approach.disabled).toBe(true);
-    schoolAction(container, 'work-inspect-register').click();
-    expect(approach.disabled).toBe(false);
-    approach.click();
-    schoolAction(container, 'work-change').click();
-    expect(choose).not.toHaveBeenCalled();
-    schoolAction(container, 'work-payday').click();
-    expect(textOf(container)).toContain('30,000円');
-    expect(choose).not.toHaveBeenCalled();
-    const finish = schoolAction(container, 'finish');
-    finish.click(); finish.click();
-    expect(choose.mock.calls).toEqual([['confirm-price']]);
+  it('does not open a price-check sheet for the first shift; it is played on the map (#434)', () => {
+    const container = dom(), choose = vi.fn();
+    expect(renderHighSchoolSchoolChoice(container, pending(HS_PART_TIME_ID), choose, new LifeState())).toBe(false);
+    expect(container.querySelector('button')).toBeNull();
   });
 
   it.each(['cafe', 'cafe-plan', 'play', 'play-plan'])('uses the saved %s project for the festival task', choiceId => {

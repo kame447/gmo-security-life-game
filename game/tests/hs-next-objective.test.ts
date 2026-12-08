@@ -58,8 +58,8 @@ describe('high school next objective', () => {
 
   it('identifies why the player is visiting the convenience store', () => {
     const story = atStep('story.hs.part-time', true, { 'story.jh.club': 'none' });
-    expect(story.status().detail).toBe('アルバイト：隣町のコンビニで店員に声をかけ、店長に会おう');
-    expect(storyMapGoals(story, new LifeState())?.targets).toEqual([{ id: 'neighbor-shop-konbini', eventKey: 'shopping.konbini.clerk' }]);
+    expect(story.status().detail).toBe('アルバイト：隣町のコンビニで店長に声をかけ、レジのお客さんに応対しよう');
+    expect(storyMapGoals(story, new LifeState())?.targets).toEqual([{ id: 'neighbor-shop-konbini', eventKey: 'story.hs.part-time.customer' }]);
   });
 
   it('keeps a new first shift in year one after its calendar card is saved and loaded', () => {
