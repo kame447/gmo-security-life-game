@@ -1,0 +1,118 @@
+/* ブラウザ */
+.web-browser { display: grid; grid-template-rows: auto auto 1fr; height: 100%; min-height: 0; position: relative; background: #fff; }
+.web-tabs { display: flex; align-items: flex-end; gap: 2px; padding: 6px 6px 0; background: #dee3ea; overflow-x: auto; }
+.web-tab { display: flex; align-items: center; max-width: 220px; min-width: 110px; border-radius: 8px 8px 0 0; background: #ccd3dc; }
+.web-tab[aria-selected="true"] { background: #f7f8fa; }
+.web-tab-select { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px 0 10px; border: 0; background: transparent; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-align: left; }
+.web-tab-dot { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.web-tab-close, .web-tab-new { width: 26px; height: 26px; margin-right: 4px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; font-size: 11px; }
+.web-tab-new { font-size: 16px; margin: 0 0 3px 2px; }
+.web-tab-close:hover, .web-tab-new:hover, .web-tab-close:focus-visible, .web-tab-new:focus-visible { background: #0000001a; outline: none; }
+.web-toolbar { display: flex; align-items: center; gap: 4px; padding: 5px 8px; background: #f7f8fa; border-bottom: 1px solid #d8dce2; }
+.web-nav { width: 32px; height: 30px; border: 0; border-radius: 50%; background: transparent; font-size: 15px; cursor: pointer; }
+.web-nav:hover:not(:disabled), .web-nav:focus-visible { background: #0000000f; outline: none; }
+.web-nav:disabled { opacity: .35; cursor: default; }
+.web-address { flex: 1; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: #e8ebf0; }
+.web-address:focus-within { background: #fff; box-shadow: 0 0 0 2px var(--desk-accent); }
+.web-security { display: flex; align-items: center; gap: 4px; color: #4a5563; font-size: 11px; white-space: nowrap; }
+.web-security.is-insecure { color: #a4262c; font-weight: 600; }
+.web-address-input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 13px; outline: none; }
+.web-viewport { overflow: auto; min-height: 0; background: #fff; user-select: text; }
+.web-status { position: absolute; left: 0; bottom: 0; max-width: 70%; padding: 3px 8px; background: #f0f2f5; border: 1px solid #c9ced6; border-radius: 0 4px 0 0; font-size: 11px; color: #1b1f24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+/* 架空のウェブページの共通部品 */
+.web-page { min-height: 100%; font-size: 14px; line-height: 1.6; color: #1f2933; }
+.web-site-header { display: flex; align-items: center; gap: 12px; padding: 10px 20px; color: #fff; }
+.web-site-header strong { font-size: 17px; }
+.web-site-header nav { margin-left: auto; display: flex; gap: 14px; font-size: 12px; align-items: center; }
+.web-site-header a { color: inherit; }
+.web-main { max-width: 760px; margin: 0 auto; padding: 18px 20px 28px; display: grid; gap: 12px; }
+.web-main h1 { margin: 0; font-size: 22px; }
+.web-main h2 { margin: 6px 0 0; font-size: 17px; }
+.web-main p { margin: 0; }
+.web-card { border: 1px solid #d8dce2; border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; background: #fff; }
+.web-muted { color: #5b6673; font-size: 12px; }
+.web-link { color: #1a5fb4; text-decoration: underline; cursor: pointer; }
+.web-button { justify-self: start; min-height: 36px; padding: 6px 18px; border: 0; border-radius: 6px; background: #1a5fb4; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.web-button.is-secondary { background: #e8ebf0; color: #1f2933; }
+.web-button.is-danger { background: #c42b1c; }
+.web-button:focus-visible { outline: 3px solid #f2b632; outline-offset: 2px; }
+.web-form { display: grid; gap: 10px; max-width: 380px; }
+.web-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.web-form input { height: 36px; padding: 0 10px; border: 1px solid #b8bfc8; border-radius: 6px; font: inherit; }
+.web-error { padding: 48px 40px; display: grid; gap: 8px; color: #3c4650; }
+.web-error h1 { margin: 0; font-size: 22px; font-weight: 500; }
+.web-error p { margin: 0; }
+.web-menu { position: relative; }
+.web-menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; min-width: 200px; padding: 6px; display: grid; background: #fff; color: #1f2933; border: 1px solid #c9ced6; border-radius: 8px; box-shadow: 0 8px 24px #0003; }
+.web-menu-panel button { min-height: 36px; padding: 6px 12px; border: 0; border-radius: 4px; background: transparent; text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+.web-menu-panel button:hover, .web-menu-panel button:focus-visible { background: #eef3fa; outline: none; }
+.web-avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 2px solid #fff8; border-radius: 50%; background: #f2c14e; color: #1f2933; font-weight: bold; cursor: pointer; font-size: 14px; }
+.web-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.web-table th, .web-table td { border-bottom: 1px solid #e1e5ea; padding: 6px 8px; text-align: left; vertical-align: top; }
+.web-table th { background: #f3f5f8; font-weight: 600; }
+
+/* メール */
+.mail-app { display: grid; grid-template-columns: 150px minmax(180px, 260px) 1fr; height: 100%; min-height: 0; }
+.mail-folders { background: #eef1f5; border-right: 1px solid #d8dce2; padding: 8px 6px; display: grid; align-content: start; gap: 2px; }
+.mail-folders button { min-height: 32px; padding: 4px 10px; border: 0; border-radius: 4px; background: transparent; text-align: left; font-size: 12px; cursor: pointer; }
+.mail-folders button[aria-pressed="true"] { background: #d6e4f7; font-weight: 600; }
+.mail-list { overflow: auto; border-right: 1px solid #d8dce2; }
+.mail-item { display: grid; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid #edf0f3; background: #fff; text-align: left; font-size: 12px; cursor: pointer; }
+.mail-item.is-unread strong { color: #1a5fb4; }
+.mail-item.is-unread { border-left: 3px solid var(--desk-accent); }
+.mail-item[aria-pressed="true"] { background: #e5eefa; }
+.mail-item span { color: #5b6673; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail-read { overflow: auto; padding: 14px 18px; display: grid; align-content: start; gap: 10px; user-select: text; font-size: 13px; line-height: 1.6; }
+.mail-read h2 { margin: 0; font-size: 17px; }
+.mail-from { display: grid; gap: 1px; padding-bottom: 8px; border-bottom: 1px solid #e1e5ea; font-size: 12px; }
+.mail-from-address { color: #5b6673; }
+.mail-read p { margin: 0; }
+.mail-attachment { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #c9ced6; border-radius: 6px; background: #f7f8fa; font-size: 12px; cursor: pointer; }
+.mail-empty { margin: auto; color: #5b6673; }
+.mail-compose { display: grid; gap: 8px; padding: 12px; }
+.mail-compose textarea { min-height: 120px; padding: 8px; border: 1px solid #b8bfc8; border-radius: 4px; font-size: 13px; resize: vertical; }
+
+/* エクスプローラー */
+.files-app { display: grid; grid-template-rows: auto 1fr auto; height: 100%; min-height: 0; }
+.files-toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #d8dce2; background: #f7f8fa; font-size: 12px; }
+.files-path { flex: 1; padding: 4px 10px; border: 1px solid #d8dce2; border-radius: 4px; background: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.files-main { display: grid; grid-template-columns: 170px 1fr; min-height: 0; }
+.files-tree { overflow: auto; padding: 6px; border-right: 1px solid #d8dce2; background: #fbfcfd; display: grid; align-content: start; gap: 1px; }
+.files-tree button { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 8px; border: 0; border-radius: 4px; background: transparent; font-size: 12px; text-align: left; cursor: pointer; }
+.files-tree button[aria-pressed="true"] { background: #d6e4f7; }
+.files-list { overflow: auto; }
+.files-row { display: grid; grid-template-columns: minmax(150px, 2fr) minmax(110px, 1fr) minmax(90px, 1fr) 70px; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 2px 10px; border: 0; background: #fff; text-align: left; font-size: 12px; cursor: default; }
+.files-row.is-head { position: sticky; top: 0; background: #f3f5f8; font-weight: 600; border-bottom: 1px solid #d8dce2; }
+.files-row:not(.is-head):hover { background: #eef3fa; }
+.files-row[aria-pressed="true"] { background: #d6e4f7; }
+.files-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.files-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-detail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid #d8dce2; background: #f7f8fa; font-size: 12px; min-height: 44px; }
+.files-detail p { margin: 0; flex: 1 1 200px; }
+
+/* メモ帳・書類の表示 */
+.doc-view { padding: 16px 20px; display: grid; align-content: start; gap: 8px; font-size: 13px; line-height: 1.7; user-select: text; }
+.doc-view.is-mono { font-family: Consolas, "MS Gothic", monospace; white-space: pre-wrap; }
+.doc-view h1 { margin: 0; font-size: 18px; }
+.doc-view p { margin: 0; }
+
+/* 認証アプリ（スマホ） */
+.desk-phone { position: absolute; right: 14px; bottom: 56px; z-index: 6500; width: 210px; padding: 10px 10px 14px; border-radius: 22px; background: #11151b; box-shadow: 0 10px 30px #000a; color: #fff; display: grid; gap: 8px; }
+.desk-phone-screen { border-radius: 14px; background: #f4f6f9; color: #1f2933; padding: 10px; display: grid; gap: 8px; min-height: 220px; align-content: start; font-size: 12px; }
+.desk-phone-screen h3 { margin: 0; font-size: 14px; }
+.desk-phone-code { font: 600 26px/1.1 Consolas, monospace; letter-spacing: 4px; color: #1a5fb4; }
+.desk-phone-bar { height: 4px; border-radius: 2px; background: #d8dce2; overflow: hidden; }
+.desk-phone-bar span { display: block; height: 100%; background: #1a5fb4; }
+.desk-phone-title { text-align: center; font-size: 11px; color: #c9ced6; }
+
+@media (max-width: 700px) {
+  .mail-app { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+  .mail-folders { display: flex; border-right: 0; border-bottom: 1px solid #d8dce2; }
+  .mail-list { max-height: 34vh; border-right: 0; border-bottom: 1px solid #d8dce2; }
+  .files-main { grid-template-columns: 1fr; }
+  .files-tree { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid #d8dce2; }
+  .files-row { grid-template-columns: 1fr 90px; }
+  .files-row > :nth-child(3), .files-row > :nth-child(4) { display: none; }
+  .desk-phone { right: 6px; bottom: 50px; width: 180px; }
+}

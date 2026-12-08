@@ -17,14 +17,6 @@ describe('app screens for post-junior-high events', () => {
     }
   });
 
-  it('shows both password separation and the additional authentication in the actual account choices', () => {
-    const screen = APP_SCREENS['story.work.account-setup'];
-    expect(screen.app).toBe('settings');
-    expect(screen.actions?.unique).toContain('会社専用のパスワードと追加の認証');
-    expect(screen.actions?.reuse).toContain('私用と同じパスワード');
-    expect(screen.actions?.reuse).toContain('追加の認証は後回し');
-  });
-
   it('separates take-home pay, living expenses and the amount that either budget choice adds', () => {
     const screen = APP_SCREENS['story.work.payday'];
     const event = storyExperienceEvents(new LifeState()).find(item => item.id === 'story.work.payday')!;

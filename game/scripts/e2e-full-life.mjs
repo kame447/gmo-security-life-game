@@ -192,11 +192,16 @@ async function choose(info) {
     for (const day of ['月', '火', '水', '木', '金']) await c.click(`#life-choice [data-shift-day="${day}"]`);
     record('choice-control', { event: id, label: '週5日のシフトを選ぶ' });
   }
-  if (await panel.getByRole('button', { name: 'メールのメニュー', exact: true }).isVisible()) {
-    for (const service of ['メール', 'SNS']) {
-      await press(`${service}のメニュー`); await press(`${service}からログアウト`);
+  if (id === 'story.univ.shared-pc' && await panel.locator('.desk-os').isVisible()) {
+    // 共用PC：ブラウザーの各タブで右上のアカウントメニューからログアウトしてから席を立つ。
+    for (const [tab, service, item] of [['https://mail.minato-univ.example/inbox', 'みなと大学 Webメール', 'mail-sign-out'],
+      ['https://picdays.example/home', 'PicDays', 'sns-sign-out']]) {
+      await c.click(`#life-choice [data-web-tab="${tab}"]`);
+      await c.click(`#life-choice [data-account-menu="${service}"]`);
+      await c.click(`#life-choice [data-menu-item="${item}"]`);
     }
-    await press('ブラウザを閉じて席を譲る'); await c.read(); return;
+    record('choice-control', { event: id, label: 'WebメールとPicDaysからログアウトして席を立つ' });
+    await c.click('#life-choice [data-game-action="leave-seat"]'); await c.read(); return;
   }
   if (id === 'story.jh.admissions.exam' && await panel.getByRole('button', { name: '問1を見る', exact: true }).count()) {
     // 入試当日：問1に印をつけて問2・問3を解き、問1に戻って途中までの考えを書いてから提出する（mark）。

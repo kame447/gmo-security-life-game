@@ -9,7 +9,8 @@ import { WORK_JOB_CONDITIONS } from './work-followups';
 import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
 import { LATER_REFUND_AFTERMATH_ID } from './later-refund-call';
 import { renderWorkPaydayChoiceContent } from './work-payday-controls';
-import { renderWorkAccountChoiceContent } from './work-account-controls';
+import { renderWorkAccountSetup } from './pc/work-account-setup';
+import { WORK_TIMELINE } from './work-timeline';
 import { renderPhoneHijackScreen } from './phone-hijack-controls';
 import { renderLaterGameChoiceContent } from './later-game-controls';
 import './app-screens.css';
@@ -68,13 +69,6 @@ export const APP_SCREENS: Readonly<Record<string, AppScreen>> = {
     body: ['【重要】カードの利用を停止しました', '24時間以内に下のリンクから、カード番号と暗証番号を入力して本人確認をしてください。'],
     alert: 'リンク先：https://card-security-check.example/login',
     actions: { link: 'メールのリンクを開いて入力する', official: 'カードの裏面の番号や公式アプリで確かめる', ignore: '今は開かずに置いておく', inspect: 'もう少し確かめてから決める' },
-  },
-  'story.work.account-setup': {
-    app: 'settings', title: '会社用アカウントの初期設定',
-    body: ['初期パスワードを変更し、この部署の業務システムを使う準備をします。',
-      '追加の認証は未設定です。パスワードに加えて本人を確認する、会社指定の方法を設定できます。'],
-    actions: { unique: '会社専用のパスワードと追加の認証を設定して保存する',
-      reuse: '私用と同じパスワードで保存し、追加の認証は後回しにする' },
   },
   'story.work.payday': {
     app: 'docs', title: '給与明細と今月の予算',
@@ -245,7 +239,10 @@ function renderPasswordChange(container: HTMLElement, pending: PendingLifeChoice
 /** アプリ画面がある出来事なら、選択欄をその画面に置き換える。 */
 export const renderAppChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
   if (renderWorkPaydayChoiceContent(container, pending, choose)) return true;
-  if (renderWorkAccountChoiceContent(container, pending, choose)) return true;
+  if (pending.event.id === WORK_TIMELINE.accountSetup && pending.event.choices?.some(choice => choice.id === 'unique-later')) {
+    renderWorkAccountSetup(container, choose);
+    return true;
+  }
   if (pending.event.id === 'story.hs.leak-notice' && pending.event.choices?.some(choice => choice.id === 'ignore')) {
     renderPasswordChange(container, pending, choose);
     return true;

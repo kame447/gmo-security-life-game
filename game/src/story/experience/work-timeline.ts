@@ -19,8 +19,8 @@ export const WORK_TIMELINE = {
   nextTeam: 'story.work.next-team',
 } as const;
 
-const office = { name: '会社2階・配属先の先輩', areaIds: ['office-interior'], facilityId: 'office' };
-const cafeteria = { name: '会社9階・食堂の同期', areaIds: ['office-floor-9'], facilityId: 'office' };
+const office = { name: '会社ビル2階の業務部', areaIds: ['office-interior'], facilityId: 'office' };
+const cafeteria = { name: '会社ビル9階の社員食堂', areaIds: ['office-floor-9'], facilityId: 'office' };
 const at = (id: string): ExperienceWindow => ({ stageId: 'work', stepIds: [id] });
 const event = (def: Omit<StoryEventDef, 'trigger'>): StoryEventDef => ({ ...def, trigger: { eventKey: def.id } });
 const ability = (reason: string) => ({ kind: 'ability' as const, ability: 'communication' as const, gain: 'small' as const, reason });
@@ -55,6 +55,13 @@ const accountSetup = event({
     { id: 'reuse', label: '覚えている私用パスワードを使い、追加設定を後回しにする',
       result: ['私用サービスと同じパスワードを設定し、追加の認証は後で設定しようと画面を閉じた。'],
       score: { judgment: 'risky' }, memory: '会社用アカウントにも私用のパスワードを使い、追加の認証を後回しにした。' },
+    // パソコン画面で、パスワードと追加の認証を別々に決めたときの組み合わせ（2026-12-08 の試遊の指摘で追加）。
+    { id: 'unique-later', label: '会社専用のパスワードにし、追加の認証は後回しにする',
+      result: ['会社専用のパスワードに変更した。追加の認証は、期限までに設定することにして画面を閉じた。'],
+      score: { judgment: 'normal' }, memory: '会社用アカウントを私用と分けたが、追加の認証は後回しにした。' },
+    { id: 'reuse-mfa', label: '私用と同じパスワードにし、追加の認証を設定する',
+      result: ['私用サービスと同じパスワードにしたが、追加の認証は設定した。確認コードがなければサインインできない状態になった。'],
+      score: { judgment: 'normal' }, memory: '会社用アカウントに私用と同じパスワードを使ったが、追加の認証は設定した。' },
   ],
 });
 
@@ -201,6 +208,28 @@ export const WORK_TIMELINE_REGISTRATION = {
     at: at(definition.id),
   })),
 } satisfies ExperienceRegistration;
+
+const LIFT = '1階ロビー中央のエレベーターで';
+/**
+ * 社会人の各ステップの目標文。どの階の、誰に話しかけるかまで書く
+ * （試遊の指摘：先輩や同期が何階にいるのか分からない。「配属先の先輩へ行こう」は意味が通らない）。
+ */
+export const WORK_STEP_HINTS: Readonly<Partial<Record<string, string>>> = {
+  'story.work.first-day': `会社ビルへ出勤。${LIFT}2階（業務部）に上がり、奥の窓ぎわの先輩に話しかけよう`,
+  [WORK_TIMELINE.onboarding]: '会社ビル2階（業務部）の奥の窓ぎわにいる先輩と、給与の手続きを確かめよう',
+  [WORK_TIMELINE.accountSetup]: '会社ビル2階（業務部）の自分の席で、貸与されたPCを調べよう',
+  'story.work.welcome': '会社ビル2階（業務部）の中央にいる同期に話しかけて、駅前の居酒屋へ向かおう',
+  [WORK_TIMELINE.firstAssignment]: '会社ビル2階（業務部）の奥の窓ぎわにいる先輩に話しかけ、初めての見積書を作ろう',
+  'story.work.account-sale': 'スマホに届いたメッセージを確かめよう（歩いていると届く）',
+  [WORK_TIMELINE.payday]: `昼休み。${LIFT}9階（社員食堂）に上がり、テーブルにいる同期に話しかけよう`,
+  'story.work.mistake': '会社ビル2階（業務部）の奥の窓ぎわにいる先輩に話しかけよう',
+  [WORK_TIMELINE.project]: '会社ビル2階（業務部）の奥の窓ぎわにいる先輩に話しかけ、チームの案件を分担しよう',
+  'story.work.usb': '会社ビル2階（業務部）の右奥の会議スペースで、落ちているものを調べよう',
+  [WORK_TIMELINE.mentor]: '会社ビル2階（業務部）にいる後輩に話しかけ、仕事を引き継ごう',
+  'story.work.invoice': '会社ビル2階（業務部）にいる後輩に話を聞き、請求書と台帳を確かめよう',
+  [WORK_TIMELINE.careerReview]: '会社ビル2階（業務部）の奥の窓ぎわにいる先輩と、これからの働き方を話そう',
+  'story.work.job-offer': '隣町のカフェで、別会社の先輩と内定の条件を比べよう',
+};
 
 /** One ordered timeline. Optional aftermath stays immediately after its cause. */
 export const WORK_TIMELINE_ORDER = [

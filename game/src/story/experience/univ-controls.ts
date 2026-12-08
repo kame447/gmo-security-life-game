@@ -5,7 +5,8 @@ import { renderUnivInfectedPc } from './univ-pc-controls';
 import { UNIV_CAREER } from './univ-career';
 import { renderUnivFootprint } from './univ-footprint-controls';
 import { UNIV_DAILY } from './univ-daily';
-import { UNIV_SECURITY, univSharedPcExitChoice } from './univ-security';
+import { UNIV_SECURITY } from './univ-security';
+import { renderUnivSharedPc } from './pc/univ-shared-pc';
 
 const createText = (tag: 'p' | 'strong', text: string): HTMLElement => {
   const node = document.createElement(tag);
@@ -26,51 +27,6 @@ function liveText(text: string): HTMLElement {
   const node = createText('p', text);
   node.setAttribute('role', 'status');
   return node;
-}
-
-function renderSharedComputer(container: HTMLElement, choose: (choiceId: string) => void): void {
-  const services = ['メール', 'SNS'] as const;
-  const signedIn = new Set<string>(services);
-  const status = liveText('共用PC：メールとSNSにログイン中');
-  const menu = document.createElement('div');
-  menu.setAttribute('role', 'group');
-  menu.setAttribute('aria-label', 'サービスのメニュー');
-  const toggles = services.map(service => action(`${service}のメニュー`, () => openMenu(service)));
-  const close = action('ブラウザを閉じて席を譲る', () => choose(univSharedPcExitChoice(signedIn.has('メール'), signedIn.has('SNS'))));
-
-  function openMenu(service: typeof services[number]): void {
-    for (const tab of toggles) {
-      tab.setAttribute('aria-pressed', String(tab.textContent === `${service}のメニュー`));
-    }
-    if (!signedIn.has(service)) {
-      menu.replaceChildren(createText('p', `${service}：ログアウト済み`));
-      return;
-    }
-    const logout = action(`${service}からログアウト`, () => {
-      signedIn.delete(service);
-      status.textContent = signedIn.size ? `共用PC：${[...signedIn].join('と')}にログイン中` : '共用PC：メールとSNSはログアウト済み';
-      openMenu(service);
-      toggles[services.indexOf(service)].focus();
-    });
-    menu.replaceChildren(createText('strong', service), logout);
-    logout.focus();
-  }
-
-  // Closing the window is not a service logout. Keep the session state when reopening.
-  const closeWindow = action('ブラウザを閉じる（まだ席を譲らない）', () => {
-    const reopen = action('ブラウザをもう一度開く', () => {
-      showBrowser();
-      toggles[0].focus();
-    });
-    container.replaceChildren(createText('p', 'デスクトップ：ブラウザは閉じています。'), reopen, close);
-    reopen.focus();
-  });
-  function showBrowser(): void {
-    menu.replaceChildren();
-    for (const tab of toggles) tab.setAttribute('aria-pressed', 'false');
-    container.replaceChildren(status, ...toggles, menu, closeWindow, close);
-  }
-  showBrowser();
 }
 
 export const UNIV_CAFE_NETWORK = 'Komorebi-Guest';
@@ -293,7 +249,7 @@ export const renderUnivChoiceContent: RenderLifeChoiceContent = (container, pend
     case UNIV_DAILY.entrance:
       if (!pending.event.choices?.some(choice => choice.id === 'read-together') || !pending.event.choices.some(choice => choice.id === 'checklist')) return false;
       renderFirstWork(container, choose); return true;
-    case UNIV_SECURITY.sharedPc: renderSharedComputer(container, choose); return true;
+    case UNIV_SECURITY.sharedPc: renderUnivSharedPc(container, choose); return true;
     case UNIV_SECURITY.captcha: renderTicketPurchase(container, choose); return true;
     case UNIV_SECURITY.cardFraud: renderCardStatement(container, choose); return true;
     case UNIV_SECURITY.wifi: renderWifi(container, choose); return true;

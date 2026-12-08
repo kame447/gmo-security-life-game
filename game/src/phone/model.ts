@@ -197,6 +197,10 @@ export class PhoneModel {
   appNeedsLogin(id: StoreAppId): boolean { return this.appHasAccount(id) && this.downloaded.account(id)?.signedIn !== true; }
   appTwoStepEnabled(id: StoreAppId): boolean { return this.downloaded.account(id)?.twoStep === true; }
   appLoginCodePending(id: StoreAppId): boolean { return this.appNeedsLogin(id) && this.emailLoginCodes.has(id); }
+  /** ゲーム内アプリに設定したパスワードの照合用の値（ハッシュ）。会社のPCで同じものを使ったかの判定にだけ使う。 */
+  get savedPasswordTokens(): string[] {
+    return Object.values(this.downloaded.snapshot().accounts ?? {}).flatMap(account => account?.token ? [account.token] : []);
+  }
   get appsWithReusedPasswords(): StoreAppId[] { return reusedPasswordServices<StoreAppId>(this.downloaded.snapshot().accounts ?? {}); }
   setAppTwoStep(id: StoreAppId, enabled: boolean): boolean {
     if (!this.isAppPreferences(id) || !this.downloaded.setAccountTwoStep(id,enabled)) return false;
