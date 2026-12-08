@@ -142,7 +142,13 @@ const DAY_CARDS: Readonly<Record<string, {
   'story.hs.festival': { after: { title: '文化祭まであと2週間', detail: '放課後はクラスで準備をする日が続いた' } },
 };
 
-const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', systemLine('階段は部屋の右上です。')];
+/** 教室で担任がすでに名乗っている場合は、式後に「担任です」と言い直さない。 */
+export function homeroomWelcomeLines(alreadyIntroduced: boolean): string[] {
+  return [alreadyIntroduced ? '入学おめでとうございます。' : '入学おめでとうございます。今日からこのクラスの担任です。',
+    '明日の時間割と持ち物を確認しておいてください。今日は同じクラスの人とも話してみましょう。'];
+}
+
+const WAKE_LINES =['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', systemLine('階段は部屋の右上です。')];
 const INCIDENT_NOTICES = new Set<string>([CONTACT_SPAM_EVENT_ID, PICDAYS_RECOVERY_EVENT_ID, UNIV_SECURITY.sharedPcAftermath]);
 const HS_CLUB_RECAPS: Readonly<Record<string, StoryCutsceneId>> = {
   [HS_SCHOOL_LIFE.badminton]: 'high-school-badminton', [HS_SCHOOL_LIFE.tableTennis]: 'high-school-table-tennis',
@@ -839,8 +845,7 @@ export class StoryDirector implements MapEventSink {
     }
     this.host?.saveProgress?.();
     this.queue.push({ speaker: this.teacherName(id), lines: [...greeting,
-      '入学おめでとうございます。今日からこのクラスの担任です。',
-      '明日の時間割と持ち物を確認しておいてください。今日は同じクラスの人とも話してみましょう。'],
+      ...homeroomWelcomeLines(greeting.length > 0)],
       after: () => {
         this.state.entranceHomeroom = id;
         this.state.entranceCeremony = id;
