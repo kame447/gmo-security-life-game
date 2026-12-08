@@ -576,9 +576,9 @@ const loop = startLoop({
     } else if (!minimap.isOpen) game.update(dt, input);
     story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden, !!localEventReview?.freezeProgress);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
+    if (!CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.leave();
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
     if (CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, classroomScene(story?.currentStep?.eventId, game.seated, story?.awaitingClubLesson));
-    if (!CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.leave();
     companion.update(dt, game.area, game.player, story?.currentStep?.eventId, lifeEvents.state.experienced(LATER_PARENTS_GREETING_ID));
   },
   draw: now => {
