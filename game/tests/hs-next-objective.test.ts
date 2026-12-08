@@ -5,6 +5,7 @@ import { STORY_STAGES } from '../src/story/config';
 import { StoryDirector } from '../src/story/director';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { FRIEND_INTRODUCTIONS } from '../src/story/friend-introductions';
 import { HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
 import { JH_COURSES, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
 import { storyMapGoals } from '../src/story/map-goals';
@@ -34,6 +35,14 @@ function attachTimeCards(story: StoryDirector) {
 }
 
 describe('high school next objective', () => {
+  it.each(['story.hs.sns-invite', 'story.hs.farewell'])('keeps the conversation topic out of the objective (%s)', id => {
+    const life = new LifeState();
+    life.record(FRIEND_INTRODUCTIONS.aoi.eventId, null);
+    const story = atStep(id, true, {}, life);
+    expect(story.status().detail).toMatch(/^高校[123]階・[123]年1組の教室でアオイと話そう$/);
+    expect(story.highSchoolInteractionTarget?.eventKey).toBe('school.high.friend');
+  });
+
   it.each([true, false])('identifies the school trip rather than ordinary commuting (modern=%s)', modern => {
     const story = atStep('story.hs.trip', modern);
     expect(story.status().detail).toBe('修学旅行：隣町の駅に集合しよう');

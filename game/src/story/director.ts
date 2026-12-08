@@ -273,7 +273,7 @@ export class StoryDirector implements MapEventSink {
       : eventKey === 'school.high.friend' ? (this.knowsFriend('aoi') ? 'アオイ' : 'クラスメイト')
         : eventKey === 'school.high.teacher' ? this.teacherName() : undefined;
     if (!person) return;
-    return { eventKey, hint: `${step.trigger.place.name}で${person}に話そう（${entry.scene.event.title}）` };
+    return { eventKey, hint: `${step.trigger.place.name}で${person}と話そう` };
   }
 
   /** Optional preparation is based on actual completed events, not on the exam roll. */
