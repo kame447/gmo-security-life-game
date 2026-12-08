@@ -46,7 +46,7 @@ export const renderWorkPaydayChoiceContent: RenderLifeChoiceContent = (container
     tbody.append(row);
   }
   table.append(tbody);
-  body.append(table, el('p', 'work-payday-line', '残りを、1万円ずつ配ります。'));
+  body.append(table, el('p', 'work-payday-line', '残りの10万円を、1万円単位で配分します。'));
 
   const amounts = new Map<string, number>(CATEGORIES.map(category => [category.id, category.start]));
   const list = el('div', 'work-payday-list');
@@ -67,7 +67,7 @@ export const renderWorkPaydayChoiceContent: RenderLifeChoiceContent = (container
       el('li', '', hobby ? `趣味・楽しみ：${hobby}回分（1回 ${yen(1)}）` : '趣味・楽しみ：今月は使わない'),
       el('li', '', people ? `人と会う：${people}回分（1回 ${yen(1)}）` : '人と会う：今月は予算を取らない'));
     const left = TOTAL_UNITS - used();
-    status.textContent = left > 0 ? `まだ配っていない分：${yen(left)}` : '残りは、すべて配り終えました。';
+    status.textContent = left > 0 ? `まだ配分していない分：${yen(left)}` : '残りは、すべて配分しました。';
     save.textContent = 'この配分で決める';
     save.disabled = left !== 0;
     if (left === 0) save.dataset.choiceId = amounts.get('saving')! >= TOTAL_UNITS / 2 ? 'save' : 'balance';

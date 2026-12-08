@@ -37,7 +37,7 @@ describe('work payday budget screen', () => {
     expect(view.save().disabled).toBe(true);
     view.save().fire('click');
     expect(view.chosen).toEqual([]);
-    expect(view.text()).toContain('まだ配っていない分：20,000円');
+    expect(view.text()).toContain('まだ配分していない分：20,000円');
     view.step('hobby', 'more'); view.step('people', 'more');
     expect(view.save().disabled).toBe(false);
     view.save().fire('click');
