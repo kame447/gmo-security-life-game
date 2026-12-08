@@ -21,7 +21,13 @@ const HEAD_X = 1;
 const BODY_Y = 13;
 const LEGS_Y = 22;
 
-/** 頭：幅 16 × 13 行。キャンバスの x=1 から置く。 */
+/**
+ * 頭：幅 16 × 13 行。キャンバスの x=1 から置く。
+ * 顔は参考の立ち絵（assets/images/characters/player/base/）に合わせ、どの髪型でも同じ位置に置く。
+ * 前髪は 6 行目まで、顔は 7〜11 行目。目は 2×2 で 4 ドット離し（正面は 4・5 列と 10・11 列、光は内側）、
+ * 頬は目の下（10 行目）、口は頬の下（11 行目）。目・頬・口を同じ行や隣の行に詰めない（詰めると寄り目や不気味な顔に見えた）。
+ * 横顔は鼻を顔の外へ出さない。背面はうなじを首の幅だけにし、髪の下に肌の帯を出さない（顔のない顔に見えた）。
+ */
 export const HEADS: Record<View, Record<string, Grid>> = {
   front: {
     short: [
@@ -31,12 +37,12 @@ export const HEADS: Record<View, Record<string, Grid>> = {
       '..ohHHhhhhHHhho.',
       '.ohhHhhhhhhhhdo.',
       '.ohhhhhhhhhhhdo.',
-      '.ohhshhhshhshdo.',
+      '.ohhhshhhhshhdo.',
       '.ohssssssssssho.',
-      '.ohssewssewssho.',
-      '.ohsbeesseebsho.',
+      '.ohsewsssswesho.',
+      '.ohseesssseesho.',
+      '.ohsbssssssbsho.',
       '..ossssmmsssso..',
-      '...osssssssso...',
       '....oooSSooo....',
     ],
     bob: [
@@ -47,11 +53,11 @@ export const HEADS: Record<View, Record<string, Grid>> = {
       '.ohHhhhhhhhhhdo.',
       '.ohhhhhhhhhhhdo.',
       '.ohhhhhhhhhhhdo.',
-      '.ohhsssssssshdo.',
-      '.ohhsewssewshdo.',
-      '.ohhbeesseebhdo.',
+      '.ohssssssssssdo.',
+      '.ohsewsssswesdo.',
+      '.ohseesssseesdo.',
+      '.ohsbssssssbsdo.',
       '.ohhsssmmssshdo.',
-      '.ohhossssssohdo.',
       '..oooooSSooooo..',
     ],
     tied: [
@@ -61,12 +67,12 @@ export const HEADS: Record<View, Record<string, Grid>> = {
       '..ohhHHhhhhhoRo.',
       '.ohHhhhhhhhhhdoo',
       '.ohhhhhhhhhhhdhd',
-      '.ohhshhhhhshhdhd',
+      '.ohhhshhhhshhdhd',
       '.ohssssssssssohd',
-      '.ohssewssewssohd',
-      '.ohsbeesseebsodo',
-      '..ossssmmsssso.o',
-      '...osssssssso...',
+      '.ohsewsssswesohd',
+      '.ohseesssseesodo',
+      '.ohsbssssssbso.o',
+      '..ossssmmsssso..',
       '....oooSSooo....',
     ],
   },
@@ -81,9 +87,9 @@ export const HEADS: Record<View, Record<string, Grid>> = {
       '.ohhhhhhhhhhhdo.',
       '.ohdhhhhhhhhddo.',
       '.ohdhhhhhhhhddo.',
-      '..odhdhhdhhddo..',
-      '..oSssssssssSo..',
-      '...oSSssssSSo...',
+      '.ohdhdhhdhhddho.',
+      '..odhhhhhhhddo..',
+      '...oodhhhhdoo...',
       '....oooSSooo....',
     ],
     bob: [
@@ -98,7 +104,7 @@ export const HEADS: Record<View, Record<string, Grid>> = {
       '.ohdhhhhhhhhddo.',
       '.ohdhhhhhhhhddo.',
       '.ohdddhhhhdddho.',
-      '.oooooSSSSooooo.',
+      '.ooooodSSdooooo.',
       '....oooSSooo....',
     ],
     tied: [
@@ -111,9 +117,9 @@ export const HEADS: Record<View, Record<string, Grid>> = {
       '.ohhhhhhHhhhhdo.',
       '.ohdhhhhhhhhddo.',
       '.ohdhhhhhhhhddo.',
-      '..odhdhhdhhddo..',
-      '..oSsssohossSo..',
-      '...oSSsohoSSo...',
+      '.ohdhdhhdhhddho.',
+      '..odhhdohodhdo..',
+      '....oSSohoSSo...',
       '....oooodooo....',
     ],
   },
@@ -125,12 +131,12 @@ export const HEADS: Record<View, Record<string, Grid>> = {
       '.ohhHHhhhhhHho..',
       '.ohhhhhhhhhhhho.',
       '.ohhhhhhhhhhhho.',
-      '.ohdhhhhhshhsho.',
+      '.ohdhhhhhhshhho.',
       '.ohdhhhSsssssso.',
-      '.ohddhSssssewso.',
-      '.ohddhssssbeesso',
-      '..odhhssssssmso.',
-      '...oddosssssso..',
+      '.ohddhSsssewsso.',
+      '.ohddhsssseesso.',
+      '.odhhhsssssbsso.',
+      '..odddosssssmo..',
       '......ooSSoo....',
     ],
     bob: [
@@ -141,11 +147,11 @@ export const HEADS: Record<View, Record<string, Grid>> = {
       '.ohhhhhhhhhhhho.',
       '.ohhhhhhhhhhhho.',
       '.ohdhhhhhhhhhho.',
-      '.ohdhhhhSssssso.',
-      '.ohddhhhsssewso.',
-      '.ohddhhhssbeesso',
-      '.ohddhhhssssmso.',
-      '.oddddhooossso..',
+      '.ohdhhhhsssssso.',
+      '.ohddhhhssewsso.',
+      '.ohddhhhsseesso.',
+      '.ohddhhhsssbsso.',
+      '.oddddhosssssmo.',
       '..ooooooSSoo....',
     ],
     tied: [
@@ -155,12 +161,12 @@ export const HEADS: Record<View, Record<string, Grid>> = {
       '.oohHHhhhhhHho..',
       '.ohhhhhhhhhhhho.',
       '.ohhhhhhhhhhhho.',
-      'ohdhhhhhhshhsho.',
-      'hdhdhhhSsssssso.',
-      'hdoddhSssssewso.',
-      'hdoddhssssbeesso',
-      'doodhhssssssmso.',
-      'o..oddosssssso..',
+      'ohdhhhhhhhshhho.',
+      'hdhdhhhssssssso.',
+      'hdoddhSsssewsso.',
+      'hdoddhsssseesso.',
+      'doodhhsssssbsso.',
+      'o..oddosssssmo..',
       '......ooSSoo....',
     ],
   },
@@ -398,7 +404,7 @@ export function stageLook(stageId?: string): StageLook {
  * 白髪は元の色を少し残して、髪の色の設定が分かるようにする。
  */
 export function lookPalette(colors: Palette, look: StageLook): Palette {
-  const out = { ...colors, b: mix(colors.b, colors.s, 1 - look.blush), m: mix(colors.m, colors.S, look.face * 0.3) };
+  const out = { ...colors, b: mix(colors.b, colors.s, 1 - look.blush), m: mix(colors.m, colors.S, look.face * 0.2) };
   if (look.outfit) Object.assign(out, stageOutfitColors(look.outfit, colors));
   if (!look.aged) return out;
   return { ...out, h: mix(colors.h, '#c4c2bb', 0.8), H: mix(colors.H, '#e8e6df', 0.8), d: mix(colors.d, '#94928a', 0.8) };
@@ -406,18 +412,18 @@ export function lookPalette(colors: Palette, look: StageLook): Palette {
 
 /** しわ。頬の下を、頭の図案の座標で持つ。肌の点だけを影の色にし、背面は顔がないので描かない。 */
 const WRINKLES: Record<View, readonly (readonly [number, number])[]> = {
-  front: [[4, 10], [11, 10]],
+  front: [[3, 10], [12, 10]],
   side: [[9, 9], [10, 10]],
   back: [],
 };
 
 /**
  * 大人びた顔つきで肌に戻す目の点（頭の図案の座標）。目はどの髪型でも同じ位置
- * （正面は 8・9 行の 5・6 列と 9・10 列、横向きは 8・9 行の 11・12 列）。
+ * （正面は 8・9 行の 4・5 列と 10・11 列、横向きは 8・9 行の 10・11 列）。外側の列を消して、内側の 1 列を残す。
  */
 const FACE: Record<View, Record<1 | 2, readonly (readonly [number, number])[]>> = {
-  front: { 1: [], 2: [[6, 8], [6, 9], [9, 8], [9, 9]] },
-  side: { 1: [], 2: [[12, 8], [12, 9]] },
+  front: { 1: [], 2: [[4, 8], [4, 9], [11, 8], [11, 9]] },
+  side: { 1: [], 2: [[11, 8], [11, 9]] },
   back: { 1: [], 2: [] },
 };
 

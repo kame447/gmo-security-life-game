@@ -33,9 +33,9 @@ function turnHead(views: Record<View, Grid>, heading: ViewHeading): Grid {
       for (let x = start; x < end; x++) cols[x] = row[x - 1];
       for (let x = 0; x < Math.floor(w / 4); x++) if (side[y][x] !== '.') cols[x] = side[y][x];
     }
-    if (view === 'back' && y >= faceStart + 1 && y <= h - 2) {
-      // Only the near ear / cheek is visible from behind.
-      for (let x = w - 4; x < w; x++) {
+    if (view === 'back' && y >= faceStart + 2 && y <= h - 3) {
+      // Only the near cheek is visible from behind: one column, three rows. A wider block read as a flat pale patch.
+      for (let x = w - 3; x < w - 2; x++) {
         const token = side[y][x];
         if ('sS'.includes(token) && row[x] !== '.') cols[x] = 'S';
       }
