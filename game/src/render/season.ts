@@ -11,7 +11,7 @@ const cache: Record<Season, WeakMap<ObjectDef, ObjectDef>> = {
   spring: new WeakMap(), summer: new WeakMap(), autumn: new WeakMap(), winter: new WeakMap(),
 };
 
-/** 春なら桜を多めにし、ほかの季節は桜も緑の木にする（2026-12-08 のテストプレイの指摘）。木以外はそのまま返す。 */
+/** 春なら桜を多めにし、ほかの季節（夏・秋・冬）は桜も緑の木にする（2026-12-08 のテストプレイの指摘）。木以外はそのまま返す。 */
 export function seasonalObject(o: ObjectDef, season: Season | undefined): ObjectDef {
   if (o.kind !== 'tree' || !season) return o;
   const hit = cache[season].get(o);
@@ -20,11 +20,6 @@ export function seasonalObject(o: ObjectDef, season: Season | undefined): Object
   if (season === 'spring') {
     // 普通の木（style なし）と街路樹（green）の一部を桜にする。濃い緑の常緑樹（dark）は変えない。
     if ((o.style === undefined || o.style === 'green') && hash2(o.x, o.y, 577) < SPRING_CHERRY_SHARE) result = { ...o, style: 'cherry' };
-  } else if (season === 'autumn') {
-    // 秋は紅葉。普通の木・街路樹・桜を、赤い木と黄色い木に分ける。
-    if (o.style === undefined || o.style === 'green' || o.style === 'cherry') {
-      result = { ...o, style: hash2(o.x, o.y, 911) < 0.55 ? 'autumn-red' : 'autumn-yellow' };
-    }
   } else if (o.style === 'cherry') {
     const { style, ...green } = o; void style; result = green;
   }
@@ -34,7 +29,6 @@ export function seasonalObject(o: ObjectDef, season: Season | undefined): Object
 
 /** 区画の背景の草地に描く木。春は一部を桜にする。 */
 export function seasonalBackgroundTreeStyle(tx: number, ty: number, season: Season | undefined): string | undefined {
-  if (season === 'autumn') return hash2(tx, ty, 911) < 0.55 ? 'autumn-red' : 'autumn-yellow';
   return season === 'spring' && hash2(tx, ty, 577) < SPRING_CHERRY_SHARE ? 'cherry' : undefined;
 }
 

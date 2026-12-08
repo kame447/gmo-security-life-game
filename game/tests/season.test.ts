@@ -30,12 +30,6 @@ describe('seasons follow the story (#290)', () => {
     for (const season of ['summer', 'autumn', 'winter'] as const) {
       expect([...trees, cherry].map(tree => seasonalObject(tree, season)).some(tree => tree.style === 'cherry')).toBe(false);
     }
-    // 秋は紅葉（赤と黄色が混ざる）。常緑樹は緑のまま。
-    const autumn = [...trees, cherry].map(tree => seasonalObject(tree, 'autumn').style);
-    expect(autumn.every(style => style === 'autumn-red' || style === 'autumn-yellow')).toBe(true);
-    expect(new Set(autumn).size).toBe(2);
-    expect(seasonalObject(dark, 'autumn').style).toBe('dark');
-    expect([...trees, cherry].map(tree => seasonalObject(tree, 'winter')).some(tree => tree.style?.startsWith('autumn'))).toBe(false);
     expect(seasonalObject(trees[0], 'spring')).toBe(seasonalObject(trees[0], 'spring'));
     const bench: ObjectDef = { id: 'b', kind: 'bench', x: 0, y: 0, w: 1, h: 1, solid: true };
     expect(seasonalObject(bench, 'summer')).toBe(bench);
