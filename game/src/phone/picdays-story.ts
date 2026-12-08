@@ -24,7 +24,19 @@ export function profileChoice(visibility: FestivalPhotoVisibility, fields: { bir
   return fields.birthday || fields.pet || fields.school ? 'friends-extra' : 'minimal';
 }
 
+/** 旧セーブにはニックネームが無い。そのときは従来の名前を表示する（表示名だけで、IDや認証には使わない）。 */
+export const PICDAYS_DEFAULT_NICKNAME = 'ひかり';
+export const PICDAYS_NICKNAME_MAX = 24;
+export function normalizePicDaysNickname(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return;
+  const name = raw.trim();
+  return name && [...name].length <= PICDAYS_NICKNAME_MAX ? name : undefined;
+}
+export function picDaysNickname(profile?: Readonly<{ nickname?: string }>): string {
+  return profile?.nickname ?? PICDAYS_DEFAULT_NICKNAME;
+}
 export interface PicDaysProfile {
+  nickname?: string;
   audience: FestivalPhotoVisibility;
   birthday: boolean;
   pet: boolean;
@@ -63,7 +75,8 @@ export function parsePicDaysProfile(raw: unknown): PicDaysProfile | undefined {
   const p = raw as Partial<PicDaysProfile>;
   if ((p.audience !== 'public' && p.audience !== 'friends') || typeof p.birthday !== 'boolean' ||
       typeof p.pet !== 'boolean' || typeof p.school !== 'boolean') return;
-  return { audience:p.audience, birthday:p.birthday, pet:p.pet, school:p.school };
+  const nickname = normalizePicDaysNickname(p.nickname);
+  return { ...(nickname ? { nickname } : {}), audience:p.audience, birthday:p.birthday, pet:p.pet, school:p.school };
 }
 export function parsePicDaysFestivalPhoto(raw: unknown): PicDaysFestivalPhoto | undefined {
   if (!raw || typeof raw !== 'object') return;
