@@ -4,6 +4,10 @@
 
 文庫本を渡すと、かばんから1冊減る。カードはかばんの紙に休み時間の思い出を描く。どちらもアオイとのつながりが育ち、渡した品について本人からトークにお礼が届く。その時期の用事は手渡した時点で進む。
 
+## 操作
+
+手渡しの場面では、選択肢の代わりに贈り物の画面を使う。アオイの話を思い出す、かばんの中を見る、文庫本・カード・言葉だけを見比べる、カードの絵柄と言葉を選ぶ、を自由に行い、納得したところで渡す。文庫本はかばんにあるときだけ渡せる。カードは絵柄と言葉を選んでから渡せる。絵柄と言葉は見た目だけで、保存や結果には使わない。どれを選んでも結果の選択 ID・効果・お礼は上の表のとおり。
+
 ## #133 の接続
 
 - `game/src/story/experience/jh-gift.ts` の `juniorHighGiftRegistration(STORY_PLACES.bookstore)` を登録一覧に足す。旧 `story.jh.gift` をこの登録の `steps` で差し替える。`LegacyStepInsertion` は `junior-high`、`beforeEventId: 'story.jh.gift'`、`stepIds: ['story.jh.gift.prepare']` とする。
