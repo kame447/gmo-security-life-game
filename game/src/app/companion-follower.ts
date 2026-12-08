@@ -51,6 +51,15 @@ export class CompanionTrainAside {
   }
 }
 
+/** Only the explicit home shortcut with a first-day classmate gets this gag. */
+export function companionHomeWarpAside(stepId: string | undefined, before: Point & { areaId: string },
+  after: Point & { areaId: string }): { speaker: string; lines: string[] } | undefined {
+  const companion = arrivalCompanion(stepId);
+  if (!companion || (before.areaId === after.areaId &&
+      Math.hypot(before.x - after.x, before.y - after.y) <= MOVEMENT_EPSILON)) return;
+  return { speaker: companion.name, lines: ['あれっ、もう家！？ 私もワープしてきたよ！'] };
+}
+
 export class CompanionFollower {
   private areaId?: string;
   private trail: TrailPoint[] = [];
@@ -64,7 +73,7 @@ export class CompanionFollower {
     return this.position && this.areaId ? { ...this.position, areaId: this.areaId } : undefined;
   }
 
-  /** A successful train gag places the classmate beside, rather than on top of, the player. */
+  /** A successful warp gag places the classmate beside, rather than on top of, the player. */
   warpBeside(area: AreaRuntime, player: Point, stepId: string | undefined): void {
     this.companion = arrivalCompanion(stepId);
     if (!this.companion) { this.reset(); return; }

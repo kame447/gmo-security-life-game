@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TILE } from '../src/core/coords';
 import type { AreaDef } from '../src/core/types';
-import { CompanionFollower, CompanionTrainAside, arrivalCompanion } from '../src/app/companion-follower';
+import { CompanionFollower, CompanionTrainAside, companionHomeWarpAside, arrivalCompanion } from '../src/app/companion-follower';
 import { toRuntime } from '../src/world/runtime';
 import { T } from '../src/world/tiles';
 
@@ -129,5 +129,25 @@ describe('the intentionally missed first-day train', () => {
     aside.boarded('story.hs.arrival.academic.classroom');
     expect(aside.finish()).toBeUndefined();
     expect(aside.pending).toBe(false);
+  });
+});
+
+describe('the home shortcut companion warp', () => {
+  const before = { areaId: 'town-neighbor', x: 32, y: 48 };
+  const home = { areaId: 'home-family-2f', x: 56, y: 46 };
+
+  it.each([['academic', 'シオリ'], ['technical', 'ナギ'], ['applied', 'ミオ']])(
+    '%s: shows the home arrival line', (course, name) => {
+      expect(companionHomeWarpAside('story.hs.arrival.' + course + '.classroom', before, home))
+        .toEqual({ speaker: name, lines: ['あれっ、もう家！？ 私もワープしてきたよ！'] });
+    },
+  );
+
+  it('does not trigger when already at the home point or outside the first-day companion phase', () => {
+    expect(companionHomeWarpAside(step, home, { ...home })).toBeUndefined();
+    for (const id of [undefined, 'story.hs.arrival.academic.meet', 'story.hs.lesson', 'story.later.parents']) {
+      expect(companionHomeWarpAside(id, before, home)).toBeUndefined();
+    }
+    expect(companionHomeWarpAside(step, { ...home, x: home.x + 16 }, home)?.speaker).toBe('ナギ');
   });
 });

@@ -10,7 +10,7 @@ import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
 import { IndoorWanderers } from './app/indoor-wanderers';
-import { CompanionFollower, CompanionTrainAside } from './app/companion-follower';
+import { CompanionFollower, CompanionTrainAside, companionHomeWarpAside } from './app/companion-follower';
 import { CompanionTrainEffects } from './app/companion-train-effects';
 import { LATER_PARENTS_GREETING_ID } from './story/experience/later-parents';
 import { SchoolRenderPreparation } from './app/school-render-preparation';
@@ -298,6 +298,11 @@ allowance = new EarlyAllowance(lifeState, game.assets,
 const companionTrainAside = new CompanionTrainAside();
 const companion = new CompanionFollower();
 const companionTrainEffects = new CompanionTrainEffects($<HTMLElement>('#stage'), canvas);
+function showCompanionWarp(aside: { speaker: string; lines: string[] }): void {
+  companion.warpBeside(game.area, game.player, story?.currentStep?.eventId);
+  companionTrainEffects.warp(companion.location ?? game.player);
+  if (!game.say(aside.speaker, aside.lines)) hud.showToast(aside.speaker + '「' + aside.lines[0] + '」');
+}
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
   onOpen: () => { controls.clear(); save(); ui.update(); },
@@ -314,11 +319,7 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   onClose: result => {
     const aside = companionTrainAside.finish(result);
     companionTrainEffects.clear();
-    if (aside) {
-      companion.warpBeside(game.area, game.player, story?.currentStep?.eventId);
-      companionTrainEffects.warp(companion.location ?? game.player);
-      if (!game.say(aside.speaker, aside.lines)) hud.showToast(aside.speaker + '「' + aside.lines[0] + '」');
-    }
+    if (aside) showCompanionWarp(aside);
     controls.clear(); save(); ui.update(); ui.focusMap();
   },
   arrive: destination => game.arriveByTrain(destination),
@@ -533,7 +534,19 @@ if (storyResult) {
 }
 // 「じたくへ」：ストーリー中は今の住まい（一人暮らしなら隣町のアパート）へ戻る。
 // reset で会話・選択を閉じてから、必要なら今の住まいへ移す。
-ui.bind({ onReset: () => { if (game.inputLocked) return; game.reset(); if (story) game.warp(story.homePoint); save(); } });
+ui.bind({ onReset: () => {
+  if (game.inputLocked) return;
+  const before = { ...game.player };
+  const stepId = story?.currentStep?.eventId;
+  companionTrainEffects.clear();
+  game.reset();
+  const arrived = story && game.warp(story.homePoint);
+  if (arrived && stepId === story?.currentStep?.eventId) {
+    const aside = companionHomeWarpAside(stepId, before, game.player);
+    if (aside) showCompanionWarp(aside);
+  }
+  save();
+} });
 window.addEventListener('keydown', event => bag.handleHudKey(event, ui.mode === 'explore' && !game.inputLocked));
 exposeDebug(game, renderer, frames);
 // Verification hook for scripts/e2e-story.mjs (read-only use; does not change the game).
