@@ -1,5 +1,5 @@
 /**
- * 「友達の誕生日」の操作画面。アオイの話・かばんの中身・方法ごとの手間を見比べ、
+ * 「アオイの誕生日」の操作画面。文庫本・カード・お祝いの言葉のどれでも渡せ、
  * カードは絵柄と言葉を選んで作ってから渡す。どの贈り方でも従来の選択 ID を渡し、
  * 正解の品は一つに決めない。カードの絵柄と言葉は見た目だけで、保存や評価には使わない。
  */
@@ -51,31 +51,15 @@ export function renderJuniorHighGift(container: HTMLElement, pending: PendingLif
       b.disabled = !enabled;
       return b;
     };
-    const nav = [button('アオイの話を思い出す', recall), button('かばんの中を見る', bag),
-      button('贈り方を見比べる', compare), button('カードを作る', card)];
-    root.replaceChildren(...nodes, row(nav),
+    root.replaceChildren(...nodes, row([button('カードを作る', card)]),
       row([...(hasBook ? [give('かばんの文庫本を渡す', 'give-paperback')] : []),
         give('作ったカードを渡す', 'give-handmade-card', Boolean(picture && message)),
-        give('お祝いの言葉だけ伝える', 'congratulate'),
-        ...(ids.has('keep-looking') ? [give('いったん贈り物を探しに戻る', 'keep-looking')] : [])]));
+        give('お祝いの言葉を伝える', 'congratulate'),
+        ...(ids.has('keep-looking') ? [give('あとにする', 'keep-looking')] : [])]));
     root.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
   }
   function home(): void {
-    show(node('h3', 'アオイへの贈り物'), node('p', '今日はアオイの誕生日。何を渡そう？ 見比べてから決められる。'));
-  }
-  function recall(): void {
-    show(node('h3', 'アオイの話'), node('p', '休み時間によく本を読んでいる。'), node('p', '最近は文庫本をよく読んでいると言っていた。'),
-      node('p', '「そういえば、今日、私の誕生日なんだ。」'));
-  }
-  function bag(): void {
-    show(node('h3', 'かばんの中'), node('p', hasBook ? '文庫本：ある（本屋で選んだもの）' : '文庫本：ない'),
-      node('p', '色紙と色鉛筆：ある'));
-  }
-  function compare(): void {
-    show(node('h3', '贈り方を見比べる'),
-      node('p', `文庫本：アオイの好みに近い。${hasBook ? '手元にある。' : '手元にないので、今日は渡せない。'}`),
-      node('p', '手作りのカード：絵柄と言葉を自分で選べる。作る手間がかかる。'),
-      node('p', 'お祝いの言葉だけ：すぐ伝えられる。形には残らない。'));
+    show(node('h3', 'アオイの誕生日'));
   }
   function card(): void {
     const status = node('p', picture && message ? `カード：「${message}」と、${picture}の絵` : 'カード：まだ作っていない');

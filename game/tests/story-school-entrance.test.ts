@@ -169,9 +169,35 @@ describe('school entrance ceremonies', () => {
       expect(next.presented).toEqual([{ kind: 'time', title: '入学式の翌朝' }]);
       next.story.tick(0, true);
       next.walk(school.classroom);
-      expect(next.interact(school.classroom, 'school.teacher')?.lines.join()).toContain('今日の授業はここまで');
+      expect(next.story.awaitingClubLesson).toBe(true);
+      expect(storyMapGoals(next.story)?.targets).toMatchObject([{ eventKey: school.classroomSeat }]);
+      expect(next.story.status().detail).toContain('自分の席に座ろう');
+      // The homeroom teacher cannot be used to skip the morning lesson.
+      expect(next.interact(school.classroom, 'school.teacher')?.lines.join()).toContain('席に座って');
+      expect(next.life.pending).toBeNull();
+      next.story.tick(1, true);
+      expect(next.life.pending).toBeNull();
+      expect(next.interact(school.classroom, school.classroomSeat)?.seat).toBe(true);
+      expect(next.story.save().clubLessonDone).toBe(true);
+      next.story.tick(0, true);
+      next.story.tick(0, true);
+      // Film, then the time card; the club announcement follows automatically, once, without another seat or talk.
+      expect(next.presented.slice(1)).toEqual([{ kind: 'cutscene', scene: 'class-lesson' }, { kind: 'time', title: '放課後',
+        detail: expect.any(String) }]);
+      next.story.tick(0, true);
       expect(next.life.pending?.event.id).toBe('story.jh.club');
-      expect(next.presented).toEqual([{ kind: 'time', title: '入学式の翌朝' }]);
+      expect(next.spoken.join()).toContain('みなさん、今日から部活動の体験が始まります');
+      expect(next.spoken.join()).not.toContain('今日の授業はここまで');
+      const spokenCount = next.spoken.length;
+      next.story.tick(0, true);
+      next.story.tick(0, true);
+      expect(next.spoken).toHaveLength(spokenCount);
+      // After a reload at the afternoon the announcement restarts by itself in the classroom, and the lesson never replays.
+      const reloaded = setup(parseStorySave(next.story.save())!, true, new LifeState(), true);
+      reloaded.walk(school.classroom);
+      reloaded.story.tick(0, true);
+      expect(reloaded.life.pending?.event.id).toBe('story.jh.club');
+      expect(reloaded.presented.filter(item => item.kind === 'cutscene')).toEqual([]);
     }
   });
 

@@ -122,11 +122,11 @@ export const WORK_USB_OBJECT = {
 
 export const WORK_USB_PICKUP = {
   event: {
-    id: usbPickupId, title: '会議室の落とし物', category: 'security', speaker: '職場の先輩',
+    id: usbPickupId, title: '会議室の落とし物', category: 'security',
     trigger: { eventKey: usbPickupId },
     intro: [narrationLine('担当した案件の報告会を終えて、会議室の片付けをしていた。'),
-      'テーブルの下に落ちていたんだね。「会議資料」と書いたラベルがついている。',
-      '拾った場所と時刻を覚えておいて。自分の机は手前に、情報システムの受付は奥にあるよ。'],
+      innerLine('テーブルの下に、「会議資料」とラベルの貼られたUSBメモリが落ちている。'),
+      innerLine('拾った場所と時刻を覚えておこう。自分の机は手前、情報システムの受付は奥だ。')],
   },
   trigger: { type: 'interact', eventKey: WORK_USB_OBJECT.eventKey, areaIds: [office] },
   handoff: {

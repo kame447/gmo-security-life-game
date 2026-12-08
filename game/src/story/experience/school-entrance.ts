@@ -27,7 +27,7 @@ export const SCHOOL_ENTRANCES = {
     classList: 'high-school.class-list',
     classroomSeat: 'school.high.classroom.seat',
     classmate: 'school.high.friend',
-    afterCeremony: ['同じクラスだね。明日は何を持ってくるんだっけ？ 一緒にプリントを確認しよう。', '今日はこれで解散だって。明日、教室でまた話そう。'],
+    afterCeremony: ['高校でも同じクラスだね！ また一緒になれてよかった！', '明日の持ち物、一緒にプリントで確認しよう。今日はこれで解散だって。'],
     homeroom: ['1年1組のみなさん、入学おめでとう。このクラスの担任です。', '授業や学校生活で困ったことがあったら、遠慮せず相談してください。これから一年、よろしくお願いします。', '入学式は体育館で行います。廊下に二列で並んで、先生と一緒に向かいましょう。'],
     address: [
       '新入生のみなさん、ご入学おめでとうございます。新しい門出を心から歓迎します。',

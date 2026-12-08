@@ -22,6 +22,7 @@ export interface PicDaysActivity {
 }
 
 export interface WebHandlers {
+  searchExample?: string;
   search: (query: string) => void;
   /** Searches and opens the top result straight away. */
   lucky: (query: string) => void;
@@ -94,7 +95,7 @@ function searchForm(query: string, handlers: WebHandlers, home: boolean): HTMLFo
   const form = make('form', 'phone-web-form'); form.setAttribute('role', 'search');
   const box = make('div', 'phone-web-box');
   const input = make('input', 'phone-web-input'); input.type = 'search'; input.autocomplete = 'off';
-  input.setAttribute('aria-label', `${SEARCH_ENGINE_NAME}で検索`); input.placeholder = home ? '検索ワードを入力' : ''; input.value = query;
+  input.setAttribute('aria-label', `${SEARCH_ENGINE_NAME}で検索`); input.placeholder = handlers.searchExample ? `例：${handlers.searchExample}` : home ? '検索ワードを入力' : ''; input.value = query;
   input.enterKeyHint = 'search';
   const clear = make('button', 'phone-web-clear'); clear.type = 'button'; clear.setAttribute('aria-label', '入力を消す');
   clear.append(icon('phone-web-clear-icon', CLEAR_ICON));
@@ -163,13 +164,20 @@ function resultRow(page: WebPage, query: string, handlers: WebHandlers): HTMLBut
   return button;
 }
 
-function noResults(): HTMLElement {
+function noResults(handlers: WebHandlers): HTMLElement {
   const box = make('div', 'phone-web-empty');
   const tips = make('ul', 'phone-web-tips');
   for (const tip of ['キーワードに誤字・脱字がないか確かめてください。', '別のキーワードを試してください。', 'もっと短いキーワードを試してください。']) {
     tips.append(make('li', '', tip));
   }
   box.append(make('p', 'phone-web-tips-title', '検索のヒント:'), tips);
+  if (handlers.searchExample) {
+    const example = handlers.searchExample;
+    const retry = make('button', 'phone-web-related-search', `検索例：${example}`);
+    retry.type = 'button';
+    retry.addEventListener('click', () => handlers.search(example));
+    box.append(retry);
+  }
   return box;
 }
 
@@ -235,7 +243,7 @@ export function renderWeb(view: WebView, handlers: WebHandlers,
       const related = make('button', 'phone-web-related-search', '関連検索：自転車 価格比較');
       related.type = 'button'; related.addEventListener('click', () => handlers.search(BICYCLE_COMPARISON_QUERY)); root.append(related);
     }
-    root.append(view.results.length ? list : noResults());
+    root.append(view.results.length ? list : noResults(handlers));
     return root;
   }
   root.append(addressBar(view.address));
