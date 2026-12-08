@@ -47,7 +47,7 @@ describe('ordinary NPC dialogue', () => {
     expect(state.relationship('school.junior-high.classmate').points).toBe(LIFE_TUNING.relationship.familiar);
     expect(dialogue.next(aoi, jh.def.id, context)?.join()).toMatch(/休み時間/);
     expect(dialogue.next(friend, classroom.def.id, { ...context, stage: 'high-school',
-      stepsDone: ['story.hs.festival-materials'] })?.join()).toMatch(/文化祭/);
+      stepsDone: ['story.hs.festival-materials', 'story.hs.festival-day'] })?.join()).toMatch(/文化祭/);
   });
 });
 
@@ -165,7 +165,7 @@ describe('teachers and background school NPCs follow the actual visit', () => {
   it('uses preparation language until the festival is finished', () => {
     expect(line(teacher, classroom.def.id, 'high-school', 'story.hs.festival-materials')).toMatch(/文化祭の準備/);
     expect(line(friend, classroom.def.id, 'high-school', 'story.hs.festival-materials')).not.toMatch(/終わった|外す/);
-    expect(line(friend, classroom.def.id, 'high-school', 'story.hs.study', ['story.hs.festival-materials'])).toMatch(/文化祭/);
+    expect(line(friend, classroom.def.id, 'high-school', 'story.hs.study', ['story.hs.festival-materials', 'story.hs.festival-day'])).toMatch(/文化祭/);
   });
 
   it('keeps a variety of replies among ordinary classroom pupils', () => {
