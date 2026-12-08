@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createServer } from 'node:http';
@@ -8,6 +10,8 @@ import { chromium } from 'playwright';
 
 const dist = fileURLToPath(new URL('../dist-public/', import.meta.url));
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', webm: 'video/webm', ogg: 'audio/ogg' };
+// The CI browser shard runs this spec without a prior build:public step; build when no artifact exists.
+if (!existsSync(join(dist, 'release.json'))) execFileSync('npm', ['run', 'build:public'], { cwd: fileURLToPath(new URL('../', import.meta.url)), stdio: 'inherit' });
 const manifest = JSON.parse(await readFile(join(dist, 'release.json'), 'utf8'));
 assert.deepEqual(Object.keys(manifest.files).filter(path => path.endsWith('.html')), ['index.html']);
 for (const [path, hash] of Object.entries(manifest.files)) {
