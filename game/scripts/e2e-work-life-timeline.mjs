@@ -8,7 +8,7 @@ const origin = process.env.SLG_URL ?? 'http://127.0.0.1:5173';
 const output = browserOutputDirectory('e2e-work-life-timeline');
 const reviewId = 'work-life-timeline';
 const slot = `slg-map-save-v1.review.${reviewId}`;
-const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id], #life-choice .work-project-option';
+const choiceSelector = '#life-choice .life-choice-option, #life-choice .app-screen-action[data-choice-id], #life-choice .work-account-option, #life-choice .work-payday-step, #life-choice .work-project-option';
 const selectedCases = process.env.SLG_WORK_CASES?.split(',').map(name => name.trim()).filter(Boolean);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true,
@@ -38,9 +38,11 @@ async function fixtures() {
       const cases = [
         { name: 'onboarding', id: WORK_TIMELINE.onboarding, area: 'office-interior', choice: 'contacts', delta: 0 },
         { name: 'account-setup', id: WORK_TIMELINE.accountSetup, area: 'office-interior', choice: 'unique', delta: 0 },
+        { name: 'account-setup-reuse', id: WORK_TIMELINE.accountSetup, area: 'office-interior', choice: 'reuse', delta: 0 },
         { name: 'payday', id: WORK_TIMELINE.payday, area: 'office-floor-9', choice: 'save', delta: 100_000 },
         { name: 'project', id: WORK_TIMELINE.project, area: 'office-interior', choice: 'schedule', delta: 0 },
         { name: 'project-records', id: WORK_TIMELINE.project, area: 'office-interior', choice: 'records', delta: 0 },
+        { name: 'payday-balance', id: WORK_TIMELINE.payday, area: 'office-floor-9', choice: 'balance', delta: 100_000 },
         { name: 'usb', id: 'story.work.usb', area: 'office-interior', choice: 'plug-report', delta: 0 },
         { name: 'bank-fraud', id: 'story.work.bank-fraud', area: 'office-interior', choice: 'stop-report', delta: -100_000 },
         { name: 'marriage-zero', id: 'story.work.partner', area: 'neighbor-shop-cafe-interior', choice: 'marry', money: 0, delta: 0 },
@@ -207,10 +209,21 @@ try {
           const tasks = scenario.choice === 'schedule' ? ['progress', 'deadline', 'sheets'] : ['sheets', 'changes', 'progress'];
           for (const task of tasks) await tapOrClick(page.locator(`#life-choice [data-task="${task}"]`));
         }
+        if (scenario.name === 'payday-balance') {
+          // 貯金を減らし、趣味と人と会う予算へ1万円ずつ回して配り直す。
+          for (const [category, dir] of [['saving', 'less'], ['saving', 'less'], ['hobby', 'more'], ['people', 'more']]) {
+            await tapOrClick(page.locator(`#life-choice [data-category="${category}"][data-step="${dir}"]`));
+          }
+        }
+        if (scenario.name === 'account-setup') {
+          // 会社用アカウントは、パスワードの候補を選び、追加の認証を設定して保存する。
+          await tapOrClick(page.locator('#life-choice [data-password="new-a"]'));
+          await tapOrClick(page.locator('#life-choice [data-setting="mfa"]'));
+        }
         const buttons = page.locator(choiceSelector);
         assert.ok(await buttons.count() >= 2, 'The activity presents a real choice');
         const available = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.choiceId));
-        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"], #life-choice .work-project-save[data-choice-id="${scenario.choice}"]`);
+        const selected = page.locator(`#life-choice .life-choice-option[data-choice-id="${scenario.choice}"], #life-choice .app-screen-action[data-choice-id="${scenario.choice}"], #life-choice .work-account-save[data-choice-id="${scenario.choice}"], #life-choice .work-payday-save[data-choice-id="${scenario.choice}"], #life-choice .work-project-save[data-choice-id="${scenario.choice}"]`);
         assert.equal(await selected.count(), 1, `Expected one actionable ${scenario.choice}`);
         const choiceText = await page.locator('#life-choice').innerText();
         if (scenario.name === 'bank-fraud') assert.ok(choiceText.includes('200,000円'), 'The statement agrees with the 200,000 yen incident');

@@ -1,0 +1,13 @@
+.later-parents { border: 1px solid #aeb6c2; border-radius: 6px; background: #f6f7f9; color: #1f2933; overflow: hidden; }
+.later-parents-bar { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; background: #3b4a5c; color: #fff; }
+.later-parents-app { font-size: 12px; opacity: .8; }
+.later-parents-body { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.later-parents-line, .later-parents-note, .later-parents-summary { margin: 0; font-size: 13px; }
+.later-parents-note { min-height: 2.6em; }
+.later-parents-task { display: flex; flex-direction: column; gap: 4px; }
+.later-parents-task-label { font-size: 14px; }
+.later-parents-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.later-parents-option, .later-parents-save { min-height: 44px; padding: 6px 10px; border: 1px solid #8a8f98; border-radius: 6px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.later-parents-option[aria-checked="true"] { background: #dfeaf5; border-color: #2f6f9e; }
+.later-parents-summary { min-height: 2.6em; }
+.later-parents-save { background: #2f6f9e; border-color: #2f6f9e; color: #fff; }
