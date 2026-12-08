@@ -96,7 +96,8 @@ import { highSchoolRoute } from './story/experience/hs-career';
 import { buildWorld } from './world';
 import { interactionDisplayName, namedFriendName } from './world/named-friends';
 import { setChatReplyStage } from './phone/chat/model';
-import { setPostSchoolRoute } from './core/player-name';
+import { playerCallName, setPostSchoolRoute } from './core/player-name';
+import { setPcContext } from './story/experience/pc/context';
 import { renderAppChoiceContent } from './story/experience/app-screens';
 
 const review = bagReviewOptions(window.location.search);
@@ -172,6 +173,7 @@ const game = new Game(world, { ...phoneOptions, ambientSeed, save: story && !sto
     ?? (typeof train !== 'undefined' && train.tryOpen(event) ? { lines: [] } : undefined),
 } });
 giftBookQuantity = () => game.assets.quantity(JH_GIFT_BOOK_ITEM);
+setPcContext({ passwordTokens: () => game.phone.savedPasswordTokens, playerName: playerCallName });
 storyWalletYen = () => game.assets.moneyYen;
 game.phone.restoreLegacySoftwareUpdate(story?.choices[SOFTWARE_UPDATE_EVENT_ID]);
 game.phone.restoreLegacyPuzzlePermissions(story?.choices[PUZZLE_PERMISSIONS_EVENT_ID]);

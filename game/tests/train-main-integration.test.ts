@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MapEvent } from '../src/core/types';
 import { LifeEventDirector } from '../src/events/director';
+import type { LifeEventDef } from '../src/events/life-events';
 import { CHILDHOOD_SAMPLE_EVENTS } from '../src/events/samples/childhood';
 import { canStand, positionAt } from '../src/map/explorer';
 import { PHONE_BUDGET_PROTOTYPE } from '../src/phone/budget-config';
@@ -11,11 +12,16 @@ import { TRAIN_NETWORK } from '../src/travel/network';
 import { TrainTravelSession } from '../src/travel/session';
 import { buildWorld, getStationFlow } from '../src/world';
 
+// 公園の遊びの年代の条件が参照するストーリーの出来事。本番では main.ts がストーリーの出来事と一緒に読み込む。
+const STAGE_MARKERS: LifeEventDef[] = ['story.jh.entrance', 'story.work.job-offer']
+  .map(id => ({ id, title: id, category: 'daily', trigger: { eventKey: id }, intro: ['（年代の目印）'] }));
+const SAMPLES = [...CHILDHOOD_SAMPLE_EVENTS, ...STAGE_MARKERS];
+
 describe('train integration with current main state', () => {
   it('saves paid fares and preserves other assets, phone, appearance and life history across a round trip', () => {
     const world = buildWorld(), seed = new Game(world).serialize();
     const origin = getStationFlow('station'), destination = getStationFlow('station-neighbor');
-    const director = new LifeEventDirector(CHILDHOOD_SAMPLE_EVENTS);
+    const director = new LifeEventDirector(SAMPLES);
     let travel: TrainTravelSession;
     const game = new Game(world, {
       save: { ...seed, ...positionAt(origin.front), assets: { moneyYen: 4321, items: [{ itemId: 'notebook', quantity: 3 }] },

@@ -127,6 +127,17 @@ export function seedLocalReview(world: World, search = location.search,
   if (!requested || !isReviewScene(requested)) return 'not-requested';
   const id = requested as ReviewSceneId;
   const store = new LocalSaveStore(reviewSaveKey(id), options.storage);
+  // `&fresh=1` で、この確認用の保存枠を空にしてから作り直す（前の試遊の続きではなく、最初から遊ぶため）。
+  // 再読み込みで毎回消えないよう、作り直したら URL から外す。
+  if (new URLSearchParams(search).get('fresh') === '1') {
+    const storage = options.storage?.() ?? localStorage;
+    if (!store.clearForNew(storage.getItem(reviewSaveKey(id))).ok) return 'blocked';
+    if (typeof history !== 'undefined' && typeof location !== 'undefined' && search === location.search) {
+      const url = new URL(location.href);
+      url.searchParams.delete('fresh');
+      history.replaceState(history.state, '', url);
+    }
+  }
   const current = store.inspect(world);
   if (current.kind !== 'empty') return current.kind === 'valid' ? 'existing' : 'blocked';
   try { return store.save(createReviewSave(world, id)).ok ? 'created' : 'blocked'; }
