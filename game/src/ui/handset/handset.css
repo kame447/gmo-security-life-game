@@ -25,10 +25,11 @@
 .hs-screen { position: relative; overflow: hidden; min-height: 0; display: grid; grid-template-rows: auto 1fr; background: linear-gradient(180deg, #2e3b52 0%, #1f2737 100%); color: #1f2933; }
 .hs-screen[data-screen="home"] { grid-template-rows: 1fr; }
 .hs-homebar { display: flex; align-items: center; justify-content: space-between; padding: 0 22px; border-radius: 0 0 32px 32px; background: #1f2737; }
-.hs-nav { width: 40px; height: 28px; border: 0; background: transparent; color: #c9ced6; font-size: 22px; cursor: pointer; }
-.hs-home-button { width: 90px; height: 6px; border-radius: 3px; background: #c9ced6; padding: 0; }
+.hs-nav { min-width: 64px; height: 28px; border: 0; border-radius: 14px; background: transparent; color: #e3e8ee; font-size: 13px; font-weight: 700; cursor: pointer; }
+.hs-nav:hover { background: #ffffff1a; }
+.hs-home-button { width: 96px; height: 26px; border-radius: 13px; background: #c9ced6; color: #1f2737; padding: 0; }
 .hs-nav:focus-visible, .hs-home-button:focus-visible { outline: 2px solid #ffe08a; outline-offset: 3px; }
-.hs-nav-spacer { width: 40px; }
+.hs-nav-spacer { width: 64px; }
 
 .hs-home { display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 14px 4px; padding: 26px 12px; }
 .hs-app { display: grid; justify-items: center; gap: 5px; border: 0; background: transparent; color: #fff; font-size: 10px; cursor: pointer; padding: 4px 0; border-radius: 10px; }

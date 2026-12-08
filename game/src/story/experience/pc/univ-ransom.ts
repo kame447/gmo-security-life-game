@@ -73,7 +73,11 @@ export function renderUnivRansom(container: HTMLElement, choose: (choiceId: stri
     pinned: ['files'],
     clock: { time: '9:05', date: '2026/04/27' },
     powerActions: ['lock', 'shutdown'],
-    hint: '翌朝、ノートPCを開くと画面がおかしい。資料が開けない。',
+    hint: { goal: '翌朝、ノートPCの様子がおかしい。資料が開けない。どうするか決める', how: [
+      '画面の「復元のご案内」を読む。支払うなら、案内の「支払いの方法を見る」から',
+      'デスクトップや下のタスクバーの「エクスプローラー」で、ファイルの様子や「大学クラウド」を確かめられる',
+      '情報窓口に相談するなら、上の「PCをネットから外して、情報窓口に相談する」',
+    ] },
     gameActions: [{ id: 'ask-helpdesk', label: 'PCをネットから外して、情報窓口に相談する', run: () => finish('ask') }],
   });
   desktop.mount(container);

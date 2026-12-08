@@ -137,7 +137,12 @@ export function renderUnivPhishing(container: HTMLElement, choose: (choiceId: st
       phoneMailApp({ messages: () => mails, onLink: (href, _mail, phone) => browser.go(phone, href) }),
       browser.app(), cardApp,
     ],
-    hint: '新生活で作ったこもれびカードについて、確認のメールが届いている。スマホで確かめよう。',
+    hint: { goal: 'カード会社を名乗る確認のメールが届いた。どうするか決める', how: [
+      'メールの青いリンクを押すと、行き先のアドレスが出てから開ける',
+      'ほかに「こもれびカード」アプリ（会員画面）や「ウェブ」の検索でも確かめられる',
+      '今は何もしないなら、上の「スマホを置く」',
+      'スマホ下の「ホーム」でアプリの一覧に、「‹ 戻る」で前の画面に戻れる',
+    ] },
     gameActions: [{ id: 'put-down', label: 'スマホを置く（今は何もしない）', run: () => finish('ignore') }],
   });
   handset.mount(container);

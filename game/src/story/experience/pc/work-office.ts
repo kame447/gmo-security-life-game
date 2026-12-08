@@ -10,10 +10,10 @@
  *   社内チャットで情報システム部から連絡が来る。「サインインの記録」で深夜の海外からの接続を確かめられる。
  *   覚えていることと使い回した先をすぐ返信すると share、自分で調べてから伝えると返信すると delay。
  */
-import { Desktop, deskButton, h, type DesktopAppDef } from '../../../ui/desktop/desktop';
+import { Desktop, deskButton, h, type DesktopAppDef, type GameGuide } from '../../../ui/desktop/desktop';
 import { filesApp } from '../../../ui/desktop/apps';
 
-function officeDesktop(options: { label: string; hint: string; clock: string; apps: DesktopAppDef[];
+function officeDesktop(options: { label: string; hint: GameGuide; clock: string; apps: DesktopAppDef[];
   gameActions?: { id: string; label: string; run(desktop: Desktop): void }[]; pinned?: string[] }): Desktop {
   return new Desktop({
     label: options.label, userName: '自分', wallpaper: 'office', apps: options.apps,
@@ -47,7 +47,7 @@ export function renderWorkUsb(container: HTMLElement, choose: (choiceId: string)
         }, 420 + i * 30);
       }, 300 + i * 500);
     }
-    desktop.setHint('勝手にウィンドウが開いていく……。PCの様子がおかしい。', [{ id: 'usb-stop', label: '作業を止めて、情報システムに連絡する', run: () => finish('plug-report') }]);
+    desktop.setHint({ goal: '勝手にウィンドウが開いていく……。PCの様子がおかしい', how: ['上の「作業を止めて、情報システムに連絡する」'] }, [{ id: 'usb-stop', label: '作業を止めて、情報システムに連絡する', run: () => finish('plug-report') }]);
   };
 
   const files = filesApp({ start: 'docs', folders: () => [
@@ -63,7 +63,10 @@ export function renderWorkUsb(container: HTMLElement, choose: (choiceId: string)
 
   const desktop: Desktop = officeDesktop({
     label: '会社の自席のPC', clock: '15:40', apps: [files],
-    hint: '自席に戻った。拾った「会議資料」のUSBメモリが手元にある。',
+    hint: { goal: '自席に戻った。拾った「会議資料」のUSBメモリをどうするか決める', how: [
+      'PCにつないで中身を見るなら、上の「拾ったUSBメモリを挿す」',
+      'つながずに情報システムの担当者（2階の右奥）へ渡しに行くなら、「挿さずに席を離れる」',
+    ] },
     gameActions: [
       { id: 'usb-plug', label: '拾ったUSBメモリを挿す', run: d => {
         if (plugged) return;
@@ -72,7 +75,7 @@ export function renderWorkUsb(container: HTMLElement, choose: (choiceId: string)
           onOpen: () => { files.show('usb'); d.open('files'); } });
         files.show('usb');
         d.open('files');
-        d.setHint('USBメモリをつないだ。中身が表示された。');
+        d.setHint({ goal: 'USBメモリをつないだ。中身が表示された', how: ['エクスプローラーのファイルを押して選び、もう一度押す（または「開く」）と開く'] });
         window.setTimeout(runaway, 7000);
       } },
       { id: 'usb-leave', label: '挿さずに席を離れる', run: () => { if (!plugged) finish('back'); } },
@@ -154,7 +157,10 @@ export function renderWorkTakeover(container: HTMLElement, choose: (choiceId: st
 
   const desktop: Desktop = officeDesktop({
     label: '会社の自席のPC', clock: '10:05', apps: [chat, signins, filesApp({ folders: () => [] })], pinned: ['chat', 'signins'],
-    hint: 'いつもの仕事をしていると、社内チャットに情報システム部から連絡が来た。',
+    hint: { goal: '情報システム部からの連絡に返事をする', how: [
+      '「社内チャット」の連絡を読む。返事はチャットの下のボタンから',
+      '下のタスクバーの盾のアイコン「サインインの記録」で、接続の記録を確かめられる',
+    ] },
   });
   desktop.mount(container);
   desktop.open('chat');

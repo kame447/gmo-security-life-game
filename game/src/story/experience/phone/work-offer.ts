@@ -71,7 +71,10 @@ export function renderWorkOffer(container: HTMLElement, choose: (choiceId: strin
         },
       }),
     }],
-    hint: '先輩と会う前に届いた内定のメール。書面を今の会社の条件と比べて、返事を決めよう。',
+    hint: { goal: '内定の返事を決める', how: [
+      'メールの「📎 勤務条件のご案内.pdf」で、今の会社と同じ項目で条件を比べられる',
+      '返事は、メール画面の右上「返信」から',
+    ] },
   });
   handset.mount(container);
   handset.open('mail');

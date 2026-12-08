@@ -168,7 +168,12 @@ export function renderUnivSecretQuestion(container: HTMLElement, choose: (choice
   const handset = new Handset({
     label: '自分のスマホ', time: '7:52',
     apps: [sns, phoneMailApp({ messages: () => mails, onLink: () => undefined }), phoneChatApp({ name: 'トーク', threads: () => [haru] })],
-    hint: '朝、PicDaysを開こうとしたらログインできない。メールとトークにも知らせが来ている。',
+    hint: { goal: 'PicDaysにログインできない。どうするか決める', how: [
+      '「PicDays」アプリのログイン画面の下に「アカウントを取り戻す」と「新しいアカウントを作成」がある',
+      '取り戻しの確認コードは「メール」アプリに届く。コードを見たら「ホーム」から「PicDays」に戻って入力する',
+      '「トーク」にハルからの連絡が来ている',
+      'スマホ下の「ホーム」でアプリの一覧に、「‹ 戻る」で前の画面に戻れる',
+    ] },
   });
   handset.mount(container);
   handset.notify({ app: 'トーク', glyph: 'chat', color: '#3aa876', title: 'ハル', body: 'DMで「お金貸して」って来たんだけど、これ本当に君？',
@@ -236,7 +241,12 @@ export function renderUnivSharedPcAftermath(container: HTMLElement, choose: (cho
   const handset = new Handset({
     label: '自分のスマホ', time: '8:03',
     apps: [{ id: 'sns', name: 'PicDays', color: SNS_COLOR, glyph: 'sns', screen: profile }, phoneChatApp({ name: 'トーク', threads: () => [haru] })],
-    hint: '翌日、ハルから連絡が来た。スマホで確かめよう。',
+    hint: { goal: 'ハルが知らせてくれた覚えのない投稿を確かめる', how: [
+      '「トーク」でハルの連絡を読む',
+      '「PicDays」アプリで自分の投稿が見られる。投稿の「… 投稿のメニュー」から削除できる',
+      'PicDaysの右上「設定」で、ログイン中の端末を確かめられる',
+      '終わったら上の「確かめ終えた」',
+    ] },
     gameActions: [{ id: 'sns-done', label: '確かめ終えた', run: () => {
       if (state.postDeleted && state.pcSignedOut) finish('fix');
       else if (!state.postDeleted && !state.pcSignedOut) finish('leave');

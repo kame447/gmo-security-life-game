@@ -69,7 +69,11 @@ export function renderUnivCardFraud(container: HTMLElement, choose: (choiceId: s
         },
       }),
     }],
-    hint: '後日、カードの利用明細が確定した。中身を確かめよう。',
+    hint: { goal: 'カードの利用明細が確定した。中身を確かめる', how: [
+      '「こもれびカード」アプリを開くと明細が見られる。行を押すと詳しく見られる',
+      '次の明細まで様子を見るなら、上の「スマホを置く」',
+      'スマホ下の「ホーム」でアプリの一覧に、「‹ 戻る」で前の画面に戻れる',
+    ] },
     gameActions: [{ id: 'wait-statement', label: 'スマホを置く（次の明細まで様子を見る）', run: () => finish('leave') }],
   });
   handset.mount(container);

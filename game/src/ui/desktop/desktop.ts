@@ -49,7 +49,7 @@ export interface DesktopOptions {
   powerActions?: readonly PowerAction[];
   onPower?(action: PowerAction, desktop: Desktop): void;
   /** 実物の画面の外（上の帯）に出す、ゲームとしての手がかり。 */
-  hint?: string;
+  hint?: GameGuide;
   /** 上の帯に置く、ゲームとしての操作（席を立つ・相談しに行くなど）。 */
   gameActions?: readonly { id: string; label: string; run(desktop: Desktop): void }[];
 }
@@ -76,6 +76,49 @@ export function deskButton(label: string, onClick: () => void, className = 'desk
   button.type = 'button';
   button.addEventListener('click', onClick);
   return button;
+}
+
+/** 帯に出す「やること」。goal は目的、how はそのための操作のしかた（どの選択が正しいかは書かない）。 */
+export type GameGuide = string | { goal: string; how?: readonly string[] };
+export interface GameNote { title: string; lines: readonly string[]; id?: string }
+
+/** パソコンとスマホで共通の、画面の上の帯（やること・操作のしかた・手元の資料・画面の外の操作）。 */
+export function renderGameBar(bar: HTMLElement, guide: GameGuide, actions: readonly { id: string; label: string; run(): void }[],
+  notes: readonly GameNote[] = []): void {
+  const { goal, how = [] } = typeof guide === 'string' ? { goal: guide } : guide;
+  const main = h('div', 'desk-guide');
+  const head = h('p', 'desk-game-hint');
+  head.setAttribute('role', 'status');
+  head.append(h('span', 'desk-guide-label', 'やること'), h('span', '', goal));
+  main.append(head);
+  if (how.length) {
+    const list = h('ul', 'desk-guide-how');
+    list.setAttribute('aria-label', '操作のしかた');
+    list.append(...how.map(item => h('li', '', item)));
+    main.append(list);
+  }
+  const children: HTMLElement[] = [main];
+  if (notes.length) {
+    const pile = h('div', 'desk-guide-notes');
+    for (const note of notes) {
+      const card = h('div', 'desk-guide-note');
+      if (note.id) card.dataset.note = note.id;
+      card.append(h('strong', '', note.title), ...note.lines.map(line => h('span', '', line)));
+      pile.append(card);
+    }
+    children.push(pile);
+  }
+  if (actions.length) {
+    const group = h('div', 'desk-guide-actions');
+    for (const action of actions) {
+      const button = deskButton(action.label, action.run, 'desk-game-action');
+      button.dataset.gameAction = action.id;
+      group.append(button);
+    }
+    children.push(group);
+  }
+  bar.replaceChildren(...children);
+  bar.hidden = !goal && !actions.length && !notes.length;
 }
 
 let windowSequence = 0;
@@ -197,17 +240,22 @@ export class Desktop {
     });
   }
 
-  /** 上の帯の手がかりを書き換える（操作に応じて次にすることを示す）。 */
-  setHint(text: string, gameActions = this.options.gameActions ?? []): void {
-    const hint = h('p', 'desk-game-hint', text);
-    hint.setAttribute('role', 'status');
-    const actions = gameActions.map(action => {
-      const button = deskButton(action.label, () => action.run(this), 'desk-game-action');
-      button.dataset.gameAction = action.id;
-      return button;
-    });
-    this.gameBar.replaceChildren(hint, ...actions);
-    this.gameBar.hidden = !text && !actions.length;
+  private guide: GameGuide = '';
+  private guideActions: readonly { id: string; label: string; run(desktop: Desktop): void }[] = [];
+  private notes: readonly GameNote[] = [];
+
+  /** 上の帯の「やること」を書き換える（操作に応じて次にすることと、その操作のしかたを示す）。 */
+  setHint(guide: GameGuide, gameActions = this.options.gameActions ?? []): void {
+    this.guide = guide;
+    this.guideActions = gameActions;
+    this.drawBar();
+  }
+
+  /** 手元の資料（しおり・メモなど）を、帯にいつでも見える紙として出す。 */
+  setNotes(notes: readonly GameNote[]): void { this.notes = notes; this.drawBar(); }
+
+  private drawBar(): void {
+    renderGameBar(this.gameBar, this.guide, this.guideActions.map(action => ({ ...action, run: () => action.run(this) })), this.notes);
   }
 
   mount(container: HTMLElement): void {

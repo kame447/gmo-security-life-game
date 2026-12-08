@@ -90,7 +90,12 @@ export function renderWorkInvoice(container: HTMLElement, choose: (choiceId: str
     shortcuts: [{ id: 'payment', label: '支払依頼', icon: 'bank', open: d => d.open('payment') }],
     pinned: ['mail', 'browser', 'payment'],
     clock: { time: '15:30', date: '2026/11/25' }, powerActions: ['lock', 'sign-out'],
-    hint: '月末の締め。後輩と青葉什器の請求書を確かめ、経理へ支払いを依頼する。',
+    hint: { goal: '月末の締め。青葉什器の請求書を確かめて、支払いをどう進めるか決める', how: [
+      'メールで請求書を読む（差出人の名前とアドレスの両方が見られる）',
+      '下のタスクバーのブラウザーで、社内ポータルの「取引先台帳」と見比べられる',
+      '支払うなら、デスクトップの「支払依頼」で請求書を読み込んで経理へ送る',
+      '取引先に確かめるなら上の「台帳の連絡先に確認する」。まだ決めないなら「席を立つ」',
+    ] },
     gameActions: [
       { id: 'invoice-call', label: '台帳の連絡先に確認する（総務経由）', run: d => callVendor(d) },
       { id: 'invoice-later', label: '席を立つ（あとで見比べる）', run: () => finish('review') },
@@ -136,7 +141,10 @@ export function renderWorkInvoiceAftermath(container: HTMLElement, choose: (choi
     label: '会社の自席のPC', userName: '自分', wallpaper: 'office',
     apps: [mailApp({ account: 'me@minato-office.example', messages: () => mails, onLink: () => undefined }), chat],
     pinned: ['mail', 'chat'], clock: { time: '10:22', date: '2026/12/02' }, powerActions: ['lock', 'sign-out'],
-    hint: '一週間後。取引先からメールが届き、先輩から社内チャットで連絡が来た。',
+    hint: { goal: '一週間後。取引先と先輩からの連絡を読んで、どう対応するか決める', how: [
+      '「メール」で取引先からの連絡を読む（ウィンドウは下のタスクバーで切り替えられる）',
+      '「社内チャット」の下のボタンで、先輩に返信する',
+    ] },
   });
   desktop.mount(container);
   desktop.open('mail');

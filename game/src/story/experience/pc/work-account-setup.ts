@@ -10,7 +10,7 @@
  * ゲーム内アプリに設定したパスワードと同じかどうかを、その場で照合するだけ（ハッシュで比較）。
  * 結果：専用＋認証あり unique／使い回し＋認証なし reuse／専用＋認証なし unique-later／使い回し＋認証あり reuse-mfa。
  */
-import { Desktop, deskButton, gamePasswordInput, h, textInput } from '../../../ui/desktop/desktop';
+import { Desktop, deskButton, gamePasswordInput, h, textInput, type GameGuide, type GameNote } from '../../../ui/desktop/desktop';
 import { desktopIcon } from '../../../ui/desktop/icons';
 import { authPhone, fakeQr, type AuthPhone } from '../../../ui/desktop/auth-phone';
 import { fictionalAccountToken } from '../../../phone/fictional-account-token';
@@ -59,13 +59,19 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
     gameActions: [],
   });
 
-  function hint(text: string, actions: { id: string; label: string; run(): void }[] = []) {
+  function hint(text: GameGuide, actions: { id: string; label: string; run(): void }[] = []) {
     desktop.setHint(text, actions);
   }
+  const shiori: GameNote = { id: 'shiori', title: '配属のしおり（情報システム部）', lines: [`アカウント：${WORK_ACCOUNT_ID}`, `初期パスワード：${WORK_INITIAL_PASSWORD}`, '※初回サインインで変更が必要'] };
+  const techo: GameNote = { id: 'techo', title: '自分の手帳のメモ', lines: [`私用（PicDays・メモリンク）のパスワード：${WORK_PRIVATE_PASSWORD}`] };
 
   /* ---- 1. 初期パスワードでサインイン ---- */
   function signIn() {
-    hint(`配属のしおり（情報システム部）：アカウント ${WORK_ACCOUNT_ID}／初期パスワード ${WORK_INITIAL_PASSWORD}（初回サインインで変更が必要）`);
+    desktop.setNotes([shiori]);
+    hint({ goal: '貸与されたPCに初めてサインインする', how: [
+      '右の「配属のしおり」に書かれた初期パスワードを、画面中央のパスワード欄に入力する',
+      '「サインイン」を押す（Enter キーでもよい）',
+    ] });
     const box = h('div', 'desk-signin');
     const user = desktopIcon('user', 110);
     const status = h('p', 'desk-status');
@@ -99,7 +105,12 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
 
   /* ---- 2. 新しいパスワードを決める ---- */
   function changePassword() {
-    hint(`手帳のメモ：私用（PicDays・メモリンク）でいつも使っているパスワード「${WORK_PRIVATE_PASSWORD}」　※ゲーム内の架空の値。実際に使っているパスワードは入力しないでください。`);
+    desktop.setNotes([shiori, techo]);
+    hint({ goal: '会社用アカウントの新しいパスワードを決める', how: [
+      '「新しいパスワード」に入力すると、下の条件が満たされたものから ✔ になる',
+      '「パスワードの確認入力」にもう一度同じものを入れて「変更する」',
+      'ゲーム内の架空の値を使い、実際に使っているパスワードは入力しない',
+    ] });
     const box = h('div', 'desk-signin');
     box.style.width = 'min(420px, calc(100% - 32px))';
     const next = gamePasswordInput('新しいパスワード');
@@ -162,7 +173,11 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
 
   /* ---- 3. 追加の認証 ---- */
   function offerMfa() {
-    hint('パスワードを変更した。続けて、アカウントの保護についての画面が出ている。');
+    desktop.setNotes([]);
+    hint({ goal: 'アカウントの保護（追加の認証）をどうするか決める', how: [
+      '今すぐ設定するなら「次へ（今すぐ設定する）」',
+      '後回しにするなら「後で設定する」（あとでデスクトップの「設定」からも設定できる）',
+    ] });
     const box = h('div', 'desk-signin');
     box.style.width = 'min(440px, calc(100% - 32px))';
     const now = deskButton('次へ（今すぐ設定する）', () => setupMfa(), 'desk-btn is-primary');
@@ -177,11 +192,17 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
   }
 
   function setupMfa(onDone: () => void = () => openDesktop()) {
-    hint(`スマホに会社指定の認証アプリ「${AUTH_APP}」が入っている。画面の二次元コードをスマホで読み取ろう。`);
+    hint({ goal: `スマホの認証アプリ「${AUTH_APP}」を登録する`, how: [
+      '右下のスマホの「＋ 二次元コードを読み取る」を押す（パソコンの二次元コードを読み取る）',
+      'スマホに出た6桁の数字を、パソコンの「確認コード」に入力して「確認」',
+    ] });
     let qrShown = false;
     phone?.destroy();
     phone = authPhone({ app: AUTH_APP, account: WORK_ACCOUNT_ID, canScan: () => qrShown && desktop.covered, onScanned: () => {
-      hint('スマホに6桁の確認コードが表示された。パソコンに入力しよう（30秒ごとに変わる）。');
+      hint({ goal: 'スマホの確認コードをパソコンに入力する', how: [
+        '右下のスマホに出ている6桁の数字を、パソコンの「確認コード」に入力して「確認」',
+        'コードは30秒ごとに変わる。変わったら新しい数字を入れる',
+      ] });
     } });
     desktop.root.append(phone.root);
     const box = h('div', 'desk-signin');
@@ -245,8 +266,8 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
     };
   }
   function openedDesktopHint() {
-    hint(mfa ? '初期設定が終わった。先輩に報告しよう。'
-      : '初期設定が終わった（追加の認証は未設定。スタートの「設定」からも設定できる）。先輩に報告しよう。', [{
+    hint(mfa ? { goal: '初期設定が終わった。先輩に報告する', how: ['上の「設定を終えて先輩に報告する」を押す'] }
+      : { goal: '初期設定が終わった。先輩に報告する', how: ['追加の認証は未設定。設定するなら、下のタスクバーの歯車「設定」から', '終えるなら上の「設定を終えて先輩に報告する」'] }, [{
       id: 'finish-setup', label: '設定を終えて先輩に報告する', run: () => {
         if (finished) return;
         finished = true;

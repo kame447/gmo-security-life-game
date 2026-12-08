@@ -3,7 +3,7 @@
  * 出来事はこの中でアプリを実際に操作して進める（試遊の指摘：中途半端な画面に選択肢が出るだけでは物足りない）。
  * すべてゲーム内の架空の画面で、実際の通信・支払い・認証情報には触れない。
  */
-import { h } from '../desktop/desktop';
+import { h, renderGameBar, type GameGuide, type GameNote } from '../desktop/desktop';
 import './handset.css';
 
 export type HandsetGlyph = 'chat' | 'mail' | 'web' | 'settings' | 'bank' | 'card' | 'sns' | 'phone' | 'camera' | 'shield' | 'store' | 'note';
@@ -55,7 +55,7 @@ export interface HandsetOptions {
   label: string;
   time: string;
   apps: readonly HandsetApp[];
-  hint?: string;
+  hint?: GameGuide;
   gameActions?: readonly { id: string; label: string; run(handset: Handset): void }[];
   /** 通信の種類（右上の表示）。 */
   network?: string;
@@ -92,14 +92,12 @@ export class Handset {
     this.root.setAttribute('aria-label', options.label);
     const notch = h('div', 'hs-notch');
     const bar = h('div', 'hs-homebar');
-    const back = h('button', 'hs-nav', '‹');
+    const back = h('button', 'hs-nav', '‹ 戻る');
     back.type = 'button';
-    back.setAttribute('aria-label', '戻る');
     back.dataset.handsetBack = '';
     back.addEventListener('click', () => this.back());
-    const home = h('button', 'hs-nav hs-home-button');
+    const home = h('button', 'hs-nav hs-home-button', 'ホーム');
     home.type = 'button';
-    home.setAttribute('aria-label', 'ホーム');
     home.dataset.handsetHome = '';
     home.addEventListener('click', () => this.home());
     bar.append(back, home, h('span', 'hs-nav-spacer'));
@@ -120,17 +118,21 @@ export class Handset {
     this.status.replaceChildren(h('span', 'hs-time', this.options.time), h('span', 'hs-net', `${this.networkLabel} ▮▮▮ 🔋`));
   }
 
-  setHint(text: string, actions = this.options.gameActions ?? []): void {
-    const hint = h('p', 'desk-game-hint', text);
-    hint.setAttribute('role', 'status');
-    this.gameBar.replaceChildren(hint, ...actions.map(action => {
-      const button = h('button', 'desk-game-action', action.label);
-      button.type = 'button';
-      button.dataset.gameAction = action.id;
-      button.addEventListener('click', () => action.run(this));
-      return button;
-    }));
-    this.gameBar.hidden = !text && !actions.length;
+  private guide: GameGuide = '';
+  private guideActions: readonly { id: string; label: string; run(handset: Handset): void }[] = [];
+  private notes: readonly GameNote[] = [];
+
+  /** 上の帯の「やること」（目的と、そのための操作のしかた）を書き換える。 */
+  setHint(guide: GameGuide, actions = this.options.gameActions ?? []): void {
+    this.guide = guide;
+    this.guideActions = actions;
+    this.drawBar();
+  }
+
+  setNotes(notes: readonly GameNote[]): void { this.notes = notes; this.drawBar(); }
+
+  private drawBar(): void {
+    renderGameBar(this.gameBar, this.guide, this.guideActions.map(action => ({ ...action, run: () => action.run(this) })), this.notes);
   }
 
   get currentApp(): string | undefined { return this.stack.at(-1)?.app; }

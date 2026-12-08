@@ -75,7 +75,8 @@ export function renderWorkAccountSale(container: HTMLElement, choose: (choiceId:
           body: ['ご連絡ありがとうございます。人事部からそのような案内はしていません。', '通帳やカードは絶対に送らないでください。メッセージの送り主はブロックし、記録を残してください。'] });
         handset.back();
         handset.notify({ app: 'メール', glyph: 'mail', color: '#e06b5c', title: '人事部', body: 'Re: 給与口座の変更について', onOpen: () => { handset.open('mail'); container.querySelector<HTMLButtonElement>('[data-row="hr-reply"]')?.click(); } });
-        handset.setHint('人事部から返事が来た。', [{ id: 'confirmed-hr', label: '人事の返事を確かめた', run: () => finish('check') }]);
+        handset.setHint({ goal: '人事部から返事が来た', how: ['上に出た通知か「メール」アプリで返事を読む', '読んだら、上の「人事の返事を確かめた」'] },
+          [{ id: 'confirmed-hr', label: '人事の返事を確かめた', run: () => finish('check') }]);
       });
       send.dataset.mailSend = '';
       return hsSection('', to, body, send);
@@ -106,7 +107,11 @@ export function renderWorkAccountSale(container: HTMLElement, choose: (choiceId:
       }) },
       browser.app('#2d4f6c'), deliveryApp,
     ],
-    hint: '配属からまもなく1か月。給与日が近づいたころ、人事担当と同じ名前のアカウントからメッセージが届いた。',
+    hint: { goal: '人事を名乗るメッセージが届いた。給与口座の手続きをどうするか決める', how: [
+      '案内どおりに発送するなら、「宅配」アプリで集荷を申し込む',
+      '確かめるなら、「ウェブ」で社内ポータルの給与の案内を見たり、「メール」の右上「新規」で人事部に問い合わせたりできる',
+      'スマホ下の「ホーム」でアプリの一覧に、「‹ 戻る」で前の画面に戻れる',
+    ] },
   });
   handset.mount(container);
   handset.notify({ app: 'SNSメッセージ', glyph: 'chat', color: '#5b5fc7', title: '人事部 佐藤（社員サポート）', body: '給与の振込口座を変更します。',
@@ -127,7 +132,7 @@ export function renderWorkAccountFrozen(container: HTMLElement, choose: (choiceI
       const deny = hsButton('「取引はしていません」とだけ答える', () => finish('deny'), 'is-secondary');
       deny.dataset.callDeny = '';
       const share = hsButton('メッセージの記録を見ながら説明する', () => { handset.open('chat'); container.querySelector<HTMLButtonElement>('[data-row="fake-hr"]')?.click();
-        handset.setHint('窓口に経緯を伝えるため、メッセージの記録を共有しよう。', [{ id: 'share-record', label: 'この会話の記録を窓口に共有する', run: () => finish('explain') }]); });
+        handset.setHint({ goal: '窓口に経緯を伝える', how: ['人事を名乗った相手とのメッセージを見ながら、上の「この会話の記録を窓口に共有する」'] }, [{ id: 'share-record', label: 'この会話の記録を窓口に共有する', run: () => finish('explain') }]); });
       share.dataset.callShare = '';
       return hsSection('', hsText('「A銀行です。お客さまの口座が、覚えのない多数の送金に使われたため、一時的に取引を止めています。」'),
         hsText('「警察とも連携して確認しています。いつ、誰に、何を渡したか、分かる範囲で教えてください。」'), share, deny);
@@ -137,7 +142,7 @@ export function renderWorkAccountFrozen(container: HTMLElement, choose: (choiceI
   const handset = new Handset({
     label: '自分のスマホ', time: '18:40',
     apps: [phoneChatApp({ name: 'SNSメッセージ', color: '#5b5fc7', threads: () => [dm] })],
-    hint: 'あれから数日。銀行から電話がかかってきた。',
+    hint: { goal: '銀行から電話がかかってきた', how: ['緑の受話器のボタンで電話に出る（赤は拒否）', '電話に出たら、窓口に何を伝えるかを画面のボタンで選ぶ'] },
   });
   handset.mount(container);
   call(handset);
@@ -181,7 +186,11 @@ export function renderWorkBankFraud(container: HTMLElement, choose: (choiceId: s
         })))),
       }),
     }],
-    hint: '昼休み、銀行アプリから通知が届いた。',
+    hint: { goal: '昼休み、銀行アプリから振込の通知が届いた。口座の様子を確かめる', how: [
+      '「みなと銀行」アプリを開くと入出金明細が見られる。行を押すと詳しく見られる',
+      'あとで確かめるなら、上の「スマホを置く（夜に家計簿と照らし合わせる）」',
+      'スマホ下の「ホーム」でアプリの一覧に、「‹ 戻る」で前の画面に戻れる',
+    ] },
     gameActions: [{ id: 'later-household', label: 'スマホを置く（夜に家計簿と照らし合わせる）', run: () => finish(hold) }],
   });
   handset.mount(container);

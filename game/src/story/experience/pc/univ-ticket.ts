@@ -139,7 +139,11 @@ export function renderUnivTicket(container: HTMLElement, choose: (choiceId: stri
     pinned: ['browser'],
     clock: { time: '22:31', date: '2026/04/26' },
     powerActions: ['lock', 'shutdown'],
-    hint: `ライブの先行受付を調べている。ブラウザで「${QUERY}」を検索した。`,
+    hint: { goal: 'ライブのチケットを買う方法を探す', how: [
+      `ブラウザーに「${QUERY}」の検索結果が出ている。青いリンクを押すとページが開く`,
+      'リンクにマウスを乗せると、左下に本当の行き先が出る。戻るときはアドレスバーの左の「←」',
+      'ページにキーボード操作が書かれていたら、上の「Win＋R」「Ctrl＋V」「Enter」のボタンでも押せる',
+    ] },
     // タッチ操作でもキーボードの操作ができるように、キーを押す操作を帯に置く。
     gameActions: [
       { id: 'press-win-r', label: '⊞ Win ＋ R', run: () => run() },

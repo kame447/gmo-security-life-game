@@ -93,7 +93,11 @@ export function renderUnivFootprint(container: HTMLElement, choose: (choiceId: s
   const handset: Handset = new Handset({
     label: '自分のスマホ', time: '16:20',
     apps: [browser.app(), phoneChatApp({ name: 'トーク', threads: () => [haru] })],
-    hint: `先輩に言われて、自分の名前「${name}」で検索してみる。`,
+    hint: { goal: `自分の名前「${name}」の検索結果に出る写真をどうするか決める`, how: [
+      '検索結果の「︙ この結果について」から、検索結果からの削除をリクエストできる',
+      '投稿したハルには、「ホーム」から「トーク」で連絡できる',
+      '終わったら上の「確かめ終えた」',
+    ] },
     gameActions: [{ id: 'footprint-done', label: '確かめ終えた', run: () => {
       if (state.friendDeleted && state.searchRemoved) finish('delete');
       else if (!state.friendDeleted && !state.searchRemoved) finish('leave');
