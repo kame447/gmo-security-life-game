@@ -160,6 +160,9 @@ function highSchoolDayCard(id: string): { title: string; detail: string } | unde
   if (id === HS_TRIP_EVENT_ID) return { title: '修学旅行の朝', detail: '2泊3日の旅に出発する日。家を出て、隣町の駅で班のみんなと集合しよう' };
 }
 
+/** 大学の就職活動の面接の段階（1回目・2回目）。 */
+const UNIV_INTERVIEW_PREFIX = 'story.univ.job-hunt.selection.interview.';
+
 const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', systemLine('階段は部屋の右上です。')];
 const INCIDENT_NOTICES = new Set<string>([CONTACT_SPAM_EVENT_ID, PICDAYS_RECOVERY_EVENT_ID, UNIV_SECURITY.sharedPcAftermath]);
 const HS_CLUB_RECAPS: Readonly<Record<string, StoryCutsceneId>> = {
@@ -570,6 +573,8 @@ export class StoryDirector implements MapEventSink {
   /** 見た目に使う段階。中年・老後でも定年の出来事までは働いているので、杖をつかずスーツのまま。 */
   get lookStageId(): string {
     const id = this.stage.id;
+    // 就職活動の面接の日は、スーツ（社会人の見た目）で出かける（2026-12-08 のテストプレイの指摘）。
+    if (id === 'university' && this.currentStep?.eventId.startsWith(UNIV_INTERVIEW_PREFIX)) return 'work';
     if (id !== 'later' || this.state.phase === 'finished' || this.state.phase === 'milestone' ||
         this.state.stepsDone.includes('story.later.retire')) return id;
     return 'later-working';
@@ -1149,11 +1154,14 @@ export class StoryDirector implements MapEventSink {
         ? { kind: 'time', title: '旅行3日目・帰宅', detail: '2泊3日の修学旅行を終え、自宅に帰ってきた' }
         : { kind: 'time', title: '数日後', detail: id === 'story.hs.career-alternate'
           ? '申込書の確認が終わり、自宅に受け入れの通知が届いた'
+          : id.startsWith(UNIV_INTERVIEW_PREFIX)
+          ? '面接を終えて帰宅し、数日が経った。応募先から選考結果のメールが届く日を迎えた'
           : id === HS_CAREER_EXAM_ID || id === HS_CAREER_RETRY_EXAM_ID
           ? '帰宅して数日が経ち、応募先から選考結果が届く日を迎えた'
           : '帰宅して数日が経ち、合格発表の日を迎えた。結果はスマホに届く' },
       after: () => {
-        if (this.host?.warp(INTERIOR_ENTRIES.home)) {
+        // 大学の面接のあとは、一人暮らしなら隣町の部屋へ帰る。
+        if (this.host?.warp(id.startsWith(UNIV_INTERVIEW_PREFIX) ? this.homePoint : INTERIOR_ENTRIES.home)) {
           delete this.state.pendingHomeReturn;
           this.host.saveProgress?.();
         }
@@ -1567,6 +1575,14 @@ export class StoryDirector implements MapEventSink {
             return;
           }
         }
+      }
+      // 面接の日は「面接の日」の札で暗転し、家から出発する。読み込み直しても繰り返さない（highSchoolTimeCards に記録）。
+      if (this.stage.id === 'university' && step.eventId.startsWith(UNIV_INTERVIEW_PREFIX) &&
+          !s.highSchoolTimeCards?.includes(step.eventId)) {
+        (s.highSchoolTimeCards ??= []).push(step.eventId);
+        host.warp(this.homePoint);
+        host.saveProgress?.();
+        if (host.present?.({ kind: 'time', title: '面接の日', detail: 'スーツに着替えて家を出る。キャリア支援室の面談席で、採用担当者に話しかけよう' })) return;
       }
       if (step.eventId === JH_ADMISSIONS.schoolLife && !this.announced.has(step.eventId)) {
         this.announced.add(step.eventId);
