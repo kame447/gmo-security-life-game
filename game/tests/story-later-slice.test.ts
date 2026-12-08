@@ -57,6 +57,11 @@ it('recognizes all club choices and has a fallback for a save without one', () =
   expect(lines[2]).toContain('帰宅部だった');
   expect(lines.join(' ')).not.toMatch(/公園で待っていた|発表のとき|よくこの辺を歩いた|前に待ち合わせた/);
   expect(lines.every(line => line.length > 20)).toBe(true);
+  for (const shift of ['many', 'few', 'help-often', 'help-sometimes']) {
+    expect(laterHaruGreeting(life, { 'story.jh.club': 'sports', 'story.univ.part-time': shift })).toContain('マスターを手伝っていた');
+  }
+  expect(laterHaruGreeting(life, { 'story.later.week': 'photo', 'story.univ.part-time': 'many' })).toContain('町の写真');
+  expect(laterHaruGreeting(life, { 'story.univ.part-time': 'decline' })).toContain('久しぶり');
   expect(LATER_REUNION.choices.map(choice => choice.id)).toEqual(['talk', 'phone']);
 });
 
