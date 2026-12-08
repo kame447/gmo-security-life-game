@@ -36,7 +36,7 @@ describe('neighboring station and university town', () => {
       colors.add(map.colors[footprint.y * town.width + footprint.x]);
     }
     expect(colors.size).toBe(facilities.length);
-    expect(map.markers.filter(marker => marker.kind === 'school').map(marker => marker.id)).toEqual(['high-school']);
+    expect(map.markers.filter(marker => marker.kind === 'school').map(marker => marker.id)).toEqual(['high-school', 'vocational-school']);
     expect(JH_COURSES.map(course => course.id)).toEqual(['academic', 'technical', 'applied']);
     expect(town.def.portals.filter(portal => portal.facilityId === 'high-school')).toEqual([
       expect.objectContaining({ id: 'high-school-enter', from: NEIGHBOR_PLACES.highSchool.door }),
@@ -79,7 +79,7 @@ describe('neighboring station and university town', () => {
   it('gives every residential plot a distinct exterior and a reachable front without overlapping another building', () => {
     const town = toRuntime(createNeighborTown());
     const homes = town.objects.filter(object => ['house', 'apartment'].includes(object.kind) && !object.facilityId);
-    expect(homes.length).toBeGreaterThanOrEqual(16);
+    expect(homes.length).toBeGreaterThanOrEqual(15); // one plot became the vocational school
     expect(new Set(homes.map(home => home.style)).size).toBe(homes.length);
     const buildings = town.objects.filter(object => ['house', 'apartment', 'shop', 'school', 'university', 'office', 'gym', 'station'].includes(object.kind));
     for (let i = 0; i < buildings.length; i++) for (let j = i + 1; j < buildings.length; j++) {

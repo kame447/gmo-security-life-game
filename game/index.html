@@ -55,6 +55,12 @@
         #menu:has(#btn-save) { width: calc(100% - 16px); max-width: calc(100% - 16px); margin-inline: 8px; }
         #menu:has(#btn-save) button { padding-left: 0; padding-right: 0; font-size: 9.5px; }
       }
+      /* タッチ端末では上部メニューの押せる範囲だけを 44px 以上に広げる。見た目の高さは変えず、
+         ミニマップやタスク欄の配置（#377）は動かさない。PC（マウス）は変えない。 */
+      @media (pointer: coarse) {
+        #menu button { position: relative; }
+        #menu button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+      }
       #hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 4px 12px; font-size: 13px;
               pointer-events: none; white-space: nowrap; }
       @media (max-width: 640px) {

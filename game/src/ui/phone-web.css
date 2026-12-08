@@ -445,3 +445,36 @@
 .school-course-photo figcaption { margin-top: 5px; color: var(--school-ink); font-size: 11px; line-height: 1.4; }
 .school-course-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
 .school-course-highlights .school-course-highlight { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; padding: 0 0 5px; margin: 0; text-align: center; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; background: var(--school-paper); }
+
+/* 隣町しごと案内と各社の求人ページ（2026-12-08 のテストプレイの指摘：簡素すぎた）。 */
+.jobs-site { --school-accent: #2d5b55; --school-paper: #eef5f2; --school-line: #d3e2dc; }
+.jobs-hero-art, .jobs-icon { display: block; image-rendering: pixelated; }
+.jobs-hero-art { width: 100%; height: auto; border-radius: 6px; }
+.jobs-heading { margin-top: 14px !important; }
+.jobs-cards { display: grid; gap: 10px; margin-bottom: 14px; }
+.jobs-card { border: 1px solid var(--school-line); border-top: 4px solid var(--job-color); border-radius: 8px; padding: 9px 10px; background: #fff; }
+.jobs-card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+.jobs-card-head h2 { margin: 2px 0 0 !important; color: var(--job-color) !important; font-size: 16px !important; }
+.jobs-card .jobs-icon { flex: none; background: var(--job-paper); border-radius: 8px; padding: 4px; }
+.jobs-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--job-paper, var(--school-paper)); color: var(--job-color, var(--school-accent)); font-size: 11px; font-weight: 700; }
+.jobs-facts { margin: 0 0 6px; }
+.jobs-facts .site-fact { padding: 4px 0; border-top: 1px dashed var(--school-line); }
+.jobs-facts dt { color: var(--school-accent); font-weight: 700; font-size: 11px; }
+.jobs-facts dd { margin: 0; }
+.jobs-site .jobs-more, .jobs-site .jobs-back { width: 100%; margin: 4px 0 0; font-weight: 700; }
+.jobs-card .jobs-more { color: var(--job-color); }
+.jobs-comparison { margin: 4px 0 14px; }
+.jobs-notice { margin: 0 0 12px; padding: 9px 10px; background: #fff8e1; border-left: 4px solid #e0a83a; border-radius: 4px; }
+.jobs-notice strong { display: block; color: #8a5a12; }
+.jobs-company-hero { display: flex; align-items: center; gap: 12px; }
+.jobs-company-hero .jobs-icon { flex: none; background: #fff; border-radius: 12px; padding: 6px; }
+.jobs-voice { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 12px; }
+.jobs-voice-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--school-accent); color: #fff; font-weight: 700; }
+.jobs-voice-bubble { flex: 1; padding: 8px 10px; background: var(--school-paper); border-radius: 10px; }
+.jobs-voice-name { color: var(--school-accent); font-weight: 700; font-size: 12px; }
+
+/* Touch devices: keep the in-phone web controls at the 44px tap-target minimum. */
+@media (pointer: coarse) {
+  .phone-web-tab { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
+  .phone-web .phone-web-address-copy, .phone-web-buttons button { min-height: 44px; }
+}

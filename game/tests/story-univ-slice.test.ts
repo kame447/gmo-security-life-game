@@ -247,7 +247,7 @@ describe('post-school experience', () => {
     const life = new LifeState({ rollSeed: 1 });
     const event = storyExperienceEvents(life).find(entry => entry.id === UNIV_DAILY.entrance)!;
     expect(event.title).toBe('大学の新生活');
-    expect(event.speaker).toBe('進路の先輩');
+    expect(event.speaker).toBe('先輩');
     life.apply([{ kind: 'flag', flag: 'hs.route.employment', value: true }]);
     expect(event.title).toBe('店舗の仕事を覚える研修');
     expect(event.speaker).toBe('職場の先輩');

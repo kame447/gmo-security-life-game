@@ -150,7 +150,8 @@ async function interviewAndResult(page, controls, attempt, touch) {
   assert.equal(await page.evaluate(attempt => window.__slg.game.phone.mails.some(mail =>
     mail.id.startsWith(`story.univ.job-hunt.selection.result.${attempt}.`)), attempt), false);
   await saveReload(page, controls);
-  assert.equal(await controls.talk('univ.career.interviewer', 'university-career-interior'), 'choice');
+  const areaId = await page.evaluate(() => window.__slgStory.currentStep.trigger.place.areaIds[0]);
+  assert.equal(await controls.talk('univ.career.interviewer', areaId), 'choice');
   await shot(page, `interview-${attempt}`);
   await choose(page, controls, 'experience', touch);
   const resultId = await page.evaluate(() => window.__slgStory.currentStep?.eventId);

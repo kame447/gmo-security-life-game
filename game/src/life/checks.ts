@@ -64,6 +64,10 @@ export function previewLifeCheck(def: LifeCheckDef, inputs: LifeCheckInputs): Li
     preparationRemaining -= points;
     contributions.push({ kind: 'preparation', label: preparation.label, points });
   }
+  if (def.answers) {
+    const { label, correct, total } = def.answers;
+    contributions.push({ kind: 'preparation', label: `${label}（${correct}/${total}）`, points: Math.max(0, Math.min(correct, total)) * tuning.answerBonus });
+  }
   const sum = contributions.reduce((total, row) => total + row.points, 0);
   const probability = Math.min(tuning.maximum, Math.max(tuning.minimum, sum));
   if (sum !== probability) contributions.push({ kind: 'adjustment', label: '上下限の調整', points: probability - sum });

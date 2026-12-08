@@ -7,8 +7,8 @@ import { Game } from '../src/session/game';
 import { STORY_STAGES, STORY_PLACES } from '../src/story/config';
 import { StoryDirector, type StoryPresentation } from '../src/story/director';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
-import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
-import { JH_APPLICATION, JH_RETRY_APPLICATION } from '../src/story/experience/jh-admissions-scenes';
+import { JH_ADMISSIONS, JH_COURSES } from '../src/story/experience/jh-admissions';
+import { JH_APPLICATION, JH_RETRY_APPLICATION, admissionCheck } from '../src/story/experience/jh-admissions-scenes';
 import { HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAIN, HS_CAREER_RETRY, HS_CAREER_REVIEW, HS_PREPARATION } from '../src/story/experience/hs-career';
 import { highSchoolApplicationCheck, HS_CAREER_EXAM_ID, HS_CAREER_RETRY_EXAM_ID, HS_CAREER_SUBMITTED } from '../src/story/experience/hs-career-flow';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
@@ -50,15 +50,18 @@ function attach(save: StorySave, life: LifeState, areaId: string) {
 const cases = [
   { event: JH_ADMISSIONS.exam, choice: 'mark', stage: 0, modern: true, title: '数日後' },
   { event: JH_ADMISSIONS.retryExam, choice: 'outline', stage: 0, modern: true, title: '数日後' },
+  // 出願時には判定せず、試験の提出で判定する新しい流れ。
+  { event: JH_ADMISSIONS.exam, choice: 'submit-academic-2', stage: 0, modern: true, title: '数日後', submitted: true },
+  { event: JH_ADMISSIONS.retryExam, choice: 'submit-academic-2', stage: 0, modern: true, title: '数日後', submitted: true },
   { event: 'story.jh.exam', choice: 'skip', stage: 0, modern: false, title: '数日後' },
   { event: 'story.hs.trip', choice: 'plan', stage: 1, modern: true, title: '旅行3日目・帰宅' },
   { event: 'story.hs.trip', choice: 'follow', stage: 1, modern: false, title: '旅行3日目・帰宅' },
   { event: HS_CAREER_EXAM_ID, choice: 'employment', stage: 1, modern: true, title: '数日後' },
   { event: HS_CAREER_RETRY_EXAM_ID, choice: 'employment', stage: 1, modern: true, title: '数日後' },
-] as const;
+] as readonly { event: string; choice: string; stage: number; modern: boolean; title: string; submitted?: true }[];
 
 describe('home return after multi-day events', () => {
-  it.each(cases)('returns home once after $event ($modern, $choice), also after reloading', ({ event, choice, stage, modern, title }) => {
+  it.each(cases)('returns home once after $event ($modern, $choice), also after reloading', ({ event, choice, stage, modern, title, submitted }) => {
     const layout = modern ? STORY_EXPERIENCES.layout : undefined;
     const steps = (layout?.stages ?? STORY_STAGES)[stage].steps;
     const index = steps.findIndex(step => step.eventId === event);
@@ -69,7 +72,7 @@ describe('home return after multi-day events', () => {
     };
     const highSchoolExam = event === HS_CAREER_EXAM_ID || event === HS_CAREER_RETRY_EXAM_ID;
     const retry = event === JH_ADMISSIONS.retryExam || event === HS_CAREER_RETRY_EXAM_ID;
-    const firstCheck = highSchoolExam ? highSchoolApplicationCheck('employment')! : JH_APPLICATION.choices![0].check!;
+    const firstCheck = highSchoolExam ? highSchoolApplicationCheck('employment')! : admissionCheck(JH_COURSES[0], 1);
     const seed = retry
       ? Array.from({length: 2000}, (_, i) => i).find(i =>
         deterministicPercent(i, firstCheck.id) > new LifeState({rollSeed:i}).previewCheck(firstCheck).probability)!
@@ -81,7 +84,7 @@ describe('home return after multi-day events', () => {
     }
     if (event === JH_ADMISSIONS.exam || event === JH_ADMISSIONS.retryExam) {
       const application = event === JH_ADMISSIONS.exam ? JH_APPLICATION : JH_RETRY_APPLICATION;
-      life.resolveCheck(application.choices![0].check!, 'academic');
+      if (!submitted) life.resolveCheck(admissionCheck(JH_COURSES[0], event === JH_ADMISSIONS.exam ? 1 : 2), 'academic');
       life.record(application.id, 'academic');
     }
     if (highSchoolExam) {
