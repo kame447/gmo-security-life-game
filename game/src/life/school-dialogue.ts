@@ -140,6 +140,9 @@ const SPECIAL_FOLLOWUPS: Readonly<Record<string, readonly string[]>> = {
   'high-school.activities.student': ['冊子のページ順を、机に広げて確かめているんだ。', '原稿を読んでもらうと、自分では気づかなかった直し方が見つかるね。'],
 };
 
+/** 朝や昼休みの話は、放課後の場面では合わない。 */
+const AFTER_SCHOOL_MISFIT = /今朝|朝の|お昼|昼休み|次の授業/;
+
 function distinct(lines: readonly string[]): string[] { return [...new Set(lines)]; }
 
 function hallAfter(actor: InteractionDef, high: boolean): readonly string[] {
@@ -222,11 +225,13 @@ export function schoolBackgroundDialogue(actor: InteractionDef, areaId: string, 
       ? [after ? '高校の入学式が終わったね。帰りの電車も一緒だったら話そう。' : '高校までの電車、降りる駅を何度も確かめちゃった。', ...topic]
       : topic;
   }
+  // After school, a remark about this morning or lunch break no longer fits the scene.
+  const ownLines = visit === 'after-school' ? actor.lines.filter(line => !AFTER_SCHOOL_MISFIT.test(line)) : actor.lines;
   if (principal) return ['体育館を使うときは、用具を大切に扱ってくださいね。', 'みんなが気持ちよく使えるように、片付けにも協力してね。', 'けがをしないよう、周りを確認して活動しましょう。'];
   const special = SPECIAL_FOLLOWUPS[actor.eventKey];
-  if (special) return distinct([...actor.lines, ...special]);
-  if (/\.hall\./.test(actor.eventKey)) return actor.lines;
-  if (actor.eventKey.includes('staff-room')) return distinct([...actor.lines,
+  if (special) return distinct([...ownLines, ...special]);
+  if (/\.hall\./.test(actor.eventKey)) return ownLines;
+  if (actor.eventKey.includes('staff-room')) return distinct([...ownLines,
     '提出先が分からないプリントは、ここで一緒に確認できますよ。', '相談したい先生がいなければ、戻る時間を聞いておきますね。']);
   if (actor.eventKey === 'school.teacher') {
     if (context.stepId === 'story.jh.club' && context.stepsDone?.includes('story.jh.entrance')) return [
@@ -234,12 +239,12 @@ export function schoolBackgroundDialogue(actor: InteractionDef, areaId: string, 
     if (context.stepId?.startsWith('story.jh.admissions.') || context.stepId === 'story.jh.career') return [
       '進路のことで迷っていたら相談してね。', '受験の準備で分からないところは、一緒に確認しよう。', '気になる学校の案内を調べてみよう。'];
   }
-  if (teacher) return distinct([...actor.lines,
+  if (teacher) return distinct([...ownLines,
     areaId.includes('gym') ? '動く前に、周りの人との間隔を確認しましょう。' : '分からなかったところを一つ持ってきてくれれば、一緒に考えられるよ。',
     areaId.includes('gym') ? '使った用具は、決まった場所へ片付けてください。' : '提出する前には、名前と書き忘れがないか確かめてね。']);
   const index = pupilIndex(actor) % PUPIL_TOPICS.length;
   const topics = high && index < HIGH_PUPIL_TOPICS.length ? HIGH_PUPIL_TOPICS[index] : PUPIL_TOPICS[index];
   // Authored classroom/role remarks survive; seated classmates each keep a whole topic of their own.
-  return actor.eventKey.includes('.pupil.') ? distinct([...topics, ...actor.lines])
-    : distinct([...actor.lines, topics[1], topics[2]]);
+  return actor.eventKey.includes('.pupil.') ? distinct([...topics, ...ownLines])
+    : distinct([...ownLines, topics[1], topics[2]]);
 }
