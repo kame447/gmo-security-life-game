@@ -102,6 +102,13 @@ const projectProgress = event({
     '先方に日程を相談するには、決まるまで少し時間がかかります。変更を資料に残すなら、今ある変更を全部拾う手間がありますね。'],
 });
 
+/** 進み具合を聞く前に先輩へ話しかけたときの促し。 */
+const projectPrompt = event({
+  id: 'story.work.project.prompt', title: '案件の前に、進み具合を聞く', category: 'daily', speaker: '職場の先輩',
+  when: [{ kind: 'experienced', eventId: WORK_PROJECT_PROGRESS_ID, value: false }],
+  intro: ['今回の案件の話をしたいんだ。その前に、2階の同僚の席で、各担当の進み具合を聞いてきてくれる？', '聞いたあとで、もう一度声をかけてね。'],
+});
+
 const project = event({
   id: WORK_TIMELINE.project, title: '配属1年目の終わり・チームの案件', category: 'daily', speaker: '職場の先輩',
   when: [{ kind: 'experienced', eventId: WORK_PROJECT_PROGRESS_ID }],
@@ -110,7 +117,7 @@ const project = event({
     '先方への相談も、資料を整えることも、どちらも手間はかかるよ。自分の考えを聞かせてくれる？'],
   prompt: '二つ目の担当の遅れを聞いて、どう進める？',
   choices: [
-    { id: 'schedule', label: '二つ目の担当の遅れた分を、先方に納期から相談します',
+    { id: 'schedule', label: '二つ目の担当の遅れた分を、先方に納期を相談します',
       result: ['遅れそうな分を早めに先方へ伝え、納品の日程を相談した。数週間後、納品を終え、2階の打ち合わせ席で報告会を開いた。'],
       score: { ties: 1, growth: 1 }, effects: [ability('複数の担当者と予定を調整した')],
       memory: '1年目の案件で、チームの予定を調整して納品を終えた。' },
@@ -190,8 +197,8 @@ const required = (definition: StoryEventDef, areaIds = office.areaIds, eventKey 
   scene: { event: definition, trigger: { type: 'interact' as const, areaIds, eventKey } },
   mode: 'required' as const, at: at(definition.id),
 });
-const addedEvents = [onboarding, accountSetup, firstAssignment, payday, projectProgress, project, mentor, careerReview, nextTeam];
-const stepEvents = addedEvents.filter(definition => definition !== projectProgress);
+const addedEvents = [onboarding, accountSetup, firstAssignment, payday, projectProgress, projectPrompt, project, mentor, careerReview, nextTeam];
+const stepEvents = addedEvents.filter(definition => definition !== projectProgress && definition !== projectPrompt);
 const addedSteps: StoryStep[] = stepEvents.map(definition => ({ eventId: definition.id,
   trigger: { kind: 'place', place: definition.id === payday.id ? cafeteria : office } }));
 
@@ -201,6 +208,8 @@ export const WORK_TIMELINE_REGISTRATION = {
   scenes: [required(onboarding), required(accountSetup, office.areaIds, accountPc.eventKey!), required(firstAssignment),
     required(payday, cafeteria.areaIds, lunchColleague.eventKey!),
     { scene: { event: projectProgress, trigger: { type: 'interact' as const, areaIds: office.areaIds, eventKey: projectColleague.eventKey! } },
+      mode: 'preparation' as const, at: at(project.id) },
+    { scene: { event: projectPrompt, trigger: { type: 'interact' as const, areaIds: office.areaIds, eventKey: 'office.mentor' } },
       mode: 'preparation' as const, at: at(project.id) },
     required(project),
     required(mentor, office.areaIds, WORK_INVOICE_ACTOR.eventKey), required(careerReview),
