@@ -236,7 +236,7 @@ try {
           assert.equal(await page.locator('#life-choice [data-choice-id="verify-contact"]').count(), 0);
           await choose('check-contact'); await read();
           assert.equal(await page.evaluate(id => window.__slgStory.choices[id], scenario.id), undefined);
-          await search('市役所 代表番号', 'https://minato-city.example/contact');
+          await search('役場 代表番号', 'https://minato-city.example/contact');
           const official = await page.locator('article.phone-web-page').innerText();
           assert.match(official, /ゲーム内受付 101/); assert.match(official, /ATMの操作をお願いすることはありません/);
           await shot('official-contact');
