@@ -120,7 +120,7 @@ function schoolLines(actor: InteractionDef, context: DialogueContext): readonly 
       : ['放課後に時間があったら、図書室に寄ってみない？', '部活の案内は昇降口にあるよ。興味があったら一緒に見よう。'];
     case 'visit': return ['授業の時間じゃないと、廊下も静かになるよ。', '学校の案内は玄関の掲示で見られるよ。'];
     default:
-      if (context.stepsDone.includes('story.hs.festival-materials')) {
+      if (context.stepsDone.includes('story.hs.festival-day')) {
         return ['文化祭の掲示、外すのがちょっと惜しいね。写真で残しておこうかな。', '文化祭が終わって静かになったね。図書室に寄って帰るんだ。'];
       }
       return actor.eventKey === 'school.high.club'
