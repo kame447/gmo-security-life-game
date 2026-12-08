@@ -33,6 +33,53 @@ describe('arrival companion', () => {
     expect(at.facing).toBe('down');
   });
 
+  it('follows subpixel movement continuously, with animation based on distance', () => {
+    const town = area('town-neighbor'), follower = new CompanionFollower();
+    const view = () => follower.decorate({ area: town } as never).scriptedActors![0];
+    let x = 32;
+    follower.update(1 / 120, town, { x, y: 64 }, step);
+    // Slow touch-stick input: far more than 96 updates per following distance.
+    for (let i = 0; i < 400; i++) {
+      x += .1;
+      follower.update(1 / 120, town, { x, y: 64 }, step);
+      if (i > 240) {
+        expect(x - view().x).toBeCloseTo(TILE * 1.5, 6);
+        expect(view().moving).toBe(true);
+      }
+    }
+    expect(view().walkTime).toBeCloseTo(16 / 72, 6);
+    const before = view().walkTime;
+    follower.update(1 / 120, town, { x, y: 64 }, step);
+    expect(view()).toMatchObject({ moving: false, walkTime: before });
+  });
+
+  it('keeps the lag on a slow corner and does not cut across it', () => {
+    const town = area('town-neighbor'), follower = new CompanionFollower();
+    const view = () => follower.decorate({ area: town } as never).scriptedActors![0];
+    let x = 32, y = 32;
+    follower.update(.01, town, { x, y }, step);
+    for (let i = 0; i < 400; i++) { x += .1; follower.update(.01, town, { x, y }, step); }
+    for (let i = 0; i < 120; i++) { y += .1; follower.update(.01, town, { x, y }, step); }
+    expect(view().x).toBeCloseTo(x - 12, 6);
+    expect(view().y).toBeCloseTo(32, 6);
+    for (let i = 0; i < 200; i++) { y += .1; follower.update(.01, town, { x, y }, step); }
+    expect(view().x).toBeCloseTo(x, 6);
+    expect(view().y).toBeCloseTo(y - 24, 6);
+  });
+
+  it('warps the companion to adjacent walkable ground and continues following', () => {
+    const station = area('station-interior'), follower = new CompanionFollower();
+    const player = { x: 80, y: 80 };
+    follower.warpBeside(station, player, step);
+    const point = follower.location!;
+    expect(Math.hypot(point.x - player.x, point.y - player.y)).toBe(TILE);
+    expect(point.areaId).toBe(station.def.id);
+    follower.update(.01, station, player, step);
+    expect(follower.location).toEqual(point);
+    for (let i = 0; i < 48; i++) { player.x += 1; follower.update(.01, station, player, step); }
+    expect(player.x - follower.location!.x).toBeCloseTo(24, 6);
+  });
+
   it('starts again at the entrance of a new area, and disappears in the classroom and after arrival', () => {
     const follower = new CompanionFollower(), town = area('town-neighbor'), hall = area('high-school-corridor-1f');
     for (let i = 0; i < 40; i++) follower.update(0.016, town, { x: 32 + i, y: 32 }, step);

@@ -11,6 +11,7 @@ import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
 import { IndoorWanderers } from './app/indoor-wanderers';
 import { CompanionFollower, CompanionTrainAside } from './app/companion-follower';
+import { CompanionTrainEffects } from './app/companion-train-effects';
 import { LATER_PARENTS_GREETING_ID } from './story/experience/later-parents';
 import { SchoolRenderPreparation } from './app/school-render-preparation';
 import { prepareShopReview } from './app/shop-review';
@@ -295,13 +296,15 @@ if (story && useExperiences) phone.setChatScenes(threadId => highSchoolChatScene
 allowance = new EarlyAllowance(lifeState, game.assets,
   () => !!story && earlyAllowanceEligible(story.phase, story.stage.id), save);
 const companionTrainAside = new CompanionTrainAside();
+const companion = new CompanionFollower();
+const companionTrainEffects = new CompanionTrainEffects($<HTMLElement>('#stage'), canvas);
 train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   canOpen: () => ui.mode === 'explore',
   onOpen: () => { controls.clear(); save(); ui.update(); },
   onPurchase: save,
   onBoarded: () => {
     const line = companionTrainAside.boarded(story?.currentStep?.eventId);
-    if (line) hud.showToast(line);
+    if (line) companionTrainEffects.shout(line, companion.location ?? game.player);
   },
   canSpend: amount => story?.phase !== 'errands' || story.errandsDone.includes('konbini') || game.assets.quantity('notebook') > 0 || game.assets.moneyYen - amount >= 160,
   // Preserve free return travel if the player is already stranded in the neighboring town.
@@ -310,7 +313,12 @@ train = new TrainTravelPanel(game, TRAIN_NETWORK, $<HTMLElement>('#stage'), {
   onInsufficientFunds: price => allowance?.request(price),
   onClose: result => {
     const aside = companionTrainAside.finish(result);
-    if (aside && !game.say(aside.speaker, aside.lines)) hud.showToast(aside.speaker + '「' + aside.lines[0] + '」');
+    companionTrainEffects.clear();
+    if (aside) {
+      companion.warpBeside(game.area, game.player, story?.currentStep?.eventId);
+      companionTrainEffects.warp(companion.location ?? game.player);
+      if (!game.say(aside.speaker, aside.lines)) hud.showToast(aside.speaker + '「' + aside.lines[0] + '」');
+    }
     controls.clear(); save(); ui.update(); ui.focusMap();
   },
   arrive: destination => game.arriveByTrain(destination),
@@ -563,8 +571,6 @@ updatePlayfield();
 
 // 店のお客さん・廊下の生徒の一部を歩き回らせる（2026-12-08 のテストプレイの指摘）。
 const wanderers = new IndoorWanderers();
-// 高校の入学日の朝、待ち合わせた同級生が教室まで主人公の後ろをついて歩く（2026-12-08 の利用者の指示）。
-const companion = new CompanionFollower();
 
 const loop = startLoop({
   beforeFrame: updatePlayfield,
@@ -594,6 +600,7 @@ const loop = startLoop({
     // The classmate stays behind until the destination choreography releases control.
     renderer.draw(companionTrainAside.pending && train?.isOpen && !train.isDeparting ? view : companion.decorate(view), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
+    companionTrainEffects.update(now, game.area.def.id, renderer);
     if (!document.hidden) schoolRenderPreparation.tick(story?.schoolTeacherPending ?? story?.schoolSequence?.school);
   },
   measuring: () => frames.recording,
