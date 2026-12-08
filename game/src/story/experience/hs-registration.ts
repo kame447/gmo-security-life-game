@@ -278,7 +278,7 @@ export function renderHighSchoolChoice(container: HTMLElement, pending: PendingL
   for (const choice of choices ?? []) {
     let note = '';
     if (id === HS_FESTIVAL_MATERIALS_ID && choice.id === 'notebook' && assets.quantity('notebook') < 1) note = 'ノートが必要';
-    if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && !canChooseHighSchoolStudy(assets, choice.id)) note = `隣町の本屋で購入・${HS_REFERENCE_OFFER.priceYen.toLocaleString('ja-JP')}円`;
+    if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && !canChooseHighSchoolStudy(assets, choice.id)) note = '隣町の本屋で購入したら選べるよ';
     if ((id === HS_STUDY_ID || id === HS_PRACTICE_ID) && choice.id === 'prepare-book') {
       if (life.flag(HS_PREPARATION.book)) note = '準備済み';
       else if (assets.quantity(HS_REFERENCE_BOOK.id) > 0) note = '参考書を持っている';

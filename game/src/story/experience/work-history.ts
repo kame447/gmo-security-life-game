@@ -11,6 +11,21 @@ const usbId = 'story.work.usb';
 const bankFraudId = 'story.work.bank-fraud';
 const livingAway = ['alone', 'move-for-school', 'move-for-work'];
 
+const thesisRecalls: Readonly<Record<string, string>> = {
+  deep: '卒業論文で資料の出典や条件を確かめ直した経験を思い出した。後輩にも、確認する順を省かないよう伝えたい。',
+  team: '卒業論文でアオイと原稿を読み合った経験を思い出した。後輩にも、周りに見てもらいながら進めてよいと伝えたい。',
+  'test-drawing': '卒業制作で案内マップを自分で歩いて直した経験を思い出した。後輩にも、実際に試して確かめるよう伝えたい。',
+  'show-drawing': '卒業制作でアオイにマップを歩いてもらった経験を思い出した。後輩にも、周りに見てもらいながら進めてよいと伝えたい。',
+  'clarify-handoff': '異動前の引継ぎで、手順を読み直して図にした経験を思い出した。後輩にも、確認する順を省かないよう伝えたい。',
+  'share-handoff': '異動前の引継ぎで、同僚とメモを見ながら直した経験を思い出した。後輩にも、周りに見てもらいながら進めてよいと伝えたい。',
+};
+
+/** One line that links the first mentoring talk to how the final project of the earlier stage was done. */
+function thesisRecall(life: LifeState) {
+  const entry = life.history.find(item => item.eventId === 'story.univ.thesis' && item.choiceId && item.choiceId in thesisRecalls);
+  return entry?.choiceId ? thesisRecalls[entry.choiceId] : undefined;
+}
+
 /** Choice ids may carry an employer prefix (for example `it-hide`). */
 const choseEnding = (life: LifeState, eventId: string, ending: string) =>
   life.history.some(entry => entry.eventId === eventId && (entry.choiceId === ending || entry.choiceId?.endsWith('-' + ending)));
@@ -187,6 +202,10 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
         narrationLine('配属先の仕事にも少し慣れたころ。終業後、部署のみんなで駅前の居酒屋へ集まった。'),
         '改めて、このチームへようこそ！ 今日はみんなでゆっくり話そう。まずは一言あいさつをお願いします。',
       ] };
+    case 'story.work.mentor': {
+      const recall = thesisRecall(life);
+      return recall ? { intro: [...event.intro, narrationLine(recall)] } : {};
+    }
     case 'story.work.next-team':
       return { intro: life.chose('story.work.job-offer', 'move') ? [
         narrationLine('転職を決めてから3か月。前の職場での引き継ぎを終え、同じビル3階の新しい会社で仕事を重ねてきた。'),
@@ -243,7 +262,7 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
 const connectedEvents = new Set([
   usbId, bankFraudId,
   takeoverId, aftermathId, 'story.work.account-frozen', 'story.work.partner', 'story.work.newlife', 'story.work.job-offer', 'story.work.welcome',
-  'story.work.next-team', 'story.work.payday', 'story.work.career-review',
+  'story.work.next-team', 'story.work.payday', 'story.work.mentor', 'story.work.career-review',
   trainingId, 'story.later.promotion', 'story.later.home', 'story.later.home-loan-denied',
 ]);
 
