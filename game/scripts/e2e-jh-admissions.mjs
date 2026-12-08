@@ -239,6 +239,27 @@ async function walkToExamSeat(page, touch) {
   } finally { await cdp?.detach(); }
 }
 
+/** Keep in sync with JH_EXAM_QUESTIONS (index of the correct option per question). */
+const EXAM_CORRECT = { 1: [0, 1, 2, 1], 2: [1, 0, 2, 2] };
+
+/** The real exam: answer each question, review, confirm, and submit once. Right or wrong is never shown. */
+async function takeExam(page, touch, attempt, correct) {
+  const panel = choicePanel(page);
+  await panel.locator('[data-jh-exam]').waitFor({ state: 'visible' });
+  const resolved = () => page.evaluate(id => window.__slgStory.lifeEvents.state.checkResult(id, attempt), checkId);
+  for (const right of EXAM_CORRECT[attempt]) {
+    await select(panel.locator(`[data-exam-option="${correct ? right : (right + 1) % 3}"]`), touch);
+    assert.doesNotMatch(await panel.innerText(), /正解|おしい|解き方の例|点/);
+    await select(panel.locator('[data-exam-next]'), touch);
+  }
+  await select(panel.locator('[data-exam-next="confirm"]'), touch);
+  assert.equal(await resolved(), undefined, 'Reviewing does not resolve the result');
+  assert.match(await panel.innerText(), /提出すると、解答は変えられません/);
+  await select(panel.locator('[data-exam-submit]'), touch);
+  await panel.waitFor({ state: 'hidden' });
+  assert.notEqual(await resolved(), undefined, 'Submitting commits the result');
+}
+
 async function choose(page, touch, id) {
   await choicePanel(page).waitFor({ state: 'visible' });
   const arrival = choicePanel(page).locator('[data-career-stage="arrival"]');
@@ -352,10 +373,9 @@ async function compareSchoolGuide(page, touch, capture) {
 async function openApplication(page, touch) {
   await talk(page, touch, 'school.teacher');
   await choicePanel(page).waitFor({ state: 'visible' });
-  assert.equal(await choicePanel(page).locator('.life-check-total').count(), 3);
-  assert.match(await choicePanel(page).locator('[data-choice-id="academic"]').innerText(), /合格見込み.*%/s);
-  assert.match(await choicePanel(page).innerText(), /違うのは合格見込みです/);
-  assert.match(await choicePanel(page).innerText(), /この出願の結果は、保存し直しても変わりません/);
+  // The result is decided by the exam submission, so the application shows no estimate.
+  assert.equal(await choicePanel(page).locator('.life-check-total').count(), 0);
+  assert.doesNotMatch(await choicePanel(page).innerText(), /合格見込み/);
   // Preparation must remain reachable even when the detailed previews overflow.
   const panel = choicePanel(page);
   const defer = panel.locator('[data-choice-id="prepare-more"]');
@@ -521,9 +541,7 @@ async function runCase(scenario) {
     }
     await choose(page, touch, 'academic');
     await waitStep(page, ticket);
-    const first = (await checkpoint(page, slot)).life.progress.checks.find(check => check.id === checkId && check.attempt === 1);
-    assert.equal(first.succeeded, scenario.outcome === 'pass');
-    assert.equal(first.choiceId, 'academic');
+    assert.deepEqual((await checkpoint(page, slot)).life.progress.checks, [], 'The application does not resolve the result');
 
     await talk(page, touch, 'school.teacher');
     await waitStep(page, reception);
@@ -533,15 +551,23 @@ async function runCase(scenario) {
     if (scenario.review) await ready(page, touch);
     else await continueGame(page, touch);
     await waitStep(page, reception);
-    assert.deepEqual((await checkpoint(page, slot)).life.progress.checks, [first]);
+    assert.deepEqual((await checkpoint(page, slot)).life.progress.checks, []);
     await talk(page, touch, teacher);
     if (shots && ['normal-pass', 'review-pass'].includes(scenario.name)) await page.screenshot({ path: `${shots}/${touch ? 'mobile' : 'desktop'}-reception.png` });
     await walkToExamSeat(page, touch);
     if (shots && ['normal-pass', 'review-pass'].includes(scenario.name)) await page.screenshot({ path: `${shots}/${touch ? 'mobile' : 'desktop'}-exam.png` });
-    await choose(page, touch, 'mark');
-
     const passed = scenario.outcome === 'pass';
-    await resultMail(page, touch, /高校入試の結果/, passed ? /普通科に合格/ : /不合格.*二次募集/s);
+    // Answering all correctly never lowers the chance, so passes pass; the others answer wrongly, as no answers score.
+    await takeExam(page, touch, 1, passed);
+    const first = (await checkpoint(page, slot)).life.progress.checks.find(check => check.id === checkId && check.attempt === 1);
+    assert.equal(first.succeeded, passed);
+    assert.match(first.choiceId, /^submit-academic-\d$/);
+    await page.reload();
+    if (scenario.review) await ready(page, touch);
+    else await continueGame(page, touch);
+    assert.deepEqual((await checkpoint(page, slot)).life.progress.checks, [first], 'Reloading keeps the submitted result');
+
+        await resultMail(page, touch, /高校入試の結果/, passed ? /普通科に合格/ : /不合格.*二次募集/s);
     await talk(page, touch, teacher);
     let enrolled = 'academic';
     if (!passed) {
@@ -553,10 +579,9 @@ async function runCase(scenario) {
       } else {
         await choose(page, touch, 'conditions');
         await talk(page, touch, teacher);
-        assert.match(await choicePanel(page).locator('[data-choice-id="academic"]').innerText(), /合格見込み.*%/s);
         await choose(page, touch, enrolled);
         await walkToExamSeat(page, touch);
-        await choose(page, touch, 'outline');
+        await takeExam(page, touch, 2, true);
         await resultMail(page, touch, /二次募集の結果/, /普通科に合格/);
         await talk(page, touch, teacher);
         const [unchanged, retry] = (await checkpoint(page, slot)).life.progress.checks;
