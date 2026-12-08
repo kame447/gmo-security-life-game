@@ -3,7 +3,7 @@
  * 経路探索・検証・座標の目印は個別モジュールにあり、ここから再公開する。
  */
 import type { AreaDef, SpawnPoint, VariantDef } from '../core/types';
-import { createHome, createHomeUpstairs, createKonbini, createStation } from './interiors';
+import { createHome, createHomeUpstairs, createKonbini, createStation, createStationToilet } from './interiors';
 import { HIGH_SCHOOL_AREA_FACTORIES, HIGH_SCHOOL_PREVIEW_AREA_FACTORIES, JUNIOR_HIGH_AREA_FACTORIES } from './school-campus';
 import { START as GENERATED_START } from './landmarks';
 import { resolveLandmarks } from './landmark-resolve';
@@ -11,7 +11,7 @@ import { applyAreaLayout } from './layouts';
 import { toRuntime, type AreaRuntime, type World } from './runtime';
 import { createTown, FACILITIES } from './town';
 import { SHOP_AREA_FACTORIES } from './shops';
-import { createNeighborStation, createNeighborTown, NEIGHBOR_FACILITIES } from './towns/neighbor';
+import { createNeighborStation, createNeighborStationToilet, createNeighborTown, NEIGHBOR_FACILITIES } from './towns/neighbor';
 import { CAMPUS_AREA_FACTORIES, CAMPUS_FACILITIES } from './campus';
 import { NEIGHBOR_LIVING_AREA_FACTORIES, NEIGHBOR_LIVING_FACILITIES } from './neighbor-living';
 
@@ -33,7 +33,7 @@ export const CHILDHOOD_VARIANT: VariantDef = {
 export const AREA_FACTORIES: readonly (() => AreaDef)[] = [
   createTown, createHome, createHomeUpstairs, ...JUNIOR_HIGH_AREA_FACTORIES, createKonbini,
   ...SHOP_AREA_FACTORIES,
-  createStation, createNeighborTown, createNeighborStation,
+  createStation, createNeighborTown, createNeighborStation, createStationToilet, createNeighborStationToilet,
   ...CAMPUS_AREA_FACTORIES, ...HIGH_SCHOOL_AREA_FACTORIES,
   ...NEIGHBOR_LIVING_AREA_FACTORIES,
 ];
