@@ -93,6 +93,71 @@ function drawInnRoom(rect: Rect, lettering: (value: string, x: number, y: number
   rect('rgba(20, 24, 48, 0.18)', 0, 0, WIDTH, HEIGHT);
 }
 
+/**
+ * 文化祭の日、校門の前で撮った制服姿の写真（2026-12-08 のテストプレイの指摘：簡素すぎた）。
+ * 隠す場所（FESTIVAL_PHOTO_REGIONS）の名札（52,61〜84,79）と校門の看板（86,10〜152,34）は、その範囲の中に描く。
+ */
+function drawFestivalGate(rect: Rect, lettering: (value: string, x: number, y: number, size: number, color: string) => void): void {
+  const oval = (color: string, cx: number, cy: number, rx: number, ry: number) => {
+    for (let y = Math.ceil(cy - ry); y <= Math.floor(cy + ry); y++) {
+      const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - ((y - cy) / ry) ** 2)));
+      if (half > 0) rect(color, Math.round(cx - half), y, half * 2, 1);
+    }
+  };
+  // 空と雲。
+  rect('#a9d8f2', 0, 0, WIDTH, 22); rect('#bfe2f5', 0, 22, WIDTH, 20);
+  oval('#ffffff', 30, 10, 12, 3); oval('#ffffff', 40, 8, 7, 3); oval('#f2f8fc', 70, 16, 10, 2);
+  // 奥の校舎（窓が並ぶ）。
+  rect('#e8e2d2', 0, 30, WIDTH, 32); rect('#cfc7b4', 0, 30, WIDTH, 2);
+  for (let x = 4; x < WIDTH; x += 14) for (const y of [35, 47]) { rect('#7fa6bf', x, y, 9, 7); rect('#b9d3e2', x, y, 9, 2); }
+  // 植え込みと桜でない秋の木。
+  oval('#5f8a4c', 10, 56, 14, 8); oval('#6f9a58', 22, 58, 10, 6); oval('#5f8a4c', 156, 58, 10, 7);
+  // 地面（石畳）。
+  rect('#cfc6b0', 0, 62, WIDTH, 38);
+  for (let y = 66; y < HEIGHT; y += 6) rect('#bdb39b', 0, y, WIDTH, 1);
+  for (let y = 62; y < HEIGHT; y += 6) for (let x = (y / 6 % 2) * 8; x < WIDTH; x += 16) rect('#bdb39b', x, y, 1, 6);
+  // 文化祭の旗の飾り（左上から校門へ）。
+  for (let i = 0; i < 12; i++) {
+    const x = 4 + i * 7, y = 8 + Math.round(Math.sin(i / 11 * Math.PI) * 4);
+    rect('#7a6a5a', x, y, 7, 1);
+    rect(['#e5604f', '#f1c04a', '#5aa0d6', '#6fbf73'][i % 4], x + 1, y + 1, 5, 5);
+  }
+  // 「文化祭」の看板（左）。
+  rect('#8a6544', 8, 20, 2, 26); rect('#8a6544', 38, 20, 2, 26);
+  rect('#ffd36e', 6, 16, 36, 14); rect('#e0a83a', 6, 28, 36, 2);
+  lettering('文化祭', 10, 23, 9, '#7a3a14');
+  // 校門の門柱（石）と看板。
+  for (const x of [82, 150]) { rect('#9a9b98', x, 24, 8, 64); rect('#b6b7b3', x, 24, 3, 64); rect('#7d7e7b', x, 22, 8, 3); }
+  rect('#5a5d60', 86, 10, 66, 24); rect('#f4f1e6', 88, 12, 62, 20);
+  lettering('みなと高校', 92, 22, 12, '#243050');
+  // 門の扉（開いている）。
+  for (let x = 92; x < 146; x += 5) rect('#6d7378', x, 60, 1, 24);
+  rect('#6d7378', 90, 60, 58, 2); rect('#6d7378', 90, 82, 58, 2);
+  // 自分：ブレザーの制服で立つ。足元の影から頭まで。
+  oval('#a69c86', 68, 96, 16, 3);
+  rect('#2c3446', 60, 82, 7, 14); rect('#2c3446', 70, 82, 7, 14);
+  rect('#1f2430', 59, 94, 9, 3); rect('#1f2430', 69, 94, 9, 3);
+  rect('#293958', 50, 58, 36, 26);
+  rect('#33466c', 52, 60, 32, 22);
+  rect('#f7f7f4', 64, 58, 8, 12);
+  for (let i = 0; i < 6; i++) { rect('#22304a', 62 - Math.floor(i / 2), 58 + i * 2, 2, 2); rect('#22304a', 72 + Math.floor(i / 2), 58 + i * 2, 2, 2); }
+  rect('#b8414a', 67, 60, 3, 10); rect('#9a333b', 67, 69, 3, 2);
+  rect('#293958', 46, 60, 6, 20); rect('#293958', 84, 60, 6, 20);
+  rect('#f2c9a0', 46, 79, 6, 4); rect('#f2c9a0', 84, 79, 6, 4);
+  // 名札（胸）。
+  rect('#ffffff', 54, 64, 28, 11); rect('#9aa6bb', 54, 64, 28, 1);
+  lettering('2-B 青木', 55, 69.5, 6.8, '#243050');
+  // 首と顔、髪。
+  rect('#e8b892', 64, 52, 8, 7);
+  oval('#f2c9a0', 68, 45, 10, 10);
+  oval('#3a2a22', 68, 38, 11, 6);
+  rect('#3a2a22', 57, 38, 4, 9); rect('#3a2a22', 75, 38, 4, 9);
+  rect('#3a2a22', 62, 42, 12, 2);
+  rect('#2b211c', 63, 46, 2, 3); rect('#2b211c', 71, 46, 2, 3);
+  rect('#e9a796', 60, 50, 3, 1); rect('#e9a796', 73, 50, 3, 1);
+  rect('#b5624f', 66, 51, 4, 1);
+}
+
 /** Based on the in-game photo illustrations in #115 (a72d3c9). */
 function drawScene(ctx: CanvasRenderingContext2D, scene: EvidenceScene): void {
   const rect = (color: string, x: number, y: number, width: number, height: number) => {
@@ -109,22 +174,7 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: EvidenceScene): void {
     drawInnRoom(rect, lettering);
     return;
   }
-  rect('#9fd3f0', 0, 0, WIDTH, 62);
-  rect('#7fae5a', 0, 62, WIDTH, 38);
-  rect('#c9c3b0', 0, 77, WIDTH, 23);
-  rect('#8a8f98', 84, 31, 8, 55);
-  rect('#8a8f98', 146, 31, 8, 55);
-  rect('#f4f1e6', 86, 10, 66, 24);
-  rect('#4a5a78', 86, 10, 66, 3);
-  lettering('みなと高校', 92, 24, 12, '#243050');
-  rect('#293958', 49, 59, 38, 36);
-  rect('#4c6190', 53, 61, 30, 22);
-  rect('#f2c9a0', 59, 42, 18, 17);
-  rect('#3a2a22', 57, 36, 22, 10);
-  rect('#ffffff', 55, 64, 26, 11);
-  lettering('2-B 青木', 56, 69.5, 6.8, '#243050');
-  rect('#ffd36e', 6, 14, 32, 18);
-  lettering('文化祭', 9, 23, 9, '#7a3a14');
+  drawFestivalGate(rect, lettering);
 }
 
 function photoCanvas(scene: EvidenceScene, alt: string): HTMLCanvasElement {
