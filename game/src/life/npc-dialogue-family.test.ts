@@ -17,4 +17,16 @@ describe('family dialogue follows the stage', () => {
     expect(first(father, 'prologue')).toContain('いす');
     expect(first(father, 'junior-high')).not.toContain('いす');
   });
+
+  it('adapts to living away and to the first day of junior high', () => {
+    const mother = actor('home-mother', 'home.mother');
+    const father = actor('home-father', 'home.father');
+    const away = { ...context(), stage: 'university' };
+    away.life.record('story.univ.living', 'alone');
+    const text = new NpcDialogue().next(mother, 'home', away)?.[0] ?? '';
+    expect(text).toContain('帰ってきて');
+    expect(first(father, 'junior-high')).toContain('今日から中学生');
+    const started = { ...context(), stepsDone: ['story.jh.entrance'] };
+    expect(new NpcDialogue().next(father, 'home', started)?.[0]).toContain('慣れたか');
+  });
 });
