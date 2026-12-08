@@ -25,7 +25,7 @@ const font: Record<string, string[]> = {
 };
 
 const HIGH_SCHOOL_SIGN_LABELS: Readonly<Record<string, string>> = {
-  'hs-special-wing': '別棟', 'hs-main-wing': '普通棟',
+  'hs-special-wing': '別棟',
   'hs-career': '進路相談室', 'hs-health': '保健室', 'hs-library': '図書室',
   'hs-science': '理科室', 'hs-computer': '情報教室', 'hs-art': '美術室',
   'hs-music': '音楽室', 'hs-activities': '文化部室',

@@ -16,6 +16,7 @@ export const HIGH_SCHOOL_SPECIAL_ROOMS: readonly SpecialRoom[] = [
 ];
 const id = (r: SpecialRoom) => `high-school-${r.key}-interior`;
 const entryX = (r: SpecialRoom) => Math.floor(r.width / 2) - 1;
+const signWidth = (r: SpecialRoom) => r.key === 'career' ? 4 : 3;
 
 const wingId = (floor: number) => `high-school-special-corridor-${floor}f`;
 const connectionX = (floor: number) => floor === 1 ? 26 : 31;
@@ -49,12 +50,12 @@ function specialCorridor(floor: 1 | 2 | 3): AreaDef {
   const a = room(wingId(floor), `隣町高校 ${floor}階 特別教室棟`, width, 9);
   door(a, `${a.id}-main-wing`, { x: 1, y: 0, w: 2 },
     { areaId: `high-school-corridor-${floor}f`, x: connectionX(floor), y: SCHOOL_HALL.hallBottom - 2, facing: 'up' });
-  notice(a, 4, 8, 3, '普通教室棟へ', ['左端の連絡口から普通教室棟の同じ階へ戻れます。'], 'hs-main-wing');
+  notice(a, 4, 8, 3, '普通教室棟へ', ['左端の連絡口から普通教室棟の同じ階へ戻れます。'], `${floor}F`);
   for (const spec of specs) {
     const x = spec.bayX + entryX(spec);
     door(a, `${id(spec)}-enter`, { x, y: 0, w: 2 },
       { areaId: id(spec), x: entryX(spec), y: spec.height - 3, facing: 'up' });
-    notice(a, x + 2, 0, 3, spec.name, [`${floor}階 ${spec.name}。隣の扉から入れます。`], `hs-${spec.key}`);
+    notice(a, x + 2, 0, signWidth(spec), spec.name, [`${floor}階 ${spec.name}。隣の扉から入れます。`], `hs-${spec.key}`);
     f(a, 'window', spec.bayX + 5, 8, 5, 1, 'up', false);
   }
   f(a, 'bench', Math.floor(width / 2), 7, 3, 1, 'up');
@@ -144,7 +145,7 @@ function specialRoom(spec: SpecialRoom): AreaDef {
   door(a, `${a.id}-exit`, { x: entryX(spec), y: spec.height - 1, w: 2 },
     { areaId: wingId(spec.floor), x: spec.bayX + entryX(spec), y: 3, facing: 'down' });
   const signX = ({ library: 8, science: 13, art: 10 } as Record<string, number>)[spec.key] ?? spec.width - 5;
-  notice(a, signX, 0, 3, spec.name, [`${spec.floor}階の${spec.name}。活動に合わせた設備と通路がある。`], `hs-${spec.key}`);
+  notice(a, signX, 0, signWidth(spec), spec.name, [`${spec.floor}階の${spec.name}。活動に合わせた設備と通路がある。`], `hs-${spec.key}`);
   ({ career, health, library, science, computer, art, music, activities } as Record<string, (a: AreaDef) => void>)[spec.key](a);
   return a;
 }

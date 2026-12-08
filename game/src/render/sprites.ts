@@ -423,7 +423,7 @@ function prop(c: C2D, o: ObjectDef, w: number, h: number): void {
       const [type, grade, section] = (o.style ?? '').split('-');
       const text = type === 'entrance' ? '玄関' : type === 'class' ? `${grade}-${section}`
         : o.style === 'staff-room' ? '職員室' : type === 'gym' ? '体育館'
-        : `${type === 'up' ? '↑' : type === 'down' ? '↓' : ''}${grade}${o.style?.endsWith('-ja') ? '階' : 'F'}`;
+        : `${type === 'up' ? '↑' : type === 'down' ? '↓' : ''}${grade}F`;
       box(c, 0, 1, w, h - 2, '#e7eee0', '#62786b');
       // ドット文字（玄関）は 10 ドットの高さがあるので、枠の内側に収まるよう上に寄せる。
       label(c, text, w / 2, hasGlyphs(text) ? 0 : 2, '#293f39');

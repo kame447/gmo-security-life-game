@@ -16,10 +16,9 @@ const TOILET_STYLES=new Set(['toilet-boys','toilet-girls','toilet-all']);
 
 const mounted=new Set(['window','window-wall','blackboard','whiteboard','screen','noticeboard','school-bulletin','school-label']);
 function schoolLabel(p:FurniturePainter,y:number,style?:string):void{
-  const [type, floor, locale]=style?.split('-')??[], floorText=`${floor}${locale==='ja'?'階':'F'}`;
   style=style?.replace(/-ja$/,'');
-  const text=type==='floor'?floorText:style?.startsWith('class-')?style.slice(6):
-    type==='up'?`↑${floorText}`:type==='down'?`↓${floorText}`:
+  const text=style?.startsWith('floor-')?`${style.slice(-1)}F`:style?.startsWith('class-')?style.slice(6):
+    style?.startsWith('up-')?`↑${style.slice(-1)}F`:style?.startsWith('down-')?`↓${style.slice(-1)}F`:
     ({'staff-room':'職員室','toilet-boys':'♂','toilet-girls':'♀','toilet-all':'♂♀',gym:'体育館',entrance:'玄関'} as Record<string,string>)[style??'']??'';
   if(!text||!(p.facing==='down'||p.facing==='right'))return;
   const pictogram=TOILET_STYLES.has(style??'');

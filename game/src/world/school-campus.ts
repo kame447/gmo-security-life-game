@@ -182,8 +182,7 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
     cells.fill(1, y * a.width + 1, (y + 1) * a.width - 1);
   }
   a.surfaces = { palette: ['floor-shop-white'], cells };
-  const floorSuffix = campus === JUNIOR_HIGH ? '' : '-ja';
-  furnish(a, 'school-label', 1, 1, 3, 1, false, `floor-${grade}${floorSuffix}`);
+  furnish(a, 'school-label', 1, 1, 3, 1, false, `floor-${grade}`);
   bulletin(a, 36, 1, 4, `${campus.name} 校舎案内`, [
     '1階は1年生、2階は2年生、3階は3年生の教室です。',
     `教室は左から1組、2組、3組。各教室には前と後ろの2つの扉があります。階段は${campus === HIGH_SCHOOL ? '廊下の両端' : '廊下の右端'}です。`,
@@ -213,7 +212,7 @@ function corridor(campus: Campus, grade: Grade, welcome = false): AreaDef {
     const goingUp = floor > grade;
     const from = { x: goingUp ? STAIR_UP_X : STAIR_DOWN_X, y: NORTH_DOOR_Y, w: 2 };
     paintThreshold(a, from);
-    furnish(a, 'school-label', from.x, 0, 2, 1, false, `${goingUp ? 'up' : 'down'}-${floor}${floorSuffix}`);
+    furnish(a, 'school-label', from.x, 0, 2, 1, false, `${goingUp ? 'up' : 'down'}-${floor}`);
     fixture(a, 'stairs', from.x, from.y, 2, 3, false, 'down', goingUp ? 'stairs-up' : 'stairs-down');
     a.portals.push({ id: `${a.id}-stairs-${goingUp ? 'up' : 'down'}`, from,
       to: { areaId: corridorId(campus, floor), x: STAIR_LANDING_X, y: NORTH_DOOR_Y + 2, facing: 'down' } });
