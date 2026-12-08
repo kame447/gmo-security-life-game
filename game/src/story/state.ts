@@ -81,6 +81,8 @@ export interface StorySave {
   clubDayReady?: true;
   /** The morning lesson after the ceremony has been seen; the homeroom teacher may now start the club trial. */
   clubLessonDone?: true;
+  /** 高校1年の最初の授業の映像を、教室の自席に着いて見た。着席の前に担任へ話しても進められる。 */
+  highSchoolLessonSeated?: true;
   /** A completed event whose time transition has not yet returned the player home. */
   pendingHomeReturn?: HomeReturnEvent;
   /** High-school calendar cards already shown; resuming never repeats a school-year jump. */
@@ -210,6 +212,7 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     ...(entranceSequence ? { entranceSequence } : {}),
     ...(s.clubDayReady === true ? { clubDayReady: true as const } : {}),
     ...(s.clubLessonDone === true ? { clubLessonDone: true as const } : {}),
+    ...(s.highSchoolLessonSeated === true ? { highSchoolLessonSeated: true as const } : {}),
     stageIndex,
     stepsDone,
     ...(Array.isArray(s.highSchoolTimeCards) ? { highSchoolTimeCards: strings(s.highSchoolTimeCards,
