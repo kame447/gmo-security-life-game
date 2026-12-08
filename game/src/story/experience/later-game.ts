@@ -54,7 +54,7 @@ export const LATER_NEPHEW_GAME = {
     id: LATER_NEPHEW_GAME_ID, title: '甥のゲーム課金', category: 'security', speaker: '姉',
     trigger: { eventKey: LATER_NEPHEW_GAME_ID },
     intro: [
-      narrationLine('姉の子どもも大きくなり、使わなくなったスマホを譲った。しばらくして、姉から購入通知について相談が来た。'),
+      narrationLine('実家を出て別の町で暮らす姉の子どもも大きくなり、使わなくなったスマホを譲った。しばらくして、姉から購入通知について相談が来た。'),
       'うちの子が、前にもらった端末でゲームをしていたら、購入の通知が来たの。ちょっと一緒に見てくれる？',
       'あなたのカードが、あの端末に登録されたままみたい。',
       systemLine('スマホのウェブで「購入履歴」を検索すると、購入内容を確認できます。'),

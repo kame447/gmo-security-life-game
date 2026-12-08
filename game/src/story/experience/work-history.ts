@@ -11,6 +11,26 @@ const usbId = 'story.work.usb';
 const bankFraudId = 'story.work.bank-fraud';
 const livingAway = ['alone', 'move-for-school', 'move-for-work'];
 
+/** Choice ids may carry an employer prefix (for example `it-hide`). */
+const choseEnding = (life: LifeState, eventId: string, ending: string) =>
+  life.history.some(entry => entry.eventId === eventId && (entry.choiceId === ending || entry.choiceId?.endsWith('-' + ending)));
+
+/** One line that links the promotion talk to how an earlier mistake or payment incident was handled. */
+function promotionLead(life: LifeState) {
+  if (choseEnding(life, aftermathId, 'hide')) {
+    return narrationLine('取引先の口座の件で降格になったあとも、確認と報告を重ねて信頼を積み直し、少しずつ任される仕事が戻ってきた。');
+  }
+  if (choseEnding(life, aftermathId, 'report')) {
+    return narrationLine('口座の件は減給で済んだ。あのとき早く共有した経験を、今は後輩にも伝えている。');
+  }
+  if (choseEnding(life, 'story.work.mistake', 'hide')) {
+    return narrationLine('配属して間もないころの訂正を一人で抱えた反省から、間違いに気づいたらすぐ共有するようにしてきた。');
+  }
+  if (choseEnding(life, 'story.work.mistake', 'report')) {
+    return narrationLine('配属して間もないころの訂正をすぐ共有できたことが、今も職場での信頼の土台になっている。');
+  }
+}
+
 const currentChoices: Readonly<Record<string, readonly StoryChoiceDef[]>> = {
   [usbId]: [
     { id: 'plug-report', label: '自席のPCにつなぎ、持ち主の情報を探す', result: [
@@ -184,14 +204,17 @@ function liveFields(event: StoryEventDef, life: LifeState, moneyYen?: () => numb
           ...choice.result,
         ] })),
       };
-    case 'story.later.promotion':
-      if (!life.chose('story.work.job-offer', 'move')) return {};
+    case 'story.later.promotion': {
+      const lead = promotionLead(life);
+      if (!life.chose('story.work.job-offer', 'move')) return lead ? { intro: [lead, ...event.intro] } : {};
       return { intro: [
+        ...(lead ? [lead] : []),
         narrationLine('前の職場で一緒に働いていた後輩も、自分が転職してから数年後にこの会社へ移ってきた。'),
         '3階のこの会社で一緒に仕事を重ねて、何年もたちましたね。今は私も、入ったばかりの人に仕事を教えています。',
         '上司が、来月の体制について相談したいそうです。課長を引き受ける道も、現場で専門を深める道もあります。',
         'いまのチームだとどちらの人がいても心強いです。あなたはどんな仕事を続けたいですか？',
       ] };
+    }
     case 'story.later.home':
       if (!life.chose('story.work.account-frozen', 'explain')) return {};
       return { intro: [
