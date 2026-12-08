@@ -69,7 +69,7 @@ export function renderHighSchoolSports(container: HTMLElement, pending: PendingL
   }
 
   function home(): void {
-    show(node('h3', '大会に向けて'), node('p', '大会まで練習できるのは、あと数回。会場の動き方か、放課後の時間の使い方を決められる。'));
+    show(node('h3', '大会に向けて'), node('p', '大会まで、練習はあと数回。'));
   }
   function venue(): void {
     const status = node('p', `歩いた場所：${walked.size}/${PLACES.length}${signal ? `　合図：${signal}` : ''}`);

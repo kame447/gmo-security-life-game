@@ -6,8 +6,11 @@ import type { ExperienceRegistration, RegisteredExperienceScene } from './regist
 
 export const JH_PARK_NOTEBOOK_ID = 'story.optional.jh.park-notebook';
 export const JH_PARK_PROJECT_ID = 'story.optional.jh.park-project';
+export const JH_PARK_CATCH_ID = 'catch';
 export const HS_PARK_MAP_ID = 'story.optional.hs.park-map';
 export const HS_PARK_GUIDE_ID = 'story.optional.hs.park-guide';
+/** キャッチボールを選んだ人向けの同じ準備。選択肢 ID と効果は HS_PARK_GUIDE_ID と同じ。 */
+export const HS_PARK_GUIDE_CATCH_ID = 'story.optional.hs.park-guide-catch';
 
 const memory = (id: string, label: string): LifeEffect => ({
   kind: 'relationship', personId: 'town.park.friend', gain: 'small',
@@ -18,41 +21,60 @@ const later: StoryChoiceDef = {
   result: ['うん、また時間があるときにやろう！'],
 };
 
+/** 以前は「ノートを見せる」で始めていた。旧セーブの履歴を読めるよう定義だけ残し、新しくは入口に出さない。 */
 const notebook: StoryEventDef = {
   id: JH_PARK_NOTEBOOK_ID, title: 'ハルにノートを見せる', category: 'daily',
   trigger: { eventKey: JH_PARK_NOTEBOOK_ID }, speaker: 'ハル',
   intro: ['入学の準備で買ったノートだね。公園で遊ぶ計画に使えそう！', '何をして遊ぶか考えたくなったら、もう一度声をかけてね。'],
 };
 
+/** 旧セーブが記録した選択。新しくは出さず、振り返りと評価のためにだけ残す。 */
+const legacyChoices: StoryChoiceDef[] = [
+  {
+    id: 'map', label: 'ノートに公園の地図を描く',
+    result: ['選んだ目印を見比べて、ノートに描いた。', characterLine('これなら初めて来る友達にも分かるね！')],
+    effects: [
+      { kind: 'ability', ability: 'creativity', gain: 'small', reason: '公園の目印を地図にまとめた' },
+      memory('jh.park.map', 'ハルと公園の地図を描いた'),
+    ],
+    score: { growth: 1 }, memory: '中学で、ハルと公園の地図をノートに描いた。',
+  },
+  {
+    id: 'organize', label: 'みんなが遊べる順番を相談する',
+    result: ['ハルと、走る遊びが好きな子もゆっくり遊びたい子も参加できる順番を考えた。', characterLine('みんなに声をかけるのが楽しみだね！')],
+    effects: [
+      { kind: 'ability', ability: 'communication', gain: 'small', reason: '友達の希望を聞いて遊ぶ順番を考えた' },
+      memory('jh.park.organize', 'ハルとみんなで遊ぶ順番を考えた'),
+    ],
+    score: { ties: 1 }, memory: '中学で、ハルとみんなが遊べる順番を考えた。',
+  },
+];
+
 const park: StoryEventDef = {
-  id: JH_PARK_PROJECT_ID, title: 'ハルと公園で遊びを考える', category: 'daily',
+  id: JH_PARK_PROJECT_ID, title: 'ハルと公園でキャッチボール', category: 'daily',
   trigger: { eventKey: JH_PARK_PROJECT_ID }, speaker: 'ハル',
-  when: [{ kind: 'experienced', eventId: JH_PARK_NOTEBOOK_ID }],
   intro: [
-    'せっかくノートがあるなら、次に友達が来たときの遊びを一緒に考えない？',
-    '川沿いの道やベンチを地図に描くのも、みんなが遊べるように順番を決めるのも楽しそう。',
+    'あ、来てくれたんだ！ 家からボールを持ってきたよ。',
+    '天気もいいし、広いところでキャッチボールしない？',
   ],
-  prompt: 'どんな準備をしてみる？',
+  prompt: 'ハルとボールを投げ合う？',
   choices: [
     {
-      id: 'map', label: 'ノートに公園の地図を描く',
-      result: ['選んだ目印を見比べて、ノートに描いた。', characterLine('これなら初めて来る友達にも分かるね！')],
-      effects: [
-        { kind: 'ability', ability: 'creativity', gain: 'small', reason: '公園の目印を地図にまとめた' },
-        memory('jh.park.map', 'ハルと公園の地図を描いた'),
+      id: JH_PARK_CATCH_ID, label: 'キャッチボールをする',
+      result: [
+        'ハルと向かい合って、何度かボールを投げ合った。', characterLine('ナイスボール！ 体を動かすと気持ちいいね。'),
+        '少し息が上がって、ベンチで並んで休んだ。', characterLine('この前の雨で、川沿いの道が水たまりだらけだったよね。'),
+        '空が夕方の色になってきた。', characterLine('そろそろ帰ろうか。また遊ぼうね！'), 'ハルと手を振って別れた。',
       ],
-      score: { growth: 1 }, memory: '中学で、ハルと公園の地図をノートに描いた。',
-    },
-    {
-      id: 'organize', label: 'みんなが遊べる順番を相談する',
-      result: ['ハルと、走る遊びが好きな子もゆっくり遊びたい子も参加できる順番を考えた。', characterLine('みんなに声をかけるのが楽しみだね！')],
       effects: [
-        { kind: 'ability', ability: 'communication', gain: 'small', reason: '友達の希望を聞いて遊ぶ順番を考えた' },
-        memory('jh.park.organize', 'ハルとみんなで遊ぶ順番を考えた'),
+        { kind: 'ability', ability: 'fitness', gain: 'small', reason: '公園でハルとキャッチボールをした' },
+        memory('jh.park.catch', 'ハルとキャッチボールをした'),
       ],
-      score: { ties: 1 }, memory: '中学で、ハルとみんなが遊べる順番を考えた。',
+      score: { ties: 1 }, memory: '中学で、公園でハルとキャッチボールをして、帰りに話した。',
     },
     later,
+    // 旧セーブの記録と高校の続き（条件）が参照する。新しい操作画面には出さない。
+    ...legacyChoices,
   ],
 };
 
@@ -82,14 +104,8 @@ const map: StoryEventDef = {
   ],
 };
 
-const guide: StoryEventDef = {
-  id: HS_PARK_GUIDE_ID, title: 'ハルと新入生を迎える準備', category: 'daily',
-  trigger: { eventKey: HS_PARK_GUIDE_ID }, speaker: 'ハル',
-  when: [{ kind: 'chose', eventId: JH_PARK_PROJECT_ID, choiceId: 'organize' }],
-  intro: [
-    '中学の公園で、みんなが参加できる遊びを考えたよね。今度は新入生が来るんだ。',
-    'あのノートを見ながら、はじめて来る人が安心して活動できるように準備しよう。',
-  ],
+const guideBase: Pick<StoryEventDef, 'category' | 'speaker' | 'prompt' | 'choices'> = {
+  category: 'daily', speaker: 'ハル',
   prompt: 'どうやって新入生を迎える？',
   choices: [
     {
@@ -108,29 +124,44 @@ const guide: StoryEventDef = {
   ],
 };
 
+const guide: StoryEventDef = {
+  ...guideBase, id: HS_PARK_GUIDE_ID, title: 'ハルと新入生を迎える準備',
+  trigger: { eventKey: HS_PARK_GUIDE_ID },
+  when: [{ kind: 'chose', eventId: JH_PARK_PROJECT_ID, choiceId: 'organize' }],
+  intro: [
+    '中学の公園で、みんなが参加できる遊びを考えたよね。今度は新入生が来るんだ。',
+    'あのノートを見ながら、はじめて来る人が安心して活動できるように準備しよう。',
+  ],
+};
+
+/** キャッチボールを選んだ人向け。ノートには触れない。 */
+const guideCatch: StoryEventDef = {
+  ...guideBase, id: HS_PARK_GUIDE_CATCH_ID, title: 'ハルと新入生を迎える準備',
+  trigger: { eventKey: HS_PARK_GUIDE_CATCH_ID },
+  when: [{ kind: 'chose', eventId: JH_PARK_PROJECT_ID, choiceId: JH_PARK_CATCH_ID }],
+  intro: [
+    '中学のころ、公園でよくキャッチボールしたよね。今度は新入生が来るんだ。',
+    'はじめて来る人が安心して活動できるように、一緒に準備しよう。',
+  ],
+};
+
 export function parkProjectRegistration(stages: readonly StoryStage[]): ExperienceRegistration {
   const at = (stageId: string) => ({
     stageId,
     stepIds: stages.find(stage => stage.id === stageId)?.steps.map(step => step.eventId) ?? [],
   });
   const scene = (event: StoryEventDef, stageId: string, eventKey: string,
-    areaIds: readonly string[], showNotebook = false): RegisteredExperienceScene => ({
+    areaIds: readonly string[]): RegisteredExperienceScene => ({
     mode: 'preparation', at: at(stageId),
-    scene: {
-      event, trigger: { type: 'interact', eventKey, areaIds },
-      ...(showNotebook && { handoff: {
-        kind: 'show', itemId: 'notebook',
-        unavailable: ['ノートがあれば一緒に考えられそうだね。今日は無理しなくていいよ。'],
-      } }),
-    },
+    scene: { event, trigger: { type: 'interact', eventKey, areaIds } },
   });
   return {
-    events: [notebook, park, map, guide],
+    events: [notebook, park, map, guide, guideCatch],
     scenes: [
-      scene(notebook, 'junior-high', 'park.friend', ['town-main'], true),
       scene(park, 'junior-high', 'park.friend', ['town-main']),
       scene(map, 'high-school', 'optional.bookstore.friend', ['shop-bookstore-interior', 'neighbor-shop-bookstore-interior']),
       scene(guide, 'high-school', 'school.high.club', ['high-school-gym-interior']),
+      scene(guideCatch, 'high-school', 'school.high.club', ['high-school-gym-interior']),
     ],
   };
 }

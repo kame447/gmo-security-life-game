@@ -33,7 +33,7 @@ try {
     await open();
     for (const id of ['picdays', 'class-puzzle']) {
       await press('[data-app="store"]');
-      await press('[data-store-app="' + id + '"]');
+      await press('[data-store-app="' + id + '"]'); await press('[data-store-get="' + id + '"]');
       const installed = page.locator('[data-app="' + id + '"][data-just-installed]');
       await installed.waitFor();
     }
