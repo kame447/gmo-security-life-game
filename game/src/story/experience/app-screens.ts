@@ -8,6 +8,7 @@ import type { RenderLifeChoiceContent } from '../../ui/life-event-panel';
 import { WORK_JOB_CONDITIONS } from './work-followups';
 import { LATER_GAME_PURCHASE_LINES } from '../../data/later-game';
 import { LATER_REFUND_AFTERMATH_ID } from './later-refund-call';
+import { renderWorkAccountChoiceContent } from './work-account-controls';
 import { renderPhoneHijackScreen } from './phone-hijack-controls';
 import { renderLaterGameChoiceContent } from './later-game-controls';
 import './app-screens.css';
@@ -242,6 +243,7 @@ function renderPasswordChange(container: HTMLElement, pending: PendingLifeChoice
 
 /** アプリ画面がある出来事なら、選択欄をその画面に置き換える。 */
 export const renderAppChoiceContent: RenderLifeChoiceContent = (container, pending, choose) => {
+  if (renderWorkAccountChoiceContent(container, pending, choose)) return true;
   if (pending.event.id === 'story.hs.leak-notice' && pending.event.choices?.some(choice => choice.id === 'ignore')) {
     renderPasswordChange(container, pending, choose);
     return true;
