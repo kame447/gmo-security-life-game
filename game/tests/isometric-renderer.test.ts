@@ -134,7 +134,9 @@ describe('shared isometric ground and screen coordinates',()=>{
       ? projectedCharacterSprite('friend', { heading: facingToHeading('down'), action: 'idle', frame: 0, actorId: actor.id, areaId: area.def.id })
       : characterSprite('friend', 'down', 0);
     const scene = { ...view(), projection, area, player: { ...feet, facing: 'down' as const }, scriptedActors: [actor] };
-    const count = () => canvas.context.images.filter(image => image.canvas === sprite.canvas as unknown as Canvas).length;
+    // 斜め俯瞰では人物を細かいドットの絵（fine）で描く。
+    const drawn = ((sprite as { fine?: HTMLCanvasElement }).fine ?? sprite.canvas) as unknown as Canvas;
+    const count = () => canvas.context.images.filter(image => image.canvas === drawn).length;
     renderer.draw(scene, 0); expect(count()).toBe(2);
     canvas.context.images.length = 0;
     renderer.draw({ ...scene, hiddenActorIds: new Set([actor.id]) }, 1); expect(count()).toBe(1);

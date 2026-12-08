@@ -47,7 +47,15 @@ export interface PersonSprite extends Sprite {
   readonly identity: string;
   readonly action: PersonAction;
   readonly frame: number;
+  /**
+   * 同じ大きさを `FINE_PERSON_SCALE` 倍の細かい点で描いた絵（canvas と同じ範囲）。町の画面の描画は、
+   * あればこちらを canvas の大きさに縮めて描く（拡大して表示するので細かい点が見える）。
+   */
+  readonly fine?: HTMLCanvasElement;
 }
+
+/** 人物を町より細かいドットで描く倍率（2026-12-08 のテストプレイの指摘：人物が粗い）。 */
+export const FINE_PERSON_SCALE = 2;
 
 export type HairStyle = 'crop' | 'part' | 'swept' | 'spiky' | 'wave' | 'bob' | 'long' | 'tied' | 'bun' | 'ponytail';
 export type FaceShape = 'round' | 'oval' | 'square' | 'angular';
