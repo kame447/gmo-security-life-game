@@ -31,6 +31,10 @@ describe('classroom seats', () => {
     expect(classroomScene(undefined)).toBe('break');
     expect(classroomScene(undefined, true)).toBe('lesson');
     expect(classroomScene('story.jh.club', true)).toBe('dismissal');
+    // Club experience day: waiting to sit is arrival, seated is a lesson, after the lesson is dismissal.
+    expect(classroomScene('story.jh.club', false, true)).toBe('arrival');
+    expect(classroomScene('story.jh.club', true, true)).toBe('lesson');
+    expect(classroomScene('story.jh.club', false, false)).toBe('dismissal');
     for (const scene of ['lesson', 'exam'] as ClassroomScene[]) for (let i = 0; i < 20; i++) expect(pupilPlace(scene, i)).toBe('seat');
     expect(new Set([0, 1, 2, 3].map(i => pupilPlace('break', i)))).toEqual(new Set(['seat', 'aisle']));
   });
