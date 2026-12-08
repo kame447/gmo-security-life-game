@@ -10,6 +10,7 @@ import { clerkEvents } from './app/clerk-events';
 import { schoolReviewOptions } from './app/school-review';
 import { SchoolProcession } from './app/school-procession';
 import { IndoorWanderers } from './app/indoor-wanderers';
+import { CompanionFollower } from './app/companion-follower';
 import { SchoolRenderPreparation } from './app/school-render-preparation';
 import { prepareShopReview } from './app/shop-review';
 import { bicycleCommerce, bicycleReviewState, BICYCLE_REVIEW_START } from './app/bicycle-commerce';
@@ -548,6 +549,8 @@ updatePlayfield();
 
 // 店のお客さん・廊下の生徒の一部を歩き回らせる（2026-12-08 のテストプレイの指摘）。
 const wanderers = new IndoorWanderers();
+// 高校の入学日の朝、待ち合わせた同級生が教室まで主人公の後ろをついて歩く（2026-12-08 の利用者の指示）。
+const companion = new CompanionFollower();
 
 const loop = startLoop({
   beforeFrame: updatePlayfield,
@@ -565,6 +568,7 @@ const loop = startLoop({
     if (!localEventReview?.freezeProgress) story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
+    companion.update(dt, game.area, game.player, story?.currentStep?.eventId);
   },
   draw: now => {
     const seconds = now / 1000;
@@ -572,7 +576,7 @@ const loop = startLoop({
     renderer.lifeStage = lookStageFor(story, game.area.def.id);
     setChatReplyStage(story?.stage.id);
     setPostSchoolRoute(story?.postSchoolRoute);
-    renderer.draw(wanderers.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height })), seconds);
+    renderer.draw(companion.decorate(wanderers.decorate(schoolProcession.view(game, { width: canvas.width, height: canvas.height }))), seconds);
     ambientTraffic.draw(game, game.ambientLife, renderer.stats);
     if (!document.hidden) schoolRenderPreparation.tick(story?.schoolTeacherPending ?? story?.schoolSequence?.school);
   },

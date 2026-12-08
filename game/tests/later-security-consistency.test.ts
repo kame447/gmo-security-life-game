@@ -65,7 +65,8 @@ describe('later security tasks use consistent evidence and actions', () => {
     expect(life.choose('review')?.deferred).toBe(true);
     expect(life.state.experienced(event.id)).toBe(false);
     const web = new WebModel({ pages: LATER_REFUND_WEB_PAGES });
-    expect(web.search('市役所 代表番号')).toBe(true);
+    expect(web.search('役場 代表番号')).toBe(true);
+    expect(web.search('市役所 代表番号')).toBe(true); // 旧来の言い方でも公式案内に届く
     expect(web.open(LATER_CITY_CONTACT)).toBe(true);
     expect(APP_SCREENS[event.id].alert).toBeUndefined();
     expect(APP_SCREENS[event.id].body.join(' ')).toContain('着信メモ');

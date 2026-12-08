@@ -169,8 +169,8 @@ describe('refund transfers use the actual balance and persist their transaction 
   it('records only an actual official-page visit at the refund decision, and only once', () => {
     const life = new LifeState();
     const position = { stageId: 'later', stepId: refund };
-    expect(recordLaterRefundContactVisit(position, life, { type: 'web', target: '市役所 代表番号' })).toBe(false);
-    expect(recordLaterRefundContactVisit(position, life, { type: 'web', target: 'https://minato-city.example/other' })).toBe(false);
+    expect(recordLaterRefundContactVisit(position, life, { type: 'web', target: '役場 代表番号' })).toBe(false);
+    expect(recordLaterRefundContactVisit(position, life, { type: 'web', target: 'https://honmachi-town.example/other' })).toBe(false);
     expect(recordLaterRefundContactVisit({ stageId: 'work', stepId: refund }, life, { type: 'web', target: LATER_CITY_CONTACT })).toBe(false);
     expect(recordLaterRefundContactVisit({ stageId: 'later', stepId: aftermath }, life, { type: 'web', target: LATER_CITY_CONTACT })).toBe(false);
     expect(life.experienced(LATER_REFUND_CONTACT_CHECK_ID)).toBe(false);

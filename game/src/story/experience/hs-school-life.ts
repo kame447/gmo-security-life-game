@@ -264,7 +264,7 @@ export const HS_CURRENT_SCHOOL_CHOICES: Readonly<Record<string, readonly string[
 
 export const HS_TRIP_PLAN = daily(HS_SCHOOL_LIFE.tripPlan, {
   title: '修学旅行のしおり', speaker: 'ハル',
-  intro: ['来週はいよいよ修学旅行だね。今回はアオイと僕も同じ班になったよ。',
+  intro: ['来週はいよいよ修学旅行だね。班分けを見たら、アオイと僕も同じ班だったよ。',
     '自由時間の候補と、駅に戻る時刻をしおりに書いておこう。歩く順番も、みんなの希望も見ながら考えよう。',
     '出発は来週の朝、隣町の駅に集合だよ。集合場所を確かめたら、今日は準備して帰ろう。'],
   prompt: '来週の自由行動はどう計画する？',
