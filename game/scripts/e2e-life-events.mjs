@@ -77,7 +77,7 @@ async function cutsceneFixtures(page) {
       save.story = {
         ...newStoryState(EXPERIENCE_STEP_LAYOUT, layout), phase: 'stage', stageIndex, bikeChoice: 'site-a',
         stepsDone: stage.steps.slice(0, at).map(step => step.eventId),
-        ...(stageIndex === 0 ? { schoolOnboarding: true, classConfirmed: true, clubDayReady: true } : {}),
+        ...(stageIndex === 0 ? { schoolOnboarding: true, classConfirmed: true, clubDayReady: true, clubLessonDone: true } : {}),
       };
       return { cookies: [], origins: [{ origin: location.origin,
         localStorage: [{ name: 'slg-map-save-v1', value: JSON.stringify(save) }] }] };
@@ -124,7 +124,8 @@ async function checkStoryCutscene(settings, scenario, storageState) {
     await button.waitFor({ state: 'hidden' });
   }
   async function startCutscene() {
-    await act();
+    // The club announcement starts by itself in the classroom after the lesson; no teacher interaction is needed.
+    if (scene) await act();
     if (!scene) {
       await page.locator('#dialog').waitFor({ state: 'visible' });
       assert.equal(await cutscene.isVisible(), false, 'club orientation must not play a lesson movie');
