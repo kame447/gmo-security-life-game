@@ -272,6 +272,9 @@ describe('story flow', () => {
       if (!step) { t.tick(0); continue; }
       if (route === 'safe' && t.story.stage.id === 'junior-high' && step.eventId === 'story.jh.first-account' &&
           !t.life.state.experienced(JH_GIFT_ID)) {
+        // 誕生日を知った当日には当日にならない。授業などの出来事を一つ挟んでから、アオイに話しかける。
+        const history = t.life.state.history;
+        if (history.at(-1)?.eventId === JH_GIFT_PREPARE_ID) t.life.state.record('story.optional.jh.study', 'ask');
         t.talk('school.classmate');
         continue;
       }

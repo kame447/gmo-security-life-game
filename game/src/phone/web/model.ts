@@ -42,11 +42,14 @@ export function matchRanges(text: string, query: string): [number, number][] {
 export function searchPages(pages: readonly WebPage[], query: string): WebPage[] {
   const terms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
-  const scored: { page: WebPage; score: number; index: number }[] = [];
+  const scored: { page: WebPage; score: number; index: number; order: number }[] = [];
   const whole = terms.join(' ');
   pages.forEach((page, index) => {
     if (page.exactQueries) {
-      if (page.exactQueries.some(accepted => collapse(accepted) === whole)) scored.push({ page, score: 9, index });
+      if (page.exactQueries.some(accepted => collapse(accepted) === whole)) {
+        const ranked = page.exactRank?.queries.some(accepted => collapse(accepted) === whole);
+        scored.push({ page, score: 9, index, order: ranked ? page.exactRank!.rank - pages.length : index });
+      }
       return;
     }
     const title = normalizeSearchText(page.title);
@@ -59,11 +62,11 @@ export function searchPages(pages: readonly WebPage[], query: string): WebPage[]
       else if (rest.includes(term)) score += 1;
       else return;
     }
-    scored.push({ page, score, index });
+    scored.push({ page, score, index, order: index });
   });
   const byAddress = new Map(pages.map(page => [page.address, page]));
   const results = new Set<WebPage>();
-  for (const { page } of scored.sort((a, b) => b.score - a.score || a.index - b.index)) {
+  for (const { page } of scored.sort((a, b) => b.score - a.score || a.order - b.order)) {
     const representative = page.searchRepresentative && byAddress.get(page.searchRepresentative);
     const sameSite = representative && new URL(representative.address).origin === new URL(page.address).origin;
     results.add(sameSite ? representative : page);
@@ -86,6 +89,7 @@ function cleanPages(content: WebContent): WebPage[] {
     const searchRepresentative = cleanMailHref(page.searchRepresentative);
     pages.push({ address, title, site, summary: cleanChatText(page.summary, 80).trim(), keywords: page.keywords.map(word => cleanChatText(word, 40)),
       ...(page.exactQueries && { exactQueries: page.exactQueries.map(word => cleanChatText(word, 40)) }),
+      ...(page.exactRank && Number.isFinite(page.exactRank.rank) && { exactRank: { queries: page.exactRank.queries.map(word => cleanChatText(word, 40)), rank: page.exactRank.rank } }),
       ...(searchRepresentative && { searchRepresentative }),
       paragraphs: page.paragraphs.map(text => cleanChatText(text, 400)), links });
     seen.add(address);

@@ -34,3 +34,13 @@
 .app-screen--comparison .app-screen-table { width: 100%; table-layout: fixed; font-size: 14px; }
 .app-screen--comparison .app-screen-table .app-screen-line { padding: 6px; vertical-align: top; overflow-wrap: anywhere; }
 .app-screen--comparison .app-screen-table th:first-child { width: 24%; }
+/* On phones the table is tightened and the choices stay pinned at the bottom of the scrolling panel,
+   so every option remains visible. `overflow: clip` keeps the rounded corners without making
+   .app-screen a scroll container (which would stop the sticky actions from sticking). */
+@media (max-width: 620px), (max-height: 700px) {
+  .app-screen--comparison { overflow: clip; }
+  .app-screen--comparison .app-screen-table { font-size: 12px; border-spacing: 2px 3px; }
+  .app-screen--comparison .app-screen-table .app-screen-line { padding: 4px 5px; line-height: 1.35; }
+  .app-screen--comparison .app-screen-actions { position: sticky; bottom: -8px; margin: 4px -14px -14px; padding: 8px 14px 14px;
+    background: #f7f5ef; box-shadow: 0 -6px 8px -6px #0004; }
+}

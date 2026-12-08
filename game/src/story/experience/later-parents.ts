@@ -17,8 +17,8 @@ export const LATER_PARENTS_GREETING = {
   event: {
     id: greetingId, title: '母のところへ', category: 'daily', speaker: '母', trigger: { eventKey: greetingId },
     intro: [
-      narrationLine('久しぶりに実家へ帰ってきた。居間で、母が出迎えてくれた。'),
-      '来てくれたのね。足が弱ってきて、八百屋で買い物するのが少し大変になったの。',
+      narrationLine('実家の居間で、母が声をかけてきた。'),
+      'ちょうどよかった。足が弱ってきて、八百屋で買い物するのが少し大変になったの。',
       'りんごか、薬局のマスクがあれば助かるわ。よかったら、一緒に買い物に行ってくれない？ゆっくり歩くから、ついてきてね。',
     ],
   },
@@ -137,7 +137,7 @@ export const LATER_PARENTS = {
     trigger: { eventKey: LATER_PARENTS_ID },
     when: [{ kind: 'experienced', eventId: greetingId }, { kind: 'experienced', eventId: restId }, { kind: 'flag', flag: giftFlag, value: true }],
     intro: [
-      narrationLine('買った物を持って実家に帰り、居間で母と父とお茶を飲んだ。'),
+      narrationLine('買った物を持って居間に戻り、母と父とお茶を飲んだ。'),
       characterLine('今日は付き合ってくれてありがとう。休み休みなら、まだ自分で行けると分かったよ。'),
       characterLine('今の家にも思い出があるし、できることは自分で続けたいの。難しい日だけ、手を借りられると心強いね。'),
       characterLine('平日の昼は私が動けるから、重い物の日は声をかけてくれ。', '父'),

@@ -2,7 +2,7 @@ import type { LifeState } from '../events/life-state';
 import { JH_ADMISSIONS } from './experience/jh-admissions';
 import { availableJuniorHighBirthday, JH_GIFT_ID, JH_GIFT_PREPARE_ID } from './experience/jh-gift';
 import { STORY_EXPERIENCES } from './experience/integration';
-import { JH_PARK_NOTEBOOK_ID, JH_PARK_PROJECT_ID } from './experience/jh-park-project';
+import { JH_PARK_PROJECT_ID } from './experience/jh-park-project';
 import { findExperienceScene, type ExperiencePosition } from './experience/registry';
 import { availableOptionalEvent, OPTIONAL_STORY_EVENTS } from './optional';
 import type { StorySave } from './state';
@@ -15,7 +15,7 @@ export interface JuniorHighTask {
 
 /** Use the same actor precedence as StoryDirector: registered scenes, birthday, ordinary events. */
 export function juniorHighDailyTasks(story: StorySave, position: ExperiencePosition, life: LifeState,
-  itemCount: (id: string) => number, hasActor: (area: string, key: string) => boolean): JuniorHighTask[] {
+  _itemCount: (id: string) => number, hasActor: (area: string, key: string) => boolean): JuniorHighTask[] {
   if (story.phase !== 'stage' || position.stageId !== 'junior-high' ||
       !position.stepId?.startsWith('story.jh.admissions.') || position.stepId === JH_ADMISSIONS.schoolLife ||
       !life.experienced(JH_ADMISSIONS.orientation)) return [];
@@ -53,15 +53,13 @@ export function juniorHighDailyTasks(story: StorySave, position: ExperiencePosit
   const parkArea = 'town-main';
   const parkKey = 'park.friend';
   const park = hasActor(parkArea, parkKey) ? registered(parkArea, parkKey) : undefined;
-  add(JH_PARK_NOTEBOOK_ID, '公園：ハルにノートを見せる',
-    park?.scene.event.id === JH_PARK_NOTEBOOK_ID && itemCount('notebook') > 0);
-  add(JH_PARK_PROJECT_ID, '公園：ハルと遊びを考える', park?.scene.event.id === JH_PARK_PROJECT_ID);
+  add(JH_PARK_PROJECT_ID, '公園：ハルとキャッチボールをする', park?.scene.event.id === JH_PARK_PROJECT_ID);
 
   const classroom = 'school-classroom-interior';
   const classmate = 'school.classmate';
   const gift = hasActor(classroom, classmate) && !registered(classroom, classmate)
     ? birthday(classroom, classmate) : undefined;
-  add(JH_GIFT_PREPARE_ID, '教室：アオイの誕生日のお祝いを考える', gift === JH_GIFT_PREPARE_ID);
+  add(JH_GIFT_PREPARE_ID, '教室：アオイと話す', gift === JH_GIFT_PREPARE_ID);
   add(JH_GIFT_ID, '教室：アオイの誕生日を祝う', gift === JH_GIFT_ID);
   return tasks;
 }

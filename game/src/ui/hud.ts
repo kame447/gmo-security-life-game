@@ -7,6 +7,7 @@ import { $ } from './dom';
 import { personalize } from '../core/player-name';
 
 const TOAST_MS = 2400;
+const MOBILE_QUERY = '(max-width: 640px)'; // index.html のスマホ幅 @media と同じ
 const IDLE_HINT = 'やじるし / WASD：あるく　Shift：はしる　Z / Space / Enter：しらべる';
 const RIDING_HINT = 'やじるし / WASD：こぐ　Shift：かそく　B：おりる　Z / Space / Enter：しらべる';
 
@@ -53,6 +54,7 @@ export class Hud {
     this.toast.textContent = text;
     this.toast.hidden = false;
     this.toastUntil = performance.now() + TOAST_MS;
+    this.placeToast();
   }
 
   update(now: number): void {
@@ -71,5 +73,17 @@ export class Hud {
     const idle = game.riding ? RIDING_HINT : game.area.def.kind === 'outdoor' && game.canRide ? `${IDLE_HINT}　B：じてんしゃ` : IDLE_HINT;
     this.hint.textContent = target ? `${game.actorName(target)}　Z / Space / Enter：しらべる・はなす` : idle;
     if (now >= this.toastUntil) this.toast.hidden = true;
+    if (!this.toast.hidden) this.placeToast();
+  }
+
+  /** スマホ幅では上部の案内・メニュー・ミニマップの高さが場面で変わるので、その一番下の少し下に出す。PC 幅は CSS の位置のまま。 */
+  private placeToast(): void {
+    if (!window.matchMedia(MOBILE_QUERY).matches) { this.toast.style.top = ''; return; }
+    let bottom = 0;
+    for (const el of document.querySelectorAll<HTMLElement>('#hud, #menu, #story-hud, #minimap-button')) {
+      if (el.hidden || getComputedStyle(el).visibility === 'hidden') continue;
+      bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
+    }
+    this.toast.style.top = `${Math.round(bottom + 6)}px`;
   }
 }
