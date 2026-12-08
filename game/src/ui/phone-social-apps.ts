@@ -3,6 +3,7 @@ import { SOCIAL_TOPICS, RANDOM_OPPONENTS, OpponentPuzzle, RANDOM_PUZZLE_LEVELS, 
 import { renderAccountAvatar, renderPicdaysPhoto } from './picdays-art';
 import { publicAccount } from '../phone/picdays-catalog';
 import { renderFestivalPhoto, renderSavedFestivalPhoto } from './event-evidence-view';
+import { picDaysNickname } from '../phone/picdays-story';
 import { renderPicDaysProfileSummary, renderPicDaysProfileEditor, renderPicDaysTrip, renderPicDaysInbox, type PicDaysStoryScene } from './phone-picdays-story';
 import { renderAppPassword } from './phone-settings';
 import './phone-social-apps.css';
@@ -50,10 +51,13 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
   };
   // アカウントがないうちは見るだけ。いいね・フォロー・投稿を押したらアカウント作成を案内する。
   const member=(run:()=>void)=>()=>{if(model.appHasAccount('picdays'))run();else{signup=true;render();}};
-  const storyRows=()=>ownStory?model.socialStories.map(story=>({author:'自分',authorId:'self',topic:story.topic,seed:story.id,caption:topic(story.topic).caption,time:'あなたのストーリー',audience:model.socialAudience(story.audience)})):
+  // 自分の表示名。プロフィールで付けたニックネーム（旧セーブは従来の名前）。内部IDは 'self' のまま。
+  const selfNameNow=()=>{const profile=model.installedAppState.picDaysProfile;return profile?picDaysNickname(profile):'自分';};
+  const storyRows=()=>ownStory?model.socialStories.map(story=>({author:selfNameNow(),authorId:'self',topic:story.topic,seed:story.id,caption:topic(story.topic).caption,time:'あなたのストーリー',audience:model.socialAudience(story.audience)})):
     model.socialStoryFeed.map(story=>({...story,audience:'public' as Audience}));
   const render=()=>{
     root.replaceChildren(); const state=model.installedAppState;
+    const selfName=selfNameNow();
     const scene = storyScene();
     if(storyIndex>=0){
       const rows=storyRows(); const story=rows[storyIndex];
@@ -180,7 +184,7 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
       const own=el('div','story-item');own.append(add,el('span','','ストーリー'));stories.append(own);
       if(model.socialStories.length){
         const mine=el('div','story-item'), circle=action('',()=>{ownStory=true;storyIndex=0;render();},'story-ring');circle.dataset.ownStory='';
-        circle.append(renderAccountAvatar('自分','self'));mine.append(circle,el('span','','自分'));stories.append(mine);
+        circle.append(renderAccountAvatar(selfName,'self'));mine.append(circle,el('span','',selfName));stories.append(mine);
       }
       model.socialStoryFeed.forEach((story,i)=>{
         const item=el('div','story-item'),circle=action('',()=>{ownStory=false;storyIndex=i;render();},'story-ring');
@@ -214,7 +218,7 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
     }else if(tab==='mine'){
       const profile=el('section','sns-profile');
       const festivalPhoto = scene?.dm === 'consult' ? undefined : state.picDaysFestivalPhoto;
-      profile.append(renderAccountAvatar('自分','self','profile-avatar'),el('h2','','自分'),el('p','',(state.posts.length+Number(!!festivalPhoto))+' 投稿　'+state.following.length+' フォロー中'));
+      profile.append(renderAccountAvatar(selfName,'self','profile-avatar'),el('h2','',selfName),el('p','',(state.posts.length+Number(!!festivalPhoto))+' 投稿　'+state.following.length+' フォロー中'));
       if (model.appHasAccount('picdays')) {
         const edit = action('プロフィールを編集',()=>{editProfile=true;render();});edit.dataset.picdaysProfileEdit='';
         profile.append(renderPicDaysProfileSummary(model),edit);
@@ -228,7 +232,7 @@ export function renderPicDays(model: PhoneModel, storyScene: () => PicDaysStoryS
       if(!state.posts.length&&!festivalPhoto)root.append(el('p','social-empty','まだ投稿がありません。'));
       for(const post of state.posts){
         const item=el('article','social-post');item.dataset.postId=String(post.id);item.dataset.effectiveAudience=model.socialAudience(post.audience);
-        const author=el('div','social-author');author.append(renderAccountAvatar('自分','self'),el('span','','自分 · '+audienceLabels[model.socialAudience(post.audience)]));
+        const author=el('div','social-author');author.append(renderAccountAvatar(selfName,'self'),el('span','',selfName+' · '+audienceLabels[model.socialAudience(post.audience)]));
         item.append(author,photo(post.topic,post.id,topic(post.topic).caption,'自分','self'),el('p','',topic(post.topic).caption),action('削除',()=>{model.deleteSocialPost(post.id);render();},'social-delete'));root.append(item);
       }
     }else{
