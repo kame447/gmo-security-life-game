@@ -185,7 +185,9 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
     placements: [
       ...(juniorHigh.areaIds[0] ? [{ at: windowAt(FIRST_APPLICATION, [{ kind: 'experienced', eventId: orientation.event.id }]), areaId: juniorHigh.areaIds[0], interaction: practice }] : []),
       ...(examRoom ? [{ at: windowAt([JH_ADMISSIONS.exam, JH_ADMISSIONS.retryExam]), areaId: examRoom, interaction: examSeat }] : []),
-      { at: windowAt(receptionWindow), areaId: HS_ENTRANCE_AREA, interaction: receptionist },
+      // 受付係の右3マスに立つ廊下の生徒は、受験の間だけ外して、受付の人が一人に見えるようにする。
+      { at: windowAt(receptionWindow), areaId: HS_ENTRANCE_AREA, interaction: receptionist,
+        removeInteractionIds: [`${HS_ENTRANCE_AREA}-hall-pupil-9`] },
       ...commute.placements,
     ],
     firstCommute: { start: commute.start, steps: commute.steps, legacyStepId: commute.legacyStepId, legacyWhen: commute.legacyWhen },

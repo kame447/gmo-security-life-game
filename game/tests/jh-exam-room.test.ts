@@ -61,6 +61,18 @@ it('starts the real exam while seated sideways on its chair and saves a safe sta
   expect(resumed.player).toEqual({ areaId: room, ...feetAtTile(start.x, start.y), facing: start.facing });
 });
 
+it('removes the hall pupil beside the receptionist only while admissions need the entrance', () => {
+  const hall = 'high-school-corridor-1f';
+  const pupils = (stepId: string) => {
+    const w = buildWorld();
+    installExperiencePlacements(w, activeExperiencePlacements(module.placements!, { stageId: 'junior-high', stepId }, new LifeState()));
+    return w.areas.get(hall)!.interactions.filter(item => item.id === `${hall}-hall-pupil-9`).length;
+  };
+  expect(pupils(JH_ADMISSIONS.reception)).toBe(0);
+  expect(pupils(JH_ADMISSIONS.exam)).toBe(0);
+  expect(pupils('story.jh.club')).toBe(1);
+});
+
 it('puts the receptionist just inside the high school building entrance during the admissions steps only', () => {
   const hall = 'high-school-corridor-1f';
   const world = buildWorld();
