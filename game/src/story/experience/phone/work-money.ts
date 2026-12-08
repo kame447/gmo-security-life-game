@@ -160,7 +160,11 @@ export function renderWorkAccountFrozen(container: HTMLElement, choose: (choiceI
     handset.setHint({ goal: '銀行の窓口に電話をかける', how: ['もう一度かけるなら、上の「銀行にかけ直す」'] }, [callBack]);
     outgoingCall(handset, bank, talk(handset));
   } };
-  const answerHint = { goal: '銀行から電話がかかってきた', how: ['緑の「応答」で電話に出る（赤の「拒否」で切る）', '電話に出たら、窓口に何を伝えるかを画面のボタンで選ぶ'] };
+  const answerHint = { goal: '銀行から電話がかかってきた', how: [
+    '緑の「応答」で電話に出る（赤の「拒否」で切る）',
+    '電話に出たら、窓口に何を伝えるかを画面のボタンで選ぶ',
+    '「ホーム」や「‹ 戻る」で電話の画面を離れても、上の「銀行にかけ直す」で話を続けられる',
+  ] };
   const call = (handset: Handset) => incomingCall(handset, bank, () => handset.replace(talk(handset)), () => {
     handset.setHint({ goal: '銀行からの電話を拒否した', how: ['話を聞くなら、上の「銀行にかけ直す」', '「SNSメッセージ」アプリで、人事を名乗った相手とのやり取りを読み返せる'] }, [callBack]);
   });
@@ -169,6 +173,7 @@ export function renderWorkAccountFrozen(container: HTMLElement, choose: (choiceI
     label: '自分のスマホ', time: '18:40',
     apps: [phoneChatApp({ name: 'SNSメッセージ', color: '#5b5fc7', threads: () => [dm] })],
     hint: answerHint,
+    gameActions: [callBack],
   });
   handset.mount(container);
   call(handset);

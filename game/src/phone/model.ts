@@ -373,6 +373,9 @@ export class PhoneModel {
   removeMailFilter(index: number): boolean { return this.mailModel.removeFilter(index); }
   setMailFolder(id: string, folder: MailFolder): boolean { return this.mailModel.setFolder(id, folder); }
   toggleMailStar(id: string): boolean { return this.mailModel.toggleStar(id); }
+  get mailUnsubscribed(): string[] { return this.mailModel.unsubscribed; }
+  unsubscribeMail(id: string): boolean { return this.mailModel.unsubscribe(id); }
+  resumeMail(address: string): boolean { return this.mailModel.resume(address); }
   markMailUnread(id: string): boolean { return this.mailModel.markRead(id, false); }
   /** The web app's current search box, results or page. Reset whenever the app is left. */
   get webView(): WebView { return this.webModel.view; }

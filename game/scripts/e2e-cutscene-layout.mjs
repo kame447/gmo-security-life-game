@@ -20,7 +20,9 @@ const cases = [
 ].filter(([id]) => !selected.length || selected.includes(id));
 for (const id of selected) assert.ok(cases.some(([candidate]) => candidate === id), 'Unknown scene: ' + id);
 const sizes = [[1280, 800], [390, 844], [320, 568], [844, 390]];
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true,
+  ...(process.env.SLG_BROWSER_PATH ? { executablePath: process.env.SLG_BROWSER_PATH } : {}),
+});
 const art = [];
 if (shots) await mkdir(shots, { recursive: true });
 try {
@@ -76,33 +78,34 @@ try {
       let initial;
       const name = id + (id === 'entrance-ceremony' ? '-' + stage : '');
       for (let shot = 0; shot < shotCount; shot++) {
-        // 各コマは最後の絵で止まり、「つぎへ」で次のコマへ進む。
-        if (shot > 0) await page.evaluate(() => document.querySelector('.pixel-cutscene [data-cutscene-next]').click());
-        await page.clock.fastForward(shot === 0 ? Math.floor(ms / 2) : ms);
+        if (shot > 0) await page.locator('[data-cutscene-next]').click();
+        // A finished shot stays on screen until the player explicitly moves on.
+        await page.clock.fastForward(ms * 2);
         const measurement = await page.evaluate(() => {
           const view = document.querySelector('.pixel-cutscene');
           const canvas = view.querySelector('canvas');
-          const button = view.querySelector('button');
           const outer = view.closest('#life-choice') || view;
           const rect = element => {
             const { x, y, width, height } = element.getBoundingClientRect();
             return [x, y, width, height];
           };
           return { shot: Number(view.dataset.shot), outer: rect(outer), view: rect(view), canvas: rect(canvas),
-            caption: rect(view.querySelector('.pixel-cutscene-caption')), button: rect(button),
+            caption: rect(view.querySelector('.pixel-cutscene-caption')),
+            buttons: [...view.querySelectorAll('button')].map(rect),
             ratio: canvas.width / canvas.height, image: canvas.toDataURL(),
             visibleCaptions: [...view.querySelectorAll('p')].filter(p => getComputedStyle(p).visibility === 'visible').length };
         });
         assert.equal(measurement.shot, shot, name);
         assert.equal(measurement.visibleCaptions, 1);
-        const { outer, view, canvas, caption, button, ratio } = measurement;
+        const { outer, view, canvas, caption, buttons, ratio } = measurement;
         assert.ok(Math.abs(canvas[2] / canvas[3] - ratio) < 0.015, name + ' aspect ratio');
-        for (const rect of [outer, view, canvas, caption, button]) {
+        for (const rect of [outer, view, canvas, caption, ...buttons]) {
           assert.ok(rect[0] >= -1 && rect[1] >= -1 && rect[0] + rect[2] <= width + 1 && rect[1] + rect[3] <= height + 1,
             name + ' outside viewport: ' + JSON.stringify(rect));
         }
-        assert.ok(button[3] >= 44);
-        const geometry = { outer, view, canvas, caption, button };
+        assert.equal(buttons.length, 2, name + ' has skip and next controls');
+        for (const button of buttons) assert.ok(button[3] >= 44);
+        const geometry = { outer, view, canvas, caption, buttons };
         if (shot === 0) initial = geometry;
         else assert.deepEqual(geometry, initial, name + ' changed layout');
         frames.push(measurement.image);
@@ -153,7 +156,10 @@ try {
         await page.locator('[data-club-cancel]').click();
         assert.ok(await overview.isVisible());
       } else {
-        await page.evaluate(() => document.querySelector('[data-cutscene-skip]').click());
+        const next = page.locator('[data-cutscene-next]');
+        assert.equal(await next.textContent(), 'とじる');
+        await next.click();
+        assert.equal(await page.locator('.pixel-cutscene').count(), 0, name + ' closes after the last shot');
       }
     }
     assert.deepEqual(errors, []);

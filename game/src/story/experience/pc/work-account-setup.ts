@@ -139,7 +139,8 @@ export function renderWorkAccountSetup(container: HTMLElement, choose: (choiceId
     Object.assign(reuseNotice.style, { display: 'none', gap: '4px', padding: '10px 12px', borderRadius: '8px', textAlign: 'left',
       background: '#fff4cc', color: '#4a3500', border: '2px solid #f0b429', fontSize: '13px', lineHeight: '1.5' });
     const reuseDetail = h('span');
-    reuseNotice.append(h('strong', '', '🔁 これは「いつものパスワード」です'), reuseDetail);
+    reuseNotice.append(h('strong', '', '🔁 これは「いつものパスワード」です'), reuseDetail,
+      h('span', '', 'どちらかのサービスからパスワードが漏れると、同じパスワードを使うほかのサービスにも不正にログインされるおそれがあります。'));
     let checkSeq = 0;
     const showReuse = (on: boolean, fromMemo = true) => {
       reuseDetail.textContent = fromMemo

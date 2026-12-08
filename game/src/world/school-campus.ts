@@ -17,7 +17,6 @@ const STAIR_UP_X = HALL.stairsUpX, STAIR_DOWN_X = HALL.stairsDownX, STAIR_LANDIN
 const NORTH_DOOR_Y = 1;
 const STUDENT_SPRITES = ['school-student-short', 'school-student-bob', 'school-student-tied'] as const;
 const DESK_COLUMNS = [6, 10, 14, 18] as const;
-const CLASS_PUPILS = [9, 7, 8, 7, 10, 8, 9, 6, 8];
 const SCHOOL_ROOMS = [
   { id: 'staff-room', name: '職員室', doorX: 7, entryX: 7, width: 16, height: 12, floor: T.FLOOR_CLASS, label: 'staff-room' },
   { id: 'toilets', name: '男子トイレ', doorX: 20, entryX: 4, width: 14, height: 13, floor: T.FLOOR_CLASS, label: 'toilet-boys' },
@@ -39,6 +38,10 @@ const PUPIL_REMARKS = {
     '教室の掲示、昨日と違うところがあるよ。気づいた？',
     '漢字がうまく書けなかったから、昼休みにもう一回練習しようかな。',
     '次の授業、教科書は机の上に出しておけばいいんだっけ？',
+    '朝の学活で配られたプリント、保護者に見せるのを忘れないようにしなきゃ。',
+    '席が決まると、前後の人の顔と名前が少しずつ覚えられるね。',
+    'ロッカーの鍵、うまく回らなくて朝から手間取ったよ。',
+    '部活の見学、いくつ回ろうか迷ってる。一緒に行かない？',
   ],
   'high-school': [
     '朝の電車、今日は空いてたよ。一本早いと違うんだね。',
@@ -53,6 +56,10 @@ const PUPIL_REMARKS = {
     '昼休みに話したラジオ、今夜も放送するって。時間があったら聞いてみて。',
     '今朝、階段で先輩に挨拶したら覚えてくれてた。うれしかったな。',
     '荷物が多い日はロッカーを使うといいよ。体育着は持ち帰るのを忘れずにね。',
+    '席替えのあと、黒板が見やすくなった。窓ぎわの席はちょっと眩しいけど。',
+    '課題の提出は端末からだったよね。締め切りを手帳に写しておこう。',
+    '小テストの範囲、今日のうちに見直しておくつもり。',
+    '学食のメニュー、今日は何があるか知ってる？ 食券は先に買うんだって。',
   ],
 } as const;
 
@@ -339,7 +346,7 @@ export function addEntranceClassroomSeat(a: AreaDef, school: 'school' | 'school.
 }
 
 export function seatSchoolPupils(a: AreaDef, school: keyof typeof PUPIL_REMARKS, roomOffset = 0, reservedSeat?: { x: number; y: number }): void {
-  const remarks = PUPIL_REMARKS[school], limit = CLASS_PUPILS[roomOffset];
+  const remarks = PUPIL_REMARKS[school];
   const studentSprites = school === 'high-school' ? ['hs-student-girl', 'hs-student'] : STUDENT_SPRITES;
   let pupilCount = 0;
   for (const [index, desk] of a.objects.filter(object => object.kind === 'sdesk').entries()) {
@@ -349,9 +356,8 @@ export function seatSchoolPupils(a: AreaDef, school: keyof typeof PUPIL_REMARKS,
     if (x === reservedSeat?.x && y === reservedSeat.y) continue;
     if (a.interactions.some(npc => npc.x === x && npc.y === y)
       || a.objects.some(object => object.solid && x >= object.x && x < object.x + object.w && y >= object.y && y < object.y + object.h)) continue;
-    const occupied = pupilCount < limit && (index + roomOffset) % 4 !== 3;
-    schoolChair(a, x, y, occupied, facing);
-    if (!occupied) continue;
+    // 机と椅子の数と在籍人数は一致させる。主人公の席（予約席・自分の席）と名前付きの同級生は上で席を取っている。
+    schoolChair(a, x, y, true, facing);
     const sprite = studentSprites[(pupilCount + roomOffset) % studentSprites.length];
     a.interactions.push({ id: `${a.id}-pupil-${index}`, kind: 'npc', name: 'クラスの生徒', x, y, sprite: `${sprite}-seated`, facing, solid: true,
       eventKey: `${a.id}.pupil.${index}`, lines: [remarks[(roomOffset + pupilCount++) % remarks.length]] });
