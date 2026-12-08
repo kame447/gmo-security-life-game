@@ -84,7 +84,8 @@ type EventCopy = Pick<StoryEventDef, 'title' | 'speaker' | 'intro' | 'prompt' | 
 const universityEntrance: EventCopy = {
   title: '大学の新生活', speaker: '進路の先輩',
   intro: ['初めての講義はどうだった？ これからは授業のほかにも、サークルや友達との勉強会があるよ。気になることから始めてみたら？',
-    '講義で気になったことを調べるときは、図書室や共用PC室も使えるよ。まずは今日の資料を整理してみよう。'],
+    '講義で気になったことを調べるときは、図書室や共用PC室も使えるよ。まずは今日の資料を整理してみよう。',
+    narrationLine('同じ大学に進んだハルとアオイが、講義の終わった教室の近くで待っていた。')],
   prompt: '授業のあと、何をしてみる？',
   choices: [
     {
