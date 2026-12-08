@@ -38,6 +38,15 @@ describe('univ cafe shift screen', () => {
     decide(view).click();
     expect(choose).toHaveBeenCalledWith('few');
   });
+  it('adds a line about what happens on each day that gets a shift, and drops it when taken back', () => {
+    const { view } = setup();
+    day(view, '土').click();
+    expect(textOf(view)).toContain('友達との約束と重なる');
+    day(view, '水').click();
+    expect(textOf(view)).toContain('ゼミのあとで、帰りが遅くなる');
+    day(view, '土').click();
+    expect(textOf(view)).not.toContain('友達との約束と重なる');
+  });
   it('does not allow a count that has no matching choice, and lets the player take a day back', () => {
     const { view, choose } = setup();
     for (const d of ['月', '火', '水']) day(view, d).click();
