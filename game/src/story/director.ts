@@ -1693,7 +1693,7 @@ function anywhereDetail(step: StoryStep, elapsed: number): string {
 
 function experienceHint(id: string): string | undefined {
   const firstDayCourse = id.startsWith('story.hs.arrival.') && JH_COURSES.find(course => id === `story.hs.arrival.${course.id}.meet`);
-  if (firstDayCourse) return `${firstDayCourse.firstDay.meeting.label}で登校中の生徒に話しかけよう`;
+  if (firstDayCourse) return `${firstDayCourse.firstDay.meeting.label}で${firstDayCourse.firstDay.classmate}に話しかけよう`;
   if (id.startsWith('story.hs.arrival.') && id.endsWith('.classroom')) return '高校の1年1組で担任の先生に話しかけよう';
   if (id === 'story.hs.part-time') return 'アルバイト：隣町のコンビニで店長に声をかけ、レジのお客さんに応対しよう';
   if (id === 'story.jh.first-account') return 'スマホのトークで、ハルからの誘いに返事をしよう。';

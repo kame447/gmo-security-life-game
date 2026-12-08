@@ -11,7 +11,7 @@ const step = 'story.hs.arrival.technical.classroom';
 
 describe('arrival companion', () => {
   it('follows only between the greeting and the classroom', () => {
-    expect(arrivalCompanion(step)?.name).toBe('ナギ');
+    expect(arrivalCompanion(step)?.name).toBe('アオイ');
     expect(arrivalCompanion('story.hs.arrival.technical.meet')).toBeUndefined();
     expect(arrivalCompanion(undefined)).toBeUndefined();
   });
@@ -23,7 +23,7 @@ describe('arrival companion', () => {
     let x = 2 * TILE, y = 2 * TILE;
     follower.update(0.016, town, { x, y }, step);
     for (let i = 0; i < 64; i++) { x += 1; follower.update(0.016, town, { x, y }, step); }
-    expect(view()).toMatchObject({ y, facing: 'right', moving: true, sprite: 'hs-student' });
+    expect(view()).toMatchObject({ y, facing: 'right', moving: true, sprite: 'hs-student-girl' });
     expect(x - view()!.x).toBeCloseTo(TILE * 1.5, 0);
     for (let i = 0; i < 32; i++) { y += 1; follower.update(0.016, town, { x, y }, step); }
     // 曲がり角を回り込む（斜めに近道しない）：まだ角の手前の縦の線の上にいる。
@@ -106,7 +106,7 @@ describe('arrival companion', () => {
 describe('the intentionally missed first-day train', () => {
   const arrival = { ok: true, originId: 'station-neighbor', destinationId: 'station' } as const;
 
-  it.each([['academic', 'シオリ'], ['technical', 'ナギ'], ['applied', 'ミオ']])(
+  it.each([['academic', 'アオイ'], ['technical', 'アオイ'], ['applied', 'アオイ']])(
     '%s: shouts while the player boards, then catches up once', (course, name) => {
       const aside = new CompanionTrainAside();
       expect(aside.boarded('story.hs.arrival.' + course + '.classroom')).toBe(name + '「待ってー！」');
@@ -136,7 +136,7 @@ describe('the home shortcut companion warp', () => {
   const before = { areaId: 'town-neighbor', x: 32, y: 48 };
   const home = { areaId: 'home-family-2f', x: 56, y: 46 };
 
-  it.each([['academic', 'シオリ'], ['technical', 'ナギ'], ['applied', 'ミオ']])(
+  it.each([['academic', 'アオイ'], ['technical', 'アオイ'], ['applied', 'アオイ']])(
     '%s: shows the home arrival line', (course, name) => {
       expect(companionHomeWarpAside('story.hs.arrival.' + course + '.classroom', before, home))
         .toEqual({ speaker: name, lines: ['あれっ、もう家！？ 私もワープしてきたよ！'] });
@@ -148,6 +148,6 @@ describe('the home shortcut companion warp', () => {
     for (const id of [undefined, 'story.hs.arrival.academic.meet', 'story.hs.lesson', 'story.later.parents']) {
       expect(companionHomeWarpAside(id, before, home)).toBeUndefined();
     }
-    expect(companionHomeWarpAside(step, { ...home, x: home.x + 16 }, home)?.speaker).toBe('ナギ');
+    expect(companionHomeWarpAside(step, { ...home, x: home.x + 16 }, home)?.speaker).toBe('アオイ');
   });
 });

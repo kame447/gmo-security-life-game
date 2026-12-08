@@ -8,45 +8,32 @@ import { arrivalCompanion } from '../src/app/companion-follower';
 
 const registration = jhAdmissionsRegistration(STORY_PLACES);
 
-it('names the first-day classmates in katakana and dresses them in the high school uniform', () => {
-  expect(JH_COURSES.map(course => course.firstDay.classmate)).toEqual(['シオリ', 'ナギ', 'ミオ']);
-  for (const course of JH_COURSES) {
-    expect(course.firstDay.classmate).toMatch(/^[ァ-ヶー]+$/);
-    expect(course.voices[0].name).toBe(`${course.firstDay.classmate}・1年`);
-  }
+it('uses the existing friend Aoi for every course, dressed in the high school uniform, with the same meeting place', () => {
+  expect(JH_COURSES.map(course => course.firstDay.classmate)).toEqual(['アオイ', 'アオイ', 'アオイ']);
+  expect(new Set(JH_COURSES.map(course => JSON.stringify(course.firstDay.meeting))).size).toBe(1);
+  // 先輩の声（在校生の紹介）はコース別のまま。同行者の役割だけを外している。
+  expect(JH_COURSES.map(course => course.voices[0].name)).toEqual(['シオリ・1年', 'ナギ・1年', 'ミオ・1年']);
   const meets = registration.placements.filter(p => /^story\.hs\.arrival\.[a-z]+\.meet$/.test(p.interaction.id));
   expect(meets).toHaveLength(3);
-  for (const p of meets) expect(p.interaction.sprite).toMatch(/^hs-student/);
+  for (const p of meets) expect(p.interaction.sprite).toBe('hs-student-girl');
 });
 
-it('lets the classmate walk with the player after the greeting until the classroom, instead of staying at the meeting point', () => {
+it('lets Aoi walk with the player after the greeting, and adds no second Aoi to the classroom', () => {
   for (const course of JH_COURSES) {
     const meetId = `story.hs.arrival.${course.id}.meet`, arriveId = `story.hs.arrival.${course.id}.classroom`;
-    const at = (stepId: string) => registration.placements
-      .filter(p => p.at.stepIds?.includes(stepId) && p.interaction.name === course.firstDay.classmate);
+    const at = (stepId: string) => registration.placements.filter(p => p.at.stepIds?.includes(stepId) && p.interaction.name === 'アオイ');
     expect(at(meetId).map(p => p.interaction.id)).toEqual([meetId]);
-    // 話しかけた後は待ち合わせの場所に残さず、教室にだけ置く（教室までは app/companion-follower.ts がついて歩かせる）。
-    const after = at(arriveId);
-    expect(after.map(p => p.areaId)).toEqual([STORY_PLACES.highSchool.areaIds[0]]);
-    expect(after[0].interaction.sprite).toBe(course.firstDay.classmateSprite);
-    expect(arrivalCompanion(arriveId)).toEqual({ id: `story.hs.arrival.${course.id}.companion`,
-      name: course.firstDay.classmate, sprite: course.firstDay.classmateSprite });
+    // 話しかけた後は待ち合わせの場所に残さない。教室の席にはもとからアオイがいるので、同行のアオイは教室へ重ねて置かない。
+    expect(at(arriveId)).toEqual([]);
+    expect(arrivalCompanion(arriveId)).toEqual({ id: `story.hs.arrival.${course.id}.companion`, name: 'アオイ', sprite: 'hs-student-girl' });
     expect(arrivalCompanion(meetId)).toBeUndefined();
   }
 });
 
-it('places the first-day classmate on a free classroom tile after the school layout redesign', () => {
-  const world = buildWorld();
-  const area = world.areas.get(STORY_PLACES.highSchool.areaIds[0])!;
+it('says nothing about being in the same class, since the course may differ', () => {
   for (const course of JH_COURSES) {
-    const id = `story.hs.arrival.${course.id}.classroom.classmate`;
-    const placement = registration.placements.find(p => p.interaction.id === id)!;
-    expect(placement.areaId).toBe(area.def.id);
-    const { x, y } = placement.interaction;
-    expect(isSolidTile(area, x, y)).toBe(false);
-    expect(area.portalAt.has(y * area.width + x)).toBe(false);
-    expect(area.interactionAt.has(y * area.width + x)).toBe(false);
-    expect(isSolidTile(area, x - 1, y)).toBe(false);
+    const lines = [course.firstDay.classmateLine, JSON.stringify(registration.events.find(e => e.id === `story.hs.arrival.${course.id}.meet`)?.intro)].join('');
+    expect(lines).not.toMatch(/同じクラス|同じ班/);
   }
 });
 

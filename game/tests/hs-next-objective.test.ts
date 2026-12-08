@@ -125,7 +125,7 @@ describe('high school next objective', () => {
     const life = new LifeState();
     life.apply([{ kind: 'flag', flag: jhEnrollmentFlag(course.id) }]);
     const story = atStep(`story.hs.arrival.${course.id}.meet`, true, {}, life);
-    expect(story.status().detail).toBe(`${course.firstDay.meeting.label}で登校中の生徒に話しかけよう`);
+    expect(story.status().detail).toBe(`${course.firstDay.meeting.label}で${course.firstDay.classmate}に話しかけよう`);
     expect(storyMapGoals(story)?.targets?.[0]).toMatchObject({ eventKey: story.currentStep?.eventId });
   });
 });
