@@ -34,9 +34,9 @@ const HIGH_SCHOOL_SIGN_LABELS: Readonly<Record<string, string>> = {
 function lettering(p: FurniturePainter, value: string, y: number, z: number): void {
   if(p.facing!=='down'&&p.facing!=='right')return;
   const japanese=HIGH_SCHOOL_SIGN_LABELS[value];
-  const text=japanese??value.toUpperCase(),fontSize=japanese?13:text.length<=4?10:8;
+  const text=japanese??value.toUpperCase(),fontSize=japanese?12:text.length<=4?10:8;
   drawProjectedSignText(p.raw.c,text,p.w/2,0,(x,yy)=>p.raw.point(p.transform([x,y,z-yy])),
-    {ink:'#294448',fontSize,maxWidth:p.w-8,glyphs:font});
+    {ink:'#294448',fontSize,maxWidth:p.w-8,gap:japanese?1:undefined,glyphs:font,bold:japanese!==undefined});
 }
 
 function papers(p: FurniturePainter, z: number, count = 2): void {

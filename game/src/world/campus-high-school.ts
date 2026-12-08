@@ -16,7 +16,8 @@ export const HIGH_SCHOOL_SPECIAL_ROOMS: readonly SpecialRoom[] = [
 ];
 const id = (r: SpecialRoom) => `high-school-${r.key}-interior`;
 const entryX = (r: SpecialRoom) => Math.floor(r.width / 2) - 1;
-const signWidth = (r: SpecialRoom) => r.key === 'career' ? 4 : 3;
+const signWidths: Readonly<Record<string, number>> = { career: 5, computer: 4, activities: 4 };
+const signWidth = (r: SpecialRoom) => signWidths[r.key] ?? 3;
 
 const wingId = (floor: number) => `high-school-special-corridor-${floor}f`;
 const connectionX = (floor: number) => floor === 1 ? 26 : 31;
