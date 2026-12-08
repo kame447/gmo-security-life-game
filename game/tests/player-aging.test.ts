@@ -63,18 +63,22 @@ describe('player look by life stage', () => {
     }
   });
 
-  it('dresses type B in a pleated uniform skirt with bare legs in junior high only', () => {
+  it('dresses type B in a pleated uniform skirt with bare legs in junior high and high school only', () => {
     const girl = { ...DEFAULT_APPEARANCE, silhouette: 'type-b' as const };
     expect(bareLegs(girl, stageLook('junior-high'))).toBe(true);
+    expect(bareLegs(girl, stageLook('high-school'))).toBe(true);
     expect(bareLegs(DEFAULT_APPEARANCE, stageLook('junior-high'))).toBe(false);
-    expect(bareLegs(girl, stageLook('high-school'))).toBe(false);
-    for (const view of ['front', 'back', 'side'] as const) {
-      const skirt = withSkirt(bodyGrid(view, girl, stageLook('junior-high')));
-      expect(skirt.slice(-2).join(''), view).not.toMatch(/[pP]/);
-      expect(skirt.slice(-2).join(''), view).toMatch(/z/);
-      for (const row of skirt) expect(row, view).toHaveLength(18);
-      const colors = lookPalette(palette(girl), stageLook('junior-high'));
-      for (const token of new Set(skirt.join(''))) if (token !== '.') expect(colors[token], `${view}/${token}`).toBeDefined();
+    expect(bareLegs(DEFAULT_APPEARANCE, stageLook('high-school'))).toBe(false);
+    expect(bareLegs(girl, stageLook('university'))).toBe(false);
+    for (const stage of ['junior-high', 'high-school'] as const) {
+      for (const view of ['front', 'back', 'side'] as const) {
+        const skirt = withSkirt(bodyGrid(view, girl, stageLook(stage)));
+        expect(skirt.slice(-2).join(''), `${stage}/${view}`).not.toMatch(/[pP]/);
+        expect(skirt.slice(-2).join(''), `${stage}/${view}`).toMatch(/z/);
+        for (const row of skirt) expect(row, `${stage}/${view}`).toHaveLength(18);
+        const colors = lookPalette(palette(girl), stageLook(stage));
+        for (const token of new Set(skirt.join(''))) if (token !== '.') expect(colors[token], `${stage}/${view}/${token}`).toBeDefined();
+      }
     }
   });
 
