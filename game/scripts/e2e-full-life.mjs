@@ -66,7 +66,7 @@ async function inspect() {
     return { phase: story.phase, stage: story.stage.id, stageName: story.stage.name, step: current?.eventId,
       trigger: current?.trigger, scenes: scenes.map(entry => ({ trigger: entry.scene.trigger, handoff: entry.scene.handoff })),
       classList: story.schoolClassListTarget, entrance: story.schoolEntranceTarget,
-      awaitingClubDay: story.awaitingClubDay, livesInNeighbor: story.livesInNeighbor,
+      awaitingClubDay: story.awaitingClubDay, awaitingClubLesson: story.awaitingClubLesson, awaitingHighSchoolLesson: story.awaitingHighSchoolLesson, livesInNeighbor: story.livesInNeighbor,
       admissionsOrientationDone: life.experienced('story.jh.admissions.orientation'),
       parentsShopping: life.experienced('story.later.parents.greeting') && life.experienced('story.later.parents.rest') && !life.flag('later.parents.gift'),
       apples: game.assets.quantity('apple'),
@@ -381,7 +381,7 @@ async function playMemoLinkWithHaru() {
   const progress = await page.evaluate(() => window.__slg.game.phone.memoLinkProgress);
   if (!progress.installed) {
     await c.openPhone('store');
-    await c.click('[data-store-app="class-puzzle"]');
+    await c.click('[data-store-app="class-puzzle"]'); await c.click('[data-store-get="class-puzzle"]');
   }
   await c.openPhone('class-puzzle');
   if (await page.locator('[data-puzzle-setup]').count()) {
@@ -435,7 +435,7 @@ async function playMemoLinkWithHaru() {
 async function openPicDays() {
   const progress = await page.evaluate(() => window.__slg.game.phone.picDaysProgress);
   if (!progress.installed) {
-    await c.openPhone('store'); await c.click('[data-store-app="picdays"]');
+    await c.openPhone('store'); await c.click('[data-store-app="picdays"]'); await c.click('[data-store-get="picdays"]');
   }
   await c.openPhone('picdays');
   if (!progress.signedIn) {
@@ -528,6 +528,8 @@ async function playStep(info) {
     return;
   }
   if (info.awaitingClubDay) { await c.talk('home.bed', 'home-family-2f'); return; }
+  if (info.awaitingClubLesson) { await c.talk('school.classroom.seat', 'school-classroom-interior'); return; }
+  if (info.awaitingHighSchoolLesson) { await c.talk('school.high.classroom.seat', 'high-school-interior'); return; }
   if (info.step === 'story.jh.club') { await c.talk('school.teacher', 'school-classroom-interior'); return; }
   if (info.step === 'story.jh.first-account') {
     if (!info.choices['story.jh.first-account']) {

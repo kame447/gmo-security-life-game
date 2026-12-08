@@ -13,7 +13,10 @@ import { HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 import { WORK_FIRST_DAY_ID } from '../src/story/experience/work-followups';
 import { STORY_EVENTS, storyExperienceEvents } from '../src/story/events';
-import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../src/story/state';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
+import { storyMapGoals } from '../src/story/map-goals';
+import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
+import { UNIV_DAILY } from '../src/story/experience/univ-daily';
 
 describe('story cutscenes', () => {
   it('uses the same deterministic three-shot timeline for story scenes and club trials', () => {
@@ -44,7 +47,7 @@ describe('story cutscenes', () => {
     }
   });
 
-  function attach(save: StorySave, areaId: string, play: boolean) {
+  function attach(save: StorySave, areaId: string, play: boolean, seats = false) {
     const life = new LifeState();
     const events = new LifeEventDirector(save.stepLayout === EXPERIENCE_STEP_LAYOUT ? storyExperienceEvents(life) : STORY_EVENTS, life);
     const story = StoryDirector.resume(save, events);
@@ -54,6 +57,7 @@ describe('story cutscenes', () => {
       experienceAssets: new PlayerAssets(),
       present: clip => { presentations.push(clip); return play; },
       say: (_speaker, lines) => { spoken.push(...lines); return true; },
+      hasMapInteraction: () => seats,
       warp: () => false, areaId: () => areaId, setPhoneOwned: () => {}, changeMoney: () => true,
       addItem: () => true, money: () => 0, itemCount: () => 0, notice: () => {}, deliverMail: () => {},
     });
@@ -120,7 +124,7 @@ describe('story cutscenes', () => {
   it('opens the club event without an unrelated lesson movie, then resumes the unconfirmed choice', () => {
     const areaId = 'school-classroom-interior';
     const save: StorySave = { ...newStoryState(), phase: 'stage', schoolOnboarding: true, classConfirmed: true,
-      clubDayReady: true, stepsDone: ['story.jh.entrance'] };
+      clubDayReady: true, clubLessonDone: true, stepsDone: ['story.jh.entrance'] };
     const first = attach(save, areaId, true);
     const talk = { type: 'interact', eventKey: 'school.teacher', areaId, interactionId: 'school-teacher' } as const;
     expect(first.story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
@@ -160,14 +164,68 @@ describe('story cutscenes', () => {
     const before = events.state.toJSON();
     expect(story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
     expect(events.pending?.event.id).toBe(HS_SCHOOL_LIFE.lesson);
-    expect(presentations).toEqual([{ kind: 'cutscene', scene: 'high-school-lesson' }]);
+    expect(presentations).toEqual([]);
     expect(events.state.toJSON()).toEqual(before);
     story.onLifeOutcome(events.choose('solve')!);
     expect(story.save().stepsDone).toContain(HS_SCHOOL_LIFE.lesson);
     expect(story.save().choices[HS_SCHOOL_LIFE.lesson]).toBe('solve');
     expect(story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
     expect(events.pending?.event.id).toBe(HS_SCHOOL_LIFE.activity);
-    expect(presentations).toHaveLength(1);
+    expect(presentations).toEqual([]);
+  });
+
+  function saveAt(stageId: string, eventId: string): StorySave {
+    const stages = STORY_EXPERIENCES.layout.stages;
+    const steps = stages.find(stage => stage.id === stageId)!.steps;
+    const index = steps.findIndex(step => step.eventId === eventId);
+    expect(index).toBeGreaterThanOrEqual(0);
+    return { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage',
+      stageIndex: stages.findIndex(stage => stage.id === stageId), stepsDone: steps.slice(0, index).map(step => step.eventId) };
+  }
+
+  it('does not repeat the lesson film for the second-year presentation prep or the first university class', () => {
+    const jh = attach(saveAt('junior-high', JH_ADMISSIONS.schoolLife), 'school-classroom-interior', true, true);
+    jh.story.tick(0, true);
+    const teacher = { type: 'interact', eventKey: 'school.teacher', areaId: 'school-classroom-interior', interactionId: 'school-teacher' } as const;
+    expect(jh.story.onMapEvent(teacher)?.lines.length).toBeGreaterThan(0);
+    expect(jh.events.pending?.event.id).toBe(JH_ADMISSIONS.schoolLife);
+    expect(jh.presentations.filter(item => item.kind === 'cutscene')).toEqual([]);
+    const univ = attach(saveAt('university', UNIV_DAILY.entrance), 'university-interior', true, true);
+    univ.story.tick(0, true);
+    expect(univ.events.pending?.event.id).toBe(UNIV_DAILY.entrance);
+    expect(univ.presentations.filter(item => item.kind === 'cutscene')).toEqual([]);
+  });
+
+  it('plays the high-school lesson film only after sitting at the own seat, once, and keeps old saves moving', () => {
+    const areaId = 'high-school-interior';
+    const { events, story, presentations } = attach(highSchoolSaveAt(HS_SCHOOL_LIFE.lesson), areaId, true, true);
+    const talk = { type: 'interact', eventKey: 'school.high.teacher', areaId, interactionId: 'high-school-teacher' } as const;
+    const seat = { type: 'interact', eventKey: 'school.high.classroom.seat', areaId, interactionId: 'own-seat' } as const;
+    expect(story.awaitingHighSchoolLesson).toBe(true);
+    expect(story.status().detail).toContain('席に座って');
+    expect(storyMapGoals(story)?.targets).toMatchObject([{ eventKey: 'school.high.classroom.seat' }]);
+    story.tick(0, true);
+    expect(presentations.filter(item => item.kind === 'cutscene')).toEqual([]);
+    // Talking to the teacher first neither starts the lesson nor plays the film.
+    expect(story.onMapEvent(talk)?.lines.join()).toContain('席に座って');
+    expect(events.pending).toBeNull();
+    expect(story.onMapEvent(seat)?.seat).toBe(true);
+    expect(story.save().highSchoolLessonSeated).toBe(true);
+    story.tick(0, true);
+    expect(presentations.filter(item => item.kind === 'cutscene')).toEqual([{ kind: 'cutscene', scene: 'high-school-lesson' }]);
+    expect(story.awaitingHighSchoolLesson).toBe(false);
+    expect(story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
+    expect(events.pending?.event.id).toBe(HS_SCHOOL_LIFE.lesson);
+    // Reloading after the film neither replays it nor blocks the lesson.
+    const reloaded = attach(parseStorySave(story.save())!, areaId, true, true);
+    expect(reloaded.story.awaitingHighSchoolLesson).toBe(false);
+    reloaded.story.tick(0, true);
+    expect(reloaded.presentations).toEqual([]);
+    // A save from before this flag, taken mid-step, can still be started by sitting down.
+    const legacy = attach(highSchoolSaveAt(HS_SCHOOL_LIFE.lesson), areaId, true, true);
+    expect(legacy.story.onMapEvent(seat)?.seat).toBe(true);
+    expect(legacy.story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
+    expect(legacy.events.pending?.event.id).toBe(HS_SCHOOL_LIFE.lesson);
   });
 
   it.each([

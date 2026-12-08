@@ -285,16 +285,20 @@ async function choose(page, touch, id) {
       for (const name of ['問1を見る', '問1に印をつけて、次の問題へ', '27', '16cm', '問1を見る', '印をつけた問1に戻る', '途中までの考えを書く']) await step(name);
     }
   }
-  if (await choicePanel(page).locator('[data-practice-method]').count()) {
-    // 教卓の対策プリント（#392）：方法を選び、各問に答えて終える。終えると選択 ID（evidence / diagram）が渡る。
-    await select(choicePanel(page).locator(`[data-practice-method="${id}"]`), touch);
-    for (let i = 0; i < 2; i++) {
-      await select(choicePanel(page).locator('[data-practice-option]').first(), touch);
-      await select(choicePanel(page).locator('[data-practice-next]'), touch);
-    }
-  } else {
-    await select(choicePanel(page).locator(`[data-choice-id="${id}"]`), touch);
+  if ((id === 'evidence' || id === 'diagram') && await choicePanel(page).locator('[data-practice-method]').count()) {
+    // 教卓のプリントの紙面：方法を選び、2問に答え（採点と解き方の例を読み）、終える。
+    const [method, first, second] = id === 'evidence' ? ['計算で解く', '20人', '25％'] : ['図で解く', '4区画', '25％'];
+    const click = name => select(choicePanel(page).getByRole('button', { name, exact: true }), touch);
+    await click(method);
+    await click(first);
+    await click('次の問題へ');
+    await click(second);
+    await select(choicePanel(page).locator('[data-practice-next="finish"]'), touch);
+    await choicePanel(page).waitFor({ state: 'hidden' });
+    await readDialogue(page, touch);
+    return;
   }
+  await select(choicePanel(page).locator(`[data-choice-id="${id}"]`), touch);
   await choicePanel(page).waitFor({ state: 'hidden' });
   await readDialogue(page, touch);
 }

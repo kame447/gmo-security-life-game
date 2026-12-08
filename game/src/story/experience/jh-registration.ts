@@ -148,7 +148,7 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
   // 受験の間は昇降口のすぐ右に受付係が立つ。マップと共通の位置を使う。
   const receptionist: InteractionDef = {
     id: 'jh-admissions-receptionist', eventKey: JH_RECEPTION_ACTOR, kind: 'npc', name: '受付係',
-    ...SCHOOL_HALL.reception, sprite: 'hs-teacher', solid: true, lines: ['受験の方は、こちらで受験票を見せてください。'],
+    ...SCHOOL_HALL.reception, sprite: 'hs-teacher', solid: true, lines: ['受験や入学の手続きは、こちらで受け付けています。'],
   };
   const receptionWindow = [JH_ADMISSIONS.reception, JH_ADMISSIONS.exam, JH_ADMISSIONS.nextOpportunity, JH_ADMISSIONS.retryPractice,
     JH_ADMISSIONS.retryApplication, JH_ADMISSIONS.retryExam, ...firstRoundEnrollments.map(({ event }) => event.id),
@@ -182,7 +182,13 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
     placements: [
       ...(juniorHigh.areaIds[0] ? [{ at: windowAt(FIRST_APPLICATION, [{ kind: 'experienced', eventId: orientation.event.id }]), areaId: juniorHigh.areaIds[0], interaction: practice }] : []),
       ...(examRoom ? [{ at: windowAt([JH_ADMISSIONS.exam, JH_ADMISSIONS.retryExam]), areaId: examRoom, interaction: examSeat }] : []),
-      { at: windowAt(receptionWindow), areaId: HS_ENTRANCE_AREA, interaction: receptionist },
+      // 受付係は、受験票を受け取ってから中学のステージが終わるまで玄関に残る。最後の入学手続きを終えた直後に消えない。
+      // 受験票の記録がなくても、受付〜手続きの step の間は従来どおり立つ（進行不能を避ける。上と排他なので二重にならない）。
+      // 全配置を一度に入れる検査と衝突しないよう、id は別にする（見た目は profiles.ts で同じ）。
+      { at: windowAt(receptionWindow, [{ kind: 'experienced', eventId: JH_ADMISSIONS.ticket, value: false }]),
+        areaId: HS_ENTRANCE_AREA, interaction: { ...receptionist, id: `${receptionist.id}-no-ticket` } },
+      { at: { stageId: STAGE_ID, stepIds: receptionWindow, anyStep: true, when: [{ kind: 'experienced', eventId: JH_ADMISSIONS.ticket } as LifeCondition] },
+        areaId: HS_ENTRANCE_AREA, interaction: receptionist },
       ...commute.placements,
     ],
     firstCommute: { start: commute.start, steps: commute.steps, legacyStepId: commute.legacyStepId, legacyWhen: commute.legacyWhen },

@@ -455,6 +455,7 @@ try {
         return { phase: story.phase, stage: story.stage.id, step: step?.eventId, trigger: step?.trigger,
           scenes: scenes.map(entry => entry.scene.trigger), classList: story.schoolClassListTarget,
           entrance: story.schoolEntranceTarget, awaitingClubDay: story.awaitingClubDay,
+          awaitingHighSchoolLesson: story.awaitingHighSchoolLesson,
           choices: story.choices, position: { ...game.player }, status: story.status(),
           history: life.history, firstResult: life.checkResult('story.hs.career'), secondResult: life.checkResult('story.hs.career', 2),
           routes: ['university', 'vocational', 'employment'].filter(route => life.flag('hs.route.' + route)),
@@ -514,7 +515,7 @@ try {
       await page.locator('.phone-chat-bubble').filter({ hasText: 'PicDays' }).first().waitFor();
       await shot('sns-invitation');
       await c.openPhone('store');
-      await press('[data-store-app="picdays"]');
+      await press('[data-store-app="picdays"]'); await press('[data-store-get="picdays"]');
       await c.openPhone('picdays');
       if (await page.locator('[data-social-guest-create]').isVisible()) await registerPicDays();
       await press(page.getByRole('button', { name: 'プロフィールを編集', exact: true }));
@@ -611,6 +612,8 @@ try {
         await c.goTo(info.entrance.areaIds[0]); await c.read(); return;
       }
       if (info.awaitingClubDay) return c.talk('home.bed', 'home-family-2f');
+      // The first lesson starts when the player sits at the own desk, not on class announcement.
+      if (info.awaitingHighSchoolLesson) return c.talk('school.high.classroom.seat', 'high-school-interior');
       if (info.step === 'story.hs.sns-profile') return profile();
       if (info.step === 'story.hs.trip-photo') return tripPhoto();
       if (info.step === 'story.hs.photo') return festivalPhoto();

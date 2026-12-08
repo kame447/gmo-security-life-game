@@ -25,7 +25,6 @@ describe('high-school homerooms follow the current year', () => {
     [HS_SCHOOL_LIFE.tripPlan, 2, 'school.high.club'],
     ['story.hs.trip-photo', 2, 'school.high.club'],
     ['story.hs.festival', 2, 'school.high.friend'],
-    [HS_SCHOOL_LIFE.festivalDay, 2, 'school.high.friend'],
     ['story.hs.photo-followup', 2, 'school.high.teacher'],
     ['story.hs.career-survey', 3, 'school.high.teacher'],
     [HS_FLOW.farewell, 3, 'school.high.friend'],
@@ -91,5 +90,30 @@ describe('high-school homerooms follow the current year', () => {
       trigger: { kind: 'place', place: highSchoolClassroom(2) } });
     expect(original.trigger.place.areaIds).toEqual([H.classroom.areaId]);
     expect(withHighSchoolClassrooms(registration, highSchoolYear)).toEqual(registration);
+  });
+});
+
+describe('the festival day opens in the decorated year-2 room next door (#290)', () => {
+  it.each([['cafe-plan', 'campus-refreshment-counter'], ['play-plan', 'school-stage']] as const)('%s', (plan, feature) => {
+    const life = new LifeState();
+    life.record('story.hs.festival', plan);
+    const at = { stageId: 'high-school', stepId: HS_SCHOOL_LIFE.festivalDay };
+    const step = registration.steps!.find(item => item.eventId === HS_SCHOOL_LIFE.festivalDay)!;
+    expect(step.trigger).toMatchObject({ kind: 'place', place: { areaIds: ['high-school-classroom-2-2'] } });
+    const restore = installExperiencePlacements(world, activeExperiencePlacements(registration.placements!, at, life));
+    try {
+      const area = world.areas.get('high-school-classroom-2-2')!;
+      expect(area.objects.some(o => o.kind === 'sdesk')).toBe(false);
+      expect(area.objects.some(o => o.kind === feature)).toBe(true);
+      expect(area.objects.some(o => o.kind === 'school-celebration-ribbon')).toBe(true);
+      const aoi = area.interactions.find(person => person.eventKey === 'school.high.festival')!;
+      expect(aoi.name).toBe('アオイ');
+      const scene = findExperienceScene(registration.scenes!, at, life,
+        { type: 'interact', areaId: area.def.id, interactionId: aoi.id, eventKey: aoi.eventKey });
+      expect(scene?.scene.event.id).toBe(HS_SCHOOL_LIFE.festivalDay);
+      const start = { x: SCHOOL_CLASSROOM.frontDoor.x, y: SCHOOL_CLASSROOM.frontDoor.y - 2 };
+      expect(Object.values(DIR).some(({ dx, dy }) => findPath(area, start, { x: aoi.x + dx, y: aoi.y + dy }))).toBe(true);
+    } finally { restore(); }
+    expect(world.areas.get('high-school-classroom-2-2')!.objects.some(o => o.kind === 'sdesk')).toBe(true);
   });
 });
