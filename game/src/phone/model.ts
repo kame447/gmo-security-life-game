@@ -28,6 +28,9 @@ export type { PhoneSave } from './save';
 
 type PhoneEnvironment = Omit<PhoneUsageContext, 'owned' | 'open'>;
 export type PhoneChatResult = ChatResult | { ok: false; reason: 'network-unavailable' | 'not-open' };
+/** 固定の ID。同じお知らせは、保存・復元をしても一度しか届かない。 */
+export const MEMO_LINK_RANKING_NOTICE_ID = 'memolink-ranking-notice';
+
 export class PhoneModel {
   private owned: boolean;
   private readonly downloaded: InstalledApps;
@@ -153,8 +156,20 @@ export class PhoneModel {
   }
   recordPuzzle(moves: number, outcome?: PuzzleOutcome, result?: MemoLinkResult, friendId?: FriendAccount['id']): boolean {
     if (friendId && !this.friendAccounts.some(friend => friend.id === friendId)) return false;
-    return this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
+    const recorded = this.appHasAccount('class-puzzle') && this.currentScreen?.id === 'play' &&
       this.appAction('class-puzzle', () => this.downloaded.completePuzzle(moves, outcome, result, friendId));
+    if (recorded && friendId === 'haru') this.deliverMemoLinkRankingNotice();
+    return recorded;
+  }
+  /** ハルとの対戦を終えて、名前と得点（rank）や対戦の履歴まで（history）が公開されたときだけ、掲載のお知らせを一度だけ届ける。 */
+  private deliverMemoLinkRankingNotice(): void {
+    const exposure = this.downloaded.memoLinkHaruExposure;
+    if (exposure !== 'rank' && exposure !== 'history') return;
+    const published = exposure === 'history' ? '名前、得点、対戦相手、対戦の履歴' : '名前、得点';
+    this.mailModel.deliver({ id: MEMO_LINK_RANKING_NOTICE_ID, atMs: this.epochClock(), from: 'メモリンク運営', fromAddress: 'notice@class-puzzle.example',
+      to: GAME_MAIL_ADDRESS, authentication: 'pass', subject: 'ランキング掲載のお知らせ',
+      body: 'フレンドマッチの結果が、メモリンクのランキングに掲載されました。\n掲載された内容：' + published +
+        '\n公開する範囲は、メモリンクのアプリ内の設定から確認できます。' });
   }
   get memoLinkPrivacy(): MemoLinkPrivacy { return this.downloaded.memoLinkPrivacy; }
   setMemoLinkPrivacy(privacy: MemoLinkPrivacy): boolean {

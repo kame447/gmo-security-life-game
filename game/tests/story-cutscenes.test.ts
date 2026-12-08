@@ -120,7 +120,7 @@ describe('story cutscenes', () => {
   it('opens the club event without an unrelated lesson movie, then resumes the unconfirmed choice', () => {
     const areaId = 'school-classroom-interior';
     const save: StorySave = { ...newStoryState(), phase: 'stage', schoolOnboarding: true, classConfirmed: true,
-      clubDayReady: true, stepsDone: ['story.jh.entrance'] };
+      clubDayReady: true, clubLessonDone: true, stepsDone: ['story.jh.entrance'] };
     const first = attach(save, areaId, true);
     const talk = { type: 'interact', eventKey: 'school.teacher', areaId, interactionId: 'school-teacher' } as const;
     expect(first.story.onMapEvent(talk)?.lines.length).toBeGreaterThan(0);
