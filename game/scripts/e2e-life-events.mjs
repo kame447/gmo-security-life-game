@@ -77,7 +77,7 @@ async function cutsceneFixtures(page) {
       save.story = {
         ...newStoryState(EXPERIENCE_STEP_LAYOUT, layout), phase: 'stage', stageIndex, bikeChoice: 'site-a',
         stepsDone: stage.steps.slice(0, at).map(step => step.eventId),
-        ...(stageIndex === 0 ? { schoolOnboarding: true, classConfirmed: true, clubDayReady: true, clubLessonDone: true } : {}),
+        ...(stageIndex === 0 ? { schoolOnboarding: true, classConfirmed: true, clubDayReady: true } : {}),
       };
       return { cookies: [], origins: [{ origin: location.origin,
         localStorage: [{ name: 'slg-map-save-v1', value: JSON.stringify(save) }] }] };
