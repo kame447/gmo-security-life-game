@@ -32,7 +32,7 @@ describe('explicit railway reachability', () => {
   it('keeps existing calls compatible and publishes separate boarding/arrival points', () => {
     // Default validation remains backward compatible when no train-only areas are registered.
     const base = buildWorld();
-    base.areas.delete('town-neighbor'); base.areas.delete('station-neighbor-interior');
+    base.areas.delete('town-neighbor'); base.areas.delete('station-neighbor-interior'); base.areas.delete('station-neighbor-interior-toilet');
     for (const create of CAMPUS_AREA_FACTORIES) base.areas.delete(create().id);
     // The relocated high school is now a multi-room campus. Remove the entire
     // remote campus from this specifically train-free compatibility fixture.

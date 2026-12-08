@@ -30,7 +30,7 @@ import { evaluateLife, resultLines, type LifeEvaluation, type StoryChoiceDef } f
 import { bikeOwned, EXPERIENCE_STEP_LAYOUT, isHomeReturnEvent, newStoryState, phoneGiven, type HomeReturnEvent, type StorySave } from './state';
 import { availableOptionalEvent, isOptionalEvent } from './optional';
 import { juniorHighDailyTasks, type JuniorHighTask } from './jh-optional-tasks';
-import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START, NEIGHBOR_IZAKAYA_START } from '../world/neighbor-living';
+import { NEIGHBOR_HOME_ID, NEIGHBOR_HOME_BED_KEY, NEIGHBOR_HOME_START, NEIGHBOR_IZAKAYA_START, NEIGHBOR_LIVING_ENTRANCES } from '../world/neighbor-living';
 import { experienceStepApplies, STORY_EXPERIENCES } from './experience/integration';
 import { JH_ADMISSIONS, JH_COURSES, JH_GUIDE_READ_FLAG, jhEnrollmentFlag } from './experience/jh-admissions';
 import { highSchoolEventSpeaker, highSchoolTeacherName } from './experience/school-teacher';
@@ -46,6 +46,7 @@ import type { MemoLinkHaruExposure } from '../phone/installed-apps';
 import { highSchoolRoute } from './experience/hs-career';
 import { HS_CAREER_EXAM_ID, HS_CAREER_RETRY_EXAM_ID, HS_CAREER_RESULT_IDS, restoreHighSchoolCareerSteps } from './experience/hs-career-flow';
 import { HS_SCHOOL_LIFE } from './experience/hs-school-life';
+import { HS_PART_TIME_ID } from './experience/hs-daily';
 import { HS_FLOW, highSchoolTimeCard, highSchoolYear } from './hs-flow';
 import { highSchoolPreparationTasks } from './hs-optional-tasks';
 import { UNIV_DAILY, univLivingUsesNeighborHome } from './experience/univ-daily';
@@ -141,6 +142,12 @@ const DAY_CARDS: Readonly<Record<string, {
   'story.work.welcome': { after: { title: '歓迎会のあと', detail: '駅前でみんなと別れた' } },
   'story.hs.festival': { after: { title: '文化祭まであと2週間', detail: '放課後はクラスで準備をする日が続いた' } },
 };
+
+/**
+ * 高校のアルバイト先（隣町のコンビニ）の入口。アルバイトを選んだら「初めてのシフト」の札で暗転し、
+ * 閉じたらここから始める（2026-12-08 のテストプレイの指摘：選んだあと、自分で隣町まで移動しないと始まらなかった）。
+ */
+const PART_TIME_SHOP_DOOR = NEIGHBOR_LIVING_ENTRANCES.find(portal => portal.to.areaId === 'neighbor-shop-konbini-interior')?.to;
 
 const WAKE_LINES = ['……ふぁあ。朝だ。', '入学式まであと2週間。1階でお母さんが呼んでいる。', systemLine('階段は部屋の右上です。')];
 const INCIDENT_NOTICES = new Set<string>([CONTACT_SPAM_EVENT_ID, PICDAYS_RECOVERY_EVENT_ID, UNIV_SECURITY.sharedPcAftermath]);
@@ -1038,6 +1045,7 @@ export class StoryDirector implements MapEventSink {
     if (id === 'story.univ.living' && this.livesInNeighbor) this.host?.warp(NEIGHBOR_HOME_START);
   }
 
+
   /** 日付の演出を閉じてから玄関へ帰る。保存を挟んでも未完了の帰宅を再開する。 */
   private queueHomeReturn(id: HomeReturnEvent): void {
     const trip = id === 'story.hs.trip';
@@ -1424,7 +1432,15 @@ export class StoryDirector implements MapEventSink {
         if (card && !s.highSchoolTimeCards?.includes(step.eventId)) {
           (s.highSchoolTimeCards ??= []).push(step.eventId);
           host.saveProgress?.();
-          if (host.present?.({ kind: 'time', ...card })) return;
+          if (host.present?.({ kind: 'time', ...card })) {
+            // 札を閉じて探索に戻ったら、アルバイト先のコンビニの入口から始める。
+            // すでにコンビニの中にいるときは移さない。
+            if (step.eventId === HS_PART_TIME_ID && PART_TIME_SHOP_DOOR && host.areaId() !== PART_TIME_SHOP_DOOR.areaId) this.pendingAfter = () => {
+              if (this.host?.warp(PART_TIME_SHOP_DOOR)) this.queue.push({ speaker: STORY_SELF_NAME,
+                lines: ['今日ははじめてのアルバイトの日だ。まずはレジの店長さんにあいさつしよう。'] });
+            };
+            return;
+          }
         }
       }
       if (step.eventId === JH_ADMISSIONS.schoolLife && !this.announced.has(step.eventId)) {
