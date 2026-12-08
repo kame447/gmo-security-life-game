@@ -111,3 +111,17 @@
 
 /* 投稿のアイコンを押してプロフィールへ行けるボタン。見た目はアイコンのまま。 */
 .sns-avatar-link { border: 0; background: transparent; padding: 0; border-radius: 50%; min-height: 0; cursor: pointer; }
+/* PicDays account screens (sign-up, code, log-in, password change) carry the app's own look so the
+   feed does not change identity the moment the account is made. Scoped to PicDays only (#437). */
+.settings-password[data-brand="picdays"] { background: #fff; color: #25252a; padding: 20px 18px 24px; min-height: 100%; box-sizing: border-box; }
+.settings-password[data-brand="picdays"] h1 { margin: 10px 0 2px; text-align: center; font: italic 700 34px Georgia, serif; color: #25252a; }
+.settings-password[data-brand="picdays"] h2 { margin: 0 0 6px; text-align: center; font-size: 14px; font-weight: 700; color: #25252a; }
+.settings-password[data-brand="picdays"] .social-muted { text-align: center; color: #737780; }
+.settings-password[data-brand="picdays"] .settings-field { color: #25252a; }
+.settings-password[data-brand="picdays"] .settings-field input { border: 1px solid #dbdbdb; border-radius: 8px; background: #fafafa; }
+.settings-password[data-brand="picdays"] .settings-field input:focus-visible { outline: 2px solid #ae627f; outline-offset: 1px; background: #fff; }
+.settings-password[data-brand="picdays"] .social-primary { border: 0; border-radius: 10px; background: linear-gradient(135deg, #d97285, #ae627f); color: #fff; }
+.settings-password[data-brand="picdays"] .social-primary:disabled { opacity: .5; }
+.settings-password[data-brand="picdays"] .social-button { border: 0; background: transparent; color: #3677ac; font-weight: 700; }
+.settings-password[data-brand="picdays"] .social-button:disabled { color: #9aa0a8; }
+.settings-password[data-brand="picdays"] .social-app button:focus-visible, .settings-password[data-brand="picdays"] button:focus-visible { outline: 2px solid #ae627f; outline-offset: 2px; }
