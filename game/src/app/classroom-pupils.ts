@@ -59,6 +59,18 @@ export class ClassroomPupils {
     const known = this.rooms.get(area);
     if (known) { this.pupils = known; return; }
     this.fillEmptySeats(area);
+    // 生徒の座標・向き・台詞は実行中に変わる。物語配置の再構築に使う def の人物は変更しない。
+    const copies = new Map<InteractionDef, InteractionDef>();
+    area.interactions = area.interactions.map(actor => {
+      if (!isClassroomPupil(area, actor)) return actor;
+      const copy = { ...actor };
+      copies.set(actor, copy);
+      return copy;
+    });
+    for (const [index, actor] of area.interactionAt) {
+      const copy = copies.get(actor);
+      if (copy) area.interactionAt.set(index, copy);
+    }
     const taken = new Set<number>();
     const ownSeats = area.interactions.filter(a => a.eventKey.endsWith('classroom.seat'));
     this.pupils = area.interactions.filter(actor => isClassroomPupil(area, actor)).map(actor => {

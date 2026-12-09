@@ -9,9 +9,10 @@ describe('classroom pupils on re-entering', () => {
     const area = buildWorld().areas.get('school-classroom-interior')!;
     const far = feetAtTile(1, 1);
     const pupils = new ClassroomPupils();
-    const actors = area.interactions.filter(a => a.eventKey.includes('.pupil.'));
-    const present = () => actors.filter(a => area.interactionAt.get(a.y * area.width + a.x) === a).length;
+    const ids = new Set(area.interactions.filter(a => a.eventKey.includes('.pupil.')).map(a => a.id));
     pupils.update(0.1, area, far, false, 'exam');
+    const actors = area.interactions.filter(a => ids.has(a.id));
+    const present = () => actors.filter(a => area.interactionAt.get(a.y * area.width + a.x) === a).length;
     expect(present()).toBe(actors.length);
     // The player leaves, the scene becomes after-school, and the player returns.
     pupils.leave();
@@ -53,4 +54,19 @@ describe('classroom seat fillers', () => {
     expect(rebuilt.solid[9 * rebuilt.width + 7]).toBe(0);
     expect(rebuilt.interactions.some(item => item.eventKey.includes('.pupil.seat.'))).toBe(false);
   });
+});
+
+it('rebuilds a classroom from its original seats after pupils stand or move', () => {
+  const world = buildWorld();
+  const id = 'high-school-interior';
+  const area = world.areas.get(id)!;
+  const seats = area.def.interactions.filter(a => a.eventKey.includes('.pupil.')).map(a => ({ id: a.id, x: a.x, y: a.y, sprite: a.sprite }));
+  const pupils = new ClassroomPupils();
+  pupils.update(0.1, area, feetAtTile(1, 1), false, 'arrival');
+  expect(area.interactions.some(a => seats.some(s => s.id === a.id && (s.x !== a.x || s.y !== a.y)))).toBe(true);
+  const restore = installExperiencePlacements(world, [{ at: { stageId: 'junior-high', stepIds: [] }, areaId: id }]);
+  const rebuilt = world.areas.get(id)!;
+  expect(rebuilt.interactions.filter(a => seats.some(s => s.id === a.id)).map(a => ({ id: a.id, x: a.x, y: a.y, sprite: a.sprite }))).toEqual(seats);
+  restore();
+  expect(world.areas.get(id)).toBe(area);
 });
