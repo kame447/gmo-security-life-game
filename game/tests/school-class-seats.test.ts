@@ -43,7 +43,15 @@ describe('classroom seats', () => {
     const area = buildWorld().areas.get(id)!;
     expect(CLASS_SEAT_ROOMS).toContain(id);
     const pupils = new ClassroomPupils();
+    const fixedSeats = new Map(area.interactions.filter(a => a.eventKey.includes('.pupil.')).map(a => [a.id, `${a.x},${a.y}`]));
+    pupils.update(0.1, area, far, false, 'lesson');
+    // Inspect all live pupils, including the additional seat fillers, not the immutable definitions.
     const actors = area.interactions.filter(a => a.eventKey.includes('.pupil.'));
+    expect(actors.length).toBeGreaterThanOrEqual(fixedSeats.size);
+    for (const [id, seat] of fixedSeats) {
+      const actor = actors.find(a => a.id === id);
+      expect(actor && `${actor.x},${actor.y}`).toBe(seat);
+    }
     const home = actors.map(a => `${a.x},${a.y}`);
     const ownSeat = area.interactions.find(a => a.eventKey.endsWith('classroom.seat'))!;
     const door = area.def.portals.map(p => p.from);
@@ -57,7 +65,6 @@ describe('classroom seats', () => {
     const run = (scene: ClassroomScene, seconds: number) => {
       for (let t = 0; t < seconds; t += 0.1) { pupils.update(0.1, area, far, false, scene); check(); }
     };
-    pupils.update(0.1, area, far, false, 'lesson');
     check();
     expect(actors.every(a => a.sprite?.endsWith('-seated'))).toBe(true);
     run('break', 20);
@@ -94,6 +101,7 @@ describe('classroom seats', () => {
   it('keeps the pupils quiet during an exam', () => {
     const area = buildWorld().areas.get('school-classroom-interior')!;
     const pupils = new ClassroomPupils();
+    pupils.update(0.1, area, far, false, 'lesson');
     const actors = area.interactions.filter(a => a.eventKey.includes('.pupil.'));
     const original = actors.map(a => a.lines);
     pupils.update(0.1, area, far, false, 'exam');
