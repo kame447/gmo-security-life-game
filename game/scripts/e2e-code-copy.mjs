@@ -1,62 +1,93 @@
-// A verification code in a mail can be selected with the pointer, copied with Ctrl/Cmd+C and pasted
-// into a text box inside the phone with Ctrl/Cmd+V (#437). Phone screens keep their own text boxes.
+// Verify copy/paste through the real in-game PicDays registration flow (#437).
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { gameplayUrl } from './lib/gameplay-url.mjs';
+import { useGameRegistrationFixture } from './lib/game-registration-fixture.mjs';
 
-const url = process.env.SLG_URL ?? 'http://127.0.0.1:5173';
+const url = gameplayUrl(process.env.SLG_URL ?? 'http://127.0.0.1:5173');
 const shots = process.env.SLG_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch();
 const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
-const errors = [];
-
-async function open(options) {
-  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-  const page = await context.newPage();
-  page.on('pageerror', error => errors.push(String(error)));
-  const target = new URL(url); target.searchParams.set('review', '1');
-  await page.goto(gameplayUrl(target.href));
-  await page.waitForFunction(() => !!window.__slg?.game && !!document.querySelector('#hud')?.textContent.trim());
-  await page.evaluate(() => window.__slg.game.phone.deliverMail({ id: 'code-copy', from: 'PicDays', fromAddress: 'security@picdays.example',
-    subject: 'ログイン認証コード', body: '認証コード：482913\n有効期限は5分です。', atMs: Date.now(), authentication: 'pass' }));
-  return { context, page };
-}
-
+const code = '314159'; // existing isolated registration fixture
 try {
-  // Desktop: real drag selection, real copy and paste keys.
-  const desktop = await open({ viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] });
-  const page = desktop.page;
-  await page.locator('#btn-phone').click(); await page.locator('[data-app="mail"]').click(); await page.locator('[data-mail="code-copy"]').click();
-  const line = page.locator('.phone-mail-body p').first();
-  const box = await line.evaluate(element => {
-    const text = element.firstChild, start = text.textContent.indexOf('482913');
-    const range = document.createRange(); range.setStart(text, start); range.setEnd(text, start + 6);
-    const rect = range.getBoundingClientRect(); return { left: rect.left, right: rect.right, y: rect.top + rect.height / 2 };
-  });
-  await page.mouse.move(box.left + 1, box.y); await page.mouse.down(); await page.mouse.move(box.right + 4, box.y, { steps: 6 }); await page.mouse.up();
-  assert.equal(await page.evaluate(() => String(getSelection())), '482913', 'the code can be selected by dragging');
-  if (shots) await page.locator('#phone-device').screenshot({ path: `${shots}/desktop-selected.png` });
-  await page.keyboard.press(`${mod}+c`);
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '482913', 'Ctrl/Cmd+C copies it');
-  // A code box shaped like the verification form's (class and place); the phone must not swallow Ctrl/Cmd+V.
-  await page.evaluate(() => { const input = document.createElement('input'); input.className = 'game-password'; input.id = 'code-probe'; input.maxLength = 6;
-    document.querySelector('.smartphone-body').append(input); });
-  await page.locator('#code-probe').focus(); await page.keyboard.press(`${mod}+v`);
-  assert.equal(await page.locator('#code-probe').inputValue(), '482913', 'Ctrl/Cmd+V pastes it');
-  console.log('PASS desktop: drag-select, copy and paste the verification code');
-  await desktop.context.close();
-
-  // Phone: touch long-press selection depends on the same CSS, so check it is selectable and the box takes text.
-  const phone = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const mobile = phone.page;
-  await mobile.locator('#btn-phone').tap(); await mobile.locator('[data-app="mail"]').tap(); await mobile.locator('[data-mail="code-copy"]').tap();
-  assert.equal(await mobile.locator('.phone-mail-body p').first().evaluate(element => getComputedStyle(element).userSelect), 'text');
-  if (shots) await mobile.locator('#phone-device').screenshot({ path: `${shots}/mobile-mail-code.png` });
-  console.log('PASS phone: the code text is selectable');
-  await phone.context.close();
-  assert.deepEqual(errors, []);
-} finally {
-  await browser.close();
-}
+  for (const mobile of [false, true]) {
+    const context = await browser.newContext({
+      viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+      isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block',
+      permissions: ['clipboard-read', 'clipboard-write'],
+    });
+    try {
+      await useGameRegistrationFixture(context, url);
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', error => errors.push(String(error)));
+      const press = async target => {
+        const element = typeof target === 'string' ? page.locator(target) : target;
+        await (mobile ? element.tap() : element.click());
+      };
+      const shot = async name => {
+        if (shots) await page.locator('#phone-device').screenshot({ path: shots + '/' + name + '.png' });
+      };
+      await page.goto(url);
+      await page.waitForFunction(() => !!window.__slg?.game);
+      await press('#btn-phone');
+      await press('[data-app="store"]');
+      await press('[data-store-app="picdays"]');
+      await press('[data-store-get="picdays"]');
+      await press('[data-app="picdays"]');
+      await page.locator('[data-app-password="create"]').waitFor();
+      await page.locator('[data-account-email]').fill('player@life-mail.example');
+      await page.locator('[data-password-field="new"]').fill('4827');
+      await page.locator('[data-password-field="confirm"]').fill('4827');
+      await press('[data-password-submit]');
+      await page.locator('[data-registration-code]').waitFor();
+      await press(page.getByRole('button', { name: 'メールを確認', exact: true }));
+      await press(page.locator('[data-mail^="login-code-picdays-"]').filter({ hasText: 'アカウント登録認証コード' }).first());
+      const line = page.locator('.phone-mail-body p').filter({ hasText: code }).first();
+      await line.waitFor();
+      assert.equal(await line.evaluate(element => getComputedStyle(element).userSelect), 'text');
+      if (!mobile) {
+        const box = await line.evaluate((element, code) => {
+          const text = element.firstChild, start = text.textContent.indexOf(code);
+          const range = document.createRange(); range.setStart(text, start); range.setEnd(text, start + code.length);
+          const rect = range.getBoundingClientRect(); return { left: rect.left, right: rect.right, y: rect.top + rect.height / 2 };
+        }, code);
+        await page.mouse.move(box.left + 1, box.y);
+        await page.mouse.down();
+        await page.mouse.move(box.right + 2, box.y, { steps: 8 });
+        await page.mouse.up();
+        assert.equal(await page.evaluate(() => String(getSelection())), code, 'real mail code is selectable');
+        await shot('desktop-selected');
+        await page.keyboard.press(mod + '+c');
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), code);
+      } else {
+        // Native long-press selection is not simulated by Chromium touch emulation.
+        await shot('mobile-mail-code');
+      }
+      await press('#phone-home');
+      await press('[data-app="picdays"]');
+      await page.locator('[data-registration-code]').waitFor();
+      const field = page.locator('[data-login-code]');
+      assert.equal(await field.inputValue(), '');
+      await field.fill('000000');
+      await press('[data-code-submit]');
+      await page.getByRole('status').filter({ hasText: '認証コードが違います。' }).waitFor();
+      if (!mobile) {
+        await field.focus();
+        await page.keyboard.press(mod + '+v');
+      } else {
+        await field.fill(code);
+      }
+      assert.equal(await field.inputValue(), code, 'real registration field receives the code');
+      await shot(mobile ? 'mobile-registration-code' : 'desktop-registration-paste');
+      await press('[data-code-submit]');
+      await page.locator('[data-social-app]').waitFor();
+      assert.equal(await page.locator('[data-app-password]').count(), 0);
+      await shot(mobile ? 'mobile-registration-complete' : 'desktop-registration-complete');
+      assert.deepEqual(errors, []);
+      console.log('PASS ' + (mobile ? 'mobile: selectable real mail, manual code, real registration' : 'desktop: real mail drag/copy/paste and registration'));
+    } finally { await context.close(); }
+  }
+} finally { await browser.close(); }
