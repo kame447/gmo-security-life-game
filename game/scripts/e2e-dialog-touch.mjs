@@ -256,7 +256,9 @@ try {
               continue;
             }
             row.hiddenTap.tapped.push(selector);
-            check(row, after.dialog?.index === before.dialog.index, 'flow', `tapping where the hidden ${selector} button was does nothing`);
+            // 吹き出しの外（マップ）のタップでも会話は進む（#438）。進んで閉じたら、次の位置の確認のため会話を開き直す。
+            check(row, !after.dialog || after.dialog.index > before.dialog.index, 'flow', `tapping the map where the hidden ${selector} button was advances the dialog`);
+            if (!after.dialog) await startTalk(page, scene, vp.touch);
           }
           check(row, row.hiddenTap.tapped.length > 0, 'flow', 'at least one hidden button position could be tapped without hitting the dialog box', row.hiddenTap);
         } else check(row, row.measurement.buttons.every(b => !b.visible), 'flow', 'touch buttons are not shown on the PC screen');

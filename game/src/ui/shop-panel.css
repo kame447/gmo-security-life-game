@@ -3,9 +3,12 @@
    --shop-unit is the size of one game pixel on screen; type, spacing and lines are multiples of it. */
 .shop-panel {
   --shop-ink: #2b2838; --shop-paper: #fbf8ee; --shop-rule: #b9b4a4; --shop-muted: #5c596a; --shop-cursor: #1f7a68;
-  --shop-unit: 2px; --shop-line: 2px; --shop-bar: 70px; --shop-tap: 0px; --u: var(--shop-unit);
+  --shop-unit: 2px; --shop-type: 2px; --shop-line: 2px; --shop-bar: 70px; --shop-tap: 0px; --u: var(--shop-unit);
   position: absolute; inset: 0; z-index: 20; color: var(--shop-ink);
-  font-family: inherit; font-size: max(13px, calc(var(--u) * 7)); line-height: 1.3;
+  /* ゲーム全体の丸ゴシック（ヒラギノ丸ゴ）は細い 1 種類しかなく、太字にならない。
+     買い物の文字は背景の部屋に埋もれて読みにくかったので、太さを選べる角ゴシックの W6 にする。 */
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+  font-size: max(13px, calc(var(--shop-type, var(--u)) * 7)); line-height: 1.3; font-weight: 600;
 }
 /* Touch screens keep rows that a finger can hit. */
 .shop-panel.is-touch { --shop-tap: 44px; }
@@ -32,7 +35,7 @@
 .shop-panel button:disabled { cursor: default; }
 
 .shop-wallet { grid-area: wallet; align-self: start; display: grid; padding: calc(var(--u) * 2) calc(var(--u) * 4); }
-.shop-wallet strong { text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+.shop-wallet strong { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* The list is only as tall as its rows, up to the bar. */
 .shop-list { grid-area: list; align-self: start; min-height: 0; max-height: 100%; display: flex; }
@@ -63,19 +66,19 @@
 .shop-checkout { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 2) calc(var(--u) * 5); }
 .shop-checkout-heading { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--u) calc(var(--u) * 5); }
 .shop-checkout-item { flex: 1 1 auto; display: flex; align-items: baseline; gap: calc(var(--u) * 5); }
-.shop-checkout-item strong { font-weight: 400; }
-#shop-owned { font-size: max(11px, calc(var(--u) * 5)); color: var(--shop-muted); font-variant-numeric: tabular-nums; }
+.shop-checkout-item strong { font-weight: 700; }
+#shop-owned { font-size: max(12px, calc(var(--shop-type, var(--u)) * 5)); color: var(--shop-muted); font-variant-numeric: tabular-nums; }
 .shop-quantity { display: flex; align-items: center; gap: calc(var(--u) * 2); }
 .shop-quantity output { min-width: calc(var(--u) * 12); text-align: center; font-variant-numeric: tabular-nums; }
 .shop-totals { flex: 1 1 calc(var(--u) * 44); max-width: calc(var(--u) * 70); line-height: 1.3; }
 .shop-totals > div { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u) * 3); }
-.shop-totals dt { font-size: max(11px, calc(var(--u) * 5)); }
+.shop-totals dt { font-size: max(12px, calc(var(--shop-type, var(--u)) * 5)); }
 .shop-totals dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .shop-actions { display: flex; gap: calc(var(--u) * 3); margin-left: auto; }
 .shop-actions button { min-width: max(56px, calc(var(--u) * 24)); }
 .shop-actions .is-cursor { border-color: var(--shop-cursor); }
 .shop-actions button:disabled { border-style: dashed; color: var(--shop-muted); }
-#shop-notice { flex: 0 1 auto; font-size: max(11px, calc(var(--u) * 5)); color: #8c3427; }
+#shop-notice { flex: 0 1 auto; font-size: max(12px, calc(var(--shop-type, var(--u)) * 5)); color: #8c3427; }
 
 /* Keep the heading and controls compact on short landscape screens without
    shrinking text or the 44px controls. Warnings wrap within the heading. */

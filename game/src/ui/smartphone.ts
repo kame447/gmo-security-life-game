@@ -12,6 +12,7 @@ import { renderPhoneScreenPin } from './phone-screen-pin';
 import './phone-chat.css';
 import './phone-mail.css';
 import './phone-web.css';
+import './phone-touch-targets.css';
 import type { PicDaysStoryScene } from './phone-picdays-story';
 import { renderAppStore, renderPicDays, ClassPuzzleView } from './phone-social-apps';
 import { renderPhoneSettings, renderAppPassword, renderAppSettings, renderSoftwareUpdate } from './phone-settings';

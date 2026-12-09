@@ -181,8 +181,10 @@ export class ShopPanel {
     // A narrow column needs more height: the purchase check wraps onto more lines there.
     const down = fit(room.y, room.h, view.y + edge, view.bottom - edge, across.length < 420 ? 330 : 320);
     const scale = Math.max(unit, Math.min(1.75, across.length / 224));
+    // PC の広い画面では文字が小さく見えたので、文字だけ上限を 3 倍（本文 21px）まで上げる。余白・枠・アイコンは scale のまま。
+    const type = Math.max(scale, Math.min(3, across.length / 224));
     const mirrored = playerX > across.start + across.length / 2;
-    const key = [across.start, across.length, down.start, down.length, scale, mirrored,
+    const key = [across.start, across.length, down.start, down.length, scale, type, mirrored,
       unit, isometric, stats.camX, stats.camY, worldPlayerX, worldPlayerY ?? 0]
       .map(value => Math.round(Number(value) * 100)).join();
     if (key === this.layoutKey) return;
@@ -191,6 +193,7 @@ export class ShopPanel {
     stage.left = `${Math.round(across.start - origin.x)}px`; stage.top = `${Math.round(down.start - origin.y)}px`;
     stage.width = `${Math.round(across.length)}px`; stage.height = `${Math.round(down.length)}px`;
     this.root.style.setProperty('--shop-unit', `${scale}px`);
+    this.root.style.setProperty('--shop-type', `${type}px`);
     this.root.style.setProperty('--shop-line', `${Math.max(2, Math.round(scale))}px`);
     this.root.style.setProperty('--shop-bar', `${Math.round(down.length * .22)}px`);
     this.root.classList.toggle('is-mirrored', mirrored);

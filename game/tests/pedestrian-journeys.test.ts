@@ -230,3 +230,38 @@ describe('destination-based town pedestrians', () => {
     expect(new AmbientLife(world.areas.get('town-neighbor')!).journeys.walkers.length).toBeGreaterThan(0);
   });
 });
+
+describe('pedestrians do not tremble while blocked', () => {
+  /** 0.5 秒のうちに 3 回以上向きが逆になり、ほとんど進んでいない（小刻みに震えて見える）回数。 */
+  function trembles(area: typeof town, seed: number, player: { x: number; y: number }, seconds: number): number {
+    const life = new AmbientLife(area, seed);
+    const history = life.journeys.walkers.map(() => [] as ({ x: number; y: number } | null)[]);
+    let count = 0;
+    for (let t = 0; t < seconds * 60; t++) {
+      life.advanceBy(1 / 60, player);
+      life.journeys.walkers.forEach((w, i) => {
+        const h = history[i];
+        h.push(w.visible ? { x: w.x, y: w.y } : null);
+        if (h.length > 31) h.shift();
+        if (h.length < 31 || h.some(p => !p)) return;
+        const points = h as { x: number; y: number }[];
+        let reversals = 0;
+        const last = { x: 0, y: 0 };
+        for (let j = 1; j < points.length; j++) for (const axis of ['x', 'y'] as const) {
+          const d = points[j][axis] - points[j - 1][axis];
+          if (Math.abs(d) < 0.01) continue;
+          if (last[axis] && Math.sign(d) !== last[axis]) reversals++;
+          last[axis] = Math.sign(d);
+        }
+        const net = Math.hypot(points[30].x - points[0].x, points[30].y - points[0].y);
+        if (reversals >= 3 && net < 3) { count++; h.length = 0; }
+      });
+    }
+    return count;
+  }
+
+  it('keeps sidestepping the same way instead of stepping back and forth at a door the player stands in', () => {
+    // 2026-12-08 の指摘：八百屋の入口の前に立つと、入ろうとする通行人が歩道の端で上下に震えていた。
+    expect(trembles(town, 1, { x: 200, y: 830 }, 40)).toBe(0);
+  });
+});

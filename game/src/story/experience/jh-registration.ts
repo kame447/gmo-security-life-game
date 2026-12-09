@@ -53,8 +53,9 @@ function firstCommute(highSchool: StoryPlace) {
     const condition = { kind: 'flag', flag: jhEnrollmentFlag(course.id) } as const;
     const introductions: StoryEventDef[] = [
       {
-        id: meetId, title: `${meeting.label}で同級生に会う`, category: 'daily', trigger: { eventKey: meetId },
-        when: [condition], speaker: classmate, intro: [`同じ高校の新入生？ 私は${classmate}。よろしくね。`, classmateLine, '高校まで一緒に行こう。'],
+        id: meetId, title: `${meeting.label}でアオイに会う`, category: 'daily', trigger: { eventKey: meetId },
+        when: [condition], speaker: classmate, intro: ['あ、来た来た。おはよう！', classmateLine, '高校まで一緒に行こう。'],
+        effects: [{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'small', reason: 'アオイと一緒に登校した' }],
       },
       {
         id: arriveId, title: '高校の教室に着く', category: 'daily', trigger: { eventKey: arriveId },
@@ -70,10 +71,8 @@ function firstCommute(highSchool: StoryPlace) {
       // 待ち合わせの場所はどれも隣に歩道が残るので、踏切や歩道の通り道はふさがない。
       x: meeting.x, y: meeting.y, solid: true, lines: [classmateLine],
     };
-    // 話しかけたあとは、教室に着くまで同級生が主人公の後ろをついて歩く（app/companion-follower.ts）。
-    // 待ち合わせの場所には残さない。教室では、机・椅子・出入口に重ならない席の近くで待つ。
-    const inClassroom: InteractionDef = { ...interaction, id: `${arriveId}.classmate`, eventKey: `${arriveId}.classmate`,
-      x: 7, y: 14, facing: 'left', solid: true, lines: ['同じクラスだね。これからもよろしくね。'] };
+    // 話しかけたあとは、教室に着くまでアオイが主人公の後ろをついて歩く（app/companion-follower.ts）。
+    // 待ち合わせの場所には残さず、教室の席にはもとからアオイがいるので、教室へは重ねて置かない。
     return {
       introductions, arrivals: [step(meetId, approach), step(arriveId, highSchool)], arriveId,
       scenes: [
@@ -85,7 +84,6 @@ function firstCommute(highSchool: StoryPlace) {
       ],
       placements: [
         { at, areaId: start.areaId, interaction },
-        ...(highSchool.areaIds[0] ? [{ at: { ...at, stepIds: [arriveId] }, areaId: highSchool.areaIds[0], interaction: inClassroom }] : []),
       ],
     };
   });

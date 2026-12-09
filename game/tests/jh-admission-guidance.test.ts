@@ -117,13 +117,13 @@ describe('admissions guidance', () => {
 });
 
 describe('first commute guidance', () => {
-  it.each(JH_COURSES)('introduces a new classmate and points to the actual actor in $id', course => {
+  it.each(JH_COURSES)('meets Aoi at the neighbor station and points to the actual actor in $id', course => {
     const life = new LifeState({rollSeed:15});
     life.apply([{kind:'flag', flag:jhEnrollmentFlag(course.id)}]);
     const key = 'story.hs.arrival.' + course.id + '.meet';
     const story = atStep(key, life, 1);
     const goals = storyMapGoals(story)!;
-    expect(story.status().detail).toContain('登校中の生徒');
+    expect(story.status().detail).toBe('隣町の駅前でアオイに話しかけよう');
     expect(story.status().detail).not.toContain('待ち合わせ');
     expect(goals.targets).toEqual([{id:goals.pending[0], eventKey:key}]);
     const world = buildWorld();
@@ -133,7 +133,8 @@ describe('first commute guidance', () => {
       const actor = town.interactions.find(i => i.eventKey === key)!;
       expect(resolveGoalLocations(world, town, [], goals)).toContainEqual({id:goals.pending[0], x:actor.x+.5, y:actor.y+.5});
       const event = storyExperienceEvents(life).find(e => e.id === key)!;
-      expect(event.intro?.[0]).toContain(course.firstDay.classmate);
+      expect(event.speaker).toBe('アオイ');
+      expect(event.intro?.join('')).not.toMatch(/同じクラス|はじめまして|初めまして/);
       expect(event.intro?.join('')).not.toContain('待っててくれてありがとう');
     } finally {restore();}
     const classroom = atStep('story.hs.arrival.' + course.id + '.classroom', life, 1);

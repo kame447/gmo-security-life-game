@@ -1,12 +1,16 @@
 import type { PhoneModel } from '../phone/model';
-import { PICDAYS_SAFETY_ACTIONS, picDaysSafetyComplete, type PicDaysProfile, type PicDaysSafety, type PicDaysSafetyAction } from '../phone/picdays-story';
+import { PICDAYS_NICKNAME_MAX, PICDAYS_SAFETY_ACTIONS, normalizePicDaysNickname, picDaysNickname, picDaysSafetyComplete, type PicDaysProfile, type PicDaysSafety, type PicDaysSafetyAction } from '../phone/picdays-story';
 import { HS_TRIP_THREAD } from '../data/hs-phone';
-import { renderTripPhoto } from './event-evidence-view';
+import { renderTripAlbum, type TripAlbumState } from './event-evidence-view';
 
 export interface PicDaysStoryScene {
   profile?: boolean;
   festival?: boolean;
   trip?: 'current' | 'visible';
+  /** アルバムの公開状態（削除を頼んだ・友達だけにしてもらった・そのまま）。 */
+  tripAlbum?: TripAlbumState;
+  /** アルバムを開いたことを記録する。トークで相談の返信候補が出る。 */
+  seeTrip?: () => void;
   dm?: 'pending' | 'ignore' | 'consult';
   respond?: (choice: 'ignore' | 'consult') => boolean;
   safety?: Readonly<PicDaysSafety>;
@@ -25,7 +29,7 @@ export function renderPicDaysProfileSummary(model: PhoneModel): HTMLElement {
   const info = el('div', 'social-muted');
   const profile = model.installedAppState.picDaysProfile;
   if (!profile) { info.textContent = 'プロフィール未設定'; return info; }
-  info.append(el('p', '', 'ひかり · ' + (model.socialPrivacy.privateAccount || profile.audience === 'friends' ? '友達だけ' : '全員')));
+  info.append(el('p', '', picDaysNickname(profile) + ' · ' + (model.socialPrivacy.privateAccount || profile.audience === 'friends' ? '友達だけ' : '全員')));
   for (const [key, name, value] of fields) if (profile[key]) info.append(el('p', '', name + '：' + value));
   return info;
 }
@@ -34,8 +38,15 @@ export function renderPicDaysProfileEditor(model: PhoneModel, saved: () => void,
   const locked = model.socialPrivacy.privateAccount;
   const form = el('form', 'social-compose');
   form.dataset.picdaysProfileEditor = '';
-  form.append(el('h2', '', 'プロフィールを編集'), el('p', '', 'ニックネーム：ひかり'),
-    el('p', 'social-muted', 'ゲーム内の架空の情報です。プロフィールに載せる項目を選んでください。'));
+  form.append(el('h2', '', 'プロフィールを編集'),
+    el('p', 'social-muted', 'ゲーム内の架空の情報です。ニックネームは自由に付けられます。プロフィールに載せる項目を選んでください。'));
+  const nickname = el('input'); nickname.type = 'text'; nickname.name = 'nickname'; nickname.id = 'picdays-profile-nickname';
+  nickname.maxLength = PICDAYS_NICKNAME_MAX; nickname.required = true; nickname.autocomplete = 'off'; nickname.value = picDaysNickname(previous);
+  nickname.dataset.picdaysProfileNickname = '';
+  // 日本語入力と文字の編集を、ゲームのキー操作より先に受ける。
+  nickname.addEventListener('keydown', event => event.stopPropagation());
+  nickname.addEventListener('keyup', event => event.stopPropagation());
+  const nicknameLabel = el('label', 'settings-field', 'ニックネーム（架空の名前）'); nicknameLabel.append(nickname); form.append(nicknameLabel);
   const inputs = {} as Record<typeof fields[number][0], HTMLInputElement>;
   for (const [key, name, value] of fields) {
     const row = el('label', 'evidence-checkbox', name + '：' + value);
@@ -59,7 +70,9 @@ export function renderPicDaysProfileEditor(model: PhoneModel, saved: () => void,
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (audience.value !== 'public' && audience.value !== 'friends') return;
-    const profile: PicDaysProfile = { audience: audience.value, birthday: inputs.birthday.checked, pet: inputs.pet.checked, school: inputs.school.checked };
+    const name = normalizePicDaysNickname(nickname.value);
+    if (!name) { status.textContent = `ニックネームは1〜${PICDAYS_NICKNAME_MAX}文字で入力してください。`; return; }
+    const profile: PicDaysProfile = { nickname: name, audience: audience.value, birthday: inputs.birthday.checked, pet: inputs.pet.checked, school: inputs.school.checked };
     if (model.savePicDaysProfile(profile)) saved();
     else status.textContent = '保存できませんでした。通信状況やログイン状態を確認してください。';
   });
@@ -68,7 +81,8 @@ export function renderPicDaysProfileEditor(model: PhoneModel, saved: () => void,
 
 export function renderPicDaysTrip(model: PhoneModel, scene: PicDaysStoryScene): HTMLElement {
   const card = el('article', 'social-post'); card.dataset.picdaysTripPost = '';
-  card.append(el('p', 'social-author', 'ハル · 修学旅行'), renderTripPhoto());
+  card.append(renderTripAlbum(scene.tripAlbum));
+  if (scene.trip === 'current') scene.seeTrip?.();
   if (scene.trip === 'current') card.append(button('ハルにトークで連絡する', () => {
     if (model.launch('messages')) model.openChatThread(HS_TRIP_THREAD);
   }));

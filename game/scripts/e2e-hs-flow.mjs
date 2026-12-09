@@ -490,14 +490,14 @@ try {
     }
 
     async function registerPicDays() {
-      await press('[data-social-guest-create]');
+      await page.locator('[data-app-password="create"]').waitFor();
       await press(page.getByRole('button', { name: 'メールアプリで確認', exact: true }));
       await press('[data-mail-account-open]');
       await press('[data-mail-address-copy]');
       await press('#phone-home'); await press('[data-app="picdays"]');
       await press('[data-mail-address-paste]');
-      await page.locator('[data-password-field="new"]').fill('fictional-hs-picdays-42');
-      await page.locator('[data-password-field="confirm"]').fill('fictional-hs-picdays-42');
+      await page.locator('[data-password-field="new"]').fill('4827');
+      await page.locator('[data-password-field="confirm"]').fill('4827');
       await press('[data-password-submit]');
       await page.locator('[data-registration-code]').waitFor();
       await press(page.getByRole('button', { name: 'メールを確認', exact: true }));
@@ -517,14 +517,19 @@ try {
       await c.openPhone('store');
       await press('[data-store-app="picdays"]'); await press('[data-store-get="picdays"]');
       await c.openPhone('picdays');
-      if (await page.locator('[data-social-guest-create]').isVisible()) await registerPicDays();
+      if (!(await page.evaluate(() => window.__slg.game.phone.picDaysProgress.signedIn))) await registerPicDays();
       await press(page.getByRole('button', { name: 'プロフィールを編集', exact: true }));
       await page.locator('[data-picdays-profile-audience]').selectOption('friends');
       await shot('sns-profile');
       await press('[data-picdays-profile-save]');
       assert.equal((await inspect()).step, 'story.hs.sns-profile', 'Saving a profile still leaves the friend-follow action');
       await press('[data-social-tab="friends"]');
-      await press('[data-friend-account="aoi"]'); await press('[data-friend-follow="aoi"]');
+      assert.equal(await page.locator('[data-friend-account="aoi"]').count(), 0);
+      await page.locator('[data-friend-search-input]').fill('アオイ');
+      await press('[data-friend-search] button[type="submit"]');
+      await press('[data-friend-account="aoi"]');
+      assert.equal(await page.evaluate(() => window.__slg.game.phone.picDaysProgress.followedAoi), false);
+      await press('[data-friend-follow="aoi"]');
       await shot('sns-followed-aoi');
       await c.closePhone();
       await page.waitForFunction(() => window.__slgStory.choices['story.hs.sns-profile'] === 'minimal');

@@ -23,7 +23,7 @@ try{
    await press('[data-app="store"]');
    await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');
    await press('[data-app="class-puzzle"]');
-   if(await page.locator('[data-puzzle-setup]').count())await registerGameFixture(page,press,'class-puzzle','fictional-memo-demo');
+   if(await page.locator('[data-puzzle-setup]').count())await registerGameFixture(page,press,'class-puzzle','4827');
    await page.locator('[data-puzzle-app] h1').waitFor();
    assert.equal(await page.locator('[data-puzzle-app] h1').innerText(),'メモリンク');
    const tutorial=page.locator('[data-memo-tutorial]');
@@ -102,7 +102,7 @@ try{
    await press('[data-app="store"]');
    await press('[data-store-app="class-puzzle"]'); await press('[data-store-get="class-puzzle"]');
    await press('[data-app="class-puzzle"]');
-   if(await page.locator('[data-puzzle-setup]').count())await registerGameFixture(page,press,'class-puzzle','fictional-memo-demo');
+   if(await page.locator('[data-puzzle-setup]').count())await registerGameFixture(page,press,'class-puzzle','4827');
    if(await page.locator('[data-memo-tutorial]').count())await press('[data-memo-tutorial-skip]');
    await press('[data-match-friends]');
    await press('[data-match-friend="haru"]');
