@@ -11,6 +11,11 @@ const MOBILE_QUERY = '(max-width: 640px)'; // index.html のスマホ幅 @media 
 const IDLE_HINT = 'やじるし / WASD：あるく　Shift：はしる　Z / Space / Enter：しらべる';
 const RIDING_HINT = 'やじるし / WASD：こぐ　Shift：かそく　B：おりる　Z / Space / Enter：しらべる';
 
+/** スマホで会話中に、吹き出しの外（マップ）をタップしたら次へ進める条件。選択肢・パネル・モーダルの表示中は進めない。 */
+export function advancesDialogOnMapTap(pointerType: string, dialogHidden: boolean, stage: { contains(name: string): boolean }): boolean {
+  return pointerType === 'touch' && !dialogHidden && !stage.contains('life-choosing') && !stage.contains('modal-open');
+}
+
 export class Hud {
   private readonly location = $<HTMLElement>('#hud');
   private readonly hint = $<HTMLElement>('#hint');
@@ -47,6 +52,23 @@ export class Hud {
       const startedHere = pointer ? dialogPointers.delete(pointer.pointerId) : dialogPointers.size > 0;
       dialogPointers.clear();
       if (event.detail === 0 || (startedHere && (pointer?.pointerType !== 'touch' || touchStartedInside))) onDialogClick();
+    });
+    // 吹き出しの外（マップ）のタップでも会話を進める。ボタン・操作パッド・パネルは別要素なので影響しない。
+    const stage = $<HTMLElement>('#stage'), view = $<HTMLElement>('#view');
+    // マップ（canvas）か、その周りの余白（#stage 自体）だけを対象にする。ボタン・パネル・操作パッドは別要素なので含まれない。
+    const onBackdrop = (event: Event) => event.target === view || event.target === stage;
+    // Aボタンで会話が始まった直後のクリックを拾わないよう、会話が出ている間に始まったタップだけを数える。
+    const mapPointers = new Set<number>();
+    stage.addEventListener('pointerdown', event => {
+      if (onBackdrop(event) && advancesDialogOnMapTap(event.pointerType, this.dialog.hidden, stage.classList)) mapPointers.add(event.pointerId);
+    });
+    stage.addEventListener('pointercancel', event => mapPointers.delete(event.pointerId));
+    stage.addEventListener('click', event => {
+      if (!onBackdrop(event)) return;
+      const pointer = event instanceof PointerEvent ? event : undefined;
+      const startedHere = !!pointer && mapPointers.delete(pointer.pointerId);
+      mapPointers.clear();
+      if (startedHere && advancesDialogOnMapTap(pointer.pointerType, this.dialog.hidden, stage.classList)) onDialogClick();
     });
     this.location.setAttribute('aria-live', 'polite');
     this.toast.setAttribute('role', 'status');

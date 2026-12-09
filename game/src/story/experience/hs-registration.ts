@@ -22,7 +22,7 @@ import { renderHighSchoolTrip, renderHighSchoolTripPlan } from './hs-trip-contro
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER, HS_SCHOOL_AREA,
   HS_STUDY, HS_STUDY_ID } from './hs-career-scenes';
 import { HS_CHORES_ID, HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_DAILY_EVENTS, HS_FESTIVAL_ID, HS_FESTIVAL_MATERIALS_ID,
-  HS_PART_TIME_ID, HS_TRIP_ID, HS_FESTIVAL_PLAN_CHOICES, HS_PART_TIME_CHOICES, festivalBoardPlan } from './hs-daily';
+  HS_PART_TIME_ID, HS_PART_TIME_MANAGER_ID, HS_PART_TIME_CUSTOMER_KEY, HS_PART_TIME_WAGE_YEN, HS_TRIP_ID, HS_FESTIVAL_PLAN_CHOICES, festivalBoardPlan } from './hs-daily';
 import { deliverHighSchoolTripPhoto, highSchoolLeakNoticeFor, highSchoolTripChoice, HS_FESTIVAL_PHOTO, HS_FESTIVAL_PHOTO_ID,
   HS_LEAK_CHANGE_SHARED, HS_LEAK_NOTICE, HS_LEAK_NOTICE_ID, HS_PHOTO_FOLLOWUP, HS_PHOTO_FOLLOWUP_ID, HS_SNS_PROFILE,
   HS_SNS_PROFILE_ID, HS_TRIP_PHOTO, HS_TRIP_PHOTO_ID } from './hs-photo';
@@ -88,8 +88,8 @@ export const HS_REGISTRATION = {
   scenes: [
     required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club', SPORTS)),
     required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.friend', CULTURE)),
-    { ...required(dailyEvent(HS_PART_TIME_ID), map('shopping.konbini.clerk', KONBINI)),
-      scene: { event: dailyEvent(HS_PART_TIME_ID), trigger: map('shopping.konbini.clerk', KONBINI), choiceIds: HS_PART_TIME_CHOICES } },
+    preparation({ event: dailyEvent(HS_PART_TIME_MANAGER_ID), trigger: map('shopping.konbini.clerk', KONBINI) }, [HS_PART_TIME_ID]),
+    required(dailyEvent(HS_PART_TIME_ID), map(HS_PART_TIME_CUSTOMER_KEY, KONBINI)),
     required(HS_SNS_PROFILE, map('school.high.friend')),
     required(HS_TRIP_PHOTO, map('school.high.club')),
     required(HS_LEAK_NOTICE, { type: 'web', target: HS_LEAK_WEB_PAGE.address }),
@@ -114,6 +114,10 @@ export const HS_REGISTRATION = {
     ...moveSchoolActor('high-school-classmate', H.study, [HS_STUDY_ID, HS_CAREER_CHECK, HS_CAREER_RETRY]),
     ...moveSchoolActor('high-school-teacher', H.career, [HS_FESTIVAL_MATERIALS_ID, HS_FESTIVAL_PHOTO_ID, HS_STUDY_ID, HS_CAREER_CHECK, ...HS_CAREER_RECOVERY.map(event => event.id)]),
     ...moveSchoolActor('high-school-clubmate', { areaId: HS_SCHOOL_AREA, x: 18, y: 14 }, [HS_TRIP_PHOTO_ID], true),
+    // 初シフトの間だけ、レジの前にお客さんが立つ。
+    { at: { stageId: STAGE, stepIds: [HS_PART_TIME_ID] }, areaId: KONBINI.areaIds[0], interaction: {
+      id: 'story-hs-part-time-customer', kind: 'npc', name: 'お客さん', x: 10, y: 6, sprite: 'mother', facing: 'up', solid: true,
+      eventKey: HS_PART_TIME_CUSTOMER_KEY, lines: ['レジをお願いしますね。'] } },
     ...tripGathering(),
   ],
   mail: [
@@ -175,6 +179,16 @@ export function highSchoolEvaluationEvents(events: readonly StoryEventDef[]): St
         score: { growth: 1, ties: 1 }, memory: '高校の試験前、友達と教え合って勉強した。' },
     ],
     [HS_LEAK_NOTICE_ID]: [HS_LEAK_CHANGE_SHARED],
+    // 初シフトは選択肢のない接客に変えた。以前の選択を保存したセーブの評価（給与・記憶）は変えない。
+    [HS_PART_TIME_ID]: [
+      { id: 'ask', label: 'ハルと品物を確かめて、店長に聞く', result: ['店長と一緒に直してから会計した。'],
+        score: { ties: 1, moneyYen: HS_PART_TIME_WAGE_YEN }, memory: '初めてのアルバイト代で、家族にケーキを買った。' },
+      { id: 'alone', label: '品物を見直して、気づいたことを記録する', result: ['店長にメモを渡してから会計した。'], score: { moneyYen: HS_PART_TIME_WAGE_YEN } },
+      { id: 'confirm-price', label: '値札とレジを照合して、店長と確認する', result: ['店長と照合してから会計した。'],
+        score: { moneyYen: HS_PART_TIME_WAGE_YEN, ties: 1 }, memory: '高校のアルバイトで会計を確認する習慣をつけ、ひと月の給料を受け取った。' },
+      { id: 'record-check', label: '商品番号を調べ、確認メモを店長に渡す', result: ['確認を受けてから会計した。'],
+        score: { moneyYen: HS_PART_TIME_WAGE_YEN }, memory: '高校のアルバイトで売場とレジを照合し、ひと月の給料を受け取った。' },
+    ],
   };
   return events.map(event => historicalChoices[event.id]
     ? { ...event, choices: [...(event.choices ?? []), ...historicalChoices[event.id].filter(choice => !event.choices?.some(existing => existing.id === choice.id))] }

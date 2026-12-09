@@ -20,6 +20,8 @@ try {
     await press(page.locator('[data-app="store"]'));await press(page.locator('[data-store-app="picdays"]')); await press(page.locator('[data-store-get="picdays"]'));
     await page.locator('[data-app="picdays"][data-just-installed]').waitFor();
     await press(page.locator('[data-app="picdays"]'));
+    await page.locator('[data-app-password="create"]').waitFor();
+    await press(page.locator('[data-app-password="create"]').getByRole('button',{name:'戻る',exact:true}));
     const feed=page.locator('[data-feed-total]');await feed.waitFor();
     assert.equal(await feed.getAttribute('data-feed-total'),'375');
     assert.equal(await page.locator('[data-account-avatar="haru"]').count(),0);
@@ -50,6 +52,8 @@ try {
       phone.ensureChatThread('aoi',{id:'school.junior-high.classmate',name:'アオイ',icon:'friend'});
       phone.home();phone.launch('picdays');
     });
+    await page.locator('[data-app-password="create"]').waitFor();
+    await press(page.locator('[data-app-password="create"]').getByRole('button',{name:'戻る',exact:true}));
     assert.equal(await page.locator('[data-feed-total]').getAttribute('data-feed-total'),'381');
     const haruRing=page.locator('[data-story-index] [data-account-avatar="haru"]');
     const haruPost=page.locator('[data-feed-post="haru-park"] [data-account-avatar="haru"]');

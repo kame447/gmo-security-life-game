@@ -2,7 +2,7 @@ import type { PendingLifeChoice } from '../../events/director';
 import type { LifeState } from '../../events/life-state';
 import type { LifeChoiceDef } from '../../events/life-events';
 import { renderHighSchoolSports } from './hs-sports-controls';
-import { HS_FESTIVAL_MATERIALS_ID, HS_PART_TIME_ID, HS_PART_TIME_CHOICES, highSchoolFestivalPlan } from './hs-daily';
+import { HS_FESTIVAL_MATERIALS_ID, highSchoolFestivalPlan } from './hs-daily';
 import { HS_CURRENT_SCHOOL_CHOICES, HS_SCHOOL_LIFE, HS_SELECTABLE_ACTIVITY_IDS } from './hs-school-life';
 
 type SchoolState = Pick<LifeState, 'ability' | 'chose'>;
@@ -66,7 +66,9 @@ function profitChart(): HTMLElement {
 
 function renderLesson(view: HTMLElement, choices: readonly LifeChoiceDef[], finish: Finish): void {
   const modes = choices.filter(choice => ['solve', 'discuss', 'diagram'].includes(choice.id));
-  show(view, 'lesson-method', '模擬販売の案を比べる', '同じ商品を売る二つの案。売れる数は予想で、確定した注文ではない。材料費を引いて比べよう。', lessonTable());
+  const board = make('ul'); board.setAttribute('aria-label', '黒板のまとめ');
+  for (const text of ['売上＝1個の売値×売れた個数', '手元に残る金額＝売上−材料費', '売れる個数は予想（「予想どおりなら」と条件をつける）']) board.append(make('li', text));
+  show(view, 'lesson-method', '練習問題：模擬店の二つの案', 'プリントの問題「同じ商品を売る二つの案がある。予想どおり売れたとき、手元に多く残るのはどちらで、いくら多い？」 黒板のまとめを使って解いてみよう。', board, lessonTable());
   for (const choice of modes) view.append(action(`lesson-${choice.id}`, choice.label, () => {
     const status = make('p'); status.setAttribute('role', 'status');
     const options = choice.id === 'solve'
@@ -85,7 +87,9 @@ function renderLesson(view: HTMLElement, choices: readonly LifeChoiceDef[], fini
         : 'A案は3,000−1,800＝1,200円、B案は3,600−1,440＝2,160円。売上の差600円とは違う。'; return; }
       const chart = choice.id === 'diagram' ? profitChart()
         : table(['材料費を引いた金額', '予想どおり売れた場合'], [['A案', '1,200円'], ['B案', '2,160円'], ['差', 'B案が960円多い']]);
-      show(view, 'lesson-result', '数字と前提を確かめた', 'この予想どおりならB案の方が960円多く残る。ただし売れる数は未確定で、材料以外の費用もこの表にはない。実際に計画するときは、売れ残りや必要な費用も調べよう。', chart, finish(choice.id, '理由と条件をまとめて授業を終える'));
+      show(view, 'lesson-result', '答え合わせと授業のまとめ', '先生「この予想どおりなら、B案の方が960円多く残ります。ただし売れる個数は予想で、材料以外の費用もこの表にはありません。実際に計画するときは、売れ残りや必要な費用も調べましょう」', chart,
+        make('p', 'チャイムが鳴った。先生「次の時間は、予想した個数をどうやって確かめるかを考えます」'),
+        finish(choice.id, '理由と条件をノートにまとめ、授業を終える'));
     }));
   }));
 }
@@ -254,37 +258,6 @@ function renderClub(view: HTMLElement, eventId: string, choices: readonly LifeCh
   }));
 }
 
-function renderPartTime(view: HTMLElement, choices: readonly LifeChoiceDef[], finish: Finish): void {
-  let shelf = false, register = false;
-  const status = make('p'); status.setAttribute('role', 'status');
-  const shelfInfo = make('p', '売場の値札：未確認');
-  const registerInfo = make('p', 'レジ画面：未確認');
-  const options = choices.filter(choice => HS_PART_TIME_CHOICES.some(id => id === choice.id));
-  const buttons = options.map(choice => action(`work-approach-${choice.id}`, choice.label, () => {
-    if (!shelf || !register) return;
-    show(view, 'work-confirmed', '店長と確認した', '商品番号は同じ。売場の値札が古く、レジの登録は更新済みだった。店長が売場とレジを確認し、今回は売場に表示した180円で会計するよう案内した。',
-      table(['会計', '金額'], [['菓子パン K-014', '180円'], ['受け取ったお金', '200円'], ['お釣り', '20円']]),
-      action('work-change', 'お釣り20円を確認して渡す', () => {
-        show(view, 'work-first-shift', '最初のシフトを終えた', '会計を確かめ、先輩が袋詰めをした。今日は教わった手順をメモして帰宅する。給料は一回の会計ではなく、続けて働いた期間に対して受け取る。',
-          action('work-payday', '学校に合わせて勤務を続け、ひと月後へ', () => {
-            show(view, 'work-payday', '初めての給料日', '店長と勤務の記録を照合した。今月の給料は3万円。次の月も学校の予定を優先してシフトを相談する。',
-              table(['給与明細', '金額'], [['今月の支給額', '30,000円']]), finish(choice.id, '明細を確認して給料を受け取る'));
-          }));
-      }));
-  }));
-  const update = () => {
-    shelfInfo.textContent = shelf ? '売場の値札：菓子パン K-014／180円' : '売場の値札：未確認';
-    registerInfo.textContent = register ? 'レジ画面：菓子パン K-014／200円' : 'レジ画面：未確認';
-    status.textContent = shelf && register ? '同じ K-014 なのに、売場は180円、レジは200円。会計を止めて確認しよう。'
-      : '売場とレジの両方を見て、商品番号と値段を比べよう。';
-    for (const button of buttons) button.disabled = !shelf || !register;
-  };
-  show(view, 'work-check', '最初のレジ練習', 'お客さんは菓子パンを一つ持ってきた。まだ会計は確定していない。',
-    action('work-inspect-shelf', '売場の値札を見る', () => { shelf = true; update(); }), shelfInfo,
-    action('work-inspect-register', 'レジの商品を読み取る', () => { register = true; update(); }), registerInfo, status, ...buttons);
-  update();
-}
-
 /** The existing sign controls remain available; this sheet explains what the chosen project needs. */
 export function highSchoolFestivalPreparation(life: Pick<LifeState, 'chose'>): HTMLElement {
   const cafe = highSchoolFestivalPlan(life) !== 'play';
@@ -336,8 +309,7 @@ export function renderHighSchoolSchoolChoice(container: HTMLElement, pending: Pe
   const { id, choices = [] } = pending.event;
   if (renderHighSchoolSports(container, pending, choose)) return true;
   const club = Object.hasOwn(HS_CURRENT_SCHOOL_CHOICES, id);
-  if (!club && id !== HS_SCHOOL_LIFE.lesson && id !== HS_SCHOOL_LIFE.activity && id !== HS_PART_TIME_ID
-    && id !== HS_SCHOOL_LIFE.festivalDay && id !== HS_FESTIVAL_MATERIALS_ID) return false;
+  if (!club && id !== HS_SCHOOL_LIFE.lesson && id !== HS_SCHOOL_LIFE.activity && id !== HS_SCHOOL_LIFE.festivalDay && id !== HS_FESTIVAL_MATERIALS_ID) return false;
   if (id === HS_FESTIVAL_MATERIALS_ID) { container.append(highSchoolFestivalPreparation(life)); return false; }
   const view = make('section'); view.className = 'evidence-composer hs-school-exercise'; view.dataset.hsSchoolEvent = id;
   let committed = false;
@@ -354,7 +326,6 @@ export function renderHighSchoolSchoolChoice(container: HTMLElement, pending: Pe
   if (club) renderClub(view, id, choices, life, finish);
   else if (id === HS_SCHOOL_LIFE.lesson) renderLesson(view, choices, finish);
   else if (id === HS_SCHOOL_LIFE.activity) renderActivities(view, choices, finish);
-  else if (id === HS_PART_TIME_ID) renderPartTime(view, choices, finish);
   else renderFestivalDay(view, choices, life, finish);
   container.append(view);
   return true;

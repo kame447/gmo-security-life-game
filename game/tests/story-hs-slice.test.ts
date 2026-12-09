@@ -200,8 +200,15 @@ describe('high school photo and history compatibility', () => {
   it('does not invent an earlier SNS account exchange', () => {
     const life = new LifeState();
     const director = start(life);
+    expect(life.history).toHaveLength(0);
     const initial = director.begin('story.hs.sns-profile', SCHOOL);
-    expect(initial?.lines.join('')).toContain('アカウント名を直接教えてね');
+    const invitation = initial?.lines.join('');
+    expect(invitation).toContain('アカウントができたら');
+    expect(invitation).toContain('「友達」');
+    expect(invitation).toContain('アオイ');
+    expect(invitation).toContain('aoi_notes');
+    expect(invitation).toContain('私を探してね');
+    expect(life.history).toHaveLength(0);
     const outcome = director.choose('minimal');
     expect(outcome?.lines.join('')).toContain('アカウント名を伝えられる');
     expect(life.chose('story.hs.sns-profile', 'minimal')).toBe(true);

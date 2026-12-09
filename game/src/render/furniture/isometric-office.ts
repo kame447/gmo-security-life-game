@@ -4,7 +4,7 @@ import { seatParts } from './isometric-home';
 
 const kinds=new Set(['office-workstation','office-chair','office-sofa','office-server','office-menu-screen','office-meeting-table',
   'office-training-table','office-executive-desk','office-cafeteria-table','office-reception-counter','office-dining-counter',
-  'office-digital-directory','office-lift-door','office-lift-exit','office-lift-panel','office-lift-mirror','office-lift-rail','office-partition','copier']);
+  'office-digital-directory','office-lift-door','office-lift-exit','office-lift-panel','office-lift-mirror','office-lift-rail','office-partition','copier','office-usb-drop']);
 
 function screenStand(p:FurniturePainter,kind:string,phase:number):void{
   const w=p.w,d=p.d,face=kind==='office-menu-screen'?d+1:Math.max(5,d/2);
@@ -44,7 +44,10 @@ function glazedPartition(p:FurniturePainter):void{
 
 function paint(p:FurniturePainter,o:ObjectDef,phase=0):void{
   const {w,d}=p,kind=o.kind;
-  if(kind==='office-workstation'||kind==='office-executive-desk'){
+  if(kind==='office-usb-drop'){
+    // 床に落ちた USB メモリ（本体と金属端子と赤いストラップ）。
+    p.box(4,5,7,4,0,2,'#2f4f6e');p.box(11,6,3,2,0,1,'#c8cfd2');p.box(2,6,2,2,0,1,'#d65b4f');
+  }else if(kind==='office-workstation'||kind==='office-executive-desk'){
     table(p,12,kind==='office-executive-desk'?WOOD:'#dbded0');
     monitor(p,Math.max(3,w/2-7),2,12,Math.min(15,w-6),phase);
     p.top(Math.max(3,w/2-6),d-6,12,3,12.2,'#8c9e99');book(p,3,3,12,'#e8e5d4',5,7);

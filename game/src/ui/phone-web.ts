@@ -8,6 +8,7 @@ import { BICYCLE_COMPARISON_QUERY } from '../data/bicycle-reputation';
 import { renderBicycleReputation } from './phone-web-reputation';
 import { renderTownWebsite } from './phone-web-town';
 import { renderSchoolWebsite } from './phone-web-school';
+import { renderJobsWebsite } from './phone-web-jobs';
 import { PICDAYS_RECOVERY_PAGE } from '../data/picdays-recovery';
 import { PICDAYS_ACTIVITY_ACTIONS, PICDAYS_ACTIVITY_PAGE, type PicDaysActivityAction } from '../data/picdays-shared-pc';
 
@@ -249,7 +250,8 @@ export function renderWeb(view: WebView, handlers: WebHandlers,
   root.append(addressBar(view.address));
   if (view.page) {
     const site = renderSchoolWebsite(view.page, handlers.open) ?? renderBicycleStorefront(view.page, handlers.open, commerce)
-      ?? renderBicycleReputation(view.page, handlers.open) ?? renderTownWebsite(view.page, handlers.open);
+      ?? renderBicycleReputation(view.page, handlers.open) ?? renderTownWebsite(view.page, handlers.open)
+      ?? renderJobsWebsite(view.page, handlers.open);
     if (site) { root.classList.add('phone-web-designed-page'); root.append(site); return root; }
   }
   const article = make('article', 'phone-web-page');
