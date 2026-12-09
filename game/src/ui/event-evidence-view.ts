@@ -1,3 +1,4 @@
+import { PICDAYS_DEFAULT_NICKNAME } from '../phone/picdays-story';
 import { DEFAULT_APPEARANCE, type PlayerAppearance } from '../core/appearance';
 import type { PendingLifeChoice } from '../events/director';
 import { HS_TRIP_ID } from '../story/experience/hs-daily';
@@ -287,7 +288,7 @@ function renderProfile(choose: (choiceId: string) => void): HTMLElement {
   const nickname = element('input');
   nickname.id = 'evidence-nickname';
   nickname.type = 'text';
-  nickname.value = 'ひかり';
+  nickname.value = PICDAYS_DEFAULT_NICKNAME;
   nickname.maxLength = 24;
   nickname.required = true;
   // Keep native text editing and IME while guarding the game's window shortcuts.

@@ -18,6 +18,7 @@ import { PLAYER_H, RUN_CYCLE } from './player-sprite';
 import { IndoorOcclusion } from './indoor-occlusion';
 import { drawSurfaceTile, SURFACES } from './surfaces';
 import { IsometricRenderer } from './isometric';
+import { drawSnow, type Season } from './season';
 
 const CACHE_LIMIT = 24;
 interface Chunk { canvas: HTMLCanvasElement; water: { x: number; y: number; phase: number }[] }
@@ -88,6 +89,9 @@ export class Renderer {
     this.stageId = value;
     this.indices = new WeakMap<AreaRuntime, AreaIndex>();
   }
+  /** 物語の季節。木の色を変える（render/season.ts）。 */
+  set season(value: Season | undefined) { this.currentSeason = value; this.isometric.setSeason(value); }
+  private currentSeason?: Season;
   private tick = 0;
   private zoom = 1;
   private viewW = 1;
@@ -266,6 +270,11 @@ export class Renderer {
       // A diamond is twice as wide as a logical tile. Show a neighborhood, while preserving integer device pixels.
       const zoom = overrides.camera?.zoom ?? Math.max(1, Math.round(this.zoom * 0.67));
       this.isometric.draw(game, timeSec, zoom, this.stats, this.lifeStage, overrides.camera);
+      // 冬は、屋外で雪を降らせる（render/season.ts）。
+      if (this.currentSeason === 'winter' && game.area.def.kind === 'outdoor') {
+        this.c.setTransform(1, 0, 0, 1, 0, 0);
+        drawSnow(this.c as CanvasRenderingContext2D, this.canvas.width, this.canvas.height, timeSec);
+      }
       if (this.activeArea !== game.area) this.chunks.clear();
       this.activeArea = game.area;
       this.lastProjection = { camX: this.stats.camX, camY: this.stats.camY,

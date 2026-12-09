@@ -24,3 +24,18 @@ export function pinDisplay(id: ScreenPinId): string {
   return PIN_PREFIXES[Number(prefix)] + PIN_SUFFIXES[Number(suffix)];
 }
 export const SCREEN_LOCK_IDLE_MS = 60_000;
+
+/** 近くの人に当てられやすい暗証番号：同じ数字の繰り返し、連番（昇順・降順）、abab、年号の型。ゲーム内の教育用の判定。 */
+export function isGuessablePin(id: ScreenPinId): boolean {
+  const digits = pinDisplay(id);
+  const d = digits.split('').map(Number);
+  const steps = d.slice(1).map((value, index) => (value - d[index] + 10) % 10);
+  return d.every(value => value === d[0]) || steps.every(step => step === 1) || steps.every(step => step === 9) ||
+    (d[0] === d[2] && d[1] === d[3]) || /^(?:19|20)\d\d$/.test(digits);
+}
+export type ScreenPinStrength = 'none' | 'weak' | 'strong';
+/** 保存された状態から強さだけを返す。未設定・あとで設定する・初期状態は 'none'。値そのものは返さない。 */
+export function screenPinStrength(pin: ScreenPinSave | undefined): ScreenPinStrength {
+  if (!isScreenPinId(pin)) return 'none';
+  return isGuessablePin(pin) ? 'weak' : 'strong';
+}

@@ -63,7 +63,7 @@ export const HS_PHOTO_FOLLOWUP: StoryEventDef = {
 export const HS_SNS_PROFILE: StoryEventDef = {
   id: HS_SNS_PROFILE_ID, title: 'SNSのプロフィール', category: 'security',
   trigger: { eventKey: HS_SNS_PROFILE_ID }, speaker: 'アオイ',
-  intro: ['PicDaysのプロフィールを作れたら、アカウント名を直接教えてね。「友達」から私を探せるよ。公開する項目も自分で選べるから、使いやすい形にしよう。'],
+  intro: ['アカウントができたら、「友達」の検索に「アオイ」か「aoi_notes」と入れて、私を探してね。フォロー待ってる！'],
   prompt: 'プロフィールを作ろう',
   choices: [
     { id: 'all', label: '誕生日とペットの名前を全体に公開', result: ['入力欄の内容を全体に公開した。再設定の質問の答えも、誰でも読める状態になった。'],
