@@ -151,8 +151,10 @@ export function installExperiencePlacements(world: Pick<World, 'areas'>,
     if (!area) throw new Error(`Unknown experience area: ${areaId}`);
     if (!originals.has(areaId)) originals.set(areaId, area);
     // Removal happens first, so a placement can replace someone with a new version of the same id.
+    // 実行時にだけ足された人物（教室の空席に座る生徒など）は引き継がず、部屋の定義から作り直す。
+    const base = area.def.interactions;
     const kept = removeInteractionIds?.length
-      ? area.interactions.filter(item => !removeInteractionIds.includes(item.id)) : area.interactions;
+      ? base.filter(item => !removeInteractionIds.includes(item.id)) : base;
     const keptObjects = removeObjectKinds?.length
       ? area.objects.filter(item => !removeObjectKinds.includes(item.kind)) : area.objects;
     if ((interaction && kept.some(item => item.id === interaction.id)) ||
