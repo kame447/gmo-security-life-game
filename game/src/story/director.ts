@@ -1702,7 +1702,7 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
   if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';
   if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '1階の1年1組で、黒板に近い列の窓側から3番目の席を調べよう。';
-  if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
+  if (id === 'story.hs.trip-photo') return 'ハルのトークで写真の話に返信しよう。高校で直接話すこともできる。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
   // 社会人の目標文は work-timeline.ts の WORK_STEP_HINTS、選択で行き先が変わるものは branchHint にある。
   if (id === 'story.later.training') return '1階ロビー中央のエレベーターで会社ビル2階（業務部）に上がろう。定期セキュリティ研修の案内がある';
