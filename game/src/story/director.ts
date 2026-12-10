@@ -202,7 +202,6 @@ export class StoryDirector implements MapEventSink {
   private host?: StoryHost;
   private readonly queue: Narration[] = [];
   private pendingAfter?: () => void;
-  private classroomChecked = false;
   private phoneGuideShown = false;
   private careerOrientationSpeaking = false;
   private errandIntroduction?: { lines: readonly string[]; firstTaskLine: number; shown: number };
@@ -1615,16 +1614,8 @@ export class StoryDirector implements MapEventSink {
     }
     if (this.experiences) {
       if (this.stage.id === 'high-school') {
-        // 進級の札を見たあと前学年の教室で保存した旧セーブは、読み込んだ最初に新学年の教室へ移す（一度だけ）。
-        if (!this.classroomChecked) {
-          this.classroomChecked = true;
-          const grade = Number(/高校(\d)年生/.exec(highSchoolYear(step.eventId, s))?.[1]);
-          if ((grade === 2 || grade === 3) && s.highSchoolTimeCards?.includes(step.eventId) && previousGradeClassroom(host.areaId(), grade)) {
-            host.warp({ areaId: highSchoolClassroom(grade).areaIds[0], x: SCHOOL_CLASSROOM.frontDoor.x,
-              y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up' });
-          }
-        }
         const card = highSchoolTimeCard(step.eventId, s) ?? highSchoolDayCard(step.eventId);
+        const grade = card && promotionGrade(card.title);
         if (card && !s.highSchoolTimeCards?.includes(step.eventId)) {
           (s.highSchoolTimeCards ??= []).push(step.eventId);
           // 修学旅行の日は家から出発する。学校の中から来たときだけ家へ移す（駅から始める確認では移さない）。
@@ -1637,14 +1628,18 @@ export class StoryDirector implements MapEventSink {
               if (this.host?.warp(PART_TIME_SHOP_DOOR)) this.queue.push({ speaker: STORY_SELF_NAME,
                 lines: ['今日ははじめてのアルバイトの日だ。まずはレジの店長さんにあいさつしよう。'] });
             };
-            // 進級の札のあと、前の学年の教室に取り残さない。新学年の教室の入口から始める。
-            const grade = promotionGrade(card.title);
-            if (grade && !this.pendingAfter && previousGradeClassroom(host.areaId(), grade)) this.pendingAfter = () => {
-              this.host?.warp({ areaId: highSchoolClassroom(grade).areaIds[0], x: SCHOOL_CLASSROOM.frontDoor.x,
-                y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up' });
-            };
             return;
           }
+        }
+        // 札を閉じた後（または札の途中で保存して再開した時）だけ移動を確認する。
+        // 確認済みの学年を保存し、後から自分で旧教室へ戻った位置を上書きしない。
+        if (grade && (s.highSchoolClassroomGrade ?? 1) < grade && s.highSchoolTimeCards?.includes(step.eventId)) {
+          if (previousGradeClassroom(host.areaId(), grade) && !host.warp({
+            areaId: highSchoolClassroom(grade).areaIds[0], x: SCHOOL_CLASSROOM.frontDoor.x,
+            y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up',
+          })) return;
+          s.highSchoolClassroomGrade = grade;
+          host.saveProgress?.();
         }
       }
       // 面接の日は「面接の日」の札で暗転し、家から出発する。読み込み直しても繰り返さない（highSchoolTimeCards に記録）。

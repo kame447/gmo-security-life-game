@@ -9,7 +9,7 @@ import { FRIEND_INTRODUCTIONS } from '../src/story/friend-introductions';
 import { HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
 import { JH_COURSES, jhEnrollmentFlag } from '../src/story/experience/jh-admissions';
 import { storyMapGoals } from '../src/story/map-goals';
-import { EXPERIENCE_STEP_LAYOUT, newStoryState, type StorySave } from '../src/story/state';
+import { EXPERIENCE_STEP_LAYOUT, newStoryState, parseStorySave, type StorySave } from '../src/story/state';
 
 function atStep(id: string, modern = true, choices: Record<string, string> = {}, life = new LifeState(),
   progress: Partial<Pick<StorySave, 'stepsDone' | 'highSchoolTimeCards'>> = {}) {
@@ -168,5 +168,60 @@ describe('high school next objective', () => {
     const story = atStep(`story.hs.arrival.${course.id}.meet`, true, {}, life);
     expect(story.status().detail).toBe(`${course.firstDay.meeting.label}で${course.firstDay.classmate}に話しかけよう`);
     expect(storyMapGoals(story)?.targets?.[0]).toMatchObject({ eventKey: story.currentStep?.eventId });
+  });
+});
+
+describe('promotion classroom save and resume', () => {
+  it.each([
+    ['story.hs.club-sports', 'high-school-interior', 'high-school-classroom-2-1', 2],
+    ['story.hs.career-survey', 'high-school-classroom-2-1', 'high-school-classroom-3-1', 3],
+  ] as const)('preserves deliberate return after promotion and parsed reload (%s)', (stepId, from, to, grade) => {
+    let story = atStep(stepId, true, { 'story.jh.club': 'sports' });
+    let area: string = from;
+    const warp = vi.fn((point: { areaId: string }) => { area = point.areaId; return true; });
+    const present = vi.fn(() => true);
+    const host = { present, say: () => true, warp, areaId: () => area,
+      setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+      itemCount: () => 0, notice: () => {}, deliverMail: () => {} };
+    const resume = () => {
+      const saved = parseStorySave(JSON.parse(JSON.stringify(story.save())), STORY_EXPERIENCES.layout);
+      expect(saved).not.toBeNull();
+      const life = new LifeState();
+      story = StoryDirector.resume(saved!, new LifeEventDirector(storyExperienceEvents(life), life));
+      story.attach(host);
+    };
+    story.attach(host);
+    story.tick(0, true);
+    expect(warp).not.toHaveBeenCalled();
+    expect(story.save().highSchoolClassroomGrade).toBeUndefined();
+    // Reload while the promotion card is still open: finish placement once.
+    resume(); present.mockClear();
+    story.tick(0, true);
+    expect(area).toBe(to);
+    expect(warp).toHaveBeenCalledTimes(1);
+    expect(present).not.toHaveBeenCalled();
+    expect(story.save().highSchoolClassroomGrade).toBe(grade);
+    area = from;
+    resume(); warp.mockClear();
+    story.tick(0, true);
+    expect(warp).not.toHaveBeenCalled();
+    expect(area).toBe(from);
+    expect(story.save().highSchoolClassroomGrade).toBe(grade);
+  });
+
+  it('does not relocate a player returning to the old classroom after promotion elsewhere', () => {
+    const story = atStep('story.hs.club-sports', true, { 'story.jh.club': 'sports' });
+    let area = 'home-family-2f';
+    const warp = vi.fn(() => true);
+    const host = { present: () => true, say: () => true, warp, areaId: () => area,
+      setPhoneOwned: () => {}, changeMoney: () => true, addItem: () => true, money: () => 0,
+      itemCount: () => 0, notice: () => {}, deliverMail: () => {} };
+    story.attach(host); story.tick(0, true); story.tick(0, true);
+    expect(story.save().highSchoolClassroomGrade).toBe(2);
+    area = 'high-school-interior';
+    const life = new LifeState();
+    const resumed = StoryDirector.resume(story.save(), new LifeEventDirector(storyExperienceEvents(life), life));
+    resumed.attach(host); resumed.tick(0, true);
+    expect(warp).not.toHaveBeenCalled();
   });
 });

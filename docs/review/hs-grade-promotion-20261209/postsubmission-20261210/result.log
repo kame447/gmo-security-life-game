@@ -1,0 +1,4 @@
+PASS desktop-grade2 promotion, explicit save/reload after test warp back, old save recovery
+PASS desktop-grade3 promotion, explicit save/reload after test warp back, old save recovery
+PASS mobile-grade2 promotion, explicit save/reload after test warp back, old save recovery
+PASS mobile-grade3 promotion, explicit save/reload after test warp back, old save recovery
