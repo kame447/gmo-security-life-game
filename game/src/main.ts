@@ -92,7 +92,7 @@ import { WORK_INVOICE_ID, markWorkInvoiceEvidence } from './story/experience/wor
 import { WORK_PARTNER_CHAT } from './story/experience/work-registration';
 import { LATER_REUNION_CHAT, LATER_REUNION_CONFIRMATION } from './story/experience/later-registration';
 import { LATER_REUNION } from './story/experience/later-reunion';
-import { HS_AOI_CONTACT, HS_TRIP_CONTACT } from './data/hs-phone';
+import { HS_AOI_CONTACT, HS_TRIP_ALBUM_SEEN_FLAG, HS_TRIP_CONTACT } from './data/hs-phone';
 import { parseStorySave } from './story/state';
 import { highSchoolRoute } from './story/experience/hs-career';
 import { buildWorld } from './world';
@@ -257,7 +257,13 @@ if (story && useExperiences) phone.setPicDaysStory(() => {
     profile: inHighSchool && current.stepId === HS_SNS_PROFILE_ID,
     festival: inHighSchool && current.stepId === HS_FESTIVAL_PHOTO_ID,
     trip: inHighSchool && current.stepId === HS_TRIP_PHOTO_ID ? 'current'
-      : lifeState.chose(HS_TRIP_PHOTO_ID, 'leave') ? 'visible' : undefined,
+      : lifeState.experienced(HS_TRIP_PHOTO_ID) ? 'visible' : undefined,
+    tripAlbum: lifeState.chose(HS_TRIP_PHOTO_ID, 'ask') ? 'removed' : lifeState.chose(HS_TRIP_PHOTO_ID, 'limit') ? 'friends' : 'public',
+    seeTrip: () => {
+      if (lifeState.flag(HS_TRIP_ALBUM_SEEN_FLAG)) return;
+      lifeState.apply([{ kind: 'flag', flag: HS_TRIP_ALBUM_SEEN_FLAG, value: true }]);
+      save();
+    },
     dm: inHighSchool && current.stepId === HS_PHOTO_FOLLOWUP_ID ? 'pending'
       : lifeState.chose(HS_PHOTO_FOLLOWUP_ID, 'consult') ? 'consult'
       : lifeState.chose(HS_PHOTO_FOLLOWUP_ID, 'ignore') ? 'ignore' : undefined,
@@ -613,6 +619,7 @@ const loop = startLoop({
     } else if (!minimap.isOpen) game.update(dt, input);
     story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden, !!localEventReview?.freezeProgress);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
+    if (!CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.leave();
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
     if (CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, classroomScene(story?.currentStep?.eventId, game.seated, !!(story?.awaitingClubLesson || story?.awaitingHighSchoolLesson)));
     companion.update(dt, game.area, game.player, story?.currentStep?.eventId, lifeEvents.state.experienced(LATER_PARENTS_GREETING_ID));

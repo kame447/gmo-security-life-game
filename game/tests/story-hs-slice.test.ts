@@ -7,7 +7,7 @@ import { deterministicPercent } from '../src/life';
 import { purchase } from '../src/shop/purchase';
 import { PlayerAssets } from '../src/state/assets';
 import { ITEM_DEFINITIONS, type ItemDefinition } from '../src/data/items';
-import { HS_TRIP_ANSWERS, type HighSchoolTripChoice } from '../src/data/hs-phone';
+import { HS_TRIP_ALBUM_SEEN_FLAG, HS_TRIP_ANSWERS, HS_TRIP_MESSAGE, type HighSchoolTripChoice } from '../src/data/hs-phone';
 import { HS_CAREER, HS_CAREER_ALTERNATE, HS_CAREER_CHECK, HS_CAREER_PREPARE_AGAIN, HS_CAREER_RECOVERY, HS_CAREER_REVIEW, HS_CAREER_RETRY,
   HS_PREPARATION, highSchoolRoute, nextHighSchoolCareerEvent } from '../src/story/experience/hs-career';
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER,
@@ -316,7 +316,7 @@ describe('high school photo and history compatibility', () => {
       .toBeLessThan(modern.findIndex(step => step.eventId === HS_CAREER_SURVEY_ID));
   });
 
-  it.each(['ask', 'leave'] as const)('keeps %s in the old saved friend thread, without a sample reply', choice => {
+  it.each(['ask', 'leave', 'limit'] as const)('keeps %s in the old saved friend thread, without a sample reply', choice => {
     const phone = new PhoneModel(PHONE_CONTENT, { initialOwned: true, epochClock: () => 2_000 });
     const savedBefore = phone.chatMessages('friend');
     deliverHighSchoolChat(TRIP, phone, 1_000);
@@ -343,12 +343,24 @@ describe('high school photo and history compatibility', () => {
     expect(highSchoolChatScene('friend', TRIP, life, () => {})?.replies).toBeUndefined();
   });
 
+  it('offers only an ordinary reply until the PicDays album is opened, and attaches no spoiler photo', () => {
+    const life = new LifeState();
+    start(life);
+    const before = highSchoolChatScene('friend', TRIP, life, () => {});
+    expect(before?.attachments).toBeUndefined();
+    expect(before?.replies?.map(reply => reply.text)).toEqual([HS_TRIP_ANSWERS.leave.outgoing]);
+    expect(HS_TRIP_MESSAGE.text).not.toMatch(/寝|消灯|誰でも/);
+    life.apply([{ kind: 'flag', flag: HS_TRIP_ALBUM_SEEN_FLAG, value: true }]);
+    expect(highSchoolChatScene('friend', TRIP, life, () => {})?.replies?.map(reply => reply.text))
+      .toEqual([HS_TRIP_ANSWERS.leave.outgoing, HS_TRIP_ANSWERS.ask.outgoing, HS_TRIP_ANSWERS.limit.outgoing]);
+  });
+
   it('offers the offline conversation regardless of life abilities or relationships', () => {
     const step = HS_FLOW_REGISTRATION.steps!.find(item => item.eventId === TRIP.stepId)!;
     if (step.trigger.kind !== 'place') throw new Error('The offline photo response needs a school destination');
     const entry = findExperienceScene(HS_FLOW_REGISTRATION.scenes ?? [], TRIP, new LifeState(),
       { type: 'interact', areaId: step.trigger.place.areaIds[0], interactionId: 'high-school-clubmate', eventKey: 'school.high.club' });
-    expect(entry?.scene.event.choices?.map(choice => choice.id)).toEqual(['leave', 'ask']);
+    expect(entry?.scene.event.choices?.map(choice => choice.id)).toEqual(['leave', 'ask', 'limit']);
     for (const event of HS_REGISTRATION.events.filter(def => def.category === 'security')) {
       expect(event.when).toBeUndefined();
       expect(event.choices?.every(choice => !choice.check && !choice.effects)).toBe(true);

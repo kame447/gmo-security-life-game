@@ -5,8 +5,8 @@ import { LifeState } from '../src/events/life-state';
 import { PlayerAssets } from '../src/state/assets';
 import { cutsceneFrame } from '../src/scenes/cutscene';
 import { STORY_SHOT_MS, storyCutscene, type StoryCutsceneId } from '../src/scenes/library';
-import { STORY_ADVANCE_GO, STORY_BEDROOM, STORY_BED_KEY } from '../src/story/config';
-import { StoryDirector, type StoryPresentation } from '../src/story/director';
+import { STORY_ADVANCE_GO, STORY_BEDROOM, STORY_BED_KEY, STORY_STAGES } from '../src/story/config';
+import { StoryDirector, stageTimeSkip, type StoryPresentation } from '../src/story/director';
 import { JH_CLUB_ID, JH_CLUB_VISIT } from '../src/story/experience/jh-club';
 import { HS_CONSULTATION_ID, HS_STUDY_ID } from '../src/story/experience/hs-career-scenes';
 import { HS_SCHOOL_LIFE } from '../src/story/experience/hs-school-life';
@@ -108,10 +108,10 @@ describe('story cutscenes', () => {
       blocked = false;
       story.tick(0, true);
     }
-    // 中学から高校へは、卒業のあと「2ヶ月後」の札を出してから高校を始める（#290）。
-    const timeSkip = stageIndex === 0;
+    // 年代が変わるときは、卒業などのあと時間の札を出してから次の年代を始める（#290）。
+    const timeSkip = stageTimeSkip(STORY_STAGES[stageIndex].id, route);
     if (timeSkip) {
-      expect(presentations.at(-1)).toMatchObject({ kind: 'time', title: '2ヶ月後' });
+      expect(presentations.at(-1)).toMatchObject({ kind: 'time', ...timeSkip });
       expect(story.save().stageIndex).toBe(stageIndex);
       blocked = false;
       story.tick(0, true);

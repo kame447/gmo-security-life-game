@@ -182,6 +182,21 @@ const HS_CLUB_RECAPS: Readonly<Record<string, StoryCutsceneId>> = {
   [HS_SCHOOL_LIFE.photography]: 'high-school-photography', [HS_SCHOOL_LIFE.lightMusic]: 'high-school-light-music',
 };
 
+/**
+ * 年代が変わるときに出す時間の札。ほかの場面の札（「翌日／お母さんと駅前のお店へ」など）に合わせた仮の文。
+ * 高校の次は進路（大学・専門学校・就職）で、その次は就職したかどうかで文を変える。
+ */
+export function stageTimeSkip(from: string, route: ReturnType<typeof highSchoolRoute>): { title: string; detail: string } | undefined {
+  if (from === 'junior-high') return { title: '2ヶ月後', detail: '春休みを終え、隣町高校での高校生活が始まる' };
+  if (from === 'high-school') return { title: '1ヶ月後', detail: route === 'employment' ? '高校を卒業し、社会人としての毎日が始まる'
+    : route === 'vocational' ? '春休みを終え、専門学校での生活が始まる' : '春休みを終え、大学生活が始まる' };
+  if (from === 'university') return route === 'employment'
+    ? { title: '数年後', detail: '仕事にも慣れ、新しい担当の仕事が始まる' }
+    : { title: '1ヶ月後', detail: '卒業を終え、社会人としての生活が始まる' };
+  if (from === 'work') return { title: '十数年後', detail: '仕事でも家でも、任される役割が増えてきた' };
+  return undefined;
+}
+
 export class StoryDirector implements MapEventSink {
   private state: StorySave;
   private host?: StoryHost;
@@ -213,6 +228,10 @@ export class StoryDirector implements MapEventSink {
     if (fresh) this.queue.push({ speaker: STORY_SELF_NAME, lines: WAKE_LINES }, { speaker: '', lines: [], presentation: { kind: 'guide' } });
     if (state.phase === 'return-home' && state.bikeChoice) this.queueBicycleDelivery(state.bikeChoice);
     if (state.pendingHomeReturn) this.queueHomeReturn(state.pendingHomeReturn);
+    if (state.pendingNeighborMove) {
+      if (this.livesInNeighbor) this.queueNeighborMove();
+      else delete state.pendingNeighborMove;
+    }
   }
 
   /** 「はじめから」：2階の自室で目覚めるところから始める。 */
@@ -1160,7 +1179,22 @@ export class StoryDirector implements MapEventSink {
         this.queueHomeReturn(id);
       }
     }
-    if (id === 'story.univ.living' && this.livesInNeighbor) this.host?.warp(NEIGHBOR_HOME_START);
+    // 一人暮らしを選んだら、引っ越しの日の札で暗転してから隣町のアパートへ移る（いきなり移らない）。
+    if (id === 'story.univ.living' && this.livesInNeighbor) {
+      s.pendingNeighborMove = true;
+      this.queueNeighborMove();
+    }
+  }
+
+  /** 引っ越しの日の札を閉じてから隣町のアパートへ移る。保存を挟んでも未完了の引っ越しを再開する。 */
+  private queueNeighborMove(): void {
+    this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '引っ越しの日', detail: '荷物をまとめ、隣町のアパートでの一人暮らしが始まる' },
+      after: () => {
+        if (this.host?.warp(NEIGHBOR_HOME_START)) {
+          delete this.state.pendingNeighborMove;
+          this.host.saveProgress?.();
+        }
+      } });
   }
 
 
@@ -1281,9 +1315,8 @@ export class StoryDirector implements MapEventSink {
         : this.stage.id === 'high-school' ? 'high-school-graduation'
         : this.stage.id === 'university' && route !== 'employment'
           ? (route === 'vocational' ? 'vocational-graduation' : 'university-graduation') : undefined;
-      // 中学から高校へは、卒業のあと暗転して時間が進んだことを見せてから始める（2026-12-08 のテストプレイの指摘）。
-      const timeSkip = this.stage.id === 'junior-high'
-        ? { title: '2ヶ月後', detail: '春休みを終え、隣町高校での高校生活が始まる' } : undefined;
+      // 年代が変わるときは、卒業などのあと暗転して時間が進んだことを見せてから始める（2026-12-08 のテストプレイの指摘）。
+      const timeSkip = stageTimeSkip(this.stage.id, route);
       this.queue.push({ speaker: STORY_SELF_NAME, lines: this.stage.milestone,
         ...(scene ? { presentation: { kind: 'cutscene' as const, scene } } : {}),
         after: timeSkip ? undefined : () => this.startStage(next, keepLocation) });
@@ -1736,7 +1769,7 @@ function experienceHint(id: string): string | undefined {
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
   if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';
   if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '1階の1年1組で、黒板に近い列の窓側から3番目の席を調べよう。';
-  if (id === 'story.hs.trip-photo') return 'ハルのトークで写真を見るか、高校で直接話そう。';
+  if (id === 'story.hs.trip-photo') return 'ハルのトークで写真の話に返信しよう。高校で直接話すこともできる。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';
   // 社会人の目標文は work-timeline.ts の WORK_STEP_HINTS、選択で行き先が変わるものは branchHint にある。
   if (id === 'story.later.training') return '1階ロビー中央のエレベーターで会社ビル2階（業務部）に上がろう。定期セキュリティ研修の案内がある';

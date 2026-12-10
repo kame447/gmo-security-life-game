@@ -89,6 +89,8 @@ export interface StorySave {
   highSchoolLessonSeated?: true;
   /** A completed event whose time transition has not yet returned the player home. */
   pendingHomeReturn?: HomeReturnEvent;
+  /** 大学で一人暮らしを選んだが、引っ越しの日の札を閉じて隣町のアパートへ移る前。再開時に引っ越しをやり直す。 */
+  pendingNeighborMove?: true;
   /** High-school calendar cards already shown; resuming never repeats a school-year jump. */
   highSchoolTimeCards?: string[];
   stageIndex: number;
@@ -223,6 +225,8 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
       [...stages.find(item => item.id === 'high-school')?.steps.map(step => step.eventId) ?? [], ...UNIV_INTERVIEW_CARD_IDS]) } : {}),
     ...(phase === 'stage' && isHomeReturnEvent(s.pendingHomeReturn) && stepsDone.includes(s.pendingHomeReturn)
       ? { pendingHomeReturn: s.pendingHomeReturn } : {}),
+    ...(phase === 'stage' && s.pendingNeighborMove === true && stepsDone.includes('story.univ.living')
+      ? { pendingNeighborMove: true as const } : {}),
     stepElapsed: s.v === 1 ? 0 : stepElapsed,
     ...(typeof cardDebit === 'number' && Number.isSafeInteger(cardDebit) && cardDebit >= 0 &&
         cardDebit <= UNIV_CARD_FIRST_DEBIT_YEN ? { univCardDebitYen: cardDebit } : {}),
