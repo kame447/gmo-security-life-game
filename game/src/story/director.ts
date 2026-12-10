@@ -215,6 +215,10 @@ export class StoryDirector implements MapEventSink {
     if (fresh) this.queue.push({ speaker: STORY_SELF_NAME, lines: WAKE_LINES }, { speaker: '', lines: [], presentation: { kind: 'guide' } });
     if (state.phase === 'return-home' && state.bikeChoice) this.queueBicycleDelivery(state.bikeChoice);
     if (state.pendingHomeReturn) this.queueHomeReturn(state.pendingHomeReturn);
+    if (state.pendingNeighborMove) {
+      if (this.livesInNeighbor) this.queueNeighborMove();
+      else delete state.pendingNeighborMove;
+    }
   }
 
   /** 「はじめから」：2階の自室で目覚めるところから始める。 */
@@ -1158,9 +1162,20 @@ export class StoryDirector implements MapEventSink {
     }
     // 一人暮らしを選んだら、引っ越しの日の札で暗転してから隣町のアパートへ移る（いきなり移らない）。
     if (id === 'story.univ.living' && this.livesInNeighbor) {
-      this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '引っ越しの日', detail: '荷物をまとめ、隣町のアパートでの一人暮らしが始まる' },
-        after: () => { this.host?.warp(NEIGHBOR_HOME_START); } });
+      s.pendingNeighborMove = true;
+      this.queueNeighborMove();
     }
+  }
+
+  /** 引っ越しの日の札を閉じてから隣町のアパートへ移る。保存を挟んでも未完了の引っ越しを再開する。 */
+  private queueNeighborMove(): void {
+    this.queue.push({ speaker: '', lines: [], presentation: { kind: 'time', title: '引っ越しの日', detail: '荷物をまとめ、隣町のアパートでの一人暮らしが始まる' },
+      after: () => {
+        if (this.host?.warp(NEIGHBOR_HOME_START)) {
+          delete this.state.pendingNeighborMove;
+          this.host.saveProgress?.();
+        }
+      } });
   }
 
 

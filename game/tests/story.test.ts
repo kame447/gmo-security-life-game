@@ -965,6 +965,47 @@ describe('reduced travel and independent living', () => {
       expect(resumed.game.player.areaId).toBe('neighbor-home-interior');
     }
   });
+
+  // 一人暮らしを選んだ直後（結果の会話中）や「引っ越しの日」の札を閉じる前に自動保存から再開しても、引っ越しをやり直す。
+  it.each(['result', 'card'] as const)('resumes an unfinished move to the apartment after reloading during the %s', moment => {
+    const t = setup({ ...newStoryState(), phase: 'stage', stageIndex: 2 });
+    t.goTo('home-family-interior');
+    t.tick(0);
+    expect(t.life.pending?.event.id).toBe('story.univ.living');
+    t.choose('alone');
+    if (moment === 'card') {
+      t.tick(0);
+      expect(t.game.dialog).toBeTruthy();
+    }
+    expect(t.game.player.areaId).toBe('home-family-interior');
+    const saved = parseStorySave(JSON.parse(JSON.stringify(t.story.save())))!;
+    expect(saved.pendingNeighborMove).toBe(true);
+    expect(saved.stepsDone).toContain('story.univ.living');
+
+    const resumed = setup(saved, t.game.serialize());
+    expect(resumed.game.player.areaId).toBe('home-family-interior');
+    resumed.settle();
+    expect(resumed.game.player.areaId).toBe('neighbor-home-interior');
+    expect(resumed.story.save().pendingNeighborMove).toBeUndefined();
+    expect(resumed.story.currentStep?.eventId).toBe('story.univ.entrance');
+
+    // 移ったあとに再読み込みしても、もう一度引っ越さない。
+    const again = setup(parseStorySave(JSON.parse(JSON.stringify(resumed.story.save())))!, resumed.game.serialize());
+    again.goTo('town-neighbor');
+    again.settle();
+    expect(again.game.player.areaId).toBe('town-neighbor');
+    expect(again.story.save().pendingNeighborMove).toBeUndefined();
+  });
+
+  it('drops a stale unfinished move when the saved housing choice is not living alone', () => {
+    const base = { ...newStoryState(), phase: 'stage' as const, stageIndex: 2, stepsDone: ['story.univ.living'] };
+    expect(parseStorySave({ ...base, pendingNeighborMove: true, stepsDone: [] })?.pendingNeighborMove).toBeUndefined();
+    const t = setup({ ...base, pendingNeighborMove: true, choices: { 'story.univ.living': 'home' } });
+    t.goTo('home-family-interior');
+    t.settle();
+    expect(t.game.player.areaId).toBe('home-family-interior');
+    expect(t.story.save().pendingNeighborMove).toBeUndefined();
+  });
 });
 
 describe('prologue school route at the real gate', () => {
