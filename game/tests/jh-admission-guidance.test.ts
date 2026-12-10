@@ -26,6 +26,15 @@ function atStep(stepId: string, life = new LifeState({rollSeed: 15}), stageIndex
   return story;
 }
 
+describe('junior high grade shown for the classroom', () => {
+  it('moves from year 1 to 2 at the school-life step and to 3 after it', () => {
+    expect(atStep('story.jh.first-account').juniorHighGrade).toBe(1);
+    expect(atStep(JH_ADMISSIONS.schoolLife).juniorHighGrade).toBe(2);
+    expect(atStep(JH_ADMISSIONS.application).juniorHighGrade).toBe(3);
+    expect(atStep('story.hs.entrance', new LifeState(), 1).juniorHighGrade).toBe(1);
+  });
+});
+
 describe('admissions guidance', () => {
   it('includes ordinary school life before career consultation and does not replay it after consultation', () => {
     const stage = STORY_EXPERIENCES.layout.stages[0];

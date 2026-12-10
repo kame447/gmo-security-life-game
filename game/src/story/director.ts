@@ -69,6 +69,7 @@ import { PICDAYS_ACTIVITY_ACTIONS, PICDAYS_ACTIVITY_FLAGS, type PicDaysActivityA
 import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId, type SchoolEntrancePhase } from './experience/school-entrance';
 import type { StoryCutsceneId } from '../scenes/library';
 import { SCHOOL_CLASSROOM } from '../world/school-layout';
+import { highSchoolClassroom } from './hs-classrooms';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
 import { securityReport, type SecurityReport } from './security-report';
 
@@ -156,6 +157,17 @@ const PART_TIME_SHOP_DOOR = NEIGHBOR_LIVING_ENTRANCES.find(portal => portal.to.a
 const HS_TRIP_EVENT_ID = 'story.hs.trip';
 
 /** 修学旅行の日は、家から出発する朝として暗転する（2026-12-08 のテストプレイの指摘）。 */
+/** 進級の札（「高校2年生・春」「高校3年生・春」）の学年。 */
+function promotionGrade(title: string): 2 | 3 | undefined {
+  return title.startsWith('高校2年生・春') ? 2 : title.startsWith('高校3年生・春') ? 3 : undefined;
+}
+
+/** 今いる場所が、進級先より前の学年の教室か。 */
+function previousGradeClassroom(areaId: string, grade: 2 | 3): boolean {
+  const current = areaId === 'high-school-interior' ? 1 : /^high-school-classroom-(\d)-\d$/.exec(areaId)?.[1];
+  return current !== undefined && Number(current) < grade;
+}
+
 function highSchoolDayCard(id: string): { title: string; detail: string } | undefined {
   if (id === HS_TRIP_EVENT_ID) return { title: '修学旅行の朝', detail: '2泊3日の旅に出発する日。家を出て、隣町の駅で班のみんなと集合しよう' };
 }
@@ -458,6 +470,12 @@ export class StoryDirector implements MapEventSink {
   }
 
   get schoolSequence() { return this.state.entranceSequence; }
+
+  /** 中学の学年。教室は1つだが、2年・3年になったら場所の表示を合わせる。 */
+  get juniorHighGrade(): 1 | 2 | 3 {
+    if (!this.experiences || this.stage.id !== 'junior-high') return 1;
+    return this.state.stepsDone.includes(JH_ADMISSIONS.schoolLife) ? 3 : this.currentStep?.eventId === JH_ADMISSIONS.schoolLife ? 2 : 1;
+  }
 
   get schoolDay(): 'before-ceremony' | 'after-ceremony' | undefined {
     const id = this.schoolEntranceId;
@@ -1597,6 +1615,7 @@ export class StoryDirector implements MapEventSink {
     if (this.experiences) {
       if (this.stage.id === 'high-school') {
         const card = highSchoolTimeCard(step.eventId, s) ?? highSchoolDayCard(step.eventId);
+        const grade = card && promotionGrade(card.title);
         if (card && !s.highSchoolTimeCards?.includes(step.eventId)) {
           (s.highSchoolTimeCards ??= []).push(step.eventId);
           // 修学旅行の日は家から出発する。学校の中から来たときだけ家へ移す（駅から始める確認では移さない）。
@@ -1611,6 +1630,16 @@ export class StoryDirector implements MapEventSink {
             };
             return;
           }
+        }
+        // 札を閉じた後（または札の途中で保存して再開した時）だけ移動を確認する。
+        // 確認済みの学年を保存し、後から自分で旧教室へ戻った位置を上書きしない。
+        if (grade && (s.highSchoolClassroomGrade ?? 1) < grade && s.highSchoolTimeCards?.includes(step.eventId)) {
+          if (previousGradeClassroom(host.areaId(), grade) && !host.warp({
+            areaId: highSchoolClassroom(grade).areaIds[0], x: SCHOOL_CLASSROOM.frontDoor.x,
+            y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up',
+          })) return;
+          s.highSchoolClassroomGrade = grade;
+          host.saveProgress?.();
         }
       }
       // 面接の日は「面接の日」の札で暗転し、家から出発する。読み込み直しても繰り返さない（highSchoolTimeCards に記録）。

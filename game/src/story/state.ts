@@ -93,6 +93,8 @@ export interface StorySave {
   pendingNeighborMove?: true;
   /** High-school calendar cards already shown; resuming never repeats a school-year jump. */
   highSchoolTimeCards?: string[];
+  /** Latest grade whose promotion classroom placement has been resolved. */
+  highSchoolClassroomGrade?: 2 | 3;
   stageIndex: number;
   /** 現在のステージで経験した必須イベントの id。 */
   stepsDone: string[];
@@ -223,6 +225,8 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     stepsDone,
     ...(Array.isArray(s.highSchoolTimeCards) ? { highSchoolTimeCards: strings(s.highSchoolTimeCards,
       [...stages.find(item => item.id === 'high-school')?.steps.map(step => step.eventId) ?? [], ...UNIV_INTERVIEW_CARD_IDS]) } : {}),
+    ...(s.highSchoolClassroomGrade === 2 || s.highSchoolClassroomGrade === 3
+      ? { highSchoolClassroomGrade: s.highSchoolClassroomGrade } : {}),
     ...(phase === 'stage' && isHomeReturnEvent(s.pendingHomeReturn) && stepsDone.includes(s.pendingHomeReturn)
       ? { pendingHomeReturn: s.pendingHomeReturn } : {}),
     ...(phase === 'stage' && s.pendingNeighborMove === true && stepsDone.includes('story.univ.living')
