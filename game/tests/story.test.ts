@@ -686,7 +686,8 @@ describe('story flow', () => {
       stepsDone: ['story.hs.entrance'], choices: { [PUZZLE_PERMISSIONS_EVENT_ID]: 'allow' } };
     const t = setup(saved);
     const mailId = `story.${CONTACT_SPAM_EVENT_ID}`;
-    expect(t.story.status().detail).toContain('スマホに連絡が来そう');
+    expect(t.story.status().detail).toContain('このまま町を歩いていると');
+    expect(t.story.status().detail).toContain('中学からの友達');
     expect(t.story.status().detail).toContain('あと5秒');
     t.tick(4);
     expect(t.story.status().detail).toContain('あと1秒');

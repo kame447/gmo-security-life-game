@@ -27,8 +27,8 @@ describe('dialog log', () => {
     [HS_FATHER_CAREER_ID, 'compare-weekdays', ['お父さん', 'お父さん']],
     [HS_FATHER_CAREER_ID, 'rehearse-first-day', ['お父さん', 'お父さん']],
     [HS_FATHER_CAREER_ID, 'later', ['お父さん']],
-    [UNIV_CAREER.rehearsal, 'example', ['進路の先輩']],
-    [UNIV_CAREER.rehearsal, 'order', ['進路の先輩']],
+    [UNIV_CAREER.rehearsal, 'example', ['先輩']],
+    [UNIV_CAREER.rehearsal, 'order', ['先輩']],
   ] as const)('logs the result speakers for %s / %s', (eventId, choiceId, speakers) => {
     const life = LifeState.fresh();
     if (eventId === UNIV_CAREER.rehearsal) life.record(UNIV_CAREER.briefing, null);

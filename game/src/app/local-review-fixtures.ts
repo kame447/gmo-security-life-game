@@ -29,7 +29,7 @@ export const REVIEW_SCENES = {
 const EXPERIENCE_REVIEW_SCENES = {
   'jh-invite': { title: 'ハルからメモリンクの誘い', areaId: 'home-family-2f', x: 3, y: 2, stageIndex: 0, stepId: 'story.jh.first-account' },
   'hs-career': { title: '高校卒業後の進路', ...HIGH_SCHOOL_LOCATIONS.career, x: HIGH_SCHOOL_LOCATIONS.career.x + 1, stageIndex: 1, stepId: 'story.hs.career' },
-  'univ-career': { title: '進路の先輩と企業を比べる', ...UNIVERSITY_LOCATIONS.career, x: UNIVERSITY_LOCATIONS.career.x + 1, stageIndex: 2, stepId: 'story.univ.job-hunt.briefing' },
+  'univ-career': { title: '先輩と企業を比べる', ...UNIVERSITY_LOCATIONS.career, x: UNIVERSITY_LOCATIONS.career.x + 1, stageIndex: 2, stepId: 'story.univ.job-hunt.briefing' },
   'work-invoice': { title: '後輩と請求書を確かめる', areaId: 'office-interior', x: 10, y: 12, stageIndex: 3, stepId: 'story.work.invoice' },
   'later-reunion': { title: 'ハルとの再会', areaId: 'neighbor-shop-cafe-interior', x: 8, y: 12, stageIndex: 4, stepId: 'story.later.reunion' },
 } as const;
@@ -127,6 +127,17 @@ export function seedLocalReview(world: World, search = location.search,
   if (!requested || !isReviewScene(requested)) return 'not-requested';
   const id = requested as ReviewSceneId;
   const store = new LocalSaveStore(reviewSaveKey(id), options.storage);
+  // `&fresh=1` で、この確認用の保存枠を空にしてから作り直す（前の試遊の続きではなく、最初から遊ぶため）。
+  // 再読み込みで毎回消えないよう、作り直したら URL から外す。
+  if (new URLSearchParams(search).get('fresh') === '1') {
+    const storage = options.storage?.() ?? localStorage;
+    if (!store.clearForNew(storage.getItem(reviewSaveKey(id))).ok) return 'blocked';
+    if (typeof history !== 'undefined' && typeof location !== 'undefined' && search === location.search) {
+      const url = new URL(location.href);
+      url.searchParams.delete('fresh');
+      history.replaceState(history.state, '', url);
+    }
+  }
   const current = store.inspect(world);
   if (current.kind !== 'empty') return current.kind === 'valid' ? 'existing' : 'blocked';
   try { return store.save(createReviewSave(world, id)).ok ? 'created' : 'blocked'; }

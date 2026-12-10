@@ -58,6 +58,19 @@ export class ClassroomPupils {
     this.area = area; this.scene = undefined; this.cooldown = 0;
     const known = this.rooms.get(area);
     if (known) { this.pupils = known; return; }
+    this.fillEmptySeats(area);
+    // 生徒の座標・向き・台詞は実行中に変わる。物語配置の再構築に使う def の人物は変更しない。
+    const copies = new Map<InteractionDef, InteractionDef>();
+    area.interactions = area.interactions.map(actor => {
+      if (!isClassroomPupil(area, actor)) return actor;
+      const copy = { ...actor };
+      copies.set(actor, copy);
+      return copy;
+    });
+    for (const [index, actor] of area.interactionAt) {
+      const copy = copies.get(actor);
+      if (copy) area.interactionAt.set(index, copy);
+    }
     const taken = new Set<number>();
     const ownSeats = area.interactions.filter(a => a.eventKey.endsWith('classroom.seat'));
     this.pupils = area.interactions.filter(actor => isClassroomPupil(area, actor)).map(actor => {
@@ -70,6 +83,31 @@ export class ClassroomPupils {
     this.rooms.set(area, this.pupils);
   }
 
+  /**
+   * 名前付きの同級生・受験席の椅子は、その人がいない手順では空席のままになる。主人公の席以外に空席を残さないよう、
+   * 人も調べる対象も置かれていない椅子には背景の生徒を座らせる（置き直しや受験席の調べる範囲が来れば、その手順では座らせない）。
+   */
+  private fillEmptySeats(area: AreaRuntime): void {
+    const pupils = area.interactions.filter(actor => isClassroomPupil(area, actor));
+    if (!pupils.length) return;
+    // 定義（def）の配列は共有されるので、書き換えずにこの部屋の実行時の配列だけを差し替える。
+    const added: InteractionDef[] = [];
+    let n = 0;
+    for (const chair of area.objects) {
+      if (chair.kind !== 'chair-wood' || chair.w !== 1 || chair.h !== 1) continue;
+      const index = this.tileOf(chair.x, chair.y, area);
+      if (area.interactionAt.has(index)) continue;
+      const model = pupils[n++ % pupils.length];
+      const facing = chair.facing ?? model.facing ?? 'left';
+      const filler: InteractionDef = { id: `${area.def.id}-pupil-seat-${chair.x}-${chair.y}`, kind: 'npc', name: model.name, x: chair.x, y: chair.y,
+        solid: true, sprite: model.sprite, facing, eventKey: `${area.def.id}.pupil.seat.${chair.x}.${chair.y}`, lines: model.lines };
+      added.push(filler);
+      area.interactionAt.set(index, filler);
+      area.solid[index] = 1;
+    }
+    if (added.length) area.interactions = [...area.interactions, ...added];
+  }
+
   private spotOk(area: AreaRuntime, p: Point, ownSeats: InteractionDef[], taken: Set<number>): boolean {
     if (p.x < 1 || p.y < 1 || p.x >= area.width - 1 || p.y >= area.height - 1) return false;
     const index = this.tileOf(p.x, p.y, area);
@@ -79,6 +117,9 @@ export class ClassroomPupils {
     }
     return !ownSeats.some(s => Math.abs(s.x - p.x) + Math.abs(s.y - p.y) <= 1);
   }
+
+  /** 教室の外へ出た。次に教室へ入ったとき、その時点の場面へ歩かずに合わせ直す。 */
+  leave(): void { this.area = undefined; }
 
   /** 教室の外では何もしない。scene は呼び出し側で classroomScene から求める。 */
   update(dt: number, area: AreaRuntime, player: Point, paused: boolean, scene: ClassroomScene): void {

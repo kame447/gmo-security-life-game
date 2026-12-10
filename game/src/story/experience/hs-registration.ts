@@ -2,12 +2,12 @@ import { createHighSchoolClassroom, createSchoolGym } from '../../world/school-c
 import { HIGH_SCHOOL_LOCATIONS as H } from '../../world/school-layout';
 import { DEFAULT_APPEARANCE, type PlayerAppearance } from '../../core/appearance';
 import { HS_AOI_CONTACT, HS_AOI_THREAD, HS_CAREER_MAIL, HS_LEAK_MAIL, HS_LEAK_WEB_PAGE,
-  HS_TRIP_ANSWERS, HS_TRIP_MESSAGE, HS_TRIP_THREAD, type HighSchoolTripChoice } from '../../data/hs-phone';
+  HS_TRIP_ALBUM_SEEN_FLAG, HS_TRIP_ANSWERS, HS_TRIP_THREAD, type HighSchoolTripChoice } from '../../data/hs-phone';
 import type { PendingLifeChoice } from '../../events/director';
 import type { LifeState } from '../../events/life-state';
 import type { PhoneModel } from '../../phone/model';
 import type { PlayerAssets } from '../../state/assets';
-import { renderEventEvidenceChoice, renderTripPhoto } from '../../ui/event-evidence-view';
+import { renderEventEvidenceChoice } from '../../ui/event-evidence-view';
 import { lifeCheckDetails, LIFE_CHECK_NOTICE, LIFE_CHECK_RETRY_NOTICE } from '../../ui/life-check-preview';
 import type { ChatScene } from '../../ui/phone-chat';
 import type { StoryPlace, StoryStep } from '../config';
@@ -22,7 +22,7 @@ import { renderHighSchoolTrip, renderHighSchoolTripPlan } from './hs-trip-contro
 import { canChooseHighSchoolStudy, HS_CONSULTATION, HS_CONSULTATION_ID, HS_PRACTICE, HS_PRACTICE_ID, HS_REFERENCE_BOOK, HS_REFERENCE_OFFER, HS_SCHOOL_AREA,
   HS_STUDY, HS_STUDY_ID } from './hs-career-scenes';
 import { HS_CHORES_ID, HS_CLUB_CULTURE_ID, HS_CLUB_SPORTS_ID, HS_DAILY_EVENTS, HS_FESTIVAL_ID, HS_FESTIVAL_MATERIALS_ID,
-  HS_PART_TIME_ID, HS_TRIP_ID, HS_FESTIVAL_PLAN_CHOICES, HS_PART_TIME_CHOICES, festivalBoardPlan } from './hs-daily';
+  HS_PART_TIME_ID, HS_PART_TIME_MANAGER_ID, HS_PART_TIME_CUSTOMER_KEY, HS_PART_TIME_WAGE_YEN, HS_TRIP_ID, HS_FESTIVAL_PLAN_CHOICES, festivalBoardPlan } from './hs-daily';
 import { deliverHighSchoolTripPhoto, highSchoolLeakNoticeFor, highSchoolTripChoice, HS_FESTIVAL_PHOTO, HS_FESTIVAL_PHOTO_ID,
   HS_LEAK_CHANGE_SHARED, HS_LEAK_NOTICE, HS_LEAK_NOTICE_ID, HS_PHOTO_FOLLOWUP, HS_PHOTO_FOLLOWUP_ID, HS_SNS_PROFILE,
   HS_SNS_PROFILE_ID, HS_TRIP_PHOTO, HS_TRIP_PHOTO_ID } from './hs-photo';
@@ -80,7 +80,8 @@ export const HS_REGISTRATION = {
     step(HS_LEAK_NOTICE_ID, HIGH_SCHOOL, { eventId: JH_ACCOUNT_ID, choiceIds: LEGACY_GAME_ACCOUNT_CHOICES }),
     step(HS_FESTIVAL_ID), step(HS_FESTIVAL_MATERIALS_ID),
     // 写真の出来事が続きすぎないよう、修学旅行の写真を放置した人（大学で結果が返る）には文化祭の写真を出さない。
-    step(HS_FESTIVAL_PHOTO_ID, undefined, { eventId: HS_TRIP_PHOTO_ID, choiceIds: ['ask'] }),
+    // 友達だけにしてもらった人（limit）は全体公開ではないので、削除を頼んだ人と同じく文化祭の写真へ進む。
+    step(HS_FESTIVAL_PHOTO_ID, undefined, { eventId: HS_TRIP_PHOTO_ID, choiceIds: ['ask', 'limit'] }),
     step(HS_STUDY_ID, STUDY),
     step(HS_PHOTO_FOLLOWUP_ID, HIGH_SCHOOL, { eventId: HS_FESTIVAL_PHOTO_ID, choiceIds: ['public', 'public-partial'] }),
     step(HS_CAREER_CHECK, CAREER), ...HS_CAREER_RECOVERY.map(event => step(event.id, CAREER)),
@@ -88,8 +89,8 @@ export const HS_REGISTRATION = {
   scenes: [
     required(dailyEvent(HS_CLUB_SPORTS_ID), map('school.high.club', SPORTS)),
     required(dailyEvent(HS_CLUB_CULTURE_ID), map('school.high.friend', CULTURE)),
-    { ...required(dailyEvent(HS_PART_TIME_ID), map('shopping.konbini.clerk', KONBINI)),
-      scene: { event: dailyEvent(HS_PART_TIME_ID), trigger: map('shopping.konbini.clerk', KONBINI), choiceIds: HS_PART_TIME_CHOICES } },
+    preparation({ event: dailyEvent(HS_PART_TIME_MANAGER_ID), trigger: map('shopping.konbini.clerk', KONBINI) }, [HS_PART_TIME_ID]),
+    required(dailyEvent(HS_PART_TIME_ID), map(HS_PART_TIME_CUSTOMER_KEY, KONBINI)),
     required(HS_SNS_PROFILE, map('school.high.friend')),
     required(HS_TRIP_PHOTO, map('school.high.club')),
     required(HS_LEAK_NOTICE, { type: 'web', target: HS_LEAK_WEB_PAGE.address }),
@@ -114,6 +115,10 @@ export const HS_REGISTRATION = {
     ...moveSchoolActor('high-school-classmate', H.study, [HS_STUDY_ID, HS_CAREER_CHECK, HS_CAREER_RETRY]),
     ...moveSchoolActor('high-school-teacher', H.career, [HS_FESTIVAL_MATERIALS_ID, HS_FESTIVAL_PHOTO_ID, HS_STUDY_ID, HS_CAREER_CHECK, ...HS_CAREER_RECOVERY.map(event => event.id)]),
     ...moveSchoolActor('high-school-clubmate', { areaId: HS_SCHOOL_AREA, x: 18, y: 14 }, [HS_TRIP_PHOTO_ID], true),
+    // 初シフトの間だけ、レジの前にお客さんが立つ。
+    { at: { stageId: STAGE, stepIds: [HS_PART_TIME_ID] }, areaId: KONBINI.areaIds[0], interaction: {
+      id: 'story-hs-part-time-customer', kind: 'npc', name: 'お客さん', x: 10, y: 6, sprite: 'mother', facing: 'up', solid: true,
+      eventKey: HS_PART_TIME_CUSTOMER_KEY, lines: ['レジをお願いしますね。'] } },
     ...tripGathering(),
   ],
   mail: [
@@ -175,6 +180,16 @@ export function highSchoolEvaluationEvents(events: readonly StoryEventDef[]): St
         score: { growth: 1, ties: 1 }, memory: '高校の試験前、友達と教え合って勉強した。' },
     ],
     [HS_LEAK_NOTICE_ID]: [HS_LEAK_CHANGE_SHARED],
+    // 初シフトは選択肢のない接客に変えた。以前の選択を保存したセーブの評価（給与・記憶）は変えない。
+    [HS_PART_TIME_ID]: [
+      { id: 'ask', label: 'ハルと品物を確かめて、店長に聞く', result: ['店長と一緒に直してから会計した。'],
+        score: { ties: 1, moneyYen: HS_PART_TIME_WAGE_YEN }, memory: '初めてのアルバイト代で、家族にケーキを買った。' },
+      { id: 'alone', label: '品物を見直して、気づいたことを記録する', result: ['店長にメモを渡してから会計した。'], score: { moneyYen: HS_PART_TIME_WAGE_YEN } },
+      { id: 'confirm-price', label: '値札とレジを照合して、店長と確認する', result: ['店長と照合してから会計した。'],
+        score: { moneyYen: HS_PART_TIME_WAGE_YEN, ties: 1 }, memory: '高校のアルバイトで会計を確認する習慣をつけ、ひと月の給料を受け取った。' },
+      { id: 'record-check', label: '商品番号を調べ、確認メモを店長に渡す', result: ['確認を受けてから会計した。'],
+        score: { moneyYen: HS_PART_TIME_WAGE_YEN }, memory: '高校のアルバイトで売場とレジを照合し、ひと月の給料を受け取った。' },
+    ],
   };
   return events.map(event => historicalChoices[event.id]
     ? { ...event, choices: [...(event.choices ?? []), ...historicalChoices[event.id].filter(choice => !event.choices?.some(existing => existing.id === choice.id))] }
@@ -207,27 +222,26 @@ export function deliverPicDaysInvite(position: ExperiencePosition,
   return phone.deliverChatMessage(HS_AOI_THREAD, { ...message, from: HS_AOI_CONTACT.id, atMs }).ok;
 }
 
-/** Set on Smartphone; commitTrip must recheck the required step before choosing and saving. */
+/**
+ * Set on Smartphone; commitTrip must recheck the required step before choosing and saving.
+ * 写真はトークに添付せず、PicDays のアルバムで見る。アルバムを開くまでは、普通の返信だけを候補に出す
+ * （最初から正解のボタンを並べない。2026-12-08 の利用者の指摘）。
+ */
 export function highSchoolChatScene(threadId: string, position: ExperiencePosition,
-  life: Pick<LifeState, 'experienced' | 'chose'>, commitTrip: (id: HighSchoolTripChoice) => void): ChatScene | undefined {
+  life: Pick<LifeState, 'experienced' | 'flag'>, commitTrip: (id: HighSchoolTripChoice) => void): ChatScene | undefined {
   if (threadId !== HS_TRIP_THREAD) return;
   const completed = life.experienced(HS_TRIP_PHOTO_ID);
   const current = position.stageId === STAGE && position.stepId === HS_TRIP_PHOTO_ID && !completed;
   if (!current && !completed) return;
-  const removed = life.chose(HS_TRIP_PHOTO_ID, 'ask');
+  const seen = life.flag(HS_TRIP_ALBUM_SEEN_FLAG);
   return {
-    attachments: { [HS_TRIP_MESSAGE.id]: {
-      label: removed ? 'アルバムの写真' : '写真を見る',
-      render: removed ? () => {
-        const notice = document.createElement('p');
-        notice.textContent = 'この写真は投稿者が削除しました。';
-        return notice;
-      } : renderTripPhoto,
-    } },
     ...(current ? {
       replies: [
-        { label: '写真の削除を頼む', text: HS_TRIP_ANSWERS.ask.outgoing },
         { label: '旅行の話を続ける', text: HS_TRIP_ANSWERS.leave.outgoing },
+        ...(seen ? [
+          { label: '写真の削除を頼む', text: HS_TRIP_ANSWERS.ask.outgoing },
+          { label: '友達だけに見えるようにしてもらう', text: HS_TRIP_ANSWERS.limit.outgoing },
+        ] : []),
       ],
       offlineHint: '通信残量がありません。高校の教室でもハルに話せます。',
       onSent: message => {

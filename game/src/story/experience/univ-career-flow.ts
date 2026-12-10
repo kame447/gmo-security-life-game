@@ -55,8 +55,8 @@ const results = attempts.flatMap(attempt => UNIV_JOBS.flatMap(job => [true, fals
   const id = univSelectionResultId(attempt, job.id, succeeded);
   const outcome = succeeded ? [...job.route.result] : [
     `${job.employer}から選考結果が届いた。今回は採用の連絡ではなかった。`,
-    attempt === 1 ? '進路の先輩に話せば、次の募集回と地域の合同募集を聞ける。'
-      : '進路の先輩が、地域の合同募集で研修から始める道を案内してくれる。',
+    attempt === 1 ? '先輩に話せば、次の募集回と地域の合同募集を聞ける。'
+      : '先輩が、地域の合同募集で研修から始める道を案内してくれる。',
   ];
   const when: LifeCondition[] = [
     started(attempt), { kind: 'experienced', eventId: univInterviewId(attempt) },
@@ -93,8 +93,8 @@ export function univSelectionSteps(attempt: Attempt): StoryStep[] {
 
 export const UNIV_SELECTION_STEP_IDS: ReadonlySet<string> = new Set(attempts.flatMap(univSelectionSteps).map(step => step.eventId));
 export const UNIV_SELECTION_HINTS: Readonly<Record<string, string>> = Object.fromEntries([
-  ...interviews.map(({ event }) => [event.id, '面接の日。大学1階103キャリア支援室の採用担当者に話しかけよう']),
-  ...results.map(({ event }) => [event.id, '面接から数日後。スマホで応募先からの選考結果メールを開こう']),
+  ...interviews.map(({ event }) => [event.id, '面接の日。大学1階 103キャリア支援室の採用担当者に話しかけよう']),
+  ...results.map(({ event, mail }) => [event.id, `面接から数日後。スマホの「メール」で、${mail.from}からの「${mail.subject}」を開こう`]),
 ]);
 
 export const UNIV_SELECTION = {
