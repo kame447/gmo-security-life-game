@@ -219,7 +219,7 @@ describe('examination day', () => {
     story.attach(h.port as never);
     story.tick(0, true);
     expect(h.warps.map(to => to.areaId)).toEqual([story.homePoint.areaId]);
-    expect(h.presentations).toEqual([{ kind: 'time', title: '数週間後', detail: '高校受験の日を迎えた。家から隣町高校へ向かおう' }]);
+    expect(h.presentations).toEqual([{ kind: 'time', title: '数週間後', detail: '高校受験の日を迎えた。家からみなと高校へ向かおう' }]);
     story.tick(0, true);
     expect(h.warps).toHaveLength(1);
   });

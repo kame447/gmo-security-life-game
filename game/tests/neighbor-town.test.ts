@@ -23,7 +23,7 @@ describe('neighboring station and university town', () => {
     const town = world.areas.get('town-neighbor')!;
     const map = buildAreaMap(town, world.facilities.values());
     const facilities = [
-      { id: 'high-school', name: '隣町高校', kind: 'school' },
+      { id: 'high-school', name: 'みなと高校', kind: 'school' },
       { id: 'university', name: '隣町大学', kind: 'university' },
       { id: 'office', name: '会社', kind: 'office' },
     ];

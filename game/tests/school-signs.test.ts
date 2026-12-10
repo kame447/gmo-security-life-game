@@ -25,13 +25,13 @@ describe('学校の門柱と銘板', () => {
     expect(findPath(town, gate, entrance.from)).toBeTruthy();
   });
 
-  it('隣町高校の案内を正面の銘板で読み、同じ玄関から入れる', () => {
+  it('みなと高校の案内を正面の銘板で読み、同じ玄関から入れる', () => {
     const world = buildWorld();
     const town = world.areas.get('town-neighbor')!;
     const building = town.objects.find(object => object.facilityId === 'high-school')!;
     const entrance = town.def.portals.find(portal => portal.facilityId === 'high-school')!;
     const sign = town.interactions.find(item => item.id === 'high-school-sign')!;
-    expect(world.facilities.get('high-school')?.name).toBe('隣町高校');
+    expect(world.facilities.get('high-school')?.name).toBe('みなと高校');
     expect(building).toMatchObject({ kind: 'school', style: 'high-school', solid: true });
     const door = NEIGHBOR_PLACES.highSchool.door;
     expect(entrance).toMatchObject({ id: 'high-school-enter', from: door });

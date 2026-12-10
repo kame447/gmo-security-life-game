@@ -37,7 +37,7 @@ export const JH_ORIENTATION = scene({
   id: JH_ADMISSIONS.orientation, title: '進路の準備', speaker: '担任の先生',
   intro: [
     '3年生になって半年ほど経ったね。そろそろ高校のことを考え始めようか。まだ志望先を決めていなくても大丈夫。',
-    `隣町高校には3つのコースがあるよ。授業や部活の違いを、スマホで「${JH_COURSE_SEARCH}」と検索して調べてみよう。学校の公式サイトや在校生の話が参考になるよ。`,
+    `みなと高校には3つのコースがあるよ。授業や部活の違いを、スマホで「${JH_COURSE_SEARCH}」と検索して調べてみよう。学校の公式サイトや在校生の話が参考になるよ。`,
     '教卓に入試対策のプリントを用意したよ。やってみたい人は、あとで教卓から取っていってね。友達と勉強するのもいいよ。練習は自由だけど、受験の準備にもなるからね。',
     '行きたいコースが決まったら、私に話しかけてね。そこで出願の手続きをしよう。',
   ],
@@ -204,9 +204,9 @@ function applicationChoices(attempt: 1 | 2): StoryChoiceDef[] {
   const courses = JH_COURSES.map((course): StoryChoiceDef => ({
     id: course.id, label: `${course.name}に出願する`, estimate: admissionCheck(course, attempt),
     result: attempt === 1
-      ? [`${course.name}の出願を受け付けた。受験票を受け取ったら、試験の日は隣町高校の受付で見せよう。`]
+      ? [`${course.name}の出願を受け付けた。受験票を受け取ったら、試験の日はみなと高校の受付で見せよう。`]
       : [`${course.name}の二次募集への出願を受け付けた。受験票はそのまま使えます。`],
-    memory: attempt === 1 ? `隣町高校の${course.name}に出願した。` : `準備し直して、${course.name}の二次募集に出願した。`,
+    memory: attempt === 1 ? `みなと高校の${course.name}に出願した。` : `準備し直して、${course.name}の二次募集に出願した。`,
   }));
   return [...courses, {
     id: 'prepare-more', label: '準備に戻る', defer: true,
@@ -225,7 +225,7 @@ export const JH_APPLICATION = scene({
 export const JH_TICKET = scene({
   id: JH_ADMISSIONS.ticket, title: '受験票を受け取る', speaker: '担任の先生',
   intro: [
-    'こちらが受験票です。名前と受験番号を確かめて、当日は隣町高校の受付で見せてね。',
+    'こちらが受験票です。名前と受験番号を確かめて、当日はみなと高校の受付で見せてね。',
     '隣町駅を出たら、地図で高校の場所を確かめてね。駅の西側の踏切を渡ると近いよ。',
   ],
 });
@@ -342,8 +342,8 @@ export const JH_ALTERNATIVE_ENROLLMENTS = ADMISSION_ATTEMPTS.flatMap(attempt => 
     prompt: '春からどのコースで過ごす？',
     choices: JH_COURSES.filter(course => course.id !== rejected.id).map(course => ({
       id: course.id, label: `${course.name}への進学を決める`,
-      result: [`春から隣町高校の${course.name}へ通う。${course.commute}`],
-      memory: `隣町高校の${course.name}で高校生活を始めた。`,
+      result: [`春からみなと高校の${course.name}へ通う。${course.commute}`],
+      memory: `みなと高校の${course.name}で高校生活を始めた。`,
       effects: [{ kind: 'flag', flag: jhEnrollmentFlag(course.id) }],
     })),
   }),

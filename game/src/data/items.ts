@@ -29,7 +29,7 @@ export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
   { id: 'key', name: '鍵', description: '小さな金属の鍵。', category: 'important', maxQuantity: 1 },
   { id: 'card', name: 'カード', description: '番号が印字されたカード。', category: 'important', maxQuantity: 1 },
   { id: TRANSIT_IC_CARD_ID, name: '交通系ICカード', description: '駅の券売機でチャージして、改札で使えるカード。', category: 'important', maxQuantity: 1 },
-  { id: EXAM_TICKET_ITEM_ID, name: '受験票', description: '隣町高校の入試で使う。受験番号が書かれている。', category: 'important', maxQuantity: 1 },
+  { id: EXAM_TICKET_ITEM_ID, name: '受験票', description: 'みなと高校の入試で使う。受験番号が書かれている。', category: 'important', maxQuantity: 1 },
   { id: 'apple', name: 'りんご', description: '八百屋に並ぶ、赤くてみずみずしいりんご。', category: 'normal', maxQuantity: 20 },
   { id: 'carrot', name: 'にんじん', description: '料理に使える、鮮やかな色のにんじん。', category: 'normal', maxQuantity: 20 },
   { id: 'paperback-book', name: '文庫本', description: '持ち歩きやすい文庫本。休み時間にも読める。', category: 'normal', maxQuantity: 10 },

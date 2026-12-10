@@ -187,7 +187,7 @@ const HS_CLUB_RECAPS: Readonly<Record<string, StoryCutsceneId>> = {
  * 高校の次は進路（大学・専門学校・就職）で、その次は就職したかどうかで文を変える。
  */
 export function stageTimeSkip(from: string, route: ReturnType<typeof highSchoolRoute>): { title: string; detail: string } | undefined {
-  if (from === 'junior-high') return { title: '2ヶ月後', detail: '春休みを終え、隣町高校での高校生活が始まる' };
+  if (from === 'junior-high') return { title: '2ヶ月後', detail: '春休みを終え、みなと高校での高校生活が始まる' };
   if (from === 'high-school') return { title: '1ヶ月後', detail: route === 'employment' ? '高校を卒業し、社会人としての毎日が始まる'
     : route === 'vocational' ? '春休みを終え、専門学校での生活が始まる' : '春休みを終え、大学生活が始まる' };
   if (from === 'university') return route === 'employment'
@@ -1659,7 +1659,7 @@ export class StoryDirector implements MapEventSink {
       if (step.eventId === JH_ADMISSIONS.reception && !this.announced.has(step.eventId)) {
         this.announced.add(step.eventId);
         if (host.areaId().startsWith('school-') && host.warp(this.homePoint) &&
-          host.present?.({ kind: 'time', title: '数週間後', detail: '高校受験の日を迎えた。家から隣町高校へ向かおう' })) return;
+          host.present?.({ kind: 'time', title: '数週間後', detail: '高校受験の日を迎えた。家からみなと高校へ向かおう' })) return;
       }
       for (const mail of STORY_EXPERIENCES.mail) {
         if (this.delivered.has(mail.id) || !experienceWindowOpen(mail.at, this.experiencePosition, this.lifeEvents.state)) continue;
@@ -1762,7 +1762,7 @@ function experienceHint(id: string): string | undefined {
   if (id === JH_MEMO_RANKING_ID) return '中学校の教室でアオイに話しかけよう。';
   if (id === JH_ADMISSIONS.schoolLife) return '学校で担任に話し、班の発表を準備しよう。';
   if (id === 'story.jh.admissions.ticket') return '中学校の担任から受験票を受け取ろう。';
-  if (id === 'story.jh.admissions.reception') return '地図の印をたどり、隣町高校の受付で受験票を見せよう。';
+  if (id === 'story.jh.admissions.reception') return '地図の印をたどり、みなと高校の受付で受験票を見せよう。';
   if (id === 'story.jh.admissions.exam' || id === 'story.jh.admissions.retry-exam') return '1階の1年1組で、黒板に近い列の窓側から3番目の席を調べよう。';
   if (id === 'story.hs.trip-photo') return 'ハルのトークで写真の話に返信しよう。高校で直接話すこともできる。';
   if (id === 'story.hs.leak-notice') return '受信トレイのお知らせを読み、公式ページか担任に確認しよう。';

@@ -28,7 +28,7 @@ export function schoolOutdoorWelcome(school: School): { objects: ObjectDef[]; in
     prop(`sign-${index}`, 'sign', x, y, 2);
     interactions.push({ id: `${prefix}sign-inspect-${index}`, kind: 'sign', name: '入学式の立て看板', x, y, w: 2,
       solid: false, eventKey: `${prefix}sign-${index}`,
-      lines: [`${high ? '隣町高校' : '中学校'}へようこそ。入学おめでとうございます。`,
+      lines: [`${high ? 'みなと高校' : '中学校'}へようこそ。入学おめでとうございます。`,
         '新入生は校舎の玄関でクラスを確認し、自分の教室へお進みください。入学式へは担任の先生と一緒に向かいます。'] });
   });
   const flowers = high ? [[14, 28], [19, 28], [11, 12], [19, 13]] : [[96, 36], [109, 36], [100, 20], [109, 21]];

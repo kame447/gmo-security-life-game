@@ -116,7 +116,7 @@ export function jhAdmissionsRegistration(places: { juniorHigh: StoryPlace; highS
   const examRoom = highSchool.areaIds[0];
   // 受付係が担当する場面は、入口の受付係と、教室の前の先生のどちらに話しかけても始まる。
   const receptionAreas = [HS_ENTRANCE_AREA, ...highSchool.areaIds];
-  const entrance: StoryPlace = { ...highSchool, name: '隣町高校の入口', areaIds: [HS_ENTRANCE_AREA] };
+  const entrance: StoryPlace = { ...highSchool, name: 'みなと高校の入口', areaIds: [HS_ENTRANCE_AREA] };
   const firstRoundEnrollments = [...JH_ADMITTED_ENROLLMENTS, ...JH_ALTERNATIVE_ENROLLMENTS].filter(entry => entry.attempt === 1);
   const secondRoundEnrollments = [...JH_ADMITTED_ENROLLMENTS, ...JH_ALTERNATIVE_ENROLLMENTS].filter(entry => entry.attempt === 2);
   const required = [

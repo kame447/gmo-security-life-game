@@ -48,7 +48,7 @@ export function connectHighSchoolSpecialRooms(a: AreaDef, floor: 1 | 2 | 3): voi
 function specialCorridor(floor: 1 | 2 | 3): AreaDef {
   const specs = HIGH_SCHOOL_SPECIAL_ROOMS.filter(r => r.floor === floor);
   const width = Math.max(...specs.map(r => r.bayX + r.width)) + 2;
-  const a = room(wingId(floor), `隣町高校 ${floor}階 特別教室棟`, width, 9);
+  const a = room(wingId(floor), `みなと高校 ${floor}階 特別教室棟`, width, 9);
   door(a, `${a.id}-main-wing`, { x: 1, y: 0, w: 2 },
     { areaId: `high-school-corridor-${floor}f`, x: connectionX(floor), y: SCHOOL_HALL.hallBottom - 2, facing: 'up' });
   notice(a, 4, 8, 3, '普通教室棟へ', ['左端の連絡口から普通教室棟の同じ階へ戻れます。'], `${floor}F`);
@@ -142,7 +142,7 @@ function activities(a: AreaDef): void {
 }
 
 function specialRoom(spec: SpecialRoom): AreaDef {
-  const a = room(id(spec), `隣町高校 ${spec.floor}階 ${spec.name}`, spec.width, spec.height, spec.wood);
+  const a = room(id(spec), `みなと高校 ${spec.floor}階 ${spec.name}`, spec.width, spec.height, spec.wood);
   door(a, `${a.id}-exit`, { x: entryX(spec), y: spec.height - 1, w: 2 },
     { areaId: wingId(spec.floor), x: spec.bayX + entryX(spec), y: 3, facing: 'down' });
   const signX = ({ library: 8, science: 13, art: 10 } as Record<string, number>)[spec.key] ?? spec.width - signWidth(spec) - 1;

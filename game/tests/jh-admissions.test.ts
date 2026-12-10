@@ -111,7 +111,7 @@ describe('junior-high admissions web content', () => {
     const web = new WebModel({ pages: [...WEB_PROTOTYPE.pages, ...JH_ADMISSIONS_WEB_PAGES] });
     const [guide] = JH_ADMISSIONS_NOTICE.links;
     expect(web.open(guide.href)).toBe(true);
-    expect(web.view).toMatchObject({ kind: 'page', page: { title: '隣町高校 3コースの比較' } });
+    expect(web.view).toMatchObject({ kind: 'page', page: { title: 'みなと高校 3コースの比較' } });
     expect(web.back()).toBe(true);
     expect(web.search(JH_COURSE_SEARCH)).toBe(true);
     const results = web.view;
@@ -151,7 +151,7 @@ describe('admissions feedback: teacher-led flow', () => {
 
   it('opens course comparisons for natural searches without an online application', () => {
     const web = new WebModel({ pages: JH_ADMISSIONS_WEB_PAGES });
-    for (const query of ['隣町高校', 'となりまち高校', 'となりまちこうこう', '普通科', '情報技術科', '総合実務科']) {
+    for (const query of ['みなと高校', '隣町高校', 'となりまち高校', 'となりまちこうこう', '普通科', '情報技術科', '総合実務科']) {
       expect(web.search(query)).toBe(true);
       const result = web.view;
       expect(result.kind === 'results' && result.results.length, query).toBeGreaterThan(0);

@@ -154,8 +154,8 @@ try {
           await shot(baseline ? 'before' : 'after');
           await interact(page, touch);
           assert.equal((await dialog(page))?.lines[0] ?? '', baseline
-            ? '隣町高校。正面の入口から入れる。'
-            : '隣町高校。正面の入口から入れる。 来校した方は、玄関の掲示をご覧ください。');
+            ? 'みなと高校。正面の入口から入れる。'
+            : 'みなと高校。正面の入口から入れる。 来校した方は、玄関の掲示をご覧ください。');
           await readAll(page, touch);
           await saveAndResume(page, touch, url);
           await goThrough(page, touch, 'high-school-enter');
