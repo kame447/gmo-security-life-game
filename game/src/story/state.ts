@@ -91,6 +91,8 @@ export interface StorySave {
   pendingHomeReturn?: HomeReturnEvent;
   /** 大学で一人暮らしを選んだが、引っ越しの日の札を閉じて隣町のアパートへ移る前。再開時に引っ越しをやり直す。 */
   pendingNeighborMove?: true;
+  /** 中学2年への切替後、教室内の開始位置を確定した。 */
+  juniorHighPromotionResolved?: true;
   /** High-school calendar cards already shown; resuming never repeats a school-year jump. */
   highSchoolTimeCards?: string[];
   /** Latest grade whose promotion classroom placement has been resolved. */
@@ -223,6 +225,7 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     ...(s.highSchoolLessonSeated === true ? { highSchoolLessonSeated: true as const } : {}),
     stageIndex,
     stepsDone,
+    ...(s.juniorHighPromotionResolved === true ? { juniorHighPromotionResolved: true as const } : {}),
     ...(Array.isArray(s.highSchoolTimeCards) ? { highSchoolTimeCards: strings(s.highSchoolTimeCards,
       [...stages.find(item => item.id === 'high-school')?.steps.map(step => step.eventId) ?? [], ...UNIV_INTERVIEW_CARD_IDS]) } : {}),
     ...(s.highSchoolClassroomGrade === 2 || s.highSchoolClassroomGrade === 3

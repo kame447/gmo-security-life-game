@@ -1650,9 +1650,20 @@ export class StoryDirector implements MapEventSink {
         host.saveProgress?.();
         if (host.present?.({ kind: 'time', title: '面接の日', detail: 'スーツに着替えて家を出る。キャリア支援室の面談席で、採用担当者に話しかけよう' })) return;
       }
-      if (step.eventId === JH_ADMISSIONS.schoolLife && !this.announced.has(step.eventId)) {
-        this.announced.add(step.eventId);
-        if (host.present?.({ kind: 'time', title: '中学2年生', detail: '学校にも慣れ、友達と授業や放課後を過ごす日々が続いた' })) return;
+      if (step.eventId === JH_ADMISSIONS.schoolLife && !s.juniorHighPromotionResolved) {
+        if (!this.announced.has(step.eventId)) {
+          this.announced.add(step.eventId);
+          if (host.present?.({ kind: 'time', title: '中学2年生', detail: '学校にも慣れ、友達と授業や放課後を過ごす日々が続いた' })) return;
+        }
+        // 中学は学年間で本編教室を共用する。札の後、教室の入口から探索を再開する。
+        const classroom = SCHOOL_ENTRANCES['story.jh.entrance'].classroom;
+        if (host.areaId() === classroom && !host.warp({
+          areaId: classroom, x: SCHOOL_CLASSROOM.frontDoor.x,
+          y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up',
+        })) return;
+        // 移動できた後だけ保存する。再読込や自主的な再訪で位置を上書きしない。
+        s.juniorHighPromotionResolved = true;
+        host.saveProgress?.();
       }
       // 受験票を受け取ったあと、受験の日は家から始める（2026-12-08 のテストプレイの指摘）。
       // 中学校の中にいるときだけ家へ移すので、読み込み直しても何度も家へ戻されない。
