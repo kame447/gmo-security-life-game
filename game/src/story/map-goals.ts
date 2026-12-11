@@ -2,6 +2,7 @@ import type { MinimapGoals, MinimapTarget } from '../minimap/goals';
 import { STORY_BED_KEY, STORY_ERRANDS, STORY_HOME_FACILITY, STORY_MOTHER_KEY } from './config';
 import type { StoryDirector } from './director';
 import { JH_ADMISSIONS } from './experience/jh-admissions';
+import { JH_CLUB_ID } from './experience/jh-club';
 import { STORY_EXPERIENCES } from './experience/integration';
 import { experienceWindowOpen } from './experience/registry';
 import type { LifeState } from '../events/life-state';
@@ -44,6 +45,9 @@ export function storyMapGoals(story: StoryDirector | undefined, life?: Pick<Life
   const entrance = story.schoolEntranceTarget;
   if (entrance) return { ...goals, targets: [entrance] };
   const step = story.currentStep;
+  // After the first lesson the classroom alone cannot place a goal inside it.
+  // Earlier bed/seat guidance is handled above; the club still starts automatically.
+  if (step?.eventId === JH_CLUB_ID) return { ...goals, targets: [{ id: 'school', eventKey: 'school.teacher' }] };
   // During admissions the building alone is insufficient: point to the actual
   // person or seat, including the route from another floor or town.
   if (step?.trigger.kind === 'place' && step.trigger.place.facilityId && step.eventId.startsWith('story.jh.admissions.')) {
