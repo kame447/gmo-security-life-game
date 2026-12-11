@@ -1,0 +1,62 @@
+[
+  {
+    "label": "pc-jh",
+    "target": [
+      {
+        "id": "school",
+        "eventKey": "school.teacher"
+      }
+    ],
+    "after": {
+      "choice": "none",
+      "step": "story.jh.first-account"
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "label": "pc-hs",
+    "target": [
+      {
+        "id": "high-school",
+        "eventKey": "school.high.teacher"
+      }
+    ],
+    "after": {
+      "choice": "free",
+      "step": "story.hs.sns-invite"
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "label": "mobile-jh",
+    "target": [
+      {
+        "id": "school",
+        "eventKey": "school.teacher"
+      }
+    ],
+    "after": {
+      "choice": "none",
+      "step": "story.jh.first-account"
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "label": "mobile-hs",
+    "target": [
+      {
+        "id": "high-school",
+        "eventKey": "school.high.teacher"
+      }
+    ],
+    "after": {
+      "choice": "free",
+      "step": "story.hs.sns-invite"
+    },
+    "errors": [],
+    "external": []
+  }
+]
