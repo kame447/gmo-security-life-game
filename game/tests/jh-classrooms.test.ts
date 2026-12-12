@@ -67,7 +67,7 @@ describe('junior-high named actor placement', () => {
       const active = activeExperiencePlacements(placements, { stageId: 'junior-high', stepId }, new LifeState());
       const restore = installExperiencePlacements(localWorld, active);
       const target = localWorld.areas.get(targetId)!;
-      for (const key of ['school.teacher', 'school.classmate']) {
+      for (const key of ['school.teacher', 'school.classmate', 'school.classroom.seat']) {
         const matches = [...localWorld.areas.values()].flatMap(area => area.def.interactions
           .filter(actor => actor.eventKey === key).map(actor => ({ actor, areaId: area.def.id })));
         expect(matches.map(match => match.areaId)).toEqual([targetId]);
@@ -76,6 +76,11 @@ describe('junior-high named actor placement', () => {
         expect(target.def.objects.some(obj => obj.solid && actor.x >= obj.x && actor.x < obj.x + obj.w &&
           actor.y >= obj.y && actor.y < obj.y + obj.h)).toBe(false);
       }
+      const classmate = target.def.interactions.find(actor => actor.eventKey === 'school.classmate')!;
+      expect(classmate.sprite).toMatch(/-seated$/);
+      const ownSeat = target.def.interactions.find(actor => actor.eventKey === 'school.classroom.seat')!;
+      expect(ownSeat.solid).toBe(true);
+      expect(target.def.objects).toEqual(base.def.objects);
       expect(target.def.portals).toEqual(base.def.portals);
       expect(target.def.interactions.some(actor => actor.id === `${targetId}-speaker`)).toBe(false);
       restore();

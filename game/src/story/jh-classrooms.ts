@@ -1,15 +1,17 @@
-import { createClassroom } from '../world/school-campus';
+import { createClassroom, JUNIOR_HIGH_AREA_FACTORIES } from '../world/school-campus';
 import type { StoryPlace, StoryStep } from './config';
 import { JH_ADMISSIONS } from './experience/jh-admissions';
 import type { ExperiencePlacement, ExperienceRegistration, ExperienceWindow, RegisteredExperienceScene } from './experience/registry';
 
 export type JuniorHighGrade = 1 | 2 | 3;
 const FIRST_CLASSROOM = 'school-classroom-interior';
+const CLASSROOM_IDS = { 1: FIRST_CLASSROOM, 2: 'school-classroom-2-1', 3: 'school-classroom-3-1' } as const;
+const HOMEROOMS = new Set<string>(Object.values(CLASSROOM_IDS));
 const STAGE = 'junior-high';
 
 export function juniorHighClassroom(grade: JuniorHighGrade): StoryPlace {
   return { name: `中学校${grade}階・${grade}年1組の教室`, facilityId: 'school',
-    areaIds: [grade === 1 ? FIRST_CLASSROOM : `school-classroom-${grade}-1`] };
+    areaIds: [destination(grade)] };
 }
 
 /** Admissions follow the second-year presentation, including legacy admissions saves. */
@@ -20,12 +22,12 @@ export function juniorHighGradeForStep(stepId: string | undefined): JuniorHighGr
 }
 
 function destination(grade: JuniorHighGrade): string {
-  return juniorHighClassroom(grade).areaIds[0];
+  return CLASSROOM_IDS[grade];
 }
 
 /** Only the player's three homerooms, not every classroom in the school. */
 export function isJuniorHighHomeroom(areaId: string): boolean {
-  return ([1, 2, 3] as const).some(grade => destination(grade) === areaId);
+  return HOMEROOMS.has(areaId);
 }
 
 /** Ordinary optional events keep their canonical definitions and follow the active homeroom. */
@@ -61,7 +63,7 @@ function moveScene(entry: RegisteredExperienceScene): RegisteredExperienceScene[
   if (entry.at.stageId !== STAGE || entry.at.anyStep || trigger.type !== 'interact') return [entry];
   // Some admissions scenes specify only the actor key. Constrain those as well;
   // they must not be triggered by a teacher in a different homeroom.
-  const areas = trigger.areaIds ?? (trigger.eventKey === 'school.teacher' ? [FIRST_CLASSROOM] : undefined);
+  const areas = trigger.areaIds ?? (['school.teacher', 'school.classmate'].includes(trigger.eventKey) ? [FIRST_CLASSROOM] : undefined);
   if (!areas?.includes(FIRST_CLASSROOM)) return [entry];
   return splitWindow(entry.at).map(({ at, grade }) => ({ ...entry, at,
     scene: { ...entry.scene, trigger: { ...trigger, areaIds: moveAreas(areas, grade) } },
@@ -84,24 +86,32 @@ export function withJuniorHighClassroomRoutes(registration: ExperienceRegistrati
 }
 
 
-/** Move the named homeroom actors, not their identities or the surrounding classroom.
- * The upper-year rooms already contain a generic teacher and occupied pupil seats.
- * Replace the generic teacher; place Aoi standing in the rear aisle instead of
- * overlapping a seated pupil. Restoring placements restores each original room.
+/** Reserve the same two desk positions in each homeroom: Aoi replaces one
+ * background pupil, and the player's seat replaces another. Do not add a second
+ * desk or chair. Restoring placements restores each original room.
  */
 export function juniorHighClassroomActors(stepIds: readonly string[]): ExperiencePlacement[] {
   const source = createClassroom();
   const teacher = source.interactions.find(actor => actor.id === 'school-teacher')!;
   const classmate = source.interactions.find(actor => actor.id === 'school-classmate')!;
+  const ownSeat = source.interactions.find(actor => actor.eventKey === 'school.classroom.seat')!;
+  const rooms = JUNIOR_HIGH_AREA_FACTORIES.map(make => make());
   return ([2, 3] as const).flatMap(grade => {
     const at = { stageId: STAGE, stepIds: stepIds.filter(id => juniorHighGradeForStep(id) === grade) };
     if (!at.stepIds.length) return [];
     const areaId = destination(grade);
+    const room = rooms.find(candidate => candidate.id === areaId)!;
+    const pupilAt = (x: number, y: number) => room.interactions.find(actor =>
+      actor.x === x && actor.y === y && actor.eventKey.includes('.pupil.'));
+    const classmateSeat = pupilAt(classmate.x, classmate.y);
+    const playerSeat = pupilAt(ownSeat.x, ownSeat.y);
+    if (!classmateSeat || !playerSeat) throw new Error(`Missing homeroom seat: ${areaId}`);
     return [
-      { at, areaId: source.id, removeInteractionIds: [teacher.id, classmate.id] },
+      { at, areaId: source.id, removeInteractionIds: [teacher.id, classmate.id, ownSeat.id] },
       { at, areaId, removeInteractionIds: [`${areaId}-speaker`], interaction: { ...teacher } },
-      { at, areaId, interaction: { ...classmate, x: 14, y: 14, facing: 'down' as const,
-        sprite: classmate.sprite?.replace('-seated', '') } },
+      { at, areaId, removeInteractionIds: [classmateSeat.id], interaction: { ...classmate } },
+      { at, areaId, removeInteractionIds: [playerSeat.id],
+        interaction: { ...ownSeat, id: `${areaId}-own-seat`, solid: true } },
     ];
   });
 }
