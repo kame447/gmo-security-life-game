@@ -23,6 +23,16 @@ function destination(grade: JuniorHighGrade): string {
   return juniorHighClassroom(grade).areaIds[0];
 }
 
+/** Only the player's three homerooms, not every classroom in the school. */
+export function isJuniorHighHomeroom(areaId: string): boolean {
+  return ([1, 2, 3] as const).some(grade => destination(grade) === areaId);
+}
+
+/** Ordinary optional events keep their canonical definitions and follow the active homeroom. */
+export function juniorHighEventArea(areaId: string, grade: JuniorHighGrade): string {
+  return areaId === FIRST_CLASSROOM ? destination(grade) : areaId;
+}
+
 function moveAreas(areaIds: readonly string[], grade: JuniorHighGrade): string[] {
   return areaIds.map(id => id === FIRST_CLASSROOM ? destination(grade) : id);
 }

@@ -6,6 +6,12 @@ import { juniorHighClassroom, juniorHighClassroomActors, juniorHighClassroomStep
 import { LifeState } from '../src/events/life-state';
 import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { buildWorld } from '../src/world';
+import { availableOptionalEvent } from '../src/story/optional';
+import { availableJuniorHighBirthday, JH_GIFT_PREPARE_ID, JH_GIFT_ID } from '../src/story/experience/jh-gift';
+import { friendAtInteraction } from '../src/story/friend-introductions';
+import { juniorHighDailyTasks } from '../src/story/jh-optional-tasks';
+import { newStoryState, EXPERIENCE_STEP_LAYOUT } from '../src/story/state';
+import { STORY_EXPERIENCES } from '../src/story/experience/integration';
 
 const original = jhAdmissionsRegistration(STORY_PLACES);
 const routed = withJuniorHighClassroomRoutes(original);
@@ -81,5 +87,62 @@ describe('junior-high named actor placement', () => {
       { stageId: 'high-school', stepId: JH_ADMISSIONS.application }]) {
       expect(activeExperiencePlacements(placements, position, new LifeState())).toEqual([]);
     }
+  });
+});
+
+
+describe('junior-high optional events follow the selected homeroom', () => {
+  it.each([1, 2, 3] as const)('resolves year %s without replaying saved choices or moving other events', grade => {
+    const room = juniorHighClassroom(grade).areaIds[0];
+    const choice = availableOptionalEvent('junior-high', room, 'school.teacher', {}, 'university', grade);
+    expect(choice?.event.id).toBe('story.optional.jh.study');
+    expect(choice?.areaId).toBe(room);
+    expect(availableOptionalEvent('junior-high', room, 'school.teacher', { 'story.optional.jh.study': 'ask' }, 'university', grade)).toBeUndefined();
+    for (const other of ([1, 2, 3] as const).filter(year => year !== grade)) {
+      expect(availableOptionalEvent('junior-high', juniorHighClassroom(other).areaIds[0], 'school.teacher', {}, 'university', grade)).toBeUndefined();
+    }
+    expect(availableOptionalEvent('junior-high', 'school-classroom-3-2', 'school.teacher', {}, 'university', grade)).toBeUndefined();
+    expect(availableOptionalEvent('junior-high', 'town-main', 'neighborhood.grandma', {}, 'university', grade)?.event.id).toBe('story.optional.jh.grandma');
+  });
+
+  it.each([1, 2, 3] as const)('preserves the birthday and friend identity in year %s', grade => {
+    const room = juniorHighClassroom(grade).areaIds[0];
+    const life = new LifeState();
+    life.apply([{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'large', reason: 'test' }]);
+    const story = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage' as const,
+      stepsDone: ['story.jh.entrance', 'story.jh.club'] };
+    expect(friendAtInteraction({ areaId: room, eventKey: 'school.classmate' })).toBe('aoi');
+    expect(friendAtInteraction({ areaId: 'school-classroom-3-2', eventKey: 'school.classmate' })).toBeUndefined();
+    expect(availableJuniorHighBirthday(story, 'junior-high', life, room, 'school.classmate', grade)).toBe(JH_GIFT_PREPARE_ID);
+    for (const other of ([1, 2, 3] as const).filter(year => year !== grade)) {
+      expect(availableJuniorHighBirthday(story, 'junior-high', life, juniorHighClassroom(other).areaIds[0], 'school.classmate', grade)).toBeUndefined();
+    }
+    story.choices[JH_GIFT_PREPARE_ID] = 'plan-gift';
+    expect(availableJuniorHighBirthday(story, 'junior-high', life, room, 'school.classmate', grade)).toBe(JH_GIFT_ID);
+    story.choices[JH_GIFT_ID] = 'congratulate';
+    expect(availableJuniorHighBirthday(story, 'junior-high', life, room, 'school.classmate', grade)).toBeUndefined();
+  });
+
+  it('finds the optional task from the real relocated actors rather than the old room', () => {
+    const localWorld = buildWorld();
+    const position = { stageId: 'junior-high', stepId: JH_ADMISSIONS.reception };
+    const life = new LifeState();
+    life.record(JH_ADMISSIONS.orientation, null);
+    life.apply([{ kind: 'relationship', personId: 'school.junior-high.classmate', gain: 'large', reason: 'test' }]);
+    const story = { ...newStoryState(EXPERIENCE_STEP_LAYOUT, STORY_EXPERIENCES.layout), phase: 'stage' as const,
+      stepsDone: ['story.jh.entrance', 'story.jh.club', JH_ADMISSIONS.schoolLife] };
+    const placements = juniorHighClassroomActors([position.stepId]);
+    const restore = installExperiencePlacements(localWorld, activeExperiencePlacements(placements, position, life));
+    const hasActor = (areaId: string, key: string) => localWorld.areas.get(areaId)?.interactions.some(actor => actor.eventKey === key) ?? false;
+    try {
+      expect(hasActor(juniorHighClassroom(1).areaIds[0], 'school.teacher')).toBe(false);
+      expect(hasActor(juniorHighClassroom(3).areaIds[0], 'school.teacher')).toBe(true);
+      const ids = juniorHighDailyTasks(story, position, life, () => 0, hasActor, 3).map(task => task.id);
+      expect(ids).toContain('story.optional.jh.study');
+      expect(ids).toContain(JH_GIFT_PREPARE_ID);
+      expect(ids).not.toContain('story.optional.jh.lunch');
+      story.choices[JH_GIFT_PREPARE_ID] = 'skip';
+      expect(juniorHighDailyTasks(story, position, life, () => 0, hasActor, 3).map(task => task.id)).toContain('story.optional.jh.lunch');
+    } finally { restore(); }
   });
 });
