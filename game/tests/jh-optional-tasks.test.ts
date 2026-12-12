@@ -3,6 +3,8 @@ import { LifeState } from '../src/events/life-state';
 import { JH_ADMISSIONS as A } from '../src/story/experience/jh-admissions';
 import { JH_GIFT_ID, JH_GIFT_PREPARE_ID } from '../src/story/experience/jh-gift';
 import { STORY_EXPERIENCES } from '../src/story/experience/integration';
+import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
+import { juniorHighGradeForStep } from '../src/story/jh-classrooms';
 import { JH_PARK_NOTEBOOK_ID, JH_PARK_PROJECT_ID } from '../src/story/experience/jh-park-project';
 import { juniorHighDailyTasks } from '../src/story/jh-optional-tasks';
 import { EXPERIENCE_STEP_LAYOUT, newStoryState } from '../src/story/state';
@@ -17,7 +19,13 @@ it('announces available daily events in actor order without changing progress', 
     stepsDone: ['story.jh.entrance', 'story.jh.club'] };
   const position = { stageId: 'junior-high', stepId: A.application as string };
   let notebooks = 0;
-  const tasks = () => juniorHighDailyTasks(save, position, life, () => notebooks, hasActor);
+  // Use the same dynamic actor placement and grade as the live story director.
+  const tasks = () => {
+    const restore = installExperiencePlacements(world, activeExperiencePlacements(STORY_EXPERIENCES.placements, position, life));
+    try {
+      return juniorHighDailyTasks(save, position, life, () => notebooks, hasActor, juniorHighGradeForStep(position.stepId));
+    } finally { restore(); }
+  };
   const pending = () => tasks().filter(t => !t.done).map(t => t.id);
   expect(tasks()).toEqual([]);
   life.record(A.orientation, null);
