@@ -90,7 +90,7 @@ describe('admissions guidance', () => {
     const events = new LifeEventDirector(storyExperienceEvents(restored), restored);
     const story = StoryDirector.resume(loaded, events);
     const assets = new PlayerAssets();
-    const areaId = 'school-classroom-interior';
+    const areaId = 'school-classroom-3-1';
     story.attach({
       experienceAssets: assets, say: () => true, warp: () => true, areaId: () => areaId,
       setPhoneOwned: () => {}, changeMoney: amount => assets.changeMoney(amount).ok, money: () => assets.moneyYen,
@@ -98,6 +98,7 @@ describe('admissions guidance', () => {
     });
     expect(story.currentStep?.eventId).toBe(JH_ADMISSIONS.application);
     const teacher = { type: 'interact', areaId, interactionId: 'school-teacher', eventKey: 'school.teacher' } as const;
+    expect(story.onMapEvent({ ...teacher, areaId: 'school-classroom-interior' })).toBeUndefined();
     expect(story.onMapEvent(teacher)?.lines).toBeTruthy();
     const applied = events.choose('academic')!;
     expect(applied.event.id).toBe(JH_ADMISSIONS.application);

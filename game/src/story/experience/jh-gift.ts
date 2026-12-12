@@ -4,7 +4,7 @@ import { characterLine, innerLine, narrationLine } from '../../events/dialog';
 import type { FriendshipLevel } from '../../life/types';
 import type { PhoneModel } from '../../phone/model';
 import type { PlayerAssets } from '../../state/assets';
-import { STORY_PLACES } from '../config';
+import { juniorHighClassroom, type JuniorHighGrade } from '../jh-classrooms';
 import type { StoryEventDef } from '../score';
 import type { StorySave } from '../state';
 
@@ -71,9 +71,10 @@ export function juniorHighGiftRegistration() {
 
 /** After students have settled into school, with a completed conversation or shared activity. */
 export function availableJuniorHighBirthday(story: StorySave, stageId: string,
-  life: Pick<LifeState, 'meets' | 'experienced' | 'chose' | 'history'>, areaId: string, eventKey: string): string | undefined {
+  life: Pick<LifeState, 'meets' | 'experienced' | 'chose' | 'history'>, areaId: string, eventKey: string,
+  juniorGrade: JuniorHighGrade = 1): string | undefined {
   if (stageId !== 'junior-high' || (story.phase !== 'stage' && story.phase !== 'milestone') ||
-      !story.stepsDone.includes('story.jh.club') || eventKey !== ACTOR || !STORY_PLACES.juniorHigh.areaIds.some(id => id === areaId) ||
+      !story.stepsDone.includes('story.jh.club') || eventKey !== ACTOR || !juniorHighClassroom(juniorGrade).areaIds.includes(areaId) ||
       !life.meets([{ kind: 'relationship', personId: AOI.id, minLevel: JH_BIRTHDAY_MIN_RELATIONSHIP }])) return;
   if (Object.hasOwn(story.choices, JH_GIFT_ID) || story.stepsDone.includes(JH_GIFT_ID) || life.experienced(JH_GIFT_ID)) return;
   const plan = story.choices[JH_GIFT_PREPARE_ID];

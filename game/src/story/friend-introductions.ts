@@ -2,6 +2,7 @@ import type { MapEvent } from '../core/types';
 import type { LifeState } from '../events/life-state';
 import { JH_AOI_MEET_ID, JH_GIFT_ID, JH_GIFT_PREPARE_ID } from './experience/jh-gift';
 import { STORY_PLACES } from './config';
+import { isJuniorHighHomeroom } from './jh-classrooms';
 import type { StorySave } from './state';
 
 export type StoryFriendId = 'haru' | 'aoi';
@@ -18,7 +19,7 @@ export const FRIEND_INTRODUCTIONS = {
 export function friendAtInteraction(event: Pick<StoryInteraction, 'eventKey' | 'areaId'>): StoryFriendId | undefined {
   const { eventKey, areaId } = event;
   if (eventKey === 'park.friend' && areaId === 'town-main') return 'haru';
-  if ((eventKey === 'school.classmate' || eventKey === 'story.jh.gift.aoi') && STORY_PLACES.juniorHigh.areaIds.some(id => id === areaId)) return 'aoi';
+  if ((eventKey === 'school.classmate' || eventKey === 'story.jh.gift.aoi') && isJuniorHighHomeroom(areaId)) return 'aoi';
   if (!STORY_PLACES.highSchool.areaIds.some(id => id === areaId)) return;
   if (eventKey === 'school.high.friend') return 'aoi';
   if (eventKey === 'school.high.club') return 'haru';

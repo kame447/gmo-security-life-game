@@ -621,7 +621,7 @@ async function playStep(info) {
   }
   // The first teacher conversation unlocks the preparation period and application.
   if (info.step === 'story.jh.admissions.application' && !info.admissionsOrientationDone) {
-    await c.talk('school.teacher', 'school-classroom-interior'); return;
+    await c.talk('school.teacher', 'school-classroom-3-1'); return;
   }
   // Read the actual public school guide before submitting the application.
   if (info.step === 'story.jh.admissions.application' && !log.some(row => row.kind === 'web' && row.address?.endsWith('/courses'))) {
