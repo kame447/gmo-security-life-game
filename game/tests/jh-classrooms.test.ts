@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { STORY_PLACES } from '../src/story/config';
 import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
 import { jhAdmissionsRegistration } from '../src/story/experience/jh-registration';
-import { juniorHighClassroom, juniorHighClassroomStep, juniorHighGradeForStep, withJuniorHighClassroomRoutes } from '../src/story/jh-classrooms';
+import { juniorHighClassroom, juniorHighClassroomActors, juniorHighClassroomStep, juniorHighGradeForStep, withJuniorHighClassroomRoutes } from '../src/story/jh-classrooms';
+import { LifeState } from '../src/events/life-state';
+import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { buildWorld } from '../src/world';
 
 const original = jhAdmissionsRegistration(STORY_PLACES);
@@ -44,5 +46,40 @@ describe('junior-high classroom routing foundation', () => {
     expect(practice.at).toEqual(original.placements.find(item => item.interaction?.id === 'jh-admissions-practice')!.at);
     expect(routed.scenes!.filter(item => item.at.stageId === 'high-school')).toEqual(original.scenes.filter(item => item.at.stageId === 'high-school'));
     expect(routed.placements!.filter(item => item.areaId.startsWith('high-school'))).toEqual(original.placements.filter(item => item.areaId.startsWith('high-school')));
+  });
+});
+
+
+describe('junior-high named actor placement', () => {
+  const placements = juniorHighClassroomActors(original.steps.map(step => step.eventId));
+  it.each([[JH_ADMISSIONS.schoolLife, 2], [JH_ADMISSIONS.application, 3], [JH_ADMISSIONS.ticket, 3]] as const)(
+    'moves both named actors uniquely and restores the map: %s', (stepId, grade) => {
+      const localWorld = buildWorld();
+      const source = localWorld.areas.get(juniorHighClassroom(1).areaIds[0])!;
+      const targetId = juniorHighClassroom(grade).areaIds[0];
+      const base = localWorld.areas.get(targetId)!;
+      const active = activeExperiencePlacements(placements, { stageId: 'junior-high', stepId }, new LifeState());
+      const restore = installExperiencePlacements(localWorld, active);
+      const target = localWorld.areas.get(targetId)!;
+      for (const key of ['school.teacher', 'school.classmate']) {
+        const matches = [...localWorld.areas.values()].flatMap(area => area.def.interactions
+          .filter(actor => actor.eventKey === key).map(actor => ({ actor, areaId: area.def.id })));
+        expect(matches.map(match => match.areaId)).toEqual([targetId]);
+        const { actor } = matches[0];
+        expect(target.def.interactions.filter(other => other.x === actor.x && other.y === actor.y)).toEqual([actor]);
+        expect(target.def.objects.some(obj => obj.solid && actor.x >= obj.x && actor.x < obj.x + obj.w &&
+          actor.y >= obj.y && actor.y < obj.y + obj.h)).toBe(false);
+      }
+      expect(target.def.portals).toEqual(base.def.portals);
+      expect(target.def.interactions.some(actor => actor.id === `${targetId}-speaker`)).toBe(false);
+      restore();
+      expect(localWorld.areas.get(source.def.id)).toBe(source);
+      expect(localWorld.areas.get(targetId)).toBe(base);
+    });
+  it('does not change first-year or high-school placements', () => {
+    for (const position of [{ stageId: 'junior-high', stepId: 'story.jh.club' },
+      { stageId: 'high-school', stepId: JH_ADMISSIONS.application }]) {
+      expect(activeExperiencePlacements(placements, position, new LifeState())).toEqual([]);
+    }
   });
 });

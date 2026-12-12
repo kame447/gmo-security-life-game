@@ -1,3 +1,4 @@
+import { createClassroom } from '../world/school-campus';
 import type { StoryPlace, StoryStep } from './config';
 import { JH_ADMISSIONS } from './experience/jh-admissions';
 import type { ExperiencePlacement, ExperienceRegistration, ExperienceWindow, RegisteredExperienceScene } from './experience/registry';
@@ -70,4 +71,27 @@ export function withJuniorHighClassroomRoutes(registration: ExperienceRegistrati
     scenes: registration.scenes?.flatMap(moveScene),
     placements: registration.placements?.flatMap(movePlacement),
   };
+}
+
+
+/** Move the named homeroom actors, not their identities or the surrounding classroom.
+ * The upper-year rooms already contain a generic teacher and occupied pupil seats.
+ * Replace the generic teacher; place Aoi standing in the rear aisle instead of
+ * overlapping a seated pupil. Restoring placements restores each original room.
+ */
+export function juniorHighClassroomActors(stepIds: readonly string[]): ExperiencePlacement[] {
+  const source = createClassroom();
+  const teacher = source.interactions.find(actor => actor.id === 'school-teacher')!;
+  const classmate = source.interactions.find(actor => actor.id === 'school-classmate')!;
+  return ([2, 3] as const).flatMap(grade => {
+    const at = { stageId: STAGE, stepIds: stepIds.filter(id => juniorHighGradeForStep(id) === grade) };
+    if (!at.stepIds.length) return [];
+    const areaId = destination(grade);
+    return [
+      { at, areaId: source.id, removeInteractionIds: [teacher.id, classmate.id] },
+      { at, areaId, removeInteractionIds: [`${areaId}-speaker`], interaction: { ...teacher } },
+      { at, areaId, interaction: { ...classmate, x: 14, y: 14, facing: 'down' as const,
+        sprite: classmate.sprite?.replace('-seated', '') } },
+    ];
+  });
 }
