@@ -42,22 +42,34 @@ const overlaps = (a: IsometricItem, b: IsometricItem) => a.x < b.x+b.sprite.canv
 /** A long wall must not cover someone already beyond its near edge. */
 export function sortIsometricItems(items: readonly IsometricItem[]): IsometricItem[] {
   const sorted = [...items].sort((a,b) => a.depth-b.depth || a.x-b.x);
+  // Canvas dimensions are DOM properties. Read each once instead of during every pair comparison.
+  const bounds = sorted.map(item => ({ left: item.x, top: item.y,
+    right: item.x + item.sprite.canvas.width, bottom: item.y + item.sprite.canvas.height }));
   const edges: number[][] = sorted.map(() => []), indegree = new Uint16Array(sorted.length);
-  for (let i=0;i<sorted.length;i++) for (let j=i+1;j<sorted.length;j++) {
-    if (!overlaps(sorted[i],sorted[j])) continue;
-    const a=sorted[i].footprint, b=sorted[j].footprint;
-    const before = a.x+a.w <= b.x+0.01 || a.y+a.h <= b.y+0.01;
-    const after = b.x+b.w <= a.x+0.01 || b.y+b.h <= a.y+0.01;
-    if (before === after) continue;
-    const from=before?i:j, to=before?j:i;
-    edges[from].push(to); indegree[to]++;
+  for (let i=0;i<sorted.length;i++) {
+    const screenA = bounds[i], a = sorted[i].footprint;
+    for (let j=i+1;j<sorted.length;j++) {
+      const screenB = bounds[j];
+      if (!(screenA.left < screenB.right && screenA.right > screenB.left &&
+            screenA.top < screenB.bottom && screenA.bottom > screenB.top)) continue;
+      const b = sorted[j].footprint;
+      const before = a.x+a.w <= b.x+0.01 || a.y+a.h <= b.y+0.01;
+      const after = b.x+b.w <= a.x+0.01 || b.y+b.h <= a.y+0.01;
+      if (before === after) continue;
+      const from=before?i:j, to=before?j:i;
+      edges[from].push(to); indegree[to]++;
+    }
   }
-  const out: IsometricItem[] = [], done = new Set<number>();
+  const out: IsometricItem[] = [], done = new Uint8Array(sorted.length);
+  let firstRemaining = 0;
   while (out.length < sorted.length) {
-    let index = sorted.findIndex((_,i) => !done.has(i) && indegree[i]===0);
+    // Earlier entries are already emitted; preserve the original lowest-index tie break.
+    while (done[firstRemaining]) firstRemaining++;
+    let index = firstRemaining;
+    while (index < sorted.length && (done[index] || indegree[index] !== 0)) index++;
     // Overlapping irregular authored scenery can form a cycle; preserve stable ground depth there.
-    if (index<0) index=sorted.findIndex((_,i)=>!done.has(i));
-    done.add(index); out.push(sorted[index]);
+    if (index === sorted.length) index = firstRemaining;
+    done[index] = 1; out.push(sorted[index]);
     for (const next of edges[index]) if (indegree[next]) indegree[next]--;
   }
   return out;
