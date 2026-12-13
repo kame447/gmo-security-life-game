@@ -1,0 +1,425 @@
+{
+  "baseSha": "660521c098da16d7e3a88a87e94df1356cd7535e",
+  "candidateFileSha256": "5f7cb1917dcc02df4ad104a3412090211202a5ffd5e045bea6d40b141a3a14d3",
+  "date": "2026-12-13T11:50:15.981Z",
+  "machine": {
+    "cpu": "Apple M5",
+    "cores": 10,
+    "os": "27.2.0",
+    "arch": "arm64"
+  },
+  "conditions": "Same Chromium executable and localhost server; two alternating portrait and landscape A/B pairs; full rAF callback timing; fresh context per trial; not physical device.",
+  "records": [
+    {
+      "device": "portrait-1",
+      "trial": 1,
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "variant": "baseline",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 65,
+      "matched": 34,
+      "heldFrames": 34,
+      "heldFull": {
+        "n": 34,
+        "median": 3.799999952316284,
+        "p95": 9.099999964237213,
+        "max": 12.300000011920929
+      },
+      "heldInterval": {
+        "n": 34,
+        "median": 16.700000000000728,
+        "p95": 100.09999999999945,
+        "max": 100.10000000000036
+      },
+      "heldLongFrames": 15,
+      "heldWork": {
+        "n": 34,
+        "median": 3.200000047683716,
+        "p95": 8.5,
+        "max": 11.600000023841858
+      },
+      "idleInterval": {
+        "n": 25,
+        "median": 83.30000000000018,
+        "p95": 116.69999999999982,
+        "max": 149.90000000000055
+      },
+      "inputToMoveMs": 98.8999999642374,
+      "dashMs": 698.8999999642374,
+      "movingAfterRelease": 0,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ]
+    },
+    {
+      "device": "portrait-1",
+      "trial": 1,
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "variant": "candidate",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 45,
+      "matched": 23,
+      "heldFrames": 23,
+      "heldFull": {
+        "n": 23,
+        "median": 4.899999976158142,
+        "p95": 10.099999964237213,
+        "max": 12.199999988079071
+      },
+      "heldInterval": {
+        "n": 23,
+        "median": 100,
+        "p95": 100.10000000000036,
+        "max": 100.10000000000036
+      },
+      "heldLongFrames": 19,
+      "heldWork": {
+        "n": 23,
+        "median": 4.399999976158142,
+        "p95": 9.5,
+        "max": 11.5
+      },
+      "idleInterval": {
+        "n": 19,
+        "median": 99.90000000000055,
+        "p95": 100.09999999999945,
+        "max": 100.09999999999945
+      },
+      "inputToMoveMs": 75.90000002384204,
+      "dashMs": 425.90000002384204,
+      "movingAfterRelease": 0,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ]
+    },
+    {
+      "device": "portrait-2",
+      "trial": 2,
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "variant": "candidate",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 39,
+      "matched": 21,
+      "heldFrames": 21,
+      "heldFull": {
+        "n": 21,
+        "median": 4.200000047683716,
+        "p95": 11.899999976158142,
+        "max": 12.400000035762787
+      },
+      "heldInterval": {
+        "n": 21,
+        "median": 100,
+        "p95": 100.09999999999945,
+        "max": 116.69999999999982
+      },
+      "heldLongFrames": 20,
+      "heldWork": {
+        "n": 21,
+        "median": 3.599999964237213,
+        "p95": 10.800000011920929,
+        "max": 11.899999976158142
+      },
+      "idleInterval": {
+        "n": 15,
+        "median": 100,
+        "p95": 116.70000000000073,
+        "max": 116.70000000000073
+      },
+      "inputToMoveMs": 70.90000001192129,
+      "dashMs": 437.50000001192075,
+      "movingAfterRelease": 0,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ]
+    },
+    {
+      "device": "portrait-2",
+      "trial": 2,
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "variant": "baseline",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 35,
+      "matched": 18,
+      "heldFrames": 18,
+      "heldFull": {
+        "n": 18,
+        "median": 5.300000011920929,
+        "p95": 19.900000035762787,
+        "max": 19.900000035762787
+      },
+      "heldInterval": {
+        "n": 18,
+        "median": 116.69999999999982,
+        "p95": 116.70000000000073,
+        "max": 116.70000000000073
+      },
+      "heldLongFrames": 17,
+      "heldWork": {
+        "n": 18,
+        "median": 4.399999976158142,
+        "p95": 18.69999998807907,
+        "max": 18.69999998807907
+      },
+      "idleInterval": {
+        "n": 14,
+        "median": 116.60000000000036,
+        "p95": 116.70000000000027,
+        "max": 116.70000000000027
+      },
+      "inputToMoveMs": 89.80000001192093,
+      "dashMs": 806.4000000119213,
+      "movingAfterRelease": 0,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ]
+    },
+    {
+      "device": "landscape-3",
+      "trial": 3,
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "variant": "baseline",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 42,
+      "matched": 21,
+      "heldFrames": 21,
+      "heldFull": {
+        "n": 21,
+        "median": 4.100000023841858,
+        "p95": 16.80000001192093,
+        "max": 19.799999952316284
+      },
+      "heldInterval": {
+        "n": 21,
+        "median": 100,
+        "p95": 100.10000000000036,
+        "max": 116.69999999999982
+      },
+      "heldLongFrames": 20,
+      "heldWork": {
+        "n": 21,
+        "median": 3.5,
+        "p95": 15.800000011920929,
+        "max": 18.80000001192093
+      },
+      "idleInterval": {
+        "n": 17,
+        "median": 100,
+        "p95": 116.69999999999982,
+        "max": 116.69999999999982
+      },
+      "inputToMoveMs": 57.10000001192111,
+      "dashMs": 757.1000000119211,
+      "movingAfterRelease": 0,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ]
+    },
+    {
+      "device": "landscape-3",
+      "trial": 3,
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "variant": "candidate",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 64,
+      "matched": 35,
+      "heldFrames": 35,
+      "heldFull": {
+        "n": 35,
+        "median": 3.300000011920929,
+        "p95": 10.5,
+        "max": 13.099999964237213
+      },
+      "heldInterval": {
+        "n": 35,
+        "median": 33.30000000000018,
+        "p95": 100.09999999999945,
+        "max": 100.10000000000036
+      },
+      "heldLongFrames": 16,
+      "heldWork": {
+        "n": 35,
+        "median": 2.800000011920929,
+        "p95": 9.899999976158142,
+        "max": 12.399999976158142
+      },
+      "idleInterval": {
+        "n": 23,
+        "median": 16.700000000000728,
+        "p95": 100,
+        "max": 100
+      },
+      "inputToMoveMs": 76.10000000000036,
+      "dashMs": 426,
+      "movingAfterRelease": 0,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ]
+    },
+    {
+      "device": "landscape-4",
+      "trial": 4,
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "variant": "candidate",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 47,
+      "matched": 27,
+      "heldFrames": 27,
+      "heldFull": {
+        "n": 27,
+        "median": 3.100000023841858,
+        "p95": 9.899999976158142,
+        "max": 18
+      },
+      "heldInterval": {
+        "n": 27,
+        "median": 100,
+        "p95": 116.60000000000036,
+        "max": 116.69999999999982
+      },
+      "heldLongFrames": 18,
+      "heldWork": {
+        "n": 27,
+        "median": 2.5,
+        "p95": 9.600000023841858,
+        "max": 17.099999964237213
+      },
+      "idleInterval": {
+        "n": 16,
+        "median": 100,
+        "p95": 116.59999999999945,
+        "max": 116.59999999999945
+      },
+      "inputToMoveMs": 71.29999995231628,
+      "dashMs": 421.39999995231665,
+      "movingAfterRelease": 0,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ]
+    },
+    {
+      "device": "landscape-4",
+      "trial": 4,
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "variant": "baseline",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 66,
+      "matched": 37,
+      "heldFrames": 37,
+      "heldFull": {
+        "n": 37,
+        "median": 3.299999952316284,
+        "p95": 10.899999976158142,
+        "max": 12
+      },
+      "heldInterval": {
+        "n": 37,
+        "median": 16.699999999999818,
+        "p95": 100.10000000000036,
+        "max": 100.10000000000036
+      },
+      "heldLongFrames": 15,
+      "heldWork": {
+        "n": 37,
+        "median": 2.800000011920929,
+        "p95": 10.199999988079071,
+        "max": 11.300000011920929
+      },
+      "idleInterval": {
+        "n": 23,
+        "median": 16.700000000000728,
+        "p95": 100,
+        "max": 100
+      },
+      "inputToMoveMs": 83.90000004768353,
+      "dashMs": 733.8000000476841,
+      "movingAfterRelease": 0,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ]
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "browser": "156.0.8078.4"
+}

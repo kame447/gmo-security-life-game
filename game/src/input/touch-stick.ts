@@ -1,7 +1,7 @@
 import type { Facing } from '../core/coords';
 
 export interface StickSample { direction: Facing | null; strength: number; x: number; y: number }
-export const WALK_DASH_HOLD_MS = 700;
+export const WALK_DASH_HOLD_MS = 350;
 export const BIKE_DASH_HOLD_MS = 300;
 const DEAD_ZONE = 0.20;
 const START_DASH = 0.76;
