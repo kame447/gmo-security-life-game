@@ -1,4 +1,4 @@
-/** 画面上の文字表示：現在地・会話欄・操作ヒント・一時的なお知らせ。毎フレーム状態から描き直す。 */
+/** 画面上の文字表示：現在地・会話欄・操作ヒント・一時的なお知らせ。毎フレーム状態を確認し、変化した表示だけ書き換える。 */
 import { pxToTile } from '../core/coords';
 import type { Game } from '../session/game';
 import { districtAt } from '../world';
@@ -84,30 +84,35 @@ export class Hud {
   update(now: number): void {
     const game = this.game;
     const district = districtAt(game.area, pxToTile(game.player.x), pxToTile(game.player.y - 4));
-    this.location.textContent = [this.areaName(game.area.def.id, game.area.def.name), district?.name].filter(Boolean).join(' / ');
-    this.dialog.hidden = !game.dialog;
+    const location = [this.areaName(game.area.def.id, game.area.def.name), district?.name].filter(Boolean).join(' / ');
+    if (this.location.textContent !== location) this.location.textContent = location;
+    if (this.dialog.hidden !== !game.dialog) this.dialog.hidden = !game.dialog;
     if (game.dialog) {
       const source = dialogLineSource(game.dialog);
-      this.dialog.dataset.voice = source.voice;
-      this.speaker.textContent = personalize(source.speaker);
-      this.line.textContent = personalize(game.dialog.lines[game.dialog.index] ?? '');
+      const speaker = personalize(source.speaker);
+      const line = personalize(game.dialog.lines[game.dialog.index] ?? '');
+      if (this.dialog.dataset.voice !== source.voice) this.dialog.dataset.voice = source.voice;
+      if (this.speaker.textContent !== speaker) this.speaker.textContent = speaker;
+      if (this.line.textContent !== line) this.line.textContent = line;
     }
     const target = game.facingInteraction();
-    this.hint.hidden = !!game.dialog;
+    if (this.hint.hidden !== !!game.dialog) this.hint.hidden = !!game.dialog;
     const idle = game.riding ? RIDING_HINT : game.area.def.kind === 'outdoor' && game.canRide ? `${IDLE_HINT}　B：じてんしゃ` : IDLE_HINT;
-    this.hint.textContent = target ? `${game.actorName(target)}　Z / Space / Enter：しらべる・はなす` : idle;
-    if (now >= this.toastUntil) this.toast.hidden = true;
+    const hint = target ? `${game.actorName(target)}　Z / Space / Enter：しらべる・はなす` : idle;
+    if (this.hint.textContent !== hint) this.hint.textContent = hint;
+    if (now >= this.toastUntil && !this.toast.hidden) this.toast.hidden = true;
     if (!this.toast.hidden) this.placeToast();
   }
 
   /** スマホ幅では上部の案内・メニュー・ミニマップの高さが場面で変わるので、その一番下の少し下に出す。PC 幅は CSS の位置のまま。 */
   private placeToast(): void {
-    if (!window.matchMedia(MOBILE_QUERY).matches) { this.toast.style.top = ''; return; }
+    if (!window.matchMedia(MOBILE_QUERY).matches) { if (this.toast.style.top) this.toast.style.top = ''; return; }
     let bottom = 0;
     for (const el of document.querySelectorAll<HTMLElement>('#hud, #menu, #story-hud, #minimap-button')) {
       if (el.hidden || getComputedStyle(el).visibility === 'hidden') continue;
       bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
     }
-    this.toast.style.top = `${Math.round(bottom + 6)}px`;
+    const top = `${Math.round(bottom + 6)}px`;
+    if (this.toast.style.top !== top) this.toast.style.top = top;
   }
 }
