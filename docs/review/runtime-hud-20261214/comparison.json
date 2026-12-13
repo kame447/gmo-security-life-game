@@ -1,0 +1,290 @@
+{
+  "base": "660521c098da16d7e3a88a87e94df1356cd7535e",
+  "candidateDiff": "diff --git a/game/src/ui/hud.ts b/game/src/ui/hud.ts\nindex c432b1b5..885d7211 100644\n--- a/game/src/ui/hud.ts\n+++ b/game/src/ui/hud.ts\n@@ -1,4 +1,4 @@\n-/** 画面上の文字表示：現在地・会話欄・操作ヒント・一時的なお知らせ。毎フレーム状態から描き直す。 */\n+/** 画面上の文字表示：現在地・会話欄・操作ヒント・一時的なお知らせ。毎フレーム状態を確認し、変化した表示だけ書き換える。 */\n import { pxToTile } from '../core/coords';\n import type { Game } from '../session/game';\n import { districtAt } from '../world';\n@@ -84,30 +84,35 @@ export class Hud {\n   update(now: number): void {\n     const game = this.game;\n     const district = districtAt(game.area, pxToTile(game.player.x), pxToTile(game.player.y - 4));\n-    this.location.textContent = [this.areaName(game.area.def.id, game.area.def.name), district?.name].filter(Boolean).join(' / ');\n-    this.dialog.hidden = !game.dialog;\n+    const location = [this.areaName(game.area.def.id, game.area.def.name), district?.name].filter(Boolean).join(' / ');\n+    if (this.location.textContent !== location) this.location.textContent = location;\n+    if (this.dialog.hidden !== !game.dialog) this.dialog.hidden = !game.dialog;\n     if (game.dialog) {\n       const source = dialogLineSource(game.dialog);\n-      this.dialog.dataset.voice = source.voice;\n-      this.speaker.textContent = personalize(source.speaker);\n-      this.line.textContent = personalize(game.dialog.lines[game.dialog.index] ?? '');\n+      const speaker = personalize(source.speaker);\n+      const line = personalize(game.dialog.lines[game.dialog.index] ?? '');\n+      if (this.dialog.dataset.voice !== source.voice) this.dialog.dataset.voice = source.voice;\n+      if (this.speaker.textContent !== speaker) this.speaker.textContent = speaker;\n+      if (this.line.textContent !== line) this.line.textContent = line;\n     }\n     const target = game.facingInteraction();\n-    this.hint.hidden = !!game.dialog;\n+    if (this.hint.hidden !== !!game.dialog) this.hint.hidden = !!game.dialog;\n     const idle = game.riding ? RIDING_HINT : game.area.def.kind === 'outdoor' && game.canRide ? `${IDLE_HINT}　B：じてんしゃ` : IDLE_HINT;\n-    this.hint.textContent = target ? `${game.actorName(target)}　Z / Space / Enter：しらべる・はなす` : idle;\n-    if (now >= this.toastUntil) this.toast.hidden = true;\n+    const hint = target ? `${game.actorName(target)}　Z / Space / Enter：しらべる・はなす` : idle;\n+    if (this.hint.textContent !== hint) this.hint.textContent = hint;\n+    if (now >= this.toastUntil && !this.toast.hidden) this.toast.hidden = true;\n     if (!this.toast.hidden) this.placeToast();\n   }\n \n   /** スマホ幅では上部の案内・メニュー・ミニマップの高さが場面で変わるので、その一番下の少し下に出す。PC 幅は CSS の位置のまま。 */\n   private placeToast(): void {\n-    if (!window.matchMedia(MOBILE_QUERY).matches) { this.toast.style.top = ''; return; }\n+    if (!window.matchMedia(MOBILE_QUERY).matches) { if (this.toast.style.top) this.toast.style.top = ''; return; }\n     let bottom = 0;\n     for (const el of document.querySelectorAll<HTMLElement>('#hud, #menu, #story-hud, #minimap-button')) {\n       if (el.hidden || getComputedStyle(el).visibility === 'hidden') continue;\n       bottom = Math.max(bottom, el.getBoundingClientRect().bottom);\n     }\n-    this.toast.style.top = `${Math.round(bottom + 6)}px`;\n+    const top = `${Math.round(bottom + 6)}px`;\n+    if (this.toast.style.top !== top) this.toast.style.top = top;\n   }\n }\n",
+  "cpu": "Apple M5",
+  "os": "27.2.0",
+  "browser": "156.0.8078.4",
+  "records": [
+    {
+      "area": "town-main",
+      "dialog": false,
+      "runs": [
+        {
+          "before": 11.800000011920929,
+          "after": 3.5,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.100000023841858,
+          "after": 2.400000035762787,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 6.099999964237213,
+          "after": 3.600000023841858,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.799999952316284,
+          "after": 2.100000023841858,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.5,
+          "after": 2.200000047683716,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.300000011920929,
+          "after": 2.099999964237213,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.699999988079071,
+          "after": 2.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.699999988079071,
+          "after": 2.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 10.299999952316284,
+          "after": 2.200000047683716,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9,
+          "after": 2.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.399999976158142,
+          "after": 2.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.699999988079071,
+          "after": 2.200000047683716,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        }
+      ],
+      "width": 390,
+      "height": 844,
+      "touch": true
+    },
+    {
+      "area": "town-main",
+      "dialog": false,
+      "runs": [
+        {
+          "before": 8.699999988079071,
+          "after": 1.9000000357627869,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.100000023841858,
+          "after": 2.400000035762787,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.100000023841858,
+          "after": 2.399999976158142,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 10.400000035762787,
+          "after": 2.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.300000011920929,
+          "after": 2.300000011920929,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.100000023841858,
+          "after": 2.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.600000023841858,
+          "after": 2.100000023841858,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9,
+          "after": 2.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 10.5,
+          "after": 2.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.099999964237213,
+          "after": 2.100000023841858,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.800000011920929,
+          "after": 2.100000023841858,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.699999988079071,
+          "after": 2.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        }
+      ],
+      "width": 844,
+      "height": 390,
+      "touch": true
+    },
+    {
+      "area": "town-main",
+      "dialog": false,
+      "runs": [
+        {
+          "before": 11.200000047683716,
+          "after": 3.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.900000035762787,
+          "after": 2.300000011920929,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9,
+          "after": 2,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.600000023841858,
+          "after": 2.099999964237213,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.899999976158142,
+          "after": 2.100000023841858,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.600000023841858,
+          "after": 2.099999964237213,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.400000035762787,
+          "after": 2.200000047683716,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.799999952316284,
+          "after": 2,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 15.5,
+          "after": 3.899999976158142,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 18.899999976158142,
+          "after": 3.199999988079071,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 8.699999988079071,
+          "after": 2.100000023841858,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        },
+        {
+          "before": 9.899999976158142,
+          "after": 2.100000023841858,
+          "beforeMutations": 4000,
+          "afterMutations": 0,
+          "equal": true
+        }
+      ],
+      "width": 1280,
+      "height": 720,
+      "touch": false
+    }
+  ],
+  "errors": [],
+  "external": []
+}
