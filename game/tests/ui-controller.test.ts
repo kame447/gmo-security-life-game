@@ -44,10 +44,12 @@ function setup(minimap?: Minimap, travel?: () => ModalPanel | undefined) {
   const toggle = new FakeElement(true), reset = new FakeElement(true);
   const direction = new FakeElement(true); direction.dataset.dir = 'up'; touch.children.push(direction);
   const right = new FakeElement(true); right.dataset.dir = 'right'; touch.children.push(right);
+  const run = new FakeElement(true); run.dataset.run = '1'; touch.children.push(run);
   const bicycle = new FakeElement(true); bicycle.dataset.bike = '1'; touch.children.push(bicycle);
   const elements: Record<string, FakeElement> = { '#stage': stage, '#menu': menu, '#touch': touch, '#btn-touch': toggle, '#btn-reset': reset };
   const win = new FakeElement();
-  const doc = new FakeElement() as FakeElement & { querySelector(selector: string): FakeElement | null };
+  const doc = new FakeElement() as FakeElement & { hidden: boolean; querySelector(selector: string): FakeElement | null };
+  doc.hidden = false;
   doc.querySelector = selector => elements[selector] ?? null;
   vi.stubGlobal('window', win);
   vi.stubGlobal('document', doc);
@@ -63,7 +65,7 @@ function setup(minimap?: Minimap, travel?: () => ModalPanel | undefined) {
   const ui = new UiController(game as unknown as Game, controls, canvas as unknown as HTMLCanvasElement, minimap, travel);
   const resetHandler = vi.fn();
   ui.bind({ onReset: resetHandler });
-  return { stage, menu, canvas, touch, toggle, reset, direction, right, bicycle, win, game, controls, ui, resetHandler };
+  return { stage, menu, canvas, touch, toggle, reset, direction, right, bicycle, run, win, doc, game, controls, ui, resetHandler };
 }
 
 function fakePanel() {
@@ -322,6 +324,33 @@ describe('bicycle touch acceleration', () => {
     win.fire('keyup', key('ShiftLeft', canvas));
     expect(ui.movementInput()).toEqual({ dir: null, run: false });
   });
+
+  it.each(['pagehide', 'visibilitychange', 'resize', 'blur'])(
+    'clears two touch directions and manual dash on %s, without reviving old pointers',
+    event => {
+      const { ui, controls, direction, right, run, win, doc } = touchSetup();
+      direction.fire('pointerdown', pointer(1));
+      right.fire('pointerdown', pointer(2));
+      run.fire('pointerdown', pointer(3));
+      expect(controls.state().dir).toBe('right');
+      expect(ui.movementInput().run).toBe(true);
+      if (event === 'visibilitychange') {
+        doc.hidden = true; doc.fire(event);
+        doc.hidden = false; doc.fire(event);
+      } else {
+        win.fire(event);
+        if (event === 'pagehide') win.fire('pageshow', { persisted: true });
+      }
+      direction.fire('pointermove', pointer(1));
+      right.fire('pointermove', pointer(2));
+      expect(ui.movementInput()).toEqual({ dir: null, run: false });
+      direction.fire('pointerdown', pointer(1));
+      expect(controls.state().dir).toBe('up');
+      expect(ui.movementInput().run).toBe(false);
+      direction.fire('pointerup', pointer(1));
+      expect(ui.movementInput()).toEqual({ dir: null, run: false });
+    },
+  );
 
   it('requires a new hold after conversation, menu, map or travel', () => {
     const minimap = { isOpen: false, handleKey: vi.fn() };
