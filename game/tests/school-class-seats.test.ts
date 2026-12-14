@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { TILE, feetAtTile } from '../src/core/coords';
 import { ClassroomPupils } from '../src/app/classroom-pupils';
 import { buildWorld } from '../src/world';
+import { juniorHighClassroomActors } from '../src/story/jh-classrooms';
+import { JH_ADMISSIONS } from '../src/story/experience/jh-admissions';
+import { activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
+import { LifeState } from '../src/events/life-state';
 import { findPath } from '../src/world/path';
 import { CLASS_SEAT_ROOMS, classroomScene, pupilPlace, type ClassroomScene } from '../src/world/school-class-seating';
 
@@ -39,8 +43,13 @@ describe('classroom seats', () => {
     expect(new Set([0, 1, 2, 3].map(i => pupilPlace('break', i)))).toEqual(new Set(['seat', 'aisle']));
   });
 
-  it.each(['school-classroom-interior', 'high-school-interior'])('switches scenes without blocking the seat, the doors or the paths in %s', id => {
-    const area = buildWorld().areas.get(id)!;
+  it.each(['school-classroom-interior', 'high-school-interior', 'school-classroom-2-1', 'school-classroom-3-1'])('switches scenes without blocking the seat, the doors or the paths in %s', id => {
+    const world = buildWorld();
+    if (id === 'school-classroom-2-1' || id === 'school-classroom-3-1') {
+      const stepId = id === 'school-classroom-2-1' ? JH_ADMISSIONS.schoolLife : JH_ADMISSIONS.application;
+      installExperiencePlacements(world, activeExperiencePlacements(juniorHighClassroomActors([stepId]), { stageId: 'junior-high', stepId }, new LifeState()));
+    }
+    const area = world.areas.get(id)!;
     expect(CLASS_SEAT_ROOMS).toContain(id);
     const pupils = new ClassroomPupils();
     const fixedSeats = new Map(area.interactions.filter(a => a.eventKey.includes('.pupil.')).map(a => [a.id, `${a.x},${a.y}`]));

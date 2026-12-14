@@ -14,6 +14,7 @@ import { SchoolProcession } from './app/school-procession';
 import { IndoorWanderers } from './app/indoor-wanderers';
 import { ClassroomPupils } from './app/classroom-pupils';
 import { CLASS_SEAT_ROOMS, classroomScene } from './world/school-class-seating';
+import { isJuniorHighHomeroom, juniorHighClassroom } from './story/jh-classrooms';
 import { CompanionFollower, CompanionTrainAside, companionHomeWarpAside } from './app/companion-follower';
 import { CompanionTrainEffects } from './app/companion-train-effects';
 import { LATER_PARENTS_GREETING_ID } from './story/experience/later-parents';
@@ -353,8 +354,7 @@ shopEvents = clerkEvents(game, ui, context => {
     shop.open({ ...context, catalog }, clerkFeet);
   } else shop.open(context, clerkFeet);
 });
-const hud = new Hud(game, () => ui.primaryAction(),
-  (areaId, name) => areaId === 'school-classroom-interior' && story ? name.replace('1年1組', `${story.juniorHighGrade}年1組`) : name);
+const hud = new Hud(game, () => ui.primaryAction());
 const bgm = installBgm(muted => hud.showToast(muted ? 'おんがく：オフ（M）' : 'おんがく：オン（M）'));
 const dialogLog = new DialogLog();
 const dialogLogPanel = new DialogLogPanel(dialogLog, $<HTMLElement>('#stage'), () => { controls.clear(); ui.update(); ui.focusMap(); });
@@ -486,7 +486,11 @@ function syncStoryExperiences(): void {
   if (!story || !useExperiences) return;
   const position = story.experiencePosition;
   // 主人公が女性なら、結婚相手として置く人をハルにする。
-  const placements = partnerPlacements(activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState), lifeState, position.stageId);
+  const active = activeExperiencePlacements(STORY_EXPERIENCES.placements, position, lifeState);
+  if (position.stageId === 'junior-high' && story.phase === 'milestone' && story.juniorHighGrade === 3) {
+    active.push(...STORY_EXPERIENCES.juniorHighMilestonePlacements);
+  }
+  const placements = partnerPlacements(active, lifeState, position.stageId);
   const juniorCeremony = position.stageId === 'junior-high' && position.stepId === 'story.jh.entrance';
   const highCeremony = position.stageId === 'high-school' && (position.stepId === 'story.hs.entrance' ||
     (!!position.stepId?.startsWith('story.hs.arrival.') && position.stepId.endsWith('.classroom')));
@@ -619,9 +623,11 @@ const loop = startLoop({
     } else if (!minimap.isOpen) game.update(dt, input);
     story?.tick(dt, !schoolProcession.active && ui.mode === 'explore' && !game.dialog && !lifeEventPanel.isOpen && !lifeEvents.pending && !document.hidden, !!localEventReview?.freezeProgress);
     if (!story?.schoolSequence && !schoolProcession.active && game.inputLocked) { controls.clear(); game.setInputLocked(false); }
-    if (!CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.leave();
+    const activeClassroom = CLASS_SEAT_ROOMS.includes(game.area.def.id) &&
+      (!isJuniorHighHomeroom(game.area.def.id) || game.area.def.id === juniorHighClassroom(story?.juniorHighGrade ?? 1).areaIds[0]);
+    if (!activeClassroom) classroomPupils.leave();
     wanderers.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, game.moving);
-    if (CLASS_SEAT_ROOMS.includes(game.area.def.id)) classroomPupils.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, classroomScene(story?.currentStep?.eventId, game.seated, !!(story?.awaitingClubLesson || story?.awaitingHighSchoolLesson)));
+    if (activeClassroom) classroomPupils.update(dt, game.area, game.player, ui.mode !== 'explore' || !!game.dialog || schoolProcession.active || game.inputLocked || document.hidden, classroomScene(story?.currentStep?.eventId, game.seated, !!(story?.awaitingClubLesson || story?.awaitingHighSchoolLesson)));
     companion.update(dt, game.area, game.player, story?.currentStep?.eventId, lifeEvents.state.experienced(LATER_PARENTS_GREETING_ID));
   },
   draw: now => {

@@ -93,6 +93,8 @@ export interface StorySave {
   pendingNeighborMove?: true;
   /** 中学2年への切替後、教室内の開始位置を確定した。 */
   juniorHighPromotionResolved?: true;
+  /** 中2の発表を終え、中3の進級時の移動をまだ解決していない。 */
+  pendingJuniorHighPromotion?: true;
   /** High-school calendar cards already shown; resuming never repeats a school-year jump. */
   highSchoolTimeCards?: string[];
   /** Latest grade whose promotion classroom placement has been resolved. */
@@ -226,6 +228,8 @@ export function parseStorySave(raw: unknown, layout?: StorySaveLayout): StorySav
     stageIndex,
     stepsDone,
     ...(s.juniorHighPromotionResolved === true ? { juniorHighPromotionResolved: true as const } : {}),
+    ...(phase === 'stage' && stageIndex === 0 && s.pendingJuniorHighPromotion === true && stepsDone.includes('story.jh.admissions.school-life')
+      ? { pendingJuniorHighPromotion: true as const } : {}),
     ...(Array.isArray(s.highSchoolTimeCards) ? { highSchoolTimeCards: strings(s.highSchoolTimeCards,
       [...stages.find(item => item.id === 'high-school')?.steps.map(step => step.eventId) ?? [], ...UNIV_INTERVIEW_CARD_IDS]) } : {}),
     ...(s.highSchoolClassroomGrade === 2 || s.highSchoolClassroomGrade === 3

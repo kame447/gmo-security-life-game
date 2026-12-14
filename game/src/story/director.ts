@@ -70,6 +70,7 @@ import { isSchoolEntrance, SCHOOL_ENTRANCES, type SchoolEntranceId, type SchoolE
 import type { StoryCutsceneId } from '../scenes/library';
 import { SCHOOL_CLASSROOM } from '../world/school-layout';
 import { highSchoolClassroom } from './hs-classrooms';
+import { isJuniorHighHomeroom, juniorHighClassroom, juniorHighGradeForStep } from './jh-classrooms';
 import { PLAYER_NAME_TOKEN, sanitizePlayerName, setPlayerName } from '../core/player-name';
 import { securityReport, type SecurityReport } from './security-report';
 
@@ -139,9 +140,6 @@ const DAY_CARDS: Readonly<Record<string, {
   before?: { title: string; detail: string };
   after?: { title: string; detail: string; lines?: readonly string[] };
 }>> = {
-  [JH_ADMISSIONS.schoolLife]: {
-    after: { title: '中学3年生の秋', detail: '授業や学校行事を重ね、進路について考える時期になった' },
-  },
   // 後日の休み時間。ランキングなど直前の出来事の続きで起きないよう、日付が進んだ場面を挟む（#388）。
   [JH_PIN_PEEK_ID]: { before: { title: '数日後', detail: 'ある日の休み時間。教室で過ごしている' } },
   'story.work.welcome': { after: { title: '歓迎会のあと', detail: '駅前でみんなと別れた' } },
@@ -341,7 +339,7 @@ export class StoryDirector implements MapEventSink {
     if (!this.experiences || this.careerOrientationSpeaking || !this.host) return [];
     const host = this.host;
     return juniorHighDailyTasks(this.state, this.experiencePosition, this.lifeEvents.state,
-      id => host.itemCount(id), (area, key) => host.hasMapInteraction?.(area, key) ?? true);
+      id => host.itemCount(id), (area, key) => host.hasMapInteraction?.(area, key) ?? true, this.juniorHighGrade);
   }
 
   /** 新しく始めたとき・「じたくへ」で戻る位置（ストーリーでは homePoint を使う）。 */
@@ -471,10 +469,13 @@ export class StoryDirector implements MapEventSink {
 
   get schoolSequence() { return this.state.entranceSequence; }
 
-  /** 中学の学年。教室は1つだが、2年・3年になったら場所の表示を合わせる。 */
+  /** 学年は現在の必須イベントと保存済みの進行から求める。旧進路選択も3年生。 */
   get juniorHighGrade(): 1 | 2 | 3 {
     if (!this.experiences || this.stage.id !== 'junior-high') return 1;
-    return this.state.stepsDone.includes(JH_ADMISSIONS.schoolLife) ? 3 : this.currentStep?.eventId === JH_ADMISSIONS.schoolLife ? 2 : 1;
+    const grade = juniorHighGradeForStep(this.currentStep?.eventId);
+    if (grade !== 1) return grade;
+    return [JH_ADMISSIONS.schoolLife, JH_ADMISSIONS.legacyCareer, JH_ADMISSIONS.legacyExam]
+      .some(id => this.state.stepsDone.includes(id)) ? 3 : 1;
   }
 
   get schoolDay(): 'before-ceremony' | 'after-ceremony' | undefined {
@@ -704,6 +705,8 @@ export class StoryDirector implements MapEventSink {
   }
 
   private introduceFriend(interaction: StoryInteraction, id: StoryFriendId, known: boolean): DialogReply | undefined {
+    if (this.stage.id === 'junior-high' && id === 'aoi' &&
+        interaction.areaId !== juniorHighClassroom(this.juniorHighGrade).areaIds[0]) return;
     if (this.friendContactKnown(id) || !friendMayIntroduce(interaction, this.state, this.stage.id) ||
         !this.host?.exchangeFriendContact?.(id)) return;
     const friend = FRIEND_INTRODUCTIONS[id];
@@ -771,6 +774,10 @@ export class StoryDirector implements MapEventSink {
     }
     const firstDay = this.handleSchoolFirstDay(e);
     if (firstDay) return firstDay;
+    if (this.experiences && this.stage.id === 'junior-high' && this.juniorHighGrade > 1 &&
+        e.areaId === juniorHighClassroom(this.juniorHighGrade).areaIds[0] && e.eventKey === 'school.classroom.seat') {
+      return { speaker: STORY_SELF_NAME, lines: [`${this.juniorHighGrade}年1組の自分の席に座った。`], seat: true };
+    }
     if (this.awaitingClubDay) {
       if (e.eventKey === STORY_BED_KEY && e.areaId === STORY_BEDROOM.areaId) {
         s.clubDayReady = true;
@@ -847,14 +854,14 @@ export class StoryDirector implements MapEventSink {
     }
     if (e.eventKey === STORY_MOTHER_KEY) return this.talkToMother(e.areaId);
     if ((s.phase === 'stage' || s.phase === 'milestone') && !this.inProgress) {
-      const birthday = this.experiences && availableJuniorHighBirthday(s, this.stage.id, this.lifeEvents.state, e.areaId, e.eventKey);
+      const birthday = this.experiences && availableJuniorHighBirthday(s, this.stage.id, this.lifeEvents.state, e.areaId, e.eventKey, this.juniorHighGrade);
       if (birthday) {
         const begun = this.lifeEvents.begin(birthday, e);
         if (begun) { this.inProgress = birthday; this.preparationInProgress = true; return begun; }
       }
       const highSchoolFirstDay = this.experiences && this.stage.id === 'high-school' && !s.stepsDone.includes(HS_FLOW.firstNight);
       const optional = highSchoolFirstDay ? undefined
-        : availableOptionalEvent(this.stage.id, e.areaId, e.eventKey, s.choices, highSchoolRoute(this.lifeEvents.state));
+        : availableOptionalEvent(this.stage.id, e.areaId, e.eventKey, s.choices, highSchoolRoute(this.lifeEvents.state), this.juniorHighGrade);
       if (this.experiences && optional?.event.id === 'story.optional.jh.lunch' &&
           s.phase === 'stage' && !s.stepsDone.includes('story.jh.entrance')) return;
       if (optional && !(entrance && optional.areaId === SCHOOL_ENTRANCES[entrance].classroom) &&
@@ -1162,6 +1169,10 @@ export class StoryDirector implements MapEventSink {
     this.preparationInProgress = false;
     if (preparation || isOptionalEvent(id)) { this.inProgress = null; return; }
     this.finishStep(id);
+    if (id === JH_ADMISSIONS.schoolLife && !outcome.replayed) {
+      s.pendingJuniorHighPromotion = true;
+      this.host?.saveProgress?.();
+    }
     const recap = HS_CLUB_RECAPS[id];
     if (recap && !outcome.replayed) {
       this.queue.push({ speaker: STORY_SELF_NAME, lines: ['練習から本番まで、部の仲間と過ごした時間を振り返った。'] },
@@ -1655,14 +1666,27 @@ export class StoryDirector implements MapEventSink {
           this.announced.add(step.eventId);
           if (host.present?.({ kind: 'time', title: '中学2年生', detail: '学校にも慣れ、友達と授業や放課後を過ごす日々が続いた' })) return;
         }
-        // 中学は学年間で本編教室を共用する。札の後、教室の入口から探索を再開する。
-        const classroom = SCHOOL_ENTRANCES['story.jh.entrance'].classroom;
-        if (host.areaId() === classroom && !host.warp({
-          areaId: classroom, x: SCHOOL_CLASSROOM.frontDoor.x,
+        // 進級前の自分の教室にいた場合だけ、実際の2階の教室へ移す。
+        if (host.areaId() === juniorHighClassroom(1).areaIds[0] && !host.warp({
+          areaId: juniorHighClassroom(2).areaIds[0], x: SCHOOL_CLASSROOM.frontDoor.x,
           y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up',
         })) return;
         // 移動できた後だけ保存する。再読込や自主的な再訪で位置を上書きしない。
         s.juniorHighPromotionResolved = true;
+        host.saveProgress?.();
+      }
+      // 中3への進級も保存された保留状態から再開する。旧セーブの任意の位置は動かさない。
+      if (s.pendingJuniorHighPromotion && this.stage.id === 'junior-high') {
+        const key = 'jh-promotion-3';
+        if (!this.announced.has(key)) {
+          this.announced.add(key);
+          if (host.present?.({ kind: 'time', title: '中学3年生の秋', detail: '授業や学校行事を重ね、進路について考える時期になった' })) return;
+        }
+        const destination = juniorHighClassroom(3).areaIds[0];
+        if (isJuniorHighHomeroom(host.areaId()) && host.areaId() !== destination && !host.warp({
+          areaId: destination, x: SCHOOL_CLASSROOM.frontDoor.x, y: SCHOOL_CLASSROOM.frontDoor.y - 2, facing: 'up',
+        })) return;
+        delete s.pendingJuniorHighPromotion;
         host.saveProgress?.();
       }
       // 受験票を受け取ったあと、受験の日は家から始める（2026-12-08 のテストプレイの指摘）。

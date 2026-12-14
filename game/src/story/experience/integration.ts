@@ -28,6 +28,7 @@ import { JH_PIN_PEEK_ID, JH_PIN_PEEK_REGISTRATION } from './jh-pin-peek';
 import { PUZZLE_PERMISSIONS_EVENT_ID } from '../../phone/puzzle-permissions';
 import { JH_CLUB_REGISTRATION } from './jh-club';
 import { LIFE_CHANGES_REGISTRATION } from './life-changes';
+import { juniorHighClassroomActors, juniorHighClassroomStep, withJuniorHighClassroomRoutes } from '../jh-classrooms';
 
 const OLD_CAREER = 'story.jh.career';
 const OLD_EXAM = 'story.jh.exam';
@@ -52,7 +53,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
             eventId: JH_MEMO_RANKING_ID, trigger: { kind: 'place' as const, place: places.juniorHigh },
           }];
           return [step];
-        }), unlocked: ['中学校での用事を終えた。高校の先生か、自室のベッドに向かおう。'] };
+        }).map(juniorHighClassroomStep), unlocked: ['中学校での用事を終えた。高校の先生か、自室のベッドに向かおう。'] };
       case HS_STAGE:
         return highSchoolFlowStage(stage, junior.firstCommute.steps);
       case 'university': return univStage(stage, 'university');
@@ -67,8 +68,10 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
       default: return stage;
     }
   });
+  const juniorSteps = stages.find(stage => stage.id === JH_STAGE)!.steps;
   const registrations: readonly ExperienceRegistration[] = [
-    junior, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, JH_MEMO_RANKING_REGISTRATION, JH_PIN_PEEK_REGISTRATION, HS_FLOW_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION, WORK_TIMELINE_REGISTRATION,
+    withJuniorHighClassroomRoutes(junior),
+    { events: [], placements: juniorHighClassroomActors(juniorSteps.map(step => step.eventId)) }, gift, JH_CLUB_REGISTRATION, JH_ACCOUNT_REGISTRATION, JH_MEMO_RANKING_REGISTRATION, JH_PIN_PEEK_REGISTRATION, HS_FLOW_REGISTRATION, HS_FATHER_REGISTRATION, UNIV_EXPERIENCE, UNIV_FATHER_EXPERIENCE, WORK_REGISTRATION, WORK_TIMELINE_REGISTRATION,
     LATER_REGISTRATION, LATER_FATHER_EXPERIENCE, LATER_TIMELINE_REGISTRATION, parkProjectRegistration(stages), LIFE_CHANGES_REGISTRATION,
   ];
   const postSchool = legacyStages.find(stage => stage.id === 'university')!;
@@ -92,6 +95,7 @@ export function storyExperiences(places: { juniorHigh: StoryPlace; highSchool: S
   ] };
   return {
     layout, registrations,
+    juniorHighMilestonePlacements: juniorHighClassroomActors([OLD_EXAM]),
     postSchool: postSchoolRoutes,
     firstCommute: junior.firstCommute,
     scenes: registrations.flatMap(item => item.scenes ?? []),

@@ -26,6 +26,7 @@ import { JH_EXAM_QUESTIONS } from '../src/story/experience/jh-exam-questions';
 import { applyExperienceHandoff, experiencePhoneSignal, matchesExperienceTrigger } from '../src/story/experience/scene';
 import { findExperienceScene, beginExperienceScene, activeExperiencePlacements, installExperiencePlacements } from '../src/story/experience/registry';
 import { jhAdmissionsRegistration } from '../src/story/experience/jh-registration';
+import { juniorHighClassroomActors } from '../src/story/jh-classrooms';
 import { STORY_PLACES } from '../src/story/config';
 import { STORY_EVENTS, STORY_EXPERIENCE_EVALUATION } from '../src/story/events';
 import { evaluateLife } from '../src/story/score';
@@ -41,6 +42,8 @@ describe('admissions review fixtures', () => {
     'opens %s before the application with a fixed roll seed', (id, expectedPass) => {
       const world = buildWorld();
       const save = createJhAdmissionsReviewSave(world, id);
+      expect(save.areaId).toBe('school-classroom-3-1');
+      installExperiencePlacements(world, juniorHighClassroomActors([JH_ADMISSIONS.application]));
       const game = new Game(world, { save });
       expect(game.facingInteraction()?.eventKey).toBe('school.classmate');
       expect(game.phone.isOwned).toBe(true);

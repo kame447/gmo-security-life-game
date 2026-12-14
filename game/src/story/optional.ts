@@ -1,5 +1,6 @@
 import type { StoryChoiceDef, StoryEventDef } from './score';
 import type { HighSchoolRoute } from './experience/hs-career';
+import { juniorHighEventArea, type JuniorHighGrade } from './jh-classrooms';
 import { JH_FATHER_BIKE } from './experience/jh-father';
 import { innerLine, narrationLine } from '../events/dialog';
 
@@ -154,11 +155,17 @@ export const OPTIONAL_STORY_EVENTS: readonly OptionalStoryEvent[] = [
     ]),
 ];
 
-export function availableOptionalEvent(stageId: string, areaId: string, eventKey: string, choices: Readonly<Record<string, string>>, route: HighSchoolRoute = 'university'): OptionalStoryEvent | undefined {
-  return OPTIONAL_STORY_EVENTS.find(item => item.stageIds.includes(stageId) && (item.areaId === areaId || `neighbor-${item.areaId}` === areaId) && item.eventKey === eventKey &&
+export function availableOptionalEvent(stageId: string, areaId: string, eventKey: string, choices: Readonly<Record<string, string>>,
+  route: HighSchoolRoute = 'university', juniorGrade: JuniorHighGrade = 1): OptionalStoryEvent | undefined {
+  const destination = (item: OptionalStoryEvent) => stageId === 'junior-high' ? juniorHighEventArea(item.areaId, juniorGrade) : item.areaId;
+  const item = OPTIONAL_STORY_EVENTS.find(item => item.stageIds.includes(stageId) &&
+    (destination(item) === areaId || `neighbor-${destination(item)}` === areaId) && item.eventKey === eventKey &&
     // The post-school save stage is shared; only actual university students should record university-specific memories.
     (route === 'university' || !item.event.id.startsWith('story.optional.univ.')) &&
     !Object.hasOwn(choices, item.event.id));
+  if (!item) return;
+  const resolved = destination(item);
+  return item.areaId === resolved ? item : { ...item, areaId: resolved };
 }
 
 export const isOptionalEvent = (id: string): boolean => OPTIONAL_STORY_EVENTS.some(item => item.event.id === id);

@@ -3,8 +3,10 @@ import type { SpawnPoint } from '../core/types';
 import { LifeState } from '../events/life-state';
 import { canStand, positionAt } from '../map/explorer';
 import { createSave, type SaveData } from '../state/save';
-import { STORY_ERRANDS, STORY_PLACES, STORY_STAGES } from '../story/config';
+import { STORY_ERRANDS, STORY_STAGES } from '../story/config';
 import { JH_ADMISSIONS } from '../story/experience/jh-admissions';
+import { juniorHighClassroom, juniorHighClassroomActors } from '../story/jh-classrooms';
+import { installExperiencePlacements } from '../story/experience/registry';
 import { newStoryState, type StorySave } from '../story/state';
 import type { World } from '../world';
 
@@ -21,7 +23,7 @@ export function isJhAdmissionsReview(id: string): id is JhAdmissionsReviewId {
 }
 
 function startingPoint(world: World): SpawnPoint {
-  for (const areaId of STORY_PLACES.juniorHigh.areaIds) {
+  for (const areaId of juniorHighClassroom(3).areaIds) {
     const area = world.areas.get(areaId);
     const classmate = area?.interactions.find(actor => actor.eventKey === 'school.classmate');
     if (!area || !classmate) continue;
@@ -46,7 +48,10 @@ export function createJhAdmissionsReviewSave(world: World, id: JhAdmissionsRevie
   const start = steps?.findIndex(step => step.eventId === JH_ADMISSIONS.application || step.eventId === JH_ADMISSIONS.legacyCareer);
   if (!steps || start === undefined || start < 0) throw new Error('Junior-high admissions opening step unavailable');
 
-  const save = createSave(world, positionAt(startingPoint(world)), DEFAULT_APPEARANCE, { moneyYen: 12_000, items: [] });
+  const restore = installExperiencePlacements(world, juniorHighClassroomActors([JH_ADMISSIONS.application]));
+  let point: SpawnPoint;
+  try { point = startingPoint(world); } finally { restore(); }
+  const save = createSave(world, positionAt(point), DEFAULT_APPEARANCE, { moneyYen: 12_000, items: [] });
   save.story = {
     ...newStoryState(), phase: 'stage', stageIndex, bikeChoice: 'site-a',
     errandsDone: STORY_ERRANDS.map(errand => errand.id),

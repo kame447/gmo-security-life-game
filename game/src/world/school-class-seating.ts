@@ -7,7 +7,7 @@ export type ClassroomScene = 'arrival' | 'lesson' | 'exam' | 'break' | 'dismissa
 export type PupilPlace = 'seat' | 'aisle' | 'gone';
 
 /** 生徒の様子を切り替える対象の教室。ほかのクラスや廊下には適用しない。 */
-export const CLASS_SEAT_ROOMS: readonly string[] = ['school-classroom-interior', 'high-school-interior'];
+export const CLASS_SEAT_ROOMS: readonly string[] = ['school-classroom-interior', 'school-classroom-2-1', 'school-classroom-3-1', 'high-school-interior'];
 
 /** 今の物語の手順から、教室の場面を決める。 */
 /** awaitingLesson: 物語側の「登校して自分の席に座って授業を待つ」状態（部活体験の翌朝など）。 */

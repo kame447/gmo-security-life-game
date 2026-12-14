@@ -184,9 +184,9 @@ describe('story cutscenes', () => {
   }
 
   it('does not repeat the lesson film for the second-year presentation prep or the first university class', () => {
-    const jh = attach(saveAt('junior-high', JH_ADMISSIONS.schoolLife), 'school-classroom-interior', true, true);
+    const jh = attach(saveAt('junior-high', JH_ADMISSIONS.schoolLife), 'school-classroom-2-1', true, true);
     jh.story.tick(0, true);
-    const teacher = { type: 'interact', eventKey: 'school.teacher', areaId: 'school-classroom-interior', interactionId: 'school-teacher' } as const;
+    const teacher = { type: 'interact', eventKey: 'school.teacher', areaId: 'school-classroom-2-1', interactionId: 'school-teacher' } as const;
     expect(jh.story.onMapEvent(teacher)?.lines.length).toBeGreaterThan(0);
     expect(jh.events.pending?.event.id).toBe(JH_ADMISSIONS.schoolLife);
     expect(jh.presentations.filter(item => item.kind === 'cutscene')).toEqual([]);

@@ -5,6 +5,7 @@ import { STORY_EXPERIENCES } from './experience/integration';
 import { JH_PARK_PROJECT_ID } from './experience/jh-park-project';
 import { findExperienceScene, type ExperiencePosition } from './experience/registry';
 import { availableOptionalEvent, OPTIONAL_STORY_EVENTS } from './optional';
+import { juniorHighClassroom, juniorHighEventArea, type JuniorHighGrade } from './jh-classrooms';
 import type { StorySave } from './state';
 
 export interface JuniorHighTask {
@@ -15,7 +16,8 @@ export interface JuniorHighTask {
 
 /** Use the same actor precedence as StoryDirector: registered scenes, birthday, ordinary events. */
 export function juniorHighDailyTasks(story: StorySave, position: ExperiencePosition, life: LifeState,
-  _itemCount: (id: string) => number, hasActor: (area: string, key: string) => boolean): JuniorHighTask[] {
+  _itemCount: (id: string) => number, hasActor: (area: string, key: string) => boolean,
+  juniorGrade: JuniorHighGrade = 1): JuniorHighTask[] {
   if (story.phase !== 'stage' || position.stageId !== 'junior-high' ||
       !position.stepId?.startsWith('story.jh.admissions.') || position.stepId === JH_ADMISSIONS.schoolLife ||
       !life.experienced(JH_ADMISSIONS.orientation)) return [];
@@ -31,7 +33,7 @@ export function juniorHighDailyTasks(story: StorySave, position: ExperiencePosit
   const registered = (areaId: string, eventKey: string) => findExperienceScene(STORY_EXPERIENCES.scenes, position, life,
     { type: 'interact', areaId, eventKey, interactionId: eventKey });
   const birthday = (areaId: string, key: string) =>
-    availableJuniorHighBirthday(story, position.stageId, life, areaId, key);
+    availableJuniorHighBirthday(story, position.stageId, life, areaId, key, juniorGrade);
 
   const labels: Readonly<Record<string, string>> = {
     'story.optional.jh.father-bike': '自宅：父と自転車を点検する',
@@ -44,9 +46,10 @@ export function juniorHighDailyTasks(story: StorySave, position: ExperiencePosit
   for (const event of OPTIONAL_STORY_EVENTS) {
     if (!event.stageIds.includes('junior-high')) continue;
     const { areaId, eventKey, event: { id, title } } = event;
-    const area = [areaId, `neighbor-${areaId}`].find(a => hasActor(a, eventKey));
+    const destination = juniorHighEventArea(areaId, juniorGrade);
+    const area = [destination, `neighbor-${destination}`].find(a => hasActor(a, eventKey));
     const available = area !== undefined && !registered(area, eventKey) && !birthday(area, eventKey) &&
-      availableOptionalEvent(position.stageId, area, eventKey, story.choices)?.event.id === id;
+      availableOptionalEvent(position.stageId, area, eventKey, story.choices, undefined, juniorGrade)?.event.id === id;
     add(id, labels[id] ?? title, available);
   }
 
@@ -55,7 +58,7 @@ export function juniorHighDailyTasks(story: StorySave, position: ExperiencePosit
   const park = hasActor(parkArea, parkKey) ? registered(parkArea, parkKey) : undefined;
   add(JH_PARK_PROJECT_ID, '公園：ハルとキャッチボールをする', park?.scene.event.id === JH_PARK_PROJECT_ID);
 
-  const classroom = 'school-classroom-interior';
+  const classroom = juniorHighClassroom(juniorGrade).areaIds[0];
   const classmate = 'school.classmate';
   const gift = hasActor(classroom, classmate) && !registered(classroom, classmate)
     ? birthday(classroom, classmate) : undefined;

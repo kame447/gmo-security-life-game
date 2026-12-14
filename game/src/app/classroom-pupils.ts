@@ -40,7 +40,10 @@ interface Pupil {
 
 /** 教室の背景の生徒か（席に座っている `…-pupil-N`）。 */
 export function isClassroomPupil(area: Pick<AreaRuntime, 'def'>, actor: InteractionDef): boolean {
-  return CLASS_SEAT_ROOMS.includes(area.def.id) && actor.kind === 'npc' && actor.eventKey.includes('.pupil.')
+  const upperHomeroom = area.def.id === 'school-classroom-2-1' || area.def.id === 'school-classroom-3-1';
+  return CLASS_SEAT_ROOMS.includes(area.def.id) &&
+    (!upperHomeroom || area.def.interactions.some(item => item.eventKey === 'school.classroom.seat')) &&
+    actor.kind === 'npc' && actor.eventKey.includes('.pupil.')
     && (actor.sprite ?? '').endsWith('-seated');
 }
 

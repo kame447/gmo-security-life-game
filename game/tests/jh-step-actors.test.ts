@@ -25,7 +25,9 @@ it('has the actor of every junior-high required conversation standing somewhere 
       if (scene.trigger.type !== 'interact') continue;
       checked++;
       const { eventKey } = scene.trigger;
-      if (![...world.areas.values()].some(area => area.interactions.some(item => item.eventKey === eventKey))) {
+      const allowedAreas = scene.trigger.areaIds;
+      if (![...world.areas.values()].some(area => (!allowedAreas || allowedAreas.includes(area.def.id)) &&
+          area.interactions.some(item => item.eventKey === eventKey))) {
         missing.push(`${step.eventId}: ${eventKey}`);
       }
     }
