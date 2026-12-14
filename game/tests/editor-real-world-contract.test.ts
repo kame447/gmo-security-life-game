@@ -237,6 +237,16 @@ describe('trusted real-world editor contract', () => {
     expect(codes(document, context)).toContain('facility-link');
   });
 
+  it('reports missing trusted return portals in separate facilities independently', () => {
+    const { document, context } = setup();
+    expect(validateDocument(document, context)).toEqual([]);
+    const removed = ['home-exit', 'konbini-exit'];
+    for (const id of removed) expect(document.portals.find(portal => portal.id === id)?.facilityId).toBeTruthy();
+    document.portals = document.portals.filter(portal => !removed.includes(portal.id));
+    const facilityIssues = validateDocument(document, context).filter(issue => issue.code === 'facility-link');
+    expect(facilityIssues.map(issue => issue.path).sort()).toEqual(removed.map(id => `portals.${id}`).sort());
+  });
+
   it('rejects moving indoor endpoints along with an outdoor facility', () => {
     const { document, context } = setup();
     const next = clone(document); home(next).x++; enter(next).from.x++; exit(next).to.x++;
