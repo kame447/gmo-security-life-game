@@ -28,7 +28,8 @@ describe('N2 店員と人生イベントの役割導出とN3.3店員しるしの
     const friend = model.npc('park-friend', undefined, 'town-main')!;
     const friendRefs = npcReferences(friend, model.document);
     expect(friendRefs.kind).toBe('life-events');
-    expect(friendRefs.events).toHaveLength(1);
+    // #426: childhood and later-life interactions must both remain discoverable.
+    expect(friendRefs.events.map(event => event.id)).toEqual(['sample.park-play', 'sample.park-play.later']);
     expect(npcBadges(friend, model.document)).toEqual(['もとからいる人', 'イベントあり']);
   });
 

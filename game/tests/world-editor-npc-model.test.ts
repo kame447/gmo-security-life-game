@@ -13,6 +13,10 @@ import {feetAtTile} from '../src/core/coords';
 import {LifeEventDirector} from '../src/events/director';
 import {LifeState} from '../src/events/life-state';
 import {CHILDHOOD_SAMPLE_EVENTS} from '../src/events/samples/childhood';
+import {STORY_EVENTS} from '../src/story/events';
+
+// Match the game's legacy story event registry, including the park age prerequisites.
+const LIFE_EVENTS = [...CHILDHOOD_SAMPLE_EVENTS, ...STORY_EVENTS];
 
 const id='home-mother';
 describe('実ワールドの既存NPCの編集',()=>{
@@ -60,10 +64,10 @@ describe('実ワールドの既存NPCの編集',()=>{
       expect(game.facingInteraction()?.id).toBe(id);game.action();return game;
     };
     expect(talk().dialog?.lines).toEqual(mother.lines);
-    expect(talk(new LifeEventDirector(CHILDHOOD_SAMPLE_EVENTS)).dialog?.lines).toEqual(mother.lines);
+    expect(talk(new LifeEventDirector(LIFE_EVENTS)).dialog?.lines).toEqual(mother.lines);
     for(const choiceId of ['tap','ask-parent']){
       const state=new LifeState();state.record('sample.tablet-ad',choiceId);
-      const director=new LifeEventDirector(CHILDHOOD_SAMPLE_EVENTS,state),expected=director.available('home.mother')!;
+      const director=new LifeEventDirector(LIFE_EVENTS,state),expected=director.available('home.mother')!;
       expect(expected).toBeDefined();const game=talk(director);expect(game.dialog?.lines).toEqual(expected.intro);
       expect(game.dialog?.speaker).toBe(mother.name);
       for(let line=0;line<expected.intro.length;line++)game.action();
