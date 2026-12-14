@@ -1,0 +1,617 @@
+{
+  "baseSha": "660521c098da16d7e3a88a87e94df1356cd7535e",
+  "candidateFileSha256": "a05a5e0ce535e0ccb674fac58bccf51154a09772ab5b4bbe9445f5869e4aa846",
+  "date": "2026-12-13T08:41:47.691Z",
+  "machine": {
+    "cpu": "Apple M5",
+    "cores": 10,
+    "os": "27.2.0",
+    "arch": "arm64"
+  },
+  "conditions": "Headless Chromium 156. Browser gameplay A/B on one localhost Vite server; baseline substitutes only original sort implementation; both use identical timing/capture wrapper. Browser microbenchmark uses identical captured actual visible isometric items and real canvas objects, exact reference and candidate compiled from the source, order alternates by batch. Instrumented, not device/display latency.",
+  "records": [
+    {
+      "device": "portrait",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "variant": "baseline",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 47,
+      "sortMs": {
+        "n": 47,
+        "median": 0.20000004768371582,
+        "p95": 0.6000000238418579,
+        "max": 0.8999999761581421
+      },
+      "items": {
+        "n": 47,
+        "median": 55,
+        "p95": 71,
+        "max": 71
+      },
+      "heldInterval": {
+        "n": 27,
+        "median": 100,
+        "p95": 100.10000000000036,
+        "max": 249.89999999999964
+      },
+      "heldLongFrames": 19,
+      "heldWork": {
+        "n": 27,
+        "median": 2.900000035762787,
+        "p95": 11.100000023841858,
+        "max": 14.800000011920929
+      },
+      "inputToMoveMs": 9.000000011920747,
+      "dashMs": 725.7000000119206,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ],
+      "benchmark": {
+        "sizes": [
+          55,
+          55,
+          54,
+          54,
+          54,
+          55,
+          56,
+          56
+        ],
+        "iterations": 62,
+        "pairs": [
+          {
+            "baseline": 0.15181451615306638,
+            "candidate": 0.057459677419354836
+          },
+          {
+            "baseline": 0.12923387089563954,
+            "candidate": 0.04173387106387846
+          },
+          {
+            "baseline": 0.13205645161290322,
+            "candidate": 0.023588709653385224
+          },
+          {
+            "baseline": 0.15060483868564328,
+            "candidate": 0.016532258160652652
+          },
+          {
+            "baseline": 0.18205645163693734,
+            "candidate": 0.030846774097411864
+          },
+          {
+            "baseline": 0.11431451610499813,
+            "candidate": 0.02620967741935484
+          },
+          {
+            "baseline": 0.1427419355079051,
+            "candidate": 0.04092741937887284
+          },
+          {
+            "baseline": 0.15745967734725244,
+            "candidate": 0.03225806451612903
+          },
+          {
+            "baseline": 0.1592741935483871,
+            "candidate": 0.02721774193548387
+          }
+        ],
+        "checksum": 4829800,
+        "orderMatches": 8
+      }
+    },
+    {
+      "device": "portrait",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "variant": "candidate",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 46,
+      "sortMs": {
+        "n": 46,
+        "median": 0.10000002384185791,
+        "p95": 0.30000001192092896,
+        "max": 0.3999999761581421
+      },
+      "items": {
+        "n": 46,
+        "median": 55,
+        "p95": 69,
+        "max": 69
+      },
+      "heldInterval": {
+        "n": 26,
+        "median": 100,
+        "p95": 116.60000000000036,
+        "max": 116.69999999999982
+      },
+      "heldLongFrames": 18,
+      "heldWork": {
+        "n": 26,
+        "median": 3.800000011920929,
+        "p95": 15,
+        "max": 17.599999964237213
+      },
+      "inputToMoveMs": 79.80000000000018,
+      "dashMs": 763.1000000000004,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ],
+      "benchmark": {
+        "sizes": [
+          55,
+          54,
+          53,
+          53,
+          53,
+          51,
+          56,
+          55
+        ],
+        "iterations": 64,
+        "pairs": [
+          {
+            "baseline": 0.146484375,
+            "candidate": 0.033789062523283064
+          },
+          {
+            "baseline": 0.1652343749301508,
+            "candidate": 0.028125000069849193
+          },
+          {
+            "baseline": 0.1531250000698492,
+            "candidate": 0.026562499930150807
+          },
+          {
+            "baseline": 0.171875,
+            "candidate": 0.04296875
+          },
+          {
+            "baseline": 0.18300781247671694,
+            "candidate": 0.039648437523283064
+          },
+          {
+            "baseline": 0.18808593752328306,
+            "candidate": 0.04374999995343387
+          },
+          {
+            "baseline": 0.18632812495343387,
+            "candidate": 0.04414062504656613
+          },
+          {
+            "baseline": 0.18027343752328306,
+            "candidate": 0.04277343745343387
+          },
+          {
+            "baseline": 0.1902343750698492,
+            "candidate": 0.0458984375
+          }
+        ],
+        "checksum": 4974080,
+        "orderMatches": 8
+      }
+    },
+    {
+      "device": "landscape",
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "variant": "candidate",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 44,
+      "sortMs": {
+        "n": 44,
+        "median": 0.09999996423721313,
+        "p95": 0.30000001192092896,
+        "max": 0.3999999761581421
+      },
+      "items": {
+        "n": 44,
+        "median": 14,
+        "p95": 34,
+        "max": 35
+      },
+      "heldInterval": {
+        "n": 23,
+        "median": 100,
+        "p95": 100.10000000000036,
+        "max": 116.59999999999945
+      },
+      "heldLongFrames": 19,
+      "heldWork": {
+        "n": 23,
+        "median": 4.5,
+        "p95": 16.200000047683716,
+        "max": 21.100000023841858
+      },
+      "inputToMoveMs": 56.5,
+      "dashMs": 706.3999999999996,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ],
+      "benchmark": {
+        "sizes": [
+          13,
+          13,
+          13,
+          13,
+          14,
+          14,
+          17,
+          21
+        ],
+        "iterations": 400,
+        "pairs": [
+          {
+            "baseline": 0.01178124999627471,
+            "candidate": 0.00493750000372529
+          },
+          {
+            "baseline": 0.00918750001117587,
+            "candidate": 0.0028125
+          },
+          {
+            "baseline": 0.011593749988824129,
+            "candidate": 0.0040625
+          },
+          {
+            "baseline": 0.00765625,
+            "candidate": 0.005124999992549419
+          },
+          {
+            "baseline": 0.0115625,
+            "candidate": 0.0028125
+          },
+          {
+            "baseline": 0.00859375,
+            "candidate": 0.00234375
+          },
+          {
+            "baseline": 0.01403124999254942,
+            "candidate": 0.0044687500037252905
+          },
+          {
+            "baseline": 0.01515625,
+            "candidate": 0.00525000000372529
+          },
+          {
+            "baseline": 0.014499999992549419,
+            "candidate": 0.0053125
+          }
+        ],
+        "checksum": 43824000,
+        "orderMatches": 8
+      }
+    },
+    {
+      "device": "landscape",
+      "width": 844,
+      "height": 390,
+      "mobile": true,
+      "variant": "baseline",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 2
+      },
+      "frames": 44,
+      "sortMs": {
+        "n": 44,
+        "median": 0.09999996423721313,
+        "p95": 0.30000001192092896,
+        "max": 0.30000001192092896
+      },
+      "items": {
+        "n": 44,
+        "median": 14,
+        "p95": 34,
+        "max": 34
+      },
+      "heldInterval": {
+        "n": 21,
+        "median": 116.60000000000036,
+        "p95": 116.69999999999982,
+        "max": 116.80000000000018
+      },
+      "heldLongFrames": 18,
+      "heldWork": {
+        "n": 21,
+        "median": 3.5,
+        "p95": 13.099999964237213,
+        "max": 17
+      },
+      "inputToMoveMs": 78.5000000238415,
+      "dashMs": 811.8000000238417,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ],
+      "benchmark": {
+        "sizes": [
+          13,
+          13,
+          13,
+          13,
+          14,
+          14,
+          17,
+          20
+        ],
+        "iterations": 400,
+        "pairs": [
+          {
+            "baseline": 0.015,
+            "candidate": 0.00587500000372529
+          },
+          {
+            "baseline": 0.00849999999627471,
+            "candidate": 0.00306250000372529
+          },
+          {
+            "baseline": 0.010437500011175872,
+            "candidate": 0.004625000003725291
+          },
+          {
+            "baseline": 0.013624999988824129,
+            "candidate": 0.005437500011175871
+          },
+          {
+            "baseline": 0.01381249999627471,
+            "candidate": 0.0034375
+          },
+          {
+            "baseline": 0.013500000014901162,
+            "candidate": 0.00453125
+          },
+          {
+            "baseline": 0.01012499999254942,
+            "candidate": 0.0021562499925494192
+          },
+          {
+            "baseline": 0.01234375,
+            "candidate": 0.0023750000074505805
+          },
+          {
+            "baseline": 0.01003125000745058,
+            "candidate": 0.0034062499925494195
+          }
+        ],
+        "checksum": 43688000,
+        "orderMatches": 8
+      }
+    },
+    {
+      "device": "pc",
+      "width": 1280,
+      "height": 720,
+      "mobile": false,
+      "variant": "baseline",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 1
+      },
+      "frames": 37,
+      "sortMs": {
+        "n": 37,
+        "median": 0.09999996423721313,
+        "p95": 0.5,
+        "max": 1.699999988079071
+      },
+      "items": {
+        "n": 37,
+        "median": 22,
+        "p95": 43,
+        "max": 43
+      },
+      "heldInterval": {
+        "n": 20,
+        "median": 100,
+        "p95": 116.69999999999982,
+        "max": 116.80000000000018
+      },
+      "heldLongFrames": 18,
+      "heldWork": {
+        "n": 20,
+        "median": 3.400000035762787,
+        "p95": 13.699999988079071,
+        "max": 23.5
+      },
+      "inputToMoveMs": 31.59999997615796,
+      "dashMs": null,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ],
+      "benchmark": {
+        "sizes": [
+          21,
+          21,
+          21,
+          19,
+          25,
+          28,
+          32,
+          41
+        ],
+        "iterations": 258,
+        "pairs": [
+          {
+            "baseline": 0.03221899224806202,
+            "candidate": 0.007800387579572294
+          },
+          {
+            "baseline": 0.019234496118255364,
+            "candidate": 0.005426356583371643
+          },
+          {
+            "baseline": 0.021220930238333782,
+            "candidate": 0.005232558116432308
+          },
+          {
+            "baseline": 0.021850775205349737,
+            "candidate": 0.005038759678371193
+          },
+          {
+            "baseline": 0.023013565891472867,
+            "candidate": 0.007315891484419505
+          },
+          {
+            "baseline": 0.023401162796473318,
+            "candidate": 0.006298449612403101
+          },
+          {
+            "baseline": 0.02180232558139535,
+            "candidate": 0.0075096899224806205
+          },
+          {
+            "baseline": 0.022286821705426358,
+            "candidate": 0.007364341079495674
+          },
+          {
+            "baseline": 0.040552325575619705,
+            "candidate": 0.006007751955311428
+          }
+        ],
+        "checksum": 24768000,
+        "orderMatches": 8
+      }
+    },
+    {
+      "device": "pc",
+      "width": 1280,
+      "height": 720,
+      "mobile": false,
+      "variant": "candidate",
+      "setup": {
+        "area": "town-main",
+        "x": 200,
+        "y": 638,
+        "projection": "isometric",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "dpr": 1
+      },
+      "frames": 42,
+      "sortMs": {
+        "n": 42,
+        "median": 0.09999996423721313,
+        "p95": 0.19999998807907104,
+        "max": 0.20000004768371582
+      },
+      "items": {
+        "n": 42,
+        "median": 22,
+        "p95": 40,
+        "max": 41
+      },
+      "heldInterval": {
+        "n": 21,
+        "median": 99.89999999999964,
+        "p95": 100,
+        "max": 100
+      },
+      "heldLongFrames": 19,
+      "heldWork": {
+        "n": 21,
+        "median": 4,
+        "p95": 15.300000011920929,
+        "max": 16.69999998807907
+      },
+      "inputToMoveMs": 58.19999999999982,
+      "dashMs": null,
+      "zeroMovingSteps": 0,
+      "areaChanges": [
+        "town-main"
+      ],
+      "benchmark": {
+        "sizes": [
+          21,
+          21,
+          21,
+          21,
+          21,
+          25,
+          29,
+          32
+        ],
+        "iterations": 319,
+        "pairs": [
+          {
+            "baseline": 0.02163009403921594,
+            "candidate": 0.007092476498370634
+          },
+          {
+            "baseline": 0.027194357357428738,
+            "candidate": 0.0069749216347652545
+          },
+          {
+            "baseline": 0.029231974930972515,
+            "candidate": 0.007288401239904864
+          },
+          {
+            "baseline": 0.034482758620689655,
+            "candidate": 0.00779780565664686
+          },
+          {
+            "baseline": 0.03111285265523438,
+            "candidate": 0.011755485893416929
+          },
+          {
+            "baseline": 0.03444357365836918,
+            "candidate": 0.009521943578338922
+          },
+          {
+            "baseline": 0.018338557998401617,
+            "candidate": 0.005094043887147335
+          },
+          {
+            "baseline": 0.01927899686053255,
+            "candidate": 0.0053291536143580944
+          },
+          {
+            "baseline": 0.034482758620689655,
+            "candidate": 0.01116771159874608
+          }
+        ],
+        "checksum": 28473940,
+        "orderMatches": 8
+      }
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "browser": "156.0.8078.4"
+}
