@@ -256,7 +256,8 @@ describe('bicycle touch acceleration', () => {
     expect(first.vector?.y).toBeCloseTo(-1 / Math.sqrt(2));
     expect(first.run).toBe(false);
     // The projected world direction is up/right, but the hold uses the same rightward screen gesture.
-    at(700); expect(ui.movementInput().run).toBe(true);
+    at(349); expect(ui.movementInput().run).toBe(false);
+    at(350); expect(ui.movementInput().run).toBe(true);
     right.fire('pointerup', pointer());
     expect(ui.movementInput()).toEqual({ dir: null, run: false });
     expect(controls.state()).toEqual({ dir: null, run: false });
@@ -350,10 +351,10 @@ describe('bicycle touch acceleration', () => {
   it('keeps walking at normal speed and clears on either dismount control', () => {
     const { ui, direction, bicycle, win, canvas, at } = touchSetup();
     direction.fire('pointerdown', pointer());
-    at(600);
+    at(349);
     expect(ui.movementInput()).toEqual({ dir: 'up', run: false, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
     direction.fire('pointerup', pointer());
-    let now = 600;
+    let now = 349;
     for (const toggleBicycle of [
       () => bicycle.fire('pointerdown', pointer(10)),
       () => win.fire('keydown', key('KeyB', canvas)),

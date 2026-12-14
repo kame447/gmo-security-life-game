@@ -14,17 +14,29 @@ describe('touch stick', () => {
   it('requires a sustained large deflection and tolerates a small wobble', () => {
     const hold = new StickHold(), right = sampleStick(1, 0);
     expect(hold.update(right, 'right', false, 0)).toBe(false);
-    expect(hold.update(right, 'right', false, 699)).toBe(false);
-    expect(hold.update(sampleStick(.65, 0), 'right', false, 700)).toBe(true);
-    expect(hold.update(sampleStick(.4, 0), 'right', false, 701)).toBe(false);
-    expect(hold.update(right, 'right', false, 702)).toBe(false);
-    expect(hold.update(right, 'right', false, 1402)).toBe(true);
+    expect(hold.update(right, 'right', false, 349)).toBe(false);
+    expect(hold.update(sampleStick(.65, 0), 'right', false, 350)).toBe(true);
+    expect(hold.update(sampleStick(.4, 0), 'right', false, 351)).toBe(false);
+    expect(hold.update(right, 'right', false, 352)).toBe(false);
+    expect(hold.update(right, 'right', false, 702)).toBe(true);
+  });
+  it('does not run for a brief strong tap or sustained gentle input', () => {
+    const hold = new StickHold(), right = sampleStick(1, 0);
+    expect(hold.update(right, 'right', false, 0)).toBe(false);
+    expect(hold.update(right, 'right', false, 200)).toBe(false);
+    expect(hold.update(undefined, null, false, 201)).toBe(false);
+    expect(hold.update(sampleStick(.7, 0), 'right', false, 300)).toBe(false);
+    expect(hold.update(sampleStick(.7, 0), 'right', false, 1000)).toBe(false);
+    expect(hold.update(right, 'right', false, 1001)).toBe(false);
+    expect(hold.update(right, 'right', false, 1350)).toBe(false);
+    expect(hold.update(right, 'right', false, 1351)).toBe(true);
   });
   it('resets on turning, losing the input source, or changing transport', () => {
     const hold = new StickHold(), up = sampleStick(0, -1), left = sampleStick(-1, 0);
     hold.update(up, 'up', false, 0);
     expect(hold.update(left, 'left', false, 750)).toBe(false);
-    expect(hold.update(left, 'left', false, 1450)).toBe(true);
+    expect(hold.update(left, 'left', false, 1099)).toBe(false);
+    expect(hold.update(left, 'left', false, 1100)).toBe(true);
     expect(hold.update(left, 'up', false, 1500)).toBe(false);
     expect(hold.update(left, 'left', true, 1600)).toBe(false);
     expect(hold.update(left, 'left', true, 1900)).toBe(true);
