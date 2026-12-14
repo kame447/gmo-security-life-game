@@ -1,0 +1,378 @@
+[
+  {
+    "device": "pc",
+    "scenario": "promotion",
+    "cards": [
+      {
+        "card": "time",
+        "title": "中学2年生",
+        "area": "school-classroom-interior"
+      }
+    ],
+    "after2": {
+      "player": {
+        "areaId": "school-classroom-2-1",
+        "x": 72,
+        "y": 254,
+        "facing": "up"
+      },
+      "hud": "中学校 2年1組",
+      "actors": [
+        "school.classmate@school-classroom-2-1",
+        "school.classroom.seat@school-classroom-2-1",
+        "school.teacher@school-classroom-2-1"
+      ]
+    },
+    "teacher2": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "もうすぐ2年生の学年発表会です。班で身近な町について調べたことを発表してもらいます。",
+          "どんな役割なら班のみんなと協力できそうかな？"
+        ]
+      }
+    ],
+    "afterChoice": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "班のみんなと資料を読み、発表に必要な情報を整理した。",
+          "学力 +1（班の発表資料を整理した）"
+        ]
+      },
+      {
+        "card": "time",
+        "title": "中学3年生の秋",
+        "area": "school-classroom-2-1"
+      }
+    ],
+    "after3": {
+      "player": {
+        "areaId": "school-classroom-3-1",
+        "x": 72,
+        "y": 254,
+        "facing": "up"
+      },
+      "hud": "中学校 3年1組",
+      "actors": [
+        "school.classmate@school-classroom-3-1",
+        "school.classroom.seat@school-classroom-3-1",
+        "school.teacher@school-classroom-3-1"
+      ]
+    },
+    "resume": {
+      "before": {
+        "areaId": "school-classroom-3-1",
+        "x": 72,
+        "y": 254,
+        "facing": "up"
+      },
+      "after": {
+        "areaId": "school-classroom-3-1",
+        "x": 72,
+        "y": 254,
+        "facing": "up"
+      },
+      "log": []
+    },
+    "teacher3": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "3年生になって半年ほど経ったね。そろそろ高校のことを考え始めようか。まだ志望先を決めていなくても大丈夫。",
+          "みなと高校には3つのコースがあるよ。授業や部活の違いを、スマホで「みなと高校」と検索して調べてみよう。学校の公式サイトや在校生の話が参考になるよ。",
+          "教卓に入試対策のプリントを用意したよ。やってみたい人は、あとで教卓から取っていってね。友達と勉強するのもいいよ。練習は自由だけど、受験の準備にもなるからね。",
+          "行きたいコースが決まったら、私に話しかけてね。そこで出願の手続きをしよう。"
+        ]
+      }
+    ],
+    "pass": true,
+    "detours": [],
+    "errors": []
+  },
+  {
+    "device": "pc",
+    "scenario": "legacy3",
+    "cards": [],
+    "start": {
+      "player": {
+        "areaId": "school-classroom-interior",
+        "x": 72,
+        "y": 110,
+        "facing": "left"
+      },
+      "hud": "中学校 1年1組",
+      "actors": [
+        "school.classmate@school-classroom-3-1",
+        "school.classroom.seat@school-classroom-3-1",
+        "school.teacher@school-classroom-3-1"
+      ]
+    },
+    "route": [
+      "school-classroom-interior-door",
+      "school-corridor-1f-stairs-up",
+      "school-corridor-2f-stairs-up",
+      "school-corridor-3f-class-1"
+    ],
+    "arrived": {
+      "player": {
+        "areaId": "school-classroom-3-1",
+        "x": 72,
+        "y": 249.20000000000005,
+        "facing": "up"
+      },
+      "hud": "中学校 3年1組"
+    },
+    "teacher": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "3年生になって半年ほど経ったね。そろそろ高校のことを考え始めようか。まだ志望先を決めていなくても大丈夫。",
+          "みなと高校には3つのコースがあるよ。授業や部活の違いを、スマホで「みなと高校」と検索して調べてみよう。学校の公式サイトや在校生の話が参考になるよ。",
+          "教卓に入試対策のプリントを用意したよ。やってみたい人は、あとで教卓から取っていってね。友達と勉強するのもいいよ。練習は自由だけど、受験の準備にもなるからね。",
+          "行きたいコースが決まったら、私に話しかけてね。そこで出願の手続きをしよう。"
+        ]
+      }
+    ],
+    "pass": true,
+    "detours": [],
+    "errors": []
+  },
+  {
+    "device": "pc",
+    "scenario": "legacy2",
+    "cards": [
+      [
+        "中学2年生",
+        "school-corridor-1f"
+      ]
+    ],
+    "start": {
+      "player": {
+        "areaId": "school-corridor-1f",
+        "x": 88,
+        "y": 62,
+        "facing": "down"
+      },
+      "hud": "中学校 1階 廊下"
+    },
+    "route": [
+      "school-corridor-1f-stairs-up",
+      "school-corridor-2f-class-1"
+    ],
+    "arrived": {
+      "player": {
+        "areaId": "school-classroom-2-1",
+        "x": 72,
+        "y": 249.20000000000005,
+        "facing": "up"
+      },
+      "hud": "中学校 2年1組",
+      "actors": [
+        "school.classmate@school-classroom-2-1",
+        "school.classroom.seat@school-classroom-2-1",
+        "school.teacher@school-classroom-2-1"
+      ]
+    },
+    "teacher": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "もうすぐ2年生の学年発表会です。班で身近な町について調べたことを発表してもらいます。",
+          "どんな役割なら班のみんなと協力できそうかな？"
+        ]
+      }
+    ],
+    "pass": true,
+    "detours": [],
+    "errors": []
+  },
+  {
+    "device": "mobile",
+    "scenario": "promotion",
+    "cards": [
+      {
+        "card": "time",
+        "title": "中学2年生",
+        "area": "school-classroom-interior"
+      }
+    ],
+    "after2": {
+      "player": {
+        "areaId": "school-classroom-2-1",
+        "x": 72,
+        "y": 254,
+        "facing": "up"
+      },
+      "hud": "中学校 2年1組",
+      "actors": [
+        "school.classmate@school-classroom-2-1",
+        "school.classroom.seat@school-classroom-2-1",
+        "school.teacher@school-classroom-2-1"
+      ]
+    },
+    "teacher2": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "もうすぐ2年生の学年発表会です。班で身近な町について調べたことを発表してもらいます。",
+          "どんな役割なら班のみんなと協力できそうかな？"
+        ]
+      }
+    ],
+    "afterChoice": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "班のみんなと資料を読み、発表に必要な情報を整理した。",
+          "学力 +1（班の発表資料を整理した）"
+        ]
+      },
+      {
+        "card": "time",
+        "title": "中学3年生の秋",
+        "area": "school-classroom-2-1"
+      }
+    ],
+    "after3": {
+      "player": {
+        "areaId": "school-classroom-3-1",
+        "x": 72,
+        "y": 254,
+        "facing": "up"
+      },
+      "hud": "中学校 3年1組",
+      "actors": [
+        "school.classmate@school-classroom-3-1",
+        "school.classroom.seat@school-classroom-3-1",
+        "school.teacher@school-classroom-3-1"
+      ]
+    },
+    "resume": {
+      "before": {
+        "areaId": "school-classroom-3-1",
+        "x": 72,
+        "y": 254,
+        "facing": "up"
+      },
+      "after": {
+        "areaId": "school-classroom-3-1",
+        "x": 72,
+        "y": 254,
+        "facing": "up"
+      },
+      "log": []
+    },
+    "teacher3": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "3年生になって半年ほど経ったね。そろそろ高校のことを考え始めようか。まだ志望先を決めていなくても大丈夫。",
+          "みなと高校には3つのコースがあるよ。授業や部活の違いを、スマホで「みなと高校」と検索して調べてみよう。学校の公式サイトや在校生の話が参考になるよ。",
+          "教卓に入試対策のプリントを用意したよ。やってみたい人は、あとで教卓から取っていってね。友達と勉強するのもいいよ。練習は自由だけど、受験の準備にもなるからね。",
+          "行きたいコースが決まったら、私に話しかけてね。そこで出願の手続きをしよう。"
+        ]
+      }
+    ],
+    "pass": true,
+    "detours": [],
+    "errors": []
+  },
+  {
+    "device": "mobile",
+    "scenario": "legacy3",
+    "cards": [],
+    "start": {
+      "player": {
+        "areaId": "school-classroom-interior",
+        "x": 72,
+        "y": 110,
+        "facing": "left"
+      },
+      "hud": "中学校 1年1組",
+      "actors": [
+        "school.classmate@school-classroom-3-1",
+        "school.classroom.seat@school-classroom-3-1",
+        "school.teacher@school-classroom-3-1"
+      ]
+    },
+    "route": [
+      "school-classroom-interior-door",
+      "school-corridor-1f-stairs-up",
+      "school-corridor-2f-stairs-up",
+      "school-corridor-3f-class-1"
+    ],
+    "arrived": {
+      "player": {
+        "areaId": "school-classroom-3-1",
+        "x": 72,
+        "y": 253.4,
+        "facing": "up"
+      },
+      "hud": "中学校 3年1組"
+    },
+    "teacher": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "3年生になって半年ほど経ったね。そろそろ高校のことを考え始めようか。まだ志望先を決めていなくても大丈夫。",
+          "みなと高校には3つのコースがあるよ。授業や部活の違いを、スマホで「みなと高校」と検索して調べてみよう。学校の公式サイトや在校生の話が参考になるよ。",
+          "教卓に入試対策のプリントを用意したよ。やってみたい人は、あとで教卓から取っていってね。友達と勉強するのもいいよ。練習は自由だけど、受験の準備にもなるからね。",
+          "行きたいコースが決まったら、私に話しかけてね。そこで出願の手続きをしよう。"
+        ]
+      }
+    ],
+    "pass": true,
+    "detours": [],
+    "errors": []
+  },
+  {
+    "device": "mobile",
+    "scenario": "legacy2",
+    "cards": [
+      [
+        "中学2年生",
+        "school-corridor-1f"
+      ]
+    ],
+    "start": {
+      "player": {
+        "areaId": "school-corridor-1f",
+        "x": 88,
+        "y": 62,
+        "facing": "down"
+      },
+      "hud": "中学校 1階 廊下"
+    },
+    "route": [
+      "school-corridor-1f-stairs-up",
+      "school-corridor-2f-class-1"
+    ],
+    "arrived": {
+      "player": {
+        "areaId": "school-classroom-2-1",
+        "x": 72,
+        "y": 254,
+        "facing": "up"
+      },
+      "hud": "中学校 2年1組",
+      "actors": [
+        "school.classmate@school-classroom-2-1",
+        "school.classroom.seat@school-classroom-2-1",
+        "school.teacher@school-classroom-2-1"
+      ]
+    },
+    "teacher": [
+      {
+        "speaker": "担任の先生",
+        "lines": [
+          "もうすぐ2年生の学年発表会です。班で身近な町について調べたことを発表してもらいます。",
+          "どんな役割なら班のみんなと協力できそうかな？"
+        ]
+      }
+    ],
+    "pass": true,
+    "detours": [],
+    "errors": []
+  }
+]
