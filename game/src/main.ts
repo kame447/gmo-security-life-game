@@ -610,7 +610,7 @@ const classroomPupils = new ClassroomPupils();
 
 const loop = startLoop({
   beforeFrame: updatePlayfield,
-  input: () => ui.movementInput(),
+  input: onAutoRunReady => ui.movementInput(onAutoRunReady),
   update: (dt, input) => {
     syncStoryExperiences();
     schoolProcession.setTeacherPending(story?.schoolTeacherPending);

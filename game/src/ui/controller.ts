@@ -97,12 +97,16 @@ export class UiController implements ModalPanelHost {
   }
 
   /** Movement input for this frame. Held keys survive a dialog; the session itself pauses movement then. */
-  movementInput(): InputState {
+  movementInput(onAutoRunReady?: (timeMs: number) => void): InputState {
     const blocked = this.game.inputLocked || this.panels.active || this.minimap?.isOpen || this.travel?.()?.isOpen;
     if (!this.canHoldDirection()) this.clearStick();
     const screenInput = blocked ? NO_INPUT : this.controls.state();
     const current = blocked ? NO_INPUT : this.controls.state('isometric');
-    return this.syncStickHold(screenInput.dir) ? { ...current, run: true } : current;
+    const autoRun = this.syncStickHold(screenInput.dir);
+    if (!autoRun || current.run) return current;
+    const readyAt = this.stickHold.readyAtMs;
+    if (readyAt !== undefined) onAutoRunReady?.(readyAt);
+    return { ...current, run: true };
   }
 
   /** Decide / talk / advance: shared by keys, the dialog box and the touch A button. */
