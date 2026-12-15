@@ -102,7 +102,10 @@ export class UiController implements ModalPanelHost {
     if (!this.canHoldDirection()) this.clearStick();
     const screenInput = blocked ? NO_INPUT : this.controls.state();
     const current = blocked ? NO_INPUT : this.controls.state('isometric');
-    return this.syncStickHold(screenInput.dir) ? { ...current, run: true } : current;
+    const autoRun = this.syncStickHold(screenInput.dir);
+    return autoRun && !current.run
+      ? { ...current, run: true, autoRunReadyAtMs: this.stickHold.readyAtMs }
+      : current;
   }
 
   /** Decide / talk / advance: shared by keys, the dialog box and the touch A button. */

@@ -23,6 +23,9 @@ export function sampleStick(dx: number, dy: number, previous: Facing | null = nu
 export class StickHold {
   private hold?: { direction: Facing; riding: boolean; since: number };
   clear(): void { this.hold = undefined; }
+  get readyAtMs(): number | undefined {
+    return this.hold && this.hold.since + (this.hold.riding ? BIKE_DASH_HOLD_MS : WALK_DASH_HOLD_MS);
+  }
   update(sample: StickSample | undefined, direction: Facing | null, riding: boolean, now: number): boolean {
     if (!sample || !direction || sample.direction !== direction) { this.clear(); return false; }
     const same = this.hold?.direction === direction && this.hold.riding === riding;

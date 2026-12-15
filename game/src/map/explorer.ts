@@ -15,6 +15,8 @@ export interface InputState {
   /** Existing scripted movement stays in world axes. UI adapters may also supply a world vector. */
   dir: Facing | null;
   run: boolean;
+  /** Automatic dash eligibility in the animation clock; absent for explicit run input. */
+  autoRunReadyAtMs?: number;
   vector?: MovementVector;
 }
 export interface PlayerPosition { areaId: string; x: number; y: number; facing: Facing }
