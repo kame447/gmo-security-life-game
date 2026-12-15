@@ -248,6 +248,38 @@ function touchSetup(minimap?: Minimap, travel?: () => ModalPanel) {
 }
 
 describe('bicycle touch acceleration', () => {
+  it.each(['pointerup', 'pointercancel', 'lostpointercapture'])(
+    'reports automatic readiness separately, and drops it on %s or explicit Shift',
+    release => {
+      const { ui, direction, bicycle, at, win, canvas } = touchSetup();
+      const ready = vi.fn();
+      bicycle.fire('pointerdown', pointer(10));
+      direction.fire('pointerdown', pointer());
+      at(299);
+      expect(ui.movementInput(ready).run).toBe(false);
+      expect(ready).not.toHaveBeenCalled();
+      at(300);
+      const input = ui.movementInput(ready);
+      expect(input).toEqual({ dir: 'up', run: true, vector: { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
+      expect(ready).toHaveBeenCalledExactlyOnceWith(300);
+      ready.mockClear();
+      win.fire('keydown', key('ShiftLeft', canvas));
+      expect(ui.movementInput(ready)).toEqual(input);
+      expect(ready).not.toHaveBeenCalled();
+      direction.fire(release, pointer());
+      expect(ui.movementInput(ready)).toEqual({ dir: null, run: true });
+      expect(ready).not.toHaveBeenCalled();
+      win.fire('keyup', key('ShiftLeft', canvas));
+      at(410);
+      direction.fire('pointerdown', pointer(2));
+      at(709);
+      expect(ui.movementInput(ready).run).toBe(false);
+      expect(ready).not.toHaveBeenCalled();
+      at(710);
+      expect(ui.movementInput(ready)).toEqual(input);
+      expect(ready).toHaveBeenCalledExactlyOnceWith(710);
+    },
+  );
   it('keeps hold-to-run in screen directions while outdoor movement uses the inverse ground projection', () => {
     const { ui, game, right, at, controls } = touchSetup();
     Object.assign(game, { area: { def: { kind: 'outdoor' } } });

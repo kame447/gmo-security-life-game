@@ -21,7 +21,8 @@ export interface LoopFrame {
 
 export interface LoopHooks {
   beforeFrame(): void;
-  input(): InputState;
+  /** Report automatic dash timing synchronously, separately from the public movement input. */
+  input(onAutoRunReady: (timeMs: number) => void): InputState;
   update(dt: number, input: InputState): void;
   draw(now: number): void;
   afterFrame(now: number, frame: LoopFrame, input: InputState): void;
@@ -31,6 +32,8 @@ export interface LoopHooks {
 export function startLoop(hooks: LoopHooks): { resetClock(): void } {
   let previous = 0;
   let accumulator = 0;
+  let autoRunReadyAt: number | undefined;
+  const noteAutoRun = (timeMs: number) => { autoRunReadyAt = timeMs; };
   function frame(now: number) {
     hooks.beforeFrame();
     const interval = previous ? Math.max(0, now - previous) : 0;
@@ -39,11 +42,12 @@ export function startLoop(hooks: LoopHooks): { resetClock(): void } {
     accumulator = Math.min(MAX_ACCUMULATED, available);
     const droppedMs = Math.max(0, available - accumulator) * 1000;
     const measured = hooks.measuring();
-    const input = hooks.input();
+    autoRunReadyAt = undefined;
+    const input = hooks.input(noteAutoRun);
     advanceCrossingClock(now / 1000, input);
     const updateStart = measured ? performance.now() : 0;
     let steps = 0;
-    const readyAt = input.autoRunReadyAtMs;
+    const readyAt = autoRunReadyAt;
     const walkingBeforeDash = input.run && readyAt !== undefined
       ? { ...input, run: false } : input;
     while (accumulator + 1e-9 >= FIXED_STEP) {

@@ -6,7 +6,7 @@ import type { InputState } from '../src/map/explorer';
 vi.mock('../src/town-train/crossing-clock', () => ({ advanceCrossingClock: () => {} }));
 afterEach(() => vi.unstubAllGlobals());
 
-function observe(timestamps: number[], input: (now: number) => InputState) {
+function observe(timestamps: number[], input: (now: number, note: (ms: number) => void) => InputState) {
   let frame: FrameRequestCallback = () => {};
   let now = 0;
   const ticks: Array<{ now: number; dt: number; run: boolean }> = [];
@@ -15,7 +15,7 @@ function observe(timestamps: number[], input: (now: number) => InputState) {
     return 1;
   });
   startLoop({
-    beforeFrame() {}, input: () => input(now), draw() {}, afterFrame() {}, measuring: () => false,
+    beforeFrame() {}, input: note => input(now, note), draw() {}, afterFrame() {}, measuring: () => false,
     update(dt, state) { ticks.push({ now, dt, run: state.run }); },
   });
   for (const stamp of timestamps) { now = stamp; frame(stamp); }
@@ -32,10 +32,11 @@ describe('fixed update automatic dash', () => {
     const hold = new StickHold();
     const stick = sampleStick(1, 0);
     hold.update(stick, 'right', riding, 0);
-    const ticks = observe(stamps, (stamp) => ({
-      dir: 'right', run: hold.update(stick, 'right', riding, stamp),
-      autoRunReadyAtMs: hold.readyAtMs,
-    }));
+    const ticks = observe(stamps, (stamp, note) => {
+      const run = hold.update(stick, 'right', riding, stamp);
+      if (run) note(hold.readyAtMs!);
+      return { dir: 'right', run };
+    });
     expect(ticks.filter(({ now }) => now !== stamps.at(-1)).every(({ run }) => !run)).toBe(true);
     const last = ticks.filter(({ now }) => now === stamps.at(-1));
     expect(last.map(({ run }) => run)).toEqual([
@@ -56,12 +57,12 @@ describe('fixed update automatic dash', () => {
     const right = sampleStick(1, 0);
     const left = sampleStick(-1, 0);
     hold.update(right, 'right', false, 0);
-    const ticks = observe([100, 350, 500, 640], (stamp) => ({
-      dir: stamp >= 500 ? null : stamp >= 350 ? 'left' : 'right',
-      run: hold.update(stamp >= 500 ? undefined : stamp >= 350 ? left : right,
-        stamp >= 500 ? null : stamp >= 350 ? 'left' : 'right', false, stamp),
-      autoRunReadyAtMs: hold.readyAtMs,
-    }));
+    const ticks = observe([100, 350, 500, 640], (stamp, note) => {
+      const dir = stamp >= 500 ? null : stamp >= 350 ? 'left' : 'right';
+      const run = hold.update(stamp >= 500 ? undefined : stamp >= 350 ? left : right, dir, false, stamp);
+      if (run) note(hold.readyAtMs!);
+      return { dir, run };
+    });
     expect(ticks.length).toBeGreaterThan(10);
     expect(ticks.every(({ run }) => !run)).toBe(true);
     expect(hold.readyAtMs).toBeUndefined();
