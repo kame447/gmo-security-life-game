@@ -47,9 +47,10 @@ export function startLoop(hooks: LoopHooks): { resetClock(): void } {
     const walkingBeforeDash = input.run && readyAt !== undefined
       ? { ...input, run: false } : input;
     while (accumulator + 1e-9 >= FIXED_STEP) {
-      // A delayed frame must not apply a newly eligible automatic dash to its earlier steps.
-      const stepStartMs = now - accumulator * 1000;
-      hooks.update(FIXED_STEP, readyAt !== undefined && stepStartMs + 1e-6 < readyAt
+      // Keep earlier steps walking after a delay; allow the step that actually
+      // crosses the threshold to respond without waiting for another frame.
+      const stepEndMs = now - (accumulator - FIXED_STEP) * 1000;
+      hooks.update(FIXED_STEP, readyAt !== undefined && stepEndMs <= readyAt + 1e-6
         ? walkingBeforeDash : input);
       accumulator = Math.max(0, accumulator - FIXED_STEP);
       steps++;

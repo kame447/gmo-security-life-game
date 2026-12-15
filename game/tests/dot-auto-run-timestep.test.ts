@@ -24,7 +24,7 @@ function observe(timestamps: number[], input: (now: number) => InputState) {
 
 describe('fixed update automatic dash', () => {
   it.each([
-    { stamps: [310, 343.333334, 376.666667], lastSteps: 4, lastRun: 3, riding: false },
+    { stamps: [310, 343.333334, 376.666667], lastSteps: 4, lastRun: 4, riding: false },
     { stamps: [225, 241.666667, 361.666667], lastSteps: 14, lastRun: 1, riding: false },
     { stamps: [175, 191.666667, 311.666667], lastSteps: 14, lastRun: 1, riding: true },
     { stamps: [100, 116.666667, 361.666667], lastSteps: 29, lastRun: 1, riding: false },
