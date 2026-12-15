@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as lift from '../src/world/office-lift-network';
 import type { InteractionDef, PortalDef } from '../src/core/types';
 import { LifeEventDirector } from '../src/events/director';
 import { layoutGoalMarks, type MinimapGoals } from '../src/minimap/goals';
@@ -129,6 +130,35 @@ describe('goal locations from the active world', () => {
     const removed = start.def.portals.find(item => item.id === 'c-short')!;
     for (const [cell, value] of start.portalAt) if (value === removed) start.portalAt.delete(cell);
     expect(resolveGoalLocations(world, start, [], goal('destination', 'person'))).toEqual([{ id: 'destination', x: 1.5, y: 1.5 }]);
+  });
+
+  it('does not calculate office lifts for an ordinary nearby route', () => {
+    const world = buildWorld(), start = world.areas.get('town-main')!;
+    const entrance = start.def.portals.find(p => p.to.areaId === 'school-classroom-interior'
+      || p.to.areaId === 'school-corridor-1f')!;
+    const links = vi.spyOn(lift, 'officeLiftConnections');
+    try {
+      expect(resolveGoalLocations(world, start, [], goal('school', 'school.teacher')))
+        .toEqual([{ id: 'school', x: entrance.from.x + (entrance.from.w ?? 1) / 2, y: entrance.from.y + .5 }]);
+      expect(links).not.toHaveBeenCalled();
+    } finally { links.mockRestore(); }
+  });
+
+  it('keeps live office elevator access and computes it only once per route search', () => {
+    const world = buildWorld();
+    const start = world.areas.get('office-elevator-1')!, target = 'office-elevator-2';
+    const panel = start.interactions.find(i => i.eventKey === lift.OFFICE_LIFT_KEY)!;
+    const goals: MinimapGoals = {pending: ['office'], done: [], targets: [{id:'office', areaIds: [target]}]};
+    const links = vi.spyOn(lift, 'officeLiftConnections');
+    try {
+      expect(resolveGoalLocations(world, start, [], goals))
+        .toEqual([{ id: 'office', x:panel.x + (panel.w ?? 1) / 2, y:panel.y + (panel.h ?? 1) / 2 }]);
+      expect(links).toHaveBeenCalledTimes(1);
+      // Editing the live panel must invalidate nothing: no topology is kept between draws.
+      start.interactions.splice(start.interactions.indexOf(panel), 1);
+      expect(resolveGoalLocations(world, start, [], goals)).toEqual([]);
+      expect(links).toHaveBeenCalledTimes(2);
+    } finally { links.mockRestore(); }
   });
 
   it('resolves duplicated event keys by stable interaction ID and prefers the current area', () => {
