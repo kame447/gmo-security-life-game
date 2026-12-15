@@ -312,6 +312,20 @@ describe('bicycle touch acceleration', () => {
     expect(ui.movementInput()).toEqual({ dir: 'up', run: true, vector: { x: 1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } });
   });
 
+  it.each(['pointercancel', 'lostpointercapture'])('keeps a newer held dash on older pointer %s', event => {
+    const { ui, direction, right, bicycle, at } = touchSetup();
+    bicycle.fire('pointerdown', pointer(10));
+    direction.fire('pointerdown', pointer(1));
+    right.fire('pointerdown', pointer(2));
+    at(300);
+    const newest = { dir: 'up', run: true, vector: { x: 1 / Math.sqrt(2), y: -1 / Math.sqrt(2) } };
+    expect(ui.movementInput()).toEqual(newest);
+    direction.fire(event, pointer(1));
+    expect(ui.movementInput()).toEqual(newest);
+    right.fire(event, pointer(2));
+    expect(ui.movementInput()).toEqual({ dir: null, run: false });
+  });
+
   it.each(['pointercancel', 'lostpointercapture'])('ends the hold on %s while preserving Shift', event => {
     const { ui, direction, bicycle, win, canvas, at } = touchSetup();
     bicycle.fire('pointerdown', pointer(10));
