@@ -272,9 +272,13 @@ export class UiController implements ModalPanelHost {
     });
     const release = (event: PointerEvent) => {
       if (target === this.stick && event.target !== target) return;
-      if (!this.stickPointers.delete(event.pointerId)) return;
+      const released = this.stickPointers.get(event.pointerId);
+      if (!released) return;
+      // Losing an older finger must not reset the hold of the current one.
+      const cancelsActiveHold = event.type !== 'pointerup' && released === this.activeStick();
+      this.stickPointers.delete(event.pointerId);
       this.controls.release(`pointer-${event.pointerId}`);
-      if (event.type !== 'pointerup') this.stickHold.clear();
+      if (cancelsActiveHold) this.stickHold.clear();
       this.syncStickHold();
       this.drawStick();
     };
