@@ -125,8 +125,10 @@ export class Minimap {
   update(): void {
     const area = this.game.area;
     const floor = officeCurrentFloor(area.def.id);
-    this.floorLabel.hidden = floor === undefined;
-    this.floorLabel.textContent = floor === undefined ? '' : `${floor}F`;
+    const floorHidden = floor === undefined;
+    const floorText = floorHidden ? '' : `${floor}F`;
+    if (this.floorLabel.hidden !== floorHidden) this.floorLabel.hidden = floorHidden;
+    if (this.floorLabel.textContent !== floorText) this.floorLabel.textContent = floorText;
     const known = ['ハル', 'アオイ'].filter(this.knownFriendName);
     const knownFriends = known.join(',');
     if (area !== this.currentArea || knownFriends !== this.knownFriends) {
@@ -146,7 +148,8 @@ export class Minimap {
       this.overlay.querySelector<HTMLElement>('#full-map-title')!.textContent = `${area.def.name}（北が上）`;
       this.lastFrame = '';
     }
-    this.button.disabled = this.opened || !this.canOpen();
+    const disabled = this.opened || !this.canOpen();
+    if (this.button.disabled !== disabled) this.button.disabled = disabled;
     if (this.opened) {
       // One logical canvas pixel per CSS pixel keeps Japanese labels readable on phones.
       const width = Math.max(1, Math.floor(this.full.clientWidth));

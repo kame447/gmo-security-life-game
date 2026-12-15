@@ -38,6 +38,23 @@ try {
       await page.waitForFunction(() => document.querySelector('#minimap-button')?.dataset.areaId === 'town-main');
       if (!await page.locator('#touch').evaluate(node => node.classList.contains('on'))) await page.locator('#btn-touch').click();
 
+      await check(`${name}: an unchanged mini map does not write to its DOM`, async () => {
+        const changes = await mini.evaluate(button => new Promise(resolve => {
+          let frames = 0, mutations = 0;
+          const observer = new MutationObserver(records => { mutations += records.length; });
+          observer.observe(button, { attributes: true, subtree: true, childList: true,
+            attributeFilter: ['hidden', 'disabled'] });
+          const sample = () => {
+            if (++frames < 8) { requestAnimationFrame(sample); return; }
+            mutations += observer.takeRecords().length;
+            observer.disconnect();
+            resolve(mutations);
+          };
+          requestAnimationFrame(sample);
+        }));
+        assert.equal(changes, 0, 'Stable controls and floor label must not be rewritten on each frame');
+      });
+
       await check(`${name}: mini map avoids controls, location and dialog`, async () => {
         const map = await mini.boundingBox();
         assert.ok(map && map.x >= 0 && map.y >= 0 && map.x + map.width <= viewport.width && map.y + map.height <= viewport.height);
